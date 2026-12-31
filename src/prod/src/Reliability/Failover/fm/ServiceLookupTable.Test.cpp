@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "TestTypes.h"
+#include <cstdint>
 #include "ManagerTypes.h"
 #include "FailoverUnitTypes.h"
 #include "ApplicationTypes.h"
@@ -38,7 +39,7 @@ namespace FailoverManagerUnitTest
         bool MethodCleanup();
 
         vector<ConsistencyUnitDescription> GetConsistencyUnitDescriptions(int count) const;
-        LockedFailoverUnitPtr GetFailoverUnit(int64 lookupVersion);
+        LockedFailoverUnitPtr GetFailoverUnit(std::int64_t lookupVersion);
 
         ComponentRootSPtr root_;
         FailoverManagerSPtr fm_;
@@ -60,7 +61,7 @@ namespace FailoverManagerUnitTest
         // Test an empty ServiceLookupTable.
         vector<ServiceTableEntry> entriesToUpdate;
         VersionRangeCollection versionRangesToUpdate;
-        int64 endVersion;
+        std::int64_t endVersion;
         fm_->FailoverUnitCacheObj.ServiceLookupTable.GetUpdates(pageSizeLimit, fm_->Generation, vector<ConsistencyUnitId>(), VersionRangeCollection(0, 0), entriesToUpdate, versionRangesToUpdate, endVersion);
 
         expect(static_cast<size_t>(0) == entriesToUpdate.size()) << fatal;
@@ -510,7 +511,7 @@ namespace FailoverManagerUnitTest
         return true;
     }
 
-    LockedFailoverUnitPtr TestFMServiceLookupTable::GetFailoverUnit(int64 lookupVersion)
+    LockedFailoverUnitPtr TestFMServiceLookupTable::GetFailoverUnit(std::int64_t lookupVersion)
     {
         auto visitor = fm_->FailoverUnitCacheObj.CreateVisitor(false, TimeSpan::Zero);
         for (;;)

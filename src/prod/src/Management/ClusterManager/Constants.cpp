@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/Global.h"
-#include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
 
 import std;
@@ -22,7 +21,7 @@ using namespace Management::ClusterManager;
 GlobalWString Constants::TokenDelimeter = make_global<wstring>(L"+");
 GlobalWString Constants::QualifiedTypeDelimeter = make_global<wstring>(L":");
 
-uint64 const Constants::InitialApplicationVersionInstance(1);
+std::uint64_t const Constants::InitialApplicationVersionInstance(1);
 
 // -------------------------------
 // Service Description

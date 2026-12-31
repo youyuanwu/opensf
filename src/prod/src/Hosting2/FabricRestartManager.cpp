@@ -524,7 +524,7 @@ bool FabricRestartManager::IfNodeNeedToBeEnabled()
     RegistryKey windowsfabricKey(L"SOFTWARE\\Microsoft\\Windows Fabric", true, true);
     if (windowsfabricKey.IsValid)
     {
-        uint32 value;
+        std::uint32_t value;
         if (windowsfabricKey.GetValue(L"RestartTriggered", value))
         {
             return value == 1;

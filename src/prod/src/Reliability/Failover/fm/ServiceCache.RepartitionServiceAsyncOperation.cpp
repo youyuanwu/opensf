@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "Common/IntegerTypes.h"
 #include "Common/Utility.h"
 #include "Common/macro.h"
 
@@ -160,7 +159,7 @@ void ServiceCache::RepartitionServiceAsyncOperation::AddPartitions(AsyncOperatio
     }
 
     // Forced update of PLB (do not check for capacity).
-    int64 dummyDuration = 0;
+    std::int64_t dummyDuration = 0;
     serviceCache_.PLBUpdateService(*newServiceInfo_, dummyDuration, true);
 
     serviceCache_.fm_.Store.BeginUpdateServiceAndFailoverUnits(
@@ -178,7 +177,7 @@ void ServiceCache::RepartitionServiceAsyncOperation::AddPartitions(AsyncOperatio
 void ServiceCache::RepartitionServiceAsyncOperation::RemovePartitions(AsyncOperationSPtr const& thisSPtr)
 {
     // Forced update of PLB (do not check for capacity).
-    int64 dummyDuration = 0;
+    std::int64_t dummyDuration = 0;
     serviceCache_.PLBUpdateService(*newServiceInfo_, dummyDuration, true);
     serviceCache_.fm_.Store.BeginUpdateServiceAndFailoverUnits(
         nullptr, // ApplicationInfo
@@ -208,7 +207,7 @@ void ServiceCache::RepartitionServiceAsyncOperation::OnTombstoneServiceCreated(A
 
 void ServiceCache::RepartitionServiceAsyncOperation::OnStoreUpdateCompleted(AsyncOperationSPtr const& updateOperation)
 {
-    int64 commitDuration;
+    std::int64_t commitDuration;
     ErrorCode error = serviceCache_.fm_.Store.EndUpdateServiceAndFailoverUnits(
         updateOperation,
         nullptr, // ApplicationInfo
@@ -243,7 +242,7 @@ void ServiceCache::RepartitionServiceAsyncOperation::OnStoreUpdateCompleted(Asyn
     else
     {
         // Repartitioning failed: need to revert the update to PLB
-        int64 dummyDuration = 0;
+        std::int64_t dummyDuration = 0;
         serviceCache_.PLBUpdateService(*lockedServiceInfo_, dummyDuration, true);
     }
 

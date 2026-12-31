@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/ThreadErrorMessages.h"
+#include <cstdint>
 #include "Common/ProcessInfo.h"
 
 #include <string>
@@ -25,7 +26,7 @@ ThreadErrorMessages::ThreadErrorMessages()
 {
 }
 
-Win32ULong ThreadErrorMessages::SetMessage(wstring const & msg)
+std::uint32_t ThreadErrorMessages::SetMessage(wstring const & msg)
 {
     auto tid = ProcessInfo::CurrentThreadId();
 
@@ -51,7 +52,7 @@ wstring ThreadErrorMessages::GetMessage()
     return L"";
 }
 
-void ThreadErrorMessages::ClearMessage(Win32ULong tid)
+void ThreadErrorMessages::ClearMessage(std::uint32_t tid)
 {
     AcquireWriteLock lock(lock_);
 

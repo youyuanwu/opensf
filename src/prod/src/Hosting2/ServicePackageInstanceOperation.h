@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include <cstdint>
+
 namespace Hosting2
 {
     class ServicePackageInstanceOperation 
@@ -16,7 +18,7 @@ namespace Hosting2
             ServiceModel::ServicePackageActivationContext activationContext,
 			std::wstring const & servicePackagePublicActivationId,
             ServiceModel::RolloutVersion const & packageRolloutVersion,
-            int64 const versionInstanceId,
+            std::int64_t const versionInstanceId,
             ServiceModel::ServicePackageDescription const & packageDescription,
             ServiceModel::UpgradeType::Enum const upgradeType = ServiceModel::UpgradeType::Invalid);
 
@@ -46,8 +48,8 @@ namespace Hosting2
         __declspec(property(get=get_PackageRolloutVersion)) ServiceModel::RolloutVersion const & PackageRolloutVersion;
         ServiceModel::RolloutVersion const & get_PackageRolloutVersion() const { return packageOperation_.PackageRolloutVersion; }
 
-        __declspec(property(get=get_VersionInstanceId)) int64 const VersionInstanceId;
-        int64 const get_VersionInstanceId() const { return packageOperation_.VersionInstanceId; }
+        __declspec(property(get=get_VersionInstanceId)) std::int64_t const VersionInstanceId;
+        std::int64_t const get_VersionInstanceId() const { return packageOperation_.VersionInstanceId; }
 
         __declspec(property(get=get_UpgradeType)) ServiceModel::UpgradeType::Enum const UpgradeType;
         ServiceModel::UpgradeType::Enum const get_UpgradeType() const { return packageOperation_.UpgradeType; }

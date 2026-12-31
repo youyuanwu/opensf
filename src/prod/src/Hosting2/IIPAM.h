@@ -80,7 +80,7 @@ namespace Hosting2
         //  Success, if an IP can be assigned; a failure value if it cannot
         //  (this includes pool exhaustion and calling before initialization)
         //
-        virtual Common::ErrorCode Reserve(std::wstring const & reservationId, uint & ip) = 0;
+        virtual Common::ErrorCode Reserve(std::wstring const & reservationId, unsigned int & ip) = 0;
 
         // Release: Release a previously reserved IP using the supplied
         // reservation key.  This is idempotent, in that it will succeed if
@@ -103,6 +103,6 @@ namespace Hosting2
         virtual std::list<std::wstring> GetGhostReservations() = 0;
 
         // Get the subnet(CIDR) and gateway ip address for the vnet
-        virtual Common::ErrorCode GetSubnetAndGatewayIpAddress(std::wstring & subnetCIDR, uint & gatewayIpAddress) = 0;
+        virtual Common::ErrorCode GetSubnetAndGatewayIpAddress(std::wstring & subnetCIDR, unsigned int & gatewayIpAddress) = 0;
     };
 }

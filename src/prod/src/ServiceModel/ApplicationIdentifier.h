@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "Common/IntegerTypes.h"
+#include <cstdint>
 
 #include <string>
 #include "Common/EnvironmentMap.h"
@@ -30,15 +30,15 @@ namespace ServiceModel
         static Common::Global<ApplicationIdentifier> FabricSystemAppId;
 
         ApplicationIdentifier();
-        ApplicationIdentifier(std::wstring const & applicationTypeName, uint32 applicationNumber);
+        ApplicationIdentifier(std::wstring const & applicationTypeName, std::uint32_t applicationNumber);
         ApplicationIdentifier(ApplicationIdentifier const & other);
         ApplicationIdentifier(ApplicationIdentifier && other);
 
         __declspec(property(get=get_ApplicationTypeName)) std::wstring const & ApplicationTypeName;
         inline std::wstring const & get_ApplicationTypeName() const { return applicationTypeName_; };
 
-        __declspec(property(get=get_ApplicationNumber)) uint32 ApplicationNumber;
-        inline uint32 get_ApplicationNumber() const { return applicationNumber_; };
+        __declspec(property(get=get_ApplicationNumber)) std::uint32_t ApplicationNumber;
+        inline std::uint32_t get_ApplicationNumber() const { return applicationNumber_; };
 
         bool IsEmpty() const;
         bool IsAdhoc() const;
@@ -73,7 +73,7 @@ namespace ServiceModel
 
     private:
         std::wstring applicationTypeName_;
-        uint32 applicationNumber_;
+        std::uint32_t applicationNumber_;
         static Common::GlobalWString Delimiter;
         static Common::GlobalWString EnvVarName_ApplicationId;
     };

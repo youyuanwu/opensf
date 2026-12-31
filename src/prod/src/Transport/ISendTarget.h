@@ -5,8 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
 #include "Common/EnumTrace.h"
-#include "Common/IntegerTypes.h"
 #include "Common/FlagsBase.h"
 #include "Transport/TransportFwd.h"
 #include "Transport/TransportFlags.h"
@@ -39,7 +39,7 @@ namespace Transport
 
         virtual bool IsAnonymous() const = 0;
 
-        virtual void TargetDown(uint64 instance = 0);
+        virtual void TargetDown(std::uint64_t instance = 0);
 
         // Release cached resources, e.g. TCP connections
         virtual void Reset();

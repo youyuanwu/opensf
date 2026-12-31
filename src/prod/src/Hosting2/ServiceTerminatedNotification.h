@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "Common/IntegerTypes.h"
+#include <cstdint>
 
 namespace Hosting2
 {
@@ -18,7 +18,7 @@ namespace Hosting2
             Common::ActivityDescription const & activityDescription,
             std::wstring const & parentId,
             std::vector<std::wstring> const & appServiceIds,
-            uint32 exitCode,
+            std::uint32_t exitCode,
             bool isContainerRoot);
 
 
@@ -31,8 +31,8 @@ namespace Hosting2
         __declspec(property(get=get_AppServiceId)) std::vector<std::wstring> const & ApplicationServiceIds;
         std::vector<std::wstring> const & get_AppServiceId() const { return appServiceIds_; }
 
-        __declspec(property(get=get_ExitCode)) uint32 ExitCode;
-        uint32 get_ExitCode() const { return exitCode_; }
+        __declspec(property(get=get_ExitCode)) std::uint32_t ExitCode;
+        std::uint32_t get_ExitCode() const { return exitCode_; }
 
         __declspec(property(get = get_IsContainerRoot)) bool IsContainerRoot;
         bool get_IsContainerRoot() const { return isContainerRoot_; }
@@ -45,7 +45,7 @@ namespace Hosting2
         Common::ActivityDescription activityDescription_;
         std::wstring parentId_;
         std::vector<std::wstring> appServiceIds_;
-        uint32 exitCode_;
+        std::uint32_t exitCode_;
         bool isContainerRoot_;
     };
 }

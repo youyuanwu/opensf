@@ -5,7 +5,6 @@
 
 #include <memory>
 #include "Common/FormatHandler.h"
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.error;
@@ -188,7 +187,7 @@ namespace Naming
         operations_.push_back(move(operation));
     }
 
-    void NamePropertyOperationBatch::AddCheckSequenceOperation(wstring const & name, int64 sequenceNumber)
+    void NamePropertyOperationBatch::AddCheckSequenceOperation(wstring const & name, std::int64_t sequenceNumber)
     {
         auto operation = NamePropertyOperation(NamePropertyOperationType::CheckSequence, name);
         operation.set_Int64Param(sequenceNumber);
@@ -252,7 +251,7 @@ namespace Naming
         return true;
     }
 
-    void NamePropertyOperationBatch::WriteToEtw(uint16 contextSequenceId) const
+    void NamePropertyOperationBatch::WriteToEtw(std::uint16_t contextSequenceId) const
     {
         ServiceModel::ServiceModelEventSource::Trace->NamePropertyBatch(
             contextSequenceId,

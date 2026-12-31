@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include <cstdint>
+
 namespace Api
 {
     class IPropertyBatchResult
@@ -12,12 +14,12 @@ namespace Api
     public:
         virtual ~IPropertyBatchResult() {};
 
-        virtual Common::Win32ULong GetFailedOperationIndexInRequest() = 0;
+        virtual std::uint32_t GetFailedOperationIndexInRequest() = 0;
 
         virtual Common::ErrorCode GetError() = 0;
 
         virtual Common::ErrorCode GetProperty(
-            /* [in] */ Common::Win32ULong operationIndexInRequest,
+            /* [in] */ std::uint32_t operationIndexInRequest,
             /* [out] */ Naming::NamePropertyResult &) = 0;
     };
 }

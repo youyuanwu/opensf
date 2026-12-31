@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     class ServiceTypeUpdateMessageBody : public Serialization::FabricSerializable
@@ -14,7 +16,7 @@ namespace Reliability
         {
         }
 
-        ServiceTypeUpdateMessageBody(std::vector<ServiceModel::ServiceTypeIdentifier> && serviceTypes, uint64 sequenceNumber)
+        ServiceTypeUpdateMessageBody(std::vector<ServiceModel::ServiceTypeIdentifier> && serviceTypes, std::uint64_t sequenceNumber)
             : serviceTypes_(std::move(serviceTypes)), sequenceNumber_(sequenceNumber)
         {
         }
@@ -22,8 +24,8 @@ namespace Reliability
         __declspec (property(get=get_ServiceTypes)) std::vector<ServiceModel::ServiceTypeIdentifier> const& ServiceTypes;
         std::vector<ServiceModel::ServiceTypeIdentifier> const& get_ServiceTypes() const { return serviceTypes_; }
 
-        __declspec (property(get=get_SequenceNumber)) uint64 SequenceNumber;
-        uint64 get_SequenceNumber() const { return sequenceNumber_; }
+        __declspec (property(get=get_SequenceNumber)) std::uint64_t SequenceNumber;
+        std::uint64_t get_SequenceNumber() const { return sequenceNumber_; }
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const&) const
         {
@@ -40,6 +42,6 @@ namespace Reliability
     private:
 
         std::vector<ServiceModel::ServiceTypeIdentifier> serviceTypes_;
-        uint64 sequenceNumber_;
+        std::uint64_t sequenceNumber_;
     };
 }

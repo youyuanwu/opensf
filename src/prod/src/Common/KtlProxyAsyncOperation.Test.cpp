@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/KtlProxyAsyncOperation.h"
+#include <cstdint>
 #include "Common/ErrorCode.h"
 #include "Common/KtlSF.Common.h"
 #include "Common/NtStatusInterop.h"
@@ -123,7 +124,7 @@ namespace Common
     {
         auto & allocator = GetSFDefaultNonPagedKAllocator();
         auto storage = KtlProxyAsyncOperation::operator new(sizeof(KtlProxyAsyncOperation), allocator);
-        auto address = reinterpret_cast<uintptr_t>(storage);
+        auto address = reinterpret_cast<std::uintptr_t>(storage);
         KtlProxyAsyncOperation::operator delete(storage);
         expect(address % alignof(KtlProxyAsyncOperation) == 0u);
     }

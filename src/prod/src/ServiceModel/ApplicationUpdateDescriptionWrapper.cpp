@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.error;
@@ -29,8 +28,8 @@ ApplicationUpdateDescriptionWrapper::ApplicationUpdateDescriptionWrapper()
 ApplicationUpdateDescriptionWrapper::ApplicationUpdateDescriptionWrapper(
     std::wstring const &appName,
     bool removeApplicationCapacity,
-    uint mimimumScaleoutCount,
-    uint maximumNodes,
+    unsigned int mimimumScaleoutCount,
+    unsigned int maximumNodes,
     std::vector<Reliability::ApplicationMetricDescription> const & metrics)
     : applicationName_(appName)
     , flags_(0)
@@ -65,8 +64,8 @@ Common::ErrorCode ApplicationUpdateDescriptionWrapper::FromPublicApi(/* [in] */ 
 
     if (appDesc.Metrics != nullptr)
     {
-            uint scaleoutMetricCount = appDesc.Metrics->Count;
-            for (uint i = 0; i < scaleoutMetricCount; i++)
+            unsigned int scaleoutMetricCount = appDesc.Metrics->Count;
+            for (unsigned int i = 0; i < scaleoutMetricCount; i++)
             {
                 Reliability::ApplicationMetricDescription metric;
                 ErrorCode error = metric.FromPublicApi(appDesc.Metrics->Capacities[i]);

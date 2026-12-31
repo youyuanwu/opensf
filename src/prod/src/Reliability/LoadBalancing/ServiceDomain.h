@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "Service.h"
 #include "FailoverUnit.h"
 #include "ServiceDomainMetric.h"
@@ -127,18 +128,18 @@ namespace Reliability
             __declspec (property(get=get_PartitionsInUpgrade)) std::set<Common::Guid> const& PartitionsInUpgrade;
             std::set<Common::Guid> const& get_PartitionsInUpgrade() const { return partitionsWithInUpgradeReplicas_; }
 
-            __declspec (property(get = get_LastApplicationTraced, put = put_LastApplicationTraced)) uint64 LastApplicationTraced;
-            uint64 get_LastApplicationTraced() const { return lastTracedApplication_; }
-            void put_LastApplicationTraced(uint64 lastTracedApplication) { lastTracedApplication_ = lastTracedApplication; }
+            __declspec (property(get = get_LastApplicationTraced, put = put_LastApplicationTraced)) std::uint64_t LastApplicationTraced;
+            std::uint64_t get_LastApplicationTraced() const { return lastTracedApplication_; }
+            void put_LastApplicationTraced(std::uint64_t lastTracedApplication) { lastTracedApplication_ = lastTracedApplication; }
 
-            __declspec (property(get = get_PartitionsInAppUpgradeCount)) uint64 PartitionsInAppUpgradeCount;
-            uint64 get_PartitionsInAppUpgradeCount() const { return partitionsInAppUpgrade_; }
+            __declspec (property(get = get_PartitionsInAppUpgradeCount)) std::uint64_t PartitionsInAppUpgradeCount;
+            std::uint64_t get_PartitionsInAppUpgradeCount() const { return partitionsInAppUpgrade_; }
 
             __declspec (property(get = get_AutoScalerComponent)) AutoScaler & AutoScalerComponent;
             AutoScaler & get_AutoScalerComponent() { return autoScaler_; }
 
-            __declspec (property(get = get_InBuildCountPerNode)) Uint64UnorderedMap<uint64_t> const& InBuildCountPerNode;
-            Uint64UnorderedMap<uint64_t> const& get_InBuildCountPerNode() const { return inBuildCountPerNode_; }
+            __declspec (property(get = get_InBuildCountPerNode)) Uint64UnorderedMap<std::uint64_t> const& InBuildCountPerNode;
+            Uint64UnorderedMap<std::uint64_t> const& get_InBuildCountPerNode() const { return inBuildCountPerNode_; }
 
             size_t BalancingMovementCount() const;
             size_t PlacementMovementCount() const;
@@ -152,9 +153,9 @@ namespace Reliability
             bool RemoveMetric(std::wstring, bool decrementAppCount = false);
             bool CheckMetrics();
             void AddService(ServiceDescription && serviceDescription);
-            void DeleteService(uint64 serviceId,
+            void DeleteService(std::uint64_t serviceId,
                 std::wstring const& serviceName,
-                uint64 & applicationId,
+                std::uint64_t & applicationId,
                 std::vector<std::wstring> & deletedMetrics,
                 bool & depended,
                 std::wstring & affinitizedService,
@@ -180,9 +181,9 @@ namespace Reliability
             //int CompareNodeForDrop(Common::Guid fuId, Federation::NodeId node1, Federation::NodeId node2) const;
 
             // event methods
-            void OnNodeUp(uint64 node, Common::StopwatchTime timeStamp);
-            void OnNodeDown(uint64 node, Common::StopwatchTime timeStamp);
-            void OnNodeChanged(uint64 node, Common::StopwatchTime timeStamp);
+            void OnNodeUp(std::uint64_t node, Common::StopwatchTime timeStamp);
+            void OnNodeDown(std::uint64_t node, Common::StopwatchTime timeStamp);
+            void OnNodeChanged(std::uint64_t node, Common::StopwatchTime timeStamp);
             void OnDomainInterrupted(Common::StopwatchTime timeStamp);
 
             void OnServiceTypeChanged(std::wstring const& serviceTypeName);
@@ -207,24 +208,24 @@ namespace Reliability
             PlacementUPtr GetPlacement(PartitionClosureUPtr const& partitionClosure, BalanceCheckerUPtr && balanceChecker, std::set<Common::Guid> && throttledPartitions) const;
 
             void UpdateContraintCheckClosure(std::set<Common::Guid> && partitions);
-            int64 GetTotalRemainingResource(std::wstring const& metricName, double nodeBufferPercentage) const;
+            std::int64_t GetTotalRemainingResource(std::wstring const& metricName, double nodeBufferPercentage) const;
 
             // Total Reserved Load Used when load used by applications is L, and reservation is R:
             // If L < R  ==> TotalReservedLoadUsed == L
             // If L >= R ==> TotalReservedLoadUsed == R
             // UpdateTotalReservedLoadUsed guarantees that these two rules will always be enforced
-            int64 GetTotalReservedLoadUsed(std::wstring const& metricName) const;
-            void UpdateTotalReservedLoadUsed(std::wstring const& metricName, int64 loadChange);
+            std::int64_t GetTotalReservedLoadUsed(std::wstring const& metricName) const;
+            void UpdateTotalReservedLoadUsed(std::wstring const& metricName, std::int64_t loadChange);
 
             // The amount of time until next action is required for this service domain
             Common::TimeSpan GetNextActionInterval(Common::StopwatchTime now) { return scheduler_.GetNextRefreshInterval(now); }
 
             void UpdateDomainId(DomainId const& Id) { domainId_ = Id; }
-            void CheckAndUpdateAppPartitions(uint64 applicationId);
-            void AddAppPartitionsToPartialClosure(uint64 applicationId);
+            void CheckAndUpdateAppPartitions(std::uint64_t applicationId);
+            void AddAppPartitionsToPartialClosure(std::uint64_t applicationId);
 
-            bool ApplicationHasLoad(uint64 applicationId) const { return applicationLoadTable_.find(applicationId) != applicationLoadTable_.end(); }
-            ApplicationLoad const& GetApplicationLoad(uint64 applicationId) const;
+            bool ApplicationHasLoad(std::uint64_t applicationId) const { return applicationLoadTable_.find(applicationId) != applicationLoadTable_.end(); }
+            ApplicationLoad const& GetApplicationLoad(std::uint64_t applicationId) const;
             // Adds or removes reserved load used to Service Domain tables. Please look at comments in the implementation before using.
             void UpdateApplicationReservedLoad(ApplicationDescription const& applicationDescription, bool isAdd);            
 
@@ -232,8 +233,8 @@ namespace Reliability
             // add and remove all failoverUnits
             void UpdateApplicationFailoverUnitsReservation(ApplicationDescription const& applicationDescription, bool isAdd);
 
-            Service const& GetService(uint64 serviceId) const;
-            Service & GetService(uint64 serviceId);
+            Service const& GetService(std::uint64_t serviceId) const;
+            Service & GetService(std::uint64_t serviceId);
 
             // Add loads to nodes for this replica set
             void AddNodeLoad(Service const& service, FailoverUnit const& failoverUnit, std::vector<ReplicaDescription> const& replica, bool isLoadOrMoveCostChange = false);
@@ -241,30 +242,30 @@ namespace Reliability
             void DeleteNodeLoad(Service const& service, FailoverUnit const& failoverUnit, std::vector<ReplicaDescription> const& replica);
 
             // get all applications reservations on this node
-            int64 GetReservationNodeLoad(std::wstring const& metricName, Federation::NodeId nodeId);
+            std::int64_t GetReservationNodeLoad(std::wstring const& metricName, Federation::NodeId nodeId);
 
             size_t GetApplicationLoadTableSize() const { return applicationLoadTable_.size(); }
 
             // Remove application entry from the application partitions table
-            void RemoveApplicationFromApplicationPartitions(uint64 applicationId);
+            void RemoveApplicationFromApplicationPartitions(std::uint64_t applicationId);
 
             // Used to update reserved load when new application is added to this domain.
             void UpdateReservationForNewApplication(ApplicationDescription const& appDescription);
 
-            bool IsSafeToUpgradeSP(uint64 servicePackageId, ServicePackageDescription const & servicePackage);
+            bool IsSafeToUpgradeSP(std::uint64_t servicePackageId, ServicePackageDescription const & servicePackage);
 
             // This will update the load only for services that have SHARED service package activation mode
-            void UpdateServicePackageLoad(uint64 serviceId, bool isAdd);
+            void UpdateServicePackageLoad(std::uint64_t serviceId, bool isAdd);
 
-            uint GetServicePackageRgReservation(uint64 servicePackageId, std::wstring const & metricName) const;
+            unsigned int GetServicePackageRgReservation(std::uint64_t servicePackageId, std::wstring const & metricName) const;
 
-            void UpdateApplicationNodeCounts(uint64 applicationId, std::vector<ReplicaDescription> const& replicas, bool isAdd);
+            void UpdateApplicationNodeCounts(std::uint64_t applicationId, std::vector<ReplicaDescription> const& replicas, bool isAdd);
             void UpdateServicePackagePlacement(Service const & service, std::vector<ReplicaDescription> const& replicas, bool isAdd);
 
-            void RemoveServicePackageInfo(uint64 servicePackageId);
+            void RemoveServicePackageInfo(std::uint64_t servicePackageId);
 
             void Test_GetServicePackageReplicaCountForGivenNode(
-                uint64 servicePackageId,
+                std::uint64_t servicePackageId,
                 int& exclusiveRegularReplicaCount,
                 int& sharedRegularReplicaCount,
                 int& sharedDisappearReplicaCount,
@@ -286,20 +287,20 @@ namespace Reliability
 
             bool IsServiceAffectingBalancing(Service const& service) const { return !service.ServiceDesc.OnEveryNode; }
 
-            void UpdateServiceDomainMetricBlockList(Service const& service, uint64 nodeIndex, int delta);
+            void UpdateServiceDomainMetricBlockList(Service const& service, std::uint64_t nodeIndex, int delta);
 
             void UpdateConstraintCheckClosure() const;
             void ComputeTransitiveClosure(
                 std::set<Common::Guid> const& initialPartitions,
                 bool walkParentToChild,
-                std::set<uint64> & relatedServices,
+                std::set<std::uint64_t> & relatedServices,
                 std::set<Common::Guid> & relatedPartitions,
-                std::set<uint64> & relatedApplications) const;
+                std::set<std::uint64_t> & relatedApplications) const;
             void ComputeApplicationClosure(
                 std::set<Common::Guid> & relatedPartitions,
-                std::set<uint64> & relatedServices,
-                std::set<uint64> & relatedApplications) const;
-            std::set<uint64> GetApplicationsInSingletonReplicaUpgrade(std::set<uint64> & relatedApplications) const;
+                std::set<std::uint64_t> & relatedServices,
+                std::set<std::uint64_t> & relatedApplications) const;
+            std::set<std::uint64_t> GetApplicationsInSingletonReplicaUpgrade(std::set<std::uint64_t> & relatedApplications) const;
 
             void UpdateServiceBlockList(Service & service);
             void AddToPartitionStatistics(FailoverUnit const& failoverUnit);
@@ -309,12 +310,12 @@ namespace Reliability
             void AddToUpgradeStatistics(FailoverUnitDescription const & newDescription);
             void RemoveFromUpgradeStatistics(FailoverUnit const& failoverUnit);
 
-            bool ApplicationHasScaleoutOrCapacity(uint64 applicationId) const;
-            void UpdateApplicationPartitions(uint64 applicationId, Common::Guid partitionId);
-            void RemoveApplicationPartitions(uint64 applicationId, Common::Guid partitionId);
+            bool ApplicationHasScaleoutOrCapacity(std::uint64_t applicationId) const;
+            void UpdateApplicationPartitions(std::uint64_t applicationId, Common::Guid partitionId);
+            void RemoveApplicationPartitions(std::uint64_t applicationId, Common::Guid partitionId);
 
-            ApplicationLoad & GetApplicationLoad(uint64 applicationId);
-            void ApplicationUpdateLoad(uint64 applicationId, std::wstring const& metricName, int64 load, bool isAdd);
+            ApplicationLoad & GetApplicationLoad(std::uint64_t applicationId);
+            void ApplicationUpdateLoad(std::uint64_t applicationId, std::wstring const& metricName, std::int64_t load, bool isAdd);
 
             Service const& GetService(std::wstring const& name) const;
             Service & GetService(std::wstring const& name);
@@ -325,15 +326,15 @@ namespace Reliability
             void VerifyNodeLoads(bool includeDisappearingLoad) const;
 
             //first element is regular replicas, second is should disappear - only for shared services
-            std::pair<int, int> GetSharedServicePackageNodeCount(uint64 servicePackageId, Federation::NodeId nodeId) const;
+            std::pair<int, int> GetSharedServicePackageNodeCount(std::uint64_t servicePackageId, Federation::NodeId nodeId) const;
 
             // Application reservation check
             bool CheckReservationViolation(Node const& node, FailoverUnit const& currentFUnit, std::wstring const& metricName,
-                int64 loadChange, int64 currentNodeLoad, uint currentNodeCapacity) const;
+                std::int64_t loadChange, std::int64_t currentNodeLoad, unsigned int currentNodeCapacity) const;
 
             ReservationLoad & GetReservationLoad(std::wstring const& metricName);
 
-            void UpdateReservationsServicesNoMetric(uint64 appId,
+            void UpdateReservationsServicesNoMetric(std::uint64_t appId,
                 std::set<std::wstring>& checkedMetrics,
                 std::vector<ReplicaDescription> const& replicas,
                 bool isAdd,
@@ -357,24 +358,24 @@ namespace Reliability
             PLBScheduler scheduler_;
 
             // changed nodes since last refresh
-            std::set<uint64> changedNodes_;
+            std::set<std::uint64_t> changedNodes_;
 
             // changed service types since last refresh
             std::set<std::wstring> changedServiceTypes_;
 
             // changed services since last refresh
-            std::set<uint64> changedServices_;
+            std::set<std::uint64_t> changedServices_;
 
             Common::StopwatchTime lastNodeLoadsTrace_;
             Common::StopwatchTime lastApplicationLoadsTrace_;
-            uint64 lastTracedApplication_;
-            uint applicationTraceIterationNumber_;
+            std::uint64_t lastTracedApplication_;
+            unsigned int applicationTraceIterationNumber_;
 
 
-            int64 inTransitionPartitionCount_;
-            int64 movableReplicaCount_;
-            int64 existingReplicaCount_;
-            int64 newReplicaCount_;
+            std::int64_t inTransitionPartitionCount_;
+            std::int64_t movableReplicaCount_;
+            std::int64_t existingReplicaCount_;
+            std::int64_t newReplicaCount_;
 
             // all failover units with to be created replicas
             std::set<Common::Guid> partitionsWithNewReplicas_;
@@ -398,9 +399,9 @@ namespace Reliability
             std::map<Federation::NodeId, std::map<Common::Guid, bool>> partitionsPerNode_;
 
             // Number of InBuild replicas per node
-            Uint64UnorderedMap<uint64_t> inBuildCountPerNode_;
+            Uint64UnorderedMap<std::uint64_t> inBuildCountPerNode_;
 
-            std::map<Federation::NodeId, std::map<uint64, ServicePackageNode>> servicePackageReplicaCountPerNode_;
+            std::map<Federation::NodeId, std::map<std::uint64_t, ServicePackageNode>> servicePackageReplicaCountPerNode_;
 
             std::map<std::wstring, std::set<std::wstring>> childServices_;
 
@@ -414,7 +415,7 @@ namespace Reliability
             std::map<std::wstring, ReservationLoad> reservationLoadTable_;
 
             //this represent the count of partitions whose apps are in upgrade
-            uint64 partitionsInAppUpgrade_;
+            std::uint64_t partitionsInAppUpgrade_;
 
 			//Does autoscaling
 			AutoScaler autoScaler_;

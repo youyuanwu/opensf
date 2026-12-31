@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 using namespace Reliability::FailoverManagerComponent;
 
 DEFINE_USER_ARRAY_UTILITY(Management::NetworkInventoryManager::NetworkAllocationEntry);
@@ -48,7 +50,7 @@ namespace Management
 
             void PostUpdate(Common::DateTime updatedTime);
 
-            void PostRead(int64 operationLSN)
+            void PostRead(std::int64_t operationLSN)
             {
                 operationLSN = 0;
                 StoreData::PostRead(operationLSN);

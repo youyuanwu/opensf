@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <cstdint>
 
 namespace DNS { namespace Test
 {
@@ -33,19 +34,19 @@ namespace DNS { namespace Test
         ) override;
 
         virtual void TracesDnsServiceStartingOpen(
-            __in ULONG port
+            __in std::uint32_t port
         )override;
 
         virtual void TraceDnsExchangeOpRemoteResolve(
-            __in ULONG port
+            __in std::uint32_t port
         ) override;
 
         virtual void TraceDnsExchangeOpReadQuestion(
-            __in ULONG port
+            __in std::uint32_t port
         ) override;
 
         virtual void TraceDnsExchangeOpFabricResolve(
-            __in ULONG port
+            __in std::uint32_t port
         ) override;
 
     private:

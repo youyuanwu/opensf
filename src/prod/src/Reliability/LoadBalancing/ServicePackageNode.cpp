@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.formatting;
@@ -40,7 +39,7 @@ void ServicePackageNode::WriteTo(TextWriter& writer, FormatOptions const &) cons
     writer.Write("shared regular {0}, shared disappear {1} exclusive total {2}", sharedServiceRegularReplicaCount_, sharedServiceDisappearReplicaCount_, exclusiveServiceTotalReplicaCount_);
 }
 
-void ServicePackageNode::WriteToEtw(uint16 contextSequenceId) const
+void ServicePackageNode::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     WritePLBDump(contextSequenceId, wformatString(*this));
 }

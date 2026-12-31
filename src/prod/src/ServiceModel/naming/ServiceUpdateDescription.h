@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "Common/ByteBufferTypes.h"
 
 namespace Naming
@@ -25,8 +26,8 @@ namespace Naming
         __declspec(property(get = get_ServiceKind)) FABRIC_SERVICE_KIND ServiceKind;
         FABRIC_SERVICE_KIND get_ServiceKind() const { return serviceKind_; }
 
-        __declspec(property(get=get_Flags)) Common::Win32Long UpdateFlags;
-        Common::Win32Long get_Flags() const { return updateFlags_; }
+        __declspec(property(get=get_Flags)) std::int32_t UpdateFlags;
+        std::int32_t get_Flags() const { return updateFlags_; }
 
         __declspec(property(get=get_UpdateTargetReplicaSetSize, put=put_UpdateTargetReplicaSetSize)) bool UpdateTargetReplicaSetSize;
         bool get_UpdateTargetReplicaSetSize() const { return (updateFlags_ & Flags::TargetReplicaSetSize) != 0; }
@@ -145,7 +146,7 @@ namespace Naming
 
         Common::ErrorCode IsValid() const;
 
-        void WriteToEtw(uint16 contextSequenceId) const;
+        void WriteToEtw(std::uint16_t contextSequenceId) const;
         void WriteTo(/* [in] */ Common::TextWriter& writer, Common::FormatOptions const&) const;
 
         FABRIC_FIELDS_15(
@@ -190,20 +191,20 @@ namespace Naming
     private:
         struct Flags
         {
-            static const Common::Win32Long None = 0;
-            static const Common::Win32Long TargetReplicaSetSize = 0x1;
-            static const Common::Win32Long ReplicaRestartWaitDuration = 0x2;
-            static const Common::Win32Long QuorumLossWaitDuration = 0x4;
-            static const Common::Win32Long StandByReplicaKeepDuration = 0x8;
-            static const Common::Win32Long MinReplicaSetSize = 0x10;
-            static const Common::Win32Long PlacementConstraints = 0x20;
-            static const Common::Win32Long PlacementPolicyList = 0x40;
-            static const Common::Win32Long Correlations = 0x80;
-            static const Common::Win32Long Metrics = 0x100;
-            static const Common::Win32Long DefaultMoveCost = 0x200;
-            static const Common::Win32Long ScalingPolicy = 0x400;
+            static const std::int32_t None = 0;
+            static const std::int32_t TargetReplicaSetSize = 0x1;
+            static const std::int32_t ReplicaRestartWaitDuration = 0x2;
+            static const std::int32_t QuorumLossWaitDuration = 0x4;
+            static const std::int32_t StandByReplicaKeepDuration = 0x8;
+            static const std::int32_t MinReplicaSetSize = 0x10;
+            static const std::int32_t PlacementConstraints = 0x20;
+            static const std::int32_t PlacementPolicyList = 0x40;
+            static const std::int32_t Correlations = 0x80;
+            static const std::int32_t Metrics = 0x100;
+            static const std::int32_t DefaultMoveCost = 0x200;
+            static const std::int32_t ScalingPolicy = 0x400;
 
-            static const Common::Win32Long ValidServiceUpdateFlags = TargetReplicaSetSize |
+            static const std::int32_t ValidServiceUpdateFlags = TargetReplicaSetSize |
                                                         MinReplicaSetSize |
                                                         ReplicaRestartWaitDuration |
                                                         QuorumLossWaitDuration |
@@ -225,7 +226,7 @@ namespace Naming
 
         FABRIC_SERVICE_KIND serviceKind_;
 
-        Common::Win32Long updateFlags_;
+        std::int32_t updateFlags_;
         int targetReplicaSetSize_;
         int minReplicaSetSize_;
         Common::TimeSpan replicaRestartWaitDuration_;

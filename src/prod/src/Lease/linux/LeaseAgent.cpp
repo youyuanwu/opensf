@@ -124,10 +124,10 @@ Parameters Description:
 NTSTATUS LeaseAgentConstructor(
     /* [in] */ PTRANSPORT_LISTEN_ENDPOINT SocketAddress,
     /* [in] */ PLEASE_CONFIG_DURATIONS LeaseDurations,
-    /* [in] */ LONG LeaseSuspendDuration,
-    /* [in] */ LONG ArbitrationDuration,
-    /* [in] */ LONG NumOfRetry,
-    /* [in] */ LONG StartOfRetry,
+    /* [in] */ std::int32_t LeaseSuspendDuration,
+    /* [in] */ std::int32_t ArbitrationDuration,
+    /* [in] */ std::int32_t NumOfRetry,
+    /* [in] */ std::int32_t StartOfRetry,
     Transport::SecuritySettings const* securitySettings,
     /* [out] */ PLEASE_AGENT_CONTEXT * result
     )
@@ -151,7 +151,7 @@ Return Value:
 {
     NTSTATUS Status = STATUS_UNSUCCESSFUL;
     PDRIVER_CONTEXT DriverContext = LeaseLayerDriverGetContext();
-    ULONG certStoreNameLength = 0;
+    std::uint32_t certStoreNameLength = 0;
 
     auto LeaseAgentContext = new LEASE_AGENT_CONTEXT();
     LeaseAgentContext->State = OPEN; 
@@ -245,7 +245,7 @@ Error:
     return Status;
 }
 
-void LeaseAgentMessageCallback(PLEASE_TRANSPORT Listner, PTRANSPORT_SENDTARGET const & Target, PVOID Buffer, ULONG BufferSize, PVOID State)
+void LeaseAgentMessageCallback(PLEASE_TRANSPORT Listner, PTRANSPORT_SENDTARGET const & Target, PVOID Buffer, std::uint32_t BufferSize, PVOID State)
 {
     NTSTATUS Status;
 
@@ -270,7 +270,7 @@ BOOLEAN IsBlockTransport(/*from*/PTRANSPORT_LISTEN_ENDPOINT targetEndpoint, /*to
     PTRANSPORT_BLOCKING_TEST_DESCRIPTOR descriptor = NULL;
     PDRIVER_CONTEXT DriverContext = LeaseLayerDriverGetContext();
 
-    BOOLEAN toBlock = false;
+    bool toBlock = false;
 
     KeAcquireSpinLockAtDpcLevel(&DriverContext->TransportBehaviorTableAccessSpinLock);
 
@@ -278,15 +278,15 @@ BOOLEAN IsBlockTransport(/*from*/PTRANSPORT_LISTEN_ENDPOINT targetEndpoint, /*to
     {
         descriptor = *iter;
         
-        BOOLEAN fromAddressMatch = descriptor->FromAny ||
+        bool fromAddressMatch = descriptor->FromAny ||
             (std::wstring(descriptor->LocalSocketAddress.Address) == std::wstring(targetEndpoint->Address) && descriptor->LocalSocketAddress.Port == targetEndpoint->Port);
 
-        BOOLEAN toAddressMatch = descriptor->ToAny ||
+        bool toAddressMatch = descriptor->ToAny ||
             (std::wstring(descriptor->RemoteSocketAddress.Address) == listenerHostname && descriptor->RemoteSocketAddress.Port == listenerPort);
         
-        BOOLEAN addressMatch = fromAddressMatch && toAddressMatch;
+        bool addressMatch = fromAddressMatch && toAddressMatch;
 
-        BOOLEAN messageTypeMatch = descriptor->BlockingType == LEASE_BLOCKING_ALL || descriptor->BlockingType == blockingType;
+        bool messageTypeMatch = descriptor->BlockingType == LEASE_BLOCKING_ALL || descriptor->BlockingType == blockingType;
 
         if (messageTypeMatch && addressMatch)
         {
@@ -780,7 +780,7 @@ Return Value:
     ExFreePool(RemoteLeaseAgentContext);
 }
 
-LONG 
+std::int32_t
 AddRef(
     /* [in] */ PREMOTE_LEASE_AGENT_CONTEXT RemoteLeaseAgentContext
     )
@@ -802,7 +802,7 @@ Return Value:
 --*/
 
 {
-    LONG RefCount = ++std::atomic_ref(RemoteLeaseAgentContext->RefCount);
+    std::int32_t RefCount = ++std::atomic_ref(RemoteLeaseAgentContext->RefCount);
     LAssert(!IsRemoteLeaseAgentFailed(RemoteLeaseAgentContext));
 
     RemoteLeaseAgentContext->ZeroRefCountEvent.Reset();
@@ -810,7 +810,7 @@ Return Value:
     return RefCount;
 }
 
-LONG
+std::int32_t
 Release(
     /* [in] */ PREMOTE_LEASE_AGENT_CONTEXT RemoteLeaseAgentContext
     )
@@ -832,7 +832,7 @@ Return Value:
 --*/
 
 {
-    LONG RefCount = --std::atomic_ref(RemoteLeaseAgentContext->RefCount);
+    std::int32_t RefCount = --std::atomic_ref(RemoteLeaseAgentContext->RefCount);
     LAssert(0 <= RefCount);
 
     if (0 == RefCount) {
@@ -940,8 +940,8 @@ Return Value:
     PLEASE_RELATIONSHIP_IDENTIFIER LeaseRelationshipIdentifier = NULL;
     PLEASE_RELATIONSHIP_IDENTIFIER LeaseRelationshipIdentifierMonitor = NULL;
     PLEASING_APPLICATION_CONTEXT LeasingApplicationContext = NULL;
-    BOOLEAN Inserted = true;
-    BOOLEAN Deleted = false;
+    bool Inserted = true;
+    bool Deleted = false;
 
     //
     // Iterate over subject failed pending list.
@@ -1097,7 +1097,7 @@ Return Value:
 
 {
     PLEASE_RELATIONSHIP_IDENTIFIER LeaseRelationshipIdentifierPending = NULL;
-    BOOLEAN Deleted = false;
+    bool Deleted = false;
     LEASE_RELATIONSHIP_IDENTIFIER_SET & HashTable = IsSubjectFailedList ?
         RemoteLeaseAgentContext->SubjectFailedPendingHashTable :
         RemoteLeaseAgentContext->SubjectTerminatePendingHashTable;
@@ -1209,8 +1209,8 @@ Return Value:
 {
     NTSTATUS Status = STATUS_SUCCESS;
     PLEASE_RELATIONSHIP_IDENTIFIER LeaseRelationshipIdentifierMonitor = NULL;
-    BOOLEAN Inserted = true;
-    BOOLEAN Deleted = false;
+    bool Inserted = true;
+    bool Deleted = false;
 
     //
     // Iterate over the subject pending list.
@@ -1400,8 +1400,8 @@ Return Value:
     PLEASING_APPLICATION_CONTEXT LeasingApplicationContext = NULL;
     PLEASE_RELATIONSHIP_IDENTIFIER LeaseRelationshipIdentifierExistent = NULL;
     PLEASE_RELATIONSHIP_IDENTIFIER LeaseRelationshipIdentifierSubject = NULL;
-    BOOLEAN Inserted = true;
-    BOOLEAN Deleted = false;
+    bool Inserted = true;
+    bool Deleted = false;
 
     //
     // Iterate over the monitor failed list.
@@ -1558,7 +1558,7 @@ Return Value:
     PLEASE_RELATIONSHIP_IDENTIFIER LeaseRelationshipIdentifierSubject = NULL;
     PLEASE_RELATIONSHIP_IDENTIFIER LeaseRelationshipIdentifierSubjectPending = NULL;
     PLEASING_APPLICATION_CONTEXT LeasingApplicationContext = NULL;
-    BOOLEAN Deleted = false;
+    bool Deleted = false;
 
     //
     // Iterate over the subject pending accepted list.
@@ -2116,9 +2116,9 @@ const LPWSTR GetBlockMessageType(
 VOID
 SetLeaseRelationshipDuration(
     /* [in] */ PREMOTE_LEASE_AGENT_CONTEXT RemoteLeaseAgentContext,
-    /* [in] */ LONG Duration,
-    /* [in] */ LONG LeaseSuspendDuration,
-    /* [in] */ LONG ArbitrationDuration
+    /* [in] */ std::int32_t Duration,
+    /* [in] */ std::int32_t LeaseSuspendDuration,
+    /* [in] */ std::int32_t ArbitrationDuration
     )
 /*++
 
@@ -2146,9 +2146,9 @@ Arguments:
 VOID
 GrantLargerDurations(
     /* [in] */ PREMOTE_LEASE_AGENT_CONTEXT RemoteLeaseAgentContext,
-    /* [in][out] */ PLONG IncomingLeaseDuration,
-    /* [in][out] */ PLONG IncomingLeaseSuspendDuration,
-    /* [in][out] */ PLONG IncomingArbitrationDuration,
+    /* [in][out] */ std::int32_t* IncomingLeaseDuration,
+    /* [in][out] */ std::int32_t* IncomingLeaseSuspendDuration,
+    /* [in][out] */ std::int32_t* IncomingArbitrationDuration,
     /* [in][out] */ PLARGE_INTEGER IncomingExpiration
     )
 /*++
@@ -2156,9 +2156,9 @@ GrantLargerDurations(
     2. Save the incoming duration to the lease relationship context.
 --*/
 {
-    LONG ConfigLeaseSuspendDuration = RemoteLeaseAgentContext->LeaseAgentContext->LeaseSuspendDuration;
-    LONG ConfigArbitrationDuration = RemoteLeaseAgentContext->LeaseAgentContext->ArbitrationDuration;
-    LONG ConfigLeaseDuration = GetConfigLeaseDuration(RemoteLeaseAgentContext);
+    std::int32_t ConfigLeaseSuspendDuration = RemoteLeaseAgentContext->LeaseAgentContext->LeaseSuspendDuration;
+    std::int32_t ConfigArbitrationDuration = RemoteLeaseAgentContext->LeaseAgentContext->ArbitrationDuration;
+    std::int32_t ConfigLeaseDuration = GetConfigLeaseDuration(RemoteLeaseAgentContext);
 
     LAssert(
         IncomingLeaseDuration != NULL &&
@@ -2216,7 +2216,8 @@ GrantLargerDurations(
         //
         if (IncomingExpiration != NULL)
         {
-            IncomingExpiration->QuadPart += (LONGLONG) (ConfigLeaseDuration - *IncomingLeaseDuration) * MILLISECOND_TO_NANOSECOND_FACTOR;
+            IncomingExpiration->QuadPart +=
+                (std::int64_t{ConfigLeaseDuration} - *IncomingLeaseDuration) * Common::TimeSpan::TicksPerMillisecond;
         }
 
         // A greater duration and expiration would be granted for the incoming request
@@ -2245,10 +2246,10 @@ ProcessLeaseMessage(
     /* [in] */ LARGE_INTEGER MessageIdentifier,
     /* [in] */ LEASE_MESSAGE_TYPE MessageType,
     /* [in] */ LARGE_INTEGER LeaseInstance,
-    /* [in] */ LONG Duration,
+    /* [in] */ std::int32_t Duration,
     /* [in] */ LARGE_INTEGER Expiration,
-    /* [in] */ LONG LeaseSuspendDuration,
-    /* [in] */ LONG ArbitrationDuration,
+    /* [in] */ std::int32_t LeaseSuspendDuration,
+    /* [in] */ std::int32_t ArbitrationDuration,
     /* [in] */ BOOLEAN IsTwoWayTermination,
     /* [in] */ LEASE_RELATIONSHIP_IDENTIFIER_SET & SubjectPendingList,
     /* [in] */ LEASE_RELATIONSHIP_IDENTIFIER_SET & SubjectFailedPendingList,
@@ -2313,7 +2314,7 @@ Return Value:
 
 {
     PVOID ResponseBuffer = NULL;
-    ULONG ResponseBufferSize = 0;
+    std::uint32_t ResponseBufferSize = 0;
 
     LEASE_RELATIONSHIP_IDENTIFIER_SET OutgoingSubjectPendingAcceptedList;
     LEASE_RELATIONSHIP_IDENTIFIER_SET OutgoingSubjectPendingRejectedList;
@@ -2324,7 +2325,7 @@ Return Value:
     LARGE_INTEGER TerminateExpiration;
     LARGE_INTEGER OutgoingMsgId;
     LARGE_INTEGER PreArbitrationMonitorTime;
-    BOOLEAN IsRenewRequest = false;
+    bool IsRenewRequest = false;
 
     PLEASE_RELATIONSHIP_IDENTIFIER LeaseRelationshipIdentifierReverse = NULL;
 
@@ -2969,7 +2970,7 @@ emptySet,
                 //
                 LARGE_INTEGER_ADD_INTEGER(
                     RemoteLeaseAgentContext->LeaseRelationshipContext->MonitorExpireTime,
-                    Duration * MILLISECOND_TO_NANOSECOND_FACTOR
+                    Duration * Common::TimeSpan::TicksPerMillisecond
                     );
 
                 //
@@ -2987,7 +2988,7 @@ emptySet,
                 //
                 LARGE_INTEGER_SUBTRACT_INTEGER_AND_ASSIGN(PreArbitrationMonitorTime, 
                     RemoteLeaseAgentContext->LeaseRelationshipContext->MonitorExpireTime, 
-                    PRE_ARBITRATION_TIME);
+                    PreArbitrationTicks);
 
                 ArmTimer(
                     RemoteLeaseAgentContext,
@@ -3416,9 +3417,9 @@ Return Value:
     PREMOTE_LEASE_AGENT_CONTEXT RemoteLeaseAgentContext = NULL;
     PREMOTE_LEASE_AGENT_CONTEXT RemoteLeaseAgentContextIter = NULL;
     PREMOTE_LEASE_AGENT_CONTEXT RemoteLeaseAgentContextExistent = NULL;
-    BOOLEAN Inserted = false;
-    BOOLEAN Found = false;
-    BOOLEAN IsStaleMessage = false;
+    bool Inserted = false;
+    bool Found = false;
+    bool IsStaleMessage = false;
 
     //
     // Check the lease agent state.
@@ -3896,9 +3897,9 @@ SetRemoteLeaseAgentFailed(RemoteLeaseAgentContextIter);
     return Status;
 }
 
-USHORT GetLeaseAgentVersion(USHORT majorVersion, USHORT minorVersion)
+std::uint16_t GetLeaseAgentVersion(std::uint16_t majorVersion, std::uint16_t minorVersion)
 {
-    USHORT leaseAgentVersion = majorVersion;
+    std::uint16_t leaseAgentVersion = majorVersion;
     leaseAgentVersion <<= 8;
     leaseAgentVersion |= minorVersion;
     return leaseAgentVersion;
@@ -3910,7 +3911,7 @@ ProcessLeaseMessageBuffer(
     /* [in] */ PTRANSPORT_SENDTARGET Target,
     /* [in] */ PLEASE_AGENT_CONTEXT LeaseAgentContext,
     /* [in] */ PVOID Buffer,
-    /* [in] */ ULONG BufferSize
+    /* [in] */ std::uint32_t BufferSize
     )
     
 /*++
@@ -4492,7 +4493,7 @@ NTSTATUS
 ProcessForwardMessage(
     /* [in] */ PLEASE_AGENT_CONTEXT LeaseAgentContext,
     /* [in] */ PVOID Buffer,
-    /* [in] */ ULONG BufferSize
+    /* [in] */ std::uint32_t BufferSize
     )
 /*++
 Routine Description:
@@ -4721,7 +4722,7 @@ SerializeAndSendRelayMessages(
     /* [in] */ PLEASE_MESSAGE_HEADER LeaseMessageHeader,
     /* [in] */ PTRANSPORT_LISTEN_ENDPOINT MsgSourceSocketAddress,
     /* [in] */ PVOID ForwardMsgBuf,
-    /* [in] */ ULONG ForwardMsgSize
+    /* [in] */ std::uint32_t ForwardMsgSize
     )
 
 /*++
@@ -4739,16 +4740,16 @@ Routine Description:
 
 {
     NTSTATUS Status = STATUS_SUCCESS;
-    ULONGLONG LocalListenEndpointAddressSize = 0;
-    ULONG LocalListenEndpointSize = 0;
-    ULONG RelayMsgSize = 0;
+    std::size_t LocalListenEndpointAddressSize = 0;
+    std::uint32_t LocalListenEndpointSize = 0;
+    std::uint32_t RelayMsgSize = 0;
     PVOID RelayMsgBuf = NULL;
     PBYTE RelayMsgStartBuffer = NULL;
     PLEASE_MESSAGE_HEADER RelayMsgHeader = NULL;
 
-    ULONG MsgSourceSocketAddressSize = LeaseMessageHeader->MessageListenEndPointDescriptor.Size;
-    ULONG LeaseSocketAddressSize = LeaseMessageHeader->LeaseListenEndPointDescriptor.Size;
-    BOOLEAN IsRequest = (FORWARD_REQUEST == LeaseMessageHeader->MessageType) ;
+    std::uint32_t MsgSourceSocketAddressSize = LeaseMessageHeader->MessageListenEndPointDescriptor.Size;
+    std::uint32_t LeaseSocketAddressSize = LeaseMessageHeader->LeaseListenEndPointDescriptor.Size;
+    bool IsRequest = (FORWARD_REQUEST == LeaseMessageHeader->MessageType) ;
 
     LAssert(FORWARD_REQUEST == LeaseMessageHeader->MessageType || FORWARD_RESPONSE == LeaseMessageHeader->MessageType);
 
@@ -4784,7 +4785,7 @@ Routine Description:
 
     if (!ForwardMsgBuf || MsgSourceSocketAddressSize > RelayMsgSize)
         return LeaseDataError;
-    ULONG prefixSize = RelayMsgSize - MsgSourceSocketAddressSize;
+    std::uint32_t prefixSize = RelayMsgSize - MsgSourceSocketAddressSize;
     if (LeaseMessageHeader->MessageListenEndPointDescriptor.StartOffset > prefixSize)
         return LeaseDataError;
 

@@ -100,7 +100,7 @@ void IpcClient::OnDisconnect(ErrorCode error)
 
     if ((0 < TransportConfig::GetConfig().IpcClientDisconnectLimit) &&
         !error.IsError(ErrorCodeValue::CannotConnect) &&
-        (TransportConfig::GetConfig().IpcClientDisconnectLimit <= uint(++ disconnectCount_)))
+        (TransportConfig::GetConfig().IpcClientDisconnectLimit <= static_cast<unsigned int>(++ disconnectCount_)))
     {
         WriteError(
             TraceType, traceId_,
@@ -179,7 +179,7 @@ void IpcClient::OnAbort()
    Cleanup();
 }
 
-void IpcClient::SetMaxOutgoingFrameSize(uint32 value)
+void IpcClient::SetMaxOutgoingFrameSize(std::uint32_t value)
 {
     transport_->SetMaxOutgoingFrameSize(value);
 }

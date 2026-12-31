@@ -5,7 +5,6 @@
 
 #include <map>
 #include "Common/ErrorCodeValue.h"
-#include "Common/IntegerTypes.h"
 #include "Common/StringUtility.h"
 #include "Common/TraceEventWriter.h"
 
@@ -246,7 +245,7 @@ void DeployedServicePackageAttributesStoreData::WriteTo(/* [in] */ Common::TextW
         stateFlags_);
 }
 
-void DeployedServicePackageAttributesStoreData::WriteToEtw(uint16 contextSequenceId) const
+void DeployedServicePackageAttributesStoreData::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     HMCommonEvents::Trace->DeployedServicePackageAttributesStoreDataTrace(
         contextSequenceId,

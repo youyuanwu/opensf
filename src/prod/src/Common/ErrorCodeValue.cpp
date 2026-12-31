@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 #include "Common/EnumTraceMacros.h"
 #include "Common/ErrorCodeValue.h"
 
@@ -719,7 +718,7 @@ namespace Common
             case UpdaterServicePathNotFound: w << L"UpdaterServicePathNotFound"; return;
             }
 
-            w.Write("0x{0:x}", static_cast<uint>(e));
+            w.Write("0x{0:x}", static_cast<unsigned int>(e));
         }
 
         BEGIN_ENUM_STRUCTURED_TRACE( ErrorCodeValue )

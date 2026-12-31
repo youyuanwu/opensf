@@ -5,11 +5,11 @@
 
 #pragma once
 
+#include <cstdint>
 #include <functional>
 #include <list>
 #include <memory>
 #include <string>
-#include "Common/IntegerTypes.h"
 #include "Common/macro.h"
 
 namespace Common
@@ -41,7 +41,7 @@ namespace Hosting2
             DENY_COPY(Subnet)
 
         public:
-            Subnet(std::wstring subnetCIDR, uint gateway, uint mask);
+            Subnet(std::wstring subnetCIDR, unsigned int gateway, unsigned int mask);
             virtual ~Subnet();
 
             // Adds an IP address to the subnet.  If there are multiple
@@ -61,34 +61,34 @@ namespace Hosting2
             //  a primary, and one already exists, or if the ip has already
             //  been added to this subnet.
             //
-            bool AddAddress(uint address, bool primary);
+            bool AddAddress(unsigned int address, bool primary);
 
-            __declspec(property(get = get_Primary)) uint Primary;
-            uint get_Primary() const { return this->primaryAddress_; }
+            __declspec(property(get = get_Primary)) unsigned int Primary;
+            unsigned int get_Primary() const { return this->primaryAddress_; }
 
-            __declspec(property(get = get_GatewayIp)) uint GatewayIp;
-            uint get_GatewayIp() const { return this->gatewayAddress_; }
+            __declspec(property(get = get_GatewayIp)) unsigned int GatewayIp;
+            unsigned int get_GatewayIp() const { return this->gatewayAddress_; }
 
             __declspec(property(get = get_SubnetCIDR)) std::wstring SubnetCIDR;
             std::wstring get_SubnetCIDR() const { return this->subnetCIDR_; }
 
-            __declspec(property(get = get_Mask)) uint Mask;
-            uint get_Mask() const { return this->addressMask_; }
+            __declspec(property(get = get_Mask)) unsigned int Mask;
+            unsigned int get_Mask() const { return this->addressMask_; }
 
-            __declspec(property(get = get_SecondaryAddresses)) std::list<uint> SecondaryAddresses;
-            std::list<uint> get_SecondaryAddresses() { return this->secondaryAddresses_; }
+            __declspec(property(get = get_SecondaryAddresses)) std::list<unsigned int> SecondaryAddresses;
+            std::list<unsigned int> get_SecondaryAddresses() { return this->secondaryAddresses_; }
 
         private:
             // Holds the currently reserved ip address, or INVALID_IP if none
             // yet determined.
             //
-            uint primaryAddress_;
+            unsigned int primaryAddress_;
 
             // Holds the ip address of the gateway for this subnet.  This is
             // always at the 'x.x.x.1' address determined by the subnet base
             // address and mask.
             //
-            uint gatewayAddress_;
+            unsigned int gatewayAddress_;
 
             // Holds the subnet information in CIDR format
             std::wstring subnetCIDR_;
@@ -96,12 +96,12 @@ namespace Hosting2
             // Holds the mask for this subnet as a bitmask: e.g. the CIDR
             // notation /24 is converted into 0xFFFFFF00
             //
-            uint addressMask_;
+            unsigned int addressMask_;
 
             // Contains the set of addresses available for assignment to user
             // workloads.
             //
-            std::list<uint> secondaryAddresses_;
+            std::list<unsigned int> secondaryAddresses_;
         };
 
         // This class represents the data associated with an interface.
@@ -111,7 +111,7 @@ namespace Hosting2
             DENY_COPY(IPConfigInterface)
 
         public:
-            IPConfigInterface(bool isPrimary, uint64 macAddress);
+            IPConfigInterface(bool isPrimary, std::uint64_t macAddress);
             virtual ~IPConfigInterface();
 
             // Adds a subnet to the interface.  An attempt to add a subnet that
@@ -131,8 +131,8 @@ namespace Hosting2
             __declspec(property(get = get_Primary)) bool Primary;
             bool get_Primary() const { return this->isPrimary_; }
 
-            __declspec(property(get = get_MacAddress)) uint64 MacAddress;
-            uint64 get_MacAddress() const { return this->macAddress_; };
+            __declspec(property(get = get_MacAddress)) std::uint64_t MacAddress;
+            std::uint64_t get_MacAddress() const { return this->macAddress_; };
 
             __declspec(property(get = get_Subnets)) std::list<Subnet *> &Subnets;
             std::list<Subnet *> &get_Subnets() { return this->subnets_; };
@@ -145,7 +145,7 @@ namespace Hosting2
 
             // Holds the MAC address for this interface, if provided, or zero.
             //
-            uint64 macAddress_;
+            std::uint64_t macAddress_;
 
             // Holds the set of subnets configured for this interface.
             //
@@ -161,7 +161,7 @@ namespace Hosting2
         __declspec(property(get = get_Interfaces)) std::list<IPConfigInterface *> &Interfaces;
         std::list<IPConfigInterface *> &get_Interfaces() { return this->interfaces_; }
 
-        static const uint INVALID_IP = 0xFFFFFFFF;
+        static const unsigned int INVALID_IP = 0xFFFFFFFF;
 
     private:
         // These are the helper classes that decode the XML elements that are
@@ -189,8 +189,8 @@ namespace Hosting2
         //
         void ThrowIf(Common::ErrorCode const & error);
         void ThrowInvalidContent(Common::ComProxyXmlLiteReaderUPtr &proxy, std::wstring const &message);
-        uint GetLine(Common::ComProxyXmlLiteReaderUPtr &proxy);
-        uint GetColumn(Common::ComProxyXmlLiteReaderUPtr &proxy);
+        unsigned int GetLine(Common::ComProxyXmlLiteReaderUPtr &proxy);
+        unsigned int GetColumn(Common::ComProxyXmlLiteReaderUPtr &proxy);
 
         // Holds the set of interfaces defined for this node's configuration.
         //

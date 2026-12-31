@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include <cstdint>
+
 namespace Api
 {
     class IInternalInfrastructureServiceClient
@@ -25,7 +27,7 @@ namespace Api
 
         virtual Common::AsyncOperationSPtr BeginReportStartTaskSuccess(
             std::wstring const &taskId,
-            uint64 instanceId,
+            std::uint64_t instanceId,
             Common::Guid const & targetPartitionId,
             Common::TimeSpan const timeout, 
             Common::AsyncCallback const & callback,
@@ -35,7 +37,7 @@ namespace Api
 
         virtual Common::AsyncOperationSPtr BeginReportFinishTaskSuccess(
             std::wstring const &taskId,
-            uint64 instanceId,
+            std::uint64_t instanceId,
             Common::Guid const & targetPartitionId,
             Common::TimeSpan const timeout, 
             Common::AsyncCallback const & callback,
@@ -45,7 +47,7 @@ namespace Api
 
         virtual Common::AsyncOperationSPtr BeginReportTaskFailure(
             std::wstring const &taskId,
-            uint64 instanceId,
+            std::uint64_t instanceId,
             Common::Guid const & targetPartitionId,
             Common::TimeSpan const timeout, 
             Common::AsyncCallback const & callback,

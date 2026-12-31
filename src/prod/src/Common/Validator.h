@@ -6,7 +6,6 @@
 #pragma once
 
 #include <string>
-#include "Common/IntegerTypes.h"
 #include "Common/TimeSpan.h"
 
 namespace Common
@@ -69,38 +68,38 @@ namespace Common
         int target_;
     };
 
-    class UIntGreaterThan : public Validator<uint>
+    class UIntGreaterThan : public Validator<unsigned int>
     {
     public:
-        UIntGreaterThan(uint target)
+        UIntGreaterThan(unsigned int target)
             : target_(target)
         {
         }
 
-        bool IsValid(uint & arg) const
+        bool IsValid(unsigned int & arg) const
         {
             return (arg > target_);
         }
 
     private:
-        uint target_;
+        unsigned int target_;
     };
 
-    class UIntNoLessThan : public Validator<uint>
+    class UIntNoLessThan : public Validator<unsigned int>
     {
     public:
-        UIntNoLessThan(uint target)
+        UIntNoLessThan(unsigned int target)
             : target_(target)
         {
         }
 
-        bool IsValid(uint & arg) const
+        bool IsValid(unsigned int & arg) const
         {
             return (arg >= target_);
         }
 
     private:
-        uint target_;
+        unsigned int target_;
     };
 
 

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace LoadBalancingComponent
@@ -31,11 +33,11 @@ namespace Reliability
         private:
             void AdjustWindow(Common::StopwatchTime now);
 
-            std::deque<std::pair<size_t, int64> > counts_;
+            std::deque<std::pair<size_t, std::int64_t> > counts_;
 
             size_t totalCount_;
 
-            int64 intervalTicks_;
+            std::int64_t intervalTicks_;
         };
     }
 }

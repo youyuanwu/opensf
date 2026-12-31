@@ -17,10 +17,10 @@ namespace
         K_SHARED_INTERFACE_IMP(IDnsTracer);
     public:
         void Trace(DnsTraceLevel, LPCSTR, KVariant, KVariant, KVariant, KVariant) override {}
-        void TracesDnsServiceStartingOpen(ULONG) override {}
-        void TraceDnsExchangeOpRemoteResolve(ULONG) override {}
-        void TraceDnsExchangeOpReadQuestion(ULONG) override {}
-        void TraceDnsExchangeOpFabricResolve(ULONG) override {}
+        void TracesDnsServiceStartingOpen(std::uint32_t) override {}
+        void TraceDnsExchangeOpRemoteResolve(std::uint32_t) override {}
+        void TraceDnsExchangeOpReadQuestion(std::uint32_t) override {}
+        void TraceDnsExchangeOpFabricResolve(std::uint32_t) override {}
     };
 
     void CheckListener(KAllocator& allocator)
@@ -35,7 +35,7 @@ namespace
         manager->CreateUdpListener(listener, false);
         KAutoResetEvent closed, read, written;
         UdpListenerCallback onClose([&](NTSTATUS) { closed.SetEvent(); });
-        USHORT port = 0;
+        std::uint16_t port = 0;
         expect(listener->StartListener(nullptr, port, onClose) && port != 0) << fatal;
 
         asio::io_context context;
@@ -48,7 +48,7 @@ namespace
         expect(ktl::status::succeeded(KBuffer::Create(32, buffer, allocator))) << fatal;
         std::memcpy(buffer->GetBuffer(), "ping", 4);
         listener->WriteAsync(*buffer, 4, *destination, UdpWriteOpCompletedCallback(
-            [&](NTSTATUS status, ULONG size) {
+            [&](NTSTATUS status, std::uint32_t size) {
                 KInvariant(status == STATUS_SUCCESS && size == 4);
                 written.SetEvent();
             }));
@@ -60,7 +60,7 @@ namespace
         expect(source.port() == port && std::memcmp(packet.data(), "ping", 4) == 0);
         peer.send_to(asio::buffer("pong", 4), source);
         listener->ReadAsync(*buffer, *sender, UdpReadOpCompletedCallback(
-            [&](NTSTATUS status, KBuffer& received, ULONG size) {
+            [&](NTSTATUS status, KBuffer& received, std::uint32_t size) {
                 KInvariant(status == STATUS_SUCCESS && size == 4);
                 KInvariant(std::memcmp(received.GetBuffer(), "pong", 4) == 0);
                 read.SetEvent();
@@ -70,7 +70,7 @@ namespace
                std::memcmp(sender->Address(), destination->Address(), sender->Size()) == 0);
 
         listener->ReadAsync(*buffer, *sender, UdpReadOpCompletedCallback(
-            [&](NTSTATUS status, KBuffer&, ULONG size) {
+            [&](NTSTATUS status, KBuffer&, std::uint32_t size) {
                 KInvariant(status == WSA_OPERATION_ABORTED && size == 0);
                 read.SetEvent();
             }), 10);

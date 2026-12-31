@@ -6,7 +6,6 @@
 #include <map>
 #include <memory>
 #include "Common/FormatHandler.h"
-#include "Common/IntegerTypes.h"
 #include "Common/SizeEstimationMacros.h"
 
 import std;
@@ -108,13 +107,13 @@ namespace Naming
         w << "))";
     }
 
-    void ServiceLocationNotificationRequestData::WriteToEtw(uint16 contextSequenceId) const
+    void ServiceLocationNotificationRequestData::WriteToEtw(std::uint16_t contextSequenceId) const
     {
         ServiceModel::ServiceModelEventSource::Trace->NotifRequestDataTrace(
             contextSequenceId,
             name_.ToString(),
             partitionKey_.ToString(),
-            static_cast<uint64>(previousResolves_.size()),
+            static_cast<std::uint64_t>(previousResolves_.size()),
             Common::wformatString(previousError_),
             previousErrorVersion_);
     }

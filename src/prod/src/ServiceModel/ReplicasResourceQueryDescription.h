@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace ServiceModel
 {
     class ReplicasResourceQueryDescription
@@ -21,7 +23,7 @@ namespace ServiceModel
         ReplicasResourceQueryDescription(
             Common::NamingUri && applicationUri,
             Common::NamingUri && serviceName,
-            int64 replicaId);
+            std::int64_t replicaId);
 
         __declspec(property(get=get_ApplicationUri)) Common::NamingUri const & ApplicationUri;
         Common::NamingUri const & get_ApplicationUri() const { return applicationUri_; }
@@ -29,8 +31,8 @@ namespace ServiceModel
         __declspec(property(get=get_ServiceName)) Common::NamingUri const & ServiceName;
         Common::NamingUri const & get_ServiceName() const { return serviceName_; }
 
-        __declspec(property(get=get_ReplicaId)) int64 ReplicaId;
-        int64 get_ReplicaId() const { return replicaId_; }
+        __declspec(property(get=get_ReplicaId)) std::int64_t ReplicaId;
+        std::int64_t get_ReplicaId() const { return replicaId_; }
 
         __declspec(property(get = get_QueryPagingDescription, put = set_QueryPagingDescription)) QueryPagingDescription const & PagingDescription;
         QueryPagingDescription const & get_QueryPagingDescription() const { return queryPagingDescription_; }
@@ -39,7 +41,7 @@ namespace ServiceModel
     private:
         Common::NamingUri applicationUri_;
         Common::NamingUri serviceName_;
-        int64 replicaId_;
+        std::int64_t replicaId_;
         QueryPagingDescription queryPagingDescription_;
     };
 }

@@ -5,7 +5,6 @@
 
 #include <deque>
 #include "Common/AssertWF.h"
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.formatting;
@@ -79,7 +78,7 @@ size_t IntervalCounter::GetCountsSize() const
 
 void IntervalCounter::AdjustWindow(StopwatchTime now)
 {
-    int64 currentTicks = now.Ticks;
+    std::int64_t currentTicks = now.Ticks;
 
     while (!counts_.empty() && currentTicks - counts_.front().second >= intervalTicks_)
     {

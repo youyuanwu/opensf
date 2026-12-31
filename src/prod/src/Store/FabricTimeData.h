@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Store
 {
     class FabricTimeData : public StoreData
@@ -12,17 +14,17 @@ namespace Store
         DENY_COPY(FabricTimeData);
     public:
         FabricTimeData();
-        FabricTimeData(int64 logicalTimeStamp);
+        FabricTimeData(std::int64_t logicalTimeStamp);
         void Start();
         virtual ~FabricTimeData();        
-        int64 RefreshAndGetCurrentStoreTime();
+        std::int64_t RefreshAndGetCurrentStoreTime();
         virtual std::wstring const & get_Type() const;
         virtual std::wstring ConstructKey() const;
         virtual void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const ;
 
         FABRIC_FIELDS_01(logicalTimeStamp_);
     private:
-        int64 logicalTimeStamp_;
+        std::int64_t logicalTimeStamp_;
         Common::Stopwatch inMemoryStopWatch_;
     };
      

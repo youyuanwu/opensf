@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "Common/TraceEventWriter.h"
 #include "Common/Utility.h"
 
@@ -22,36 +23,36 @@ namespace ServiceGroup
     class ServiceGroupCommonEventSource
     {
     public:
-        DECLARE_SERVICEGROUPCOMMON_STRUCTURED_TRACE(Info_0_OperationContext, uintptr_t);
-        DECLARE_SERVICEGROUPCOMMON_STRUCTURED_TRACE(Info_0_ServiceGroupFactoryBuilder, uintptr_t);
-        DECLARE_SERVICEGROUPCOMMON_STRUCTURED_TRACE(Error_0_ServiceGroupFactoryBuilder, uintptr_t);
-        DECLARE_SERVICEGROUPCOMMON_STRUCTURED_TRACE(Error_1_ServiceGroupFactoryBuilder, uintptr_t, std::wstring);
-        DECLARE_SERVICEGROUPCOMMON_STRUCTURED_TRACE(Error_2_ServiceGroupFactoryBuilder, uintptr_t, std::wstring);
-        DECLARE_SERVICEGROUPCOMMON_STRUCTURED_TRACE(Error_3_ServiceGroupFactoryBuilder, uintptr_t, std::wstring);
-        DECLARE_SERVICEGROUPCOMMON_STRUCTURED_TRACE(Info_1_ServiceGroupFactoryBuilder, uintptr_t, std::wstring);
-        DECLARE_SERVICEGROUPCOMMON_STRUCTURED_TRACE(Info_2_ServiceGroupFactoryBuilder, uintptr_t);
-        DECLARE_SERVICEGROUPCOMMON_STRUCTURED_TRACE(Error_4_ServiceGroupFactoryBuilder, uintptr_t, std::wstring);
-        DECLARE_SERVICEGROUPCOMMON_STRUCTURED_TRACE(Info_3_ServiceGroupFactoryBuilder, uintptr_t, std::wstring);
-        DECLARE_SERVICEGROUPCOMMON_STRUCTURED_TRACE(Info_4_ServiceGroupFactoryBuilder, uintptr_t);
-        DECLARE_SERVICEGROUPCOMMON_STRUCTURED_TRACE(Info_5_ServiceGroupFactoryBuilder, uintptr_t, std::wstring);
-        DECLARE_SERVICEGROUPCOMMON_STRUCTURED_TRACE(Info_6_ServiceGroupFactoryBuilder, uintptr_t, std::wstring);
-        DECLARE_SERVICEGROUPCOMMON_STRUCTURED_TRACE(Error_5_ServiceGroupFactoryBuilder, uintptr_t, std::wstring);
-        DECLARE_SERVICEGROUPCOMMON_STRUCTURED_TRACE(Info_7_ServiceGroupFactoryBuilder, uintptr_t);
-        DECLARE_SERVICEGROUPCOMMON_STRUCTURED_TRACE(Error_6_ServiceGroupFactoryBuilder, uintptr_t);
-        DECLARE_SERVICEGROUPCOMMON_STRUCTURED_TRACE(Error_7_ServiceGroupFactoryBuilder, uintptr_t);
-        DECLARE_SERVICEGROUPCOMMON_STRUCTURED_TRACE(Error_8_ServiceGroupFactoryBuilder, uintptr_t);
-        DECLARE_SERVICEGROUPCOMMON_STRUCTURED_TRACE(Error_9_ServiceGroupFactoryBuilder, uintptr_t);
-        DECLARE_SERVICEGROUPCOMMON_STRUCTURED_TRACE(Info_0_ServiceGroupCommon, std::wstring, uintptr_t);
-        DECLARE_SERVICEGROUPCOMMON_STRUCTURED_TRACE(Error_0_ServiceGroupCommon, std::wstring, uintptr_t);
-        DECLARE_SERVICEGROUPCOMMON_STRUCTURED_TRACE(Warning_0_ServiceGroupCommon, std::wstring, uintptr_t, std::wstring);
-        DECLARE_SERVICEGROUPCOMMON_STRUCTURED_TRACE(Info_1_ServiceGroupCommon, std::wstring, uintptr_t, std::wstring, uint32, Common::Guid);
-        DECLARE_SERVICEGROUPCOMMON_STRUCTURED_TRACE(Error_1_ServiceGroupCommon, std::wstring, uintptr_t);
-        DECLARE_SERVICEGROUPCOMMON_STRUCTURED_TRACE(Info_2_ServiceGroupCommon, std::wstring, uintptr_t, std::wstring, uint32, Common::Guid);
-        DECLARE_SERVICEGROUPCOMMON_STRUCTURED_TRACE(Error_2_ServiceGroupCommon, std::wstring, uintptr_t);
-        DECLARE_SERVICEGROUPCOMMON_STRUCTURED_TRACE(Error_3_ServiceGroupCommon, std::wstring, uintptr_t);
-        DECLARE_SERVICEGROUPCOMMON_STRUCTURED_TRACE(Error_4_ServiceGroupCommon, std::wstring, uintptr_t);
-        DECLARE_SERVICEGROUPCOMMON_STRUCTURED_TRACE(Info_3_ServiceGroupCommon, std::wstring, uintptr_t, std::wstring, uint32);
-        DECLARE_SERVICEGROUPCOMMON_STRUCTURED_TRACE(ReplicaAlreadyClosed, std::wstring, uintptr_t, int64);
+        DECLARE_SERVICEGROUPCOMMON_STRUCTURED_TRACE(Info_0_OperationContext, std::uintptr_t);
+        DECLARE_SERVICEGROUPCOMMON_STRUCTURED_TRACE(Info_0_ServiceGroupFactoryBuilder, std::uintptr_t);
+        DECLARE_SERVICEGROUPCOMMON_STRUCTURED_TRACE(Error_0_ServiceGroupFactoryBuilder, std::uintptr_t);
+        DECLARE_SERVICEGROUPCOMMON_STRUCTURED_TRACE(Error_1_ServiceGroupFactoryBuilder, std::uintptr_t, std::wstring);
+        DECLARE_SERVICEGROUPCOMMON_STRUCTURED_TRACE(Error_2_ServiceGroupFactoryBuilder, std::uintptr_t, std::wstring);
+        DECLARE_SERVICEGROUPCOMMON_STRUCTURED_TRACE(Error_3_ServiceGroupFactoryBuilder, std::uintptr_t, std::wstring);
+        DECLARE_SERVICEGROUPCOMMON_STRUCTURED_TRACE(Info_1_ServiceGroupFactoryBuilder, std::uintptr_t, std::wstring);
+        DECLARE_SERVICEGROUPCOMMON_STRUCTURED_TRACE(Info_2_ServiceGroupFactoryBuilder, std::uintptr_t);
+        DECLARE_SERVICEGROUPCOMMON_STRUCTURED_TRACE(Error_4_ServiceGroupFactoryBuilder, std::uintptr_t, std::wstring);
+        DECLARE_SERVICEGROUPCOMMON_STRUCTURED_TRACE(Info_3_ServiceGroupFactoryBuilder, std::uintptr_t, std::wstring);
+        DECLARE_SERVICEGROUPCOMMON_STRUCTURED_TRACE(Info_4_ServiceGroupFactoryBuilder, std::uintptr_t);
+        DECLARE_SERVICEGROUPCOMMON_STRUCTURED_TRACE(Info_5_ServiceGroupFactoryBuilder, std::uintptr_t, std::wstring);
+        DECLARE_SERVICEGROUPCOMMON_STRUCTURED_TRACE(Info_6_ServiceGroupFactoryBuilder, std::uintptr_t, std::wstring);
+        DECLARE_SERVICEGROUPCOMMON_STRUCTURED_TRACE(Error_5_ServiceGroupFactoryBuilder, std::uintptr_t, std::wstring);
+        DECLARE_SERVICEGROUPCOMMON_STRUCTURED_TRACE(Info_7_ServiceGroupFactoryBuilder, std::uintptr_t);
+        DECLARE_SERVICEGROUPCOMMON_STRUCTURED_TRACE(Error_6_ServiceGroupFactoryBuilder, std::uintptr_t);
+        DECLARE_SERVICEGROUPCOMMON_STRUCTURED_TRACE(Error_7_ServiceGroupFactoryBuilder, std::uintptr_t);
+        DECLARE_SERVICEGROUPCOMMON_STRUCTURED_TRACE(Error_8_ServiceGroupFactoryBuilder, std::uintptr_t);
+        DECLARE_SERVICEGROUPCOMMON_STRUCTURED_TRACE(Error_9_ServiceGroupFactoryBuilder, std::uintptr_t);
+        DECLARE_SERVICEGROUPCOMMON_STRUCTURED_TRACE(Info_0_ServiceGroupCommon, std::wstring, std::uintptr_t);
+        DECLARE_SERVICEGROUPCOMMON_STRUCTURED_TRACE(Error_0_ServiceGroupCommon, std::wstring, std::uintptr_t);
+        DECLARE_SERVICEGROUPCOMMON_STRUCTURED_TRACE(Warning_0_ServiceGroupCommon, std::wstring, std::uintptr_t, std::wstring);
+        DECLARE_SERVICEGROUPCOMMON_STRUCTURED_TRACE(Info_1_ServiceGroupCommon, std::wstring, std::uintptr_t, std::wstring, std::uint32_t, Common::Guid);
+        DECLARE_SERVICEGROUPCOMMON_STRUCTURED_TRACE(Error_1_ServiceGroupCommon, std::wstring, std::uintptr_t);
+        DECLARE_SERVICEGROUPCOMMON_STRUCTURED_TRACE(Info_2_ServiceGroupCommon, std::wstring, std::uintptr_t, std::wstring, std::uint32_t, Common::Guid);
+        DECLARE_SERVICEGROUPCOMMON_STRUCTURED_TRACE(Error_2_ServiceGroupCommon, std::wstring, std::uintptr_t);
+        DECLARE_SERVICEGROUPCOMMON_STRUCTURED_TRACE(Error_3_ServiceGroupCommon, std::wstring, std::uintptr_t);
+        DECLARE_SERVICEGROUPCOMMON_STRUCTURED_TRACE(Error_4_ServiceGroupCommon, std::wstring, std::uintptr_t);
+        DECLARE_SERVICEGROUPCOMMON_STRUCTURED_TRACE(Info_3_ServiceGroupCommon, std::wstring, std::uintptr_t, std::wstring, std::uint32_t);
+        DECLARE_SERVICEGROUPCOMMON_STRUCTURED_TRACE(ReplicaAlreadyClosed, std::wstring, std::uintptr_t, std::int64_t);
         
         ServiceGroupCommonEventSource() :
             SERVICEGROUPCOMMON_STRUCTURED_TRACE(Info_0_OperationContext, 4, Info, "this={0} - Cancel not supported", "object"),

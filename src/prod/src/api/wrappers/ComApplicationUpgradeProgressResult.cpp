@@ -122,7 +122,7 @@ FABRIC_APPLICATION_UPGRADE_PROGRESS * STDMETHODCALLTYPE ComApplicationUpgradePro
     return progressPtr.GetRawPointer();
 }
 
-uint64 ComApplicationUpgradeProgressResult::GetUpgradeInstance()
+std::uint64_t ComApplicationUpgradeProgressResult::GetUpgradeInstance()
 {
     return impl_->GetUpgradeInstance();
 }

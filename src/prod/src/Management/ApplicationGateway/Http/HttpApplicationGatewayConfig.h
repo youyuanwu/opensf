@@ -22,7 +22,7 @@ namespace HttpApplicationGateway
         // Number of reads to post to the http server queue. This controls the number
         // of concurrent requests that can be satisfied by the HttpGateway.
         //
-        PUBLIC_CONFIG_ENTRY(uint, L"ApplicationGateway/Http", NumberOfParallelOperations, 5000, Common::ConfigEntryUpgradePolicy::Static);
+        PUBLIC_CONFIG_ENTRY(unsigned int, L"ApplicationGateway/Http", NumberOfParallelOperations, 5000, Common::ConfigEntryUpgradePolicy::Static);
         //
         // Gives the default request timeout for the http requests being processed in the http app gateway. 
         //
@@ -38,7 +38,7 @@ namespace HttpApplicationGateway
         //
         // Gives the size of for the chunk in bytes used to read the body.
         //
-        PUBLIC_CONFIG_ENTRY(uint, L"ApplicationGateway/Http", BodyChunkSize, 16384, Common::ConfigEntryUpgradePolicy::Dynamic);
+        PUBLIC_CONFIG_ENTRY(unsigned int, L"ApplicationGateway/Http", BodyChunkSize, 16384, Common::ConfigEntryUpgradePolicy::Dynamic);
         //
         // Semi colon/ comma separated list of response headers that will be removed from the service response, before forwarding it to the client.
         // If this is set to empty string, pass all the headers returned by the service as-is. i.e do not overwrite the Date and Server headers.
@@ -55,34 +55,34 @@ namespace HttpApplicationGateway
         // The number of blocks to initially allocate in the lookaside list. This is the minimum number of allocations the lookaside allocator will keep in its list.
         // This should be atleast equal to the number of parallel operations, assuming each block can cover all the allocs needed for a single operation.
         //
-        INTERNAL_CONFIG_ENTRY(uint, L"ApplicationGateway/Http", InitialNumberOfLookasideAllocations, 20000, Common::ConfigEntryUpgradePolicy::Static);
+        INTERNAL_CONFIG_ENTRY(unsigned int, L"ApplicationGateway/Http", InitialNumberOfLookasideAllocations, 20000, Common::ConfigEntryUpgradePolicy::Static);
         // This controls the max number of blocks to keep around over the initial number that is allocated. When there is a sudden spike in the amount
         // of memory needed per request, we might allocate more blocks. But we do not want to keep them around once the spike subsides.
         // This config controls the max number of blocks to keep around over the initial number of allocs. This is given as a % of the initial number of allocations.
         //
-        INTERNAL_CONFIG_ENTRY(uint, L"ApplicationGateway/Http", PercentofExtraAllocsToMaintain, 10, Common::ConfigEntryUpgradePolicy::Static);
+        INTERNAL_CONFIG_ENTRY(unsigned int, L"ApplicationGateway/Http", PercentofExtraAllocsToMaintain, 10, Common::ConfigEntryUpgradePolicy::Static);
         // This controls the allocation block size in KB. For better perf, this should be tuned based on tests or looking at the perf counters so that all allocations for
         // a single request fit in this block size.
         //
-        INTERNAL_CONFIG_ENTRY(uint, L"ApplicationGateway/Http", LookasideAllocationBlockSizeInKb, 140, Common::ConfigEntryUpgradePolicy::Static);
+        INTERNAL_CONFIG_ENTRY(unsigned int, L"ApplicationGateway/Http", LookasideAllocationBlockSizeInKb, 140, Common::ConfigEntryUpgradePolicy::Static);
 
         /* -------------- Websocket related configs -------------- */
 
         // The max timeout value for the service to complete a websocket handshake initiated by the gateway. 20 Seconds
         //
-        INTERNAL_CONFIG_ENTRY(uint, L"ApplicationGateway/Http", WebSocketOpenHandshakeTimeout, 20000, Common::ConfigEntryUpgradePolicy::Dynamic);
+        INTERNAL_CONFIG_ENTRY(unsigned int, L"ApplicationGateway/Http", WebSocketOpenHandshakeTimeout, 20000, Common::ConfigEntryUpgradePolicy::Dynamic);
         //
         // Gives the buffer size used for receive buffer
         //
-        INTERNAL_CONFIG_ENTRY(uint, L"ApplicationGateway/Http", WebSocketReceiveBufferSize, 4096, Common::ConfigEntryUpgradePolicy::Dynamic);
+        INTERNAL_CONFIG_ENTRY(unsigned int, L"ApplicationGateway/Http", WebSocketReceiveBufferSize, 4096, Common::ConfigEntryUpgradePolicy::Dynamic);
         //
         // Gives the buffer size used for send buffer.
         //
-        INTERNAL_CONFIG_ENTRY(uint, L"ApplicationGateway/Http", WebSocketSendBufferSize, 4096, Common::ConfigEntryUpgradePolicy::Dynamic);
+        INTERNAL_CONFIG_ENTRY(unsigned int, L"ApplicationGateway/Http", WebSocketSendBufferSize, 4096, Common::ConfigEntryUpgradePolicy::Dynamic);
         //
         // The timeout value for the service to complete a websocket handshake initiated by the gateway. 10 Seconds
         //
-        INTERNAL_CONFIG_ENTRY(uint, L"ApplicationGateway/Http", WebSocketCloseHandshakeTimeout, 10000, Common::ConfigEntryUpgradePolicy::Dynamic);
+        INTERNAL_CONFIG_ENTRY(unsigned int, L"ApplicationGateway/Http", WebSocketCloseHandshakeTimeout, 10000, Common::ConfigEntryUpgradePolicy::Dynamic);
 
         /* -------------- Security -------------- */
 
@@ -130,7 +130,7 @@ namespace HttpApplicationGateway
         // Full list of supported values is documented by dwFlags of CertGetCertificateChain:
         // http://msdn.microsoft.com/en-us/library/windows/desktop/aa376078(v=vs.85).aspx
         //
-        PUBLIC_CONFIG_ENTRY(uint, L"ApplicationGateway/Http", CrlCheckingFlag, 0x40000000, Common::ConfigEntryUpgradePolicy::Dynamic);
+        PUBLIC_CONFIG_ENTRY(unsigned int, L"ApplicationGateway/Http", CrlCheckingFlag, 0x40000000, Common::ConfigEntryUpgradePolicy::Dynamic);
         // Whether to ignore CRL offline error for application/service certificate verification. 
         PUBLIC_CONFIG_ENTRY(bool, L"ApplicationGateway/Http", IgnoreCrlOfflineError, true, Common::ConfigEntryUpgradePolicy::Dynamic);
 

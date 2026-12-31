@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.formatting;
@@ -21,7 +20,7 @@ ConfigreSharedFolderACLRequest::ConfigreSharedFolderACLRequest()
 
 ConfigreSharedFolderACLRequest::ConfigreSharedFolderACLRequest(
     vector<wstring> const & sharedFolders,
-    int64 timeoutTicks)
+    std::int64_t timeoutTicks)
     : sharedFolders_(sharedFolders),
     ticks_(timeoutTicks)
 {

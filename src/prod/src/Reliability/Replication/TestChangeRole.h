@@ -6,6 +6,7 @@
 #ifndef TESTCHANGEROLE_H
 #define TESTCHANGEROLE_H
 
+#include <cstdint>
 #include "Common/Config.h"
 #include "ComTestStatefulServicePartition.h"
 #include "ComTestStateProvider.h"
@@ -24,8 +25,8 @@ namespace ReplicationUnitTest
     public:
         static ReplicationTransportSPtr CreateAndOpen(
             FABRIC_REPLICA_ID replicaId,
-            int64 numberOfCopyOps,
-            int64 numberOfCopyContextOps,
+            std::int64_t numberOfCopyOps,
+            std::int64_t numberOfCopyContextOps,
             FABRIC_EPOCH const & epoch,
             FABRIC_REPLICA_ROLE role,
             bool hasPersistedState,

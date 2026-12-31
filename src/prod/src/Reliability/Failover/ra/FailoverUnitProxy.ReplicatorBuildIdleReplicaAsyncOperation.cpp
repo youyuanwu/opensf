@@ -29,7 +29,7 @@ using namespace Common::ApiMonitoring;
 void FailoverUnitProxy::ReplicatorBuildIdleReplicaAsyncOperation::OnStart(AsyncOperationSPtr const & thisSPtr)
 {
     AsyncOperationSPtr outstandingBuildOperationToCancel = nullptr;
-    int64 replicaIdToRemove = Constants::InvalidReplicaId;
+    std::int64_t replicaIdToRemove = Constants::InvalidReplicaId;
 
     {
         AcquireExclusiveLock grab(owner_.lock_);

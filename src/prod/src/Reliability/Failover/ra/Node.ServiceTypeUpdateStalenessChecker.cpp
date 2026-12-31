@@ -28,7 +28,7 @@ ServiceTypeUpdateStalenessChecker::ServiceTypeUpdateStalenessChecker(
 
 bool ServiceTypeUpdateStalenessChecker::TryUpdateServiceTypeSequenceNumber(
     ServiceTypeIdentifier const& serviceTypeId,
-    uint64 sequenceNumber)
+    std::uint64_t sequenceNumber)
 {
     return TryUpdateSequenceNumber<ServiceTypeIdentifier>(
         serviceTypeStalenessMap_,
@@ -38,7 +38,7 @@ bool ServiceTypeUpdateStalenessChecker::TryUpdateServiceTypeSequenceNumber(
 
 bool ServiceTypeUpdateStalenessChecker::TryUpdatePartitionSequenceNumber(
     PartitionId & partitionId,
-    uint64 sequenceNumber)
+    std::uint64_t sequenceNumber)
 {
     return TryUpdateSequenceNumber<PartitionId>(
         partitionStalenessMap_,

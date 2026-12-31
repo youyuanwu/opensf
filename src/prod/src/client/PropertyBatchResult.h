@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Client
 {
     class PropertyBatchResult
@@ -15,18 +17,18 @@ namespace Client
         PropertyBatchResult(Naming::NamePropertyOperationBatchResult &&);
         virtual ~PropertyBatchResult() {};
 
-        Common::Win32ULong GetFailedOperationIndexInRequest();
+        std::uint32_t GetFailedOperationIndexInRequest();
 
         Common::ErrorCode GetError();
 
         Common::ErrorCode GetProperty(
-            /* [in] */ Common::Win32ULong operationIndexInRequest,
+            /* [in] */ std::uint32_t operationIndexInRequest,
             /* [out] */ Naming::NamePropertyResult &);
 
     private:
-        std::map<Common::Win32ULong, Naming::NamePropertyResult> properties_;
-        std::vector<Common::Win32ULong> propertiesNotFound_;
-        Common::Win32ULong failedOperationIndex_;
+        std::map<std::uint32_t, Naming::NamePropertyResult> properties_;
+        std::vector<std::uint32_t> propertiesNotFound_;
+        std::uint32_t failedOperationIndex_;
         Common::ErrorCode error_;
     };
 }

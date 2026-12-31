@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Node.ServiceTypeUpdateTypes.h"
+#include <cstdint>
 
 import boost.ut;
 import opensf.common.strings;
@@ -38,7 +39,7 @@ protected:
 
     ServiceTypeUpdatePendingLists::ProcessReplyResult TryProcessReply(
         ServiceTypeUpdateKind::Enum updateEvent,
-        uint64 sequenceNumber);
+        std::uint64_t sequenceNumber);
 
     bool TryGetMessage(/* [out] */ MessageDescription & updateEvent);
 
@@ -46,7 +47,7 @@ protected:
         bool expectedHasNext,
         ServiceTypeUpdateKind::Enum updateEvent,
         size_t pendingItemsCount,
-        uint64 sequenceNumber);
+        std::uint64_t sequenceNumber);
     void VerifyNoNextMessage();
 
     void VerifyHasPendingUpdates(bool expected) const;
@@ -156,7 +157,7 @@ void TestServiceTypeUpdatePendingLists::UpdateSequence(wstring events)
 
 ServiceTypeUpdatePendingLists::ProcessReplyResult TestServiceTypeUpdatePendingLists::TryProcessReply(
     ServiceTypeUpdateKind::Enum updateEvent,
-    uint64 sequenceNumber)
+    std::uint64_t sequenceNumber)
 {
     return pendingLists_->TryProcessReply(updateEvent, sequenceNumber);
 }
@@ -170,7 +171,7 @@ void TestServiceTypeUpdatePendingLists::VerifyNextMessage(
     bool expectedHasNext,
     ServiceTypeUpdateKind::Enum updateEvent,
     size_t pendingItemsCount,
-    uint64 sequenceNumber)
+    std::uint64_t sequenceNumber)
 {
     MessageDescription description;
     bool hasNext = TryGetMessage(description);

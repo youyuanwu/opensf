@@ -119,7 +119,7 @@ void DnsResolveOp::OnStateEnter_Start()
 void DnsResolveOp::OnStateEnter_StartFabricResolveOps()
 {
     FabricResolveCompletedCallback fabricResolveCompletedCallback(this, &DnsResolveOp::OnFabricResolveCompleted);
-    USHORT flags = _spMessage->Flags();
+    std::uint16_t flags = _spMessage->Flags();
     DnsFlags::SetResponseCode(flags, DnsFlags::RC_NXDOMAIN);
     _spMessage->SetFlags(flags);
 
@@ -136,7 +136,7 @@ void DnsResolveOp::OnStateEnter_StartFabricResolveOps()
     // to premature completion of this state machine.
     K_LOCK_BLOCK(_lockFabricResolveOps)
     {
-        for (ULONG i = 0; i < arrQuestions.Count(); i++)
+        for (std::uint32_t i = 0; i < arrQuestions.Count(); i++)
         {
             IDnsRecord& question = *arrQuestions[i];
 
@@ -200,7 +200,7 @@ void DnsResolveOp::OnStateEnter_StartResolveHostnameOps()
         while (_htAnswers.Next(/*out*/spQuestionStr, /*out*/spAnswers) == STATUS_SUCCESS)
         {
             KArray<DnsAnswer::SPtr>& arr = *spAnswers;
-            for (ULONG i = 0; i < arr.Count(); i++)
+            for (std::uint32_t i = 0; i < arr.Count(); i++)
             {
                 DnsAnswer::SPtr spAnswer = arr[i];
                 if (spAnswer->IsFqdnHost())
@@ -241,9 +241,9 @@ void DnsResolveOp::OnStateEnter_ResolveHostnamesFinished()
 
 void DnsResolveOp::OnStateEnter_AggregateResults()
 {
-    const USHORT ResultLimit = 8;
+    const std::uint16_t ResultLimit = 8;
 
-    USHORT flags = _spMessage->Flags();
+    std::uint16_t flags = _spMessage->Flags();
     if (_htAnswers.Count() > 0)
     {
         DnsFlags::SetResponseCode(flags, DnsFlags::RC_NOERROR);
@@ -262,11 +262,11 @@ void DnsResolveOp::OnStateEnter_AggregateResults()
     {
         // Hashtables needed to avoid duplicate answers
         KHashTable<KString::SPtr, bool> htTxt(16, K_DefaultHashFunction, CompareKString, GetThisAllocator());
-        KHashTable<ULONG, bool> htA(16, K_DefaultHashFunction, GetThisAllocator());
-        KHashTable<ULONG, bool> htSrv(16, K_DefaultHashFunction, GetThisAllocator());
+        KHashTable<std::uint32_t, bool> htA(16, K_DefaultHashFunction, GetThisAllocator());
+        KHashTable<std::uint32_t, bool> htSrv(16, K_DefaultHashFunction, GetThisAllocator());
 
         KArray<DnsAnswer::SPtr>& arr = *spAnswers;
-        for (ULONG i = 0; i < arr.Count(); i++)
+        for (std::uint32_t i = 0; i < arr.Count(); i++)
         {
             DnsAnswer& answer = *arr[i];
 
@@ -305,7 +305,7 @@ void DnsResolveOp::OnStateEnter_AggregateResults()
 
             if ((question.Type() == DnsRecordTypeA) || (question.Type() == DnsRecordTypeAll))
             {
-                ULONG address = answer.HostIpAddress();
+                std::uint32_t address = answer.HostIpAddress();
                 if (address != INADDR_NONE)
                 {
                     if (!htA.ContainsKey(address) && htA.Count() < ResultLimit)
@@ -329,7 +329,7 @@ void DnsResolveOp::OnStateEnter_AggregateResults()
 
             if ((question.Type() == DnsRecordTypeSrv) || (question.Type() == DnsRecordTypeAll))
             {
-                ULONG port = answer.Port();
+                std::uint32_t port = answer.Port();
                 if (port != 0)
                 {
                     if (!htSrv.ContainsKey(port) && htSrv.Count() < ResultLimit)
@@ -337,7 +337,7 @@ void DnsResolveOp::OnStateEnter_AggregateResults()
                         IDnsRecord::SPtr spRecord = _dnsParser.CreateRecordSrv(
                             question,
                             answer.IsFqdnHost() ? answer.Host() : *spQuestionStr,
-                            static_cast<USHORT>(port)
+                            static_cast<std::uint16_t>(port)
                         );
 
                         if (STATUS_SUCCESS != arrAnswers.Append(spRecord.RawPtr()))
@@ -364,12 +364,12 @@ void DnsResolveOp::OnStateEnter_End()
 {
     DeactivateStateMachine();
 
-    for (ULONG i = 0; i < _arrFabricOps.Count(); i++)
+    for (std::uint32_t i = 0; i < _arrFabricOps.Count(); i++)
     {
         _arrFabricOps[i]->CancelResolve();
     }
 
-    for (ULONG i = 0; i < _arrFqdnOps.Count(); i++)
+    for (std::uint32_t i = 0; i < _arrFqdnOps.Count(); i++)
     {
         _arrFqdnOps[i]->Cancel();
     }
@@ -400,7 +400,7 @@ void DnsResolveOp::OnFabricResolveCompleted(
     /* [in] */ KArray<KString::SPtr>& arrResults
 )
 {
-    const ULONG MaxResults = 16;
+    const std::uint32_t MaxResults = 16;
 
     K_LOCK_BLOCK(_lockFabricResolveOps)
     {
@@ -423,7 +423,7 @@ void DnsResolveOp::OnFabricResolveCompleted(
                 }
             }
 
-            for (ULONG i = 0; i < arrResults.Count() && i < MaxResults; i++)
+            for (std::uint32_t i = 0; i < arrResults.Count() && i < MaxResults; i++)
             {
                 DnsAnswer::SPtr spAnswer;
                 DnsAnswer::Create(/*out*/spAnswer, GetThisAllocator(), question, *arrResults[i]);
@@ -453,11 +453,11 @@ void DnsResolveOp::OnDnsResolveFqdnCompleted(
 
     K_LOCK_BLOCK(_lockFqdnOps)
     {
-        ULONG address = INADDR_NONE;
+        std::uint32_t address = INADDR_NONE;
         if (pMessage != nullptr)
         {
             KArray<IDnsRecord::SPtr>& arrAnswers = pMessage->Answers();
-            for (ULONG i = 0; i < arrAnswers.Count(); i++)
+            for (std::uint32_t i = 0; i < arrAnswers.Count(); i++)
             {
                 IDnsRecord& record = *arrAnswers[i];
                 if (record.Type() == DnsRecordTypeA)
@@ -465,7 +465,7 @@ void DnsResolveOp::OnDnsResolveFqdnCompleted(
                     PVOID pValue = record.ValuePtr();
                     if (pValue != nullptr)
                     {
-                        address = *static_cast<ULONG*>(pValue);
+                        address = *static_cast<std::uint32_t*>(pValue);
                         address = htonl(address);
                         break;
                     }
@@ -524,7 +524,7 @@ _port(0)
     {
         _spHostStr = KString::Create(strHost, GetThisAllocator());
 
-        ULONG address = INADDR_NONE;
+        std::uint32_t address = INADDR_NONE;
         KStringView strLocalhost(L"localhost");
         KStringView strLocalhostIP(L"127.0.0.1");
         KStringView strConvert = (strLocalhost.CompareNoCase(*_spHostStr) == 0) ? strLocalhostIP : *_spHostStr;
@@ -558,11 +558,11 @@ DnsResolveOp::DnsAnswer::~DnsAnswer()
 void DnsResolveOp::DnsAnswer::FindHostAndPort(
     /* [in] */ KStringView strRawUri,
     /* [out] */ KStringView& strHost,
-    /* [out] */ ULONG& port
+    /* [out] */ std::uint32_t& port
 )
 {
     KStringView strDS(L"//");
-    ULONG hostStartPos = 0;
+    std::uint32_t hostStartPos = 0;
     if (!strRawUri.Search(strDS, /*out*/hostStartPos))
     {
         hostStartPos = 0;
@@ -572,7 +572,7 @@ void DnsResolveOp::DnsAnswer::FindHostAndPort(
         hostStartPos += strDS.Length();
     }
 
-    ULONG hostEndPos = 0;
+    std::uint32_t hostEndPos = 0;
     KStringView strC(L":");
     if (!strRawUri.Search(strC, /*out*/hostEndPos, hostStartPos))
     {
@@ -585,8 +585,8 @@ void DnsResolveOp::DnsAnswer::FindHostAndPort(
     {
         // Port probably exists
         //
-        ULONG portStartPos = hostEndPos + strC.Length();
-        ULONG portEndPos = portStartPos;
+        std::uint32_t portStartPos = hostEndPos + strC.Length();
+        std::uint32_t portEndPos = portStartPos;
         for (portEndPos = portStartPos; portEndPos < strRawUri.Length(); portEndPos++)
         {
             if (strRawUri[portEndPos] < '0' || strRawUri[portEndPos] > '9')

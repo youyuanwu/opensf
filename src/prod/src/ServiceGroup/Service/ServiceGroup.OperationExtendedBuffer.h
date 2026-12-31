@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include <vector>
 #include "Common/FabricSerialization.h"
 #include "Common/Guid.h"
@@ -81,7 +82,7 @@ namespace ServiceGroup
         IFabricOperationData* innerOperationData_;
         CExtendedOperationDataBuffer extendedOperationData_;
         FABRIC_OPERATION_DATA_BUFFER* replicaBuffers_;
-        ULONG bufferCount_;
+        std::uint32_t bufferCount_;
 
         std::vector<BYTE> extendedOperationDataBuffer_;
     };

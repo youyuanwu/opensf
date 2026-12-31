@@ -26,7 +26,7 @@ UpdateRepairTaskHealthPolicyMessageBody::UpdateRepairTaskHealthPolicyMessageBody
 UpdateRepairTaskHealthPolicyMessageBody::UpdateRepairTaskHealthPolicyMessageBody(
     RepairScopeIdentifierBaseSPtr const & scope,
     wstring const & taskId,
-    int64 version,
+    std::int64_t version,
     shared_ptr<bool> const & performPreparingHealthCheckSPtr,
     shared_ptr<bool> const & performRestoringHealthCheckSPtr)
     : taskId_(taskId)
@@ -54,7 +54,7 @@ ErrorCode UpdateRepairTaskHealthPolicyMessageBody::FromPublicApi(FABRIC_REPAIR_T
         taskId_);
     if (hr < 0) { return ErrorCode::FromHResult(hr); }
 
-    version_ = static_cast<uint64>(publicDescription.Version);
+    version_ = static_cast<std::uint64_t>(publicDescription.Version);
 
     if (publicDescription.Flags & FABRIC_REPAIR_TASK_HEALTH_POLICY_UPDATE_SETTINGS_FLAGS::FABRIC_REPAIR_TASK_HEALTH_POLICY_UPDATE_SETTINGS_HONOR_PERFORM_PREPARING_HEALTH_CHECK)
     {

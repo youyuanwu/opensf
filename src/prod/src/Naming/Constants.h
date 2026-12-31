@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "Common/IntegerTypes.h"
+#include <cstdint>
 
 namespace Naming
 {
@@ -30,7 +30,7 @@ namespace Naming
         // -------------------------------
         // FabricClient General
         // -------------------------------
-        static int64 CurrentNotificationHandlerId;
+        static std::int64_t CurrentNotificationHandlerId;
 
         // -------------------------------
         // Reliability
@@ -44,7 +44,7 @@ namespace Naming
         // -------------------------------
 
         static int const ScaleoutCount;
-        static uint const DefaultMoveCost;
+        static unsigned int const DefaultMoveCost;
 
         // -------------------------------
         // Store Service

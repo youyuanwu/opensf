@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/EnumTraceMacros.h"
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.tracing;
@@ -45,7 +44,7 @@ void NodeDeactivationStatus::WriteToTextWriter(TextWriter & w, Enum const& value
         case None:
             w << L"None"; return;
         default:
-            w << "NodeDeactivationStatus(" << static_cast<uint>(value) << ')'; return;
+            w << "NodeDeactivationStatus(" << static_cast<unsigned int>(value) << ')'; return;
     }
 }
 

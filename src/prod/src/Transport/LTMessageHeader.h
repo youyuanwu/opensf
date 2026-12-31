@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 //Need to this trace message ID for lease transport
 struct LTMessageHeader
 {
@@ -14,7 +16,7 @@ struct LTMessageHeader
     unsigned int MessageSize = 0;
     LARGE_INTEGER MessageIdentifier = {};
 
-    static uint64 GetMessageId(unsigned char const* messageBuffer, unsigned int size)
+    static std::uint64_t GetMessageId(unsigned char const* messageBuffer, unsigned int size)
     {
         if (size > sizeof(LTMessageHeader)) 
         {

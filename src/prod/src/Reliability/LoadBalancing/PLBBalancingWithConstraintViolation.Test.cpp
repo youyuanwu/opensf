@@ -441,20 +441,20 @@ namespace PlacementAndLoadBalancingUnitTest
         childFUindex = index;
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(index++), wstring(serviceName), 0, CreateReplicas(L"I/1, I/2"), 0));
 
-        map<NodeId, uint> loads;
+        map<NodeId, unsigned int> loads;
         loads.insert(make_pair(CreateNodeId(0), 80));
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(parentFUindex, parentService, defragMetric, 0, loads));
 
         //plb.ProcessPendingUpdatesPeriodicTask();
-        map<NodeId, uint> loads2;
+        map<NodeId, unsigned int> loads2;
         loads2.insert(make_pair(CreateNodeId(2), 70));
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(parentFUindex, parentService, defragMetric, 0, loads2));
         //plb.ProcessPendingUpdatesPeriodicTask();
-        map<NodeId, uint> loads3;
+        map<NodeId, unsigned int> loads3;
         loads3.insert(make_pair(CreateNodeId(1), 30));
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(childFUindex, serviceName, defragMetric, 0, loads3));
         //plb.ProcessPendingUpdatesPeriodicTask();
-        map<NodeId, uint> loads4;
+        map<NodeId, unsigned int> loads4;
         loads4.insert(make_pair(CreateNodeId(2), 20));
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(childFUindex, serviceName, defragMetric, 0, loads4));
 
@@ -527,15 +527,15 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(index++), wstring(serviceName), 0, CreateReplicas(L"I/0, I/1"), 0));
         placeholderService = serviceName;
 
-        map<NodeId, uint> loads;
+        map<NodeId, unsigned int> loads;
         loads.insert(make_pair(CreateNodeId(0), 80));
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(parentFUindex, parentService, defragMetric, 0, loads));
 
-        map<NodeId, uint> loads2;
+        map<NodeId, unsigned int> loads2;
         loads2.insert(make_pair(CreateNodeId(1), 20));
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(childFUindex, childService, defragMetric, 0, loads2));
 
-        map<NodeId, uint> loads3;
+        map<NodeId, unsigned int> loads3;
         loads3.insert(make_pair(CreateNodeId(0), 10));
         loads3.insert(make_pair(CreateNodeId(1), 10));
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(placeholderFUindex, placeholderService, defragMetric, 0, loads3));

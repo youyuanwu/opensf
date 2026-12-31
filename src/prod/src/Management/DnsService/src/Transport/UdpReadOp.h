@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <cstdint>
 
 #include "UdpOverlap.h"
 
@@ -48,19 +49,19 @@ namespace DNS
             /* [out] */ KBuffer& buffer,
             /* [out] */ ISocketAddress& address,
             /* [in] */ UdpReadOpCompletedCallback callback,
-            /* [in] */ ULONG timeoutInMs
+            /* [in] */ std::uint32_t timeoutInMs
         );
 
     private:
         // IUdpAsyncOp Impl.
         virtual void IOCP_Completion(
-            /* [in] */ ULONG status,
-            /* [in] */ ULONG bytesTransferred
+            /* [in] */ std::uint32_t status,
+            /* [in] */ std::uint32_t bytesTransferred
         ) override;
 
         virtual KBuffer::SPtr GetBuffer() override { return _spBuffer; }
 
-        virtual ULONG GetBufferDataLength() override { return _bytesTransferred; }
+        virtual std::uint32_t GetBufferDataLength() override { return _bytesTransferred; }
 
         virtual ISocketAddress::SPtr GetAddress() override { return _spAddress; }
 
@@ -83,6 +84,6 @@ namespace DNS
 #endif
         KTimer::SPtr _spTimer;
         DWORD _flags;
-        ULONG _timeoutInMs;
+        std::uint32_t _timeoutInMs;
     };
 }

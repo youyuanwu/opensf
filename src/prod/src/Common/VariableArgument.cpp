@@ -12,7 +12,6 @@
 #include "Common/Formatter.h"
 #include "Common/Global.h"
 #include "Common/Guid.h"
-#include "Common/IntegerTypes.h"
 #include "Common/ITextWritable.h"
 #include "Common/LargeInteger.h"
 #include "Common/StopwatchTime.h"
@@ -42,19 +41,19 @@ VariableArgument::VariableArgument(bool value)
     value_.valueBool_ = value;
 }
 
-VariableArgument::VariableArgument(int64 value)
+VariableArgument::VariableArgument(std::int64_t value)
     : type_(TypeSignedNumber)
 {
     value_.valueInt64_ = value;
 }
 
-VariableArgument::VariableArgument(int32 value)
+VariableArgument::VariableArgument(std::int32_t value)
     : type_(TypeSignedNumber)
 {
     value_.valueInt64_ = value;
 }
 
-VariableArgument::VariableArgument(int16 value)
+VariableArgument::VariableArgument(std::int16_t value)
     : type_(TypeSignedNumber)
 {
     value_.valueInt64_ = value;
@@ -74,13 +73,13 @@ VariableArgument::VariableArgument(unsigned long value)
 }
 #endif
 
-VariableArgument::VariableArgument(uint64 value)
+VariableArgument::VariableArgument(std::uint64_t value)
     : type_(TypeUnsignedNumber)
 {
     value_.valueUInt64_ = value;
 }
 
-VariableArgument::VariableArgument(uint16 value)
+VariableArgument::VariableArgument(std::uint16_t value)
     : type_(TypeUnsignedNumber)
 {
     value_.valueUInt64_ = value;
@@ -92,7 +91,7 @@ VariableArgument::VariableArgument(unsigned char value)
     value_.valueUInt64_ = value;
 }
 
-VariableArgument::VariableArgument(uint32 value)
+VariableArgument::VariableArgument(std::uint32_t value)
     : type_(TypeUnsignedNumber)
 {
     value_.valueUInt64_ = value;
@@ -572,7 +571,7 @@ VariableArgument::VariableArgument(XmlNodeType value)
 VariableArgument::VariableArgument(ErrorCode const & value)
     : type_(TypeErrorCode)
 {
-    value_.valueInt64_ = static_cast<int64>(value.ReadValue());
+    value_.valueInt64_ = static_cast<std::int64_t>(value.ReadValue());
 }
 
 VariableArgument::VariableArgument(std::exception const & value)
@@ -621,7 +620,7 @@ void VariableArgument::WriteTo(TextWriter& w, FormatOptions const & format) cons
         }
         break;
     case TypeSignedNumber:
-        w.WriteNumber(static_cast<uint64>(value_.valueInt64_), format, value_.valueInt64_ < 0);
+        w.WriteNumber(static_cast<std::uint64_t>(value_.valueInt64_), format, value_.valueInt64_ < 0);
         break;
     case TypeUnsignedNumber:
         w.WriteNumber(value_.valueUInt64_, format, false);
@@ -662,7 +661,7 @@ void VariableArgument::WriteTo(TextWriter& w, FormatOptions const & format) cons
     case TypePointer:
         if (value_.valuePointer_)
         {
-            w.WriteNumber((uint64)(value_.valuePointer_), FormatOptions(0,0,"x"), false);
+            w.WriteNumber((std::uint64_t)(value_.valuePointer_), FormatOptions(0,0,"x"), false);
         }
         else
         {

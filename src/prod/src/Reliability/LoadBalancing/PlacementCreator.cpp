@@ -89,7 +89,7 @@ void PlacementCreator::CreateApplicationEntries()
 
     for (Application const* app : partitionClosure_->Applications)
     {
-        uint64 applicationId = app->ApplicationDesc.ApplicationId;
+        std::uint64_t applicationId = app->ApplicationDesc.ApplicationId;
         ApplicationDescription const& appDesc = app->ApplicationDesc;
 
         LoadEntry appTotalCapacity(globalLBDomainEntry.MetricCount, -1LL);
@@ -179,7 +179,7 @@ void PlacementCreator::CreateApplicationReservedLoads()
         {
             if (nodeLoadIt.second > 0)
             {
-                uint64 nodeIndex = plb_.GetNodeIndex(nodeLoadIt.first);
+                std::uint64_t nodeIndex = plb_.GetNodeIndex(nodeLoadIt.first);
                 if (nodeIndex < balanceChecker_->Nodes.size())
                 {
                     NodeEntry const* node = &(balanceChecker_->Nodes[nodeIndex]);
@@ -509,7 +509,7 @@ void PlacementCreator::CreatePartitionEntries()
             if (nodeResult >= InstanceNotMatch)
             {
 
-                uint64 nodeIndex = plb_.GetNodeIndex(replica.NodeId);
+                std::uint64_t nodeIndex = plb_.GetNodeIndex(replica.NodeId);
                 if (nodeIndex != UINT64_MAX)
                 {
                     bool isReplicaInUpgrade = false;
@@ -866,8 +866,8 @@ void PlacementCreator::CreatePartitionEntries()
             ++order;
         }
 
-        vector<int64> primaryEntry(failoverUnit.PrimaryEntries.begin(), failoverUnit.PrimaryEntries.end());
-        vector<int64> secondaryEntry(failoverUnit.SecondaryEntries.begin(), failoverUnit.SecondaryEntries.end());
+        vector<std::int64_t> primaryEntry(failoverUnit.PrimaryEntries.begin(), failoverUnit.PrimaryEntries.end());
+        vector<std::int64_t> secondaryEntry(failoverUnit.SecondaryEntries.begin(), failoverUnit.SecondaryEntries.end());
 
         if (isPartitionInUpgrade)
         {
@@ -915,7 +915,7 @@ void PlacementCreator::CreatePartitionEntries()
 
 PlacementCreator::NodeMatchType PlacementCreator::NodeExistAndMatch(Federation::NodeInstance node) const
 {
-    uint64 nodeIndex = plb_.GetNodeIndex(node.Id);
+    std::uint64_t nodeIndex = plb_.GetNodeIndex(node.Id);
 
     if (nodeIndex == UINT64_MAX)
     {

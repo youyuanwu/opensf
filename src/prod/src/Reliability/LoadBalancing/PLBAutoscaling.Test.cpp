@@ -30,7 +30,7 @@ namespace PlacementAndLoadBalancingUnitTest
         bool ClassSetup();
         bool TestSetup();
 
-        void PartitionsScalingTestHelper(std::wstring const& metricName, uint mergeSplit = 0);
+        void PartitionsScalingTestHelper(std::wstring const& metricName, unsigned int mergeSplit = 0);
 
         shared_ptr<TestFM> fm_;
     };
@@ -873,7 +873,7 @@ namespace PlacementAndLoadBalancingUnitTest
         expect(-1 == fm_->GetTargetReplicaCountForPartition(CreateGuid(0))) << fatal;
 
         // Return the load below average, timeout passes now.
-        map<Federation::NodeId, uint> instanceLoads;
+        map<Federation::NodeId, unsigned int> instanceLoads;
         instanceLoads[CreateNodeId(0)] = 30;
         instanceLoads[CreateNodeId(1)] = 29;
         instanceLoads[CreateNodeId(2)] = 31;
@@ -1186,7 +1186,7 @@ namespace PlacementAndLoadBalancingUnitTest
 
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(L"TestService"), 0, CreateReplicas(L"S/1, S/2, S/3"), 0, Reliability::FailoverUnitFlags::Flags::None, false, false, 3));
 
-        map<Federation::NodeId, uint> loads;
+        map<Federation::NodeId, unsigned int> loads;
         loads.insert({ CreateNodeId(1), 30 });
         loads.insert({ CreateNodeId(2), 30 });
         loads.insert({ CreateNodeId(3), 30 });
@@ -1822,7 +1822,7 @@ namespace PlacementAndLoadBalancingUnitTest
     };
     }
 
-    void TestPLBAutoscaling::PartitionsScalingTestHelper(std::wstring const& metricName, uint mergeSplit)
+    void TestPLBAutoscaling::PartitionsScalingTestHelper(std::wstring const& metricName, unsigned int mergeSplit)
     {
         PLBConfigScopeChange(SplitDomainEnabled, bool, true);
         // mergeSplit == 0: Do nothing, all services have the same metrics.
@@ -1830,7 +1830,7 @@ namespace PlacementAndLoadBalancingUnitTest
         // mergeSplit == 2: Two services will have different metrics, one service will first merge them and then split them.
         PlacementAndLoadBalancing & plb = fm_->PLB;
 
-        uint loadMultiplier = 1;
+        unsigned int loadMultiplier = 1;
 
         if (metricName == *ServiceModel::Constants::SystemMetricNameCpuCores)
         {

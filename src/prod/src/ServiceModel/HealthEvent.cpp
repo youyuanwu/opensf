@@ -5,7 +5,6 @@
 
 #include "Common/DateTimeInterop.h"
 #include "Common/FormatHandler.h"
-#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 
@@ -145,7 +144,7 @@ wstring HealthEvent::ToString() const
 }
 
 // Cannot use fill even data here because compiler would not allow it (says this method isn't implemented).
-void HealthEvent::WriteToEtw(uint16 contextSequenceId) const
+void HealthEvent::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     ServiceModel::ServiceModelEventSource::Trace->HealthEventTrace(
         contextSequenceId,

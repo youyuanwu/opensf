@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "Common/IntegerTypes.h"
+#include <cstdint>
 
 namespace Hosting2
 {
@@ -14,15 +14,15 @@ namespace Hosting2
     public:
         DockerProcessTerminatedNotification();
         DockerProcessTerminatedNotification(
-            uint32 exitCode,
-            uint32 continuousFailureCount,
+            std::uint32_t exitCode,
+            std::uint32_t continuousFailureCount,
             Common::TimeSpan nextStartTime);
 
-        __declspec(property(get=get_ExitCode)) uint32 ExitCode;
-        uint32 get_ExitCode() const { return exitCode_; }
+        __declspec(property(get=get_ExitCode)) std::uint32_t ExitCode;
+        std::uint32_t get_ExitCode() const { return exitCode_; }
 
-        __declspec(property(get = get_ContinuousFailureCount)) uint32 ContinuousFailureCount;
-        uint32 get_ContinuousFailureCount() const { return continuousFailureCount_; }
+        __declspec(property(get = get_ContinuousFailureCount)) std::uint32_t ContinuousFailureCount;
+        std::uint32_t get_ContinuousFailureCount() const { return continuousFailureCount_; }
 
         __declspec(property(get = get_NextStartTime)) Common::TimeSpan const& NextStartTime;
         Common::TimeSpan get_NextStartTime() const { return nextStartTime_; }
@@ -32,8 +32,8 @@ namespace Hosting2
         FABRIC_FIELDS_03(exitCode_, continuousFailureCount_, nextStartTime_);
 
     private:
-        uint32 exitCode_;
-        uint32 continuousFailureCount_;
+        std::uint32_t exitCode_;
+        std::uint32_t continuousFailureCount_;
         Common::TimeSpan nextStartTime_;
     };
 }

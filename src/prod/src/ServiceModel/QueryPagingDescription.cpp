@@ -5,7 +5,6 @@
 
 #include "Common/FormatHandler.h"
 #include "Common/Global.h"
-#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
 #include "Common/StringResource.h"
@@ -87,11 +86,11 @@ Common::ErrorCode QueryPagingDescription::GetFromArgumentMap(QueryArgumentMap co
 
 Common::ErrorCode QueryPagingDescription::TryGetMaxResultsFromArgumentMap(
     QueryArgumentMap const & argMap,
-    int64 & maxResultsOut,
+    std::int64_t & maxResultsOut,
     wstring const & activityId,
     wstring const & operationName)
 {
-    int64 maxResults;
+    std::int64_t maxResults;
     auto error = argMap.GetInt64(Query::QueryResourceProperties::QueryMetadata::MaxResults, maxResults);
 
     if (error.IsSuccess())

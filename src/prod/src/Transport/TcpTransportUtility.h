@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Transport
 {
     // todo, leikong, remove ResolveOptions as it is a duplicate of Common::AddressFamily, need to move TryParse and WriteTo over
@@ -46,13 +48,13 @@ namespace Transport
 
         static std::wstring ParseHostString(std::wstring const & address);
 
-        static uint16 ParsePortString(std::wstring const & address);
+        static std::uint16_t ParsePortString(std::wstring const & address);
 
         static Common::ErrorCode TryParseEndpointString(std::wstring const & address, Common::Endpoint & endpoint);
 
         static Common::ErrorCode TryParseHostPortString(std::wstring const & address, std::wstring & host, std::wstring & port);
 
-        /* [success(return)] */ static bool TryParsePortString(std::wstring const & portString, /* [out] */ uint16 & port);
+        /* [success(return)] */ static bool TryParsePortString(std::wstring const & portString, /* [out] */ std::uint16_t & port);
 
         static bool IsLoopbackAddress(std::wstring const & address);
 
@@ -62,7 +64,7 @@ namespace Transport
         /* [success(return)] */ static bool TryParseHostNameAddress(
             std::wstring const & hostnameAddress,
             /* [out] */ std::wstring & hostnameResult,
-            /* [out] */ uint16 & portResult);
+            /* [out] */ std::uint16_t & portResult);
 
         static Common::ErrorCode TryResolveHostNameAddress(
             std::wstring const & hostnameAddress,
@@ -75,6 +77,6 @@ namespace Transport
 
         static std::wstring TcpTransportUtility::ConstructAddressString(
             std::wstring const & ipAddressOrFQDN,
-            uint port);
+            unsigned int port);
    };
 }

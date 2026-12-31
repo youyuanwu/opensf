@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace LoadBalancingComponent
@@ -19,17 +21,17 @@ namespace Reliability
             ServiceDomainLocalMetric(ServiceDomainLocalMetric && other);
             ServiceDomainLocalMetric &operator=(ServiceDomainLocalMetric && other);
 
-            void AddLoad(Federation::NodeId, uint load);
+            void AddLoad(Federation::NodeId, unsigned int load);
 
-            void DeleteLoad(Federation::NodeId, uint load);
+            void DeleteLoad(Federation::NodeId, unsigned int load);
 
-            int64 GetLoad(Federation::NodeId node) const;
+            std::int64_t GetLoad(Federation::NodeId node) const;
 
             void VerifyLoads(ServiceDomainLocalMetric const& baseLoads) const;
             void VerifyAreZero() const; // verify all loads are zero
 
         private:
-            std::map<Federation::NodeId, int64> nodeLoads_;
+            std::map<Federation::NodeId, std::int64_t> nodeLoads_;
         };
     }
 }

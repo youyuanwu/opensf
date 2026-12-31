@@ -77,7 +77,7 @@ namespace Common
         };
 
 
-        unique_ptr<EVENT_TRACE_PROPERTIES, decltype(free)*> GetSessionProperties(DataCollectorSetInfo const & info, uint additionalBytes);
+        unique_ptr<EVENT_TRACE_PROPERTIES, decltype(free)*> GetSessionProperties(DataCollectorSetInfo const & info, unsigned int additionalBytes);
 
         HRESULT StartTraceSession(DataCollectorSetInfo const & info);
         HRESULT StopTraceSession(DataCollectorSetInfo const & info);

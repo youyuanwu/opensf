@@ -19,7 +19,7 @@ using namespace Common;
 using namespace Reliability;
 using namespace Reliability::FailoverManagerComponent;
 
-DeleteServiceContext::DeleteServiceContext(wstring const & serviceName, uint64 serviceInstance)
+DeleteServiceContext::DeleteServiceContext(wstring const & serviceName, std::uint64_t serviceInstance)
     : serviceName_(serviceName),
       serviceInstance_(serviceInstance),
       failoverUnitCount_(0),

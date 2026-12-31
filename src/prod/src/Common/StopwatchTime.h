@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "Common/IntegerTypes.h"
+#include <cstdint>
 
 struct FabricSerializationHelper;
 
@@ -20,10 +20,10 @@ namespace Common
     {
     public:
         StopwatchTime() : ticks_ (0) {}
-        explicit StopwatchTime(int64 ticks) : ticks_(ticks) {}
+        explicit StopwatchTime(std::int64_t ticks) : ticks_(ticks) {}
 
-        __declspec (property(get=get_Ticks))      int64 Ticks;
-        int64 get_Ticks() const
+        __declspec (property(get=get_Ticks))      std::int64_t Ticks;
+        std::int64_t get_Ticks() const
         {
             return ticks_;
         }
@@ -62,6 +62,6 @@ namespace Common
         static StopwatchTime const Zero;
         static StopwatchTime const MaxValue;
     private:
-        int64 ticks_;
+        std::int64_t ticks_;
     };
 };

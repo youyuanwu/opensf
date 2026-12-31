@@ -134,7 +134,7 @@ void ApplicationTotalLoad::AddSbLoad(NodeEntry const* node, PartitionEntry const
             LoadEntry& appLoad = this->operator[](partition->Service->Application);
             for (size_t i = 0; i < partition->Service->MetricCount; i++)
             {
-                int64 metricValue = standByReplicaLoad.Values[i];
+                std::int64_t metricValue = standByReplicaLoad.Values[i];
                 if (metricValue != 0)
                 {
                     size_t globalIndex = partition->Service->GlobalMetricIndices[i] - (totalMetricCount_ - appLoad.Values.size());
@@ -156,7 +156,7 @@ void ApplicationTotalLoad::DeleteSbLoad(NodeEntry const* node, PartitionEntry co
             LoadEntry& appLoad = this->operator[](partition->Service->Application);
             for (size_t i = 0; i < partition->Service->MetricCount; i++)
             {
-                int64 metricValue = standByReplicaLoad.Values[i];
+                std::int64_t metricValue = standByReplicaLoad.Values[i];
                 if (metricValue != 0)
                 {
                     size_t globalIndex = partition->Service->GlobalMetricIndices[i] - (totalMetricCount_ - appLoad.Values.size());
@@ -175,7 +175,7 @@ void ApplicationTotalLoad::AddLoad(ApplicationEntry const* application, Partitio
         LoadEntry& appLoad = this->operator[](application);
         for (size_t i = 0; i < partition->Service->MetricCount; i++)
         {
-            int64 metricValue = load->Values[i];
+            std::int64_t metricValue = load->Values[i];
             if (metricValue != 0)
             {
                 size_t globalIndex = partition->Service->GlobalMetricIndices[i] - (totalMetricCount_ - appLoad.Values.size());
@@ -192,7 +192,7 @@ void ApplicationTotalLoad::DeleteLoad(ApplicationEntry const* application, Parti
         LoadEntry& appLoad = this->operator[](application);
         for (size_t i = 0; i < partition->Service->MetricCount; i++)
         {
-            int64 metricValue = load->Values[i];
+            std::int64_t metricValue = load->Values[i];
             if (metricValue != 0)
             {
                 size_t globalIndex = partition->Service->GlobalMetricIndices[i] - (totalMetricCount_ - appLoad.Values.size());

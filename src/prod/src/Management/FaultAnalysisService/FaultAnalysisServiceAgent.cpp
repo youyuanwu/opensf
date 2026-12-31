@@ -1004,7 +1004,7 @@ ErrorCode FaultAnalysisServiceAgent::Create(/* [out] */ shared_ptr<FaultAnalysis
         return ErrorCodeValue::OperationFailed;
     }
 
-    uint64 nodeInstanceId = fabricNodeContext->NodeInstanceId;
+    std::uint64_t nodeInstanceId = fabricNodeContext->NodeInstanceId;
     Federation::NodeInstance nodeInstance(nodeId, nodeInstanceId);
 
     IpcClient & ipcClient = castedRuntimePtr->Runtime->Host.Client;
@@ -1219,7 +1219,7 @@ ErrorCode FaultAnalysisServiceAgent::EndSendQueryToService(
 
     vector<TestCommandListQueryResult> resultList;
     TEST_COMMAND_QUERY_RESULT_ITEM * item = (TEST_COMMAND_QUERY_RESULT_ITEM *)resultObj->Items;
-    for (uint i = 0; i < resultObj->Count; i++, ++item)
+    for (unsigned int i = 0; i < resultObj->Count; i++, ++item)
     {  
         resultList.push_back(TestCommandListQueryResult(Guid(item->OperationId), (FABRIC_TEST_COMMAND_PROGRESS_STATE)item->TestCommandState, (FABRIC_TEST_COMMAND_TYPE)item->TestCommandType));
     }   

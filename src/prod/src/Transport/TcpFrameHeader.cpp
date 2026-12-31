@@ -19,28 +19,28 @@ namespace Transport
     TcpFrameHeader::TcpFrameHeader() : frameLength_(0), securityProviderMask_(SecurityProvider::None), headerLength_(0)
     {
         static_assert(
-            sizeof(TcpFrameHeader) == (sizeof(uint32)+sizeof(uint16)+sizeof(uint16)+sizeof(uint32)),
+            sizeof(TcpFrameHeader) == (sizeof(std::uint32_t)+sizeof(std::uint16_t)+sizeof(std::uint16_t)+sizeof(std::uint32_t)),
             "unepxected TcpFrameHeader size");
     }
 
     TcpFrameHeader::TcpFrameHeader(MessageUPtr const & message, byte securityProviderMask)
         : securityProviderMask_(securityProviderMask)
-        , headerLength_((uint16)message->SerializedHeaderSize())
+        , headerLength_((std::uint16_t)message->SerializedHeaderSize())
     {
         auto const size = message->SerializedSize();
-        ASSERT_IF(size > std::numeric_limits<uint32>::max() - sizeof(TcpFrameHeader), "frame size overflows: {0:x}", size);
-        frameLength_ = static_cast<uint32>(sizeof(TcpFrameHeader) + size);
+        ASSERT_IF(size > std::numeric_limits<std::uint32_t>::max() - sizeof(TcpFrameHeader), "frame size overflows: {0:x}", size);
+        frameLength_ = static_cast<std::uint32_t>(sizeof(TcpFrameHeader) + size);
         auto headerSize = message->SerializedHeaderSize();
         auto headerSizeLimit = MessageHeaders::SizeLimitStatic();
         ASSERT_IF(headerSize > headerSizeLimit, "too much header: {0} > {1}", headerSize, headerSizeLimit);
     }
 
-    uint32 TcpFrameHeader::FrameLength() const 
+    std::uint32_t TcpFrameHeader::FrameLength() const
     { 
         return frameLength_; 
     }
 
-    uint16 TcpFrameHeader::HeaderLength() const
+    std::uint16_t TcpFrameHeader::HeaderLength() const
     {
         return headerLength_;
     }
@@ -87,7 +87,7 @@ namespace Transport
         //
         // more validations in case CRC missed something
         //
-        if (((uint32)sizeof(TcpFrameHeader) + headerLength_) > frameLength_)
+        if (((std::uint32_t)sizeof(TcpFrameHeader) + headerLength_) > frameLength_)
         {
             if (firstFrame)
             {
@@ -128,21 +128,21 @@ namespace Transport
 
     std::string TcpFrameHeader::AddField(Common::TraceEvent & traceEvent, std::string const & name)
     {
-        traceEvent.AddField<uint32>(name + ".len");
+        traceEvent.AddField<std::uint32_t>(name + ".len");
         traceEvent.AddField<byte>(name + ".sp");
         traceEvent.AddField<byte>(name + ".fhCRC");
-        traceEvent.AddField<uint16>(name + ".msLen");
-        traceEvent.AddField<uint32>(name + ".fbCRC");
+        traceEvent.AddField<std::uint16_t>(name + ".msLen");
+        traceEvent.AddField<std::uint32_t>(name + ".fbCRC");
 
         return TRACE_FMT;
     }
 
     void TcpFrameHeader::FillEventData(Common::TraceEventContext & context) const
     {
-        context.Write<uint32>(frameLength_);
+        context.Write<std::uint32_t>(frameLength_);
         context.Write<byte>(securityProviderMask_);
         context.Write<byte>(frameHeaderCRC_);
-        context.Write<uint16>(headerLength_);
-        context.Write<uint32>(frameBodyCRC_);
+        context.Write<std::uint16_t>(headerLength_);
+        context.Write<std::uint32_t>(frameBodyCRC_);
     }
 }

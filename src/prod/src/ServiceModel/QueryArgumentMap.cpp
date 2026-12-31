@@ -5,9 +5,9 @@
 
 #include "Common/FormatHandler.h"
 #include "Common/Global.h"
-#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringUtility.h"
+#include "ServiceModel/PublicApiList.h"
 #include "ServiceModel/Query/QueryResourceProperties.h"
 
 import std;
@@ -61,14 +61,14 @@ bool QueryArgumentMap::TryGetValue(wstring const & key, /* [out] */ wstring & va
 }
 
 
-bool QueryArgumentMap::TryGetInt64(wstring const & key, /* [out] */ int64 & value) const
+bool QueryArgumentMap::TryGetInt64(wstring const & key, /* [out] */ std::int64_t & value) const
 {
     wstring foundValueString;
 
     if (TryGetValue(key, foundValueString))
     {
         // Convert to int64
-        auto int64Parser = StringUtility::ParseIntegralString<int64, true>();
+        auto int64Parser = StringUtility::ParseIntegralString<std::int64_t, true>();
 
         // Return true if it was able to be parsed.
         return int64Parser.Try(foundValueString, value, 0);
@@ -77,7 +77,7 @@ bool QueryArgumentMap::TryGetInt64(wstring const & key, /* [out] */ int64 & valu
     return false;
 }
 
-bool QueryArgumentMap::TryGetValue(wstring const & key, /* [out] */ int64 & value) const
+bool QueryArgumentMap::TryGetValue(wstring const & key, /* [out] */ std::int64_t & value) const
 {
     wstring stringVal;
     if (TryGetValue(key, stringVal))
@@ -91,7 +91,7 @@ bool QueryArgumentMap::TryGetValue(wstring const & key, /* [out] */ int64 & valu
     return false;
 }
 
-Common::ErrorCode QueryArgumentMap::GetInt64(wstring const & key, /* [out] */ int64 & value) const
+Common::ErrorCode QueryArgumentMap::GetInt64(wstring const & key, /* [out] */ std::int64_t & value) const
 {
     wstring foundValueString;
     bool valueIsFound = TryGetValue(key, foundValueString);
@@ -102,7 +102,7 @@ Common::ErrorCode QueryArgumentMap::GetInt64(wstring const & key, /* [out] */ in
     }
 
     // Convert to int64
-    auto int64Parser = StringUtility::ParseIntegralString<int64, true>();
+    auto int64Parser = StringUtility::ParseIntegralString<std::int64_t, true>();
 
     if (int64Parser.Try(foundValueString, value, 0))
     {
@@ -175,7 +175,7 @@ bool QueryArgumentMap::TryGetPartitionId(/* [out] */ Guid & value) const
     return TryGetValue(QueryResourceProperties::Partition::PartitionId, value);
 }
 
-bool QueryArgumentMap::TryGetReplicaId(/* [out] */ int64 & value) const
+bool QueryArgumentMap::TryGetReplicaId(/* [out] */ std::int64_t & value) const
 {
     return TryGetValue(QueryResourceProperties::Replica::ReplicaId, value);
 }
@@ -184,23 +184,23 @@ void QueryArgumentMap::ToPublicApi(
     /* [in] */ ScopedHeap & heap,
     /* [out] */ FABRIC_STRING_PAIR_LIST & publicNodeQueryArgs) const
 {
-    publicNodeQueryArgs.Count = 0;
-
-    if (queryArgumentMap_.size() > 0)
+    auto const count = CheckedPublicApiCount(queryArgumentMap_.size());
+    if (count == 0)
     {
-        auto argsArray = heap.AddArray<FABRIC_STRING_PAIR>(queryArgumentMap_.size());
-
-        size_t i = 0;
-        for (auto itr = queryArgumentMap_.begin(); itr != queryArgumentMap_.end(); itr++)
-        {
-            argsArray[i].Name = heap.AddString(itr->first.Key);
-            argsArray[i].Value = heap.AddString(itr->second);
-            i++;
-        }
-
-        publicNodeQueryArgs.Count = static_cast<uint32>(queryArgumentMap_.size());
-        publicNodeQueryArgs.Items = argsArray.GetRawArray();
+        publicNodeQueryArgs = {};
+        return;
     }
+
+    auto argsArray = heap.AddArray<FABRIC_STRING_PAIR>(count);
+    std::size_t i = 0;
+    for (auto const & [key, value] : queryArgumentMap_)
+    {
+        argsArray[i].Name = heap.AddString(key.Key);
+        argsArray[i].Value = heap.AddString(value);
+        ++i;
+    }
+    publicNodeQueryArgs.Count = count;
+    publicNodeQueryArgs.Items = argsArray.GetRawArray();
 }
 
 void QueryArgumentMap::WriteTo(TextWriter & w, FormatOptions const &) const

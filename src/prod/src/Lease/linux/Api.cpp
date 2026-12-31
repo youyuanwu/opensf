@@ -307,7 +307,7 @@ Return Value:
     LeasingApplicationRefCount->Count++;
 
     LeaseLayerEvents.LeasingApplicationChangeRef(
-        LONGLONG(LeasingApplicationRefCount->LeasingApplicationHandle),
+        reinterpret_cast<std::intptr_t>(LeasingApplicationRefCount->LeasingApplicationHandle),
         1,
         LeasingApplicationRefCount->Count);
 
@@ -342,7 +342,7 @@ Return Value:
     ASSERT_IFNOT(0 <= LeasingApplicationRefCount->Count, "Leasing Application RefCount less than 0");
 
     LeaseLayerEvents.LeasingApplicationChangeRef(
-        LONGLONG(LeasingApplicationRefCount->LeasingApplicationHandle),
+        reinterpret_cast<std::intptr_t>(LeasingApplicationRefCount->LeasingApplicationHandle),
         -1,
         LeasingApplicationRefCount->Count);
 
@@ -384,7 +384,7 @@ Return Value:
     ASSERT_IFNOT(!LeasingApplicationRefCount->IsClosed, "Leasing Application RefCount is already closed");
 
     LeaseLayerEvents.LeasingApplicationClosed(
-        LONGLONG(LeasingApplicationRefCount->LeasingApplicationHandle),
+        reinterpret_cast<std::intptr_t>(LeasingApplicationRefCount->LeasingApplicationHandle),
         LeasingApplicationRefCount->Count);
 
     LeasingApplicationRefCount->IsClosed = true;
@@ -415,7 +415,7 @@ Return Value:
 
 {
     LEASING_APPLICATION_REF_COUNT LeasingApplicationRefCount{};
-    BOOL HashTableRegistrationSuccess = false;
+    bool HashTableRegistrationSuccess = false;
 
     //
     // Check arguments.
@@ -430,7 +430,7 @@ Return Value:
         return false;
     }
 
-    LeaseLayerEvents.RegisterForRefCount(LONGLONG(LeasingApplicationHandle));
+    LeaseLayerEvents.RegisterForRefCount(reinterpret_cast<std::intptr_t>(LeasingApplicationHandle));
 
     LeasingApplicationRefCount.CloseEvent = make_shared<ManualResetEvent>();
     LeasingApplicationRefCount.LeasingApplicationHandle = LeasingApplicationHandle;
@@ -459,7 +459,7 @@ Return Value:
         catch(...) {
         
             LeaseLayerEvents.FailedToRegisterRefCount(
-                LONGLONG(LeasingApplicationHandle));
+                reinterpret_cast<std::intptr_t>(LeasingApplicationHandle));
         }
     
     }
@@ -498,7 +498,7 @@ Return Value:
         return false;
     }
 
-    LeaseLayerEvents.UnregisterFromRefCount(LONGLONG(LeasingApplicationHandle));
+    LeaseLayerEvents.UnregisterFromRefCount(reinterpret_cast<std::intptr_t>(LeasingApplicationHandle));
 
     {
         AcquireExclusiveLock lock(*LeaseLayerLock);
@@ -553,8 +553,8 @@ Return Value:
 --*/
 
 {
-    BOOL IsZeroRefCount = false;
-    BOOL RetVal = false;
+    bool IsZeroRefCount = false;
+    bool RetVal = false;
     shared_ptr<ManualResetEvent> CloseRefCountEvent;
 
     //
@@ -568,7 +568,7 @@ Return Value:
         return RetVal;
     }
 
-    LeaseLayerEvents.UnregisterWaitForZeroRefCount(LONGLONG(LeasingApplicationHandle));
+    LeaseLayerEvents.UnregisterWaitForZeroRefCount(reinterpret_cast<std::intptr_t>(LeasingApplicationHandle));
 
     {
         AcquireExclusiveLock lock(*LeaseLayerLock);
@@ -637,20 +637,20 @@ Return Value:
 --*/
 
 {
-    BOOL RefCountIncreased = true;
+    bool RefCountIncreased = true;
 
     //
     // Check arguments.
     //
     if (NULL == Overlapped) {
-        LeaseLayerEvents.ChangeRefCountNullOverlapped(LONGLONG(0), IsIncrement);
+        LeaseLayerEvents.ChangeRefCountNullOverlapped(std::int64_t{0}, IsIncrement);
         return false;
     }
 
     if (NULL == LeasingApplicationHandle || 
         opensf::win32::InvalidHandleValue == LeasingApplicationHandle) {
 
-        LeaseLayerEvents.ChangeRefCountInvalidHandle(LONGLONG(LeasingApplicationHandle), IsIncrement);
+        LeaseLayerEvents.ChangeRefCountInvalidHandle(reinterpret_cast<std::intptr_t>(LeasingApplicationHandle), IsIncrement);
 
         return false;
     }
@@ -667,7 +667,7 @@ Return Value:
 
         if (IsFound == LeasingApplicationRefCountHashTable->end()) {
 
-            LeaseLayerEvents.ChangeRefCountNotFound(LONGLONG(LeasingApplicationHandle), IsIncrement);
+            LeaseLayerEvents.ChangeRefCountNotFound(reinterpret_cast<std::intptr_t>(LeasingApplicationHandle), IsIncrement);
             RefCountIncreased = false;
 
         }
@@ -1131,7 +1131,7 @@ Return Value:
 --*/
 
 {
-    BOOL RefCountRegistered = false;
+    bool RefCountRegistered = false;
     DWORD BytesReturned = 0;
     HANDLE LeaseAgent = NULL;
 
@@ -1269,7 +1269,7 @@ Return Value:
     if (!InternalRegisterLeasingApplication(OverlappedDeviceIoctlRegister)) {
 
 
-        LeaseLayerEvents.EventPumpIOError(LONGLONG(DeviceIoctlCreateOutputBuffer.LeasingApplicationHandle));
+        LeaseLayerEvents.EventPumpIOError(reinterpret_cast<std::intptr_t>(DeviceIoctlCreateOutputBuffer.LeasingApplicationHandle));
         goto Error;
     }
 
@@ -1643,7 +1643,7 @@ Return Value:
 
     if (RequestTimeToLiveMilliseconds > 0)
     {
-        LeaseLayerEvents.GetContainerLeasingTTL(LONGLONG(LeasingApplication), RequestTimeToLiveMilliseconds);
+        LeaseLayerEvents.GetContainerLeasingTTL(reinterpret_cast<std::intptr_t>(LeasingApplication), RequestTimeToLiveMilliseconds);
     }
 
     //
@@ -1902,7 +1902,7 @@ Return Value:
 
     REMOTE_CERT_VERIFY_CALLBACK_OPERATION_INPUT_BUFFER DeviceIoctlInputBuffer{};
 
-    LeaseLayerEvents.SendCertVerifyResultToKernel((LONGLONG)RemoteCertVerifyCallbackOperation, verifyResult);
+    LeaseLayerEvents.SendCertVerifyResultToKernel(reinterpret_cast<std::intptr_t>(RemoteCertVerifyCallbackOperation), verifyResult);
 
     //
     // Check to see if the user mode lease layer 
@@ -2159,7 +2159,7 @@ Return Value:
 --*/
 
 {
-    BOOL ret = false;
+    bool ret = false;
     if (!IsLeaseLayerInitialized())
     {
         return ret;
@@ -2180,7 +2180,7 @@ Return Value:
     DeviceIoctlUpdateLeaseDurationInputBuffer.UpdatedLeaseDurations = *LeaseDurations;
 
     LeaseLayerEvents.UpdateLeaseDuration(
-        LONGLONG(LeaseAgentHandle),
+        reinterpret_cast<std::intptr_t>(LeaseAgentHandle),
         LeaseDurations->LeaseDuration,
         LeaseDurations->LeaseDurationAcrossFD);
 

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace ReconfigurationAgentComponent
@@ -51,7 +53,7 @@ namespace Reliability
                     return L"";
                 }
 
-                void WriteToEtw(uint16) const
+                void WriteToEtw(std::uint16_t) const
                 {
                 }
 

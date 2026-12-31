@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "TestFM.h"
+#include <cstdint>
 
 import boost.ut;
 import opensf.common.tracing;
@@ -47,7 +48,7 @@ namespace PlacementAndLoadBalancingUnitTest
             std::wstring metric,
             bool runPlbAndCheck);
 
-        void BalancingThrottlingHelper(uint limit);
+        void BalancingThrottlingHelper(unsigned int limit);
 
         void BalancingWithGlobalAndIsolatedMetricTest();
         void BalancingWithToBePlacedReplicasTest();
@@ -295,7 +296,7 @@ namespace PlacementAndLoadBalancingUnitTest
         vector<wstring> actionList = GetActionListString(fm_->MoveActions);
 
         expect(4u == actionList.size()) << fatal;
-        expect(static_cast<uint64>(plb.GetServiceDomains().size()) == fm_->numberOfUpdatesFromPLB) << fatal;
+        expect(static_cast<std::uint64_t>(plb.GetServiceDomains().size()) == fm_->numberOfUpdatesFromPLB) << fatal;
     }
 
     void Cases::BalancingPreferredPrimary()
@@ -845,7 +846,7 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
 
         // Each node should have 1 or 2 primary replicas
-        std::vector<uint> expectedPrimaryValues;
+        std::vector<unsigned int> expectedPrimaryValues;
         expectedPrimaryValues.push_back(1);
         expectedPrimaryValues.push_back(2);
         for (int i = 0; i < 8; ++i)
@@ -854,7 +855,7 @@ namespace PlacementAndLoadBalancingUnitTest
         }
 
         // 4 nodes in the domain 0 should have 3 replicas each and other 4 nodes should have 6 replicas each
-        std::vector<uint> expectedTotalValues;
+        std::vector<unsigned int> expectedTotalValues;
         expectedTotalValues.push_back(3);
         expectedTotalValues.push_back(6);
         for (int i = 0; i < 8; ++i)
@@ -1058,7 +1059,7 @@ namespace PlacementAndLoadBalancingUnitTest
         VerifyPLBAction(plb, L"NoActionNeeded");
 
         // 8 nodes, 12 primary replicas => each node should have 1 or 2 primary replicas
-        std::vector<uint> expectedPrimaryValues;
+        std::vector<unsigned int> expectedPrimaryValues;
         expectedPrimaryValues.push_back(1);
         expectedPrimaryValues.push_back(2);
 
@@ -1068,7 +1069,7 @@ namespace PlacementAndLoadBalancingUnitTest
         }
 
         // 8 nodes, 36 replicas in total => each node should have 4 or 5 replicas
-        std::vector<uint> expectedTotalValues;
+        std::vector<unsigned int> expectedTotalValues;
         expectedTotalValues.push_back(4);
         expectedTotalValues.push_back(5);
         for (int i = 0; i < 8; ++i)
@@ -1163,7 +1164,7 @@ namespace PlacementAndLoadBalancingUnitTest
         VerifyPLBAction(plb, L"NoActionNeeded");
 
         // 11 nodes, 15 primary replicas => each node should have 1 or 2 primary replicas
-        std::vector<uint> expectedPrimaryValues;
+        std::vector<unsigned int> expectedPrimaryValues;
         expectedPrimaryValues.push_back(1);
         expectedPrimaryValues.push_back(2);
 
@@ -1173,7 +1174,7 @@ namespace PlacementAndLoadBalancingUnitTest
         }
 
         // 11 nodes, 35 replicas in total => each node should have 3 or 4 replicas
-        std::vector<uint> expectedTotalValues;
+        std::vector<unsigned int> expectedTotalValues;
         expectedTotalValues.push_back(3);
         expectedTotalValues.push_back(4);
         for (int i = 0; i < 11; ++i)
@@ -1586,8 +1587,8 @@ namespace PlacementAndLoadBalancingUnitTest
 
         // Report move cost: primary - high, secondary - medium. Move cost doesn't have UseSeparateSecondaryLoad supported, but it
         // requires that LoadOrMoveCostDescription use secondaryLoads map.
-        std::map<Federation::NodeId, uint> secondaryMoveCost;
-        secondaryMoveCost.insert(make_pair<Federation::NodeId, uint>(CreateNodeId(1), FABRIC_MOVE_COST_MEDIUM));
+        std::map<Federation::NodeId, unsigned int> secondaryMoveCost;
+        secondaryMoveCost.insert(make_pair<Federation::NodeId, unsigned int>(CreateNodeId(1), FABRIC_MOVE_COST_MEDIUM));
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(
             6, L"TestService3", *Reliability::LoadBalancingComponent::Constants::MoveCostMetricName,
             FABRIC_MOVE_COST_HIGH, secondaryMoveCost));
@@ -2960,8 +2961,8 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), wstring(serviceName), 0, CreateReplicas(L"P/0"), 0));
 
         //  Report high move cost for the service that we just created.
-        std::map<Federation::NodeId, uint> secondaryMoveCost;
-        secondaryMoveCost.insert(make_pair<Federation::NodeId, uint>(CreateNodeId(1), FABRIC_MOVE_COST_HIGH));
+        std::map<Federation::NodeId, unsigned int> secondaryMoveCost;
+        secondaryMoveCost.insert(make_pair<Federation::NodeId, unsigned int>(CreateNodeId(1), FABRIC_MOVE_COST_HIGH));
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(
             0, L"DefragWithHighMoveCost_TestService", *Reliability::LoadBalancingComponent::Constants::MoveCostMetricName,
             FABRIC_MOVE_COST_HIGH, secondaryMoveCost));
@@ -3397,7 +3398,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(1, L"TestService", L"MyMetric", 25, 25));
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(2, L"TestService", L"MyMetric", 25, 25));
 
-        std::map<Federation::NodeId, uint> secondaryMoveCost;
+        std::map<Federation::NodeId, unsigned int> secondaryMoveCost;
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, L"TestService", *Reliability::LoadBalancingComponent::Constants::MoveCostMetricName, FABRIC_MOVE_COST_HIGH, secondaryMoveCost));
 
         StopwatchTime now = Stopwatch::Now();
@@ -3459,7 +3460,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(1, L"TestService", L"MyMetric", 25, 25));
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(2, L"TestService", L"MyMetric", 25, 25));
 
-        std::map<Federation::NodeId, uint> secondaryMoveCost;
+        std::map<Federation::NodeId, unsigned int> secondaryMoveCost;
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, L"TestService", *Reliability::LoadBalancingComponent::Constants::MoveCostMetricName, FABRIC_MOVE_COST_HIGH, secondaryMoveCost));
 
         StopwatchTime now = Stopwatch::Now();
@@ -3636,7 +3637,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(L"TestService0"), 0, CreateReplicas(L"P/0, S/1, S/2"), 0));
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), wstring(L"TestService1"), 0, CreateReplicas(L"P/0, S/1"), 0));
 
-        map<NodeId, uint> loads;
+        map<NodeId, unsigned int> loads;
         loads.insert(make_pair(CreateNodeId(1), 9));
         loads.insert(make_pair(CreateNodeId(2), 8));
         // Loads initially is (4+4), (8+1), 8
@@ -3682,7 +3683,7 @@ namespace PlacementAndLoadBalancingUnitTest
     {
         Trace.WriteInfo("PLBBalancingTestSource", "BalancingNodeLoadsTrace2");
         PLBConfigScopeChange(NodeLoadsTracingInterval, TimeSpan, TimeSpan::FromSeconds(0.1));
-        PLBConfigScopeChange(PLBNodeLoadTraceEntryCount, uint, 10);
+        PLBConfigScopeChange(PLBNodeLoadTraceEntryCount, unsigned int, 10);
 
         PlacementAndLoadBalancing & plb = fm_->PLB;
 
@@ -5320,9 +5321,9 @@ namespace PlacementAndLoadBalancingUnitTest
         wstring metric = L"myMetric";
 
         PLBConfigScopeChange(MaxPercentageToMove, double, 0.23);    // Most conservative
-        PLBConfigScopeChange(GlobalMovementThrottleThreshold, uint, 27);
+        PLBConfigScopeChange(GlobalMovementThrottleThreshold, unsigned int, 27);
         PLBConfigScopeChange(GlobalMovementThrottleThresholdPercentage, double, 0.32);
-        PLBConfigScopeChange(GlobalMovementThrottleThresholdForBalancing, uint, 0);
+        PLBConfigScopeChange(GlobalMovementThrottleThresholdForBalancing, unsigned int, 0);
         PLBConfigScopeChange(GlobalMovementThrottleThresholdPercentageForBalancing, double, 0.0);
 
         BalancingThrottlingHelper(23);
@@ -5335,9 +5336,9 @@ namespace PlacementAndLoadBalancingUnitTest
         Trace.WriteInfo("PLBBalancingTestSource", "{0}", testName);
 
         PLBConfigScopeChange(MaxPercentageToMove, double, 1.0);
-        PLBConfigScopeChange(GlobalMovementThrottleThreshold, uint, 23);    // Most conservative
+        PLBConfigScopeChange(GlobalMovementThrottleThreshold, unsigned int, 23);    // Most conservative
         PLBConfigScopeChange(GlobalMovementThrottleThresholdPercentage, double, 0.0);
-        PLBConfigScopeChange(GlobalMovementThrottleThresholdForBalancing, uint, 0);
+        PLBConfigScopeChange(GlobalMovementThrottleThresholdForBalancing, unsigned int, 0);
         PLBConfigScopeChange(GlobalMovementThrottleThresholdPercentageForBalancing, double, 0.0);
         BalancingThrottlingHelper(23);
     }
@@ -5348,9 +5349,9 @@ namespace PlacementAndLoadBalancingUnitTest
         Trace.WriteInfo("PLBBalancingTestSource", "{0}", testName);
 
         PLBConfigScopeChange(MaxPercentageToMove, double, 1.0);
-        PLBConfigScopeChange(GlobalMovementThrottleThreshold, uint, 13);
+        PLBConfigScopeChange(GlobalMovementThrottleThreshold, unsigned int, 13);
         PLBConfigScopeChange(GlobalMovementThrottleThresholdPercentage, double, 0.02);  // Most conservative
-        PLBConfigScopeChange(GlobalMovementThrottleThresholdForBalancing, uint, 57);
+        PLBConfigScopeChange(GlobalMovementThrottleThresholdForBalancing, unsigned int, 57);
         PLBConfigScopeChange(GlobalMovementThrottleThresholdPercentageForBalancing, double, 0.9);
 
         BalancingThrottlingHelper(2);
@@ -5362,9 +5363,9 @@ namespace PlacementAndLoadBalancingUnitTest
         Trace.WriteInfo("PLBBalancingTestSource", "{0}", testName);
 
         PLBConfigScopeChange(MaxPercentageToMove, double, 1.0);
-        PLBConfigScopeChange(GlobalMovementThrottleThreshold, uint, 11);
+        PLBConfigScopeChange(GlobalMovementThrottleThreshold, unsigned int, 11);
         PLBConfigScopeChange(GlobalMovementThrottleThresholdPercentage, double, 0.12);
-        PLBConfigScopeChange(GlobalMovementThrottleThresholdForBalancing, uint, 2); // Most conservative
+        PLBConfigScopeChange(GlobalMovementThrottleThresholdForBalancing, unsigned int, 2); // Most conservative
         PLBConfigScopeChange(GlobalMovementThrottleThresholdPercentageForBalancing, double, 0.9);
 
         BalancingThrottlingHelper(2);
@@ -5376,9 +5377,9 @@ namespace PlacementAndLoadBalancingUnitTest
         Trace.WriteInfo("PLBBalancingTestSource", "{0}", testName);
 
         PLBConfigScopeChange(MaxPercentageToMove, double, 1.0);
-        PLBConfigScopeChange(GlobalMovementThrottleThreshold, uint, 11);
+        PLBConfigScopeChange(GlobalMovementThrottleThreshold, unsigned int, 11);
         PLBConfigScopeChange(GlobalMovementThrottleThresholdPercentage, double, 0.12);
-        PLBConfigScopeChange(GlobalMovementThrottleThresholdForBalancing, uint, 4);
+        PLBConfigScopeChange(GlobalMovementThrottleThresholdForBalancing, unsigned int, 4);
         PLBConfigScopeChange(GlobalMovementThrottleThresholdPercentageForBalancing, double, 0.02);  // Most conservative
 
         BalancingThrottlingHelper(2);
@@ -5395,7 +5396,7 @@ namespace PlacementAndLoadBalancingUnitTest
         wstring testType = L"TestType";
 
         PlacementAndLoadBalancing & plb = fm_->PLB;
-        PLBConfigScopeChange(GlobalMovementThrottleThreshold, uint, 23);
+        PLBConfigScopeChange(GlobalMovementThrottleThreshold, unsigned int, 23);
         vector<wstring> actionList;
 
         for (int i = 0; i < 2; i++)
@@ -5452,7 +5453,7 @@ namespace PlacementAndLoadBalancingUnitTest
         wstring testName = L"BalancingWithThrottlingMultipleRefreshTest";
         Trace.WriteInfo("PLBBalancingTestSource", "{0}", testName);
 
-        PLBConfigScopeChange(GlobalMovementThrottleThresholdForBalancing, uint, 10);
+        PLBConfigScopeChange(GlobalMovementThrottleThresholdForBalancing, unsigned int, 10);
         PLBConfigScopeChange(GlobalMovementThrottleCountingInterval, TimeSpan, TimeSpan::FromHours(24));
 
         fm_->Load();
@@ -5528,8 +5529,8 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.ProcessPendingUpdatesPeriodicTask();
 
         // Big load for two services
-        plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, L"TestServiceSmall", L"SurprizeMetric", INT_MAX, std::map<Federation::NodeId, uint>()));
-        plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(1, L"TestServiceSmall", L"SurprizeMetric", INT_MAX, std::map<Federation::NodeId, uint>()));
+        plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, L"TestServiceSmall", L"SurprizeMetric", INT_MAX, std::map<Federation::NodeId, unsigned int>()));
+        plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(1, L"TestServiceSmall", L"SurprizeMetric", INT_MAX, std::map<Federation::NodeId, unsigned int>()));
 
         fm_->RefreshPLB(Stopwatch::Now());
 
@@ -5735,7 +5736,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), wstring(L"TestService2"), 0, CreateReplicas(L"P/0, S/1"), 0));
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(L"TestService3"), 0, CreateReplicas(L"P/0, S/1"), 0));
 
-        map<NodeId, uint> loads;
+        map<NodeId, unsigned int> loads;
         loads.insert(make_pair(CreateNodeId(1), 9));
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, L"TestService3", L"MickoMetric", 12, loads));
 
@@ -10497,7 +10498,7 @@ namespace PlacementAndLoadBalancingUnitTest
         VerifyPLBAction(plb, L"LoadBalancing");
     }
 
-    void TestPLBBalancing::BalancingThrottlingHelper(uint limit)
+    void TestPLBBalancing::BalancingThrottlingHelper(unsigned int limit)
     {
         // This test helper expects that number of movements is throttled to limit
         // Throttling is set in the test that is calling the helper
@@ -10551,8 +10552,8 @@ namespace PlacementAndLoadBalancingUnitTest
             map<wstring, wstring>(),
             NodeDescription::DomainId(),
             wstring(),
-            map<wstring, uint>(),
-            map<wstring, uint>()));
+            map<wstring, unsigned int>(),
+            map<wstring, unsigned int>()));
 
         plb.ProcessPendingUpdatesPeriodicTask();
 

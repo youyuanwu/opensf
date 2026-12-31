@@ -23,7 +23,7 @@ namespace Hosting2
         virtual Common::ErrorCode EndInitialize(
             Common::AsyncOperationSPtr const & operation) = 0;
 
-        virtual Common::ErrorCode Reserve(std::wstring const & reservationId, uint & ip) = 0;
+        virtual Common::ErrorCode Reserve(std::wstring const & reservationId, unsigned int & ip) = 0;
 
         virtual Common::ErrorCode Release(std::wstring const & reservationId) = 0;
 

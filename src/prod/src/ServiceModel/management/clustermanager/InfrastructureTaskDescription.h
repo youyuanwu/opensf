@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Management
 {
     namespace ClusterManager
@@ -21,25 +23,25 @@ namespace Management
 
             InfrastructureTaskDescription(
                 std::wstring const & taskId,
-                uint64 instanceId);
+                std::uint64_t instanceId);
 
             // For testing
             InfrastructureTaskDescription(
                 std::wstring const & taskId,
-                uint64 instanceId,
+                std::uint64_t instanceId,
                 std::vector<NodeTaskDescription> &&);
 
             __declspec(property(get=get_SourcePartitionId)) Common::Guid const & SourcePartitionId;
             __declspec(property(get=get_TaskInstance)) TaskInstance const & Task;
             __declspec(property(get=get_TaskId)) std::wstring const & TaskId;
-            __declspec(property(get=get_InstanceId)) uint64 InstanceId;
+            __declspec(property(get=get_InstanceId)) std::uint64_t InstanceId;
             __declspec(property(get=get_NodeTasks)) std::vector<NodeTaskDescription> const NodeTasks;
             __declspec(property(get=get_DoAsyncAck)) bool DoAsyncAck;
 
             Common::Guid const & get_SourcePartitionId() const { return srcPartitionId_; }
             TaskInstance const & get_TaskInstance() const { return taskInstance_; }
             std::wstring const & get_TaskId() const { return taskInstance_.Id; }
-            uint64 const & get_InstanceId() const { return taskInstance_.Instance; }
+            std::uint64_t const & get_InstanceId() const { return taskInstance_.Instance; }
             std::vector<NodeTaskDescription> const & get_NodeTasks() const { return nodeTasks_; }
             bool get_DoAsyncAck() const { return asyncAck_; }
 
@@ -54,7 +56,7 @@ namespace Management
             static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name);
             void FillEventData(Common::TraceEventContext & context) const;
 
-            void UpdateTaskInstance(uint64 instance);
+            void UpdateTaskInstance(std::uint64_t instance);
 
             void UpdateDoAsyncAck(bool);
 

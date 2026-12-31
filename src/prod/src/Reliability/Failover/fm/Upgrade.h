@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace FailoverManagerComponent
@@ -23,7 +25,7 @@ namespace Reliability
                 TDescription && description,
                 Common::TimeSpan upgradeReplicaSetCheckTimeout,
                 UpgradeDomainsCSPtr const& upgradeDomains,
-                int64 sequenceNumber,
+                std::int64_t sequenceNumber,
                 bool isRollback,
                 bool isPLBSafetyCheckDone = true,
                 Common::TimeSpan plbSafetyCheckTimeout = Common::TimeSpan::Zero);
@@ -78,7 +80,7 @@ namespace Reliability
                 TDescription && description,
                 Common::TimeSpan upgradeReplicaSetCheckTimeout,
                 std::vector<std::wstring> && verifiedDomains,
-                int64 sequenceNumber);
+                std::int64_t sequenceNumber);
 
             void UpdateProgressDetails(
                 std::map<Federation::NodeId, NodeUpgradeProgress> && pendingNodes,
@@ -122,7 +124,7 @@ namespace Reliability
             Common::DateTime currentDomainStartedTime_;
             Common::TimeSpan upgradeReplicaSetCheckTimeout_;
 
-            int64 sequenceNumber_;
+            std::int64_t sequenceNumber_;
 
             bool isRollback_;
 
@@ -159,7 +161,7 @@ namespace Reliability
                 ServiceModel::FabricUpgradeSpecification && specification,
                 Common::TimeSpan upgradeReplicaSetCheckTimeout,
                 UpgradeDomainsCSPtr const& upgradeDomains,
-                int64 sequenceNumber,
+                std::int64_t sequenceNumber,
                 bool isRollback);
 
             FabricUpgrade(FabricUpgrade && other);
@@ -195,7 +197,7 @@ namespace Reliability
                 UpgradeDescription && description,
                 Common::TimeSpan upgradeReplicaSetCheckTimeout,
                 UpgradeDomainsCSPtr const& upgradeDomains,
-                int64 sequenceNumber,
+                std::int64_t sequenceNumber,
                 bool isRollback,
                 bool isPLBSafetyCheckDone = true,
                 Common::TimeSpan plbSafetyCheckTimeout = Common::TimeSpan::Zero);

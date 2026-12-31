@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.formatting;
@@ -14,7 +13,7 @@ using namespace Common;
 using namespace Hosting2;
 
 RuntimeClosedEventArgs::RuntimeClosedEventArgs(
-    uint64 const sequenceNumber, 
+    std::uint64_t const sequenceNumber,
     wstring const & hostId, 
     wstring const & runtimeId, 
     vector<ServiceModel::ServiceTypeIdentifier> const & serviceTypes,

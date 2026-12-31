@@ -21,7 +21,7 @@ using namespace Naming;
 StringLiteral const TraceComponent("FileSender");
 StringLiteral const RetryChunkSendTimerTag("FileSender.RetryChunkTimer");
 StringLiteral const FileChunkBatchSendTimerTag("FileSender.FileChunkBatchSendTimer");
-static constexpr uint32 WaitAbandoned = 0x00000080;
+static constexpr std::uint32_t WaitAbandoned = 0x00000080;
 
 template <class R>
 class FileChunkJobQueue : public Common::CommonJobQueue<R>
@@ -247,8 +247,8 @@ private:
 
         fileSize_ = file.size();
         size_t maxAllowedBytes = Utility::GetMessageContentThreshold();
-        int64 remainingBytesToSend = fileSize_;
-        uint64 sequenceNumber = 0;
+        std::int64_t remainingBytesToSend = fileSize_;
+        std::uint64_t sequenceNumber = 0;
 
         if (progressHandler.get() != nullptr)
         {
@@ -321,7 +321,7 @@ private:
         operationCompleted_.WaitOne();
     }
 
-    ErrorCode UploadBytes(shared_ptr<ByteBuffer> const & buffer, uint64 const sequenceNumber, bool const isLast)
+    ErrorCode UploadBytes(shared_ptr<ByteBuffer> const & buffer, std::uint64_t const sequenceNumber, bool const isLast)
     {
         ErrorCode error;
         do
@@ -345,7 +345,7 @@ private:
             error = owner_.SendMessage(sendTarget_, currentGateway_, fileContentMessage, RemainingTime);
             if (!error.IsSuccess() && IsRetryable(error))
             {
-                auto interval = min<int64>(ClientConfig::GetConfig().RetryBackoffInterval.TotalMilliseconds(), this->RemainingTime.TotalMilliseconds());
+                auto interval = min<std::int64_t>(ClientConfig::GetConfig().RetryBackoffInterval.TotalMilliseconds(), this->RemainingTime.TotalMilliseconds());
 
                 WriteWarning(
                     TraceComponent,
@@ -365,7 +365,7 @@ private:
         return error;
     }
 
-    void AddRequiredHeadersForSingleFileUploadProtocol(ClientServerRequestMessage & message, uint64 const sequenceNumber)
+    void AddRequiredHeadersForSingleFileUploadProtocol(ClientServerRequestMessage & message, std::uint64_t const sequenceNumber)
     {
         // Add Timeout and FileUploadRequest header only for the first message
         if (sequenceNumber == 0)
@@ -410,7 +410,7 @@ private:
     Common::atomic_bool completedOrCanceled_;
 
     FileSender & owner_;
-    int64 fileSize_;
+    std::int64_t fileSize_;
 };
 
 class FileSender::SendChunkBasedAsyncOperation :
@@ -431,9 +431,9 @@ public:
         SendFileChunkAsyncOperation(
             FileSender & owner,
             Guid const & operationId,
-            uint64 const sequenceNumber,
-            uint64 const startPosition,
-            uint64 const endPosition,
+            std::uint64_t const sequenceNumber,
+            std::uint64_t const startPosition,
+            std::uint64_t const endPosition,
             TimeSpan const timeout,
             AsyncCallback const & callback,
             AsyncOperationSPtr const & parent)
@@ -626,7 +626,7 @@ public:
         {
             Win32ULong bytesRead = 0;
 
-            auto filesize = static_cast<uint64>(sendChunkBasedAsyncOperation_->fileSize_);
+            auto filesize = static_cast<std::uint64_t>(sendChunkBasedAsyncOperation_->fileSize_);
             if (filesize != 0 && startPosition_ >= filesize)
             {
                 return ErrorCodeValue::OperationFailed;
@@ -774,7 +774,7 @@ public:
             TryComplete(thisSPtr, move(error));
         }
 
-        void AddRequiredHeaders(ClientServerRequestMessage & message, uint64 const bufferSize)
+        void AddRequiredHeaders(ClientServerRequestMessage & message, std::uint64_t const bufferSize)
         {
             message.Headers.Replace(TimeoutHeader(this->RemainingTime));
             message.Headers.Replace(FileSequenceHeader(sequenceNumber_, false, bufferSize));
@@ -805,7 +805,7 @@ public:
         Common::TimeSpan GetDelayInterval()
         {
             auto delayInterval = ClientConfig::GetConfig().FileChunkRetryInterval.TotalMilliseconds() + Common::ThreadRandom::Next(1000) - 500;
-            return Common::TimeSpan::FromMilliseconds(static_cast<double>(min<int64>(delayInterval, this->RemainingTime.TotalMilliseconds())));
+            return Common::TimeSpan::FromMilliseconds(static_cast<double>(min<std::int64_t>(delayInterval, this->RemainingTime.TotalMilliseconds())));
         }
 
         typedef function<void(AsyncOperationSPtr const &)> RetryCallback;
@@ -861,9 +861,9 @@ public:
         Guid const operationId_;
         unique_ptr<GatewayDescription> currentGateway_;
         FileSender & owner_;
-        uint64 sequenceNumber_;
-        uint64 startPosition_;
-        uint64 endPosition_;
+        std::uint64_t sequenceNumber_;
+        std::uint64_t startPosition_;
+        std::uint64_t endPosition_;
         File file_;
         Common::atomic_bool operationCompletedOrCanceled_;
         bool initialEnqueueSucceeded_;
@@ -937,7 +937,7 @@ public:
         return thisPtr->Error;
     }
 
-    void ProcessFileChunkAckMessage(AsyncOperationSPtr const & operation, ErrorCode const & errorCode, uint64 sequenceNumber, uint64 maxAllowedSize)
+    void ProcessFileChunkAckMessage(AsyncOperationSPtr const & operation, ErrorCode const & errorCode, std::uint64_t sequenceNumber, std::uint64_t maxAllowedSize)
     {
         if (completedOrCanceled_.load())
         {
@@ -959,7 +959,7 @@ public:
         }
 
         // Check if the reply is for create file upload message
-        if (sequenceNumber == numeric_limits<uint64>::max())
+        if (sequenceNumber == numeric_limits<std::uint64_t>::max())
         {
             // Update Chunk size based on cluster's allowed size
             maxAllowedChunkSize_ = maxAllowedSize == 0 ? Utility::GetMessageContentThreshold() : maxAllowedSize;
@@ -1003,7 +1003,7 @@ public:
 
         if (!errorCode.IsSuccess())
         {
-            uint gatewayUnreachableErrorCount = 0;
+            unsigned int gatewayUnreachableErrorCount = 0;
             {
                 AcquireExclusiveLock lock(lock_);
                 gatewayUnreachableErrorCount = gatewayUnreachableErrorCount_;
@@ -1186,7 +1186,7 @@ protected:
         }
     }
 
-    ErrorCode TryAddToPendingSendChunkOperation(uint64 const sequenceId, AsyncOperationSPtr const & operation)
+    ErrorCode TryAddToPendingSendChunkOperation(std::uint64_t const sequenceId, AsyncOperationSPtr const & operation)
     {
         ASSERT_IF(sequenceId >= totalFileChunks_, "Chunk sequence id cannot be greater than or equal to total chunks.");
 
@@ -1196,7 +1196,7 @@ protected:
     }
 
     // Check if ack already received. If not return true, else false
-    bool IsFileChunkNeedsToBeSent(uint64 sequenceId)
+    bool IsFileChunkNeedsToBeSent(std::uint64_t sequenceId)
     {
         if (!completedOrCanceled_.load())
         {
@@ -1264,7 +1264,7 @@ private:
 
         ++resendRetryCount_;
 
-        std::vector<uint64> sequenceIdsToBeResent;
+        std::vector<std::uint64_t> sequenceIdsToBeResent;
         {
             // All SendFileChunks completed, create new sendChunk async operations
             AcquireExclusiveLock lock(pendingFileChunkSendLock_);
@@ -1274,7 +1274,7 @@ private:
 
             fileChunkSendCompletedSet_.clear();
 
-            for (uint64 i = 0; i < totalFileChunks_; ++i)
+            for (std::uint64_t i = 0; i < totalFileChunks_; ++i)
             {
                 if (fileChunkAcksReceivedSet_.find(i) == fileChunkAcksReceivedSet_.end())
                 {
@@ -1313,8 +1313,8 @@ private:
     // For each sent chunk, this callback is called.
     // Determine if all chunks are sent successfully, if so, start a resend timer which will send chunks periodically for unacknowledged chunks.
     void OnFileChunkTransferred(
-        uint64 sequenceNumber,
-        uint64 bytesSent,
+        std::uint64_t sequenceNumber,
+        std::uint64_t bytesSent,
         AsyncOperationSPtr const & operation)
     {
         if (completedOrCanceled_.load())
@@ -1446,7 +1446,7 @@ private:
             }
             else if (IsRetryable(error))
             {
-                auto interval = min<int64>(ClientConfig::GetConfig().FileChunkRetryInterval.TotalMilliseconds(), this->RemainingTime.TotalMilliseconds());
+                auto interval = min<std::int64_t>(ClientConfig::GetConfig().FileChunkRetryInterval.TotalMilliseconds(), this->RemainingTime.TotalMilliseconds());
                 if (interval <= 0) return ErrorCodeValue::Timeout;
 
                 WriteWarning(
@@ -1472,7 +1472,7 @@ private:
                 }
 
                 // Wait for the response.
-                error = fileCreateOperationCompleted_.Wait(static_cast<uint>(ClientConfig::GetConfig().FileCreateSendRetryInterval.TotalMilliseconds()));
+                error = fileCreateOperationCompleted_.Wait(static_cast<unsigned int>(ClientConfig::GetConfig().FileCreateSendRetryInterval.TotalMilliseconds()));
                 if (error.IsSuccess())
                 {
                     owner_.AtleastOneCreateChunkResponse = true;
@@ -1519,18 +1519,18 @@ private:
         // The case where there is no response for the create message yet
         if (sentSuccessfullyCount > 0)
         {
-            uint waitTimeInMilliSeconds;
+            unsigned int waitTimeInMilliSeconds;
             // Provide more time to get the resoponse since previous chunks based uploads have gotten response.
             // This is to avoid issue of prematurely trying to switch to old protocol since there could have been no response due to congestion.
             if (owner_.AtleastOneCreateChunkResponse)
             {
                 // Wait for longer time since we know cluster can accept chunked version
-                waitTimeInMilliSeconds = static_cast<uint>(ClientConfig::GetConfig().FileCreateMessageResponseWaitInterval.TotalMilliseconds());
+                waitTimeInMilliSeconds = static_cast<unsigned int>(ClientConfig::GetConfig().FileCreateMessageResponseWaitInterval.TotalMilliseconds());
             }
             else
             {
                 // Initial wait time should be less as older version of cluster would never send response. So we wait for shorter time.
-                waitTimeInMilliSeconds = static_cast<uint>(ClientConfig::GetConfig().FileCreateMessageInitialResponseWaitInterval.TotalMilliseconds());
+                waitTimeInMilliSeconds = static_cast<unsigned int>(ClientConfig::GetConfig().FileCreateMessageInitialResponseWaitInterval.TotalMilliseconds());
             }
 
             error = fileCreateOperationCompleted_.Wait(waitTimeInMilliSeconds);
@@ -1727,15 +1727,15 @@ private:
     /// Once all the chunks are sent, timer is canceled. This operation is repeated if file chunks are to be resent(chunks which hasn't received ack from cluster) again.
     bool CheckAndSendNextFileChunkBatch(AsyncOperationSPtr const & thisSPtr)
     {
-        vector<uint64> sequenceIdsToBeResent;
-        uint64 startIndex, endIndex;
+        vector<std::uint64_t> sequenceIdsToBeResent;
+        std::uint64_t startIndex, endIndex;
         bool createFileChunkBatchTimer = false;
         {
             // Atomically check if the next batch needs to be sent and if yes, update the nextFileChunkIndex
             AcquireExclusiveLock lock(fileChunkBatchLock_);
 
             bool firstBatch = (nextFileChunkIndexToBeSent_ == 0);
-            uint64 lastFileChunkIndex = expectedFileChunksToBeSent_.size() - 1;
+            std::uint64_t lastFileChunkIndex = expectedFileChunksToBeSent_.size() - 1;
             if (nextFileChunkIndexToBeSent_ >= expectedFileChunksToBeSent_.size())
             {
                 return false;
@@ -1772,10 +1772,10 @@ private:
             }
         }
 
-        for (uint64 i = startIndex; i <= endIndex; i++)
+        for (std::uint64_t i = startIndex; i <= endIndex; i++)
         {
-            uint64 startPosition, endPosition;
-            uint64 sequenceId = sequenceIdsToBeResent[i];
+            std::uint64_t startPosition, endPosition;
+            std::uint64_t sequenceId = sequenceIdsToBeResent[i];
             auto currentChunkSize = GetStartAndEndPosition(maxAllowedChunkSize_, sequenceId, startPosition, endPosition);
 
             auto const asyncOperation = AsyncOperation::CreateAndStart<SendFileChunkAsyncOperation>(
@@ -1848,12 +1848,12 @@ private:
         }
     }
 
-    uint64 GetStartAndEndPosition(uint64 chunkSize, uint64 sequenceId, /* [out] */ uint64 &startPosition, /* [out] */ uint64 & endPosition)
+    std::uint64_t GetStartAndEndPosition(std::uint64_t chunkSize, std::uint64_t sequenceId, /* [out] */ std::uint64_t &startPosition, /* [out] */ std::uint64_t & endPosition)
     {
         if (fileSize_ != 0)
         {
             startPosition = sequenceId * chunkSize;
-            endPosition = (startPosition + chunkSize - 1) < (uint64)(fileSize_ - 1) ? (startPosition + chunkSize - 1) : (fileSize_ - 1);
+            endPosition = (startPosition + chunkSize - 1) < (std::uint64_t)(fileSize_ - 1) ? (startPosition + chunkSize - 1) : (fileSize_ - 1);
             return endPosition - startPosition + 1;
         }
         else
@@ -1864,7 +1864,7 @@ private:
     }
 
     // Returns the chunk size for the given sequence/chunk id
-    int GetChunkSize(uint64 sequenceId)
+    int GetChunkSize(std::uint64_t sequenceId)
     {
         if (sequenceId >= totalFileChunks_)
         {
@@ -1902,7 +1902,7 @@ private:
     unique_ptr<GatewayDescription> currentGateway_;
     FileSender & owner_;
     File file_;
-    int64 fileSize_;
+    std::int64_t fileSize_;
 
     ManualResetEvent fileCreateOperationCompleted_; // When set it indicates a received response for file create operation
     Common::atomic_bool gotfileCreateOperationResponse_; // Indicates whether a response is received for file create operation (used to avoid handling multiple responses).
@@ -1910,24 +1910,24 @@ private:
     ManualResetEvent fileSendOperationCompleted_; // When set indicates this send operation can be removed from the queue
     Common::atomic_bool completedOrCanceled_; // Indicates if this async operation is in canceled or completed state
     std::unique_ptr<FileChunkJobQueue<FileSender>> fileChunkJobQueue_; // Chunk queue to send file chunks to the cluster
-    uint64 totalFileChunks_; // total number of files chunks to be sent
-    uint64 expectedFileChunksSendCount_; // Count of expected number of file chunks to be sent for a given iteration (only chunks without acks are resent).
+    std::uint64_t totalFileChunks_; // total number of files chunks to be sent
+    std::uint64_t expectedFileChunksSendCount_; // Count of expected number of file chunks to be sent for a given iteration (only chunks without acks are resent).
     ExclusiveLock pendingFileChunkSendLock_; // lock protecting the map of sequence number and send file chunk async operation
-    std::map<uint64, AsyncOperationSPtr> pendingFileChunkSendMap_; // Map between sequence number and SendFileChunk async operation
-    std::set<uint64> fileChunkSendCompletedSet_; // Sequence number of file chunks whose send operation is completed
-    std::set<uint64> fileChunkAcksReceivedSet_; // Sequence number of file chunks whose ack is received
+    std::map<std::uint64_t, AsyncOperationSPtr> pendingFileChunkSendMap_; // Map between sequence number and SendFileChunk async operation
+    std::set<std::uint64_t> fileChunkSendCompletedSet_; // Sequence number of file chunks whose send operation is completed
+    std::set<std::uint64_t> fileChunkAcksReceivedSet_; // Sequence number of file chunks whose ack is received
     bool allChunksSent_; // Indicates completion of sending of all file chunks.  This is used for resending file chunk with no acks.
     ExclusiveLock lock_; // lock protection for activeSends_ map and allChunksSent_
     Common::atomic_long resendRetryCount_; // Number of times retrying chunks has been attempted
     TimerSPtr timer_; // Resend timer for chunks started after completion of first batch of sent chunks
     ExclusiveLock timerlock_; // lock for the resend timer
-    uint gatewayUnreachableErrorCount_; // To determine whether gateway not reachable error is transient or not. (Protected by lock_).
-    uint64 maxAllowedChunkSize_; // Maximum allowed chunk size by the cluster
+    unsigned int gatewayUnreachableErrorCount_; // To determine whether gateway not reachable error is transient or not. (Protected by lock_).
+    std::uint64_t maxAllowedChunkSize_; // Maximum allowed chunk size by the cluster
 
     // Flow control to reduce congestion on the sender side by sending file chunks in batches.
     ExclusiveLock fileChunkBatchLock_;
-    uint64 nextFileChunkIndexToBeSent_; // File chunks are sent in batches to avoid causing contention at the gateway. This tracks of next chunk to be sent.
-    std::vector<uint64> expectedFileChunksToBeSent_; // List of chunks to be sent/resent. Protected by fileChunkBatchLock_
+    std::uint64_t nextFileChunkIndexToBeSent_; // File chunks are sent in batches to avoid causing contention at the gateway. This tracks of next chunk to be sent.
+    std::vector<std::uint64_t> expectedFileChunksToBeSent_; // List of chunks to be sent/resent. Protected by fileChunkBatchLock_
     TimerSPtr fileChunkBatchTimer_; // Timer for sending next file chunk batch.
     ExclusiveLock fileChunkBatchTimerLock_; // lock for the file chunk batch
 };

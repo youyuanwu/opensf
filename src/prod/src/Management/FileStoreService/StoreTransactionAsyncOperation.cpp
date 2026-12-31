@@ -270,7 +270,7 @@ TimeSpan StoreTransactionAsyncOperation::GetDueTime()
 
     if(failureCount_ != 0)
     {
-        int64 retryTicks = (int64) (FileStoreServiceConfig::GetConfig().StoreTransactionRetryInterval.get_Ticks() * failureCount_);
+        std::int64_t retryTicks = (std::int64_t) (FileStoreServiceConfig::GetConfig().StoreTransactionRetryInterval.get_Ticks() * failureCount_);
         if(retryTicks > FileStoreServiceConfig::GetConfig().StoreTransactionMaxRetryInterval.get_Ticks())
         {
             retryTicks = FileStoreServiceConfig::GetConfig().StoreTransactionMaxRetryInterval.get_Ticks();

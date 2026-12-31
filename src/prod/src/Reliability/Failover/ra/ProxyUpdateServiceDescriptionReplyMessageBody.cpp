@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.formatting;
@@ -28,7 +27,7 @@ void ProxyUpdateServiceDescriptionReplyMessageBody::WriteTo(Common::TextWriter& 
     w.Write("EC: {0}", errorCode_);
 }
 
-void ProxyUpdateServiceDescriptionReplyMessageBody::WriteToEtw(uint16 contextSequenceId) const
+void ProxyUpdateServiceDescriptionReplyMessageBody::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     RAEventSource::Events->ProxyUpdateServiceDescriptionReplyMessageBody(
         contextSequenceId,

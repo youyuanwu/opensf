@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 
@@ -47,7 +46,7 @@ ServicePartitionInformation::ServicePartitionInformation(Common::Guid const & pa
 {
 }
 
-ServicePartitionInformation::ServicePartitionInformation(Common::Guid const & partitionId, int64 lowKey, int64 highKey)
+ServicePartitionInformation::ServicePartitionInformation(Common::Guid const & partitionId, std::int64_t lowKey, std::int64_t highKey)
     : partitionKind_(FABRIC_SERVICE_PARTITION_KIND_INT64_RANGE)
     , partitionId_(partitionId)
     , partitionName_()

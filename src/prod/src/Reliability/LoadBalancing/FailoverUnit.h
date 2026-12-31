@@ -30,11 +30,11 @@ namespace Reliability
 
             FailoverUnit(
                 FailoverUnitDescription && fuDescription,
-                std::vector<uint> && primaryEntries,
-                std::vector<uint> && secondaryEntries,
-                std::map<Federation::NodeId, std::vector<uint>> && secondaryEntriesMap,
-                uint primaryMoveCost,
-                uint secondaryMoveCost,
+                std::vector<unsigned int> && primaryEntries,
+                std::vector<unsigned int> && secondaryEntries,
+                std::map<Federation::NodeId, std::vector<unsigned int>> && secondaryEntriesMap,
+                unsigned int primaryMoveCost,
+                unsigned int secondaryMoveCost,
                 bool isServiceOnEveryNode,
                 std::map<Federation::NodeId, ResourceLoad> && resourceMap,
                 Common::StopwatchTime nextScalingCheck = Common::StopwatchTime::Zero);
@@ -50,29 +50,29 @@ namespace Reliability
             __declspec (property(get=get_FailoverUnitId)) Common::Guid const& FUId;
             Common::Guid get_FailoverUnitId() const { return fuDescription_.FUId; }
 
-            __declspec (property(get=get_PrimaryEntries)) std::vector<uint> const& PrimaryEntries;
-            std::vector<uint> const& get_PrimaryEntries() const { return primaryEntries_; }
+            __declspec (property(get=get_PrimaryEntries)) std::vector<unsigned int> const& PrimaryEntries;
+            std::vector<unsigned int> const& get_PrimaryEntries() const { return primaryEntries_; }
 
             _declspec (property(get = get_IsPrimaryLoadReported)) std::vector<bool> const& IsPrimaryLoadReported;
             std::vector<bool> const& get_IsPrimaryLoadReported() const { return isPrimaryLoadReported_; }
 
-            __declspec (property(get=get_SecondaryEntries)) std::vector<uint> const& SecondaryEntries;
-            std::vector<uint> const& get_SecondaryEntries() const { return secondaryEntries_; }
+            __declspec (property(get=get_SecondaryEntries)) std::vector<unsigned int> const& SecondaryEntries;
+            std::vector<unsigned int> const& get_SecondaryEntries() const { return secondaryEntries_; }
 
             _declspec (property(get = get_IsSecondaryLoadReported)) std::vector<bool> const& IsSecondaryLoadReported;
             std::vector<bool> const&  get_IsSecondaryLoadReported() const { return isSecondaryLoadReported_; }
 
-            __declspec (property(get = get_SecondaryEntriesMap)) std::map<Federation::NodeId, std::vector<uint>> const& SecondaryEntriesMap;
-            std::map<Federation::NodeId, std::vector<uint>> const& get_SecondaryEntriesMap() const { return secondaryEntriesMap_; }
+            __declspec (property(get = get_SecondaryEntriesMap)) std::map<Federation::NodeId, std::vector<unsigned int>> const& SecondaryEntriesMap;
+            std::map<Federation::NodeId, std::vector<unsigned int>> const& get_SecondaryEntriesMap() const { return secondaryEntriesMap_; }
 
             _declspec (property(get = get_IsSecondaryLoadMapReported)) std::map<Federation::NodeId, std::vector<bool>> const& IsSecondaryLoadMapReported;
             std::map<Federation::NodeId, std::vector<bool>> const& get_IsSecondaryLoadMapReported() const { return isSecondaryLoadMapReported_; }
 
-            __declspec (property(get=get_PrimaryMoveCost)) uint PrimaryMoveCost;
-            uint get_PrimaryMoveCost() const { return primaryMoveCost_; }
+            __declspec (property(get=get_PrimaryMoveCost)) unsigned int PrimaryMoveCost;
+            unsigned int get_PrimaryMoveCost() const { return primaryMoveCost_; }
 
-            __declspec (property(get=get_SecondaryMoveCost)) uint SecondaryMoveCost;
-            uint get_SecondaryMoveCost() const { return secondaryMoveCost_; }
+            __declspec (property(get=get_SecondaryMoveCost)) unsigned int SecondaryMoveCost;
+            unsigned int get_SecondaryMoveCost() const { return secondaryMoveCost_; }
 
             __declspec (property(get=get_ActualReplicaDifference)) int ActualReplicaDifference;
             int get_ActualReplicaDifference() const { return actualReplicaDifference_; }
@@ -103,20 +103,20 @@ namespace Reliability
 
             bool UpdateLoad(ReplicaRole::Enum role,
                 size_t index,
-                uint value,
+                unsigned int value,
                 SearcherSettings const & settings,
                 bool useNodeId = false,
                 Federation::NodeId const& nodeId = Federation::NodeId(),
                 bool isReset = false,
                 bool isSingletonReplicaService = false);
             bool UpdateResourceLoad(std::wstring const& metricName, int value, Federation::NodeId const& nodeId);
-            bool UpdateMoveCost(ReplicaRole::Enum role, uint value, bool isMoveCostReported = true);
-            bool IsMoveCostValid(uint moveCost) const;
+            bool UpdateMoveCost(ReplicaRole::Enum role, unsigned int value, bool isMoveCostReported = true);
+            bool IsMoveCostValid(unsigned int moveCost) const;
             bool IsMoveCostReported(ReplicaRole::Enum role) const;
-            uint GetMoveCostValue(ReplicaRole::Enum role, SearcherSettings const & settings) const;
+            unsigned int GetMoveCostValue(ReplicaRole::Enum role, SearcherSettings const & settings) const;
 
-            uint GetSecondaryLoad(size_t metricIndex, Federation::NodeId const& nodeId, SearcherSettings const & settings) const;
-            uint GetSecondaryLoadAverage(size_t metricIndex) const;
+            unsigned int GetSecondaryLoad(size_t metricIndex, Federation::NodeId const& nodeId, SearcherSettings const & settings) const;
+            unsigned int GetSecondaryLoadAverage(size_t metricIndex) const;
 
             // Update the move map with the generated movements
             void UpdateSecondaryMoves(Federation::NodeId const& src, Federation::NodeId const& dst);
@@ -134,41 +134,41 @@ namespace Reliability
             void CleanupResourceUsage(FailoverUnitDescription const & newFailoverUnitDescription);
 
             // Primary load for resources (CPU or memory)
-            uint GetResourcePrimaryLoad(std::wstring const & name) const;
+            unsigned int GetResourcePrimaryLoad(std::wstring const & name) const;
             // Average load for resources (CPU or memory)
-            uint GetResourceAverageLoad(std::wstring const & name) const;
+            unsigned int GetResourceAverageLoad(std::wstring const & name) const;
             // Id reported - average, it not - default
-            uint GetSecondaryLoadForAutoScaling(uint metricIndex) const;
+            unsigned int GetSecondaryLoadForAutoScaling(unsigned int metricIndex) const;
             // Average load of all replicas for metric
-            uint GetAverageLoadForAutoScaling(uint metricIndex) const;
+            unsigned int GetAverageLoadForAutoScaling(unsigned int metricIndex) const;
 
             bool IsLoadAvailable(std::wstring const & name) const;
 
         private:
 
-            static bool FindAndUpdateLoad(std::vector<uint>& metrics, size_t metricIndex, uint value);
+            static bool FindAndUpdateLoad(std::vector<unsigned int>& metrics, size_t metricIndex, unsigned int value);
 
             FailoverUnitDescription fuDescription_;
 
             // load entries for primary replica of this FailoverUnit
-            std::vector<uint> primaryEntries_;
+            std::vector<unsigned int> primaryEntries_;
             std::vector<bool> isPrimaryLoadReported_;
 
             // load entries for secondary replicas or instances of this FailoverUnit
-            std::vector<uint> secondaryEntries_;
+            std::vector<unsigned int> secondaryEntries_;
             std::vector<bool> isSecondaryLoadReported_;
 
             // load entries for secondary replicas or instances by node id
-            std::map<Federation::NodeId, std::vector<uint>> secondaryEntriesMap_;
+            std::map<Federation::NodeId, std::vector<unsigned int>> secondaryEntriesMap_;
             std::map<Federation::NodeId, std::vector<bool>> isSecondaryLoadMapReported_;
 
             // Secondary replica move map: <dst : src>; used to find load after a move
             std::map<Federation::NodeId, Federation::NodeId> secondaryMoves_;
 
-            uint primaryMoveCost_;
+            unsigned int primaryMoveCost_;
             bool isPrimaryMoveCostReported_;
 
-            uint secondaryMoveCost_;
+            unsigned int secondaryMoveCost_;
             bool isSecondaryMoveCostReported_;
 
             int actualReplicaDifference_;

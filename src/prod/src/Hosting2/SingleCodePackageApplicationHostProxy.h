@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Hosting2
 {
     class SingleCodePackageApplicationHostProxy :
@@ -85,7 +87,7 @@ namespace Hosting2
         virtual bool HasHostedCodePackages() override;
 
         virtual void OnApplicationHostRegistered() override;
-        virtual void OnApplicationHostTerminated(uint32 exitCode) override;
+        virtual void OnApplicationHostTerminated(std::uint32_t exitCode) override;
 
         virtual void OnContainerHealthCheckStatusChanged(ContainerHealthStatusInfo const & healthStatusInfo) override;
 

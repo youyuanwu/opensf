@@ -22,7 +22,7 @@ void FabricResolveOp::Create(
     /* [in] */ IDnsCache& cache,
     /* [in] */ IFabricServiceManagementClient& fabricServiceClient,
     /* [in] */ IFabricPropertyManagementClient& fabricPropertyClient,
-    /* [in] */ ULONG fabricQueryTimeoutInSeconds,
+    /* [in] */ std::uint32_t fabricQueryTimeoutInSeconds,
     /* [in] */ const KString::SPtr& spStrPartitionPrefix,
     /* [in] */ const KString::SPtr& spStrPartitionSuffix,
     /* [in] */ bool fIsPartitionedQueryEnabled
@@ -41,7 +41,7 @@ FabricResolveOp::FabricResolveOp(
     /* [in] */ IDnsCache& cache,
     /* [in] */ IFabricServiceManagementClient& fabricServiceClient,
     /* [in] */ IFabricPropertyManagementClient& fabricPropertyClient,
-    /* [in] */ ULONG fabricQueryTimeoutInSeconds,
+    /* [in] */ std::uint32_t fabricQueryTimeoutInSeconds,
     /* [in] */ const KString::SPtr& spStrPartitionPrefix,
     /* [in] */ const KString::SPtr& spStrPartitionSuffix,
     /* [in] */ bool fIsPartitionedQueryEnabled
@@ -122,7 +122,7 @@ void FabricResolveOp::OnStateEnter_IsFabricName()
 {
     KString& strQuestion = _spQuestion->Name();
 
-    ULONG pos = 0;
+    std::uint32_t pos = 0;
     bool fSuccess = !!strQuestion.Search(FabricSchemeName, /*out*/pos);
     if (fSuccess)
     {
@@ -191,7 +191,7 @@ void FabricResolveOp::OnStateEnter_MapDnsNameToFabricNameSucceeded()
 
     _tracer.Trace(DnsTraceLevel_Noise,
         "FabricResolveOp activityId {0}, GetProperty succeeded, dns name {1}, duration {2}ms",
-        WSTR(_activityId), WSTR(*_spStrDnsName), (LONG)duration.Milliseconds());
+        WSTR(_activityId), WSTR(*_spStrDnsName), static_cast<std::int32_t>(duration.Milliseconds()));
 
     KString& strQuestion = _spQuestion->Name();
     _cache.Put(strQuestion, *_spFabricName);
@@ -205,7 +205,7 @@ void FabricResolveOp::OnStateEnter_MapDnsNameToFabricNameFailed()
 
     _tracer.Trace(DnsTraceLevel_Noise,
         "FabricResolveOp activityId {0}, GetProperty failed, fabric name {1},  duration {2}ms",
-        WSTR(_activityId), WSTR(*_spStrDnsName), (LONG)duration.Milliseconds());
+        WSTR(_activityId), WSTR(*_spStrDnsName), static_cast<std::int32_t>(duration.Milliseconds()));
 
     KString& strQuestion = _spQuestion->Name();
     _cache.MarkNameAsPublic(strQuestion);
@@ -245,7 +245,7 @@ void FabricResolveOp::OnStateEnter_GetServiceDescriptionSucceeded()
 
     _tracer.Trace(DnsTraceLevel_Noise,
         "FabricResolveOp activityId {0}, GetServiceDescription succeeded, fabric name {1},  duration {2}ms",
-        WSTR(_activityId), WSTR(*_spFabricName), (LONG)duration.Milliseconds());
+        WSTR(_activityId), WSTR(*_spFabricName), static_cast<std::int32_t>(duration.Milliseconds()));
 
     ChangeStateAsync(true);
 }
@@ -256,7 +256,7 @@ void FabricResolveOp::OnStateEnter_GetServiceDescriptionFailed()
 
     _tracer.Trace(DnsTraceLevel_Noise,
         "FabricResolveOp activityId {0}, GetServiceDescription failed, fabric name {1},  duration {2}ms",
-        WSTR(_activityId), WSTR(*_spFabricName), (LONG)duration.Milliseconds());
+        WSTR(_activityId), WSTR(*_spFabricName), static_cast<std::int32_t>(duration.Milliseconds()));
 
     ChangeStateAsync(true);
 }
@@ -329,7 +329,7 @@ void FabricResolveOp::OnStateEnter_ResolveFabricNameSucceeded()
 
     _tracer.Trace(DnsTraceLevel_Noise,
         "FabricResolveOp activityId {0}, ResolveServicePartition succeeded, fabric name {1},  duration {2}ms",
-        WSTR(_activityId), WSTR(*_spFabricName), (LONG)duration.Milliseconds());
+        WSTR(_activityId), WSTR(*_spFabricName), static_cast<std::int32_t>(duration.Milliseconds()));
 
     if (_arrResults.Count() == 0)
     {
@@ -345,7 +345,7 @@ void FabricResolveOp::OnStateEnter_ResolveFabricNameFailed()
 
     _tracer.Trace(DnsTraceLevel_Noise,
         "FabricResolveOp activityId {0}, ResolveServicePartition failed, fabric name {1},  duration {2}ms",
-        WSTR(_activityId), WSTR(*_spFabricName), (LONG)duration.Milliseconds());
+        WSTR(_activityId), WSTR(*_spFabricName), static_cast<std::int32_t>(duration.Milliseconds()));
 
     ChangeStateAsync(true);
 }
@@ -449,7 +449,7 @@ void FabricResolveOp::OnFabricGetPropertyCompleted(
             WSTR(_activityId), WSTR(strQuestion), hr);
     }
 
-    ULONG pos = 0;
+    std::uint32_t pos = 0;
     if ((_spFabricName != nullptr) &&
         (_spFabricName->Length() > 0) &&
         (_spFabricName->Search(FabricSchemeName, /*out*/pos)))
@@ -505,7 +505,7 @@ void FabricResolveOp::OnFabricGetServiceDescriptionCompleted(
     {
         _tracer.Trace(DnsTraceLevel_Warning,
             "FabricResolveOp activityId {0}, DNS name {1}, service name {2}, unknown service description type {3}",
-            WSTR(_activityId), WSTR(strQuestion), WSTR(*_spFabricName), (ULONG)_serviceKind);
+            WSTR(_activityId), WSTR(strQuestion), WSTR(*_spFabricName), static_cast<std::uint32_t>(_serviceKind));
 
         ChangeStateAsync(false);
         return;
@@ -592,7 +592,7 @@ void FabricResolveOp::ExtractPartition(
 {
     spStrDnsName = &strQuestion;
 
-    ULONG ppl = 0;
+    std::uint32_t ppl = 0;
     if (spStrPartitionPrefix != nullptr)
     {
         ppl = spStrPartitionPrefix->Length();
@@ -604,7 +604,7 @@ void FabricResolveOp::ExtractPartition(
         return;
     }
 
-    ULONG psl = 0;
+    std::uint32_t psl = 0;
     if (spStrPartitionSuffix != nullptr)
     {
         psl = spStrPartitionSuffix->Length();
@@ -612,7 +612,7 @@ void FabricResolveOp::ExtractPartition(
 
     // If partition exists, it has to be in the first label, so let's start by finding the dot "."
     KStringView strDot(L".");
-    ULONG labelEnd = 0;
+    std::uint32_t labelEnd = 0;
     KStringView strLabel = strQuestion;
     if (strQuestion.Search(strDot, /*out*/labelEnd))
     {
@@ -620,7 +620,7 @@ void FabricResolveOp::ExtractPartition(
     }
 
     // Label has to end with suffix, if present.
-    ULONG suffixPos = strLabel.Length();
+    std::uint32_t suffixPos = strLabel.Length();
     if (psl > 0)
     {
         if (!strLabel.RSearch(*spStrPartitionSuffix, /*out*/suffixPos) || (suffixPos != (strLabel.Length() - psl)))
@@ -632,7 +632,7 @@ void FabricResolveOp::ExtractPartition(
     KStringView strLabelMinusSuffix = strLabel.LeftString(strLabel.Length() - psl);
 
     // Find first occurrence of prefix in the remaining label from right.
-    ULONG prefixPos = 0;
+    std::uint32_t prefixPos = 0;
     if (!strLabelMinusSuffix.RSearch(*spStrPartitionPrefix, /*out*/prefixPos))
     {
         return;

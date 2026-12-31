@@ -69,7 +69,7 @@ bool StateMachineQueue::Enqueue(
     if ((priority != Priority::High) || (_EnqueuedItemLists[priority].Count() == 0))
     {
         item.AddRef();
-        if (__super::Enqueue(item, static_cast<ULONG>(priority)) == STATUS_SUCCESS)
+        if (__super::Enqueue(item, static_cast<std::uint32_t>(priority)) == STATUS_SUCCESS)
         {
             fResult = true;
         }

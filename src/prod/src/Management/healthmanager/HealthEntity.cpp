@@ -2635,8 +2635,8 @@ Common::ErrorCode HealthEntity::PreparePersistExpiredEventChangesTx(
     HMEvents::Trace->CleanupExpiredTransientEventsStart(
         replicaActivityId.TraceId,
         *attributes_,
-        static_cast<uint64>(eventsToBeDeletedIts.size()),
-        static_cast<uint64>(eventsToBeUpdatedToStore.size()));
+        static_cast<std::uint64_t>(eventsToBeDeletedIts.size()),
+        static_cast<std::uint64_t>(eventsToBeUpdatedToStore.size()));
 
     // It's ok to access the iterators outside the lock, since the job queue manager ensures only one job queue is active at one time.
     // Only queries are not executed on the job queue manager, so changing the events state must be protected by lock.

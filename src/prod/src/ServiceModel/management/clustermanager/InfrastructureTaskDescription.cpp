@@ -5,7 +5,6 @@
 
 #include <algorithm>
 #include "Common/FormatHandler.h"
-#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 
 import std;
@@ -38,7 +37,7 @@ InfrastructureTaskDescription::InfrastructureTaskDescription(InfrastructureTaskD
 
 InfrastructureTaskDescription::InfrastructureTaskDescription(
     wstring const & taskId,
-    uint64 instanceId)
+    std::uint64_t instanceId)
     : srcPartitionId_()
     , taskInstance_(taskId, instanceId)
     , nodeTasks_()
@@ -48,7 +47,7 @@ InfrastructureTaskDescription::InfrastructureTaskDescription(
 
 InfrastructureTaskDescription::InfrastructureTaskDescription(
     wstring const & taskId,
-    uint64 instanceId,
+    std::uint64_t instanceId,
     vector<NodeTaskDescription> && nodeTasks)
     : srcPartitionId_()
     , taskInstance_(taskId, instanceId)
@@ -104,7 +103,7 @@ ErrorCode InfrastructureTaskDescription::FromPublicApi(FABRIC_INFRASTRUCTURE_TAS
     auto hr = StringUtility::LpcwstrToWstring(publicDescription.TaskId, false, id);
     if (hr < 0) { return ErrorCode::FromHResult(hr); }
 
-    uint64 instance = publicDescription.InstanceId;
+    std::uint64_t instance = publicDescription.InstanceId;
 
     taskInstance_ = TaskInstance(id, instance);
 
@@ -149,10 +148,10 @@ void InfrastructureTaskDescription::ToPublicApi(/* [in] */ Common::ScopedHeap & 
     result.InstanceId = taskInstance_.Instance;
 
     result.NodeTasks = heap.AddItem<FABRIC_NODE_TASK_DESCRIPTION_LIST>().GetRawPointer();
-    result.NodeTasks->Count = static_cast<uint32>(nodeTasks_.size());
+    result.NodeTasks->Count = static_cast<std::uint32_t>(nodeTasks_.size());
     result.NodeTasks->Items = heap.AddArray<FABRIC_NODE_TASK_DESCRIPTION>(result.NodeTasks->Count).GetRawArray();
 
-    for (uint32 ix=0; ix<result.NodeTasks->Count; ++ix)
+    for (std::uint32_t ix=0; ix<result.NodeTasks->Count; ++ix)
     {
         FABRIC_NODE_TASK_DESCRIPTION & taskDescription = const_cast<FABRIC_NODE_TASK_DESCRIPTION &>(result.NodeTasks->Items[ix]);
 
@@ -187,7 +186,7 @@ void InfrastructureTaskDescription::FillEventData(Common::TraceEventContext & co
     context.Write<Guid>(srcPartitionId_);
 }
 
-void InfrastructureTaskDescription::UpdateTaskInstance(uint64 instance)
+void InfrastructureTaskDescription::UpdateTaskInstance(std::uint64_t instance)
 {
     taskInstance_ = TaskInstance(taskInstance_.Id, instance);
 }

@@ -4,6 +4,8 @@
 // ------------------------------------------------------------
 
 #pragma once
+
+#include <cstdint>
 #include "LazyMap.h"
 
 namespace Reliability
@@ -14,7 +16,7 @@ namespace Reliability
         class NodeEntry;
 
         // Tracks the number of InBuild replicas per node for each node that is throttled.
-        class InBuildCountPerNode : public LazyMap <NodeEntry const*, uint64_t>
+        class InBuildCountPerNode : public LazyMap <NodeEntry const*, std::uint64_t>
         {
             DENY_COPY_ASSIGNMENT(InBuildCountPerNode);
         public:
@@ -26,7 +28,7 @@ namespace Reliability
             InBuildCountPerNode & operator = (InBuildCountPerNode && other);
 
             void ChangeMovement(Movement const& oldMovement, Movement const& newMovement);
-            void SetCount(NodeEntry const* node, uint64_t count);
+            void SetCount(NodeEntry const* node, std::uint64_t count);
         private:
             void IncreaseCount(NodeEntry const* node);
             void DecreaseCount(NodeEntry const* node);

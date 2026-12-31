@@ -4,7 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/ScopedHeap.h"
-#include "Common/Win32Types.h"
+#include "ServiceModel/PublicApiList.h"
 
 import std;
 import opensf.common.error;
@@ -36,17 +36,7 @@ void NodeLoadInformationQueryResult::ToPublicApi(
 {
     publicNodeLoadInformationQueryResult.NodeName = heap.AddString(nodeName_);
     auto nodeLoadMetricInformationList = heap.AddItem<::FABRIC_NODE_LOAD_METRIC_INFORMATION_LIST>();
-    nodeLoadMetricInformationList->Count = static_cast<Common::Win32ULong>(nodeLoadMetricInformation_.size());
-    auto nodeLoadMetricInformationArray = heap.AddArray<FABRIC_NODE_LOAD_METRIC_INFORMATION>(nodeLoadMetricInformation_.size());
-    int i = 0;
-
-    for (auto iter = nodeLoadMetricInformation_.begin(); iter != nodeLoadMetricInformation_.end(); ++iter)
-    {
-        iter->ToPublicApi(heap, nodeLoadMetricInformationArray[i]);
-        i++;
-    }
-
-    nodeLoadMetricInformationList->Items = nodeLoadMetricInformationArray.GetRawArray();
+    ToPublicApiArray(heap, nodeLoadMetricInformation_, nodeLoadMetricInformationList->Count, nodeLoadMetricInformationList->Items);
     publicNodeLoadInformationQueryResult.NodeLoadMetricInformation = nodeLoadMetricInformationList.GetRawPointer();
 
     publicNodeLoadInformationQueryResult.Reserved = nullptr;
@@ -61,7 +51,7 @@ ErrorCode NodeLoadInformationQueryResult::FromPublicApi(/* [in] */ FABRIC_NODE_L
     nodeLoadMetricInformation_.clear();
     auto item = (FABRIC_NODE_LOAD_METRIC_INFORMATION *)nodeLoadMetricInformationList.Items;
 
-    for(uint i=0; i!= nodeLoadMetricInformationList.Count; ++i)
+    for(unsigned int i=0; i!= nodeLoadMetricInformationList.Count; ++i)
     {
         ServiceModel::NodeLoadMetricInformation nodeLoadMetricInformation;
         nodeLoadMetricInformation.FromPublicApi(*(item+i));

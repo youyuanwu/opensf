@@ -124,7 +124,7 @@ void Timer::ArmLocked(TimeSpan delay, TimeSpan period)
     }, recurring_ ? timers::duration(period.Ticks) : timers::duration::zero());
 }
 
-void Timer::Fire(uint64 generation)
+void Timer::Fire(std::uint64_t generation)
 {
     TimerCallback callback;
     {

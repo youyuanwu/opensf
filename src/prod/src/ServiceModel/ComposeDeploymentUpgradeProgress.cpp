@@ -4,9 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/DateTimeInterop.h"
-#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
-#include "Common/Win32Types.h"
 #include "ServiceModel/PublicApiHelper.h"
 
 import std;
@@ -50,7 +48,7 @@ ComposeDeploymentUpgradeProgress::ComposeDeploymentUpgradeProgress(
     wstring deploymentName,
     NamingUri && applicationName,
     RollingUpgradeMode::Enum rollingUpgradeMode,
-    Common::Win32ULong replicaSetCheckTimeoutInSeconds,
+    std::uint32_t replicaSetCheckTimeoutInSeconds,
     RollingUpgradeMonitoringPolicy const & monitoringPolicy,
     shared_ptr<ApplicationHealthPolicy> healthPolicy,
     wstring const & targetAppTypeVersion,
@@ -89,7 +87,7 @@ ComposeDeploymentUpgradeProgress::ComposeDeploymentUpgradeProgress(
     NamingUri && applicationName,
     UpgradeType::Enum const upgradeType,
     RollingUpgradeMode::Enum const rollingUpgradeMode,
-    Common::Win32ULong const replicaSetCheckTimeoutInSeconds,
+    std::uint32_t const replicaSetCheckTimeoutInSeconds,
     RollingUpgradeMonitoringPolicy const & monitoringPolicy,
     shared_ptr<ApplicationHealthPolicy> healthPolicy,
     wstring const & targetAppTypeVersion,
@@ -97,7 +95,7 @@ ComposeDeploymentUpgradeProgress::ComposeDeploymentUpgradeProgress(
     wstring && inProgressUpgradeDomain,
     vector<wstring> completedUpgradeDomains,
     vector<wstring> pendingUpgradeDomains,
-    uint64 upgradeInstance,
+    std::uint64_t upgradeInstance,
     TimeSpan upgradeDuration,
     TimeSpan currentUpgradeDomainDuration,
     vector<HealthEvaluation> && unhealthyEvaluations,
@@ -260,12 +258,12 @@ void ComposeDeploymentUpgradeProgress::ToPublicApi(
         completedUpgradeDomains_,
         domains);
     auto domainListPtr = heap.AddItem<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION_LIST>();
-    domainListPtr->Count = static_cast<uint32>(domains.GetCount());
+    domainListPtr->Count = static_cast<std::uint32_t>(domains.GetCount());
     domainListPtr->Items = domains.GetRawArray();
     publicResult.UpgradeDomains = domainListPtr.GetRawPointer();
 
-    publicResult.UpgradeDurationInSeconds = static_cast<uint32>(upgradeDuration_.TotalSeconds());
-    publicResult.CurrentUpgradeDomainDurationInSeconds = static_cast<uint32>(currentUpgradeDomainDuration_.TotalSeconds());
+    publicResult.UpgradeDurationInSeconds = static_cast<std::uint32_t>(upgradeDuration_.TotalSeconds());
+    publicResult.CurrentUpgradeDomainDurationInSeconds = static_cast<std::uint32_t>(currentUpgradeDomainDuration_.TotalSeconds());
     
     auto publicHealthEvaluationsPtr = heap.AddItem<FABRIC_HEALTH_EVALUATION_LIST>();
     auto error = PublicApiHelper::ToPublicApiList<HealthEvaluation, FABRIC_HEALTH_EVALUATION, FABRIC_HEALTH_EVALUATION_LIST>(

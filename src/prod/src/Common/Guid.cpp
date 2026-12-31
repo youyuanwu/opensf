@@ -130,8 +130,8 @@ namespace Common
         auto hashCode = StringUtility::GetHash(path);
 
         int data1 = 0;
-        uint16 data2 = 0;
-        uint16 data3 = 0;
+        std::uint16_t data2 = 0;
+        std::uint16_t data3 = 0;
 
         unsigned char data4[8];
         for (auto ix=0; ix<8; ++ix)

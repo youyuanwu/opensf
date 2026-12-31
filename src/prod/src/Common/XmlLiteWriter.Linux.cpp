@@ -5,10 +5,13 @@
 
 #include "Common/XmlLiteWriter.Linux.h"
 #include "Common/ComProxyXmlLiteWriter.h"
+#include <opensf/utf16.h>
 #include <cassert>
 #include <cstring>
 #include <locale>
+#include <new>
 #include <string>
+#include <utility>
 #include <libxml/tree.h>
 #include <libxml/xmlstring.h>
 #include <libxml/xmlwriter.h>
@@ -18,14 +21,6 @@
 
 using namespace std;
 using namespace Common;
-
-// UTF-8 to UTF-16 Conversion. TODO: wchar_t seems still 4-bytes in to_bytes()
-static wstring utf8to16(const char *str)
-{
-    wstring_convert<codecvt_utf8_utf16<char16_t>, char16_t> conv;
-    u16string u16str = conv.from_bytes(str);
-    return wstring((wchar_t *) u16str.c_str());
-}
 
 static string utf16to8(const wchar_t *wstr)
 {
@@ -60,11 +55,12 @@ extern "C" HRESULT STDMETHODCALLTYPE CreateXmlWriter(
 extern "C" HRESULT STDMETHODCALLTYPE CreateMemoryXmlWriter(
     /* [in] */ REFIID riid, /* [in] */ IUnknown* output, /* [out] */ void **ppvObject, /* [in][optional] */ IMalloc *pMalloc)
 {
-    void* outputStream = output; 
-    xmlTextWriterPtr xmlWriter = xmlNewTextWriterMemory(((XmlLiteWriterOutputStream*)outputStream)->GetXmlBuffer(), 0);
+    auto stream = dynamic_cast<XmlLiteWriterOutputStream *>(output);
+    if (!stream) { return E_INVALIDARG; }
+    xmlTextWriterPtr xmlWriter = xmlNewTextWriterMemory(stream->GetXmlBuffer(), 0);
     if (xmlWriter != NULL)
     {
-        *ppvObject = new XmlLiteWriter(xmlWriter);
+        *ppvObject = new XmlLiteWriter(xmlWriter, output);
         ((XmlLiteWriter*) (*ppvObject))->AddRef();
         xmlTextWriterStartDocument(xmlWriter, NULL, "utf-8", NULL);
     }
@@ -83,31 +79,52 @@ extern "C" HRESULT STDMETHODCALLTYPE CreateXmlWriterOutputWithEncodingName (
     /* [in] */ LPCWSTR pwszEncodingName,
     /* [out] */ IXmlWriterOutput **ppOutput)
 {
-    *ppOutput = (IXmlWriterOutput*) pOutputStream;
+    if (!ppOutput || !pOutputStream) { return E_POINTER; }
+    pOutputStream->AddRef();
+    *ppOutput = pOutputStream;
     return S_OK;
 }
 
 HRESULT STDMETHODCALLTYPE XmlLiteWriterOutputStream::QueryInterface(REFIID riid, /* [out] */ void **ppvObject)
 {
-	*ppvObject = this;
-	return S_OK;
+    if (!ppvObject) { return E_POINTER; }
+    *ppvObject = static_cast<IStream *>(this);
+    AddRef();
+    return S_OK;
 }
 
 ULONG STDMETHODCALLTYPE XmlLiteWriterOutputStream::AddRef(void)
 {
-	return ++refCount_;
+    return ++refCount_;
 }
 
 ULONG STDMETHODCALLTYPE XmlLiteWriterOutputStream::Release(void)
 {
-	LONG result = --refCount_;
-	assert(result >= 0);
+    auto const result = --refCount_;
+    assert(result >= 0);
+    if (result == 0) { delete this; }
+    return result;
+}
 
-	if (result == 0)
-	{
-            //delete this;
-	}
-	return result;
+HRESULT XmlLiteWriterOutputStream::RefreshContent()
+{
+    // libxml appends UTF-8 on flush. IStream positions refer to the decoded UTF-16 bytes.
+    auto const length = xmlBufferLength(buf_);
+    if (length < 0) { return E_FAIL; }
+    auto const size = static_cast<std::size_t>(length);
+    if (size == utf8Size_) { return S_OK; }
+    try
+    {
+        auto decoded = opensf::utf16::from_utf8({reinterpret_cast<char const *>(xmlBufferContent(buf_)), size});
+        if (!decoded) { return E_FAIL; }
+        content_ = std::move(*decoded);
+        utf8Size_ = size;
+        return S_OK;
+    }
+    catch (std::bad_alloc const &)
+    {
+        return E_OUTOFMEMORY;
+    }
 }
 
 HRESULT STDMETHODCALLTYPE XmlLiteWriterOutputStream::Read(
@@ -115,23 +132,18 @@ HRESULT STDMETHODCALLTYPE XmlLiteWriterOutputStream::Read(
     ULONG cb,
     /* [out][optional] */ ULONG *pcbRead)
 {
-    cb /= sizeof(wchar_t);
+    if (pcbRead) { *pcbRead = 0; }
+    if (cb == 0) { return S_OK; }
+    if (!pv) { return E_POINTER; }
+    auto const hr = RefreshContent();
+    if (hr != S_OK) { return hr; }
+    if (pos_ >= ByteSize()) { return S_FALSE; }
 
-    ULONG left = buf_->use - pos_;
-    ULONG sz = left > cb ? cb : left;
-
-    char *buf = new char[sz + 1];
-
-    memset(buf, 0, sz + 1);
-    memcpy(buf, buf_->content + pos_, sz);
-    wstring wstr = utf8to16(buf);
-
-    memcpy(pv, wstr.c_str(), sz * sizeof(wchar_t));
-    *pcbRead = sz * sizeof(wchar_t);
-
-    delete[] buf;
-
-    return S_OK;
+    auto const bytes = std::min<std::size_t>(cb, ByteSize() - pos_);
+    std::memcpy(pv, reinterpret_cast<std::byte const *>(content_.data()) + pos_, bytes);
+    pos_ += bytes;
+    if (pcbRead) { *pcbRead = static_cast<ULONG>(bytes); }
+    return bytes == cb ? S_OK : S_FALSE;
 }
 
 HRESULT STDMETHODCALLTYPE XmlLiteWriterOutputStream::Write(
@@ -147,26 +159,25 @@ HRESULT STDMETHODCALLTYPE XmlLiteWriterOutputStream::Seek(
     DWORD dwOrigin,
     /* [out][optional] */ ULARGE_INTEGER *plibNewPosition)
 {
-    // only support STREAM_SEEK_SET for now
-    if (dwOrigin == STREAM_SEEK_SET && dlibMove.LowPart < buf_->use)
-    {
-        if (plibNewPosition != NULL)
-        {
-            plibNewPosition->HighPart = 0;
-            plibNewPosition->LowPart = dlibMove.LowPart;
-        }
-        pos_ = (int) dlibMove.LowPart / sizeof(wchar_t);
-        return S_OK;
-    }
-    return E_NOTIMPL;
+    if (dwOrigin != STREAM_SEEK_SET) { return E_NOTIMPL; }
+    auto const hr = RefreshContent();
+    if (hr != S_OK) { return hr; }
+    if (dlibMove.QuadPart < 0 || std::cmp_greater(dlibMove.QuadPart, ByteSize())) { return E_INVALIDARG; }
+
+    pos_ = static_cast<std::size_t>(dlibMove.QuadPart);
+    if (plibNewPosition) { plibNewPosition->QuadPart = pos_; }
+    return S_OK;
 }
 
 HRESULT STDMETHODCALLTYPE XmlLiteWriterOutputStream::Stat(
     /* [out] */ STATSTG *pstatstg,
     DWORD grfStatFlag)
 {
-    memset(pstatstg, 0, sizeof(*pstatstg));
-    pstatstg->cbSize.LowPart = buf_->use * sizeof(wchar_t);
+    if (!pstatstg) { return E_POINTER; }
+    auto const hr = RefreshContent();
+    if (hr != S_OK) { return hr; }
+    *pstatstg = {};
+    pstatstg->cbSize.QuadPart = ByteSize();
     return S_OK;
 }
 
@@ -231,18 +242,18 @@ ULONG STDMETHODCALLTYPE XmlLiteWriter::AddRef(void)
 
 ULONG STDMETHODCALLTYPE XmlLiteWriter::Release(void)
 {
-    LONG result = --refCount_;
+    auto const result = --refCount_;
     assert(result >= 0);
 
     if (result == 0)
     {
-        //delete this;
         if (writer_ != NULL)
         {
             xmlTextWriterEndDocument(writer_);
             xmlFreeTextWriter(writer_);
             writer_ = NULL;
         }
+        delete this;
     }
     return result;
 }

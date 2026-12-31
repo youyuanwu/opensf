@@ -59,7 +59,7 @@ void SendMessageAction<T>::WriteTo(Common::TextWriter& w, Common::FormatOptions 
 }
 
 template <class T>
-void SendMessageAction<T>::WriteToEtw(uint16 contextSequenceId) const
+void SendMessageAction<T>::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     FailoverManager::FMEventSource->StateMachineAction(contextSequenceId, message_.Action);
 }

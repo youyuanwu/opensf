@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace ServiceModel
 {
     class PartitionHealthStateChunkList
@@ -16,7 +18,7 @@ namespace ServiceModel
         PartitionHealthStateChunkList();
 
         PartitionHealthStateChunkList(
-            uint32 totalCount,
+            std::uint32_t totalCount,
             std::vector<PartitionHealthStateChunk> && items);
 
         PartitionHealthStateChunkList(PartitionHealthStateChunkList && other) = default;

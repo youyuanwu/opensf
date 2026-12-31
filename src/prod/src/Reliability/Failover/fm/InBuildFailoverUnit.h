@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace FailoverManagerComponent
@@ -27,9 +29,9 @@ namespace Reliability
             ReplicaDescription & get_Description() { return replicaDescription_; }
             ReplicaDescription const & get_Description() const { return replicaDescription_; }
 
-            __declspec (property(get=get_ServiceUpdateVersion, put=set_ServiceUpdateVersion)) uint64 ServiceUpdateVersion;
-            uint64 get_ServiceUpdateVersion() const { return serviceUpdateVersion_; }
-            void set_ServiceUpdateVersion(uint64 value) { serviceUpdateVersion_ = value; }
+            __declspec (property(get=get_ServiceUpdateVersion, put=set_ServiceUpdateVersion)) std::uint64_t ServiceUpdateVersion;
+            std::uint64_t get_ServiceUpdateVersion() const { return serviceUpdateVersion_; }
+            void set_ServiceUpdateVersion(std::uint64_t value) { serviceUpdateVersion_ = value; }
 
             __declspec(property(get=get_Version, put=set_Version)) ServiceModel::ServicePackageVersionInstance const & Version;
             ServiceModel::ServicePackageVersionInstance const & get_Version() { return replicaDescription_.PackageVersionInstance; }
@@ -70,7 +72,7 @@ namespace Reliability
 
             ReplicaDescription replicaDescription_;
 
-            uint64 serviceUpdateVersion_;
+            std::uint64_t serviceUpdateVersion_;
 
             bool isReportedByPrimary_;
             bool isReportedBySecondary_;
@@ -146,7 +148,7 @@ namespace Reliability
 
             void PostUpdate(Common::DateTime updateTime);
 
-            void PostRead(int64 operationLSN);
+            void PostRead(std::int64_t operationLSN);
 
             FABRIC_FIELDS_17(
                 failoverUnitId_,

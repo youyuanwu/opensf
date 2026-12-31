@@ -614,7 +614,7 @@ struct ReliableCollectionApis;
 void GetReliableCollectionImplApiTable(ReliableCollectionApis* reliableCollectionApis);
 void GetReliableCollectionMockApiTable(ReliableCollectionApis* reliableCollectionApis);
 
-extern "C" HRESULT FabricGetReliableCollectionApiTable(uint16_t apiVersion, ReliableCollectionApis* reliableCollectionApis)
+extern "C" HRESULT FabricGetReliableCollectionApiTable(std::uint16_t apiVersion, ReliableCollectionApis* reliableCollectionApis)
 {
     (void)apiVersion;
     std::wstring env;

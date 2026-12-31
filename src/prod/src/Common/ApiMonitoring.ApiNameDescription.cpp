@@ -7,7 +7,6 @@
 #include <stddef.h>
 #include "Common/ApiMonitoring.ApiName.h"
 #include "Common/ApiMonitoring.InterfaceName.h"
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.tracing;
@@ -30,8 +29,8 @@ string ApiNameDescription::AddField(Common::TraceEvent & traceEvent, string cons
 
 void ApiNameDescription::FillEventData(TraceEventContext & context) const
 {
-    context.WriteCopy<uint>(interfaceName_);
-    context.WriteCopy<uint>(apiName_);
+    context.WriteCopy<unsigned int>(interfaceName_);
+    context.WriteCopy<unsigned int>(apiName_);
     context.Write(metadata_);
 }
 

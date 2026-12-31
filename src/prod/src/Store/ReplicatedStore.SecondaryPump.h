@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "Common/WaitHandle.h"
 #include "serialization/inc/FabricIOBuffer.h"
 
@@ -135,7 +136,7 @@ namespace Store
         Common::ErrorCode GetOperationBuffers(
             Common::ComPointer<IFabricOperation> const & operationCPtr,
             /* [out] */ std::vector<Serialization::FabricIOBuffer> & buffers,
-            /* [out] */ ULONG & totalSize,
+            /* [out] */ std::uint32_t & totalSize,
             /* [out] */ std::wstring & errorMessage);
 
         Common::ErrorCode ProcessCopyOperation(

@@ -25,7 +25,7 @@ namespace
     constexpr wchar_t ServiceType[] = L"CounterServiceType";
     constexpr wchar_t Key[] = L"Count";
 
-    exec::task<uint64_t> Execute(opensf::key_value_store const & store, bool increment, Gate & gate)
+    exec::task<std::uint64_t> Execute(opensf::key_value_store const & store, bool increment, Gate & gate)
     {
         // Keep read/modify/commit serialized even while a commit is suspended.
         co_await gate.async_send(std::error_code{}, exec::asio::use_sender);
@@ -33,7 +33,7 @@ namespace
 
         auto tx = store.create_transaction();
         auto item = tx.try_get(Key);
-        uint64_t value = 0;
+        std::uint64_t value = 0;
         if (item)
         {
             auto bytes = item->value();

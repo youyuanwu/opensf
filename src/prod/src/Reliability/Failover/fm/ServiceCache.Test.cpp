@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/TraceEventWriter.h"
+#include <cstdint>
 #include "TestTypes.h"
 #include "ManagerTypes.h"
 #include "FailoverUnitTypes.h"
@@ -64,11 +65,11 @@ namespace FailoverManagerUnitTest
 
         AutoResetEvent wait(false);
 
-        int64 maxServiceCount = 1000;
-        std::atomic<int64> currentServiceCount{0};
+        std::int64_t maxServiceCount = 1000;
+        std::atomic<std::int64_t> currentServiceCount{0};
 
-        int64 maxThreadCount = 50;
-        std::atomic<int64> activeThreadCount{maxThreadCount};
+        std::int64_t maxThreadCount = 50;
+        std::atomic<std::int64_t> activeThreadCount{maxThreadCount};
 
         for (int i = 0; i < maxThreadCount; i++)
         {
@@ -79,7 +80,7 @@ namespace FailoverManagerUnitTest
                 {
                     auto const number = ++currentServiceCount;
                     if (number > maxServiceCount) { break; }
-                    wstring serviceName = L"CreateServiceTest" + StringUtility::ToWString<int64>(number);
+                    wstring serviceName = L"CreateServiceTest" + StringUtility::ToWString<std::int64_t>(number);
 
                     ServiceDescription serviceDescription(
                         serviceName,
@@ -132,12 +133,12 @@ namespace FailoverManagerUnitTest
         wstring serviceTypeName = L"TestServiceType";
         ServiceModel::ServiceTypeIdentifier typeId(ServiceModel::ServicePackageIdentifier(appId, L"TestPackage"), serviceTypeName);
 
-        int64 maxServiceCount = 1000;
-        std::atomic<int64> currentServiceCount{0};
-        std::atomic<int64> createdServiceCount{0};
+        std::int64_t maxServiceCount = 1000;
+        std::atomic<std::int64_t> currentServiceCount{0};
+        std::atomic<std::int64_t> createdServiceCount{0};
 
-        int64 maxThreadCount = 50;
-        std::atomic<int64> activeThreadCount{maxThreadCount};
+        std::int64_t maxThreadCount = 50;
+        std::atomic<std::int64_t> activeThreadCount{maxThreadCount};
 
         AutoResetEvent threadWait(false);
         AutoResetEvent serviceWait(false);
@@ -151,7 +152,7 @@ namespace FailoverManagerUnitTest
                 {
                     auto const number = ++currentServiceCount;
                     if (number > maxServiceCount) { break; }
-                    wstring serviceName = L"CreateServiceAsyncTest" + StringUtility::ToWString<int64>(number);
+                    wstring serviceName = L"CreateServiceAsyncTest" + StringUtility::ToWString<std::int64_t>(number);
 
                     ServiceDescription serviceDescription(
                         serviceName,

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Management
 {
     namespace HealthManager
@@ -36,21 +38,21 @@ namespace Management
 
         // Declarations
 
-        DECLARE_STRUCTURED_TRACE( ReportRequestContextTrace, uint16, std::wstring, ServiceModel::HealthReport );
-        DECLARE_STRUCTURED_TRACE( QueryRequestContextTrace, uint16, Common::ActivityId, RequestContextKind::Trace, std::wstring );
-        DECLARE_STRUCTURED_TRACE( HealthEventStoreDataTrace, uint16, std::wstring, std::wstring, std::wstring, Common::DateTime, Common::DateTime, Common::TimeSpan, FABRIC_SEQUENCE_NUMBER, std::wstring, bool, std::wstring );
-        DECLARE_STRUCTURED_TRACE( NodeAttributesStoreDataTrace, uint16, std::wstring, std::wstring, std::wstring, std::wstring, std::wstring, std::wstring, FABRIC_NODE_INSTANCE_ID, EntityStateFlags );
-        DECLARE_STRUCTURED_TRACE( ReplicaAttributesStoreDataTrace, uint16, std::wstring, std::wstring, Common::LargeInteger, FABRIC_INSTANCE_ID, FABRIC_NODE_INSTANCE_ID, EntityStateFlags );
-        DECLARE_STRUCTURED_TRACE( PartitionAttributesStoreDataTrace, uint16, std::wstring, std::wstring, std::wstring, EntityStateFlags );
-        DECLARE_STRUCTURED_TRACE( JobItemTrace, uint16, std::wstring, std::wstring, std::wstring, EntityJobItemState::Trace, uint64, ServiceModel::Priority::Trace );
-        DECLARE_STRUCTURED_TRACE( SequenceStreamStoreDataTrace, uint16, std::wstring, std::wstring, FABRIC_INSTANCE_ID, uint64, uint64, Common::DateTime, uint64);
-        DECLARE_STRUCTURED_TRACE( SequenceStreamRequestContextTrace, uint16, Store::ReplicaActivityId, uint64, std::wstring, std::wstring, FABRIC_INSTANCE_ID, FABRIC_SEQUENCE_NUMBER, FABRIC_SEQUENCE_NUMBER, FABRIC_SEQUENCE_NUMBER );
-        DECLARE_STRUCTURED_TRACE( QueryRequestListContextTrace, uint16, std::wstring, HealthEntityKind::Trace, std::wstring );
-        DECLARE_STRUCTURED_TRACE( ServiceAttributesStoreDataTrace, uint16, std::wstring, std::wstring, FABRIC_INSTANCE_ID, std::wstring, std::wstring, EntityStateFlags );
-        DECLARE_STRUCTURED_TRACE( ApplicationAttributesStoreDataTrace, uint16, std::wstring, std::wstring, FABRIC_INSTANCE_ID, std::wstring, std::wstring, std::wstring, EntityStateFlags );
-        DECLARE_STRUCTURED_TRACE( DeployedApplicationAttributesStoreDataTrace, uint16, std::wstring, std::wstring, std::wstring, FABRIC_INSTANCE_ID, FABRIC_NODE_INSTANCE_ID, EntityStateFlags );
-        DECLARE_STRUCTURED_TRACE( DeployedServicePackageAttributesStoreDataTrace, uint16, std::wstring, std::wstring, std::wstring, FABRIC_INSTANCE_ID, FABRIC_NODE_INSTANCE_ID, EntityStateFlags );
-        DECLARE_STRUCTURED_TRACE( ClusterAttributesStoreDataTrace, uint16, std::wstring, std::wstring, EntityStateFlags, std::wstring, std::wstring );
+        DECLARE_STRUCTURED_TRACE( ReportRequestContextTrace, std::uint16_t, std::wstring, ServiceModel::HealthReport );
+        DECLARE_STRUCTURED_TRACE( QueryRequestContextTrace, std::uint16_t, Common::ActivityId, RequestContextKind::Trace, std::wstring );
+        DECLARE_STRUCTURED_TRACE( HealthEventStoreDataTrace, std::uint16_t, std::wstring, std::wstring, std::wstring, Common::DateTime, Common::DateTime, Common::TimeSpan, FABRIC_SEQUENCE_NUMBER, std::wstring, bool, std::wstring );
+        DECLARE_STRUCTURED_TRACE( NodeAttributesStoreDataTrace, std::uint16_t, std::wstring, std::wstring, std::wstring, std::wstring, std::wstring, std::wstring, FABRIC_NODE_INSTANCE_ID, EntityStateFlags );
+        DECLARE_STRUCTURED_TRACE( ReplicaAttributesStoreDataTrace, std::uint16_t, std::wstring, std::wstring, Common::LargeInteger, FABRIC_INSTANCE_ID, FABRIC_NODE_INSTANCE_ID, EntityStateFlags );
+        DECLARE_STRUCTURED_TRACE( PartitionAttributesStoreDataTrace, std::uint16_t, std::wstring, std::wstring, std::wstring, EntityStateFlags );
+        DECLARE_STRUCTURED_TRACE( JobItemTrace, std::uint16_t, std::wstring, std::wstring, std::wstring, EntityJobItemState::Trace, std::uint64_t, ServiceModel::Priority::Trace );
+        DECLARE_STRUCTURED_TRACE( SequenceStreamStoreDataTrace, std::uint16_t, std::wstring, std::wstring, FABRIC_INSTANCE_ID, std::uint64_t, std::uint64_t, Common::DateTime, std::uint64_t);
+        DECLARE_STRUCTURED_TRACE( SequenceStreamRequestContextTrace, std::uint16_t, Store::ReplicaActivityId, std::uint64_t, std::wstring, std::wstring, FABRIC_INSTANCE_ID, FABRIC_SEQUENCE_NUMBER, FABRIC_SEQUENCE_NUMBER, FABRIC_SEQUENCE_NUMBER );
+        DECLARE_STRUCTURED_TRACE( QueryRequestListContextTrace, std::uint16_t, std::wstring, HealthEntityKind::Trace, std::wstring );
+        DECLARE_STRUCTURED_TRACE( ServiceAttributesStoreDataTrace, std::uint16_t, std::wstring, std::wstring, FABRIC_INSTANCE_ID, std::wstring, std::wstring, EntityStateFlags );
+        DECLARE_STRUCTURED_TRACE( ApplicationAttributesStoreDataTrace, std::uint16_t, std::wstring, std::wstring, FABRIC_INSTANCE_ID, std::wstring, std::wstring, std::wstring, EntityStateFlags );
+        DECLARE_STRUCTURED_TRACE( DeployedApplicationAttributesStoreDataTrace, std::uint16_t, std::wstring, std::wstring, std::wstring, FABRIC_INSTANCE_ID, FABRIC_NODE_INSTANCE_ID, EntityStateFlags );
+        DECLARE_STRUCTURED_TRACE( DeployedServicePackageAttributesStoreDataTrace, std::uint16_t, std::wstring, std::wstring, std::wstring, FABRIC_INSTANCE_ID, FABRIC_NODE_INSTANCE_ID, EntityStateFlags );
+        DECLARE_STRUCTURED_TRACE( ClusterAttributesStoreDataTrace, std::uint16_t, std::wstring, std::wstring, EntityStateFlags, std::wstring, std::wstring );
 
         static Common::Global<HealthManagerCommonEventSource> Trace;
         };

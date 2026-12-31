@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include <cstdint>
 #include <iostream>
 #include "Common/Config.h"
 #include "Common/ConfigEntry.h"
@@ -35,17 +36,17 @@ protected:
 
     void PerformAddPrimary(wstring const & shortName) const;
 
-    void ProcessServiceTypeEnabled(wstring const& shortName, uint64 sequenceNumber) const;
-    void ProcessServiceTypeDisabled(wstring const& shortName, uint64 sequenceNumber) const;
+    void ProcessServiceTypeEnabled(wstring const& shortName, std::uint64_t sequenceNumber) const;
+    void ProcessServiceTypeDisabled(wstring const& shortName, std::uint64_t sequenceNumber) const;
 
     void ValidateNoEnabledMessage() const;
     void ValidateNoDisabledMessage() const;
 
-    void ValidateEnabledMessage(wstring const& shortName, uint64 sequenceNumber) const;
-    void ValidateDisabledMessage(wstring const& shortName, uint64 sequenceNumber) const;
+    void ValidateEnabledMessage(wstring const& shortName, std::uint64_t sequenceNumber) const;
+    void ValidateDisabledMessage(wstring const& shortName, std::uint64_t sequenceNumber) const;
 
-    void ProcessEnabledReply(uint64 sequenceNumber) const;
-    void ProcessDisabledReply(uint64 sequenceNumber) const;
+    void ProcessEnabledReply(std::uint64_t sequenceNumber) const;
+    void ProcessDisabledReply(std::uint64_t sequenceNumber) const;
 
     void ResetAll() const;
     void RequestWork() const;
@@ -87,12 +88,12 @@ void TestStateMachine_ServiceTypeEnabledDisabled::PerformAddPrimary(wstring cons
     test.ProcessFMMessageAndDrain<MessageType::AddPrimary>(shortName, L"311/422 [P/P IB U 1:1]");
 }
 
-void TestStateMachine_ServiceTypeEnabledDisabled::ProcessServiceTypeEnabled(wstring const & shortName, uint64 sequenceNumber) const
+void TestStateMachine_ServiceTypeEnabledDisabled::ProcessServiceTypeEnabled(wstring const & shortName, std::uint64_t sequenceNumber) const
 {
     GetScenarioTest().ProcessServiceTypeEnabled(shortName, sequenceNumber);
 }
 
-void TestStateMachine_ServiceTypeEnabledDisabled::ProcessServiceTypeDisabled(wstring const & shortName, uint64 sequenceNumber) const
+void TestStateMachine_ServiceTypeEnabledDisabled::ProcessServiceTypeDisabled(wstring const & shortName, std::uint64_t sequenceNumber) const
 {
     GetScenarioTest().ProcessServiceTypeDisabled(shortName, sequenceNumber);
 }
@@ -107,7 +108,7 @@ void TestStateMachine_ServiceTypeEnabledDisabled::ValidateNoDisabledMessage() co
     GetScenarioTest().ValidateNoFMMessagesOfType<MessageType::ServiceTypeDisabled>();
 }
 
-void TestStateMachine_ServiceTypeEnabledDisabled::ValidateEnabledMessage(wstring const & shortName, uint64 sequenceNumber) const
+void TestStateMachine_ServiceTypeEnabledDisabled::ValidateEnabledMessage(wstring const & shortName, std::uint64_t sequenceNumber) const
 {
     auto serviceTypeId = GetScenarioTest().GetSingleFTContext(shortName).STInfo.ServiceTypeId;
 
@@ -119,7 +120,7 @@ void TestStateMachine_ServiceTypeEnabledDisabled::ValidateEnabledMessage(wstring
      GetScenarioTest().ValidateFMMessage<MessageType::ServiceTypeEnabled>(body);
 }
 
-void TestStateMachine_ServiceTypeEnabledDisabled::ValidateDisabledMessage(wstring const & shortName, uint64 sequenceNumber) const
+void TestStateMachine_ServiceTypeEnabledDisabled::ValidateDisabledMessage(wstring const & shortName, std::uint64_t sequenceNumber) const
 {
     auto serviceTypeId = GetScenarioTest().GetSingleFTContext(shortName).STInfo.ServiceTypeId;
 
@@ -131,12 +132,12 @@ void TestStateMachine_ServiceTypeEnabledDisabled::ValidateDisabledMessage(wstrin
     GetScenarioTest().ValidateFMMessage<MessageType::ServiceTypeDisabled>(body);
 }
 
-void TestStateMachine_ServiceTypeEnabledDisabled::ProcessEnabledReply(uint64 sequenceNumber) const
+void TestStateMachine_ServiceTypeEnabledDisabled::ProcessEnabledReply(std::uint64_t sequenceNumber) const
 {
     GetScenarioTest().ProcessFMMessage<MessageType::ServiceTypeEnabledReply>(wformatString("{0}", sequenceNumber));
 }
 
-void TestStateMachine_ServiceTypeEnabledDisabled::ProcessDisabledReply(uint64 sequenceNumber) const
+void TestStateMachine_ServiceTypeEnabledDisabled::ProcessDisabledReply(std::uint64_t sequenceNumber) const
 {
     GetScenarioTest().ProcessFMMessage<MessageType::ServiceTypeDisabledReply>(wformatString("{0}", sequenceNumber));
 }

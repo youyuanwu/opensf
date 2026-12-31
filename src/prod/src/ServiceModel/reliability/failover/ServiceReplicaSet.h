@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     class ServiceReplicaSet : 
@@ -19,7 +21,7 @@ namespace Reliability
             bool isPrimaryLocationValid,
             std::wstring && primaryLocation,
             std::vector<std::wstring> && replicaLocations,
-            int64 lookupVersion);
+            std::int64_t lookupVersion);
 
         ServiceReplicaSet(ServiceReplicaSet const & other);
         ServiceReplicaSet & operator=(ServiceReplicaSet const & other);
@@ -58,8 +60,8 @@ namespace Reliability
             return replicaLocations_;
         }
 
-        __declspec(property(get=get_Version)) int64 LookupVersion;
-        int64 get_Version() const { return lookupVersion_; }
+        __declspec(property(get=get_Version)) std::int64_t LookupVersion;
+        std::int64_t get_Version() const { return lookupVersion_; }
 
         bool IsEmpty() const;
 
@@ -82,6 +84,6 @@ namespace Reliability
         bool isPrimaryLocationValid_;
         std::wstring primaryLocation_;
         std::vector<std::wstring> replicaLocations_;
-        int64 lookupVersion_;
+        std::int64_t lookupVersion_;
     };
 }

@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "Common/Win32Types.h"
 
 namespace Hosting2
@@ -24,7 +25,7 @@ namespace Hosting2
             Common::TimeSpan,
             Common::AsyncCallback const &,
             Common::AsyncOperationSPtr const &) = 0;
-        virtual Common::ErrorCode EndActivateProcess(Common::AsyncOperationSPtr const &, /* [out] */ uint32 & processId) = 0;
+        virtual Common::ErrorCode EndActivateProcess(Common::AsyncOperationSPtr const &, /* [out] */ std::uint32_t & processId) = 0;
 
         virtual Common::AsyncOperationSPtr BeginDeactivateProcess(
             std::wstring const & appServiceId,
@@ -49,7 +50,7 @@ namespace Hosting2
 
         virtual Common::AsyncOperationSPtr BeginConfigureSecurityPrincipals(
             std::wstring const & applicationId,
-            uint32 applicationPackageCounter,
+            std::uint32_t applicationPackageCounter,
             ServiceModel::PrincipalsDescription const & principalsDescription,
             Common::TimeSpan,
             Common::AsyncCallback const &,
@@ -60,7 +61,7 @@ namespace Hosting2
 
         virtual Common::AsyncOperationSPtr BeginConfigureSecurityPrincipalsForNode(
             std::wstring const & applicationId,
-            uint32 applicationPackageCounter,
+            std::uint32_t applicationPackageCounter,
             ServiceModel::PrincipalsDescription const & principalsDescription,
             int allowedUserCreationFailureCount,
             bool updateExisting,
@@ -102,7 +103,7 @@ namespace Hosting2
 
         virtual Common::AsyncOperationSPtr BeginConfigureSMBShare(
             std::vector<std::wstring> const & sidPrincipals,
-            uint32 accessMask,
+            std::uint32_t accessMask,
             std::wstring const & localFullPath,
             std::wstring const & shareName,
             Common::TimeSpan,
@@ -112,10 +113,10 @@ namespace Hosting2
 
         virtual Common::AsyncOperationSPtr BeginConfigureResourceACLs(
             std::vector<std::wstring> const & sids,
-            uint32 accessMask,
+            std::uint32_t accessMask,
             std::vector<CertificateAccessDescription> const & certificateAccessDescriptions,
             std::vector<std::wstring> const & applicationFolders,
-            uint32 applicationCounter,
+            std::uint32_t applicationCounter,
             std::wstring const & nodeId,
             Common::TimeSpan,
             Common::AsyncCallback const &,
@@ -146,7 +147,7 @@ namespace Hosting2
         //ServicePackageOperations
         virtual Common::AsyncOperationSPtr BeginConfigureEndpointSecurity(
             std::wstring const & principalSid,
-            uint port,
+            unsigned int port,
             bool isHttps,
             bool cleanupAcls,
             std::wstring const & prefix,
@@ -159,7 +160,7 @@ namespace Hosting2
 
         virtual Common::AsyncOperationSPtr BeginCreateSymbolicLink(
             std::vector<ArrayPair<std::wstring, std::wstring>> const & symbolicLinks,
-            uint32 flags,
+            std::uint32_t flags,
             Common::TimeSpan,
             Common::AsyncCallback const &,
             Common::AsyncOperationSPtr const &) = 0;
@@ -278,7 +279,7 @@ namespace Hosting2
 
         virtual Common::ErrorCode ConfigureEndpointSecurity(
             std::wstring const & principalSid,
-            uint port,
+            unsigned int port,
             bool isHttps,
             bool cleanupAcls,
             std::wstring const & servicePackageId,

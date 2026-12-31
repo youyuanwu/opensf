@@ -81,7 +81,7 @@ void InBuildFailoverUnitCache::GetInBuildFailoverUnits(std::vector<InBuildFailov
     }
 }
 
-bool InBuildFailoverUnitCache::UpdateServiceInstance(std::wstring const & name, uint64 instance)
+bool InBuildFailoverUnitCache::UpdateServiceInstance(std::wstring const & name, std::uint64_t instance)
 {
     auto it = serviceInstances_.find(name);
     if (it == serviceInstances_.end() || it->second < instance)
@@ -259,7 +259,7 @@ ErrorCode InBuildFailoverUnitCache::ProcessFailoverUnits(bool shouldDropOfflineR
                     newInBuildFailoverUnit->IsHealthReported = true;
                 }
 
-                int64 commitDuration;
+                std::int64_t commitDuration;
                 ErrorCode error = fmStore_.UpdateData(*newInBuildFailoverUnit, commitDuration);
 
                 ReportHealth(*newInBuildFailoverUnit, false, error);
@@ -299,7 +299,7 @@ ErrorCode InBuildFailoverUnitCache::ProcessFailoverUnits(bool shouldDropOfflineR
 
                         newInBuildFailoverUnit->HealthSequence = fm_.FailoverUnitCacheObj.GetHealthSequence();
 
-                        int64 commitDuration;
+                        std::int64_t commitDuration;
                         ErrorCode e = fmStore_.UpdateData(*newInBuildFailoverUnit, commitDuration);
                         
                         ReportHealth(*newInBuildFailoverUnit, true, e);
@@ -548,7 +548,7 @@ ErrorCode InBuildFailoverUnitCache::AddFailoverUnitReport(FailoverUnitInfo const
     inBuildFailoverUnit->PersistenceState = (inBuildFailoverUnitExists ? PersistenceState::ToBeUpdated : PersistenceState::ToBeInserted);
 
     // FailoverUnit generation or Rebuild is not complete so we just need to update the InBuildFailoverUnit
-    int64 commitDuration;
+    std::int64_t commitDuration;
     ErrorCode error = fmStore_.UpdateData(*inBuildFailoverUnit, commitDuration);
     if (error.IsSuccess())
     {
@@ -674,7 +674,7 @@ ErrorCode InBuildFailoverUnitCache::OnReplicaDropped(FailoverUnitId const& failo
     {
         inBuildFailoverUnit->PersistenceState = PersistenceState::ToBeUpdated;
 
-        int64 commitDuration;
+        std::int64_t commitDuration;
         error = fmStore_.UpdateData(*inBuildFailoverUnit, commitDuration);
 
         if (error.IsSuccess())
@@ -895,7 +895,7 @@ ErrorCode InBuildFailoverUnitCache::DeleteInBuildFailoverUnitsForService(wstring
         {
             it->second->PersistenceState = PersistenceState::ToBeDeleted;
 
-            int64 commitDuration;
+            std::int64_t commitDuration;
             ErrorCode e = fmStore_.UpdateData(*it->second, commitDuration);
 
             if (e.IsSuccess())
@@ -939,7 +939,7 @@ ErrorCode InBuildFailoverUnitCache::MarkInBuildFailoverUnitsToBeDeletedForServic
             inBuildFailoverUnit.IsToBeDeleted = true;
             inBuildFailoverUnit.PersistenceState = PersistenceState::ToBeUpdated;
 
-            int64 commitDuration;
+            std::int64_t commitDuration;
             ErrorCode e = fmStore_.UpdateData(inBuildFailoverUnit, commitDuration);
 
             if (!e.IsSuccess())

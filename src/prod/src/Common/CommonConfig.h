@@ -8,7 +8,6 @@
 #include <string>
 #include "Common/ComponentConfig.h"
 #include "Common/ConfigEntryUpgradePolicy.h"
-#include "Common/IntegerTypes.h"
 #include "Common/TimeSpan.h"
 #include "Common/Validator.h"
 
@@ -21,7 +20,7 @@ namespace Common
         // Performance monitoring interval. Setting to 0 or negative value disables monitoring
         PUBLIC_CONFIG_ENTRY(Common::TimeSpan, L"Common", PerfMonitorInterval, Common::TimeSpan::FromSeconds(1), ConfigEntryUpgradePolicy::Dynamic);
         // Performance monitoring trace interval, specified as multiple of PerfMonitorInterval, setting to 0 disables such tracing
-        INTERNAL_CONFIG_ENTRY(uint, L"Common", PerfMonitorTraceRatio, 1, ConfigEntryUpgradePolicy::Dynamic);
+        INTERNAL_CONFIG_ENTRY(unsigned int, L"Common", PerfMonitorTraceRatio, 1, ConfigEntryUpgradePolicy::Dynamic);
         // Minimum buffer allocated for reading resource strings
         INTERNAL_CONFIG_ENTRY(int, L"Common", MinResourceStringBufferSizeInWChars, 256, ConfigEntryUpgradePolicy::Static);
         // Maximum buffer allocated for reading resource strings
@@ -48,19 +47,19 @@ namespace Common
 
         // Accepted for existing configurations. Asio uses neither POSIX timer limits nor a finalizer queue.
         DEPRECATED_CONFIG_ENTRY(Common::TimeSpan, L"Common", TimerDisposeDelay, Common::TimeSpan::FromSeconds(120), Common::ConfigEntryUpgradePolicy::Static, Common::TimeSpanNoLessThan(Common::TimeSpan::Zero));
-        DEPRECATED_CONFIG_ENTRY(uint, L"Common", PosixTimerLimit, 3000, ConfigEntryUpgradePolicy::Dynamic);
-        DEPRECATED_CONFIG_ENTRY(uint, L"Common", PosixTimerLimit_Fabric, 8000, ConfigEntryUpgradePolicy::Dynamic);
-        DEPRECATED_CONFIG_ENTRY(uint, L"Common", TimerFinalizerQueueCapacityBitCount, 21, ConfigEntryUpgradePolicy::Static, Common::InRange<uint>(10, 32));
+        DEPRECATED_CONFIG_ENTRY(unsigned int, L"Common", PosixTimerLimit, 3000, ConfigEntryUpgradePolicy::Dynamic);
+        DEPRECATED_CONFIG_ENTRY(unsigned int, L"Common", PosixTimerLimit_Fabric, 8000, ConfigEntryUpgradePolicy::Dynamic);
+        DEPRECATED_CONFIG_ENTRY(unsigned int, L"Common", TimerFinalizerQueueCapacityBitCount, 21, ConfigEntryUpgradePolicy::Static, Common::InRange<unsigned int>(10, 32));
 
         INTERNAL_CONFIG_ENTRY(Common::TimeSpan, L"Common", ProcessExitCacheAgeLimit, Common::TimeSpan::FromMinutes(5), Common::ConfigEntryUpgradePolicy::Static, Common::TimeSpanNoLessThan(Common::TimeSpan::Zero));
 
-        INTERNAL_CONFIG_ENTRY(uint, L"Common", ProcessExitCacheSizeLimit, 1024*1024, Common::ConfigEntryUpgradePolicy::Static, Common::UIntGreaterThan(0));
+        INTERNAL_CONFIG_ENTRY(unsigned int, L"Common", ProcessExitCacheSizeLimit, 1024*1024, Common::ConfigEntryUpgradePolicy::Static, Common::UIntGreaterThan(0));
 
         // Where to store mutex, lock and other objects, default to "", meaning $HOME/.service.fabric
         INTERNAL_CONFIG_ENTRY(std::wstring, L"Common", ObjectFolder, L"", ConfigEntryUpgradePolicy::Static);
 
         // Count of concurrent event loops for sockets, linux only, default to 0 to use processor current. 
-        DEPRECATED_CONFIG_ENTRY(uint, L"Common", EventLoopConcurrency, 0, Common::ConfigEntryUpgradePolicy::Static);
+        DEPRECATED_CONFIG_ENTRY(unsigned int, L"Common", EventLoopConcurrency, 0, Common::ConfigEntryUpgradePolicy::Static);
         // Cleanup delay for fd context used in event loop
         DEPRECATED_CONFIG_ENTRY(Common::TimeSpan, L"Common", EventLoopCleanupDelay, Common::TimeSpan::FromSeconds(120), Common::ConfigEntryUpgradePolicy::Static, Common::TimeSpanGreaterThan(Common::TimeSpan::Zero));
 #endif
@@ -85,7 +84,7 @@ namespace Common
         // By default we will always use a global ktl system in production
         // Used in KtlLoggerNode.cpp and ApplicationHost.cpp
         TEST_CONFIG_ENTRY(bool, L"Common", UseGlobalKtlSystem, true, Common::ConfigEntryUpgradePolicy::Static);
-        TEST_CONFIG_ENTRY(uint, L"Common", KtlSystemThreadLimit, 0, Common::ConfigEntryUpgradePolicy::Static);
+        TEST_CONFIG_ENTRY(unsigned int, L"Common", KtlSystemThreadLimit, 0, Common::ConfigEntryUpgradePolicy::Static);
 
         // Enables reference tracking to help debug FabricNode leaks in FabricTest random runs
         TEST_CONFIG_ENTRY(bool, L"Common", EnableReferenceTracking, false, ConfigEntryUpgradePolicy::Static);

@@ -51,7 +51,7 @@ void ServicePackageEntry::WriteTo(Common::TextWriter & writer, Common::FormatOpt
     writer.Write("{0} {1} {2}", name_, loads_, containerImages_);
 }
 
-void ServicePackageEntry::WriteToEtw(uint16 contextSequenceId) const
+void ServicePackageEntry::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     WritePLBDump(contextSequenceId, wformatString(*this));
 }

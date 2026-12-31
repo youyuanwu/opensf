@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace ReconfigurationAgentComponent
@@ -152,15 +154,15 @@ namespace Reliability
             __declspec (property(get=get_LocalReplicaRole)) ReplicaRole::Enum const LocalReplicaRole;
             ReplicaRole::Enum const get_LocalReplicaRole() const { return IsClosed ? ReplicaRole::None : LocalReplica.CurrentConfigurationRole; }
 
-            __declspec (property(get=get_LocalReplicaId, put=set_LocalReplicaId)) int64 LocalReplicaId;
-            int64 get_LocalReplicaId() const { return localReplicaId_; }
-            void set_LocalReplicaId(int64 value) { localReplicaId_ = value; }
-            void Test_SetLocalReplicaId(int64 value) { localReplicaId_ = value; }
+            __declspec (property(get=get_LocalReplicaId, put=set_LocalReplicaId)) std::int64_t LocalReplicaId;
+            std::int64_t get_LocalReplicaId() const { return localReplicaId_; }
+            void set_LocalReplicaId(std::int64_t value) { localReplicaId_ = value; }
+            void Test_SetLocalReplicaId(std::int64_t value) { localReplicaId_ = value; }
 
-            __declspec (property(get=get_LocalReplicaInstanceId, put=set_LocalReplicaInstanceId)) int64 LocalReplicaInstanceId;
-            int64 get_LocalReplicaInstanceId() const { return localReplicaInstanceId_; }
-            void set_LocalReplicaInstanceId(int64 value) { localReplicaInstanceId_ = value; }
-            void Test_SetLocalReplicaInstanceId(int64 value) { localReplicaInstanceId_ = value; }
+            __declspec (property(get=get_LocalReplicaInstanceId, put=set_LocalReplicaInstanceId)) std::int64_t LocalReplicaInstanceId;
+            std::int64_t get_LocalReplicaInstanceId() const { return localReplicaInstanceId_; }
+            void set_LocalReplicaInstanceId(std::int64_t value) { localReplicaInstanceId_ = value; }
+            void Test_SetLocalReplicaInstanceId(std::int64_t value) { localReplicaInstanceId_ = value; }
             
             __declspec (property(get=get_ServiceDescription)) Reliability::ServiceDescription const & ServiceDescription;
             Reliability::ServiceDescription const & get_ServiceDescription() const { return serviceDesc_; }
@@ -483,7 +485,7 @@ namespace Reliability
 #pragma region Tracing
             void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
             std::wstring ToString() const override;
-            void WriteToEtw(uint16 contextSequenceId) const;
+            void WriteToEtw(std::uint16_t contextSequenceId) const;
 #pragma endregion
 
 #pragma region Service Description 
@@ -530,7 +532,7 @@ namespace Reliability
 
             void OnFMMessageSent(
                 Common::StopwatchTime now,
-                int64 sequenceNumber,
+                std::int64_t sequenceNumber,
                 FailoverUnitEntityExecutionContext & context);
 #pragma endregion
 
@@ -628,7 +630,7 @@ namespace Reliability
                 
             Communication::FMMessageData ComposeReplicaUpMessageBody(
                 Federation::NodeInstance const & localNodeInstance,
-                int64 msgSequenceNumber) const;
+                std::int64_t msgSequenceNumber) const;
 
 #pragma endregion
 
@@ -720,25 +722,25 @@ namespace Reliability
 
 #pragma region Phase1
             typedef std::vector<Replica const *> ReplicaPointerList;
-            bool TryFindPrimary(int64 & primary) const;
-            bool TryFindPrimaryDuringDataLoss(int64 & primary) const;
-			bool TryFindPrimary(ReplicaPointerList const & replicas, int64 & primary) const;
+            bool TryFindPrimary(std::int64_t & primary) const;
+            bool TryFindPrimaryDuringDataLoss(std::int64_t & primary) const;
+			bool TryFindPrimary(ReplicaPointerList const & replicas, std::int64_t & primary) const;
             ReplicaPointerList GetReplicasToBeConsideredForGetLSN(bool ignoreUnknownLSN) const;
             ReplicaPointerList GetReplicasToBeConsideredForGetLSNDuringDataLoss() const;
             ReplicaPointerList GetReplicasToBeConsideredForGetLSN() const;
 
             bool DoAllReplicasSupportDeactivationInfo(ReplicaPointerList const & replicas) const;
             void RemoveReplicasWithOldDeactivationEpoch(ReplicaPointerList & replicas) const;
-            int64 FindReplicaWithHighestLastLSN(ReplicaPointerList const & replicas) const;
-            int64 FindPrimaryWithBestCatchupCapability(ReplicaPointerList const & replicas) const;
+            std::int64_t FindReplicaWithHighestLastLSN(ReplicaPointerList const & replicas) const;
+            std::int64_t FindPrimaryWithBestCatchupCapability(ReplicaPointerList const & replicas) const;
 			ReplicaPointerList::const_iterator FindReplicaIteratorWithHighestLastLSN(ReplicaPointerList const & replicas) const;
 
             void StartPhase1GetLSN(FailoverUnitEntityExecutionContext & executionContext);
             void UpdateStateAndSendGetLSNMessage(Infrastructure::StateMachineActionQueue & actionQueue);
             bool SendPhase1GetLSNMessage(Replica const & replica, Infrastructure::StateMachineActionQueue & actionQueue) const;
-            ReconfigurationProgressStages::Enum CheckPhase1GetLSNProgress(/* [out] */ int64 & primaryReplicaId, FailoverUnitEntityExecutionContext & executionContext);
+            ReconfigurationProgressStages::Enum CheckPhase1GetLSNProgress(/* [out] */ std::int64_t & primaryReplicaId, FailoverUnitEntityExecutionContext & executionContext);
             bool CheckDataLossAtPhase1GetLSN(ReplicaSetCountsAtGetLsn const & pcCounter, ReplicaSetCountsAtGetLsn const & ccCounter, Infrastructure::StateMachineActionQueue & actionQueue);
-            void FinishPhase1GetLSN(int64 primaryReplicaId, FailoverUnitEntityExecutionContext & executionContext);
+            void FinishPhase1GetLSN(std::int64_t primaryReplicaId, FailoverUnitEntityExecutionContext & executionContext);
             bool IsRemoteReplicaRestartNeededAfterGetLsn(Replica const & remoteReplica) const;
 
             void UpdateReplicaSetCountsAtPhase1GetLSN(
@@ -783,12 +785,12 @@ namespace Reliability
 
             std::vector<Reliability::ReplicaDescription> CreateCurrentConfigurationReplicaDescriptionList() const;
 
-            std::vector<Reliability::ReplicaDescription> CreateChangeConfigurationReplicaDescriptionList(int64 replicaIdForPrimary) const;
+            std::vector<Reliability::ReplicaDescription> CreateChangeConfigurationReplicaDescriptionList(std::int64_t replicaIdForPrimary) const;
 
             std::vector<Reliability::ReplicaDescription> CreateConfigurationReplicaDescriptionListForRestartRemoteReplica() const;
 
             std::vector<Reliability::ReplicaDescription> CreateConfigurationDescriptionListForDeactivateOrActivate(
-                int64 replicaId) const;
+                std::int64_t replicaId) const;
 #pragma endregion
 
 #pragma endregion
@@ -889,15 +891,15 @@ namespace Reliability
             Reliability::ServiceDescription serviceDesc_;
             Reliability::Epoch icEpoch_;
 
-            int64 dataLossVersionToReport_;
+            std::int64_t dataLossVersionToReport_;
 
             // Replica-set
             std::vector<Replica> replicas_;
             ReplicaStore replicaStore_;
 
             // Local replica id and instance id
-            int64 localReplicaId_;
-            int64 localReplicaInstanceId_;
+            std::int64_t localReplicaId_;
+            std::int64_t localReplicaInstanceId_;
 
             // State
             FailoverUnitStates::Enum state_;

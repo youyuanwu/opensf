@@ -4,10 +4,10 @@
 // ------------------------------------------------------------
 
 #include "Common/VersionRangeCollection.h"
+#include <cstdint>
 #include <limits>
 #include <stddef.h>
 #include "Common/DateTime.h"
-#include "Common/IntegerTypes.h"
 #include "Common/Random.h"
 #include "Common/Stopwatch.h"
 #include "Common/StringLiteral.h"
@@ -78,8 +78,8 @@ namespace Common
         expect(vrc.IsEmpty) << fatal;
 
         // Test construction with a single VersionRange.
-        int64 startVersion = 5;
-        int64 endVersion = 15;
+        std::int64_t startVersion = 5;
+        std::int64_t endVersion = 15;
         vrc = VersionRangeCollection(5, 15);
 
         expect(1u == vrc.VersionRanges.size()) << fatal;
@@ -1079,7 +1079,7 @@ namespace Common
         expect(vrc.Contains(15)) << fatal;
         expect(!(vrc.Contains(16))) << fatal;
 
-        expect(vrc.Add(VersionRange(numeric_limits<int64>::max()-1, numeric_limits<int64>::max()))) << fatal;
+        expect(vrc.Add(VersionRange(numeric_limits<std::int64_t>::max()-1, numeric_limits<std::int64_t>::max()))) << fatal;
 
         expect(!(vrc.Contains(-6))) << fatal;
         expect(vrc.Contains(-5)) << fatal;
@@ -1104,9 +1104,9 @@ namespace Common
         expect(!(vrc.Contains(14))) << fatal;
         expect(vrc.Contains(15)) << fatal;
         expect(!(vrc.Contains(16))) << fatal;
-        expect(!(vrc.Contains(numeric_limits<int64>::max() - 2))) << fatal;
-        expect(vrc.Contains(numeric_limits<int64>::max() - 1)) << fatal;
-        expect(!(vrc.Contains(numeric_limits<int64>::max()))) << fatal;
+        expect(!(vrc.Contains(numeric_limits<std::int64_t>::max() - 2))) << fatal;
+        expect(vrc.Contains(numeric_limits<std::int64_t>::max() - 1)) << fatal;
+        expect(!(vrc.Contains(numeric_limits<std::int64_t>::max()))) << fatal;
 
         vrc.Remove(VersionRange(3, 6));
 
@@ -1133,9 +1133,9 @@ namespace Common
         expect(!(vrc.Contains(14))) << fatal;
         expect(vrc.Contains(15)) << fatal;
         expect(!(vrc.Contains(16))) << fatal;
-        expect(!(vrc.Contains(numeric_limits<int64>::max() - 2))) << fatal;
-        expect(vrc.Contains(numeric_limits<int64>::max() - 1)) << fatal;
-        expect(!(vrc.Contains(numeric_limits<int64>::max()))) << fatal;
+        expect(!(vrc.Contains(numeric_limits<std::int64_t>::max() - 2))) << fatal;
+        expect(vrc.Contains(numeric_limits<std::int64_t>::max() - 1)) << fatal;
+        expect(!(vrc.Contains(numeric_limits<std::int64_t>::max()))) << fatal;
 
         vrc.Remove(VersionRange(-5, -3));
 
@@ -1162,9 +1162,9 @@ namespace Common
         expect(!(vrc.Contains(14))) << fatal;
         expect(vrc.Contains(15)) << fatal;
         expect(!(vrc.Contains(16))) << fatal;
-        expect(!(vrc.Contains(numeric_limits<int64>::max() - 2))) << fatal;
-        expect(vrc.Contains(numeric_limits<int64>::max() - 1)) << fatal;
-        expect(!(vrc.Contains(numeric_limits<int64>::max()))) << fatal;
+        expect(!(vrc.Contains(numeric_limits<std::int64_t>::max() - 2))) << fatal;
+        expect(vrc.Contains(numeric_limits<std::int64_t>::max() - 1)) << fatal;
+        expect(!(vrc.Contains(numeric_limits<std::int64_t>::max()))) << fatal;
 
         vrc.Remove(VersionRange(-10, 20));
 
@@ -1191,11 +1191,11 @@ namespace Common
         expect(!(vrc.Contains(14))) << fatal;
         expect(!(vrc.Contains(15))) << fatal;
         expect(!(vrc.Contains(16))) << fatal;
-        expect(!(vrc.Contains(numeric_limits<int64>::max() - 2))) << fatal;
-        expect(vrc.Contains(numeric_limits<int64>::max() - 1)) << fatal;
-        expect(!(vrc.Contains(numeric_limits<int64>::max()))) << fatal;
+        expect(!(vrc.Contains(numeric_limits<std::int64_t>::max() - 2))) << fatal;
+        expect(vrc.Contains(numeric_limits<std::int64_t>::max() - 1)) << fatal;
+        expect(!(vrc.Contains(numeric_limits<std::int64_t>::max()))) << fatal;
 
-        vrc.Remove(VersionRange(numeric_limits<int64>::max()-1, numeric_limits<int64>::max()));
+        vrc.Remove(VersionRange(numeric_limits<std::int64_t>::max()-1, numeric_limits<std::int64_t>::max()));
 
         expect(!(vrc.Contains(-6))) << fatal;
         expect(!(vrc.Contains(-5))) << fatal;
@@ -1220,9 +1220,9 @@ namespace Common
         expect(!(vrc.Contains(14))) << fatal;
         expect(!(vrc.Contains(15))) << fatal;
         expect(!(vrc.Contains(16))) << fatal;
-        expect(!(vrc.Contains(numeric_limits<int64>::max() - 2))) << fatal;
-        expect(!(vrc.Contains(numeric_limits<int64>::max() - 1))) << fatal;
-        expect(!(vrc.Contains(numeric_limits<int64>::max()))) << fatal;
+        expect(!(vrc.Contains(numeric_limits<std::int64_t>::max() - 2))) << fatal;
+        expect(!(vrc.Contains(numeric_limits<std::int64_t>::max() - 1))) << fatal;
+        expect(!(vrc.Contains(numeric_limits<std::int64_t>::max()))) << fatal;
     }
 
     void Cases::TestRemoveExact()
@@ -2547,7 +2547,7 @@ namespace Common
 
             int maxRangeSize = 10;
             int maxRangeCount = 10;
-            int64 baseValue = 0;
+            std::int64_t baseValue = 0;
 
             int rangeCount = rand.Next(0, maxRangeCount);
             for (auto jx=0; jx<rangeCount; ++jx)
@@ -2559,7 +2559,7 @@ namespace Common
                 vrc1.Add(VersionRange(start, end));
             }
 
-            int64 split = rand.Next(-2, static_cast<int>(baseValue) + 2);
+            std::int64_t split = rand.Next(-2, static_cast<int>(baseValue) + 2);
 
             Trace.WriteInfo(TestComponent, "*** Splitting {0} at {1}", vrc1, split);
 

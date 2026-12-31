@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include <cstdint>
+
 namespace ServiceModel
 {
     class ReplicasHealthEvaluation
@@ -18,7 +20,7 @@ namespace ServiceModel
         ReplicasHealthEvaluation(
             FABRIC_HEALTH_STATE aggregatedHealthState,
             HealthEvaluationList && unhealthyEvaluations,
-            uint32 totalCount,
+            std::uint32_t totalCount,
             unsigned char maxPercentUnhealthyReplicasPerPartition);
 
         ReplicasHealthEvaluation(ReplicasHealthEvaluation && other) = default;
@@ -29,8 +31,8 @@ namespace ServiceModel
         __declspec(property(get=get_MaxPercentUnhealthyReplicasPerPartition)) unsigned char MaxPercentUnhealthyReplicasPerPartition;
         unsigned char get_MaxPercentUnhealthyReplicasPerPartition() const { return maxPercentUnhealthyReplicasPerPartition_; }
 
-        __declspec(property(get=get_TotalCount)) uint32 TotalCount;
-        uint32 get_TotalCount() const { return totalCount_; }
+        __declspec(property(get=get_TotalCount)) std::uint32_t TotalCount;
+        std::uint32_t get_TotalCount() const { return totalCount_; }
 
         virtual void SetDescription() override;
 
@@ -57,7 +59,7 @@ namespace ServiceModel
 
     private:
         unsigned char maxPercentUnhealthyReplicasPerPartition_;
-        uint32 totalCount_;
+        std::uint32_t totalCount_;
     };
 
     DEFINE_HEALTH_EVALUATION_ACTIVATOR( ReplicasHealthEvaluation, FABRIC_HEALTH_EVALUATION_KIND_REPLICAS )

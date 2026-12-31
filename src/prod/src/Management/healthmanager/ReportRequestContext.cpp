@@ -5,7 +5,6 @@
 
 #include "Common/AssertWF.h"
 #include "Common/ErrorCodeValue.h"
-#include "Common/IntegerTypes.h"
 #include "Common/TraceEventWriter.h"
 
 import std;
@@ -24,7 +23,7 @@ ReportRequestContext::ReportRequestContext(
     Store::ReplicaActivityId const & replicaActivityId,
     Common::AsyncOperationSPtr const & owner,
     /* [in] */ IReportRequestContextProcessor & requestProcessor,
-    uint64 requestId,
+    std::uint64_t requestId,
     HealthReport && report,
     FABRIC_SEQUENCE_NUMBER sequenceStreamFromLsn,
     FABRIC_SEQUENCE_NUMBER sequenceStreamUpToLsn)
@@ -98,7 +97,7 @@ void ReportRequestContext::WriteTo(/* [in] */ Common::TextWriter & w, Common::Fo
         report_);
 }
 
-void ReportRequestContext::WriteToEtw(uint16 contextSequenceId) const
+void ReportRequestContext::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     HMCommonEvents::Trace->ReportRequestContextTrace(
         contextSequenceId,

@@ -139,8 +139,8 @@ void ApplicationReservedLoad::UpdateReservedLoad(std::set<NodeEntry const*> node
 
                 for (size_t globalIndex = 0; globalIndex < application->AppCapacities.Length; ++globalIndex)
                 {
-                    int64 loadValue = applicationLoadOnNode.Values[globalIndex];
-                    int64 minLoadDiff = application->GetReservationDiff(globalIndex, loadValue);
+                    std::int64_t loadValue = applicationLoadOnNode.Values[globalIndex];
+                    std::int64_t minLoadDiff = application->GetReservationDiff(globalIndex, loadValue);
 
                     appMinNodeLoadDiff.Set(globalIndex, minLoadDiff);
                 }

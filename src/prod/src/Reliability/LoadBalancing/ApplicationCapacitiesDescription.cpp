@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.formatting;
@@ -79,7 +78,7 @@ void ApplicationCapacitiesDescription::WriteTo(TextWriter& writer, FormatOptions
         metricName_, totalCapacity_, maxInstanceCapacity_, reservationCapacity_);
 }
 
-void ApplicationCapacitiesDescription::WriteToEtw(uint16 contextSequenceId) const
+void ApplicationCapacitiesDescription::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     WritePLBDump(contextSequenceId, wformatString(*this));
 }

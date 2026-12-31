@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Test.Utility.ContextTypes.h"
+#include <cstdint>
 #include "Test.Infrastructure.TestEntity.h"
 #include "Test.Infrastructure.Utility.h"
 
@@ -105,8 +106,8 @@ protected:
 
     void EndAndVerifyPerfCounters(
         AsyncOperationSPtr const & op, 
-        int64 expectedScheduleTime,
-        int64 expectedQueueTime)
+        std::int64_t expectedScheduleTime,
+        std::int64_t expectedQueueTime)
     {
         EntityJobItemList result;
         ScheduleEntityPerformanceData perfData;

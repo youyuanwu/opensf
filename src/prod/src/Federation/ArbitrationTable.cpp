@@ -83,8 +83,8 @@ ArbitrationTable::ArbitrationRecord::ArbitrationRecord(
     NodeHistory & node,
     LeaseAgentInstance const & monitor,
     LeaseAgentInstance const & subject,
-    int64 monitorLeaseInstance,
-    int64 subjectLeaseInstance)
+    std::int64_t monitorLeaseInstance,
+    std::int64_t subjectLeaseInstance)
     :   node_(node),
         monitorInstance_(monitor.InstanceId),
         subject_(subject),
@@ -186,7 +186,7 @@ ArbitrationTable::NodeHistory::NodeHistory(LeaseAgentInstance const & leaseAgent
 {
 }
 
-void ArbitrationTable::NodeHistory::UpdateInstance(int64 instance)
+void ArbitrationTable::NodeHistory::UpdateInstance(std::int64_t instance)
 {
     if (instance > instance_)
     {
@@ -287,7 +287,7 @@ void ArbitrationTable::NodeHistory::Add(ArbitrationRecord* record)
     }
 }
 
-bool LeaseInstanceMatched(int64 instance1, int64 instance2)
+bool LeaseInstanceMatched(std::int64_t instance1, std::int64_t instance2)
 {
     return (instance1 == 0 || instance2 == 0 || instance1 == instance2);
 }
@@ -295,8 +295,8 @@ bool LeaseInstanceMatched(int64 instance1, int64 instance2)
 ArbitrationTable::ArbitrationRecord* ArbitrationTable::NodeHistory::GetRecord(
     LeaseAgentInstance const & monitor,
     LeaseAgentInstance const & subject,
-    int64 monitorLeaseInstance,
-    int64 subjectLeaseInstance,
+    std::int64_t monitorLeaseInstance,
+    std::int64_t subjectLeaseInstance,
     StopwatchTime timeBound,
     bool & foundHistory)
 {

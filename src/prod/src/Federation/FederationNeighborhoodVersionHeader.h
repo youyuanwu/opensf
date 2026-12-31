@@ -23,7 +23,7 @@ namespace Federation
         // Arguments:
         //        from - the large integer.
         //
-        FederationNeighborhoodVersionHeader(uint version)
+        FederationNeighborhoodVersionHeader(unsigned int version)
              : version_(version)
         {
         }
@@ -41,10 +41,10 @@ namespace Federation
         FABRIC_FIELDS_01(version_);
 
         // Properties
-        __declspec (property(get=getVersion)) uint Version;
+        __declspec (property(get=getVersion)) unsigned int Version;
         
         //Getter functions for properties.
-        uint getVersion() const { return version_; }
+        unsigned int getVersion() const { return version_; }
         
         void WriteTo (Common::TextWriter& w, Common::FormatOptions const&) const
         {
@@ -52,6 +52,6 @@ namespace Federation
         }
 
     private:       
-        uint version_;
+        unsigned int version_;
     };
 }

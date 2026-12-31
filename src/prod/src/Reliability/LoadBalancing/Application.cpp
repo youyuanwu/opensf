@@ -48,9 +48,9 @@ size_t Application::RemoveService(std::wstring const& serviceName)
     return services_.erase(serviceName);
 }
 
-int64 Application::GetReservedCapacity(std::wstring const& metricName) const
+std::int64_t Application::GetReservedCapacity(std::wstring const& metricName) const
 {
-    int64 totalReservedCapacity(0);
+    std::int64_t totalReservedCapacity(0);
     auto capIt = applicationDesc_.AppCapacities.find(metricName);
     if (capIt != applicationDesc_.AppCapacities.end())
     {

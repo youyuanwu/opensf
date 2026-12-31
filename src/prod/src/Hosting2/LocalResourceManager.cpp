@@ -113,7 +113,7 @@ Common::ErrorCode LocalResourceManager::AdjustCPUPoliciesForCodePackage(
     {
         double nanoCpus = numCoresAllocated * Constants::DockerNanoCpuMultiplier;
         //adjust nano cpus accroding to shares of other 
-        rg.NanoCpus = static_cast<uint64>(fractionOfSp * nanoCpus);
+        rg.NanoCpus = static_cast<std::uint64_t>(fractionOfSp * nanoCpus);
     }
     else
     {
@@ -123,13 +123,13 @@ Common::ErrorCode LocalResourceManager::AdjustCPUPoliciesForCodePackage(
         {
             //If the quota is equal to period it basically means we get 1 core
             //So here we multiply with the number of cores but adjust with the shares for this CP
-            rg.CpuQuota = static_cast<uint>(fractionOfSp * numCoresAllocated * Constants::CgroupsCpuPeriod);
+            rg.CpuQuota = static_cast<unsigned int>(fractionOfSp * numCoresAllocated * Constants::CgroupsCpuPeriod);
         }
 #else
         double shares = fractionOfSp * Constants::JobObjectCpuCyclesNumber;
         // On all supported systems we will use shares on ALL cores in the system
         shares = shares * (numCoresAllocated / max(numAvailableCores_, systemCpuCores_));
-        rg.CpuShares = static_cast<uint>(shares);
+        rg.CpuShares = static_cast<unsigned int>(shares);
 #endif
     }
 
@@ -156,7 +156,7 @@ double LocalResourceManager::GetResourceUsage(std::wstring const & resourceName)
     return 0;
 }
 
-uint64 LocalResourceManager::GetResourceNodeCapacity(std::wstring const & resourceName) const
+std::uint64_t LocalResourceManager::GetResourceNodeCapacity(std::wstring const & resourceName) const
 {
     if (resourceName == *ServiceModel::Constants::SystemMetricNameCpuCores)
     {
@@ -304,7 +304,7 @@ Common::ErrorCode LocalResourceManager::CheckAndCorrectAvailableResources()
         if (isAutoDetection)
         {
             // encounter the percentage that is specified in the configuration
-            availableMemoryInMB_ = static_cast<uint64>(systemMemoryInMB_ * memoryPercent);
+            availableMemoryInMB_ = static_cast<std::uint64_t>(systemMemoryInMB_ * memoryPercent);
         }
     }
 
@@ -340,7 +340,7 @@ Common::ErrorCode LocalResourceManager::CheckAndCorrectAvailableResources()
         if (isAutoDetection)
         {
             // in case when node has only 1 core, use 100% of capacity
-            numAvailableCores_ = (systemCpuCores_ == 1) ? 1: static_cast<uint64>(systemCpuCores_ * cpuPercent);
+            numAvailableCores_ = (systemCpuCores_ == 1) ? 1: static_cast<std::uint64_t>(systemCpuCores_ * cpuPercent);
         }
     }
     return ErrorCodeValue::Success;
@@ -423,7 +423,7 @@ Common::ErrorCode LocalResourceManager::RegisterServicePackageInternal(
 
     auto memoryRequested = rgSettings.MemoryInMB;
     // multiply with CpuCorrectionFactor to avoid double arithmetic issues later
-    auto coresRequested = static_cast<uint64> (rgSettings.CpuCores * ServiceModel::Constants::ResourceGovernanceCpuCorrectionFactor);
+    auto coresRequested = static_cast<std::uint64_t> (rgSettings.CpuCores * ServiceModel::Constants::ResourceGovernanceCpuCorrectionFactor);
 
     // whether we need to report that Memory or CPU aren't define in the manifest
     bool reportMemoryNotDefined = availableMemoryInMB_ == UINT64_MAX;
@@ -478,7 +478,7 @@ Common::ErrorCode LocalResourceManager::RegisterServicePackageInternal(
 
     // we need to multiply with ResourceGovernanceCpuCorrectionFactor to avoid issues with rounding in double arithmetic
     // when user didn't specify capacity for Cpu do not multiply
-    uint64 numAvailableCpuCorrected = (numAvailableCores_ == UINT64_MAX) ? numAvailableCores_ : static_cast<uint64> (numAvailableCores_ * ServiceModel::Constants::ResourceGovernanceCpuCorrectionFactor);
+    std::uint64_t numAvailableCpuCorrected = (numAvailableCores_ == UINT64_MAX) ? numAvailableCores_ : static_cast<std::uint64_t> (numAvailableCores_ * ServiceModel::Constants::ResourceGovernanceCpuCorrectionFactor);
     if (coresRequested > numAvailableCpuCorrected - numUsedCoresCorrected_)
     {
         double cpuCoresLeft = static_cast<double>(numAvailableCpuCorrected - numUsedCoresCorrected_) / ServiceModel::Constants::ResourceGovernanceCpuCorrectionFactor;
@@ -553,7 +553,7 @@ void LocalResourceManager::UnregisterServicePackageInternal(ServicePackageInstan
 
     // Increase totals for available resources.
     memoryMBInUse_ -= registeredSPIt->second.MemoryInMB;
-    numUsedCoresCorrected_ -= static_cast<uint64> (registeredSPIt->second.CpuCores * ServiceModel::Constants::ResourceGovernanceCpuCorrectionFactor);
+    numUsedCoresCorrected_ -= static_cast<std::uint64_t> (registeredSPIt->second.CpuCores * ServiceModel::Constants::ResourceGovernanceCpuCorrectionFactor);
 
     registeredSPs_.erase(packageId);
 
@@ -564,7 +564,7 @@ void LocalResourceManager::UnregisterServicePackageInternal(ServicePackageInstan
         packageId);
 }
 
-bool LocalResourceManager::GetCapacityFromConfiguration(std::wstring const & metric, uint64 & capacity)
+bool LocalResourceManager::GetCapacityFromConfiguration(std::wstring const & metric, std::uint64_t & capacity)
 {
     auto & capacities = fabricNodeConfig_->NodeCapacities;
     for (auto itCapacity = capacities.begin(); itCapacity != capacities.end(); ++itCapacity)
@@ -582,8 +582,8 @@ double LocalResourceManager::GetCpuFraction(CodePackage const & package, Resourc
 {
     auto & sp = package.VersionedServicePackageObj;
     auto & digestedCodePackages = sp.PackageDescription.DigestedCodePackages;
-    uint totalRate = 0;
-    uint CPcount = static_cast<uint>(digestedCodePackages.size());
+    unsigned int totalRate = 0;
+    unsigned int CPcount = static_cast<unsigned int>(digestedCodePackages.size());
     bool foundZero = false;
 
     for (auto dCP : digestedCodePackages)
@@ -655,7 +655,7 @@ void LocalResourceManager::OnGetNodeAvailableContainerImagesCompleted(AsyncOpera
 
     auto error = hosting_.FabricActivatorClientObj->EndGetImages(operation, images_);
 
-    int64 nodeAvailableContainerImagesRefreshInterval = HostingConfig::GetConfig().NodeAvailableContainerImagesRefreshInterval.TotalSeconds();
+    std::int64_t nodeAvailableContainerImagesRefreshInterval = HostingConfig::GetConfig().NodeAvailableContainerImagesRefreshInterval.TotalSeconds();
     if (error.IsSuccess())
     {
         getImagesQueryErrors_ = 0;

@@ -8,14 +8,13 @@
 #include <stddef.h>
 #include <climits>
 #include "Common/BoundedString.h"
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.tracing;
 
 using namespace Common;
 
-uint16 TraceEventContext::GenerateContextSequenceId(size_t count)
+std::uint16_t TraceEventContext::GenerateContextSequenceId(size_t count)
 {
     return TraceEvent::GenerateContextSequenceId(count);
 }
@@ -72,13 +71,13 @@ void* TraceEventContext::GetExternalBuffer(size_t size)
         {
             std::memcpy(newBuffer, externalBuffer_, externalUsed_);
             // Only descriptors backed by the old allocation move with it.
-            auto const base = reinterpret_cast<uint64>(externalBuffer_);
+            auto const base = reinterpret_cast<std::uint64_t>(externalBuffer_);
             for (size_t i = 0; i < eventIndex_; ++i)
             {
                 auto & field = events_[i];
                 if (field.Ptr >= base && field.Ptr - base < externalUsed_)
                 {
-                    field.Ptr = reinterpret_cast<uint64>(newBuffer + (field.Ptr - base));
+                    field.Ptr = reinterpret_cast<std::uint64_t>(newBuffer + (field.Ptr - base));
                 }
             }
             delete[] externalBuffer_;

@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include <cstdint>
+
 namespace Api
 {
     class IApplicationUpgradeProgressResult
@@ -34,7 +36,7 @@ namespace Api
 
         virtual std::wstring const& GetNextUpgradeDomain() = 0;
 
-        virtual uint64 GetUpgradeInstance() = 0;
+        virtual std::uint64_t GetUpgradeInstance() = 0;
 
         virtual std::shared_ptr<Management::ClusterManager::ApplicationUpgradeDescription> const & GetUpgradeDescription() = 0;
 

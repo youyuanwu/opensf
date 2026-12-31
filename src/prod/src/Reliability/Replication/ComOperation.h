@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace ReplicationComponent
@@ -31,8 +33,8 @@ namespace Reliability
             __declspec (property(get=get_SequenceNumber)) FABRIC_SEQUENCE_NUMBER SequenceNumber;
             FABRIC_SEQUENCE_NUMBER get_SequenceNumber() const { return metadata_.SequenceNumber; }
 
-            __declspec (property(get=get_DataSize)) ULONGLONG DataSize;
-            ULONGLONG get_DataSize();
+            __declspec (property(get=get_DataSize)) std::uint64_t DataSize;
+            std::uint64_t get_DataSize();
 
             __declspec (property(get=get_Type)) FABRIC_OPERATION_TYPE Type;
             FABRIC_OPERATION_TYPE get_Type() const { return metadata_.Type; }
@@ -98,9 +100,9 @@ namespace Reliability
 
         private:
             // Calculate the data size in the operation
-            ULONGLONG GetDataSize();
+            std::uint64_t GetDataSize();
 
-            ULONGLONG dataSize_;
+            std::uint64_t dataSize_;
             FABRIC_OPERATION_METADATA metadata_;
             FABRIC_EPOCH epoch_;
             Common::StopwatchTime enqueueTime_;

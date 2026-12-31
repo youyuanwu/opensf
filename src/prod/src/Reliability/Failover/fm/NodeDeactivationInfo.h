@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace FailoverManagerComponent
@@ -41,8 +43,8 @@ namespace Reliability
             __declspec (property(get = get_BatchIds)) std::vector<std::wstring> const& BatchIds;
             std::vector<std::wstring> const& get_BatchIds() const { return batchIds_; }
 
-            __declspec (property(get = get_SequenceNumber, put = set_SequenceNumber)) int64 SequenceNumber;
-            int64 get_SequenceNumber() const { return sequenceNumber_; }
+            __declspec (property(get = get_SequenceNumber, put = set_SequenceNumber)) std::int64_t SequenceNumber;
+            std::int64_t get_SequenceNumber() const { return sequenceNumber_; }
 
             __declspec (property(get = get_StartTime, put = set_StartTime)) Common::DateTime StartTime;
             Common::DateTime get_StartTime() const { return startTime_; }
@@ -86,8 +88,8 @@ namespace Reliability
             __declspec (property(get = get_PendingSafetyChecks)) std::vector<SafetyCheckWrapper> const& PendingSafetyChecks;
             std::vector<SafetyCheckWrapper> const& get_PendingSafetyChecks() const { return pendingSafetyChecks_; }
 
-            void AddBatch(std::wstring const& batchId, NodeDeactivationIntent::Enum intent, int64 sequenceNumber);
-            void RemoveBatch(std::wstring const& batchId, int64 sequenceNumber, bool isNodeUp);
+            void AddBatch(std::wstring const& batchId, NodeDeactivationIntent::Enum intent, std::int64_t sequenceNumber);
+            void RemoveBatch(std::wstring const& batchId, std::int64_t sequenceNumber, bool isNodeUp);
             bool ContainsBatch(std::wstring const& batchId) const;
 
             void UpdateProgressDetails(
@@ -121,7 +123,7 @@ namespace Reliability
             std::vector<std::wstring> batchIds_;
             std::vector<NodeDeactivationIntent::Enum> intents_;
 
-            int64 sequenceNumber_;
+            std::int64_t sequenceNumber_;
 
             std::vector<SafetyCheckWrapper> pendingSafetyChecks_;
 

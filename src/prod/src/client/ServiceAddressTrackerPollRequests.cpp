@@ -18,7 +18,7 @@ namespace Client
     ServiceAddressTrackerPollRequests::ServiceAddressTrackerPollRequests(
         FabricActivityHeader const & activityHeader,
         std::wstring const & traceId,
-        uint64 pollIndex,
+        std::uint64_t pollIndex,
         size_t messageContentThreshold) 
         : activityHeader_(activityHeader)
         , traceId_(traceId)
@@ -76,9 +76,9 @@ namespace Client
             traceId_,
             activityHeader_.ActivityId, 
             pollIndex_,
-            static_cast<uint64>(requests_.size()),
-            static_cast<uint64>(estimatedRequestsSize_),
-            static_cast<uint64>(messageContentThreshold_));
+            static_cast<std::uint64_t>(requests_.size()),
+            static_cast<std::uint64_t>(estimatedRequestsSize_),
+            static_cast<std::uint64_t>(messageContentThreshold_));
         return std::move(requests_); 
     }
 
@@ -95,8 +95,8 @@ namespace Client
                 activityHeader_.ActivityId, 
                 pollIndex_,
                 pendingRequest,
-                static_cast<uint64>(estimatedRequestsSize_),
-                static_cast<uint64>(requests_.size()));
+                static_cast<std::uint64_t>(estimatedRequestsSize_),
+                static_cast<std::uint64_t>(requests_.size()));
             
             return false;
         }

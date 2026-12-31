@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     class ReplicaInfo : public Serialization::FabricSerializable
@@ -63,7 +65,7 @@ namespace Reliability
                 replicaDescription_);
         }
 
-        void WriteToEtw(uint16 contextSequenceId) const;
+        void WriteToEtw(std::uint16_t contextSequenceId) const;
 
         FABRIC_FIELDS_02(replicaDescription_, icRole_);
 

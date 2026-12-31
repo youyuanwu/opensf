@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <cstdint>
 
 namespace DNS { namespace Test
 {
@@ -27,7 +28,7 @@ namespace DNS { namespace Test
 
         void Reset();
 
-        DWORD Size() const { return _size; }
+        std::uint32_t Size() const { return _size; }
 
     private:
         void OnCompletion(
@@ -36,13 +37,13 @@ namespace DNS { namespace Test
 
         void OnUdpWriteCompletion(
             __in NTSTATUS,
-            __in ULONG
+            __in std::uint32_t
         );
 
         void OnUdpReadCompletion(
             __in NTSTATUS,
             __in KBuffer&,
-            __in ULONG
+            __in std::uint32_t
         );
 
     private:
@@ -51,6 +52,6 @@ namespace DNS { namespace Test
         UdpWriteOpCompletedCallback _udpWriteCallback;
         UdpReadOpCompletedCallback _udpReadCallback;
 
-        DWORD _size;
+        std::uint32_t _size;
     };
 }}

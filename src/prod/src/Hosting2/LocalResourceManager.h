@@ -4,6 +4,9 @@
 // ------------------------------------------------------------
 
 #pragma once
+
+#include <cstdint>
+
 namespace Hosting2
 {
     //
@@ -42,7 +45,7 @@ namespace Hosting2
         double GetResourceUsage(std::wstring const& resourceName);
 
         // Retrieves the capacity on this node for RG metrics.
-        uint64 GetResourceNodeCapacity(std::wstring const& resourceName) const;
+        std::uint64_t GetResourceNodeCapacity(std::wstring const& resourceName) const;
 
         // Retrieves available container images from docker
         void GetNodeAvailableContainerImages();
@@ -55,7 +58,7 @@ namespace Hosting2
         virtual Common::ErrorCode OnOpen();
         virtual Common::ErrorCode OnClose();
         virtual void OnAbort();
-        bool GetCapacityFromConfiguration(std::wstring const & metric, uint64 & capacity);
+        bool GetCapacityFromConfiguration(std::wstring const & metric, std::uint64_t & capacity);
 
         double GetCpuFraction(CodePackage const & package, ServiceModel::ResourceGovernancePolicyDescription const & rg, bool & isDefined) const;
 
@@ -83,17 +86,17 @@ namespace Hosting2
         Common::FabricNodeConfigSPtr fabricNodeConfig_;
 
         // Number of available cores on the node.
-        uint64 numAvailableCores_;
+        std::uint64_t numAvailableCores_;
         // Number of cores that are in use multiplied with ResourceGovernanceCpuCorrectionFactor
-        uint64 numUsedCoresCorrected_;
+        std::uint64_t numUsedCoresCorrected_;
 
         // All SPs that are registered, and their RG settings.
         std::map<ServicePackageInstanceIdentifier, ServiceModel::ServicePackageResourceGovernanceDescription> registeredSPs_;
 
         // Amount of available memory on the node.
-        uint64 availableMemoryInMB_;
+        std::uint64_t availableMemoryInMB_;
         // Amount of memory in use
-        uint64 memoryMBInUse_;
+        std::uint64_t memoryMBInUse_;
 
         // Every access to LRM is guarded with this lock.
         Common::RwLock lock_;
@@ -102,7 +105,7 @@ namespace Hosting2
         HostingSubsystem & hosting_;
 
         // these mask will determine if node capacities are not specified correctly and we need to emit a health warning
-        uint healthWarning_;
+        unsigned int healthWarning_;
         enum HealthWarningEnum
         {
             CpuWarning = 0x0001,
@@ -110,15 +113,15 @@ namespace Hosting2
         };
 
         // Memory in MB that is present on the machine
-        uint64 systemMemoryInMB_;
+        std::uint64_t systemMemoryInMB_;
         // Number of cores that are present on the machine
-        uint64 systemCpuCores_;
+        std::uint64_t systemCpuCores_;
 
         // Timer for GetImages action
         Common::TimerSPtr getImagesTimer_;
 
         // Counter for errors
-        int64 getImagesQueryErrors_;
+        std::int64_t getImagesQueryErrors_;
 
         // Available images on node
         std::vector<std::wstring> images_;

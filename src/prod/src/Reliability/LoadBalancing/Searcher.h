@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "Common/Atomics.h"
 #include "Placement.h"
 #include "CandidateSolution.h"
@@ -79,7 +80,7 @@ namespace Reliability
             CandidateSolution SearchForPlacement(
                 double maxPercentageToMove,
                 Common::TimeSpan timeout,
-                uint64 maxRound,
+                std::uint64_t maxRound,
                 size_t placementSearchIterationsPerRound,
                 size_t simuAnnealingTransitionsPerRound,
                 double temperatureDecayRatio,
@@ -92,7 +93,7 @@ namespace Reliability
                 CandidateSolution & solution,
                 int & maxConstraintPriority,
                 Common::StopwatchTime endTime,
-                uint64 maxRound,
+                std::uint64_t maxRound,
                 size_t transitionPerRound,
                 bool totalRandom,
                 bool usePartialClosure);
@@ -103,7 +104,7 @@ namespace Reliability
                 CandidateSolution & solution,
                 int & maxConstraintPriority,
                 Common::StopwatchTime endTime,
-                uint64 maxRound,
+                std::uint64_t maxRound,
                 size_t transitionPerRound,
                 bool relaxAffinity = false);
 
@@ -131,7 +132,7 @@ namespace Reliability
                 CandidateSolution & solution,
                 std::vector<PlacementSolution> & solutions,
                 Common::StopwatchTime endTime,
-                uint64 maxRound,
+                std::uint64_t maxRound,
                 size_t transitionPerRound,
                 bool relaxAffinity = false);
 
@@ -148,7 +149,7 @@ namespace Reliability
             struct ConstraintCheckSolution;
             CandidateSolution SearchForConstraintCheck(
                 Common::TimeSpan timeout,
-                uint64 maxRound,
+                std::uint64_t maxRound,
                 size_t constraintCheckIterationsPerRound,
                 size_t simuAnnealingTransitionsPerRound,
                 double temperatureDecayRatio,
@@ -160,7 +161,7 @@ namespace Reliability
                 CandidateSolution & solution,
                 int & maxConstraintPriority,
                 Common::StopwatchTime endTime,
-                uint64 maxRound,
+                std::uint64_t maxRound,
                 size_t transitionPerRound,
                 bool constraintFixLight);
 
@@ -171,7 +172,7 @@ namespace Reliability
                 bool useNodeLoadAsHeuristic,
                 double maxPercentageToMove,
                 Common::TimeSpan timeout,
-                uint64 maxRound,
+                std::uint64_t maxRound,
                 size_t transitionPerRound,
                 double temperatureDecayRatio,
                 bool containsDefragMetric,
@@ -182,7 +183,7 @@ namespace Reliability
             CandidateSolution SimulatedAnnealing(
                 std::vector<SimulatedAnnealingSolution> && solutions,
                 Common::StopwatchTime endTime,
-                uint64 maxRound,
+                std::uint64_t maxRound,
                 size_t transitionPerRound,
                 double temperatureDecayRatio,
                 size_t noChangeRoundToExit,

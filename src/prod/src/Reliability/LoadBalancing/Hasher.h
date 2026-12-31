@@ -5,9 +5,9 @@
 
 #pragma once
 
+#include <cstdint>
 #include <unordered_map>
 #include "Common/Guid.h"
-#include "Common/IntegerTypes.h"
 
 namespace Reliability
 {
@@ -15,7 +15,7 @@ namespace Reliability
     {
         // Unordered map for int64 keys.
         template <class T>
-        using Uint64UnorderedMap = std::unordered_map < uint64, T > ;
+        using Uint64UnorderedMap = std::unordered_map < std::uint64_t, T > ;
 
         struct GuidHasher
         {

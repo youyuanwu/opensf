@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Hosting2
 {
     class DeactivateContainerRequest : public Serialization::FabricSerializable
@@ -13,13 +15,13 @@ namespace Hosting2
         DeactivateContainerRequest();
         DeactivateContainerRequest(
             ContainerDeactivationArgs && deactivationArgs,
-            int64 timeoutTicks);
+            std::int64_t timeoutTicks);
 
         __declspec(property(get = get_DeactivationArgs)) ContainerDeactivationArgs const & DeactivationArgs;
         ContainerDeactivationArgs const & get_DeactivationArgs() const { return deactivationArgs_; }
 
-        __declspec(property(get = get_TimeoutTicks)) int64 TimeoutInTicks;
-        int64 get_TimeoutTicks() const { return timeoutTicks_; }
+        __declspec(property(get = get_TimeoutTicks)) std::int64_t TimeoutInTicks;
+        std::int64_t get_TimeoutTicks() const { return timeoutTicks_; }
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
@@ -27,6 +29,6 @@ namespace Hosting2
 
     private:
         ContainerDeactivationArgs deactivationArgs_;
-        int64 timeoutTicks_;
+        std::int64_t timeoutTicks_;
     };
 }

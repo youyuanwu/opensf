@@ -242,12 +242,12 @@ private:
     }
 
     void SetupResourceAcls(
-        uint32 const accessMask,
+        std::uint32_t const accessMask,
         vector<wstring> const & sids,
         AsyncOperationSPtr const & thisSPtr)
     {        
         vector<wstring> applicationFolders;
-        map<wstring, map<uint32, vector<wstring>>> resourceSidMapping;
+        map<wstring, map<std::uint32_t, vector<wstring>>> resourceSidMapping;
 
         wstring applicationFolder = owner_.ApplicationObj.HostingHolder.RootedObject.RunLayout.GetApplicationFolder(owner_.Id.ToString());
         applicationFolders.push_back(applicationFolder);
@@ -256,7 +256,7 @@ private:
 
         for(auto iter = description_.DigestedEnvironment.Policies.SecurityAccessPolicies.begin(); iter != description_.DigestedEnvironment.Policies.SecurityAccessPolicies.end(); ++iter)
         {
-            uint32 access = FileReadAccess;
+            std::uint32_t access = FileReadAccess;
             if(GrantAccessType::Enum::Full == (*iter).Rights)
             {
                 access = FileAllAccess;
@@ -271,7 +271,7 @@ private:
             auto it = resourceSidMapping.find((*iter).ResourceRef);
             if(it == resourceSidMapping.end())
             {
-                resourceSidMapping.insert(make_pair((*iter).ResourceRef, map<uint32, vector<wstring>>()));
+                resourceSidMapping.insert(make_pair((*iter).ResourceRef, map<std::uint32_t, vector<wstring>>()));
                 it = resourceSidMapping.find((*iter).ResourceRef);
             }
             auto maskIt = it->second.find(access);
@@ -672,11 +672,11 @@ private:
         }
 
         statusMap_->Set(packageInstanceOperation.OperationId, error, OperationState::Completed);
-        uint64 pendingOperationCount = --pendingOperationCount_;
+        std::uint64_t pendingOperationCount = --pendingOperationCount_;
         CheckPendingOperations(asyncOperation->Parent, pendingOperationCount);
     }
 
-    void CheckPendingOperations(AsyncOperationSPtr const & thisSPtr, uint64 pendingOperationCount)
+    void CheckPendingOperations(AsyncOperationSPtr const & thisSPtr, std::uint64_t pendingOperationCount)
     {
         if (pendingOperationCount == 0)
         {
@@ -1453,11 +1453,11 @@ private:
 
         statusMap_->Set(GetStatusMapKey(servicePackageInstance), error, OperationState::Completed);
         
-        uint64 pendingOperationCount = --pendingOperationCount_;
+        std::uint64_t pendingOperationCount = --pendingOperationCount_;
         CheckPendingOperations(asyncOperation->Parent, pendingOperationCount);
     }
 
-    void CheckPendingOperations(AsyncOperationSPtr const & thisSPtr, uint64 pendingOperationCount)
+    void CheckPendingOperations(AsyncOperationSPtr const & thisSPtr, std::uint64_t pendingOperationCount)
     {
         if (pendingOperationCount == 0)
         {
@@ -1687,11 +1687,11 @@ private:
             servicePackage->ServicePackageName,
             servicePackage->Id.ActivationContext);
 
-        uint64 currentPackageCount = --packageCount_;
+        std::uint64_t currentPackageCount = --packageCount_;
         CheckPendingDeactivations(operation->Parent, currentPackageCount);
     }
 
-    void CheckPendingDeactivations(AsyncOperationSPtr const & thisSPtr, uint64 currentPackageCount)
+    void CheckPendingDeactivations(AsyncOperationSPtr const & thisSPtr, std::uint64_t currentPackageCount)
     {
         if (currentPackageCount == 0)
         {
@@ -2112,7 +2112,7 @@ Common::ErrorCode VersionedApplication::GetServicePackageInstance(
 }
 
 void VersionedApplication::OnServiceTypeRegistrationNotFound(
-    uint64 const registrationTableVersion,
+    std::uint64_t const registrationTableVersion,
     VersionedServiceTypeIdentifier const & versionedServiceTypeId,
     ServicePackageInstanceIdentifier const & servicePackageInstanceId)
 {

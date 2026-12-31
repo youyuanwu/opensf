@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Naming
 {
     class EntreeService::RequestAsyncOperationBase
@@ -51,8 +53,8 @@ namespace Naming
         __declspec(property(get=get_IsRetrying)) bool IsRetrying;
         bool get_IsRetrying() const { return (retryCount_ > 0); }
 
-        __declspec(property(get=get_RetryCount)) uint64 RetryCount;
-        uint64 get_RetryCount() const { return retryCount_; }
+        __declspec(property(get=get_RetryCount)) std::uint64_t RetryCount;
+        std::uint64_t get_RetryCount() const { return retryCount_; }
 
         void SetReplyAndComplete(
             Common::AsyncOperationSPtr const & thisSPtr,
@@ -75,7 +77,7 @@ namespace Naming
         void RouteToNode(
             Transport::MessageUPtr && request,
             Federation::NodeId const & nodeId,
-            uint64 instanceId,
+            std::uint64_t instanceId,
             bool useExactRouting,
             Common::AsyncOperationSPtr const & thisSPtr);
 
@@ -119,6 +121,6 @@ namespace Naming
 
         Common::ExclusiveLock retryTimerLock_;
         Common::TimerSPtr retryTimer_;
-        uint64 retryCount_;
+        std::uint64_t retryCount_;
     };
 }

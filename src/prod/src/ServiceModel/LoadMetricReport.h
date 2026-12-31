@@ -17,7 +17,7 @@ namespace ServiceModel
     public:
         LoadMetricReport(
             std::wstring const & name,
-            uint value,
+            unsigned int value,
             double currentValue,
             Common::DateTime lastReportedTime);
 
@@ -30,8 +30,8 @@ namespace ServiceModel
         __declspec(property(get = get_Name)) std::wstring const & Name;
         std::wstring const & get_Name() const { return name_; }
 
-        __declspec(property(get = get_Value)) uint Value;
-        uint get_Value() const { return value_; }
+        __declspec(property(get = get_Value)) unsigned int Value;
+        unsigned int get_Value() const { return value_; }
 
         __declspec(property(get = get_CurrentValue)) double CurrentValue;
         double get_CurrentValue() const { return currentValue_; }
@@ -60,7 +60,7 @@ namespace ServiceModel
 
     private:
         std::wstring name_;
-        uint value_;
+        unsigned int value_;
         double currentValue_;
         Common::DateTime lastReportedTime_;
     };

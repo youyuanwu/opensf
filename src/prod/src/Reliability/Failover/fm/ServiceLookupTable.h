@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     //
@@ -25,19 +27,19 @@ namespace Reliability
 
         bool TryGetEntryCallerHoldsReadLock(ConsistencyUnitId const& cuid, /* [out] */ ServiceTableEntry & entry) const;
 
-        int64 GetVersionForEntryCallerHoldingLock(ConsistencyUnitId const & cuid) const;
+        std::int64_t GetVersionForEntryCallerHoldingLock(ConsistencyUnitId const & cuid) const;
 
         // If the newEntry does not already exists, inserts it to the table.
         // Otherwise, updates the existing entry.
         bool TryUpdateEntryCallerHoldingLock(ServiceTableEntrySPtr && newEntry);
 
         // Get updated entries whose lookup version does not appear in the specified VersionRangeCollection.
-        int64 GetUpdatedEntriesCallerHoldingLock(
+        std::int64_t GetUpdatedEntriesCallerHoldingLock(
             size_t pageSizeLimit,
             std::vector<ServiceTableEntry> & entries,
             Common::VersionRangeCollection const& rangeToExclude) const;
 
-        bool TryRemoveEntryCallerHoldingLock(ConsistencyUnitId const& consistencyUnitId, int64 versionToRemove = std::numeric_limits<int64>::max());
+        bool TryRemoveEntryCallerHoldingLock(ConsistencyUnitId const& consistencyUnitId, std::int64_t versionToRemove = std::numeric_limits<std::int64_t>::max());
 
         void ClearCallerHoldingLock();
 
@@ -47,7 +49,7 @@ namespace Reliability
         std::unordered_map<ConsistencyUnitId, ServiceTableEntrySPtr, ConsistencyUnitId::Hasher> idEntries_;
 
         // The list of FailoverUnit versions, sorted by lookup version.
-        std::map<int64, ConsistencyUnitId> vEntries_;
+        std::map<std::int64_t, ConsistencyUnitId> vEntries_;
 
         mutable Common::RwLock lockObject_;
     };

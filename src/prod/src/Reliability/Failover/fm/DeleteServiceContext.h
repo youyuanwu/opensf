@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace FailoverManagerComponent
@@ -14,7 +16,7 @@ namespace Reliability
             DENY_COPY(DeleteServiceContext);
 
         public:
-            DeleteServiceContext(std::wstring const & serviceName, uint64 serviceInstance);
+            DeleteServiceContext(std::wstring const & serviceName, std::uint64_t serviceInstance);
 
             virtual BackgroundThreadContextUPtr CreateNewContext() const;
 
@@ -28,7 +30,7 @@ namespace Reliability
 
         private:
             std::wstring serviceName_;
-            uint64 serviceInstance_;
+            std::uint64_t serviceInstance_;
 
             int failoverUnitCount_;
             FailoverUnitId failoverUnitId_;

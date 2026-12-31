@@ -4,50 +4,96 @@
 // ------------------------------------------------------------
 
 #include "Common/XmlLiteReader.Linux.h"
+#include <opensf/utf16.h>
 #include <algorithm>
 #include <cassert>
 #include <cstring>
-#include <locale>
+#include <new>
 #include <string>
+#include <utility>
 #include <libxml/xmlreader.h>
 #include <libxml/xmlstring.h>
-#include <stddef.h>
-#include <codecvt>
 
-using namespace std;
 using namespace Common;
 
-// UTF-8 to UTF-16 Conversion. TODO: wchar_t seems still 4-bytes in to_bytes()
-static wstring utf8to16(const char *str)
+static HRESULT GetString(
+    xmlChar const * text,
+    std::optional<std::wstring> & cached,
+    LPCWSTR * result,
+    UINT * length)
 {
-    wstring_convert<codecvt_utf8_utf16<char16_t>, char16_t> conv;
-    u16string u16str = conv.from_bytes(str);
-    return wstring((wchar_t *) u16str.c_str());
+    if (!result) { return E_POINTER; }
+    *result = nullptr;
+    if (length) { *length = 0; }
+    if (!cached)
+    {
+        try
+        {
+            auto decoded = opensf::utf16::from_utf8(text ? reinterpret_cast<char const *>(text) : "");
+            if (!decoded) { return E_FAIL; }
+            if (!std::in_range<UINT>(decoded->size()))
+            {
+                return opensf::win32::FromWin32(opensf::win32::ArithmeticOverflow);
+            }
+            cached = std::move(*decoded);
+        }
+        catch (std::bad_alloc const &)
+        {
+            return E_OUTOFMEMORY;
+        }
+    }
+    *result = cached->c_str();
+    if (length) { *length = static_cast<UINT>(cached->size()); }
+    return S_OK;
 }
 
-static string utf16to8(const wchar_t *wstr)
+static HRESULT GetCount(int value, UINT * result)
 {
-    wstring_convert<codecvt_utf8_utf16<char16_t>, char16_t> conv;
-    return conv.to_bytes((const char16_t *) wstr);
+    if (!result) { return E_POINTER; }
+    if (value < 0) { return E_FAIL; }
+    *result = static_cast<UINT>(value);
+    return S_OK;
 }
 
-static HRESULT xmlResultConv(int xmlResult)
+HRESULT XmlLiteReader::MoveResult(int result)
 {
-    return (xmlResult == 1 ? S_OK : (xmlResult == 0 ? S_FALSE : E_FAIL));
+    if (result != 1) { return result == 0 ? S_FALSE : E_FAIL; }
+    node_ = {};
+    return S_OK;
+}
+
+static HRESULT AdoptReader(xmlTextReaderPtr reader, void ** result)
+{
+    if (!reader) { return E_FAIL; }
+    auto wrapper = new (std::nothrow) XmlLiteReader(reader);
+    if (!wrapper)
+    {
+        xmlFreeTextReader(reader);
+        return E_OUTOFMEMORY;
+    }
+    wrapper->AddRef();
+    *result = static_cast<IXmlReader *>(wrapper);
+    return S_OK;
 }
 
 extern "C" HRESULT STDMETHODCALLTYPE CreateXmlReader(
     /* [in] */ REFIID riid, /* [in] */ LPCWSTR ppwszFileName, /* [out] */ void **ppvObject, /* [in][optional] */ IMalloc *pMalloc)
 {
-    string filename = utf16to8(ppwszFileName);
-    xmlTextReaderPtr xmlReader = xmlReaderForFile(filename.c_str(), NULL, 0);
-    if (xmlReader != NULL)
+    if (!ppvObject) { return E_POINTER; }
+    *ppvObject = nullptr;
+    if (!ppwszFileName) { return E_POINTER; }
+    try
     {
-        *ppvObject = new XmlLiteReader(xmlReader);
-        xmlTextReaderRead(xmlReader);
-        ((XmlLiteReader*)(*ppvObject))->AddRef();
+        auto filename = opensf::utf16::to_utf8(ppwszFileName);
+        if (!filename) { return E_INVALIDARG; }
+        auto reader = xmlReaderForFile(filename->c_str(), nullptr, 0);
+        if (reader) { xmlTextReaderRead(reader); }
+        return AdoptReader(reader, ppvObject);
     }
-    return (xmlReader != NULL ? S_OK : E_FAIL);
+    catch (std::bad_alloc const &)
+    {
+        return E_OUTOFMEMORY;
+    }
 }
 
 HRESULT STDMETHODCALLTYPE XmlLiteReader::QueryInterface(REFIID riid, /* [out] */ void **ppvObject)
@@ -63,15 +109,11 @@ ULONG STDMETHODCALLTYPE XmlLiteReader::AddRef(void)
 
 ULONG STDMETHODCALLTYPE XmlLiteReader::Release(void)
 {
-    LONG result = --refCount_;
+    auto const result = --refCount_;
     assert(result >= 0);
 
     if (result == 0)
     {
-        if (reader_)
-        {
-            xmlTextReaderClose(reader_);
-        }
         delete this;
     }
     return result;
@@ -97,131 +139,95 @@ HRESULT STDMETHODCALLTYPE XmlLiteReader::SetProperty(/* [in] */ UINT nProperty, 
 
 HRESULT STDMETHODCALLTYPE XmlLiteReader::Read(/* [out][optional] */ XmlNodeType *pNodeType)
 {
-    int result = xmlTextReaderRead(reader_);
-    if (result == 1 && pNodeType)
-    {
-       // safe to cast: exact mapping of nodetype between libxml2 and xmllite
-       *pNodeType = (XmlNodeType) xmlTextReaderNodeType(reader_);
-    }
-    return xmlResultConv(result);
+    node_ = {};
+    auto const result = xmlTextReaderRead(reader_);
+    if (result != 1) { return result == 0 ? S_FALSE : E_FAIL; }
+    return pNodeType ? GetNodeType(pNodeType) : S_OK;
 }
 
 HRESULT STDMETHODCALLTYPE XmlLiteReader::GetNodeType(/* [out] */ XmlNodeType *pNodeType)
 {
-    *pNodeType = (XmlNodeType) xmlTextReaderNodeType(reader_);
-    return (*pNodeType == -1 ? E_FAIL : S_OK);
+    if (!pNodeType) { return E_POINTER; }
+    auto const type = xmlTextReaderNodeType(reader_);
+    if (type < 0) { return E_FAIL; }
+    *pNodeType = static_cast<XmlNodeType>(type);
+    return S_OK;
 }
 
 HRESULT STDMETHODCALLTYPE XmlLiteReader::MoveToFirstAttribute(void)
 {
-    int result = xmlTextReaderMoveToFirstAttribute(reader_);
-    return xmlResultConv(result); 
+    return MoveResult(xmlTextReaderMoveToFirstAttribute(reader_));
 }
 
 HRESULT STDMETHODCALLTYPE XmlLiteReader::MoveToNextAttribute(void)
 {
-    int result = xmlTextReaderMoveToNextAttribute(reader_);
-    return xmlResultConv(result);
+    return MoveResult(xmlTextReaderMoveToNextAttribute(reader_));
 }
 
 HRESULT STDMETHODCALLTYPE XmlLiteReader::MoveToAttributeByName(/* [in] */ LPCWSTR pwszLocalName, /* [in][optional] */ LPCWSTR pwszNamespaceUri)
 {
-    int result = 0;
-    string localname = utf16to8(pwszLocalName);
-    if (pwszNamespaceUri == NULL)
+    if (!pwszLocalName) { return E_POINTER; }
+    try
     {
-        result = xmlTextReaderMoveToAttribute(reader_, (const xmlChar *) localname.c_str());
+        auto localName = opensf::utf16::to_utf8(pwszLocalName);
+        if (!localName) { return E_INVALIDARG; }
+        auto name = reinterpret_cast<xmlChar const *>(localName->c_str());
+        if (!pwszNamespaceUri) { return MoveResult(xmlTextReaderMoveToAttribute(reader_, name)); }
+        auto ns = opensf::utf16::to_utf8(pwszNamespaceUri);
+        if (!ns) { return E_INVALIDARG; }
+        return MoveResult(xmlTextReaderMoveToAttributeNs(reader_, name, reinterpret_cast<xmlChar const *>(ns->c_str())));
     }
-    else
+    catch (std::bad_alloc const &)
     {
-        string ns = utf16to8(pwszNamespaceUri);
-        result = xmlTextReaderMoveToAttributeNs(reader_, (const xmlChar *) localname.c_str(), (const xmlChar *) ns.c_str());
+        return E_OUTOFMEMORY;
     }
-    return xmlResultConv(result);
 }
 
 HRESULT STDMETHODCALLTYPE XmlLiteReader::MoveToElement(void)
 {
-    int result = xmlTextReaderMoveToElement(reader_);
-    return xmlResultConv(result);
+    return MoveResult(xmlTextReaderMoveToElement(reader_));
 }
 
 HRESULT STDMETHODCALLTYPE XmlLiteReader::GetQualifiedName( 
     /* [out][nullable_result][size_is(*pcwchQualifiedName+1)] */ LPCWSTR *ppwszQualifiedName,
     /* [out][optional] */ UINT *pcwchQualifiedName)
 {
-    const char *name = (const char*) xmlTextReaderConstName(reader_);
-
-    wstring wstr = (name == NULL ? L"" : utf8to16(name));
-    wstrbuf_.push_back(wstr);
-    *ppwszQualifiedName = wstrbuf_.back().c_str();
-    if(pcwchQualifiedName) *pcwchQualifiedName = wstrbuf_.back().length();
-    return S_OK;
+    return GetString(xmlTextReaderConstName(reader_), node_.qualifiedName, ppwszQualifiedName, pcwchQualifiedName);
 }
 
 HRESULT STDMETHODCALLTYPE XmlLiteReader::GetNamespaceUri( 
     /* [out][nullable_result][size_is(*pcwchNamespaceUri+1)] */ LPCWSTR *ppwszNamespaceUri,
     /* [out][optional] */ UINT *pcwchNamespaceUri)
 {
-    const char *ns = (const char*) xmlTextReaderConstNamespaceUri(reader_);
-
-    wstring wstr = (ns == NULL ? L"" : utf8to16(ns));
-    wstrbuf_.push_back(wstr);
-    *ppwszNamespaceUri = wstrbuf_.back().c_str();
-    if(pcwchNamespaceUri) *pcwchNamespaceUri = wstrbuf_.back().length();
-    return S_OK;
+    return GetString(xmlTextReaderConstNamespaceUri(reader_), node_.namespaceUri, ppwszNamespaceUri, pcwchNamespaceUri);
 }
 
 HRESULT STDMETHODCALLTYPE XmlLiteReader::GetLocalName( 
     /* [out][nullable_result][size_is(*pcwchLocalName+1)] */ LPCWSTR *ppwszLocalName,
     /* [out][optional] */ UINT *pcwchLocalName)
 {
-    const char *name = (const char*) xmlTextReaderConstLocalName(reader_);
-
-    wstring wstr = (name == NULL ? L"" : utf8to16(name));
-    wstrbuf_.push_back(wstr);
-    *ppwszLocalName = wstrbuf_.back().c_str();
-    if(pcwchLocalName) *pcwchLocalName = wstrbuf_.back().length();
-    return S_OK;
+    return GetString(xmlTextReaderConstLocalName(reader_), node_.localName, ppwszLocalName, pcwchLocalName);
 }
 
 HRESULT STDMETHODCALLTYPE XmlLiteReader::GetPrefix( 
     /* [out][nullable_result][size_is(*pcwchPrefix+1)] */ LPCWSTR *ppwszPrefix,
     /* [out][optional] */ UINT *pcwchPrefix)
 {
-    const char *prefix = (const char*) xmlTextReaderConstPrefix(reader_);
-
-    wstring wstr = (prefix == NULL ? L"" : utf8to16(prefix));
-    wstrbuf_.push_back(wstr);
-    *ppwszPrefix = wstrbuf_.back().c_str();
-    if(pcwchPrefix) *pcwchPrefix = wstrbuf_.back().length();
-    return S_OK;
+    return GetString(xmlTextReaderConstPrefix(reader_), node_.prefix, ppwszPrefix, pcwchPrefix);
 }
 
 HRESULT STDMETHODCALLTYPE XmlLiteReader::GetValue( 
     /* [out][nullable_result][size_is(*pcwchValue+1)] */ LPCWSTR *ppwszValue,
     /* [out][optional] */ UINT *pcwchValue)
 {
-    const char *value = (const char*) xmlTextReaderConstValue(reader_);
-
-    wstring wstr = (value == NULL ? L"" : utf8to16(value));
-    wstrbuf_.push_back(wstr);
-    *ppwszValue = wstrbuf_.back().c_str();
-    if(pcwchValue) *pcwchValue = wstrbuf_.back().length();
-    return S_OK;
+    return GetString(xmlTextReaderConstValue(reader_), node_.value, ppwszValue, pcwchValue);
 }
 
 HRESULT STDMETHODCALLTYPE XmlLiteReader::GetBaseUri(
     /* [out][nullable_result][size_is(*pcwchBaseUri + 1)] */ LPCWSTR *ppwszBaseUri,
     /* [out][optional] */ UINT *pcwchBaseUri)
 {
-    const char *uri = (const char*)xmlTextReaderBaseUri(reader_);
-
-    wstring wstr = (uri == NULL ? L"" : utf8to16(uri));
-    wstrbuf_.push_back(wstr);
-    *ppwszBaseUri = wstrbuf_.back().c_str();
-    if (pcwchBaseUri) *pcwchBaseUri = wstrbuf_.back().length();
-    return S_OK;
+    return GetString(xmlTextReaderConstBaseUri(reader_), node_.baseUri, ppwszBaseUri, pcwchBaseUri);
 }
 
 HRESULT STDMETHODCALLTYPE XmlLiteReader::ReadValueChunk(
@@ -229,16 +235,19 @@ HRESULT STDMETHODCALLTYPE XmlLiteReader::ReadValueChunk(
     /* [in] */ UINT cwchChunkSize,
     /* [in][out] */ UINT *pcwchRead)
 {
-    memset(pwchBuffer, 0, cwchChunkSize);
-    const char *value = (const char*) xmlTextReaderConstValue(reader_);
-    
-    if (value != NULL)
-    {
-        wstring wstr = utf8to16(value);
-        size_t sz = min((size_t)cwchChunkSize, wstrbuf_.back().length() * sizeof(wchar_t));
-        memcpy(pwchBuffer, wstr.c_str(), sz);
-        *pcwchRead = sz;
-    }
+    if (!pcwchRead) { return E_POINTER; }
+    *pcwchRead = 0;
+    if (cwchChunkSize == 0) { return S_OK; }
+    if (!pwchBuffer) { return E_POINTER; }
+
+    LPCWSTR value;
+    UINT length;
+    auto const hr = GetValue(&value, &length);
+    if (hr != S_OK) { return hr; }
+    auto const count = std::min<std::size_t>(cwchChunkSize, length - node_.valueOffset);
+    std::copy_n(value + node_.valueOffset, count, pwchBuffer);
+    node_.valueOffset += count;
+    *pcwchRead = static_cast<UINT>(count);
     return S_OK;
 }
 
@@ -254,26 +263,22 @@ BOOL STDMETHODCALLTYPE XmlLiteReader::IsEmptyElement(void)
 
 HRESULT STDMETHODCALLTYPE XmlLiteReader::GetLineNumber(/* [out] */ UINT *pnLineNumber)
 {
-    *pnLineNumber = xmlTextReaderGetParserLineNumber(reader_);
-    return S_OK;
+    return GetCount(xmlTextReaderGetParserLineNumber(reader_), pnLineNumber);
 }
 
 HRESULT STDMETHODCALLTYPE XmlLiteReader::GetLinePosition(/* [out] */ UINT *pnLinePosition)
 {
-    *pnLinePosition = xmlTextReaderGetParserColumnNumber(reader_);
-    return S_OK;
+    return GetCount(xmlTextReaderGetParserColumnNumber(reader_), pnLinePosition);
 }
 
 HRESULT STDMETHODCALLTYPE XmlLiteReader::GetAttributeCount(/* [out] */ UINT *pnAttributeCount)
 {
-    *pnAttributeCount = xmlTextReaderAttributeCount(reader_);
-    return S_OK;
+    return GetCount(xmlTextReaderAttributeCount(reader_), pnAttributeCount);
 }
 
 HRESULT STDMETHODCALLTYPE XmlLiteReader::GetDepth(/* [out] */ UINT *pnDepth)
 {
-    *pnDepth = xmlTextReaderDepth(reader_);
-    return S_OK;
+    return GetCount(xmlTextReaderDepth(reader_), pnDepth);
 }
 
 BOOL STDMETHODCALLTYPE XmlLiteReader::IsEOF(void)
@@ -283,12 +288,10 @@ BOOL STDMETHODCALLTYPE XmlLiteReader::IsEOF(void)
 
 HRESULT XmlLiteReader::CreateXmlReader(const char *xmlString, /* [out] */ void ** ppvObject)
 {
-    int len = strlen(xmlString);
-    xmlTextReaderPtr xmlReader = xmlReaderForMemory(xmlString, len, NULL, NULL, 0);
-    if (xmlReader != NULL)
-    {
-        *ppvObject = new XmlLiteReader(xmlReader);
-        ((XmlLiteReader*)(*ppvObject))->AddRef();
-    }
-    return (xmlReader != NULL ? S_OK : E_FAIL);
+    if (!ppvObject) { return E_POINTER; }
+    *ppvObject = nullptr;
+    if (!xmlString) { return E_POINTER; }
+    auto const length = std::strlen(xmlString);
+    if (!std::in_range<int>(length)) { return opensf::win32::FromWin32(opensf::win32::ArithmeticOverflow); }
+    return AdoptReader(xmlReaderForMemory(xmlString, static_cast<int>(length), nullptr, nullptr, 0), ppvObject);
 }

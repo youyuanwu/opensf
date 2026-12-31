@@ -489,7 +489,7 @@ UpgradeStateName::Enum FabricUpgrade::EndUpgrade(AsyncOperationSPtr const & oper
     }
 }
 
-void FabricUpgrade::WriteToEtw(uint16 contextSequenceId) const
+void FabricUpgrade::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     RAEventSource::Events->FabricUpgrade(contextSequenceId, GetActivityId(), isNodeUp_, UpgradeSpecification);
 }

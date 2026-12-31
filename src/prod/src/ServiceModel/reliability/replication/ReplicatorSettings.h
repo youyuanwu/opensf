@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "Common/ComPointerFwd.h"
 #include "Common/Win32Types.h"
 
@@ -104,7 +105,7 @@ namespace Reliability
             static Common::ErrorCode GetEndpointResourceFromManifest(
                 /* [in] */ Common::ComPointer<IFabricCodePackageActivationContext> codePackageActivationContextCPtr,
                 /* [in] */ std::wstring & endpointName,
-                /* [out] */ Common::Win32ULong & port,
+                /* [out] */ std::uint32_t & port,
                 /* [out] */ std::wstring & certificateName);
 
             static Common::ErrorCode ReadFromConfigurationPackage(
@@ -135,18 +136,18 @@ namespace Reliability
             bool secondaryClearAcknowledgedOperations_;
             bool useStreamFaultsAndEndOfStreamOperationAck_;
 
-            int64 initialReplicationQueueSize_;
-            int64 maxReplicationQueueSize_;
-            int64 initialCopyQueueSize_;
-            int64 maxCopyQueueSize_;
-            int64 maxReplicationQueueMemorySize_;
-            int64 maxReplicationMessageSize_;
-            int64 initialPrimaryReplicationQueueSize_;
-            int64 maxPrimaryReplicationQueueSize_;
-            int64 maxPrimaryReplicationQueueMemorySize_;
-            int64 initialSecondaryReplicationQueueSize_;
-            int64 maxSecondaryReplicationQueueSize_;
-            int64 maxSecondaryReplicationQueueMemorySize_;
+            std::int64_t initialReplicationQueueSize_;
+            std::int64_t maxReplicationQueueSize_;
+            std::int64_t initialCopyQueueSize_;
+            std::int64_t maxCopyQueueSize_;
+            std::int64_t maxReplicationQueueMemorySize_;
+            std::int64_t maxReplicationMessageSize_;
+            std::int64_t initialPrimaryReplicationQueueSize_;
+            std::int64_t maxPrimaryReplicationQueueSize_;
+            std::int64_t maxPrimaryReplicationQueueMemorySize_;
+            std::int64_t initialSecondaryReplicationQueueSize_;
+            std::int64_t maxSecondaryReplicationQueueSize_;
+            std::int64_t maxSecondaryReplicationQueueMemorySize_;
             
             Transport::SecuritySettings securitySettings_;
         };

@@ -451,14 +451,14 @@ SecurityStatus SecurityContextSsl::DecodeMessage(bique<::byte> & receiveQueue, b
 
     for(;;)
     {
-        int64 bufLen = decryptIter.fragment_end() - &(*decryptIter);
+        std::int64_t bufLen = decryptIter.fragment_end() - &(*decryptIter);
         auto bufLenBefore = bufLen;
         status = Decrypt(&(*decryptIter), bufLen);
         WriteTrace(
             FAILED(status)? LogLevel::Info : LogLevel::Noise,
             TraceType, id_, 
             "Decrypt: status = {0:x}, bufLenBefore = {1}, bufLenAfter = {2}, decryptedTotal = {3}",
-            (uint)status,
+            (unsigned int)status,
             bufLenBefore,
             bufLen,
             decryptedTotal);
@@ -502,7 +502,7 @@ constexpr size_t SecurityContextSsl::DecryptedPendingMax()
     return 16*1024; // TLS record size max 
 }
 
-SecurityStatus SecurityContextSsl::Decrypt(void* buffer, /* [in][out] */ int64& len)
+SecurityStatus SecurityContextSsl::Decrypt(void* buffer, /* [in][out] */ std::int64_t& len)
 {
     auto pending = BIO_ctrl_pending(inBio_);
     auto bufferSize = len;
@@ -591,7 +591,7 @@ int SecurityContextSsl::CertVerifyCallback(int preverify_ok, X509_STORE_CTX* ctx
     auto issuerName = X509_NAME_oneline(X509_get_issuer_name(cert), nullptr, 0);
     Invariant(issuerName);
     auto freeIssuer = Common::OnScopeExit([=] { free(issuerName); });
-    uint64 certSerialNo = ASN1_INTEGER_get(X509_get_serialNumber(cert));
+    std::uint64_t certSerialNo = ASN1_INTEGER_get(X509_get_serialNumber(cert));
 
     if (preverify_ok)
     {
@@ -873,7 +873,7 @@ SecurityStatus SecurityContextSsl::DecodeMessage(bique<::byte> & receiveQueue, b
     auto iter = receiveQueue.begin();
     auto endIter = receiveQueue.end();
     auto cipherTextLength = endIter - iter;
-    if (cipherTextLength > numeric_limits<uint>::max())
+    if (cipherTextLength > numeric_limits<unsigned int>::max())
     {
         WriteError(TraceType, id_, "ciphertext too long: {0}", cipherTextLength);
         return STATUS_UNSUCCESSFUL;
@@ -885,9 +885,9 @@ SecurityStatus SecurityContextSsl::DecodeMessage(bique<::byte> & receiveQueue, b
     }
 
     ::byte* decryptInput = nullptr;
-    uint bytesToDecrypt = 0;
+    unsigned int bytesToDecrypt = 0;
     bool shouldMergeInput = false;
-    const auto tlsRecordSize = (uint)decryptionInputMergeBuffer_.size();
+    const auto tlsRecordSize = (unsigned int)decryptionInputMergeBuffer_.size();
 
     while (iter < endIter)
     {
@@ -895,7 +895,7 @@ SecurityStatus SecurityContextSsl::DecodeMessage(bique<::byte> & receiveQueue, b
         auto fragmentSize = iter.fragment_size();
         auto fragmentEnd = iter + fragmentSize;
         auto remaining = endIter - iter;
-        auto chunkSize = (uint)((fragmentEnd <= endIter) ? fragmentSize : remaining);
+        auto chunkSize = (unsigned int)((fragmentEnd <= endIter) ? fragmentSize : remaining);
 
         if (shouldMergeInput)
         {
@@ -952,12 +952,12 @@ SecurityStatus SecurityContextSsl::DecodeMessage(bique<::byte> & receiveQueue, b
 
         if (status != SEC_E_OK)
         {
-            WriteError(TraceType, id_, "decrypt failed: 0x{0:x}", (uint)status);
+            WriteError(TraceType, id_, "decrypt failed: 0x{0:x}", (unsigned int)status);
             return status;
         }
 
         auto srcBegin = (::byte*)(buffers[1].pvBuffer);
-        uint srcLength = buffers[1].cbBuffer;
+        unsigned int srcLength = buffers[1].cbBuffer;
 #if DBG && 0
         WriteNoise(
             TraceType, id_,
@@ -991,17 +991,17 @@ SecurityStatus SecurityContextSsl::DecodeMessage(bique<::byte> & receiveQueue, b
 
 SecurityStatus SecurityContextSsl::DecodeMessage(bique<::byte> & receiveQueue, bique<::byte> & decrypted)
 {
-    const auto sslRecordSize = (uint)decryptionInputMergeBuffer_.size();
+    const auto sslRecordSize = (unsigned int)decryptionInputMergeBuffer_.size();
     const auto receiveChunkSize = TransportConfig::GetConfig().SslReceiveChunkSize;
 
     auto iter = receiveQueue.begin();
     auto endIter = receiveQueue.end();
     ::byte* decryptBegin = nullptr;
-    uint bytesToDecrypt = 0;
+    unsigned int bytesToDecrypt = 0;
     SecurityStatus status = SEC_E_OK;
 
     auto cipherTextLength = endIter - iter;
-    if (cipherTextLength > numeric_limits<uint>::max())
+    if (cipherTextLength > numeric_limits<unsigned int>::max())
     {
         WriteError(TraceType, id_, "ciphertext too long: {0}", cipherTextLength);
         return STATUS_UNSUCCESSFUL;
@@ -1019,14 +1019,14 @@ SecurityStatus SecurityContextSsl::DecodeMessage(bique<::byte> & receiveQueue, b
         auto fragmentSize = iter.fragment_size();
         auto fragmentEnd = iter + fragmentSize;
         auto remaining = endIter - iter;
-        auto chunkSize = (uint)((fragmentEnd <= endIter) ? fragmentSize : remaining);
+        auto chunkSize = (unsigned int)((fragmentEnd <= endIter) ? fragmentSize : remaining);
         inputMerged.append(&(*iter), chunkSize);
         iter += chunkSize;
     }
 
     inputMerged.SetSizeAfterAppend();
     decryptBegin = inputMerged.data();
-    bytesToDecrypt = (uint)inputMerged.size();
+    bytesToDecrypt = (unsigned int)inputMerged.size();
 
     for (;;)
     {
@@ -1045,12 +1045,12 @@ SecurityStatus SecurityContextSsl::DecodeMessage(bique<::byte> & receiveQueue, b
 
         if (status != SEC_E_OK)
         {
-            WriteError(TraceType, id_, "decrypt failed: 0x{0:x}", (uint)status);
+            WriteError(TraceType, id_, "decrypt failed: 0x{0:x}", (unsigned int)status);
             return status;
         }
 
         auto srcBegin = (::byte*)(buffers[1].pvBuffer);
-        uint srcLength = buffers[1].cbBuffer;
+        unsigned int srcLength = buffers[1].cbBuffer;
         WriteNoise(
             TraceType, id_,
             "decrypt: output: {0:l}",
@@ -1248,7 +1248,7 @@ SecurityStatus SecurityContextSsl::GetCertChainContext(
         certChainContext->rgpChain[0]->cElement,
         CryptoUtility::IsCertificateSelfSigned(certChainContext.get()));
 
-    uint nonFatalError =
+    unsigned int nonFatalError =
         CERT_TRUST_IS_NOT_VALID_FOR_USAGE | //key usage is not enforced, as cluster/replication cert is used for both client and server auth due to peer-to-peer nature
         CERT_TRUST_IS_UNTRUSTED_ROOT |
         CERT_TRUST_IS_PARTIAL_CHAIN |
@@ -1296,7 +1296,7 @@ SecurityStatus SecurityContextSsl::TryMatchCertThumbprint(
     PCCERT_CONTEXT certContext,
     Thumbprint const & incoming,
     SecurityStatus certChainErrorStatus,
-    uint certChainFlags,
+    unsigned int certChainFlags,
     bool onlyCrlOfflineEncountered,
     ThumbprintSet const & thumbprintSet)
 {
@@ -1383,7 +1383,7 @@ _Use_decl_annotations_ SecurityStatus SecurityContextSsl::VerifyAsServerAuthCert
             continue;
         }
 
-        CrlOfflineErrCache::GetDefault().Test_CheckCrl(certChainFlags, (uint&)(policyStatus.dwError));
+        CrlOfflineErrCache::GetDefault().Test_CheckCrl(certChainFlags, (unsigned int&)(policyStatus.dwError));
 
         if (policyStatus.dwError)
         {
@@ -1701,7 +1701,7 @@ SecurityStatus SecurityContextSsl::VerifySslCertChain(
         return HRESULT_FROM_WIN32(lastError);
     }
 
-    CrlOfflineErrCache::GetDefault().Test_CheckCrl(certChainFlags, (uint&)(policyStatus.dwError));
+    CrlOfflineErrCache::GetDefault().Test_CheckCrl(certChainFlags, (unsigned int&)(policyStatus.dwError));
 
     if (policyStatus.dwError)
     {
@@ -1750,7 +1750,7 @@ bool SecurityContextSsl::CertCheckEnhancedKeyUsage(
         PCERT_ENHKEY_USAGE pEnhKeyUsage = (PCERT_ENHKEY_USAGE)heap.Allocate(cbUsage);
         if (CertGetEnhancedKeyUsage(certContext, 0, pEnhKeyUsage, &cbUsage))
         {
-            for (uint i = 0; i < pEnhKeyUsage->cUsageIdentifier; ++i)
+            for (unsigned int i = 0; i < pEnhKeyUsage->cUsageIdentifier; ++i)
             {
                 if (strcmp(pEnhKeyUsage->rgpszUsageIdentifier[i], usageIdentifier) == 0)
                 {
@@ -1779,7 +1779,7 @@ SecurityStatus SecurityContextSsl::OnNegotiationSucceeded(SecPkgContext_Negotiat
         WriteWarning(
             TraceType, id_,
             "OnNegotiationSucceeded: QueryAttributes(SECPKG_ATTR_STREAM_SIZES) failed: 0x{0:x}",
-            (uint)status);
+            (unsigned int)status);
 
         return status;
     }
@@ -1807,7 +1807,7 @@ SecurityStatus SecurityContextSsl::OnNegotiationSucceeded(SecPkgContext_Negotiat
             WriteWarning(
                 TraceType, id_,
                 "OnNegotiationSucceeded: QueryAttributes(SECPKG_ATTR_REMOTE_CERT_CONTEXT) failed: 0x{0:x}",
-                (uint)status);
+                (unsigned int)status);
 
             return status;
         }

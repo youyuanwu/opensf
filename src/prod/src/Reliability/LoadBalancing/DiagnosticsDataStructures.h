@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "Common/FormatHandler.h"
 #include "Common/StringUtility.h"
 #include "Common/TextWriter.h"
@@ -150,7 +151,7 @@ namespace Reliability
             bool IsTracingNeeded();
 
             void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
-            void WriteToEtw(uint16 contextSequenceId) const;
+            void WriteToEtw(std::uint16_t contextSequenceId) const;
         private:
             bool WhyNot(Common::TextWriter& writer, SchedulerStage::Stage stage_) const;
             Common::Guid decisionGuid_;
@@ -220,15 +221,15 @@ namespace Reliability
         public:
             bool isDefrag_ = false;
 
-            int64 minLoad_ = 0;
-            int64 maxLoad_ = 0;
+            std::int64_t minLoad_ = 0;
+            std::int64_t maxLoad_ = 0;
 
             Federation::NodeId minNode_;
             std::wstring minNodeName_;
             Federation::NodeId maxNode_;
             std::wstring maxNodeName_;
 
-            int64 metricActivityThreshold_ = 0;
+            std::int64_t metricActivityThreshold_ = 0;
             double metricBalancingThreshold_ = 1;
             std::wstring metricName_;
             int globalOrServiceIndex_ = -1;
@@ -255,7 +256,7 @@ namespace Reliability
             BalancingDiagnosticsData & operator = (BalancingDiagnosticsData && other);
 
             bool changed_;
-            std::map<Federation::NodeId, uint64> const * plbNodeToIndexMap_;
+            std::map<Federation::NodeId, std::uint64_t> const * plbNodeToIndexMap_;
             std::vector<Node> const * plbNodesPtr_;
             std::vector<Service const*> const* servicesListPtr_;
             std::vector<MetricBalancingDiagnosticInfo> metricDiagnostics;
@@ -290,8 +291,8 @@ namespace Reliability
                 std::wstring const & metricName,
                 Federation::NodeId const & nodeId,
                 std::wstring const & nodeName,
-                int64 load,
-                int64 capacity,
+                std::int64_t load,
+                std::int64_t capacity,
                 std::wstring const & applicationName = L"");
             MetricCapacityDiagnosticInfo(MetricCapacityDiagnosticInfo && other);
             MetricCapacityDiagnosticInfo & operator = (MetricCapacityDiagnosticInfo && other);
@@ -304,8 +305,8 @@ namespace Reliability
             std::wstring metricName_;
             Federation::NodeId nodeId_;
             std::wstring nodeName_;
-            int64 load_;
-            int64 capacity_;
+            std::int64_t load_;
+            std::int64_t capacity_;
             std::wstring applicationName_;
 
         };
@@ -491,12 +492,12 @@ namespace Reliability
         public:
             NodeCapacityViolationDiagnosticsData(
                 std::wstring && metricName,
-                int64 replicaLoad,
-                int64 currentLoad,
-                int64 disappearingLoad,
-                int64 appearingLoad,
-                int64 reservedLoad,
-                int64 capacity,
+                std::int64_t replicaLoad,
+                std::int64_t currentLoad,
+                std::int64_t disappearingLoad,
+                std::int64_t appearingLoad,
+                std::int64_t reservedLoad,
+                std::int64_t capacity,
                 bool diagnosticsSucceeded);
 
             NodeCapacityViolationDiagnosticsData(NodeCapacityViolationDiagnosticsData && other);
@@ -510,12 +511,12 @@ namespace Reliability
             }
 
             std::wstring metricName_;
-            int64 replicaLoad_;
-            int64 currentLoad_;
-            int64 disappearingLoad_;
-            int64 appearingLoad_;
-            int64 reservedLoad_;
-            int64 capacity_;
+            std::int64_t replicaLoad_;
+            std::int64_t currentLoad_;
+            std::int64_t disappearingLoad_;
+            std::int64_t appearingLoad_;
+            std::int64_t reservedLoad_;
+            std::int64_t capacity_;
             bool diagnosticsSucceeded_;
         };
     }

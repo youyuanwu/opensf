@@ -125,7 +125,7 @@ extern "C" HRESULT StoreKeyValueEnumerator_MoveNextAsync(
     /* [out] */ LPCWSTR* key,
     /* [out] */ size_t* objectHandle,
     /* [out] */ Buffer* value,
-    /* [out] */ int64_t* versionSequenceNumber,
+    /* [out] */ std::int64_t* versionSequenceNumber,
     /* [in] */ fnNotifyStoreKeyValueEnumeratorMoveNextAsyncCompletion callback,
     /* [in] */ void* ctx,
     /* [out] */ BOOL* synchronousComplete)

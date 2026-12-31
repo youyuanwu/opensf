@@ -154,7 +154,7 @@ protected:
         if(startedResult.IsSuccess())
         {
             //Get processId before transitioning to started.
-            uint32 processId = owner_.activationContext_->ProcessId;
+            std::uint32_t processId = owner_.activationContext_->ProcessId;
             transitionResult = owner_.TransitionToStarted();
 
             hostingTrace.HostedServiceActivated(owner_.ServiceName, processId);
@@ -186,7 +186,7 @@ protected:
 
         HostedServiceActivationManager & controller  = owner_.ActivationManager;
         return ProcessWait::WaitCallback(
-            [root, &controller, serviceName, serviceId](pid_t, ErrorCode const & waitResult, uint32 exitCode)
+            [root, &controller, serviceName, serviceId](pid_t, ErrorCode const & waitResult, std::uint32_t exitCode)
         {
             controller.OnHostedServiceTerminated(waitResult, exitCode, serviceName, serviceId);
         });
@@ -379,7 +379,7 @@ private:
     TimeoutHelper timeoutHelper_;
     HostedServiceInstance & owner_;
     bool gracefulStop_;
-    uint32 processId_;
+    std::uint32_t processId_;
 };
 
 HostedServiceInstance::HostedServiceInstance(
@@ -544,7 +544,7 @@ void HostedServiceInstance::FinishStartCompleted(AsyncOperationSPtr const & oper
     }  
 }
 
-bool HostedServiceInstance::UpdateRunStats(uint32 exitCode)
+bool HostedServiceInstance::UpdateRunStats(std::uint32_t exitCode)
 {
     if(this->activationContext_)
     {
@@ -558,7 +558,7 @@ bool HostedServiceInstance::UpdateRunStats(uint32 exitCode)
     }
     this->stats_.UpdateProcessExitStats(exitCode);
     auto maxFailureCount = FabricHostConfig::GetConfig().ActivationMaxFailureCount;
-    if(this->stats_.GetMaxContinuousFailureCount() >= static_cast<uint32>(maxFailureCount))
+    if(this->stats_.GetMaxContinuousFailureCount() >= static_cast<std::uint32_t>(maxFailureCount))
     {
         WriteWarning(
             TraceType_ActivationManager,

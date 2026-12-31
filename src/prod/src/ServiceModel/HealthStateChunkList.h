@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace ServiceModel
 {
     class HealthStateChunkList
@@ -17,16 +19,16 @@ namespace ServiceModel
     public:
         HealthStateChunkList();
 
-        explicit HealthStateChunkList(uint32 totalCount);
+        explicit HealthStateChunkList(std::uint32_t totalCount);
         
         HealthStateChunkList(HealthStateChunkList && other) = default;
         HealthStateChunkList & operator = (HealthStateChunkList && other) = default;
 
         virtual ~HealthStateChunkList();
 
-        __declspec(property(get=get_TotalCount,put=set_TotalCount)) uint32 TotalCount;
-        uint32 get_TotalCount() const { return totalCount_; }
-        void set_TotalCount(uint32 value) { totalCount_ = value; }
+        __declspec(property(get=get_TotalCount,put=set_TotalCount)) std::uint32_t TotalCount;
+        std::uint32_t get_TotalCount() const { return totalCount_; }
+        void set_TotalCount(std::uint32_t value) { totalCount_ = value; }
 
         FABRIC_FIELDS_01(totalCount_);
 
@@ -39,7 +41,7 @@ namespace ServiceModel
         END_DYNAMIC_SIZE_ESTIMATION()
 
     private:
-        uint32 totalCount_;
+        std::uint32_t totalCount_;
     };
 }
 

@@ -87,7 +87,7 @@ bool IDatagramTransport::IsPerMessageTraceDisabled(Actor::Enum actor)
 ISendTarget::SPtr IDatagramTransport::ResolveTarget(
     std::wstring const & address,
     std::wstring const & targetId,
-    uint64 instance)
+    std::uint64_t instance)
 {
     return Resolve(address, targetId, L"", instance);
 }
@@ -96,7 +96,7 @@ ISendTarget::SPtr IDatagramTransport::ResolveTarget(
     std::wstring const & address,
     std::wstring const & targetId,
     std::wstring const & sspiTarget,
-    uint64 instance)
+    std::uint64_t instance)
 {
     return Resolve(address, targetId, sspiTarget, instance);
 }

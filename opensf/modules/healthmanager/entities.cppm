@@ -1,5 +1,6 @@
 module;
 
+#include <cstdint>
 #include "../common/AsyncCallback.h"
 #include "Common/TextTraceWriter.h"
 #include "Management/healthmanager/HealthCacheTypes.h"
@@ -10,7 +11,7 @@ export module opensf.healthmanager.entities;
 using namespace Common;
 using namespace Management::HealthManager;
 using std::move;
-template void Common::TextTraceWriter::operator()(Common::StringLiteral, Common::StringLiteral, int64 const &) const;
+template void Common::TextTraceWriter::operator()(Common::StringLiteral, Common::StringLiteral, std::int64_t const &) const;
 template class Store::ReplicaActivityTraceComponent<Common::TraceTaskCodes::HealthManager>;
 template std::shared_ptr<HealthEntity>::shared_ptr(std::shared_ptr<NodeEntity> const &) noexcept;
 template NodeEntity * HealthEntityCacheHelper::GetCastedEntityPtr<NodeEntity>(HealthEntitySPtr const &);

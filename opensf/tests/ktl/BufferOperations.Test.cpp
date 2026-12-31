@@ -91,7 +91,7 @@ namespace
                 writer.Write(KStringViewA("end"));
                 writer.Write(KStringView(L""), Encoding::UTF16);
                 auto buffer = writer.GetBuffer(0);
-                constexpr BYTE expected[] = {
+                constexpr std::uint8_t expected[] = {
                     5, 'A', 0xf0, 0x9f, 0x8c, 0x8d,
                     3, 'A', 0, 0x3c, 0xd8, 0x0d, 0xdf,
                     3, 'e', 'n', 'd', 0};
@@ -148,9 +148,9 @@ namespace
                 unsigned relocations = 0;
                 for (int i = 1; i < 1024; ++i)
                 {
-                    auto before = reinterpret_cast<uintptr_t>(std::addressof((*batch)[0]));
+                    auto before = reinterpret_cast<std::uintptr_t>(std::addressof((*batch)[0]));
                     batch->Append(*record);
-                    if (before != reinterpret_cast<uintptr_t>(std::addressof((*batch)[0]))) { ++relocations; }
+                    if (before != reinterpret_cast<std::uintptr_t>(std::addressof((*batch)[0]))) { ++relocations; }
                 }
                 expect(relocations < 64) << "Repeated appends must not reserve exact capacity per record";
                 expect(batch->BufferCount == 4096 && (*batch)[4095].RawPtr() == payload.RawPtr());
@@ -179,12 +179,12 @@ namespace
                 OperationData::Serialize(writer, slice.RawPtr(), *encoded);
                 expect(encoded->BufferCount == 5) << fatal;
                 expect((*encoded)[3].RawPtr() == bytes.RawPtr());
-                constexpr BYTE expected[] = {255,255,255,255, 2,0,0,0, 3,0,0,0, 'a','b','c', 0,0,0,0};
-                std::vector<BYTE> flat;
-                for (ULONG i = 0; i < encoded->BufferCount; ++i)
+                constexpr std::uint8_t expected[] = {255,255,255,255, 2,0,0,0, 3,0,0,0, 'a','b','c', 0,0,0,0};
+                std::vector<std::uint8_t> flat;
+                for (std::uint32_t i = 0; i < encoded->BufferCount; ++i)
                 {
                     auto const& buffer = (*encoded)[i];
-                    auto first = static_cast<BYTE const*>(buffer->GetBuffer());
+                    auto first = static_cast<std::uint8_t const*>(buffer->GetBuffer());
                     flat.insert(flat.end(), first, first + buffer->QuerySize());
                 }
                 expect(std::ranges::equal(flat, expected));
@@ -207,11 +207,11 @@ namespace
         "BufferOperations/HashBucketsAfterGrowthAndClear"_test = []
         {
             WithAllocator([](KAllocator & allocator) {
-                using Table = ConcurrentHashTable<ULONG, ULONG>;
+                using Table = ConcurrentHashTable<std::uint32_t, std::uint32_t>;
                 Table::SPtr table;
                 expect(ktl::status::succeeded(Table::Create(K_DefaultHashFunction, 4, allocator, table))) << fatal;
-                for (ULONG i = 0; i < 100; ++i) table->Add(i, i + 1);
-                ULONG value = 0;
+                for (std::uint32_t i = 0; i < 100; ++i) table->Add(i, i + 1);
+                std::uint32_t value = 0;
                 expect(table->TryGetValue(42, value) && value == 43);
                 table->Clear();
                 expect(table->Count == 0 && !table->ContainsKey(42));
@@ -222,15 +222,15 @@ namespace
         "BufferOperations/HashEnumeratorReleasesStripes"_test = []
         {
             WithAllocator([](KAllocator & allocator) {
-                using Table = ConcurrentHashTable<ULONG, ULONG>;
-                for (ULONG stripes : {1u, 4u})
+                using Table = ConcurrentHashTable<std::uint32_t, std::uint32_t>;
+                for (std::uint32_t stripes : {1u, 4u})
                 {
                     Table::SPtr table;
                     expect(ktl::status::succeeded(Table::Create(K_DefaultHashFunction, stripes, allocator, table))) << fatal;
-                    for (ULONG i = 0; i < 100; ++i) { table->Add(i, i + 1); }
+                    for (std::uint32_t i = 0; i < 100; ++i) { table->Add(i, i + 1); }
                     {
                         auto cursor = table->GetEnumerator();
-                        ULONG count = 0;
+                        std::uint32_t count = 0;
                         while (cursor->MoveNext()) { ++count; }
                         expect(count == 100u);
                     }

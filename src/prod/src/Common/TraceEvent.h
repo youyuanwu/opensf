@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include <cassert>
 #include <map>
 #include <memory>
@@ -14,7 +15,6 @@
 #include "Common/AssertWF.h"
 #include "Common/FormatHandler.h"
 #include "Common/Guid.h"
-#include "Common/IntegerTypes.h"
 #include "Common/LogLevel.h"
 #include "Common/macro.h"
 #include "Common/StringLiteral.h"
@@ -41,16 +41,16 @@ namespace Common
         static const int PerTaskEvents = (1 << PerTaskEventBits);
         static const size_t MaxFieldsPerEvent = 32; // ETW has a limitation of 128.
 
-        static uint16 GenerateContextSequenceId(size_t count = 1)
+        static std::uint16_t GenerateContextSequenceId(size_t count = 1)
         {
-            uint16 id = ++ContextSequenceId;
-            return (id << 8) + static_cast<uint16>(count);
+            std::uint16_t id = ++ContextSequenceId;
+            return (id << 8) + static_cast<std::uint16_t>(count);
         }
 
         TraceEvent(
             TraceTaskCodes::Enum taskId,
             StringLiteral taskName,
-            uint16 eventId,
+            std::uint16_t eventId,
             StringLiteral eventName,
             LogLevel::Enum level,
             TraceChannelType::Enum channel,
@@ -79,12 +79,12 @@ namespace Common
             return "contextSequenceId";
         }
 
-        uint16 GetGlobalId() const
+        std::uint16_t GetGlobalId() const
         {
             return descriptor_.Id;
         }
 
-        uint16 GetLocalId() const
+        std::uint16_t GetLocalId() const
         {
             return (GetGlobalId() & (TraceEvent::PerTaskEvents - 1));
         }
@@ -372,7 +372,7 @@ namespace Common
         };
 
         template<>
-        struct AddFieldTraits<uint8_t>
+        struct AddFieldTraits<std::uint8_t>
         {
             static void AddField(TraceEvent & traceEvent, std::string const & name)
             {
@@ -381,7 +381,7 @@ namespace Common
         };
 
         template<>
-        struct AddFieldTraits<int16>
+        struct AddFieldTraits<std::int16_t>
         {
             static void AddField(TraceEvent & traceEvent, std::string const & name)
             {
@@ -390,7 +390,7 @@ namespace Common
         };
 
         template<>
-        struct AddFieldTraits<uint16>
+        struct AddFieldTraits<std::uint16_t>
         {
             static void AddField(TraceEvent & traceEvent, std::string const & name)
             {
@@ -399,7 +399,7 @@ namespace Common
         };
 
         template<>
-        struct AddFieldTraits<int32>
+        struct AddFieldTraits<std::int32_t>
         {
             static void AddField(TraceEvent & traceEvent, std::string const & name)
             {
@@ -408,7 +408,7 @@ namespace Common
         };
 
         template<>
-        struct AddFieldTraits<uint32>
+        struct AddFieldTraits<std::uint32_t>
         {
             static void AddField(TraceEvent & traceEvent, std::string const & name)
             {
@@ -417,7 +417,7 @@ namespace Common
         };
 
         template<>
-        struct AddFieldTraits<int64>
+        struct AddFieldTraits<std::int64_t>
         {
             static void AddField(TraceEvent & traceEvent, std::string const & name)
             {
@@ -426,7 +426,7 @@ namespace Common
         };
 
         template<>
-        struct AddFieldTraits<uint64>
+        struct AddFieldTraits<std::uint64_t>
         {
             static void AddField(TraceEvent & traceEvent, std::string const & name)
             {
@@ -527,16 +527,16 @@ namespace Common
 
         bool filterStates_[3];
         int samplingRatio_;
-        uint64 testKeyword_;
+        std::uint64_t testKeyword_;
 
         static int SamplingCount;
-        static uint16 ContextSequenceId;
-        static uint64 AdminChannelKeywordMask;
-        static uint64 DebugChannelKeywordMask;
-        static uint64 AnalyticChannelKeywordMask;
-        static uint64 OperationalChannelKeywordMask;
+        static std::uint16_t ContextSequenceId;
+        static std::uint64_t AdminChannelKeywordMask;
+        static std::uint64_t DebugChannelKeywordMask;
+        static std::uint64_t AnalyticChannelKeywordMask;
+        static std::uint64_t OperationalChannelKeywordMask;
 
-        static uint64 InitializeTestKeyword();
+        static std::uint64_t InitializeTestKeyword();
 
         TraceProviderHandle etwHandle_;
         TraceSinkFilter & consoleFilter_;

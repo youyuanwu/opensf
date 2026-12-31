@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Naming
 {
     #define NAMING_GATEWAY_STRUCTURED_TRACE(trace_name, trace_id, trace_level, ...) \
@@ -21,48 +23,48 @@ namespace Naming
         DECLARE_STRUCTURED_TRACE( PsdCacheAdd, std::wstring, PartitionedServiceDescriptor, bool);
         DECLARE_STRUCTURED_TRACE( PsdCacheRemove, std::wstring, Common::Uri, bool);
         DECLARE_STRUCTURED_TRACE( StartStoreCommunication, std::wstring, Common::Uri);
-        DECLARE_STRUCTURED_TRACE( RetryProcessRequest, std::wstring, uint64);
-        DECLARE_STRUCTURED_TRACE( NotificationServiceNotFound, std::wstring, Common::Uri, int64);
+        DECLARE_STRUCTURED_TRACE( RetryProcessRequest, std::wstring, std::uint64_t);
+        DECLARE_STRUCTURED_TRACE( NotificationServiceNotFound, std::wstring, Common::Uri, std::int64_t);
         DECLARE_STRUCTURED_TRACE( NotificationWaitBroadcast, std::wstring, std::vector<BroadcastRequestEntry>);
         DECLARE_STRUCTURED_TRACE( NotificationOnBroadcast, std::wstring, Common::Uri);
         DECLARE_STRUCTURED_TRACE( NotificationNoPsdAfterBroadcast, std::wstring, Common::Uri);
-        DECLARE_STRUCTURED_TRACE( NotificationAddFailure, std::wstring, std::wstring, AddressDetectionFailure, std::wstring, int64);
-        DECLARE_STRUCTURED_TRACE( NotificationFailureNotNewer, std::wstring, AddressDetectionFailure, int64);
-        DECLARE_STRUCTURED_TRACE( NotificationAddRsp, std::wstring, ResolvedServicePartition, uint64);
-        DECLARE_STRUCTURED_TRACE( NotificationProcessRequest, std::wstring, Common::Uri, std::wstring, Common::Guid, int64, int64, int64, bool);
-        DECLARE_STRUCTURED_TRACE( NotificationSendReply, std::wstring, uint64, uint64, uint64, uint64);
+        DECLARE_STRUCTURED_TRACE( NotificationAddFailure, std::wstring, std::wstring, AddressDetectionFailure, std::wstring, std::int64_t);
+        DECLARE_STRUCTURED_TRACE( NotificationFailureNotNewer, std::wstring, AddressDetectionFailure, std::int64_t);
+        DECLARE_STRUCTURED_TRACE( NotificationAddRsp, std::wstring, ResolvedServicePartition, std::uint64_t);
+        DECLARE_STRUCTURED_TRACE( NotificationProcessRequest, std::wstring, Common::Uri, std::wstring, Common::Guid, std::int64_t, std::int64_t, std::int64_t, bool);
+        DECLARE_STRUCTURED_TRACE( NotificationSendReply, std::wstring, std::uint64_t, std::uint64_t, std::uint64_t, std::uint64_t);
         DECLARE_STRUCTURED_TRACE( NotificationUnregisterBroadcast, std::wstring);
-        DECLARE_STRUCTURED_TRACE( NotificationMsgSizeLimitRsp, std::wstring, ResolvedServicePartition, uint64, int);
-        DECLARE_STRUCTURED_TRACE( NotificationMsgSizeLimitFailure, std::wstring, AddressDetectionFailure, uint64, int);
+        DECLARE_STRUCTURED_TRACE( NotificationMsgSizeLimitRsp, std::wstring, ResolvedServicePartition, std::uint64_t, int);
+        DECLARE_STRUCTURED_TRACE( NotificationMsgSizeLimitFailure, std::wstring, AddressDetectionFailure, std::uint64_t, int);
 
         // Get service description
         DECLARE_STRUCTURED_TRACE( TryRefreshPsdCache, std::wstring, Common::NamingUri);
         DECLARE_STRUCTURED_TRACE( TryGetPsdFromCache, std::wstring, Common::NamingUri);
-        DECLARE_STRUCTURED_TRACE( ReadCachedPsd, std::wstring, PartitionedServiceDescriptor, int64);
+        DECLARE_STRUCTURED_TRACE( ReadCachedPsd, std::wstring, PartitionedServiceDescriptor, std::int64_t);
         DECLARE_STRUCTURED_TRACE( RetryPsdCacheRead, std::wstring, Common::NamingUri);
         DECLARE_STRUCTURED_TRACE( PsdCacheReadFailed, std::wstring, Common::NamingUri, Common::ErrorCode);
         DECLARE_STRUCTURED_TRACE( FetchPsdFromFM, std::wstring, Common::NamingUri);
         DECLARE_STRUCTURED_TRACE( RetryFetchPsdFromFM, std::wstring, Common::NamingUri, Common::ErrorCode);
         DECLARE_STRUCTURED_TRACE( FetchPsdFromFMFailed, std::wstring, Common::NamingUri, Common::ErrorCode);
         DECLARE_STRUCTURED_TRACE( FetchPsdFromNaming, std::wstring, Common::NamingUri, bool);
-        DECLARE_STRUCTURED_TRACE( UpdatedPsdCache, std::wstring, PartitionedServiceDescriptor, int64);
-        DECLARE_STRUCTURED_TRACE( PsdNotFound, std::wstring, Common::NamingUri, int64);
+        DECLARE_STRUCTURED_TRACE( UpdatedPsdCache, std::wstring, PartitionedServiceDescriptor, std::int64_t);
+        DECLARE_STRUCTURED_TRACE( PsdNotFound, std::wstring, Common::NamingUri, std::int64_t);
 
         // Resolve service
-        DECLARE_STRUCTURED_TRACE( ResolveFromCache, std::wstring, Common::Guid, int64, Reliability::GenerationNumber, int64, Reliability::GenerationNumber);
-        DECLARE_STRUCTURED_TRACE( ResolveFromFM, std::wstring, Common::Guid, int64, Reliability::GenerationNumber);
+        DECLARE_STRUCTURED_TRACE( ResolveFromCache, std::wstring, Common::Guid, std::int64_t, Reliability::GenerationNumber, std::int64_t, Reliability::GenerationNumber);
+        DECLARE_STRUCTURED_TRACE( ResolveFromFM, std::wstring, Common::Guid, std::int64_t, Reliability::GenerationNumber);
         DECLARE_STRUCTURED_TRACE( RetryResolveFromFM, std::wstring, Common::TimeSpan, Common::ErrorCode);
 
         // Service location notification
-        DECLARE_STRUCTURED_TRACE( NotificationInvalidatePsd, std::wstring, Common::NamingUri, int64, PartitionKey);
+        DECLARE_STRUCTURED_TRACE( NotificationInvalidatePsd, std::wstring, Common::NamingUri, std::int64_t, PartitionKey);
         DECLARE_STRUCTURED_TRACE( NotificationPsdFetchFailed, std::wstring, Common::NamingUri, Common::ErrorCode);
         DECLARE_STRUCTURED_TRACE( NotificationRspNotFound, std::wstring, Common::NamingUri, Common::Guid);
         DECLARE_STRUCTURED_TRACE( EntreeServiceIpcChannelRequestProcessing, Common::ActivityId, std::wstring, Common::TimeSpan);
 
         // Push notifications
-        DECLARE_STRUCTURED_TRACE( PushNotificationProcessing, std::wstring, Common::ActivityId, Reliability::GenerationNumber, Common::VersionRangeCollection, int64, Common::VersionRangeCollection);
+        DECLARE_STRUCTURED_TRACE( PushNotificationProcessing, std::wstring, Common::ActivityId, Reliability::GenerationNumber, Common::VersionRangeCollection, std::int64_t, Common::VersionRangeCollection);
         DECLARE_STRUCTURED_TRACE( PushNotificationSkipped, std::wstring, Common::ActivityId, std::wstring);
-        DECLARE_STRUCTURED_TRACE( PushNotificationMatched, std::wstring, Common::ActivityId, Common::NamingUri, int64, int64, Reliability::ServiceTableEntry);
+        DECLARE_STRUCTURED_TRACE( PushNotificationMatched, std::wstring, Common::ActivityId, Common::NamingUri, std::int64_t, std::int64_t, Reliability::ServiceTableEntry);
 
         GatewayEventSource()
             : NAMING_GATEWAY_STRUCTURED_TRACE( GatewayOpenComplete, 4, Info, "{0}: Gateway has opened @ {1} with {2}", "gatewayTraceId", "listenAddress", "error")

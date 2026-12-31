@@ -49,7 +49,7 @@ public:
         /* [in] */ ComponentRootSPtr const & rootSPtr,
         /* [in] */ FABRIC_STRING_LIST *codePackageNames,
         /* [in] */ FABRIC_STRING_MAP *environment,
-        /* [in] */ uint32 timeoutMilliseconds,
+        /* [in] */ std::uint32_t timeoutMilliseconds,
         /* [in] */ IFabricAsyncOperationCallback * callback)
     {
         auto hr = this->ComAsyncOperationContext::Initialize(rootSPtr, callback);
@@ -156,7 +156,7 @@ public:
     SfResult Initialize(
         /* [in] */ ComponentRootSPtr const & rootSPtr,
         /* [in] */ FABRIC_STRING_LIST *codePackageNames,
-        /* [in] */ uint32 timeoutMilliseconds,
+        /* [in] */ std::uint32_t timeoutMilliseconds,
         /* [in] */ IFabricAsyncOperationCallback * callback)
     {
         auto hr = this->ComAsyncOperationContext::Initialize(rootSPtr, callback);
@@ -248,7 +248,7 @@ Win32ULong  ComApplicationHostCodePackageActivator::TryAddRef()
 SfResult ComApplicationHostCodePackageActivator::BeginActivateCodePackage(
     /* [in] */ FABRIC_STRING_LIST *codePackageNames,
     /* [in] */ FABRIC_STRING_MAP *environment,
-    /* [in] */ uint32 timeoutMilliseconds,
+    /* [in] */ std::uint32_t timeoutMilliseconds,
     /* [in] */ IFabricAsyncOperationCallback *callback,
     /* [retval][out] */ IFabricAsyncOperationContext **context)
 {
@@ -283,7 +283,7 @@ SfResult ComApplicationHostCodePackageActivator::EndActivateCodePackage(
 
 SfResult ComApplicationHostCodePackageActivator::BeginDeactivateCodePackage(
     /* [in] */ FABRIC_STRING_LIST *codePackageNames,
-    /* [in] */ uint32 timeoutMilliseconds,
+    /* [in] */ std::uint32_t timeoutMilliseconds,
     /* [in] */ IFabricAsyncOperationCallback *callback,
     /* [retval][out] */ IFabricAsyncOperationContext **context)
 {
@@ -337,7 +337,7 @@ SfResult ComApplicationHostCodePackageActivator::AbortCodePackage(
 
 SfResult ComApplicationHostCodePackageActivator::RegisterCodePackageEventHandler(
     /* [in] */ IFabricCodePackageEventHandler *eventHandler,
-    /* [retval][out] */ uint64 *callbackHandle)
+    /* [retval][out] */ std::uint64_t *callbackHandle)
 {
     if (eventHandler == NULL || callbackHandle == NULL)
     { 
@@ -357,14 +357,14 @@ SfResult ComApplicationHostCodePackageActivator::RegisterCodePackageEventHandler
 }
 
 SfResult ComApplicationHostCodePackageActivator::UnregisterCodePackageEventHandler(
-    /* [in] */ uint64 callbackHandle)
+    /* [in] */ std::uint64_t callbackHandle)
 {
     activatorImpl_->UnregisterCodePackageEventHandler(callbackHandle);
 
     return HResultValues::Success;
 }
 
-TimeSpan ComApplicationHostCodePackageActivator::GetTimeSpan(uint32 timeMilliSec)
+TimeSpan ComApplicationHostCodePackageActivator::GetTimeSpan(std::uint32_t timeMilliSec)
 {
     if (timeMilliSec == InfiniteComTimeout)
     {

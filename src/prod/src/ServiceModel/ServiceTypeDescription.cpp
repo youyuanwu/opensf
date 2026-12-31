@@ -3,9 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/ServicePlacementPolicyHelper.h"
+#include "ServiceModel/PublicApiList.h"
 
 import std;
 import opensf.common.error;
@@ -524,65 +524,22 @@ void ServiceTypeDescription::ToPublicApi(
     /* [in] */ vector<ServiceTypeDescription> const & serviceTypes,
     /* [out] */ FABRIC_SERVICE_TYPE_DESCRIPTION_LIST & publicServiceTypes)
 {
-    auto serviceTypeNamesCount = serviceTypes.size();
-    publicServiceTypes.Count = static_cast<uint32>(serviceTypeNamesCount);
-
-    if (serviceTypeNamesCount > 0)
-    {
-        auto items = heap.AddArray<FABRIC_SERVICE_TYPE_DESCRIPTION>(serviceTypeNamesCount);
-
-        for (size_t i = 0; i < items.GetCount(); ++i)
-        {
-            serviceTypes[i].ToPublicApi(heap, items[i]);
-        }
-
-        publicServiceTypes.Items = items.GetRawArray();
-    }
-    else
-    {
-        publicServiceTypes.Items = nullptr;
-    }
+    ToPublicApiListWithNullableItems(heap, serviceTypes, publicServiceTypes);
 }
 
 void ServiceTypeDescription::ToPublicApi(/* [in] */ ScopedHeap & heap, /* [out] */ FABRIC_SERVICE_TYPE_DESCRIPTION & publicDescription) const
 {
     auto loadMetricsList = heap.AddItem<FABRIC_SERVICE_LOAD_METRIC_DESCRIPTION_LIST>();
-    uint32 const loadMetricsSize = static_cast<uint32>(LoadMetrics.size());
-    auto loadMetrics = heap.AddArray<FABRIC_SERVICE_LOAD_METRIC_DESCRIPTION>(loadMetricsSize);
-
-    for (size_t i = 0; i < LoadMetrics.size(); i++)
-    {
-        LoadMetrics[i].ToPublicApi(heap, loadMetrics[i]);
-    }
-
-    loadMetricsList->Count = loadMetricsSize;
-    loadMetricsList->Items = loadMetrics.GetRawArray();
+    ToPublicApiArray(heap, LoadMetrics, loadMetricsList->Count, loadMetricsList->Items);
 
     auto extensionsList = heap.AddItem<FABRIC_SERVICE_TYPE_DESCRIPTION_EXTENSION_LIST>();
-    uint32 const extensionsListSize = static_cast<uint32>(Extensions.size());
-    auto extensions = heap.AddArray<FABRIC_SERVICE_TYPE_DESCRIPTION_EXTENSION>(extensionsListSize);
+    ToPublicApiArray(heap, Extensions, extensionsList->Count, extensionsList->Items);
 
-    for (size_t i = 0; i < Extensions.size(); i++)
-    {
-        Extensions[i].ToPublicApi(heap, extensions[i]);
-    }
-
-    extensionsList->Count = extensionsListSize;
-    extensionsList->Items = extensions.GetRawArray();
-
-    size_t policyCount = ServicePlacementPolicies.size();
     Common::ReferencePointer<FABRIC_SERVICE_PLACEMENT_POLICY_LIST> policyDescription;
-    if (policyCount > 0)
+    if (!ServicePlacementPolicies.empty())
     {
         policyDescription = heap.AddItem<FABRIC_SERVICE_PLACEMENT_POLICY_LIST>();
-        policyDescription->PolicyCount = static_cast<uint32>(policyCount);
-
-        auto policies = heap.AddArray<FABRIC_SERVICE_PLACEMENT_POLICY_DESCRIPTION>(policyCount);
-        policyDescription->Policies = policies.GetRawArray();
-        for (size_t policyIndex = 0; policyIndex < policyCount; ++policyIndex)
-        {
-            ServicePlacementPolicies[policyIndex].ToPublicApi(heap, policies[policyIndex]);
-        }
+        ToPublicApiArray(heap, ServicePlacementPolicies, policyDescription->PolicyCount, policyDescription->Policies);
     }
 
     if (IsStateful)
@@ -598,14 +555,7 @@ void ServiceTypeDescription::ToPublicApi(/* [in] */ ScopedHeap & heap, /* [out] 
 
 	    auto statefulDescriptionEx1 = heap.AddItem<FABRIC_STATEFUL_SERVICE_TYPE_DESCRIPTION_EX1>();
   	    statefulDescription->Reserved = statefulDescriptionEx1.GetRawPointer();
-        if (policyCount > 0)
-        {
-            statefulDescriptionEx1->PolicyList = policyDescription.GetRawPointer();
-        }
-        else
-        {
-            statefulDescriptionEx1->PolicyList = nullptr;
-        }
+        statefulDescriptionEx1->PolicyList = policyDescription.GetRawPointer();
     }
     else
     {
@@ -620,14 +570,7 @@ void ServiceTypeDescription::ToPublicApi(/* [in] */ ScopedHeap & heap, /* [out] 
 
 	    auto statelessDescriptionEx1 = heap.AddItem<FABRIC_STATELESS_SERVICE_TYPE_DESCRIPTION_EX1>();
   	    statelessDescription->Reserved = statelessDescriptionEx1.GetRawPointer();
-        if (policyCount > 0)
-        {
-            statelessDescriptionEx1->PolicyList = policyDescription.GetRawPointer();
-        }
-        else
-        {
-            statelessDescriptionEx1->PolicyList = nullptr;
-        }
+        statelessDescriptionEx1->PolicyList = policyDescription.GetRawPointer();
     }
 }
 
@@ -644,7 +587,7 @@ Common::ErrorCode ServiceTypeDescription::FromPublicApi(/* [in] */ FABRIC_SERVIC
         HasPersistedState = publicStatefulServiceTypeDescription->HasPersistedState;
 
         this->Extensions = vector<DescriptionExtension>(publicStatefulServiceTypeDescription->Extensions->Count);
-        for (uint32 i = 0; i < publicStatefulServiceTypeDescription->Extensions->Count; ++i)
+        for (std::uint32_t i = 0; i < publicStatefulServiceTypeDescription->Extensions->Count; ++i)
         {
             FABRIC_SERVICE_TYPE_DESCRIPTION_EXTENSION *publicServiceTypeDescriptionExtension =
                 const_cast<FABRIC_SERVICE_TYPE_DESCRIPTION_EXTENSION *>(&publicStatefulServiceTypeDescription->Extensions->Items[i]);
@@ -657,7 +600,7 @@ Common::ErrorCode ServiceTypeDescription::FromPublicApi(/* [in] */ FABRIC_SERVIC
         }
 
         this->LoadMetrics = vector<ServiceLoadMetricDescription>(publicStatefulServiceTypeDescription->LoadMetrics->Count);
-        for (uint32 i = 0; i < publicStatefulServiceTypeDescription->LoadMetrics->Count; ++i)
+        for (std::uint32_t i = 0; i < publicStatefulServiceTypeDescription->LoadMetrics->Count; ++i)
         {
             FABRIC_SERVICE_LOAD_METRIC_DESCRIPTION *publicServiceTypeDescriptionLoadMetric =
                 const_cast<FABRIC_SERVICE_LOAD_METRIC_DESCRIPTION *>(&publicStatefulServiceTypeDescription->LoadMetrics->Items[i]);
@@ -675,7 +618,7 @@ Common::ErrorCode ServiceTypeDescription::FromPublicApi(/* [in] */ FABRIC_SERVIC
             if (statefulEx1->PolicyList != nullptr)
             {
                 auto pList = statefulEx1->PolicyList;
-                for(uint32 i = 0; i < pList->PolicyCount; i++)
+                for(std::uint32_t i = 0; i < pList->PolicyCount; i++)
                 {
                     std::wstring domainName;
                     FABRIC_SERVICE_PLACEMENT_POLICY_DESCRIPTION & policyDesc = pList->Policies[i];
@@ -693,7 +636,7 @@ Common::ErrorCode ServiceTypeDescription::FromPublicApi(/* [in] */ FABRIC_SERVIC
         this->UseImplicitHost = publicStatelessServiceTypeDescription->UseImplicitHost;
 
         this->Extensions = vector<DescriptionExtension>(publicStatelessServiceTypeDescription->Extensions->Count);
-        for (uint32 i = 0; i < publicStatelessServiceTypeDescription->Extensions->Count; ++i)
+        for (std::uint32_t i = 0; i < publicStatelessServiceTypeDescription->Extensions->Count; ++i)
         {
             FABRIC_SERVICE_TYPE_DESCRIPTION_EXTENSION *publicServiceTypeDescriptionExtension =
                 const_cast<FABRIC_SERVICE_TYPE_DESCRIPTION_EXTENSION *>(&publicStatelessServiceTypeDescription->Extensions->Items[i]);
@@ -706,7 +649,7 @@ Common::ErrorCode ServiceTypeDescription::FromPublicApi(/* [in] */ FABRIC_SERVIC
         }
 
         this->LoadMetrics = vector<ServiceLoadMetricDescription>(publicStatelessServiceTypeDescription->LoadMetrics->Count);
-        for (uint32 i = 0; i < publicStatelessServiceTypeDescription->LoadMetrics->Count; ++i)
+        for (std::uint32_t i = 0; i < publicStatelessServiceTypeDescription->LoadMetrics->Count; ++i)
         {
             FABRIC_SERVICE_LOAD_METRIC_DESCRIPTION *publicServiceTypeDescriptionLoadMetric =
                 const_cast<FABRIC_SERVICE_LOAD_METRIC_DESCRIPTION *>(&publicStatelessServiceTypeDescription->LoadMetrics->Items[i]);
@@ -724,7 +667,7 @@ Common::ErrorCode ServiceTypeDescription::FromPublicApi(/* [in] */ FABRIC_SERVIC
             if (statelessEx1->PolicyList != nullptr)
             {
                 auto pList = statelessEx1->PolicyList;
-                for(uint32 i = 0; i < pList->PolicyCount; i++)
+                for(std::uint32_t i = 0; i < pList->PolicyCount; i++)
                 {
                     std::wstring domainName;
                     FABRIC_SERVICE_PLACEMENT_POLICY_DESCRIPTION & policyDesc = pList->Policies[i];

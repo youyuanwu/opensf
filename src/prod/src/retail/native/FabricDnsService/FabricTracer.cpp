@@ -69,21 +69,21 @@ void FabricTracer::Trace(
 }
 
 void FabricTracer::TracesDnsServiceStartingOpen(
-    /* [in] */ ULONG port
+    /* [in] */ std::uint32_t port
 )
 {
     _eventSource.DnsServiceStartingOpen(port);
 }
 
 void FabricTracer::TraceDnsExchangeOpRemoteResolve(
-    /* [in] */ ULONG count
+    /* [in] */ std::uint32_t count
 )
 {
     _eventSource.DnsExchangeOpRemoteResolve(count);
 }
 
 void FabricTracer::TraceDnsExchangeOpReadQuestion(
-    /* [in] */ ULONG count
+    /* [in] */ std::uint32_t count
 )
 {
     _eventSource.DnsExchangeOpReadQuestion(count);
@@ -91,7 +91,7 @@ void FabricTracer::TraceDnsExchangeOpReadQuestion(
 
 
 void FabricTracer::TraceDnsExchangeOpFabricResolve(
-    /* [in] */ ULONG count
+    /* [in] */ std::uint32_t count
 )
 {
     _eventSource.DnsExchangeOpFabricResolve(count);
@@ -118,19 +118,19 @@ Common::VariableArgument FabricTracer::ToVA(
     }
 
     case KVariant::Type_BOOLEAN:
-        return Common::VariableArgument(static_cast<BOOLEAN>(arg));
+        return Common::VariableArgument(static_cast<std::uint8_t>(arg));
 
     case KVariant::Type_LONG:
-        return Common::VariableArgument(static_cast<LONG>(arg));
+        return Common::VariableArgument(static_cast<std::int32_t>(arg));
 
     case KVariant::Type_ULONG:
-        return Common::VariableArgument(static_cast<ULONG>(arg));
+        return Common::VariableArgument(static_cast<std::uint32_t>(arg));
 
     case KVariant::Type_LONGLONG:
-        return Common::VariableArgument(static_cast<LONGLONG>(arg));
+        return Common::VariableArgument(static_cast<std::int64_t>(arg));
 
     case KVariant::Type_ULONGLONG:
-        return Common::VariableArgument(static_cast<ULONGLONG>(arg));
+        return Common::VariableArgument(static_cast<std::uint64_t>(arg));
 
     case KVariant::Type_GUID:
         return Common::VariableArgument(Common::Guid(static_cast<GUID>(arg)));

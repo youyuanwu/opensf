@@ -62,11 +62,11 @@ namespace ServiceGroup
         //
         // Replicated operations that are still in flight for this participant.
         //
-        LONG replicating;
+        std::int32_t replicating;
         //
         // Replicated operations that have been acked for this participant.
         //
-        LONG replicated;
+        std::int32_t replicated;
         //
         // Replication LSN that created this participant.
         //
@@ -104,11 +104,11 @@ namespace ServiceGroup
         //
         // Replicated operations that are still in flight across all participants.
         //
-        LONG replicating;
+        std::int32_t replicating;
         //
         // Replicated operations that have beena acked across all participants.
         //
-        LONG replicated;
+        std::int32_t replicated;
         //
         // Participant that terminates the atomic group by calling commit or rollback.
         //
@@ -120,7 +120,7 @@ namespace ServiceGroup
         //
         // Set to TRUE if commit/rollback operation has failed.
         //
-        BOOLEAN terminationFailed;
+        bool terminationFailed;
         //
         // Serialized fields.
         //
@@ -435,7 +435,7 @@ namespace ServiceGroup
             /* [in] */ const Common::Guid& serviceGroupUnitParticipantPartition,
             /* [in] */ FABRIC_OPERATION_TYPE operationType,
             /* [in] */ FABRIC_ATOMIC_GROUP_ID atomicGroupId,
-            /* [in] */ LONGLONG sequenceNumber,
+            /* [in] */ std::int64_t sequenceNumber,
             /* [in] */ CStatefulServiceUnit* statefulServiceUnit,
             /* [in] */ IFabricOperation* operation
             );
@@ -496,11 +496,11 @@ namespace ServiceGroup
             );
         HRESULT RemoveAtomicGroup(/* [in] */ FABRIC_ATOMIC_GROUP_ID atomicGroupId, /* [in] */ OperationStatus operationStatus);
         HRESULT RemoveAtomicGroupOnCommitRollback(/* [in] */ FABRIC_ATOMIC_GROUP_ID atomicGroupId);
-        void UpdateLastCommittedLSN(/* [in] */ LONGLONG lsn);
+        void UpdateLastCommittedLSN(/* [in] */ std::int64_t lsn);
         void SetAtomicGroupSequenceNumber(
             /* [in] */ FABRIC_ATOMIC_GROUP_ID atomicGroupId,
             /* [in] */ const Common::Guid& participant,
-            /* [in] */ LONGLONG sequenceNumber
+            /* [in] */ std::int64_t sequenceNumber
             );
         void SetAtomicGroupsReplicationDone(void);
         void DrainAtomicGroupsReplication(void);
@@ -519,7 +519,7 @@ namespace ServiceGroup
         //
         // Signals when the outer object have been destructed.
         //
-        BOOLEAN outerStateReplicatorDestructed_;
+        bool outerStateReplicatorDestructed_;
         //
         // Replica id of this stateful service group. System provided.
         //
@@ -528,15 +528,15 @@ namespace ServiceGroup
         // Simulated partition to stateful service unit map.
         //
         std::map<Common::Guid, CStatefulServiceUnit*> innerStatefulServiceUnits_;
-        std::map<Common::Guid, BOOLEAN> innerStatefulServiceUnitsCopyCompletion_;
-        std::map<Common::Guid, BOOLEAN>::iterator copyCompletionIterator_;
+        std::map<Common::Guid, bool> innerStatefulServiceUnitsCopyCompletion_;
+        std::map<Common::Guid, bool>::iterator copyCompletionIterator_;
         //
         // Common typedefs.
         //
         typedef std::pair<Common::Guid, CStatefulServiceUnit*> PartitionId_StatefulServiceUnit_Pair;
         typedef std::map<Common::Guid, CStatefulServiceUnit*>::iterator PartitionId_StatefulServiceUnit_Iterator;
         typedef std::pair<PartitionId_StatefulServiceUnit_Iterator, bool> PartitionId_StatefulServiceUnit_Insert;
-        typedef std::pair<Common::Guid, BOOLEAN> PartitionId_CopyCompletion_Pair;
+        typedef std::pair<Common::Guid, bool> PartitionId_CopyCompletion_Pair;
         //
         // The stateful service partition. System provided.
         //
@@ -556,7 +556,7 @@ namespace ServiceGroup
         //
         // Specifies if the service group is persisted. This is populated as part of the service group initialization.
         //
-        BOOLEAN hasPersistedState_;
+        bool hasPersistedState_;
         //
         // Operation stream callbacks.
         //
@@ -576,9 +576,9 @@ namespace ServiceGroup
         //
         // Flags maintaining state around system operation streams.
         //
-        BOOLEAN replicationStreamDrainingStarted_;
-        BOOLEAN copyStreamDrainingStarted_;
-        BOOLEAN streamsEnding_;
+        bool replicationStreamDrainingStarted_;
+        bool copyStreamDrainingStarted_;
+        bool streamsEnding_;
         //
         // Mode with which the replica was opened
         //
@@ -588,7 +588,7 @@ namespace ServiceGroup
         //
         // Atomic set id sequence.
         //
-        std::atomic<LONGLONG> sequenceAtomicGroupId_;
+        std::atomic<std::int64_t> sequenceAtomicGroupId_;
         //
         // Atomic set volatile state.
         //
@@ -597,7 +597,7 @@ namespace ServiceGroup
         // LSN that was last committed during an atomic group. It is used to avoid phantoms
         // during copy operations that race with replication operations.
         //
-        LONGLONG lastCommittedLSN_;
+        std::int64_t lastCommittedLSN_;
         //
         // The current epoch of this replica. Copied duing replica build.
         //
@@ -605,11 +605,11 @@ namespace ServiceGroup
         //
         // Sequnce number received in update epoch calls.
         //
-        LONGLONG previousEpochLsn_;
+        std::int64_t previousEpochLsn_;
         //
         // TRUE after the atomic group copy state has been seen by a replica being built.
         //
-        BOOLEAN isAtomicGroupCopied_;
+        bool isAtomicGroupCopied_;
         //
         // Atomic set state concurrency control.
         //
@@ -650,7 +650,7 @@ namespace ServiceGroup
         //
         // Indicates whether replicator settings are specified in a config package
         //
-        BOOLEAN useReplicatorSettingsFromConfigPackage_;
+        bool useReplicatorSettingsFromConfigPackage_;
         //
         // Used to coordinate the execution of the operation pump with report fault.
         //
@@ -658,7 +658,7 @@ namespace ServiceGroup
         //
         // TRUE if report fault has been observed.
         //
-        BOOLEAN isReplicaFaulted_;
+        bool isReplicaFaulted_;
     };
 
     //
@@ -733,7 +733,7 @@ namespace ServiceGroup
         //
         // Distinguishes between copy and replication streams.
         //
-        BOOLEAN isCopyStream_;
+        bool isCopyStream_;
     };
 
     //
@@ -845,7 +845,7 @@ namespace ServiceGroup
 
     private: 
         CAtomicGroupStateOperationData* operationData_;
-        BOOLEAN done_;
+        bool done_;
     };
 
     //

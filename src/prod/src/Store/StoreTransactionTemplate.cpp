@@ -104,7 +104,7 @@ private:
     {
         if (operation->CompletedSynchronously != expectedCompletedSynchronously) { return; }
 
-        int64 operationLSN = -1;
+        std::int64_t operationLSN = -1;
         ErrorCode error = storeTx_.Transaction->EndCommit(operation, operationLSN);
 
         if (error.IsSuccess() && storeDataHolder_ && operationLSN > 0)
@@ -312,7 +312,7 @@ ErrorCode StoreTransactionTemplate<TReplicatedStore>::InternalReadExact(
     if (!storeError_.IsSuccess()) { return storeError_; }
 
     vector<byte> buffer;
-    int64 operationLsn = -1;
+    std::int64_t operationLsn = -1;
 
     auto error = this->OnReadExact(type, key, buffer, operationLsn);
     if (!error.IsSuccess()) { return error; } 
@@ -656,7 +656,7 @@ ErrorCode StoreTransactionTemplate<ReplicatedStore>::OnReadExact(
     std::wstring const & type,
     std::wstring const & key,
     /* [out] */ vector<byte> & buffer,
-    /* [out] */ int64 & operationLsn) const
+    /* [out] */ std::int64_t & operationLsn) const
 {
 
     return store_->InternalReadExact(txSPtr_, type, key, buffer, operationLsn);
@@ -667,7 +667,7 @@ ErrorCode StoreTransactionTemplate<IReplicatedStore>::OnReadExact(
     std::wstring const & type,
     std::wstring const & key,
     /* [out] */ vector<byte> & buffer,
-    /* [out] */ int64 & operationLsn) const
+    /* [out] */ std::int64_t & operationLsn) const
 {
 
     return store_->ReadExact(txSPtr_, type, key, buffer, operationLsn);

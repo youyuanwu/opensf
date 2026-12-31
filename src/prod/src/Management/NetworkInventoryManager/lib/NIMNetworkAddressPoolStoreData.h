@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 DEFINE_USER_ARRAY_UTILITY(Management::NetworkInventoryManager::NIMMACAllocationPool);
 DEFINE_USER_ARRAY_UTILITY(Management::NetworkInventoryManager::NIMIPv4AllocationPool);
 
@@ -41,7 +43,7 @@ namespace Management
 
             void PostUpdate(Common::DateTime updatedTime);
 
-            void PostRead(int64 operationLSN)
+            void PostRead(std::int64_t operationLSN)
             {
                 operationLSN = 0;
                 StoreData::PostRead(operationLSN);

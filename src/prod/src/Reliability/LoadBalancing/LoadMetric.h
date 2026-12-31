@@ -16,7 +16,7 @@ namespace Reliability
         public:
             LoadMetric() {}
 
-            LoadMetric(std::wstring && name, uint value);
+            LoadMetric(std::wstring && name, unsigned int value);
 
             LoadMetric(LoadMetric && other);
 
@@ -28,8 +28,8 @@ namespace Reliability
             __declspec (property(get=get_Name)) std::wstring const& Name;
             std::wstring const& get_Name() const { return name_; }
 
-            __declspec (property(get=get_Value)) uint Value;
-            uint get_Value() const { return value_; }
+            __declspec (property(get=get_Value)) unsigned int Value;
+            unsigned int get_Value() const { return value_; }
 
             void WriteTo(Common::TextWriter& writer, Common::FormatOptions const &) const;
 
@@ -38,7 +38,7 @@ namespace Reliability
         private:
 
             std::wstring name_;
-            uint value_;
+            unsigned int value_;
         };
     }
 }

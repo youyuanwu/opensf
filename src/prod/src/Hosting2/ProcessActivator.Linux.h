@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "Common/IntegerTypes.h"
+#include <cstdint>
 #include "Hosting2/ProcessPointers.h"
 #include "Hosting2/IProcessActivationContext.h"
 
@@ -52,9 +52,9 @@ namespace Hosting2
         Common::ErrorCode EndDeactivate(
             Common::AsyncOperationSPtr const & operation);
 
-        Common::ErrorCode Terminate(IProcessActivationContextSPtr const & activationContext, uint uExitCode);
+        Common::ErrorCode Terminate(IProcessActivationContextSPtr const & activationContext, unsigned int uExitCode);
 
-        Common::ErrorCode Cleanup(IProcessActivationContextSPtr const & activationContext, bool processClosedUsingCtrlC, uint uExitCode);
+        Common::ErrorCode Cleanup(IProcessActivationContextSPtr const & activationContext, bool processClosedUsingCtrlC, unsigned int uExitCode);
 
         //In case the caller does not need the pCgroupObj null should be passed
         //Else it is the callers responsibility to free the cgroup structure with cgroup_free
@@ -72,16 +72,16 @@ namespace Hosting2
             ProcessDescriptionUPtr & processDescription);
 
         //Used for fetching info about cgroup limits - only for tests
-        static int Test_QueryCgroupInfo(std::string const & cgroupName, uint64 & cpuLimit, uint64 & memoryLimit);
+        static int Test_QueryCgroupInfo(std::string const & cgroupName, std::uint64_t & cpuLimit, std::uint64_t & memoryLimit);
 
         //Used for getting usage from cgroup
-        static int GetCgroupUsage(std::string const & cgroupName, uint64 & cpuUsage, uint64 & memoryUsage);
+        static int GetCgroupUsage(std::string const & cgroupName, std::uint64_t & cpuUsage, std::uint64_t & memoryUsage);
 
         //Use this to synchronize access to cgroup hierarchy as the libcgroup library is not really threadsafe
         static Common::RwLock cgroupLock_;
 
-        static uint ProcessDeactivateExitCode;
-        static uint ProcessAbortExitCode;
+        static unsigned int ProcessDeactivateExitCode;
+        static unsigned int ProcessAbortExitCode;
 
     private:
         class ActivateAsyncOperation;

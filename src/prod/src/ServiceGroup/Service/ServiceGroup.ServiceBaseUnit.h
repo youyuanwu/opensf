@@ -48,7 +48,7 @@ namespace ServiceGroup
         //
         // Flags that the service replica or instance has been successfully opened.
         //
-        BOOLEAN opened_;
+        bool opened_;
         //
         // Internal service group load metric reporting.
         //
@@ -56,6 +56,6 @@ namespace ServiceGroup
         //
         // Set during report fault permanent. Guards the operation streams against being reconstructed.
         //
-        BOOLEAN isFaulted_;
+        bool isFaulted_;
     };
 }

@@ -20,6 +20,7 @@ import opensf.fabricruntime;
 #include "Common/TracePointer.h"
 #include "../../test/TestHooks/FaultInjector.h"
 #include "CopyTypes.h"
+#include "OperationBuffers.h"
 #include "CounterTypes.h"
 #include "AtomicOperation.h"
 #include "ReplicaActivityId.h"
@@ -662,7 +663,7 @@ namespace Store
     ErrorCode ReplicatedStore::SecondaryPump::GetOperationBuffers(
         ComPointer<IFabricOperation> const & operationCPtr,
         /* [out] */ vector<Serialization::FabricIOBuffer> & buffers,
-        /* [out] */ ULONG & totalSize,
+        /* [out] */ std::uint32_t & totalSize,
         /* [out] */ wstring & errorMessage)
     {
         buffers.clear();
@@ -688,13 +689,12 @@ namespace Store
             return error;
         }
                 
-        for (ULONG i = 0; i < bufferCount; i++)
+        auto error = CollectOperationBuffers(replicaBuffers, bufferCount, buffers, totalSize);
+        if (!error.IsSuccess())
         {
-            totalSize += replicaBuffers[i].BufferSize;
-            buffers.push_back(Serialization::FabricIOBuffer(replicaBuffers[i].Buffer, replicaBuffers[i].BufferSize));
+            errorMessage = wformatString("Invalid operation buffers: count={0} error={1}", bufferCount, error);
         }
-
-        return ErrorCodeValue::Success;
+        return error;
     }
 
     ErrorCode ReplicatedStore::SecondaryPump::ProcessCopyOperation(
@@ -710,7 +710,7 @@ namespace Store
         errorMessage.clear();
 
         vector<Serialization::FabricIOBuffer> buffers;
-        ULONG totalSize;
+        std::uint32_t totalSize;
 
         auto error = this->GetOperationBuffers(operationCPtr, buffers, totalSize, errorMessage);
 
@@ -894,7 +894,7 @@ namespace Store
         errorMessage.clear();
 
         vector<Serialization::FabricIOBuffer> buffers;
-        ULONG totalSize;
+        std::uint32_t totalSize;
 
         auto error = this->GetOperationBuffers(operationCPtr, buffers, totalSize, errorMessage);
 
@@ -1070,7 +1070,7 @@ namespace Store
 
         if (copyOperationData->IsLastChunk)
         {
-            int64 fileSize = 0;
+            std::int64_t fileSize = 0;
             error = fullCopyFileUPtr_->GetSize(fileSize);
 
             if (!error.IsSuccess())
@@ -1698,7 +1698,7 @@ namespace Store
         std::wstring const & newKey, 
         /* [in] */ void const * value,
         size_t valueSizeInBytes,
-        int64 operationLsn,
+        std::int64_t operationLsn,
         std::unique_ptr<FILETIME> && lastModifiedOnPrimaryUtcUPtr)
     {
         auto const & localStore = this->GetCurrentLocalStore();
@@ -1725,7 +1725,7 @@ namespace Store
         }
         else if (error.IsError(ErrorCodeValue::StoreRecordAlreadyExists))
         {
-            int64 currentOperationLsn = ILocalStore::SequenceNumberIgnore;
+            std::int64_t currentOperationLsn = ILocalStore::SequenceNumberIgnore;
             error = localStore->GetOperationLSN(txSPtr, type, key, currentOperationLsn);
 
             if (error.IsSuccess())
@@ -1766,7 +1766,7 @@ namespace Store
         std::wstring const & newKey, 
         /* [in] */ void const * value,
         size_t valueSizeInBytes,
-        int64 operationLsn,
+        std::int64_t operationLsn,
         std::unique_ptr<FILETIME> && lastModifiedOnPrimaryUtcUPtr)
     {
         auto const & localStore = this->GetCurrentLocalStore();
@@ -1779,7 +1779,7 @@ namespace Store
         }
 #endif
 
-        int64 currentOperationLsn = ILocalStore::SequenceNumberIgnore;
+        std::int64_t currentOperationLsn = ILocalStore::SequenceNumberIgnore;
         auto error = localStore->GetOperationLSN(txSPtr, type, key, currentOperationLsn);
         
         if (error.IsError(ErrorCodeValue::StoreRecordNotFound))
@@ -1836,8 +1836,8 @@ namespace Store
         std::wstring const & newKey, 
         /* [in] */ void const * value,
         size_t valueSizeInBytes,
-        int64 operationLsn,
-        int64 currentOperationLsn,
+        std::int64_t operationLsn,
+        std::int64_t currentOperationLsn,
         std::unique_ptr<FILETIME> && lastModifiedOnPrimaryUtcUPtr)
     {
         // Support multiple updates to the same key within the same transaction
@@ -1892,7 +1892,7 @@ namespace Store
         }
 #endif
 
-        int64 currentOperationLsn = ILocalStore::SequenceNumberIgnore;
+        std::int64_t currentOperationLsn = ILocalStore::SequenceNumberIgnore;
         auto error = localStore->GetOperationLSN(txSPtr, type, key, currentOperationLsn);
 
         // Delete operation LSN can potentially be less than the live entry LSN
@@ -2309,10 +2309,10 @@ namespace Store
             owner_.replicatedStore_.ScheduleTombstoneCleanupIfNeeded(updatedTombstoneCount_);
         }
 
-        int64 elapsedCommitMillis = localCommitStopwatch_.Elapsed.TotalMilliseconds();
+        std::int64_t elapsedCommitMillis = localCommitStopwatch_.Elapsed.TotalMilliseconds();
         auto slowCommitTraceThreshold = StoreConfig::GetConfig().SlowCommitTraceThreshold;
 
-        if (elapsedCommitMillis < static_cast<int64>(slowCommitTraceThreshold.TotalPositiveMilliseconds()) 
+        if (elapsedCommitMillis < static_cast<std::int64_t>(slowCommitTraceThreshold.TotalPositiveMilliseconds())
             && !owner_.replicatedStore_.Test_GetSlowCommitTestEnabled())
         {
             ReplicatedStoreEventSource::Trace->SecondaryCommitFast(

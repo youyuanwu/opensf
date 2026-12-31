@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "Common/StringUtility.h"
 import opensf.fabrictypes.internal;
 
@@ -23,13 +24,13 @@ namespace ServiceModel
         // Returns false if "key" not found. Input "value" is not touched if "key" not found.
         bool TryGetValue(std::wstring const & key, /* [out] */ std::wstring & value) const;
 
-        bool TryGetValue(std::wstring const & key, /* [out] */ int64 & value) const;
+        bool TryGetValue(std::wstring const & key, /* [out] */ std::int64_t & value) const;
 
         bool TryGetValue(std::wstring const & key, /* [out] */ Common::Guid & value) const;
 
         bool TryGetPartitionId(/* [out] */ Common::Guid & value) const;
 
-        bool TryGetReplicaId(/* [out] */ int64 & value) const;
+        bool TryGetReplicaId(/* [out] */ std::int64_t & value) const;
 
         // Returns true is value was found AND could be parsed.
         // Parsed value is stored in 'value's
@@ -38,11 +39,11 @@ namespace ServiceModel
         // Returns success if int64 is found and could be parsed successfully.
         // Returns NameNotFound error is key is not found.
         // Returns InvalidArgument error if value could not be parsed.
-        Common::ErrorCode GetInt64(std::wstring const & key, /* [out] */ int64 & value) const;
+        Common::ErrorCode GetInt64(std::wstring const & key, /* [out] */ std::int64_t & value) const;
 
         // Returns true is value was found AND could be parsed.
         // Parsed value is stored in 'value'
-        bool TryGetInt64(std::wstring const & key, /* [out] */ int64 & value) const;
+        bool TryGetInt64(std::wstring const & key, /* [out] */ std::int64_t & value) const;
 
         // Returns success if bool is found and could be parsed successfully.
         // Returns NameNotFound error is key is not found.

@@ -215,7 +215,7 @@ Common::ErrorCode QueryRequestContext::SetPagingStatus()
 Common::ErrorCode QueryRequestContext::SetMaxResults()
 {
     // If the maxResults value exists, then set it.
-    int64 maxResults;
+    std::int64_t maxResults;
 
     auto error = queryArgs_.GetInt64(Query::QueryResourceProperties::QueryMetadata::MaxResults, maxResults);
     if (error.IsSuccess() && maxResults > 0)
@@ -634,7 +634,7 @@ void QueryRequestContext::AddQueryListResults(ServiceModel::ListPager<TAggregate
 {
     HMEvents::Trace->List_QueryCompleted(
         *this,
-        static_cast<uint64>(pager.Entries.size()),
+        static_cast<std::uint64_t>(pager.Entries.size()),
         continuationToken_);
 
     this->SetQueryResult(QueryResult(move(pager)));
@@ -651,7 +651,7 @@ void QueryRequestContext::WriteTo(/* [in] */ Common::TextWriter & w, Common::For
         this->ContextId);
 }
 
-void QueryRequestContext::WriteToEtw(uint16 contextSequenceId) const
+void QueryRequestContext::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     HMCommonEvents::Trace->QueryRequestContextTrace(
         contextSequenceId,

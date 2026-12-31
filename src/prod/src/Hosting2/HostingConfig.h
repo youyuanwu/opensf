@@ -43,7 +43,7 @@ namespace Hosting2
         //Keep retrying on the Internal failure
         INTERNAL_CONFIG_ENTRY(bool, L"Hosting", RetryOnInternalError, true, Common::ConfigEntryUpgradePolicy::Dynamic);
         //Max Retry on Internal Errors
-        INTERNAL_CONFIG_ENTRY(uint, L"Hosting", MaxRetryOnInternalError, 15, Common::ConfigEntryUpgradePolicy::Dynamic);
+        INTERNAL_CONFIG_ENTRY(unsigned int, L"Hosting", MaxRetryOnInternalError, 15, Common::ConfigEntryUpgradePolicy::Dynamic);
 
         // ---------------activation settings
 
@@ -140,11 +140,11 @@ namespace Hosting2
         //The timeout to reset the continuous exit failure count for code package
         INTERNAL_CONFIG_ENTRY(Common::TimeSpan, L"Hosting", CodePackageContinuousExitFailureResetInterval, Common::TimeSpan::FromSeconds(300), Common::ConfigEntryUpgradePolicy::Dynamic);
         //The CodePackage failure count after which warning is reported
-        INTERNAL_CONFIG_ENTRY(uint, L"Hosting", CodePackageHealthWarningThreshold, 1, Common::ConfigEntryUpgradePolicy::Dynamic);
+        INTERNAL_CONFIG_ENTRY(unsigned int, L"Hosting", CodePackageHealthWarningThreshold, 1, Common::ConfigEntryUpgradePolicy::Dynamic);
         //The CodePackage failure count after which error is reported
-        INTERNAL_CONFIG_ENTRY(uint, L"Hosting", CodePackageHealthErrorThreshold, 3, Common::ConfigEntryUpgradePolicy::Dynamic);
+        INTERNAL_CONFIG_ENTRY(unsigned int, L"Hosting", CodePackageHealthErrorThreshold, 3, Common::ConfigEntryUpgradePolicy::Dynamic);
         //The maximum number of parallel threads allowed to process Hosting queries
-        INTERNAL_CONFIG_ENTRY(uint, L"Hosting", MaxQueryOperationThreads, 15, Common::ConfigEntryUpgradePolicy::Static);
+        INTERNAL_CONFIG_ENTRY(unsigned int, L"Hosting", MaxQueryOperationThreads, 15, Common::ConfigEntryUpgradePolicy::Static);
         //The timeout for FileStoreService ServicePackage activation.
         INTERNAL_CONFIG_ENTRY(Common::TimeSpan, L"Hosting", FSSActivationTimeout, Common::TimeSpan::FromSeconds(600), Common::ConfigEntryUpgradePolicy::Dynamic);
 
@@ -194,7 +194,7 @@ namespace Hosting2
         INTERNAL_CONFIG_ENTRY(Common::TimeSpan, L"Hosting", CacheCleanupBackoffInternval, Common::TimeSpan::FromSeconds(10), Common::ConfigEntryUpgradePolicy::Dynamic);
 
         // Maximum number of continous failures before giving up on CacheCleanup
-        INTERNAL_CONFIG_ENTRY(uint, L"Hosting", CacheCleanupMaxContinuousFailures, 3, Common::ConfigEntryUpgradePolicy::Dynamic);
+        INTERNAL_CONFIG_ENTRY(unsigned int, L"Hosting", CacheCleanupMaxContinuousFailures, 3, Common::ConfigEntryUpgradePolicy::Dynamic);
 
         // log collector settings
         DEPRECATED_CONFIG_ENTRY(Common::TimeSpan, L"Hosting", AzureLogCollectorConfigurationTimeout, Common::TimeSpan::FromSeconds(30), Common::ConfigEntryUpgradePolicy::Dynamic);

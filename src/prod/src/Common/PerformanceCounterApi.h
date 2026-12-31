@@ -11,8 +11,8 @@ namespace ManagedPerformanceCounter
 {
     typedef struct _FABRIC_COUNTER_INITIALIZER
     {
-        uint CounterId;
-        uint BaseCounterId;
+        unsigned int CounterId;
+        unsigned int BaseCounterId;
         Common::Win32ULong CounterType;
         wchar_t const * CounterName;
         wchar_t const * CounterDescription;

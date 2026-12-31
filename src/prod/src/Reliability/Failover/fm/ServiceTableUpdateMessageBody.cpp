@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/TraceEventWriter.h"
+#include <cstdint>
 
 import opensf.failover.events;
 import opensf.failover.fm.lookup;
@@ -12,7 +13,7 @@ using namespace std;
 using namespace Common;
 using namespace Reliability;
 
-void ServiceTableUpdateMessageBody::WriteToEtw(uint16 contextSequenceId) const
+void ServiceTableUpdateMessageBody::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     ReliabilityEventSource::Events->ServiceTableUpdateMessageBody(
         contextSequenceId,

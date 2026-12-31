@@ -105,12 +105,12 @@ void MovePlan::OnFailoverUnitAdded(FailoverUnit const& failoverUnit)
 {
     if (inBuildThrottledServiceNames_.find(failoverUnit.FuDescription.ServiceName) != inBuildThrottledServiceNames_.end())
     {
-        inBuildReplicaCount_ += static_cast<int64>(failoverUnit.FuDescription.InBuildReplicaCount);
+        inBuildReplicaCount_ += static_cast<std::int64_t>(failoverUnit.FuDescription.InBuildReplicaCount);
     }
 
     if (swapPrimaryThrottledServiceNames_.find(failoverUnit.FuDescription.ServiceName) != swapPrimaryThrottledServiceNames_.end())
     {
-        swapPrimaryReplicaCount_ += static_cast<int64>(failoverUnit.FuDescription.SwapPrimaryReplicaCount);
+        swapPrimaryReplicaCount_ += static_cast<std::int64_t>(failoverUnit.FuDescription.SwapPrimaryReplicaCount);
     }
 
     if (!pendingMovements_.empty())
@@ -130,15 +130,15 @@ void MovePlan::OnFailoverUnitChanged(FailoverUnit const& oldFU, FailoverUnitDesc
 
     if (inBuildThrottledServiceNames_.find(oldFU.FuDescription.ServiceName) != inBuildThrottledServiceNames_.end())
     {
-        inBuildReplicaCount_ += static_cast<int64>(newFU.InBuildReplicaCount);
-        inBuildReplicaCount_ -= static_cast<int64>(oldFU.FuDescription.InBuildReplicaCount);
+        inBuildReplicaCount_ += static_cast<std::int64_t>(newFU.InBuildReplicaCount);
+        inBuildReplicaCount_ -= static_cast<std::int64_t>(oldFU.FuDescription.InBuildReplicaCount);
         ASSERT_IF(inBuildReplicaCount_ < 0, "inBuildReplicaCount_ error");
     }
     
     if (swapPrimaryThrottledServiceNames_.find(oldFU.FuDescription.ServiceName) != swapPrimaryThrottledServiceNames_.end())
     {
-        swapPrimaryReplicaCount_ += static_cast<int64>(newFU.SwapPrimaryReplicaCount);
-        swapPrimaryReplicaCount_ -= static_cast<int64>(oldFU.FuDescription.SwapPrimaryReplicaCount);
+        swapPrimaryReplicaCount_ += static_cast<std::int64_t>(newFU.SwapPrimaryReplicaCount);
+        swapPrimaryReplicaCount_ -= static_cast<std::int64_t>(oldFU.FuDescription.SwapPrimaryReplicaCount);
         ASSERT_IF(swapPrimaryReplicaCount_ < 0, "swapPrimaryReplicaCount_ error");
     }
 
@@ -157,13 +157,13 @@ void MovePlan::OnFailoverUnitDeleted(FailoverUnit const& failoverUnit)
 {
     if (inBuildThrottledServiceNames_.find(failoverUnit.FuDescription.ServiceName) != inBuildThrottledServiceNames_.end())
     {
-        inBuildReplicaCount_ -= static_cast<int64>(failoverUnit.FuDescription.InBuildReplicaCount);
+        inBuildReplicaCount_ -= static_cast<std::int64_t>(failoverUnit.FuDescription.InBuildReplicaCount);
         ASSERT_IF(inBuildReplicaCount_ < 0, "inBuildReplicaCount_ error");
     }
     
     if (swapPrimaryThrottledServiceNames_.find(failoverUnit.FuDescription.ServiceName) != swapPrimaryThrottledServiceNames_.end())
     {
-        swapPrimaryReplicaCount_ -= static_cast<int64>(failoverUnit.FuDescription.SwapPrimaryReplicaCount);
+        swapPrimaryReplicaCount_ -= static_cast<std::int64_t>(failoverUnit.FuDescription.SwapPrimaryReplicaCount);
         ASSERT_IF(swapPrimaryReplicaCount_ < 0, "swapPrimaryReplicaCount_ error");
     }
 
@@ -227,15 +227,15 @@ FailoverUnitMovementTable MovePlan::GetMovements(StopwatchTime timestamp)
 
     PLBConfig const& config = PLBConfig::GetConfig();
 
-    int64 inBuildRemaining = -1;
-    int64 inBuildMax = static_cast<int64>(config.InBuildThrottlingGlobalMaxValue);
+    std::int64_t inBuildRemaining = -1;
+    std::int64_t inBuildMax = static_cast<std::int64_t>(config.InBuildThrottlingGlobalMaxValue);
     if (!inBuildThrottledServiceNames_.empty() && config.InBuildThrottlingEnabled && inBuildMax > 0)
     {
         inBuildRemaining = inBuildMax <= inBuildReplicaCount_ ? 0 : inBuildMax - inBuildReplicaCount_;
     }
 
-    int64 swapPrimaryRemaining = -1;
-    int64 swapPrimaryMax = static_cast<int64>(config.SwapPrimaryThrottlingGlobalMaxValue);
+    std::int64_t swapPrimaryRemaining = -1;
+    std::int64_t swapPrimaryMax = static_cast<std::int64_t>(config.SwapPrimaryThrottlingGlobalMaxValue);
     if (!swapPrimaryThrottledServiceNames_.empty() && config.SwapPrimaryThrottlingEnabled && swapPrimaryMax > 0)
     {
         swapPrimaryRemaining = swapPrimaryMax <= swapPrimaryReplicaCount_ ? 0 : swapPrimaryMax - swapPrimaryReplicaCount_;

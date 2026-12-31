@@ -18,7 +18,7 @@ namespace Federation
     AsyncOperationSPtr IRouter::BeginRoute(
         Transport::MessageUPtr && message,
         NodeId nodeId,
-        uint64 instance,
+        std::uint64_t instance,
         bool useExactRouting,
         TimeSpan timeout,
         AsyncCallback const & callback,
@@ -30,7 +30,7 @@ namespace Federation
     AsyncOperationSPtr IRouter::BeginRoute(
         Transport::MessageUPtr && message,
         NodeId nodeId,
-        uint64 instance,
+        std::uint64_t instance,
         bool useExactRouting,
         TimeSpan retryTimeout,
         TimeSpan timeout,
@@ -43,7 +43,7 @@ namespace Federation
     AsyncOperationSPtr IRouter::BeginRoute(
         Transport::MessageUPtr && message,
         NodeId nodeId,
-        uint64 instance,
+        std::uint64_t instance,
         std::wstring const & toRing,
         bool useExactRouting,
         TimeSpan retryTimeout,
@@ -57,7 +57,7 @@ namespace Federation
     AsyncOperationSPtr IRouter::BeginRouteRequest(
         Transport::MessageUPtr && request,
         NodeId nodeId,
-        uint64 instance,
+        std::uint64_t instance,
         bool useExactRouting,
         TimeSpan timeout,
         AsyncCallback const & callback,
@@ -69,7 +69,7 @@ namespace Federation
     AsyncOperationSPtr IRouter::BeginRouteRequest(
         Transport::MessageUPtr && request,
         NodeId nodeId,
-        uint64 instance,
+        std::uint64_t instance,
         bool useExactRouting,
         TimeSpan retryTimeout,
         TimeSpan timeout,
@@ -81,7 +81,7 @@ namespace Federation
     AsyncOperationSPtr IRouter::BeginRouteRequest(
         Transport::MessageUPtr && request,
         NodeId nodeId,
-        uint64 instance,
+        std::uint64_t instance,
         std::wstring const & toRing,
         bool useExactRouting,
         TimeSpan retryTimeout,

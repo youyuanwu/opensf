@@ -5,7 +5,6 @@
 
 #pragma once
 
-#include "Common/IntegerTypes.h"
 
 namespace Hosting2
 {
@@ -40,10 +39,10 @@ namespace Hosting2
 
     private:
 
-        Common::ErrorCode ClaimNextAvailablePort(uint & claimedPort);
-        void UnclaimPort(uint const claimedPort);
+        Common::ErrorCode ClaimNextAvailablePort(unsigned int & claimedPort);
+        void UnclaimPort(unsigned int const claimedPort);
         
-        static std::wstring GetHttpEndpoint(uint port, bool isHttps = false);
+        static std::wstring GetHttpEndpoint(unsigned int port, bool isHttps = false);
 
     private:
         std::wstring const nodeId_;        
@@ -52,6 +51,6 @@ namespace Hosting2
         int currentOffset_;
         int maxPortsAvailable_;
         Common::ExclusiveLock portReservationLock_;
-        std::set<uint> reservedPorts_;
+        std::set<unsigned int> reservedPorts_;
     };
 }

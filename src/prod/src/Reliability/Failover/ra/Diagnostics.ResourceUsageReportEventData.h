@@ -4,6 +4,8 @@
 // ------------------------------------------------------------
 
 #pragma once
+
+#include <cstdint>
 #include "Diagnostics.IEventData.h"
 
 namespace Reliability
@@ -18,11 +20,11 @@ namespace Reliability
                 ResourceUsageReportEventData(Common::Guid const & ftId,
                     Federation::NodeInstance nodeInstance,
                     ReplicaRole::Enum replicaRole,
-                    int64 replicaId,
+                    std::int64_t replicaId,
                     double cpuUsage,
-                    int64 memoryUsage,
+                    std::int64_t memoryUsage,
                     double cpuUsageRaw,
-                    int64 memoryUsageRaw)
+                    std::int64_t memoryUsageRaw)
                     : ftId_(ftId),
                     nodeInstance_(nodeInstance.getId().ToString()),
                     replicaRole_(replicaRole),
@@ -44,20 +46,20 @@ namespace Reliability
                 __declspec (property(get = get_ReplicaRole)) ReplicaRole::Enum ReplicaRole;
                 ReplicaRole::Enum get_ReplicaRole() const { return replicaRole_; }
 
-                __declspec (property(get = get_ReplicaId)) int64 ReplicaId;
-                int64 get_ReplicaId() const { return replicaId_; }
+                __declspec (property(get = get_ReplicaId)) std::int64_t ReplicaId;
+                std::int64_t get_ReplicaId() const { return replicaId_; }
 
                 __declspec (property(get = get_CpuUsage)) double CpuUsage;
                 double get_CpuUsage() const { return cpuUsage_; }
 
-                __declspec (property(get = get_MemoryUsage)) int64 MemoryUsage;
-                int64 get_MemoryUsage() const { return memoryUsage_; }
+                __declspec (property(get = get_MemoryUsage)) std::int64_t MemoryUsage;
+                std::int64_t get_MemoryUsage() const { return memoryUsage_; }
 
                 __declspec (property(get = get_CpuUsageRaw)) double CpuUsageRaw;
                 double get_CpuUsageRaw() const { return cpuUsageRaw_; }
 
-                __declspec (property(get = get_MemoryUsageRaw)) int64 MemoryUsageRaw;
-                int64 get_MemoryUsageRaw() const { return memoryUsageRaw_; }
+                __declspec (property(get = get_MemoryUsageRaw)) std::int64_t MemoryUsageRaw;
+                std::int64_t get_MemoryUsageRaw() const { return memoryUsageRaw_; }
 
                 std::shared_ptr<IEventData> Clone() const override
                 {
@@ -68,11 +70,11 @@ namespace Reliability
                 Common::Guid const ftId_;
                 std::wstring nodeInstance_;
                 ReplicaRole::Enum replicaRole_;
-                int64 replicaId_;
+                std::int64_t replicaId_;
                 double cpuUsage_;
-                int64 memoryUsage_;
+                std::int64_t memoryUsage_;
                 double cpuUsageRaw_;
-                int64 memoryUsageRaw_;
+                std::int64_t memoryUsageRaw_;
 
             };
         }

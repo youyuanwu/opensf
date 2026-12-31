@@ -5,7 +5,6 @@
 
 #include "Common/AssertWF.h"
 #include "Common/EnumTraceMacros.h"
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.tracing;
@@ -34,7 +33,7 @@ namespace ServiceModel
                 w << L"Rolling_NotificationOnly";
                 return;
             default:
-                Common::Assert::CodingError("Unknown UpgradeType value {0}", static_cast<uint>(val));
+                Common::Assert::CodingError("Unknown UpgradeType value {0}", static_cast<unsigned int>(val));
             }
         }
 

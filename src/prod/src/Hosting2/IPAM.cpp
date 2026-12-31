@@ -43,7 +43,7 @@ IPAM::~IPAM()
 {
 }
 
-ErrorCode IPAM::Reserve(wstring const &reservationId, uint &ip)
+ErrorCode IPAM::Reserve(wstring const &reservationId, unsigned int &ip)
 {
     if (!this->initialized_)
     {
@@ -132,7 +132,7 @@ void IPAM::OnNewIpamData(FlatIPConfiguration &config)
 
         // Construct the list of IPs from the configuration
         // 
-        list<uint> newIps = this->GetIpsFromConfig(config);
+        list<unsigned int> newIps = this->GetIpsFromConfig(config);
 
         // Remember the number of currently known ghosts, to use to determinte if
         // the list has changed.
@@ -190,9 +190,9 @@ void IPAM::OnNewIpamData(FlatIPConfiguration &config)
     }
 }
 
-list<uint> IPAM::GetIpsFromConfig(FlatIPConfiguration &config)
+list<unsigned int> IPAM::GetIpsFromConfig(FlatIPConfiguration &config)
 {
-    list<uint> ips;
+    list<unsigned int> ips;
 
     for (auto & inter : config.Interfaces)
     {
@@ -211,7 +211,7 @@ list<uint> IPAM::GetIpsFromConfig(FlatIPConfiguration &config)
     return ips;
 }
 
-void IPAM::GetSubnetAndGatewayIpAddressFromConfig(FlatIPConfiguration &config, wstring &subnetCIDR, uint &gatewayIp)
+void IPAM::GetSubnetAndGatewayIpAddressFromConfig(FlatIPConfiguration &config, wstring &subnetCIDR, unsigned int &gatewayIp)
 {
     for (auto & inter : config.Interfaces)
     {
@@ -256,7 +256,7 @@ wstring IPAM::FormatSetAsWString(unordered_set<wstring> const &entries)
     return ss.str();
 }
 
-ErrorCode IPAM::GetSubnetAndGatewayIpAddress(wstring &subnetCIDR, uint &gatewayIpAddress)
+ErrorCode IPAM::GetSubnetAndGatewayIpAddress(wstring &subnetCIDR, unsigned int &gatewayIpAddress)
 {
     if (!this->initialized_)
     {

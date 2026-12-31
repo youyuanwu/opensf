@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.formatting;
@@ -50,7 +49,7 @@ HostedServiceParameters::HostedServiceParameters(
     bool ctrlCSpecified,
     wstring const & serviceNodeName,
     wstring const & parentServiceName,
-    uint port,
+    unsigned int port,
     wstring const & protocol,
     bool runasSpecified,
     wstring const & runasAccountName,
@@ -61,9 +60,9 @@ HostedServiceParameters::HostedServiceParameters(
     wstring const & sslCertStoreLocation,
     X509FindType::Enum sslCertificateFindType,
     std::wstring const & cpusetCpus,
-    uint cpuShares,
-    uint memoryInMB,
-    uint memorySwapInMB
+    unsigned int cpuShares,
+    unsigned int memoryInMB,
+    unsigned int memorySwapInMB
     )
     : serviceName_(serviceName),
     exeName_(exeName),

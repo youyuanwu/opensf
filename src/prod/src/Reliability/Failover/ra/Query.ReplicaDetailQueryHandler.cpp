@@ -42,7 +42,7 @@ void ReplicaDetailQueryHandler::ProcessQuery(
 {
     wstring serviceManifestName = L"";
     FailoverUnitId failoverUnitId;
-    int64 replicaId = 0;
+    std::int64_t replicaId = 0;
     auto parameterValidationError = ValidateAndGetParameters(queryArgs, serviceManifestName, failoverUnitId, replicaId);
     if (!parameterValidationError.IsSuccess())
     {
@@ -99,7 +99,7 @@ ErrorCode ReplicaDetailQueryHandler::ValidateAndGetParameters(
     QueryArgumentMap const & queryArgs,
     /* [out] */ wstring & serviceManifestName,
     /* [out] */ FailoverUnitId & failoverUnitId,
-    /* [out] */ int64 & replicaId)
+    /* [out] */ std::int64_t & replicaId)
 {
     queryArgs.TryGetValue(QueryResourceProperties::ServiceType::ServiceManifestName, serviceManifestName);
 

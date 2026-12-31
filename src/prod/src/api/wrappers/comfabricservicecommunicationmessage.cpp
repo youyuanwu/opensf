@@ -21,19 +21,37 @@ ComFabricServiceCommunicationMessage::ComFabricServiceCommunicationMessage()
 {
 }  
 
-ComFabricServiceCommunicationMessage::ComFabricServiceCommunicationMessage(MessageUPtr & transportMessage)
-: ComFabricServiceCommunicationMessage()
+HRESULT ComFabricServiceCommunicationMessage::Create(
+    MessageUPtr const & transportMessage, IFabricServiceCommunicationMessage ** result)
 {
+    if (!result) { return E_POINTER; }
+    *result = nullptr;
+    if (!transportMessage) { return E_POINTER; }
 
     TcpServiceMessageHeader header;
-    if (transportMessage->Headers.TryReadFirst(header))
+    bool const hasHeader = transportMessage->Headers.TryReadFirst(header);
+    if (hasHeader && !std::in_range<ULONG>(header.Headers.size()))
     {
-        SetHeaderBuffer(header.Headers);
-
+        return opensf::win32::FromWin32(opensf::win32::ArithmeticOverflow);
     }
     vector<const_buffer> buffers;
     transportMessage->GetBody(buffers);
-    SetBodyBuffer(buffers);
+    std::size_t size = 0;
+    for (auto const & buffer : buffers)
+    {
+        if (buffer.size() && !buffer.data()) { return E_POINTER; }
+        if (buffer.size() > UINT32_MAX - size)
+        {
+            return opensf::win32::FromWin32(opensf::win32::ArithmeticOverflow);
+        }
+        size += buffer.size();
+    }
+
+    auto wrapper = make_com<ComFabricServiceCommunicationMessage>();
+    if (hasHeader) { wrapper->SetHeaderBuffer(header.Headers); }
+    wrapper->SetBodyBuffer(buffers, size);
+    *result = wrapper.DetachNoRelease();
+    return S_OK;
 }
 ComFabricServiceCommunicationMessage::~ComFabricServiceCommunicationMessage()
 {
@@ -53,10 +71,13 @@ HRESULT ComFabricServiceCommunicationMessage::ToNativeTransportMessage(
     IFabricServiceCommunicationMessage *  msg,
     /*[out, retval]*/ MessageUPtr & message)
 {
+    if (!msg) { return E_POINTER; }
     void * state = nullptr;
 
     FABRIC_MESSAGE_BUFFER * body = msg->Get_Body();
     FABRIC_MESSAGE_BUFFER * headers = msg->Get_Headers();
+    if (body && body->BufferSize && !body->Buffer) { return E_POINTER; }
+    if (headers && headers->BufferSize && !headers->Buffer) { return E_POINTER; }
 
     vector<Common::const_buffer> buffers;
 
@@ -85,33 +106,26 @@ HRESULT ComFabricServiceCommunicationMessage::ToNativeTransportMessage(
 void ComFabricServiceCommunicationMessage::SetHeaderBuffer(/* [in] */ vector<::byte> const & vector)
 {
     headers_ = heap_.AddItem<FABRIC_MESSAGE_BUFFER>();
-    ULONG const initDataSize = static_cast<const ULONG>(vector.size());
-    auto initData = heap_.AddArray<std::uint8_t>(initDataSize);
-    for (size_t i = 0; i < initDataSize; i++)
-    {
-        initData[i] = vector[i];
-    }
-
+    auto initData = heap_.AddArray<std::uint8_t>(vector.size());
+    std::copy(vector.begin(), vector.end(), initData.GetRawArray());
     headers_->Buffer = initData.GetRawArray();
-    headers_->BufferSize = initDataSize;
+    headers_->BufferSize = static_cast<ULONG>(vector.size());
 }
 
-void ComFabricServiceCommunicationMessage::SetBodyBuffer(/* [in] */ vector<Common::const_buffer> const & body)
+void ComFabricServiceCommunicationMessage::SetBodyBuffer(vector<Common::const_buffer> const & body, std::size_t size)
 {
-    size_t size = 0;
-    for (auto const & buffer : body)
-    {
-        size += buffer.size();
-    }
     bodyBytes_.reserve(size);
     for (auto const & buffer : body)
     {
-        bodyBytes_.insert(bodyBytes_.end(), buffer.cbegin(), buffer.cend());
+        if (buffer.size() > 0)
+        {
+            bodyBytes_.insert(bodyBytes_.end(), buffer.cbegin(), buffer.cend());
+        }
     }
 
     body_ = heap_.AddItem<FABRIC_MESSAGE_BUFFER>();
 
     body_->Buffer = bodyBytes_.data();
-    body_->BufferSize = static_cast<ULONG>(bodyBytes_.size());
+    body_->BufferSize = static_cast<ULONG>(size);
 }
 

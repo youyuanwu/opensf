@@ -1,5 +1,6 @@
 module;
 
+#include <cstdint>
 #include "../../common/AsyncCallback.h"
 #include "Reliability/Failover/fm/CacheTypes.h"
 #include "Reliability/Failover/fm/ManagerTypes.h"
@@ -21,8 +22,8 @@ export module opensf.failover.fm.operations;
 // Parse the delayed completion and operation-context templates in their provider.
 template Common::AsyncOperation * Common::AsyncOperation::End<Common::AsyncOperation>(
     Common::AsyncOperationSPtr const &);
-template std::unique_ptr<Common::OperationContext<int64>> Common::AsyncOperation::PopOperationContext<int64>();
-template class Common::OperationContextCallback<int64>;
+template std::unique_ptr<Common::OperationContext<std::int64_t>> Common::AsyncOperation::PopOperationContext<std::int64_t>();
+template class Common::OperationContextCallback<std::int64_t>;
 namespace FM = Reliability::FailoverManagerComponent;
 template bool Common::JobQueue<FM::CommitJobItemUPtr, FM::FailoverManager>::Enqueue(FM::CommitJobItemUPtr &&);
 template void FM::Replica::GenerateAction<FM::DeleteReplicaAction>(

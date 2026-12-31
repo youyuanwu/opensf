@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Federation
 {
     namespace JoiningPhase
@@ -137,7 +139,7 @@ namespace Federation
         void UpdateNeighborhood(StateMachineActionCollection & actions);
 
         void SendNeighborhoodQuery();
-        void OnThrottleTimeout(int64 throttleSequence);
+        void OnThrottleTimeout(std::int64_t throttleSequence);
 
         void OnNeighborhoodQueryRequestCompleted(Common::AsyncOperationSPtr const& sendRequestOperation);
         bool IsSafeToCompleteJoinQuery();
@@ -178,7 +180,7 @@ namespace Federation
 
         int waitRoutingNodeCount_;
 
-        int64 throttleSequence_;
+        std::int64_t throttleSequence_;
         NodeInstance throttleFrom_;
         bool throttled_;
         bool resumed_;
@@ -257,7 +259,7 @@ namespace Federation
 
         PartnerNodeSPtr const & GetPartner() const { return partner_; }
 
-        int64 GetLockId() const { return lock_.Id; }
+        std::int64_t GetLockId() const { return lock_.Id; }
 
         NodeIdRange GetRange() const { return lock_.HoodRange; }
 

@@ -183,7 +183,7 @@ namespace PlacementAndLoadBalancingUnitTest
 
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(L"TestService"), 0, CreateReplicas(L"P/0, S/1"), 0));
         fm_->RefreshPLB(Stopwatch::Now());
-        map<NodeId, uint> loads;
+        map<NodeId, unsigned int> loads;
         loads.insert(make_pair(CreateNodeId(1), 50));
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, L"TestService", L"CPU", 100, loads));
         fm_->RefreshPLB(Stopwatch::Now());

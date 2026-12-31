@@ -803,7 +803,7 @@ namespace Store
         /* [in] */ std::wstring const & type,
         /* [in] */ std::wstring const & key,
         /* [out] */ std::vector<byte> & value,
-        /* [out] */ int64 & operationLsn)
+        /* [out] */ std::int64_t & operationLsn)
     {
         EnumerationSPtr enumSPtr;
         auto error = this->InternalCreateEnumerationByTypeAndKey(tx, type, key, enumSPtr);
@@ -945,7 +945,7 @@ namespace Store
         IStoreBase::TransactionSPtr const & txSPtr,
         std::wstring const & type,
         std::wstring const & key,
-        int64 checkSequenceNumber,
+        std::int64_t checkSequenceNumber,
         std::wstring const & newKey,
         /* [in][optional] */ void const * newValue,
         size_t valueSizeInBytes)
@@ -961,7 +961,7 @@ namespace Store
         IStoreBase::TransactionSPtr const & txSPtr,
         std::wstring const & type,
         std::wstring const & key,
-        int64 checkSequenceNumber,
+        std::int64_t checkSequenceNumber,
         std::wstring const & newKey,
         /* [in][optional] */ void const * newValue,
         size_t valueSizeInBytes)
@@ -1031,7 +1031,7 @@ namespace Store
         IStoreBase::TransactionSPtr const & txSPtr,
         std::wstring const & type,
         std::wstring const & key,
-        int64 checkSequenceNumber)
+        std::int64_t checkSequenceNumber)
     {
         auto error = this->CheckWriteAccess(txSPtr, type);
 
@@ -1044,7 +1044,7 @@ namespace Store
         IStoreBase::TransactionSPtr const & txSPtr,
         std::wstring const & type,
         std::wstring const & key,
-        int64 checkSequenceNumber)
+        std::int64_t checkSequenceNumber)
     {
         ReplicatedStore::TransactionBase & castedTx = CastTransaction<ReplicatedStore::TransactionBase>(txSPtr);
 
@@ -3494,7 +3494,7 @@ namespace Store
         wstring const & dir, 
         StoreBackupOption::Enum backupOption,
         /* [out] */ Guid & backupChainFullBackupGuid,
-        /* [out] */ ULONG & backupIndex)
+        /* [out] */ std::uint32_t & backupIndex)
     {
         AcquireReadLock lock(dropLocalStoreLock_);
 
@@ -4161,7 +4161,7 @@ namespace Store
 		return this->SetIncrementalBackupState(txSPtr, false, Guid::Empty(), 0);
 	}
 
-    ErrorCode ReplicatedStore::SetIncrementalBackupState(Guid const & backupChainGuid, ULONG const & prevBackupIndex)
+    ErrorCode ReplicatedStore::SetIncrementalBackupState(Guid const & backupChainGuid, std::uint32_t const & prevBackupIndex)
     {
         ASSERT_IFNOT(
             backupChainGuid != Guid::Empty(),
@@ -4173,7 +4173,7 @@ namespace Store
         return this->SetIncrementalBackupState(true, backupChainGuid, prevBackupIndex);
     }
     
-	ErrorCode ReplicatedStore::SetIncrementalBackupState(bool allow, Guid const & backupChainGuid, ULONG const & prevBackupIndex)
+	ErrorCode ReplicatedStore::SetIncrementalBackupState(bool allow, Guid const & backupChainGuid, std::uint32_t const & prevBackupIndex)
 	{
 		TransactionSPtr txSPtr;
 		auto error = this->CreateLocalStoreTransaction(txSPtr);
@@ -4187,10 +4187,10 @@ namespace Store
 		/* [in] */ TransactionSPtr & txSPtr,
 		bool allow, 
 		Guid const & backupChainGuid, 
-		ULONG const & prevBackupIndex)
+		std::uint32_t const & prevBackupIndex)
     {
         bool currAllowState;
-        ULONG currPrevBackupIndex;
+        std::uint32_t currPrevBackupIndex;
         Guid currBackupChainGuid;
         
 		auto error = GetIncrementalBackupState(txSPtr, currAllowState, currBackupChainGuid, currPrevBackupIndex);
@@ -4274,7 +4274,7 @@ namespace Store
         /* [in] */ TransactionSPtr & txSPtr,
         /* [out] */ bool & allowed,
         /* [out] */ Guid & backupChainFullBackupGuid,
-        /* [out] */ ULONG & prevBackupIndex)
+        /* [out] */ std::uint32_t & prevBackupIndex)
     {
         allowed = false;
         backupChainFullBackupGuid = Guid::Empty();
@@ -6177,7 +6177,7 @@ namespace Store
         wstring const & dir, 
         StoreBackupType::Enum const & backupType, 
         Guid const & backupChainGuid,
-        ULONG & backupIndex)
+        std::uint32_t & backupIndex)
     {
         ServicePartitionInformation partitionInfo;
         auto error = this->GetCurrentPartitionInfo(partitionInfo);
@@ -6284,7 +6284,7 @@ namespace Store
         // specified by the user, we assume presence of backup-chain. This means the user specified 
         // restore directory should contain a bunch of sub-directories with one of the directory 
         // containing full backup and rest of directories containing continuous incremental backups.
-        map<ULONG, wstring> backupChainOrderedDirList;
+        map<std::uint32_t, wstring> backupChainOrderedDirList;
         auto error = this->ValidateBackupChain(restoreDir, backupChainOrderedDirList);
         
         if (error.IsSuccess())
@@ -6297,7 +6297,7 @@ namespace Store
 
     ErrorCode ReplicatedStore::ValidateBackupChain(
         /* [in] */ wstring const & restoreDir,
-        /* [out] */ map<ULONG, wstring> & backupChainOrderedDirList)
+        /* [out] */ map<std::uint32_t, wstring> & backupChainOrderedDirList)
     {
         auto backupChainGuid = Guid::Empty();
         auto subdirs = Directory::GetSubDirectories(restoreDir, L"*", true, true);
@@ -6370,7 +6370,7 @@ namespace Store
         
         // Ensure backup-chain is valid. A valid backup chain contains
         // one full backup and zero or more continous incremental backups.
-        ULONG backupIdx = 0;        
+        std::uint32_t backupIdx = 0;
         for (auto & item : backupChainOrderedDirList)
         {
             if (item.first != backupIdx)
@@ -6631,7 +6631,7 @@ namespace Store
         return error;
     }
     
-    ErrorCode ReplicatedStore::GetCurrentStoreTime(/* [out] */ int64 & currentStoreTime)
+    ErrorCode ReplicatedStore::GetCurrentStoreTime(/* [out] */ std::int64_t & currentStoreTime)
     {
         auto error = this->CheckReadAccess(nullptr, L"");
 

@@ -5,10 +5,10 @@
 
 #pragma once
 
+#include <cstdint>
 #include <string>
 #include "Common/FabricSerialization.h"
 #include "Common/ISizeEstimator.h"
-#include "Common/IntegerTypes.h"
 #include "Common/Serializable.h"
 import opensf.common.json;
 #include "Common/SizeEstimatorHelper.h"
@@ -36,9 +36,9 @@ namespace Management
             StoreFileVersion();
 
             StoreFileVersion(
-                int64 const epochDataLossNumber, 
-                int64 const epochConfigurationNumber, 
-                uint64 const versionNumber);
+                std::int64_t const epochDataLossNumber,
+                std::int64_t const epochConfigurationNumber,
+                std::uint64_t const versionNumber);
 
             StoreFileVersion const & operator = (StoreFileVersion const & other);
             StoreFileVersion const & operator = (StoreFileVersion && other);
@@ -46,14 +46,14 @@ namespace Management
             bool operator == (StoreFileVersion const & other) const;
             bool operator != (StoreFileVersion const & other) const;
 
-            __declspec(property(get=get_VersionNumber)) uint64 VersionNumber;
-            uint64 get_VersionNumber() const { return versionNumber_; }
+            __declspec(property(get=get_VersionNumber)) std::uint64_t VersionNumber;
+            std::uint64_t get_VersionNumber() const { return versionNumber_; }
 
-            __declspec(property(get=get_EpochDataLossNumber)) int64 const EpochDataLossNumber;
-            int64 const get_EpochDataLossNumber() const { return epochDataLossNumber_; }
+            __declspec(property(get=get_EpochDataLossNumber)) std::int64_t const EpochDataLossNumber;
+            std::int64_t const get_EpochDataLossNumber() const { return epochDataLossNumber_; }
 
-            __declspec(property(get = get_EpochConfigurationNumber)) int64 const EpochConfigurationNumber;
-            int64 const get_EpochConfigurationNumber() const { return epochConfigurationNumber_; }
+            __declspec(property(get = get_EpochConfigurationNumber)) std::int64_t const EpochConfigurationNumber;
+            std::int64_t const get_EpochConfigurationNumber() const { return epochConfigurationNumber_; }
                         
             std::wstring ToString() const;
             virtual void WriteTo(
@@ -82,9 +82,9 @@ namespace Management
             END_DYNAMIC_SIZE_ESTIMATION()
 
         private:
-            int64 epochDataLossNumber_;
-            int64 epochConfigurationNumber_;
-            uint64 versionNumber_;
+            std::int64_t epochDataLossNumber_;
+            std::int64_t epochConfigurationNumber_;
+            std::uint64_t versionNumber_;
         };
     }
 }

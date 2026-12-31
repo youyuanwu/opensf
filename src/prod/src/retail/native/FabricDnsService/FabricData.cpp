@@ -46,7 +46,7 @@ bool FabricData::DeserializeServiceEndpoints(
         _tracer.Trace(DnsTraceLevel_Warning, "DeserializeServiceEndpoints endpoint count is zero");
     }
 
-    for (ULONG i = 0; i < pPartition->EndpointCount; i++)
+    for (std::uint32_t i = 0; i < pPartition->EndpointCount; i++)
     {
         FABRIC_RESOLVED_SERVICE_ENDPOINT& endpoint = pPartition->Endpoints[i];
 

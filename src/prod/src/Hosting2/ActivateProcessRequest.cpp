@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.formatting;
@@ -29,13 +28,13 @@ ActivateProcessRequest::ActivateProcessRequest()
 }
 
 ActivateProcessRequest::ActivateProcessRequest(
-    uint32 parentProcessId,
+    std::uint32_t parentProcessId,
     wstring const & nodeId,
     wstring const & applicationId,
     wstring const & appServiceId,
     ProcessDescription const & processDescription,
     wstring const & userId,
-    int64 ticks,
+    std::int64_t ticks,
     wstring const & fabricBinFolder,
     bool isContainerHost,
     ContainerDescription const & containerDescription)

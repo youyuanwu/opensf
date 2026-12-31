@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.formatting;
@@ -23,7 +22,7 @@ void ReplicaMessageBody::WriteTo(Common::TextWriter& w, Common::FormatOptions co
     service_.WriteTo(w, options);
 }
 
-void ReplicaMessageBody::WriteToEtw(uint16 contextSequenceId) const
+void ReplicaMessageBody::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     ReliabilityEventSource::Events->ReplicaMessageBody(contextSequenceId, fudesc_, service_.UpdateVersion, replica_, service_.Name, service_.Type.ServiceTypeName, service_.TargetReplicaSetSize, service_.MinReplicaSetSize, service_.Instance);
 }

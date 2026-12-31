@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include <limits>
 #include <map>
 #include <set>
@@ -20,7 +21,6 @@ import opensf.fabrictypes;
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/GlobalFwd.h"
-#include "Common/IntegerTypes.h"
 #include "Common/RwLock.h"
 #include "Common/StringCollection.h"
 #include "Common/StringLiteral.h"
@@ -189,11 +189,11 @@ namespace Common
         // Close delay for authentication/authorization error feedback to be delivered to remote side.
         DEPRECATED_CONFIG_ENTRY(Common::TimeSpan, L"Security", AuthErrorCloseDelay, TimeSpan::FromSeconds(3), ConfigEntryUpgradePolicy::Dynamic);
         // Use a small max message size before security negotiation is completed
-        INTERNAL_CONFIG_ENTRY(uint, L"Transport", MaxMessageSizeBeforeSessionIsSecured, 128 * 1024, Common::ConfigEntryUpgradePolicy::Static, Common::InRange<uint>(1024, 1024 * 1024));
+        INTERNAL_CONFIG_ENTRY(unsigned int, L"Transport", MaxMessageSizeBeforeSessionIsSecured, 128 * 1024, Common::ConfigEntryUpgradePolicy::Static, Common::InRange<unsigned int>(1024, 1024 * 1024));
         // Max data chunk size for SSPI EncryptMessage/MakeSignature for security provider Negotiate
         // In general, larger value means less overhead, but a value too large runs the risk of DOS,
         // as chunk size is not protected on wire.
-        INTERNAL_CONFIG_ENTRY(uint, L"Transport", WindowsSecurityMaxEncryptSize, 16 * 1024 * 1024, Common::ConfigEntryUpgradePolicy::Static, Common::InRange<uint>(1024, 128 * 1024 * 1024));
+        INTERNAL_CONFIG_ENTRY(unsigned int, L"Transport", WindowsSecurityMaxEncryptSize, 16 * 1024 * 1024, Common::ConfigEntryUpgradePolicy::Static, Common::InRange<unsigned int>(1024, 128 * 1024 * 1024));
         //specify threshold for what's considered as slow API call
         INTERNAL_CONFIG_ENTRY(Common::TimeSpan, L"Security", SlowApiThreshold, Common::TimeSpan::FromSeconds(10), Common::ConfigEntryUpgradePolicy::Dynamic);
         INTERNAL_CONFIG_ENTRY(Common::TimeSpan, L"Security", SlowApiHealthReportTtl, Common::TimeSpan::FromMinutes(60), Common::ConfigEntryUpgradePolicy::Dynamic);
@@ -323,14 +323,14 @@ namespace Common
         // http://msdn.microsoft.com/en-us/library/windows/desktop/aa376078(v=vs.85).aspx
 #ifdef PLATFORM_UNIX
         // Disable CRL checking on Linux until CRL installation and update issues are figured out
-        PUBLIC_CONFIG_ENTRY(uint, L"Security", CrlCheckingFlag, 0, ConfigEntryUpgradePolicy::Dynamic);
+        PUBLIC_CONFIG_ENTRY(unsigned int, L"Security", CrlCheckingFlag, 0, ConfigEntryUpgradePolicy::Dynamic);
 #else
-        PUBLIC_CONFIG_ENTRY(uint, L"Security", CrlCheckingFlag, 0x40000000, ConfigEntryUpgradePolicy::Dynamic);
+        PUBLIC_CONFIG_ENTRY(unsigned int, L"Security", CrlCheckingFlag, 0x40000000, ConfigEntryUpgradePolicy::Dynamic);
 #endif
         // Timeout for retrieving CRL, accumulative when there are multiple CRLs to retrieve for a given chain. For details, refer to 
         // CERT_CHAIN_REVOCATION_ACCUMULATIVE_TIMEOUT in http://msdn.microsoft.com/en-us/library/windows/desktop/aa376078(v=vs.85).aspx
         // Default is zero, which means system default timeout value will be used.
-        INTERNAL_CONFIG_ENTRY(Common::TimeSpan, L"Security", CrlRetrivalTimeout, Common::TimeSpan::Zero, ConfigEntryUpgradePolicy::Dynamic, Common::InRange<Common::TimeSpan>(Common::TimeSpan::Zero, Common::TimeSpan::FromMilliseconds(std::numeric_limits<uint32>().max())));
+        INTERNAL_CONFIG_ENTRY(Common::TimeSpan, L"Security", CrlRetrivalTimeout, Common::TimeSpan::Zero, ConfigEntryUpgradePolicy::Dynamic, Common::InRange<Common::TimeSpan>(Common::TimeSpan::Zero, Common::TimeSpan::FromMilliseconds(std::numeric_limits<std::uint32_t>().max())));
 
         // Whether to ignore CRL offline error when server side verifies incoming client certifiates
         PUBLIC_CONFIG_ENTRY(bool, L"Security", IgnoreCrlOfflineError, false, ConfigEntryUpgradePolicy::Dynamic);
@@ -340,7 +340,7 @@ namespace Common
 
         // How long CRL checking is disabled for a given certificate after encountering offline error, if CRL offline error can be ignored. 
         PUBLIC_CONFIG_ENTRY(Common::TimeSpan, L"Security", CrlDisablePeriod, Common::TimeSpan::FromMinutes(15), ConfigEntryUpgradePolicy::Dynamic);
-        INTERNAL_CONFIG_ENTRY(uint, L"Security", CrlOfflineErrCacheCapacity, 10000, Common::ConfigEntryUpgradePolicy::Dynamic, Common::UIntNoLessThan(32));
+        INTERNAL_CONFIG_ENTRY(unsigned int, L"Security", CrlOfflineErrCacheCapacity, 10000, Common::ConfigEntryUpgradePolicy::Dynamic, Common::UIntNoLessThan(32));
         PUBLIC_CONFIG_ENTRY(Common::TimeSpan, L"Security", CrlOfflineHealthReportTtl, Common::TimeSpan::FromMinutes(1440), Common::ConfigEntryUpgradePolicy::Dynamic, Common::TimeSpanNoLessThan(Common::TimeSpan::FromMinutes(30)));
         // For a given certificate thumbprint, a new error is only reported if it is newer than the existing one by this threshold value 
         INTERNAL_CONFIG_ENTRY(Common::TimeSpan, L"Security", CrlOfflineReportThreshold, Common::TimeSpan::FromMinutes(5), Common::ConfigEntryUpgradePolicy::Dynamic);

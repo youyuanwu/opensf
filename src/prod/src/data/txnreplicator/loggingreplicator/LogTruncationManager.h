@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Data
 {
     namespace LoggingReplicator
@@ -101,7 +103,7 @@ namespace Data
             // 0 MinLogSizeInMB indicates that CheckpointThresholdInMB / DefaultMinLogDivider needs to be used.
             //
             std::uint64_t GetThrottleThresholdInBytes(
-                /* [in] */ int64 throttleThresholdFactor,
+                /* [in] */ std::int64_t throttleThresholdFactor,
                 /* [in] */ std::uint64_t checkpointThresholdInBytes,
                 /* [in] */ std::uint64_t minLogSizeInBytes);
 

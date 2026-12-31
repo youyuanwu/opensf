@@ -5,7 +5,6 @@
 
 #include "Common/AssertWF.h"
 #include "Common/EnvironmentMap.h"
-#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "ServiceModel/PublicApiHelper.h"
 
@@ -59,8 +58,8 @@ ProcessDescription::ProcessDescription(
     bool allowChildProcessDetach, 
     bool notAttachedToJob,
     std::wstring const & redirectedConsoleFileNamePrefix,
-    int32 consoleRedirectionFileRetentionCount,
-    int32 consoleRedirectionFileMaxSizeInKb,
+    std::int32_t consoleRedirectionFileRetentionCount,
+    std::int32_t consoleRedirectionFileMaxSizeInKb,
     ProcessDebugParameters const & debugParameters,
     ResourceGovernancePolicyDescription const & resourceGovernancePolicy,
     ServicePackageResourceGovernanceDescription const & spResourceGovernance,

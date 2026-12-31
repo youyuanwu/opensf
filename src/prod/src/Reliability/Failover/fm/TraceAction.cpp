@@ -34,7 +34,7 @@ void TraceMovementAction::WriteTo(TextWriter & w, FormatOptions const&) const
     w.Write("{0}:{1}", decisionId_, movement_.Actions);
 }
 
-void TraceMovementAction::WriteToEtw(uint16 contextSequenceId) const
+void TraceMovementAction::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     FailoverManager::FMEventSource->StateMachineAction(contextSequenceId, wformatString("{0}:{1}", decisionId_, movement_.Actions));
 }
@@ -58,7 +58,7 @@ void TraceDataLossAction::WriteTo(TextWriter & w, FormatOptions const&) const
     w.Write("DataLoss:{0}", dataLossEpoch_.DataLossVersion);
 }
 
-void TraceDataLossAction::WriteToEtw(uint16 contextSequenceId) const
+void TraceDataLossAction::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     FailoverManager::FMEventSource->StateMachineAction(contextSequenceId, L"DataLoss");
 }
@@ -80,7 +80,7 @@ void TraceAutoScaleAction::WriteTo(TextWriter & w, FormatOptions const&) const
     w.Write("AutoScale:{0}", targetReplicaSetSize_);
 }
 
-void TraceAutoScaleAction::WriteToEtw(uint16 contextSequenceId) const
+void TraceAutoScaleAction::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     FailoverManager::FMEventSource->StateMachineAction(contextSequenceId, wformatString("AutoScale: {0}", targetReplicaSetSize_));
 }

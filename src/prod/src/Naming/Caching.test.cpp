@@ -153,8 +153,8 @@ namespace Naming
             wstring const & serviceName,
             FauxFM & fm)
         {
-            int64 oldVersion = 1;
-            int64 newVersion = fm.GetFMVersion();
+            std::int64_t oldVersion = 1;
+            std::int64_t newVersion = fm.GetFMVersion();
             vector<ConsistencyUnitId> ids;
             ids.push_back(id);
             ServiceResolverProcessWouldBeBroadcastMessage(ids, serviceName, fm, oldVersion, newVersion);
@@ -164,8 +164,8 @@ namespace Naming
             ConsistencyUnitId id, 
             wstring const & serviceName,
             FauxFM & fm,
-            int64 oldVersion,
-            int64 newVersion)
+            std::int64_t oldVersion,
+            std::int64_t newVersion)
         {
             vector<ConsistencyUnitId> ids;
             ids.push_back(id);
@@ -179,8 +179,8 @@ namespace Naming
             wstring const & primary = L"Location",
             vector<wstring> const & locations = vector<wstring>())
         {
-            int64 oldVersion = 1;
-            int64 newVersion = fm.GetFMVersion();
+            std::int64_t oldVersion = 1;
+            std::int64_t newVersion = fm.GetFMVersion();
             ServiceResolverProcessWouldBeBroadcastMessage(ids, serviceName, fm, oldVersion, newVersion, primary, locations);
         }
 
@@ -188,8 +188,8 @@ namespace Naming
             vector<ConsistencyUnitId> ids,
             wstring const & serviceName, 
             FauxFM & fm,
-            int64 oldVersion,
-            int64 newVersion,
+            std::int64_t oldVersion,
+            std::int64_t newVersion,
             wstring const & primary = L"Location",
             vector<wstring> const & locations = vector<wstring>())
         {
@@ -444,7 +444,7 @@ namespace Naming
         static void CheckResolvedServicePartition(
             ResolvedServicePartitionSPtr const & location,
             /* [in] */ FauxFM & fm,
-            int64 storeVersion,
+            std::int64_t storeVersion,
             ConsistencyUnitId const & cuid);
 
         void CheckResolvedServicePartition(
@@ -1261,8 +1261,8 @@ namespace Naming
         ResolvedServicePartitionSPtr location = SyncResolveService(client, name, partitionKey, nullptr);
         ConsistencyUnitId partitionCuid = location->Locations.ConsistencyUnitId;
         
-        int64 firstFmVersion = location->FMVersion;
-        int64 firstStoreVersion = location->StoreVersion;
+        std::int64_t firstFmVersion = location->FMVersion;
+        std::int64_t firstStoreVersion = location->StoreVersion;
         Trace.WriteInfo(Constants::TestSource, "Location[1]: storeVer={0}, fmVersion={1}", firstStoreVersion, firstFmVersion);
         CheckResolvedServicePartition(location, fm, store, partitionCuid);
         
@@ -1271,7 +1271,7 @@ namespace Naming
 
         // refresh and verify update (PSD will be cached at gateway)
         location = SyncResolveService(client, name, partitionKey, location);
-        int64 secondStoreVersion = location->StoreVersion;
+        std::int64_t secondStoreVersion = location->StoreVersion;
         Trace.WriteInfo(Constants::TestSource, "Location[2]: storeVer={0}, fmVersion={1}", secondStoreVersion, location->FMVersion);
         CheckResolvedServicePartition(location, fm, firstStoreVersion, partitionCuid);
 
@@ -1290,7 +1290,7 @@ namespace Naming
         // get FM version
         ResolvedServicePartitionSPtr location2 = SyncResolveService(client2, name, partitionKey, nullptr);
 
-        int64 thirdStoreVersion = location2->StoreVersion;
+        std::int64_t thirdStoreVersion = location2->StoreVersion;
         Trace.WriteInfo(Constants::TestSource, "Location[3]: storeVer={0}, fmVersion={1}", thirdStoreVersion, location2->FMVersion);
         CheckResolvedServicePartition(location, fm, secondStoreVersion, partitionCuid);
 
@@ -1302,7 +1302,7 @@ namespace Naming
         // cached PSD store version is higher than received one, but service resolver is up to date, so refresh triggers going to the store
         location = SyncResolveService(client, name, partitionKey, location);
         
-        int64 fourthStoreVersion = location->StoreVersion;
+        std::int64_t fourthStoreVersion = location->StoreVersion;
         Trace.WriteInfo(Constants::TestSource, "Location[4]: storeVer={0}, fmVersion={1}", fourthStoreVersion, location->FMVersion);
         CheckResolvedServicePartition(location, fm, thirdStoreVersion, partitionCuid);
 
@@ -1443,8 +1443,8 @@ namespace Naming
         ResolvedServicePartitionSPtr location = SyncResolveService(client, name, partitionKey, nullptr);
         ConsistencyUnitId partitionCuid = location->Locations.ConsistencyUnitId;
         CheckResolvedServicePartition(location, fm, store, partitionCuid);
-        int64 firstFmVersion = location->FMVersion;
-        int64 firstStoreVersion = location->StoreVersion;
+        std::int64_t firstFmVersion = location->FMVersion;
+        std::int64_t firstStoreVersion = location->StoreVersion;
         
         // update FM and broadcast
         fm.IncrementCuidFMVersion(partitionCuid);
@@ -1456,9 +1456,9 @@ namespace Naming
         // resolve with trigger and ensure new refreshed store version
         location = SyncResolveService(client, name, partitionKey, location);
         CheckResolvedServicePartition(location, fm, firstStoreVersion, partitionCuid);
-        int64 secondFmVersion = location->FMVersion;
+        std::int64_t secondFmVersion = location->FMVersion;
         expect(firstFmVersion != secondFmVersion) << fatal;
-        int64 resolvedStoreVersion = location->StoreVersion;
+        std::int64_t resolvedStoreVersion = location->StoreVersion;
         expect(firstStoreVersion == resolvedStoreVersion) << fatal;
         
         root_->Close();
@@ -1615,7 +1615,7 @@ namespace Naming
         // resolve a partition location
         ResolvedServicePartitionSPtr location = SyncResolveService(client, name, PartitionKey(0), nullptr);
         ConsistencyUnitId partitionCuid = location->Locations.ConsistencyUnitId;
-        int64 firstFmVersion = location->FMVersion;
+        std::int64_t firstFmVersion = location->FMVersion;
         CheckResolvedServicePartition(location, fm, store, partitionCuid);
         
         // update FM
@@ -1624,7 +1624,7 @@ namespace Naming
         // refreshing location
         location = SyncResolveService(client, name, PartitionKey(0), location);
         CheckResolvedServicePartition(location, fm, store, partitionCuid);
-        int64 secondFmVersion = location->FMVersion;
+        std::int64_t secondFmVersion = location->FMVersion;
         expect(firstFmVersion != secondFmVersion) << fatal;
         
         // resolve again with no refresh
@@ -1843,7 +1843,7 @@ namespace Naming
         requests.push_back(pair<PartitionKey, ResolvedServicePartitionSPtr>(pk3, nullptr));
         requests.push_back(pair<PartitionKey, ResolvedServicePartitionSPtr>(pk3, location));
 
-        atomic_uint64 ops(static_cast<uint64>(requests.size()));
+        atomic_uint64 ops(static_cast<std::uint64_t>(requests.size()));
         ManualResetEvent waitAll;
 
         // The first resolve has no previous, becomes primary and goes to the gateway to resolve;
@@ -1942,7 +1942,7 @@ namespace Naming
 
         expect(wait.WaitOne(TimeSpan::FromSeconds(30))) << fatal;
         expect(ErrorCodeValue::Success == error.ReadValue()) << fatal;
-        int64 firstFMVersion = location->FMVersion;
+        std::int64_t firstFMVersion = location->FMVersion;
         expect(fm.GetFMVersion() == location->FMVersion) << fatal;
 
         fm.IncrementFMVersion();
@@ -2096,8 +2096,8 @@ namespace Naming
 		ConsistencyUnitId partitionCuid = location->Locations.ConsistencyUnitId;
 		CheckResolvedServicePartition(location, fm, store, partitionCuid);
 
-		int64 firstFmVersion = location->FMVersion;
-		int64 firstStoreVersion = location->StoreVersion;
+		std::int64_t firstFmVersion = location->FMVersion;
+		std::int64_t firstStoreVersion = location->StoreVersion;
 
 		// refresh and verify same results
 		location = SyncResolveService(client, name, partitionKey, location);
@@ -2111,7 +2111,7 @@ namespace Naming
 
 		CheckResolvedServicePartition(location2, fm, store, partitionCuid);
 		expect(firstStoreVersion == store.GetStoreVersion()) << fatal;
-		int64 secondFmVersion = location2->FMVersion;
+		std::int64_t secondFmVersion = location2->FMVersion;
 		expect(firstFmVersion != secondFmVersion) << fatal;
 		CompareResolvedServicePartitions(location2, location, 1);
 
@@ -2127,7 +2127,7 @@ namespace Naming
 		CompareResolvedServicePartitions(location2, location3, -1);
 
 		expect(partitionCuid == location3->Locations.ConsistencyUnitId) << fatal;
-		int64 thirdFmVersion = location3->FMVersion;
+		std::int64_t thirdFmVersion = location3->FMVersion;
 		expect(secondFmVersion != thirdFmVersion) << fatal;
 		expect(fm.GetCuidFMVersion(partitionCuid) != thirdFmVersion) << fatal;
 		expect(firstStoreVersion == location->StoreVersion) << fatal;
@@ -2170,8 +2170,8 @@ namespace Naming
 		ResolvedServicePartitionSPtr location = SyncResolveService(client, name, partitionKey, nullptr);
 		ConsistencyUnitId partitionCuid = location->Locations.ConsistencyUnitId;
 		CheckResolvedServicePartition(location, fm, store, partitionCuid);
-		int64 firstFmVersion = location->FMVersion;
-		int64 firstStoreVersion = location->StoreVersion;
+		std::int64_t firstFmVersion = location->FMVersion;
+		std::int64_t firstStoreVersion = location->StoreVersion;
 
 		// increase store and fm versions
 		store.IncrementStoreVersion();
@@ -2194,9 +2194,9 @@ namespace Naming
 		CheckResolvedServicePartition(location, fm, store, partitionCuid2);
 
 		expect(partitionCuid != partitionCuid2) << fatal;
-		int64 secondFmVersion = location->FMVersion;
+		std::int64_t secondFmVersion = location->FMVersion;
 		expect(firstFmVersion != secondFmVersion) << fatal;
-		int64 secondStoreVersion = location->StoreVersion;
+		std::int64_t secondStoreVersion = location->StoreVersion;
 		expect(firstStoreVersion != secondStoreVersion) << fatal;
 
 		root_->Close();
@@ -2340,7 +2340,7 @@ namespace Naming
 
 			// Broadcast just the change of the cuid;
 			// The gateway should detect missing broadcast and ask for the rest
-			int64 startVersion = fm.GetCuidFMVersion(cuid);
+			std::int64_t startVersion = fm.GetCuidFMVersion(cuid);
 			fm.IncrementCuidFMVersion(cuid);
 			root_->ServiceResolverProcessWouldBeBroadcastMessage(cuid, name2.ToString(), fm, startVersion, fm.GetFMVersion());
 
@@ -2969,7 +2969,7 @@ namespace Naming
     void CachingTest::CheckResolvedServicePartition(
         ResolvedServicePartitionSPtr const & location,
         /* [in] */ FauxFM & fm,
-        int64 storeVersion,
+        std::int64_t storeVersion,
         ConsistencyUnitId const & cuid)
     {
         expect(fm.GetCuidFMVersion(cuid) == location->FMVersion) << fatal;
@@ -3102,7 +3102,7 @@ namespace Naming
 			NamingUri name(move(uri));
 
 			int partitionSize = keyRequestsPerPartition + 100;
-			uint64 maxPartition = partitionCount * partitionSize;
+			std::uint64_t maxPartition = partitionCount * partitionSize;
 			Trace.WriteInfo(
 				Constants::TestSource,
 				"Create service for {0}, pk {1}-{2}",

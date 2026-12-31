@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Store
 {
     class ReplicatedStore::TransactionTracker : public PartitionedReplicaTraceComponent<Common::TraceTaskCodes::ReplicatedStore>
@@ -19,7 +21,7 @@ namespace Store
         void AbortOutstandingTransactions();
 
     private:
-        typedef std::unordered_map<uint64, TransactionBaseWPtr> TransactionMap;
+        typedef std::unordered_map<std::uint64_t, TransactionBaseWPtr> TransactionMap;
 
         void ScheduleAbortOutstanding(bool enableDrainTimer);
         void AbortOutstanding(Common::ComponentRootSPtr const &, std::shared_ptr<TransactionMap> const & toRelease, bool enableDrainTimer);

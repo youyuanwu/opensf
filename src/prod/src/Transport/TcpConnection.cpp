@@ -24,6 +24,7 @@
 
 import std;
 import opensf.common.tracing;
+import opensf.win32.errors;
 
 using namespace Transport;
 using namespace Common;
@@ -356,17 +357,17 @@ bool TcpConnection::FinishSocketInit()
     return true;
 }
 
-uint64 TcpConnection::GetObjCount()
+std::uint64_t TcpConnection::GetObjCount()
 {
     return outgoingConnectionCount_.load() + AcceptThrottle::GetThrottle()->IncomingConnectionCount();
 }
 
-uint64 TcpConnection::OutgoingConnectionCount()
+std::uint64_t TcpConnection::OutgoingConnectionCount()
 {
     return outgoingConnectionCount_.load();
 }
 
-uint64 TcpConnection::ConnectionFailureCount()
+std::uint64_t TcpConnection::ConnectionFailureCount()
 {
     return connectionFailureCount_.load();
 }
@@ -447,7 +448,7 @@ bool TcpConnection::OutgoingFrameSizeLimitDisabled() const
     return maxOutgoingFrameSizeInBytes_ == TcpFrameHeader::FrameSizeHardLimit();
 }
 
-size_t TcpConnection::ToInternalFrameSizeLimit(uint value)
+size_t TcpConnection::ToInternalFrameSizeLimit(unsigned int value)
 {
     return value ? value :
         // use FrameSizeHardLimit - 1 instead of TcpFrameHeader::FrameSizeHardLimit() as default
@@ -455,14 +456,14 @@ size_t TcpConnection::ToInternalFrameSizeLimit(uint value)
         (TcpFrameHeader::FrameSizeHardLimit() - 1);
 }
 
-void TcpConnection::SetRecvLimit(uint32 messageSizeLimit)
+void TcpConnection::SetRecvLimit(std::uint32_t messageSizeLimit)
 {
     if (IncomingFrameSizeLimitDisabled()) return;
 
     maxIncomingFrameSizeInBytes_ = ToInternalFrameSizeLimit(messageSizeLimit);
 }
 
-void TcpConnection::SetSendLimits(uint32 messageSizeLimit, uint32 sendQueueLimit)
+void TcpConnection::SetSendLimits(std::uint32_t messageSizeLimit, std::uint32_t sendQueueLimit)
 {
     sendBuffer_->SetLimit(sendQueueLimit);
 
@@ -574,7 +575,7 @@ bool TcpConnection::Open()
                 WriteError(
                     TraceType, traceId_,
                     "failed to initialize security context: 0x{0:x}",
-                    (uint)status);
+                    (unsigned int)status);
 
                 AbortWithRetryableError();
                 return false;
@@ -806,7 +807,7 @@ void TcpConnection::CheckReceiveMissing_CallerHoldingLock(StopwatchTime now)
         lastReceivedMessages_[1].Id,
         lastReceivedMessages_[1].Actor);
 
-    auto processId = static_cast<uint32>(ProcessUtility::GetProcessId());
+    auto processId = static_cast<std::uint32_t>(ProcessUtility::GetProcessId());
     trace.ReceiveMissingDetected(
         traceId_,
         localAddress_,
@@ -877,7 +878,7 @@ void TcpConnection::UpdateInstance(ListenInstance const & remoteListenInstance)
 {
     AcquireWriteLock lockInScope(lock_);
 
-    uint64 currentInstance = instance_;
+    std::uint64_t currentInstance = instance_;
     instance_ = remoteListenInstance.Instance();
 
     TESTASSERT_IF(instanceConfirmed_, "connection instance is confirmed already");
@@ -927,7 +928,7 @@ bool TcpConnection::IsConfirmed() const
     return instanceConfirmed_;
 }
 
-bool TcpConnection::ValidateInstanceChl(uint64 instanceLowerBound) const
+bool TcpConnection::ValidateInstanceChl(std::uint64_t instanceLowerBound) const
 {
     // When the current instance value is unconfirmed 0, we keep the connection. Because unconfirmed 0
     // means that we never knew the remote instance before, thus the connection is to an unknown instance,
@@ -936,7 +937,7 @@ bool TcpConnection::ValidateInstanceChl(uint64 instanceLowerBound) const
     return (instance_ >= instanceLowerBound) || ((instance_ == 0) && !instanceConfirmed_);
 }
 
-bool TcpConnection::Validate(uint64 instanceLowerBound, Common::StopwatchTime now)
+bool TcpConnection::Validate(std::uint64_t instanceLowerBound, Common::StopwatchTime now)
 {
     bool validated = true;
     {
@@ -1062,7 +1063,7 @@ ErrorCode TcpConnection::Fault_CallerHoldingLock(ErrorCode const & fault)
     if (fault_.IsSuccess() && !fault.IsSuccess())
     {
         fault_ = fault;
-        if (!fault_.IsWin32Error(opensf::abi::ConnectionAborted))
+        if (!fault_.IsWin32Error(opensf::win32::ConnectionAborted))
         {
             ++connectionFailureCount_;
         }
@@ -1134,7 +1135,7 @@ void TcpConnection::Connect()
         return;
     }
 
-    if (!error.IsWin32Error(opensf::abi::SocketInvalidArgument))
+    if (!error.IsWin32Error(opensf::win32::SocketInvalidArgument))
     {
         WriteError(
             TraceType, traceId_,
@@ -1504,7 +1505,7 @@ void TcpConnection::ReceiveComplete(ErrorCode const & error, size_t bytesTransfe
     if (!error.IsSuccess())
     {
         TcpConnectionState::Enum state = state_;
-        if (error.IsWin32Error(opensf::abi::OperationAborted) && (state > TcpConnectionState::Connected))
+        if (error.IsWin32Error(opensf::win32::OperationAborted) && (state > TcpConnectionState::Connected))
         {
             WriteInfo(
                 TraceType, traceId_,
@@ -1756,7 +1757,7 @@ void TcpConnection::SendComplete(ErrorCode const & error, size_t bytesTransferre
     if (!error.IsSuccess())
     {
         TcpConnectionState::Enum state = state_;
-        if (error.IsWin32Error(opensf::abi::OperationAborted) && (state > TcpConnectionState::Connected))
+        if (error.IsWin32Error(opensf::win32::OperationAborted) && (state > TcpConnectionState::Connected))
         {
             WriteInfo(
                 TraceType, traceId_,
@@ -1823,7 +1824,7 @@ bool TcpConnection::IsIncomingFrameSizeWithinLimit(size_t frameSize) const
     return frameSize <= maxIncomingFrameSizeInBytes_;
 }
 
-uint32 TcpConnection::BytesPendingForSend() const
+std::uint32_t TcpConnection::BytesPendingForSend() const
 {
     return sendBuffer_->BytesPendingForSend();
 }
@@ -2316,7 +2317,7 @@ void TcpConnection::RegisterEvtLoopIn()
         socket_.GetHandle(),
         EPOLLIN,
         eventLoopDispatchReadAsync_,
-        [this] (int sd, uint evts) { ReadEvtCallback(sd, evts); });
+        [this] (int sd, unsigned int evts) { ReadEvtCallback(sd, evts); });
 }
 
 void TcpConnection::RegisterEvtLoopOut()
@@ -2325,7 +2326,7 @@ void TcpConnection::RegisterEvtLoopOut()
         socket_.GetHandle(),
         EPOLLOUT,
         eventLoopDispatchWriteAsync_,
-        [this] (int sd, uint evts) { WriteEvtCallback(sd, evts); });
+        [this] (int sd, unsigned int evts) { WriteEvtCallback(sd, evts); });
 }
 
 void TcpConnection::UnregisterEvtLoopIn(bool waitForCallback)
@@ -2355,7 +2356,7 @@ int TcpConnection::get_iov_count(size_t bufferCount)
     return bufferCount;
 }
 
-void TcpConnection::ReadEvtCallback(int sd, uint events)
+void TcpConnection::ReadEvtCallback(int sd, unsigned int events)
 {
     WriteNoise(TraceType, traceId_, "ReadEvtCallback: sd = {0:x}, events = {1:x}", sd, events);
     if(SocketErrorReported(sd, events)) return;
@@ -2376,7 +2377,7 @@ void TcpConnection::OnSocketWriteEvt()
 {
     int sent = 0;
     bool sendCompleted = false;
-    uint totalPreparedBytes = 0;
+    unsigned int totalPreparedBytes = 0;
     int writevErrno = 0;
     int bufferCount = 0;
     {
@@ -2459,7 +2460,7 @@ void TcpConnection::OnSocketWriteEvt()
     }
 }
 
-bool TcpConnection::SocketErrorReported(int sd, uint events)
+bool TcpConnection::SocketErrorReported(int sd, unsigned int events)
 {
     if ((events & EPOLLERR) == 0) return false;
 
@@ -2490,7 +2491,7 @@ bool TcpConnection::SocketErrorReported(int sd, uint events)
     return true;
 }
 
-void TcpConnection::WriteEvtCallback(int sd, uint events)
+void TcpConnection::WriteEvtCallback(int sd, unsigned int events)
 {
     WriteNoise(TraceType, traceId_, "WriteEvtCallback: sd = {0:x}, events = {1:x}", sd, events);
     if(SocketErrorReported(sd, events)) return;

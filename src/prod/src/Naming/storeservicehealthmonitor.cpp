@@ -165,7 +165,7 @@ std::wstring HealthMonitoredOperation::GenerateHealthReportProperty() const
 HealthReport HealthMonitoredOperation::GenerateHealthReport(
     ServiceModel::EntityHealthInformationSPtr && entityInfo,
     Common::TimeSpan const & ttl,
-    int64 reportSequenceNumber) const
+    std::int64_t reportSequenceNumber) const
 {
     auto dynamicProperty = this->GenerateHealthReportProperty();
     auto extraDescription = this->GenerateHealthReportExtraDescription();
@@ -469,7 +469,7 @@ void StoreServiceHealthMonitor::CompleteMonitoredOperation(
 void StoreServiceHealthMonitor::OnTimerCallback()
 {
     // Look for all operations that took longer than expected and report health on them
-    using MonitoredOperationWithSequence = pair<int64, HealthMonitoredOperationSPtr>;
+    using MonitoredOperationWithSequence = pair<std::int64_t, HealthMonitoredOperationSPtr>;
     vector<MonitoredOperationWithSequence> slowOperations;
 
     StopwatchTime now = Stopwatch::Now();

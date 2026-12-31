@@ -3,8 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
+#include <cstdint>
 #include "ServiceModel/naming/UserServiceState.h"
 #include "HierarchyNameState.h"
 
@@ -24,7 +24,7 @@ namespace Naming
     HierarchyNameData::HierarchyNameData(
         HierarchyNameState::Enum nameState,
         UserServiceState::Enum serviceState,
-        int64 subnamesVersion)
+        std::int64_t subnamesVersion)
         : nameState_(nameState)
         , serviceState_(serviceState)
         , subnamesVersion_(subnamesVersion)

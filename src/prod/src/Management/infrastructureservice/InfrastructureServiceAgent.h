@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Management
 {
     namespace InfrastructureService
@@ -52,7 +54,7 @@ namespace Management
 
             virtual Common::AsyncOperationSPtr BeginFinishInfrastructureTask(
                 std::wstring const & taskId,
-                uint64 instanceId,
+                std::uint64_t instanceId,
                 Common::TimeSpan const timeout,
                 Common::AsyncCallback const & callback, 
                 Common::AsyncOperationSPtr const & parent);

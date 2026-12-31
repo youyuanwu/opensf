@@ -5,7 +5,6 @@
 
 #include <map>
 #include "Common/StringLiteral.h"
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.error;
@@ -25,7 +24,7 @@ UnhealthyState::UnhealthyState()
 {
 }
 
-UnhealthyState::UnhealthyState(uint32 errorCount, uint32 totalCount)
+UnhealthyState::UnhealthyState(std::uint32_t errorCount, std::uint32_t totalCount)
     : ErrorCount(errorCount)
     , TotalCount(totalCount)
 {
@@ -46,7 +45,7 @@ float UnhealthyState::GetUnhealthyPercent() const
     return GetUnhealthyPercent(ErrorCount, TotalCount);
 }
 
-float UnhealthyState::GetUnhealthyPercent(uint32 errorCount, uint32 totalCount)
+float UnhealthyState::GetUnhealthyPercent(std::uint32_t errorCount, std::uint32_t totalCount)
 {
     if (totalCount == 0) 
     {
@@ -83,7 +82,7 @@ ClusterUpgradeStateSnapshot & ClusterUpgradeStateSnapshot::operator = (ClusterUp
     return *this;
 }
 
-void ClusterUpgradeStateSnapshot::SetGlobalState(uint32 errorCount, uint32 totalCount)
+void ClusterUpgradeStateSnapshot::SetGlobalState(std::uint32_t errorCount, std::uint32_t totalCount)
 {
     globalUnhealthyState_.ErrorCount = errorCount;
     globalUnhealthyState_.TotalCount = totalCount;
@@ -96,8 +95,8 @@ bool ClusterUpgradeStateSnapshot::IsValid() const
 
 void ClusterUpgradeStateSnapshot::AddUpgradeDomainEntry(
     std::wstring const & upgradeDomainName,
-    uint32 errorCount,
-    uint32 totalCount)
+    std::uint32_t errorCount,
+    std::uint32_t totalCount)
 {
     auto result = upgradeDomainUnhealthyStates_.insert(
         UpgradeDomainStatusPair(upgradeDomainName, UnhealthyState(errorCount, totalCount)));
@@ -116,8 +115,8 @@ bool ClusterUpgradeStateSnapshot::HasUpgradeDomainEntry(std::wstring const & upg
 
 Common::ErrorCode ClusterUpgradeStateSnapshot::TryGetUpgradeDomainEntry(
     std::wstring const & upgradeDomainName,
-    /* [in][out] */ uint32 & errorCount,
-    /* [in][out] */ uint32 & totalCount) const
+    /* [in][out] */ std::uint32_t & errorCount,
+    /* [in][out] */ std::uint32_t & totalCount) const
 {
     auto it = upgradeDomainUnhealthyStates_.find(upgradeDomainName);
     if (it == upgradeDomainUnhealthyStates_.end())
@@ -131,8 +130,8 @@ Common::ErrorCode ClusterUpgradeStateSnapshot::TryGetUpgradeDomainEntry(
 }
 
 bool ClusterUpgradeStateSnapshot::IsGlobalDeltaRespected(
-    uint32 errorCount,
-    uint32 totalCount,
+    std::uint32_t errorCount,
+    std::uint32_t totalCount,
     unsigned char maxPercentDelta) const
 {
     return IsDeltaRespected(
@@ -144,10 +143,10 @@ bool ClusterUpgradeStateSnapshot::IsGlobalDeltaRespected(
 }
 
 bool ClusterUpgradeStateSnapshot::IsDeltaRespected(
-    uint32 baselineErrorCount,
-    uint32 baselineTotalCount,
-    uint32 errorCount,
-    uint32 totalCount,
+    std::uint32_t baselineErrorCount,
+    std::uint32_t baselineTotalCount,
+    std::uint32_t errorCount,
+    std::uint32_t totalCount,
     unsigned char maxPercentDelta)
 {
     float baseUnhealthyPercent = UnhealthyState::GetUnhealthyPercent(baselineErrorCount, baselineTotalCount);

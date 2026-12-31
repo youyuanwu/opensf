@@ -122,7 +122,7 @@ private:
     {
         DENY_COPY(HMJobQueueBase)
     public:
-        HMJobQueueBase(std::wstring const & name, HealthManagerReplica & replica, int maxThreads = 0, Common::JobQueuePerfCountersSPtr const & perfCounters = nullptr, uint64 queueSize = UINT64_MAX)
+        HMJobQueueBase(std::wstring const & name, HealthManagerReplica & replica, int maxThreads = 0, Common::JobQueuePerfCountersSPtr const & perfCounters = nullptr, std::uint64_t queueSize = UINT64_MAX)
             : JobQueue<JobItemType, HealthManagerReplica>(
                 name + L"." + replica.PartitionedReplicaId.TraceId,
                 replica,
@@ -352,14 +352,14 @@ HealthManagerReplica::HealthManagerReplica(
     HMEvents::Trace->ReplicaCtor(
         this->PartitionedReplicaId.TraceId,
         federation_.Instance,
-        reinterpret_cast<int64>(static_cast<void*>(this)));
+        reinterpret_cast<std::int64_t>(static_cast<void*>(this)));
 }
 
 HealthManagerReplica::~HealthManagerReplica()
 {
     HMEvents::Trace->ReplicaDtor(
         this->PartitionedReplicaId.TraceId,
-        reinterpret_cast<int64>(static_cast<void*>(this)));
+        reinterpret_cast<std::int64_t>(static_cast<void*>(this)));
 }
 
 // *****************

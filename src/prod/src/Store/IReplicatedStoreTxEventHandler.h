@@ -4,12 +4,14 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Store
 {
     class IReplicatedStoreTxEventHandler
     {
     public:
-        typedef uint64 TransactionMapKey;
+        typedef std::uint64_t TransactionMapKey;
 
         virtual void OnCreateTransaction(Common::ActivityId const &, TransactionMapKey) = 0;
         virtual void OnReleaseTransaction(Common::ActivityId const &, TransactionMapKey) = 0;

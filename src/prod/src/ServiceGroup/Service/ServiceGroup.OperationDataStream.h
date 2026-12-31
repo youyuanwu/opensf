@@ -73,11 +73,11 @@ namespace ServiceGroup
             //
             // The last operationData has been seen.
             //
-            BOOLEAN lastOperationDataSeen_;
+            bool lastOperationDataSeen_;
             //
             // The last operationData has been dispatched.
             //
-            BOOLEAN lastOperationDataDispatched_;
+            bool lastOperationDataDispatched_;
             //
             // Event set when the last operationData is dispatched.
             //

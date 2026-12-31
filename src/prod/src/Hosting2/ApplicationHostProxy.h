@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Hosting2
 {
     class ApplicationHostProxy :
@@ -111,7 +113,7 @@ namespace Hosting2
         virtual bool HasHostedCodePackages() = 0;
 
         virtual void OnApplicationHostRegistered() = 0;
-        virtual void OnApplicationHostTerminated(uint32 exitCode) = 0;
+        virtual void OnApplicationHostTerminated(std::uint32_t exitCode) = 0;
 
         virtual void OnContainerHealthCheckStatusChanged(ContainerHealthStatusInfo const & healthStatusInfo) = 0;
 

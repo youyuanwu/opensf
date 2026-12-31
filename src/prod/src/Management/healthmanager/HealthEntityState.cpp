@@ -29,7 +29,7 @@ namespace Management
                 case PendingWriteToStore: w << "PendingWriteToStore"; return;
                 case Ready: w << "Ready"; return;
                 case Closed: w << "Closed"; return;
-                default: w << "HealthEntityState(" << static_cast<uint>(e) << ')'; return;
+                default: w << "HealthEntityState(" << static_cast<unsigned int>(e) << ')'; return;
                 }
             }
           

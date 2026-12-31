@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "Common/IntegerTypes.h"
+#include <cstdint>
 
 namespace Reliability
 {
@@ -17,15 +17,15 @@ namespace Reliability
             DENY_COPY(SecondaryReplicatorTraceHandler)
 
         public:
-            SecondaryReplicatorTraceHandler(uint64 const & batchSize);
+            SecondaryReplicatorTraceHandler(std::uint64_t const & batchSize);
 
             // Return current size of pending trace messages vector
             __declspec(property(get = get_Size)) int Size;
             int get_Size() const { return (int)pendingTraceMessages_.size(); }
 
             // Return current index into pending trace messages vector
-            __declspec(property(get = get_Index)) uint64 Index;
-            uint64 get_Index() const { return pendingTraceMessageIndex_; }
+            __declspec(property(get = get_Index)) std::uint64_t Index;
+            std::uint64_t get_Index() const { return pendingTraceMessageIndex_; }
 
             // Add element from batch operation to the array of messages
             // Note : This method is NOT thread safe and the caller must ensure GetTraceMessages is not executed simultaneously
@@ -45,7 +45,7 @@ namespace Reliability
             std::vector<SecondaryReplicatorTraceInfo> GetTraceMessages();
 
             Common::ErrorCode Test_GetLsnAtIndex(
-                /* [in] */ uint64 index,
+                /* [in] */ std::uint64_t index,
                 /* [out] */ FABRIC_SEQUENCE_NUMBER & lowLsn,
                 /* [out] */ FABRIC_SEQUENCE_NUMBER & highLsn);
 
@@ -57,8 +57,8 @@ namespace Reliability
                 /* [in] */ FABRIC_SEQUENCE_NUMBER const & lowLSN,
                 /* [in] */ FABRIC_SEQUENCE_NUMBER const & highLSN);
 
-            uint64 const secondaryReplicatorBatchTracingArraySize_;
-            uint64 pendingTraceMessageIndex_;
+            std::uint64_t const secondaryReplicatorBatchTracingArraySize_;
+            std::uint64_t pendingTraceMessageIndex_;
             std::vector<SecondaryReplicatorTraceInfo> pendingTraceMessages_;
         }; // end SecondaryReplicatorTraceHandler
     } // end namespace ReplicationComponent

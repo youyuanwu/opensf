@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace ReconfigurationAgentComponent
@@ -27,14 +29,14 @@ namespace Reliability
                     snapshotStartTimestamp_ = clock_->Now();
                 }
 
-                void OnGenerationStart(int64 pendingEntityCount)
+                void OnGenerationStart(std::int64_t pendingEntityCount)
                 {
                     TESTASSERT_IF(snapshotStartTimestamp_ == Common::StopwatchTime::Zero, "invalid enumeration timestamp at generation start");
                     snapshotDuration_ = clock_->Now() - snapshotStartTimestamp_;
                     pendingEntityCount_ = pendingEntityCount;
                 }
 
-                void OnGenerationEnd(int64 generatedCount)
+                void OnGenerationEnd(std::int64_t generatedCount)
                 {
                     TESTASSERT_IF(snapshotStartTimestamp_ == Common::StopwatchTime::Zero, "invalid enumeration timestamp at generation start");
                     generationDuration_ = clock_->Now() - snapshotStartTimestamp_ - snapshotDuration_;
@@ -66,8 +68,8 @@ namespace Reliability
                     std::string format = "PendingCount: {0}. Generated: {1}. SnapshotDuration: {2}. GenerationDuration: {3}. MessageSendDuration: {4}. UpdateDuration: {5}";
 
                     size_t index = 0;
-                    traceEvent.AddEventField<int64>(format, name + ".pending", index);
-                    traceEvent.AddEventField<int64>(format, name + ".generated", index);
+                    traceEvent.AddEventField<std::int64_t>(format, name + ".pending", index);
+                    traceEvent.AddEventField<std::int64_t>(format, name + ".generated", index);
 
                     traceEvent.AddEventField<Common::TimeSpan>(format, name + ".snapshotDuration", index);
                     traceEvent.AddEventField<Common::TimeSpan>(format, name + ".generateDuration", index);
@@ -103,10 +105,10 @@ namespace Reliability
 
             private:
                 // The count of total entities that are pending
-                int64 pendingEntityCount_;
+                std::int64_t pendingEntityCount_;
 
                 // The count of items generated (may be fewer)
-                int64 generatedItemCount_;
+                std::int64_t generatedItemCount_;
 
                 Common::StopwatchTime snapshotStartTimestamp_;
                 Common::TimeSpan snapshotDuration_;

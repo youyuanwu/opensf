@@ -5,7 +5,6 @@
 
 #include <map>
 #include "Common/ErrorCodeValue.h"
-#include "Common/IntegerTypes.h"
 #include "Common/StringUtility.h"
 #include "Common/TraceEventWriter.h"
 
@@ -167,7 +166,7 @@ void PartitionAttributesStoreData::WriteTo(/* [in] */ Common::TextWriter & w, Co
         stateFlags_);
 }
 
-void PartitionAttributesStoreData::WriteToEtw(uint16 contextSequenceId) const
+void PartitionAttributesStoreData::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     HMCommonEvents::Trace->PartitionAttributesStoreDataTrace(
         contextSequenceId,

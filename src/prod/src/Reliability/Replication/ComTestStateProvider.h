@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "RuntimeTypes.h"
 #include "Common/Atomics.h"
 
@@ -21,8 +22,8 @@ namespace ReplicationUnitTest
 
     public:
         ComTestStateProvider(
-            int64 numberOfCopyOperations,
-            int64 numberOfCopyContextOperations,
+            std::int64_t numberOfCopyOperations,
+            std::int64_t numberOfCopyContextOperations,
             Common::ComponentRoot const & root,
             bool changeStateOnDataLoss = false);
 
@@ -70,14 +71,14 @@ namespace ReplicationUnitTest
         public:
             ComTestAsyncEnumOperationData(
                 std::wstring const & id,
-                int64 numberOfOperations,
+                std::int64_t numberOfOperations,
                 ComTestStateProvider const & stateProvider,
                 Common::ComponentRoot const & root);
 
             ComTestAsyncEnumOperationData(
                 std::wstring const & id,
-                int64 numberOfOperations,
-                int64 numberOfInnerOperations,
+                std::int64_t numberOfOperations,
+                std::int64_t numberOfInnerOperations,
                 Common::ComPointer<IFabricOperationDataStream> && enumerator,
                 ComTestStateProvider const & stateProvider,
                 Common::ComponentRoot const & root);
@@ -98,8 +99,8 @@ namespace ReplicationUnitTest
             class ComGetNextOperation;
 
             std::wstring id_;
-            int64 numberOfOperations_;
-            int64 numberOfInnerOperations_;
+            std::int64_t numberOfOperations_;
+            std::int64_t numberOfInnerOperations_;
             Reliability::ReplicationComponent::ComProxyAsyncEnumOperationData inEnumerator_;
             mutable Common::atomic_long currentIndex_;
             ComTestStateProvider const & stateProvider_;
@@ -107,8 +108,8 @@ namespace ReplicationUnitTest
         };
 
         static Reliability::ReplicationComponent::ComProxyStateProvider GetProvider(
-            int64 numberOfCopyOperations,
-            int64 numberOfCopyContextOperations,
+            std::int64_t numberOfCopyOperations,
+            std::int64_t numberOfCopyContextOperations,
             Common::ComponentRoot const & root);
 
     protected:
@@ -119,8 +120,8 @@ namespace ReplicationUnitTest
     private:
         typedef std::pair<FABRIC_EPOCH, FABRIC_SEQUENCE_NUMBER> ProgressVectorEntry;
         
-        int64 numberOfCopyOperations_;
-        int64 numberOfCopyContextOperations_;
+        std::int64_t numberOfCopyOperations_;
+        std::int64_t numberOfCopyContextOperations_;
         Common::ComponentRoot const & root_;
         bool changeStateOnDataLoss_;
         std::vector<ProgressVectorEntry> progressVector_;

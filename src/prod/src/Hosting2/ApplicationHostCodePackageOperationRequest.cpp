@@ -29,7 +29,7 @@ namespace Hosting2
             case ActivateAll: w << "ActivateAll"; return;
             case DeactivateAll: w << "DeactivateAll"; return;
             case AbortAll: w << "AbortAll"; return;
-            default: w << "ApplicationHostCodePackageOperationType(" << static_cast<uint32>(e) << ')'; return;
+            default: w << "ApplicationHostCodePackageOperationType(" << static_cast<std::uint32_t>(e) << ')'; return;
             }
         }
 
@@ -53,7 +53,7 @@ ApplicationHostCodePackageOperationRequest::ApplicationHostCodePackageOperationR
     CodePackageContext const & codePackageContext,
     vector<wstring> const & codePackageNames,
     EnvironmentMap const & environment,
-    int64 timeoutTicks)
+    std::int64_t timeoutTicks)
     : operationType_(operationType)
     , appHostContext_(appHostContext)
     , codePackageContext_(codePackageContext)

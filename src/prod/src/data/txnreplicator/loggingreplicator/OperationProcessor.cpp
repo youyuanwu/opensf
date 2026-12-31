@@ -55,7 +55,7 @@ OperationProcessor::OperationProcessor(
         TracePartitionId,
         ReplicaId,
         L"OperationProcessor",
-        reinterpret_cast<uintptr_t>(this));
+        reinterpret_cast<std::uintptr_t>(this));
 
     ASSERT_IFNOT(
         checkpointManager_ != nullptr,
@@ -92,7 +92,7 @@ OperationProcessor::~OperationProcessor()
         TracePartitionId,
         ReplicaId,
         L"OperationProcessor",
-        reinterpret_cast<uintptr_t>(this));
+        reinterpret_cast<std::uintptr_t>(this));
 }
 
 OperationProcessor::SPtr OperationProcessor::Create(

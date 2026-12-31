@@ -46,7 +46,7 @@ void DnsServiceSynchronizer::OnCompletion(
 
 void DnsServiceSynchronizer::OnUdpWriteCompletion(
     __in NTSTATUS,
-    __in ULONG
+    __in std::uint32_t
 )
 {
     _event.Set();
@@ -55,7 +55,7 @@ void DnsServiceSynchronizer::OnUdpWriteCompletion(
 void DnsServiceSynchronizer::OnUdpReadCompletion(
     __in NTSTATUS,
     __in KBuffer&,
-    __in ULONG size
+    __in std::uint32_t size
 )
 {
     _size = size;

@@ -230,7 +230,7 @@ namespace Naming
     void EntreeService::StartNodeAsyncOperation::MakeRequest(
         AsyncOperationSPtr const& thisSPtr,
         std::wstring const &ipAddressOrFQDN,
-        Common::Win32ULong port)
+        std::uint32_t port)
     {
         auto error = InitializeClient(ipAddressOrFQDN, port);
         if (!error.IsSuccess())
@@ -298,7 +298,7 @@ namespace Naming
 
     Common::ErrorCode EntreeService::StartNodeAsyncOperation::InitializeClient(
         wstring const &ipAddressOrFQDN,
-        Common::Win32ULong port)
+        std::uint32_t port)
     {
         // Format the address and port together into a string   
         wstring addressTemp = TcpTransportUtility::ConstructAddressString(ipAddressOrFQDN, port);
@@ -510,7 +510,7 @@ namespace Naming
     ErrorCode EntreeService::StartNodeAsyncOperation::IncomingInstanceIdMatchesFile(StartNodeRequestMessageBody const & body)
     {
         wstring lockFile = wformatString("{0}.lock", Properties.AbsolutePathToStartStopFile);        
-        uint64 instanceIdFromFile = 0;
+        std::uint64_t instanceIdFromFile = 0;
         {
             ExclusiveFile fileLock(lockFile);
             auto err = fileLock.Acquire(TimeSpan::FromSeconds(10));

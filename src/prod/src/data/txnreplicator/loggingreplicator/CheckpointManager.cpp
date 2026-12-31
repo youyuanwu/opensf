@@ -60,7 +60,7 @@ CheckpointManager::CheckpointManager(
         TracePartitionId,
         ReplicaId,
         L"CheckpointManager",
-        reinterpret_cast<uintptr_t>(this));
+        reinterpret_cast<std::uintptr_t>(this));
 
     ASSERT_IFNOT(
         invalidLogRecords_ != nullptr,
@@ -108,7 +108,7 @@ CheckpointManager::~CheckpointManager()
         TracePartitionId,
         ReplicaId,
         L"CheckpointManager",
-        reinterpret_cast<uintptr_t>(this));
+        reinterpret_cast<std::uintptr_t>(this));
 }
 
 CheckpointManager::SPtr CheckpointManager::Create(

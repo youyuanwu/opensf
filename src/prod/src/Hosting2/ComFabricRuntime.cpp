@@ -52,7 +52,7 @@ public:
         /* [in] */ ComponentRootSPtr const & rootSPtr,
         /* [in] */ wchar_t const * serviceType,
         /* [in] */ IFabricStatelessServiceFactory *factory,
-        /* [in] */ uint32 timeoutMilliseconds,
+        /* [in] */ std::uint32_t timeoutMilliseconds,
         /* [in] */ IFabricAsyncOperationCallback * callback)
     {
         SfResult hr = this->ComAsyncOperationContext::Initialize(rootSPtr, callback);
@@ -152,7 +152,7 @@ public:
         /* [in] */ ComponentRootSPtr const & rootSPtr,
         /* [in] */ wchar_t const * serviceType,
         /* [in] */ IFabricStatefulServiceFactory *factory,
-        /* [in] */ uint32 timeoutMilliseconds,
+        /* [in] */ std::uint32_t timeoutMilliseconds,
         /* [in] */ IFabricAsyncOperationCallback * callback)
     {
         SfResult hr = this->ComAsyncOperationContext::Initialize(rootSPtr, callback);
@@ -254,7 +254,7 @@ public:
         /* [in] */ ComponentRootSPtr const & rootSPtr,
         /* [in] */ wchar_t const * groupServiceType,
         /* [in] */ IFabricServiceGroupFactory * factory,
-        /* [in] */ uint32 timeoutMilliseconds,
+        /* [in] */ std::uint32_t timeoutMilliseconds,
         /* [in] */ IFabricAsyncOperationCallback * callback)
     {
         SfResult hr = this->ComAsyncOperationContext::Initialize(rootSPtr, callback);
@@ -394,7 +394,7 @@ ComFabricRuntime::~ComFabricRuntime()
 SfResult ComFabricRuntime::BeginRegisterStatelessServiceFactory(
     /* [in] */ wchar_t const * serviceType,
     /* [in] */ IFabricStatelessServiceFactory *factory,
-    /* [in] */ uint32 timeoutMilliseconds,
+    /* [in] */ std::uint32_t timeoutMilliseconds,
     /* [in] */ IFabricAsyncOperationCallback *callback,
     /* [retval][out] */ IFabricAsyncOperationContext **context)
 {
@@ -455,7 +455,7 @@ SfResult ComFabricRuntime::RegisterStatelessServiceFactory(
 SfResult ComFabricRuntime::BeginRegisterStatefulServiceFactory(
     /* [in] */ wchar_t const * serviceType,
     /* [in] */ IFabricStatefulServiceFactory *factory,
-    /* [in] */ uint32 timeoutMilliseconds,
+    /* [in] */ std::uint32_t timeoutMilliseconds,
     /* [in] */ IFabricAsyncOperationCallback *callback,
     /* [retval][out] */ IFabricAsyncOperationContext **context)
 {
@@ -535,7 +535,7 @@ SfResult ComFabricRuntime::CreateServiceGroupFactoryBuilder(
 SfResult ComFabricRuntime::BeginRegisterServiceGroupFactory(
     /* [in] */ wchar_t const * groupServiceType,
     /* [in] */ IFabricServiceGroupFactory *factory,
-    /* [in] */ uint32 timeoutMilliseconds,
+    /* [in] */ std::uint32_t timeoutMilliseconds,
     /* [in] */ IFabricAsyncOperationCallback *callback,
     /* [retval][out] */ IFabricAsyncOperationContext **context)
 {

@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include <cstdint>
+
 namespace ServiceModel
 {
     // Wrapper for the health evaluation hierarchical classes.
@@ -50,7 +52,7 @@ namespace ServiceModel
         std::wstring ToString() const;
 
         void WriteTo(/* [in] */ Common::TextWriter&, Common::FormatOptions const &) const;
-        void WriteToEtw(uint16 contextSequenceId) const;
+        void WriteToEtw(std::uint16_t contextSequenceId) const;
 
         FABRIC_FIELDS_01(evaluation_)
 

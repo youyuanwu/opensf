@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "Common/IntegerTypes.h"
+#include <cstdint>
 
 namespace AccessControl
 {
@@ -35,7 +35,7 @@ namespace AccessControl
 
         FabricAceType::Enum Type() const;
         SecurityPrincipal const & Principal() const;
-        uint32 AccessMask() const;
+        std::uint32_t AccessMask() const;
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
         static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name);
@@ -46,7 +46,7 @@ namespace AccessControl
     private:
         FabricAceType::Enum type_;
         SecurityPrincipal::SPtr principal_;
-        uint32 accessMask_;
+        std::uint32_t accessMask_;
     };
 
     class FabricAcl
@@ -59,14 +59,14 @@ namespace AccessControl
 
         FabricAcl();
 
-        bool AccessCheckX509(std::wstring const & commonName, uint32 desiredAccess) const;
-        bool AccessCheckClaim(Transport::SecuritySettings::RoleClaims const & claims, uint32 desiredAccess) const;
-        bool AccessCheckWindows(TokenHandle token, uint32 desiredAccess) const;
+        bool AccessCheckX509(std::wstring const & commonName, std::uint32_t desiredAccess) const;
+        bool AccessCheckClaim(Transport::SecuritySettings::RoleClaims const & claims, std::uint32_t desiredAccess) const;
+        bool AccessCheckWindows(TokenHandle token, std::uint32_t desiredAccess) const;
 
         std::vector<FabricAce> const & AceList() const;
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
-        void WriteToEtw(uint16 contextSequenceId) const;
+        void WriteToEtw(std::uint16_t contextSequenceId) const;
 
         FABRIC_FIELDS_01(aceList_);
 

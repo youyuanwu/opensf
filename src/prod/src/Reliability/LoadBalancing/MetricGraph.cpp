@@ -67,7 +67,7 @@ int MetricGraph::GetMetricConnectionId(wstring const& metricName)
     if (metricConnectionIds_.find(metricName) == metricConnectionIds_.end())
     {
         metricConnectionIds_.insert(make_pair(metricName, static_cast<int>(metricConnectionIds_.size())));
-        metricConnections_.push_back(new unordered_map<int, uint>());
+        metricConnections_.push_back(new unordered_map<int, unsigned int>());
         metrics_.push_back(metricName);
         DBGASSERT_IF(metricConnectionIds_.size() != metricConnections_.size() || metricConnections_.size() != metrics_.size(), "Improper insertion");
     }
@@ -466,7 +466,7 @@ void MetricGraph::Clean()
                 for (int i = 0; i < metricConnections_.size(); i++)
                 {
                     auto map = metricConnections_[i];
-                    unordered_map<int, uint>* map2 = new unordered_map<int, uint>();
+                    unordered_map<int, unsigned int>* map2 = new unordered_map<int, unsigned int>();
                     for (auto itMap = map->begin(); itMap != map->end(); itMap++)
                     {
                         //decrement all indices after this...

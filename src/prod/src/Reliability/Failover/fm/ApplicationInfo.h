@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace FailoverManagerComponent
@@ -21,12 +23,12 @@ namespace Reliability
             ApplicationInfo(
 				ServiceModel::ApplicationIdentifier const& applicationId,
 				Common::NamingUri const& applicationName,
-				uint64 instanceId);
+				std::uint64_t instanceId);
 
             ApplicationInfo(ServiceModel::ApplicationIdentifier const & applicationId,
                 Common::NamingUri const & applicationName,
-                uint64 instanceId,
-                uint64 updateId,
+                std::uint64_t instanceId,
+                std::uint64_t updateId,
                 ApplicationCapacityDescription const & capacityDescription,
                 ServiceModel::ServicePackageResourceGovernanceMap const& rgDescription,
                 ServiceModel::CodePackageContainersImagesMap const& cpContainersImages);
@@ -38,7 +40,7 @@ namespace Reliability
 
             ApplicationInfo(
                 ApplicationInfo const& other,
-                uint64 instanceId);
+                std::uint64_t instanceId);
 
             static std::wstring const& GetStoreType();
             virtual std::wstring const& GetStoreKey() const;
@@ -53,12 +55,12 @@ namespace Reliability
             Common::NamingUri const& get_ApplicationName() const { return applicationName_; }
             void put_ApplicationName(Common::NamingUri const& applicationName) { applicationName_ = applicationName; }
 
-            __declspec (property(get=get_Instance)) uint64 InstanceId;
-            uint64 get_Instance() const { return instanceId_; }
+            __declspec (property(get=get_Instance)) std::uint64_t InstanceId;
+            std::uint64_t get_Instance() const { return instanceId_; }
 
-            __declspec (property(get = get_UpdateId, put = put_UpdateId)) uint64 UpdateId;
-            uint64 get_UpdateId() const { return updateId_; }
-            void put_UpdateId(uint64 updateId) { updateId_ = updateId; }
+            __declspec (property(get = get_UpdateId, put = put_UpdateId)) std::uint64_t UpdateId;
+            std::uint64_t get_UpdateId() const { return updateId_; }
+            void put_UpdateId(std::uint64_t updateId) { updateId_ = updateId; }
 
             __declspec (property(get=get_Upgrade)) ApplicationUpgradeUPtr const & Upgrade;
             ApplicationUpgradeUPtr const & get_Upgrade() const { return upgrade_; }
@@ -98,7 +100,7 @@ namespace Reliability
             Common::StringCollection const & get_Networks() const { return networks_; }
             void put_Networks(Common::StringCollection const& networks) { networks_ = networks; }
 
-            void PostRead(int64 version);
+            void PostRead(std::int64_t version);
             void PostUpdate(Common::DateTime updateTime);
 
             void WriteTo(Common::TextWriter& w, Common::FormatOptions const&) const;
@@ -129,7 +131,7 @@ namespace Reliability
 
             Common::NamingUri applicationName_;
             ServiceModel::ApplicationIdentifier applicationId_;
-            uint64 instanceId_;
+            std::uint64_t instanceId_;
             ApplicationUpgradeUPtr upgrade_;
             ApplicationUpgradeUPtr rollback_;
 
@@ -137,7 +139,7 @@ namespace Reliability
             bool isDeleted_;
 
             ApplicationCapacityDescription capacityDescription_;
-            uint64 updateId_;
+            std::uint64_t updateId_;
 
             ServiceModel::ServicePackageResourceGovernanceMap resourceGovernanceDescription_;
             ServiceModel::CodePackageContainersImagesMap codePackageContainersImages_;

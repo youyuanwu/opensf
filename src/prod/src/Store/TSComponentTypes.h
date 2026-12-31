@@ -5,7 +5,6 @@
 #include "Common/ByteBufferTypes.h"
 #include "Common/ErrorCode.h"
 #include "Common/Global.h"
-#include "Common/IntegerTypes.h"
 #include "Common/KtlSF.Common.h"
 #include "Common/TextTraceComponent.h"
 #include "Common/TracePointer.h"

@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "Common/Win32Types.h"
 
 namespace Hosting2
@@ -24,12 +25,12 @@ namespace Hosting2
         Common::ErrorCode ConfigurePortFirewallPolicy(
             std::wstring const & policyName,
             std::vector<Common::Win32Long> ports,
-            uint64 nodeInstanceId);
+            std::uint64_t nodeInstanceId);
 
         Common::ErrorCode RemoveFirewallRule(
             std::wstring const & policyName,
             std::vector<Common::Win32Long> const& ports,
-            uint64 nodeInstanceId);
+            std::uint64_t nodeInstanceId);
 
 #if !defined(PLATFORM_UNIX)
         static ErrorCode FirewallSecurityProvider::AddLocalNatFirewallRule(
@@ -49,43 +50,43 @@ namespace Hosting2
         HRESULT AddRule(
             std::wstring const & ruleName,
             std::wstring const & ruleDescription,
-            int32 currentProfileBitMask,
-            int32 protocol,
-            int32 port,
+            std::int32_t currentProfileBitMask,
+            std::int32_t protocol,
+            std::int32_t port,
             bool outgoing);
 
-        Common::ErrorCode CleanupRulesForAllProfiles(std::wstring const & policyName, std::vector<Common::Win32Long> const& ports, uint64 nodeInstanceId);
+        Common::ErrorCode CleanupRulesForAllProfiles(std::wstring const & policyName, std::vector<Common::Win32Long> const& ports, std::uint64_t nodeInstanceId);
 #else
         HRESULT AddRule(
             Microsoft::WRL::ComPtr<INetFwRules> rules,
             std::wstring const & ruleName,
             std::wstring const & ruleDescription,
-            int32 currentProfileBitMask,
-            int32 protocol,
-            int32 port,
+            std::int32_t currentProfileBitMask,
+            std::int32_t protocol,
+            std::int32_t port,
             bool outgoing);
 
-        Common::ErrorCode CleanupRulesForAllProfiles(std::wstring const & policyName, Microsoft::WRL::ComPtr<INetFwRules> rules, vector<Common::Win32Long> const& ports, uint64 nodeInstanceId);
+        Common::ErrorCode CleanupRulesForAllProfiles(std::wstring const & policyName, Microsoft::WRL::ComPtr<INetFwRules> rules, vector<Common::Win32Long> const& ports, std::uint64_t nodeInstanceId);
 #endif
 
         static std::wstring GetFirewallRuleName(
             std::wstring const & policyName,
             bool outgoing,
-            int32 profileType,
-            int32 protocol,
-            int32 port,
-            uint64 nodeInstanceId);
+            std::int32_t profileType,
+            std::int32_t protocol,
+            std::int32_t port,
+            std::uint64_t nodeInstanceId);
 
         Common::ErrorCode ConfigurePortFirewallPolicyInternal(
             std::wstring const & policyName,
             std::vector<Common::Win32Long> ports,
-            uint64 nodeInstanceId,
+            std::uint64_t nodeInstanceId,
             bool isComInitialized);
 
         Common::ErrorCode RemoveFirewallRuleInternal(
             std::wstring const & policyName,
             std::vector<Common::Win32Long> const& ports,
-            uint64 nodeInstanceId,
+            std::uint64_t nodeInstanceId,
             bool isComInitialized);
 
 #if !defined(PLATFORM_UNIX)

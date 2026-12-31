@@ -74,7 +74,7 @@ void ServiceTypeUpdateProcessor::CreateMessageWorkManager()
 
 void ServiceTypeUpdateProcessor::ProcessServiceTypeDisabled(
     ServiceTypeIdentifier const& serviceTypeId,
-    uint64 sequenceNumber,
+    std::uint64_t sequenceNumber,
     ServicePackageActivationContext const& activationContext)
 {
     (void)activationContext;
@@ -87,7 +87,7 @@ void ServiceTypeUpdateProcessor::ProcessServiceTypeDisabled(
 
 void ServiceTypeUpdateProcessor::ProcessServiceTypeEnabled(
     ServiceTypeIdentifier const& serviceTypeId,
-    uint64 sequenceNumber,
+    std::uint64_t sequenceNumber,
     ServicePackageActivationContext const& activationContext)
 {
     (void)activationContext;
@@ -101,7 +101,7 @@ void ServiceTypeUpdateProcessor::ProcessServiceTypeEnabled(
 void ServiceTypeUpdateProcessor::ProcessServiceTypeUpdate(
     ServiceTypeUpdateKind::Enum updateEvent,
     ServiceTypeIdentifier const& serviceTypeId,
-    uint64 sequenceNumber)
+    std::uint64_t sequenceNumber)
 {
     bool shouldSendMessage = false;
 
@@ -155,7 +155,7 @@ void ServiceTypeUpdateProcessor::ProcessServiceTypeUpdate(
 void ServiceTypeUpdateProcessor::ProcessPartitionUpdate(
     ServiceTypeUpdateKind::Enum updateEvent,
     PartitionId partitionId,
-    uint64 sequenceNumber)
+    std::uint64_t sequenceNumber)
 {
     bool shouldSendMessage = false;
 
@@ -304,7 +304,7 @@ void ServiceTypeUpdateProcessor::ServiceTypeUpdateReplyHandler(
     ServiceTypeUpdateKind::Enum updateEvent,
     Message & request)
 {
-    int64 retrySequenceNumber = messageWorkManager_->RetryTimerObj.SequenceNumber;
+    std::int64_t retrySequenceNumber = messageWorkManager_->RetryTimerObj.SequenceNumber;
 
     {
         AcquireWriteLock lock(lock_);
@@ -337,7 +337,7 @@ void ServiceTypeUpdateProcessor::ServiceTypeUpdateReplyHandler(
     }
 }
 
-void ServiceTypeUpdateProcessor::CancelRetryTimer(int64 sequenceNumber)
+void ServiceTypeUpdateProcessor::CancelRetryTimer(std::int64_t sequenceNumber)
 {
     messageWorkManager_->RetryTimerObj.TryCancel(sequenceNumber);
 }

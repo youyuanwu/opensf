@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "ServiceMetric.h"
 
 namespace Reliability
@@ -27,14 +28,14 @@ namespace Reliability
                 std::wstring && affinitizedService,
                 bool alignedAffinity,
                 std::vector<ServiceMetric> && metrics,
-                uint defaultMoveCost,
+                unsigned int defaultMoveCost,
                 bool onEveryNode,
                 int partitionCount = 0,
                 int targetReplicaSetSize = 0,
                 bool hasPersistedState = true,
                 ServiceModel::ServicePackageIdentifier && servicePackageIdentifier = ServiceModel::ServicePackageIdentifier(),
                 ServiceModel::ServicePackageActivationMode::Enum servicePackageActivationMode = ServiceModel::ServicePackageActivationMode::SharedProcess,
-                uint64 serviceInstance = 0,
+                std::uint64_t serviceInstance = 0,
                 std::vector<Reliability::ServiceScalingPolicyDescription> && scalingPolicies = std::vector<Reliability::ServiceScalingPolicyDescription>());
 
             ServiceDescription(ServiceDescription const & other);
@@ -73,8 +74,8 @@ namespace Reliability
             __declspec (property(get=get_Metrics)) std::vector<ServiceMetric> const& Metrics;
             std::vector<ServiceMetric> const& get_Metrics() const { return metrics_; }
 
-            __declspec (property(get=get_DefaultMoveCost)) uint DefaultMoveCost;
-            uint get_DefaultMoveCost() const { return defaultMoveCost_; }
+            __declspec (property(get=get_DefaultMoveCost)) unsigned int DefaultMoveCost;
+            unsigned int get_DefaultMoveCost() const { return defaultMoveCost_; }
 
             __declspec (property(get=get_OnEveryNode)) bool OnEveryNode;
             bool get_OnEveryNode() const { return onEveryNode_; }
@@ -88,17 +89,17 @@ namespace Reliability
             __declspec(property(get = get_ServicePackageIdentifier)) ServiceModel::ServicePackageIdentifier const& ServicePackageIdentifier;
             ServiceModel::ServicePackageIdentifier const& get_ServicePackageIdentifier() const { return servicePackageIdentifier_; }
 
-            __declspec (property(get = get_ServiceId, put = set_ServiceId)) uint64 ServiceId;
-            uint64 get_ServiceId() const { return serviceId_; }
-            void set_ServiceId(uint64 id) { serviceId_ = id; }
+            __declspec (property(get = get_ServiceId, put = set_ServiceId)) std::uint64_t ServiceId;
+            std::uint64_t get_ServiceId() const { return serviceId_; }
+            void set_ServiceId(std::uint64_t id) { serviceId_ = id; }
 
-            __declspec (property(get = get_ApplicationId, put = set_ApplicationId)) uint64 ApplicationId;
-            uint64 get_ApplicationId() const { return applicationId_; }
-            void set_ApplicationId(uint64 id) { applicationId_ = id; }
+            __declspec (property(get = get_ApplicationId, put = set_ApplicationId)) std::uint64_t ApplicationId;
+            std::uint64_t get_ApplicationId() const { return applicationId_; }
+            void set_ApplicationId(std::uint64_t id) { applicationId_ = id; }
 
-            __declspec (property(get = get_ServicePackageId, put = set_ServicePackageId)) uint64 ServicePackageId;
-            uint64 get_ServicePackageId() const { return servicePackageId_; }
-            void set_ServicePackageId(uint64 id) { servicePackageId_ = id; }
+            __declspec (property(get = get_ServicePackageId, put = set_ServicePackageId)) std::uint64_t ServicePackageId;
+            std::uint64_t get_ServicePackageId() const { return servicePackageId_; }
+            void set_ServicePackageId(std::uint64_t id) { servicePackageId_ = id; }
 
             __declspec (property(get = get_ServicePackageActivationMode)) ServiceModel::ServicePackageActivationMode::Enum ServicePackageActivationMode;
             ServiceModel::ServicePackageActivationMode::Enum get_ServicePackageActivationMode() const { return servicePackageActivationMode_; }
@@ -113,11 +114,11 @@ namespace Reliability
             __declspec (property(get = get_ServiceScalingPolicies)) std::vector<Reliability::ServiceScalingPolicyDescription> const & ScalingPolicies;
             std::vector<Reliability::ServiceScalingPolicyDescription> const & get_ServiceScalingPolicies() const { return scalingPolicies_; }
 
-            __declspec (property(get = get_ServiceInstance, put = set_ServiceInstance)) uint64 ServiceInstance;
-            uint64 get_ServiceInstance() const { return serviceInstance_; }
-            void set_ServiceInstance(int64 instance) { serviceInstance_ = instance; }
+            __declspec (property(get = get_ServiceInstance, put = set_ServiceInstance)) std::uint64_t ServiceInstance;
+            std::uint64_t get_ServiceInstance() const { return serviceInstance_; }
+            void set_ServiceInstance(std::int64_t instance) { serviceInstance_ = instance; }
 
-            bool AddRGMetric(std::wstring name, double weight, uint primaryLoad, uint secondaryLoad);
+            bool AddRGMetric(std::wstring name, double weight, unsigned int primaryLoad, unsigned int secondaryLoad);
 
             bool HasRGMetric() const;
 
@@ -125,13 +126,13 @@ namespace Reliability
 
             void AlignSinletonReplicaDefLoads();
 
-            void UpdateRGMetrics(std::map<std::wstring, uint> const & resources);
+            void UpdateRGMetrics(std::map<std::wstring, unsigned int> const & resources);
 
             void ClearAffinitizedService();
 
             void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
 
-            void WriteToEtw(uint16 contextSequenceId) const;
+            void WriteToEtw(std::uint16_t contextSequenceId) const;
 
         private:
             std::wstring serviceName_;
@@ -142,17 +143,17 @@ namespace Reliability
             std::wstring affinitizedService_;
             bool alignedAffinity_;
             std::vector<ServiceMetric> metrics_;
-            uint defaultMoveCost_;
+            unsigned int defaultMoveCost_;
             bool onEveryNode_;
             int partitionCount_;
             int targetReplicaSetSize_;
             bool hasPersistedState_;
-            uint64 serviceId_;
-            uint64 applicationId_;
-            uint64 servicePackageId_;
+            std::uint64_t serviceId_;
+            std::uint64_t applicationId_;
+            std::uint64_t servicePackageId_;
             ServiceModel::ServicePackageIdentifier servicePackageIdentifier_;
             ServiceModel::ServicePackageActivationMode::Enum servicePackageActivationMode_;
-            uint64 serviceInstance_;
+            std::uint64_t serviceInstance_;
             std::vector<Reliability::ServiceScalingPolicyDescription> scalingPolicies_;
         };
     }

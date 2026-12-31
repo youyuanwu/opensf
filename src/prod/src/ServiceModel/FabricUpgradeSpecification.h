@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include <cstdint>
+
 namespace ServiceModel
 {
     class FabricUpgradeSpecification : public Serialization::FabricSerializable
@@ -13,7 +15,7 @@ namespace ServiceModel
         FabricUpgradeSpecification();
         FabricUpgradeSpecification(
             Common::FabricVersion const &, 
-            uint64 instanceId, 
+            std::uint64_t instanceId,
             UpgradeType::Enum,
             bool isMonitored,
             bool isManual);
@@ -24,9 +26,9 @@ namespace ServiceModel
         Common::FabricVersion const & get_FabricVersion() const { return fabricVersion_; }
         void put_FabricVersion(Common::FabricVersion const & value) { fabricVersion_ = value; }
 
-        __declspec(property(get=get_InstanceId, put=put_InstanceId)) uint64 InstanceId;
-        uint64 get_InstanceId() const { return instanceId_; }
-        void put_InstanceId(uint64 value) { instanceId_ = value; }
+        __declspec(property(get=get_InstanceId, put=put_InstanceId)) std::uint64_t InstanceId;
+        std::uint64_t get_InstanceId() const { return instanceId_; }
+        void put_InstanceId(std::uint64_t value) { instanceId_ = value; }
 
         __declspec(property(get=get_UpgradeType)) UpgradeType::Enum UpgradeType;
         UpgradeType::Enum get_UpgradeType() const { return upgradeType_; }
@@ -53,7 +55,7 @@ namespace ServiceModel
 
     private:
         Common::FabricVersion fabricVersion_;
-        uint64 instanceId_;
+        std::uint64_t instanceId_;
         UpgradeType::Enum upgradeType_;
         bool isMonitored_;
         bool isManual_;

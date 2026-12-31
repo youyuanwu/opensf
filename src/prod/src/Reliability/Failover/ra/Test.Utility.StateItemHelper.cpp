@@ -126,7 +126,7 @@ RetryTimerStateHelper::RetryTimerStateHelper(Infrastructure::RetryTimer & timer,
 
 void RetryTimerStateHelper::CancelTimer()
 {
-    int64 seq = timer_.SequenceNumber;
+    std::int64_t seq = timer_.SequenceNumber;
     timer_.TryCancel(seq);
 }
 
@@ -228,7 +228,7 @@ void HostingStateHelper::ValidateServiceModelUpgradeSpecification(ServiceModel::
     Verify::AreEqualLogOnError(packageCountExpected, actual.PackageUpgrades.size(), wformatString("{0}: Package Count", tag));
 }
 
-void HostingStateHelper::ValidateServiceModelUpgradePackageSpecification(std::vector<ServiceModel::ApplicationUpgradeSpecification> const & actual, size_t index, size_t packageIndex, uint32 rolloutMajorVersion, uint32 rolloutMinorVersion, wstring const & packageName, wstring const & tag)
+void HostingStateHelper::ValidateServiceModelUpgradePackageSpecification(std::vector<ServiceModel::ApplicationUpgradeSpecification> const & actual, size_t index, size_t packageIndex, std::uint32_t rolloutMajorVersion, std::uint32_t rolloutMinorVersion, wstring const & packageName, wstring const & tag)
 {
     auto const & actualSpecification = actual[index].PackageUpgrades[packageIndex];
 
@@ -251,7 +251,7 @@ void HostingStateHelper::ValidateDownloadSpecification(size_t downloadIndex, siz
     Verify::AreEqualLogOnError(packageCountExpected, actualDownloadCall.PackageDownloads.size(), L"Download: Package count");
 }
 
-void HostingStateHelper::ValidateDownloadPackageSpecification(size_t downloadIndex, size_t packageIndex, uint32 rolloutMajorVersion, uint32 rolloutMinorVersion, wstring const & packageName)
+void HostingStateHelper::ValidateDownloadPackageSpecification(size_t downloadIndex, size_t packageIndex, std::uint32_t rolloutMajorVersion, std::uint32_t rolloutMinorVersion, wstring const & packageName)
 {
     auto const & actualSpecification = hosting_.DownloadApplicationAsyncApi.GetParametersAt(downloadIndex).PackageDownloads[packageIndex];
     Verify::AreEqualLogOnError(packageName, actualSpecification.ServicePackageName, wformatString("Download {0} Package {1} Name", downloadIndex, packageIndex));
@@ -269,7 +269,7 @@ void HostingStateHelper::ValidateUpgradeSpecification(size_t upgradeIndex, size_
     ValidateServiceModelUpgradeSpecification(actualUpgradeCall, packageCountExpected, L"Upgrade");
 }
 
-void HostingStateHelper::ValidateUpgradePackageSpecification(size_t upgradeIndex, size_t packageIndex, uint32 rolloutMajorVersion, uint32 rolloutMinorVersion, wstring const & packageName)
+void HostingStateHelper::ValidateUpgradePackageSpecification(size_t upgradeIndex, size_t packageIndex, std::uint32_t rolloutMajorVersion, std::uint32_t rolloutMinorVersion, wstring const & packageName)
 {
     ValidateServiceModelUpgradePackageSpecification(
         hosting_.UpgradeApplicationAsyncApi.GetParameterList(),
@@ -292,7 +292,7 @@ void HostingStateHelper::ValidateAnalyzeSpecification(size_t analyzeIndex, size_
     ValidateServiceModelUpgradeSpecification(actualCall, packageCountExpected, L"Analyze");
 }
 
-void HostingStateHelper::ValidateAnalyzePackageSpecification(size_t analyzeIndex, size_t packageIndex, uint32 rolloutMajorVersion, uint32 rolloutMinorVersion, wstring const & packageName)
+void HostingStateHelper::ValidateAnalyzePackageSpecification(size_t analyzeIndex, size_t packageIndex, std::uint32_t rolloutMajorVersion, std::uint32_t rolloutMinorVersion, wstring const & packageName)
 {
     ValidateServiceModelUpgradePackageSpecification(
         hosting_.AnalyzeApplicationUpgradeCalls,
@@ -504,8 +504,8 @@ void HealthStateItemHelper::ValidateReplicaHealthEvent(
     Health::ReplicaHealthEvent::Enum type,
     FailoverUnitId const & ftId,
     bool isStateful,
-    uint64 replicaId,
-    uint64 instanceId)
+    std::uint64_t replicaId,
+    std::uint64_t instanceId)
 {
     ValidateReplicaHealthEvent(type, ftId, isStateful, replicaId, instanceId, ErrorCodeValue::Success);
 }
@@ -514,8 +514,8 @@ void HealthStateItemHelper::ValidateReplicaHealthEvent(
     Health::ReplicaHealthEvent::Enum type,
     FailoverUnitId const & ftId,
     bool isStateful,
-    uint64 replicaId,
-    uint64 instanceId,
+    std::uint64_t replicaId,
+    std::uint64_t instanceId,
     ErrorCodeValue::Enum)
 {
     auto size = health_.ReplicaHealthEvents.size();

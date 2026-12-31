@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "ConnectionTypes.h"
-#include "Common/IntegerTypes.h"
 #include "Common/Socket.h"
 #include "Transport/TcpTransportUtility.h"
 #include "Transport/SecurityContextTypes.h"
@@ -230,9 +229,9 @@ public:
     {
     }
 
-    uint64 GetWaiterId() const
+    std::uint64_t GetWaiterId() const
     {
-        return reinterpret_cast<uint64>(static_cast<void const*>(this));
+        return reinterpret_cast<std::uint64_t>(static_cast<void const*>(this));
     }
 
     static ErrorCode End(AsyncOperationSPtr const & operation, /* [out] */ ClientServerReplyMessageUPtr & reply)
@@ -1006,7 +1005,7 @@ ErrorCode ClientConnectionManager::InitializeAndValidateGatewayAddresses()
         }
 
         wstring hostname;
-        uint16 port;
+        std::uint16_t port;
 
         if (!TcpTransportUtility::TryParseHostNameAddress(address, hostname, port))
         {

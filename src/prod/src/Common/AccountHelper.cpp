@@ -15,7 +15,6 @@
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/Global.h"
-#include "Common/IntegerTypes.h"
 #include "Common/ResourceHolder.h"
 #include "Common/SecureString.h"
 #include "Common/StringLiteral.h"
@@ -41,9 +40,9 @@ GlobalWString AccountHelper::GroupNameLOCAL = make_global<wstring>(L"Local");
 // Use a prefix that contains multiple different characters,
 // so the account password policy doesn't complain
 GlobalWString AccountHelper::PasswordPrefix = make_global<wstring>(L"ABCD!abcd@#$");
-Win32ULong const AccountHelper::RandomDigitsInPassword = 10;
+std::uint32_t const AccountHelper::RandomDigitsInPassword = 10;
 size_t const AccountHelper::MaxCharactersInAccountUsername = 20;
-int64 const AccountHelper::ExpiryBaselineTicks = 131592384000000000; // ticks for January 1st, 2018
+std::int64_t const AccountHelper::ExpiryBaselineTicks = 131592384000000000; // ticks for January 1st, 2018
 
 StringLiteral TraceType_AccountHelper = "AccountHelper";
 
@@ -146,7 +145,7 @@ bool AccountHelper::GroupAllowsMemberAddition(wstring const & groupName)
     return true;
 }
 
-wstring AccountHelper::GetAccountName(wstring const & name, Win32ULong applicationPackageCounter, bool canSkipAddCounter)
+wstring AccountHelper::GetAccountName(wstring const & name, std::uint32_t applicationPackageCounter, bool canSkipAddCounter)
 {
     if (canSkipAddCounter && name.size() == MaxCharactersInAccountUsername)
     {
@@ -307,7 +306,7 @@ std::wstring AccountHelper::GenerateUserAcountName(
     //
 
     unsigned char const * hash = thumbprint->Hash();
-    Win32ULong hashSizeInBytes = thumbprint->HashSizeInBytes();
+    std::uint32_t hashSizeInBytes = thumbprint->HashSizeInBytes();
     const unsigned int maxConvertByteCount = 12;
     ASSERT_IFNOT(hashSizeInBytes >= maxConvertByteCount, "GenerateUserAcountName: the certificate thumbprint has less than {0} bytes, can't create account name", maxConvertByteCount);
     
@@ -316,8 +315,8 @@ std::wstring AccountHelper::GenerateUserAcountName(
     
     // Compress the date time in 4 characters
     // Take the ticks for January 1, 2018
-    int64 ticks = expirationTime.Ticks;
-    int64 diff = ticks - ExpiryBaselineTicks;
+    std::int64_t ticks = expirationTime.Ticks;
+    std::int64_t diff = ticks - ExpiryBaselineTicks;
     // If ticks is less than baseline, the certificate is expired, reject
     ASSERT_IF(
         diff < 0,
@@ -326,14 +325,14 @@ std::wstring AccountHelper::GenerateUserAcountName(
         ticks,
         ExpiryBaselineTicks);
 
-    int64 minutes = TimeSpan::FromTicks(diff).TotalRoundedMinutes();
+    std::int64_t minutes = TimeSpan::FromTicks(diff).TotalRoundedMinutes();
 
     // Take the minutes and convert to ULONG (4 BYTES, 2^32), then discard the first BYTE.
     // The max value before overflow is 0xffffff (16777215).
     // January 1, 2018 + max allowed minutes will cover expiry dates less than 2049.
     // For expiration times greater than this value, the algorithm works but we have less precision.
-    Win32ULong minSinceBaseline = static_cast<Win32ULong>(minutes);
-    if (static_cast<int64>(minSinceBaseline) != minutes)
+    std::uint32_t minSinceBaseline = static_cast<std::uint32_t>(minutes);
+    if (static_cast<std::int64_t>(minSinceBaseline) != minutes)
     {
         TraceWarning(
             TraceTaskCodes::Common,
@@ -346,7 +345,7 @@ std::wstring AccountHelper::GenerateUserAcountName(
     }
 
     // Check if first BYTE is not 0, and trace what we lose
-    Win32ULong reducedMin = minSinceBaseline & 0xFFFFFF;
+    std::uint32_t reducedMin = minSinceBaseline & 0xFFFFFF;
     if (reducedMin != minSinceBaseline)
     {
         TraceWarning(
@@ -392,11 +391,11 @@ std::wstring AccountHelper::GenerateUserAcountNameV1(Thumbprint::SPtr const & th
     //
 
     unsigned char const * hash = thumbprint->Hash();
-    Win32ULong hashSizeInBytes = thumbprint->HashSizeInBytes();
+    std::uint32_t hashSizeInBytes = thumbprint->HashSizeInBytes();
 
     // First, find out how many 0 entries we have in the hash, to know the final size of the BYTE *.
-    Win32ULong bytesToReplace = 0;
-    for (Win32ULong i = 0; i < hashSizeInBytes; ++i)
+    std::uint32_t bytesToReplace = 0;
+    for (std::uint32_t i = 0; i < hashSizeInBytes; ++i)
     {
         if(*(hash + i) == 0)
         {
@@ -404,10 +403,10 @@ std::wstring AccountHelper::GenerateUserAcountNameV1(Thumbprint::SPtr const & th
         }
     }
 
-    Win32ULong sizeInBytes = hashSizeInBytes + bytesToReplace;
-    Win32ULong charSize = sizeof(wchar_t);
-    Win32ULong charCount = sizeInBytes / charSize;
-    Win32ULong charReminder = sizeInBytes % charSize;
+    std::uint32_t sizeInBytes = hashSizeInBytes + bytesToReplace;
+    std::uint32_t charSize = sizeof(wchar_t);
+    std::uint32_t charCount = sizeInBytes / charSize;
+    std::uint32_t charReminder = sizeInBytes % charSize;
     if(charReminder != 0)
     {
         // Round the size to be multiple of wchar_t size
@@ -423,7 +422,7 @@ std::wstring AccountHelper::GenerateUserAcountNameV1(Thumbprint::SPtr const & th
 
         memset(userNameData + hashSizeInBytes, encodeByte, bytesToReplace);
         memcpy(userNameData, hash, hashSizeInBytes);
-        for (Win32ULong i = 0; i < hashSizeInBytes; ++i)
+        for (std::uint32_t i = 0; i < hashSizeInBytes; ++i)
         {
             if (*(userNameData + i) == 0)
             {

@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <cstdint>
 #include "BinaryReader.h"
 #include "BinaryWriter.h"
 #include "DnsText.h"
@@ -37,7 +38,7 @@ namespace DNS
 
     public:
         // IDnsRecord Impl.
-        virtual USHORT Type() const override { return _type; }
+        virtual std::uint16_t Type() const override { return _type; }
         virtual KString& Name() const override { return *_spName; }
         virtual DnsTextEncodingType Encoding() const override { return _encodingType; }
         virtual PVOID ValuePtr() override { return static_cast<PVOID>(_spName.RawPtr()); }

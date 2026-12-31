@@ -3398,7 +3398,7 @@ Awaitable<void> StateManager::RecoverStateManagerCheckpointAsync(/* [in] */ Canc
         cancellationToken);
 
     stopwatch.Stop();
-    int64 timer = stopwatch.ElapsedMilliseconds;
+    std::int64_t timer = stopwatch.ElapsedMilliseconds;
 
     if (!recovered)
     {

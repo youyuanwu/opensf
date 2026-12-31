@@ -31,7 +31,7 @@ ParallelLogRecordsDispatcher::ParallelLogRecordsDispatcher(
         TracePartitionId,
         ReplicaId,
         L"ParallelLogRecordsDispatcher",
-        reinterpret_cast<uintptr_t>(this));
+        reinterpret_cast<std::uintptr_t>(this));
 
     THROW_ON_CONSTRUCTOR_FAILURE(concurrentRecords_);
 }
@@ -42,7 +42,7 @@ ParallelLogRecordsDispatcher::~ParallelLogRecordsDispatcher()
         TracePartitionId,
         ReplicaId,
         L"ParallelLogRecordsDispatcher",
-        reinterpret_cast<uintptr_t>(this));
+        reinterpret_cast<std::uintptr_t>(this));
 }
 
 LogRecordsDispatcher::SPtr ParallelLogRecordsDispatcher::Create(

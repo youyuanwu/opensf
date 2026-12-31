@@ -5,8 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
 #include <string>
-#include "Common/IntegerTypes.h"
 #include "ServiceModel/federation/NodeId.h"
 #include "Common/FabricSerialization.h"
 
@@ -31,7 +31,7 @@ namespace Federation
         //      instanceId - the instance id.
         //        id - the node id.
         //
-        NodeInstance(NodeId const& id, uint64 instance)
+        NodeInstance(NodeId const& id, std::uint64_t instance)
             : id_(id), instanceId_(instance)
         {
         }
@@ -51,12 +51,12 @@ namespace Federation
         FABRIC_FIELDS_02(id_, instanceId_);
 
         // Properties
-        __declspec (property(get=getInstanceId)) uint64 InstanceId;
+        __declspec (property(get=getInstanceId)) std::uint64_t InstanceId;
         __declspec (property(get=getId)) NodeId Id;
 
         // Getter functions for properties.
         NodeId getId() const { return id_; }
-        uint64 getInstanceId() const { return instanceId_; }
+        std::uint64_t getInstanceId() const { return instanceId_; }
 
         void IncrementInstanceId()
         {
@@ -102,7 +102,7 @@ namespace Federation
         NodeId id_;
 
         // Ths unique instance of the node.
-        uint64 instanceId_;
+        std::uint64_t instanceId_;
     };
 }
 

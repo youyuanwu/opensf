@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <cstdint>
 #include "OperationCallback.h"
 
 namespace DNS
@@ -57,7 +58,7 @@ namespace DNS
             /* [in] */ IDnsCache& cache,
             /* [in] */ IFabricServiceManagementClient& fabricServiceClient,
             /* [in] */ IFabricPropertyManagementClient& fabricPropertyClient,
-            /* [in] */ ULONG fabricQueryTimeoutInSeconds,
+            /* [in] */ std::uint32_t fabricQueryTimeoutInSeconds,
             /* [in] */ const KString::SPtr& spStrPartitionPrefix,
             /* [in] */ const KString::SPtr& spStrPartitionSuffix,
             /* [in] */ bool fIsPartitionedQueryEnabled
@@ -71,7 +72,7 @@ namespace DNS
             /* [in] */ IDnsCache& cache,
             /* [in] */ IFabricServiceManagementClient& fabricServiceClient,
             /* [in] */ IFabricPropertyManagementClient& fabricPropertyClient,
-            /* [in] */ ULONG fabricQueryTimeoutInSeconds,
+            /* [in] */ std::uint32_t fabricQueryTimeoutInSeconds,
             /* [in] */ const KString::SPtr& spStrPartitionPrefix,
             /* [in] */ const KString::SPtr& spStrPartitionSuffix,
             /* [in] */ bool fIsPartitionedQueryEnabled
@@ -126,7 +127,7 @@ namespace DNS
         IDnsCache& _cache;
         IFabricServiceManagementClient& _fabricServiceClient;
         IFabricPropertyManagementClient& _fabricPropertyClient;
-        const ULONG _fabricQueryTimeoutInSeconds;
+        const std::uint32_t _fabricQueryTimeoutInSeconds;
 
         KStringView _activityId;
         IDnsRecord::SPtr _spQuestion;

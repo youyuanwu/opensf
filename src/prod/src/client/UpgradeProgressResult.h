@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Client
 {
     class UpgradeProgressResult
@@ -37,7 +39,7 @@ namespace Client
 
         std::wstring const& GetNextUpgradeDomain();
 
-        uint64 GetUpgradeInstance();
+        std::uint64_t GetUpgradeInstance();
 
         std::shared_ptr<Management::ClusterManager::FabricUpgradeDescription> const & GetUpgradeDescription();
 

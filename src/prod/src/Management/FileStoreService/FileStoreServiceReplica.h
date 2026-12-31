@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Management
 {
     namespace FileStoreService
@@ -89,7 +91,7 @@ namespace Management
             bool Test_TryGetStoreShareRoot(/* [out] */ std::wstring & storeShareRoot);
             Common::ErrorCode Test_GetReplicaData(
                 /* [out] */ std::vector<FileMetadata> & metadataList,
-                /* [out] */ uint64 & lastDeletedVersionNumber);
+                /* [out] */ std::uint64_t & lastDeletedVersionNumber);
 
             CloseReplicaCallback OnCloseReplicaCallback;            
 
@@ -135,8 +137,8 @@ namespace Management
             // Helper functions
             // ****************
             Common::ErrorCode CreateName();
-            Common::ErrorCode GetServiceLocationSequenceNumber(/* [out] */ int64 & sequenceNumber);
-            Common::ErrorCode RegisterServiceLocation(int64 const sequenceNumber);
+            Common::ErrorCode GetServiceLocationSequenceNumber(/* [out] */ std::int64_t & sequenceNumber);
+            Common::ErrorCode RegisterServiceLocation(std::int64_t const sequenceNumber);
             void DeleteStagingAndStoreFolder();
 
             std::wstring const serviceName_;

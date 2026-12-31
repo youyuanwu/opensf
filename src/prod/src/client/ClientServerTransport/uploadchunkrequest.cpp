@@ -26,8 +26,8 @@ UploadChunkRequest::UploadChunkRequest()
 UploadChunkRequest::UploadChunkRequest(
     std::wstring const & stagingRelativePath,
     Common::Guid const & sessionId,
-    uint64 startPosition,
-    uint64 endPosition)
+    std::uint64_t startPosition,
+    std::uint64_t endPosition)
     : stagingRelativePath_(stagingRelativePath)
     , sessionId_(sessionId)
     , startPosition_(startPosition)

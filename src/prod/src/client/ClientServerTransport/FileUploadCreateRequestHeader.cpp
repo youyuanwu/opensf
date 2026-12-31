@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.formatting;
@@ -13,7 +12,7 @@ using namespace Common;
 using namespace std;
 using namespace Naming;
 
-FileUploadCreateRequestHeader::FileUploadCreateRequestHeader(std::wstring const & serviceName, std::wstring const & storeRelativePath, bool const shouldOverwrite, uint64 fileSize)
+FileUploadCreateRequestHeader::FileUploadCreateRequestHeader(std::wstring const & serviceName, std::wstring const & storeRelativePath, bool const shouldOverwrite, std::uint64_t fileSize)
     : serviceName_(serviceName)
     , storeRelativePath_(storeRelativePath)
     , shouldOverwrite_(shouldOverwrite)

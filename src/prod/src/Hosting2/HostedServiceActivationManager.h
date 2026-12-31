@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Hosting2
 {
     class HostedServiceActivationManager
@@ -37,7 +39,7 @@ namespace Hosting2
 
         void OnHostedServiceTerminated(
             Common::ErrorCode const & waitResult,
-            uint32 exitCode,
+            std::uint32_t exitCode,
             std::wstring const & serviceName,
             std::wstring const & serviceId);
 
@@ -134,7 +136,7 @@ namespace Hosting2
         HttpEndpointSecurityProviderUPtr endpointProvider_;
 
         bool skipFabricSetup_;
-        int32 isSystem_;
+        std::int32_t isSystem_;
 
         Common::RwLock lock_;
 

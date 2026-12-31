@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "Common/ComPointerFwd.h"
 #include "Reliability/Failover/common/FailoverConfig.h"
 #include "Reliability/Failover/ra/FailoverUnitStates.h"
@@ -37,14 +38,14 @@ namespace ReliabilityTestApi
             __declspec(property(get=get_NodeId)) Federation::NodeId NodeId;
             Federation::NodeId get_NodeId() const;
 
-            void EnableServiceType(ServiceModel::ServiceTypeIdentifier const & serviceTypeId, uint64 sequenceNumber);
-            void DisableServiceType(ServiceModel::ServiceTypeIdentifier const & serviceTypeId, uint64 sequenceNumber);
+            void EnableServiceType(ServiceModel::ServiceTypeIdentifier const & serviceTypeId, std::uint64_t sequenceNumber);
+            void DisableServiceType(ServiceModel::ServiceTypeIdentifier const & serviceTypeId, std::uint64_t sequenceNumber);
 
             FailoverUnitSnapshotUPtr FindFTByPartitionId(Common::Guid const & fuid);
             FailoverUnitSnapshotUPtr FindFTByPartitionId(Reliability::FailoverUnitId const & fuid);
             std::vector<FailoverUnitSnapshot> SnapshotLfum();
 
-            void GetNodeActivationStatus(bool isFmm, bool & isActivatedOut, int64 & currentSequenceNumberOut);
+            void GetNodeActivationStatus(bool isFmm, bool & isActivatedOut, std::int64_t & currentSequenceNumberOut);
             bool IsLastReplicaUpAcknowledged(bool isFmm);
 
             Reliability::ReconfigurationAgentComponent::Upgrade::UpgradeStateName::Enum GetUpgradeStateName(std::wstring const & identifier);
@@ -141,8 +142,8 @@ namespace ReliabilityTestApi
             __declspec(property(get=get_MessageStage)) Reliability::ReconfigurationAgentComponent::ReplicaMessageStage::Enum MessageStage;
             Reliability::ReconfigurationAgentComponent::ReplicaMessageStage::Enum get_MessageStage() const;
 
-            __declspec(property(get=get_LastAcknowledgedLSN)) int64 LastAcknowledgedLSN;
-            int64 get_LastAcknowledgedLSN() const;
+            __declspec(property(get=get_LastAcknowledgedLSN)) std::int64_t LastAcknowledgedLSN;
+            std::int64_t get_LastAcknowledgedLSN() const;
             
             __declspec(property(get=get_IsInCurrentConfiguration)) bool IsInCurrentConfiguration;
             bool get_IsInCurrentConfiguration() const;
@@ -150,11 +151,11 @@ namespace ReliabilityTestApi
             __declspec(property(get=get_State)) Reliability::ReconfigurationAgentComponent::ReplicaStates::Enum State;
             Reliability::ReconfigurationAgentComponent::ReplicaStates::Enum get_State() const;
 
-            __declspec(property(get=get_ReplicaId)) int64 ReplicaId;
-            int64 get_ReplicaId() const;
+            __declspec(property(get=get_ReplicaId)) std::int64_t ReplicaId;
+            std::int64_t get_ReplicaId() const;
 
-            __declspec(property(get=get_InstanceId)) int64 InstanceId;
-            int64 get_InstanceId() const;
+            __declspec(property(get=get_InstanceId)) std::int64_t InstanceId;
+            std::int64_t get_InstanceId() const;
 
             __declspec(property(get = get_ReplicaDeactivationInfo)) Reliability::ReplicaDeactivationInfo ReplicaDeactivationInfo;
             Reliability::ReplicaDeactivationInfo get_ReplicaDeactivationInfo() const;

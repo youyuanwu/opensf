@@ -5,6 +5,7 @@
 
 module;
 
+#include <cstdint>
 #include "Common/TraceEventWriter.h"
 
 export module opensf.lease.events;
@@ -14,7 +15,7 @@ export namespace LeaseWrapper
     class LeaseAgentEventSource
     {
     public:
-        Common::TraceEventWriter<std::wstring, std::wstring, uint64> TTL;
+        Common::TraceEventWriter<std::wstring, std::wstring, std::uint64_t> TTL;
 
         LeaseAgentEventSource() :
             TTL(Common::TraceTaskCodes::LeaseAgent, 10, "TTL", Common::LogLevel::Info, "{0}@{1} lease valid for {2}ms", "app", "addr", "ms")

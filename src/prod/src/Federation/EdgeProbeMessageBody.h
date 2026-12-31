@@ -14,14 +14,14 @@ namespace Federation
         {
         }
 
-        EdgeProbeMessageBody(uint version, bool isSuccDirection, int neighborhoodCount)
+        EdgeProbeMessageBody(unsigned int version, bool isSuccDirection, int neighborhoodCount)
             :   version_(version),
                 isSuccDirection_(isSuccDirection),
                 neighborhoodCount_(neighborhoodCount)
         {
         }
 
-        uint GetVersion() const
+        unsigned int GetVersion() const
         {
             return version_;
         }
@@ -45,7 +45,7 @@ namespace Federation
         FABRIC_FIELDS_03(version_, isSuccDirection_, neighborhoodCount_);
 
     private:
-        uint version_;
+        unsigned int version_;
         bool isSuccDirection_;
         int neighborhoodCount_;
     };

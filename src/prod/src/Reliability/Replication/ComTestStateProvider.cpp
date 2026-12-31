@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/Threadpool.h"
+#include <cstdint>
 #include "ComTestStateProvider.h"
 #include "ComTestOperation.h"
 
@@ -26,8 +27,8 @@ namespace ReplicationUnitTest
     static Common::StringLiteral const TestStateProviderSource("TESTStateProvider");
 
     ComTestStateProvider::ComTestStateProvider(
-        int64 numberOfCopyOperations,
-        int64 numberOfCopyContextOperations,
+        std::int64_t numberOfCopyOperations,
+        std::int64_t numberOfCopyContextOperations,
         ComponentRoot const & root,
         bool changeStateOnDataLoss)
         :   IFabricStateProvider(),
@@ -253,8 +254,8 @@ namespace ReplicationUnitTest
     }
 
     ComProxyStateProvider ComTestStateProvider::GetProvider(
-        int64 numberOfCopyOperations,
-        int64 numberOfCopyContextOperations,
+        std::int64_t numberOfCopyOperations,
+        std::int64_t numberOfCopyContextOperations,
         ComponentRoot const & root)
     {
         ComPointer<IFabricStateProvider> providerPointer = 
@@ -404,7 +405,7 @@ namespace ReplicationUnitTest
 
     ComTestStateProvider::ComTestAsyncEnumOperationData::ComTestAsyncEnumOperationData(
         wstring const & id,
-        int64 numberOfOperations,
+        std::int64_t numberOfOperations,
         ComTestStateProvider const & stateProvider,
         Common::ComponentRoot const & root)
         :   IFabricOperationDataStream(),
@@ -421,8 +422,8 @@ namespace ReplicationUnitTest
 
     ComTestStateProvider::ComTestAsyncEnumOperationData::ComTestAsyncEnumOperationData(
         wstring const & id,
-        int64 numberOfOperations,
-        int64 numberOfInnerOperations,
+        std::int64_t numberOfOperations,
+        std::int64_t numberOfInnerOperations,
         Common::ComPointer<IFabricOperationDataStream> && enumerator,
         ComTestStateProvider const & stateProvider,
         Common::ComponentRoot const & root)

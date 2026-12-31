@@ -399,7 +399,7 @@ Common::AsyncOperationSPtr NetworkInventoryService::BeginNetworkCreate(
         return AsyncOperation::CreateAndStart<CompletedAsyncOperation>(error, callback, state);
     }
 
-    uint ipScalar = 0;
+    unsigned int ipScalar = 0;
     StringUtility::ParseIntegralString<int, false>::Try(segments[1], prefix, 10U);
     error = NIMIPv4AllocationPool::GetScalarFromIpAddress(segments[0], ipScalar);
     if (!error.IsSuccess())

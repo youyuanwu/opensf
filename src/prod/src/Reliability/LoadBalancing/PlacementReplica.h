@@ -4,6 +4,8 @@
 // ------------------------------------------------------------
 
 #pragma once
+
+#include <cstdint>
 #include "ReplicaDescription.h"
 #include "NodeEntry.h"
 #include "SearcherSettings.h"
@@ -125,7 +127,7 @@ namespace Reliability
                     return role_ == ReplicaRole::Secondary || role_ == ReplicaRole::StandBy;
                 }
 
-                static int64 GetReplicaLoadValue(
+                static std::int64_t GetReplicaLoadValue(
                     PartitionEntry const* partition,
                     LoadEntry const& replicaLocalLoad,
                     size_t globalMetricIndex,
@@ -139,7 +141,7 @@ namespace Reliability
 
                 void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
 
-                void WriteToEtw(uint16 contextSequenceId) const;
+                void WriteToEtw(std::uint16_t contextSequenceId) const;
 
         private:
                 PartitionEntry const* partitionEntry_;

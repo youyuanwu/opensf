@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace ServiceModel
 {
     class ApplicationUpdateDescriptionWrapper : public Common::IFabricJsonSerializable, public Serialization::FabricSerializable
@@ -17,8 +19,8 @@ namespace ServiceModel
         ApplicationUpdateDescriptionWrapper(
             std::wstring const &appName,
             bool removeApplicationCapacity,
-            uint mimimumScaleoutCount,
-            uint maximumNodes,
+            unsigned int mimimumScaleoutCount,
+            unsigned int maximumNodes,
             std::vector<Reliability::ApplicationMetricDescription> const & metrics);
 
         ~ApplicationUpdateDescriptionWrapper() {};
@@ -32,8 +34,8 @@ namespace ServiceModel
 
         __declspec(property(get = get_AppName)) std::wstring const &ApplicationName;
         __declspec(property(get = get_RemoveApplicationCapacity)) bool RemoveApplicationCapacity;
-        __declspec(property(get = get_MinimumNodes)) uint MinimumNodes;
-        __declspec(property(get = get_MaximumNodes)) uint MaximumNodes;
+        __declspec(property(get = get_MinimumNodes)) unsigned int MinimumNodes;
+        __declspec(property(get = get_MaximumNodes)) unsigned int MaximumNodes;
         __declspec(property(get = get_Metrics)) std::vector<Reliability::ApplicationMetricDescription> const &Metrics;
 
         bool get_UpdateMinimumNodes() const { return (flags_ & FABRIC_APPLICATION_UPDATE_DESCRIPTION_FLAGS::FABRIC_APPLICATION_UPDATE_DESCRIPTION_FLAGS_MINNODES) != 0; }
@@ -42,8 +44,8 @@ namespace ServiceModel
 
         std::wstring const& get_AppName() const { return applicationName_; }
         bool get_RemoveApplicationCapacity() const { return removeApplicationCapacity_; }
-        uint get_MinimumNodes() const { return minimumNodes_; }
-        uint get_MaximumNodes() const { return maximumNodes_; }
+        unsigned int get_MinimumNodes() const { return minimumNodes_; }
+        unsigned int get_MaximumNodes() const { return maximumNodes_; }
         std::vector<Reliability::ApplicationMetricDescription> const& get_Metrics() const { return metrics_; };
 
         bool TryValidate(/* [out] */ std::wstring & validationErrorMessage) const;
@@ -59,11 +61,11 @@ namespace ServiceModel
         FABRIC_FIELDS_06(flags_, applicationName_, removeApplicationCapacity_, minimumNodes_, maximumNodes_, metrics_)
 
     private:
-        Common::Win32Long flags_;
+        std::int32_t flags_;
         std::wstring applicationName_;
         bool removeApplicationCapacity_;
-        uint maximumNodes_;
-        uint minimumNodes_;
+        unsigned int maximumNodes_;
+        unsigned int minimumNodes_;
         std::vector<Reliability::ApplicationMetricDescription> metrics_;
     };
 }

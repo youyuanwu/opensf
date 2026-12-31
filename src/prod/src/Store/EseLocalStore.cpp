@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "stdafx.h"
+#include <cstdint>
 #include "Common/DateTimeInterop.h"
 
 using namespace std;
@@ -2516,7 +2517,7 @@ namespace Store
     }
 
     ErrorCode EseLocalStore::MergeBackupChain(
-        map<ULONG, wstring> const & backupChainOrderedDirList,
+        map<std::uint32_t, wstring> const & backupChainOrderedDirList,
         __out wstring & mergedBackupDir)
     {
         ASSERT_IFNOT(

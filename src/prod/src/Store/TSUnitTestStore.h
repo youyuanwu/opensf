@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "ktllogger/KtlLoggerPointers.h"
 
 namespace Store
@@ -44,14 +45,14 @@ namespace Store
             /* [in] */ std::wstring const & type,
             /* [in] */ std::wstring const & keyStart,
             /* [out] */ std::vector<byte> & value,
-            /* [out] */ int64 & operationLsn) override;
+            /* [out] */ std::int64_t & operationLsn) override;
 
         virtual Common::ErrorCode ReadExact(
             /* [in] */ TransactionSPtr const & tx,
             /* [in] */ std::wstring const & type,
             /* [in] */ std::wstring const & keyStart,
             /* [out] */ std::vector<byte> & value,
-            /* [out] */ int64 & operationLsn,
+            /* [out] */ std::int64_t & operationLsn,
             /* [out] */ FILETIME & lastModified) override;
 
     public:
@@ -87,7 +88,7 @@ namespace Store
             /* [in] */ TransactionSPtr const & transaction,
             /* [in] */ std::wstring const & type,
             /* [in] */ std::wstring const & key,
-            /* [in] */ int64 checkOperationNumber,
+            /* [in] */ std::int64_t checkOperationNumber,
             /* [in] */ std::wstring const & newKey,
             /* [in][optional] */ void const * newValue,
             /* [in] */ size_t valueSizeInBytes) override;
@@ -96,7 +97,7 @@ namespace Store
             /* [in] */ TransactionSPtr const & transaction,
             /* [in] */ std::wstring const & type,
             /* [in] */ std::wstring const & key,
-            /* [in] */ int64 checkOperationNumber = ILocalStore::SequenceNumberIgnore) override;
+            /* [in] */ std::int64_t checkOperationNumber = ILocalStore::SequenceNumberIgnore) override;
 
         virtual Common::ErrorCode SetThrottleCallback(ThrottleCallback const &) override;
 

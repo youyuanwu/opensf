@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "ImageBuilderProcesses.h"
 
 namespace Management
@@ -242,7 +243,7 @@ namespace Management
                 ServiceModel::ModelV2::ApplicationDescription const &,
                 Common::NamingUri const & appName,
                 ServiceModelApplicationId const & appId,
-                uint64 currentApplicationVersion,
+                std::uint64_t currentApplicationVersion,
                 Common::TimeSpan const,
                 Common::AsyncCallback const &,
                 Common::AsyncOperationSPtr const &);
@@ -305,7 +306,7 @@ namespace Management
                 ServiceModelApplicationId const &,
                 ServiceModelTypeName const &,
                 ServiceModelVersion const &,
-                uint64 currentApplicationVersion,
+                std::uint64_t currentApplicationVersion,
                 std::map<std::wstring, std::wstring> const &,
                 Common::TimeSpan const timeout,
                 Common::AsyncCallback const &,
@@ -614,7 +615,7 @@ namespace Management
             void DeleteOrArchiveDirectory(std::wstring const &, Common::ErrorCode const &);
             std::wstring GetEscapedString(std::wstring &);
 
-            static int64 HandleToInt(Common::NativeHandle);
+            static std::int64_t HandleToInt(Common::NativeHandle);
 
             std::wstring GetServiceManifestFileName(
                 Management::ImageModel::BuildLayoutSpecification const&,

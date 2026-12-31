@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace FailoverManagerComponent
@@ -58,8 +60,8 @@ namespace Reliability
 
             void ConvertToLoadMetricReport(std::vector<LoadBalancingComponent::LoadMetricStats> const &, /* [out] */ std::vector<ServiceModel::LoadMetricReport> &);
 
-            bool IsMatch(FABRIC_QUERY_SERVICE_REPLICA_STATUS replicaStatus, DWORD replicaStatusFilter);
-			bool IsMatch(FABRIC_QUERY_NODE_STATUS nodeStatus, DWORD nodeStatusFilter);
+            bool IsMatch(FABRIC_QUERY_SERVICE_REPLICA_STATUS replicaStatus, std::uint32_t replicaStatusFilter);
+            bool IsMatch(FABRIC_QUERY_NODE_STATUS nodeStatus, std::uint32_t nodeStatusFilter);
 
             void InsertReplicaInfoForPartition(LockedFailoverUnitPtr const & failoverUnitPtr, bool isFilterByPartitionName, std::wstring const & partitionNameFilter, ServiceModel::ReplicasByServiceQueryResult &replicaList);
 

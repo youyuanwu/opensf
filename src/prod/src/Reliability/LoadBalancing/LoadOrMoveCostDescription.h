@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "ReplicaDescription.h"
 #include "LoadMetricStats.h"
 
@@ -35,7 +36,7 @@ namespace Reliability
             static bool CreateLoadReportForResources(
                 Common::Guid const & ft, std::wstring const & serviceName, 
                 bool isStateful, ReplicaRole::Enum replicaRole, Federation::NodeId const& nodeId, 
-                double cpuUsage, uint64 memoryUsage, LoadOrMoveCostDescription & loadDescription);
+                double cpuUsage, std::uint64_t memoryUsage, LoadOrMoveCostDescription & loadDescription);
 
             bool IsValidReport() { return failoverUnitId_ != Common::Guid::Empty(); }
 

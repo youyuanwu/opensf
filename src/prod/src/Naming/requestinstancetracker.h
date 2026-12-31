@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Naming
 {
     template <class THashKey>
@@ -28,7 +30,7 @@ namespace Naming
         bool TryAcceptRequest(
             Common::ActivityId const &,
             TKey const &, 
-            int64 requestInstance,
+            std::int64_t requestInstance,
             /* [out] */ Transport::MessageUPtr & failureReply);
 
         void Stop();
@@ -36,7 +38,7 @@ namespace Naming
     private:
         struct InstanceEntry
         {
-            int64 RequestInstance;
+            std::int64_t RequestInstance;
             Common::DateTime ReceiveTimestamp;
         };
 

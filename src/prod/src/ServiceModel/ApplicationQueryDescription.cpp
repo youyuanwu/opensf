@@ -5,7 +5,6 @@
 
 #include "Common/FormatHandler.h"
 #include "Common/Global.h"
-#include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
 #include "Common/StringResource.h"
 #include "Common/StringUtility.h"
@@ -114,7 +113,7 @@ void ApplicationQueryDescription::GetQueryArgumentMap(/* [out] */ QueryArgumentM
             applicationTypeNameFilter_);
     }
 
-    if (applicationDefinitionKindFilter_ != static_cast<uint32>(FABRIC_APPLICATION_DEFINITION_KIND_FILTER_DEFAULT))
+    if (applicationDefinitionKindFilter_ != static_cast<std::uint32_t>(FABRIC_APPLICATION_DEFINITION_KIND_FILTER_DEFAULT))
     {
         argMap.Insert(
             Query::QueryResourceProperties::Deployment::ApplicationDefinitionKindFilter,
@@ -144,11 +143,11 @@ Common::ErrorCode ApplicationQueryDescription::GetDescriptionFromQueryArgumentMa
     queryArgs.TryGetValue(QueryResourceProperties::ApplicationType::ApplicationTypeName, applicationTypeNameArg);
 
     wstring applicationDefinitionKindFilterArg;
-    uint32 applicationDefinitionKindFilter = static_cast<uint32>(FABRIC_APPLICATION_DEFINITION_KIND_FILTER_DEFAULT);
+    std::uint32_t applicationDefinitionKindFilter = static_cast<std::uint32_t>(FABRIC_APPLICATION_DEFINITION_KIND_FILTER_DEFAULT);
 
     if (queryArgs.TryGetValue(QueryResourceProperties::Deployment::ApplicationDefinitionKindFilter, applicationDefinitionKindFilterArg))
     {
-        if (!StringUtility::TryFromWString<uint32>(applicationDefinitionKindFilterArg, applicationDefinitionKindFilter))
+        if (!StringUtility::TryFromWString<std::uint32_t>(applicationDefinitionKindFilterArg, applicationDefinitionKindFilter))
         {
             return ErrorCode(
                 ErrorCodeValue::InvalidArgument,

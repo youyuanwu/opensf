@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Common { template <class R> class DefaultTimedJobQueue; }
 
 namespace Hosting2
@@ -115,8 +117,8 @@ namespace Hosting2
 
         virtual Common::ErrorCode EndGetStats(
             Common::AsyncOperationSPtr const & operation,
-            /* [out] */ uint64 & memoryUsage,
-            /* [out] */ uint64 & totalCpuTime,
+            /* [out] */ std::uint64_t & memoryUsage,
+            /* [out] */ std::uint64_t & totalCpuTime,
             /* [out] */ Common::DateTime & timeRead) = 0;
 
         virtual Common::AsyncOperationSPtr BeginInvokeContainerApi(

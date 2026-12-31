@@ -5,10 +5,10 @@
 
 #pragma once
 
+#include <cstdint>
 #include <type_traits>
 #include <utility>
 #include <stddef.h>
-#include "Common/IntegerTypes.h"
 #include "Common/Throw.h"
 #include <atomic>
 
@@ -187,13 +187,13 @@ namespace Common
 
             debug_assert(p);
             debug_assert(p->ref_count_.load() == 1);
-            p->ref_count_.fetch_add(static_cast<int32>(increment));
+            p->ref_count_.fetch_add(static_cast<std::int32_t>(increment));
         }
 
         friend void intrusive_ptr_add_ref( basic_ref_counted const * p )
         {
             debug_assert(p);
-            [[maybe_unused]] int32 const previous = p->ref_count_.fetch_add(1);
+            [[maybe_unused]] std::int32_t const previous = p->ref_count_.fetch_add(1);
             debug_assert(previous > 0);
         }
 
@@ -201,7 +201,7 @@ namespace Common
         {
             debug_assert(p);
 
-            int32 const previous = p->ref_count_.fetch_sub(1);
+            std::int32_t const previous = p->ref_count_.fetch_sub(1);
             debug_assert(previous > 0);
             if (previous == 1)
             {
@@ -209,7 +209,7 @@ namespace Common
             }
         }
     private:
-        mutable std::atomic<int32> ref_count_{1};
+        mutable std::atomic<std::int32_t> ref_count_{1};
     };
     typedef basic_ref_counted intrusive_ptr_base;
 

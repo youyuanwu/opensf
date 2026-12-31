@@ -136,7 +136,7 @@ namespace Common
 
     // returns total available memory on the machine in bytes
     // for both Windows and Linux
-    Common::ErrorCode Environment::GetAvailableMemoryInBytes(/* [out] */ uint64 & memoryInBytes)
+    Common::ErrorCode Environment::GetAvailableMemoryInBytes(/* [out] */ std::uint64_t & memoryInBytes)
     {
         auto memory = opensf::os::physical_memory();
         if (!memory) return ErrorCode::FromWin32Error(memory.error().value());
@@ -146,7 +146,7 @@ namespace Common
 
     // returns the number of processors
     // for both Windows and Linux
-    Win32ULong Environment::GetNumberOfProcessors()
+    std::uint32_t Environment::GetNumberOfProcessors()
     {
         return opensf::os::processor_count();
     }

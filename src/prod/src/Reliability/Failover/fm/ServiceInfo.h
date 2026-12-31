@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace FailoverManagerComponent
@@ -34,8 +36,8 @@ namespace Reliability
             Reliability::ServiceDescription const& get_ServiceDescription() const { return serviceDesc_; }
             Reliability::ServiceDescription & get_ServiceDescription() { return serviceDesc_; }
 
-            __declspec (property(get = get_Instance)) uint64 Instance;
-            uint64 get_Instance() const { return serviceDesc_.Instance; }
+            __declspec (property(get = get_Instance)) std::uint64_t Instance;
+            std::uint64_t get_Instance() const { return serviceDesc_.Instance; }
 
             __declspec (property(get = get_Name)) std::wstring const& Name;
             std::wstring const& get_Name() const { return serviceDesc_.Name; }
@@ -102,7 +104,7 @@ namespace Reliability
 
             void PostUpdate(Common::DateTime updatedTime);
 
-            void PostRead(int64 operationLSN);
+            void PostRead(std::int64_t operationLSN);
 
             LoadBalancingComponent::ServiceDescription GetPLBServiceDescription() const;
 

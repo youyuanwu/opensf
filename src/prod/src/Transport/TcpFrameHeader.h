@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Transport
 {
     class TcpFrameHeader
@@ -15,15 +17,15 @@ namespace Transport
 
         bool Validate(bool firstFrame, byte expectedSecurityProviderMask, std::wstring const & traceId) const;
 
-        uint32 FrameLength() const;
-        uint16 HeaderLength() const;
+        std::uint32_t FrameLength() const;
+        std::uint16_t HeaderLength() const;
         byte SecurityProviderMask() const;
 
         byte FrameHeaderCRC() const { return frameHeaderCRC_; }
         byte SetFrameHeaderCRC();
 
-        uint32 FrameBodyCRC() const { return frameBodyCRC_; }
-        void SetFrameBodyCRC(uint32 crc) { frameBodyCRC_ = crc; }
+        std::uint32_t FrameBodyCRC() const { return frameBodyCRC_; }
+        void SetFrameBodyCRC(std::uint32_t crc) { frameBodyCRC_ = crc; }
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
         static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name);
@@ -32,10 +34,10 @@ namespace Transport
         static constexpr size_t FrameSizeHardLimit() { return std::numeric_limits<decltype(frameLength_)>::max(); }
 
     private:
-        uint32 frameLength_;
+        std::uint32_t frameLength_;
         byte securityProviderMask_;
         byte frameHeaderCRC_= 0;
-        uint16 headerLength_;
-        uint32 frameBodyCRC_ = 0;
+        std::uint16_t headerLength_;
+        std::uint32_t frameBodyCRC_ = 0;
     };
 }

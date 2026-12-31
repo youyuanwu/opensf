@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/Stopwatch.h"
+#include <cstdint>
 
 import boost.ut;
 import opensf.failover.ra.diagnostics;
@@ -56,7 +57,7 @@ protected:
         Verify::IsTrue(!stopwatch_.IsRunning, L"IsRunning");
     }
 
-    void ValidateElapsed(int64 expectedSeconds)
+    void ValidateElapsed(std::int64_t expectedSeconds)
     {
         Verify::AreEqual(expectedSeconds, stopwatch_.Elapsed.TotalSeconds(), L"Elapsed");
     }

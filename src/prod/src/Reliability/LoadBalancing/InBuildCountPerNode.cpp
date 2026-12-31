@@ -14,28 +14,28 @@ using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
 InBuildCountPerNode::InBuildCountPerNode()
-    : LazyMap <NodeEntry const*, uint64_t> ((uint64_t)(0))
+    : LazyMap <NodeEntry const*, std::uint64_t> ((std::uint64_t)(0))
 {
 }
 
 InBuildCountPerNode::InBuildCountPerNode(InBuildCountPerNode && other)
-    : LazyMap <NodeEntry const*, uint64_t>(move(other))
+    : LazyMap <NodeEntry const*, std::uint64_t>(move(other))
 {
 }
 
 InBuildCountPerNode::InBuildCountPerNode(InBuildCountPerNode const& other)
-    : LazyMap <NodeEntry const*, uint64_t>(other)
+    : LazyMap <NodeEntry const*, std::uint64_t>(other)
 {
 }
 
 InBuildCountPerNode::InBuildCountPerNode(InBuildCountPerNode const* baseNodeCounts)
-    : LazyMap <NodeEntry const*, uint64_t>(baseNodeCounts)
+    : LazyMap <NodeEntry const*, std::uint64_t>(baseNodeCounts)
 {
 }
 
 InBuildCountPerNode & InBuildCountPerNode::operator = (InBuildCountPerNode && other)
 {
-    return (InBuildCountPerNode &)LazyMap<NodeEntry const*, uint64_t>::operator = (move(other));
+    return (InBuildCountPerNode &)LazyMap<NodeEntry const*, std::uint64_t>::operator = (move(other));
 }
 
 void InBuildCountPerNode::ChangeMovement(Movement const& oldMovement, Movement const& newMovement)
@@ -97,7 +97,7 @@ void InBuildCountPerNode::IncreaseCount(NodeEntry const* node)
 {
     if (node)
     {
-        uint64_t & counts = this->operator[](node);
+        std::uint64_t & counts = this->operator[](node);
         ++counts;
     }
 }
@@ -106,17 +106,17 @@ void InBuildCountPerNode::DecreaseCount(NodeEntry const* node)
 {
     if (node)
     {
-        uint64_t & counts = this->operator[](node);
+        std::uint64_t & counts = this->operator[](node);
         ASSERT_IF(counts <= 0, "Decreasing in build counts when there is nothing to decrease.");
         --counts;
     }
 }
 
-void InBuildCountPerNode::SetCount(NodeEntry const* node, uint64_t count)
+void InBuildCountPerNode::SetCount(NodeEntry const* node, std::uint64_t count)
 {
     if (node)
     {
-        uint64_t & counts = this->operator[](node);
+        std::uint64_t & counts = this->operator[](node);
         counts = count;
     }
 }

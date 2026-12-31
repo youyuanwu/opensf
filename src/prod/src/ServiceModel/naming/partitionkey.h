@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Naming
 {
     class PartitionKey 
@@ -17,7 +19,7 @@ namespace Naming
     public:
         PartitionKey();
         
-        explicit PartitionKey(int64 intKey);
+        explicit PartitionKey(std::int64_t intKey);
         explicit PartitionKey(std::wstring const & stringKey);
         explicit PartitionKey(std::wstring && stringKey);
         PartitionKey(PartitionKey && other);
@@ -25,8 +27,8 @@ namespace Naming
         __declspec(property(get=get_KeyType)) FABRIC_PARTITION_KEY_TYPE KeyType;
         inline FABRIC_PARTITION_KEY_TYPE get_KeyType() const { return keyType_; }
         
-        __declspec(property(get=get_Int64Key)) int64 Int64Key;
-        inline int64 get_Int64Key() const
+        __declspec(property(get=get_Int64Key)) std::int64_t Int64Key;
+        inline std::int64_t get_Int64Key() const
         { 
             ASSERT_IFNOT(keyType_ == FABRIC_PARTITION_KEY_TYPE::FABRIC_PARTITION_KEY_TYPE_INT64, "Wrong key type {0} for the Int64 property.", static_cast<int>(keyType_));
             return intKey_;
@@ -81,7 +83,7 @@ namespace Naming
 
     private:
         FABRIC_PARTITION_KEY_TYPE keyType_;
-        int64 intKey_;
+        std::int64_t intKey_;
         std::wstring stringKey_;
         bool isWholeService_;
     };

@@ -1,5 +1,6 @@
 module;
 
+#include <cstdint>
 #include "../common/AsyncCallback.h"
 #include "Common/RwLock.h"
 #include "Common/TextTraceWriter.h"
@@ -11,7 +12,7 @@ export module opensf.clustermanager.operations;
 // ReadPrefix relies on unqualified Common names. Parse both templates here
 // while their parameters are visible to Clang's delayed parser.
 using namespace Common;
-template void Common::TextTraceWriter::operator()(Common::StringLiteral, Common::StringLiteral, uint64 const &) const;
+template void Common::TextTraceWriter::operator()(Common::StringLiteral, Common::StringLiteral, std::uint64_t const &) const;
 template Management::ClusterManager::ProcessRolloutContextAsyncOperationBase *
     Common::AsyncOperation::End<Management::ClusterManager::ProcessRolloutContextAsyncOperationBase>(
         Common::AsyncOperationSPtr const &);

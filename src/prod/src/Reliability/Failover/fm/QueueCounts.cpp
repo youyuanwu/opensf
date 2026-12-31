@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.tracing;
@@ -16,10 +15,10 @@ using namespace Reliability::FailoverManagerComponent;
 
 QueueCounts::QueueCounts(
     bool isUpgradingFabric,
-    uint64 commonQueueLength,
-    uint64 queryQueueLength,
-    uint64 failoverUnitQueueLength,
-    uint64 commitQueueLength,
+    std::uint64_t commonQueueLength,
+    std::uint64_t queryQueueLength,
+    std::uint64_t failoverUnitQueueLength,
+    std::uint64_t commitQueueLength,
     int commonQueueCompleted,
     int queryQueueCompleted,
     int failoverUnitQueueCompleted,
@@ -41,13 +40,13 @@ string QueueCounts::AddField(Common::TraceEvent & traceEvent, string const & nam
     string format = "CommonQueue={0}/{1}\r\nQueryQueue={2}/{3}\r\nFailoverUnitQueueLength={4}/{5}\r\nCommitQueueLength={6}/{7}\r\nIsUpgradingFabric={8}";
     size_t index = 0;
 
-    traceEvent.AddEventField<uint64>(format, name + ".commonQueueLength", index);
+    traceEvent.AddEventField<std::uint64_t>(format, name + ".commonQueueLength", index);
     traceEvent.AddEventField<int>(format, name + ".commonQueueCompleted", index);
-    traceEvent.AddEventField<uint64>(format, name + ".queryQueueLength", index);
+    traceEvent.AddEventField<std::uint64_t>(format, name + ".queryQueueLength", index);
     traceEvent.AddEventField<int>(format, name + ".queryQueueCompleted", index);
-    traceEvent.AddEventField<uint64>(format, name + ".failoverUnitQueueLength", index);
+    traceEvent.AddEventField<std::uint64_t>(format, name + ".failoverUnitQueueLength", index);
     traceEvent.AddEventField<int>(format, name + ".failoverUnitQueueCompleted", index);
-    traceEvent.AddEventField<uint64>(format, name + ".commitQueueLength", index);
+    traceEvent.AddEventField<std::uint64_t>(format, name + ".commitQueueLength", index);
     traceEvent.AddEventField<int>(format, name + ".commitQueueCompleted", index);
     traceEvent.AddEventField<bool>(format, name + ".isUpgradingFabric", index);
 

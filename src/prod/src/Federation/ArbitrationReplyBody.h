@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Federation
 {
     class ArbitrationReplyBody : public Serialization::FabricSerializable
@@ -65,8 +67,8 @@ namespace Federation
         DelayedArbitrationReplyBody(
             LeaseWrapper::LeaseAgentInstance const & monitor,
             LeaseWrapper::LeaseAgentInstance const & subject,
-            int64 monitorLeaseInstance,
-            int64 subjectLeaseInstance,
+            std::int64_t monitorLeaseInstance,
+            std::int64_t subjectLeaseInstance,
             ArbitrationDecision::Enum decision,
             Common::TimeSpan subjectTTL,
             bool subjectReported,
@@ -81,8 +83,8 @@ namespace Federation
 
         __declspec(property(get = get_Monitor)) LeaseWrapper::LeaseAgentInstance const & Monitor;
         __declspec(property(get = get_Subject)) LeaseWrapper::LeaseAgentInstance const & Subject;
-        __declspec(property(get = get_MonitorLeaseInstance)) int64 MonitorLeaseInstance;
-        __declspec(property(get = get_SubjectLeaseInstance)) int64 SubjectLeaseInstance;
+        __declspec(property(get = get_MonitorLeaseInstance)) std::int64_t MonitorLeaseInstance;
+        __declspec(property(get = get_SubjectLeaseInstance)) std::int64_t SubjectLeaseInstance;
         __declspec(property(get = get_Decision)) ArbitrationDecision::Enum Decision;
         __declspec(property(get = get_SubjectTTL, put = set_SubjectTTL)) Common::TimeSpan SubjectTTL;
         __declspec(property(get = get_SubjectReported)) bool SubjectReported;
@@ -90,8 +92,8 @@ namespace Federation
 
         LeaseWrapper::LeaseAgentInstance const & get_Monitor() const { return monitor_; }
         LeaseWrapper::LeaseAgentInstance const & get_Subject() const { return subject_; }
-        int64 get_MonitorLeaseInstance() const { return monitorLeaseInstance_; }
-        int64 get_SubjectLeaseInstance() const { return subjectLeaseInstance_; }
+        std::int64_t get_MonitorLeaseInstance() const { return monitorLeaseInstance_; }
+        std::int64_t get_SubjectLeaseInstance() const { return subjectLeaseInstance_; }
         ArbitrationDecision::Enum get_Decision() const { return decision_; }
         Common::TimeSpan get_SubjectTTL() const { return subjectTTL_; }
         bool get_SubjectReported() const { return subjectReported_; }
@@ -104,8 +106,8 @@ namespace Federation
     private:
         LeaseWrapper::LeaseAgentInstance monitor_;
         LeaseWrapper::LeaseAgentInstance subject_;
-        int64 monitorLeaseInstance_;
-        int64 subjectLeaseInstance_;
+        std::int64_t monitorLeaseInstance_;
+        std::int64_t subjectLeaseInstance_;
         ArbitrationDecision::Enum decision_;
         Common::TimeSpan subjectTTL_;
         bool subjectReported_;

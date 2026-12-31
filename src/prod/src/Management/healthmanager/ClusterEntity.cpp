@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "HealthCacheTypes.h"
-#include "Common/IntegerTypes.h"
 #include "ServiceModel/QueryResponseTypes.h"
 
 import std;
@@ -738,8 +737,8 @@ ErrorCode ClusterEntity::EvaluateNodesForClusterUpgrade(
             {
                 if (checkDelta)
                 {
-                    uint32 baselineErrorCount;
-                    uint32 baselineTotalCount;
+                    std::uint32_t baselineErrorCount;
+                    std::uint32_t baselineTotalCount;
                     error = baseline.TryGetUpgradeDomainEntry(it->first, baselineErrorCount, baselineTotalCount);
                     if (!error.IsSuccess())
                     {
@@ -870,7 +869,7 @@ ErrorCode ClusterEntity::EvaluateNodeChunks(
     bool canImpactAggregatedHealth = (aggregatedHealthState != FABRIC_HEALTH_STATE_ERROR);
 
     HealthCount nodesHealthCount;
-    uint32 totalCount = 0;
+    std::uint32_t totalCount = 0;
     for (auto it = nodes.begin(); it != nodes.end(); ++it)
     {
         auto node = NodesCache::GetCastedEntityPtr(*it);
@@ -1190,7 +1189,7 @@ ErrorCode ClusterEntity::EvaluateApplicationChunks(
     }
 
     std::vector<std::wstring> upgradeDomains;
-    uint32 totalCount = 0;
+    std::uint32_t totalCount = 0;
     for (auto it = applications.begin(); it != applications.end(); ++it)
     {
         FABRIC_HEALTH_STATE healthState = FABRIC_HEALTH_STATE_UNKNOWN;
@@ -1826,7 +1825,7 @@ ErrorCode ClusterEntity::GetDeployedApplicationsOnNodeAggregatedHealthStates(
 
             if (unpagedList.size() == 1)
             {
-                if (application->IsSystemApp && context.MaxResults != std::numeric_limits<int64>::max())
+                if (application->IsSystemApp && context.MaxResults != std::numeric_limits<std::int64_t>::max())
                 {
                     // We add one here to accomodate the system application
                     pager.SetMaxResults(context.MaxResults + 1);
@@ -1899,7 +1898,7 @@ Common::ErrorCode ClusterEntity::ComputeClusterHealthWithoutEvents(
         healthStats = make_unique<HealthStatistics>();
     }
 
-    int64 evaluationStartTime = Stopwatch::GetTimestamp();
+    std::int64_t evaluationStartTime = Stopwatch::GetTimestamp();
     Stopwatch watch;
     watch.Start();
 
@@ -2182,8 +2181,8 @@ Common::ErrorCode ClusterEntity::ComputeQueryEntityHealthStateChunkResult(
         EntityIdString,
         context,
         wformatString(aggregatedHealthState),
-        static_cast<uint64>(applicationHealthStates.Count),
-        static_cast<uint64>(nodeHealthStates.Count),
+        static_cast<std::uint64_t>(applicationHealthStates.Count),
+        static_cast<std::uint64_t>(nodeHealthStates.Count),
         context.GetFilterDescription());
 
     auto chunk = make_unique<ClusterHealthChunk>(

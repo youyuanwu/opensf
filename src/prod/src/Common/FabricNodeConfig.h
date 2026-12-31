@@ -16,7 +16,6 @@
 #include "Common/ConfigStore.h"
 #include "Common/FabricVersionInstance.h"
 #include "Common/GlobalFwd.h"
-#include "Common/IntegerTypes.h"
 #include "Common/RwLock.h"
 #include "Common/StringCollection.h"
 #include "Common/StringLiteral.h"
@@ -40,8 +39,8 @@ namespace Common
         
         typedef ConfigCollection<std::wstring, std::wstring> NodePropertyCollectionMap;
         typedef ConfigCollection<std::wstring, std::wstring> KeyStringValueCollectionMap;
-        typedef ConfigCollection<std::wstring, uint> NodeCapacityRatioCollectionMap;
-        typedef ConfigCollection<std::wstring, uint> NodeCapacityCollectionMap;
+        typedef ConfigCollection<std::wstring, unsigned int> NodeCapacityRatioCollectionMap;
+        typedef ConfigCollection<std::wstring, unsigned int> NodeCapacityCollectionMap;
         typedef ConfigCollection<std::wstring, std::wstring> NodeSfssRgPolicyMap;
 
         class NodeFaultDomainIdCollection : public std::vector<Common::Uri>

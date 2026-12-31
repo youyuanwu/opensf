@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace FailoverManagerComponent
@@ -18,7 +20,7 @@ namespace Reliability
             UpdateServiceTypesAsyncOperation(
                 ServiceCache & serviceCache,
                 std::vector<ServiceModel::ServiceTypeIdentifier> && serviceTypeIds,
-                uint64 sequenceNumber,
+                std::uint64_t sequenceNumber,
                 Federation::NodeId const& nodeId,
                 ServiceTypeUpdateKind::Enum serviceTypeUpdateEvent,
                 Common::AsyncCallback const& callback,
@@ -41,7 +43,7 @@ namespace Reliability
             ServiceCache & serviceCache_;
 
             std::vector<ServiceModel::ServiceTypeIdentifier> serviceTypeIds_;
-            uint64 sequenceNumber_;
+            std::uint64_t sequenceNumber_;
             Federation::NodeId nodeId_;
             ServiceTypeUpdateKind::Enum serviceTypeUpdateEvent_;
 

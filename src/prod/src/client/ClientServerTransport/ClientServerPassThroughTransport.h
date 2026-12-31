@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Client
 {
     class PassThroughSendTarget;
@@ -36,7 +38,7 @@ namespace Client
         Transport::ISendTarget::SPtr ResolveTarget(
             std::wstring const & address,
             std::wstring const & targetId = L"",
-            uint64 instance = 0);
+            std::uint64_t instance = 0);
 
         Transport::ISendTarget::SPtr ResolveTarget(
             std::wstring const & address,

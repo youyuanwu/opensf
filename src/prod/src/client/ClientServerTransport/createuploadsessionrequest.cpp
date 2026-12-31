@@ -25,7 +25,7 @@ CreateUploadSessionRequest::CreateUploadSessionRequest()
 CreateUploadSessionRequest::CreateUploadSessionRequest(
     std::wstring const & storeRelativePath,
     Common::Guid const & sessionId,
-    uint64 fileSize)
+    std::uint64_t fileSize)
     : storeRelativePath_(storeRelativePath)
     , sessionId_(sessionId)
     , fileSize_(fileSize)

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace ReconfigurationAgentComponent
@@ -15,12 +17,12 @@ namespace Reliability
             using ConfigurationReplicaStore = std::map<Federation::NodeId, Reliability::ReplicaDescription>;
 
             bool IsConfigurationMessageBodyStale(
-                int64 localReplicaId,
+                std::int64_t localReplicaId,
                 std::vector<Reliability::ReplicaDescription> const & replicaDescriptions,
                 ConfigurationReplicaStore const & configurationReplicas) const;
 
             bool CheckConfigurationMessageBodyForUpdates(
-                int64 localReplicaId,
+                std::int64_t localReplicaId,
                 std::vector<Reliability::ReplicaDescription> const & replicaDescriptions,
                 bool shouldApply, 
                 ConfigurationReplicaStore & configurationReplicas) const;

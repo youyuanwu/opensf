@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace ReplicationComponent
@@ -148,9 +150,9 @@ namespace Reliability
             // and the previous configuration is disabled.
             Common::ErrorCode UpdateConfiguration(
                 ReplicaInformationVector const & previousReplicas, 
-                Common::Win32ULong previousWriteQuorum,
+                std::uint32_t previousWriteQuorum,
                 ReplicaInformationVector const & currentReplicas, 
-                Common::Win32ULong currentWriteQuorum,
+                std::uint32_t currentWriteQuorum,
                 bool updatingCatchUpReplicaSetConfiguration,
                 bool testOnly);
 
@@ -196,7 +198,7 @@ namespace Reliability
             Common::ErrorCode AddReplicateOperationPrivate(
                 Common::AsyncOperationSPtr const & thisSPtr,
                 Common::ComPointer<IFabricOperationData> && comOperationPointer,
-                /* [out] */ uint & replicationQueueUsagePercent,
+                /* [out] */ unsigned int & replicationQueueUsagePercent,
                 /* [out] */ bool & operationCommitted,
                 /* [out] */ ComOperationCPtr & opComPtr);
 
@@ -214,7 +216,7 @@ namespace Reliability
             // The out parameters:
             // secondariesWithPendingOps - list of added replicas that need to be caught up with pending operations 
             bool TryUpdateReplicasCallerHoldsLock(
-                Common::Win32ULong previousWriteQuorum,
+                std::uint32_t previousWriteQuorum,
                 ReplicaInformationVector const & previousReplicas, 
                 ReplicaInformationVector const & currentReplicas, 
                 /* [out] */ ReplicationSessionPendingOperationsMap & secondariesWithPendingOps);
@@ -244,7 +246,7 @@ namespace Reliability
 
             bool HasEnoughReplicas(
                 ReplicationSessionVector const & replicas, 
-                Common::Win32ULong writeQuorum);
+                std::uint32_t writeQuorum);
 
             // Get the committed and completed LSNs based
             // on all replicas last Acked LSN
@@ -276,8 +278,8 @@ namespace Reliability
             void CloseInnerObjects(bool isCreatingSecondary);
             bool UpdateProgressPrivateCallerHoldsLock(bool forceUpdate);
 
-            void FaultSlowIdleReplicasIfPossible(uint replicationQueueusagepercent);
-            void FaultSlowActiveSecondaryReplicasIfPossible(uint replicationQueueusagepercent);
+            void FaultSlowIdleReplicasIfPossible(unsigned int replicationQueueusagepercent);
+            void FaultSlowActiveSecondaryReplicasIfPossible(unsigned int replicationQueueusagepercent);
             
             bool isActive_;
             REInternalSettingsSPtr const & config_;
@@ -298,10 +300,10 @@ namespace Reliability
             // Includes the primary.
             // If not enough replicas are present, catch up and replicate 
             // operations are stuck.
-            Common::Win32ULong writeQuorum_;
+            std::uint32_t writeQuorum_;
             bool hasEnoughReplicasForQuorum_;
 
-            Common::Win32ULong previousWriteQuorum_;
+            std::uint32_t previousWriteQuorum_;
             bool hasEnoughReplicasForQuorumInPreviousConfig_;
             
             // List of replicas that are part of quorum

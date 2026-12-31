@@ -28,7 +28,7 @@ extern StringLiteral TraceType_ProcessUtility;
 ErrorCode ProcessUtility::OpenProcess(
     DWORD dwDesiredAccess,
     BOOL bInheritHandle,
-    DWORD dwProcessId,
+    std::uint32_t dwProcessId,
     __out Common::HandleUPtr & processHandle,
     __out DWORD & osErrorCode)
 {
@@ -64,7 +64,7 @@ ErrorCode ProcessUtility::CreateProcess(
     wstring const & commandLine,
     wstring const & workingDirectory,
     vector<wchar_t> & environmentBlock,
-    DWORD dwCreationFlags,
+    std::uint32_t dwCreationFlags,
     __out HandleUPtr & processHandle,
     __out HandleUPtr & threadHandle,
     pid_t & processId)

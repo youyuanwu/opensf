@@ -7,7 +7,6 @@
 #include "Common/AssertWF.h"
 #include "Common/CommonConfig.h"
 #include "Common/Global.h"
-#include "Common/IntegerTypes.h"
 #include "Common/ProcessInfo.h"
 #include "Common/StringLiteral.h"
 #include "Common/TimeSpan.h"
@@ -90,7 +89,7 @@ namespace Common
         }
         else
         {
-            using Ticks = std::chrono::duration<int64, std::ratio<1, TimeSpan::TicksPerSecond>>;
+            using Ticks = std::chrono::duration<std::int64_t, std::ratio<1, TimeSpan::TicksPerSecond>>;
             condition_.wait_for(lock, Ticks(timeout.Ticks));
         }
     }

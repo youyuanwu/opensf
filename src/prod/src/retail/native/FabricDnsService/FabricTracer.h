@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <cstdint>
 
 #include "Common/TextTraceComponent.h"
 #include "DnsEventSource.h"
@@ -36,19 +37,19 @@ namespace DNS
         ) override;
 
         virtual void TracesDnsServiceStartingOpen(
-            /* [in] */ ULONG port
+            /* [in] */ std::uint32_t port
         ) override;
 
         virtual void TraceDnsExchangeOpRemoteResolve(
-            /* [in] */ ULONG count
+            /* [in] */ std::uint32_t count
         ) override;
 
         virtual void TraceDnsExchangeOpReadQuestion(
-            /* [in] */ ULONG count
+            /* [in] */ std::uint32_t count
         ) override;
 
         virtual void TraceDnsExchangeOpFabricResolve(
-            /* [in] */ ULONG count
+            /* [in] */ std::uint32_t count
         ) override;
 
     private:

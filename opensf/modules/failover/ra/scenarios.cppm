@@ -1,5 +1,6 @@
 module;
 
+#include <cstdint>
 #include "Reliability/Failover/ra/Test.Utility.ScenarioTypes.h"
 
 export module opensf.failover.ra.scenarios;
@@ -14,7 +15,7 @@ template RA::FailoverUnitEntityExecutionContext &
     RA::Infrastructure::EntityExecutionContext::As<RA::FailoverUnitEntityExecutionContext>();
 template void Test::RaToRapTransportStub::RequestReplyApiStub::FinishOperationWithSuccess(Transport::MessageUPtr &&);
 template void Test::ScenarioTest::ProcessRemoteRAMessageAndDrain<Test::StateManagement::MessageType::GetLSNReply>(
-    uint64, std::wstring const &, std::wstring const &);
+    std::uint64_t, std::wstring const &, std::wstring const &);
 template void Test::ScenarioTest::ProcessFMMessageAndDrain<Test::StateManagement::MessageType::DoReconfiguration>(
     std::wstring const &, std::wstring const &);
 template void Test::ScenarioTest::ProcessFMMessageAndDrain<Test::StateManagement::MessageType::PartitionNotificationReply>(
@@ -31,7 +32,7 @@ template void Test::ScenarioTest::ValidateRAPMessage<Test::StateManagement::Mess
     std::wstring const &);
 template void Test::ScenarioTest::ValidateRAPMessage<Test::StateManagement::MessageType::UpdateConfiguration>(
     std::wstring const &, std::wstring const &);
-template void Test::ScenarioTest::ValidateRAMessage<Test::StateManagement::MessageType::DoReconfiguration>(uint64);
+template void Test::ScenarioTest::ValidateRAMessage<Test::StateManagement::MessageType::DoReconfiguration>(std::uint64_t);
 template void Test::ScenarioTest::ProcessRAPMessageAndDrain<Test::StateManagement::MessageType::UpdateConfigurationReply>(
     std::wstring const &, std::wstring const &);
 template void Test::ScenarioTest::ProcessFMMessageAndDrain<Test::StateManagement::MessageType::NodeActivateRequest>(
@@ -39,7 +40,7 @@ template void Test::ScenarioTest::ProcessFMMessageAndDrain<Test::StateManagement
 template void Test::ScenarioTest::ValidateFmmMessage<Test::StateManagement::MessageType::NodeActivateReply>(
     std::wstring const &);
 template void Test::ScenarioTest::ValidateRAMessage<Test::StateManagement::MessageType::GetLSNReply>(
-    uint64, std::wstring const &, std::wstring const &);
+    std::uint64_t, std::wstring const &, std::wstring const &);
 template Reliability::ReplicaMessageBody Test::ScenarioTest::ReadObject<Reliability::ReplicaMessageBody>(
     std::wstring const &, std::wstring const &);
 template Test::StateManagement::ReplicaAndNodeId Test::StateManagement::Reader::ReadHelper(

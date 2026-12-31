@@ -102,16 +102,16 @@ namespace Reliability
             void OnFailoverUnitDeleted(FailoverUnit const& failoverUnit, SearcherSettings const & settings);
 
             // get the default loads for a new failover unit of this service
-            std::vector<uint> GetDefaultLoads(ReplicaRole::Enum role) const;
+            std::vector<unsigned int> GetDefaultLoads(ReplicaRole::Enum role) const;
 
-            uint GetDefaultMetricLoad(uint metricIndex, ReplicaRole::Enum role) const;
+            unsigned int GetDefaultMetricLoad(unsigned int metricIndex, ReplicaRole::Enum role) const;
 
             bool IsLoadAvailableForPartitions(std::wstring const& metricName, ServiceDomain const& serviceDomain);
 
             bool GetAverageLoadPerPartitions(std::wstring const& metricName, ServiceDomain const& serviceDomain, bool useOnlyPrimaryLoad, double & averageLoad) const;
 
             // get the default move cost for a new failover unit of this service
-            uint GetDefaultMoveCost(ReplicaRole::Enum role) const;
+            unsigned int GetDefaultMoveCost(ReplicaRole::Enum role) const;
 
             int GetCustomLoadIndex(std::wstring const& name) const;
 

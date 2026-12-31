@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 #include "Common/StringCollection.h"
 #include "Common/StringResource.h"
 #include "inc/resourceids.h"
@@ -31,7 +30,7 @@ namespace Naming
 
     EnumerateSubNamesToken::EnumerateSubNamesToken(
         NamingUri const & lastEnumeratedName,
-        int64 subnamesVersion)
+        std::int64_t subnamesVersion)
         : lastEnumeratedName_(lastEnumeratedName)
         , subnamesVersion_(subnamesVersion)
         , isValid_(true)
@@ -56,8 +55,8 @@ namespace Naming
                 wformatString(GET_COMMON_RC(Invalid_Continuation_Token), escapedToken));
         }
 
-        int64 subNamesVersion;
-        bool parseSuccess = StringUtility::TryFromWString<int64>(tokenElements[1], subNamesVersion);
+        std::int64_t subNamesVersion;
+        bool parseSuccess = StringUtility::TryFromWString<std::int64_t>(tokenElements[1], subNamesVersion);
         if (!parseSuccess)
         {
             return ErrorCode(

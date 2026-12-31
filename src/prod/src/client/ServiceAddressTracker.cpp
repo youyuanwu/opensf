@@ -38,18 +38,18 @@ namespace Client
             name_.Name,
             requestDataName_.Name,
             partitionKey_,
-            reinterpret_cast<int64>(this));
+            reinterpret_cast<std::int64_t>(this));
     }
 
     ServiceAddressTracker::~ServiceAddressTracker()
     {
-        client_.Trace.TrackerDestructor(reinterpret_cast<int64>(this));
+        client_.Trace.TrackerDestructor(reinterpret_cast<std::int64_t>(this));
     }
 
     ErrorCode ServiceAddressTracker::AddRequest(
         Api::ServicePartitionResolutionChangeCallback const& handler,
         FabricActivityHeader const & activityHeader,
-        /* [out] */ int64 & handlerId)
+        /* [out] */ std::int64_t & handlerId)
     {
         handlerId = -1;
         bool raiseCallbacks = false;
@@ -87,7 +87,7 @@ namespace Client
         return ErrorCode(ErrorCodeValue::Success);
     }
 
-    bool ServiceAddressTracker::TryRemoveRequest(int64 handlerId)
+    bool ServiceAddressTracker::TryRemoveRequest(std::int64_t handlerId)
     {
         AcquireWriteLock acquire(lock_);
         if (requests_.TryRemove(handlerId))
@@ -404,7 +404,7 @@ namespace Client
         w << ", " << requests_ << ")";
     }
 
-    void ServiceAddressTracker::WriteToEtw(uint16 contextSequenceId) const
+    void ServiceAddressTracker::WriteToEtw(std::uint16_t contextSequenceId) const
     {
         client_.Trace.TrackerTrace(
             contextSequenceId,

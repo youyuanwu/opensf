@@ -36,12 +36,12 @@ ErrorCode ServiceCommunicationTransportSettings::FromPublicApi(
 
     if (settings.MaxMessageSize != 0)
     {
-        transportSettings->maxMessageSize_ = static_cast<uint32>(settings.MaxMessageSize);
+        transportSettings->maxMessageSize_ = static_cast<std::uint32_t>(settings.MaxMessageSize);
     }
 
     if (settings.OperationTimeoutInSeconds != 0)
     {
-        transportSettings->operationTimeout_ = TimeSpan::FromSeconds(static_cast<uint32>(settings.OperationTimeoutInSeconds));
+        transportSettings->operationTimeout_ = TimeSpan::FromSeconds(static_cast<std::uint32_t>(settings.OperationTimeoutInSeconds));
     }
     else
     {
@@ -50,7 +50,7 @@ ErrorCode ServiceCommunicationTransportSettings::FromPublicApi(
 
     if (settings.KeepAliveTimeoutInSeconds != 0)
     {
-        transportSettings->keepAliveTimeout_ = TimeSpan::FromSeconds(static_cast<uint32>(settings.KeepAliveTimeoutInSeconds));
+        transportSettings->keepAliveTimeout_ = TimeSpan::FromSeconds(static_cast<std::uint32_t>(settings.KeepAliveTimeoutInSeconds));
     }
     else
     {
@@ -59,12 +59,12 @@ ErrorCode ServiceCommunicationTransportSettings::FromPublicApi(
 
     if (settings.MaxConcurrentCalls != 0)
     {
-        transportSettings->maxConcurrentCalls_ = static_cast<uint32>(settings.MaxConcurrentCalls);
+        transportSettings->maxConcurrentCalls_ = static_cast<std::uint32_t>(settings.MaxConcurrentCalls);
     }
 
     if (settings.MaxQueueSize != 0)
     {
-        transportSettings->maxQueueSize_ = static_cast<uint32>(settings.MaxQueueSize);
+        transportSettings->maxQueueSize_ = static_cast<std::uint32_t>(settings.MaxQueueSize);
     }
 
     if(settings.Reserved)
@@ -72,7 +72,7 @@ ErrorCode ServiceCommunicationTransportSettings::FromPublicApi(
         auto ex1 = reinterpret_cast <FABRIC_SERVICE_TRANSPORT_SETTINGS_EX1* > (settings.Reserved);
        if(ex1->ConnectTimeoutInMilliseconds!=0)
        {
-           transportSettings->connectTimeout_ = TimeSpan::FromMilliseconds(static_cast<uint32>(ex1->ConnectTimeoutInMilliseconds));
+           transportSettings->connectTimeout_ = TimeSpan::FromMilliseconds(static_cast<std::uint32_t>(ex1->ConnectTimeoutInMilliseconds));
        }        
     }
 
@@ -105,12 +105,12 @@ ErrorCode ServiceCommunicationTransportSettings::FromPublicApi(
 
     if (settings.MaxMessageSize != 0)
     {
-        transportSettings->maxMessageSize_ = static_cast<uint32>(settings.MaxMessageSize);
+        transportSettings->maxMessageSize_ = static_cast<std::uint32_t>(settings.MaxMessageSize);
     }
 
     if (settings.OperationTimeoutInSeconds != 0)
     {
-        transportSettings->operationTimeout_ = TimeSpan::FromSeconds(static_cast<uint32>(settings.OperationTimeoutInSeconds));
+        transportSettings->operationTimeout_ = TimeSpan::FromSeconds(static_cast<std::uint32_t>(settings.OperationTimeoutInSeconds));
     }
     else
     {
@@ -119,7 +119,7 @@ ErrorCode ServiceCommunicationTransportSettings::FromPublicApi(
 
     if (settings.KeepAliveTimeoutInSeconds != 0)
     {
-        transportSettings->keepAliveTimeout_ = TimeSpan::FromSeconds(static_cast<uint32>(settings.KeepAliveTimeoutInSeconds));
+        transportSettings->keepAliveTimeout_ = TimeSpan::FromSeconds(static_cast<std::uint32_t>(settings.KeepAliveTimeoutInSeconds));
     }
     else
     {
@@ -128,12 +128,12 @@ ErrorCode ServiceCommunicationTransportSettings::FromPublicApi(
 
     if (settings.MaxConcurrentCalls != 0)
     {
-        transportSettings->maxConcurrentCalls_ = static_cast<uint32>(settings.MaxConcurrentCalls);
+        transportSettings->maxConcurrentCalls_ = static_cast<std::uint32_t>(settings.MaxConcurrentCalls);
     }
 
     if (settings.MaxQueueSize != 0)
     {
-        transportSettings->maxQueueSize_ = static_cast<uint32>(settings.MaxQueueSize);
+        transportSettings->maxQueueSize_ = static_cast<std::uint32_t>(settings.MaxQueueSize);
     }
 
     transportSettings->connectTimeout_ = TimeSpan::Zero;

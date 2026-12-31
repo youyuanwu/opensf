@@ -5,12 +5,15 @@
 
 #pragma once 
 
+#include <cstddef>
+#include <cstdint>
 #include <utility>
 #include <vector>
 #include "Common/ErrorCode.h"
-#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringUtility.h"
+#include "Common/Throw.h"
+#include "Common/Win32Types.h"
 import opensf.fabrictypes.internal;
 
 namespace ServiceModel
@@ -24,9 +27,13 @@ namespace ServiceModel
             std::vector<TServiceModel> const & list,
             /* [in][out] */ TPublicApiList & publicList)
         {
-            auto count = static_cast<uint32>(list.size());
+            if (!std::in_range<Common::Win32ULong>(list.size()))
+            {
+                return Common::ErrorCode::FromWin32Error(Common::detail::ArithmeticOverflowError().value());
+            }
+            auto const count = static_cast<Common::Win32ULong>(list.size());
             auto publicArray = heap.AddArray<TPublicApi>(count);
-            for (size_t i = 0; i < list.size(); ++i)
+            for (std::size_t i = 0; i < count; ++i)
             {
                 auto error = list[i].ToPublicApi(heap, publicArray[i]);
                 if (!error.IsSuccess())
@@ -51,10 +58,10 @@ namespace ServiceModel
             }
 
             auto publicItems = publicList->Items;
-            uint32 listCount = publicList->Count;
+            std::uint32_t listCount = publicList->Count;
             list.clear();
             list.reserve(listCount);
-            for (uint32 i = 0; i < listCount; ++i)
+            for (std::uint32_t i = 0; i < listCount; ++i)
             {
                 TServiceModel listEntry;
                 auto error = listEntry.FromPublicApi(publicItems[i]);
@@ -88,7 +95,11 @@ namespace ServiceModel
             /* [in] */ TStringMap const& stringMap,
             /* [out] */ TPublicApiList & fabricStringPairList)
         {
-            auto count = static_cast<uint32>(stringMap.size());
+            if (!std::in_range<Common::Win32ULong>(stringMap.size()))
+            {
+                return Common::ErrorCode::FromWin32Error(Common::detail::ArithmeticOverflowError().value());
+            }
+            auto const count = static_cast<Common::Win32ULong>(stringMap.size());
 
             fabricStringPairList.Count = count;
             fabricStringPairList.Items = nullptr;
@@ -97,8 +108,8 @@ namespace ServiceModel
             {
                 auto items = heap.AddArray<FABRIC_STRING_PAIR>(count);
 
-                size_t i = 0;
-                for (auto kvPair : stringMap)
+                std::size_t i = 0;
+                for (auto const & kvPair : stringMap)
                 {
                     items[i].Name = heap.AddString(kvPair.first);
                     items[i].Value = heap.AddString(kvPair.second);
@@ -127,7 +138,7 @@ namespace ServiceModel
             /* [in] */ TPublicApiList const & fabricStringPairList,
             /* [out] */ TStringMap & stringMap)
         {
-            for (uint32 i = 0; i < fabricStringPairList.Count; ++i)
+            for (std::uint32_t i = 0; i < fabricStringPairList.Count; ++i)
             {
                 auto stringPair = fabricStringPairList.Items[i];
 

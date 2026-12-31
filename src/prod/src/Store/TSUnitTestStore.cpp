@@ -155,7 +155,7 @@ ErrorCode TSUnitTestStore::ReadExact(
     /* [in] */ std::wstring const & type,
     /* [in] */ std::wstring const & keyStart,
     /* [out] */ std::vector<::byte> & value,
-    /* [out] */ int64 & operationLsn)
+    /* [out] */ std::int64_t & operationLsn)
 {
     return localStore_->Test_GetReplicatedStore()->ReadExact(
         txSPtr,
@@ -170,7 +170,7 @@ ErrorCode TSUnitTestStore::ReadExact(
     /* [in] */ std::wstring const & type,
     /* [in] */ std::wstring const & keyStart,
     /* [out] */ std::vector<::byte> & value,
-    /* [out] */ int64 & operationLsn,
+    /* [out] */ std::int64_t & operationLsn,
     /* [out] */ FILETIME & lastModified)
 {
     return localStore_->Test_GetReplicatedStore()->ReadExact(
@@ -217,7 +217,7 @@ ErrorCode TSUnitTestStore::Update(
     /* [in] */ TransactionSPtr const & txSPtr,
     /* [in] */ std::wstring const & type,
     /* [in] */ std::wstring const & key,
-    /* [in] */ int64 checkOperationNumber,
+    /* [in] */ std::int64_t checkOperationNumber,
     /* [in] */ std::wstring const & newKey,
     /* [in][optional] */ void const * newValue,
     /* [in] */ size_t valueSizeInBytes)
@@ -236,7 +236,7 @@ ErrorCode TSUnitTestStore::Delete(
     /* [in] */ TransactionSPtr const & txSPtr,
     /* [in] */ std::wstring const & type,
     /* [in] */ std::wstring const & key,
-    /* [in] */ int64 checkOperationNumber)
+    /* [in] */ std::int64_t checkOperationNumber)
 {
     return localStore_->Test_GetReplicatedStore()->Delete(
         txSPtr,

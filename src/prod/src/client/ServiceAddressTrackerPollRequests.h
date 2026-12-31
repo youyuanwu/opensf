@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Client
 {
     class ServiceAddressTrackerPollRequests
@@ -15,7 +17,7 @@ namespace Client
         ServiceAddressTrackerPollRequests(
             Transport::FabricActivityHeader const & activityHeader,
             std::wstring const & traceId,
-            uint64 pollIndex,
+            std::uint64_t pollIndex,
             size_t messageContentThreshold);
         ~ServiceAddressTrackerPollRequests();
 
@@ -43,7 +45,7 @@ namespace Client
         
         std::wstring traceId_;
         
-        uint64 pollIndex_;
+        std::uint64_t pollIndex_;
 
         std::vector<Naming::ServiceLocationNotificationRequestData> requests_;
         size_t estimatedRequestsSize_;

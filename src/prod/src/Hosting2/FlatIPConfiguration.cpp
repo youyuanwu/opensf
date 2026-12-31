@@ -21,7 +21,7 @@ using namespace Hosting2;
 
 StringLiteral const FlatIPConfigurationProvider("FlatIPConfiguration");
 
-FlatIPConfiguration::Subnet::Subnet(wstring subnetCIDR, uint gateway, uint mask) :
+FlatIPConfiguration::Subnet::Subnet(wstring subnetCIDR, unsigned int gateway, unsigned int mask) :
     subnetCIDR_(subnetCIDR),
     gatewayAddress_(gateway),
     addressMask_(mask),
@@ -35,7 +35,7 @@ FlatIPConfiguration::Subnet::~Subnet()
     this->secondaryAddresses_.clear();
 }
 
-bool FlatIPConfiguration::Subnet::AddAddress(uint address, bool primary)
+bool FlatIPConfiguration::Subnet::AddAddress(unsigned int address, bool primary)
 {
     // Need to check for duplicate first.
     //
@@ -64,7 +64,7 @@ bool FlatIPConfiguration::Subnet::AddAddress(uint address, bool primary)
     return true;
 }
 
-FlatIPConfiguration::IPConfigInterface::IPConfigInterface(bool isPrimary, uint64 macAddress) :
+FlatIPConfiguration::IPConfigInterface::IPConfigInterface(bool isPrimary, std::uint64_t macAddress) :
     isPrimary_(isPrimary),
     macAddress_(macAddress),
     subnets_()
@@ -112,7 +112,7 @@ FlatIPConfiguration::FlatIPConfiguration(wstring const & contents) :
     const char *xmlString = xmlUtf8.c_str();
     ThrowIf(ComProxyXmlLiteReader::Create(xmlString, proxy));
 #else
-    IStream *baseStream = ::SHCreateMemStream((const BYTE *)contents.c_str(), (uint)(contents.size() * sizeof(WCHAR)));
+    IStream *baseStream = ::SHCreateMemStream((const BYTE *)contents.c_str(), (unsigned int)(contents.size() * sizeof(WCHAR)));
     ThrowIf(ComProxyXmlLiteReader::Create(L"IPConfiguration", baseStream, proxy));
 #endif
 
@@ -158,7 +158,7 @@ void FlatIPConfiguration::ProcessInterfacesElement(Common::ComProxyXmlLiteReader
 FlatIPConfiguration::IPConfigInterface *FlatIPConfiguration::ProcessInterfaceElement(Common::ComProxyXmlLiteReaderUPtr &proxy)
 {
     bool isPrimary = false;
-    uint64 macAddress = 0;
+    std::uint64_t macAddress = 0;
 
     // First, get the attributes associated with the Interface element
     //
@@ -172,7 +172,7 @@ FlatIPConfiguration::IPConfigInterface *FlatIPConfiguration::ProcessInterfaceEle
             }
             else if (attrName == L"MacAddress")
             {
-                return StringUtility::ParseIntegralString<uint64, false>::Try(attrValue, macAddress, 16U);
+                return StringUtility::ParseIntegralString<std::uint64_t, false>::Try(attrValue, macAddress, 16U);
             }
 
             return true;
@@ -198,8 +198,8 @@ FlatIPConfiguration::IPConfigInterface *FlatIPConfiguration::ProcessInterfaceEle
 
 void FlatIPConfiguration::ProcessIPSubnetElement(Common::ComProxyXmlLiteReaderUPtr &proxy, IPConfigInterface *subnetInterace)
 {
-    uint gatewayIP = INVALID_IP;
-    uint mask = 0;
+    unsigned int gatewayIP = INVALID_IP;
+    unsigned int mask = 0;
     wstring subnetCIDR = L"";
 
     // First, get the attributes associated with the Interface element
@@ -210,7 +210,7 @@ void FlatIPConfiguration::ProcessIPSubnetElement(Common::ComProxyXmlLiteReaderUP
         {
             if (attrName == L"Prefix")
             {
-                uint baseIP;
+                unsigned int baseIP;
                 int maskNum;
                 if (!IPHelper::TryParseCIDR(attrValue, baseIP, maskNum))
                 {
@@ -258,7 +258,7 @@ void FlatIPConfiguration::ProcessIPSubnetElement(Common::ComProxyXmlLiteReaderUP
 
 void FlatIPConfiguration::ProcessIPAddressElement(Common::ComProxyXmlLiteReaderUPtr &proxy, Subnet *subnet)
 {
-    uint ip = INVALID_IP;
+    unsigned int ip = INVALID_IP;
     bool isPrimary = false;
 
     // First, get the attributes associated with the Interface element
@@ -345,8 +345,8 @@ void FlatIPConfiguration::ProcessElements(
 #if defined(PLATFORM_UNIX)
     // skip check when starting to read since the current node 
     // has not been initialized yet
-    uint line = GetLine(proxy);
-    uint column = GetColumn(proxy);
+    unsigned int line = GetLine(proxy);
+    unsigned int column = GetColumn(proxy);
     if (proxy->IsEmptyElement() && !(line == 1 && column == 1))
     {
         return;
@@ -404,24 +404,24 @@ void FlatIPConfiguration::ThrowInvalidContent(
             FlatIPConfigurationProvider,
             "{0}, at line {1}, column {2}",
             message, 
-            (uint32) GetLine(proxy),
-            (uint32) GetColumn(proxy));
+            (std::uint32_t) GetLine(proxy),
+            (std::uint32_t) GetColumn(proxy));
 
         throw XmlException(ErrorCode(ErrorCodeValue::XmlInvalidContent));
 }
 
-uint FlatIPConfiguration::GetLine(ComProxyXmlLiteReaderUPtr &proxy)
+unsigned int FlatIPConfiguration::GetLine(ComProxyXmlLiteReaderUPtr &proxy)
 {
-    uint line;
+    unsigned int line;
     proxy->GetLineNumber(line);
 
     return line;
 }
 
-uint FlatIPConfiguration::GetColumn(ComProxyXmlLiteReaderUPtr &proxy)
+unsigned int FlatIPConfiguration::GetColumn(ComProxyXmlLiteReaderUPtr &proxy)
 {
 
-    uint column;
+    unsigned int column;
     proxy->GetLinePosition(column);
 
     return column;

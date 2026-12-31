@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Transport
 {
     class SecurityCredentials : public Common::TextTraceComponent<Common::TraceTaskCodes::Transport>
@@ -61,7 +63,7 @@ namespace Transport
         bool IsValid() const;
 #endif
 
-        static uint64 ObjCount();
+        static std::uint64_t ObjCount();
 
     private:
         SecurityCredentials();

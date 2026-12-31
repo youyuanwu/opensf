@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include <cstdint>
 #include <thread>
 #include "Transport/ComponentImports.h"
 #include "Transport/ConnectionTypes.h"
@@ -114,7 +115,7 @@ wstring TTestUtil::GetListenAddress(ListenAddressType::Enum listenAddressType)
 
 wstring TTestUtil::GetListenAddress(wstring const & addressWithoutPort)
 {
-    uint16 listenPort = 0;
+    std::uint16_t listenPort = 0;
     for(int i = 0; i < 600; ++i)
     {
         TestPortHelper::GetPorts(1, listenPort);

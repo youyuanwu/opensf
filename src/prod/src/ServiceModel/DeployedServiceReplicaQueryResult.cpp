@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
 
@@ -30,11 +29,11 @@ DeployedServiceReplicaQueryResult::DeployedServiceReplicaQueryResult(
 	std::shared_ptr<wstring> const & servicePackageActivationIdFilterSPtr,
     std::wstring const & codePackageName,
     Common::Guid const & partitionId,
-    int64 replicaId,
+    std::int64_t replicaId,
     FABRIC_REPLICA_ROLE replicaRole, 
     FABRIC_QUERY_SERVICE_REPLICA_STATUS replicaStatus,
     std::wstring const & address,
-    int64 const & hostProcessId,
+    std::int64_t const & hostProcessId,
     ReconfigurationInformation const & reconfigurationInformation)
     : serviceResultKind_(FABRIC_SERVICE_KIND_STATEFUL)
     , serviceName_(serviceName)
@@ -60,10 +59,10 @@ DeployedServiceReplicaQueryResult::DeployedServiceReplicaQueryResult(
 	std::shared_ptr<wstring> const & servicePackageActivationIdFilterSPtr,
     std::wstring const & codePackageName,
     Common::Guid const & partitionId,
-    int64 instanceId,
+    std::int64_t instanceId,
     FABRIC_QUERY_SERVICE_REPLICA_STATUS replicaStatus,
     std::wstring const & address,
-    int64 hostProcessId)
+    std::int64_t hostProcessId)
     : serviceResultKind_(FABRIC_SERVICE_KIND_STATELESS)
     , serviceName_(serviceName)
     , serviceTypeName_(serviceTypeName)

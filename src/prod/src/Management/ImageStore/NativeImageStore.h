@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Management
 {
     namespace ImageStore
@@ -161,9 +163,9 @@ namespace Management
                 std::wstring const & remoteDestination,
                 std::wstring const & localSource,
                 Common::Guid const & sessionId,
-                uint64 startPosition,
-                uint64 endPosition,
-                uint64 fileLength,
+                std::uint64_t startPosition,
+                std::uint64_t endPosition,
+                std::uint64_t fileLength,
                 Common::TimeSpan const timeout,
                 Common::AsyncCallback const & callback,
                 Common::AsyncOperationSPtr const & parent);
@@ -341,9 +343,9 @@ namespace Management
                 std::wstring const & remoteDestination,
                 std::wstring const & localSource,
                 Common::Guid const & sessionId,
-                uint64 startPosition,
-                uint64 endPosition,
-                uint64 fileLength,
+                std::uint64_t startPosition,
+                std::uint64_t endPosition,
+                std::uint64_t fileLength,
                 Common::TimeSpan const timeout);
 
             Common::ErrorCode SynchronousListUploadSession(

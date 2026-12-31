@@ -48,7 +48,7 @@ ComTransactionalReplicator::ComTransactionalReplicator(
         wformatString("ComTransactionalReplicator \r\n Settings = {0} {1}",
             transactionalReplicatorConfig->ToString(),
             ktlLoggerSharedLogConfig->ToString()),
-        reinterpret_cast<uintptr_t>(this));
+        reinterpret_cast<std::uintptr_t>(this));
 
     HRESULT hr = v1PrimaryReplicator->QueryInterface(IID_IFabricStateReplicator, fabricStateReplicator_.VoidInitializationAddress());
     ASSERT_IFNOT(
@@ -123,7 +123,7 @@ ComTransactionalReplicator::~ComTransactionalReplicator()
         TracePartitionId,
         ReplicaId,
         L"ComTransactionalReplicator",
-        reinterpret_cast<uintptr_t>(this));
+        reinterpret_cast<std::uintptr_t>(this));
 }
 
 NTSTATUS ComTransactionalReplicator::Create(

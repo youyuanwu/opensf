@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Management
 {
     namespace ClusterManager
@@ -14,8 +16,8 @@ namespace Management
         public:
             StoreDataSingleInstanceDeploymentCounter();
 
-            __declspec(property(get=get_Value)) uint64 Value;
-            uint64 get_Value() const { return value_; }
+            __declspec(property(get=get_Value)) std::uint64_t Value;
+            std::uint64_t get_Value() const { return value_; }
 
             virtual ~StoreDataSingleInstanceDeploymentCounter() { }
             virtual std::wstring const & get_Type() const;
@@ -31,8 +33,8 @@ namespace Management
                 /* [out] */ ServiceModelTypeName &,
                 /* [out] */ ServiceModelVersion &);
 
-            static Common::ErrorCode GetVersionNumber(ServiceModelVersion const &version, uint64 *versionNumber);
-            static ServiceModelVersion GenerateServiceModelVersion(uint64 number);
+            static Common::ErrorCode GetVersionNumber(ServiceModelVersion const &version, std::uint64_t *versionNumber);
+            static ServiceModelVersion GenerateServiceModelVersion(std::uint64_t number);
 
             FABRIC_FIELDS_01(value_);
 
@@ -43,7 +45,7 @@ namespace Management
             Common::ErrorCode RefreshAndIncreaseCounter(
                 Store::StoreTransaction const &);
 
-            uint64 value_;
+            std::uint64_t value_;
         };
     }
 }

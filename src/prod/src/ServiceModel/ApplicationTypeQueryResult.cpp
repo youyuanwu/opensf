@@ -4,10 +4,10 @@
 // ------------------------------------------------------------
 
 #include "Common/FormatHandler.h"
-#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringLiteral.h"
+#include "ServiceModel/PublicApplicationParameters.h"
 
 import std;
 import opensf.common.json;
@@ -77,20 +77,7 @@ void ApplicationTypeQueryResult::ToPublicApi(
     publicResult.ApplicationTypeVersion = heap.AddString(applicationTypeVersion_);
 
     // Default parameters
-    auto applicationParameters = heap.AddItem<FABRIC_APPLICATION_PARAMETER_LIST>();
-    applicationParameters->Count = static_cast<uint32>(parameterList_.size());
-    auto applicationParametersArray = heap.AddArray<FABRIC_APPLICATION_PARAMETER>(parameterList_.size());
-
-    int i = 0;
-    for (auto itr = parameterList_.begin(); itr != parameterList_.end(); ++itr)
-    {
-        applicationParametersArray[i].Name = heap.AddString(itr->first);
-        applicationParametersArray[i].Value = heap.AddString(itr->second);
-        i++;
-    }
-
-    applicationParameters->Items = applicationParametersArray.GetRawArray();
-    publicResult.DefaultParameters = applicationParameters.GetRawPointer();
+    publicResult.DefaultParameters = ToPublicApplicationParameters(heap, parameterList_);
 
     auto ex1 = heap.AddItem<FABRIC_APPLICATION_TYPE_QUERY_RESULT_ITEM_EX1>();
     ex1->Status = ApplicationTypeStatus::ToPublicApi(status_);

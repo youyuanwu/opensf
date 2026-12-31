@@ -19,7 +19,7 @@ namespace Naming
     {
     }
 
-    GatewayRetryHeader::GatewayRetryHeader(uint64 retryCount)
+    GatewayRetryHeader::GatewayRetryHeader(std::uint64_t retryCount)
       : retryCount_(retryCount)
     {
     }

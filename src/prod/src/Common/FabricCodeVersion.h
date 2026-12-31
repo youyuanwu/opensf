@@ -9,7 +9,6 @@
 #include "Common/ErrorCode.h"
 #include "Common/FabricSerialization.h"
 #include "Common/GlobalFwd.h"
-#include "Common/IntegerTypes.h"
 
 namespace Common
 {
@@ -27,22 +26,22 @@ namespace Common
         static Global<FabricCodeVersion> MinCompatible;
 
         FabricCodeVersion();
-        FabricCodeVersion(uint majorVersion, uint minorVersion, uint buildVersion, uint hotfixVersion);
+        FabricCodeVersion(unsigned int majorVersion, unsigned int minorVersion, unsigned int buildVersion, unsigned int hotfixVersion);
         FabricCodeVersion(FabricCodeVersion const & other);
         FabricCodeVersion(FabricCodeVersion && other);
         virtual ~FabricCodeVersion();
 
-        __declspec(property(get=get_MajorVersion)) uint MajorVersion;
-        uint get_MajorVersion() const { return majorVersion_; }
+        __declspec(property(get=get_MajorVersion)) unsigned int MajorVersion;
+        unsigned int get_MajorVersion() const { return majorVersion_; }
 
-        __declspec(property(get=get_MinorVersion)) uint MinorVersion;
-        uint get_MinorVersion() const { return minorVersion_; }
+        __declspec(property(get=get_MinorVersion)) unsigned int MinorVersion;
+        unsigned int get_MinorVersion() const { return minorVersion_; }
 
-        __declspec(property(get=get_BuildVersion)) uint BuildVersion;
-        uint get_BuildVersion() const { return buildVersion_; }
+        __declspec(property(get=get_BuildVersion)) unsigned int BuildVersion;
+        unsigned int get_BuildVersion() const { return buildVersion_; }
 
-        __declspec(property(get=get_HotfixVersion)) uint HotfixVersion;
-        uint get_HotfixVersion() const { return hotfixVersion_; }
+        __declspec(property(get=get_HotfixVersion)) unsigned int HotfixVersion;
+        unsigned int get_HotfixVersion() const { return hotfixVersion_; }
 
         __declspec(property(get=get_IsValid)) bool IsValid;
         bool get_IsValid() const;
@@ -69,10 +68,10 @@ namespace Common
         void FillEventData(TraceEventContext & context) const;
 
     private:
-        uint majorVersion_;
-        uint minorVersion_;
-        uint buildVersion_;
-        uint hotfixVersion_;
+        unsigned int majorVersion_;
+        unsigned int minorVersion_;
+        unsigned int buildVersion_;
+        unsigned int hotfixVersion_;
 
         static GlobalWString Delimiter;
     };

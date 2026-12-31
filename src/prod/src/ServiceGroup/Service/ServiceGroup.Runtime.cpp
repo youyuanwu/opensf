@@ -73,7 +73,7 @@ STDMETHODIMP CServiceGroupFactoryBuilder::AddStatelessServiceFactory(
 
     Common::AcquireWriteLock lock(lock_);
 
-    ServiceGroupCommonEventSource::GetEvents().Info_0_ServiceGroupFactoryBuilder(reinterpret_cast<uintptr_t>(this));
+    ServiceGroupCommonEventSource::GetEvents().Info_0_ServiceGroupFactoryBuilder(reinterpret_cast<std::uintptr_t>(this));
 
     std::pair<std::map<std::wstring, IFabricStatelessServiceFactory*>::iterator, bool> insert;
     try
@@ -82,14 +82,14 @@ STDMETHODIMP CServiceGroupFactoryBuilder::AddStatelessServiceFactory(
         auto error = Common::ParameterValidator::IsValid(memberServiceType, Common::ParameterValidator::MinStringSize, Common::ParameterValidator::MaxNameSize);
         if (!error.IsSuccess())
         {
-            ServiceGroupCommonEventSource::GetEvents().Error_0_ServiceGroupFactoryBuilder(reinterpret_cast<uintptr_t>(this));
+            ServiceGroupCommonEventSource::GetEvents().Error_0_ServiceGroupFactoryBuilder(reinterpret_cast<std::uintptr_t>(this));
         
             return error.ToHResult();
         }
         if (statefulServiceFactories_.end() != statefulServiceFactories_.find(key))
         {
             ServiceGroupCommonEventSource::GetEvents().Error_1_ServiceGroupFactoryBuilder(
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 memberServiceType
                 );
     
@@ -102,7 +102,7 @@ STDMETHODIMP CServiceGroupFactoryBuilder::AddStatelessServiceFactory(
     if (FAILED(hr))
     {
         ServiceGroupCommonEventSource::GetEvents().Error_2_ServiceGroupFactoryBuilder(
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             memberServiceType
             );
 
@@ -112,7 +112,7 @@ STDMETHODIMP CServiceGroupFactoryBuilder::AddStatelessServiceFactory(
     if (!insert.second)
     {
         ServiceGroupCommonEventSource::GetEvents().Error_3_ServiceGroupFactoryBuilder(
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             memberServiceType
             );
         
@@ -122,7 +122,7 @@ STDMETHODIMP CServiceGroupFactoryBuilder::AddStatelessServiceFactory(
     factory->AddRef();
 
     ServiceGroupCommonEventSource::GetEvents().Info_1_ServiceGroupFactoryBuilder(
-        reinterpret_cast<uintptr_t>(this),
+        reinterpret_cast<std::uintptr_t>(this),
         memberServiceType
         );
 
@@ -142,7 +142,7 @@ STDMETHODIMP CServiceGroupFactoryBuilder::AddStatefulServiceFactory(
 
     Common::AcquireWriteLock lock(lock_);
 
-    ServiceGroupCommonEventSource::GetEvents().Info_2_ServiceGroupFactoryBuilder(reinterpret_cast<uintptr_t>(this));
+    ServiceGroupCommonEventSource::GetEvents().Info_2_ServiceGroupFactoryBuilder(reinterpret_cast<std::uintptr_t>(this));
 
     std::pair<std::map<std::wstring, IFabricStatefulServiceFactory*>::iterator, bool> insert;
     try
@@ -151,14 +151,14 @@ STDMETHODIMP CServiceGroupFactoryBuilder::AddStatefulServiceFactory(
         auto error = Common::ParameterValidator::IsValid(memberServiceType, Common::ParameterValidator::MinStringSize, Common::ParameterValidator::MaxNameSize);
         if (!error.IsSuccess())
         {
-            ServiceGroupCommonEventSource::GetEvents().Error_0_ServiceGroupFactoryBuilder(reinterpret_cast<uintptr_t>(this));
+            ServiceGroupCommonEventSource::GetEvents().Error_0_ServiceGroupFactoryBuilder(reinterpret_cast<std::uintptr_t>(this));
             
             return error.ToHResult();
         }
         if (statelessServiceFactories_.end() != statelessServiceFactories_.find(key))
         {
             ServiceGroupCommonEventSource::GetEvents().Error_4_ServiceGroupFactoryBuilder(
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 memberServiceType
                 );
     
@@ -171,7 +171,7 @@ STDMETHODIMP CServiceGroupFactoryBuilder::AddStatefulServiceFactory(
     if (FAILED(hr))
     {
         ServiceGroupCommonEventSource::GetEvents().Error_2_ServiceGroupFactoryBuilder(
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             memberServiceType
             );
 
@@ -181,7 +181,7 @@ STDMETHODIMP CServiceGroupFactoryBuilder::AddStatefulServiceFactory(
     if (!insert.second)
     {
         ServiceGroupCommonEventSource::GetEvents().Error_3_ServiceGroupFactoryBuilder(
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             memberServiceType
             );
 
@@ -191,7 +191,7 @@ STDMETHODIMP CServiceGroupFactoryBuilder::AddStatefulServiceFactory(
     factory->AddRef();
 
     ServiceGroupCommonEventSource::GetEvents().Info_3_ServiceGroupFactoryBuilder(
-        reinterpret_cast<uintptr_t>(this),
+        reinterpret_cast<std::uintptr_t>(this),
         memberServiceType
         );
 
@@ -209,7 +209,7 @@ STDMETHODIMP CServiceGroupFactoryBuilder::RemoveServiceFactory(/* [in] */ LPCWST
 
     Common::AcquireWriteLock lock(lock_);
 
-    ServiceGroupCommonEventSource::GetEvents().Info_4_ServiceGroupFactoryBuilder(reinterpret_cast<uintptr_t>(this));
+    ServiceGroupCommonEventSource::GetEvents().Info_4_ServiceGroupFactoryBuilder(reinterpret_cast<std::uintptr_t>(this));
 
     std::map<std::wstring, IFabricStatelessServiceFactory*>::iterator iterateStateless;
     std::map<std::wstring, IFabricStatefulServiceFactory*>::iterator iterateStateful;
@@ -220,7 +220,7 @@ STDMETHODIMP CServiceGroupFactoryBuilder::RemoveServiceFactory(/* [in] */ LPCWST
         if (statelessServiceFactories_.end() != iterateStateless)
         {
             ServiceGroupCommonEventSource::GetEvents().Info_5_ServiceGroupFactoryBuilder(
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 memberServiceType
                 );
 
@@ -232,7 +232,7 @@ STDMETHODIMP CServiceGroupFactoryBuilder::RemoveServiceFactory(/* [in] */ LPCWST
         if (statefulServiceFactories_.end() != iterateStateful)
         {
             ServiceGroupCommonEventSource::GetEvents().Info_6_ServiceGroupFactoryBuilder(
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 memberServiceType
                 );
     
@@ -246,7 +246,7 @@ STDMETHODIMP CServiceGroupFactoryBuilder::RemoveServiceFactory(/* [in] */ LPCWST
     if (FAILED(hr))
     {
         ServiceGroupCommonEventSource::GetEvents().Error_5_ServiceGroupFactoryBuilder(
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             memberServiceType
             );
 
@@ -266,21 +266,21 @@ STDMETHODIMP CServiceGroupFactoryBuilder::ToServiceGroupFactory(/* [out] */ IFab
 
     Common::AcquireWriteLock lock(lock_);
 
-    ServiceGroupCommonEventSource::GetEvents().Info_7_ServiceGroupFactoryBuilder(reinterpret_cast<uintptr_t>(this));
+    ServiceGroupCommonEventSource::GetEvents().Info_7_ServiceGroupFactoryBuilder(reinterpret_cast<std::uintptr_t>(this));
 
     if (!statefulServiceFactories_.empty())
     {
         CStatefulServiceGroupFactory* statefulServiceGroupFactory = new (std::nothrow) CStatefulServiceGroupFactory();
         if (NULL == statefulServiceGroupFactory)
         {
-            ServiceGroupCommonEventSource::GetEvents().Error_6_ServiceGroupFactoryBuilder(reinterpret_cast<uintptr_t>(this));
+            ServiceGroupCommonEventSource::GetEvents().Error_6_ServiceGroupFactoryBuilder(reinterpret_cast<std::uintptr_t>(this));
     
             return Common::ComUtility::OnPublicApiReturn(E_OUTOFMEMORY);
         }
         hr = statefulServiceGroupFactory->FinalConstruct(statefulServiceFactories_, statelessServiceFactories_, activationContext_);
         if (FAILED(hr))
         {
-            ServiceGroupCommonEventSource::GetEvents().Error_7_ServiceGroupFactoryBuilder(reinterpret_cast<uintptr_t>(this));
+            ServiceGroupCommonEventSource::GetEvents().Error_7_ServiceGroupFactoryBuilder(reinterpret_cast<std::uintptr_t>(this));
     
             statefulServiceGroupFactory->Release();
             return Common::ComUtility::OnPublicApiReturn(hr);
@@ -292,14 +292,14 @@ STDMETHODIMP CServiceGroupFactoryBuilder::ToServiceGroupFactory(/* [out] */ IFab
         CStatelessServiceGroupFactory* statelessServiceGroupFactory = new (std::nothrow) CStatelessServiceGroupFactory();
         if (NULL == statelessServiceGroupFactory)
         {
-            ServiceGroupCommonEventSource::GetEvents().Error_8_ServiceGroupFactoryBuilder(reinterpret_cast<uintptr_t>(this));
+            ServiceGroupCommonEventSource::GetEvents().Error_8_ServiceGroupFactoryBuilder(reinterpret_cast<std::uintptr_t>(this));
     
             return Common::ComUtility::OnPublicApiReturn(E_OUTOFMEMORY);
         }
         hr = statelessServiceGroupFactory->FinalConstruct(statelessServiceFactories_);
         if (FAILED(hr))
         {
-            ServiceGroupCommonEventSource::GetEvents().Error_9_ServiceGroupFactoryBuilder(reinterpret_cast<uintptr_t>(this));
+            ServiceGroupCommonEventSource::GetEvents().Error_9_ServiceGroupFactoryBuilder(reinterpret_cast<std::uintptr_t>(this));
     
             statelessServiceGroupFactory->Release();
             return Common::ComUtility::OnPublicApiReturn(hr);

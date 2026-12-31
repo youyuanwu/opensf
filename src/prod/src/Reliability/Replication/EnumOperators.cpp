@@ -88,10 +88,10 @@ bool operator <= (FABRIC_EPOCH const & a, FABRIC_EPOCH const & b)
 
 HRESULT ValidateOperation(
     Common::ComPointer<IFabricOperationData> const & operationPointer, 
-    LONG maxSize,
+    std::int64_t maxSize,
     /* [out][optional] */ std::wstring & errorMessage)
 {
-    LONG currentOperationSize = 0;
+    std::uint64_t currentOperationSize = 0;
     ULONG bufferCount = 0;
     FABRIC_OPERATION_DATA_BUFFER const * replicaBuffers = nullptr;
 
@@ -112,7 +112,7 @@ HRESULT ValidateOperation(
             errorMessage = Common::wformatString("Operation buffer count is {0}, but there are no buffers", bufferCount);
             return E_INVALIDARG;
         }
-        for (ULONG i=0; i<bufferCount; i++)
+        for (std::uint32_t i = 0; i < bufferCount; ++i)
         {
             if (replicaBuffers[i].Buffer == NULL)
             {
@@ -123,7 +123,7 @@ HRESULT ValidateOperation(
         }
     }
 
-    if (currentOperationSize > maxSize)
+    if (std::cmp_greater(currentOperationSize, maxSize))
     {
         errorMessage = Common::wformatString("Operation buffer size = {0} bytes exceeds MaxReplicationMessageSize = {1} bytes", currentOperationSize, maxSize);
         return FABRIC_E_REPLICATION_OPERATION_TOO_LARGE;
@@ -134,10 +134,10 @@ HRESULT ValidateOperation(
 
 HRESULT ValidateBatchOperation(
     Common::ComPointer<IFabricBatchOperationData> const & batchOperationPointer, 
-    LONG maxSize,
+    std::int64_t maxSize,
     /* [out][optional] */ std::wstring & errorMessage)
 {
-    LONG currentOperationSize = 0;
+    std::uint64_t currentOperationSize = 0;
     FABRIC_SEQUENCE_NUMBER firstSequenceNumber = batchOperationPointer->get_FirstSequenceNumber();
     FABRIC_SEQUENCE_NUMBER lastSequenceNumber = batchOperationPointer->get_LastSequenceNumber();
 
@@ -149,7 +149,7 @@ HRESULT ValidateBatchOperation(
         return E_INVALIDARG;
     }
 
-    for (FABRIC_SEQUENCE_NUMBER lsn = firstSequenceNumber; lsn <= lastSequenceNumber; lsn ++)
+    for (auto lsn = firstSequenceNumber; ; ++lsn)
     {
         ULONG bufferCount = 0;
         FABRIC_OPERATION_DATA_BUFFER const * replicaBuffers = nullptr;
@@ -171,7 +171,7 @@ HRESULT ValidateBatchOperation(
                 errorMessage = Common::wformatString("BatchOperation buffer count is {0}, but there are no buffers", bufferCount);
                 return E_INVALIDARG;
             }
-            for (ULONG i=0; i<bufferCount; i++)
+            for (std::uint32_t i = 0; i < bufferCount; ++i)
             {
                 if (replicaBuffers[i].Buffer == NULL)
                 {
@@ -179,14 +179,15 @@ HRESULT ValidateBatchOperation(
                     return E_INVALIDARG;
                 }
                 currentOperationSize += replicaBuffers[i].BufferSize;
+                if (std::cmp_greater(currentOperationSize, maxSize))
+                {
+                    errorMessage = Common::wformatString("BatchOperation buffer size = {0} bytes exceeds MaxReplicationMessageSize = {1} bytes", currentOperationSize, maxSize);
+                    return FABRIC_E_REPLICATION_OPERATION_TOO_LARGE;
+                }
             }
         }
-    }
 
-    if (currentOperationSize > maxSize)
-    {
-        errorMessage = Common::wformatString("BatchOperation buffer size = {0} bytes exceeds MaxReplicationMessageSize = {1} bytes", currentOperationSize, maxSize);
-        return FABRIC_E_REPLICATION_OPERATION_TOO_LARGE;
+        if (lsn == lastSequenceNumber) break;
     }
 
     return S_OK;

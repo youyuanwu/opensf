@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/StringLiteral.h"
-#include "Common/Win32Types.h"
 
 import std;
 import opensf.common.error;
@@ -82,7 +81,7 @@ ErrorCode ServiceGroupFromTemplateDescription::FromPublicApi(
     FABRIC_URI applicationName,
     FABRIC_URI serviceName,
     wchar_t const * serviceTypeName,
-    Common::Win32ULong initializationDataSize,
+    std::uint32_t initializationDataSize,
     std::uint8_t *initializationData)
 {
     return this->FromPublicApiInternal(
@@ -99,7 +98,7 @@ ErrorCode ServiceGroupFromTemplateDescription::FromPublicApiInternal(
     FABRIC_URI serviceName,
     wchar_t const * serviceTypeName,
     FABRIC_SERVICE_PACKAGE_ACTIVATION_MODE servicePackageActivationMode,
-    Common::Win32ULong initializationDataSize,
+    std::uint32_t initializationDataSize,
     std::uint8_t *initializationData)
 {
     auto error = NamingUri::TryParse(applicationName, "ApplicationName", applicationName_);

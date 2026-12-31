@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace FailoverManagerComponent
@@ -19,7 +21,7 @@ namespace Reliability
                 ServiceCache & serviceCache,
                 std::wstring const& serviceName,
                 bool const isForce,
-                uint64 serviceInstance,
+                std::uint64_t serviceInstance,
                 Common::AsyncCallback const& callback,
                 Common::AsyncOperationSPtr const& parent);
 
@@ -46,7 +48,7 @@ namespace Reliability
 
             std::wstring serviceName_;
             bool isForce_;
-            uint64 serviceInstance_;
+            std::uint64_t serviceInstance_;
 
             ServiceInfoSPtr newServiceInfo_;
             LockedServiceInfo lockedServiceInfo_;

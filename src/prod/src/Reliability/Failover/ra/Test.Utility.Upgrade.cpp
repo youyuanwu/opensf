@@ -21,7 +21,7 @@ const bool UpgradeStubBase::DefaultSnapshotWereReplicasClosed = true;
 
 UpgradeStubBase::UpgradeStubBase(
     ReconfigurationAgent & ra, 
-    uint64 instanceId, 
+    std::uint64_t instanceId,
     UpgradeStateDescriptionUPtr && state1, 
     UpgradeStateDescriptionUPtr && state2, 
     UpgradeStateDescriptionUPtr && state3) :

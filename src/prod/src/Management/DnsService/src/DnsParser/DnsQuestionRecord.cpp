@@ -63,7 +63,7 @@ bool DnsQuestionRecord::Serialize(
         return false;
     }
 
-    USHORT qClass = 1;
+    std::uint16_t qClass = 1;
     if (!writer.WriteUInt16(qClass))
     {
         return false;
@@ -92,13 +92,13 @@ bool DnsQuestionRecord::Deserialize(
     for (auto & ch : std::span(name, spName->Length()))
         ch = static_cast<WCHAR>(u_tolower(ch));
 
-    USHORT qType;
+    std::uint16_t qType;
     if (!reader.ReadUInt16(/*out*/qType))
     {
         return false;
     }
 
-    USHORT qClass;
+    std::uint16_t qClass;
     if (!reader.ReadUInt16(/*out*/qClass))
     {
         return false;

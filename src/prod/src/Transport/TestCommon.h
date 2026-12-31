@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "Transport/DatagramDeclarations.h"
 #include "Transport/RequestReply.h"
 #include "Transport/DuplexRequestReply.h"
@@ -140,13 +141,13 @@ namespace Transport
             std::wstring const & computer,
             std::wstring const & cmdline,
             std::wstring const & workDir,
-            uint32 flags = 0);
+            std::uint32_t flags = 0);
 
         static void CreateRemoteProcessWithPsExec(
             std::wstring const & computer,
             std::wstring const & cmdline,
             std::wstring const & workDir,
-            uint32 flags = 0);
+            std::uint32_t flags = 0);
 
         static void ReduceTracingInFreBuild();
         static void RecoverTracingInFreBuild();
@@ -175,7 +176,7 @@ namespace Transport
         TestMessageBody(size_t size = 0)
         {
             data_.reserve(size);
-            for (uint32 i = 0; i < size; ++ i)
+            for (std::uint32_t i = 0; i < size; ++ i)
             {
                 data_.push_back((byte)i);
             }
@@ -183,7 +184,7 @@ namespace Transport
 
         bool Verify() const
         {
-            for (uint32 i = 0; i < data_.size(); ++ i)
+            for (std::uint32_t i = 0; i < data_.size(); ++ i)
             {
                 if (data_[i] != (byte)i)
                 {
@@ -248,12 +249,12 @@ namespace Transport
 
     struct TestLeaseMessage : public LTMessageHeader
     {
-        TestLeaseMessage(uint64 msgId)
+        TestLeaseMessage(std::uint64_t msgId)
         {
             MessageIdentifier.QuadPart = msgId;
             MessageHeaderSize = sizeof(TestLeaseMessage);
 
-            for(uint i = 0; i < sizeof(data); ++i)
+            for(unsigned int i = 0; i < sizeof(data); ++i)
             {
                 data[i] = (unsigned char)i;
             }

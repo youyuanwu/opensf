@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstdint>
 #include "Common/DateTime.h"
 import opensf.win32types;
 
@@ -7,14 +8,14 @@ namespace Common::DateTimeInterop
 {
     inline DateTime FromFileTime(FILETIME value)
     {
-        auto ticks = (static_cast<uint64>(value.dwHighDateTime) << 32) | value.dwLowDateTime;
-        return DateTime(static_cast<int64>(ticks));
+        auto ticks = (static_cast<std::uint64_t>(value.dwHighDateTime) << 32) | value.dwLowDateTime;
+        return DateTime(static_cast<std::int64_t>(ticks));
     }
 
     inline FILETIME ToFileTime(DateTime value)
     {
-        auto ticks = static_cast<uint64>(value.Ticks);
-        return {static_cast<uint32>(ticks), static_cast<uint32>(ticks >> 32)};
+        auto ticks = static_cast<std::uint64_t>(value.Ticks);
+        return {static_cast<std::uint32_t>(ticks), static_cast<std::uint32_t>(ticks >> 32)};
     }
 
     inline DateTime FromLargeInteger(LARGE_INTEGER value)

@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include <cstdint>
+
 namespace Hosting2
 {
     class FabricNodeContext
@@ -14,7 +16,7 @@ namespace Hosting2
         FabricNodeContext(
             std::wstring const & nodeName,
             std::wstring const & nodeId,
-            uint64 nodeInstanceId,
+            std::uint64_t nodeInstanceId,
             std::wstring const & nodeType,
             std::wstring const & clientConnectionAddress, 
             std::wstring const & runtimeConnectionAddress,
@@ -38,8 +40,8 @@ namespace Hosting2
         __declspec(property(get=get_DeploymentDirectory)) std::wstring const & DeploymentDirectory;
         inline std::wstring const & get_DeploymentDirectory() const { return deploymentDirectory_; };
 
-        __declspec(property(get=get_NodeInstanceId)) uint64 NodeInstanceId;
-        inline uint64 const & get_NodeInstanceId() const { return nodeInstanceId_; };        
+        __declspec(property(get=get_NodeInstanceId)) std::uint64_t NodeInstanceId;
+        inline std::uint64_t const & get_NodeInstanceId() const { return nodeInstanceId_; };
 
         __declspec(property(get=get_NodeName)) std::wstring const& NodeName;
         inline std::wstring const & get_NodeName() const { return nodeName_; };        
@@ -72,7 +74,7 @@ namespace Hosting2
 
     private:
         std::wstring nodeId_;
-        uint64 nodeInstanceId_;
+        std::uint64_t nodeInstanceId_;
         std::wstring nodeName_;
         std::wstring nodeType_;
         std::wstring clientConnectionAddress_;

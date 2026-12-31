@@ -191,18 +191,30 @@ TimeSpan LeaseAgent::LeaseDuration() const
     return Federation::FederationConfig::GetConfig().LeaseDuration;
 }
 
+bool LeaseAgent::TryGetLeaseMilliseconds(TimeSpan duration, LONG & milliseconds)
+{
+    auto const value = duration == TimeSpan::MaxValue ? opensf::lease::MaxLong : duration.TotalMilliseconds();
+    if (!std::in_range<std::int32_t>(value))
+    {
+        opensf::os::set_last_error(opensf::win32::InvalidParameter);
+        return false;
+    }
+
+    milliseconds = static_cast<std::int32_t>(value);
+    return true;
+}
+
 HANDLE LeaseAgent::RegisterLeasingApplication(SecuritySettings const & securitySettings)
 {
     LEASE_CONFIG_DURATIONS leaseConfigDurations;
-    InitializeLeaseConfigDurations(leaseConfigDurations);
-
-    LONG leaseSuspendTimeout = (LONG) leaseAgentConfig_.leaseSuspendTimeout_.TotalMilliseconds();
-    LONG arbitrationTimeout =  (LONG) leaseAgentConfig_.arbitrationTimeout_.TotalMilliseconds();
-
-    LONG numberOfLeaseRetry = (LONG) leaseAgentConfig_.leaseRetryCount_;
-    LONG startOfLeaseRetry = (LONG) leaseAgentConfig_.LeaseRenewBeginRatio_;
-    LONG sessionExpiration = (LONG) Common::SecurityConfig::GetConfig().SessionExpiration.TotalMilliseconds();
-    LONG leasingAppExpiryTimeout = (LONG) leaseAgentConfig_.leasingAppExpiryTimeout_.TotalMilliseconds();
+    LONG leaseSuspendTimeout, arbitrationTimeout;
+    if (!InitializeLeaseConfigDurations(leaseConfigDurations) ||
+        !TryGetLeaseMilliseconds(leaseAgentConfig_.leaseSuspendTimeout_, leaseSuspendTimeout) ||
+        !TryGetLeaseMilliseconds(leaseAgentConfig_.arbitrationTimeout_, arbitrationTimeout))
+    {
+        return nullptr;
+    }
+    std::int32_t const numberOfLeaseRetry = leaseAgentConfig_.leaseRetryCount_;
 
     if ( dummyLeaseDriverEnabled_ )
     {
@@ -220,6 +232,10 @@ HANDLE LeaseAgent::RegisterLeasingApplication(SecuritySettings const & securityS
             this,
             &instanceId_);
     }
+
+    std::int32_t const startOfLeaseRetry = leaseAgentConfig_.LeaseRenewBeginRatio_;
+    LONG leasingAppExpiryTimeout;
+    if (!TryGetLeaseMilliseconds(leaseAgentConfig_.leasingAppExpiryTimeout_, leasingAppExpiryTimeout)) return nullptr;
 
     TRANSPORT_LISTEN_ENDPOINT ListenEndPoint = {};
     if (!InitializeListenEndpoint(leaseAgentConfig_.localLeaseAddress_, ListenEndPoint))
@@ -246,6 +262,8 @@ HANDLE LeaseAgent::RegisterLeasingApplication(SecuritySettings const & securityS
         &instanceId_,
         &leaseAgentHandle_);
 #else
+    LONG sessionExpiration;
+    if (!TryGetLeaseMilliseconds(SecurityConfig::GetConfig().SessionExpiration, sessionExpiration)) return nullptr;
     return ::RegisterLeasingApplication(
         &ListenEndPoint,
         leaseAgentConfig_.leasingApplicationId_.c_str(),
@@ -277,7 +295,7 @@ void LeaseAgent::UnregisterLeasingApplication(HANDLE handle, wstring const & lea
     {
         if (!::UnregisterLeasingApplication(handle, isDelayed))
         {
-            DWORD errorCode = opensf::os::last_error();
+            auto const errorCode = opensf::os::last_error();
             WriteWarning(TraceState,
                 "{0}@{1} failed to unregister handle {2} with error: {3}",
                 leasingApplicationId, leaseAgentConfig_.localLeaseAddress_,
@@ -300,7 +318,9 @@ BOOL LeaseAgent::GetLeasingApplicationExpirationTime(PLONG milliseconds, PLONGLO
 {
     if (!dummyLeaseDriverEnabled_)
     {
-        LONG requestTTL = calledFromIPC_ ? opensf::lease::MaxLong : static_cast<LONG>(Federation::FederationConfig::GetConfig().ApplicationLeaseDuration.TotalMilliseconds());
+        LONG requestTTL = opensf::lease::MaxLong;
+        if (!calledFromIPC_ && !TryGetLeaseMilliseconds(Federation::FederationConfig::GetConfig().ApplicationLeaseDuration, requestTTL))
+            return false;
         return ::GetLeasingApplicationExpirationTime(appHandle_, requestTTL, milliseconds, kernelCurrentTime);
     }
     else
@@ -334,7 +354,9 @@ BOOL LeaseAgent::GetLeasingApplicationExpirationTime(HANDLE appHandle, PLONG mil
 
     if (!dummyLeaseDriverEnabled)
     {
-        LONG requestTTL = static_cast<LONG>(Federation::FederationConfig::GetConfig().ApplicationLeaseDuration.TotalMilliseconds());
+        LONG requestTTL;
+        if (!TryGetLeaseMilliseconds(Federation::FederationConfig::GetConfig().ApplicationLeaseDuration, requestTTL))
+            return false;
         return ::GetLeasingApplicationExpirationTime(appHandle, requestTTL, milliseconds, kernelCurrentTime);
     }
     else
@@ -416,17 +438,16 @@ BOOL LeaseAgent::UpdateLeaseGlobalConfig()
         return false;
     }
 
-    WriteInfo(TraceState, "Lease agent {0} updating global config, maintenanceInterval = {1}, processAssertExitTimeout = {2}, delayLeaseAgentCloseInterval = {3}",
-        *this,
-        static_cast<LONG>(Federation::FederationConfig::GetConfig().LeaseMaintenanceInterval.TotalMilliseconds()),
-        static_cast<LONG>(Federation::FederationConfig::GetConfig().ProcessAssertExitTimeout.TotalMilliseconds()),
-        static_cast<LONG>(Federation::FederationConfig::GetConfig().DelayLeaseAgentCloseInterval.TotalMilliseconds())
-        );
-
+    auto & config = Federation::FederationConfig::GetConfig();
     LEASE_GLOBAL_CONFIG leaseGlobalConfig = {};
-    leaseGlobalConfig.MaintenanceInterval = static_cast<LONG>(Federation::FederationConfig::GetConfig().LeaseMaintenanceInterval.TotalMilliseconds());
-    leaseGlobalConfig.ProcessAssertExitTimeout = static_cast<LONG>(Federation::FederationConfig::GetConfig().ProcessAssertExitTimeout.TotalMilliseconds());
-    leaseGlobalConfig.DelayLeaseAgentCloseInterval = static_cast<LONG>(Federation::FederationConfig::GetConfig().DelayLeaseAgentCloseInterval.TotalMilliseconds());
+    if (!TryGetLeaseMilliseconds(config.LeaseMaintenanceInterval, leaseGlobalConfig.MaintenanceInterval) ||
+        !TryGetLeaseMilliseconds(config.ProcessAssertExitTimeout, leaseGlobalConfig.ProcessAssertExitTimeout) ||
+        !TryGetLeaseMilliseconds(config.DelayLeaseAgentCloseInterval, leaseGlobalConfig.DelayLeaseAgentCloseInterval))
+    {
+        return false;
+    }
+    WriteInfo(TraceState, "Lease agent {0} updating global config, maintenanceInterval = {1}, processAssertExitTimeout = {2}, delayLeaseAgentCloseInterval = {3}",
+        *this, leaseGlobalConfig.MaintenanceInterval, leaseGlobalConfig.ProcessAssertExitTimeout, leaseGlobalConfig.DelayLeaseAgentCloseInterval);
     return ::UpdateLeaseGlobalConfig(&leaseGlobalConfig);
 }
 #endif
@@ -436,7 +457,7 @@ BOOL LeaseAgent::UpdateLeaseDuration()
     if (!dummyLeaseDriverEnabled_ && leaseAgentHandle_)
     {
         LEASE_CONFIG_DURATIONS leaseConfigDurations;
-        InitializeLeaseConfigDurations(leaseConfigDurations);
+        if (!InitializeLeaseConfigDurations(leaseConfigDurations)) return false;
 
         return ::UpdateLeaseDuration(leaseAgentHandle_, &leaseConfigDurations);
     }
@@ -455,7 +476,7 @@ BOOL LeaseAgent::CompleteRemoteCertificateVerification(
     }
     else
     {
-        DWORD errorCode = opensf::os::last_error();
+        auto const errorCode = opensf::os::last_error();
 
         WriteWarning(TraceState, "lease agent complete remote cert verify failed: operation {0}, verify result {1}, error code {2}", 
             RemoteCertVerifyCallbackOperation, verifyResult, errorCode);
@@ -613,7 +634,7 @@ bool LeaseAgent::InitializeListenEndpoint(
         }
     }
 
-    listenEndPoint.ResolveType = static_cast<USHORT>(resolveType);
+    listenEndPoint.ResolveType = static_cast<std::uint16_t>(resolveType);
 
     Endpoint endpoint;
     ErrorCode error = TcpTransportUtility::TryParseEndpointString(LeaseAgentAddress, endpoint);
@@ -626,7 +647,7 @@ bool LeaseAgent::InitializeListenEndpoint(
     {
         // LeaseAgentAddress has hostname
         wstring hostname;
-        USHORT port;
+        std::uint16_t port;
         if (!TcpTransportUtility::TryParseHostNameAddress(
                 LeaseAgentAddress,
                 hostname,
@@ -641,7 +662,7 @@ bool LeaseAgent::InitializeListenEndpoint(
             return false;
         }
 
-        listenEndPoint.Port = static_cast<unsigned short>(port);
+        listenEndPoint.Port = port;
 
         if (!CopyEndpointField(listenEndPoint.Address, hostname))
         {
@@ -674,13 +695,13 @@ bool LeaseAgent::InitializeListenEndpoint(
     return true;
 }
 
-void LeaseAgent::InitializeLeaseConfigDurations(LEASE_CONFIG_DURATIONS & durations)
+bool LeaseAgent::InitializeLeaseConfigDurations(LEASE_CONFIG_DURATIONS & durations)
 {
-    durations.LeaseDuration = static_cast<LONG>(Federation::FederationConfig::GetConfig().LeaseDuration.TotalMilliseconds());
-    durations.LeaseDurationAcrossFD = static_cast<LONG>(Federation::FederationConfig::GetConfig().LeaseDurationAcrossFaultDomain.TotalMilliseconds());
-    durations.UnresponsiveDuration = static_cast<LONG>(Federation::FederationConfig::GetConfig().UnresponsiveDuration.TotalMilliseconds());
-    durations.MaxIndirectLeaseTimeout = static_cast<LONG>(Federation::FederationConfig::GetConfig().MaxConsecutiveIndirectLeaseDuration.TotalMilliseconds());
-
+    auto & config = Federation::FederationConfig::GetConfig();
+    return TryGetLeaseMilliseconds(config.LeaseDuration, durations.LeaseDuration) &&
+        TryGetLeaseMilliseconds(config.LeaseDurationAcrossFaultDomain, durations.LeaseDurationAcrossFD) &&
+        TryGetLeaseMilliseconds(config.UnresponsiveDuration, durations.UnresponsiveDuration) &&
+        TryGetLeaseMilliseconds(config.MaxConsecutiveIndirectLeaseDuration, durations.MaxIndirectLeaseTimeout);
 }
 
 ErrorCode LeaseAgent::Restart(std::wstring const & newLeasingApplicationId)
@@ -757,7 +778,7 @@ ErrorCode LeaseAgent::OnOpen()
     {
         if (!SetSecurityDescriptor())
         {
-            DWORD winErrorCode = opensf::os::last_error();
+            auto const winErrorCode = opensf::os::last_error();
             WriteError(TraceSecSettings, "Lease agent could not be opened because SetSecurityDescriptor failed with error code {0}", winErrorCode);
             return Common::ErrorCode::FromWin32Error(winErrorCode);
         }        
@@ -765,7 +786,7 @@ ErrorCode LeaseAgent::OnOpen()
 
     if (appHandle_ == NULL)
     {
-        DWORD errorCode = opensf::os::last_error();
+        auto const errorCode = opensf::os::last_error();
 
         if (errorCode == opensf::win32::AccessDenied)
         {
@@ -927,7 +948,7 @@ void LeaseAgent::Establish(
     wstring const & remoteLeasingApplicationId,
     wstring const & remoteFaultDomain,
     wstring const & remoteLeaseAddress,
-    int64 remoteLeaseAgentInstanceId,
+    std::int64_t remoteLeaseAgentInstanceId,
     LEASE_DURATION_TYPE leaseTimeoutType)
 {
     // Optimize to avoid actually creating async operation?
@@ -950,7 +971,7 @@ AsyncOperationSPtr LeaseAgent::BeginEstablish(
     wstring const & remoteLeasingApplicationId,
     wstring const & remoteFaultDomain,
     wstring const &remoteLeaseAgentAddress,
-    int64 remoteLeaseAgentInstanceId,
+    std::int64_t remoteLeaseAgentInstanceId,
     LEASE_DURATION_TYPE leaseTimeoutType,
     TimeSpan timeout,
     AsyncCallback const & callback,
@@ -1029,7 +1050,7 @@ bool LeaseAgent::getIsLeaseExpired()
     LONGLONG kernelNow = 0;
     if (!GetLeasingApplicationExpirationTime(&milliseconds, &kernelNow))
     {
-        DWORD errorCode = opensf::os::last_error();
+        auto const errorCode = opensf::os::last_error();
         ASSERT_IF( errorCode != opensf::win32::InvalidHandle &&
             errorCode != opensf::win32::InvalidParameter &&
             errorCode != STATUS_INVALID_PARAMETER,
@@ -1041,20 +1062,15 @@ bool LeaseAgent::getIsLeaseExpired()
     LeaseAgentEventSource::Events->TTL(
         leaseAgentConfig_.leasingApplicationId_,
         leaseAgentConfig_.localLeaseAddress_,
-        static_cast<int64>(milliseconds));
+        static_cast<std::int64_t>(milliseconds));
     
     if (milliseconds == 0)
         return true;
     
-    LONGLONG newExpiryTime = 0;
-    LONGLONG oldExpiryTime = expiryTime_;
-
-    if (opensf::lease::MaxLong == milliseconds)
-        newExpiryTime = (now + LeaseDuration()).Ticks;
-    else
-        newExpiryTime = (now + TimeSpan::FromMilliseconds(static_cast<double>(milliseconds))).Ticks;
-    
-    LONGLONG initialValue = oldExpiryTime;
+    auto const duration = milliseconds == opensf::lease::MaxLong ? LeaseDuration() : TimeSpan::FromMilliseconds(milliseconds);
+    auto const newExpiryTime = (now + duration).Ticks;
+    auto oldExpiryTime = expiryTime_.load();
+    auto initialValue = oldExpiryTime;
     while (!expiryTime_.compare_exchange_strong(initialValue, newExpiryTime))
     {
         // If the current value is greater than me, take the greater value, skip update
@@ -1116,10 +1132,10 @@ void LeaseAgent::OnLeaseEstablished( std::wstring remoteLeasingApplicationId, HA
 
 void LeaseAgent::Arbitrate(
     HANDLE appHandle,
-    int64 localInstance,
+    std::int64_t localInstance,
     long localTTL,
     wstring const & remoteLeaseAddress,
-    int64 remoteInstance,
+    std::int64_t remoteInstance,
     long remoteTTL,
     USHORT remoteVersion,
     LONGLONG monitorLeaseInstance,
@@ -1161,11 +1177,6 @@ void LeaseAgent::Arbitrate(
     }
 }
 
-long ConvertTimeSpanToMilliseconds(TimeSpan ttl)
-{
-    return (ttl == TimeSpan::MaxValue ? opensf::lease::MaxLong : static_cast<long>(ttl.TotalMilliseconds()));
-}
-
 void LeaseAgent::CompleteArbitrationSuccessProcessing(LONGLONG localInstance, /* [in] */ LPCWSTR remoteLeaseAddress, LONGLONG remoteInstance, TimeSpan localTTL, TimeSpan remoteTTL, BOOL isDelayed)
 {
     AcquireExclusiveLock lock(leaseAgentLock_);
@@ -1174,9 +1185,12 @@ void LeaseAgent::CompleteArbitrationSuccessProcessing(LONGLONG localInstance, /*
         return;
     }
     
-    if (!CompleteArbitrationSuccessProcessing(appHandle_, localInstance, remoteLeaseAddress, remoteInstance, ConvertTimeSpanToMilliseconds(localTTL), ConvertTimeSpanToMilliseconds(remoteTTL), isDelayed))
+    LONG localMilliseconds, remoteMilliseconds;
+    if (!TryGetLeaseMilliseconds(localTTL, localMilliseconds) ||
+        !TryGetLeaseMilliseconds(remoteTTL, remoteMilliseconds) ||
+        !CompleteArbitrationSuccessProcessing(appHandle_, localInstance, remoteLeaseAddress, remoteInstance, localMilliseconds, remoteMilliseconds, isDelayed))
     {
-        DWORD errorCode = opensf::os::last_error();
+        auto const errorCode = opensf::os::last_error();
         ASSERT_IF(errorCode != opensf::win32::InvalidHandle && errorCode != opensf::win32::InvalidParameter,
             "{0} got invalid error code {1} from CompleteArbitrationSuccessProcessing",
             *this, errorCode);

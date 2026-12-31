@@ -6,6 +6,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Hosting2
 {
     class ServicePackage2Map
@@ -22,7 +24,7 @@ namespace Hosting2
         Common::ErrorCode Remove(
             std::wstring const & servicePackageName, 
             ServiceModel::ServicePackageActivationContext const & activationContext,
-            int64 const instanceId, 
+            std::int64_t const instanceId,
             /* [out] */ ServicePackage2SPtr & servicePackage);
         
         Common::ErrorCode Find(

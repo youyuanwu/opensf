@@ -6,7 +6,6 @@
 #include "Common/AssertWF.h"
 #include "Common/FormatHandler.h"
 #include "Common/Global.h"
-#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SequenceNumber.h"
 #include "Common/SizeEstimationMacros.h"
@@ -104,15 +103,15 @@ ErrorCode HealthInformation::ToCommonPublicApi(
         return ErrorCode(ErrorCodeValue::InvalidArgument, wformatString("{0} Property", HMResource::GetResources().HealthReportInvalidEmptyInput));
     }
 
-    uint32 timeToLiveSeconds = opensf::health_report_infinite_ttl;
+    std::uint32_t timeToLiveSeconds = opensf::health_report_infinite_ttl;
     if (timeToLive_ != TimeSpan::MaxValue)
     {
         auto seconds = timeToLive_.TotalSeconds();
-        if (!std::in_range<uint32>(seconds))
+        if (!std::in_range<std::uint32_t>(seconds))
         {
             return ErrorCode::FromWin32Error(Common::detail::ArithmeticOverflowError().value());
         }
-        timeToLiveSeconds = static_cast<uint32>(seconds);
+        timeToLiveSeconds = static_cast<std::uint32_t>(seconds);
     }
 
     healthInformation.Description = heap.AddString(description_);

@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringCollection.h"
 
@@ -98,7 +97,7 @@ ErrorCode UnplacedReplicaInformationQueryResult::FromPublicApi(/* [in] */ FABRIC
     auto unplacedReplicaInformation = queryResult.UnplacedReplicaReasons;
     auto reasonItem =(wchar_t const **) unplacedReplicaInformation->Items;
 
-    for(uint i=0;i!=unplacedReplicaInformation->Count;++i)
+    for(unsigned int i=0;i!=unplacedReplicaInformation->Count;++i)
     {
         std::wstring reason;
         auto hr = StringUtility::LpcwstrToWstring((*(reasonItem+i)), false, reason);

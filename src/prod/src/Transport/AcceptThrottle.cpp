@@ -51,7 +51,7 @@ bool AcceptThrottle::OnConnectionAccepted(
     IListenSocket & listenSocket,
     Common::Socket & socket,
     Common::Endpoint const & remoteEndpoint,
-    u_short localListenPort)
+    std::uint16_t localListenPort)
 {
     Endpoint connectionGroupId = remoteEndpoint;
     connectionGroupId.Port = localListenPort; // remote port is an ephemeral port,
@@ -155,7 +155,7 @@ size_t AcceptThrottle::Test_IncomingConnectionUpperBound()
     return ThrottleWithMargin(throttle) + 1; 
 }
 
-bool AcceptThrottle::ShouldThrottle_CallerHoldingLock(uint newConnectionAccepted) const
+bool AcceptThrottle::ShouldThrottle_CallerHoldingLock(unsigned int newConnectionAccepted) const
 {
     auto throttle = throttle_;
     return (0 < throttle) && (throttle <= (CheckedIncomingConnectionCount_CallerHoldingLock() + newConnectionAccepted));
@@ -333,13 +333,13 @@ void AcceptThrottle::Test_Reset()
     acceptSuspended_ = false;
 }
 
-uint AcceptThrottle::Test_GetThrottle() const
+unsigned int AcceptThrottle::Test_GetThrottle() const
 {
     AcquireReadLock grab(lock_);
     return throttle_;
 }
 
-void AcceptThrottle::Test_SetThrottle(uint throttle)
+void AcceptThrottle::Test_SetThrottle(unsigned int throttle)
 {
     AcquireWriteLock grab(lock_);
 

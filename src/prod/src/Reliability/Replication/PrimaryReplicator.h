@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace ReplicationComponent
@@ -75,9 +77,9 @@ namespace Reliability
 
             Common::ErrorCode UpdateCatchUpReplicaSetConfiguration(
                 ReplicaInformationVector const & previousActiveSecondaryReplicas, 
-                Common::Win32ULong previousWriteQuorum,
+                std::uint32_t previousWriteQuorum,
                 ReplicaInformationVector const & currentActiveSecondaryReplicas, 
-                Common::Win32ULong currentWriteQuorum);
+                std::uint32_t currentWriteQuorum);
 
             Common::AsyncOperationSPtr BeginWaitForCatchUpQuorum(
                 FABRIC_REPLICA_SET_QUORUM_MODE catchUpMode,
@@ -87,7 +89,7 @@ namespace Reliability
 
             Common::ErrorCode UpdateCurrentReplicaSetConfiguration(
                 ReplicaInformationVector const & currentActiveSecondaryReplicas, 
-                Common::Win32ULong currentWriteQuorum);
+                std::uint32_t currentWriteQuorum);
 
             Common::AsyncOperationSPtr BeginBuildReplica(
                 ReplicaInformation const & toReplica,

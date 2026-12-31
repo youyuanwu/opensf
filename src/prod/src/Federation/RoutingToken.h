@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Federation
 {
     struct FederationRoutingTokenHeader;
@@ -66,7 +68,7 @@ namespace Federation
         //      range: The range of the token.
         //      version: The version of the token.
         //
-        RoutingToken(NodeIdRange range, uint64 version)
+        RoutingToken(NodeIdRange range, std::uint64_t version)
             : range_(range), version_(version)
         {
         }
@@ -81,7 +83,7 @@ namespace Federation
         //
         void IncrementRecoveryVersion() { version_ += RECOVERY_INCREMENT; }
 
-        static bool TokenVersionMatch(uint64 version1, uint64 version2) { return (((uint32) version1) == ((uint32) version2)); }
+        static bool TokenVersionMatch(std::uint64_t version1, std::uint64_t version2) { return (((std::uint32_t) version1) == ((std::uint32_t) version2)); }
 
         //---------------------------------------------------------------------
         // Description:
@@ -97,7 +99,7 @@ namespace Federation
         //  Returns
         //      true: If recovery is possible.
         //      false: otherwise.
-        bool IsRecoverySafe(uint64 version) const { return TokenVersionMatch(version_, version); }
+        bool IsRecoverySafe(std::uint64_t version) const { return TokenVersionMatch(version_, version); }
 
         //---------------------------------------------------------------------
         // Description:
@@ -113,7 +115,7 @@ namespace Federation
         //  Returns
         //      true: If merge is possible.
         //      false: otherwise.
-        bool IsMergeSafe(uint64 version) const;
+        bool IsMergeSafe(std::uint64_t version) const;
 
         //---------------------------------------------------------------------
         // Description:
@@ -149,14 +151,14 @@ namespace Federation
         void Update(NodeIdRange const & range, bool isRecovery = false);
 
         __declspec (property(get=getRange)) NodeIdRange const& Range;
-        __declspec (property(get=getTokenVersion)) uint TokenVersion; // Reflects only merges and splits.
-        __declspec (property(get=getVersion)) uint64 Version; // Used on every change. Used to find the fresher token.
+        __declspec (property(get=getTokenVersion)) unsigned int TokenVersion; // Reflects only merges and splits.
+        __declspec (property(get=getVersion)) std::uint64_t Version; // Used on every change. Used to find the fresher token.
         __declspec (property(get=isEmpty)) bool IsEmpty;
         __declspec (property(get=isFull)) bool IsFull;
 
         NodeIdRange getRange() const { return range_; }
-        uint64 getVersion() const { return version_; }
-        uint getTokenVersion() const { return (uint) version_; }
+        std::uint64_t getVersion() const { return version_; }
+        unsigned int getTokenVersion() const { return (unsigned int) version_; }
         bool isEmpty() const { return range_.IsEmpty; }
         bool isFull() const { return range_.IsFull; }
 
@@ -166,11 +168,11 @@ namespace Federation
 
     private:
 
-        FederationRoutingTokenHeader SplitFullToken(std::shared_ptr<PartnerNode const> const & neighbor, uint64 targetVersion, 
+        FederationRoutingTokenHeader SplitFullToken(std::shared_ptr<PartnerNode const> const & neighbor, std::uint64_t targetVersion,
             NodeId const & ownerId);
-        FederationRoutingTokenHeader SplitSuccToken(std::shared_ptr<PartnerNode const> const & neighbor, uint64 targetVersion, 
+        FederationRoutingTokenHeader SplitSuccToken(std::shared_ptr<PartnerNode const> const & neighbor, std::uint64_t targetVersion,
             NodeId const & ownerId);
-        FederationRoutingTokenHeader SplitPredToken(std::shared_ptr<PartnerNode const> const & neighbor, uint64 targetVersion, 
+        FederationRoutingTokenHeader SplitPredToken(std::shared_ptr<PartnerNode const> const & neighbor, std::uint64_t targetVersion,
             NodeId const & ownerId);
         void SetEmpty();
 
@@ -178,11 +180,11 @@ namespace Federation
         // recovery.  This value must be large enough so that it is
         // not possible that there are so many token split/merge
         // within a token recovery.
-        const static int SIZE_OF_UINT = sizeof(uint32)*8;
-        const static uint64 RECOVERY_INCREMENT = (1ULL << SIZE_OF_UINT);
+        const static int SIZE_OF_UINT = sizeof(std::uint32_t)*8;
+        const static std::uint64_t RECOVERY_INCREMENT = (1ULL << SIZE_OF_UINT);
 
         // The version of the token.
-        uint64 version_;
+        std::uint64_t version_;
 
         // The node id range of the token.
         NodeIdRange range_;

@@ -44,7 +44,7 @@ TransactionManager::TransactionManager(
         TracePartitionId,
         ReplicaId,
         L"TransactionManager",
-        reinterpret_cast<uintptr_t>(this));
+        reinterpret_cast<std::uintptr_t>(this));
 
     configUpdateStopWatch_.Start();
 }
@@ -55,7 +55,7 @@ TransactionManager::~TransactionManager()
         TracePartitionId,
         ReplicaId,
         L"TransactionManager",
-        reinterpret_cast<uintptr_t>(this));
+        reinterpret_cast<std::uintptr_t>(this));
 }
 
 TransactionManager::SPtr TransactionManager::Create(

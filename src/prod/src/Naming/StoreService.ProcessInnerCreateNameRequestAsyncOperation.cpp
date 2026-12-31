@@ -85,7 +85,7 @@ namespace Naming
 
         // Check for pre-existing name
         NameData nameData(UserServiceState::None, DateTime::Now().Ticks);
-        int64 unusedSequenceNumber = -1;
+        std::int64_t unusedSequenceNumber = -1;
         error = this->Store.TryReadData(txSPtr, dataType, this->NameString, nameData, unusedSequenceNumber);
 
         if (error.IsSuccess())

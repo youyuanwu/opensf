@@ -214,7 +214,7 @@ ErrorCode ClientServerPassThroughTransport::SetKeepAliveTimeout(TimeSpan const &
 ISendTarget::SPtr ClientServerPassThroughTransport::ResolveTarget(
     wstring const &,
     wstring const &,
-    uint64 )
+    std::uint64_t )
 {
     return sendTarget_;
 }

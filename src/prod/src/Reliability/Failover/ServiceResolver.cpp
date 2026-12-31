@@ -123,7 +123,7 @@ namespace Reliability
     }
 
     AsyncOperationSPtr ServiceResolver::BeginResolveFMService(
-        int64 lookupVersion,
+        std::int64_t lookupVersion,
         GenerationNumber const & generation,
         CacheMode::Enum refreshMode,
         FabricActivityHeader const & activityHeader,

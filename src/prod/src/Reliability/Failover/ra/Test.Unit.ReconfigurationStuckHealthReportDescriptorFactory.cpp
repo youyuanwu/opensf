@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include <cstdint>
 #include <iostream>
 #include "Common/ConfigEntry.h"
 #include "Common/Stopwatch.h"
@@ -47,7 +48,7 @@ protected:
         expect(TestSetup()) << fatal;
     }
 
-    void VerifyReplicaExists(ReconfigurationStuckDescriptorSPtr const desc, int64 replicaId)
+    void VerifyReplicaExists(ReconfigurationStuckDescriptorSPtr const desc, std::int64_t replicaId)
     {
         bool found = false;
         for (HealthReportReplica const & r : desc->Replicas)

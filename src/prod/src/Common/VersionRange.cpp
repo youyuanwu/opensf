@@ -6,7 +6,6 @@
 #include "Common/VersionRange.h"
 #include "Common/CommonEventSource.h"
 #include "Common/FabricSerializer.h"
-#include "Common/IntegerTypes.h"
 #include "Common/SizeEstimatorHelper.h"
 
 import std;
@@ -22,7 +21,7 @@ void VersionRange::WriteTo(TextWriter& w, FormatOptions const&) const
     w.Write("[{0}, {1})", startVersion_, endVersion_);
 }
 
-void VersionRange::WriteToEtw(uint16 contextSequenceId) const
+void VersionRange::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     CommonEventSource::Events->VersionRange(contextSequenceId, startVersion_, endVersion_);
 }

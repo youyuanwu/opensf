@@ -7,7 +7,6 @@
 #include "Common/AssertWF.h"
 #include "Common/ComponentRoot.h"
 #include "Common/FormatHandler.h"
-#include "Common/IntegerTypes.h"
 #include "Common/RootedObject.h"
 #include "Common/RwLock.h"
 #include "Common/StringLiteral.h"
@@ -79,7 +78,7 @@ ErrorCode EndpointProvider::AddEndpoint(EndpointResourceSPtr const & endpoint)
         return ErrorCode(ErrorCodeValue::OperationFailed);
     }
 
-    uint claimedPort;
+    unsigned int claimedPort;
     auto error = this->ClaimNextAvailablePort(claimedPort);
     if (!error.IsSuccess()) { return error; }
 
@@ -105,7 +104,7 @@ ErrorCode EndpointProvider::RemoveEndpoint(
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode EndpointProvider::ClaimNextAvailablePort(uint & claimedPort)
+ErrorCode EndpointProvider::ClaimNextAvailablePort(unsigned int & claimedPort)
 {
     claimedPort = 0;
     {
@@ -139,7 +138,7 @@ ErrorCode EndpointProvider::ClaimNextAvailablePort(uint & claimedPort)
     return error;
 }
 
-void EndpointProvider::UnclaimPort(uint const claimedPort)
+void EndpointProvider::UnclaimPort(unsigned int const claimedPort)
 {
     bool success = false;
     {
@@ -175,7 +174,7 @@ bool EndpointProvider::IsHttpEndpoint(EndpointResourceSPtr const & endpoint)
     return (endpoint->Protocol == ProtocolType::Http || endpoint->Protocol == ProtocolType::Https);
 }
 
-wstring EndpointProvider::GetHttpEndpoint(uint port, bool isHttps)
+wstring EndpointProvider::GetHttpEndpoint(unsigned int port, bool isHttps)
 {
     return wformatString("{0}://+:{1}/", isHttps ? L"https" : L"http", port);
 }

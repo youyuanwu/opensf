@@ -69,8 +69,8 @@ void STDMETHODCALLTYPE CReplicationAtomicGroupOperationCallback::Invoke(/* [in] 
     else
     {
         ServiceGroupReplicationEventSource::GetEvents().Info_0_ReplicationAtomicGroupOperationCallback(
-            reinterpret_cast<uintptr_t>(this),
-            reinterpret_cast<uintptr_t>(context)
+            reinterpret_cast<std::uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(context)
             );
     }
 }
@@ -143,7 +143,7 @@ STDMETHODIMP CAtomicGroupAsyncOperationContext::get_Callback(/* [out] */ IFabric
 
 STDMETHODIMP CAtomicGroupAsyncOperationContext::Cancel(void)
 {
-    ServiceGroupReplicationEventSource::GetEvents().Info_0_AtomicGroupAsyncOperationContext(reinterpret_cast<uintptr_t>(this));
+    ServiceGroupReplicationEventSource::GetEvents().Info_0_AtomicGroupAsyncOperationContext(reinterpret_cast<std::uintptr_t>(this));
 
     return Common::ComUtility::OnPublicApiReturn(S_FALSE);
 }
@@ -224,7 +224,7 @@ STDMETHODIMP CAtomicGroupCommitRollback::Acknowledge(void)
         innerOperation_ = NULL;
 
         ServiceGroupReplicationEventSource::GetEvents().Info_0_AtomicGroupCommitRollbackOperation(
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             operationMetadata_.AtomicGroupId,
             isCommit_ ? L"committed" : L"rolled back"
             );
@@ -248,12 +248,12 @@ STDMETHODIMP CAtomicGroupCommitRollback::FinalConstruct(
         FABRIC_OPERATION_TYPE_COMMIT_ATOMIC_GROUP == atomicOperationType || FABRIC_OPERATION_TYPE_ROLLBACK_ATOMIC_GROUP == atomicOperationType, 
         "Unexpected operation type");
 
-    if (!std::in_range<LONG>(count))
+    if (!std::in_range<std::int32_t>(count))
     {
         return opensf::win32::FromWin32(opensf::win32::ArithmeticOverflow);
     }
 
-    count_ = static_cast<LONG>(count);
+    count_ = static_cast<std::int32_t>(count);
     const FABRIC_OPERATION_METADATA* operationMetadata = operation->get_Metadata();
     ASSERT_IF(NULL == operationMetadata, "Unexpected operation metadata");
 
@@ -305,7 +305,7 @@ STDMETHODIMP CUpdateEpochOperation::GetData(/* [out] */ ULONG* count, /* [out] *
 
 STDMETHODIMP CUpdateEpochOperation::Acknowledge(void)
 {
-    ServiceGroupStatefulEventSource::GetEvents().Info_0_UpdateEpochOperation(reinterpret_cast<uintptr_t>(this));
+    ServiceGroupStatefulEventSource::GetEvents().Info_0_UpdateEpochOperation(reinterpret_cast<std::uintptr_t>(this));
     
     Common::AcquireWriteLock lockErrorCode(lock_);
     return Common::ComUtility::OnPublicApiReturn(handle_.Set().ToHResult());
@@ -333,7 +333,7 @@ STDMETHODIMP CUpdateEpochOperation::Barrier(void)
 
 STDMETHODIMP CUpdateEpochOperation::Cancel(void)
 {
-    ServiceGroupStatefulEventSource::GetEvents().Error_1_UpdateEpochOperation(reinterpret_cast<uintptr_t>(this));
+    ServiceGroupStatefulEventSource::GetEvents().Error_1_UpdateEpochOperation(reinterpret_cast<std::uintptr_t>(this));
 
     Common::AcquireWriteLock lockErrorCode(lock_);
     errorCode_ = E_ABORT;

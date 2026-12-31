@@ -73,7 +73,7 @@ void ServiceTypeDescription::WriteTo(TextWriter& writer, FormatOptions const&) c
     writer.Write("{0} blockList:{1}", name_, vector<Federation::NodeId>(blockList_.begin(), blockList_.end()));
 }
 
-void ServiceTypeDescription::WriteToEtw(uint16 contextSequenceId) const
+void ServiceTypeDescription::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     WritePLBDump(contextSequenceId, wformatString(*this));
 }

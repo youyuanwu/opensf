@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Naming
 {
     class NamingStore
@@ -54,7 +56,7 @@ namespace Naming
             TransactionSPtr const &,
             std::wstring const & storeType,
             std::wstring storeName,
-            int64 currentSequenceNumber);
+            std::int64_t currentSequenceNumber);
 
         Common::ErrorCode TrySeekToDataItem(
             std::wstring const & type, 
@@ -65,16 +67,16 @@ namespace Naming
             TransactionSPtr const &,
             std::wstring const & type,
             std::wstring const & key,
-            /* [out] */ int64 &);
+            /* [out] */ std::int64_t &);
 
         Common::ErrorCode TryGetCurrentSequenceNumber(
             TransactionSPtr const &,
             std::wstring const & type, 
             std::wstring const & key,
-            /* [out] */ int64 &,
+            /* [out] */ std::int64_t &,
             /* [out] */ EnumerationSPtr &);
 
-        Common::ErrorCode GetCurrentProgress(/* [out] */ int64 &);
+        Common::ErrorCode GetCurrentProgress(/* [out] */ std::int64_t &);
 
         template <class T>
         Common::ErrorCode TryWriteData(
@@ -82,7 +84,7 @@ namespace Naming
             T const & data,
             std::wstring const & type,
             std::wstring const & key,
-            int64 currentSequenceNumber = Store::ILocalStore::OperationNumberUnspecified);
+            std::int64_t currentSequenceNumber = Store::ILocalStore::OperationNumberUnspecified);
 
         template <class T>
         Common::ErrorCode TryWriteDataAndGetCurrentSequenceNumber(
@@ -90,7 +92,7 @@ namespace Naming
             T const & data,
             std::wstring const & type,
             std::wstring const & key,
-            /* [in][out] */ int64 & currentSequenceNumber);
+            /* [in][out] */ std::int64_t & currentSequenceNumber);
 
         template <class T>
         Common::ErrorCode TryReadData(
@@ -98,7 +100,7 @@ namespace Naming
             std::wstring const & type,
             std::wstring const & key,
             /* [out] */ T & data,
-            /* [out] */ int64 & currentSequenceNumber);
+            /* [out] */ std::int64_t & currentSequenceNumber);
 
         template <class T>
         Common::ErrorCode ReadCurrentData(EnumerationSPtr const & enumSPtr, /* [out] */ T & result);

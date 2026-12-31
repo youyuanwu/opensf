@@ -125,8 +125,9 @@ ErrorCode ComProxyXmlLiteReader::Create(
 {
     ComPointer<IXmlReader> xmlReader;
     auto hr = XmlLiteReader::CreateXmlReader(xmlString, xmlReader.VoidInitializationAddress());
+    if (hr != S_OK) { return ErrorCode::FromHResult(hr); }
     xmlLiteReader = move(make_unique<ComProxyXmlLiteReader>(xmlReader));
-    return ErrorCode::FromHResult(hr);
+    return ErrorCode::Success();
 }
 #endif
 

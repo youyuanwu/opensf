@@ -4,6 +4,8 @@
 // ------------------------------------------------------------
 
 #pragma once
+
+#include <cstdint>
 #include "PlacementEntryTypes.h"
 #include "NodeTypes.h"
 #include "LoadQueryTypes.h"
@@ -74,7 +76,7 @@ namespace PlacementAndLoadBalancingUnitTest
 
     Federation::NodeId CreateNodeId(int id);
 
-    Federation::NodeInstance CreateNodeInstance(int id, uint64 instance);
+    Federation::NodeInstance CreateNodeInstance(int id, std::uint64_t instance);
 
     Common::Guid CreateGuid(int i);
 
@@ -96,7 +98,7 @@ namespace PlacementAndLoadBalancingUnitTest
 
     std::vector<Reliability::LoadBalancingComponent::ServiceMetric> CreateMetrics(std::wstring metrics);
 
-    std::map<std::wstring, uint> CreateCapacities(std::wstring capacityStr);
+    std::map<std::wstring, unsigned int> CreateCapacities(std::wstring capacityStr);
 
     std::map<std::wstring, Reliability::LoadBalancingComponent::ApplicationCapacitiesDescription> CreateApplicationCapacities(std::wstring appCapacities);
 
@@ -106,21 +108,21 @@ namespace PlacementAndLoadBalancingUnitTest
         int failoverUnitId,
         std::wstring serviceName,
         std::wstring metricName,
-        uint primaryLoad,
-        uint secondaryLoad);
+        unsigned int primaryLoad,
+        unsigned int secondaryLoad);
 
     Reliability::LoadBalancingComponent::LoadOrMoveCostDescription CreateLoadOrMoveCost(
         int failoverUnitId,
         std::wstring serviceName,
         std::wstring metricName,
-        uint instanceLoad);
+        unsigned int instanceLoad);
 
     Reliability::LoadBalancingComponent::LoadOrMoveCostDescription CreateLoadOrMoveCost(
         int failoverUnitId,
         std::wstring serviceName,
         std::wstring metricName,
-        uint primaryLoad,
-        std::map<Federation::NodeId, uint> const& secondaryLoads,
+        unsigned int primaryLoad,
+        std::map<Federation::NodeId, unsigned int> const& secondaryLoads,
         bool isStateful = true);
 
     Reliability::LoadBalancingComponent::NodeDescription CreateNodeDescription(
@@ -138,8 +140,8 @@ namespace PlacementAndLoadBalancingUnitTest
 
     Reliability::LoadBalancingComponent::NodeDescription CreateNodeDescriptionWithResources(
         int nodeId,
-        uint cpuCores,
-        uint memoryInMegaBytes,
+        unsigned int cpuCores,
+        unsigned int memoryInMegaBytes,
         std::map<std::wstring, std::wstring> && nodeProperties = std::map<std::wstring, std::wstring>(),
         std::wstring capacityStr = std::wstring(),
         std::wstring ud = L"",
@@ -169,7 +171,7 @@ namespace PlacementAndLoadBalancingUnitTest
     Reliability::LoadBalancingComponent::ServicePackageDescription CreateServicePackageDescription(
         ServiceModel::ServicePackageIdentifier servicePackageIdentifier,
         double cpuCores,
-        uint memoryInBytes,
+        unsigned int memoryInBytes,
         std::vector<std::wstring>&& codePackages = std::vector<std::wstring>());
 
     Reliability::LoadBalancingComponent::ServicePackageDescription CreateServicePackageDescription(
@@ -177,7 +179,7 @@ namespace PlacementAndLoadBalancingUnitTest
         std::wstring appTypeName,
         std::wstring applicationName,
         double cpuCores,
-        uint memoryInBytes,
+        unsigned int memoryInBytes,
         ServiceModel::ServicePackageIdentifier & spId,
         std::vector<std::wstring>&& codePackages = std::vector<std::wstring>());
 
@@ -196,7 +198,7 @@ namespace PlacementAndLoadBalancingUnitTest
         std::wstring serviceTypeName,
         bool isStateful,
         std::vector<Reliability::LoadBalancingComponent::ServiceMetric> && metrics = std::vector<Reliability::LoadBalancingComponent::ServiceMetric>(),
-        uint defaultMoveCost = FABRIC_MOVE_COST_LOW,
+        unsigned int defaultMoveCost = FABRIC_MOVE_COST_LOW,
         bool onEveryNode = false,
         int targetReplicaSetSize = 0,
         bool hasPersistedState = true,
@@ -275,7 +277,7 @@ namespace PlacementAndLoadBalancingUnitTest
         std::wstring metricName,
         double lowerLoadThreshold,
         double upperLoadThreshold,
-        uint scaleIntervalInSeconds,
+        unsigned int scaleIntervalInSeconds,
         long minInstanceCount,
         long maxInstanceCount,
         long scaleIncrement);
@@ -284,7 +286,7 @@ namespace PlacementAndLoadBalancingUnitTest
         std::wstring metricName,
         double lowerLoadThreshold,
         double upperLoadThreshold,
-        uint scaleIntervalInSeconds,
+        unsigned int scaleIntervalInSeconds,
         long minPartitionCount,
         long maxPartitionCount,
         long scaleIncrement,
@@ -345,26 +347,26 @@ namespace PlacementAndLoadBalancingUnitTest
     void VerifyCapacity(
         ServiceModel::ClusterLoadInformationQueryResult & queryResult,
         std::wstring metricName,
-        uint expectedValue);
+        unsigned int expectedValue);
 
     void VerifyLoad(
         ServiceModel::ClusterLoadInformationQueryResult & queryResult,
         std::wstring metricName,
-        uint expectedValue);
+        unsigned int expectedValue);
 
     void VerifyLoad(
         ServiceModel::ClusterLoadInformationQueryResult & queryResult,
         std::wstring metricName,
-        uint expectedValue,
+        unsigned int expectedValue,
         bool expectedIsCapacityViolation);
 
     void VerifyClusterLoadDouble(
         ServiceModel::ClusterLoadInformationQueryResult & queryResult,
         std::wstring metricName,
-        uint expectedValue,
+        unsigned int expectedValue,
         double expectedValueD,
-        uint expectedCapacity,
-        uint expectedRemaining,
+        unsigned int expectedCapacity,
+        unsigned int expectedRemaining,
         double expectedRemainingD,
         bool expectedIsCapacityViolation);
 
@@ -372,31 +374,31 @@ namespace PlacementAndLoadBalancingUnitTest
         Reliability::LoadBalancingComponent::PlacementAndLoadBalancing & plb,
         int nodeIndex,
         std::wstring const& metricName,
-        std::vector<uint> const & expectedValues,
+        std::vector<unsigned int> const & expectedValues,
         bool metricMustBePresent = true);
 
     void VerifyNodeLoadQuery(
         Reliability::LoadBalancingComponent::PlacementAndLoadBalancing & plb,
         int nodeIndex,
         std::wstring const& metricName,
-        uint expectedValue,
+        unsigned int expectedValue,
         bool metricMustBePresent = true);
 
     void VerifyNodeLoadQueryWithDoubleValues(
         Reliability::LoadBalancingComponent::PlacementAndLoadBalancing & plb,
         int nodeIndex,
         std::wstring const& metricName,
-        uint expectedValue,
+        unsigned int expectedValue,
         double expectedValueD,
-        uint remainingCapacity,
+        unsigned int remainingCapacity,
         double remainingCapacityD);
 
     void VerifyNodeCapacity(
         Reliability::LoadBalancingComponent::PlacementAndLoadBalancing & plb,
         int nodeIndex,
         std::wstring const& metricName,
-        uint expectedValue);
+        unsigned int expectedValue);
 
-    void VerifyApplicationLoadQuery(ServiceModel::ApplicationLoadInformationQueryResult, std::wstring metricName, uint expectedValue);
+    void VerifyApplicationLoadQuery(ServiceModel::ApplicationLoadInformationQueryResult, std::wstring metricName, unsigned int expectedValue);
 
 }

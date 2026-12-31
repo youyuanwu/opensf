@@ -86,7 +86,7 @@ SecondaryDrainManager::SecondaryDrainManager(
         TracePartitionId,
         ReplicaId,
         L"SecondaryDrainManager",
-        reinterpret_cast<uintptr_t>(this));
+        reinterpret_cast<std::uintptr_t>(this));
 
     Reuse();
 
@@ -108,7 +108,7 @@ SecondaryDrainManager::~SecondaryDrainManager()
         TracePartitionId,
         ReplicaId,
         L"SecondaryDrainManager",
-        reinterpret_cast<uintptr_t>(this));
+        reinterpret_cast<std::uintptr_t>(this));
 }
 
 SecondaryDrainManager::SPtr SecondaryDrainManager::Create(

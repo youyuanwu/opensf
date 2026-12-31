@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Query { class QueryMessageHandler; }
 namespace ServiceModel
 {
@@ -78,7 +80,7 @@ namespace Hosting2
             /* [out] */ ServiceModel::QueryResult & queryResult);
 
         Common::AsyncOperationSPtr BeginRestartDeployedPackage(
-            int64 codePackageInstanceId,
+            std::int64_t codePackageInstanceId,
             std::wstring applicationNameArgument,
             std::wstring serviceManifestNameArgument,
             std::wstring codePackageNameArgument,
@@ -88,7 +90,7 @@ namespace Hosting2
             Common::AsyncOperationSPtr const & parent);
 
         Common::AsyncOperationSPtr BeginRestartDeployedPackage(
-            int64 codePackageInstanceId,
+            std::int64_t codePackageInstanceId,
             std::wstring const & applicationNameArgument,
             std::wstring const & serviceManifestNameArgument,
             std::wstring const & servicePackageActivationId,
@@ -132,7 +134,7 @@ namespace Hosting2
             Common::ErrorCodeValue::Enum changeToError);
 
         Common::ErrorCode GetCodePackage(
-            int64 codePackageInstanceId,
+            std::int64_t codePackageInstanceId,
             std::wstring const & applicationNameArgument,
             std::wstring const & serviceManifestNameArgument,
             std::wstring const & servicePackageActivationId,

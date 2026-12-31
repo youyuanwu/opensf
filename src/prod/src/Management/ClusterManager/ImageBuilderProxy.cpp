@@ -1393,7 +1393,7 @@ public:
         ServiceModelVersion const & targetTypeVersion,
         Common::NamingUri const & appName,
         ServiceModelApplicationId const & appId,
-        uint64 currentApplicationVersion,
+        std::uint64_t currentApplicationVersion,
         TimeSpan const& timeout,
         AsyncCallback const &callback,
         AsyncOperationSPtr const &parent)
@@ -1648,7 +1648,7 @@ private:
 
     ServiceModelVersion currentTypeVersion_;
     ServiceModelVersion targetTypeVersion_;
-    uint64 currentApplicationVersion_;
+    std::uint64_t currentApplicationVersion_;
 
     DigestedApplicationDescription targetApplicationResult_;
 };
@@ -1827,7 +1827,7 @@ public:
         ServiceModelApplicationId const & appId,
         ServiceModelTypeName const & appTypeName,
         ServiceModelVersion const & targetAppTypeVersion,
-        uint64 currentApplicationVersion,
+        std::uint64_t currentApplicationVersion,
         map<wstring, wstring> const & applicationParameters,
         TimeSpan const timeout,
         AsyncCallback const & callback,
@@ -1977,7 +1977,7 @@ private:
     ServiceModelApplicationId appId_;
     ServiceModelTypeName appTypeName_;
     ServiceModelVersion targetAppTypeVersion_;
-    uint64 currentApplicationVersion_;
+    std::uint64_t currentApplicationVersion_;
     map<wstring, wstring> applicationParameters_;
     DigestedApplicationDescription currentApplicationResult_;
     DigestedApplicationDescription targetApplicationResult_;
@@ -2921,7 +2921,7 @@ AsyncOperationSPtr ImageBuilderProxy::BeginBuildSingleInstanceApplicationForUpgr
     ModelV2::ApplicationDescription  const &description,
     Common::NamingUri const & appName,
     ServiceModelApplicationId const & appId,
-    uint64 currentApplicationVersion,
+    std::uint64_t currentApplicationVersion,
     TimeSpan const timeout,
     AsyncCallback const &callback,
     AsyncOperationSPtr const &parent)
@@ -3126,7 +3126,7 @@ AsyncOperationSPtr ImageBuilderProxy::BeginUpgradeApplication(
     ServiceModelApplicationId const & appId,
     ServiceModelTypeName const & appTypeName,
     ServiceModelVersion const & targetAppTypeVersion,
-    uint64 currentApplicationVersion,
+    std::uint64_t currentApplicationVersion,
     map<wstring, wstring> const & applicationParameters,
     TimeSpan const timeout,
     AsyncCallback const & callback,
@@ -5376,9 +5376,9 @@ void ImageBuilderProxy::DeleteOrArchiveDirectory(wstring const & directory, Erro
     }
 }
 
-int64 ImageBuilderProxy::HandleToInt(HANDLE handle)
+std::int64_t ImageBuilderProxy::HandleToInt(HANDLE handle)
 {
-    return reinterpret_cast<int64>(handle);
+    return reinterpret_cast<std::int64_t>(handle);
 }
 
 wstring ImageBuilderProxy::GetServiceManifestFileName(

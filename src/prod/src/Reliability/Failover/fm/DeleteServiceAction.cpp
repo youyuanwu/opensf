@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 #include "Common/TraceEventWriter.h"
 #include "Common/Utility.h"
 #include "Common/macro.h"
@@ -64,7 +63,7 @@ void DeleteServiceAction::WriteTo(TextWriter& w, FormatOptions const&) const
     w.Write("DeleteService");
 }
 
-void DeleteServiceAction::WriteToEtw(uint16 contextSequenceId) const
+void DeleteServiceAction::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     FailoverManager::FMEventSource->StateMachineAction(contextSequenceId, L"DeleteService");
 }

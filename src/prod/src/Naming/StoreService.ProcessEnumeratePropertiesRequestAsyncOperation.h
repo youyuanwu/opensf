@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Naming
 {    
     class StoreService::ProcessEnumeratePropertiesRequestAsyncOperation : public ProcessRequestAsyncOperation
@@ -40,7 +42,7 @@ namespace Naming
         std::wstring storeKeyPrefix_;
         std::vector<NamePropertyResult> propertyResults_;
         std::wstring lastEnumeratedPropertyName_;
-        int64 propertiesVersion_;
+        std::int64_t propertiesVersion_;
         FABRIC_ENUMERATION_STATUS enumerationStatus_;
         size_t replySizeThreshold_;
         size_t replyItemsSizeEstimate_;

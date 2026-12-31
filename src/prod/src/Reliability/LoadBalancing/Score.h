@@ -4,6 +4,8 @@
 // ------------------------------------------------------------
 
 #pragma once
+
+#include <cstdint>
 #include "NodeMetrics.h"
 #include "Accumulator.h"
 #include "Placement.h"
@@ -132,14 +134,14 @@ namespace Reliability
             void UpdateDomainLoads(
                 DomainAccTree & domainLoads,
                 Common::TreeNodeIndex const& nodeDomainIndex,
-                int64 nodeLoadOld,
-                int64 nodeLoadNew,
-                int64 nodeCapacity,
+                std::int64_t nodeLoadOld,
+                std::int64_t nodeLoadNew,
+                std::int64_t nodeCapacity,
                 size_t totalMetricIndex,
                 std::vector<Accumulator> & aggregatedDomainLoads,
                 bool updateAggregates = true);
 
-            void UpdateDynamicNodeLoads(DynamicNodeLoadSet* nodeLoadSet, int nodeIndex, int64 newNodeLoad, size_t totalMetricIndex);
+            void UpdateDynamicNodeLoads(DynamicNodeLoadSet* nodeLoadSet, int nodeIndex, std::int64_t newNodeLoad, size_t totalMetricIndex);
 
             void CalculateAvgStdDev();
             void CalculateCost(double moveCost);
@@ -149,7 +151,7 @@ namespace Reliability
                 bool isDefrag,
                 bool isScopedDefrag,
                 Metric::PlacementStrategy const& placementStrategy,
-                int32 emptyNodesTarget,
+                std::int32_t emptyNodesTarget,
                 double defragEmptyNodeWeight,
                 double defragNonEmptyNodeWeight,
                 Metric::DefragDistributionType const& defragDistributionType,
@@ -157,7 +159,7 @@ namespace Reliability
                 double weight);
 
             double CalculateFreeNodeScoreHelper(size_t metricScoreIndex,
-                int32 emptyNodesTarget,
+                std::int32_t emptyNodesTarget,
                 Metric::DefragDistributionType const& defragDistributionType,
                 size_t reservationLoad);
 

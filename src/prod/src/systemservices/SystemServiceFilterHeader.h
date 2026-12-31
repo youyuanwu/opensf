@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace SystemServices
 {
     class SystemServiceFilterHeader : 
@@ -38,7 +40,7 @@ namespace SystemServices
         SystemServiceFilterHeader(
             Common::Guid const & partitionId, 
             ::FABRIC_REPLICA_ID replicaId,
-            int64 replicaInstance)
+            std::int64_t replicaInstance)
             : partitionId_(partitionId) 
             , replicaId_(replicaId) 
             , replicaInstance_(replicaInstance)
@@ -51,8 +53,8 @@ namespace SystemServices
         __declspec(property(get=get_ReplicaId)) ::FABRIC_REPLICA_ID ReplicaId;
         ::FABRIC_REPLICA_ID get_ReplicaId() const { return replicaId_; }
 
-        __declspec(property(get=get_ReplicaInstance)) int64 ReplicaInstance;
-        int64 get_ReplicaInstance() const { return replicaInstance_; }
+        __declspec(property(get=get_ReplicaInstance)) std::int64_t ReplicaInstance;
+        std::int64_t get_ReplicaInstance() const { return replicaInstance_; }
 
         bool operator < (SystemServiceFilterHeader const & other);
 
@@ -71,6 +73,6 @@ namespace SystemServices
     private:
         Common::Guid partitionId_;
         ::FABRIC_REPLICA_ID replicaId_;
-        int64 replicaInstance_;
+        std::int64_t replicaInstance_;
     };
 }

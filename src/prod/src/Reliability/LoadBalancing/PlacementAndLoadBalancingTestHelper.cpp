@@ -384,7 +384,7 @@ bool PlacementAndLoadBalancingTestHelper::CheckLoadValue(
     Common::Guid fuId,
     wstring const& metricName,
     ReplicaRole::Enum role,
-    uint loadValue,
+    unsigned int loadValue,
     Federation::NodeId const& nodeId,
     bool callGetSecondaryLoad)
 {
@@ -431,7 +431,7 @@ bool PlacementAndLoadBalancingTestHelper::CheckLoadValue(
     return false;
 }
 
-bool PlacementAndLoadBalancingTestHelper::CheckMoveCostValue(std::wstring const& serviceName, Common::Guid fuId, ReplicaRole::Enum role, uint moveCostValue)
+bool PlacementAndLoadBalancingTestHelper::CheckMoveCostValue(std::wstring const& serviceName, Common::Guid fuId, ReplicaRole::Enum role, unsigned int moveCostValue)
 {
     {
         AcquireReadLock grab(plb_.lock_);
@@ -458,7 +458,7 @@ bool PlacementAndLoadBalancingTestHelper::CheckMoveCostValue(std::wstring const&
 
         if (fuEntry != (sdEntry->second).get_FailoverUnits().end())
         {
-            uint recordedMoveCost = (role == ReplicaRole::Primary) ? fuEntry->second.PrimaryMoveCost : fuEntry->second.SecondaryMoveCost;
+            unsigned int recordedMoveCost = (role == ReplicaRole::Primary) ? fuEntry->second.PrimaryMoveCost : fuEntry->second.SecondaryMoveCost;
 
             return moveCostValue == recordedMoveCost;
         }
@@ -466,7 +466,7 @@ bool PlacementAndLoadBalancingTestHelper::CheckMoveCostValue(std::wstring const&
     return false;
 }
 
-void PlacementAndLoadBalancingTestHelper::GetReservedLoad(wstring const& metricName, int64 & reservedCapacity, int64 & reservedLoadUsed) const
+void PlacementAndLoadBalancingTestHelper::GetReservedLoad(wstring const& metricName, std::int64_t & reservedCapacity, std::int64_t & reservedLoadUsed) const
 {
     auto sdIterator = plb_.metricToDomainTable_.find(metricName);
 
@@ -556,7 +556,7 @@ void PlacementAndLoadBalancingTestHelper::Test_GetServicePackageReplicaCountForG
     }
 }
 
-void PlacementAndLoadBalancingTestHelper::GetReservedLoadNode(wstring const& metricName, int64 & reservedLoadUsed, Federation::NodeId nodeId) const
+void PlacementAndLoadBalancingTestHelper::GetReservedLoadNode(wstring const& metricName, std::int64_t & reservedLoadUsed, Federation::NodeId nodeId) const
 {
     auto sdIterator = plb_.metricToDomainTable_.find(metricName);
 
@@ -573,12 +573,12 @@ void PlacementAndLoadBalancingTestHelper::GetReservedLoadNode(wstring const& met
 
 void PlacementAndLoadBalancingTestHelper::GetApplicationSumLoadAndCapacityHelper(
     ServiceDomain const& serviceDomain,
-    uint64 appId, 
+    std::uint64_t appId,
     wstring const& metricName,
-    int64 & appSumLoad, 
-    int64& size) const
+    std::int64_t & appSumLoad,
+    std::int64_t& size) const
 {
-    size = static_cast<int64> (serviceDomain.GetApplicationLoadTableSize());
+    size = static_cast<std::int64_t> (serviceDomain.GetApplicationLoadTableSize());
     ApplicationLoad const* applicationLoad = &serviceDomain.GetApplicationLoad(appId);
     auto itMetricLoads = applicationLoad->MetricLoads.find(metricName);
     if (itMetricLoads != applicationLoad->MetricLoads.end())
@@ -597,11 +597,11 @@ void PlacementAndLoadBalancingTestHelper::GetApplicationSumLoadAndCapacityHelper
 void PlacementAndLoadBalancingTestHelper::GetApplicationSumLoadAndCapacity(
     wstring const& appName, 
     wstring const& metricName, 
-    int64 & appSumLoad, 
-    int64& size) const
+    std::int64_t & appSumLoad,
+    std::int64_t& size) const
 {
     auto appIdIter = plb_.applicationToIdMap_.find(appName);
-    uint64 appId = (appIdIter == plb_.applicationToIdMap_.end()) ? 0 : appIdIter->second;
+    std::uint64_t appId = (appIdIter == plb_.applicationToIdMap_.end()) ? 0 : appIdIter->second;
 
     auto const& appTableIt = plb_.applicationTable_.find(appId);
     if (appTableIt == plb_.applicationTable_.end()) 
@@ -691,7 +691,7 @@ bool PlacementAndLoadBalancingTestHelper::CheckAutoScalingStatistics(std::wstrin
     return true;
 }
 
-bool PlacementAndLoadBalancingTestHelper::CheckRGSPStatistics(uint64_t numSPs, uint64_t numGovernedSPs) const
+bool PlacementAndLoadBalancingTestHelper::CheckRGSPStatistics(std::uint64_t numSPs, std::uint64_t numGovernedSPs) const
 {
     auto const& rgStats = plb_.plbStatistics_.StatisticsRG;
     if (numSPs != rgStats.ServicePackageCount)
@@ -713,7 +713,7 @@ bool PlacementAndLoadBalancingTestHelper::CheckRGSPStatistics(uint64_t numSPs, u
     return true;
 }
 
-bool PlacementAndLoadBalancingTestHelper::CheckRGServiceStatistics(uint64_t numShared, uint64_t numExclusive) const
+bool PlacementAndLoadBalancingTestHelper::CheckRGServiceStatistics(std::uint64_t numShared, std::uint64_t numExclusive) const
 {
     auto const& rgStats = plb_.plbStatistics_.StatisticsRG;
     if (numShared != rgStats.SharedServicesCount)
@@ -740,7 +740,7 @@ bool PlacementAndLoadBalancingTestHelper::CheckRGMetricStatistics(
     double usage,
     double minUsage,
     double maxUsage,
-    int64 capacity) const
+    std::int64_t capacity) const
 {
     auto const& rgStats = plb_.plbStatistics_.StatisticsRG;
     auto const& metricStats = name == *ServiceModel::Constants::SystemMetricNameCpuCores ? rgStats.CpuCoresStatistics : rgStats.MemoryInMBStatistics;
@@ -771,7 +771,7 @@ bool PlacementAndLoadBalancingTestHelper::CheckRGMetricStatistics(
             metricStats.MaxRequest);
         return false;
     }
-    if (capacity > 0 && static_cast<uint64_t>(capacity) != metricStats.ResourceTotal)
+    if (capacity > 0 && static_cast<std::uint64_t>(capacity) != metricStats.ResourceTotal)
     {
         Trace.WriteError("PlacementAndLoadBalancingTestHelper",
             "CheckRGMetricStatistics: Capacity not correct for metric {0}, expected={1} actual={2}",
@@ -784,11 +784,11 @@ bool PlacementAndLoadBalancingTestHelper::CheckRGMetricStatistics(
 }
 
 bool PlacementAndLoadBalancingTestHelper::CheckDefragStatistics(
-    uint64 numberOfBalancingMetrics,
-    uint64 numberOfBalancingReservationMetrics,
-    uint64 numberOfReservationMetrics,
-    uint64 numberOfPackReservationMetrics,
-    uint64 numberOfDefragMetrics) const
+    std::uint64_t numberOfBalancingMetrics,
+    std::uint64_t numberOfBalancingReservationMetrics,
+    std::uint64_t numberOfReservationMetrics,
+    std::uint64_t numberOfPackReservationMetrics,
+    std::uint64_t numberOfDefragMetrics) const
 {
     auto const & defragStats = plb_.plbStatistics_.StatisticsDefrag;
     if (numberOfBalancingMetrics != defragStats.BalancingMetricsCount || numberOfBalancingReservationMetrics != defragStats.BalancingReservationMetricsCount ||
@@ -832,7 +832,7 @@ void PlacementAndLoadBalancingTestHelper::InduceRepartitioningFailure(std::wstri
     plb_.pendingAutoScalingFailedRepartitions_.push_back(make_pair(serviceId, error));
 }
 
-int64 PlacementAndLoadBalancingTestHelper::GetInBuildCountPerNode(int node, std::wstring metricName)
+std::int64_t PlacementAndLoadBalancingTestHelper::GetInBuildCountPerNode(int node, std::wstring metricName)
 {
     if (plb_.serviceDomainTable_.size() == 0 || (metricName == L"" && plb_.serviceDomainTable_.size() != 1))
     {
@@ -862,7 +862,7 @@ int64 PlacementAndLoadBalancingTestHelper::GetInBuildCountPerNode(int node, std:
         return -314;
     }
 
-    uint64_t nodeIndex = itIndex->second;
+    std::uint64_t nodeIndex = itIndex->second;
 
     auto itNode = itDomain->second.InBuildCountPerNode.find(nodeIndex);
 
@@ -872,7 +872,7 @@ int64 PlacementAndLoadBalancingTestHelper::GetInBuildCountPerNode(int node, std:
         return 0;
     }
 
-    return static_cast<int64>(itNode->second);
+    return static_cast<std::int64_t>(itNode->second);
 }
 
 void PlacementAndLoadBalancingTestHelper::ResetTiming()

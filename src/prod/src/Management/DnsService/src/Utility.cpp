@@ -15,7 +15,7 @@ using namespace DNS;
 void DNS::ExecuteCommandLine(
     /* [in] */ std::string const & cmdline,
     /* [out] */ std::string & output,
-    /* [in] */ ULONG timeoutInSec,
+    /* [in] */ std::uint32_t timeoutInSec,
     /* [in] */ IDnsTracer & tracer)
 {
 #if !defined(PLATFORM_UNIX)

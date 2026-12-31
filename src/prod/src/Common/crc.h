@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include <stddef.h>
 #include <stdint.h>
 
@@ -23,7 +24,7 @@ namespace Common
 
         inline void AddData(void const* buf, size_t len)
         {
-            auto cursor = (const uint8_t *)buf;
+            auto cursor = (const std::uint8_t *)buf;
             while (len--)
             {
                 value_ = table_[(value_ ^ *(cursor++)) & 0xFF] ^ (value_ >> 8);
@@ -32,9 +33,9 @@ namespace Common
 
         inline auto Value() const { return value_ ^ ~0U; }
 
-        uint32_t value_ = ~0U;
+        std::uint32_t value_ = ~0U;
 
-        static const uint32_t table_[256];
+        static const std::uint32_t table_[256];
     };
 
     class crc8
@@ -49,7 +50,7 @@ namespace Common
 
         inline void AddData(void const* buf, size_t len)
         {
-            auto cursor = (const uint8_t *)buf;
+            auto cursor = (const std::uint8_t *)buf;
             while (len--)
             {
                 value_ = table_[value_ ^ *(cursor++)];

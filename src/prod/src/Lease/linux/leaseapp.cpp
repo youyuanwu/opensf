@@ -11,7 +11,7 @@ import std;
 import opensf.common.tracing;
 
 using namespace Common;
-int64 LeaseInstanceId = ThreadRandom::Next(std::numeric_limits<int>::max());
+std::int64_t LeaseInstanceId = ThreadRandom::Next(std::numeric_limits<int>::max());
 
 PLEASE_LAYER_EVENT_INPUT_OUTPUT_BUFFER
 LeaseEventConstructor(
@@ -189,9 +189,9 @@ Return Value:
 
 {
     NTSTATUS Status = STATUS_UNSUCCESSFUL;
-    size_t WcharLength = 0;
-    size_t AppIdLength = 0;
-    size_t AppIdSize = 0;
+    std::size_t WcharLength = 0;
+    std::size_t AppIdLength = 0;
+    std::size_t AppIdSize = 0;
     LARGE_INTEGER NewAppInstance; 
     auto LeasingApplicationContext = new LEASING_APPLICATION_CONTEXT();
     if (NULL == LeasingApplicationContext) {
@@ -279,8 +279,8 @@ Return Value:
     //
     // Used during serialization.
     //
-    LeasingApplicationContext->LeasingApplicationIdentifierByteCount = 
-        (ULONG)(WcharLength + 1) * sizeof(WCHAR);
+    LeasingApplicationContext->LeasingApplicationIdentifierByteCount =
+        static_cast<std::uint32_t>(AppIdSize);
 
     //
     // Set process handle.
@@ -330,7 +330,7 @@ Error:
 
 PLEASE_REMOTE_CERTIFICATE 
 LeaseRemoteCertificateConstructor(
-    /* [in] */ ULONG cbCert,
+    /* [in] */ std::uint32_t cbCert,
     /* [in] */ PBYTE pbCert,
     /* [in] */ PVOID verifyOp,
     /* [in] */ PLEASING_APPLICATION_CONTEXT leasingAppHandle
@@ -593,7 +593,7 @@ Return Value:
     NTSTATUS Status = STATUS_SUCCESS;
     PLEASE_LAYER_EVENT_INPUT_OUTPUT_BUFFER EventBuffer = NULL;
     PLEASE_LAYER_EVENT_INPUT_OUTPUT_BUFFER EventBufferExistent = NULL;
-    BOOLEAN Inserted = false;
+    bool Inserted = false;
 
     //
     // Create event in the leasing application.
@@ -729,8 +729,8 @@ Return Value:
 {
     PLEASE_LAYER_EVENT_INPUT_OUTPUT_BUFFER LeaseEventBuffer = NULL;
     PVOID IterLeaseEventBuffer = NULL;
-    BOOLEAN Deleted = false;
-    BOOLEAN HighPriority = false;
+    bool Deleted = false;
+    bool HighPriority = false;
 
     //
     // This routine is called only when we know we have a delayed request available.
@@ -843,7 +843,7 @@ Return Value:
 
 {
     PLEASE_LAYER_EVENT_INPUT_OUTPUT_BUFFER LeaseEventBuffer = NULL;
-    BOOLEAN Deleted = false;
+    bool Deleted = false;
 
     //
     // Retrieve the first unused buffer.
@@ -918,8 +918,8 @@ EnqueueLeasingApplicationAllLeaseEvents(
     /* [in] */ PLEASING_APPLICATION_CONTEXT LeasingApplicationContext
     )
 {
-    ULONG index = 0;
-    BOOLEAN enqueued = false;
+    std::uint32_t index = 0;
+    bool enqueued = false;
 
     for (;index < EVENT_COUNT; index++)
     {
@@ -941,20 +941,20 @@ DelayedRequestCompletion(
     /* [in][optional] */ HANDLE LeaseHandle,
     /* [in] */ HANDLE LeasingApplicationHandle,
     /* [in][optional] */ LPCWSTR RemoteLeasingApplicationIdentifier,
-    /* [in] */ LONG RemoteTTL,
-    /* [in] */ LONG LocalTTL,
+    /* [in] */ std::int32_t RemoteTTL,
+    /* [in] */ std::int32_t LocalTTL,
     /* [in][optional] */ PTRANSPORT_LISTEN_ENDPOINT RemoteSocketAddress,
-    /* [in] */ LONGLONG LeaseAgentInstance,
-    /* [in] */ LONGLONG RemoteLeaseAgentInstance,
+    /* [in] */ std::int64_t LeaseAgentInstance,
+    /* [in] */ std::int64_t RemoteLeaseAgentInstance,
     /* [in] */ NTSTATUS CompletionStatus,
     /* [in] */ BOOLEAN IsHighPriority,
-    /* [in] */ LONG cbCertificate,
+    /* [in] */ std::int32_t cbCertificate,
     /* [in][byte_count(cbCertificate)] */ PBYTE pbCertificate,
     /* [in] */ PVOID remoteCertVerifyCompleteOp,
-    /* [in] */ USHORT remoteVersion,
-    /* [in] */ LONGLONG monitorLeaseInstance,
-    /* [in] */ LONGLONG subjectLeaseInstance,
-    /* [in] */ LONG remoteArbitrationDurationUpperBound
+    /* [in] */ std::uint16_t remoteVersion,
+    /* [in] */ std::int64_t monitorLeaseInstance,
+    /* [in] */ std::int64_t subjectLeaseInstance,
+    /* [in] */ std::int32_t remoteArbitrationDurationUpperBound
     )
 
 /*++
@@ -997,9 +997,9 @@ Return Value:
     NTSTATUS Status = STATUS_UNSUCCESSFUL;
     PREQUEST_CONTEXT ReqContext = NULL;
     PLEASE_LAYER_EVENT_INPUT_OUTPUT_BUFFER RegisterLeasingApplicationOutputBuffer = NULL;
-    BOOLEAN CompleteRequest = false;
+    bool CompleteRequest = false;
     KIRQL OldIrql;
-    size_t Length = 0;
+    std::size_t Length = 0;
         
     //
     // Get the request's context area.
@@ -1106,20 +1106,20 @@ TryDelayedRequestCompletion(
     /* [in][optional] */ HANDLE LeaseHandle,
     /* [in] */ HANDLE LeasingApplicationHandle,
     /* [in][optional] */ LPCWSTR RemoteLeasingApplicationIdentifier,
-    /* [in] */ LONG RemoteTTL,
-    /* [in] */ LONG LocalTTL,
+    /* [in] */ std::int32_t RemoteTTL,
+    /* [in] */ std::int32_t LocalTTL,
     /* [in][optional] */ PTRANSPORT_LISTEN_ENDPOINT RemoteSocketAddress,
-    /* [in] */ LONGLONG LeaseAgentInstance,
-    /* [in] */ LONGLONG RemoteLeaseAgentInstance,
+    /* [in] */ std::int64_t LeaseAgentInstance,
+    /* [in] */ std::int64_t RemoteLeaseAgentInstance,
     /* [in] */ NTSTATUS CompletionStatus,
     /* [in] */ BOOLEAN IsHighPriority,
-    /* [in] */ LONG cbCertificate,
+    /* [in] */ std::int32_t cbCertificate,
     /* [in][byte_count(cbCertificate)] */ PBYTE pbCertificate,
     /* [in] */ PVOID remoteCertVerifyCompleteOp,
-    /* [in] */ USHORT remoteVersion,
-    /* [in] */ LONGLONG monitorLeaseInstance,
-    /* [in] */ LONGLONG subjectLeaseInstance,
-    /* [in] */ LONG remoteArbitrationDurationUpperBound
+    /* [in] */ std::uint16_t remoteVersion,
+    /* [in] */ std::int64_t monitorLeaseInstance,
+    /* [in] */ std::int64_t subjectLeaseInstance,
+    /* [in] */ std::int32_t remoteArbitrationDurationUpperBound
     )
 
 /*++

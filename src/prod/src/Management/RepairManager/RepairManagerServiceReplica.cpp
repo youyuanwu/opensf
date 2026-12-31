@@ -47,7 +47,7 @@ public:
         AsyncCallback const &,
         AsyncOperationSPtr const &);
 
-    static ErrorCode End(AsyncOperationSPtr const &, int64 &);
+    static ErrorCode End(AsyncOperationSPtr const &, std::int64_t &);
 
     void OnStart(AsyncOperationSPtr const &);
 
@@ -58,7 +58,7 @@ private:
     RepairManagerServiceReplica & owner_;
     StoreTransaction storeTx_;
     shared_ptr<RepairTaskContext> context_;
-    int64 commitVersion_;
+    std::int64_t commitVersion_;
     ErrorCode error_;
     ReplicaActivityId activityId_;
 };
@@ -98,7 +98,7 @@ RepairManagerServiceReplica::FinishAcceptRequestAsyncOperation::FinishAcceptRequ
 
 ErrorCode RepairManagerServiceReplica::FinishAcceptRequestAsyncOperation::End(
     AsyncOperationSPtr const & operation,
-    /* [out] */ int64 & commitVersion)
+    /* [out] */ std::int64_t & commitVersion)
 {
     commitVersion = 0;
     auto casted = AsyncOperation::End<FinishAcceptRequestAsyncOperation>(operation);
@@ -671,13 +671,13 @@ ErrorCode RepairManagerServiceReplica::EndProcessQuery(
 ErrorCode RepairManagerServiceReplica::EndAcceptRequest(
     AsyncOperationSPtr const & asyncOperation)
 {
-    int64 unused;
+    std::int64_t unused;
     return EndAcceptRequest(asyncOperation, unused);
 }
 
 ErrorCode RepairManagerServiceReplica::EndAcceptRequest(
     AsyncOperationSPtr const & asyncOperation,
-    int64 & commitVersion)
+    std::int64_t & commitVersion)
 {
     return FinishAcceptRequestAsyncOperation::End(asyncOperation, commitVersion);
 }
@@ -857,7 +857,7 @@ AsyncOperationSPtr RepairManagerServiceReplica::BeginAcceptCreateRepairRequest(
 AsyncOperationSPtr RepairManagerServiceReplica::BeginAcceptCancelRepairRequest(
     RepairScopeIdentifierBase const & operationScope,
     wstring const & taskId,
-    int64 const expectedVersion,
+    std::int64_t const expectedVersion,
     bool const requestAbort,
     ClientRequestSPtr && clientRequest,
     TimeSpan const timeout,
@@ -947,7 +947,7 @@ AsyncOperationSPtr RepairManagerServiceReplica::BeginAcceptCancelRepairRequest(
 AsyncOperationSPtr RepairManagerServiceReplica::BeginAcceptForceApproveRepair(
     RepairScopeIdentifierBase const & operationScope,
     wstring const & taskId,
-    int64 const expectedVersion,
+    std::int64_t const expectedVersion,
     ClientRequestSPtr && clientRequest,
     TimeSpan const timeout,
     AsyncCallback const & callback,
@@ -1033,7 +1033,7 @@ AsyncOperationSPtr RepairManagerServiceReplica::BeginAcceptForceApproveRepair(
 AsyncOperationSPtr RepairManagerServiceReplica::BeginAcceptDeleteRepairRequest(
     RepairScopeIdentifierBase const & operationScope,
     wstring const & taskId,
-    int64 const expectedVersion,
+    std::int64_t const expectedVersion,
     ClientRequestSPtr && clientRequest,
     TimeSpan const timeout,
     AsyncCallback const & callback,
@@ -1212,7 +1212,7 @@ AsyncOperationSPtr RepairManagerServiceReplica::BeginAcceptUpdateRepairExecution
 AsyncOperationSPtr RepairManagerServiceReplica::BeginAcceptUpdateRepairTaskHealthPolicy(
     RepairScopeIdentifierBase const & operationScope,
     wstring const & taskId,
-    int64 const expectedVersion,
+    std::int64_t const expectedVersion,
     std::shared_ptr<bool> const & performPreparingHealthCheckSPtr,
     std::shared_ptr<bool> const & performRestoringHealthCheckSPtr,
     ClientRequestSPtr && clientRequest,
@@ -1450,8 +1450,8 @@ bool RepairManagerServiceReplica::TryChargeNewTask(ReplicaActivityId const & act
 {
     RepairManagerConfig & config = RepairManagerConfig::GetConfig();
 
-    uint maxActive = static_cast<uint>(max(0, config.MaxActiveTasks));
-    uint maxTotal = static_cast<uint>(max(0, config.MaxTotalTasks));
+    unsigned int maxActive = static_cast<unsigned int>(max(0, config.MaxActiveTasks));
+    unsigned int maxTotal = static_cast<unsigned int>(max(0, config.MaxTotalTasks));
 
     AcquireWriteLock lock(lock_);
 
@@ -1774,7 +1774,7 @@ void RepairManagerServiceReplica::RecoverState(ReplicaActivityId const & activit
         busyTasks_.clear();
 
         activeRepairTaskCount_ = 0;
-        totalRepairTaskCount_ = static_cast<uint>(contexts.size());
+        totalRepairTaskCount_ = static_cast<unsigned int>(contexts.size());
 
         for (auto it = contexts.begin(); it != contexts.end(); ++it)
         {

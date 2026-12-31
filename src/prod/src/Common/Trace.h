@@ -5,13 +5,13 @@
 
 #pragma once
 
+#include <cstdint>
 #include <map>
 #include <memory>
 #include <string>
 #include <utility>
 #include "Common/Guid.h"
 #include "Common/IConfigUpdateSink.h"
-#include "Common/IntegerTypes.h"
 #include "Common/LogLevel.h"
 #include "Common/macro.h"
 #include "Common/RwLock.h"
@@ -47,9 +47,9 @@ namespace Common
             return Singleton;
         }
 
-        TraceEvent & CreateEvent(TraceTaskCodes::Enum taskId, uint16 eventId, StringLiteral eventName, LogLevel::Enum level, TraceChannelType::Enum channel, TraceKeywords::Enum keywords, StringLiteral format);
+        TraceEvent & CreateEvent(TraceTaskCodes::Enum taskId, std::uint16_t eventId, StringLiteral eventName, LogLevel::Enum level, TraceChannelType::Enum channel, TraceKeywords::Enum keywords, StringLiteral format);
 
-        static StringLiteral GetKeywordString(uint64 keyword);
+        static StringLiteral GetKeywordString(std::uint64_t keyword);
 
         static void SetDefaultLevel(TraceSinkType::Enum sinkType, LogLevel::Enum level)
         {
@@ -80,9 +80,9 @@ namespace Common
 
         void AddEventSource(TraceTaskCodes::Enum taskId, StringLiteral taskName);
 
-        void AddMapValue(StringLiteral mapName, uint key, std::string const & value);
+        void AddMapValue(StringLiteral mapName, unsigned int key, std::string const & value);
         
-        void AddBitMapValue(StringLiteral mapName, uint key, std::string const & value);
+        void AddBitMapValue(StringLiteral mapName, unsigned int key, std::string const & value);
 
         bool AddFilter(TraceSinkType::Enum sinkType, std::wstring const & filter);
 
@@ -138,7 +138,7 @@ namespace Common
 
         static int ConvertSamplingRatio(double ratio);
 
-        static LogLevel::Enum ConvertLevel(int64 level);
+        static LogLevel::Enum ConvertLevel(std::int64_t level);
 
         static TraceProvider* Singleton;
 
@@ -148,7 +148,7 @@ namespace Common
         std::string symbol_;
         Guid guid_;
         TraceProviderHandle etwHandle_;
-        uint64 keywords_;
+        std::uint64_t keywords_;
 
         TraceSinkFilter filters_[3];
 

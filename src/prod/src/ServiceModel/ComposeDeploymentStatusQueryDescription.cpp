@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/FormatHandler.h"
-#include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
 #include "Common/StringResource.h"
 #include "Common/StringUtility.h"
@@ -31,7 +30,7 @@ ComposeDeploymentStatusQueryDescription::ComposeDeploymentStatusQueryDescription
 
 ComposeDeploymentStatusQueryDescription::ComposeDeploymentStatusQueryDescription(
     wstring && continuationToken,
-    int64 maxResults)
+    std::int64_t maxResults)
     : deploymentNameFilter_()
     , continuationToken_(move(continuationToken))
     , maxResults_(maxResults)

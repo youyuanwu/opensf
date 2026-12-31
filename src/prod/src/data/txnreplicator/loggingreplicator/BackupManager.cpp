@@ -182,14 +182,14 @@ ktl::Awaitable<TxnReplicator::BackupInfo> BackupManager::BackupAsync(
     Common::Guid parentBackupId = Common::Guid();
 
     // These variables used to do step trace, time duration + accumulated message.
-    int64 argValidateDuration = -1;
-    int64 stateManagerBackupDuration = -1;
-    int64 getLogRecordsAndBackupDuration = -1;
-    int64 writeMetadataDuration = -1;
-    int64 ensureStableDuration = -1;
-    int64 userCallBackDuration = -1;
-    int64 replicateBackupLogRecordDuration = -1;
-    int64 lastStepElapsedTime = 0;
+    std::int64_t argValidateDuration = -1;
+    std::int64_t stateManagerBackupDuration = -1;
+    std::int64_t getLogRecordsAndBackupDuration = -1;
+    std::int64_t writeMetadataDuration = -1;
+    std::int64_t ensureStableDuration = -1;
+    std::int64_t userCallBackDuration = -1;
+    std::int64_t replicateBackupLogRecordDuration = -1;
+    std::int64_t lastStepElapsedTime = 0;
     Stopwatch backupStopwatch;
     backupStopwatch.Start();
 
@@ -440,11 +440,11 @@ ktl::Awaitable<void> BackupManager::RestoreAsync(
     KGuid kRestoreId(restoreId.AsGUID());
 
     // These variables used to do step trace, time duration + accumulated message.
-    int64 argValidateDuration = -1;
-    int64 stateManagerRestoreDuration = -1;
-    int64 replicatorRestoreDuration = -1;
-    int64 becomePrimaryDuration = -1;
-    int64 lastStepElapsedTime = 0;
+    std::int64_t argValidateDuration = -1;
+    std::int64_t stateManagerRestoreDuration = -1;
+    std::int64_t replicatorRestoreDuration = -1;
+    std::int64_t becomePrimaryDuration = -1;
+    std::int64_t lastStepElapsedTime = 0;
     Stopwatch stopwatch;
     stopwatch.Start();
 
@@ -1986,7 +1986,7 @@ BackupManager::BackupManager(
         TracePartitionId,
         ReplicaId,
         L"BackupManager",
-        reinterpret_cast<uintptr_t>(this));
+        reinterpret_cast<std::uintptr_t>(this));
 }
 
 BackupManager::~BackupManager()
@@ -1996,5 +1996,5 @@ BackupManager::~BackupManager()
         TracePartitionId,
         ReplicaId,
         L"BackupManager",
-        reinterpret_cast<uintptr_t>(this));
+        reinterpret_cast<std::uintptr_t>(this));
 }

@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/ScopedHeap.h"
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.error;
@@ -25,8 +24,8 @@ RemoteReplicatorAcknowledgementDetail::RemoteReplicatorAcknowledgementDetail()
 }
 
 RemoteReplicatorAcknowledgementDetail::RemoteReplicatorAcknowledgementDetail(
-    int64 avgReplicationReceiveAckDuration,
-    int64 avgReplicationApplyAckDuration,
+    std::int64_t avgReplicationReceiveAckDuration,
+    std::int64_t avgReplicationApplyAckDuration,
     FABRIC_SEQUENCE_NUMBER notReceivedReplicationCount,
     FABRIC_SEQUENCE_NUMBER receivedAndNotAppliedReplicationCount)
     : avgReceiveAckDuration_(avgReplicationReceiveAckDuration)

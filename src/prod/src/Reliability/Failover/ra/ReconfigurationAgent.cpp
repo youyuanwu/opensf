@@ -1022,7 +1022,7 @@ ErrorCode ReconfigurationAgent::GetServiceTypeRegistration(
 {
     ServicePackageVersionInstance const & inPackageVersionInstance = serviceDescription.PackageVersionInstance;
     ServiceTypeIdentifier const & typeId = serviceDescription.Type;
-    uint64 sequenceNumber = 0;
+    std::uint64_t sequenceNumber = 0;
 
     auto error = 
         hostingSubsystem_.FindServiceTypeRegistration(
@@ -1098,7 +1098,7 @@ void ReconfigurationAgent::ProcessServiceTypeRegistered(ServiceTypeRegistrationS
 
 void ReconfigurationAgent::ProcessServiceTypeDisabled(
     ServiceModel::ServiceTypeIdentifier const & serviceTypeId, 
-    uint64 sequenceNumber,
+    std::uint64_t sequenceNumber,
     ServiceModel::ServicePackageActivationContext const & activationContext)
 {
     serviceTypeUpdateProcessor_->ProcessServiceTypeDisabled(serviceTypeId, sequenceNumber, activationContext);
@@ -1106,7 +1106,7 @@ void ReconfigurationAgent::ProcessServiceTypeDisabled(
 
 void ReconfigurationAgent::ProcessServiceTypeEnabled(
     ServiceModel::ServiceTypeIdentifier const & serviceTypeId, 
-    uint64 sequenceNumber,
+    std::uint64_t sequenceNumber,
     ServiceModel::ServicePackageActivationContext const & activationContext)
 {
     serviceTypeUpdateProcessor_->ProcessServiceTypeEnabled(serviceTypeId, sequenceNumber, activationContext);

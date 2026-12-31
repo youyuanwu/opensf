@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include <map>
-#include "Common/IntegerTypes.h"
 #include "Common/TextWriter.h"
 #include "Hosting2/FabricNodeContext.h"
 
@@ -33,7 +32,7 @@ FabricNodeContext::FabricNodeContext()
 FabricNodeContext::FabricNodeContext(
     wstring const & nodeName,
     wstring const & nodeId,
-    uint64 nodeInstanceId,
+    std::uint64_t nodeInstanceId,
     wstring const & nodeType,
     wstring const & clientConnectionAddress, 
     wstring const & runtimeConnectionAddress,

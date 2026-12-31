@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Naming
 {
     class RepartitionDescription : public Common::IFabricJsonSerializable, public Serialization::FabricSerializable
@@ -13,11 +15,11 @@ namespace Naming
 
     public:
 
-        void WriteToEtw(uint16 contextSequenceId) const;
+        void WriteToEtw(std::uint16_t contextSequenceId) const;
         virtual void WriteTo(/* [in] */ Common::TextWriter& writer, Common::FormatOptions const&) const;
 
     protected:
 
-        virtual void OnWriteToEtw(uint16 contextSequenceId) const;
+        virtual void OnWriteToEtw(std::uint16_t contextSequenceId) const;
     };
 }

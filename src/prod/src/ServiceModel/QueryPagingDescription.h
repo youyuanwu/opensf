@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace ServiceModel
 {
     class QueryPagingDescription;
@@ -29,9 +31,9 @@ namespace ServiceModel
         void set_ContinuationToken(std::wstring && continuationToken) { continuationToken_ = std::move(continuationToken); }
         void set_ContinuationToken(std::wstring const & continuationToken) { continuationToken_ = continuationToken; }
 
-        __declspec(property(get = get_MaxResults, put = set_MaxResults)) int64 MaxResults;
-        int64 get_MaxResults() const { return maxResults_; }
-        void set_MaxResults(int64 maxResults) { if (maxResults > 0) { maxResults_ = maxResults; } } // Do not allow setting of negative numbers
+        __declspec(property(get = get_MaxResults, put = set_MaxResults)) std::int64_t MaxResults;
+        std::int64_t get_MaxResults() const { return maxResults_; }
+        void set_MaxResults(std::int64_t maxResults) { if (maxResults > 0) { maxResults_ = maxResults; } } // Do not allow setting of negative numbers
 
         Common::ErrorCode FromPublicApi(FABRIC_QUERY_PAGING_DESCRIPTION const & pagingDescription);
         void ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_QUERY_PAGING_DESCRIPTION &) const;
@@ -46,11 +48,11 @@ namespace ServiceModel
         // If a maxResults has been found and successfully parsed, then add an entry into argMap.
         static Common::ErrorCode TryGetMaxResultsFromArgumentMap(
             QueryArgumentMap const & argMap,
-            /* [out] */ int64 & maxResultsOut,
+            /* [out] */ std::int64_t & maxResultsOut,
             std::wstring const & activityId = std::wstring(),
             std::wstring const & operationName = std::wstring());
 
-        static const int64 MaxResultsDefaultValue = std::numeric_limits<int64>::max();
+        static const std::int64_t MaxResultsDefaultValue = std::numeric_limits<std::int64_t>::max();
 
         FABRIC_FIELDS_02(
             continuationToken_,
@@ -63,6 +65,6 @@ namespace ServiceModel
 
     private:
         std::wstring continuationToken_;
-        int64 maxResults_;
+        std::int64_t maxResults_;
     };
 }

@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "SecondaryTypes.h"
+#include <cstdint>
 #include "OperationTypes.h"
 #include "Common/Random.h"
 #include "TransportTypes.h"
@@ -1514,7 +1515,7 @@ namespace ReplicationUnitTest
         op->GetData(&bufferCount, &replicaBuffers);
 
         vector<Common::const_buffer> buffers;
-        vector<ULONG> sizes;
+        vector<std::uint32_t> sizes;
 
         for (ULONG i = 0; i < bufferCount; ++i)
         {

@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/StateMachine.h"
+#include <cstdint>
 #include "Common/AsyncOperation.h"
 #include "Common/AsyncOperationFwd.h"
 #include "Common/AsyncOperationWaiter.h"
@@ -11,7 +12,6 @@
 #include "Common/ComponentRoot.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
-#include "Common/IntegerTypes.h"
 #include "Common/macro.h"
 #include "Common/Random.h"
 #include "Common/StringLiteral.h"
@@ -462,7 +462,7 @@ namespace Common
             auto error = this->TransitionToModifying();
             expect(error.IsSuccess()) << fatal;
 
-            uint64 state, refCount;
+            std::uint64_t state, refCount;
             this->GetStateAndRefCount(state, refCount);
 
             expect(state == MyStateMachine::Modifying) << fatal;
@@ -480,7 +480,7 @@ namespace Common
 
             expect(error.IsError(expectedError)) << fatal;
 
-            uint64 state, refCount;
+            std::uint64_t state, refCount;
             this->GetStateAndRefCount(state, refCount);
 
             auto expectedState = (i == 0) ? MyStateMachine::Opened : MyStateMachine::Modifying;
@@ -704,7 +704,7 @@ namespace Common
             error = stateMachine->TransitionToOpened();
             expect(error.IsError(ErrorCodeValue::ObjectClosed)) << fatal;
 
-            uint64 state, refCount;
+            std::uint64_t state, refCount;
             stateMachine->GetStateAndRefCount(state, refCount);
 
             auto expectedState = (i == 0) ? MyStateMachine::Aborted : MyStateMachine::Modifying;
@@ -756,7 +756,7 @@ namespace Common
                 stateMachine->CreateAsyncOperationRoot());
         }
 
-        uint64 state, refCount;
+        std::uint64_t state, refCount;
         stateMachine->GetStateAndRefCount(state, refCount);
 
         expect(state == MyStateMachine::Modifying) << fatal;
@@ -780,7 +780,7 @@ namespace Common
 
 		expect(stateTransitionFailureCount.load() == 0) << fatal;
 
-        uint64 state1, refCount1;
+        std::uint64_t state1, refCount1;
         stateMachine->GetStateAndRefCount(state1, refCount1);
         
         expect(refCount1 == 0) << fatal;
@@ -831,7 +831,7 @@ namespace Common
                 stateMachine->CreateAsyncOperationRoot());
         }
 
-        uint64 state, refCount;
+        std::uint64_t state, refCount;
         stateMachine->GetStateAndRefCount(state, refCount);
 
         expect(state == MyStateMachine::Modifying) << fatal;
@@ -841,7 +841,7 @@ namespace Common
 
 		expect(stateTransitionFailureCount.load() == 0) << fatal;
 
-        uint64 state1, refCount1;
+        std::uint64_t state1, refCount1;
         stateMachine->GetStateAndRefCount(state1, refCount1);
 
         expect(refCount1 == 0) << fatal;

@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "FailoverUnitTypes.h"
+#include <cstdint>
 #include "Infrastructure.CommitTypeDescription.h"
 #include "Infrastructure.Clock.h"
 #include "Test.Utility.TestLog.h"
@@ -84,7 +85,7 @@ protected:
 
     void VerifyRetryStateSequenceNumberIsDifferent(bool expected)
     {
-        int64 current = GetSequenceNumber();
+        std::int64_t current = GetSequenceNumber();
 
         Verify::AreEqual(expected, current != sequenceNumber_, wformatString("Sequence number did not change. INit {0}. Current: {1}", sequenceNumber_, current));
     }    
@@ -119,12 +120,12 @@ protected:
 
     void VerifyShouldRetry(bool expected, StopwatchTime now)
     {
-        int64 sequenceNumber = 0;
+        std::int64_t sequenceNumber = 0;
         auto actual = holder_->FMMessageStateObj.ShouldRetry(now, sequenceNumber);
         Verify::AreEqual(expected, actual, L"Should retry");
     }
 
-    void OnRetry(Common::StopwatchTime now, int64 sequenceNumber)
+    void OnRetry(Common::StopwatchTime now, std::int64_t sequenceNumber)
     {
         auto context = CreateContext();
         holder_->FMMessageStateObj.OnRetry(now, sequenceNumber, context);
@@ -226,7 +227,7 @@ protected:
         Verify::AreEqual(-1, holder_->FMMessageStateObj.Test_GetDownReplicaInstanceId(), L"Instance");
     }
 
-    int64 GetInstance()
+    std::int64_t GetInstance()
     {
         return holder_->FMMessageStateObj.DownReplicaInstanceId;
     }
@@ -295,9 +296,9 @@ protected:
         return TestBase::CreateContext();
     }
 
-    int64 GetSequenceNumber() const
+    std::int64_t GetSequenceNumber() const
     {
-        int64 sequenceNumber = 0;
+        std::int64_t sequenceNumber = 0;
         holder_->FMMessageStateObj.ShouldRetry(Stopwatch::Now(), sequenceNumber);
         return sequenceNumber;
     }
@@ -319,7 +320,7 @@ protected:
     Transition OnLastReplicaUpPendingTransition;
     Transition OnLastReplicaUpAcknowledgedTransition;
 
-    int64 sequenceNumber_;
+    std::int64_t sequenceNumber_;
 };
 
 bool UnitTest_FMMessageState::TestSetup()

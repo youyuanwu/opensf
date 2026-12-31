@@ -94,7 +94,7 @@ Common::SfResult ServiceGroupDescriptionAdaptor::MemberDescriptionToPartitionedS
                 serviceGroupMemberDescriptions_[index].getInitializationData().begin() + serviceGroupMemberDescriptions_[index].getInitializationData().size());
     }
 
-    for (Common::Win32ULong i = 0; i < serviceGroupMemberDescriptions_[index].getMetrics().size(); i++)
+    for (std::uint32_t i = 0; i < serviceGroupMemberDescriptions_[index].getMetrics().size(); i++)
     {
 
         CServiceGroupMemberLoadMetricDescription cServiceGroupMemberLoadMetricDescription;

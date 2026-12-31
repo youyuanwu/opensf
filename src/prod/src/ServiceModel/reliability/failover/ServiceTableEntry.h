@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     class ServiceTableEntry 
@@ -37,20 +39,20 @@ namespace Reliability
         __declspec(property(get=get_ServiceReplicaSet)) Reliability::ServiceReplicaSet const& ServiceReplicaSet;
         Reliability::ServiceReplicaSet const& get_ServiceReplicaSet() const { return serviceReplicaSet_; }
 
-        __declspec(property(get=get_Version)) int64 Version;
-        int64 get_Version() const { return serviceReplicaSet_.LookupVersion; }
+        __declspec(property(get=get_Version)) std::int64_t Version;
+        std::int64_t get_Version() const { return serviceReplicaSet_.LookupVersion; }
 
         __declspec(property(get=get_IsFound)) bool IsFound;
         bool get_IsFound() const { return isFound_; }
 
-        void EnsureEmpty(int64 version);
+        void EnsureEmpty(std::int64_t version);
 
         bool operator == (ServiceTableEntry const &) const;
         bool operator != (ServiceTableEntry const &) const;
 
         void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const;
 
-        void WriteToEtw(uint16 contextSequenceId) const;
+        void WriteToEtw(std::uint16_t contextSequenceId) const;
 
         std::wstring ToString() const;
 
@@ -73,4 +75,4 @@ namespace Reliability
 }
 
 DEFINE_USER_ARRAY_UTILITY(Reliability::ServiceTableEntry);
-DEFINE_USER_MAP_UTILITY(int64, Reliability::ServiceTableEntrySPtr);
+DEFINE_USER_MAP_UTILITY(std::int64_t, Reliability::ServiceTableEntrySPtr);

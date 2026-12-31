@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Store
 {
     // 
@@ -99,8 +101,8 @@ namespace Store
 
         StateMachine(Store::PartitionedReplicaId const &);
 
-        __declspec(property(get=get_TransactionCount)) Common::Win32Long TransactionCount;
-        Common::Win32Long get_TransactionCount() const { return transactionCount_; }
+        __declspec(property(get=get_TransactionCount)) std::int32_t TransactionCount;
+        std::int32_t get_TransactionCount() const { return transactionCount_; }
 
         __declspec(property(get=get_StateLock)) Common::ExclusiveLock & StateLock;
         Common::ExclusiveLock & get_StateLock() { return stateLock_; }
@@ -127,10 +129,10 @@ namespace Store
         Common::ErrorCode ProcessCloseEvent();
 
         void ChangeState(Store::ReplicatedStoreState::Enum);
-        Common::Win32Long DecrementTransactionCount();
+        std::int32_t DecrementTransactionCount();
 
         Store::ReplicatedStoreState::Enum state_;
-        Common::Win32Long transactionCount_;
+        std::int32_t transactionCount_;
         RWLOCK(StoreStateMachine, stateLock_);
     };
 }

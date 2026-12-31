@@ -270,11 +270,11 @@ private:
         {
             lastError_.Overwrite(error);
         }
-        uint64 pendingOperationCount = --pendingOperationCount_;
+        std::uint64_t pendingOperationCount = --pendingOperationCount_;
         CheckPendingOperations(operation->Parent, pendingOperationCount);
     }
 
-    void CheckPendingOperations(AsyncOperationSPtr const & thisSPtr, uint64 pendingOperationCount)
+    void CheckPendingOperations(AsyncOperationSPtr const & thisSPtr, std::uint64_t pendingOperationCount)
     {
         if (pendingOperationCount == 0)
         {
@@ -382,11 +382,11 @@ private:
         {
             lastError_.Overwrite(error);
         }
-        uint64 pendingOperationCount = --pendingOperationCount_;
+        std::uint64_t pendingOperationCount = --pendingOperationCount_;
         CheckPendingOperations(operation->Parent, pendingOperationCount);
     }
 
-    void CheckPendingOperations(AsyncOperationSPtr const & thisSPtr, uint64 pendingOperationCount)
+    void CheckPendingOperations(AsyncOperationSPtr const & thisSPtr, std::uint64_t pendingOperationCount)
     {
         if (pendingOperationCount == 0)
         {
@@ -646,7 +646,7 @@ private:
             retryCount_++;
             if(retryCount_ < FabricHostConfig::GetConfig().ActivationMaxFailureCount)
             {
-                int64 retryTicks = (uint64)(FabricHostConfig::GetConfig().ActivationRetryBackoffInterval.Ticks * retryCount_);
+                std::int64_t retryTicks = (std::uint64_t)(FabricHostConfig::GetConfig().ActivationRetryBackoffInterval.Ticks * retryCount_);
                 if(retryTicks > FabricHostConfig::GetConfig().ActivationMaxRetryInterval.Ticks)
                 {
                     retryTicks = FabricHostConfig::GetConfig().ActivationMaxRetryInterval.Ticks;
@@ -1102,7 +1102,7 @@ HostedServiceSPtr HostedServiceActivationManager::CreateHostedService(wstring co
     wstring workingDir;
     wstring environment;
     wstring endpointProtocol;
-    uint32 port = 0;
+    std::uint32_t port = 0;
     wstring sslCertFindValue;
     wstring sslCertStoreLocation;
     wstring serviceNodeName;
@@ -1148,7 +1148,7 @@ HostedServiceSPtr HostedServiceActivationManager::CreateHostedService(wstring co
         }
         else if(StringUtility::AreEqualCaseInsensitive(it->first, Constants::HostedServicePortParam))
         {
-            if(!Config::TryParse<uint32>(port, it->second))
+            if(!Config::TryParse<std::uint32_t>(port, it->second))
             {
                 Trace.WriteWarning(TraceType_ActivationManager,
                     Root.TraceId,
@@ -1164,7 +1164,7 @@ HostedServiceSPtr HostedServiceActivationManager::CreateHostedService(wstring co
         }
         else if (StringUtility::AreEqualCaseInsensitive(it->first, Constants::HostedServiceCpuShares))
         {
-            if (!Config::TryParse<uint32>(rgPolicyDescription.CpuShares, it->second))
+            if (!Config::TryParse<std::uint32_t>(rgPolicyDescription.CpuShares, it->second))
             {
                 Trace.WriteWarning(TraceType_ActivationManager,
                     Root.TraceId,
@@ -1176,7 +1176,7 @@ HostedServiceSPtr HostedServiceActivationManager::CreateHostedService(wstring co
         }
         else if (StringUtility::AreEqualCaseInsensitive(it->first, Constants::HostedServiceMemoryInMB))
         {
-            if (!Config::TryParse<uint32>(rgPolicyDescription.MemoryInMB, it->second))
+            if (!Config::TryParse<std::uint32_t>(rgPolicyDescription.MemoryInMB, it->second))
             {
                 Trace.WriteWarning(TraceType_ActivationManager,
                     Root.TraceId,
@@ -1188,7 +1188,7 @@ HostedServiceSPtr HostedServiceActivationManager::CreateHostedService(wstring co
         }
         else if (StringUtility::AreEqualCaseInsensitive(it->first, Constants::HostedServiceMemorySwapInMB))
         {
-            if (!Config::TryParse<uint32>(rgPolicyDescription.MemorySwapInMB, it->second))
+            if (!Config::TryParse<std::uint32_t>(rgPolicyDescription.MemorySwapInMB, it->second))
             {
                 Trace.WriteWarning(TraceType_ActivationManager,
                     Root.TraceId,
@@ -1522,7 +1522,7 @@ void HostedServiceActivationManager::OnConfigChange(wstring const & section, wst
 
 void HostedServiceActivationManager::OnHostedServiceTerminated(
     ErrorCode const &,
-    uint32 exitCode,
+    std::uint32_t exitCode,
     std::wstring const & serviceName,
     std::wstring const & serviceId)
 {

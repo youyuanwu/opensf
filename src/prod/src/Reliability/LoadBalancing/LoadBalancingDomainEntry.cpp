@@ -258,11 +258,11 @@ void LoadBalancingDomainEntry::RefreshIsBalanced(
                 if (balancingDiagnosticsDataSPtr->plbNodesPtr_ != nullptr)
                 {
                     // To get the node name from the array of nodes we need to map from node ID to node index, and to check that tables are not nullptr.
-                    uint64 minNodeIndex = (balancingDiagnosticsDataSPtr->plbNodeToIndexMap_ == nullptr
+                    std::uint64_t minNodeIndex = (balancingDiagnosticsDataSPtr->plbNodeToIndexMap_ == nullptr
                         || balancingDiagnosticsDataSPtr->plbNodeToIndexMap_->find(loadStat.MinNode) == balancingDiagnosticsDataSPtr->plbNodeToIndexMap_->end())
                         ? UINT64_MAX
                         : balancingDiagnosticsDataSPtr->plbNodeToIndexMap_->find(loadStat.MinNode)->second;
-                    uint64 maxNodeIndex = (balancingDiagnosticsDataSPtr->plbNodeToIndexMap_ == nullptr
+                    std::uint64_t maxNodeIndex = (balancingDiagnosticsDataSPtr->plbNodeToIndexMap_ == nullptr
                         || balancingDiagnosticsDataSPtr->plbNodeToIndexMap_->find(loadStat.MaxNode) == balancingDiagnosticsDataSPtr->plbNodeToIndexMap_->end())
                         ? UINT64_MAX
                         : balancingDiagnosticsDataSPtr->plbNodeToIndexMap_->find(loadStat.MaxNode)->second;
@@ -326,7 +326,7 @@ void LoadBalancingDomainEntry::WriteTo(TextWriter& writer, FormatOptions const&)
     writer.Write(") {0}", isBalanced_);
 }
 
-void LoadBalancingDomainEntry::WriteToEtw(uint16 contextSequenceId) const
+void LoadBalancingDomainEntry::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     WritePLBDump(contextSequenceId, wformatString(*this));
 }

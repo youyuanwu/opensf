@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     class IServiceTableEntryCache
@@ -31,17 +33,17 @@ namespace Reliability
             Common::VersionRangeCollectionSPtr const & clientVersions,
             /* [out] */ GenerationNumber & cacheGeneration,
             /* [out] */ Common::VersionRangeCollectionSPtr & cacheVersions,
-            /* [out] */ int64 & lastDeletedEmptyPartitionVersion) = 0;
+            /* [out] */ std::int64_t & lastDeletedEmptyPartitionVersion) = 0;
 
         virtual void GetUpdateMetadata(
             /* [out] */ GenerationNumber & cacheGeneration,
-            /* [out] */ int64 & lastDeletedEmptyPartitionVersion) = 0;
+            /* [out] */ std::int64_t & lastDeletedEmptyPartitionVersion) = 0;
 
         virtual void GetDeletedVersions(
             GenerationNumber const & clientGeneration,
             std::vector<VersionedConsistencyUnitId> const & partitionsTocheck,
             /* [out] */ GenerationNumber & cacheGeneration,
-            /* [out] */ std::vector<int64> & deletedVersions) = 0;
+            /* [out] */ std::vector<std::int64_t> & deletedVersions) = 0;
 
         virtual void GetCurrentVersions(
             /* [out] */ GenerationNumber & cacheGeneration,

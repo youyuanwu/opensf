@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "Common/IntegerTypes.h"
+#include <cstdint>
 
 namespace Hosting2
 {
@@ -28,8 +28,8 @@ namespace Hosting2
             bool allowChildProcessDetach,
             bool notAttachedToJob,
             std::wstring const & redirectedConsoleFileNamePrefix = L"",
-            int32 consoleRedirectionFileRetentionCount = 0,
-            int32 consoleRedirectionFileMaxSizeInKb = 0,
+            std::int32_t consoleRedirectionFileRetentionCount = 0,
+            std::int32_t consoleRedirectionFileMaxSizeInKb = 0,
             ProcessDebugParameters const & debugParameters = ProcessDebugParameters(),
             ServiceModel::ResourceGovernancePolicyDescription const & resourceGovernance = ServiceModel::ResourceGovernancePolicyDescription(),
             ServiceModel::ServicePackageResourceGovernanceDescription const & spResourceGovernance = ServiceModel::ServicePackageResourceGovernanceDescription(),
@@ -80,8 +80,8 @@ namespace Hosting2
         __declspec(property(get=get_consoleRedirectionFileRetentionCount)) int const ConsoleRedirectionFileRetentionCount;
         inline int const get_consoleRedirectionFileRetentionCount() const { return consoleRedirectionFileRetentionCount_; }
 
-        __declspec(property(get=get_consoleRedirectionFileMaxSizeInKb)) int32 const ConsoleRedirectionFileMaxSizeInKb;
-        inline const int32 get_consoleRedirectionFileMaxSizeInKb() const { return consoleRedirectionFileMaxSizeInKb_; }
+        __declspec(property(get=get_consoleRedirectionFileMaxSizeInKb)) std::int32_t const ConsoleRedirectionFileMaxSizeInKb;
+        inline const std::int32_t get_consoleRedirectionFileMaxSizeInKb() const { return consoleRedirectionFileMaxSizeInKb_; }
         
         __declspec(property(get=get_ShowNoWindow)) bool const & ShowNoWindow;
         inline bool const & get_ShowNoWindow() const { return showNoWindow_; };
@@ -136,8 +136,8 @@ namespace Hosting2
         std::wstring logDirectory_;
         bool redirectConsole_;
         std::wstring redirectedConsoleFileNamePrefix_;
-        int32 consoleRedirectionFileRetentionCount_;
-        int32 consoleRedirectionFileMaxSizeInKb_;
+        std::int32_t consoleRedirectionFileRetentionCount_;
+        std::int32_t consoleRedirectionFileMaxSizeInKb_;
         bool showNoWindow_;
         bool allowChildProcessDetach_;
         bool notAttachedToJob_;

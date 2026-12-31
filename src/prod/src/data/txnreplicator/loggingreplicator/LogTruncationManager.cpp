@@ -77,7 +77,7 @@ LogTruncationManager::LogTruncationManager(
             truncationThresholdInBytes_,
             throttleAtLogUsageBytes_,
             minTruncationAmountInBytes_),
-        reinterpret_cast<uintptr_t>(this));
+        reinterpret_cast<std::uintptr_t>(this));
 
     configUpdateStopWatch_.Start();
 }
@@ -88,7 +88,7 @@ LogTruncationManager::~LogTruncationManager()
         TracePartitionId,
         ReplicaId,
         L"LogTruncationManager",
-        reinterpret_cast<uintptr_t>(this));
+        reinterpret_cast<std::uintptr_t>(this));
 }
 
 LogTruncationManager::SPtr LogTruncationManager::Create(
@@ -376,7 +376,7 @@ std::uint64_t LogTruncationManager::GetMinTruncationAmountInBytes(/* [in] */ std
 }
 
 std::uint64_t LogTruncationManager::GetThrottleThresholdInBytes(
-    /* [in] */ int64 throttleThresholdFactor,
+    /* [in] */ std::int64_t throttleThresholdFactor,
     /* [in] */ std::uint64_t checkpointThresholdInBytes,
     /* [in] */ std::uint64_t minLogSizeInBytes)
 {

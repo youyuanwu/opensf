@@ -5,13 +5,13 @@
 
 #pragma once
 
-#include "Common/Win32Types.h"
+#include <cstdint>
 
 namespace Store
 {
     namespace FullCopyMode
     {
-        enum Enum : Common::Win32ULong
+        enum Enum : std::uint32_t
         {
             Default = 0,
             Physical = 1,

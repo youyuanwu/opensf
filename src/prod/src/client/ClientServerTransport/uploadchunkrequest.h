@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Management
 {
     namespace FileStoreService
@@ -20,8 +22,8 @@ namespace Management
             UploadChunkRequest(
                 std::wstring const & stagingRelativePath,
                 Common::Guid const & sessionId,
-                uint64 startPosition,
-                uint64 endPosition);
+                std::uint64_t startPosition,
+                std::uint64_t endPosition);
 
             __declspec(property(get = get_StagingRelativePath)) std::wstring const & StagingRelativePath;
             inline std::wstring const & get_StagingRelativePath() const { return stagingRelativePath_; }
@@ -29,11 +31,11 @@ namespace Management
             __declspec(property(get = get_SessionId)) Common::Guid const & SessionId;
             inline Common::Guid const & get_SessionId() const { return sessionId_; }
 
-            __declspec(property(get = get_StartPosition)) uint64 StartPosition;
-            inline uint64 get_StartPosition() const { return startPosition_; }
+            __declspec(property(get = get_StartPosition)) std::uint64_t StartPosition;
+            inline std::uint64_t get_StartPosition() const { return startPosition_; }
 
-            __declspec(property(get = get_EndPosition)) uint64 EndPosition;
-            inline uint64 get_EndPosition() const { return endPosition_; }
+            __declspec(property(get = get_EndPosition)) std::uint64_t EndPosition;
+            inline std::uint64_t get_EndPosition() const { return endPosition_; }
 
             void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
@@ -42,8 +44,8 @@ namespace Management
         private:
             std::wstring stagingRelativePath_;
             Common::Guid sessionId_;
-            uint64 startPosition_;
-            uint64 endPosition_;
+            std::uint64_t startPosition_;
+            std::uint64_t endPosition_;
         };
     }
 }

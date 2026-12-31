@@ -5,10 +5,10 @@
 
 #pragma once
 
+#include <cstdint>
 #include <memory>
 #include <string>
 #include "Common/FileRecordsFwd.h"
-#include "Common/IntegerTypes.h"
 #include "Common/SeekOrigin.h"
 #include "Common/macro.h"
 #include "Common/Throw.h"
@@ -200,15 +200,15 @@ namespace Common
 
         bool IsValid() const;
 
-        virtual int64 size() const; // todo, check if this needs to be virtual
-        virtual bool TryGetSize(/* [out] */ int64 & size) const; // todo, check if this needs to be virtual
-        virtual ErrorCode GetSize(/* [out] */ int64 & size) const;
-        static ErrorCode GetSize(std::wstring const &, /* [out] */ int64 & size);
+        virtual std::int64_t size() const; // todo, check if this needs to be virtual
+        virtual bool TryGetSize(/* [out] */ std::int64_t & size) const; // todo, check if this needs to be virtual
+        virtual ErrorCode GetSize(/* [out] */ std::int64_t & size) const;
+        static ErrorCode GetSize(std::wstring const &, /* [out] */ std::int64_t & size);
 #if !defined(PLATFORM_UNIX)
-        virtual void resize(int64 position);
+        virtual void resize(std::int64_t position);
 #endif
 
-        int64 Seek(int64 offset, Common::SeekOrigin::Enum origin);
+        std::int64_t Seek(std::int64_t offset, Common::SeekOrigin::Enum origin);
 
         static ErrorCode GetAttributes(const std::wstring& path, FileAttributes::Enum & attributes);
         static ErrorCode SetAttributes(const std::wstring& path, FileAttributes::Enum fileAttributes);

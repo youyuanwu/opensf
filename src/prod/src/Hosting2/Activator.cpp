@@ -47,7 +47,7 @@ public:
         /* [in] */ Activator & owner,
         wstring const & applicationName,
         wstring const & activationId,
-        uint32 maxFailureCount,
+        std::uint32_t maxFailureCount,
         bool onlyIfUsed,
         bool ensureLatestVersion,
         AsyncCallback const & callback,
@@ -123,7 +123,7 @@ protected:
             activationId_,
             activationInstanceId_,
             thisSPtr,
-            [thisSPtr](AsyncOperationSPtr const & existing, uint64 existingInstanceId, OperationStatus const & existingStatus) -> bool
+            [thisSPtr](AsyncOperationSPtr const & existing, std::uint64_t existingInstanceId, OperationStatus const & existingStatus) -> bool
               {
                   static_cast<void>(existingStatus);
                   static_cast<void>(existingInstanceId);
@@ -190,7 +190,7 @@ protected:
 
     void FinishActivateEntity(AsyncOperationSPtr const & thisSPtr, ErrorCode error, bool shouldRetry = true)
     {
-        uint32 retryCount = 0;
+        std::uint32_t retryCount = 0;
         {
             AcquireReadLock lock(lock_);
             retryCount = status_.FailureCount;
@@ -429,9 +429,9 @@ private:
         return retval;
     }
 
-    static TimeSpan GetRetryDueTime(int32 retryCount, TimeSpan const retryBackoffInterval, TimeSpan const maxRetryInterval)
+    static TimeSpan GetRetryDueTime(std::int32_t retryCount, TimeSpan const retryBackoffInterval, TimeSpan const maxRetryInterval)
     {
-        int64 retryTicks = max(
+        std::int64_t retryTicks = max(
             retryCount * retryBackoffInterval.Ticks,
             retryBackoffInterval.Ticks);
 
@@ -449,13 +449,13 @@ public:
 protected:
     Activator & owner_;
     wstring const activationId_;
-    uint64 const activationInstanceId_;
+    std::uint64_t const activationInstanceId_;
     OperationStatus status_;
     wstring const applicationName_;
     bool ensureLatestVersion_;
 
 private:
-    uint32 const maxFailureCount_;
+    std::uint32_t const maxFailureCount_;
     bool onlyIfUsed_;
     bool healthReported_;
     RwLock lock_;
@@ -477,7 +477,7 @@ public:
         ApplicationIdentifier const & applicationId,
         ApplicationVersion const & applicationVersion,
         wstring const & applicationName,
-        uint32 maxFailureCount,
+        std::uint32_t maxFailureCount,
         bool onlyIfUsed,
         bool ensureLatestVersion,
         AsyncCallback const & callback,
@@ -694,7 +694,7 @@ public:
         ServicePackageInstanceIdentifier const & servicePackageInstanceId,
         ServicePackageVersionInstance const & servicePackageVersionInstance,
         shared_ptr<ServicePackageDescription> const & servicePackageDescriptionPtr,
-        uint32 maxFailureCount,
+        std::uint32_t maxFailureCount,
         bool onlyIfUsed,
         bool ensureLatestVersion,
         AsyncCallback const & callback,
@@ -955,7 +955,7 @@ private:
                 appUpgradeSpecification_.ApplicationId,
                 appUpgradeSpecification_.AppVersion,
                 appUpgradeSpecification_.AppName,
-                numeric_limits<uint32>::max(), /* give up when not used or higher or same version is already running */
+                numeric_limits<std::uint32_t>::max(), /* give up when not used or higher or same version is already running */
                 true,     /* only if used */
                 true,     /* ensure latest version */
                 [this](AsyncOperationSPtr const & operation)
@@ -1072,7 +1072,7 @@ private:
             servicePackageInstanceId,
             servicePackageVersionInstance,
             nullptr,
-            numeric_limits<uint32>::max(), /* give up only if latest version is used or package is not needed */
+            numeric_limits<std::uint32_t>::max(), /* give up only if latest version is used or package is not needed */
             true,       /* onlyIfUsed */
             true,       /* ensureLatestVersion */
             [servicePackageInstanceId, servicePackageVersionInstance, this](AsyncOperationSPtr const & operation)
@@ -1117,11 +1117,11 @@ private:
             }
         }
 
-        uint64 pendingActivationCount = --pendingActivationCount_;
+        std::uint64_t pendingActivationCount = --pendingActivationCount_;
         CheckPendingActivations(operation->Parent, pendingActivationCount);
     }
 
-    void CheckPendingActivations(AsyncOperationSPtr const & thisSPtr, uint64 pendingOperationCount)
+    void CheckPendingActivations(AsyncOperationSPtr const & thisSPtr, std::uint64_t pendingOperationCount)
     {
         if (pendingOperationCount == 0)
         {
@@ -1188,7 +1188,7 @@ AsyncOperationSPtr Activator::BeginActivateApplication(
     ApplicationIdentifier const & applicationId,
     ApplicationVersion const & applicationVersion,
     wstring const & applicationName,
-    uint32 maxFailureCount,
+    std::uint32_t maxFailureCount,
     bool onlyIfUsed,
     bool ensureLatestVersion,
     AsyncCallback const & callback,
@@ -1261,7 +1261,7 @@ AsyncOperationSPtr Activator::BeginActivateServicePackageInstance(
     ServicePackageInstanceIdentifier const & servicePackageId,
     ServicePackageVersionInstance const & servicePackageVersionInstance,
     shared_ptr<ServicePackageDescription> const & packageDescriptionPtr,
-    uint32 maxFailureCount,
+    std::uint32_t maxFailureCount,
     bool onlyIfUsed,
     bool ensureLatestVersion,
     AsyncCallback const & callback,

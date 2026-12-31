@@ -90,7 +90,7 @@ void UdpListener::OnCompleted()
 
 bool UdpListener::StartListener(
     /* [in][optional] */ KAsyncContextBase* const parent,
-    /* [in][out] */ USHORT& port,
+    /* [in][out] */ std::uint16_t& port,
     /* [in] */ UdpListenerCallback completionCallback
 )
 {
@@ -160,7 +160,7 @@ void UdpListener::ReadAsync(
     /* [out] */ KBuffer& buffer,
     /* [out] */ ISocketAddress& addressFrom,
     /* [in] */ UdpReadOpCompletedCallback readCompletionCallback,
-    /* [in] */ ULONG timeoutInMs
+    /* [in] */ std::uint32_t timeoutInMs
 )
 {
     UdpReadOp::SPtr spReadOp;
@@ -170,7 +170,7 @@ void UdpListener::ReadAsync(
 
 void UdpListener::WriteAsync(
     /* [in] */ KBuffer& buffer,
-    /* [in] */ ULONG numberOfBytesToWrite,
+    /* [in] */ std::uint32_t numberOfBytesToWrite,
     /* [in] */ ISocketAddress& addressTo,
     /* [in] */ UdpWriteOpCompletedCallback writeCompletionCallback
 )

@@ -4,7 +4,6 @@
 
 #include <unordered_set>
 #include "Common/FormatHandler.h"
-#include "Common/IntegerTypes.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringResource.h"
 #include "ServiceModel/ServiceModelMacros.h"
@@ -29,7 +28,7 @@ StringLiteral const TraceSource("GatewayResourceDescription");
 
 ErrorCode GatewayProperties::TryValidate(wstring const &traceId) const
 {
-    std::unordered_set<uint> ports;
+    std::unordered_set<unsigned int> ports;
     ErrorCode error = sourceNetwork_.TryValidate(traceId);
     if (!error.IsSuccess()) { return error; }
 

@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include <cstdint>
 #include <deque>
 #include "Common/DateTime.h"
 #include "Common/StopwatchTime.h"
@@ -92,7 +93,7 @@ namespace PlacementAndLoadBalancingUnitTest
         expect(10u == GetCount(counter, L"10:25:10")) << fatal;
         expect(0u == GetCount(counter, L"10:26:00")) << fatal;
 
-        int64 expectedCount = 0;
+        std::int64_t expectedCount = 0;
         for (size_t i = 0; i < 60; i += 5)
         {
             size_t toAdd = 1 + i / 5;
@@ -118,7 +119,7 @@ namespace PlacementAndLoadBalancingUnitTest
     {
         TimedCounter counter(TimeSpan::FromMinutes(1), 120);
 
-        int64 expectedCount = 0;
+        std::int64_t expectedCount = 0;
         for (size_t i = 0; i < 60; i += 5)
         {
             size_t toAdd = 1 + i / 5;
@@ -150,7 +151,7 @@ namespace PlacementAndLoadBalancingUnitTest
     {
         TimedCounter counter(TimeSpan::FromMinutes(1), 1);
 
-        int64 expectedCount = 0;
+        std::int64_t expectedCount = 0;
 
         for (size_t i = 0; i < 60; i += 5)
         {

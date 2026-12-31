@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/ScopedHeap.h"
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.error;
@@ -27,7 +26,7 @@ ReplicatorQueueStatus::ReplicatorQueueStatus()
 }
 
 ReplicatorQueueStatus::ReplicatorQueueStatus(
-    uint queueUtilizationPercentage,
+    unsigned int queueUtilizationPercentage,
     decltype(FABRIC_REPLICATOR_QUEUE_STATUS::QueueMemorySize) queueMemorySize,
     FABRIC_SEQUENCE_NUMBER firstSequenceNumber,
     FABRIC_SEQUENCE_NUMBER completedSequenceNumber,

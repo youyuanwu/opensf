@@ -16,7 +16,6 @@ import opensf.win32.errors;
 #include "Common/File.h"
 #include "Common/FileWriter.h"
 #include "Common/Global.h"
-#include "Common/IntegerTypes.h"
 #include "Common/Path.h"
 
 import std;
@@ -71,7 +70,7 @@ ErrorCode GetEtcConfigValue(const wstring & name, /* [out] */ wstring & value)
 			return ErrorCodeValue::OperationFailed;
 		}
 
-		int64 fileSize = fileReader.size();
+		std::int64_t fileSize = fileReader.size();
 		size_t size = static_cast<size_t>(fileSize);
 
 		string text;
@@ -131,11 +130,11 @@ RegistryKey::RegistryKey(wstring const & name, wchar_t const * machineName, bool
 	Assert::CodingError("Getting registry configuration from remote not supported in linux.");
 }
 
-bool RegistryKey::SetValue(wstring const & name, Win32ULong value)
+bool RegistryKey::SetValue(wstring const & name, std::uint32_t value)
 {
 	wstring valuestr = wformatString("{0}", value);
 	ErrorCode err = SetEtcConfigValue(name, valuestr);
-	error_ = static_cast<Win32ULong>(err.ReadValue());
+	error_ = static_cast<std::uint32_t>(err.ReadValue());
 	return IsValid;
 }
 
@@ -145,7 +144,7 @@ bool RegistryKey::SetValue(wstring const & name, wstring const & value, bool typ
   (void)typeRegSZ;
   
 	ErrorCode err = SetEtcConfigValue(name, value);
-	error_ = static_cast<Win32ULong>(err.ReadValue());
+	error_ = static_cast<std::uint32_t>(err.ReadValue());
     return  IsValid;
 }
 
@@ -170,35 +169,35 @@ bool RegistryKey::SetValue(wstring const & name, vector<wstring> const & value)
     registryValue[index++] = L'\0';
 	wstring valuestr(registryValue.begin(), registryValue.end());
 	ErrorCode err = SetEtcConfigValue(name, valuestr);
-	error_ = static_cast<Win32ULong>(err.ReadValue());
+	error_ = static_cast<std::uint32_t>(err.ReadValue());
     return IsValid;
 }
 
-bool RegistryKey::GetValue(wstring const & name, Win32ULong & value)
+bool RegistryKey::GetValue(wstring const & name, std::uint32_t & value)
 {
 	wstring valuestr;
 	ErrorCode err = GetEtcConfigValue(name, valuestr);
-	error_ = static_cast<Win32ULong>(err.ReadValue());
+	error_ = static_cast<std::uint32_t>(err.ReadValue());
 	auto text = StringUtility::Utf16ToUtf8(valuestr);
-	value = static_cast<Win32ULong>(std::strtol(text.c_str(), nullptr, 10));
+	value = static_cast<std::uint32_t>(std::strtol(text.c_str(), nullptr, 10));
     return  IsValid;
 }
 
 bool RegistryKey::GetValue(wstring const & name, wstring & value)
 {
 	ErrorCode err = GetEtcConfigValue(name,value);
-	error_ = static_cast<Win32ULong>(err.ReadValue());
+	error_ = static_cast<std::uint32_t>(err.ReadValue());
     return IsValid;
 }
 
 bool RegistryKey::GetValue(wstring const & name, wstring & value, bool expandEnvironmentStrings)
 {
-	Win32ULong size = MAX_VALUE_NAME;
+	constexpr std::size_t size = MAX_VALUE_NAME;
 	wstring val;
-	val.resize(static_cast<size_t>(size) / sizeof(wchar_t)+1);
+	val.resize(size / sizeof(wchar_t)+1);
 
 	ErrorCode err = GetEtcConfigValue(name, val);
-	error_ = static_cast<Win32ULong>(err.ReadValue());
+	error_ = static_cast<std::uint32_t>(err.ReadValue());
 
 	val.resize(size / sizeof(wchar_t)-1);
 
@@ -222,7 +221,7 @@ bool RegistryKey::GetValue(wstring const & name, vector<wstring> & value)
 {
 	wstring valuestr;
 	ErrorCode err = GetEtcConfigValue(name, valuestr);
-	error_ = static_cast<Win32ULong>(err.ReadValue());
+	error_ = static_cast<std::uint32_t>(err.ReadValue());
 
     vector<wstring> tempValue;
     size_t index = 0;
@@ -241,7 +240,7 @@ bool RegistryKey::GetValue(wstring const & name, vector<wstring> & value)
 bool RegistryKey::DeleteValue(wstring const & name)
 {
 	ErrorCode err = DeleteEtcConfigValue(name);
-	error_ = static_cast<Win32ULong>(err.ReadValue());
+	error_ = static_cast<std::uint32_t>(err.ReadValue());
     return IsValid || error_ == opensf::win32::FileNotFound;
 }
 

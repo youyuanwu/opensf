@@ -36,7 +36,7 @@ namespace
             tag,
             state,
             error,
-            reinterpret_cast<uintptr_t>(&op));
+            reinterpret_cast<std::uintptr_t>(&op));
     }
 }
 

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace ReplicationComponent
@@ -34,11 +36,11 @@ namespace Reliability
             OperationQueue(
                 Common::Guid const & partitionId,
                 std::wstring const & description,
-                uint64 initialSize,
-                uint64 maxSize,
-                uint64 maxMemorySize,
-                uint64 maxCompletedOperationsCount,
-                uint64 maxCompletedOperationsMemorySize,
+                std::uint64_t initialSize,
+                std::uint64_t maxSize,
+                std::uint64_t maxMemorySize,
+                std::uint64_t maxCompletedOperationsCount,
+                std::uint64_t maxCompletedOperationsMemorySize,
                 bool requireServiceAck,
                 bool cleanOnComplete,
                 bool ignoreCommit, 
@@ -48,11 +50,11 @@ namespace Reliability
             OperationQueue(
                 std::wstring const & newDescription,
                 OperationQueue && other,
-                uint64 initialSize,
-                uint64 maxSize,
-                uint64 maxMemorySize,
-                uint64 maxCompletedOperationsCount,
-                uint64 maxCompletedOperationsMemorySize,
+                std::uint64_t initialSize,
+                std::uint64_t maxSize,
+                std::uint64_t maxMemorySize,
+                std::uint64_t maxCompletedOperationsCount,
+                std::uint64_t maxCompletedOperationsMemorySize,
                 bool cleanOnComplete,
                 REPerformanceCountersSPtr const & perfCounters);
             
@@ -89,26 +91,26 @@ namespace Reliability
             __declspec (property(get=get_LastRemovedSequenceNumber)) FABRIC_SEQUENCE_NUMBER LastRemovedSequenceNumber;
             FABRIC_SEQUENCE_NUMBER get_LastRemovedSequenceNumber() const { return completedHead_ - 1; }
 
-            __declspec (property(get=get_Capacity))uint64 Capacity;
-            uint64 get_Capacity() const { return capacity_; }
+            __declspec (property(get=get_Capacity))std::uint64_t Capacity;
+            std::uint64_t get_Capacity() const { return capacity_; }
 
-            __declspec (property(get=get_CapacityChangeCount)) uint64 CapacityChangeCount;
-            uint64 get_CapacityChangeCount() const { return capacityChangeCount_; }
+            __declspec (property(get=get_CapacityChangeCount)) std::uint64_t CapacityChangeCount;
+            std::uint64_t get_CapacityChangeCount() const { return capacityChangeCount_; }
 
-            __declspec (property(get=get_TotalMemorySize)) uint64 TotalMemorySize;
-            uint64 get_TotalMemorySize() const { return totalMemorySize_; }
+            __declspec (property(get=get_TotalMemorySize)) std::uint64_t TotalMemorySize;
+            std::uint64_t get_TotalMemorySize() const { return totalMemorySize_; }
 
-            __declspec (property(get=get_CompletedMemorySize)) uint64 CompletedMemorySize;
-            uint64 get_CompletedMemorySize() const { return completedMemorySize_; }
+            __declspec (property(get=get_CompletedMemorySize)) std::uint64_t CompletedMemorySize;
+            std::uint64_t get_CompletedMemorySize() const { return completedMemorySize_; }
 
-            __declspec (property(get=get_MaxSize)) uint64 MaxSize;
-            uint64 get_MaxSize() const { return maxSize_; }
+            __declspec (property(get=get_MaxSize)) std::uint64_t MaxSize;
+            std::uint64_t get_MaxSize() const { return maxSize_; }
 
-            __declspec (property(get=get_MaxMemorySize)) uint64 MaxMemorySize;
-            uint64 get_MaxMemorySize() const { return maxMemorySize_; }
+            __declspec (property(get=get_MaxMemorySize)) std::uint64_t MaxMemorySize;
+            std::uint64_t get_MaxMemorySize() const { return maxMemorySize_; }
 
-            __declspec (property(get=get_ConvergentCapacity)) uint64 ConvergentCapacity;
-            uint64 get_ConvergentCapacity() const;
+            __declspec (property(get=get_ConvergentCapacity)) std::uint64_t ConvergentCapacity;
+            std::uint64_t get_ConvergentCapacity() const;
 
             __declspec (property(get=get_Description, put=set_Description)) std::wstring const & Description;
             std::wstring const & get_Description() const { return description_; } 
@@ -118,14 +120,14 @@ namespace Reliability
             bool get_CleanOnComplete() const { return cleanOnComplete_; }
             void set_CleanOnComplete(bool value) { cleanOnComplete_ = value; }
 
-            __declspec (property(get=get_Mask)) uint64 const & Mask;
-            uint64 const & get_Mask() const { return mask_; }
+            __declspec (property(get=get_Mask)) std::uint64_t const & Mask;
+            std::uint64_t const & get_Mask() const { return mask_; }
 
             __declspec (property(get=get_IgnoreCommit, put=set_IgnoreCommit)) bool IgnoreCommit;
             bool get_IgnoreCommit() const { return ignoreCommit_; }
             void set_IgnoreCommit(bool value);
 
-            __declspec (property(get=get_OperationCount)) uint64 OperationCount ;
+            __declspec (property(get=get_OperationCount)) std::uint64_t OperationCount ;
             size_t get_OperationCount() const { return operationCount_; }
 
             void SetCommitCallback(OperationCallback const & callback);
@@ -191,11 +193,11 @@ namespace Reliability
             
             void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const;
         
-            static uint64 GetCeilingPowerOf2(uint64 n);
+            static std::uint64_t GetCeilingPowerOf2(std::uint64_t n);
 
         private:
 
-            static bool IsPowerOf2(uint64 n);
+            static bool IsPowerOf2(std::uint64_t n);
 
             template <typename T>
             static T SafeConvert(FABRIC_SEQUENCE_NUMBER number)
@@ -239,15 +241,15 @@ namespace Reliability
 
             // Increase the capacity of the queue 
             // so the specified number of items can fit
-            bool Expand(uint64 activeItemsCount);
+            bool Expand(std::uint64_t activeItemsCount);
 
             // Shrink the capacity of the queue 
             // as long as the specified number or items can fit.
-            bool Shrink(uint64 activeItemsCount, bool clearCompleted = true);
+            bool Shrink(std::uint64_t activeItemsCount, bool clearCompleted = true);
 
             Common::ErrorCode MakeRoomForOperations(
                 FABRIC_SEQUENCE_NUMBER lastSequenceNumber,
-                uint64 totalDataSize);
+                std::uint64_t totalDataSize);
 
             void CheckQueueInvariants();
 
@@ -256,11 +258,11 @@ namespace Reliability
                 Common::TimeSpan const & elapsedTime) const;
 
             void UpdateRatePerfCounters(
-                uint64 dataSize) const;
+                std::uint64_t dataSize) const;
 
-            uint64 initialSize_;
-            uint64 maxSize_;
-            uint64 maxMemorySize_;
+            std::uint64_t initialSize_;
+            std::uint64_t maxSize_;
+            std::uint64_t maxMemorySize_;
 
             // The queue that holds the operations
             std::vector<ComOperationCPtr> queue_;
@@ -282,7 +284,7 @@ namespace Reliability
             
             // The capcity of the queue, which must be a power of 2
             // between start and max capacity.
-            uint64 capacity_;
+            std::uint64_t capacity_;
         
             // Cached sequence numbers to keep track of the completed, committed 
             // and first non-completed/last in-order sequence number.
@@ -314,22 +316,22 @@ namespace Reliability
             FABRIC_SEQUENCE_NUMBER capacitySum_;
             // Convergent capacity used to determine when and to what size to shrink the array;
             // It's computed as the the ceiling power of 2 from the average capacity.
-            mutable uint64 convergentCapacity_;
-            uint64 capacityChangeCount_;
-            uint64 mask_;
+            mutable std::uint64_t convergentCapacity_;
+            std::uint64_t capacityChangeCount_;
+            std::uint64_t mask_;
             
             // Number of user operations that are currently stored in the queue (Includes completed,committed and pending)
-            uint64 operationCount_;
+            std::uint64_t operationCount_;
 
-            uint64 totalMemorySize_;
-            uint64 completedMemorySize_;
-            uint64 completedOperationCount_;
+            std::uint64_t totalMemorySize_;
+            std::uint64_t completedMemorySize_;
+            std::uint64_t completedOperationCount_;
 
             // Maximum number of completed user operations that can exist in the queue.
-            uint64 maxCompletedOperationsSize_;
+            std::uint64_t maxCompletedOperationsSize_;
 
             // Maximum memory consumption of completed user operations that can exist in the queue.
-            uint64 maxCompletedOperationsMemorySize_;
+            std::uint64_t maxCompletedOperationsMemorySize_;
 
             REPerformanceCountersSPtr perfCounters_;
         }; // end class OperationQueue

@@ -31,7 +31,7 @@ StateProvider::StateProvider(/* [in] */ LoggingReplicatorImpl & loggingReplicato
         TracePartitionId,
         ReplicaId,
         L"StateProvider",
-        reinterpret_cast<uintptr_t>(this));
+        reinterpret_cast<std::uintptr_t>(this));
 }
 
 StateProvider::~StateProvider()
@@ -40,7 +40,7 @@ StateProvider::~StateProvider()
         TracePartitionId,
         ReplicaId,
         L"StateProvider",
-        reinterpret_cast<uintptr_t>(this));
+        reinterpret_cast<std::uintptr_t>(this));
 }
 
 IStateProvider::SPtr IStateProvider::Create(LoggingReplicatorImpl & replicator, KAllocator & allocator)

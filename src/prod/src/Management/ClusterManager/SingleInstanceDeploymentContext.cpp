@@ -2,7 +2,6 @@
 // Copyright (c) Microsoft Corporation. All rights reserved.
 //------------------------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 #include "ResourceMacros.h"
 #include "RolloutContextType.h"
 #include "RolloutStatus.h"
@@ -65,7 +64,7 @@ SingleInstanceDeploymentContext::SingleInstanceDeploymentContext(
     NamingUri const & applicationName,
     SingleInstanceDeploymentStatus::Enum const deploymentStatus,
     ServiceModelApplicationId applicationId,
-    uint64 globalInstanceCount,
+    std::uint64_t globalInstanceCount,
     ServiceModelTypeName appTypeName,
     ServiceModelVersion appTypeVersion,
     wstring statusDetails)

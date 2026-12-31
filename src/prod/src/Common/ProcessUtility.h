@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include <string>
 #include <vector>
 #include <sys/types.h>
@@ -13,7 +14,6 @@
 #endif
 #include "Common/ErrorCode.h"
 #include "Common/Handle.h"
-#include "Common/IntegerTypes.h"
 #include "Common/NativeHandle.h"
 #include "Common/TextTraceComponent.h"
 #include "Common/TraceTaskCodes.h"
@@ -36,21 +36,21 @@ namespace Common
         static Common::ErrorCode OpenProcess(
             Win32ULong dwDesiredAccess,
             int bInheritHandle,
-            Win32ULong dwProcessId,
+            std::uint32_t dwProcessId,
             /* [out] */ Common::HandleUPtr & processHandle,
             /* [out] */ Win32ULong & osErrorCode);
 
         static Common::ErrorCode OpenProcess(
             Win32ULong dwDesiredAccess,
             int bInheritHandle,
-            Win32ULong dwProcessId,
+            std::uint32_t dwProcessId,
             /* [out] */ Common::HandleUPtr & processHandle);
 
         static Common::ErrorCode CreateProcessW(
             std::wstring const & commandLine,
             std::wstring const & workingDirectory,
             std::vector<wchar_t> & environmentBlock,
-            Win32ULong dwCreationFlags,
+            std::uint32_t dwCreationFlags,
             /* [out] */ Common::HandleUPtr & processHandle,
             /* [out] */ Common::HandleUPtr & threadHandle,
             pid_t & processId);
@@ -59,17 +59,17 @@ namespace Common
             std::wstring const & commandLine,
             std::wstring const & workingDirectory,
             std::vector<wchar_t> & environmentBlock,
-            Win32ULong dwCreationFlags,
+            std::uint32_t dwCreationFlags,
             /* [out] */ Common::HandleUPtr & processHandle,
             /* [out] */ Common::HandleUPtr & threadHandle);
 
         static pid_t GetProcessId();
-        static Win32ULong GetThreadId();
+        static std::uint32_t GetThreadId();
 
 #if defined(PLATFORM_UNIX)
         static Common::ErrorCode CreateProcess(
             std::wstring const & commandLine, std::wstring const & workingDirectory,
-            std::vector<wchar_t> & environmentBlock, Win32ULong flags,
+            std::vector<wchar_t> & environmentBlock, std::uint32_t flags,
             HandleUPtr & process, HandleUPtr & thread, pid_t & pid)
         {
             return CreateProcessW(commandLine, workingDirectory, environmentBlock, flags, process, thread, pid);
@@ -77,7 +77,7 @@ namespace Common
 
         static Common::ErrorCode CreateProcess(
             std::wstring const & commandLine, std::wstring const & workingDirectory,
-            std::vector<wchar_t> & environmentBlock, Win32ULong flags,
+            std::vector<wchar_t> & environmentBlock, std::uint32_t flags,
             HandleUPtr & process, HandleUPtr & thread)
         {
             return CreateProcessW(commandLine, workingDirectory, environmentBlock, flags, process, thread);
@@ -113,12 +113,12 @@ namespace Common
         static void TerminateProcess(
             Common::HandleUPtr const & processHandle);
         static void TerminateProcess(NativeHandle processHandle);
-        static Common::ErrorCode TryTerminateProcess(NativeHandle processHandle, uint exitCode);
+        static Common::ErrorCode TryTerminateProcess(NativeHandle processHandle, unsigned int exitCode);
         
-        static constexpr Win32ULong CreateUnicodeEnvironment = 0x00000400;
-        static constexpr Win32ULong CreateNoWindow = 0x08000000;
-        static Win32ULong CreationFlags_SuspendedProcessWithJobBreakaway;
-        static Win32ULong CreationFlags_SuspendedProcessWithJobBreakawayNoWindow;
+        static constexpr std::uint32_t CreateUnicodeEnvironment = 0x00000400;
+        static constexpr std::uint32_t CreateNoWindow = 0x08000000;
+        static std::uint32_t CreationFlags_SuspendedProcessWithJobBreakaway;
+        static std::uint32_t CreationFlags_SuspendedProcessWithJobBreakawayNoWindow;
 
         static Common::ErrorCode ParseCommandLine(std::wstring const & commandLine, std::wstring & exePath, std::wstring & arguments);
         static std::wstring GetCommandLineW(std::wstring const & exePath, std::wstring const & arguments);

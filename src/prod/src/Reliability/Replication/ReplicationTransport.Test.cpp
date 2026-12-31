@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "TransportTypes.h"
+#include <cstdint>
 #include "SettingsTypes.h"
 #include "Common/Random.h"
 #include "Common/TestPortHelper.h"
@@ -72,7 +73,7 @@ namespace ReplicationUnitTest
 
         static int GetNextPort()
         {
-            uint16 basePort = 0;
+            std::uint16_t basePort = 0;
             TestPortHelper::GetPorts(1, basePort);
             return static_cast<int>(basePort);
         }

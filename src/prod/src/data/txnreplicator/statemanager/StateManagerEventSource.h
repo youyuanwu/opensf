@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Data
 {
     namespace StateManager
@@ -52,7 +54,7 @@ namespace Data
             DECLARE_SM_STRUCTURED_TRACE(CheckpointManagerRecoverSummary, Common::Guid, std::int64_t, std::uint64_t, std::uint64_t, std::uint64_t);
             DECLARE_SM_STRUCTURED_TRACE(CheckpointManagerNullState, Common::Guid, std::int64_t, std::int64_t);
             DECLARE_SM_STRUCTURED_TRACE(CheckpointManagerNotNullState, Common::Guid, std::int64_t, std::int64_t);
-            DECLARE_SM_STRUCTURED_TRACE(CheckpointManagerGetStateSummary, Common::Guid, std::int64_t, int64, int64);
+            DECLARE_SM_STRUCTURED_TRACE(CheckpointManagerGetStateSummary, Common::Guid, std::int64_t, std::int64_t, std::int64_t);
             DECLARE_SM_STRUCTURED_TRACE(CheckpointManagerRestoreCheckpointStart, Common::Guid, std::int64_t);
             DECLARE_SM_STRUCTURED_TRACE(CheckpointManagerRestoreCheckpointEnd, Common::Guid, std::int64_t);
             DECLARE_SM_STRUCTURED_TRACE(CheckpointManagerError, Common::Guid, std::int64_t, std::wstring, std::int64_t);
@@ -132,8 +134,8 @@ namespace Data
             DECLARE_SM_STRUCTURED_TRACE(RecoverSPStart, Common::Guid, std::int64_t);
             DECLARE_SM_STRUCTURED_TRACE(RecoverSP, Common::Guid, std::int64_t, std::int64_t);
             DECLARE_SM_STRUCTURED_TRACE(RemoveSP, Common::Guid, std::int64_t);
-            DECLARE_SM_STRUCTURED_TRACE(RecoverSMCheckpointEmpty, Common::Guid, std::int64_t, int64);
-            DECLARE_SM_STRUCTURED_TRACE(RecoverSMCheckpoint, Common::Guid, std::int64_t, int64, int64);
+            DECLARE_SM_STRUCTURED_TRACE(RecoverSMCheckpointEmpty, Common::Guid, std::int64_t, std::int64_t);
+            DECLARE_SM_STRUCTURED_TRACE(RecoverSMCheckpoint, Common::Guid, std::int64_t, std::int64_t, std::int64_t);
             DECLARE_SM_STRUCTURED_TRACE(BeginSetState, Common::Guid, std::int64_t);
             DECLARE_SM_STRUCTURED_TRACE(SetCurrentState, Common::Guid, std::int64_t, std::int64_t, std::int64_t);
             DECLARE_SM_STRUCTURED_TRACE(CopyState, Common::Guid, std::int64_t, std::int64_t);
@@ -155,8 +157,8 @@ namespace Data
             DECLARE_SM_STRUCTURED_TRACE(RemoveUnreferencedSPMark, Common::Guid, std::int64_t, Common::WStringLiteral);
             DECLARE_SM_STRUCTURED_TRACE(RemoveUnreferencedSPDelete, Common::Guid, std::int64_t, Common::WStringLiteral);
             DECLARE_SM_STRUCTURED_TRACE(RemoveUnreferencedSPDeleteErr, Common::Guid, std::int64_t, Common::WStringLiteral, std::int64_t);
-            DECLARE_SM_STRUCTURED_TRACE(RemoveUnreferencedSPTooLong, Common::Guid, std::int64_t, int64);
-            DECLARE_SM_STRUCTURED_TRACE(RemoveUnreferencedSPCompleted, Common::Guid, std::int64_t, Common::WStringLiteral, int64);
+            DECLARE_SM_STRUCTURED_TRACE(RemoveUnreferencedSPTooLong, Common::Guid, std::int64_t, std::int64_t);
+            DECLARE_SM_STRUCTURED_TRACE(RemoveUnreferencedSPCompleted, Common::Guid, std::int64_t, Common::WStringLiteral, std::int64_t);
             DECLARE_SM_STRUCTURED_TRACE(GetCurrentState, Common::Guid, FABRIC_REPLICA_ID, FABRIC_REPLICA_ID);
             DECLARE_SM_STRUCTURED_TRACE(EndSettingCurrentState, Common::Guid, std::int64_t);
             DECLARE_SM_STRUCTURED_TRACE(Ctor, Common::Guid, std::int64_t, Common::WStringLiteral, int);

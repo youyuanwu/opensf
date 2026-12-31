@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include <cstdint>
+
 namespace ServiceModel
 {
     class PackageSharingPolicyQueryObject
@@ -40,7 +42,7 @@ namespace ServiceModel
 
     private:
         std::wstring packageName_;
-        Common::Win32ULong sharingScope_;
+        std::uint32_t sharingScope_;
     };
  /*   DEFINE_USER_ARRAY_UTILITY(PackageSharingPolicyQueryObject);*/
 }

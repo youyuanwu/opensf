@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Federation/ComponentImports.h"
+#include <cstdint>
 import opensf.node.services;
 #include "Federation/ArbitrationType.h"
 #include "Federation/ArbitrationRequestBody.h"
@@ -28,9 +29,9 @@ ArbitrationRequestBody::ArbitrationRequestBody(
     LeaseAgentInstance const & subject,
     TimeSpan subjectTTL,
     TimeSpan historyNeeded,
-    int64 monitorLeaseInstance,
-    int64 subjectLeaseInstance,
-    int64 extraData,
+    std::int64_t monitorLeaseInstance,
+    std::int64_t subjectLeaseInstance,
+    std::int64_t extraData,
     ArbitrationType::Enum type)
     :   monitor_(monitor),
         subject_(subject),

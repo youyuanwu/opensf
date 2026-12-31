@@ -78,13 +78,13 @@ string DefragStatistics::AddField(Common::TraceEvent & traceEvent, string const 
     string format = "MetricPerStrategies={0}/{1}/{2}/{3}/{4}\r\nOtherMetrics={5}";
     size_t index = 0;
 
-    traceEvent.AddEventField<uint64_t>(format, name + ".balancingMetricsCount", index);
-    traceEvent.AddEventField<uint64_t>(format, name + ".balancingReservationMetricsCount", index);
-    traceEvent.AddEventField<uint64_t>(format, name + ".reservationMetricsCount", index);
-    traceEvent.AddEventField<uint64_t>(format, name + ".packReservationMetricsCount", index);
-    traceEvent.AddEventField<uint64_t>(format, name + ".defragMetricsCount", index);
+    traceEvent.AddEventField<std::uint64_t>(format, name + ".balancingMetricsCount", index);
+    traceEvent.AddEventField<std::uint64_t>(format, name + ".balancingReservationMetricsCount", index);
+    traceEvent.AddEventField<std::uint64_t>(format, name + ".reservationMetricsCount", index);
+    traceEvent.AddEventField<std::uint64_t>(format, name + ".packReservationMetricsCount", index);
+    traceEvent.AddEventField<std::uint64_t>(format, name + ".defragMetricsCount", index);
     
-    traceEvent.AddEventField<uint64_t>(format, name + ".otherMetricsCount", index);
+    traceEvent.AddEventField<std::uint64_t>(format, name + ".otherMetricsCount", index);
 
     return format;
 }

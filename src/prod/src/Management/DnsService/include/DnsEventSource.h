@@ -4,6 +4,8 @@
 // ------------------------------------------------------------
 
 #pragma once
+
+#include <cstdint>
 #include "Common/TraceEventWriter.h"
 
 namespace DNS
@@ -14,10 +16,10 @@ namespace DNS
     class DnsEventSource
     {
     public:
-        DECLARE_STRUCTURED_TRACE(DnsServiceStartingOpen, uint64);
-        DECLARE_STRUCTURED_TRACE(DnsExchangeOpRemoteResolve, uint64);
-        DECLARE_STRUCTURED_TRACE(DnsExchangeOpReadQuestion, uint64);
-        DECLARE_STRUCTURED_TRACE(DnsExchangeOpFabricResolve, uint64);
+        DECLARE_STRUCTURED_TRACE(DnsServiceStartingOpen, std::uint64_t);
+        DECLARE_STRUCTURED_TRACE(DnsExchangeOpRemoteResolve, std::uint64_t);
+        DECLARE_STRUCTURED_TRACE(DnsExchangeOpReadQuestion, std::uint64_t);
+        DECLARE_STRUCTURED_TRACE(DnsExchangeOpFabricResolve, std::uint64_t);
         DECLARE_STRUCTURED_TRACE(DnsServiceCreated, std::wstring);
         DECLARE_STRUCTURED_TRACE(DnsServiceDeleted, std::wstring);
 

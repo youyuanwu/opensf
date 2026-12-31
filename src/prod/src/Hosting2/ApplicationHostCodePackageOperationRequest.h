@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "Hosting2/ApplicationHostCodePackageOperationType.h"
 
 namespace Hosting2
@@ -25,7 +26,7 @@ namespace Hosting2
             CodePackageContext const & codePackageContext,
             std::vector<std::wstring> const & codePackageNames,
             Common::EnvironmentMap const & environment,
-            int64 timeoutTicks);
+            std::int64_t timeoutTicks);
 
         __declspec(property(get = get_OperationType)) ApplicationHostCodePackageOperationType::Enum OperationType;
         inline  ApplicationHostCodePackageOperationType::Enum get_OperationType() const { return operationType_; }
@@ -63,8 +64,8 @@ namespace Hosting2
                 operationType_ == ApplicationHostCodePackageOperationType::AbortAll);
         }
 
-        __declspec(property(get = get_TimeoutTicks)) int64 TimeoutInTicks;
-        int64 get_TimeoutTicks() const { return timeoutTicks_; }
+        __declspec(property(get = get_TimeoutTicks)) std::int64_t TimeoutInTicks;
+        std::int64_t get_TimeoutTicks() const { return timeoutTicks_; }
 
         __declspec(property(get = get_HostContext)) ApplicationHostContext const & HostContext;
         inline  ApplicationHostContext const & get_HostContext() const { return appHostContext_; }
@@ -88,6 +89,6 @@ namespace Hosting2
         CodePackageContext codePackageContext_;
         std::vector<std::wstring> codePackageNames_;
         std::vector<wchar_t> environmentBlock_;
-        int64 timeoutTicks_;
+        std::int64_t timeoutTicks_;
     };
 }

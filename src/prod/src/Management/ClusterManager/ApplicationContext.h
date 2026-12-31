@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Management
 {
     namespace ClusterManager
@@ -34,7 +36,7 @@ namespace Management
                 ClientRequestSPtr const &,
                 Common::NamingUri const &,
                 ServiceModelApplicationId const &,
-                uint64 globalInstanceCount,
+                std::uint64_t globalInstanceCount,
                 ServiceModelTypeName const &,
                 ServiceModelVersion const &,
                 std::wstring const &,
@@ -44,7 +46,7 @@ namespace Management
                 Store::ReplicaActivityId const &,
                 Common::NamingUri const &,
                 ServiceModelApplicationId const &,
-                uint64 globalInstanceCount,
+                std::uint64_t globalInstanceCount,
                 ServiceModelTypeName const &,
                 ServiceModelVersion const &,
                 std::wstring const &,
@@ -55,9 +57,9 @@ namespace Management
 
             __declspec(property(get=get_ApplicationName)) Common::NamingUri const & ApplicationName;
             __declspec(property(get=get_ApplicationId)) ServiceModelApplicationId const & ApplicationId;
-            __declspec(property(get=get_GlobalInstanceCount)) uint64 const & GlobalInstanceCount;
-            __declspec(property(get=get_ApplicationVersion)) uint64 const & ApplicationVersion;
-            __declspec(property(get=get_PackageInstance)) uint64 const & PackageInstance;
+            __declspec(property(get=get_GlobalInstanceCount)) std::uint64_t const & GlobalInstanceCount;
+            __declspec(property(get=get_ApplicationVersion)) std::uint64_t const & ApplicationVersion;
+            __declspec(property(get=get_PackageInstance)) std::uint64_t const & PackageInstance;
             __declspec(property(get=get_TypeName)) ServiceModelTypeName const & TypeName;
             __declspec(property(get=get_TypeVersion)) ServiceModelVersion const & TypeVersion;
             __declspec(property(get=get_ManifestId, put=put_ManifestId)) std::wstring const & ManifestId;
@@ -69,9 +71,9 @@ namespace Management
             
             Common::NamingUri const & get_ApplicationName() const { return applicationName_; }
             ServiceModelApplicationId const & get_ApplicationId() const { return applicationId_; }
-            uint64 const & get_GlobalInstanceCount() const { return globalInstanceCount_; }
-            uint64 const & get_ApplicationVersion() const { return applicationVersion_; }
-            uint64 const & get_PackageInstance() const { return packageInstance_; }
+            std::uint64_t const & get_GlobalInstanceCount() const { return globalInstanceCount_; }
+            std::uint64_t const & get_ApplicationVersion() const { return applicationVersion_; }
+            std::uint64_t const & get_PackageInstance() const { return packageInstance_; }
             ServiceModelTypeName const & get_TypeName() const { return appTypeName_; }
             ServiceModelVersion const & get_TypeVersion() const { return appTypeVersion_; }
             std::wstring const & get_ManifestId() const { return appManifestId_; }
@@ -85,16 +87,16 @@ namespace Management
 
             bool CanAcceptUpgrade(ApplicationUpgradeDescription const &, StoreDataApplicationManifest const &) const;
 
-            void SetApplicationVersion(uint64);
-            void SetApplicationAndTypeVersion(uint64 applicationVersion, ServiceModelVersion const & applicationTypeVersion);
+            void SetApplicationVersion(std::uint64_t);
+            void SetApplicationAndTypeVersion(std::uint64_t applicationVersion, ServiceModelVersion const & applicationTypeVersion);
             void SetApplicationParameters(std::map<std::wstring, std::wstring> const & applicationParameters);
             Common::ErrorCode SetApplicationCapacity(Reliability::ApplicationCapacityDescription const & applicationCapacity);
             void SetHasReportedHealthEntity();
 
             static std::wstring GetKeyPrefix(ServiceModelApplicationId const &);
 
-            Common::ErrorCode SetUpgradePending(Store::StoreTransaction const &, uint64 packageInstance = 0);
-            Common::ErrorCode SetUpgradeComplete(Store::StoreTransaction const &, uint64 packageInstance);
+            Common::ErrorCode SetUpgradePending(Store::StoreTransaction const &, std::uint64_t packageInstance = 0);
+            Common::ErrorCode SetUpgradeComplete(Store::StoreTransaction const &, std::uint64_t packageInstance);
  
             // Optimize communication to Naming Service on retries if all previous
             // CM->Naming communications succeeded already
@@ -112,9 +114,9 @@ namespace Management
             void AddPendingDefaultService(ServiceModelServiceNameEx &&);
             void ClearPendingDefaultServices();
 
-            __declspec(property(get = get_UpdateID, put = put_UpdateID)) uint64 UpdateID;
-            uint64 get_UpdateID() const { return updateID_; }
-            void put_UpdateID(uint64 id) { updateID_ = id; }
+            __declspec(property(get = get_UpdateID, put = put_UpdateID)) std::uint64_t UpdateID;
+            std::uint64_t get_UpdateID() const { return updateID_; }
+            void put_UpdateID(std::uint64_t id) { updateID_ = id; }
 
             ServiceModel::ApplicationQueryResult ToQueryResult(bool excludeApplicationParameters = false) const;
 
@@ -149,27 +151,27 @@ namespace Management
             // Increments globally for each application instance created of any application type.
             // Used to generate application Id.
             //
-            uint64 globalInstanceCount_;
+            std::uint64_t globalInstanceCount_;
 
             // Generated by ImageBuilder for each upgrade of an application.
             // Appears in the ApplicationInstance.<version>.xml filename, which points to the
             // relevant application/service packages.
             // Used to identify the current application version to the ImageBuilder UpgradeApplication() API.
             //
-            uint64 applicationVersion_;
+            std::uint64_t applicationVersion_;
 
             // Generated by CM for each upgrade of an application.
             // Used for stale placement request detection by the Reliability subsystem.
             // The RolloutVersion for a package that was not upgraded will not change, but 
             // the package instance will change.
             //
-            uint64 packageInstance_;
+            std::uint64_t packageInstance_;
 
             ServiceModelTypeName appTypeName_;
             ServiceModelVersion appTypeVersion_;
             std::wstring appManifestId_;
             std::map<std::wstring, std::wstring> appParameters_;
-            uint64 updateID_;
+            std::uint64_t updateID_;
             Reliability::ApplicationCapacityDescription capacityDescription_;
             bool isUpgrading_;
             bool isCommitPending_;

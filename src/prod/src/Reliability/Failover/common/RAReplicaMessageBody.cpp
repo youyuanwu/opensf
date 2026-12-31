@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.formatting;
@@ -21,7 +20,7 @@ void RAReplicaMessageBody::WriteTo(Common::TextWriter& writer, Common::FormatOpt
     writer << " " << deactivationInfo_;
 }
 
-void RAReplicaMessageBody::WriteToEtw(uint16 contextSequenceId) const
+void RAReplicaMessageBody::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     ReliabilityEventSource::Events->RAReplicaMessageBody(contextSequenceId, fudesc_, service_.UpdateVersion, replica_, service_, deactivationInfo_);
 }

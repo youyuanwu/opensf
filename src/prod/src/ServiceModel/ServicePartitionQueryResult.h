@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace ServiceModel
 {
     class ServicePartitionQueryResult
@@ -27,20 +29,20 @@ namespace ServiceModel
 
         static ServicePartitionQueryResult CreateStatefulServicePartitionQueryResult(
             ServicePartitionInformation const & partitionInformation,
-            uint targetReplicaSetSize,
-            uint minReplicaSetSize,
+            unsigned int targetReplicaSetSize,
+            unsigned int minReplicaSetSize,
             FABRIC_QUERY_SERVICE_PARTITION_STATUS partitionStatus,
-            int64 lastQuorumLossDurationInSeconds,
+            std::int64_t lastQuorumLossDurationInSeconds,
             const Reliability::Epoch & CurrentConfigurationEpoch);
 
         __declspec(property(get=get_PartitionId)) Common::Guid const & PartitionId;
         Common::Guid const & get_PartitionId() const { return partitionInformation_.PartitionId; }
 
-        __declspec(property(get=get_TargetReplicaSetSize)) uint TargetReplicaSetSize;
-        uint get_TargetReplicaSetSize() const { return targetReplicaSetSize_; }
+        __declspec(property(get=get_TargetReplicaSetSize)) unsigned int TargetReplicaSetSize;
+        unsigned int get_TargetReplicaSetSize() const { return targetReplicaSetSize_; }
 
-        __declspec(property(get=get_MinReplicaSetSize)) uint MinReplicaSetSize;
-        uint get_MinReplicaSetSize() const { return minReplicaSetSize_; }
+        __declspec(property(get=get_MinReplicaSetSize)) unsigned int MinReplicaSetSize;
+        unsigned int get_MinReplicaSetSize() const { return minReplicaSetSize_; }
 
         __declspec(property(get=get_InQuorumLoss)) bool InQuorumLoss;
         bool get_InQuorumLoss() const { return partitionStatus_ == FABRIC_QUERY_SERVICE_PARTITION_STATUS_IN_QUORUM_LOSS; }
@@ -95,10 +97,10 @@ namespace ServiceModel
     private:
         ServicePartitionQueryResult(
             ServicePartitionInformation const & partitionInformation,
-            uint targetReplicaSetSize,
-            uint minReplicaSetSize,
+            unsigned int targetReplicaSetSize,
+            unsigned int minReplicaSetSize,
             FABRIC_QUERY_SERVICE_PARTITION_STATUS partitionStatus,
-            int64 lastQuorumLossDurationInSeconds,
+            std::int64_t lastQuorumLossDurationInSeconds,
             const Reliability::Epoch & currentConfigurationEpoch);
 
         ServicePartitionQueryResult(
@@ -108,12 +110,12 @@ namespace ServiceModel
 
         FABRIC_SERVICE_KIND serviceResultKind_;
         ServicePartitionInformation partitionInformation_;
-        uint targetReplicaSetSize_;
-        uint minReplicaSetSize_;
+        unsigned int targetReplicaSetSize_;
+        unsigned int minReplicaSetSize_;
         int instanceCount_;
         FABRIC_HEALTH_STATE healthState_;
         FABRIC_QUERY_SERVICE_PARTITION_STATUS partitionStatus_;
-        int64 lastQuorumLossDurationInSeconds_;
+        std::int64_t lastQuorumLossDurationInSeconds_;
         Reliability::Epoch currentConfigurationEpoch_;
         bool renameAsPrimaryEpoch_;
     };

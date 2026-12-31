@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Client
 {
     class ClientServerTransport
@@ -26,7 +28,7 @@ namespace Client
         virtual Transport::ISendTarget::SPtr ResolveTarget(
             std::wstring const & address,
             std::wstring const & targetId = L"",
-            uint64 instance = 0) = 0;
+            std::uint64_t instance = 0) = 0;
 
         virtual Transport::ISendTarget::SPtr ResolveTarget(
             std::wstring const &address,

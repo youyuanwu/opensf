@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.formatting;
@@ -22,8 +21,8 @@ UploadChunkContentDescription::UploadChunkContentDescription()
 
 UploadChunkContentDescription::UploadChunkContentDescription(
     Common::Guid const & sessionId,
-    uint64 startPosition,
-    uint64 endPosition)
+    std::uint64_t startPosition,
+    std::uint64_t endPosition)
     : sessionId_(sessionId)
     , startPosition_(startPosition)
     , endPosition_(endPosition)
@@ -32,7 +31,7 @@ UploadChunkContentDescription::UploadChunkContentDescription(
 
 void UploadChunkContentDescription::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
 {
-    uint64 chunkSize = 0;
+    std::uint64_t chunkSize = 0;
     if (startPosition_ != endPosition_)
     {
         chunkSize = endPosition_ - startPosition_ + 1;

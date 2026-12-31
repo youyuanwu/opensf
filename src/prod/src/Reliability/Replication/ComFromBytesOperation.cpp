@@ -15,7 +15,7 @@ using namespace Common;
 
 ComFromBytesOperation::ComFromBytesOperation(
     std::vector<Common::const_buffer> const & buffers,
-    std::vector<ULONG> const & segmentSizes,
+    std::vector<std::uint32_t> const & segmentSizes,
     FABRIC_OPERATION_METADATA const & metadata,
     OperationAckCallback const & ackCallback,
     FABRIC_SEQUENCE_NUMBER lastOperationInBatch)
@@ -31,7 +31,7 @@ ComFromBytesOperation::ComFromBytesOperation(
 
 ComFromBytesOperation::ComFromBytesOperation(
     std::vector<Common::const_buffer> const & buffers,
-    std::vector<ULONG> const & segmentSizes,
+    std::vector<std::uint32_t> const & segmentSizes,
     FABRIC_OPERATION_METADATA const & metadata,
     FABRIC_EPOCH const & epoch,
     OperationAckCallback const & ackCallback,
@@ -48,7 +48,7 @@ ComFromBytesOperation::ComFromBytesOperation(
 
 ComFromBytesOperation::ComFromBytesOperation(
     std::vector<BYTE> && data,
-    std::vector<ULONG> const & segmentSizes,
+    std::vector<std::uint32_t> const & segmentSizes,
     FABRIC_OPERATION_METADATA const & metadata,
     FABRIC_EPOCH const & epoch,
     OperationAckCallback const & ackCallback,
@@ -80,20 +80,20 @@ ComFromBytesOperation::~ComFromBytesOperation()
 
 void ComFromBytesOperation::InitData()
 {
-    size_t size = data_.size();
+    auto const size = data_.size();
 
     if (this->segmentSizes_.size() != 0)
     {
-        size_t totalSegmentSize = 0;
-        for (ULONG segmentSize : this->segmentSizes_)
+        std::size_t totalSegmentSize = 0;
+        for (std::uint32_t segmentSize : this->segmentSizes_)
         {
             totalSegmentSize += segmentSize;
         }
 
         ASSERT_IF(totalSegmentSize != size, "{0} does not match {1}", totalSegmentSize, size);
 
-        ULONG segmentWalker = 0;
-        for (ULONG segmentSize : this->segmentSizes_)
+        std::size_t segmentWalker = 0;
+        for (std::uint32_t segmentSize : this->segmentSizes_)
         {
             FABRIC_OPERATION_DATA_BUFFER replicaBuffer;
             // for 0 size buffer, point the Buffer to any valid non-NULL address with BufferSize=0
@@ -110,7 +110,7 @@ void ComFromBytesOperation::InitData()
 void ComFromBytesOperation::InitBuffer(
     std::vector<Common::const_buffer> const & buffers)
 {
-    size_t size = 0;
+    std::size_t size = 0;
     for (auto buffer : buffers)
     {
         size += buffer.size();
@@ -270,7 +270,12 @@ HRESULT ComFromBytesOperation::GetData(
         return ComUtility::OnPublicApiReturn(E_POINTER);
     }
 
-    *count = static_cast<ULONG>(this->segments_.size());
+    if (!std::in_range<ULONG>(segments_.size()))
+    {
+        return ComUtility::OnPublicApiReturn(opensf::win32::FromWin32(opensf::win32::ArithmeticOverflow));
+    }
+
+    *count = static_cast<ULONG>(segments_.size());
     *buffers = this->segments_.data();
 
     return ComUtility::OnPublicApiReturn(S_OK);

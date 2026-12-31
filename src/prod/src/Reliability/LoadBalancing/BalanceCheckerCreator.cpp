@@ -101,9 +101,9 @@ void BalanceCheckerCreator::CreateNodes()
     {
         NodeDescription const& nd = node.NodeDescriptionObj;
 
-        capacityRatios_.push_back(map<wstring, uint>(nd.CapacityRatios));
-        totalCapacities_.push_back(map<wstring, uint>(nd.Capacities));
-        bufferedCapacities_.push_back(map<wstring, uint>(nd.Capacities));
+        capacityRatios_.push_back(map<wstring, unsigned int>(nd.CapacityRatios));
+        totalCapacities_.push_back(map<wstring, unsigned int>(nd.Capacities));
+        bufferedCapacities_.push_back(map<wstring, unsigned int>(nd.Capacities));
 
         for (auto it = bufferedCapacities_.back().begin(); it != bufferedCapacities_.back().end(); ++it)
         {
@@ -116,7 +116,7 @@ void BalanceCheckerCreator::CreateNodes()
             double nodeBufferPercentage = itNodeBufferPercentage != settings_.NodeBufferPercentage.end() ?
                 itNodeBufferPercentage->second : 0;
 
-            it->second = (uint)(it->second * (1 - nodeBufferPercentage));
+            it->second = (unsigned int)(it->second * (1 - nodeBufferPercentage));
         }
 
         if (!faultDomainStructure_.IsEmpty)
@@ -216,12 +216,12 @@ void BalanceCheckerCreator::CreateLoadBalancingDomainEntries()
     vector<Service const*> const& services = partitionClosure_.Services;
 
     // Maps aren't initialised, but first access to field will set it to 0
-    std::map<std::wstring, uint> metricsBufferedCapacities;
-    std::map<std::wstring, uint> metricsTotalCapacities;
-    std::map<std::wstring, uint> metricsMaxNodeCapacities;
-    std::map<std::wstring, uint> metricsNumberOfNodesWithCapacity;
+    std::map<std::wstring, unsigned int> metricsBufferedCapacities;
+    std::map<std::wstring, unsigned int> metricsTotalCapacities;
+    std::map<std::wstring, unsigned int> metricsMaxNodeCapacities;
+    std::map<std::wstring, unsigned int> metricsNumberOfNodesWithCapacity;
 
-    uint numberOfNodesWithAvailableCapacity = 0;
+    unsigned int numberOfNodesWithAvailableCapacity = 0;
 
     TESTASSERT_IFNOT(nodes_.size() == bufferedCapacities_.size() && nodes_.size() == totalCapacities_.size(),
         "Nodes vector size doesn't match capacity vectors");
@@ -270,7 +270,7 @@ void BalanceCheckerCreator::CreateLoadBalancingDomainEntries()
 
             // activity threshold is read from config
             auto itActivityThreshold = settings_.MetricActivityThresholds.find(itServiceMetric->Name);
-            uint activityThreshold = 0;
+            unsigned int activityThreshold = 0;
             if(itActivityThreshold != settings_.MetricActivityThresholds.end())
             {
                 // If metric is CpuCores RG metric for which we allow double value and we always multiply its load with CpuCorrectionFactor
@@ -283,10 +283,10 @@ void BalanceCheckerCreator::CreateLoadBalancingDomainEntries()
             bool isMetricDefrag = IsDefragmentationMetric(itServiceMetric->Name);
             bool defragmentationScopedAlgorithmEnabled = GetDefragmentationScopedAlgorithmEnabled(itServiceMetric->Name);
 
-            int32 numberOfEmptyNodes = -1;
+            std::int32_t numberOfEmptyNodes = -1;
             Metric::DefragDistributionType emptyNodeDistribution = Metric::DefragDistributionType::SpreadAcrossFDs_UDs;
             size_t defragEmptyNodeLoadThreshold = 0;
-            int64 reservationLoad = 0;
+            std::int64_t reservationLoad = 0;
             if (isMetricDefrag)
             {
                 numberOfEmptyNodes = GetDefragEmptyNodesCount(itServiceMetric->Name, defragmentationScopedAlgorithmEnabled);
@@ -307,11 +307,11 @@ void BalanceCheckerCreator::CreateLoadBalancingDomainEntries()
             }
 
             // cluster buffered capacity
-            int64 clusterBufferedCapacity;
+            std::int64_t clusterBufferedCapacity;
             auto itBufferedCapacity = metricsBufferedCapacities.find(itServiceMetric->Name);
             if (itBufferedCapacity != metricsBufferedCapacities.end())
             {
-                clusterBufferedCapacity = static_cast<int64>(itBufferedCapacity->second);
+                clusterBufferedCapacity = static_cast<std::int64_t>(itBufferedCapacity->second);
             }
             else
             {
@@ -319,11 +319,11 @@ void BalanceCheckerCreator::CreateLoadBalancingDomainEntries()
             }
 
             // cluster total capacity
-            int64 clusterTotalCapacity;
+            std::int64_t clusterTotalCapacity;
             auto itTotalCapacity = metricsTotalCapacities.find(itServiceMetric->Name);
             if (itTotalCapacity != metricsTotalCapacities.end())
             {
-                clusterTotalCapacity = static_cast<int64>(itTotalCapacity->second);
+                clusterTotalCapacity = static_cast<std::int64_t>(itTotalCapacity->second);
             }
             else
             {
@@ -331,7 +331,7 @@ void BalanceCheckerCreator::CreateLoadBalancingDomainEntries()
             }
 
             // calculate the cluster load and should PLB do defragmentation or balancing for this metric
-            int64 clusterLoad(0);
+            std::int64_t clusterLoad(0);
             auto serviceDomainMetric = serviceDomainMetrics_.find(itServiceMetric->Name);
             if (serviceDomainMetric != serviceDomainMetrics_.end())
             {
@@ -399,7 +399,7 @@ void BalanceCheckerCreator::CreateLoadBalancingDomainEntries()
         globalMetricWeightSum += weight;
 
         auto itActivityThreshold = settings_.MetricActivityThresholds.find(metricName);
-        uint activityThreshold = 0;
+        unsigned int activityThreshold = 0;
         if (itActivityThreshold != settings_.MetricActivityThresholds.end())
         {
             // If metric is CpuCores RG metric for which we allow double value and we always multiply its load with CpuCorrectionFactor
@@ -418,10 +418,10 @@ void BalanceCheckerCreator::CreateLoadBalancingDomainEntries()
         }
         bool defragmentationScopedAlgorithmEnabled = GetDefragmentationScopedAlgorithmEnabled(metricName);
         
-        int32 numberOfEmptyNodes = -1;
+        std::int32_t numberOfEmptyNodes = -1;
         Metric::DefragDistributionType emptyNodeDistribution = Metric::DefragDistributionType::SpreadAcrossFDs_UDs;
         size_t defragEmptyNodeLoadThreshold = 0;
-        int64 reservationLoad = 0;
+        std::int64_t reservationLoad = 0;
         if (isMetricDefrag)
         {
             numberOfEmptyNodes = GetDefragEmptyNodesCount(metricName, defragmentationScopedAlgorithmEnabled);
@@ -443,8 +443,8 @@ void BalanceCheckerCreator::CreateLoadBalancingDomainEntries()
             balancingByPercentage = IsBalancingByPercentageEnabled(metricName);
         }
 
-        int64 clusterBufferedCapacity = metricsBufferedCapacities[metricName];
-        int64 clusterTotalCapacity = metricsTotalCapacities[metricName];
+        std::int64_t clusterBufferedCapacity = metricsBufferedCapacities[metricName];
+        std::int64_t clusterTotalCapacity = metricsTotalCapacities[metricName];
 
         globalMetrics.push_back(Metric(
             move(metricName),
@@ -778,9 +778,9 @@ bool BalanceCheckerCreator::IsDefragmentationMetric(std::wstring const& metricNa
     return isMetricDefrag;
 }
 
-int32 BalanceCheckerCreator::GetDefragEmptyNodesCount(std::wstring const& metricName, bool scopedDefragEnabled)
+std::int32_t BalanceCheckerCreator::GetDefragEmptyNodesCount(std::wstring const& metricName, bool scopedDefragEnabled)
 {
-    int32 targetNumberOfEmptyNodes = -1;
+    std::int32_t targetNumberOfEmptyNodes = -1;
     auto percentOrNumberOfFreeNodesIt = settings_.DefragmentationMetricsPercentOrNumberOfEmptyNodesTriggeringThreshold.find(metricName);
     if (percentOrNumberOfFreeNodesIt != settings_.DefragmentationMetricsPercentOrNumberOfEmptyNodesTriggeringThreshold.end())
     {
@@ -797,15 +797,15 @@ int32 BalanceCheckerCreator::GetDefragEmptyNodesCount(std::wstring const& metric
         if (percentOrNumberOfFreeNodesIt->second >= 0 && percentOrNumberOfFreeNodesIt->second < 1)
         {
             // get the percent of empty nodes with defrag metric in cluster
-            targetNumberOfEmptyNodes = static_cast<int32>(percentOrNumberOfFreeNodesIt->second * numberOfNodesWithDefragMetric);
+            targetNumberOfEmptyNodes = static_cast<std::int32_t>(percentOrNumberOfFreeNodesIt->second * numberOfNodesWithDefragMetric);
         }
         else if (percentOrNumberOfFreeNodesIt->second >= 1.0)
         {
             // get the number of empty nodes with defrag metric in cluster
-            targetNumberOfEmptyNodes = static_cast<int32>(percentOrNumberOfFreeNodesIt->second);
+            targetNumberOfEmptyNodes = static_cast<std::int32_t>(percentOrNumberOfFreeNodesIt->second);
             if (targetNumberOfEmptyNodes > numberOfNodesWithDefragMetric)
             {
-                targetNumberOfEmptyNodes = static_cast<int32>(numberOfNodesWithDefragMetric);
+                targetNumberOfEmptyNodes = static_cast<std::int32_t>(numberOfNodesWithDefragMetric);
             }
         }
     }
@@ -820,9 +820,9 @@ int32 BalanceCheckerCreator::GetDefragEmptyNodesCount(std::wstring const& metric
     return targetNumberOfEmptyNodes;
 }
 
-int64 BalanceCheckerCreator::GetDefragEmptyNodeLoadTreshold(std::wstring const& metricName)
+std::int64_t BalanceCheckerCreator::GetDefragEmptyNodeLoadTreshold(std::wstring const& metricName)
 {
-    int64 emptyNodeThreshold = 0;
+    std::int64_t emptyNodeThreshold = 0;
 
     if (!GetDefragmentationScopedAlgorithmEnabled(metricName))
     {
@@ -838,9 +838,9 @@ int64 BalanceCheckerCreator::GetDefragEmptyNodeLoadTreshold(std::wstring const& 
     return emptyNodeThreshold;
 }
 
-int64 BalanceCheckerCreator::GetReservationLoadAmount(std::wstring const& metricName, int64 nodeCapacity)
+std::int64_t BalanceCheckerCreator::GetReservationLoadAmount(std::wstring const& metricName, std::int64_t nodeCapacity)
 {
-    int64 reservedLoad = 0;
+    std::int64_t reservedLoad = 0;
 
     if (GetDefragmentationScopedAlgorithmEnabled(metricName))
     {

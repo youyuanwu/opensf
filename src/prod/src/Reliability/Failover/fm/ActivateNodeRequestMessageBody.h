@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     class ActivateNodeRequestMessageBody : public Serialization::FabricSerializable
@@ -15,7 +17,7 @@ namespace Reliability
         {
         }
 
-        ActivateNodeRequestMessageBody(Federation::NodeId nodeId, int64 sequenceNumber)
+        ActivateNodeRequestMessageBody(Federation::NodeId nodeId, std::int64_t sequenceNumber)
             : nodeId_(nodeId), sequenceNumber_(sequenceNumber)
         {
         }
@@ -23,14 +25,14 @@ namespace Reliability
         __declspec (property(get=get_NodeId)) Federation::NodeId NodeId;
         Federation::NodeId get_NodeId() const { return nodeId_; }
 
-        __declspec (property(get=get_SequenceNumber)) int64 SequenceNumber;
-        int64 get_SequenceNumber() const { return sequenceNumber_; }
+        __declspec (property(get=get_SequenceNumber)) std::int64_t SequenceNumber;
+        std::int64_t get_SequenceNumber() const { return sequenceNumber_; }
 
         FABRIC_FIELDS_02(nodeId_, sequenceNumber_);
 
     private:
 
         Federation::NodeId nodeId_;
-        int64 sequenceNumber_;
+        std::int64_t sequenceNumber_;
     };
 }

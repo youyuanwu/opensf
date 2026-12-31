@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Naming
 {
     //
@@ -112,7 +114,7 @@ namespace Naming
 
         Transport::ISendTarget::SPtr entreeServiceProxySendTarget_;
         std::wstring entreeServiceProxyClientId_;
-        uint32 entreeServiceProxyProcessId_;
+        std::uint32_t entreeServiceProxyProcessId_;
         std::unique_ptr<Common::CommonTimedJobQueue<EntreeServiceToProxyIpcChannel>> requestJobQueue_;
     };
 }

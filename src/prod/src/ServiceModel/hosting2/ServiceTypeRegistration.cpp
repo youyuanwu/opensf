@@ -3,8 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
-#include "Common/Win32Types.h"
 
 import std;
 import opensf.common.formatting;
@@ -23,8 +21,8 @@ ServiceTypeRegistrationSPtr ServiceTypeRegistration::Test_Create(
     std::wstring const & hostId,
     std::wstring const & runtimeId,
     std::wstring const & codePackageName,
-    int64 servicePackageInstanceId,
-    Common::Win32ULong pid)
+    std::int64_t servicePackageInstanceId,
+    std::uint32_t pid)
 {
     return make_shared<ServiceTypeRegistration>(
         serviceTypeId,
@@ -44,10 +42,10 @@ ServiceTypeRegistration::ServiceTypeRegistration(
     ServiceModel::ServicePackageActivationContext const & activationContext,
 	wstring const & servicePackagePublicActivationId,
     std::wstring const & hostId,
-    Common::Win32ULong hostProcessId,
+    std::uint32_t hostProcessId,
     std::wstring const & runtimeId,
     std::wstring const & codePackageName,
-    int64 servicePackageInstanceId)
+    std::int64_t servicePackageInstanceId)
     : versionedServiceTypeId_(VersionedServiceTypeIdentifier(serviceTypeId, packageVersionInstance)),
     hostId_(hostId),
     hostProcessId_(hostProcessId),
@@ -88,12 +86,12 @@ wstring const & ServiceTypeRegistration::get_HostId() const
     return hostId_;
 }
 
-Common::Win32ULong ServiceTypeRegistration::get_HostProcessId() const
+std::uint32_t ServiceTypeRegistration::get_HostProcessId() const
 { 
     return hostProcessId_;
 }
 
-int64 const & ServiceTypeRegistration::get_ServicePackageInstanceId() const
+std::int64_t const & ServiceTypeRegistration::get_ServicePackageInstanceId() const
 {
     return servicePackageInstanceId_;
 }

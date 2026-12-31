@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace LoadBalancingComponent
@@ -44,18 +46,18 @@ namespace Reliability
             __declspec(property(get = get_IsGoverned)) bool IsGoverned;
             bool get_IsGoverned() const { return !requiredResources_.empty(); }
 
-            __declspec(property(get = get_CorrectedRequiredResources)) std::map<std::wstring, uint> const& CorrectedRequiredResources;
-            std::map<std::wstring, uint> const& get_CorrectedRequiredResources() const { return correctedRequiredResources_; }
+            __declspec(property(get = get_CorrectedRequiredResources)) std::map<std::wstring, unsigned int> const& CorrectedRequiredResources;
+            std::map<std::wstring, unsigned int> const& get_CorrectedRequiredResources() const { return correctedRequiredResources_; }
 
             __declspec(property(get = get_ContainersImages)) std::vector<std::wstring> const& ContainersImages;
             std::vector<std::wstring> const& get_ContainersImages() const { return containersImages_; }
 
-            uint GetMetricRgReservation(std::wstring const & metricName) const;
+            unsigned int GetMetricRgReservation(std::wstring const & metricName) const;
 
             bool IsAnyResourceReservationIncreased(ServicePackageDescription const& other);
 
             void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
-            void WriteToEtw(uint16 contextSequenceId) const;
+            void WriteToEtw(std::uint16_t contextSequenceId) const;
         private:
             void CorrectCpuMetric();
 
@@ -65,7 +67,7 @@ namespace Reliability
             std::map<std::wstring, double> requiredResources_;
 
             // This map represents each metric in the way in which PLB sees it.
-            std::map<std::wstring, uint> correctedRequiredResources_;
+            std::map<std::wstring, unsigned int> correctedRequiredResources_;
 
             // list of container images for the code packages of this service package
             std::vector<std::wstring> containersImages_;

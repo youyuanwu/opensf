@@ -37,7 +37,7 @@ DnsAnswerRecordTxt::~DnsAnswerRecordTxt()
 
 bool DnsAnswerRecordTxt::Serialize(
     /* [in] */ BinaryWriter& writer,
-    /* [in] */ ULONG ttl
+    /* [in] */ std::uint32_t ttl
 ) const
 {
     if (!__super::Serialize(writer, ttl))
@@ -45,7 +45,7 @@ bool DnsAnswerRecordTxt::Serialize(
         return false;
     }
 
-    constexpr auto maxLength = (std::numeric_limits<USHORT>::max)();
+    constexpr auto maxLength = (std::numeric_limits<std::uint16_t>::max)();
     auto bytes = opensf::dns::to_utf8({static_cast<LPCWSTR>(Text()), Text().Length()}, maxLength);
     if (!bytes || bytes->empty()) return false;
 
@@ -53,10 +53,10 @@ bool DnsAnswerRecordTxt::Serialize(
     constexpr std::size_t chunkSize = 255;
     auto chunks = (bytes->size() + chunkSize - 1) / chunkSize;
     auto rdLength = bytes->size() + chunks;
-    if (rdLength > maxLength || !writer.WriteUInt16(static_cast<USHORT>(rdLength))) return false;
+    if (rdLength > maxLength || !writer.WriteUInt16(static_cast<std::uint16_t>(rdLength))) return false;
     for (std::size_t offset = 0; offset < bytes->size(); offset += chunkSize)
     {
-        auto count = static_cast<ULONG>((std::min)(chunkSize, bytes->size() - offset));
+        auto count = static_cast<std::uint32_t>((std::min)(chunkSize, bytes->size() - offset));
         if (!writer.WriteByte(static_cast<char>(count)) ||
             !writer.WriteBytes(bytes->data() + offset, count, count)) return false;
     }

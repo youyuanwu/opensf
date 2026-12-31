@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "Common/IntegerTypes.h"
+#include <cstdint>
 
 namespace Naming
 {
@@ -16,16 +16,16 @@ namespace Naming
 
         EnumerateSubNamesToken(
            Common::NamingUri const & lastEnumeratedName,
-            int64 subnamesVersion);
+            std::int64_t subnamesVersion);
 
         static Common::ErrorCode Create(std::wstring const & escapedToken, /* [out] */ EnumerateSubNamesToken & token);
 
         __declspec(property(get=get_NamingUri)) Common::NamingUri const & LastEnumeratedName;
-        __declspec(property(get=get_SubnamesVersion)) int64 SubnamesVersion;
+        __declspec(property(get=get_SubnamesVersion)) std::int64_t SubnamesVersion;
         __declspec(property(get=get_IsValid)) bool IsValid;
 
         Common::NamingUri const & get_NamingUri() const { return lastEnumeratedName_; }
-        int64 get_SubnamesVersion() const { return subnamesVersion_; }
+        std::int64_t get_SubnamesVersion() const { return subnamesVersion_; }
         bool get_IsValid() const { return isValid_; }
 
         Common::ErrorCode ToEscapedString(/* [out] */ std::wstring & escapedToken) const;
@@ -38,7 +38,7 @@ namespace Naming
         static std::wstring const Delimiter;
 
         Common::NamingUri lastEnumeratedName_;
-        int64 subnamesVersion_;
+        std::int64_t subnamesVersion_;
         bool isValid_;
     };
 }

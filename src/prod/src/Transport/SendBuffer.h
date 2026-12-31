@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include <unordered_set>
 
 namespace Transport
@@ -33,12 +34,12 @@ namespace Transport
         void SetSecurityProviderMask(SecurityProvider::Enum securityProvider);
 
 #ifdef PLATFORM_UNIX
-        uint TotalPreparedBytes() const;
-        uint FirstBufferToSend() const; //only need for Linux
+        unsigned int TotalPreparedBytes() const;
+        unsigned int FirstBufferToSend() const; //only need for Linux
         bool ConsumePreparedBuffers(ssize_t sent);
 #endif
-        void SetLimit(uint32 limitInBytes);
-        uint32 BytesPendingForSend() const;
+        void SetLimit(std::uint32_t limitInBytes);
+        std::uint32_t BytesPendingForSend() const;
         
         virtual bool PurgeExpiredMessages(Common::StopwatchTime now) = 0;
 
@@ -71,9 +72,9 @@ namespace Transport
         size_t sendingLength_ = 0;
         Buffers preparedBuffers_;
 #ifdef PLATFORM_UNIX
-        uint firstBufferToSend_ = 0; // index of first buffer to send
+        unsigned int firstBufferToSend_ = 0; // index of first buffer to send
 #endif
-        uint64 limitInBytes_ = 0;
+        std::uint64_t limitInBytes_ = 0;
         byte securityProviderMask_ = SecurityProvider::None;
         bool shouldAddSecNegoHeader_ = false;
         // security headers need to be added again for verification after session is secured, as they are unprotected during negotiation
@@ -83,14 +84,14 @@ namespace Transport
         bool firstEnqueueCall_ = false;
         bool frameHeaderErrorCheckingEnabled_ = false;
         bool messageErrorCheckingEnabled_ = false;
-        const uint sendBatchLimitInBytes_;
-        int64 totalBufferedBytes_ = 0;
-        uint64 messageSentCount_ = 0;
-        uint64 sentByteTotal_ = 0;
-        uint64 queuedBytesMax_ = 0;
+        const unsigned int sendBatchLimitInBytes_;
+        std::int64_t totalBufferedBytes_ = 0;
+        std::uint64_t messageSentCount_ = 0;
+        std::uint64_t sentByteTotal_ = 0;
+        std::uint64_t queuedBytesMax_ = 0;
         std::vector<MessageUPtr> messagesDelayedBySecurityNegotiation_;
         std::vector<Common::TimeSpan> expirationOfDelayedMessages_;
-        uint64 totalDelayedBytes_ = 0;
+        std::uint64_t totalDelayedBytes_ = 0;
         TcpDatagramTransport* transportPtr_ = nullptr;
         std::wstring transportId_;
         std::wstring transportOwner_;

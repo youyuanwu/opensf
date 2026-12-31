@@ -20,7 +20,7 @@ namespace Transport
                 case Normal: w << "Normal"; return;
                 case High: w << "High"; return;
             }
-            w << "TransportPriority(" << static_cast<uint>(e) << ')';
+            w << "TransportPriority(" << static_cast<unsigned int>(e) << ')';
         }
 
         ENUM_STRUCTURED_TRACE( TransportPriority, Normal, High )

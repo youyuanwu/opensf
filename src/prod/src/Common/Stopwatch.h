@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "Common/IntegerTypes.h"
+#include <cstdint>
 #include "Common/StopwatchTime.h"
 #include "Common/TimeSpan.h"
 
@@ -21,9 +21,9 @@ namespace Common
 
         __declspec (property(get=get_IsRunning))            bool IsRunning;
         __declspec (property(get=get_Elapsed))              TimeSpan Elapsed;
-        __declspec (property(get=get_ElapsedMilliseconds))  int64 ElapsedMilliseconds;
-        __declspec (property(get=get_ElapsedMicroseconds))  int64 ElapsedMicroseconds;
-        __declspec (property(get=get_ElapsedTicks))         int64 ElapsedTicks;
+        __declspec (property(get=get_ElapsedMilliseconds))  std::int64_t ElapsedMilliseconds;
+        __declspec (property(get=get_ElapsedMicroseconds))  std::int64_t ElapsedMicroseconds;
+        __declspec (property(get=get_ElapsedTicks))         std::int64_t ElapsedTicks;
 
         void Start();
         void Stop();
@@ -31,36 +31,36 @@ namespace Common
         void Restart();
         bool get_IsRunning() const;
         TimeSpan get_Elapsed() const;
-        int64 get_ElapsedMilliseconds() const;
-        int64 get_ElapsedMicroseconds() const;
-        int64 get_ElapsedTicks() const;
+        std::int64_t get_ElapsedMilliseconds() const;
+        std::int64_t get_ElapsedMicroseconds() const;
+        std::int64_t get_ElapsedTicks() const;
 
         static StopwatchTime Now();
-        static int64 GetTimestamp();
+        static std::int64_t GetTimestamp();
 
-        static int64 const Frequency;
+        static std::int64_t const Frequency;
         static double const TickFrequency;
-        static int64 const Offset;
+        static std::int64_t const Offset;
 
-        static int64 ConvertTicksToMicroseconds(int64 ticks);
+        static std::int64_t ConvertTicksToMicroseconds(std::int64_t ticks);
 
-        static int64 ConvertTicksToMilliseconds(int64 ticks);
+        static std::int64_t ConvertTicksToMilliseconds(std::int64_t ticks);
 
         static double ConvertTicksToMilliseconds(double ticks);
 
         // Convert value returned by QueryPerformanceCounter into ticks
-        static double ConvertTimestampToTicks(int64 timeStamp);
+        static double ConvertTimestampToTicks(std::int64_t timeStamp);
 
     private:
         static double InitializeTickFrequency();
-        static int64 InitializeOffset();
+        static std::int64_t InitializeOffset();
 
-        static int64 const TicksPerMicrosecond = 10;
-        static int64 const TicksPerMillisecond = 10000;
-        static int64 const TicksPerSecond = TicksPerMillisecond * 1000;
+        static std::int64_t const TicksPerMicrosecond = 10;
+        static std::int64_t const TicksPerMillisecond = 10000;
+        static std::int64_t const TicksPerSecond = TicksPerMillisecond * 1000;
 
-        int64 timeElapsed_;
-        int64 startTimestamp_;
+        std::int64_t timeElapsed_;
+        std::int64_t startTimestamp_;
         bool isRunning_;
     };
 };

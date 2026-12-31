@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "Common/IntegerTypes.h"
+#include <cstdint>
 
 namespace Hosting2
 {
@@ -74,14 +74,14 @@ namespace Hosting2
             ServiceModel::UpgradeType::Enum const upgradeType,
             /* [out] */ CaseInsensitiveStringSet & affectedRuntimeIds);
 
-        uint32 GetFailureCount() const;
+        std::uint32_t GetFailureCount() const;
 
         Common::ErrorCode GetSharedPackageFolders(
             std::wstring const & applicationTypeName,
             std::vector<std::wstring> & sharedPackages);
 
         void OnServiceTypeRegistrationNotFound(
-            uint64 const registrationTableVersion,
+            std::uint64_t const registrationTableVersion,
             ServiceModel::VersionedServiceTypeIdentifier const & versionedServiceTypeId,
             ServicePackageInstanceIdentifier const & servicePackageInstanceId);
 
@@ -101,8 +101,8 @@ namespace Hosting2
         __declspec(property(get = get_Id)) ServicePackageInstanceIdentifier const & Id;
         ServicePackageInstanceIdentifier const & get_Id() const;
 
-        __declspec(property(get=get_InstanceId)) int64 const InstanceId;
-        int64 const get_InstanceId() const;
+        __declspec(property(get=get_InstanceId)) std::int64_t const InstanceId;
+        std::int64_t const get_InstanceId() const;
 
         __declspec(property(get=get_CurrentVersionInstance)) ServiceModel::ServicePackageVersionInstance const & CurrentVersionInstance;
         ServiceModel::ServicePackageVersionInstance const & get_CurrentVersionInstance() const;
@@ -141,7 +141,7 @@ namespace Hosting2
     private:
         HostingSubsystemHolder const hostingHolder_;
         ServicePackageInstanceContext const context_;
-        int64 const instanceId_;
+        std::int64_t const instanceId_;
 
         VersionedServicePackageSPtr versionedServicePackage__;
         ServiceModel::ServicePackageVersionInstance currentVersionInstance__;

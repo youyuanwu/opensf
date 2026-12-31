@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/ScopedHeap.h"
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.error;
@@ -114,12 +113,12 @@ void ResourceGovernancePolicyDescription::ReadFromXml(
     xmlReader->ReadElement();
 }
 
-void ResourceGovernancePolicyDescription::ReadFromXmlHelper(XmlReaderUPtr const & xmlReader, wstring const & readAttrib, uint & valToUpdate)
+void ResourceGovernancePolicyDescription::ReadFromXmlHelper(XmlReaderUPtr const & xmlReader, wstring const & readAttrib, unsigned int & valToUpdate)
 {
     if (xmlReader->HasAttribute(readAttrib))
     {
         auto attrib = xmlReader->ReadAttributeValue(readAttrib);
-        if (!StringUtility::TryFromWString<uint>(attrib, valToUpdate))
+        if (!StringUtility::TryFromWString<unsigned int>(attrib, valToUpdate))
         {
             Parser::ThrowInvalidContent(xmlReader, L"positive integer", attrib);
         }

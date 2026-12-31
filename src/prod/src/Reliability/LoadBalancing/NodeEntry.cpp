@@ -15,7 +15,7 @@ using namespace Reliability::LoadBalancingComponent;
 
 LoadEntry NodeEntry::ConvertToFlatEntries(vector<LoadEntry> const& entries)
 {
-    vector<int64> newEntries;
+    vector<std::int64_t> newEntries;
 
     for (size_t i = 0; i < entries.size(); ++i)
     {
@@ -70,7 +70,7 @@ NodeEntry::NodeEntry(
         "Total load metric count {0} and total shouldDisappear metric count should be equal",
         loads_.Values.size(), shouldDisappearLoads_.Values.size());
 
-    auto it = find_if(bufferedCapacities_.Values.begin(), bufferedCapacities_.Values.end(), [](int64 value) { return value >= 0; });
+    auto it = find_if(bufferedCapacities_.Values.begin(), bufferedCapacities_.Values.end(), [](std::int64_t value) { return value >= 0; });
     if (it != bufferedCapacities_.Values.end())
     {
         hasCapacity_ = true;
@@ -122,29 +122,29 @@ NodeEntry & NodeEntry::operator = (NodeEntry && other)
     return *this;
 }
 
-int64 NodeEntry::GetLoadLevel(size_t metricIndex) const
+std::int64_t NodeEntry::GetLoadLevel(size_t metricIndex) const
 {
     ASSERT_IFNOT(metricIndex < loads_.Values.size(), "Metric index {0} out of bound {1}", metricIndex, loads_.Values.size());
 
-    int64 load = loads_.Values[metricIndex];
+    std::int64_t load = loads_.Values[metricIndex];
 
     // note: we don't incorporate capacity ratios any more
     return load;
 }
 
-int64 NodeEntry::GetLoadLevel(size_t metricIndex, int64 diff) const
+std::int64_t NodeEntry::GetLoadLevel(size_t metricIndex, std::int64_t diff) const
 {
-    int64 load = loads_.TryAddLoad(metricIndex, diff);
+    std::int64_t load = loads_.TryAddLoad(metricIndex, diff);
 
     // note: we don't incorporate capacity ratios any more
     return load;
 }
 
-int64 NodeEntry::GetNodeCapacity(size_t metricIndex) const
+std::int64_t NodeEntry::GetNodeCapacity(size_t metricIndex) const
 {
     TESTASSERT_IFNOT(metricIndex < totalCapacities_.Values.size(), "Metric index {0} out of bound {1}", metricIndex, totalCapacities_.Values.size());
 
-    int64 capacity = totalCapacities_.Values[metricIndex];
+    std::int64_t capacity = totalCapacities_.Values[metricIndex];
 
     return capacity;
 }
@@ -170,7 +170,7 @@ void NodeEntry::WriteTo(TextWriter& writer, FormatOptions const&) const
         maxConcurrentBuilds_);
 }
 
-void NodeEntry::WriteToEtw(uint16 contextSequenceId) const
+void NodeEntry::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     WritePLBDump(contextSequenceId, wformatString(*this));
 }

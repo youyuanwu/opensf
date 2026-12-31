@@ -182,7 +182,7 @@ public:
     ComFinishInfrastructureTaskAsyncOperation(
         /* [in] */ IInfrastructureServiceAgent & impl,
         wstring const & taskId,
-        uint64 instanceId)
+        std::uint64_t instanceId)
         : ComAsyncOperationContext()
         , impl_(impl)
         , taskId_(taskId)
@@ -239,7 +239,7 @@ private:
 
     IInfrastructureServiceAgent & impl_;
     wstring taskId_;
-    uint64 instanceId_;
+    std::uint64_t instanceId_;
     TimeSpan timeout_;
 };
 

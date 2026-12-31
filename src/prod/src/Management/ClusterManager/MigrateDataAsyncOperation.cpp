@@ -5,7 +5,6 @@
 
 #include "Common/AssertWF.h"
 #include "Common/ErrorCodeValue.h"
-#include "Common/IntegerTypes.h"
 #include "Common/Timer.h"
 
 import std;
@@ -122,7 +121,7 @@ void MigrateDataAsyncOperation::MigrateApplicationTypes(AsyncOperationSPtr const
 
         if (error.IsSuccess())
         {
-            pendingMigrations_.store(static_cast<int32>(applicationTypesToMigrate_.size()));
+            pendingMigrations_.store(static_cast<std::int32_t>(applicationTypesToMigrate_.size()));
 
             for (size_t ix = 0; ix < applicationTypesToMigrate_.size(); ++ix)
             {
@@ -209,7 +208,7 @@ void MigrateDataAsyncOperation::MigrateApplications(AsyncOperationSPtr const & t
     {
         WriteInfo(TraceComponent, "{0} migrating {1} applications", this->TraceId, applicationsToMigrate_.size());
 
-        pendingMigrations_.store(static_cast<int32>(applicationsToMigrate_.size()));
+        pendingMigrations_.store(static_cast<std::int32_t>(applicationsToMigrate_.size()));
 
         for (auto it = applicationsToMigrate_.begin(); it != applicationsToMigrate_.end(); ++it)
         {

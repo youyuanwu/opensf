@@ -5,9 +5,9 @@
 
 #pragma once
 
+#include <cstdint>
 #include <atomic>
 #include <cstddef>
-#include "Common/IntegerTypes.h"
 
 namespace Common
 {
@@ -71,7 +71,7 @@ namespace Common
         void clear() volatile { value_.store(0); }
 
     private:
-        std::atomic<int32> value_{0};
+        std::atomic<std::int32_t> value_{0};
     };
 
     class atomic_bool
@@ -93,14 +93,14 @@ namespace Common
 
         bool compare_exchange_strong(bool & expected, bool desired) volatile
         {
-            int32 previous = expected;
+            std::int32_t previous = expected;
             if (value_.compare_exchange_strong(previous, desired)) { return true; }
             expected = previous != 0;
             return false;
         }
 
     private:
-        std::atomic<int32> value_{0};
+        std::atomic<std::int32_t> value_{0};
     };
 
     class atomic_address
@@ -121,12 +121,12 @@ namespace Common
         std::atomic<unsigned char *> value_{nullptr};
     };
 
-    class atomic_long : public detail::atomic_integer<int32>
+    class atomic_long : public detail::atomic_integer<std::int32_t>
     {
     public:
         using atomic_integer::atomic_integer;
 
-        using value_type = int32;
+        using value_type = std::int32_t;
 
         bool compare_exchange_weak(value_type & expected, value_type desired)
         {
@@ -135,14 +135,14 @@ namespace Common
         }
     };
 
-    class atomic_uint64 : public detail::atomic_integer<uint64>
+    class atomic_uint64 : public detail::atomic_integer<std::uint64_t>
     {
     public:
         using atomic_integer::atomic_integer;
 
-        uint64 operator|=(uint64 operand) volatile { return value_ |= operand; }
-        uint64 operator&=(uint64 operand) volatile { return value_ &= operand; }
-        uint64 operator^=(uint64 operand) volatile { return value_ ^= operand; }
+        std::uint64_t operator|=(std::uint64_t operand) volatile { return value_ |= operand; }
+        std::uint64_t operator&=(std::uint64_t operand) volatile { return value_ &= operand; }
+        std::uint64_t operator^=(std::uint64_t operand) volatile { return value_ ^= operand; }
     };
 
     template<class T> struct atomic {};
@@ -184,9 +184,9 @@ namespace Common
         std::atomic<T *> value_{nullptr};
     };
 
-    static_assert(sizeof(atomic_flag) == sizeof(int32) && alignof(atomic_flag) == alignof(int32));
-    static_assert(sizeof(atomic_bool) == sizeof(int32) && alignof(atomic_bool) == alignof(int32));
-    static_assert(sizeof(atomic_long) == sizeof(int32) && alignof(atomic_long) == alignof(int32));
-    static_assert(sizeof(atomic_uint64) == sizeof(uint64) && alignof(atomic_uint64) == alignof(uint64));
+    static_assert(sizeof(atomic_flag) == sizeof(std::int32_t) && alignof(atomic_flag) == alignof(std::int32_t));
+    static_assert(sizeof(atomic_bool) == sizeof(std::int32_t) && alignof(atomic_bool) == alignof(std::int32_t));
+    static_assert(sizeof(atomic_long) == sizeof(std::int32_t) && alignof(atomic_long) == alignof(std::int32_t));
+    static_assert(sizeof(atomic_uint64) == sizeof(std::uint64_t) && alignof(atomic_uint64) == alignof(std::uint64_t));
     static_assert(sizeof(atomic_address) == sizeof(void *) && alignof(atomic_address) == alignof(void *));
 }

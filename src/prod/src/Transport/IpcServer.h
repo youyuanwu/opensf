@@ -72,7 +72,7 @@ namespace Transport
         __declspec(property(get = get_ServerCertThumbprintTls)) Common::Thumbprint const & ServerCertThumbprintTls;
         Common::Thumbprint const & get_ServerCertThumbprintTls() const;
 
-        void SetMaxIncomingMessageSize(uint value);
+        void SetMaxIncomingMessageSize(unsigned int value);
         void DisableIncomingMessageSizeLimit();
 
         Common::HHandler RegisterTlsSecuritySettingsUpdatedEvent(Common::EventHandler const & handler);

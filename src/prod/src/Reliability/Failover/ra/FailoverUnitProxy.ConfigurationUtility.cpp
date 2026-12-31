@@ -16,7 +16,7 @@ using namespace Reliability;
 using namespace ReconfigurationAgentComponent;
 
 bool ReplicaConfiguration::IsConfigurationMessageBodyStale(
-    int64 localReplicaId,
+    std::int64_t localReplicaId,
     std::vector<Reliability::ReplicaDescription> const & replicaDescriptions,
     ConfigurationReplicaStore const & configurationReplicas) const
 {
@@ -73,7 +73,7 @@ bool ReplicaConfiguration::IsConfigurationMessageBodyStale(
 }
 
 bool ReplicaConfiguration::CheckConfigurationMessageBodyForUpdates(
-    int64 localReplicaId,
+    std::int64_t localReplicaId,
     vector<Reliability::ReplicaDescription> const & replicaDescriptions,
     bool shouldApply,
     ConfigurationReplicaStore & configurationReplicas) const

@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "Common/PerformanceCounter.h"
 #include "PLBSchedulerAction.h"
 
@@ -30,8 +31,8 @@ namespace Reliability
                 isVoidUpdated, isDropUpdated;
 
             void ResetCategoricalCounterCheckStates();
-            void UpdateAggregatePerformanceCounters(uint64 moveCount, uint64 msTimeCount);
-            void UpdateCategoricalPerformanceCounters(uint64 moveCount, uint64 msTimeCount, PLBSchedulerAction perfCounterCategory , std::tuple<uint64, uint64, uint64, uint64, uint64, uint64, uint64, uint64> movementTypeTuple);
+            void UpdateAggregatePerformanceCounters(std::uint64_t moveCount, std::uint64_t msTimeCount);
+            void UpdateCategoricalPerformanceCounters(std::uint64_t moveCount, std::uint64_t msTimeCount, PLBSchedulerAction perfCounterCategory , std::tuple<std::uint64_t, std::uint64_t, std::uint64_t, std::uint64_t, std::uint64_t, std::uint64_t, std::uint64_t, std::uint64_t> movementTypeTuple);
             void IncrementCategoricalPerformanceCounterBases();
 
             BEGIN_COUNTER_SET_DEFINITION(

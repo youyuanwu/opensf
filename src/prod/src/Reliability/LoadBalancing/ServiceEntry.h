@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "BalanceChecker.h"
 #include "Service.h"
 #include "DiagnosticsDataStructures.h"
@@ -189,7 +190,7 @@ namespace Reliability
 
             void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
 
-            void WriteToEtw(uint16 contextSequenceId) const;
+            void WriteToEtw(std::uint16_t contextSequenceId) const;
 
         private:
             std::wstring name_;

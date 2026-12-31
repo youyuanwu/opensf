@@ -19,8 +19,8 @@ namespace ServiceModel
             __declspec(property(get = get_Name)) std::wstring const & Name;
             std::wstring const & get_Name() const { return name_; }
 
-            __declspec(property(get = get_ListenPort)) uint const & ListenPort;
-            uint const & get_ListenPort() const { return listenPort_; }
+            __declspec(property(get = get_ListenPort)) unsigned int const & ListenPort;
+            unsigned int const & get_ListenPort() const { return listenPort_; }
 
             __declspec(property(get = get_HostNames)) std::vector<HttpHostNameConfig> const & HostNames;
             std::vector<HttpHostNameConfig> const & get_HostNames() const { return hostNames_; }
@@ -44,7 +44,7 @@ namespace ServiceModel
             void WriteTo(Common::TextWriter &, Common::FormatOptions const &) const;
 
             std::wstring name_;
-            uint listenPort_;
+            unsigned int listenPort_;
             std::vector<HttpHostNameConfig> hostNames_;
         };
     }

@@ -6,7 +6,6 @@
 #include "Common/VersionRangeCollection.h"
 #include <stddef.h>
 #include "Common/FabricSerializer.h"
-#include "Common/IntegerTypes.h"
 #include "Common/SizeEstimatorHelper.h"
 #include "Common/Utility.h"
 
@@ -18,12 +17,12 @@ using namespace Common;
 
 INITIALIZE_SIZE_ESTIMATION( VersionRangeCollection )
 
-VersionRangeCollection::VersionRangeCollection(int64 initialVersion)
+VersionRangeCollection::VersionRangeCollection(std::int64_t initialVersion)
     : versionRanges_(), initialVersion_(initialVersion)
 {
 }
 
-VersionRangeCollection::VersionRangeCollection(int64 startVersion, int64 endVersion)
+VersionRangeCollection::VersionRangeCollection(std::int64_t startVersion, std::int64_t endVersion)
     : versionRanges_(), initialVersion_(1)
 {
     if (startVersion < endVersion)
@@ -38,23 +37,23 @@ VersionRangeCollection::VersionRangeCollection(VersionRangeCollection const& oth
     initialVersion_ = other.initialVersion_;
 }
 
-VersionRangeCollection::VersionRangeCollection(vector<VersionRange> && ranges, int64 initialVersion)
+VersionRangeCollection::VersionRangeCollection(vector<VersionRange> && ranges, std::int64_t initialVersion)
     : versionRanges_(move(ranges))
     , initialVersion_(initialVersion)
 {
 }
 
-int64 VersionRangeCollection::get_EndVersion() const
+std::int64_t VersionRangeCollection::get_EndVersion() const
 {
     return (versionRanges_.empty() ? initialVersion_ : versionRanges_[versionRanges_.size() - 1].EndVersion);
 }
 
-int64 VersionRangeCollection::get_StartVersion() const
+std::int64_t VersionRangeCollection::get_StartVersion() const
 {
-    return (versionRanges_.empty() ? numeric_limits<int64>::max() : versionRanges_[0].StartVersion);
+    return (versionRanges_.empty() ? numeric_limits<std::int64_t>::max() : versionRanges_[0].StartVersion);
 }
 
-bool VersionRangeCollection::AddRange(int64 startVersion, int64 endVersion)
+bool VersionRangeCollection::AddRange(std::int64_t startVersion, std::int64_t endVersion)
 {
     return this->Add(VersionRange(startVersion, endVersion));
 }
@@ -62,8 +61,8 @@ bool VersionRangeCollection::AddRange(int64 startVersion, int64 endVersion)
 bool VersionRangeCollection::Add(VersionRange versionRange)
 {
     bool result = false;
-    int64 startVersion = versionRange.StartVersion;
-    int64 endVersion = versionRange.EndVersion;
+    std::int64_t startVersion = versionRange.StartVersion;
+    std::int64_t endVersion = versionRange.EndVersion;
 
     if (startVersion < endVersion)
     {
@@ -200,7 +199,7 @@ void VersionRangeCollection::MergeBack(vector<VersionRange> & sorted, VersionRan
 }
 
 void VersionRangeCollection::Split(
-    int64 endVersion, 
+    std::int64_t endVersion,
     /* [out] */ VersionRangeCollection & remainder)
 {
     vector<VersionRange> remainderRanges;
@@ -234,7 +233,7 @@ void VersionRangeCollection::Split(
     remainder.Swap(VersionRangeCollection(move(remainderRanges), initialVersion_));
 }
 
-void VersionRangeCollection::Remove(int64 versionToRemove)
+void VersionRangeCollection::Remove(std::int64_t versionToRemove)
 {
     vector<VersionRange>::iterator where;
     if (this->Contains(versionToRemove, where))
@@ -264,8 +263,8 @@ void VersionRangeCollection::Remove(int64 versionToRemove)
 
 void VersionRangeCollection::Remove(VersionRange const& versionRange)
 {
-    int64 startVersion = versionRange.StartVersion;
-    int64 endVersion = versionRange.EndVersion;
+    std::int64_t startVersion = versionRange.StartVersion;
+    std::int64_t endVersion = versionRange.EndVersion;
 
     if (startVersion < endVersion)
     {
@@ -458,13 +457,13 @@ void VersionRangeCollection::Swap(VersionRangeCollection && other)
     initialVersion_ = other.initialVersion_;
 }
 
-bool VersionRangeCollection::Contains(int64 target)
+bool VersionRangeCollection::Contains(std::int64_t target)
 {
     vector<VersionRange>::iterator where;
     return this->Contains(target, where);
 }
 
-bool VersionRangeCollection::Contains(int64 target, /* [out] */ int64 & endVersion)
+bool VersionRangeCollection::Contains(std::int64_t target, /* [out] */ std::int64_t & endVersion)
 {
     vector<VersionRange>::iterator where;
     if (this->Contains(target, where))
@@ -476,7 +475,7 @@ bool VersionRangeCollection::Contains(int64 target, /* [out] */ int64 & endVersi
     return false;
 }
 
-bool VersionRangeCollection::Contains(int64 target, /* [out] */ vector<VersionRange>::iterator & where)
+bool VersionRangeCollection::Contains(std::int64_t target, /* [out] */ vector<VersionRange>::iterator & where)
 {
     where = versionRanges_.end();
 

@@ -182,8 +182,8 @@ private:
             return ErrorCodeValue::InvalidArgument;
         }
 
-        int64 codePackageInstanceId;
-        if (!StringUtility::TryFromWString<int64>(instanceId, codePackageInstanceId))
+        std::int64_t codePackageInstanceId;
+        if (!StringUtility::TryFromWString<std::int64_t>(instanceId, codePackageInstanceId))
         {
             return ErrorCodeValue::InvalidArgument;
         }
@@ -828,8 +828,8 @@ ErrorCode TestabilitySubsystem::StopNode(
         durationString = L"4294967295"; // max DWORD
     }
 
-    uint64 nodeInstanceId;
-    if (!StringUtility::TryFromWString<uint64>(instanceId, nodeInstanceId))
+    std::uint64_t nodeInstanceId;
+    if (!StringUtility::TryFromWString<std::uint64_t>(instanceId, nodeInstanceId))
     {
         return ErrorCodeValue::InvalidArgument;
     }

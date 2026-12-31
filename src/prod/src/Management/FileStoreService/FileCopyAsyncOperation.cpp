@@ -125,7 +125,7 @@ private:
 
 private:
     FileCopyAsyncOperation & owner_;
-    uint retryCount_;
+    unsigned int retryCount_;
 
     wstring const sourceStoreFullPath_;
     wstring const destinationStoreFullPath_;

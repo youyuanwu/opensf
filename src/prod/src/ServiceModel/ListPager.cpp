@@ -5,7 +5,6 @@
 
 #include <map>
 #include "Common/FormatHandler.h"
-#include "Common/IntegerTypes.h"
 #include "Common/StringResource.h"
 #include "inc/resourceids.h"
 
@@ -45,7 +44,7 @@ ListPager<T>::~ListPager()
 
 // If the maxResults value is invalid, then we will simply ignore the value
 template <class T>
-void ListPager<T>::SetMaxResults(int64 maxResults)
+void ListPager<T>::SetMaxResults(std::int64_t maxResults)
 {
     // Don't allow setting maxResults to 0
     if (maxResults <= 0)
@@ -90,7 +89,7 @@ ErrorCode ListPager<T>::TryAdd(T && entry)
     // first two will be returned.
     //
     // maxResults_ needs to be compared as uint64 rather than int64 because otherwise there is a unsigned/signed mismatch causing a build error.
-    if (estimatedSize >= maxAllowedSize_ || entries_.size() >= static_cast<uint64>(maxResults_))
+    if (estimatedSize >= maxAllowedSize_ || entries_.size() >= static_cast<std::uint64_t>(maxResults_))
     {
         if (entries_.empty())
         {
@@ -125,7 +124,7 @@ ErrorCode ListPager<T>::TryAdd(T && entry)
 
         // Return error to let the caller know that the user specified maxResults value has been reached.
         // This should be treated the same way as EntryTooLarge
-        if (entries_.size() >= static_cast<uint64>(maxResults_))
+        if (entries_.size() >= static_cast<std::uint64_t>(maxResults_))
         {
             auto error = ErrorCode(
                 ErrorCodeValue::MaxResultsReached,

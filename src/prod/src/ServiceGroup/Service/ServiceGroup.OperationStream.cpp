@@ -69,7 +69,7 @@ STDMETHODIMP COperationStream::BeginGetOperation(/* [in] */ IFabricAsyncOperatio
     {
         ServiceGroupReplicationEventSource::GetEvents().Error_0_OperationStream_StatefulServiceMember(
             isCopyStream_ ? TraceCopyProcessingTask : TraceReplicationProcessingTask,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
             GetStreamName()
             );
@@ -81,9 +81,9 @@ STDMETHODIMP COperationStream::BeginGetOperation(/* [in] */ IFabricAsyncOperatio
     {
         ServiceGroupReplicationEventSource::GetEvents().Error_1_OperationStream_StatefulServiceMember(
             isCopyStream_ ? TraceCopyProcessingTask : TraceReplicationProcessingTask,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
-            reinterpret_cast<uintptr_t>(asyncContext),
+            reinterpret_cast<std::uintptr_t>(asyncContext),
             hr,
             GetStreamName()
             );
@@ -107,7 +107,7 @@ STDMETHODIMP COperationStream::BeginGetOperation(/* [in] */ IFabricAsyncOperatio
 
         ServiceGroupReplicationEventSource::GetEvents().Info_0_OperationStream_StatefulServiceMember(
             isCopyStream_ ? TraceCopyProcessingTask : TraceReplicationProcessingTask,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
             GetStreamName()
             );
@@ -164,9 +164,9 @@ STDMETHODIMP COperationStream::BeginGetOperation(/* [in] */ IFabricAsyncOperatio
     {
         ServiceGroupReplicationEventSource::GetEvents().Info_1_OperationStream_StatefulServiceMember(
             isCopyStream_ ? TraceCopyProcessingTask : TraceReplicationProcessingTask,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
-            reinterpret_cast<uintptr_t>(operationUpdateEpoch_),
+            reinterpret_cast<std::uintptr_t>(operationUpdateEpoch_),
             GetStreamName()
             );
 
@@ -179,7 +179,7 @@ STDMETHODIMP COperationStream::BeginGetOperation(/* [in] */ IFabricAsyncOperatio
     {
         ServiceGroupReplicationEventSource::GetEvents().Info_2_OperationStream_StatefulServiceMember(
             isCopyStream_ ? TraceCopyProcessingTask : TraceReplicationProcessingTask,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
             GetStreamName()
             );
@@ -230,9 +230,9 @@ STDMETHODIMP COperationStream::BeginGetOperation(/* [in] */ IFabricAsyncOperatio
 
         ServiceGroupReplicationEventSource::GetEvents().Error_2_OperationStream_StatefulServiceMember(
             isCopyStream_ ? TraceCopyProcessingTask : TraceReplicationProcessingTask,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
-            reinterpret_cast<uintptr_t>(asyncContext),
+            reinterpret_cast<std::uintptr_t>(asyncContext),
             GetStreamName()
             );
     
@@ -349,9 +349,9 @@ HRESULT COperationStream::EnqueueOperation(/* [in][optional] */ IFabricOperation
                 {
                     ServiceGroupReplicationEventSource::GetEvents().Warning_0_OperationStream_StatefulServiceMember(
                         isCopyStream_ ? TraceCopyProcessingTask : TraceReplicationProcessingTask,
-                        reinterpret_cast<uintptr_t>(this),
+                        reinterpret_cast<std::uintptr_t>(this),
                         partitionId_,
-                        reinterpret_cast<uintptr_t>(operation),
+                        reinterpret_cast<std::uintptr_t>(operation),
                         GetStreamName()
                         );
 
@@ -397,9 +397,9 @@ HRESULT COperationStream::EnqueueOperation(/* [in][optional] */ IFabricOperation
                 {
                     ServiceGroupReplicationEventSource::GetEvents().Error_3_OperationStream_StatefulServiceMember(
                         isCopyStream_ ? TraceCopyProcessingTask : TraceReplicationProcessingTask,
-                        reinterpret_cast<uintptr_t>(this),
+                        reinterpret_cast<std::uintptr_t>(this),
                         partitionId_,
-                        reinterpret_cast<uintptr_t>(operation),
+                        reinterpret_cast<std::uintptr_t>(operation),
                         GetStreamName()
                         );
         
@@ -423,9 +423,9 @@ HRESULT COperationStream::EnqueueOperation(/* [in][optional] */ IFabricOperation
                 {
                     ServiceGroupReplicationEventSource::GetEvents().Info_3_OperationStream_StatefulServiceMember(
                         isCopyStream_ ? TraceCopyProcessingTask : TraceReplicationProcessingTask,
-                        reinterpret_cast<uintptr_t>(this),
+                        reinterpret_cast<std::uintptr_t>(this),
                         partitionId_,
-                        reinterpret_cast<uintptr_t>(operationUpdateEpoch_),
+                        reinterpret_cast<std::uintptr_t>(operationUpdateEpoch_),
                         GetStreamName()
                         );
                     
@@ -490,7 +490,7 @@ HRESULT COperationStream::EnqueueOperation(/* [in][optional] */ IFabricOperation
         {
             ServiceGroupReplicationEventSource::GetEvents().Info_4_OperationStream_StatefulServiceMember(
                 isCopyStream_ ? TraceCopyProcessingTask : TraceReplicationProcessingTask,
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 partitionId_,
                 GetStreamName()
                 );
@@ -577,7 +577,7 @@ HRESULT COperationStream::ForceDrain(/* [in] */ HRESULT errorCode, /* [in] */ BO
         {
             ServiceGroupReplicationEventSource::GetEvents().Info_5_OperationStream_StatefulServiceMember(
                 isCopyStream_ ? TraceCopyProcessingTask : TraceReplicationProcessingTask,
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 partitionId_,
                 GetStreamName(),
                 errorCode_
@@ -589,9 +589,9 @@ HRESULT COperationStream::ForceDrain(/* [in] */ HRESULT errorCode, /* [in] */ BO
         {
             ServiceGroupReplicationEventSource::GetEvents().Warning_1_OperationStream_StatefulServiceMember(
                 isCopyStream_ ? TraceCopyProcessingTask : TraceReplicationProcessingTask,
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 partitionId_,
-                reinterpret_cast<uintptr_t>((*iterateOperation)),
+                reinterpret_cast<std::uintptr_t>((*iterateOperation)),
                 GetStreamName()
                 );
 
@@ -639,7 +639,7 @@ HRESULT COperationStream::ForceDrain(/* [in] */ HRESULT errorCode, /* [in] */ BO
 
 HRESULT COperationStream::Drain(void)
 {
-    BOOLEAN lastOperationDispatched = false;
+    bool lastOperationDispatched = false;
     size_t count = 0;
     {
         Common::AcquireExclusiveLock lockOperationQueue(operationLock_);
@@ -675,7 +675,7 @@ HRESULT COperationStream::Drain(void)
     {
         ServiceGroupReplicationEventSource::GetEvents().Info_6_OperationStream_StatefulServiceMember(
             isCopyStream_ ? TraceCopyProcessingTask : TraceReplicationProcessingTask,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
             GetStreamName(),
             count
@@ -701,7 +701,7 @@ HRESULT COperationStream::Drain(void)
 
     ServiceGroupReplicationEventSource::GetEvents().Info_7_OperationStream_StatefulServiceMember(
         isCopyStream_ ? TraceCopyProcessingTask : TraceReplicationProcessingTask,
-        reinterpret_cast<uintptr_t>(this),
+        reinterpret_cast<std::uintptr_t>(this),
         partitionId_,
         GetStreamName()
         );
@@ -717,7 +717,7 @@ HRESULT COperationStream::EnqueueUpdateEpochOperation(/* [in] */ IOperationBarri
 
     ServiceGroupReplicationEventSource::GetEvents().Info_8_OperationStream_StatefulServiceMember(
         isCopyStream_ ? TraceCopyProcessingTask : TraceReplicationProcessingTask,
-        reinterpret_cast<uintptr_t>(this),
+        reinterpret_cast<std::uintptr_t>(this),
         partitionId_
         );
 
@@ -727,9 +727,9 @@ HRESULT COperationStream::EnqueueUpdateEpochOperation(/* [in] */ IOperationBarri
     {
         ServiceGroupReplicationEventSource::GetEvents().Warning_2_OperationStream_StatefulServiceMember(
             isCopyStream_ ? TraceCopyProcessingTask : TraceReplicationProcessingTask,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
-            reinterpret_cast<uintptr_t>(operation)
+            reinterpret_cast<std::uintptr_t>(operation)
             );
 
         return errorCode_;
@@ -738,9 +738,9 @@ HRESULT COperationStream::EnqueueUpdateEpochOperation(/* [in] */ IOperationBarri
     {
         ServiceGroupReplicationEventSource::GetEvents().Info_9_OperationStream_StatefulServiceMember(
             isCopyStream_ ? TraceCopyProcessingTask : TraceReplicationProcessingTask,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
-            reinterpret_cast<uintptr_t>(operation)
+            reinterpret_cast<std::uintptr_t>(operation)
             );
 
         operation->Acknowledge();
@@ -752,9 +752,9 @@ HRESULT COperationStream::EnqueueUpdateEpochOperation(/* [in] */ IOperationBarri
         {
             ServiceGroupReplicationEventSource::GetEvents().Info_10_OperationStream_StatefulServiceMember(
                 isCopyStream_ ? TraceCopyProcessingTask : TraceReplicationProcessingTask,
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 partitionId_,
-                reinterpret_cast<uintptr_t>(operation)
+                reinterpret_cast<std::uintptr_t>(operation)
                 );
     
             operation->AddRef();
@@ -764,9 +764,9 @@ HRESULT COperationStream::EnqueueUpdateEpochOperation(/* [in] */ IOperationBarri
         {
             ServiceGroupReplicationEventSource::GetEvents().Info_11_OperationStream_StatefulServiceMember(
                 isCopyStream_ ? TraceCopyProcessingTask : TraceReplicationProcessingTask,
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 partitionId_,
-                reinterpret_cast<uintptr_t>(operation)
+                reinterpret_cast<std::uintptr_t>(operation)
                 );
         
             operation->Acknowledge();
@@ -776,9 +776,9 @@ HRESULT COperationStream::EnqueueUpdateEpochOperation(/* [in] */ IOperationBarri
     {
         ServiceGroupReplicationEventSource::GetEvents().Info_12_OperationStream_StatefulServiceMember(
             isCopyStream_ ? TraceCopyProcessingTask : TraceReplicationProcessingTask,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
-            reinterpret_cast<uintptr_t>(operation)
+            reinterpret_cast<std::uintptr_t>(operation)
             );
 
         operation->AddRef();

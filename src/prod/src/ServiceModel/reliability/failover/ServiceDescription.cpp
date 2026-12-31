@@ -6,7 +6,6 @@
 #include "Common/AssertWF.h"
 #include "Common/Expression.h"
 #include "Common/FormatHandler.h"
-#include "Common/IntegerTypes.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringResource.h"
 #include "ServiceModel/ServiceModelMacros.h"
@@ -131,7 +130,7 @@ ServiceDescription::ServiceDescription(
     ServiceModel::ServiceTypeIdentifier && typeOverride,
     std::vector<byte> && initializationDataOverride,
     std::vector<ServiceLoadMetricDescription> && loadMetricOverride,
-    uint defaultMoveCostOverride)
+    unsigned int defaultMoveCostOverride)
   : initializationData_(move(initializationDataOverride)),
     name_(move(nameOverride)),
     instance_(other.instance_),
@@ -193,8 +192,8 @@ ServiceDescription::ServiceDescription(
 
 ServiceDescription::ServiceDescription(
     std::wstring const & name,
-    uint64 instance,
-    uint64 updateVersion,
+    std::uint64_t instance,
+    std::uint64_t updateVersion,
     int partitionCount,
     int targetReplicaSetSize,
     int minReplicaSetSize,
@@ -208,7 +207,7 @@ ServiceDescription::ServiceDescription(
     wstring const& placementConstraints,
     int scaleoutCount,
     vector<ServiceLoadMetricDescription> const& metrics,
-    uint defaultMoveCost,
+    unsigned int defaultMoveCost,
     vector<byte> const & initializationData,
     std::wstring const & applicationName,
     vector<ServiceModel::ServicePlacementPolicyDescription> const& placementPolicies,
@@ -422,7 +421,7 @@ void ServiceDescription::WriteTo(TextWriter& writer, FormatOptions const&) const
         initializationData_.size());
 }
 
-void ServiceDescription::WriteToEtw(uint16 contextSequenceId) const
+void ServiceDescription::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     std::wstring details = wformatString(" {0}{1} {2}:{3} {4} {5} {6}",
         isStateful_ ? "S" : "",

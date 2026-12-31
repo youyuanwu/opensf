@@ -35,7 +35,7 @@ ServiceDomainLocalMetric & ServiceDomainLocalMetric::operator=(ServiceDomainLoca
     return *this;
 }
 
-void ServiceDomainLocalMetric::AddLoad(Federation::NodeId node, uint load)
+void ServiceDomainLocalMetric::AddLoad(Federation::NodeId node, unsigned int load)
 {
     auto itNode = nodeLoads_.find(node);
     if (itNode == nodeLoads_.end())
@@ -46,7 +46,7 @@ void ServiceDomainLocalMetric::AddLoad(Federation::NodeId node, uint load)
     itNode->second += load;
 }
 
-void ServiceDomainLocalMetric::DeleteLoad(Federation::NodeId node, uint load)
+void ServiceDomainLocalMetric::DeleteLoad(Federation::NodeId node, unsigned int load)
 {
     auto itNode = nodeLoads_.find(node);
     if (itNode == nodeLoads_.end())
@@ -64,7 +64,7 @@ void ServiceDomainLocalMetric::DeleteLoad(Federation::NodeId node, uint load)
     }
 }
 
-int64 ServiceDomainLocalMetric::GetLoad(Federation::NodeId node) const
+std::int64_t ServiceDomainLocalMetric::GetLoad(Federation::NodeId node) const
 {
     auto itNode = nodeLoads_.find(node);
     return itNode == nodeLoads_.end() ? 0LL : itNode->second;
@@ -75,13 +75,13 @@ void ServiceDomainLocalMetric::VerifyLoads(ServiceDomainLocalMetric const& baseL
     auto &rhsLoads = baseLoads.nodeLoads_;
     for (auto itNode = rhsLoads.begin(); itNode != rhsLoads.end(); ++itNode)
     {
-        int64 lhsLoad = GetLoad(itNode->first);
+        std::int64_t lhsLoad = GetLoad(itNode->first);
         ASSERT_IF(lhsLoad != itNode->second, "Verifying ServiceDomainLocalMetric loads failed: {0} does not match {1} on node {2}", lhsLoad, itNode->second, itNode->first);
     }
 
     for (auto itNode = nodeLoads_.begin(); itNode != nodeLoads_.end(); ++itNode)
     {
-        int64 rhsLoad = baseLoads.GetLoad(itNode->first);
+        std::int64_t rhsLoad = baseLoads.GetLoad(itNode->first);
         ASSERT_IF(itNode->second != rhsLoad, "Verifying ServiceDomainLocalMetric loads failed: {0} does not match {1} on node {2}", itNode->second, rhsLoad, itNode->first);
     }
 }

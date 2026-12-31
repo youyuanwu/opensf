@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include <cstdint>
+
 namespace Api
 {
     class IServiceEndpointsVersion
@@ -16,6 +18,6 @@ namespace Api
 
         virtual Reliability::GenerationNumber GetGeneration() const = 0; 
 
-        virtual int64 GetVersion() const = 0; 
+        virtual std::int64_t GetVersion() const = 0;
     };
 }

@@ -195,7 +195,7 @@ vector<wstring> NodeLoadViolation::GetViolationListDetail()
         wstring loads;
         StringWriter writer(loads);
 
-        vector<int64> const& values = node.second.Values;
+        vector<std::int64_t> const& values = node.second.Values;
  
         for (int i = 0; i < values.size(); i++)
         {

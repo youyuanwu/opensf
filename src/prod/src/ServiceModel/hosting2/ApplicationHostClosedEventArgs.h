@@ -5,13 +5,15 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Hosting2
 {
     class ApplicationHostClosedEventArgs
     {
     public:
         ApplicationHostClosedEventArgs(
-            uint64 const sequenceNumber,
+            std::uint64_t const sequenceNumber,
             std::wstring const & hostId, 
             std::vector<ServiceModel::ServiceTypeIdentifier> const & serviceTypes,
             ServiceModel::ServicePackageActivationContext isolationContext,
@@ -21,8 +23,8 @@ namespace Hosting2
         ApplicationHostClosedEventArgs(ApplicationHostClosedEventArgs const & other);
         ApplicationHostClosedEventArgs(ApplicationHostClosedEventArgs && other);
 
-        __declspec(property(get=get_SequenceNumber)) uint64 const SequenceNumber;
-        inline uint64 const get_SequenceNumber() const { return sequenceNumber_; };
+        __declspec(property(get=get_SequenceNumber)) std::uint64_t const SequenceNumber;
+        inline std::uint64_t const get_SequenceNumber() const { return sequenceNumber_; };
 
         __declspec(property(get = get_ActivityDescription)) Common::ActivityDescription const & ActivityDescription;
         Common::ActivityDescription  const & get_ActivityDescription() const { return activityDescription_; }
@@ -48,7 +50,7 @@ namespace Hosting2
         Common::ActivityDescription activityDescription_;
         std::wstring hostId_;
         std::vector<ServiceModel::ServiceTypeIdentifier> serviceTypes_;
-        uint64 sequenceNumber_;
+        std::uint64_t sequenceNumber_;
         ServiceModel::ServicePackageActivationContext activationContext_;
         std::wstring servicePackagePublicActivationId_;
     };

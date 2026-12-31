@@ -95,7 +95,7 @@ static void SmbNameIpV6()
     }
 }
 
-static void ToStringTestFunc(const wstring & ip, unsigned short port)
+static void ToStringTestFunc(const wstring & ip, std::uint16_t port)
 {
     Endpoint e(ip, port);
     wstring s = e.ToString();
@@ -150,6 +150,12 @@ static void Comparisons()
     expect(a.EqualPrefix( b, 24 )) << fatal;
     expect(a.EqualPrefix( b, 30 )) << fatal;
     expect(!(a.EqualPrefix( b, 31 ))) << fatal;
+
+    Endpoint highBit(L"138.0.0.1", 1234);
+    expect(a.EqualPrefix(highBit, 0)) << fatal;
+    expect(!a.EqualPrefix(highBit, 1)) << fatal;
+    expect(a.LessPrefix(highBit, 1)) << fatal;
+    expect(a.EqualPrefix(d, 32)) << fatal;
 }
 
 static void IPv6Comparisons()
@@ -204,6 +210,7 @@ static void AddressConversion()
     ep.ScopeId = 7;
     expect(ep.ToString() == L"[fe80::1]:0") << fatal;
     expect(ep == Endpoint(L"fe80::1")) << fatal;
+    expect(EndpointHash{}(ep) == EndpointHash{}(Endpoint(L"fe80::1"))) << fatal;
     expect(ep.ScopeId == 7) << fatal;
     expect(Endpoint(L"::1").IsLoopback()) << fatal;
     expect(!Endpoint(L"::ffff:127.0.0.1").IsLoopback()) << fatal;

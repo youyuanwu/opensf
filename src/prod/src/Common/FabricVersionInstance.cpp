@@ -11,7 +11,6 @@
 #include "Common/FabricCodeVersion.h"
 #include "Common/FabricConfigVersion.h"
 #include "Common/Global.h"
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.strings;
@@ -30,7 +29,7 @@ FabricVersionInstance::FabricVersionInstance()
 
 FabricVersionInstance::FabricVersionInstance(
     FabricVersion const & fabricVersion, 
-    uint64 instanceId)
+    std::uint64_t instanceId)
     : version_(fabricVersion)
     , instanceId_(instanceId)
 {
@@ -132,9 +131,9 @@ ErrorCode FabricVersionInstance::FromString(wstring const & fabricVersionInstanc
     vector<wstring> tokens;  
     StringUtility::Split<wstring>(fabricVersionInstanceString, tokens, Delimiter);
     
-    uint64 instanceId;
+    std::uint64_t instanceId;
     if((tokens.size() != 3) || 
-       (!StringUtility::TryFromWString<uint64>(tokens[2], instanceId)))
+       (!StringUtility::TryFromWString<std::uint64_t>(tokens[2], instanceId)))
     {
         return ErrorCode(ErrorCodeValue::InvalidArgument);
     }
@@ -158,7 +157,7 @@ string FabricVersionInstance::AddField(Common::TraceEvent & traceEvent, string c
     size_t index = 0;
 
     traceEvent.AddEventField<FabricVersion>(format, name + ".version", index);
-    traceEvent.AddEventField<uint64>(format, name + ".instanceId", index);
+    traceEvent.AddEventField<std::uint64_t>(format, name + ".instanceId", index);
 
     return format;
 }
@@ -166,5 +165,5 @@ string FabricVersionInstance::AddField(Common::TraceEvent & traceEvent, string c
 void FabricVersionInstance::FillEventData(Common::TraceEventContext & context) const
 {
     context.Write<FabricVersion>(version_);
-    context.Write<uint64>(instanceId_);
+    context.Write<std::uint64_t>(instanceId_);
 }

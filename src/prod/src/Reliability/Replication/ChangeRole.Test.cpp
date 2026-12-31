@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "ReplicatorTypes.h"
+#include <cstdint>
 #include "SettingsTypes.h"
 #include "TransportTypes.h"
 #include "OperationTypes.h"
@@ -85,8 +86,8 @@ namespace ReplicationUnitTest
         epoch.ConfigurationNumber = 222;
         epoch.Reserved = NULL;
 
-        int64 numberOfCopyOps = 1;
-        int64 numberOfCopyContextOps = hasPersistedState ? 1 : -1;
+        std::int64_t numberOfCopyOps = 1;
+        std::int64_t numberOfCopyContextOps = hasPersistedState ? 1 : -1;
         
         auto transportPrimary = CreateAndOpen(
             pId, numberOfCopyOps, numberOfCopyContextOps, epoch, FABRIC_REPLICA_ROLE_PRIMARY, hasPersistedState, primary, pStateProvider);
@@ -246,8 +247,8 @@ namespace ReplicationUnitTest
         epoch.ConfigurationNumber = 122;
         epoch.Reserved = NULL;
 
-        int64 numberOfCopyOps = 2;
-        int64 numberOfCopyContextOps = hasPersistedState ? 1 : -1;
+        std::int64_t numberOfCopyOps = 2;
+        std::int64_t numberOfCopyContextOps = hasPersistedState ? 1 : -1;
         auto transportPrimary = CreateAndOpen(
             pId, numberOfCopyOps, numberOfCopyContextOps, epoch, FABRIC_REPLICA_ROLE_PRIMARY, hasPersistedState, primary, pStateProvider);
         Replicator & p = *(primary.get());
@@ -379,8 +380,8 @@ namespace ReplicationUnitTest
         epoch.ConfigurationNumber = 122;
         epoch.Reserved = NULL;
 
-        int64 numberOfCopyOps = 1;
-        int64 numberOfCopyContextOps = hasPersistedState ? 1 : -1;
+        std::int64_t numberOfCopyOps = 1;
+        std::int64_t numberOfCopyContextOps = hasPersistedState ? 1 : -1;
 
         auto transportPrimary = CreateAndOpen(
             pId, numberOfCopyOps, numberOfCopyContextOps, epoch, FABRIC_REPLICA_ROLE_PRIMARY, hasPersistedState, primary, pStateProvider);
@@ -455,8 +456,8 @@ namespace ReplicationUnitTest
 
     ReplicationTransportSPtr TestChangeRole::CreateAndOpen(
         FABRIC_REPLICA_ID replicaId,
-        int64 numberOfCopyOps,
-        int64 numberOfCopyContextOps,
+        std::int64_t numberOfCopyOps,
+        std::int64_t numberOfCopyContextOps,
         FABRIC_EPOCH const & epoch,
         FABRIC_REPLICA_ROLE role,
         bool hasPersistedState,

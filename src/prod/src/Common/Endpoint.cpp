@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/Endpoint.h"
-import opensf.win32.scalars;
 import opensf.win32.errors;
 #include <cstring>
 #include <netinet/in.h>
@@ -17,7 +16,6 @@ import opensf.win32.records;
 #include "Common/AssertWF.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
-#include "Common/IntegerTypes.h"
 #include "Common/Socket.h"
 #include "Common/Throw.h"
 
@@ -46,10 +44,10 @@ namespace Common
     // 
     // Returns a 32 bit mask to be used with adresses in network byte order
     //
-    int32 CreateMask(int bitsToSet)
+    std::int32_t CreateMask(int bitsToSet)
     {
-        int32 result = ((bitsToSet != 0) ? ~((1 << (32-bitsToSet)) - 1) : 0);
-        return htonl(result);
+        auto const mask = bitsToSet == 0 ? 0u : UINT32_MAX << (32 - bitsToSet);
+        return static_cast<std::int32_t>(htonl(mask));
     }
 
     size_t EndpointHash::operator()(Endpoint const & endpoint) const
@@ -57,28 +55,25 @@ namespace Common
         auto sockAddrStorage = endpoint.as_sockaddr_storage();
         if (sockAddrStorage->ss_family == AF_INET)
         {
-            auto sockAddrIn = (::sockaddr_in const*)sockAddrStorage;
-            return std::hash<ULONG>()((ULONG&)(sockAddrIn->sin_addr)) ^
-                std::hash<ULONG>()((ULONG)(sockAddrIn->sin_port));
+            auto const * v4 = endpoint.as_sockaddr_in();
+            return std::hash<std::uint32_t>{}(v4->sin_addr.s_addr) ^
+                std::hash<std::uint32_t>{}(v4->sin_port);
         }
 
         if (sockAddrStorage->ss_family == AF_INET6)
         {
-            auto sockAddrIn6 = (::sockaddr_in6 const*)sockAddrStorage;
-            auto addrIn6 = &(sockAddrIn6->sin6_addr);
-            UINT64 const * addrIn6AsULonglong = (UINT64 const *)addrIn6;
-            return
-                std::hash<ULONG>()((ULONG)(sockAddrIn6->sin6_port)) ^
-                std::hash<UINT64>()(addrIn6AsULonglong[0]) ^
-                std::hash<UINT64>()(addrIn6AsULonglong[1]);
+            auto const * v6 = endpoint.as_sockaddr_in6();
+            auto const words = std::bit_cast<std::array<std::uint64_t, 2>>(v6->sin6_addr);
+            return std::hash<std::uint32_t>{}(v6->sin6_port) ^
+                std::hash<std::uint64_t>{}(words[0]) ^
+                std::hash<std::uint64_t>{}(words[1]);
         }
 
-        UINT64 const * asULonglongPtr = (UINT64 const *)sockAddrStorage;
-        uint count = sizeof(sockaddr_storage) / sizeof(UINT64);
-        size_t result = 0;
-        for (uint i = 0; i < count; ++i)
+        using Words = std::array<std::uint64_t, sizeof(sockaddr_storage) / sizeof(std::uint64_t)>;
+        std::size_t result = 0;
+        for (auto word : std::bit_cast<Words>(*sockAddrStorage))
         {
-            result ^= std::hash<UINT64>()(asULonglongPtr[i]);
+            result ^= std::hash<std::uint64_t>{}(word);
         }
 
         return result;
@@ -157,7 +152,7 @@ namespace Common
         // Set the port
         //
         argument_in_range(port, 0, 0xFFFF);
-        Port = static_cast<uint16>(port);
+        Port = static_cast<std::uint16_t>(port);
     }
 
     Endpoint::Endpoint(AddressInfo const & addrInfo)
@@ -199,10 +194,10 @@ namespace Common
         memcpy(&address, addr.lpSockaddr, size);
     }
 
-    Endpoint::Endpoint ( int32 networkByteOrderAddress )
+    Endpoint::Endpoint ( std::int32_t networkByteOrderAddress )
     {
         address.ss_family = AF_INET;
-        as_sockaddr_in()->sin_addr.s_addr = static_cast<uint32_t>(networkByteOrderAddress);
+        as_sockaddr_in()->sin_addr.s_addr = static_cast<std::uint32_t>(networkByteOrderAddress);
     }
 
     Endpoint::Endpoint(Socket const & socket)
@@ -371,9 +366,9 @@ namespace Common
             //
             // IPv4 is easy to compare because the mask is a 32 bit int
             //
-            unsigned int mask = CreateMask( prefixLength );    
-            return ( ( mask & ((ULONG &)(as_sockaddr_in()->sin_addr))) ==
-                ( mask & ((ULONG &)(rhs.as_sockaddr_in()->sin_addr))));
+            std::uint32_t const mask = CreateMask(prefixLength);
+            return (mask & as_sockaddr_in()->sin_addr.s_addr) ==
+                (mask & rhs.as_sockaddr_in()->sin_addr.s_addr);
 
         }
         else
@@ -401,9 +396,9 @@ namespace Common
             //
             // Next compare the last byte with the half prefix
             //
-            ::byte mask = 0xff << ( 8 - static_cast<::byte>( prefixLength % 8 ) );
-            ::byte const * lhsSin6Addr = (::byte const *)(&as_sockaddr_in6()->sin6_addr);
-            ::byte const * rhsSin6Addr = (::byte const *)(&rhs.as_sockaddr_in6()->sin6_addr);
+            auto const mask = static_cast<std::uint8_t>(0xffu << (8 - prefixLength % 8));
+            auto const & lhsSin6Addr = as_sockaddr_in6()->sin6_addr.s6_addr;
+            auto const & rhsSin6Addr = rhs.as_sockaddr_in6()->sin6_addr.s6_addr;
 
             //
             // Try not to cause a buffer overflow
@@ -451,9 +446,9 @@ namespace Common
         {
             argument_in_range( prefixLength, 0, 32 );
 
-            unsigned int mask = CreateMask( prefixLength );    
-            return ( ( mask & ((ULONG&)as_sockaddr_in()->sin_addr)) <
-                ( mask & ((ULONG&)rhs.as_sockaddr_in()->sin_addr)) );
+            std::uint32_t const mask = CreateMask(prefixLength);
+            return (mask & as_sockaddr_in()->sin_addr.s_addr) <
+                (mask & rhs.as_sockaddr_in()->sin_addr.s_addr);
 
         }
         else
@@ -484,9 +479,9 @@ namespace Common
             //
             // Next compare the last byte with the half prefix
             //
-            ::byte mask = 0xff << ( 8 - static_cast<::byte>( prefixLength % 8 ) );
-            ::byte const * lhsSin6Addr = (::byte const *)(&as_sockaddr_in6()->sin6_addr);
-            ::byte const * rhsSin6Addr = (::byte const *)(&rhs.as_sockaddr_in6()->sin6_addr);
+            auto const mask = static_cast<std::uint8_t>(0xffu << (8 - prefixLength % 8));
+            auto const & lhsSin6Addr = as_sockaddr_in6()->sin6_addr.s6_addr;
+            auto const & rhsSin6Addr = rhs.as_sockaddr_in6()->sin6_addr.s6_addr;
 
             //
             // Try not to cause a buffer overflow

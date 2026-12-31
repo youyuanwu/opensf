@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace LoadBalancingComponent
@@ -24,8 +26,8 @@ namespace Reliability
                 std::map<std::wstring, std::wstring> && nodeProperties,
                 DomainId && faultDomainId,
                 std::wstring && upgradeDomainId,
-                std::map<std::wstring, uint> && capacityRatios, 
-                std::map<std::wstring, uint> && capacities);
+                std::map<std::wstring, unsigned int> && capacityRatios,
+                std::map<std::wstring, unsigned int> && capacities);
 
             NodeDescription(NodeDescription && other);
 
@@ -97,19 +99,19 @@ namespace Reliability
             __declspec (property(get=get_UpgradeDomainId)) std::wstring const& UpgradeDomainId;
             std::wstring const& get_UpgradeDomainId() const { return upgradeDomainId_; }
 
-            __declspec (property(get=get_CapacityRatios)) std::map<std::wstring, uint> const& CapacityRatios;
-            std::map<std::wstring, uint> const& get_CapacityRatios() const { return capacityRatios_; }
+            __declspec (property(get=get_CapacityRatios)) std::map<std::wstring, unsigned int> const& CapacityRatios;
+            std::map<std::wstring, unsigned int> const& get_CapacityRatios() const { return capacityRatios_; }
 
-            __declspec (property(get=get_Capacities)) std::map<std::wstring, uint> const& Capacities;
-            std::map<std::wstring, uint> const& get_Capacities() const { return capacities_; }
+            __declspec (property(get=get_Capacities)) std::map<std::wstring, unsigned int> const& Capacities;
+            std::map<std::wstring, unsigned int> const& get_Capacities() const { return capacities_; }
 
-            __declspec(property(get = get_NodeIndex, put = put_NodeIndex)) uint64 NodeIndex;
-            uint64 get_NodeIndex() const { return nodeIndex_; }
-            void put_NodeIndex(uint64 nodeIndex) { nodeIndex_ = nodeIndex; }
+            __declspec(property(get = get_NodeIndex, put = put_NodeIndex)) std::uint64_t NodeIndex;
+            std::uint64_t get_NodeIndex() const { return nodeIndex_; }
+            void put_NodeIndex(std::uint64_t nodeIndex) { nodeIndex_ = nodeIndex; }
 
             void WriteTo(Common::TextWriter& writer, Common::FormatOptions const&) const;
 
-            void WriteToEtw(uint16 contextSequenceId) const;
+            void WriteToEtw(std::uint16_t contextSequenceId) const;
 
             void CorrectCpuCapacity();
 
@@ -121,9 +123,9 @@ namespace Reliability
             std::map<std::wstring, std::wstring> nodeProperties_;
             DomainId faultDomainId_;
             std::wstring upgradeDomainId_;
-            std::map<std::wstring, uint> capacityRatios_;
-            std::map<std::wstring, uint> capacities_;
-            uint64 nodeIndex_;
+            std::map<std::wstring, unsigned int> capacityRatios_;
+            std::map<std::wstring, unsigned int> capacities_;
+            std::uint64_t nodeIndex_;
         };
     }
 }

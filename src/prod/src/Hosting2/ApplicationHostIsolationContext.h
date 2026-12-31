@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Hosting2
 {
     class ApplicationHostIsolationContext
@@ -37,7 +39,7 @@ namespace Hosting2
             static ApplicationHostIsolationContext Create(
                 CodePackageInstanceIdentifier const & codePackageInstanceId,
                 std::wstring const & runAs,
-                uint64 instanceId,
+                std::uint64_t instanceId,
                 ServiceModel::CodePackageIsolationPolicyType::Enum const & codeIsolationPolicy);
 
             static Common::GlobalWString CodePackageSharing;

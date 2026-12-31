@@ -5,11 +5,11 @@
 
 #pragma once
 
-#include "Common/IntegerTypes.h"
+#include <cstdint>
 
 namespace ServiceModel
 {
-    using HealthStateFilterMask = uint32;
+    using HealthStateFilterMask = std::uint32_t;
 
     class HealthStateFilterHelper
     {

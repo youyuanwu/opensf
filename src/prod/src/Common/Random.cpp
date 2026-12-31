@@ -4,12 +4,12 @@
 // ------------------------------------------------------------
 
 #include "Common/Random.h"
+#include <cstdint>
 
 #include <atomic>
 #include <cstdlib>
 #include <stddef.h>
 #include <vector>
-#include "Common/IntegerTypes.h"
 #include "Common/Stopwatch.h"
 #include "Common/ThreadRandom.h"
 
@@ -37,7 +37,7 @@ namespace Common
 
     Random::Random()
     {
-        static std::atomic<int32> seed{static_cast<int32>(Stopwatch::Now().Ticks / 10000)};
+        static std::atomic<std::int32_t> seed{static_cast<std::int32_t>(Stopwatch::Now().Ticks / 10000)};
         Reseed(++seed);
     }
 
@@ -93,12 +93,12 @@ namespace Common
     {
         //argument_valid( minValue, ( minValue < = maxValue ) );
 
-        int64 range = ( int64 ) maxValue - minValue;
+        std::int64_t range = ( std::int64_t ) maxValue - minValue;
 
-        if ( range <= ( int64 ) Int32_MaxValue )
+        if ( range <= ( std::int64_t ) Int32_MaxValue )
             return( int )( Sample() * range ) + minValue;
         else
-            return( int )(( int64 )( GetSampleForLargeRange() * range ) + minValue );
+            return( int )(( std::int64_t )( GetSampleForLargeRange() * range ) + minValue );
     }
 
     int Random::Next( int maxValue )

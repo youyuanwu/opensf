@@ -1,4 +1,5 @@
 #include "Common/ConfigSettings.h"
+#include <cstdint>
 #include "Common/ConfigSettingsConfigStore.h"
 #include "Common/CompletedAsyncOperation.h"
 #include "Common/FabricNodeConfig.h"
@@ -90,7 +91,7 @@ int main()
         auto const timeout = TimeSpan::FromSeconds(10);
         auto root = std::make_shared<ComponentRoot>();
         auto config = std::make_shared<FabricNodeConfig>();
-        uint16 port;
+        std::uint16_t port;
         TestPortHelper::GetPorts(1, port);
         auto const address = wformatString("127.0.0.1:{0}", port);
         config->ClientConnectionAddress = address;

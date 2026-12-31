@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "LoadBalancingDomainEntry.h"
 #include "NodeEntry.h"
 #include "ServiceDomainMetric.h"
@@ -56,7 +57,7 @@ namespace Reliability
                 bool existScopedDefragMetric,
                 BalancingDiagnosticsDataSPtr balancingDiagnosticsDataSPtr,
                 std::set<Common::TreeNodeIndex> && UDsIndex,
-                std::map<uint64, std::set<Common::TreeNodeIndex>> && appUDs,
+                std::map<std::uint64_t, std::set<Common::TreeNodeIndex>> && appUDs,
                 std::map<Common::TreeNodeIndex, std::vector<std::wstring>> && faultDomainMappings,
                 std::map<Common::TreeNodeIndex, std::wstring> && upgradeDomainMappings,
                 SearcherSettings const & settings,
@@ -114,8 +115,8 @@ namespace Reliability
             __declspec (property(get = get_UpgradeCompletedUDs)) std::set<Common::TreeNodeIndex> const& UpgradeCompletedUDs;
             std::set<Common::TreeNodeIndex> const& get_UpgradeCompletedUDs() const { return upgradeCompletedUDsIndex_; }
 
-            __declspec (property(get = get_ApplicationUpgradedUDs)) std::map<uint64, std::set<Common::TreeNodeIndex>> const& ApplicationUpgradedUDs;
-            std::map<uint64, std::set<Common::TreeNodeIndex>> const& get_ApplicationUpgradedUDs() const { return applicationUpgradedUDs_; }
+            __declspec (property(get = get_ApplicationUpgradedUDs)) std::map<std::uint64_t, std::set<Common::TreeNodeIndex>> const& ApplicationUpgradedUDs;
+            std::map<std::uint64_t, std::set<Common::TreeNodeIndex>> const& get_ApplicationUpgradedUDs() const { return applicationUpgradedUDs_; }
 
             __declspec (property(get = getSearcherSettings)) SearcherSettings const& Settings;
             SearcherSettings const& getSearcherSettings() const { return settings_; }
@@ -170,7 +171,7 @@ namespace Reliability
             BalancingDiagnosticsDataSPtr balancingDiagnosticsDataSPtr_;
 
             std::set<Common::TreeNodeIndex> upgradeCompletedUDsIndex_;
-            std::map<uint64, std::set<Common::TreeNodeIndex>> applicationUpgradedUDs_;
+            std::map<std::uint64_t, std::set<Common::TreeNodeIndex>> applicationUpgradedUDs_;
 
             std::map<Common::TreeNodeIndex, std::vector<std::wstring>> faultDomainMappings_;
             std::map<Common::TreeNodeIndex, std::wstring> upgradeDomainMappings_;

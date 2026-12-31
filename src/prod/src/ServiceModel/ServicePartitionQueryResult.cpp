@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 
@@ -50,10 +49,10 @@ ServicePartitionQueryResult::ServicePartitionQueryResult(ServicePartitionQueryRe
 
 ServicePartitionQueryResult::ServicePartitionQueryResult(
     ServicePartitionInformation const & partitionInformation,
-    uint targetReplicaSetSize,
-    uint minReplicaSetSize,
+    unsigned int targetReplicaSetSize,
+    unsigned int minReplicaSetSize,
     FABRIC_QUERY_SERVICE_PARTITION_STATUS partitionStatus,
-    int64 lastQuorumLossDurationInSeconds,
+    std::int64_t lastQuorumLossDurationInSeconds,
     const Epoch & currentConfigurationEpoch)
     : serviceResultKind_(FABRIC_SERVICE_KIND_STATEFUL)
     , partitionInformation_(partitionInformation)
@@ -112,10 +111,10 @@ ServicePartitionQueryResult ServicePartitionQueryResult::CreateStatelessServiceP
 
 ServicePartitionQueryResult ServicePartitionQueryResult::CreateStatefulServicePartitionQueryResult(
     ServicePartitionInformation const & partitionInformation,
-    uint targetReplicaSetSize,
-    uint minReplicaSetSize,
+    unsigned int targetReplicaSetSize,
+    unsigned int minReplicaSetSize,
     FABRIC_QUERY_SERVICE_PARTITION_STATUS partitionStatus,
-    int64 lastQuorumLossDurationInSeconds,
+    std::int64_t lastQuorumLossDurationInSeconds,
     const Epoch & currentConfigurationEpoch)
 {
     return ServicePartitionQueryResult(partitionInformation, targetReplicaSetSize, minReplicaSetSize, partitionStatus, lastQuorumLossDurationInSeconds, currentConfigurationEpoch);

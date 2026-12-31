@@ -5,7 +5,6 @@
 
 #include "Common/AssertWF.h"
 #include "Common/EnumTrace.h"
-#include "Common/IntegerTypes.h"
 import opensf.fabrictypes;
 #include "ServiceModel/federation/NodeInstance.h"
 #include "ServiceModel/ServicePackageVersionInstance.h"
@@ -40,8 +39,8 @@ ReplicaDescription::ReplicaDescription()
 
 ReplicaDescription::ReplicaDescription(
     Federation::NodeInstance federationNodeInstance,
-    int64 replicaId,
-    int64 instanceId,
+    std::int64_t replicaId,
+    std::int64_t instanceId,
     ReplicaRole::Enum previousConfigurationRole,
     ReplicaRole::Enum currentConfigurationRole,
     ReplicaStates::Enum state,
@@ -106,8 +105,8 @@ ReplicaDescription::ReplicaDescription(ReplicaDescription && other)
 
 ReplicaDescription ReplicaDescription::CreateDroppedReplicaDescription(
     Federation::NodeInstance const & nodeInstance,
-    int64 replicaId,
-    int64 instanceId)
+    std::int64_t replicaId,
+    std::int64_t instanceId)
 {
     ReplicaDescription replicaDesc(nodeInstance, replicaId, instanceId);
     replicaDesc.IsUp = false;
@@ -173,7 +172,7 @@ void ReplicaDescription::WriteTo(TextWriter& w, FormatOptions const& option) con
         packageVersionInstance_);
 }
 
-void ReplicaDescription::WriteToEtw(uint16 contextSequenceId) const
+void ReplicaDescription::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     wstring states = wformatString("{0}/{1} {2} {3}",
         previousConfigurationRole_,

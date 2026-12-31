@@ -4,9 +4,11 @@ target_link_libraries(Common.Test PRIVATE opensf::fabrictypes_module)
 
 # Upstream tests still use the model round-trip helper and the API proxy module.
 target_sources(ServiceModel.Test PRIVATE serialization/ModelV2RoundTrip.cpp serialization/QueryTime.Test.cpp
-    serialization/HealthAdapters.Test.cpp serialization/Secret.Test.cpp serialization/AccessControl.Test.cpp)
+    serialization/HealthAdapters.Test.cpp serialization/Secret.Test.cpp serialization/AccessControl.Test.cpp
+    serialization/PublicApiList.Test.cpp)
 target_sources(FM.Test PRIVATE failover/NetworkAllocationPool.Test.cpp failover/FaultInjector.Test.cpp)
 target_sources(Replication.Test PRIVATE replication/NativeQueueTransport.Test.cpp)
+target_sources(TcpServiceCommunication.Test PRIVATE transport/MessageBuffers.Test.cpp)
 target_sources(ClusterManager.SingleNode.Test PRIVATE store/NativeSettings.Test.cpp)
 target_sources(Federation.Test PRIVATE lease/LeaseEndpoint.Test.cpp)
 target_link_libraries(Federation.Test PRIVATE opensf::os_module)
@@ -18,6 +20,8 @@ target_sources(txnreplicator.test PRIVATE ktl/MetadataSnapshots.Test.cpp ktl/Log
     ktl/TransactionCore.Test.cpp)
 target_sources(Hosting2.Test PRIVATE hosting/SymbolicLinks.Test.cpp hosting/OperationStatusMap.Test.cpp)
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    target_sources(Common.Test PRIVATE common/XmlStream.Linux.Test.cpp)
+    opensf_eager_sources(common/XmlStream.Linux.Test.cpp)
     target_sources(Lease.Test PRIVATE lease/LeaseWire.Linux.Test.cpp)
     target_sources(Hosting2.Test PRIVATE hosting/PrincipalQueries.Linux.Test.cpp hosting/LinuxAccounts.Test.cpp)
     target_sources(ClusterManager.SingleNode.Test PRIVATE cluster/ImageBuilderProcesses.Linux.Test.cpp)

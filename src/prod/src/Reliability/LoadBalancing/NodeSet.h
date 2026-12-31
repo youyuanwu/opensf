@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace LoadBalancingComponent
@@ -103,7 +105,7 @@ namespace Reliability
             int GetTotalOneCount() const;
 
         private:
-            typedef uint32 BitmapElementType;
+            typedef std::uint32_t BitmapElementType;
             const static int BitmapElementSize = sizeof(BitmapElementType) * 8;
 
             void InnerClear();

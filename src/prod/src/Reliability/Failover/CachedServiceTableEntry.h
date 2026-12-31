@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     // ServiceTableEntry stores the service name as a string.
@@ -40,11 +42,11 @@ namespace Reliability
             ServiceTableEntrySPtr const &,
             OwnerSPtr const &);
 
-        __declspec(property(get=get_Version)) int64 Version;
-        int64 get_Version() const { return partition_->Version; }
+        __declspec(property(get=get_Version)) std::int64_t Version;
+        std::int64_t get_Version() const { return partition_->Version; }
 
-        __declspec(property(get=get_LastPrimaryVersion)) int64 LastPrimaryVersion;
-        int64 get_LastPrimaryVersion() const { return lastPrimaryChangeVersion_; }
+        __declspec(property(get=get_LastPrimaryVersion)) std::int64_t LastPrimaryVersion;
+        std::int64_t get_LastPrimaryVersion() const { return lastPrimaryChangeVersion_; }
 
         __declspec(property(get=get_Uri)) Common::NamingUri const & Uri;
         Common::NamingUri const & get_Uri() const { return owner_->GetUri(); }
@@ -71,7 +73,7 @@ namespace Reliability
         void UpdateLastPrimaryLocation(Common::ActivityId const &);
 
         ServiceTableEntrySPtr partition_;
-        int64 lastPrimaryChangeVersion_;
+        std::int64_t lastPrimaryChangeVersion_;
         std::wstring lastPrimaryLocation_;
 
         OwnerSPtr owner_;

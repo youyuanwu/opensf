@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/TextTraceWriter.h"
+#include <cstdint>
 #include "Constants.h"
 #include "MessageTypes.h"
 #include "Common/TimedAsyncOperation.h"
@@ -132,7 +133,7 @@ namespace Naming
         AsyncOperationSPtr RouterTestHelper::OnBeginRoute(
             MessageUPtr && message,
             NodeId nodeId,
-            uint64 instance,
+            std::uint64_t instance,
             std::wstring const & ringName,
             bool useExactRouting,
             TimeSpan retryTimeout,
@@ -164,7 +165,7 @@ namespace Naming
         AsyncOperationSPtr RouterTestHelper::OnBeginRouteRequest(
             MessageUPtr && request,
             NodeId nodeId,
-            uint64,
+            std::uint64_t,
             wstring const &,
             bool,
             TimeSpan,

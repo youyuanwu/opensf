@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/FabricSerializer.h"
+#include <cstdint>
 #include "ServiceModel/naming/NamingTypes.h"
 
 #include "Common/Config.h"
@@ -604,13 +605,13 @@ namespace Naming
         for (int partitionCount = 1; partitionCount <= 100; ++partitionCount)
         {
             auto description = CreateServiceDescription(L"fabric:/Greenwood", partitionCount);
-            for (int64 low = 0; low <= 1; ++low)
+            for (std::int64_t low = 0; low <= 1; ++low)
             {
-                for (int64 high = low + partitionCount - 1; high <= partitionCount + 100U; ++high)
+                for (std::int64_t high = low + partitionCount - 1; high <= partitionCount + 100U; ++high)
                 {
                     PartitionedServiceDescriptor psd;
                     expect(PartitionedServiceDescriptor::Create(description, low, high, psd).IsSuccess()) << fatal;
-                    for (int64 toTest = low; toTest <= high; ++toTest)
+                    for (std::int64_t toTest = low; toTest <= high; ++toTest)
                     {
                         ConsistencyUnitId cuid;
                         bool success = psd.TryGetCuid(PartitionKey(toTest), cuid);
@@ -630,12 +631,12 @@ namespace Naming
                         }
                     }
 
-                    int64 negativeLow = low - 150;
-                    int64 negativeHigh = high - 150;
+                    std::int64_t negativeLow = low - 150;
+                    std::int64_t negativeHigh = high - 150;
 
                     PartitionedServiceDescriptor psd2;
                     expect(PartitionedServiceDescriptor::Create(description, negativeLow, negativeHigh, psd2).IsSuccess()) << fatal;
-                    for (int64 toTest = negativeLow; toTest <= negativeHigh; ++toTest)
+                    for (std::int64_t toTest = negativeLow; toTest <= negativeHigh; ++toTest)
                     {
                         ConsistencyUnitId cuid;
                         bool success = psd2.TryGetCuid(PartitionKey(toTest), cuid);
@@ -960,8 +961,8 @@ namespace Naming
                 StringWriter temp(metricName);
                 temp.Write("Metric{0}", i);
 
-                metric.PrimaryDefaultLoad = (uint)(2 * i);
-                metric.SecondaryDefaultLoad = (uint)i;
+                metric.PrimaryDefaultLoad = (unsigned int)(2 * i);
+                metric.SecondaryDefaultLoad = (unsigned int)i;
                 metric.Weight = FABRIC_SERVICE_LOAD_METRIC_WEIGHT_LOW;
 
                 member.Metrics.push_back(metric);

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace ReconfigurationAgentComponent
@@ -492,12 +494,12 @@ namespace Reliability
 
             void ProcessServiceTypeDisabled(
                 ServiceModel::ServiceTypeIdentifier const& serviceTypeId,
-                uint64 sequenceNumber,
+                std::uint64_t sequenceNumber,
                 ServiceModel::ServicePackageActivationContext const& activationContext);
 
             void ProcessServiceTypeEnabled(
                 ServiceModel::ServiceTypeIdentifier const& serviceTypeId,
-                uint64 sequenceNumber,
+                std::uint64_t sequenceNumber,
                 ServiceModel::ServicePackageActivationContext const& activationContext);
             
             void ProcessRuntimeClosed(std::wstring const & hostId, std::wstring const & runtimeId);

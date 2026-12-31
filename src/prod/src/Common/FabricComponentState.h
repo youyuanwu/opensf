@@ -5,8 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
 #include <string>
-#include "Common/Win32Types.h"
 #include "Common/ErrorCode.h"
 #include "Common/macro.h"
 #include "Common/RwLock.h"
@@ -27,29 +27,29 @@ namespace Common
         FabricComponentState();
         ~FabricComponentState();
 
-        __declspec(property(get=get_Value)) Win32Long Value;
+        __declspec(property(get=get_Value)) std::int32_t Value;
 
-        inline Win32Long get_Value() const
+        inline std::int32_t get_Value() const
         {
             AcquireReadLock grab(stateLock_);
             return state_;   
         }
 
-        inline Win32Long get_Value_CallerHoldsLock() const
+        inline std::int32_t get_Value_CallerHoldsLock() const
         {
             return state_;   
         }
 
         void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const;
-        static std::wstring ToString(Win32Long state);
+        static std::wstring ToString(std::int32_t state);
     
-        static const Win32Long Created  = 1;
-        static const Win32Long Opening  = 2;
-        static const Win32Long Opened   = 4;
-        static const Win32Long Closing  = 8;
-        static const Win32Long Closed   = 16;
-        static const Win32Long Failed   = 32;
-        static const Win32Long Aborted  = 64;
+        static const std::int32_t Created  = 1;
+        static const std::int32_t Opening  = 2;
+        static const std::int32_t Opened   = 4;
+        static const std::int32_t Closing  = 8;
+        static const std::int32_t Closed   = 16;
+        static const std::int32_t Failed   = 32;
+        static const std::int32_t Aborted  = 64;
 
     private:
         Common::ErrorCode TransitionToOpening();
@@ -61,13 +61,13 @@ namespace Common
         void SetStateToAborted();
 
         mutable Common::RwLock stateLock_;
-        Win32Long state_;
+        std::int32_t state_;
         bool abortCalled_;
         bool closeCalled_;
 
-        static const Win32Long DestructEntryMask = Created | Closed | Aborted;
-        static const Win32Long FailedEntryMask = Opening | Closing;
-        static const Win32Long AbortedEntryMask = Opened | Failed;
+        static const std::int32_t DestructEntryMask = Created | Closed | Aborted;
+        static const std::int32_t FailedEntryMask = Opening | Closing;
+        static const std::int32_t AbortedEntryMask = Opened | Failed;
 
         friend AsyncFabricComponent;
         friend FabricComponent;

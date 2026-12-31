@@ -9,7 +9,6 @@
 #include <sys/socket.h>
 #include "Common/AssertWF.h"
 #include "Common/Endpoint.h"
-#include "Common/IntegerTypes.h"
 #include "Common/Throw.h"
 
 import std;
@@ -20,7 +19,7 @@ namespace Common
     in_addr Ipv4PrefixAssembler(unsigned char s0, unsigned char s1 = 0)
     {
         in_addr ipv4Prefix{};
-        ipv4Prefix.s_addr = htonl((uint32{s0} << 24) | (uint32{s1} << 16));
+        ipv4Prefix.s_addr = htonl((std::uint32_t{s0} << 24) | (std::uint32_t{s1} << 16));
         return ipv4Prefix;
     }
 
@@ -158,7 +157,7 @@ namespace Common
         buffer.resize(INET6_ADDRSTRLEN + 5);
         address.ToString(buffer);
         buffer.append(L"/");
-        buffer.append(std::to_wstring((int64)prefixLength ));
+        buffer.append(std::to_wstring((std::int64_t)prefixLength ));
     }
 
     void IPPrefix::WriteTo(Common::TextWriter & w, FormatOptions const &) const 

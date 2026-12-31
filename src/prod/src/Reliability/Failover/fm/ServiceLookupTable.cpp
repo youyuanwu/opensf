@@ -97,7 +97,7 @@ bool ServiceLookupTable::TryGetEntryCallerHoldsReadLock(ConsistencyUnitId const&
     }
 }
 
-int64 ServiceLookupTable::GetVersionForEntryCallerHoldingLock(ConsistencyUnitId const & cuid) const
+std::int64_t ServiceLookupTable::GetVersionForEntryCallerHoldingLock(ConsistencyUnitId const & cuid) const
 {
     auto entryIter = idEntries_.find(cuid);
     if (entryIter == idEntries_.end())
@@ -110,7 +110,7 @@ int64 ServiceLookupTable::GetVersionForEntryCallerHoldingLock(ConsistencyUnitId 
     }
 }
 
-int64 ServiceLookupTable::GetUpdatedEntriesCallerHoldingLock(
+std::int64_t ServiceLookupTable::GetUpdatedEntriesCallerHoldingLock(
     size_t pageSizeLimit,
     vector<ServiceTableEntry> & entries,
     VersionRangeCollection const& rangeToExclude) const
@@ -119,8 +119,8 @@ int64 ServiceLookupTable::GetUpdatedEntriesCallerHoldingLock(
 
     for (size_t i = 0; i <= excludeRanges.size(); i++)
     {
-        int64 low = (i == 0 ? 0 : excludeRanges[i - 1].EndVersion);
-        int64 high = (i == excludeRanges.size() ? numeric_limits<int>::max() : excludeRanges[i].StartVersion);
+        std::int64_t low = (i == 0 ? 0 : excludeRanges[i - 1].EndVersion);
+        std::int64_t high = (i == excludeRanges.size() ? numeric_limits<int>::max() : excludeRanges[i].StartVersion);
 
         for (auto it = vEntries_.lower_bound(low); it != vEntries_.end() && it->first < high; ++it)
         {
@@ -141,7 +141,7 @@ int64 ServiceLookupTable::GetUpdatedEntriesCallerHoldingLock(
     return 0;
 }
 
-bool ServiceLookupTable::TryRemoveEntryCallerHoldingLock(ConsistencyUnitId const& consistencyUnitId, int64 versionToRemove)
+bool ServiceLookupTable::TryRemoveEntryCallerHoldingLock(ConsistencyUnitId const& consistencyUnitId, std::int64_t versionToRemove)
 {
     bool isRemoved = false;
 

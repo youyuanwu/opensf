@@ -97,7 +97,7 @@ public:
         wstring const & serviceName,
         wstring const & storeRelativePath,
         bool const shouldOverwrite,
-        uint64 const fileSize,
+        std::uint64_t const fileSize,
         Guid const & operationId,
         ISendTarget::SPtr const & target,
         TimeSpan const timeout,
@@ -273,7 +273,7 @@ private:
         ReceiverContextUPtr receiverContext_;
     };
 
-    ErrorCode WriteChunkFile(wstring const & chunkFileLocation, ByteBuffer const & writeBuffer, uint64 const sequenceId)
+    ErrorCode WriteChunkFile(wstring const & chunkFileLocation, ByteBuffer const & writeBuffer, std::uint64_t const sequenceId)
     {
         ErrorCode error = ErrorCodeValue::Success;
         FileWriterLock fileLock(chunkFileLocation);
@@ -351,8 +351,8 @@ private:
     void ProcessFileContent(
         AsyncOperationSPtr const & thisSPtr,
         MessageUPtr && message,
-        uint64 const sequenceId,
-        uint64 const totalBufferSize)
+        std::uint64_t const sequenceId,
+        std::uint64_t const totalBufferSize)
     {
         WriteNoise(
             TraceComponent,
@@ -441,21 +441,21 @@ private:
             storeRelativePath_,
             operationId_);
 
-        owner_.ReplyToSender(target_, operationId_, std::numeric_limits<uint64>::max(), move(error), timeoutHelper_.GetRemainingTime());
+        owner_.ReplyToSender(target_, operationId_, std::numeric_limits<std::uint64_t>::max(), move(error), timeoutHelper_.GetRemainingTime());
         return;
     }
 
-    void UploadChunksToFileStoreService(AsyncOperationSPtr const& thisSPtr, uint64 const sequenceId, wstring const & tempChunkLocation)
+    void UploadChunksToFileStoreService(AsyncOperationSPtr const& thisSPtr, std::uint64_t const sequenceId, wstring const & tempChunkLocation)
     {
         auto maxAllowedBytes = static_cast<size_t>(
             static_cast<double>(ServiceModelConfig::GetConfig().MaxMessageSize) * ServiceModelConfig::GetConfig().MessageContentBufferRatio);
 
-        uint64 startPosition = 0, endPosition = 0;
+        std::uint64_t startPosition = 0, endPosition = 0;
         if (fileSize_ != 0)
         {
             startPosition = (sequenceId * maxAllowedBytes);
-            uint64 expectedEndposition = (startPosition + maxAllowedBytes - 1);
-            endPosition = expectedEndposition < static_cast<uint64>(fileSize_ - 1) ? expectedEndposition : static_cast<uint64>(fileSize_ - 1);
+            std::uint64_t expectedEndposition = (startPosition + maxAllowedBytes - 1);
+            endPosition = expectedEndposition < static_cast<std::uint64_t>(fileSize_ - 1) ? expectedEndposition : static_cast<std::uint64_t>(fileSize_ - 1);
         }
 
         // Update the max chunk sequence number
@@ -485,7 +485,7 @@ private:
     void OnUploadChunkCompleted(
         AsyncOperationSPtr const & operation,
         bool expectedCompletedSynchronously,
-        uint64 const sequenceId)
+        std::uint64_t const sequenceId)
     {
         if (operation->CompletedSynchronously != expectedCompletedSynchronously)
         {
@@ -512,17 +512,17 @@ private:
         return;
     }
 
-    void UploadChunkContentToFileStoreService(AsyncOperationSPtr const& thisSPtr, uint64 const sequenceId, MessageUPtr && message)
+    void UploadChunkContentToFileStoreService(AsyncOperationSPtr const& thisSPtr, std::uint64_t const sequenceId, MessageUPtr && message)
     {
         auto maxAllowedBytes = static_cast<size_t>(
             static_cast<double>(ServiceModelConfig::GetConfig().MaxMessageSize) * ServiceModelConfig::GetConfig().MessageContentBufferRatio);
 
-        uint64 startPosition = 0, endPosition = 0;
+        std::uint64_t startPosition = 0, endPosition = 0;
         if (fileSize_ != 0)
         {
             startPosition = (sequenceId * maxAllowedBytes);
-            uint64 expectedEndposition = (startPosition + maxAllowedBytes - 1);
-            endPosition = expectedEndposition < static_cast<uint64>(fileSize_ - 1) ? expectedEndposition : static_cast<uint64>(fileSize_ - 1);
+            std::uint64_t expectedEndposition = (startPosition + maxAllowedBytes - 1);
+            endPosition = expectedEndposition < static_cast<std::uint64_t>(fileSize_ - 1) ? expectedEndposition : static_cast<std::uint64_t>(fileSize_ - 1);
         }
 
         // Update the max chunk sequence number
@@ -551,7 +551,7 @@ private:
 
     void OnUploadChunkContentCompleted(
         AsyncOperationSPtr const & operation,
-        uint64 const sequenceId,
+        std::uint64_t const sequenceId,
         bool expectedCompletedSynchronously)
     {
         if (operation->CompletedSynchronously != expectedCompletedSynchronously)
@@ -737,14 +737,14 @@ private:
         SendDeleteUploadSessionToFileStoreService(operation);
     }
 
-    void UpdateMaxSequenceId(uint64 const sequenceId)
+    void UpdateMaxSequenceId(std::uint64_t const sequenceId)
     {
         // Update the max chunk sequence number
         bool done = false;
-        int32 currentSequenceId = static_cast<int32>(sequenceId);
+        std::int32_t currentSequenceId = static_cast<std::int32_t>(sequenceId);
         do
         {
-            int32 currentMaxSequenceId = static_cast<int32>(fileChunkMaxSequenceId_.load());
+            std::int32_t currentMaxSequenceId = static_cast<std::int32_t>(fileChunkMaxSequenceId_.load());
             if (currentMaxSequenceId < currentSequenceId)
             {
                 done = fileChunkMaxSequenceId_.compare_exchange_weak(currentMaxSequenceId, currentSequenceId);
@@ -762,7 +762,7 @@ private:
     wstring const storeRelativePath_;
     bool const shouldOverwrite_;
     wstring tempFilePath_;
-    uint64 fileSize_;
+    std::uint64_t fileSize_;
 
     ISendTarget::SPtr target_;
     TimeoutHelper timeoutHelper_;
@@ -1599,7 +1599,7 @@ void FileTransferGateway::OnFileReceiverMessageReceived(MessageUPtr && message, 
                 return;
             }
 
-            ReplyToSender(receiverContext->ReplyTarget, operationId, std::numeric_limits<uint64>::max(), ErrorCodeValue::ConnectionConfirmWaitExpired, timeoutHeader.GetRemainingTime());
+            ReplyToSender(receiverContext->ReplyTarget, operationId, std::numeric_limits<std::uint64_t>::max(), ErrorCodeValue::ConnectionConfirmWaitExpired, timeoutHeader.GetRemainingTime());
             return;
         }
 
@@ -1768,7 +1768,7 @@ void FileTransferGateway::ProcessFileChunkUploadRequest(
     std::wstring const & serviceName,
     std::wstring const & storeRelativePath,
     bool const shouldOverwrite,
-    uint64 const fileSize,
+    std::uint64_t const fileSize,
     Common::Guid const & operationId,
     ISendTarget::SPtr const & target,
     TimeSpan const & timeout)
@@ -1849,7 +1849,7 @@ void FileTransferGateway::ProcessFileDownloadRequest(
         this->Root.CreateAsyncOperationRoot());
 }
 
-ErrorCode FileTransferGateway::ReplyToSender(Transport::ISendTarget::SPtr const & sendTarget, Guid const & operationId, uint64 const sequenceId, ErrorCode const & error, TimeSpan timeout)
+ErrorCode FileTransferGateway::ReplyToSender(Transport::ISendTarget::SPtr const & sendTarget, Guid const & operationId, std::uint64_t const sequenceId, ErrorCode const & error, TimeSpan timeout)
 {
     ClientServerRequestMessageUPtr message;
     if (error.IsSuccess())

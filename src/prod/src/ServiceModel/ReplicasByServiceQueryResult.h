@@ -4,6 +4,8 @@
 
 #pragma once 
 
+#include <cstdint>
+
 namespace ServiceModel
 {
     class ReplicaInfoResult
@@ -18,7 +20,7 @@ namespace ServiceModel
         ReplicaInfoResult(
             Common::Guid const &partitionId,
             std::wstring const &partitionName,
-            int64 replicaId,
+            std::int64_t replicaId,
             std::wstring nodeName)
             : PartitionId(partitionId)
             , PartitionName(partitionName)
@@ -42,7 +44,7 @@ namespace ServiceModel
 
         Common::Guid PartitionId;
         std::wstring PartitionName;
-        int64 ReplicaId;
+        std::int64_t ReplicaId;
         std::wstring NodeName;
     };
 

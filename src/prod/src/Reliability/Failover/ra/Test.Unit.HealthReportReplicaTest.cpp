@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "ReplicaStateTypes.h"
+#include <cstdint>
 
 import boost.ut;
 import opensf.common.formatting;
@@ -33,8 +34,8 @@ protected:
         ReplicaRole::Enum currentRole,
         bool isUp,
         ReconfigurationAgentComponent::ReplicaStates::Enum state,
-        int64 replicaId,
-        int64 nodeId)
+        std::int64_t replicaId,
+        std::int64_t nodeId)
     {
         NodeInstance nodeInstance(NodeId(LargeInteger(0, nodeId)), 1);
         auto rv = Replica(nodeInstance, replicaId, 1);

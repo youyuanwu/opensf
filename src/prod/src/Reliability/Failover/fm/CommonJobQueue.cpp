@@ -188,7 +188,7 @@ void FailoverManager::RequestReplyMessageHandlerJobItem::OnQueueFull(FailoverMan
 FailoverManager::NodeSequenceNumberCommitJobItem::NodeSequenceNumberCommitJobItem(
     ServiceTypeUpdateKind::Enum serviceTypeUpdateEvent,
     vector<ServiceModel::ServiceTypeIdentifier> && serviceTypeIds,
-    uint64 sequenceNumber,
+    std::uint64_t sequenceNumber,
     MessageId const & messageId,
     Federation::NodeInstance const & from)
     : CommonTimedJobItem(FailoverConfig::GetConfig().MessageRetryInterval)

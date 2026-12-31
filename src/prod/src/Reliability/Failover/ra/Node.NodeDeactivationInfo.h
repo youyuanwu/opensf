@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace ReconfigurationAgentComponent
@@ -20,7 +22,7 @@ namespace Reliability
                 {
                 }
 
-                NodeDeactivationInfo(bool isActivated, int64 sequenceNumber) :
+                NodeDeactivationInfo(bool isActivated, std::int64_t sequenceNumber) :
                     isActivated_(isActivated),
                     sequenceNumber_(sequenceNumber)
                 {
@@ -29,8 +31,8 @@ namespace Reliability
                 __declspec(property(get = get_IsActivated)) bool IsActivated;
                 bool get_IsActivated() const { return isActivated_; }
 
-                __declspec(property(get = get_SequenceNumber)) int64 SequenceNumber;
-                int64 get_SequenceNumber() const { return sequenceNumber_; }
+                __declspec(property(get = get_SequenceNumber)) std::int64_t SequenceNumber;
+                std::int64_t get_SequenceNumber() const { return sequenceNumber_; }
 
                 static std::string AddField(Common::TraceEvent& traceEvent, std::string const& name);
                 void FillEventData(Common::TraceEventContext& context) const;
@@ -38,7 +40,7 @@ namespace Reliability
 
             private:
                 bool isActivated_;
-                int64 sequenceNumber_;
+                std::int64_t sequenceNumber_;
             };
         }
     }

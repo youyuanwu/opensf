@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace FailoverManagerComponent
@@ -32,7 +34,7 @@ namespace Reliability
                 FailoverManagerStoreUPtr && fmStore,
                 Common::ComPointer<IFabricStatefulServicePartition> const& servicePartition,
                 Common::Guid const& partitionId,
-                int64 replicaId);
+                std::int64_t replicaId);
 
             FailoverManager(
                 Federation::FederationSubsystemSPtr && federation,
@@ -212,7 +214,7 @@ namespace Reliability
             void OnNodeSequenceNumberUpdated(
                 ServiceTypeUpdateKind::Enum serviceTypeUpdateEvent,
                 std::vector<ServiceModel::ServiceTypeIdentifier> && serviceTypes,
-                uint64 sequenceNum,
+                std::uint64_t sequenceNum,
                 Transport::MessageId const& messageId,
                 Federation::NodeInstance const& from);
 
@@ -369,7 +371,7 @@ namespace Reliability
             void OnUpdateServiceTypeCompleted(
                 ServiceTypeUpdateKind::Enum serviceTypeUpdateEvent,
                 Transport::MessageId const& messageId,
-                uint64 sequenceNum,
+                std::uint64_t sequenceNum,
                 Federation::NodeInstance const& from,
                 Common::ErrorCode error);
 

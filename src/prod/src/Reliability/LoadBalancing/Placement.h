@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "BalanceChecker.h"
 #include "LoadBalancingDomainEntry.h"
 #include "PartitionEntry.h"
@@ -67,7 +68,7 @@ namespace Reliability
                 ServicePackagePlacement && servicePackagePlacement,
                 size_t quorumBasedServicesCount,
                 size_t quorumBasedPartitionsCount,
-                std::set<uint64> && quorumBasedServicesTempCache);
+                std::set<std::uint64_t> && quorumBasedServicesTempCache);
 
             __declspec (property(get=get_BalanceChecker)) BalanceCheckerUPtr const& BalanceCheckerObj;
             BalanceCheckerUPtr const& get_BalanceChecker() const { return balanceChecker_; }
@@ -163,7 +164,7 @@ namespace Reliability
 
             void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
 
-            void WriteToEtw(uint16 contextSequenceId) const;
+            void WriteToEtw(std::uint16_t contextSequenceId) const;
 
             std::wstring GetImbalancedServices() const;
 
@@ -211,8 +212,8 @@ namespace Reliability
             __declspec (property(get = get_QuorumBasedPartitionsCount)) size_t QuorumBasedPartitionsCount;
             size_t get_QuorumBasedPartitionsCount() const { return quorumBasedPartitionsCount_; }
 
-            __declspec (property(get = getQuorumBasedServicesTempCache)) std::set<uint64> const& QuorumBasedServicesTempCache;
-            std::set<uint64> const& getQuorumBasedServicesTempCache() const { return quorumBasedServicesTempCache_; }
+            __declspec (property(get = getQuorumBasedServicesTempCache)) std::set<std::uint64_t> const& QuorumBasedServicesTempCache;
+            std::set<std::uint64_t> const& getQuorumBasedServicesTempCache() const { return quorumBasedServicesTempCache_; }
 
             // Returns maximum number of moves that can be generated due to node throttling.
             size_t GetThrottledMoveCount() const;
@@ -368,7 +369,7 @@ namespace Reliability
 
             // Makes temporary cache of services that use quorum based logic.
             // Takes into account only services that have a partition in closure.
-            std::set<uint64> quorumBasedServicesTempCache_;
+            std::set<std::uint64_t> quorumBasedServicesTempCache_;
 
             // Action that this placement object was made for
             PLBSchedulerActionType::Enum action_;

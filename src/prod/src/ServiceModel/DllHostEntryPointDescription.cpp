@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 
 import std;
@@ -610,7 +609,7 @@ void DllHostEntryPointDescription::ToPublicApi(/* [in] */ ScopedHeap & heap, /* 
     auto descriptionList = heap.AddItem<FABRIC_DLLHOST_HOSTED_DLL_DESCRIPTION_LIST>();
     publicDescription.IsolationPolicyType = CodePackageIsolationPolicyType::ToPublicApi(this->IsolationPolicyType);    
     publicDescription.HostedDlls = descriptionList.GetRawPointer();
-    publicDescription.HostedDlls->Count = (uint32)this->HostedDlls.size();
+    publicDescription.HostedDlls->Count = (std::uint32_t)this->HostedDlls.size();
 
     if (publicDescription.HostedDlls->Count > 0)
     {

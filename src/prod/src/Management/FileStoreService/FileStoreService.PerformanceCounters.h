@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "Common/PerformanceCounter.h"
 
 namespace Management
@@ -96,7 +97,7 @@ namespace Management
             void OnDeleteUploadSessionRequest();
             void OnSuccessfulDeleteUploadSessionRequest();
             void OnSuccessfulCreateUploadSessionRequest();
-            void OnSuccessfulCommitUploadSessionRequest(int64 elapsedTicks);
+            void OnSuccessfulCommitUploadSessionRequest(std::int64_t elapsedTicks);
             void OnSuccessfulUploadChunkContentRequest();
             void OnDeleteRequest();
             void OnInternalListRequest();

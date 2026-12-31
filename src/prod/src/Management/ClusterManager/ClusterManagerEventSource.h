@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Management
 {
     namespace ClusterManager
@@ -17,13 +19,13 @@ namespace Management
         STRUCTURED_TRACE(trace_name, ClusterManager, trace_id, trace_level, __VA_ARGS__),
 
 #define DECLARE_CM_QUERY_TRACE(trace_name, ...) \
-        DECLARE_STRUCTURED_TRACE(trace_name, std::wstring, uint64, int32, __VA_ARGS__);
+        DECLARE_STRUCTURED_TRACE(trace_name, std::wstring, std::uint64_t, std::int32_t, __VA_ARGS__);
 
 #define CM_QUERY_TRACE(table_name, trace_name, trace_id, trace_level, trace_format, ...) \
         STRUCTURED_QUERY_TRACE(table_name, trace_name, ClusterManager, trace_id, trace_level, Common::TraceChannelType::Debug, TRACE_KEYWORDS2(Default, ForQuery), trace_format, "id", "dca_instance", "dca_version", __VA_ARGS__),
 
 #define DECLARE_CM_DEL_QUERY_TRACE(trace_name, ...) \
-        DECLARE_STRUCTURED_TRACE(trace_name, std::wstring, uint64, int32, __VA_ARGS__);
+        DECLARE_STRUCTURED_TRACE(trace_name, std::wstring, std::uint64_t, std::int32_t, __VA_ARGS__);
 
 #define CM_DEL_QUERY_TRACE(table_name, trace_name, trace_id, trace_level, trace_format, ...) \
         STRUCTURED_DEL_QUERY_TRACE(table_name, trace_name, ClusterManager, trace_id, trace_level, Common::TraceChannelType::Debug, TRACE_KEYWORDS2(Default, ForQuery), trace_format, "id", "dca_instance", "dca_version", __VA_ARGS__),
@@ -138,7 +140,7 @@ namespace Management
             // Image Builder Proxy
             //
             DECLARE_CM_TRACE( ImageBuilderCreating, Federation::NodeInstance, std::wstring, Common::TimeSpan, Common::TimeSpan )
-            DECLARE_CM_TRACE( ImageBuilderCreated, Federation::NodeInstance, int64, int )
+            DECLARE_CM_TRACE( ImageBuilderCreated, Federation::NodeInstance, std::int64_t, int )
             DECLARE_CM_TRACE( ImageBuilderFailed, Federation::NodeInstance, Common::ErrorCode, std::wstring )
             DECLARE_CM_TRACE( ImageBuilderParseAppTypeInfo, Federation::NodeInstance, std::wstring )
             DECLARE_CM_TRACE( ImageBuilderParseFabricVersion, Federation::NodeInstance, std::wstring )
@@ -164,7 +166,7 @@ namespace Management
             //
             DECLARE_CM_TRACE( InnerCreateName, Store::ReplicaActivityId, std::wstring )
             DECLARE_CM_TRACE( InnerDeleteName, Store::ReplicaActivityId, std::wstring )
-            DECLARE_CM_TRACE( InnerCreateService, Store::ReplicaActivityId, std::wstring, std::wstring, uint64 )
+            DECLARE_CM_TRACE( InnerCreateService, Store::ReplicaActivityId, std::wstring, std::wstring, std::uint64_t )
             DECLARE_CM_TRACE( InnerUpdateService, Store::ReplicaActivityId, Common::NamingUri, Naming::ServiceUpdateDescription)
             DECLARE_CM_TRACE( InnerDeleteService, Store::ReplicaActivityId, ServiceModel::DeleteServiceDescription)
             DECLARE_CM_TRACE( InnerGetServiceDescription, Store::ReplicaActivityId, Common::NamingUri )

@@ -22,7 +22,7 @@ wstring SiteNodeHelper::GetLoopbackAddress()
 
 wstring SiteNodeHelper::GetFederationPort()
 {
-    uint16 basePort = 0;
+    std::uint16_t basePort = 0;
     TestPortHelper::GetPorts(1, basePort);
 
     wstring portString;
@@ -32,7 +32,7 @@ wstring SiteNodeHelper::GetFederationPort()
 
 wstring SiteNodeHelper::GetLeaseAgentPort()
 {
-    uint16 basePort = 0;
+    std::uint16_t basePort = 0;
     TestPortHelper::GetPorts(1, basePort);
 
     wstring portString;

@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.hosting.activation;
@@ -28,11 +27,11 @@ ConfigureResourceACLsRequest::ConfigureResourceACLsRequest()
 ConfigureResourceACLsRequest::ConfigureResourceACLsRequest(
     vector<CertificateAccessDescription> const & certificateAccessDescriptions,
     vector<wstring> const & sids,
-    uint32 accessMask,
+    std::uint32_t accessMask,
     vector<wstring> const & applicationFolders,
-    uint32 applicationCounter,
+    std::uint32_t applicationCounter,
     wstring const & nodeId, 
-    int64 timeoutTicks)
+    std::int64_t timeoutTicks)
     : sids_(sids),
     accessMask_(accessMask),
     certificateAccessDescriptions_(certificateAccessDescriptions),

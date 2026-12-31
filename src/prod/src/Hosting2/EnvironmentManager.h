@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Hosting2
 {
     class EnvironmentManager :
@@ -61,7 +63,7 @@ namespace Hosting2
             ApplicationEnvironmentContextSPtr const & appEnvironmentContext,
             std::wstring const & applicationName,
             ServicePackageInstanceIdentifier const & servicePackageInstanceId,
-            int64 instanceId,
+            std::int64_t instanceId,
             ServiceModel::ServicePackageDescription const & servicePackageDescription,
             Common::TimeSpan const timeout,
             Common::AsyncCallback const & callback,
@@ -74,7 +76,7 @@ namespace Hosting2
         Common::AsyncOperationSPtr BeginCleanupServicePackageInstanceEnvironment(
             ServicePackageInstanceEnvironmentContextSPtr const & packageEnvironmentContext,
             ServiceModel::ServicePackageDescription const & servicePackageDescription,
-            int64 instanceId,
+            std::int64_t instanceId,
             Common::TimeSpan const timeout,
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & parent);
@@ -85,7 +87,7 @@ namespace Hosting2
         void AbortServicePackageInstanceEnvironment(
             ServicePackageInstanceEnvironmentContextSPtr const & packageEnvironmentContext,
             ServiceModel::ServicePackageDescription const & packageDescription,
-            int64 instanceId);
+            std::int64_t instanceId);
 
     protected:
         // ****************************************************
@@ -113,7 +115,7 @@ namespace Hosting2
         Common::ErrorCode CleanupServicePackageInstanceEnvironment(
             ServicePackageInstanceEnvironmentContextSPtr const & packageEnvironmentContext,
             ServiceModel::ServicePackageDescription const & packageDescription,
-            int64 servicePackageInstanceId);
+            std::int64_t servicePackageInstanceId);
 
         Common::ErrorCode GetEndpointBindingPolicies(
             std::vector<EndpointResourceSPtr> const & endpointResources,
@@ -122,7 +124,7 @@ namespace Hosting2
 
         static std::wstring GetServicePackageIdentifier(
             std::wstring const & servicePackageId,
-            int64 instanceId);
+            std::int64_t instanceId);
 
     private:
         class OpenAsyncOperation;

@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "Common/IntegerTypes.h"
+#include <cstdint>
 
 namespace ServiceModel
 {
@@ -58,10 +58,10 @@ namespace ServiceModel
         ExeHostWorkingFolder::Enum WorkingFolder;
         bool IsExternalExecutable;
         
-        uint32 PeriodicIntervalInSeconds;
+        std::uint32_t PeriodicIntervalInSeconds;
         bool ConsoleRedirectionEnabled;
-        uint32 ConsoleRedirectionFileRetentionCount;
-        uint32 ConsoleRedirectionFileMaxSizeInKb;
+        std::uint32_t ConsoleRedirectionFileRetentionCount;
+        std::uint32_t ConsoleRedirectionFileMaxSizeInKb;
 
     private:
         friend struct CodePackageDescription;
@@ -69,7 +69,7 @@ namespace ServiceModel
 
         void ReadFromXml(Common::XmlReaderUPtr const &);
 		Common::ErrorCode WriteToXml(Common::XmlWriterUPtr const &);
-        static const uint32 DefaultConsoleRedirectionFileRetentionCount = 2;
-        static const uint32 DefaultConsoleRedirectionFileMaxSizeInKb = 20480;
+        static const std::uint32_t DefaultConsoleRedirectionFileRetentionCount = 2;
+        static const std::uint32_t DefaultConsoleRedirectionFileMaxSizeInKb = 20480;
     };
 }

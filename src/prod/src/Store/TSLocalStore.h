@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Store
 {
     // TStore is tightly coupled with TransactionReplicator, so there's no natural 
@@ -85,25 +87,25 @@ namespace Store
             /* [in] */ std::wstring const & key,
             /* [in] */ void const * value,
             /* [in] */ size_t valueSizeInBytes,
-            /* [in] */ int64 operationNumber = ILocalStore::OperationNumberUnspecified,
+            /* [in] */ std::int64_t operationNumber = ILocalStore::OperationNumberUnspecified,
             /* [in] */ FILETIME const * lastModifiedOnPrimaryUtc = nullptr) override;
 
         Common::ErrorCode Update(
             /* [in] */ TransactionSPtr const & transaction,
             /* [in] */ std::wstring const & type,
             /* [in] */ std::wstring const & key,
-            /* [in] */ int64 checkOperationNumber,
+            /* [in] */ std::int64_t checkOperationNumber,
             /* [in] */ std::wstring const & newKey,
             /* [in][optional] */ void const * newValue,
             /* [in] */ size_t valueSizeInBytes,
-            /* [in] */ int64 operationNumber = ILocalStore::OperationNumberUnspecified,
+            /* [in] */ std::int64_t operationNumber = ILocalStore::OperationNumberUnspecified,
             /* [in] */ FILETIME const * lastModifiedOnPrimaryUtc = nullptr) override;
 
         Common::ErrorCode Delete(
             /* [in] */ TransactionSPtr const & transaction,
             /* [in] */ std::wstring const & type,
             /* [in] */ std::wstring const & key,
-            /* [in] */ int64 checkOperationNumber = ILocalStore::OperationNumberUnspecified) override;
+            /* [in] */ std::int64_t checkOperationNumber = ILocalStore::OperationNumberUnspecified) override;
 
         Common::ErrorCode UpdateOperationLSN(
             TransactionSPtr const & transaction,
@@ -113,7 +115,7 @@ namespace Store
 
         Common::ErrorCode CreateEnumerationByOperationLSN(
             /* [in] */ TransactionSPtr const & transaction,
-            /* [in] */ int64 fromOperationNumber,
+            /* [in] */ std::int64_t fromOperationNumber,
             /* [out] */ EnumerationSPtr & enumerationSPtr) override;
 
         Common::ErrorCode GetLastChangeOperationLSN(

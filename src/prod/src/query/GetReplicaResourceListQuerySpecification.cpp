@@ -172,8 +172,8 @@ ErrorCode GetReplicaResourceListQuerySpecification::GetNext(
             wstring maxResultsString;
             if (queryArgs.TryGetValue(QueryResourceProperties::QueryMetadata::MaxResults, maxResultsString))
             {
-                int64 maxResults = std::numeric_limits<int64>::max();
-                auto int64Parser = StringUtility::ParseIntegralString<int64, true>();
+                std::int64_t maxResults = std::numeric_limits<std::int64_t>::max();
+                auto int64Parser = StringUtility::ParseIntegralString<std::int64_t, true>();
                 if (int64Parser.Try(maxResultsString, maxResults, 0))
                 {
                     resultList.SetMaxResults(maxResults);

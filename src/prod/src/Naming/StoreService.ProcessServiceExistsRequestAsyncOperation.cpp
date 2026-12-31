@@ -185,7 +185,7 @@ namespace Naming
         }
 
         PartitionedServiceDescriptor psd;
-        int64 psdSequenceNumber;
+        std::int64_t psdSequenceNumber;
         error = this->Store.TryReadData(txSPtr, Constants::UserServiceDataType, this->NameString, psd, psdSequenceNumber);
 
         if (!error.IsSuccess())
@@ -210,7 +210,7 @@ namespace Naming
         /* [out] */ UserServiceState::Enum & serviceState)
     {
         NameData nameOwnerEntry;
-        int64 nameSequenceNumber = -1;
+        std::int64_t nameSequenceNumber = -1;
         ErrorCode error = this->Store.TryReadData(
             txSPtr,
             Constants::NonHierarchyNameEntryType,

@@ -20,6 +20,7 @@
 import std;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.win32.errors;
 
 using namespace Transport;
 using namespace Common;
@@ -145,12 +146,12 @@ IListenSocket::SPtr TcpDatagramTransport::CreateListenSocket(Endpoint const& end
         traceId_);
 }
 
-uint64 TcpDatagramTransport::Instance() const
+std::uint64_t TcpDatagramTransport::Instance() const
 {
     return instance_;
 }
 
-void TcpDatagramTransport::SetInstance(uint64 instance)
+void TcpDatagramTransport::SetInstance(std::uint64_t instance)
 {
     ASSERT_IF(listenAddress_.empty(), "cannot set instance unless there is listen address");
 
@@ -496,7 +497,7 @@ void TcpDatagramTransport::OnListenInstanceMessage(
         WriteWarning(
             Constants::TcpTrace, traceId_, 
             "{0}: failed to deserialize ListenInstance: {1:x}, dropping message {2}",
-            listenAddress_, (uint32)(message.Status), message.TraceId());
+            listenAddress_, (std::uint32_t)(message.Status), message.TraceId());
 
         Common::Assert::TestAssert();
         target->TargetDown(); // This anonymous target should have only one connection
@@ -540,7 +541,7 @@ std::shared_ptr<TcpSendTarget> TcpDatagramTransport::InnerResolveTarget(
     wstring const & targetId,
     wstring const & sspiTarget,
     bool ensureSspiTarget,
-    uint64 instance)
+    std::uint64_t instance)
 {
     std::wstring key = TargetAddressToTransportAddress(address);
     TcpSendTargetSPtr target;
@@ -633,7 +634,7 @@ ISendTarget::SPtr TcpDatagramTransport::Resolve(
     wstring const & address,
     wstring const & targetId,
     wstring const & sspiTarget,
-    uint64 instance)
+    std::uint64_t instance)
 {
     if (!(starting_ || started_))
     {
@@ -703,7 +704,7 @@ ErrorCode TcpDatagramTransport::SetDynamicListenPortForHostName(std::vector<ILis
                 }
 #endif
             }
-            else if (error.IsWin32Error(opensf::abi::AddressFamilyNotSupported))
+            else if (error.IsWin32Error(opensf::win32::AddressFamilyNotSupported))
             {
                 WriteWarning(
                     Constants::TcpTrace, traceId_,
@@ -717,7 +718,7 @@ ErrorCode TcpDatagramTransport::SetDynamicListenPortForHostName(std::vector<ILis
                 return error;
             }
 
-            unsigned short chosenPort = listenSockets[0]->ListenEndpoint().Port;
+            std::uint16_t const chosenPort = listenSockets[0]->ListenEndpoint().Port;
             WriteInfo(
                 Constants::TcpTrace, traceId_,
                 "dynmic endpoint {0} bound to {1}",
@@ -739,7 +740,7 @@ ErrorCode TcpDatagramTransport::SetDynamicListenPortForHostName(std::vector<ILis
                 return error;
             }
 
-            if (error.IsWin32Error(opensf::abi::AddressFamilyNotSupported))
+            if (error.IsWin32Error(opensf::win32::AddressFamilyNotSupported))
             {
                 WriteWarning(
                     Constants::TcpTrace, traceId_,
@@ -840,7 +841,7 @@ ErrorCode TcpDatagramTransport::Start(bool completeStart)
         {
             this->listenEndpoints_.push_back(listenEndpoint);
         }
-        else if (!parseError.IsWin32Error(opensf::abi::SocketInvalidArgument))
+        else if (!parseError.IsWin32Error(opensf::win32::SocketInvalidArgument))
         {
             WriteError(
                 Constants::TcpTrace, traceId_,
@@ -961,7 +962,7 @@ ErrorCode TcpDatagramTransport::Start(bool completeStart)
                 auto listenSocket = CreateListenSocket(*iter);
                 error = listenSocket->Open();
 
-                if (error.IsWin32Error(opensf::abi::AddressFamilyNotSupported))
+                if (error.IsWin32Error(opensf::win32::AddressFamilyNotSupported))
                 {
                     WriteWarning(
                         Constants::TcpTrace, traceId_,
@@ -1619,7 +1620,7 @@ void TcpDatagramTransport::DisableSecureSessionExpiration()
     this->security_->DisableSecureSessionExpiration();
 }
 
-uint32 TcpDatagramTransport::PerTargetSendQueueLimit() const
+std::uint32_t TcpDatagramTransport::PerTargetSendQueueLimit() const
 {
     return perTargetSendQueueSizeLimitInBytes_;
 }
@@ -1645,7 +1646,7 @@ void TcpDatagramTransport::EnsureSendQueueCapacity()
     }
 }
 
-void TcpDatagramTransport::SetRecvLimit(vector<TcpSendTargetSPtr> const & sendTargets, uint maxFrameSize)
+void TcpDatagramTransport::SetRecvLimit(vector<TcpSendTargetSPtr> const & sendTargets, unsigned int maxFrameSize)
 {
     for (auto const & target : sendTargets)
     {
@@ -1653,7 +1654,7 @@ void TcpDatagramTransport::SetRecvLimit(vector<TcpSendTargetSPtr> const & sendTa
     }
 }
 
-void TcpDatagramTransport::SetSendLimits(vector<TcpSendTargetSPtr> const & sendTargets, uint maxFrameSize, uint sendQueueLimit)
+void TcpDatagramTransport::SetSendLimits(vector<TcpSendTargetSPtr> const & sendTargets, unsigned int maxFrameSize, unsigned int sendQueueLimit)
 {
     for (auto const & target : sendTargets)
     {
@@ -1661,15 +1662,15 @@ void TcpDatagramTransport::SetSendLimits(vector<TcpSendTargetSPtr> const & sendT
     }
 }
 
-ErrorCode TcpDatagramTransport::SetPerTargetSendQueueLimit(uint32 limitInBytes)
+ErrorCode TcpDatagramTransport::SetPerTargetSendQueueLimit(std::uint32_t limitInBytes)
 {
     WriteInfo(
         Constants::TcpTrace, traceId_,
         "updating PerTargetSendQueueLimit from {0} to {1}",
         perTargetSendQueueSizeLimitInBytes_, limitInBytes);
 
-    uint maxFrameSize = 0;
-    uint perTargetSendQueueSizeLimitInBytes = 0;
+    unsigned int maxFrameSize = 0;
+    unsigned int perTargetSendQueueSizeLimitInBytes = 0;
     vector<TcpSendTargetSPtr> sendTargets;
     {
         AcquireWriteLock grab(lock_);
@@ -1742,11 +1743,11 @@ void TcpDatagramTransport::RemoveClaimsHandler()
     security_->RemoveClaimsHandler();
 }
 
-void TcpDatagramTransport::SetMaxIncomingFrameSize(uint32 maxFrameSize)
+void TcpDatagramTransport::SetMaxIncomingFrameSize(std::uint32_t maxFrameSize)
 {
     WriteInfo(Constants::TcpTrace, traceId_, "SetMaxIncomingFrameSize({0})", maxFrameSize);
 
-    uint maxFrameSizeRetrieved = 0;
+    unsigned int maxFrameSizeRetrieved = 0;
     vector<TcpSendTargetSPtr> sendTargets;
     {
         AcquireWriteLock grab(lock_);
@@ -1759,12 +1760,12 @@ void TcpDatagramTransport::SetMaxIncomingFrameSize(uint32 maxFrameSize)
     SetRecvLimit(sendTargets, maxFrameSizeRetrieved);
 }
 
-void TcpDatagramTransport::SetMaxOutgoingFrameSize(uint32 maxFrameSize)
+void TcpDatagramTransport::SetMaxOutgoingFrameSize(std::uint32_t maxFrameSize)
 {
     WriteInfo(Constants::TcpTrace, traceId_, "SetMaxOutgoingFrameSize({0})", maxFrameSize);
 
-    uint maxFrameSizeRetrieved = 0;
-    uint perTargetSendQueueSizeLimitInBytes = 0;
+    unsigned int maxFrameSizeRetrieved = 0;
+    unsigned int perTargetSendQueueSizeLimitInBytes = 0;
     vector<TcpSendTargetSPtr> sendTargets;
     {
         AcquireWriteLock grab(lock_);
@@ -1800,17 +1801,17 @@ void TcpDatagramTransport::SetKeepAliveTimeout(TimeSpan timeout)
     }
 }
 
-uint64 TcpDatagramTransport::GetObjCount()
+std::uint64_t TcpDatagramTransport::GetObjCount()
 {
     return objCount_.load();
 }
 
-uint TcpDatagramTransport::RecvBufferSize() const
+unsigned int TcpDatagramTransport::RecvBufferSize() const
 {
     return recvBufferSize_;
 }
 
-void TcpDatagramTransport::SetRecvBufferSize(uint size)
+void TcpDatagramTransport::SetRecvBufferSize(unsigned int size)
 {
     recvBufferSize_ = size;
 }

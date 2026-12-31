@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "Common/TraceEvent.h"
 
 namespace Reliability
@@ -99,7 +100,7 @@ namespace Reliability
             context.Write<Common::Guid>(guid_);            
         }
 
-        void WriteToEtw(uint16 contextSequenceId) const;
+        void WriteToEtw(std::uint16_t contextSequenceId) const;
 
         BEGIN_JSON_SERIALIZABLE_PROPERTIES()
             SERIALIZABLE_PROPERTY(ServiceModel::Constants::Id, guid_)

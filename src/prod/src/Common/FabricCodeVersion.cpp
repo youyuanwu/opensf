@@ -8,7 +8,6 @@
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/Global.h"
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.strings;
@@ -28,10 +27,10 @@ FabricCodeVersion::FabricCodeVersion()
 }
 
 FabricCodeVersion::FabricCodeVersion(
-    uint codeVersion, 
-    uint configVersion,
-    uint buildVersion,
-    uint hotfixVersion)
+    unsigned int codeVersion,
+    unsigned int configVersion,
+    unsigned int buildVersion,
+    unsigned int hotfixVersion)
     : majorVersion_(codeVersion),
     minorVersion_(configVersion),
     buildVersion_(buildVersion),
@@ -177,12 +176,12 @@ ErrorCode FabricCodeVersion::FromString(wstring const & fabricCodeVersionString,
     std::vector<wstring> tokens;
     StringUtility::Split<wstring>(fabricCodeVersionString, tokens, Delimiter);
 
-    uint major, minor, build, privateVer;
+    unsigned int major, minor, build, privateVer;
     if ((tokens.size() == 4) &&
-        StringUtility::TryFromWString<uint>(tokens[0], major) &&
-        StringUtility::TryFromWString<uint>(tokens[1], minor) &&
-        StringUtility::TryFromWString<uint>(tokens[2], build) &&
-        StringUtility::TryFromWString<uint>(tokens[3], privateVer))
+        StringUtility::TryFromWString<unsigned int>(tokens[0], major) &&
+        StringUtility::TryFromWString<unsigned int>(tokens[1], minor) &&
+        StringUtility::TryFromWString<unsigned int>(tokens[2], build) &&
+        StringUtility::TryFromWString<unsigned int>(tokens[3], privateVer))
     {
         fabricCodeVersion = FabricCodeVersion(major, minor, build, privateVer);
         return ErrorCode(ErrorCodeValue::Success);
@@ -204,18 +203,18 @@ string FabricCodeVersion::AddField(Common::TraceEvent & traceEvent, string const
     string format = "{0}.{1}.{2}.{3}";
     size_t index = 0;
 
-    traceEvent.AddEventField<uint>(format, name + ".major", index);
-    traceEvent.AddEventField<uint>(format, name + ".minor", index);
-    traceEvent.AddEventField<uint>(format, name + ".build", index);    
-    traceEvent.AddEventField<uint>(format, name + ".private", index);    
+    traceEvent.AddEventField<unsigned int>(format, name + ".major", index);
+    traceEvent.AddEventField<unsigned int>(format, name + ".minor", index);
+    traceEvent.AddEventField<unsigned int>(format, name + ".build", index);
+    traceEvent.AddEventField<unsigned int>(format, name + ".private", index);
 
     return format;
 }
 
 void FabricCodeVersion::FillEventData(Common::TraceEventContext & context) const
 {
-    context.Write<uint>(majorVersion_);
-    context.Write<uint>(minorVersion_);
-    context.Write<uint>(buildVersion_);
-    context.Write<uint>(hotfixVersion_);
+    context.Write<unsigned int>(majorVersion_);
+    context.Write<unsigned int>(minorVersion_);
+    context.Write<unsigned int>(buildVersion_);
+    context.Write<unsigned int>(hotfixVersion_);
 }

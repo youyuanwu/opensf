@@ -22,7 +22,7 @@ using namespace Hosting2;
 
 FabricNodeContextResult::FabricNodeContextResult(
     wstring const & nodeId,
-    uint64 nodeInstanceId,
+    std::uint64_t nodeInstanceId,
     wstring const & nodeName,
     wstring const & nodeType,
     wstring const & ipAddressOrFQDN,

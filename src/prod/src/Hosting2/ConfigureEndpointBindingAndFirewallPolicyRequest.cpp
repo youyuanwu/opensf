@@ -32,7 +32,7 @@ ConfigureEndpointBindingAndFirewallPolicyRequest::ConfigureEndpointBindingAndFir
     bool cleanup,
     bool cleanupFirewallPolicy,
     vector<Win32Long> const & firewallPorts,
-    uint64 nodeInstanceId)
+    std::uint64_t nodeInstanceId)
     : nodeId_(nodeId),
     servicePackageId_(servicePackageId),
     endpointCertBindings_(certBindings),

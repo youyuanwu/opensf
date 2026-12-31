@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Management
 {
     namespace HealthManager
@@ -42,7 +44,7 @@ namespace Management
             void OnRequestCompleted() override;
 
             virtual void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const;
-            virtual void WriteToEtw(uint16 contextSequenceId) const;
+            virtual void WriteToEtw(std::uint16_t contextSequenceId) const;
 
         protected:
             virtual size_t EstimateSize() const override;

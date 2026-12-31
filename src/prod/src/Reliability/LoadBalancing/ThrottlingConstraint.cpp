@@ -43,8 +43,8 @@ void ThrottlingSubspace::GetTargetNodes(TempSolution const & tempSolution,
             return true;
         }
 
-        uint64_t maxConcurrentBuilds = node->MaxConcurrentBuilds;
-        uint64_t currentBuilds = tempSolution.InBuildCountsPerNode[node];
+        std::uint64_t maxConcurrentBuilds = node->MaxConcurrentBuilds;
+        std::uint64_t currentBuilds = tempSolution.InBuildCountsPerNode[node];
 
         if (currentBuilds < maxConcurrentBuilds)
         {
@@ -141,16 +141,16 @@ PlacementReplicaSet ThrottlingConstraint::GetInvalidReplicas(TempSolution const 
             return true;
         }
 
-        uint64_t maxConcurrentBuilds = node->MaxConcurrentBuilds;
-        uint64_t currentBuilds = solution.InBuildCountsPerNode[node];
+        std::uint64_t maxConcurrentBuilds = node->MaxConcurrentBuilds;
+        std::uint64_t currentBuilds = solution.InBuildCountsPerNode[node];
 
         if (currentBuilds <= maxConcurrentBuilds)
         {
             return true;
         }
 
-        uint64_t overCount = currentBuilds - maxConcurrentBuilds;
-        uint64_t baseBuilds = solution.BaseSolution.InBuildCountsPerNode[node];
+        std::uint64_t overCount = currentBuilds - maxConcurrentBuilds;
+        std::uint64_t baseBuilds = solution.BaseSolution.InBuildCountsPerNode[node];
 
         if (baseBuilds > maxConcurrentBuilds)
         {
@@ -201,7 +201,7 @@ PlacementReplicaSet ThrottlingConstraint::GetInvalidReplicas(TempSolution const 
         random_shuffle(candidateReplicas.begin(), candidateReplicas.end(), myFunc);
 
         TESTASSERT_IF(candidateReplicas.size() < overCount, "");
-        uint64_t insertedCount = 0;
+        std::uint64_t insertedCount = 0;
         for (auto replica : candidateReplicas)
         {
             invalidReplicas.insert(replica);

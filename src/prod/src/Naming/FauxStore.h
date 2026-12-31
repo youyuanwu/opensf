@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Naming
 {
     class FauxStore : public INamingStoreServiceRouter
@@ -42,7 +44,7 @@ namespace Naming
 
         bool ServiceExists(Common::NamingUri const & name);
 
-        int64 GetStoreVersion();
+        std::int64_t GetStoreVersion();
 
         void IncrementStoreVersion();
 
@@ -83,7 +85,7 @@ namespace Naming
             PropertyData(
                 std::wstring const & name, 
                 std::wstring const & customTypeId,
-                int64 sequenceNumber,
+                std::int64_t sequenceNumber,
                 ::FABRIC_PROPERTY_TYPE_ID typeId,
                 std::vector<byte> && propertyValue)
                 : Name(name)
@@ -96,7 +98,7 @@ namespace Naming
 
             std::wstring Name;
             std::wstring CustomTypeId;
-            int64 SequenceNumber;
+            std::int64_t SequenceNumber;
             ::FABRIC_PROPERTY_TYPE_ID TypeId;
             std::vector<byte> PropertyValue;
         };
@@ -116,11 +118,11 @@ namespace Naming
 
         std::map<Common::NamingUri, std::vector<PropertyData>> stuff_;
         std::map<Common::NamingUri, PartitionedServiceDescriptor> services_;
-        int64 storeVersion_;
+        std::int64_t storeVersion_;
 
         // Lock that protects the maps and the store version
         mutable Common::RwLock lock_;
 
-        static int64 OperationSequenceNumber;
+        static std::int64_t OperationSequenceNumber;
     };
 }

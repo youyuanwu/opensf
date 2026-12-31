@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/Config.h"
+#include <cstdint>
 #include "TestTypes.h"
 #include "TestStoreTypes.h"
 #include "ManagerTypes.h"
@@ -60,7 +61,7 @@ namespace FailoverManagerUnitTest
 
         ServiceInfoSPtr CreateServiceInfo(wstring name, ServiceTypeSPtr const& serviceType);
 
-        NodeInfoSPtr CreateNodeInfo(int64 low);
+        NodeInfoSPtr CreateNodeInfo(std::int64_t low);
     };
 
 #if !defined(PLATFORM_UNIX)
@@ -166,7 +167,7 @@ namespace FailoverManagerUnitTest
             false);
     }
 
-    NodeInfoSPtr FailoverManagerStoreTest::CreateNodeInfo(int64 low)
+    NodeInfoSPtr FailoverManagerStoreTest::CreateNodeInfo(std::int64_t low)
     {
         NodeId nodeId(LargeInteger(0, low));
         NodeInstance nodeInstance(nodeId, 0);
@@ -174,8 +175,8 @@ namespace FailoverManagerUnitTest
         std::wstring defaultNodeUpgradeDomainId;
         std::vector<Common::Uri> defaultNodeFaultDomainIds;
         std::map<std::wstring, std::wstring> defaultNodeProperties;
-        std::map<std::wstring, uint> defaultCapacityRatios;
-        std::map<std::wstring, uint> defaultCapacities;
+        std::map<std::wstring, unsigned int> defaultCapacityRatios;
+        std::map<std::wstring, unsigned int> defaultCapacities;
         std::wstring defaultNodeName;
         std::wstring defaultNodeType;
         std::wstring defaultIpAddressOrFQDN;
@@ -266,7 +267,7 @@ namespace FailoverManagerUnitTest
         std::vector<ServiceInfoSPtr> serviceInfos;
         std::vector<NodeInfoSPtr> nodes;
 
-        int64 commitDuration;
+        std::int64_t commitDuration;
 
         //Verify FM store is empty
         expect(ErrorCodeValue::Success == (storeSPtr->LoadAll(serviceTypes)).ReadValue()) << "GetAllServiceTypes did not return success" << fatal;

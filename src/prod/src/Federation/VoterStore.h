@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include <queue>
 
 namespace Federation
@@ -41,10 +42,10 @@ namespace Federation
     {
     public:
         VoterStoreSequenceEntry();
-        VoterStoreSequenceEntry(int64 value);
+        VoterStoreSequenceEntry(std::int64_t value);
 
-        __declspec (property(get = getValue)) int64 Value;
-        int64 getValue() const
+        __declspec (property(get = getValue)) std::int64_t Value;
+        std::int64_t getValue() const
         {
             return value_;
         }
@@ -61,7 +62,7 @@ namespace Federation
         FABRIC_FIELDS_01(value_);
 
     private:
-        int64 value_;
+        std::int64_t value_;
     };
 
     class VoterStoreWStringEntry : public VoterStoreEntry, public SerializedVoterStoreEntry
@@ -149,7 +150,7 @@ namespace Federation
 
         SiteNode & site_;
         std::wstring key_;
-        int64 checkSequence_;
+        std::int64_t checkSequence_;
         SerializedVoterStoreEntryUPtr result_;
     };
 
@@ -167,8 +168,8 @@ namespace Federation
 
             FABRIC_FIELDS_03(Generation, Epoch, Replicas);
 
-            int64 Generation;
-            int64 Epoch;
+            std::int64_t Generation;
+            std::int64_t Epoch;
             std::vector<NodeInstance> Replicas;
         };
 
@@ -185,18 +186,18 @@ namespace Federation
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & parent);
   
-        Common::ErrorCode EndRead(Common::AsyncOperationSPtr const & operation, /* [out] */ SerializedVoterStoreEntryUPtr & value, /* [out] */ int64 & sequence);
+        Common::ErrorCode EndRead(Common::AsyncOperationSPtr const & operation, /* [out] */ SerializedVoterStoreEntryUPtr & value, /* [out] */ std::int64_t & sequence);
 
         Common::AsyncOperationSPtr BeginWrite(
             std::wstring const & key,
-            int64 checkSequence,
+            std::int64_t checkSequence,
             SerializedVoterStoreEntryUPtr && value,
             bool isIdempotent,
             Common::TimeSpan timeout,
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & parent);
 
-        Common::ErrorCode EndWrite(Common::AsyncOperationSPtr const & operation, /* [out] */ SerializedVoterStoreEntryUPtr & value, /* [out] */ int64 & sequence);
+        Common::ErrorCode EndWrite(Common::AsyncOperationSPtr const & operation, /* [out] */ SerializedVoterStoreEntryUPtr & value, /* [out] */ std::int64_t & sequence);
 
         void GetConfiguration(ReplicaSetConfiguration & config) const;
 
@@ -235,11 +236,11 @@ namespace Federation
             DENY_COPY(PendingWriteRequest);
 
         public:
-            PendingWriteRequest(int64 checkSequence, SerializedVoterStoreEntryUPtr && value, RequestReceiverContextUPtr && context);
+            PendingWriteRequest(std::int64_t checkSequence, SerializedVoterStoreEntryUPtr && value, RequestReceiverContextUPtr && context);
             PendingWriteRequest(PendingWriteRequest && other);
             PendingWriteRequest & operator = (PendingWriteRequest && other);
 
-            int64 CheckSequence;
+            std::int64_t CheckSequence;
             SerializedVoterStoreEntryUPtr Value;
             RequestReceiverContextUPtr Context;
         };
@@ -255,9 +256,9 @@ namespace Federation
 
             SerializedVoterStoreEntryUPtr Serialize() const;
 
-            int64 Sequence;
+            std::int64_t Sequence;
             VoterStoreEntryUPtr Current;
-            int64 PendingSequence;
+            std::int64_t PendingSequence;
             VoterStoreEntryUPtr Pending;
             RequestReceiverContextUPtr ActiveRequest;
             std::queue<PendingWriteRequest> PendingRequests;
@@ -272,7 +273,7 @@ namespace Federation
             NodeInstance Instance;
             bool IsDown;
             mutable Common::DateTime LastSend;
-            mutable int64 LastActionSequence;
+            mutable std::int64_t LastActionSequence;
         };
 
         struct VoterInfo : public Voter
@@ -288,7 +289,7 @@ namespace Federation
         {
             explicit Replica(NodeInstance const & instance);
 
-            int64 Sequence;
+            std::int64_t Sequence;
         };
 
         class ReplicaSet
@@ -298,13 +299,13 @@ namespace Federation
         public:
             ReplicaSet();
 
-            __declspec (property(get = getGeneration, put = setGeneration)) int64 Generation;
-            int64 getGeneration() const { return generation_; }
-            void setGeneration(int64 value) { generation_ = value; }
+            __declspec (property(get = getGeneration, put = setGeneration)) std::int64_t Generation;
+            std::int64_t getGeneration() const { return generation_; }
+            void setGeneration(std::int64_t value) { generation_ = value; }
 
-            __declspec (property(get = getEpoch, put=setEpoch)) int64 Epoch;
-            int64 getEpoch() const { return epoch_; }
-            void setEpoch(int64 value) { epoch_ = value; }
+            __declspec (property(get = getEpoch, put=setEpoch)) std::int64_t Epoch;
+            std::int64_t getEpoch() const { return epoch_; }
+            void setEpoch(std::int64_t value) { epoch_ = value; }
 
             __declspec (property(get = getReplicas)) std::vector<Replica> & Replicas;
             std::vector<Replica> & getReplicas() { return replicas_; }
@@ -323,7 +324,7 @@ namespace Federation
             bool HasSecondary() const;
             void ResetLastSend();
 
-            int64 GetCommitedSequence(int64 highestSequence) const;
+            std::int64_t GetCommitedSequence(std::int64_t highestSequence) const;
 
             bool Update(ReplicaSetConfiguration const & config);
 
@@ -332,8 +333,8 @@ namespace Federation
             void Clear();
 
         private:
-            int64 generation_;
-            int64 epoch_;
+            std::int64_t generation_;
+            std::int64_t epoch_;
             std::vector<Replica> replicas_;
         };
 
@@ -355,11 +356,11 @@ namespace Federation
         Transport::MessageUPtr ProcessReadRequest(Transport::Message & request);
         Transport::MessageUPtr ProcessWriteRequest(Transport::Message & request, RequestReceiverContextUPtr & requestReceiverContext);
 
-        Transport::MessageUPtr ProcessWriteRequest(std::wstring const & key, int64 checkSequence, SerializedVoterStoreEntryUPtr && entry, RequestReceiverContextUPtr & requestReceiverContext);
+        Transport::MessageUPtr ProcessWriteRequest(std::wstring const & key, std::int64_t checkSequence, SerializedVoterStoreEntryUPtr && entry, RequestReceiverContextUPtr & requestReceiverContext);
 
         void ProcessMessageCommon(Transport::Message & message, NodeInstance const & target);
 
-        Transport::MessageUPtr CreateSyncRequestMessage(int64 sequence);
+        Transport::MessageUPtr CreateSyncRequestMessage(std::int64_t sequence);
 
         void SendCallback(Common::AsyncOperationSPtr const & operation, NodeInstance const & target, bool isRequest);
         void ProcessMessage(Transport::Message & message, NodeInstance const & target);
@@ -387,17 +388,17 @@ namespace Federation
         void BecomePrimary();
         void CompletePendingRequests(std::vector<VoterStoreRequestAsyncOperationSPtr> const & pendingRequests, Common::ErrorCode error);
 
-        Common::ErrorCode Write(std::wstring const & key, int64 sequence, int64 checkSequence, SerializedVoterStoreEntry const & value);
+        Common::ErrorCode Write(std::wstring const & key, std::int64_t sequence, std::int64_t checkSequence, SerializedVoterStoreEntry const & value);
 
 		SiteNode & site_;
 		MUTABLE_RWLOCK(Federation.VoteStore, lock_);
         Common::TimerSPtr timer_;
         StorePhase::Enum phase_;
         NodeInstance leader_;
-        int64 leaderInstance_;
+        std::int64_t leaderInstance_;
         ReplicaSet replicaSet_;
-        int64 highestSequence_;
-        int64 configurationSequence_;
+        std::int64_t highestSequence_;
+        std::int64_t configurationSequence_;
         Common::StopwatchTime bootstrapStartTime_;
         std::vector<VoterInfo> voters_;
         std::vector<VoterStoreRequestAsyncOperationSPtr> pendingRequests_;

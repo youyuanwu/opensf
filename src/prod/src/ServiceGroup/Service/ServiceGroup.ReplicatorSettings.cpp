@@ -69,7 +69,7 @@ HRESULT ReplicatorSettings::ReadFromConfigurationPackage(/* [in] */ IFabricConfi
 		else
 		{
 			ServiceGroupStatefulEventSource::GetEvents().Warning_0_StatefulServiceGroupPackage(
-				reinterpret_cast<uintptr_t>(this),
+				reinterpret_cast<std::uintptr_t>(this),
 				partitionId_,
 				ReplicatorSettingsNames::ReplicatorSettings,
 				ReplicatorSettingsNames::ReplicatorEndpoint
@@ -339,7 +339,7 @@ HRESULT ReplicatorSettings::ReadFromConfigurationPackage(/* [in] */ IFabricConfi
 			Common::StringWriter writer(asText);
 			WriteTo(writer);
 			ServiceGroupStatefulEventSource::GetEvents().Info_0_StatefulServiceGroupPackage(
-				reinterpret_cast<uintptr_t>(this),
+				reinterpret_cast<std::uintptr_t>(this),
 				partitionId_,
 				settings_->Flags,
 				asText
@@ -348,7 +348,7 @@ HRESULT ReplicatorSettings::ReadFromConfigurationPackage(/* [in] */ IFabricConfi
 		else
 		{
 			ServiceGroupStatefulEventSource::GetEvents().Info_1_StatefulServiceGroupPackage(
-				reinterpret_cast<uintptr_t>(this),
+				reinterpret_cast<std::uintptr_t>(this),
 				partitionId_
 				);
 		}
@@ -505,7 +505,7 @@ Common::ErrorCode ReplicatorSettings::ReadSettingsValue(
 	if (FAILED(hr))
 	{
 		ServiceGroupStatefulEventSource::GetEvents().Error_1_StatefulServiceGroupPackage(
-			reinterpret_cast<uintptr_t>(this),
+			reinterpret_cast<std::uintptr_t>(this),
 			partitionId_,
 			name,
 			hr
@@ -538,7 +538,7 @@ ErrorCode ServiceGroup::ReplicatorSettings::ReadSettingsValue(
     if (FAILED(hr))
     {
         ServiceGroupStatefulEventSource::GetEvents().Error_1_StatefulServiceGroupPackage(
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
             paramPrefix,
             hr
@@ -562,7 +562,7 @@ ErrorCode ServiceGroup::ReplicatorSettings::ReadSettingsValue(
 Common::ErrorCode ReplicatorSettings::ReadSettingsValue(
 	/* [in] */ IFabricConfigurationPackage * configPackage,
 	/* [in] */ std::wstring const & name,
-	/* [out] */ DWORD & value,
+	/* [out] */ std::uint32_t & value,
 	/* [out] */ bool & hasValue)
 {
 	wstring configValue;
@@ -573,11 +573,11 @@ Common::ErrorCode ReplicatorSettings::ReadSettingsValue(
 	if (!error.IsSuccess()) { return error; }
 	if (!hasValue) { return error; }
 
-	int64 rawValue = 0;
+	std::int64_t rawValue = 0;
 	if (!TryParseInt64(configValue, rawValue))
 	{
 		ServiceGroupStatefulEventSource::GetEvents().Error_2_StatefulServiceGroupPackage(
-			reinterpret_cast<uintptr_t>(this),
+			reinterpret_cast<std::uintptr_t>(this),
 			partitionId_,
 			name
 			);
@@ -585,10 +585,10 @@ Common::ErrorCode ReplicatorSettings::ReadSettingsValue(
 		return ErrorCode(ErrorCodeValue::InvalidConfiguration);
 	}
 
-	if (rawValue < 0 || rawValue > 0xFFFFFFFF)
+	if (!std::in_range<std::uint32_t>(rawValue))
 	{
 		ServiceGroupStatefulEventSource::GetEvents().Error_3_StatefulServiceGroupPackage(
-			reinterpret_cast<uintptr_t>(this),
+			reinterpret_cast<std::uintptr_t>(this),
 			partitionId_,
 			name
 			);
@@ -596,7 +596,7 @@ Common::ErrorCode ReplicatorSettings::ReadSettingsValue(
 		return ErrorCode(ErrorCodeValue::InvalidConfiguration);
 	}
 
-	value = static_cast<DWORD>(rawValue);
+	value = static_cast<std::uint32_t>(rawValue);
 	hasValue = true;
 
 	return ErrorCode::Success();
@@ -632,7 +632,7 @@ Common::ErrorCode ReplicatorSettings::ReadSettingsValue(
 	else
 	{
 		ServiceGroupStatefulEventSource::GetEvents().Error_4_StatefulServiceGroupPackage(
-			reinterpret_cast<uintptr_t>(this),
+			reinterpret_cast<std::uintptr_t>(this),
 			partitionId_,
 			name
 			);
@@ -651,7 +651,7 @@ Common::ErrorCode ReplicatorSettings::ReadSettingsFromEndpoint(
 {
 	ASSERT_IF(activationContext == NULL, "activationContext is null");
 
-	USHORT port = 0;
+	std::uint16_t port = 0;
 
 	ErrorCode error = GetEndpointResourceFromManifest(activationContext, endpointName, port, certificateName);
 	if (!error.IsSuccess()) { return error; }
@@ -694,7 +694,7 @@ Common::ErrorCode ReplicatorSettings::ReadSettingsFromEndpoint(
 Common::ErrorCode ReplicatorSettings::GetEndpointResourceFromManifest(
 	/* [in] */ IFabricCodePackageActivationContext * activationContext,
 	/* [in] */ std::wstring & endpointName,
-	/* [out] */ USHORT & port,
+	/* [out] */ std::uint16_t & port,
 	/* [out] */ std::wstring & certificateName)
 {
 	ASSERT_IF(NULL == activationContext, "activationContext is null");
@@ -706,7 +706,7 @@ Common::ErrorCode ReplicatorSettings::GetEndpointResourceFromManifest(
 		endpoints->Items == NULL)
 	{
 		ServiceGroupStatefulEventSource::GetEvents().Error_6_StatefulServiceGroupPackage(
-			reinterpret_cast<uintptr_t>(this),
+			reinterpret_cast<std::uintptr_t>(this),
 			partitionId_
 			);
 
@@ -714,7 +714,7 @@ Common::ErrorCode ReplicatorSettings::GetEndpointResourceFromManifest(
 	}
 
 	// find endpoint by name
-	for (ULONG i = 0; i < endpoints->Count; ++i)
+	for (std::uint32_t i = 0; i < endpoints->Count; ++i)
 	{
 		const auto & endpoint = endpoints->Items[i];
 
@@ -727,7 +727,7 @@ Common::ErrorCode ReplicatorSettings::GetEndpointResourceFromManifest(
 				!StringUtility::AreEqualCaseInsensitive(ReplicatorSettingsConstants::ProtocolScheme.c_str(), endpoint.Protocol))
 			{
 				ServiceGroupStatefulEventSource::GetEvents().Error_7_StatefulServiceGroupPackage(
-					reinterpret_cast<uintptr_t>(this),
+					reinterpret_cast<std::uintptr_t>(this),
 					partitionId_,
 					ReplicatorSettingsConstants::ProtocolScheme
 					);
@@ -740,7 +740,7 @@ Common::ErrorCode ReplicatorSettings::GetEndpointResourceFromManifest(
 				!StringUtility::AreEqualCaseInsensitive(ReplicatorSettingsConstants::EndpointType.c_str(), endpoint.Type))
 			{
 				ServiceGroupStatefulEventSource::GetEvents().Error_8_StatefulServiceGroupPackage(
-					reinterpret_cast<uintptr_t>(this),
+					reinterpret_cast<std::uintptr_t>(this),
 					partitionId_,
 					ReplicatorSettingsConstants::EndpointType
 					);
@@ -750,7 +750,7 @@ Common::ErrorCode ReplicatorSettings::GetEndpointResourceFromManifest(
 
             // todo, this range checking should be moved to activationContext->get_ServiceEndpointResources or
             // somewhere closer to public API, which takes port number as uint, incorrect type that cannot be fixed.
-            if (endpoint.Port > std::numeric_limits<USHORT>::max())
+            if (!std::in_range<std::uint16_t>(endpoint.Port))
             {
                 WriteError(
                     TraceSubComponentStatefulServiceGroupPackage,
@@ -761,7 +761,7 @@ Common::ErrorCode ReplicatorSettings::GetEndpointResourceFromManifest(
                 return ErrorCode(ErrorCodeValue::InvalidConfiguration);
             }
 
-			port = (USHORT)endpoint.Port;
+			port = static_cast<std::uint16_t>(endpoint.Port);
 
 			if (endpoint.CertificateName != NULL)
 			{
@@ -774,7 +774,7 @@ Common::ErrorCode ReplicatorSettings::GetEndpointResourceFromManifest(
 
 	// if we get here, no endpoint with the specified name is in the manifest
 	ServiceGroupStatefulEventSource::GetEvents().Error_9_StatefulServiceGroupPackage(
-		reinterpret_cast<uintptr_t>(this),
+		reinterpret_cast<std::uintptr_t>(this),
 		partitionId_,
 		endpointName
 		);

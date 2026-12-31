@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "Common/ResourceHolder.h"
 
 namespace ServiceModel { struct ServicePackageDescription; }
@@ -23,7 +24,7 @@ namespace Hosting2
         virtual ~ApplicationManager();
 
         Common::AsyncOperationSPtr BeginDownloadAndActivate(
-            uint64 const sequenceNumber, // type registration sequence number
+            std::uint64_t const sequenceNumber, // type registration sequence number
             ServiceModel::VersionedServiceTypeIdentifier const & versionedServiceTypeId,
             ServiceModel::ServicePackageActivationContext const & activationContext,
             std::wstring const & servicePackagePublicActivationId,

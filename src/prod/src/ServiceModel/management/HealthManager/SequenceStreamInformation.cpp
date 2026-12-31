@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "Common/IntegerTypes.h"
 #include "Common/SizeEstimationMacros.h"
 
 import std;
@@ -36,7 +35,7 @@ SequenceStreamInformation::SequenceStreamInformation(
     FABRIC_INSTANCE_ID instance,
     FABRIC_SEQUENCE_NUMBER fromLsn,
     FABRIC_SEQUENCE_NUMBER upToLsn,
-    uint64 reportCount,
+    std::uint64_t reportCount,
     FABRIC_SEQUENCE_NUMBER invalidateLsn)
     : kind_(kind)
     , sourceId_(sourceId)

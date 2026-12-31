@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace FailoverManagerComponent
@@ -13,25 +15,25 @@ namespace Reliability
         {
         public:
 
-            Common::TraceEventWriter<std::wstring, uint64, std::wstring> ServiceCreated;
-            Common::TraceEventWriter<std::wstring, ServiceInfo, int64, int64> ServiceAdded;
+            Common::TraceEventWriter<std::wstring, std::uint64_t, std::wstring> ServiceCreated;
+            Common::TraceEventWriter<std::wstring, ServiceInfo, std::int64_t, std::int64_t> ServiceAdded;
             Common::TraceEventWriter<std::wstring> ServiceToBeDeleted;
-            Common::TraceEventWriter<std::wstring, uint64> ServiceDeleted;
-            Common::TraceEventWriter<Common::Guid, std::wstring, std::wstring, std::wstring, std::wstring, uint64, bool, int, int, int, std::wstring, Common::Guid> ServiceCreatedOperational;
-            Common::TraceEventWriter<Common::Guid, std::wstring, std::wstring, std::wstring, std::wstring, uint64, bool, int, int, int, std::wstring> ServiceDeletedOperational;
+            Common::TraceEventWriter<std::wstring, std::uint64_t> ServiceDeleted;
+            Common::TraceEventWriter<Common::Guid, std::wstring, std::wstring, std::wstring, std::wstring, std::uint64_t, bool, int, int, int, std::wstring, Common::Guid> ServiceCreatedOperational;
+            Common::TraceEventWriter<Common::Guid, std::wstring, std::wstring, std::wstring, std::wstring, std::uint64_t, bool, int, int, int, std::wstring> ServiceDeletedOperational;
             
-            Common::TraceEventWriter<std::wstring, ServiceInfo, int64> ServiceRemoved;
-            Common::TraceEventWriter<std::wstring, ServiceInfo, int64, int64> ServiceUpdate;
+            Common::TraceEventWriter<std::wstring, ServiceInfo, std::int64_t> ServiceRemoved;
+            Common::TraceEventWriter<std::wstring, ServiceInfo, std::int64_t, std::int64_t> ServiceUpdate;
             Common::TraceEventWriter<std::wstring, ServiceDescription> CreateService_;
             Common::TraceEventWriter<std::wstring, ServiceDescription> CreateServiceDuringRebuild;
             Common::TraceEventWriter<std::wstring, ServiceDescription, size_t, size_t> UpdateService;
             Common::TraceEventWriter<std::wstring, Naming::ServiceUpdateDescription> UpdateSystemService;
             Common::TraceEventWriter<std::wstring, ServiceInfo> ServiceState;
-            Common::TraceEventWriter<std::wstring, Common::ErrorCode, int64, int64> ServiceUpdateFailure;
+            Common::TraceEventWriter<std::wstring, Common::ErrorCode, std::int64_t, std::int64_t> ServiceUpdateFailure;
 
-            Common::TraceEventWriter<std::wstring, ServiceInfo, int64> UpdatedHealthSequence;
-            Common::TraceEventWriter<std::wstring, ServiceInfo, Common::ErrorCode, int64> UpdateHealthSequenceFailed;
-            Common::TraceEventWriter<std::wstring, ServiceModel::ApplicationIdentifier, Common::ErrorCode, int64, int64> AppUpdateFailure;
+            Common::TraceEventWriter<std::wstring, ServiceInfo, std::int64_t> UpdatedHealthSequence;
+            Common::TraceEventWriter<std::wstring, ServiceInfo, Common::ErrorCode, std::int64_t> UpdateHealthSequenceFailed;
+            Common::TraceEventWriter<std::wstring, ServiceModel::ApplicationIdentifier, Common::ErrorCode, std::int64_t, std::int64_t> AppUpdateFailure;
             
             Common::TraceEventWriter<ServiceCounts> ServiceCounts;
 

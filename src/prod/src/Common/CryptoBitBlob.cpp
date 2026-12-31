@@ -12,7 +12,6 @@ import opensf.win32.errors;
 #include "Common/ByteBuffer.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
-#include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
 #include "Common/TraceTaskCodes.h"
 #include "Common/Types.h"
@@ -26,7 +25,7 @@ using namespace std;
 
 static StringLiteral const TraceType = "CryptoBitBlob";
 
-CryptoBitBlob::CryptoBitBlob(uint unusedBits) : unusedBits_(unusedBits)
+CryptoBitBlob::CryptoBitBlob(unsigned int unusedBits) : unusedBits_(unusedBits)
 {
 }
 
@@ -97,7 +96,7 @@ void CryptoBitBlob::WriteTo(TextWriter & w, FormatOptions const &) const
 {
     for (auto b : data_)
     {
-        uint64 byteToWrite = b;
+        std::uint64_t byteToWrite = b;
         w.WriteNumber(byteToWrite, hexByteFormat, false);
     }
 }

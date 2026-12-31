@@ -31,7 +31,7 @@ AverageLoadScalingTrigger::AverageLoadScalingTrigger(
     AutoScalingMetricSPtr autoScalingMetric,
     double lowerLoadThreshold,
     double upperLoadThreshold,
-    uint scaleIntervalInSeconds)
+    unsigned int scaleIntervalInSeconds)
     : AutoScalingTrigger(AutoScalingTriggerKind::AverageLoad),
       autoScalingMetric_(autoScalingMetric),
       lowerLoadThreshold_(lowerLoadThreshold),

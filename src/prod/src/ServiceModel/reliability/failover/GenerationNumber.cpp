@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.tracing;
@@ -21,7 +20,7 @@ GenerationNumber::GenerationNumber()
 {
 }
 
-GenerationNumber::GenerationNumber(int64 generation, NodeId const & owner)
+GenerationNumber::GenerationNumber(std::int64_t generation, NodeId const & owner)
     :   generation_(generation),
         owner_(owner)
 { 
@@ -84,13 +83,13 @@ std::string GenerationNumber::AddField(Common::TraceEvent & traceEvent, std::str
     std::string format = "{0}:{1}";
     std::size_t index = 0;
 
-    traceEvent.AddEventField<int64>(format, name + ".generation", index);
+    traceEvent.AddEventField<std::int64_t>(format, name + ".generation", index);
     traceEvent.AddEventField<Federation::NodeId>(format, name + ".owner", index);
     return format;
 }
 
 void GenerationNumber::FillEventData(Common::TraceEventContext & context) const
 {
-    context.Write<int64>(generation_);
+    context.Write<std::int64_t>(generation_);
     context.Write<Federation::NodeId>(owner_);
 }

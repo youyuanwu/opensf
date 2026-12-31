@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "NodeDescription.h"
 #include "Metric.h"
 
@@ -82,9 +83,9 @@ namespace Reliability
             void CreateLoadsPerLBDomainListInternal(std::vector<std::vector<LoadEntry>> & loadsPerLBDomainList, bool shouldDisappear);
 
             bool IsDefragmentationMetric(std::wstring const & metricName);
-            int32 GetDefragEmptyNodesCount(std::wstring const& metricName, bool scopedDefragEnabled);
-            int64 GetDefragEmptyNodeLoadTreshold(std::wstring const& metricName);
-            int64 GetReservationLoadAmount(std::wstring const & metricName, int64 nodeCapacity);
+            std::int32_t GetDefragEmptyNodesCount(std::wstring const& metricName, bool scopedDefragEnabled);
+            std::int64_t GetDefragEmptyNodeLoadTreshold(std::wstring const& metricName);
+            std::int64_t GetReservationLoadAmount(std::wstring const & metricName, std::int64_t nodeCapacity);
             Metric::DefragDistributionType GetDefragDistribution(std::wstring const& metricName);
             double GetPlacementHeuristicIncomingLoadFactor(std::wstring const& metricName);
             double GetPlacementHeuristicEmptySpacePercent(std::wstring const& metricName);
@@ -102,9 +103,9 @@ namespace Reliability
             DomainTree faultDomainStructure_; //empty if fd is disabled in config, or if every node has distinct domain id
             DomainTree upgradeDomainStructure_; //empty if ud is disabled in config, or if every node has distinct domain id
 
-            std::vector<std::map<std::wstring, uint>> capacityRatios_;
-            std::vector<std::map<std::wstring, uint>> bufferedCapacities_;
-            std::vector<std::map<std::wstring, uint>> totalCapacities_;
+            std::vector<std::map<std::wstring, unsigned int>> capacityRatios_;
+            std::vector<std::map<std::wstring, unsigned int>> bufferedCapacities_;
+            std::vector<std::map<std::wstring, unsigned int>> totalCapacities_;
             std::vector<Common::TreeNodeIndex> faultDomainIndices_; //lenth 0 if no need to create fd structure
             std::vector<Common::TreeNodeIndex> upgradeDomainIndices_; //lenth 0 if no need to create ud structure
 
@@ -132,7 +133,7 @@ namespace Reliability
 
             std::set<std::wstring> const& upgradeCompletedUDs_;
 
-            std::map<uint64, std::set<Common::TreeNodeIndex>> applicationUpgradedUDs_;
+            std::map<std::uint64_t, std::set<Common::TreeNodeIndex>> applicationUpgradedUDs_;
 
             std::map<Common::TreeNodeIndex, NodeDescription::DomainId> faultDomainMappings_;
             std::map<Common::TreeNodeIndex, std::wstring> upgradeDomainMappings_;

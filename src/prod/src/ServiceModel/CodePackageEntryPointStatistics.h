@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace ServiceModel
 {
     class CodePackageEntryPointStatistics 
@@ -41,17 +43,17 @@ namespace ServiceModel
         FABRIC_FIELDS_11(LastExitCode, LastActivationTime, LastExitTime, LastSuccessfulActivationTime, LastSuccessfulExitTime, ActivationFailureCount, ContinuousActivationFailureCount, ExitFailureCount, ContinuousExitFailureCount, ActivationCount, ExitCount)
 
     public:
-        Common::Win32ULong LastExitCode;
+        std::uint32_t LastExitCode;
         Common::DateTime LastActivationTime;
         Common::DateTime LastExitTime;
         Common::DateTime LastSuccessfulActivationTime;
         Common::DateTime LastSuccessfulExitTime;
-        Common::Win32ULong ActivationFailureCount;
-        Common::Win32ULong ContinuousActivationFailureCount;
-        Common::Win32ULong ExitFailureCount;
-        Common::Win32ULong ContinuousExitFailureCount;
-        Common::Win32ULong ActivationCount;
-        Common::Win32ULong ExitCount;
+        std::uint32_t ActivationFailureCount;
+        std::uint32_t ContinuousActivationFailureCount;
+        std::uint32_t ExitFailureCount;
+        std::uint32_t ContinuousExitFailureCount;
+        std::uint32_t ActivationCount;
+        std::uint32_t ExitCount;
 
     };
 }

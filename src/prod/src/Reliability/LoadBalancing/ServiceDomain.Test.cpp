@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include <cstdint>
 #include <algorithm>
 #include "TestFM.h"
 
@@ -37,7 +38,7 @@ namespace PlacementAndLoadBalancingUnitTest
         bool TestSetup();
 
         shared_ptr<TestFM> fm_;
-        void VerifyApplicationSumLoad(wstring const& appName, wstring const& metricName, int64 expectedLoad, int64 size);
+        void VerifyApplicationSumLoad(wstring const& appName, wstring const& metricName, std::int64_t expectedLoad, std::int64_t size);
     };
 
     namespace TestServiceDomainSuite
@@ -2088,11 +2089,11 @@ namespace PlacementAndLoadBalancingUnitTest
     };
     }
 
-    void TestServiceDomain::VerifyApplicationSumLoad(wstring const& appName, wstring const& metricName, int64 expectedLoad, int64 expectedSize)
+    void TestServiceDomain::VerifyApplicationSumLoad(wstring const& appName, wstring const& metricName, std::int64_t expectedLoad, std::int64_t expectedSize)
     {
         PlacementAndLoadBalancingTestHelper const& plbTestHelper = fm_->PLBTestHelper;
-        int64 sumAppLoad(0);
-        int64 size(0);
+        std::int64_t sumAppLoad(0);
+        std::int64_t size(0);
 
         plbTestHelper.GetApplicationSumLoadAndCapacity(appName, metricName, sumAppLoad, size);
 

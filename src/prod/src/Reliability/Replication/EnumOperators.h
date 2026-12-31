@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "Common/ComPointerFwd.h"
 #include "Common/Win32Types.h"
 
@@ -24,10 +25,10 @@ bool operator <= (FABRIC_EPOCH const & a, FABRIC_EPOCH const & b);
 
 Common::SfResult ValidateOperation(
     Common::ComPointer<IFabricOperationData> const & operationPointer, 
-    Common::Win32Long maxSize,
+    std::int64_t maxSize,
     /* [out][optional] */ std::wstring & errorMessage);
 
 Common::SfResult ValidateBatchOperation(
     Common::ComPointer<IFabricBatchOperationData> const & batchOperationPointer, 
-    Common::Win32Long maxSize,
+    std::int64_t maxSize,
     /* [out][optional] */ std::wstring & errorMessage);

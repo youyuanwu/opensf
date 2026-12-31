@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace TxnReplicator
 {
 
@@ -27,14 +29,14 @@ namespace TxnReplicator
     __declspec(property(get=get_ContainerId,put=set_ContainerId)) std::wstring ContainerId ; \
     std::wstring get_ContainerId() const; \
     void set_ContainerId(std::wstring const &); \
-    __declspec(property(get=get_LogSize)) int64 LogSize ; \
-    int64 get_LogSize() const; \
+    __declspec(property(get=get_LogSize)) std::int64_t LogSize ; \
+    std::int64_t get_LogSize() const; \
     __declspec(property(get=get_MaximumNumberStreams)) int MaximumNumberStreams ; \
     int get_MaximumNumberStreams() const; \
     __declspec(property(get=get_MaximumRecordSize)) int MaximumRecordSize ; \
     int get_MaximumRecordSize() const; \
-    __declspec(property(get=get_CreateFlags)) uint CreateFlags; \
-    uint get_CreateFlags() const; \
+    __declspec(property(get=get_CreateFlags)) unsigned int CreateFlags; \
+    unsigned int get_CreateFlags() const; \
     __declspec(property(get=get_EnableHashSharedLogIdFromPath)) bool EnableHashSharedLogIdFromPath; \
     bool get_EnableHashSharedLogIdFromPath() const; \
 
@@ -58,10 +60,10 @@ namespace TxnReplicator
 #define DEFINE_SL_PRIVATE_CONFIG_MEMBERS() \
     std::wstring containerPath_; \
     std::wstring containerId_; \
-    int64 logSize_; \
+    std::int64_t logSize_; \
     int maximumNumberStreams_; \
     int maximumRecordSize_; \
-    uint createFlags_; \
+    unsigned int createFlags_; \
     bool hashSharedLogIdFromPath_; \
 
 #define DEFINE_SL_PRIVATE_GLOBAL_CONFIG_MEMBERS() \
@@ -71,10 +73,10 @@ namespace TxnReplicator
 #define SL_CONFIG_PROPERTIES(section_name) \
     INTERNAL_CONFIG_ENTRY(std::wstring, section_name, ContainerPath, L"", Common::ConfigEntryUpgradePolicy::Static); \
     INTERNAL_CONFIG_ENTRY(std::wstring, section_name, ContainerId, L"", Common::ConfigEntryUpgradePolicy::Static); \
-    INTERNAL_CONFIG_ENTRY(int64, section_name, LogSize, 1 * 1024 * 1024 * 1024, Common::ConfigEntryUpgradePolicy::Static); \
+    INTERNAL_CONFIG_ENTRY(std::int64_t, section_name, LogSize, 1 * 1024 * 1024 * 1024, Common::ConfigEntryUpgradePolicy::Static); \
     INTERNAL_CONFIG_ENTRY(int, section_name, MaximumNumberStreams, 24 * 1024, Common::ConfigEntryUpgradePolicy::Static); \
     INTERNAL_CONFIG_ENTRY(int, section_name, MaximumRecordSize, 0, Common::ConfigEntryUpgradePolicy::Static); \
-    INTERNAL_CONFIG_ENTRY(uint, section_name, CreateFlags, 0, Common::ConfigEntryUpgradePolicy::Static); \
+    INTERNAL_CONFIG_ENTRY(unsigned int, section_name, CreateFlags, 0, Common::ConfigEntryUpgradePolicy::Static); \
     INTERNAL_CONFIG_ENTRY(bool, section_name, EnableHashSharedLogIdFromPath, false, Common::ConfigEntryUpgradePolicy::Static); \
     \
     DEFINE_GET_SL_CONFIG_METHOD() \

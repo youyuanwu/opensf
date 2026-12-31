@@ -55,6 +55,6 @@ namespace Store
         bool isBackupActive_;
         std::vector<std::shared_ptr<GetFileStreamCopyContextAsyncOperation>> backupWaiters_;
         ArchiveFileMap archiveFilesByLsn_;
-        uint archiveFileSequenceNumber_;
+        unsigned int archiveFileSequenceNumber_;
     };
 }

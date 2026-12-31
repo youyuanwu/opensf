@@ -28,7 +28,7 @@ DynamicNodeLoadSet::DynamicNodeLoad::DynamicNodeLoad(
     bool isUp,
     int nodeIndex,
     double& overlappingLoad,
-    int64& moveCost)
+    std::int64_t& moveCost)
     : isUp_(isUp),
     nodeIndex_(nodeIndex),
     load_(load),
@@ -107,7 +107,7 @@ double DynamicNodeLoadSet::DynamicNodeLoad::Load(size_t totalMetricIndex, size_t
         return 1;
     }
 
-    auto load = max((int64)(load_->Values[totalMetricIndex] + reservationLoad - nodeCapacity), (int64)0);
+    auto load = max((std::int64_t)(load_->Values[totalMetricIndex] + reservationLoad - nodeCapacity), (std::int64_t)0);
 
     return load * 1.0f / nodeCapacity;
 }
@@ -401,7 +401,7 @@ void DynamicNodeLoadSet::ResetLoads()
     }
 }
 
-void DynamicNodeLoadSet::UpdateLoadOnNode(int nodeIndex, int64 newNodeLoad, size_t metricIndex)
+void DynamicNodeLoadSet::UpdateLoadOnNode(int nodeIndex, std::int64_t newNodeLoad, size_t metricIndex)
 {
     auto it = nodeLoadIndexes_.find(metricIndex);
     auto& nodeLoadIndex = it->second;
@@ -456,21 +456,21 @@ void DynamicNodeLoadSet::CalculateOverlappingLoadOnNode(int nodeIndex, double ne
     overlappingLoads_[nodeIndex] -= pow(1 - newLoadPercentage, 2);
 }
 
-void DynamicNodeLoadSet::UpdateNodeLoad(int nodeIndex, int64 newNodeLoad, size_t metricIndex)
+void DynamicNodeLoadSet::UpdateNodeLoad(int nodeIndex, std::int64_t newNodeLoad, size_t metricIndex)
 {
     TESTASSERT_IF(metricIndex == MoveCostIndex || metricIndex == OverlappingIndex, "Invalid metric index, index:{0} is reserved for virtual metrics.", metricIndex);
 
     UpdateLoadOnNode(nodeIndex, newNodeLoad, metricIndex);
 }
 
-void DynamicNodeLoadSet::UpdateMoveCost(int nodeIndex, int64 moveCost)
+void DynamicNodeLoadSet::UpdateMoveCost(int nodeIndex, std::int64_t moveCost)
 {
     UpdateLoadOnNode(nodeIndex, moveCost, MoveCostIndex);
 }
 
 void DynamicNodeLoadSet::ForEachCandidateNode(
     size_t metricIndex,
-    int32 emptyNodesTarget,
+    std::int32_t emptyNodesTarget,
     Metric::DefragDistributionType const& defragDistributionType,
     size_t reservationLoad,
     std::function<void(double nodeLoadPercentage)> processor)
@@ -480,7 +480,7 @@ void DynamicNodeLoadSet::ForEachCandidateNode(
 
 void DynamicNodeLoadSet::ForEachCandidateNode(
     size_t metricIndex,
-    int32 emptyNodesTarget,
+    std::int32_t emptyNodesTarget,
     Metric::DefragDistributionType const& defragDistributionType,
     size_t reservationLoad,
     std::function<void(double nodeLoadPercentage)> processor,
@@ -597,7 +597,7 @@ void DynamicNodeLoadSet::ForEachCandidateNode(
 
 void DynamicNodeLoadSet::PrepareBeneficialNodes(
     size_t metricIndex,
-    int32 emptyNodesTarget,
+    std::int32_t emptyNodesTarget,
     Metric::DefragDistributionType const& defragDistributionType,
     size_t reservationLoad)
 {
@@ -606,7 +606,7 @@ void DynamicNodeLoadSet::PrepareBeneficialNodes(
 }
 
 void DynamicNodeLoadSet::PrepareMoveCostBeneficialNodes(
-    int32 emptyNodesTarget,
+    std::int32_t emptyNodesTarget,
     Metric::DefragDistributionType const& defragDistributionType)
 {
     ForEachCandidateNode(MoveCostIndex, emptyNodesTarget, defragDistributionType, 0, [](double) {}, true);
@@ -683,7 +683,7 @@ bool DynamicNodeLoadSet::IsBeneficialNodeByMoveCost(size_t nodeIndex) const
 
 bool DynamicNodeLoadSet::IsEnoughLoadReserved(
     size_t totalMetricIndex, 
-    int32 numberOfNodesWithReservation,
+    std::int32_t numberOfNodesWithReservation,
     Metric::DefragDistributionType const & defragDistributionType, 
     size_t reservedLoad)
 {

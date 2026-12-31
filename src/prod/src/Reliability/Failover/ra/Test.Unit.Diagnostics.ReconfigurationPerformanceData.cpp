@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/TimeSpan.h"
+#include <cstdint>
 
 import boost.ut;
 import opensf.failover.ra.diagnostics;
@@ -40,7 +41,7 @@ protected:
         Start(0);
     }
 
-    void Start(int64 phase0DurationInSeconds)
+    void Start(std::int64_t phase0DurationInSeconds)
     {
         perfData_.OnStarted(TimeSpan::FromSeconds(static_cast<double>(phase0DurationInSeconds)), clock_);
     }

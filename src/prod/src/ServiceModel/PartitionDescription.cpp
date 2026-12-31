@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.error;
@@ -47,8 +46,8 @@ PartitionDescription::PartitionDescription(PartitionDescription && other)
 PartitionDescription::PartitionDescription(
     PartitionSchemeDescription::Enum partitionScheme,
     int partitionCount,
-    int64 lowKey,
-    int64 highKey,
+    std::int64_t lowKey,
+    std::int64_t highKey,
     vector<wstring> const &names)
     : Scheme(partitionScheme)
     , PartitionCount(partitionCount)
@@ -168,7 +167,7 @@ void PartitionDescription::ReadUniformInt64PartitionFromXml(XmlReaderUPtr const 
         *SchemaNames::Namespace);
 
     wstring partitionCountValue = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_PartitionCount);
-    if (!StringUtility::TryFromWString<uint>(
+    if (!StringUtility::TryFromWString<unsigned int>(
         partitionCountValue, 
         this->PartitionCount))
     {
@@ -176,7 +175,7 @@ void PartitionDescription::ReadUniformInt64PartitionFromXml(XmlReaderUPtr const 
     }
 
     wstring lowKeyValue = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_LowKey);
-    if (!StringUtility::TryFromWString<int64>(
+    if (!StringUtility::TryFromWString<std::int64_t>(
         lowKeyValue, 
         this->LowKey))
     {
@@ -184,7 +183,7 @@ void PartitionDescription::ReadUniformInt64PartitionFromXml(XmlReaderUPtr const 
     }
 
     wstring highKeyValue = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_HighKey);
-    if (!StringUtility::TryFromWString<int64>(
+    if (!StringUtility::TryFromWString<std::int64_t>(
         highKeyValue, 
         this->HighKey))
     {
@@ -232,7 +231,7 @@ void PartitionDescription::ReadNamedPartitionFromXml(XmlReaderUPtr const & xmlRe
     // </NamedPartition>
     xmlReader->ReadEndElement();
 
-    this->PartitionCount = (uint32)this->PartitionNames.size();
+    this->PartitionCount = (std::uint32_t)this->PartitionNames.size();
 }
 
 

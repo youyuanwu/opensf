@@ -60,7 +60,7 @@ void InstrumentedPLB::UpdateNode(Reliability::LoadBalancingComponent::NodeDescri
     plb_->UpdateNode(move(nodeDescription));
 }
 
-void InstrumentedPLB::UpdateNode(Reliability::LoadBalancingComponent::NodeDescription && nodeDescription, int64 & plbElapsedMilliseconds)
+void InstrumentedPLB::UpdateNode(Reliability::LoadBalancingComponent::NodeDescription && nodeDescription, std::int64_t & plbElapsedMilliseconds)
 {
     Stopwatch sw;
     sw.Start();
@@ -84,7 +84,7 @@ void InstrumentedPLB::UpdateServiceType(ServiceTypeDescription && serviceTypeDes
     plb_->UpdateServiceType(move(serviceTypeDescription));
 }
 
-void InstrumentedPLB::UpdateServiceType(ServiceTypeDescription && serviceTypeDescription, /* [out] */ int64 & plbElapsedMilliseconds)
+void InstrumentedPLB::UpdateServiceType(ServiceTypeDescription && serviceTypeDescription, /* [out] */ std::int64_t & plbElapsedMilliseconds)
 {
     Stopwatch sw;
     sw.Start();
@@ -110,7 +110,7 @@ void InstrumentedPLB::DeleteServiceType(wstring const& serviceTypeName)
     plb_->DeleteServiceType(serviceTypeName);
 }
 
-void InstrumentedPLB::DeleteServiceType(wstring const& serviceTypeName, /* [out] */ int64 & plbElapsedMilliseconds)
+void InstrumentedPLB::DeleteServiceType(wstring const& serviceTypeName, /* [out] */ std::int64_t & plbElapsedMilliseconds)
 {
     Stopwatch sw;
     sw.Start();
@@ -137,7 +137,7 @@ Common::ErrorCode InstrumentedPLB::UpdateApplication(ApplicationDescription && a
     return error;
 }
 
-Common::ErrorCode InstrumentedPLB::UpdateApplication(ApplicationDescription && applicationDescription, int64 & plbElapsedMilliseconds, bool forceUpdate)
+Common::ErrorCode InstrumentedPLB::UpdateApplication(ApplicationDescription && applicationDescription, std::int64_t & plbElapsedMilliseconds, bool forceUpdate)
 {
     Stopwatch sw;
     sw.Start();
@@ -164,7 +164,7 @@ void InstrumentedPLB::DeleteApplication(std::wstring const& applicationName, boo
     plb_->DeleteApplication(applicationName, forceUpdate);
 }
 
-void InstrumentedPLB::DeleteApplication(std::wstring const& applicationName, int64 & plbElapsedMilliseconds, bool forceUpdate)
+void InstrumentedPLB::DeleteApplication(std::wstring const& applicationName, std::int64_t & plbElapsedMilliseconds, bool forceUpdate)
 {
     Stopwatch sw;
     sw.Start();
@@ -190,7 +190,7 @@ ErrorCode InstrumentedPLB::UpdateService(Reliability::LoadBalancingComponent::Se
     return ret;
 }
 
-ErrorCode InstrumentedPLB::UpdateService(Reliability::LoadBalancingComponent::ServiceDescription && serviceDescription, int64 & plbElapsedMilliseconds, bool forceUpdate)
+ErrorCode InstrumentedPLB::UpdateService(Reliability::LoadBalancingComponent::ServiceDescription && serviceDescription, std::int64_t & plbElapsedMilliseconds, bool forceUpdate)
 {
     Stopwatch sw;
     sw.Start();
@@ -218,7 +218,7 @@ void InstrumentedPLB::DeleteService(std::wstring const& serviceName)
 }
 
 
-void InstrumentedPLB::DeleteService(std::wstring const& serviceName, int64 & plbElapsedMilliseconds)
+void InstrumentedPLB::DeleteService(std::wstring const& serviceName, std::int64_t & plbElapsedMilliseconds)
 {
     Stopwatch sw;
     sw.Start();
@@ -243,7 +243,7 @@ void InstrumentedPLB::UpdateFailoverUnit(Reliability::LoadBalancingComponent::Fa
     plb_->UpdateFailoverUnit(move(failoverUnitDescription));
 }
 
-void InstrumentedPLB::UpdateFailoverUnit(Reliability::LoadBalancingComponent::FailoverUnitDescription && failoverUnitDescription, int64 & plbElapsedMilliseconds)
+void InstrumentedPLB::UpdateFailoverUnit(Reliability::LoadBalancingComponent::FailoverUnitDescription && failoverUnitDescription, std::int64_t & plbElapsedMilliseconds)
 {
     Stopwatch sw;
     sw.Start();
@@ -268,7 +268,7 @@ void InstrumentedPLB::DeleteFailoverUnit(wstring && serviceName, Common::Guid fa
     plb_->DeleteFailoverUnit(move(serviceName), failoverUnitId);
 }
 
-void InstrumentedPLB::DeleteFailoverUnit(wstring && serviceName, Common::Guid failoverUnitId, int64 & plbElapsedMilliseconds)
+void InstrumentedPLB::DeleteFailoverUnit(wstring && serviceName, Common::Guid failoverUnitId, std::int64_t & plbElapsedMilliseconds)
 {
     Stopwatch sw;
     sw.Start();

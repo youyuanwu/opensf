@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace FailoverManagerComponent
@@ -15,12 +17,12 @@ namespace Reliability
 
             StoreData();
             StoreData(StoreData const& other);
-            explicit StoreData(int64 operationLSN);
+            explicit StoreData(std::int64_t operationLSN);
             explicit StoreData(PersistenceState::Enum persistenceState);
-            StoreData(int64 operationLSN, PersistenceState::Enum persistenceState);
+            StoreData(std::int64_t operationLSN, PersistenceState::Enum persistenceState);
 
-            __declspec (property(get=get_OperationLSN)) int64 OperationLSN;
-            int64 get_OperationLSN() const { return operationLSN_; }
+            __declspec (property(get=get_OperationLSN)) std::int64_t OperationLSN;
+            std::int64_t get_OperationLSN() const { return operationLSN_; }
 
             __declspec (property(get=get_PersistenceState, put=set_PersistenceState)) PersistenceState::Enum PersistenceState;
             PersistenceState::Enum get_PersistenceState() const { return persistenceState_; }
@@ -33,7 +35,7 @@ namespace Reliability
 
         private:
 
-            int64 operationLSN_;
+            std::int64_t operationLSN_;
             PersistenceState::Enum persistenceState_;
         };
     }

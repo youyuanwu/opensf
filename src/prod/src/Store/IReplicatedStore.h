@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "IStoreBase.h"
 
 namespace Store
@@ -234,7 +235,7 @@ namespace Store
         // However, the same concept and design of logical time is used
         // by the KVS and volatile actor state providers (see VolatileLogicalTimeManager.cs).
         //  
-        virtual Common::ErrorCode GetCurrentStoreTime(/* [out] */ int64 &)
+        virtual Common::ErrorCode GetCurrentStoreTime(/* [out] */ std::int64_t &)
         {
             return Common::ErrorCodeValue::NotImplemented;
         }

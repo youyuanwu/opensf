@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Federation
 {
     class GlobalTimeManager
@@ -14,7 +16,7 @@ namespace Federation
     public:
         GlobalTimeManager(SiteNode & site, Common::RwLock & lock);
 
-        int64 GetEpoch() const { return epoch_; }
+        std::int64_t GetEpoch() const { return epoch_; }
 
         void Start();
 
@@ -22,7 +24,7 @@ namespace Federation
 
         void UpdateRange(GlobalTimeExchangeHeader const & header);
 
-        int64 GetInfo(int64 & lowerLimit, int64 & upperLimit, bool isAuthority);
+        std::int64_t GetInfo(std::int64_t & lowerLimit, std::int64_t & upperLimit, bool isAuthority);
 
         void AddGlobalTimeExchangeHeader(Transport::Message & message, PartnerNodeSPtr const & target);
         void UpdatePartnerNodeUpperLimit(GlobalTimeExchangeHeader const & header, PartnerNodeSPtr const & target) const;
@@ -37,16 +39,16 @@ namespace Federation
         void Refresh();
 
         bool IsLeader() const;
-        int64 GetUpperLimit(Common::StopwatchTime time);
-        int64 GetLowerLimit(Common::StopwatchTime time);
+        std::int64_t GetUpperLimit(Common::StopwatchTime time);
+        std::int64_t GetLowerLimit(Common::StopwatchTime time);
 
-        int64 GenerateEpoch(int64 currentEpoch);
-        Common::TimeSpan IncreaseEpoch(int64 epoch);
+        std::int64_t GenerateEpoch(std::int64_t currentEpoch);
+        Common::TimeSpan IncreaseEpoch(std::int64_t epoch);
         void OnUpdateCompleted(Common::AsyncOperationSPtr const & operation);
 
         SiteNode & site_;
         Common::RwLock & lock_;
-        int64 epoch_;
+        std::int64_t epoch_;
         Common::TimeSpan upperLimit_;
         Common::TimeSpan lowerLimit_;
         Common::StopwatchTime lastRefresh_;

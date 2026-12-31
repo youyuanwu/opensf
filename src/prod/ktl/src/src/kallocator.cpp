@@ -12,6 +12,7 @@
 
 --*/
 
+#include <cstdint>
 #include <ktl.h>
 
 std::atomic<bool> KAllocatorSupport::gs_AllocCountsDisabled{false};
@@ -90,7 +91,7 @@ KAllocatorSupport::Allocate(
 		// NOTE: The low order 4 bits of heap allocated objects are on 16 bytes boundaries (hence the >> 4) and so the most random
 		//       bits to be usd as a counter index start at the 5th bit.
 
-		++gs_AllocCounts[(reinterpret_cast<uintptr_t>(base) >> 4) & (gs_AllocCountsSize - 1)];
+		++gs_AllocCounts[(reinterpret_cast<std::uintptr_t>(base) >> 4) & (gs_AllocCountsSize - 1)];
 	}
 
 	Preamble* preamble = reinterpret_cast<Preamble*>(base);

@@ -18,6 +18,8 @@ Abstract:
 
 --*/
 #pragma once
+#include <cinttypes>
+#include <cstddef>
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -27,13 +29,7 @@ Abstract:
 #include "KUriTests.h"
 #include <CommandLineParser.h>
 
-
-
- extern volatile LONGLONG gs_AllocsRemaining;
-
 KAllocator* g_Allocator = nullptr;
-
-extern volatile LONGLONG gs_AllocsRemaining;
 
 LPCWSTR LegalUris[] =
 {
@@ -136,7 +132,7 @@ VOID DumpUri(
     KTestPrintf("IsValid    = %s\n", Uri.IsValid() ? "TRUE" : "FALSE");
     if (!Uri.IsValid())
     {
-        KTestPrintf("!!! Error at position %d\n", Uri.GetErrorPosition());
+        KTestPrintf("!!! Error at position %u\n", Uri.GetErrorPosition());
     }
     KTestPrintf("StdQueryStr= %s\n", Uri.HasStandardQueryString() ? "TRUE" : "FALSE");
 
@@ -154,11 +150,11 @@ VOID DumpUri(
 
     if (Uri.Has(KUri::ePath))
     {
-        for (ULONG i = 0; i < Uri.GetSegmentCount(); i++)
+        for (std::uint32_t i = 0; i < Uri.GetSegmentCount(); i++)
         {
             KStringView s;
             Uri.GetSegment(i, s);
-            KTestPrintf("    Segment [%d] = ", i);
+            KTestPrintf("    Segment [%u] = ", i);
             PrintStr(s);
             KTestPrintf("\n");
         }
@@ -185,12 +181,12 @@ VOID DumpUri(
 
     if (Uri.Has(KUriView::eQueryString) && Uri.HasStandardQueryString())
     {
-        for (ULONG i = 0; i < Uri.GetQueryStringParamCount(); i++)
+        for (std::uint32_t i = 0; i < Uri.GetQueryStringParamCount(); i++)
         {
             KStringView p, v;
             Uri.GetQueryStringParam(i, p, v);
 
-            KTestPrintf("Query string [%d]  : ", i);
+            KTestPrintf("Query string [%u]  : ", i);
             PrintStr(p);
             KTestPrintf(" = ");
             PrintStr(v);
@@ -205,11 +201,9 @@ VOID DumpUri(
 
 NTSTATUS ValidationSuite()
 {
-    const ULONG TestCount = sizeof(LegalUris)/sizeof(wchar_t*);
-
-    for (ULONG i = 0; i < TestCount; i++)
+    for (auto uri : LegalUris)
     {
-        KStringView x(LegalUris[i]);
+        KStringView x(uri);
         KUriView vv(x);
         if (!vv.IsValid())
         {
@@ -241,7 +235,7 @@ NTSTATUS BasicKUriViewTest()
         return STATUS_UNSUCCESSFUL;
     }
 
-    ULONG Port = v1.GetPort();
+    auto const Port = v1.GetPort();
     if (Port != 82)
     {
         return STATUS_UNSUCCESSFUL;
@@ -295,7 +289,7 @@ NTSTATUS BasicKUriViewTest_Const()
         return STATUS_UNSUCCESSFUL;
     }
 
-    ULONG Port = v1.GetPort();
+    auto const Port = v1.GetPort();
     if (Port != 82)
     {
         return STATUS_UNSUCCESSFUL;
@@ -363,7 +357,7 @@ NTSTATUS KUriViewTest2()
         return STATUS_UNSUCCESSFUL;
     }
 
-    ULONG Port = v1.GetPort();
+    auto const Port = v1.GetPort();
     if (Port != 82)
     {
         return STATUS_UNSUCCESSFUL;
@@ -453,7 +447,7 @@ NTSTATUS KDynUriViewTest()
         return STATUS_UNSUCCESSFUL;
     }
 
-    ULONG QCount = v1.GetQueryStringParamCount();
+    auto const QCount = v1.GetQueryStringParamCount();
     if (QCount != 2)
     {
         return STATUS_UNSUCCESSFUL;
@@ -517,7 +511,7 @@ GetRelativeUri()
         return STATUS_INSUFFICIENT_RESOURCES;
     }
 
-    ULONG Pos = 0;
+    std::uint32_t Pos = 0;
     if (!Buf.Search(RootView, Pos, 0) || Pos != 0)  // Check that the URIs have the same prefix
     {
         return STATUS_INTERNAL_ERROR;   // URIs don't have the same prefix
@@ -709,9 +703,9 @@ DumpOutput(
     )
 {
     KTestPrintf("\n-------------------------\n");
-    for (ULONG i = 0; i < Output.size(); i++)
+    for (std::size_t i = 0; i < Output.size(); i++)
     {
-        KTestPrintf("Item [%d] ", i);
+        KTestPrintf("Item [%zu] ", i);
 
         switch (Output[i]._IdentType)
         {
@@ -772,8 +766,6 @@ NTSTATUS KDomPathTests()
         L"a/ns1:b/c[1]/ns2:d[2]/@ns3:x"
         };
 
-    ULONG GoodPathsCount = sizeof(GoodPaths)/sizeof(LPCWSTR);
-
     LPCWSTR BadPaths[] = {
         L"",
         L"/a",
@@ -786,12 +778,9 @@ NTSTATUS KDomPathTests()
         L"a/ns1::b/"
         };
 
-    ULONG BadPathsCount = sizeof(BadPaths)/sizeof(LPCWSTR);
-
-
-    for (ULONG i = 0; i < GoodPathsCount; i++)
+    for (auto path : GoodPaths)
     {
-        KDomPath p(GoodPaths[i]);
+        KDomPath p(path);
         std::vector<KDomPath::PToken> ParseOutput;
 
         NTSTATUS Res = p.Parse(ParseOutput);
@@ -804,9 +793,9 @@ NTSTATUS KDomPathTests()
         DumpOutput(ParseOutput);
     }
 
-    for (ULONG i = 0; i < BadPathsCount; i++)
+    for (auto path : BadPaths)
     {
-        KDomPath p(BadPaths[i]);
+        KDomPath p(path);
         std::vector<KDomPath::PToken> ParseOutput;
 
         NTSTATUS Res = p.Parse(ParseOutput);
@@ -1099,7 +1088,7 @@ KUriTest(
     KFinally([&](){ KtlSystem::Shutdown(); });
     g_Allocator = &KtlSystem::GlobalNonPagedAllocator();
 
-    ULONGLONG StartingAllocs = KAllocatorSupport::gs_AllocsRemaining;
+    auto const StartingAllocs = KAllocatorSupport::AllocsRemaining();
 
     if (argc == 0)
     {
@@ -1114,10 +1103,10 @@ KUriTest(
         TestCommandLineUri(args[0]);
     }
 
-    ULONGLONG Leaks = KAllocatorSupport::gs_AllocsRemaining - StartingAllocs;
+    auto const Leaks = KAllocatorSupport::AllocsRemaining() - StartingAllocs;
     if (Leaks)
     {
-        KTestPrintf("Leaks = %u\n", Leaks);
+        KTestPrintf("Leaks = %" PRId64 "\n", Leaks);
         Result = STATUS_UNSUCCESSFUL;
     }
     else

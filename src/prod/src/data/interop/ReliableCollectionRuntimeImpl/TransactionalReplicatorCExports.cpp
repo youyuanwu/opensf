@@ -45,7 +45,7 @@ ktl::Awaitable<NTSTATUS> __GetOrAddStateProviderAsync(
     LPCWSTR name,
     LPCWSTR lang,
     StateProvider_Info* stateProviderInfo,
-    int64 timeout,
+    std::int64_t timeout,
     ktl::CancellationToken const & cancellationToken,
     IStateProvider2::SPtr& stateProvider,
     BOOL& alreadyExist) noexcept
@@ -102,7 +102,7 @@ ktl::Awaitable<NTSTATUS> __GetOrAddStateProviderAsync(
     LPCWSTR name,
     LPCWSTR lang,
     StateProvider_Info* stateProviderInfo,
-    int64 timeout,
+    std::int64_t timeout,
     ktl::CancellationToken const & cancellationToken,
     IStateProvider2::SPtr& stateProvider,
     BOOL& alreadyExist) noexcept
@@ -166,7 +166,7 @@ ktl::Task GetOrAddStateProviderAsyncInternal(
     LPCWSTR name,
     LPCWSTR lang,
     StateProvider_Info* stateProviderInfo,
-    int64 timeout, 
+    std::int64_t timeout,
     ktl::CancellationTokenSource** cts,
     fnNotifyGetOrAddStateProviderAsyncCompletion callback,
     void* ctx, 
@@ -224,7 +224,7 @@ extern "C" HRESULT TxnReplicator_GetOrAddStateProviderAsync(
     /* [in] */ LPCWSTR name,
     /* [in] */ LPCWSTR lang,
     /* [in] */ StateProvider_Info* stateProviderInfo,
-    /* [in] */ int64_t timeout,
+    /* [in] */ std::int64_t timeout,
     /* [out] */ CancellationTokenSourceHandle* cts,
     /* [out] */ StateProviderHandle* stateProviderHandle,
     /* [out] */ BOOL* alreadyExist,
@@ -258,7 +258,7 @@ ktl::Awaitable<NTSTATUS> __AddStateProviderAsync(
     LPCWSTR name,
     LPCWSTR lang,
     StateProvider_Info* stateProviderInfo,
-    int64 timeout,
+    std::int64_t timeout,
     ktl::CancellationToken const & cancellationToken) noexcept
 {
     NTSTATUS status = STATUS_SUCCESS;
@@ -306,7 +306,7 @@ ktl::Awaitable<NTSTATUS> __AddStateProviderAsync(
     LPCWSTR name,
     LPCWSTR lang,
     StateProvider_Info* stateProviderInfo,
-    int64 timeout,
+    std::int64_t timeout,
     ktl::CancellationToken const & cancellationToken) noexcept
 {
     NTSTATUS status = STATUS_SUCCESS;
@@ -338,7 +338,7 @@ ktl::Task AddStateProviderAsyncInternal(
     LPCWSTR name,
     LPCWSTR lang,
     StateProvider_Info* stateProviderInfo,
-    int64 timeout, 
+    std::int64_t timeout,
     ktl::CancellationTokenSource** cts,
     fnNotifyAsyncCompletion callback,
     void* ctx, 
@@ -387,7 +387,7 @@ extern "C" HRESULT TxnReplicator_AddStateProviderAsync(
     /* [in] */ LPCWSTR name,
     /* [in] */ LPCWSTR lang,
     /* [in] */ StateProvider_Info* stateProviderInfo,
-    /* [in] */ int64_t timeout,
+    /* [in] */ std::int64_t timeout,
     /* [out] */ CancellationTokenSourceHandle* cts,
     /* [in] */ fnNotifyAsyncCompletion callback,
     /* [in] */ void* ctx,
@@ -411,7 +411,7 @@ extern "C" HRESULT TxnReplicator_AddStateProviderAsync(
 ktl::Awaitable<NTSTATUS> __RemoveStateProviderAsync(
     ITransactionalReplicator* txnReplicator, 
     LPCWSTR name, 
-    int64 timeout, 
+    std::int64_t timeout,
     ktl::CancellationToken const & cancellationToken) noexcept
 {
     NTSTATUS status = STATUS_SUCCESS;
@@ -439,7 +439,7 @@ ktl::Awaitable<NTSTATUS> __RemoveStateProviderAsync(
     ITransactionalReplicator* txnReplicator,
     Transaction *transaction,
     LPCWSTR name,
-    int64 timeout,
+    std::int64_t timeout,
     ktl::CancellationToken const & cancellationToken) noexcept
 {
     NTSTATUS status = STATUS_SUCCESS;
@@ -458,7 +458,7 @@ ktl::Task RemoveStateProviderAsyncInternal(
     ITransactionalReplicator* txnReplicator, 
     Transaction *txn, 
     LPCWSTR name,
-    int64 timeout, 
+    std::int64_t timeout,
     ktl::CancellationTokenSource** cts,
     fnNotifyAsyncCompletion callback,
     void* ctx, 
@@ -505,7 +505,7 @@ extern "C" HRESULT TxnReplicator_RemoveStateProviderAsync(
     /* [in] */ TxnReplicatorHandle txnReplicator,
     /* [in] */ TransactionHandle txn,
     /* [in] */ LPCWSTR name,
-    /* [in] */ int64_t timeout,
+    /* [in] */ std::int64_t timeout,
     /* [out] */ CancellationTokenSourceHandle* cts,
     /* [in] */ fnNotifyAsyncCompletion callback,
     /* [in] */ void* ctx,
@@ -572,7 +572,7 @@ ktl::Task TxnReplicator_BackupAsyncInternal(
     /* [in] */ ITransactionalReplicator* txnReplicator,
     /* [in] */ fnUploadAsync uploadAsyncCallback,
     /* [in] */ Backup_Option backupOption,
-    /* [in] */ int64_t timeout,
+    /* [in] */ std::int64_t timeout,
     /* [out] */ CancellationTokenSourceHandle* cts,
     /* [in] */ fnNotifyAsyncCompletion callback,
     /* [in] */ void* ctx,
@@ -622,7 +622,7 @@ ktl::Task TxnReplicator_BackupAsyncInternal2(
     /* [in] */ ITransactionalReplicator* txnReplicator,
     /* [in] */ fnUploadAsync2 uploadAsyncCallback,
     /* [in] */ Backup_Option backupOption,
-    /* [in] */ int64_t timeout,
+    /* [in] */ std::int64_t timeout,
     /* [out] */ CancellationTokenSourceHandle* cts,
     /* [in] */ fnNotifyAsyncCompletion callback,
     /* [in] */ void* ctx,
@@ -672,7 +672,7 @@ extern "C" HRESULT TxnReplicator_BackupAsync(
     /* [in] */ TxnReplicatorHandle txnReplicator,
     /* [in] */ fnUploadAsync uploadAsyncCallback,
     /* [in] */ Backup_Option backupOption,
-    /* [in] */ int64_t timeout,
+    /* [in] */ std::int64_t timeout,
     /* [out] */ CancellationTokenSourceHandle* cts,
     /* [in] */ fnNotifyAsyncCompletion callback,
     /* [in] */ void* ctx,
@@ -696,7 +696,7 @@ extern "C" HRESULT TxnReplicator_BackupAsync2(
     /* [in] */ TxnReplicatorHandle txnReplicator,
     /* [in] */ fnUploadAsync2 uploadAsyncCallback,
     /* [in] */ Backup_Option backupOption,
-    /* [in] */ int64_t timeout,
+    /* [in] */ std::int64_t timeout,
     /* [out] */ CancellationTokenSourceHandle* cts,
     /* [in] */ fnNotifyAsyncCompletion callback,
     /* [in] */ void* ctx,
@@ -720,7 +720,7 @@ ktl::Task TxnReplicator_RestoreAsyncInternal(
     /* [in] */ ITransactionalReplicator* txnReplicator,
     /* [in] */ LPCWSTR backupFolder,
     /* [in] */ Restore_Policy restorePolicy,
-    /* [in] */ int64_t timeout,
+    /* [in] */ std::int64_t timeout,
     /* [out] */ CancellationTokenSourceHandle*  cts,
     /* [in] */ fnNotifyAsyncCompletion callback,
     /* [in] */ void* ctx,
@@ -768,7 +768,7 @@ extern "C" HRESULT TxnReplicator_RestoreAsync(
     /* [in] */ TxnReplicatorHandle txnReplicator,
     /* [in] */ LPCWSTR backupFolder,
     /* [in] */ Restore_Policy restorePolicy,
-    /* [in] */ int64_t timeout,
+    /* [in] */ std::int64_t timeout,
     /* [out] */ CancellationTokenSourceHandle*  cts,
     /* [in] */ fnNotifyAsyncCompletion callback,
     /* [in] */ void* ctx,
@@ -838,9 +838,9 @@ extern "C" HRESULT TxnReplicator_SetNotifyTransactionChangeCallback(
 
 struct TxnReplicator_Info_v1
 {
-    uint32_t Size;                  // For versioning
-    int64_t LastStableSequenceNumber;
-    int64_t LastCommittedSequenceNumber;
+    std::uint32_t Size;                  // For versioning
+    std::int64_t LastStableSequenceNumber;
+    std::int64_t LastCommittedSequenceNumber;
     Epoch CurrentEpoch;
 };
 
@@ -1538,7 +1538,7 @@ HRESULT GetKtlSystem(
 
 
 extern "C" HRESULT GetTxnReplicator(
-    /* [in] */ int64_t replicaId,
+    /* [in] */ std::int64_t replicaId,
     /* [in] */ void* statefulServicePartition,
     /* [in] */ void* dataLossHandler,
     /* [in] */ TxnReplicator_Settings const* replicatorSettings,

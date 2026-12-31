@@ -27,7 +27,7 @@ namespace Management
                 case AsyncPending: w << "AsyncPending"; return;
                 case Completed: w << "Completed"; return;
                 case Canceled: w << "Canceled"; return;
-                default: w << "EntityJobItemState(" << static_cast<uint>(e) << ')'; return;
+                default: w << "EntityJobItemState(" << static_cast<unsigned int>(e) << ')'; return;
                 }
             }
 

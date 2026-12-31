@@ -54,7 +54,7 @@ ReplicatedLogManager::ReplicatedLogManager(
         TracePartitionId,
         ReplicaId,
         L"ReplicatedLogManager",
-        reinterpret_cast<uintptr_t>(this));
+        reinterpret_cast<std::uintptr_t>(this));
 
     ASSERT_IFNOT(
         logManager_ != nullptr,
@@ -90,7 +90,7 @@ ReplicatedLogManager::~ReplicatedLogManager()
         TracePartitionId,
         ReplicaId,
         L"ReplicatedLogManager",
-        reinterpret_cast<uintptr_t>(this));
+        reinterpret_cast<std::uintptr_t>(this));
 }
 
 ReplicatedLogManager::SPtr ReplicatedLogManager::Create(

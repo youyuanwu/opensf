@@ -14,6 +14,7 @@
 #include "DnsAnswerRecordTxt.h"
 #include "DnsAnswerRecordOpt.h"
 
+import std;
 import opensf.dns.wire;
 
 using namespace DNS;
@@ -48,14 +49,14 @@ DnsParser::~DnsParser()
 }
 
 bool DnsParser::GetHeader(
-    /* [out] */ USHORT& id,
-    /* [out] */ USHORT& flags,
-    /* [out] */ USHORT& questionCount,
-    /* [out] */ USHORT& answerCount,
-    /* [out] */ USHORT& nsCount,
-    /* [out] */ USHORT& adCount,
+    /* [out] */ std::uint16_t& id,
+    /* [out] */ std::uint16_t& flags,
+    /* [out] */ std::uint16_t& questionCount,
+    /* [out] */ std::uint16_t& answerCount,
+    /* [out] */ std::uint16_t& nsCount,
+    /* [out] */ std::uint16_t& adCount,
     /* [in] */ KBuffer& buffer,
-    /* [in] */ ULONG numberOfBytes
+    /* [in] */ std::uint32_t numberOfBytes
 ) const
 {
     id = 0;
@@ -84,12 +85,12 @@ bool DnsParser::GetHeader(
 
 bool DnsParser::SetHeader(
     /* [in] */ KBuffer& buffer,
-    /* [in] */ USHORT id,
-    /* [in] */ USHORT flags,
-    /* [in] */ USHORT qdCount,
-    /* [in] */ USHORT anCount,
-    /* [in] */ USHORT nsCount,
-    /* [in] */ USHORT adCount
+    /* [in] */ std::uint16_t id,
+    /* [in] */ std::uint16_t flags,
+    /* [in] */ std::uint16_t qdCount,
+    /* [in] */ std::uint16_t anCount,
+    /* [in] */ std::uint16_t nsCount,
+    /* [in] */ std::uint16_t adCount
 ) const
 {
     BinaryWriter writer(buffer);
@@ -100,13 +101,13 @@ bool DnsParser::SetHeader(
 bool DnsParser::Deserialize(
     /* [out] */ IDnsMessage::SPtr& spMessage,
     /* [in] */ KBuffer& buffer,
-    /* [in] */ ULONG numberOfBytes,
+    /* [in] */ std::uint32_t numberOfBytes,
     /* [in] */ bool fIncludeUnsupportedRecords
 ) const
 {
     BinaryReader reader(buffer, numberOfBytes);
 
-    USHORT id, flags, qdCount, anCount, nsCount, adCount;
+    std::uint16_t id, flags, qdCount, anCount, nsCount, adCount;
     if (!DnsMessageHeader::Deserialize(/*out*/id, /*out*/flags, /*out*/qdCount,
         /*out*/anCount, /*out*/nsCount, /*out*/adCount, reader))
     {
@@ -116,7 +117,7 @@ bool DnsParser::Deserialize(
     DnsMessage::SPtr spMessageInternal;
     DnsMessage::Create(/*out*/spMessageInternal, GetThisAllocator(), id, flags);
 
-    for (USHORT i = 0; i < qdCount; i++)
+    for (std::uint16_t i = 0; i < qdCount; i++)
     {
         DnsQuestionRecord::SPtr spRecord;
         if (!DnsQuestionRecord::Deserialize(/*out*/spRecord, GetThisAllocator(), reader))
@@ -130,9 +131,9 @@ bool DnsParser::Deserialize(
         }
     }
 
-    for (USHORT i = 0; i < anCount && qdCount > 0; i++)
+    for (std::uint16_t i = 0; i < anCount && qdCount > 0; i++)
     {
-        USHORT type, rdLength;
+        std::uint16_t type, rdLength;
         if (!DnsAnswerRecordBase::DeserializeHeader(/*out*/type, /*out*/rdLength, reader))
         {
             return false;
@@ -181,9 +182,9 @@ bool DnsParser::Deserialize(
 
 bool DnsParser::Serialize(
     /* [out] */ KBuffer& buffer,
-    /* [out] */ ULONG& numberOfBytesWritten,
+    /* [out] */ std::uint32_t& numberOfBytesWritten,
     /* [in] */ IDnsMessage& message,
-    /* [in] */ ULONG ttl,
+    /* [in] */ std::uint32_t ttl,
     /* [in] */ DnsTextEncodingType encodingType
 ) const
 {
@@ -192,23 +193,27 @@ bool DnsParser::Serialize(
     BinaryWriter writer(buffer);
 
     KArray<IDnsRecord::SPtr>& arrQuestions = message.Questions();
-    ULONG qdCount = arrQuestions.Count();
+    auto const qdCount = arrQuestions.Count();
 
     KArray<IDnsRecord::SPtr>& arrAnswers = message.Answers();
-    ULONG anCount = arrAnswers.Count();
-
-    //
-    // OPT record is always there to ensure UDP package larger than 512 bytes
-    //
-    const USHORT adCount = 1;
-
-    if (!DnsMessageHeader::Serialize(writer, message.Id(), message.Flags(),
-        static_cast<USHORT>(qdCount), static_cast<USHORT>(anCount), 0, adCount))
+    auto const anCount = arrAnswers.Count();
+    if (qdCount > UINT16_MAX || anCount > UINT16_MAX)
     {
         return false;
     }
 
-    for (ULONG i = 0; i < arrQuestions.Count(); i++)
+    //
+    // OPT record is always there to ensure UDP package larger than 512 bytes
+    //
+    const std::uint16_t adCount = 1;
+
+    if (!DnsMessageHeader::Serialize(writer, message.Id(), message.Flags(),
+        static_cast<std::uint16_t>(qdCount), static_cast<std::uint16_t>(anCount), 0, adCount))
+    {
+        return false;
+    }
+
+    for (std::uint32_t i = 0; i < qdCount; i++)
     {
         DnsQuestionRecord& record = *(arrQuestions[i].DownCast<DnsQuestionRecord>());
 
@@ -218,7 +223,7 @@ bool DnsParser::Serialize(
         }
     }
 
-    for (ULONG i = 0; i < arrAnswers.Count(); i++)
+    for (std::uint32_t i = 0; i < anCount; i++)
     {
         IDnsRecord::SPtr spRecord = arrAnswers[i];
 
@@ -265,7 +270,8 @@ bool DnsParser::Serialize(
     DnsQuestionRecord::Create(/*out*/spEmptyQuestion, GetThisAllocator(), DnsRecordTypeOpt, *spEmptyString, encodingType);
 
     DnsAnswerRecordOpt::SPtr spRecordOpt;
-    DnsAnswerRecordOpt::Create(/*out*/spRecordOpt, GetThisAllocator(), *spEmptyQuestion, (USHORT)buffer.QuerySize());
+    auto const payloadSize = (std::min<std::uint32_t>)(buffer.QuerySize(), UINT16_MAX);
+    DnsAnswerRecordOpt::Create(/*out*/spRecordOpt, GetThisAllocator(), *spEmptyQuestion, static_cast<std::uint16_t>(payloadSize));
     if (!spRecordOpt->Serialize(writer))
     {
         return false;
@@ -277,13 +283,13 @@ bool DnsParser::Serialize(
 }
 
 IDnsMessage::SPtr DnsParser::CreateQuestionMessage(
-    /* [in] */ USHORT id,
+    /* [in] */ std::uint16_t id,
     /* [in] */ KString& strQuestion,
     /* [in] */ DnsRecordType type,
     /* [in] */ DnsTextEncodingType encodingType
 ) const
 {
-    USHORT flags = 0;
+    std::uint16_t flags = 0;
     DnsFlags::SetFlag(/*out*/flags, DnsFlags::RECURSION_DESIRED);
 
     DnsMessage::SPtr spInternal;
@@ -300,7 +306,7 @@ IDnsMessage::SPtr DnsParser::CreateQuestionMessage(
 
 IDnsRecord::SPtr DnsParser::CreateRecordA(
     /* [in] */ IDnsRecord& question,
-    /* [in] */ ULONG address
+    /* [in] */ std::uint32_t address
 ) const
 {
     DnsAnswerRecordA::SPtr spRecordInternal;
@@ -325,7 +331,7 @@ IDnsRecord::SPtr DnsParser::CreateRecordTxt(
 IDnsRecord::SPtr DnsParser::CreateRecordSrv(
     /* [in] */ IDnsRecord& question,
     /* [in] */ KString& strHost,
-    /* [in] */ USHORT port
+    /* [in] */ std::uint16_t port
 ) const
 {
     DnsAnswerRecordSrv::SPtr spInternal;

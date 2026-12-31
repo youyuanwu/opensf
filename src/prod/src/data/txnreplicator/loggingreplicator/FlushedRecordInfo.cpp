@@ -63,7 +63,7 @@ void FlushedRecordInfo::WriteTo(Common::TextWriter & writer, Common::FormatOptio
         recordPosition_);
 }
 
-void FlushedRecordInfo::WriteToEtw(uint16 contextSequenceId) const
+void FlushedRecordInfo::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     EventSource::Events->FlushedRecordInfo(
         contextSequenceId,

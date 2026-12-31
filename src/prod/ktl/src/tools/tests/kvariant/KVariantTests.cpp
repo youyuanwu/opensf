@@ -18,6 +18,7 @@ Abstract:
 
 --*/
 #include <chrono>
+#include <cinttypes>
 #include <cstring>
 #include <thread>
 #include <stdio.h>
@@ -53,10 +54,10 @@ NTSTATUS BasicNumericTests()
     KTestPrintf("Basic numeric tests\n");
 
     KVariant vEmpty;
-    KVariant v1(ULONG(100));
-    KVariant v2(LONG(200));
-    KVariant v3(LONGLONG(300));
-    KVariant v4(ULONGLONG(400));
+    KVariant v1(std::uint32_t{100});
+    KVariant v2(std::int32_t{200});
+    KVariant v3(std::int64_t{300});
+    KVariant v4(std::uint64_t{400});
 
     KVariant v5 = vEmpty;
     if (!v5.IsEmpty())
@@ -65,25 +66,25 @@ NTSTATUS BasicNumericTests()
     }
 
     v5 = v1;
-    if (v5.Type() != KVariant::Type_ULONG || ULONG(v5) != 100)
+    if (v5.Type() != KVariant::Type_ULONG || static_cast<std::uint32_t>(v5) != 100)
     {
         return STATUS_UNSUCCESSFUL;
     }
 
     v5 = v2;
-    if (v5.Type() != KVariant::Type_LONG || LONG(v5) != 200)
+    if (v5.Type() != KVariant::Type_LONG || static_cast<std::int32_t>(v5) != 200)
     {
         return STATUS_UNSUCCESSFUL;
     }
 
     v5 = v3;
-    if (v5.Type() != KVariant::Type_LONGLONG || LONGLONG(v5) != 300)
+    if (v5.Type() != KVariant::Type_LONGLONG || static_cast<std::int64_t>(v5) != 300)
     {
         return STATUS_UNSUCCESSFUL;
     }
 
     v5 = v4;
-    if (v5.Type() != KVariant::Type_ULONGLONG || ULONGLONG(v5) != 400)
+    if (v5.Type() != KVariant::Type_ULONGLONG || static_cast<std::uint64_t>(v5) != 400)
     {
         return STATUS_UNSUCCESSFUL;
     }
@@ -109,15 +110,15 @@ NTSTATUS BasicNumericTests()
     }
 
 
-    KVariant b1(BOOLEAN(true));
-    b1 = BOOLEAN(false);
+    KVariant b1(std::uint8_t{true});
+    b1 = std::uint8_t{false};
 
-    BOOLEAN x = true;
+    std::uint8_t x = true;
     KVariant b2(x);
 
     b2 = b1;
 
-    if (b2.Type() != KVariant::Type_BOOLEAN || BOOLEAN(b2) != false)
+    if (b2.Type() != KVariant::Type_BOOLEAN || static_cast<std::uint8_t>(b2) != false)
     {
         return STATUS_UNSUCCESSFUL;
     }
@@ -129,7 +130,7 @@ NTSTATUS BasicNumericTests()
     KVariant b3(test);
     b2 = b3;
 
-    if (b2.Type() != KVariant::Type_BOOLEAN || BOOLEAN(b2) != false)
+    if (b2.Type() != KVariant::Type_BOOLEAN || static_cast<std::uint8_t>(b2) != false)
     {
         return STATUS_UNSUCCESSFUL;
     }
@@ -145,10 +146,10 @@ NTSTATUS
 BasicCopyConstructTests()
 {
     KVariant vEmpty;
-    KVariant v1(ULONG(100));
-    KVariant v2(LONG(200));
-    KVariant v3(LONGLONG(300));
-    KVariant v4(ULONGLONG(400));
+    KVariant v1(std::uint32_t{100});
+    KVariant v2(std::int32_t{200});
+    KVariant v3(std::int64_t{300});
+    KVariant v4(std::uint64_t{400});
     KVariant v5(Test_GUID_1);
 
     KVariant cv0(vEmpty);
@@ -172,22 +173,22 @@ BasicCopyConstructTests()
     }
 
 
-    if (cv1.Type() != KVariant::Type_ULONG || ULONG(cv1) != 100)
+    if (cv1.Type() != KVariant::Type_ULONG || static_cast<std::uint32_t>(cv1) != 100)
     {
         return STATUS_UNSUCCESSFUL;
     }
 
-    if (cv2.Type() != KVariant::Type_LONG || LONG(cv2) != 200)
+    if (cv2.Type() != KVariant::Type_LONG || static_cast<std::int32_t>(cv2) != 200)
     {
         return STATUS_UNSUCCESSFUL;
     }
 
-    if (cv3.Type() != KVariant::Type_LONGLONG || LONGLONG(cv3) != 300)
+    if (cv3.Type() != KVariant::Type_LONGLONG || static_cast<std::int64_t>(cv3) != 300)
     {
         return STATUS_UNSUCCESSFUL;
     }
 
-    if (cv4.Type() != KVariant::Type_ULONGLONG || ULONGLONG(cv4) != 400)
+    if (cv4.Type() != KVariant::Type_ULONGLONG || static_cast<std::uint64_t>(cv4) != 400)
     {
         return STATUS_UNSUCCESSFUL;
     }
@@ -283,7 +284,7 @@ DateTimeTests()
 
     KVariant dt(Elapsed);
 
-    for (ULONG i = 0;i < 100; i++)
+    for (std::uint32_t i = 0;i < 100; i++)
     {
         KDuration More;
         More.SetSeconds(45);
@@ -362,9 +363,9 @@ BasicStringTests()
 
    // Wipe out the string and make it a number
 
-   v1 = (LONG) 33;
+   v1 = std::int32_t{33};
 
-   if (LONG(v1) != LONG(33))
+   if (static_cast<std::int32_t>(v1) != std::int32_t{33})
    {
         return STATUS_UNSUCCESSFUL;
    }
@@ -442,21 +443,21 @@ NTSTATUS
 ConvertTests()
 {
     {
-     KVariant v1_a((LONG) 10);
+     KVariant v1_a(std::int32_t{10});
 
-     LONGLONG v1_b;
+     std::int64_t v1_b;
      if (!v1_a.Convert(v1_b) || v1_b != 10)
      {
         return STATUS_UNSUCCESSFUL;
      }
 
-     ULONGLONG v1_c;
+     std::uint64_t v1_c;
      if (!v1_a.Convert(v1_c) || v1_c != 10)
      {
          return STATUS_UNSUCCESSFUL;
      }
 
-     ULONG v1_d;
+     std::uint32_t v1_d;
      if (!v1_a.Convert(v1_d) || v1_d != 10)
      {
         return STATUS_UNSUCCESSFUL;
@@ -464,21 +465,21 @@ ConvertTests()
     }
 
     {
-     KVariant v1_a((LONGLONG) 10);
+     KVariant v1_a(std::int64_t{10});
 
-     LONG v1_b;
+     std::int32_t v1_b;
      if (!v1_a.Convert(v1_b) || v1_b != 10)
      {
         return STATUS_UNSUCCESSFUL;
      }
 
-     ULONGLONG v1_c;
+     std::uint64_t v1_c;
      if (!v1_a.Convert(v1_c) || v1_c != 10)
      {
          return STATUS_UNSUCCESSFUL;
      }
 
-     ULONG v1_d;
+     std::uint32_t v1_d;
      if (!v1_a.Convert(v1_d) || v1_d != 10)
      {
         return STATUS_UNSUCCESSFUL;
@@ -486,21 +487,21 @@ ConvertTests()
     }
 
     {
-     KVariant v1_a((ULONG) 10);
+     KVariant v1_a(std::uint32_t{10});
 
-     LONG v1_b;
+     std::int32_t v1_b;
      if (!v1_a.Convert(v1_b) || v1_b != 10)
      {
         return STATUS_UNSUCCESSFUL;
      }
 
-     ULONGLONG v1_c;
+     std::uint64_t v1_c;
      if (!v1_a.Convert(v1_c) || v1_c != 10)
      {
          return STATUS_UNSUCCESSFUL;
      }
 
-     LONGLONG v1_d;
+     std::int64_t v1_d;
      if (!v1_a.Convert(v1_d) || v1_d != 10)
      {
         return STATUS_UNSUCCESSFUL;
@@ -509,28 +510,28 @@ ConvertTests()
 
 
     {
-     KVariant v1_a((ULONGLONG) 10);
+     KVariant v1_a(std::uint64_t{10});
 
-     LONG v1_b;
+     std::int32_t v1_b;
      if (!v1_a.Convert(v1_b) || v1_b != 10)
      {
         return STATUS_UNSUCCESSFUL;
      }
 
-     LONGLONG v1_c;
+     std::int64_t v1_c;
      if (!v1_a.Convert(v1_c) || v1_c != 10)
      {
          return STATUS_UNSUCCESSFUL;
      }
 
-     ULONG v1_d;
+     std::uint32_t v1_d;
      if (!v1_a.Convert(v1_d) || v1_d != 10)
      {
         return STATUS_UNSUCCESSFUL;
      }
     }
 
-    KVariant v2((LONGLONG) 123);
+    KVariant v2(std::int64_t{123});
     KString::SPtr v2str;
     if (!v2.ToString(*g_Allocator, v2str))
     {
@@ -547,10 +548,10 @@ ConvertTests()
 
     KVariant str = KVariant::Create(L"123", *g_Allocator);
 
-    LONG n1;
-    ULONG n2;
-    LONGLONG n3;
-    ULONGLONG n4;
+    std::int32_t n1;
+    std::uint32_t n2;
+    std::int64_t n3;
+    std::uint64_t n4;
     str.Convert(n1);
     str.Convert(n2);
     str.Convert(n3);
@@ -694,7 +695,7 @@ ToStringTests()
         return STATUS_UNSUCCESSFUL;
     }
 
-    KVariant v2(LONG(12));
+    KVariant v2(std::int32_t{12});
     if (!v2.ToString(*g_Allocator, Str))
     {
         return STATUS_UNSUCCESSFUL;
@@ -705,7 +706,7 @@ ToStringTests()
         return STATUS_UNSUCCESSFUL;
     }
 
-    KVariant v3(LONGLONG(-13));
+    KVariant v3(std::int64_t{-13});
     if (!v3.ToString(*g_Allocator, Str))
     {
         return STATUS_UNSUCCESSFUL;
@@ -715,7 +716,7 @@ ToStringTests()
         return STATUS_UNSUCCESSFUL;
     }
 
-    KVariant v4(ULONG(14));
+    KVariant v4(std::uint32_t{14});
     if (!v4.ToString(*g_Allocator, Str))
     {
         return STATUS_UNSUCCESSFUL;
@@ -726,7 +727,7 @@ ToStringTests()
     }
 
 
-    KVariant v5(ULONGLONG(1500));
+    KVariant v5(std::uint64_t{1500});
     if (!v5.ToString(*g_Allocator, Str))
     {
         return STATUS_UNSUCCESSFUL;
@@ -746,7 +747,7 @@ ToStringTests()
         return STATUS_UNSUCCESSFUL;
     }
 
-    KVariant v7(BOOLEAN(true));
+    KVariant v7(std::uint8_t{true});
     if (!v7.ToString(*g_Allocator, Str))
     {
         return STATUS_UNSUCCESSFUL;
@@ -755,7 +756,7 @@ ToStringTests()
     {
         return STATUS_UNSUCCESSFUL;
     }
-    v7 = BOOLEAN(false);
+    v7 = std::uint8_t{false};
     if (!v7.ToString(*g_Allocator, Str))
     {
         return STATUS_UNSUCCESSFUL;
@@ -823,9 +824,9 @@ NTSTATUS Test2(KAllocator& Alloc)
         return STATUS_UNSUCCESSFUL;
     }
 
-    v3 = ULONG(33);
+    v3 = std::uint32_t{33};
 
-    if (ULONG(v3) != 33)
+    if (static_cast<std::uint32_t>(v3) != 33)
     {
         KTestPrintf("FAILURE: Test4() (e) Conversion to new type failed\n");
         return STATUS_UNSUCCESSFUL;
@@ -884,7 +885,7 @@ NTSTATUS MetadataTest1(KAllocator& Alloc)
         return(status);
     }
 
-    Md->Set(0, KVariant(ULONG(1000)));
+    Md->Set(0, KVariant(std::uint32_t{1000}));
 
     KVariant v2 = KVariant::Create(KStringView(L"MyString"), KVariant::Type_KString_SPtr, Alloc);
 
@@ -895,12 +896,12 @@ NTSTATUS MetadataTest1(KAllocator& Alloc)
 
     // Read the values back
     KVariant k1, k2;
-    ULONG Id1, Id2;
+    std::uint32_t Id1, Id2;
 
     Md->GetAt(0, Id1, k1);
     Md->GetAt(1, Id2, k2);
 
-    if (ULONG(k1) != 1000)
+    if (static_cast<std::uint32_t>(k1) != 1000)
     {
         KTestPrintf("MetadataTest1() failure ; item corrupted");
         return STATUS_UNSUCCESSFUL;
@@ -976,7 +977,7 @@ NTSTATUS MetadataTest2(KAllocator& Alloc)
     Res = Md->Set(500, Check);   // Update
 
     // Check count
-    ULONG Count = Md->Count();
+    std::uint32_t Count = Md->Count();
 
     if (Count != 4)
     {
@@ -984,17 +985,15 @@ NTSTATUS MetadataTest2(KAllocator& Alloc)
         return STATUS_UNSUCCESSFUL;
     }
 
-    KTestPrintf("Looping through %I32d items\n", Count);
+    KTestPrintf("Looping through %" PRIu32 " items\n", Count);
     //
-    BOOLEAN bRes = true;
-    ULONG Index = 0;
+    std::uint32_t Index = 0;
 
     for (;;)
     {
         KVariant Item;
-        ULONG    Id;
-        bRes = Md->GetAt(Index, Id, Item);
-        if (!bRes)
+        std::uint32_t Id;
+        if (!Md->GetAt(Index, Id, Item))
         {
             break;
         }
@@ -1002,9 +1001,9 @@ NTSTATUS MetadataTest2(KAllocator& Alloc)
         switch (Item.Type())
         {
             case KVariant::Type_EMPTY:          KTestPrintf("[%u]  Type_EMPTY\n", Index); break;
-            case KVariant::Type_LONG:           KTestPrintf("[%u]  LONG=%I32d\n", Index, LONG(Item)); break;
-            case KVariant::Type_ULONG:          KTestPrintf("[%u]  ULONG=%I32u\n", Index, ULONG(Item)); break;
-            case KVariant::Type_ULONGLONG:      KTestPrintf("[%u]  ULONGLONG=%I64u\n", Index,  ULONGLONG(Item)); break;
+            case KVariant::Type_LONG:           KTestPrintf("[%u]  LONG=%" PRId32 "\n", Index, static_cast<std::int32_t>(Item)); break;
+            case KVariant::Type_ULONG:          KTestPrintf("[%u]  ULONG=%" PRIu32 "\n", Index, static_cast<std::uint32_t>(Item)); break;
+            case KVariant::Type_ULONGLONG:      KTestPrintf("[%u]  ULONGLONG=%" PRIu64 "\n", Index, static_cast<std::uint64_t>(Item)); break;
             case KVariant::Type_KString_SPtr:   KTestPrintf("[%u]  String=%s\n", Index,  Utf16To8(PWCHAR(Item)).c_str()); break;
             default:
                 KTestPrintf("[%u] <error>\n", Index);
@@ -1130,7 +1129,7 @@ KVariantTest(
     KFinally([&](){ KtlSystem::Shutdown(); });
     g_Allocator = &KtlSystem::GlobalNonPagedAllocator();
 
-    ULONGLONG StartingAllocs = KAllocatorSupport::gs_AllocsRemaining;
+    auto const StartingAllocs = KAllocatorSupport::gs_AllocsRemaining;
 
     Result = TestSequence();
 
@@ -1139,10 +1138,10 @@ KVariantTest(
         KTestPrintf("Test failure\n");
     }
 
-    ULONGLONG Leaks = KAllocatorSupport::gs_AllocsRemaining - StartingAllocs;
+    auto const Leaks = KAllocatorSupport::gs_AllocsRemaining - StartingAllocs;
     if (Leaks)
     {
-        KTestPrintf("Leaks = %u\n", Leaks);
+        KTestPrintf("Leaks = %" PRId64 "\n", Leaks);
         Result = STATUS_UNSUCCESSFUL;
     }
     else

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Federation
 {
     struct FederationTokenEchoHeader : public Transport::MessageHeader<Transport::MessageHeaderId::FederationTokenEcho>, public Serialization::FabricSerializable
@@ -14,7 +16,7 @@ namespace Federation
         {
         }
 
-        FederationTokenEchoHeader(NodeIdRange const & range, uint64 sourceVersion, uint64 targetVersion, NodeInstance const & origin)
+        FederationTokenEchoHeader(NodeIdRange const & range, std::uint64_t sourceVersion, std::uint64_t targetVersion, NodeInstance const & origin)
             : range_(range), sourceVersion_(sourceVersion), targetVersion_(targetVersion), origin_(origin)
         {
         }
@@ -28,20 +30,20 @@ namespace Federation
 
         // Properties
         __declspec (property(get=getRange)) NodeIdRange const& Range;
-        __declspec (property(get=getSourceVersion)) uint64 SourceVersion;
-        __declspec (property(get=getTargetVersion)) uint64 TargetVersion;
+        __declspec (property(get=getSourceVersion)) std::uint64_t SourceVersion;
+        __declspec (property(get=getTargetVersion)) std::uint64_t TargetVersion;
         __declspec (property(get=getOrigin)) NodeInstance & Origin;
 
         //Getter functions for properties.
         NodeInstance & getOrigin() { return origin_; }
         NodeIdRange getRange() { return range_; }
-        uint64 getSourceVersion() { return sourceVersion_; }
-        uint64 getTargetVersion() { return targetVersion_; }
+        std::uint64_t getSourceVersion() { return sourceVersion_; }
+        std::uint64_t getTargetVersion() { return targetVersion_; }
 
     private:
         NodeInstance origin_;
         NodeIdRange range_;
-        uint64 sourceVersion_;
-        uint64 targetVersion_;
+        std::uint64_t sourceVersion_;
+        std::uint64_t targetVersion_;
     };
 }

@@ -31,7 +31,7 @@ ReplicatedStoreWrapper::~ReplicatedStoreWrapper()
 
 ErrorCode ReplicatedStoreWrapper::CreateTransaction(ActivityId const & activityId, StoreTransactionUPtr & tx)
 {
-    uint64 currentState = owner_.GetState();
+    std::uint64_t currentState = owner_.GetState();
     if(currentState == RequestManager::Deactivated ||
         currentState == RequestManager::Failed ||
         currentState == RequestManager::Aborted)
@@ -48,7 +48,7 @@ ErrorCode ReplicatedStoreWrapper::CreateTransaction(ActivityId const & activityI
 
 ErrorCode ReplicatedStoreWrapper::CreateSimpleTransaction(ActivityId const & activityId, StoreTransactionUPtr & tx)
 {
-    uint64 currentState = owner_.GetState();
+    std::uint64_t currentState = owner_.GetState();
     if(currentState == RequestManager::Deactivated ||
         currentState == RequestManager::Failed ||
         currentState == RequestManager::Aborted)

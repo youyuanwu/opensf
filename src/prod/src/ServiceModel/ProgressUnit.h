@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include <cstdint>
+
 namespace ServiceModel
 {
     class ProgressUnit
@@ -21,14 +23,14 @@ namespace ServiceModel
         __declspec(property(get = get_ItemType)) ServiceModel::ProgressUnitType::Enum ItemType;
         ServiceModel::ProgressUnitType::Enum get_ItemType() const { return itemType_; }
 
-        __declspec(property(get = get_CompletedItems)) uint64 CompletedItems;
-        uint64 get_CompletedItems() const { return completedItems_.load(); }
+        __declspec(property(get = get_CompletedItems)) std::uint64_t CompletedItems;
+        std::uint64_t get_CompletedItems() const { return completedItems_.load(); }
 
-        __declspec(property(get = get_TotalItems)) uint64 TotalItems;
-        uint64 get_TotalItems() const { return totalItems_.load(); }
+        __declspec(property(get = get_TotalItems)) std::uint64_t TotalItems;
+        std::uint64_t get_TotalItems() const { return totalItems_.load(); }
 
-        __declspec(property(get = get_LastModifiedTimeInTicks)) uint64 LastModifiedTimeInTicks;
-        uint64 get_LastModifiedTimeInTicks() const { return lastModifiedTimeInTicks_.load(); }
+        __declspec(property(get = get_LastModifiedTimeInTicks)) std::uint64_t LastModifiedTimeInTicks;
+        std::uint64_t get_LastModifiedTimeInTicks() const { return lastModifiedTimeInTicks_.load(); }
 
     private:
 

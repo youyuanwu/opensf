@@ -16,9 +16,9 @@ namespace Reliability
 
         ApplicationMetricDescription(
             std::wstring const& name,
-            uint reservationNodeCapacity,
-            uint maximumNodeCapacity,
-            uint totalApplicationCapacity);
+            unsigned int reservationNodeCapacity,
+            unsigned int maximumNodeCapacity,
+            unsigned int totalApplicationCapacity);
 
         ApplicationMetricDescription(ApplicationMetricDescription const& other);
 
@@ -34,18 +34,18 @@ namespace Reliability
         __declspec (property(get = get_Name)) std::wstring const& Name;
         std::wstring const& get_Name() const { return name_; }
 
-        __declspec(property(get = get_ReservationNodeCapacity)) uint ReservationNodeCapacity;
-        uint get_ReservationNodeCapacity() const { return reservationNodeCapacity_; }
+        __declspec(property(get = get_ReservationNodeCapacity)) unsigned int ReservationNodeCapacity;
+        unsigned int get_ReservationNodeCapacity() const { return reservationNodeCapacity_; }
 
-        __declspec(property(get = get_TotalApplicationCapacity)) uint TotalApplicationCapacity;
-        uint get_TotalApplicationCapacity() const { return totalApplicationCapacity_; }
+        __declspec(property(get = get_TotalApplicationCapacity)) unsigned int TotalApplicationCapacity;
+        unsigned int get_TotalApplicationCapacity() const { return totalApplicationCapacity_; }
 
-        __declspec(property(get = get_MaximumNodeCapacity)) uint MaximumNodeCapacity;
-        uint get_MaximumNodeCapacity() const { return maximumNodeCapacity_; }
+        __declspec(property(get = get_MaximumNodeCapacity)) unsigned int MaximumNodeCapacity;
+        unsigned int get_MaximumNodeCapacity() const { return maximumNodeCapacity_; }
 
         Common::ErrorCode FromPublicApi(/* [in] */ FABRIC_APPLICATION_METRIC_DESCRIPTION const & nativeDescription);
 
-        bool TryValidate(/* [out] */ std::wstring & validationErrorMessage, uint maximumNodes) const;
+        bool TryValidate(/* [out] */ std::wstring & validationErrorMessage, unsigned int maximumNodes) const;
 
         void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
 
@@ -61,9 +61,9 @@ namespace Reliability
     private:
 
         std::wstring name_;
-        uint reservationNodeCapacity_;
-        uint maximumNodeCapacity_;
-        uint totalApplicationCapacity_;
+        unsigned int reservationNodeCapacity_;
+        unsigned int maximumNodeCapacity_;
+        unsigned int totalApplicationCapacity_;
     };
 }
 

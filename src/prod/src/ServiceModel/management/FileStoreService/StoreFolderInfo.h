@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Management
 {
     namespace FileStoreService
@@ -33,7 +35,7 @@ namespace Management
             std::wstring const & get_StoreRelativePath() const { return storeRelativePath_; }
 
             __declspec(property(get = get_StoreFolderFileCount)) unsigned long long const & FileCount;
-            uint64 get_StoreFolderFileCount() const { return fileCount_; }
+            std::uint64_t get_StoreFolderFileCount() const { return fileCount_; }
 
             void ToPublicApi(
                 /* [in] */ Common::ScopedHeap & heap,
@@ -60,7 +62,7 @@ namespace Management
 
         private:
             std::wstring storeRelativePath_;
-            uint64 fileCount_;
+            std::uint64_t fileCount_;
         };
     }
 }

@@ -407,7 +407,7 @@ void TcpSendBuffer::Consume(size_t length)
     Invariant(consumedBytes == length);
     messageQueue_.truncate_before(frame);
     sendingLength_ = 0;
-    totalBufferedBytes_ -= (uint32)length;
+    totalBufferedBytes_ -= (std::uint32_t)length;
     sentByteTotal_ += length;
     TcpConnection::WriteNoise(
         TraceType, connection_->TraceId(),
@@ -429,8 +429,8 @@ void TcpSendBuffer::Abort()
 
     ErrorCode sendError = connection_->fault_.IsSuccess() ? ErrorCodeValue::OperationCanceled : connection_->fault_;
 
-    const uint dropTraceLimit = 9;
-    uint dropCount = 0;
+    const unsigned int dropTraceLimit = 9;
+    unsigned int dropCount = 0;
     for (auto & message : messagesDelayedBySecurityNegotiation_)
     {
 
@@ -503,9 +503,9 @@ void TcpSendBuffer::EnqueueImpl(MessageUPtr && message, TimeSpan expiration, boo
             message->TraceId(),
             message->IsReply(),
             message->LocalTraceContext(),
-            (uint32)message->SerializedSize(),
-            (uint32)MessageCount(),
-            (uint32)totalBufferedBytes_);
+            (std::uint32_t)message->SerializedSize(),
+            (std::uint32_t)MessageCount(),
+            (std::uint32_t)totalBufferedBytes_);
     }
 
     messageQueue_.emplace_back(move(message), securityProviderMask_, expiration, shouldEncrypt);

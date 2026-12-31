@@ -6,6 +6,8 @@
 import std;
 import boost.ut;
 import opensf.common.strings;
+import opensf.win32.errors;
+import opensf.win32.security;
 
 namespace
 {
@@ -24,8 +26,8 @@ namespace
             original.reset();
 
             expect(copy->GetSubAuthorityCount() == 2);
-            expect(copy->GetSubAuthority(0) == opensf::abi::GroupDomainId);
-            expect(copy->GetSubAuthority(opensf::abi::UserIdIndex) == 0);
+            expect(copy->GetSubAuthority(0) == opensf::win32::GroupDomainId);
+            expect(copy->GetSubAuthority(opensf::win32::UserIdIndex) == 0);
             std::wstring text;
             expect(copy->ToString(text).IsSuccess()) << fatal;
             expect(text == L"S-1-2-34-0");
@@ -37,7 +39,7 @@ namespace
             std::vector<std::wstring> names{L"existing"};
             std::wstring comment = L"unchanged";
             expect(SecurityPrincipalHelper::GetMembers(missing, names).IsError(ErrorCodeValue::NotFound));
-            expect(SecurityPrincipalHelper::GetMembership(missing, names).IsErrno(opensf::abi::ErrorInvalidParameter));
+            expect(SecurityPrincipalHelper::GetMembership(missing, names).IsErrno(opensf::win32::InvalidParameter));
             expect(SecurityPrincipalHelper::GetUserComment(missing, comment).IsError(ErrorCodeValue::NotFound));
             expect(SecurityPrincipalHelper::GetGroupComment(missing, comment).IsError(ErrorCodeValue::NotFound));
             expect(names.size() == 1 && names.front() == L"existing");

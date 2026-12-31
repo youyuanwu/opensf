@@ -216,7 +216,7 @@ ErrorCode TokenValidationServiceAgent::Create(/* [out] */ shared_ptr<TokenValida
         return ErrorCodeValue::OperationFailed;
     }
 
-    uint64 nodeInstanceId = fabricNodeContext->NodeInstanceId;
+    std::uint64_t nodeInstanceId = fabricNodeContext->NodeInstanceId;
     Federation::NodeInstance nodeInstance(nodeId, nodeInstanceId);
 
     IpcClient & ipcClient = runtimeImpl->Host.Client;

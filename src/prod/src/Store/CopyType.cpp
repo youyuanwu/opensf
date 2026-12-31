@@ -5,7 +5,6 @@
 
 #include "Common/EnumTrace.h"
 #include "Common/EnumTraceMacros.h"
-#include "Common/IntegerTypes.h"
 #include "CopyType.h"
 
 import std;
@@ -30,7 +29,7 @@ namespace Store
             case FileStreamRebuildCopy: w << "FileStreamRebuildCopy"; return;
 
             default: 
-                w << "CopyType(" << static_cast<uint32>(e) << ')';
+                w << "CopyType(" << static_cast<std::uint32_t>(e) << ')';
             }			
         }
 

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Management
 {
     namespace ClusterManager
@@ -133,7 +135,7 @@ namespace Management
                 ServiceModel::ModelV2::ApplicationDescription const &,
                 Common::NamingUri const & appName,
                 ServiceModelApplicationId const & appId,
-                uint64 currentApplicationVersion,
+                std::uint64_t currentApplicationVersion,
                 Common::TimeSpan const,
                 Common::AsyncCallback const &,
                 Common::AsyncOperationSPtr const &) = 0;
@@ -196,7 +198,7 @@ namespace Management
                 ServiceModelApplicationId const &,
                 ServiceModelTypeName const &,
                 ServiceModelVersion const &,
-                uint64 currentApplicationVersion,
+                std::uint64_t currentApplicationVersion,
                 std::map<std::wstring, std::wstring> const &,
                 Common::TimeSpan const timeout,
                 Common::AsyncCallback const & callback,

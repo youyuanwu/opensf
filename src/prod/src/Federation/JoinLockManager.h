@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Federation
 {
     class JoinLockManager : public Common::TextTraceComponent<Common::TraceTaskCodes::JoinLock>
@@ -23,7 +25,7 @@ namespace Federation
         void ResetLock();
 
     private:
-        bool ReleaseLock(int64 lockId, NodeInstance const & from);
+        bool ReleaseLock(std::int64_t lockId, NodeInstance const & from);
 
         void AddCompeting(NodeId id, Common::TimeSpan timeout);
         void RemoveCompeting(NodeId id);
@@ -36,7 +38,7 @@ namespace Federation
         RWLOCK(Federation.JoinLockManager, lock_);
 
         NodeInstance owner_;
-        int64 lockId_;
+        std::int64_t lockId_;
         std::map<NodeId, Common::StopwatchTime> competing_;
         std::map<NodeId, Common::StopwatchTime> waiting_;
     };

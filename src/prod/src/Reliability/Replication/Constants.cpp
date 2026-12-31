@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/Global.h"
-#include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
 
 import std;
@@ -23,8 +22,8 @@ namespace Reliability
         FABRIC_SEQUENCE_NUMBER const Constants::NonInitializedLSN = -1;
         FABRIC_EPOCH const Constants::InvalidEpoch = {Constants::InvalidLSN, Constants::InvalidLSN, nullptr};
 
-        uint64 const Constants::InvalidRequestId = 0;
-        uint64 const Constants::InvalidSessionId = 0;
+        std::uint64_t const Constants::InvalidRequestId = 0;
+        std::uint64_t const Constants::InvalidSessionId = 0;
 
         // Configuration
         Common::StringLiteral const Constants::REConfigSource("REConfig");

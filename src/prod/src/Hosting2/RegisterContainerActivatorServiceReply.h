@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Hosting2
 {
 
@@ -16,7 +18,7 @@ namespace Hosting2
             Common::ErrorCode error,
             bool isContainerServicePresent,
             bool isContainerServiceManaged,
-            uint64 eventSinceTime);
+            std::uint64_t eventSinceTime);
             
         __declspec(property(get=get_Error)) Common::ErrorCode Error;
         Common::ErrorCode const & get_Error() const { return error_; }
@@ -27,8 +29,8 @@ namespace Hosting2
         __declspec(property(get = get_IsContainerServiceManaged)) bool IsContainerServiceManaged;
         bool get_IsContainerServiceManaged() const { return isContainerServiceManaged_; }
 
-        __declspec(property(get = get_EventSinceTime)) uint64 EventSinceTime;
-        uint64 get_EventSinceTime() const { return eventSinceTime_; }
+        __declspec(property(get = get_EventSinceTime)) std::uint64_t EventSinceTime;
+        std::uint64_t get_EventSinceTime() const { return eventSinceTime_; }
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
@@ -38,6 +40,6 @@ namespace Hosting2
         Common::ErrorCode error_;
         bool isContainerServicePresent_;
         bool isContainerServiceManaged_;
-        uint64 eventSinceTime_;
+        std::uint64_t eventSinceTime_;
     };
 }

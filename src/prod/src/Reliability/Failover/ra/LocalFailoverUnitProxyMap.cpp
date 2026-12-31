@@ -337,7 +337,7 @@ void LocalFailoverUnitProxyMap::WriteTo(TextWriter& writer, FormatOptions const 
     }
 }
 
-void LocalFailoverUnitProxyMap::WriteToEtw(uint16 contextSequenceId) const
+void LocalFailoverUnitProxyMap::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     RAPEventSource::Events->LFUPM(contextSequenceId, 
         id_, failoverUnitProxies_.size(), removedFailoverUnitProxies_.size(), registeredFailoverUnitProxiesForCleanupEvent_.size());

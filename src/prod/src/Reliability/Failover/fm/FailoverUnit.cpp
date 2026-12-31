@@ -89,10 +89,10 @@ FailoverUnit::FailoverUnit(
     FailoverUnitFlags::Flags flags,
     Reliability::Epoch previousConfigurationEpoch,              
     Reliability::Epoch currentConfigurationEpoch,
-    int64 lookupVersion,
+    std::int64_t lookupVersion,
     Common::DateTime lastUpdated,
-    int64 updateVersion,
-    int64 operationLSN,
+    std::int64_t updateVersion,
+    std::int64_t operationLSN,
     PersistenceState::Enum persistenceState)
     : StoreData(operationLSN, persistenceState),
       failoverUnitDesc_(
@@ -251,7 +251,7 @@ TimeSpan FailoverUnit::get_LastQuorumLossDuration() const
     }
 }
 
-void FailoverUnit::SetQuorumLossTime(int64 ticks)
+void FailoverUnit::SetQuorumLossTime(std::int64_t ticks)
 {
     lastQuorumLossTime_ = ticks;
 }
@@ -750,7 +750,7 @@ ReplicaIterator FailoverUnit::CreateReplica(NodeInfoSPtr && node)
 
 void FailoverUnit::AddReplica(
     ReplicaDescription const& replicaDescription,
-    uint64 serviceUpdateVersion,
+    std::uint64_t serviceUpdateVersion,
     ReplicaFlags::Enum flags,
     PersistenceState::Enum persistenceState,
     Common::DateTime lastUpdated)
@@ -765,14 +765,14 @@ void FailoverUnit::AddReplica(
 
 ReplicaIterator FailoverUnit::AddReplica(
     NodeInfoSPtr && nodeInfo,
-    int64 replicaId,
-    int64 instanceId,
+    std::int64_t replicaId,
+    std::int64_t instanceId,
     ReplicaStates::Enum state,
     ReplicaFlags::Enum flags,
     Reliability::ReplicaRole::Enum pcRole,
     Reliability::ReplicaRole::Enum ccRole,
     bool isUp,
-    uint64 serviceUpdateVersion,
+    std::uint64_t serviceUpdateVersion,
     ServiceModel::ServicePackageVersionInstance const& servicePackageVersionInstance,
     PersistenceState::Enum persistenceState,
     Common::DateTime lastUpdated)
@@ -815,7 +815,7 @@ void FailoverUnit::RemoveAllReplicas()
         replica->PersistenceState = PersistenceState::ToBeDeleted;
     }
 
-    int64 dataLossVersion = (PreviousConfigurationEpoch.DataLossVersion == CurrentConfigurationEpoch.DataLossVersion ? 
+    std::int64_t dataLossVersion = (PreviousConfigurationEpoch.DataLossVersion == CurrentConfigurationEpoch.DataLossVersion ?
         0 : PreviousConfigurationEpoch.DataLossVersion);
     failoverUnitDesc_.PreviousConfigurationEpoch = Epoch(dataLossVersion, 0);
 }
@@ -886,7 +886,7 @@ void FailoverUnit::UpdateEpochForDataLoss()
 
 void FailoverUnit::UpdateEpochForConfigurationChange(bool isPrimaryChange, bool resetLSN)
 {
-    int64 newConfigurationVersion = failoverUnitDesc_.CurrentConfigurationEpoch.ConfigurationVersion + 1;
+    std::int64_t newConfigurationVersion = failoverUnitDesc_.CurrentConfigurationEpoch.ConfigurationVersion + 1;
     if (isPrimaryChange)
     {
         newConfigurationVersion = (newConfigurationVersion + Epoch::PrimaryEpochMask + 1);
@@ -959,7 +959,7 @@ void FailoverUnit::UpdatePointers(FailoverManager & fm, NodeCache const& nodeCac
     }
 }
 
-void FailoverUnit::PostRead(int64 operationLSN)
+void FailoverUnit::PostRead(std::int64_t operationLSN)
 {
     StoreData::PostRead(operationLSN);
 
@@ -1098,7 +1098,7 @@ void FailoverUnit::StartReconfiguration(bool isPrimaryChange)
     ASSERT_IF(IsChangingConfiguration,
         "Previous configuration not empty when trying to start reconfiguration: {0}", *this);
 
-    int64 dataLossVersion = (PreviousConfigurationEpoch.DataLossVersion == Constants::InvalidDataLossVersion ? 
+    std::int64_t dataLossVersion = (PreviousConfigurationEpoch.DataLossVersion == Constants::InvalidDataLossVersion ?
         CurrentConfigurationEpoch.DataLossVersion : PreviousConfigurationEpoch.DataLossVersion);
     failoverUnitDesc_.PreviousConfigurationEpoch = Epoch(dataLossVersion, CurrentConfigurationEpoch.ConfigurationVersion);
 
@@ -1233,7 +1233,7 @@ void FailoverUnit::ClearConfiguration()
 
 void FailoverUnit::ClearPreviousConfiguration()
 {
-    int64 dataLossVersion = (PreviousConfigurationEpoch.DataLossVersion == CurrentConfigurationEpoch.DataLossVersion ? 
+    std::int64_t dataLossVersion = (PreviousConfigurationEpoch.DataLossVersion == CurrentConfigurationEpoch.DataLossVersion ?
         0 : PreviousConfigurationEpoch.DataLossVersion);
     failoverUnitDesc_.PreviousConfigurationEpoch = Epoch(dataLossVersion, 0);
 
@@ -1479,7 +1479,7 @@ void FailoverUnit::WriteTo(TextWriter& writer, FormatOptions const&) const
     }
 }
 
-void FailoverUnit::WriteToEtw(uint16 contextSequenceId) const
+void FailoverUnit::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     wstring serviceName;
     if (DateTime::Now() - lastUpdated_ >= FailoverConfig::GetConfig().FTDetailedTraceInterval)

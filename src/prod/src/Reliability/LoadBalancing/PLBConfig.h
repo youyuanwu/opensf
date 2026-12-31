@@ -14,7 +14,7 @@ namespace Reliability
             DECLARE_SINGLETON_COMPONENT_CONFIG(PLBConfig, "PLB")
 
         public:
-            typedef Common::ConfigCollection<std::wstring, uint> KeyIntegerValueMap;
+            typedef Common::ConfigCollection<std::wstring, unsigned int> KeyIntegerValueMap;
 
             class KeyDoubleValueMap : public std::map<std::wstring, double>
             {
@@ -125,7 +125,7 @@ namespace Reliability
             // Maximum number of total movements allowed in Balancing and Placement phases (absolute number, does not depend on cluster size)
             // in the past interval indicated by GlobalMovementThrottleCountingInterval. 0 indicates no limit.
             // If both this and GlobalMovementThrottleThresholdPercentage are specified, then more conservative limit is used.
-            PUBLIC_CONFIG_ENTRY(uint, L"PlacementAndLoadBalancing", GlobalMovementThrottleThreshold, 1000, Common::ConfigEntryUpgradePolicy::Dynamic);
+            PUBLIC_CONFIG_ENTRY(unsigned int, L"PlacementAndLoadBalancing", GlobalMovementThrottleThreshold, 1000, Common::ConfigEntryUpgradePolicy::Dynamic);
 
             // Maximum number of total movements allowed in Balancing and Placement phases (expressed as percentage of total number of replicas in the cluster)
             // in the past interval indicated by GlobalMovementThrottleCountingInterval. 0 indicates no limit.
@@ -135,7 +135,7 @@ namespace Reliability
             // Maximum number of movements allowed in Placement Phase (absolute number, does not depend on cluster size)
             // in the past interval indicated by GlobalMovementThrottleCountingInterval.0 indicates no limit.
             // If both this and GlobalMovementThrottleThresholdPercentageForPlacement are specified, then more conservative limit is used.
-            PUBLIC_CONFIG_ENTRY(uint, L"PlacementAndLoadBalancing", GlobalMovementThrottleThresholdForPlacement, 0, Common::ConfigEntryUpgradePolicy::Dynamic);
+            PUBLIC_CONFIG_ENTRY(unsigned int, L"PlacementAndLoadBalancing", GlobalMovementThrottleThresholdForPlacement, 0, Common::ConfigEntryUpgradePolicy::Dynamic);
 
             // Maximum number of movements allowed in Placement Phase (expressed as percentage of total number of replicas in PLB)
             // in the past interval indicated by GlobalMovementThrottleCountingInterval. 0 indicates no limit.
@@ -145,7 +145,7 @@ namespace Reliability
             // Maximum number of movements allowed in Balancing Phase (absolute number, does not depend on cluster size)
             // in the past interval indicated by GlobalMovementThrottleCountingInterval. 0 indicates no limit.
             // If both this and GlobalMovementThrottleThresholdPercentageForBalancing are specified, then more conservative limit is used.
-            PUBLIC_CONFIG_ENTRY(uint, L"PlacementAndLoadBalancing", GlobalMovementThrottleThresholdForBalancing, 0, Common::ConfigEntryUpgradePolicy::Dynamic);
+            PUBLIC_CONFIG_ENTRY(unsigned int, L"PlacementAndLoadBalancing", GlobalMovementThrottleThresholdForBalancing, 0, Common::ConfigEntryUpgradePolicy::Dynamic);
 
             // Maximum number of movements allowed in Balancing Phase (expressed as percentage of total number of replicas in PLB)
             // in the past interval indicated by GlobalMovementThrottleCountingInterval. 0 indicates no limit.
@@ -157,7 +157,7 @@ namespace Reliability
 
             //No balancing related movement will occur for a partition if the number of balancing related movements for replicas of that partition has reached or exceeded MovementPerFailoverUnitThrottleThreshold
             //in the past interval indicated by MovementPerPartitionThrottleCountingInterval
-            PUBLIC_CONFIG_ENTRY(uint, L"PlacementAndLoadBalancing", MovementPerPartitionThrottleThreshold, 50, Common::ConfigEntryUpgradePolicy::Dynamic);
+            PUBLIC_CONFIG_ENTRY(unsigned int, L"PlacementAndLoadBalancing", MovementPerPartitionThrottleThreshold, 50, Common::ConfigEntryUpgradePolicy::Dynamic);
 
             //Indicate the length of the past interval for which to track replica movements for each partition (used along with MovementPerPartitionThrottleThreshold)
             PUBLIC_CONFIG_ENTRY(Common::TimeSpan, L"PlacementAndLoadBalancing", MovementPerPartitionThrottleCountingInterval, Common::TimeSpan::FromSeconds(600), Common::ConfigEntryUpgradePolicy::Static);
@@ -572,22 +572,22 @@ namespace Reliability
             INTERNAL_CONFIG_ENTRY(bool, L"PlacementAndLoadBalancing", AllowConstraintCheckFixesDuringApplicationUpgrade, true, Common::ConfigEntryUpgradePolicy::Dynamic);
 
             //How many nodes to be periodically traced
-            INTERNAL_CONFIG_ENTRY(uint, L"PlacementAndLoadBalancing", PLBPeriodicalTraceApplicationCount, 10, Common::ConfigEntryUpgradePolicy::Dynamic);
+            INTERNAL_CONFIG_ENTRY(unsigned int, L"PlacementAndLoadBalancing", PLBPeriodicalTraceApplicationCount, 10, Common::ConfigEntryUpgradePolicy::Dynamic);
 
             //How many nodes to be periodically traced
-            INTERNAL_CONFIG_ENTRY(uint, L"PlacementAndLoadBalancing", PLBPeriodicalTraceNodeCount, 20, Common::ConfigEntryUpgradePolicy::Dynamic);
+            INTERNAL_CONFIG_ENTRY(unsigned int, L"PlacementAndLoadBalancing", PLBPeriodicalTraceNodeCount, 20, Common::ConfigEntryUpgradePolicy::Dynamic);
 
             //How many services to be periodically traced
-            INTERNAL_CONFIG_ENTRY(uint, L"PlacementAndLoadBalancing", PLBPeriodicalTraceServiceCount, 20, Common::ConfigEntryUpgradePolicy::Dynamic);
+            INTERNAL_CONFIG_ENTRY(unsigned int, L"PlacementAndLoadBalancing", PLBPeriodicalTraceServiceCount, 20, Common::ConfigEntryUpgradePolicy::Dynamic);
 
             //How many load entry to be traced in the node load trace
-            INTERNAL_CONFIG_ENTRY(uint, L"PlacementAndLoadBalancing", PLBNodeLoadTraceEntryCount, 500, Common::ConfigEntryUpgradePolicy::Dynamic);
+            INTERNAL_CONFIG_ENTRY(unsigned int, L"PlacementAndLoadBalancing", PLBNodeLoadTraceEntryCount, 500, Common::ConfigEntryUpgradePolicy::Dynamic);
 
             //How many load entry per service domain to be traced in the application load trace interval
-            INTERNAL_CONFIG_ENTRY(uint, L"PlacementAndLoadBalancing", PLBApplicationLoadTraceMaxSize, 100, Common::ConfigEntryUpgradePolicy::Dynamic);
+            INTERNAL_CONFIG_ENTRY(unsigned int, L"PlacementAndLoadBalancing", PLBApplicationLoadTraceMaxSize, 100, Common::ConfigEntryUpgradePolicy::Dynamic);
 
             //How many load entry to be traced in a single application load trace
-            INTERNAL_CONFIG_ENTRY(uint, L"PlacementAndLoadBalancing", PLBApplicationLoadTraceBatchSize, 100, Common::ConfigEntryUpgradePolicy::Dynamic);
+            INTERNAL_CONFIG_ENTRY(unsigned int, L"PlacementAndLoadBalancing", PLBApplicationLoadTraceBatchSize, 100, Common::ConfigEntryUpgradePolicy::Dynamic);
 
             //Determines if all service replicas in cluster will be placed "all or nothing" given limited suitable nodes for them
             PUBLIC_CONFIG_ENTRY(bool, L"PlacementAndLoadBalancing", PartiallyPlaceServices, true, Common::ConfigEntryUpgradePolicy::Dynamic);

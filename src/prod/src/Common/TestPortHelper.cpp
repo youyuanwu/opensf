@@ -28,15 +28,15 @@ using namespace Common;
 using namespace std;
 
 GlobalWString TestPortHelper::EnvVarName_WinFabTestPorts = make_global<std::wstring>(L"WinFabTestPorts");
-USHORT const TestPortHelper::DefaultStartPort = 22000;
-USHORT const TestPortHelper::DefaultEndPort = 22979;
-USHORT const TestPortHelper::DefaultEndLeasePort = 22999;
+std::uint16_t const TestPortHelper::DefaultStartPort = 22000;
+std::uint16_t const TestPortHelper::DefaultEndPort = 22979;
+std::uint16_t const TestPortHelper::DefaultEndLeasePort = 22999;
 
-USHORT TestPortHelper::startPort_ = 0;
-USHORT TestPortHelper::endPort_ = 0;
-USHORT TestPortHelper::endLeasePort_ = 0;
-USHORT TestPortHelper::currentIndex_ = 0;
-USHORT TestPortHelper::leaseIndex_ = 0;
+std::uint16_t TestPortHelper::startPort_ = 0;
+std::uint16_t TestPortHelper::endPort_ = 0;
+std::uint16_t TestPortHelper::endLeasePort_ = 0;
+std::uint16_t TestPortHelper::currentIndex_ = 0;
+std::uint16_t TestPortHelper::leaseIndex_ = 0;
 
 ExclusiveLock TestPortHelper::portLock_;
 
@@ -46,9 +46,9 @@ WStringLiteral const TraceGetPortOwnerInfo(L"GetPortOwnerInfo");
 
 static const int GetTcpTableRetryLimit = 3;
 
-USHORT TestPortHelper::GetNextLeasePort()
+std::uint16_t TestPortHelper::GetNextLeasePort()
 {
-    USHORT nextPort = endPort_ + 1 + leaseIndex_;
+    std::uint16_t nextPort = endPort_ + 1 + leaseIndex_;
     if (nextPort == endLeasePort_)
     {
         leaseIndex_ = 0;
@@ -61,7 +61,7 @@ USHORT TestPortHelper::GetNextLeasePort()
     return nextPort;
 }
 
-void TestPortHelper::GetPorts(USHORT numberOfPorts, USHORT & startPort)
+void TestPortHelper::GetPorts(std::uint16_t numberOfPorts, std::uint16_t & startPort)
 {
     AcquireExclusiveLock grab(portLock_);
     if(startPort_ == 0 && endPort_ == 0)
@@ -73,8 +73,8 @@ void TestPortHelper::GetPorts(USHORT numberOfPorts, USHORT & startPort)
             StringUtility::Split<std::wstring>(ports, portsCollection, L",");
             if(portsCollection.size() == 2)
             {
-                startPort_ = static_cast<USHORT>(Int32_Parse(portsCollection[0]));
-                endLeasePort_ = static_cast<USHORT>(Int32_Parse(portsCollection[1]));
+                startPort_ = static_cast<std::uint16_t>(Int32_Parse(portsCollection[0]));
+                endLeasePort_ = static_cast<std::uint16_t>(Int32_Parse(portsCollection[1]));
                 ASSERT_IF(endLeasePort_ - startPort_ < 500, "Not enough ports supplied to TestPortHelpers");
                 endPort_ = endLeasePort_ - 20;
             }
@@ -140,13 +140,13 @@ void TestPortHelper::GetPorts(USHORT numberOfPorts, USHORT & startPort)
 template <typename TTcpTable, typename TTcpRow>
 ErrorCode GetTcpPortOwnerInfoImpl(
     ULONG (*TcpTableFunc) (TTcpTable* tcpTable, PULONG sizePointer, BOOL order),
-    USHORT port,
+    std::uint16_t port,
     wstring _Out_ & ownerInfo)
 {
     ownerInfo.clear();
 
     ULONG buffSize = 0;
-    DWORD getSizeErr = TcpTableFunc(nullptr, &buffSize, false);
+    auto const getSizeErr = TcpTableFunc(nullptr, &buffSize, false);
     if (getSizeErr != ERROR_INSUFFICIENT_BUFFER)
     {
         Trace.WriteWarning(
@@ -162,7 +162,7 @@ ErrorCode GetTcpPortOwnerInfoImpl(
     for(int i = 0; ; ++i)
     {
         buffer.resize(buffSize);
-        DWORD getTableErr = TcpTableFunc(reinterpret_cast<TTcpTable*>(buffer.data()), &buffSize, false);
+        auto const getTableErr = TcpTableFunc(reinterpret_cast<TTcpTable*>(buffer.data()), &buffSize, false);
         if (getTableErr == NO_ERROR) break;
 
         if ((getTableErr == ERROR_INSUFFICIENT_BUFFER) && (i < GetTcpTableRetryLimit)) continue;
@@ -177,10 +177,10 @@ ErrorCode GetTcpPortOwnerInfoImpl(
     }
 
     TTcpTable const & socketTable = reinterpret_cast<TTcpTable&>(buffer.front());
-    for (DWORD ix = 0; ix < socketTable.dwNumEntries; ++ix)
+    for (std::uint32_t ix = 0; ix < socketTable.dwNumEntries; ++ix)
     {
         TTcpRow const & tcpRow = socketTable.table[ix];
-        USHORT localPort = ntohs(static_cast<USHORT>(tcpRow.dwLocalPort));
+        std::uint16_t localPort = ntohs(static_cast<std::uint16_t>(tcpRow.dwLocalPort));
         if (localPort == port)
         {
             ownerInfo = wformatString("process {0}", tcpRow.dwOwningPid);
@@ -208,7 +208,7 @@ TestPortHelper::PortMap GetPortsInUseImpl(ULONG(*TcpTableFunc) (TTcpTable* tcpTa
     TestPortHelper::PortMap portsInUse;
 
     ULONG buffSize = 0;
-    DWORD getSizeErr = TcpTableFunc(nullptr, &buffSize, false);
+    auto const getSizeErr = TcpTableFunc(nullptr, &buffSize, false);
     if (getSizeErr != opensf::win32::InsufficientBuffer)
     {
         Trace.WriteWarning(
@@ -224,7 +224,7 @@ TestPortHelper::PortMap GetPortsInUseImpl(ULONG(*TcpTableFunc) (TTcpTable* tcpTa
     for(int i = 0; ; ++i)
     {
         buffer.resize(buffSize);
-        DWORD getTableErr = TcpTableFunc(reinterpret_cast<TTcpTable*>(buffer.data()), &buffSize, false);
+        auto const getTableErr = TcpTableFunc(reinterpret_cast<TTcpTable*>(buffer.data()), &buffSize, false);
         if (getTableErr == opensf::win32::Success) break;
 
         if ((getTableErr == opensf::win32::InsufficientBuffer) && (i < GetTcpTableRetryLimit)) continue;
@@ -239,10 +239,10 @@ TestPortHelper::PortMap GetPortsInUseImpl(ULONG(*TcpTableFunc) (TTcpTable* tcpTa
     }
 
     TTcpTable const & socketTable = reinterpret_cast<TTcpTable&>(buffer.front());
-    for (DWORD ix = 0; ix < socketTable.dwNumEntries; ++ix)
+    for (std::uint32_t ix = 0; ix < socketTable.dwNumEntries; ++ix)
     {
         TTcpRow const & tcpRow = socketTable.table[ix];
-        USHORT localPort = ntohs(static_cast<USHORT>(tcpRow.dwLocalPort));
+        std::uint16_t localPort = ntohs(static_cast<std::uint16_t>(tcpRow.dwLocalPort));
         portsInUse.insert(make_pair(localPort, tcpRow.dwOwningPid));
     }
 
@@ -282,35 +282,35 @@ typedef enum  {
 } TCP_CONNECTION_OFFLOAD_STATE;
 
 typedef struct _MIB_TCPROW2 {
-  DWORD                        dwState;
-  DWORD                        dwLocalAddr;
-  DWORD                        dwLocalPort;
-  DWORD                        dwRemoteAddr;
-  DWORD                        dwRemotePort;
-  DWORD                        dwOwningPid;
+  std::uint32_t                dwState;
+  std::uint32_t                dwLocalAddr;
+  std::uint32_t                dwLocalPort;
+  std::uint32_t                dwRemoteAddr;
+  std::uint32_t                dwRemotePort;
+  std::uint32_t                dwOwningPid;
   TCP_CONNECTION_OFFLOAD_STATE dwOffloadState;
 } MIB_TCPROW2, *PMIB_TCPROW2;
 
 typedef struct _MIB_TCPTABLE2 {
-  DWORD       dwNumEntries;
-  MIB_TCPROW2 table[ANY_SIZE];
+  std::uint32_t dwNumEntries;
+  MIB_TCPROW2   table[ANY_SIZE];
 } MIB_TCPTABLE2, *PMIB_TCPTABLE2;
 
 typedef struct _MIB_TCP6ROW2 {
   in6_addr                     LocalAddr;
-  DWORD                        dwLocalScopeId;
-  DWORD                        dwLocalPort;
+  std::uint32_t                dwLocalScopeId;
+  std::uint32_t                dwLocalPort;
   in6_addr                     RemoteAddr;
-  DWORD                        dwRemoteScopeId;
-  DWORD                        dwRemotePort;
+  std::uint32_t                dwRemoteScopeId;
+  std::uint32_t                dwRemotePort;
   MIB_TCP_STATE                State;
-  DWORD                        dwOwningPid;
+  std::uint32_t                dwOwningPid;
   TCP_CONNECTION_OFFLOAD_STATE dwOffloadState;
 } MIB_TCP6ROW2, *PMIB_TCP6ROW2;
 
 typedef struct _MIB_TCP6TABLE2 {
-  DWORD        dwNumEntries;
-  MIB_TCP6ROW2 table[ANY_SIZE];
+  std::uint32_t dwNumEntries;
+  MIB_TCP6ROW2  table[ANY_SIZE];
 } MIB_TCP6TABLE2, *PMIB_TCP6TABLE2;
 
 // } iphlpapi.h
@@ -358,7 +358,7 @@ ULONG GetTcpTableImpl(
         return opensf::win32::Success;
     }
 
-    size_t sizeNeeded = sizeof(TTcpTable) + (lines.size() - 1) * sizeof(TTcpRow);
+    std::size_t const sizeNeeded = sizeof(TTcpTable) + (lines.size() - 1) * sizeof(TTcpRow);
     if (*SizePointer < sizeNeeded)
     {
         // Request space larger than needed in case the number of rows grow for next call
@@ -374,7 +374,7 @@ ULONG GetTcpTableImpl(
         StringUtility::Split<string>(line, tokens, " :");
         if (tokens.size() < 3) continue;
 
-        USHORT port = 0;
+        std::uint16_t port = 0;
         stringstream(tokens[2]) >> hex >> port; 
         TcpTable->table[TcpTable->dwNumEntries] = { .dwLocalPort = htons(port) };
         ++ TcpTable->dwNumEntries;
@@ -401,14 +401,14 @@ string TestPortHelper::GetNetStatTcp()
     return output;
 }
 
-string TestPortHelper::GetTcpPortOwnerInfo(USHORT port)
+string TestPortHelper::GetTcpPortOwnerInfo(std::uint16_t port)
 {
     string owner;
     GetTcpPortOwnerInfo(port, owner);
     return owner;
 }
 
-ErrorCode TestPortHelper::GetTcpPortOwnerInfo(uint16 port, string & ownerInfo)
+ErrorCode TestPortHelper::GetTcpPortOwnerInfo(std::uint16_t port, string & ownerInfo)
 {
     ownerInfo.clear();
 
@@ -433,12 +433,12 @@ ErrorCode TestPortHelper::GetTcpPortOwnerInfo(uint16 port, string & ownerInfo)
 
 #else
 
-ErrorCode TestPortHelper::GetTcpPortOwnerInfo(uint16 port, wstring & ownerInfo)
+ErrorCode TestPortHelper::GetTcpPortOwnerInfo(std::uint16_t port, wstring & ownerInfo)
 {
     return GetTcpPortOwnerInfoImpl<MIB_TCPTABLE2, MIB_TCPROW2>(::GetTcpTable2, port, ownerInfo);
 }
 
-ErrorCode TestPortHelper::GetTcp6PortOwnerInfo(uint16 port, wstring & ownerInfo)
+ErrorCode TestPortHelper::GetTcp6PortOwnerInfo(std::uint16_t port, wstring & ownerInfo)
 {
     return GetTcpPortOwnerInfoImpl<MIB_TCP6TABLE2, MIB_TCP6ROW2>(::GetTcp6Table2, port, ownerInfo);
 }

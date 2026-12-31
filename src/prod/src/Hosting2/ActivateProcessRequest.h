@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "Common/IntegerTypes.h"
+#include <cstdint>
 
 namespace Hosting2
 {
@@ -15,20 +15,20 @@ namespace Hosting2
     public:
         ActivateProcessRequest();
         ActivateProcessRequest(
-            uint32 parentProcessId,
+            std::uint32_t parentProcessId,
             std::wstring const & nodeId,
             std::wstring const & applicationId,
             std::wstring const & appServiceId,
             ProcessDescription const & processDescription,
             std::wstring const & runasName,
-            int64 timeoutTicks,
+            std::int64_t timeoutTicks,
             std::wstring const & fabricBinFolder,
             bool isContainerHost = false,
             ContainerDescription const & containerDescription = ContainerDescription());
             
 
-        __declspec(property(get=get_ParentProcessId)) uint32 ParentProcessId;
-        uint32 get_ParentProcessId() const { return parentProcessId_; }
+        __declspec(property(get=get_ParentProcessId)) std::uint32_t ParentProcessId;
+        std::uint32_t get_ParentProcessId() const { return parentProcessId_; }
 
         __declspec(property(get=get_NodeId)) std::wstring const & NodeId;
         std::wstring const & get_NodeId() const { return nodeId_; }
@@ -39,8 +39,8 @@ namespace Hosting2
         __declspec(property(get=get_AppServiceId)) std::wstring const & ApplicationServiceId;
         std::wstring const & get_AppServiceId() const { return appServiceId_; }
 
-         __declspec(property(get=get_TimeoutTicks)) int64 TimeoutInTicks;
-        int64 get_TimeoutTicks() const { return ticks_; }
+         __declspec(property(get=get_TimeoutTicks)) std::int64_t TimeoutInTicks;
+        std::int64_t get_TimeoutTicks() const { return ticks_; }
 
 
         __declspec(property(get=get_ProcessDescription)) ProcessDescription const & ProcDescription;
@@ -74,13 +74,13 @@ namespace Hosting2
             containerDescription_);
 
     private:
-        uint32 parentProcessId_;
+        std::uint32_t parentProcessId_;
         std::wstring nodeId_;
         std::wstring applicationId_;
         std::wstring appServiceId_;
         ProcessDescription processDescription_;
         std::wstring securityUserId_;
-        int64 ticks_;
+        std::int64_t ticks_;
         std::wstring fabricBinFolder_;
         bool isContainerHost_;
         ContainerDescription containerDescription_;

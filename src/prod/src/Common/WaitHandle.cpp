@@ -7,7 +7,6 @@
 #include "Common/AssertWF.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
-#include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
 #include "Common/TimeSpan.h"
 
@@ -21,7 +20,7 @@ using namespace Common;
 static const StringLiteral TraceType("WaitHandle");
 
 template <bool ManualReset>
-bool WaitHandle<ManualReset>::WaitOne(uint timeout)
+bool WaitHandle<ManualReset>::WaitOne(unsigned int timeout)
 {
     return Wait(timeout).IsSuccess();
 }
@@ -32,9 +31,9 @@ bool WaitHandle<ManualReset>::WaitOne(TimeSpan timeout)
     return Wait(timeout).IsSuccess();
 }
 
-static uint TimeSpanToMilliseconds(TimeSpan timeout)
+static unsigned int TimeSpanToMilliseconds(TimeSpan timeout)
 {
-    return (timeout == TimeSpan::MaxValue) ? UINT32_MAX : (uint)timeout.TotalPositiveMilliseconds();
+    return (timeout == TimeSpan::MaxValue) ? UINT32_MAX : (unsigned int)timeout.TotalPositiveMilliseconds();
 }
 
 template <bool ManualReset>
@@ -79,7 +78,7 @@ void WaitHandle<ManualReset>::Close()
 }
 
 template <bool ManualReset>
-ErrorCode WaitHandle<ManualReset>::Wait(uint timeout)
+ErrorCode WaitHandle<ManualReset>::Wait(unsigned int timeout)
 {
     auto const deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(timeout);
     WriteNoise(TraceType, "{0}({1}): wait timeout (ms) = {2}", TextTraceThis, ManualReset, timeout);
@@ -169,7 +168,7 @@ void WaitHandle<ManualReset>::Close()
 }
 
 template <bool ManualReset>
-ErrorCode WaitHandle<ManualReset>::Wait(uint timeout)
+ErrorCode WaitHandle<ManualReset>::Wait(unsigned int timeout)
 {
     if (closed_) return ErrorCodeValue::Success;
 

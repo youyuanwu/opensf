@@ -4,8 +4,8 @@
 // ------------------------------------------------------------
 
 #include "Common/Atomics.h"
+#include <cstdint>
 #include <limits>
-#include "Common/IntegerTypes.h"
 
 import boost.ut;
 
@@ -45,7 +45,7 @@ namespace Common
         expect((p &= ~2u) == 5) << fatal;
         expect((p &= ~2u) == 5) << fatal;
 
-        uint64 xor2 = p ^= 2; expect(xor2 == 7) << fatal;
+        std::uint64_t xor2 = p ^= 2; expect(xor2 == 7) << fatal;
         xor2 = p ^= 2; expect(xor2 == 5) << fatal;
     }
 
@@ -155,14 +155,14 @@ namespace Common
 
         // Verify fetch_add with atomic_uint64
         atomic_uint64 t(0);
-        uint64 u;
+        std::uint64_t u;
         u = t.fetch_add(100);
         expect(u == 0) << fatal;
         expect(t.load() == 100) << fatal;
 
         // Verify fetch_sub with atomic_uint64
         atomic_uint64 v(100);
-        uint64 w;
+        std::uint64_t w;
         w = v.fetch_sub(100);
         expect(w == 100) << fatal;
         expect(v.load() == 0) << fatal;
@@ -174,7 +174,7 @@ namespace Common
         expect(w == 10) << fatal;
 
         // Confirm overflow when setting an unsigned integer to a value below zero
-        expect(v.load() == (std::numeric_limits<uint64>::max() - 89)) << fatal;
+        expect(v.load() == (std::numeric_limits<std::uint64_t>::max() - 89)) << fatal;
     }
 
     static const boost::ut::suite<"TestAtomicsSuite"> tests = []

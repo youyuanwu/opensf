@@ -3,7 +3,6 @@
 //------------------------------------------------------------------------------
 
 #include "Common/ErrorCodeValue.h"
-#include "Common/IntegerTypes.h"
 #include "Common/macro.h"
 
 import std;
@@ -33,7 +32,7 @@ ErrorCode ContainerGroupAppTypeNameVersionGenerator::GetNextVersion(
     ServiceModelVersion const & currentTypeVersion,
     /* [out] */ ServiceModelVersion & typeVersion)
 {
-    uint64 currentVersion = 0;
+    std::uint64_t currentVersion = 0;
     ErrorCode error = StoreDataSingleInstanceDeploymentCounter::GetVersionNumber(currentTypeVersion, &currentVersion);
     if (!error.IsSuccess())
     {

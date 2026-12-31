@@ -198,7 +198,7 @@ HRESULT FabricDnsService::BeginClose(
     // or shutdown the process after the configured timeout.
     if (_params.EnableOnCloseTimeout)
     {
-        const ULONG timeoutInMs = _params.OnCloseTimeoutInSeconds * 1000;
+        const std::uint32_t timeoutInMs = _params.OnCloseTimeoutInSeconds * 1000;
         if (!_closeCompletedEvent.WaitUntilSet(timeoutInMs))
         {
             _tracer.Trace(DnsTraceLevel_Error, "FabricDnsService BeginClose failed to complete after {0} ms, killing the process", timeoutInMs);
@@ -229,7 +229,7 @@ void FabricDnsService::Abort(void)
     _spService->CloseAsync();
     _spServiceManagementClient = nullptr;
 
-    const ULONG timeoutInMs = 3 * 1000;
+    const std::uint32_t timeoutInMs = 3 * 1000;
     if (!_closeCompletedEvent.WaitUntilSet(timeoutInMs))
     {
         _tracer.Trace(DnsTraceLevel_Error, "FabricDnsService Abort failed to complete after {0} ms, killing the process", timeoutInMs);
@@ -284,20 +284,20 @@ void FabricDnsService::LoadConfig(
     /* [out] */ DnsServiceParams& params
 )
 {
-    params.Port = static_cast<USHORT>(DnsServiceConfig::GetConfig().DnsPort);
+    params.Port = static_cast<std::uint16_t>(DnsServiceConfig::GetConfig().DnsPort);
     params.NumberOfConcurrentQueries = DnsServiceConfig::GetConfig().NumberOfConcurrentQueries;
     params.MaxMessageSizeInKB = DnsServiceConfig::GetConfig().MaxMessageSizeInKB;
     params.MaxCacheSize = DnsServiceConfig::GetConfig().MaxCacheSize;
     params.IsRecursiveQueryEnabled = DnsServiceConfig::GetConfig().IsRecursiveQueryEnabled;
-    params.NDots = (ULONG)DnsServiceConfig::GetConfig().NDots;
+    params.NDots = static_cast<std::uint32_t>(DnsServiceConfig::GetConfig().NDots);
     params.SetAsPreferredDns = DnsServiceConfig::GetConfig().SetAsPreferredDns;
-    params.FabricQueryTimeoutInSeconds = (ULONG)DnsServiceConfig::GetConfig().FabricQueryTimeout.TotalSeconds();
-    params.RecursiveQueryTimeoutInSeconds = (ULONG)DnsServiceConfig::GetConfig().RecursiveQueryTimeout.TotalSeconds();
-    params.TimeToLiveInSeconds = (std::max)((ULONG)1, (ULONG)DnsServiceConfig::GetConfig().TimeToLive.TotalSeconds());
+    params.FabricQueryTimeoutInSeconds = static_cast<std::uint32_t>(DnsServiceConfig::GetConfig().FabricQueryTimeout.TotalSeconds());
+    params.RecursiveQueryTimeoutInSeconds = static_cast<std::uint32_t>(DnsServiceConfig::GetConfig().RecursiveQueryTimeout.TotalSeconds());
+    params.TimeToLiveInSeconds = (std::max)(std::uint32_t{1}, static_cast<std::uint32_t>(DnsServiceConfig::GetConfig().TimeToLive.TotalSeconds()));
     params.AllowMultipleListeners = DnsServiceConfig::GetConfig().AllowMultipleListeners;
     params.EnablePartitionedQuery = DnsServiceConfig::GetConfig().EnablePartitionedQuery;
     params.EnableOnCloseTimeout = DnsServiceConfig::GetConfig().EnableOnCloseTimeout;
-    params.OnCloseTimeoutInSeconds = (ULONG)DnsServiceConfig::GetConfig().OnCloseTimeoutInSeconds.TotalSeconds();
+    params.OnCloseTimeoutInSeconds = static_cast<std::uint32_t>(DnsServiceConfig::GetConfig().OnCloseTimeoutInSeconds.TotalSeconds());
 
     if (!DnsServiceConfig::GetConfig().PartitionPrefix.empty())
     {
@@ -317,7 +317,7 @@ bool FabricDnsService::RegisterServiceNotifications()
     description.Name = FabricSchemeName;
     description.Flags = FABRIC_SERVICE_NOTIFICATION_FILTER_FLAGS_NAME_PREFIX;
 
-    const ULONG waitInMs = 10000;
+    const std::uint32_t waitInMs = 10000;
 
     FabricAsyncOperationCallback::SPtr spSync;
     FabricAsyncOperationCallback::Create(/*out*/spSync, GetThisAllocator());
@@ -345,7 +345,7 @@ bool FabricDnsService::RegisterServiceNotifications()
 
 void FabricDnsService::UnegisterServiceNotifications()
 {
-    const ULONG waitInMs = 10000;
+    const std::uint32_t waitInMs = 10000;
 
     HRESULT hr = S_OK;
     FabricAsyncOperationCallback::SPtr spSync;

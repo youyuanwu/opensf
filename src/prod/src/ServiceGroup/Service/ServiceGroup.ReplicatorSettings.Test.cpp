@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/ConfigSettings.h"
+#include <cstdint>
 #include "Common/CryptoUtility.h"
 #include "Common/Serializable.h"
 import opensf.common.json;
@@ -1090,6 +1091,25 @@ namespace ServiceGroupTests
         "ReplicatorSettingsTestSuite/CreateWithSecuritySettingsWithIssuerStores"_test = [] { Cases().CreateWithSecuritySettingsWithIssuerStores(); };
         "ReplicatorSettingsTestSuite/CreateWithInvalidSecuritySettings"_test = [] { Cases().CreateWithInvalidSecuritySettings(); };
         "ReplicatorSettingsTestSuite/CreateWithSettings"_test = [] { Cases().CreateWithSettings(); };
+        "ReplicatorSettingsTestSuite/UnsignedIntervalBounds"_test = []
+        {
+            for (auto text : {L"-1", L"4294967296"})
+            {
+                auto config = make_com<DummyConfig>(L"ReplicatorSettings");
+                config->AddValue(ReplicatorSettingsNames::RetryIntervalMilliseconds, text);
+                ReplicatorSettings settings(Guid::NewGuid());
+                expect(FAILED(settings.ReadFromConfigurationPackage(config.GetRawPointer(), config.GetRawPointer())));
+                expect(settings.GetRawPointer() == nullptr);
+            }
+
+            auto config = make_com<DummyConfig>(L"ReplicatorSettings");
+            config->AddValue(ReplicatorSettingsNames::RetryIntervalMilliseconds, L"4294967295");
+            ReplicatorSettings settings(Guid::NewGuid());
+            expect(SUCCEEDED(settings.ReadFromConfigurationPackage(config.GetRawPointer(), config.GetRawPointer()))) << fatal;
+            auto result = settings.GetRawPointer();
+            expect(result != nullptr) << fatal;
+            expect(result->RetryIntervalMilliseconds == UINT32_MAX);
+        };
         "ReplicatorSettingsTestSuite/CreateWithInvalidSettings"_test = [] { Cases().CreateWithInvalidSettings(); };
     };
     }

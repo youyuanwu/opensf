@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "SenderTypes.h"
+#include <cstdint>
 #include "OperationTypes.h"
 #include "Common/WaitHandle.h"
 
@@ -21,8 +22,8 @@ namespace ReplicationUnitTest
     using namespace Reliability::ReplicationComponent;
 
     typedef std::shared_ptr<REConfig> REConfigSPtr;
-    static uint QueueSize = 8;
-    int64 PrimaryReplicaId = 1;
+    static unsigned int QueueSize = 8;
+    std::int64_t PrimaryReplicaId = 1;
     Common::StringLiteral const TraceType("CopyAsyncOperationTest");
     std::wstring Purpose = L"TestCopyAsyncOp";
     std::wstring Desc = L"Testing copy operations";
@@ -42,11 +43,11 @@ namespace ReplicationUnitTest
 
     public:
         TestCopyComponent(
-            int64 numCopyOps,
-            int64 numCopyContextOps,
-            int64 maxAllowedSequenceNumber,
+            std::int64_t numCopyOps,
+            std::int64_t numCopyContextOps,
+            std::int64_t maxAllowedSequenceNumber,
             ExpectedCancelAction status,
-            int64 cancellationSequenceNum) :
+            std::int64_t cancellationSequenceNum) :
             copyAsyncOp_(nullptr),
             numberOfCopyOps_(numCopyOps),
             numberOfCopyContextOps_(numCopyContextOps),
@@ -266,12 +267,12 @@ namespace ReplicationUnitTest
         FABRIC_REPLICA_ID replicaId_;
         ReplicationEndpointId endpointId_;
 
-        int64 numberOfCopyOps_;
-        int64 numberOfCopyContextOps_;
-        int64 maxAckSequenceNumber_;
+        std::int64_t numberOfCopyOps_;
+        std::int64_t numberOfCopyContextOps_;
+        std::int64_t maxAckSequenceNumber_;
 
         ExpectedCancelAction expectedCancelAction_;
-        int64 cancellationSequenceNumber_;
+        std::int64_t cancellationSequenceNumber_;
         bool queueFull_;
 
         std::shared_ptr<ComTestStateProvider> ctestSP_;

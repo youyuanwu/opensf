@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "Common/IntegerTypes.h"
+#include <cstdint>
 
 #include <cstddef>
 #include <string>
@@ -43,26 +43,26 @@ namespace Reliability
             // non-zero.
             //
         public:
-            ReservedIdRange(uint32 low, uint32 high)
+            ReservedIdRange(std::uint32_t low, std::uint32_t high)
                 : low_(low), 
                 high_(high)
             {
                 ASSERT_IF(low > high, "Low cannot be greater than high {0} {1}", low, high);
             }
 
-            __declspec(property(get = get_Count)) uint32 Count;
-            uint32 get_Count() const { return high_ - low_ + 1; }
+            __declspec(property(get = get_Count)) std::uint32_t Count;
+            std::uint32_t get_Count() const { return high_ - low_ + 1; }
 
-            bool IsInRange(uint32 id) const
+            bool IsInRange(std::uint32_t id) const
             {
                 return id >= low_ && id <= high_;
             }
 
-            Common::Guid CreateReservedGuid(uint32 index) const;
+            Common::Guid CreateReservedGuid(std::uint32_t index) const;
     
         private:
-            uint32 low_;
-            uint32 high_;
+            std::uint32_t low_;
+            std::uint32_t high_;
         };
         
         static Common::Global<ReservedIdRange> FMIdRange;
@@ -118,7 +118,7 @@ namespace Reliability
 
         static bool IsReserved(Common::Guid guid);
         static Common::Guid CreateNonreservedGuid();
-        static ConsistencyUnitId CreateReserved(ReservedIdRange const & range, uint32 index)
+        static ConsistencyUnitId CreateReserved(ReservedIdRange const & range, std::uint32_t index)
         {
             return ConsistencyUnitId(range.CreateReservedGuid(index));
         }
@@ -128,7 +128,7 @@ namespace Reliability
             return CreateReserved(range, 0);
         }
         
-        uint32 GetReservedId() const;
+        std::uint32_t GetReservedId() const;
 
         bool IsRepairManager() const
         {
@@ -232,7 +232,7 @@ namespace Reliability
                 return false;
             }
 
-            uint32 id = GetReservedId();
+            std::uint32_t id = GetReservedId();
             return range.IsInRange(id);
         }
 

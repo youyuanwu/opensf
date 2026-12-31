@@ -31,8 +31,8 @@ public:
         RequestManager & requestManager,
         Management::FileStoreService::UploadChunkContentRequest && uploadChunkContentRequest,
         Common::Guid sessionId,
-        uint64 startPosition,
-        uint64 endPosition,
+        std::uint64_t startPosition,
+        std::uint64_t endPosition,
         std::wstring stagingFullPath,
         Common::TimeSpan const timeout,
         Common::AsyncCallback const & callback,
@@ -198,7 +198,7 @@ private:
             }
 
             // For non-empty file, make sure content written is of expected size
-            uint64 expectedSize = 0;
+            std::uint64_t expectedSize = 0;
             if (!(startPosition_ == 0 && endPosition_ == 0))
             {
                 expectedSize = (endPosition_ - startPosition_ + 1);
@@ -263,8 +263,8 @@ private:
     TimeoutHelper timeoutHelper_;
     Management::FileStoreService::UploadChunkContentRequest uploadChunkContentRequest_;
     Common::Guid sessionId_;
-    uint64 startPosition_;
-    uint64 endPosition_;
+    std::uint64_t startPosition_;
+    std::uint64_t endPosition_;
     std::wstring stagingFullPath_;
 };
 

@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/FormatHandler.h"
-#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringLiteral.h"
@@ -193,15 +192,15 @@ void DeployedApplicationHealth::WriteTo(/* [in] */ Common::TextWriter& writer, C
     }
 }
 
-void DeployedApplicationHealth::WriteToEtw(uint16 contextSequenceId) const
+void DeployedApplicationHealth::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     if (unhealthyEvaluations_.empty())
     {
         ServiceModelEventSource::Trace->DeployedApplicationHealthTrace(
             contextSequenceId,
             wformatString(aggregatedHealthState_),
-            static_cast<uint64>(events_.size()),
-            static_cast<uint64>(deployedServicePackagesAggregatedHealthStates_.size()),
+            static_cast<std::uint64_t>(events_.size()),
+            static_cast<std::uint64_t>(deployedServicePackagesAggregatedHealthStates_.size()),
             this->GetStatsString());
     }
     else
@@ -209,8 +208,8 @@ void DeployedApplicationHealth::WriteToEtw(uint16 contextSequenceId) const
         ServiceModelEventSource::Trace->DeployedApplicationHealthWithEvaluationsTrace(
             contextSequenceId,
             wformatString(aggregatedHealthState_),
-            static_cast<uint64>(events_.size()),
-            static_cast<uint64>(deployedServicePackagesAggregatedHealthStates_.size()),
+            static_cast<std::uint64_t>(events_.size()),
+            static_cast<std::uint64_t>(deployedServicePackagesAggregatedHealthStates_.size()),
             this->GetStatsString(),
             *unhealthyEvaluations_[0].get_EvaluationReason());
     }

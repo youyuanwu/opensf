@@ -41,7 +41,7 @@ RecoveryManager::RecoveryManager(
         TracePartitionId,
         ReplicaId,
         L"RecoveryManager",
-        reinterpret_cast<uintptr_t>(this));
+        reinterpret_cast<std::uintptr_t>(this));
 
     Reuse();
 }
@@ -52,7 +52,7 @@ RecoveryManager::~RecoveryManager()
         TracePartitionId,
         ReplicaId,
         L"RecoveryManager",
-        reinterpret_cast<uintptr_t>(this));
+        reinterpret_cast<std::uintptr_t>(this));
 }
 
 RecoveryManager::SPtr RecoveryManager::Create(

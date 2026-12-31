@@ -1,8 +1,11 @@
+#include <cstdint>
+
 import std;
 import opensf.common.components;
 import opensf.node.services;
 import opensf.os.error;
 import boost.ut;
+import opensf.win32.errors;
 
 namespace
 {
@@ -11,6 +14,26 @@ namespace
 
     const suite<"LeaseEndpoint"> tests = []
     {
+        "LeaseEndpoint/DriverMillisecondsRespectSignedLimits"_test = []
+        {
+            using Common::TimeSpan;
+            std::int32_t milliseconds = 0;
+            expect(LeaseAgent::TryGetLeaseMilliseconds(TimeSpan::MaxValue, milliseconds) && milliseconds == INT32_MAX);
+            for (auto value : {INT32_MIN, -1, 0, INT32_MAX})
+            {
+                expect(LeaseAgent::TryGetLeaseMilliseconds(TimeSpan::FromMilliseconds(value), milliseconds));
+                expect(milliseconds == value);
+            }
+            for (auto value : {std::int64_t{INT32_MIN} - 1, std::int64_t{INT32_MAX} + 1})
+            {
+                milliseconds = 17;
+                bool ok = LeaseAgent::TryGetLeaseMilliseconds(TimeSpan::FromMilliseconds(value), milliseconds);
+                auto error = opensf::os::last_error();
+                expect(!ok && error == opensf::win32::InvalidParameter);
+                expect(milliseconds == 17);
+            }
+        };
+
         "LeaseEndpoint/HostNameMustFitWithTerminator"_test = []
         {
             TRANSPORT_LISTEN_ENDPOINT endpoint{};
@@ -24,7 +47,7 @@ namespace
             auto address = host + L"b:20018";
             bool ok = LeaseAgent::InitializeListenEndpoint(nullptr, address, endpoint);
             auto error = opensf::os::last_error();
-            expect(!ok && error == opensf::abi::ErrorInvalidParameter);
+            expect(!ok && error == opensf::win32::InvalidParameter);
         };
 
         "LeaseEndpoint/RejectsInvalidPortAndEmbeddedNull"_test = []
@@ -34,7 +57,7 @@ namespace
             {
                 bool ok = LeaseAgent::InitializeListenEndpoint(nullptr, address, endpoint);
                 auto error = opensf::os::last_error_code();
-                expect(!ok && error.value() == opensf::abi::ErrorInvalidParameter);
+                expect(!ok && error.value() == opensf::win32::InvalidParameter);
             }
         };
     };

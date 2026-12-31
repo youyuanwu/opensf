@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "Common/ComponentRoot.h"
 #include "Common/Endpoint.h"
 #include "Common/Event.h"
@@ -113,8 +114,8 @@ namespace LeaseWrapper
         void OnAbort();
         Common::ErrorCode Restart(std::wstring const & newLeasingApplicationId);
 
-        __declspec (property(get=getInstanceId)) int64 InstanceId;
-        int64 getInstanceId() const { return instanceId_; }
+        __declspec (property(get=getInstanceId)) std::int64_t InstanceId;
+        std::int64_t getInstanceId() const { return instanceId_; }
 
         Common::ErrorCode SetSecurity(Transport::SecuritySettings const & securitySettings);
 
@@ -125,7 +126,8 @@ namespace LeaseWrapper
 
         /* [success(return)] */ bool InitializeListenEndpoint(std::wstring const & localLeaseAddress, /* [out] */ TRANSPORT_LISTEN_ENDPOINT & endPoint);
 
-        void InitializeLeaseConfigDurations(LEASE_CONFIG_DURATIONS & durations);
+        /* [success(return)] */ static bool TryGetLeaseMilliseconds(Common::TimeSpan duration, /* [out] */ LONG & milliseconds);
+        /* [success(return)] */ bool InitializeLeaseConfigDurations(/* [out] */ LEASE_CONFIG_DURATIONS & durations);
 
         //
         // Operations
@@ -136,7 +138,7 @@ namespace LeaseWrapper
             std::wstring const & remoteLeasingApplicationId,
             std::wstring const & remoteFaultDomain,
             std::wstring const & remoteLeaseAddress, 
-            int64 remoteLeaseAgentInstanceId,
+            std::int64_t remoteLeaseAgentInstanceId,
             LEASE_DURATION_TYPE leaseTimeoutType);
 
         // Async Op
@@ -144,7 +146,7 @@ namespace LeaseWrapper
             std::wstring const & remoteLeasingApplicationId,
             std::wstring const & remoteFaultDomain,
             std::wstring const & remoteLeaseAgentAddress,
-            int64 remoteLeaseAgentInstanceId,
+            std::int64_t remoteLeaseAgentInstanceId,
             LEASE_DURATION_TYPE leaseTimeoutType,
             Common::TimeSpan timeout,
             Common::AsyncCallback const & callback, 
@@ -170,14 +172,14 @@ namespace LeaseWrapper
         void OnCompleteRemoteCertificateVerification(DWORD cbCertificate, PBYTE pbCertificate, PVOID RemoteCertVerifyCallbackOperation);
         void Arbitrate(
             HANDLE appHandle,
-            int64 localInstance,
+            std::int64_t localInstance,
             long localTTL,
             std::wstring const & remoteLeaseAddress,
-            int64 remoteInstance,
+            std::int64_t remoteInstance,
             long remoteTTL,
             USHORT remoteVersion,
-            int64 monitorLeaseInstance,
-            int64 subjectLeaseInstance,
+            std::int64_t monitorLeaseInstance,
+            std::int64_t subjectLeaseInstance,
             LONG remoteArbitrationDurationUpperBound);
 
         void RetryEstablish(LeasePartnerSPtr const & leaseParnter, LEASE_DURATION_TYPE leaseTimeoutType);
@@ -249,9 +251,9 @@ namespace LeaseWrapper
         // Lease Agent functionality
         HANDLE appHandle_; // The handle to the drivers datastructure for this site.
         HANDLE leaseAgentHandle_; // The handle to the drivers lease agent for this site.
-        int64 instanceId_; // Instance of kernel lease agent.
+        std::int64_t instanceId_; // Instance of kernel lease agent.
         mutable bool calledFromIPC_; // Ever called from IPC.
-        std::atomic<LONGLONG> expiryTime_; // The expiry time for this lease agent and hence this site node.
+        std::atomic<std::int64_t> expiryTime_; // The expiry time for this lease agent and hence this site node.
         Common::RwLock leaseAgentLock_; // Lock for ensuring serialization of data structure operations.
         static Common::Global<Common::RwLock> healthReportGlobalLock_;
 

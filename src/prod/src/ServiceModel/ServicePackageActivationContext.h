@@ -5,8 +5,8 @@
 
 #pragma once 
 
+#include <cstdint>
 #include <string>
-#include "Common/Win32Types.h"
 #include "Common/EnumTrace.h"
 #include "Common/EnvironmentMap.h"
 #include "Common/FabricSerialization.h"
@@ -20,7 +20,7 @@ namespace ServiceModel
 {
     namespace ServicePackageActivationMode
     {
-        enum Enum : Common::Win32ULong
+        enum Enum : std::uint32_t
         {
             SharedProcess = 0,
             ExclusiveProcess = 1,

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace FailoverManagerComponent
@@ -37,7 +39,7 @@ namespace Reliability
 
             ApplicationInfoSPtr application_;
 
-            std::map<std::wstring, uint64> servicesToDelete_;
+            std::map<std::wstring, std::uint64_t> servicesToDelete_;
 
             bool isUpgradeNeededOnCurrentUD_;
         };

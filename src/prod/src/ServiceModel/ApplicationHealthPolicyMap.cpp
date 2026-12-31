@@ -5,7 +5,7 @@
 
 #include <map>
 #include "Common/ScopedHeap.h"
-#include "Common/Win32Types.h"
+#include "ServiceModel/PublicApiList.h"
 
 import std;
 import opensf.common.error;
@@ -112,14 +112,14 @@ void ApplicationHealthPolicyMap::ToPublicApi(
     /* [in] */ ScopedHeap & heap,
     /* [out] */ FABRIC_APPLICATION_HEALTH_POLICY_MAP & publicAppHealthPolicyMap) const
 {
-    publicAppHealthPolicyMap.Count = static_cast<Common::Win32ULong>(map_.size());
+    publicAppHealthPolicyMap.Count = CheckedPublicApiCount(map_.size());
 
     if (publicAppHealthPolicyMap.Count > 0)
     {
         auto mapItems = heap.AddArray<FABRIC_APPLICATION_HEALTH_POLICY_MAP_ITEM>(publicAppHealthPolicyMap.Count);
         publicAppHealthPolicyMap.Items = mapItems.GetRawArray();
 
-        int index = 0;
+        std::size_t index = 0;
         for (auto const & entry : map_)
         {
             entry.second.ToPublicApiMapItem(heap, entry.first, mapItems[index++]);

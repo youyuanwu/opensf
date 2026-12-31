@@ -7,7 +7,6 @@
 #include "Common/AssertWF.h"
 #include "Common/FormatHandler.h"
 #include "Common/Global.h"
-#include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
 #include "Common/StringResource.h"
 #include "Common/StringUtility.h"
@@ -252,7 +251,7 @@ ErrorCode Parser::ReadSettingsValue(
     /* [in] */ ComPointer<IFabricConfigurationPackage> configPackageCPtr,
     /* [in] */ std::wstring const & sectionName,
     /* [in] */ std::wstring const & paramName,
-    /* [out] */ int64 & value,
+    /* [out] */ std::int64_t & value,
     /* [out] */ bool & hasValue)
 {
     wstring configValue;
@@ -263,7 +262,7 @@ ErrorCode Parser::ReadSettingsValue(
     if (!error.IsSuccess()) { return error; }
     if (!hasValue) { return error; }
 
-    if (!Config::TryParse<int64>(value, configValue))
+    if (!Config::TryParse<std::int64_t>(value, configValue))
     {
         wstring errorMessage;
         StringWriter messageWriter(errorMessage);

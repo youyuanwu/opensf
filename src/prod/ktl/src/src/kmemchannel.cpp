@@ -1,6 +1,7 @@
 // Copyright (c) Microsoft Corporation. All rights reserved.
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 
+#include <cstdint>
 #include <ktl.h>
 #include <algorithm>
 #include <cstring>
@@ -29,8 +30,8 @@ ktl::StatusCode KMemChannel::Grow(/* [in] */ std::uint32_t hint)
         size = _maxGrowBy;
         if (_minGrowBy && hint <= _maxGrowBy)
         {
-            auto units = (static_cast<uint64_t>(hint) + _minGrowBy - 1) / _minGrowBy;
-            size = static_cast<std::uint32_t>(std::min<uint64_t>(_maxGrowBy, units * _minGrowBy));
+            auto units = (static_cast<std::uint64_t>(hint) + _minGrowBy - 1) / _minGrowBy;
+            size = static_cast<std::uint32_t>(std::min<std::uint64_t>(_maxGrowBy, units * _minGrowBy));
         }
     }
     if (!size) { return Fail(ktl::status::insufficient_resources); }
@@ -92,7 +93,7 @@ ktl::StatusCode KMemChannel::Read(/* [in] */ std::uint32_t count, /* [out][byte_
 ktl::StatusCode KMemChannel::SetCursor(/* [in] */ std::uint32_t distance, /* [in] */ std::uint32_t origin)
 {
     if (!ktl::status::succeeded(Status())) { return Status(); }
-    int64_t position = distance;
+    std::int64_t position = distance;
     switch (origin)
     {
     case eFromBegin: break;

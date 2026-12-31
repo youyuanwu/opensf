@@ -25,7 +25,7 @@ namespace Store
                 case Started: w << "Started"; return;
                 case Stopped: w << "Stopped"; return;
             }
-            w << "ReplicatedStoreTransactionReplicatorThrottleState(" << static_cast<uint>(e) << ')';
+            w << "ReplicatedStoreTransactionReplicatorThrottleState(" << static_cast<unsigned int>(e) << ')';
         }
 
         ENUM_STRUCTURED_TRACE( ReplicatedStoreTransactionReplicatorThrottleState, FirstValidEnum, LastValidEnum )

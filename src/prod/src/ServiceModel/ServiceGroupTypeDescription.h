@@ -108,7 +108,7 @@ namespace ServiceModel
 
 
         void CombineLoadBalancingMetrics(Common::XmlReaderUPtr const & xmlReader);
-        uint CombineMetric(uint lhs, uint rhs, Common::XmlReaderUPtr const & xmlReader);
+        unsigned int CombineMetric(unsigned int lhs, unsigned int rhs, Common::XmlReaderUPtr const & xmlReader);
     };
 }
 

@@ -11,7 +11,6 @@ import opensf.win32.errors;
 #include "Common/Bique.h"
 #include "Common/DateTime.h"
 #include "Common/ErrorCodeValue.h"
-#include "Common/IntegerTypes.h"
 #include "Common/Random.h"
 #include "Common/Serialization.h"
 #include "Common/StringLiteral.h"
@@ -160,7 +159,7 @@ namespace Common
 
     void Cases::ThreadErrorMessageTest()
     {
-        int32 threadCount = 200;
+        std::int32_t threadCount = 200;
 
         int minSleep = 0;
         int maxSleep = 50;
@@ -172,7 +171,7 @@ namespace Common
 
         for (auto ix=0; ix<threadCount; ++ix)
         {
-            int32 index = ix;
+            std::int32_t index = ix;
             Threadpool::Post([&, index]()
             {
                 auto inData = wformatString("error message {0}", index);

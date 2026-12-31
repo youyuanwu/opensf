@@ -21,7 +21,7 @@ using namespace Reliability::LoadBalancingComponent;
 
 GlobalWString const ApplicationLoad::FormatHeader = make_global<wstring>(L"{Metric:Load}");
 
-ApplicationLoad::ApplicationLoad(uint64 applicationId)
+ApplicationLoad::ApplicationLoad(std::uint64_t applicationId)
     : applicationId_(applicationId),
     loadTable_(),
     metricLoads_(),
@@ -37,7 +37,7 @@ ApplicationLoad::ApplicationLoad(ApplicationLoad && other)
 {
 }
 
-void ApplicationLoad::AddLoad(std::wstring const& metricName, int64 load)
+void ApplicationLoad::AddLoad(std::wstring const& metricName, std::int64_t load)
 {
     auto it = loadTable_.find(metricName);
     if (it == loadTable_.end())
@@ -50,7 +50,7 @@ void ApplicationLoad::AddLoad(std::wstring const& metricName, int64 load)
     }
 }
 
-void ApplicationLoad::DeleteLoad(std::wstring const& metricName, int64 load)
+void ApplicationLoad::DeleteLoad(std::wstring const& metricName, std::int64_t load)
 {
     auto it = loadTable_.find(metricName);
 
@@ -66,7 +66,7 @@ void ApplicationLoad::DeleteLoad(std::wstring const& metricName, int64 load)
     }
 }
 
-void ApplicationLoad::AddNodeLoad(std::wstring const& metricName, Federation::NodeId node, uint load, bool shouldDisappear)
+void ApplicationLoad::AddNodeLoad(std::wstring const& metricName, Federation::NodeId node, unsigned int load, bool shouldDisappear)
 {
     if (load > 0)
     {
@@ -80,7 +80,7 @@ void ApplicationLoad::AddNodeLoad(std::wstring const& metricName, Federation::No
     }
 }
 
-void ApplicationLoad::DeleteNodeLoad(std::wstring const& metricName, Federation::NodeId node, uint load, bool shouldDisappear)
+void ApplicationLoad::DeleteNodeLoad(std::wstring const& metricName, Federation::NodeId node, unsigned int load, bool shouldDisappear)
 {
     if (load > 0)
     {
@@ -114,7 +114,7 @@ void ApplicationLoad::DeleteReplicaFromNode(Federation::NodeId node)
 }
 
 // return actual load if less than capacity; otherwise, return capacity
-int64 ApplicationLoad::GetReservedLoadUsed(std::wstring const& metricName, int64 totalReservedCapacity) const
+std::int64_t ApplicationLoad::GetReservedLoadUsed(std::wstring const& metricName, std::int64_t totalReservedCapacity) const
 {
     if (loadTable_.empty())
     {

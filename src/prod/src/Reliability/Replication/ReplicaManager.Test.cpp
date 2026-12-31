@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "PrimaryTypes.h"
+#include <cstdint>
 #include "Common/Random.h"
 #include "TransportTypes.h"
 #include "ComTestStateProvider.h"
@@ -817,7 +818,7 @@ namespace ReplicationUnitTest
             ErrorCode error = replicaManagerSPtr_->TryAddIdleReplica(replica, session, replLSN);
             expect(error.IsSuccess()) << Common::formatString("Added idle \"{0}\"", endpointUniqueId) << fatal;
 
-            int64 lsn = Int64_Parse(replicaDetails[1]);
+            std::int64_t lsn = Int64_Parse(replicaDetails[1]);
             session->UpdateAckProgress(lsn, lsn, L"empty", nullptr);
             for (int count = 1; count < 100; count++)
             {
@@ -848,7 +849,7 @@ namespace ReplicationUnitTest
             StringUtility::Split<wstring>(replicas[i], replicaDetails, L":");
 
             ReplicationEndpointId endpointUniqueId = ReplicationEndpointId::FromString(replicaDetails[0]);
-            int64 lsn = Int64_Parse(replicaDetails[1]);
+            std::int64_t lsn = Int64_Parse(replicaDetails[1]);
             wstring endpoint;
             transport_->GeneratePublishEndpoint(endpointUniqueId, endpoint);
             ReplicaInformation replica(

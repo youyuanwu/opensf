@@ -573,7 +573,7 @@ private:
                 //If retentioncount is negative, we keep retaining all failed containers
                 if (containerPolicies.ContainersRetentionCount > 0)
                 {
-                    if (owner_.codePackageInstance_->ContinuousFailureCount >= static_cast<uint32>(containerPolicies.ContainersRetentionCount))
+                    if (owner_.codePackageInstance_->ContinuousFailureCount >= static_cast<std::uint32_t>(containerPolicies.ContainersRetentionCount))
                     {
                         autoRemove = true;
                     }
@@ -1049,7 +1049,7 @@ private:
 
     void FinishActivateProcess(AsyncOperationSPtr const & operation)
     {
-        Win32ULong processId;
+        std::uint32_t processId;
         auto error = owner_.Hosting.ApplicationHostManagerObj->FabricActivator->EndActivateProcess(operation, processId);
         WriteTrace(
             error.ToLogLevel(),
@@ -1639,7 +1639,7 @@ void SingleCodePackageApplicationHostProxy::OnApplicationHostRegistered()
     // NO-OP
 }
 
-void SingleCodePackageApplicationHostProxy::OnApplicationHostTerminated(Win32ULong exitCode)
+void SingleCodePackageApplicationHostProxy::OnApplicationHostTerminated(std::uint32_t exitCode)
 {
     this->exitCode_.store(exitCode);
 
@@ -1680,7 +1680,7 @@ void SingleCodePackageApplicationHostProxy::EmitDiagnosticTrace()
         return;
     }
 
-    auto exitCode = static_cast<uint32>(exitCode_.load());
+    auto exitCode = static_cast<std::uint32_t>(exitCode_.load());
     auto unexpectedTermination = terminatedExternally_.load();
 
     if (this->Context.IsContainerHost)
@@ -1703,7 +1703,7 @@ void SingleCodePackageApplicationHostProxy::EmitDiagnosticTrace()
     }
     else
     {
-        uint32 processId = 0;
+        std::uint32_t processId = 0;
         if (codePackageRuntimeInformation_ != nullptr)
         {
             processId = codePackageRuntimeInformation_->ProcessId;
@@ -2098,7 +2098,7 @@ void SingleCodePackageApplicationHostProxy::NotifyTermination()
         shouldNotify_ = false;
     }
 
-    auto exitCode = static_cast<uint32>(exitCode_.load());
+    auto exitCode = static_cast<std::uint32_t>(exitCode_.load());
 
     codePackageInstance_->OnEntryPointTerminated(
         codePackageActivationId_, 

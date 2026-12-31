@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace LoadBalancingComponent
@@ -13,7 +15,7 @@ namespace Reliability
         // and the value signifies the number of generated samples with the label K
         // Example: [1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 3] would be the equivalent of
         // the following distribution map {<1, 4>, <2, 7>, <3, 1>}
-        typedef std::map<int, uint> DistributionMap;
+        typedef std::map<int, unsigned int> DistributionMap;
 
         // What percentage of the range to take as the mean in Gaussian distribution
         // 99.7% of data under normal curve falls within [mean - 3*stddev, mean + 3*stddev]
@@ -24,7 +26,7 @@ namespace Reliability
         class RandomDistribution
         {
         public:
-            RandomDistribution(uint32_t seed);
+            RandomDistribution(std::uint32_t seed);
 
             enum Enum
             {
@@ -33,29 +35,29 @@ namespace Reliability
                 Exponential = 2,
                 AllOnes = 3
             };
-            DistributionMap GenerateDistribution(uint numberOfSamples, RandomDistribution::Enum distribution, int lowerBound = 1, int upperBound = 1);
+            DistributionMap GenerateDistribution(unsigned int numberOfSamples, RandomDistribution::Enum distribution, int lowerBound = 1, int upperBound = 1);
 
             __declspec(property(get = get_Lambda, put = set_Lambda)) double Lambda;
             double get_Lambda() { return lambda_; }
             void set_Lambda(double lambda) { lambda_ = lambda; }
 
-            __declspec(property(get = get_Seed, put = set_Seed)) uint32_t Seed;
-            uint32_t get_Seed() { return seed_; }
-            void set_Seed(uint32_t seed) { seed_ = seed; }
+            __declspec(property(get = get_Seed, put = set_Seed)) std::uint32_t Seed;
+            std::uint32_t get_Seed() { return seed_; }
+            void set_Seed(std::uint32_t seed) { seed_ = seed; }
 
-            uint GetNumberOfSamples(DistributionMap const& distribution);
+            unsigned int GetNumberOfSamples(DistributionMap const& distribution);
 
         private:
-            DistributionMap GenerateGaussianDistribution(uint numberOfSamples, int lowerBound, int upperBound);
-            DistributionMap GenerateUniformDistribution(uint numberOfSamples, int lowerBound, int upperBound);
-            DistributionMap GenerateExponentialDistribution(uint numberOfSamples, int lowerBound, int upperBound);
-            DistributionMap GenerateAllOnesDistribution(uint numberOfSamples);
+            DistributionMap GenerateGaussianDistribution(unsigned int numberOfSamples, int lowerBound, int upperBound);
+            DistributionMap GenerateUniformDistribution(unsigned int numberOfSamples, int lowerBound, int upperBound);
+            DistributionMap GenerateExponentialDistribution(unsigned int numberOfSamples, int lowerBound, int upperBound);
+            DistributionMap GenerateAllOnesDistribution(unsigned int numberOfSamples);
 
             // Rate of decline of an exponential distribution - higher number means steeper curve.
             double lambda_;
 
             // Seed that the generator uses.
-            uint32_t seed_;
+            std::uint32_t seed_;
         };
     }
 }

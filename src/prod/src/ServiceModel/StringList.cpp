@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/FormatHandler.h"
-#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringCollection.h"
 
@@ -25,7 +24,7 @@ void StringList::ToPublicAPI(
     /* [out] */ Common::ReferencePointer<FABRIC_STRING_LIST> & referencePointer)
 {
     auto count = stringCollection.size();
-    referencePointer->Count = static_cast<uint32>(count);
+    referencePointer->Count = static_cast<std::uint32_t>(count);
 
     if (count > 0)
     {
@@ -46,7 +45,7 @@ void StringList::ToPublicAPI(
 
 Common::ErrorCode StringList::FromPublicApi(/* [in] */ FABRIC_STRING_LIST const &publicStringList, /* [out] */ Common::StringCollection & stringCollection)
 {
-    for (uint32 i = 0; i < publicStringList.Count; ++i)
+    for (std::uint32_t i = 0; i < publicStringList.Count; ++i)
     {
         stringCollection.push_back(wstring(publicStringList.Items[i]));
     }

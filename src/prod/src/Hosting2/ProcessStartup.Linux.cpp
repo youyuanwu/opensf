@@ -6,7 +6,6 @@
 module;
 
 #include "Common/Global.h"
-#include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
 #include "Common/TraceTaskCodes.h"
 #include "Common/macro.h"
@@ -277,7 +276,7 @@ private:
                 pwait = ProcessWait::Create();
                 pwait->StartWait(
                     pID,
-                    [pwait, exitCallback](pid_t pid, ErrorCode const & waitResult, uint32 exitCode)
+                    [pwait, exitCallback](pid_t pid, ErrorCode const & waitResult, std::uint32_t exitCode)
                     {
                         TraceInfo(TraceTaskCodes::Hosting, TraceType_Activator, "wait callback called for process {0}, waitResult={1}, exitCode={2}", pid, waitResult, exitCode);
                         auto signalCode = WTERMSIG(exitCode);

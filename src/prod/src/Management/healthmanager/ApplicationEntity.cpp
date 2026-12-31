@@ -396,7 +396,7 @@ void ApplicationEntity::EvaluateServiceChunks(
     bool canImpactAggregatedHealth = (aggregatedHealthState != FABRIC_HEALTH_STATE_ERROR);
 
     std::set<ServiceEntitySPtr> services = GetServices();
-    uint32 totalCount = 0;
+    std::uint32_t totalCount = 0;
     for (auto it = services.begin(); it != services.end(); ++it)
     {
         ErrorCode error(ErrorCodeValue::Success);
@@ -731,7 +731,7 @@ void ApplicationEntity::EvaluateDeployedApplicationChunks(
     HealthCount deployedApplicationHealthCount;
 
     std::set<DeployedApplicationEntitySPtr> deployedApplications = GetDeployedApplications();
-    uint32 totalCount = 0;
+    std::uint32_t totalCount = 0;
     for (auto it = deployedApplications.begin(); it != deployedApplications.end(); ++it)
     {
         ErrorCode error(ErrorCodeValue::Success);

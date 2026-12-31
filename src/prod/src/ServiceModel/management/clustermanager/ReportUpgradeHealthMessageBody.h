@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Management
 {
     namespace ClusterManager
@@ -27,7 +29,7 @@ namespace Management
             ReportUpgradeHealthMessageBody(
                 Common::NamingUri const & applicationName,
                 std::vector<std::wstring> && healthyUpgradeDomains,
-                uint64 upgradeInstance)
+                std::uint64_t upgradeInstance)
                 : applicationName_(applicationName) 
                 , healthyUpgradeDomains_(std::move(healthyUpgradeDomains))
                 , upgradeInstance_(upgradeInstance)
@@ -40,15 +42,15 @@ namespace Management
             __declspec(property(get=get_UpgradeDomains)) std::vector<std::wstring> & UpgradeDomains;
             std::vector<std::wstring> & get_UpgradeDomains() { return healthyUpgradeDomains_; }
 
-            __declspec(property(get=get_UpgradeInstance)) uint64 UpgradeInstance;
-            uint64 get_UpgradeInstance() { return upgradeInstance_; }
+            __declspec(property(get=get_UpgradeInstance)) std::uint64_t UpgradeInstance;
+            std::uint64_t get_UpgradeInstance() { return upgradeInstance_; }
 
             FABRIC_FIELDS_03(applicationName_, healthyUpgradeDomains_, upgradeInstance_);
 
         private:
             Common::NamingUri applicationName_;
             std::vector<std::wstring> healthyUpgradeDomains_;
-            uint64 upgradeInstance_;
+            std::uint64_t upgradeInstance_;
         };
     }
 }

@@ -5,9 +5,9 @@
 
 #pragma once
 
+#include <cstdint>
 #include "Common/FabricSerialization.h"
 #include "Common/ISizeEstimator.h"
-#include "Common/IntegerTypes.h"
 #include "Common/SizeEstimatorHelper.h"
 #include "ServiceModel/reliability/failover/ConsistencyUnitId.h"
 
@@ -25,15 +25,15 @@ namespace Reliability
         }
 
         VersionedConsistencyUnitId(
-            int64 version,
+            std::int64_t version,
             ConsistencyUnitId const & cuid)
             : version_(version)
             , cuid_(cuid)
         {
         }
 
-        __declspec (property(get=get_Version)) int64 Version;
-        int64 const & get_Version() const { return version_; }
+        __declspec (property(get=get_Version)) std::int64_t Version;
+        std::int64_t const & get_Version() const { return version_; }
 
         __declspec (property(get=get_Cuid)) ConsistencyUnitId const & Cuid;
         ConsistencyUnitId const & get_Cuid() const { return cuid_; }
@@ -45,7 +45,7 @@ namespace Reliability
         END_DYNAMIC_SIZE_ESTIMATION()
 
     private:
-        int64 version_;
+        std::int64_t version_;
         ConsistencyUnitId cuid_;
     };
 }

@@ -1422,7 +1422,7 @@ ErrorCode HostingSubsystem::FindServiceTypeRegistration(
     VersionedServiceTypeIdentifier const & versionedServiceTypeId,
     Reliability::ServiceDescription const & serviceDescription,
     ServicePackageActivationContext const & activationContext,
-    /* [out] */ uint64 & sequenceNumber,
+    /* [out] */ std::uint64_t & sequenceNumber,
     /* [out] */ ServiceTypeRegistrationSPtr & registration)
 {
     return FabricRuntimeManagerObj->FindServiceTypeRegistration(
@@ -1854,7 +1854,7 @@ AsyncOperationSPtr HostingSubsystem::BeginProcessRequest(
 }
 
 AsyncOperationSPtr HostingSubsystem::BeginRestartDeployedPackage(
-    int64 codePackageInstanceId,
+    std::int64_t codePackageInstanceId,
     wstring applicationNameArgument,
     wstring serviceManifestNameArgument,
     wstring codePackageNameArgument,
@@ -1875,7 +1875,7 @@ AsyncOperationSPtr HostingSubsystem::BeginRestartDeployedPackage(
 }
 
 AsyncOperationSPtr HostingSubsystem::BeginRestartDeployedPackage(
-    int64 codePackageInstanceId,
+    std::int64_t codePackageInstanceId,
     wstring const & applicationNameArgument,
     wstring const & serviceManifestNameArgument,
     wstring const & servicePackageActivationId,
@@ -2140,11 +2140,11 @@ wstring HostingSubsystem::GetOrAddServicePackagePublicActivationId(
     return svcPkgInstanceInfoMap_->GetOrAddActivationId(servicePackageId, activationContext, serviceName, applicationName);
 }
 
-int64 HostingSubsystem::GetNextSequenceNumber() const
+std::int64_t HostingSubsystem::GetNextSequenceNumber() const
 {
     auto nextVal = ++sequenceNumberTracker_;
 
-    return (int64)nextVal;
+    return (std::int64_t)nextVal;
 }
 
 void HostingSubsystem::ProcessIpcMessage(MessageUPtr & message, IpcReceiverContextUPtr & context)
@@ -2152,15 +2152,15 @@ void HostingSubsystem::ProcessIpcMessage(MessageUPtr & message, IpcReceiverConte
     message;
 
     TimeSpan leaseTTL;
-    int32 ttlInMilliseconds = 0;
-    int64 currentTime = 0;
+    std::int32_t ttlInMilliseconds = 0;
+    std::int64_t currentTime = 0;
     if (!federation_.LeaseAgent.GetLeasingApplicationExpirationTimeFromIPC(&ttlInMilliseconds, &currentTime))
     {
         auto err = opensf::os::last_error();
         WriteWarning(TraceType, "ProcessIpcMessage: GetLeasingApplicationExpirationTimeFromIPC failed: 0x{0:x}", err);
     }
 
-    if (std::numeric_limits<int32>::max() == ttlInMilliseconds)
+    if (std::numeric_limits<std::int32_t>::max() == ttlInMilliseconds)
     {
         leaseTTL = federation_.LeaseAgent.LeaseDuration();
         WriteNoise(TraceType, Root.TraceId, "ProcessIpcMessage: leaseTTL = {0}, GetLeasingApplicationExpirationTimeFromIPC returned MAXLONG TTL, LeaseDuration is used", leaseTTL); 
@@ -2182,7 +2182,7 @@ void HostingSubsystem::ProcessIpcMessage(MessageUPtr & message, IpcReceiverConte
     context->Reply(move(reply));
 }
 
-uint64 HostingSubsystem::GetResourceNodeCapacity(std::wstring const& resourceName) const
+std::uint64_t HostingSubsystem::GetResourceNodeCapacity(std::wstring const& resourceName) const
 {
     return this->LocalResourceManagerObj->GetResourceNodeCapacity(resourceName);
 }

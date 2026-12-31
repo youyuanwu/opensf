@@ -20,7 +20,7 @@ namespace Testability
         INTERNAL_CONFIG_ENTRY(Common::TimeSpan, L"Testability", UnreliableTransportWarningTimeout, Common::TimeSpan::FromSeconds(60 * 30), Common::ConfigEntryUpgradePolicy::Dynamic);
 
         //The maximum number of parallel threads allowed to process
-        INTERNAL_CONFIG_ENTRY(uint, L"Testability", MaxQueryOperationThreads, 0, Common::ConfigEntryUpgradePolicy::Static);
+        INTERNAL_CONFIG_ENTRY(unsigned int, L"Testability", MaxQueryOperationThreads, 0, Common::ConfigEntryUpgradePolicy::Static);
 
         // The size of the query job queue
         INTERNAL_CONFIG_ENTRY(int, L"Testability", QueryQueueSize, 500, Common::ConfigEntryUpgradePolicy::Static);

@@ -1,5 +1,6 @@
 module;
 
+#include <cstdint>
 #include "Serialization.h"
 
 #include "../common/AsyncCallback.h"
@@ -15,7 +16,7 @@ export module opensf.servicemodel.naming;
 // Parse the delayed templates used by importers while their dependencies are visible.
 template void Common::StringUtility::Split(
     std::wstring const &, std::vector<std::wstring> &, std::wstring const &, bool);
-template void Common::TraceEventContext::Write(uint64 const &);
+template void Common::TraceEventContext::Write(std::uint64_t const &);
 template void Common::TraceEvent::AddEventField<std::wstring>(std::string &, std::string const &, size_t &);
 template std::map<Reliability::ConsistencyUnitId, Naming::ServiceLocationVersion>::map(
     Naming::PartitionVersionMap const &);

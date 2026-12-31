@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Api
 {
     class IContainerActivatorService
@@ -14,7 +16,7 @@ namespace Api
 
         virtual Common::ErrorCode StartEventMonitoring(
             bool isContainerServiceManaged,
-            uint64 sinceTime) = 0;
+            std::uint64_t sinceTime) = 0;
 
         virtual Common::AsyncOperationSPtr BeginActivateContainer(
             Hosting2::ContainerActivationArgs const & activationArgs,

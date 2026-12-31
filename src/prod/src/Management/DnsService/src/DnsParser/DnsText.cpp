@@ -14,8 +14,8 @@ import opensf.dns.text;
 
 using namespace DNS;
 
-const ULONG MAX_DNS_LABEL_SIZE = 63;
-const ULONG MAX_DNS_NAME_SIZE = 255;
+const std::uint32_t MAX_DNS_LABEL_SIZE = 63;
+const std::uint32_t MAX_DNS_NAME_SIZE = 255;
 
 bool ReadDnsText(
     /* [out] */ KStringA::SPtr& spText,
@@ -106,7 +106,7 @@ bool DnsText::Deserialize(
         encodingType = DnsTextEncodingTypeUTF8;
     }
 
-    spText->SetLength(static_cast<ULONG>(numberOfCharsReceived));
+    spText->SetLength(static_cast<std::uint32_t>(numberOfCharsReceived));
     if (!spText->SetNullTerminator())
     {
         return false;
@@ -129,11 +129,11 @@ bool DnsText::Serialize(
         LPCWSTR pBuffer = static_cast<LPCWSTR>(text);
         KStringView strDot(L".");
 
-        ULONG prevPos = 0;
-        ULONG pos = 0;
+        std::uint32_t prevPos = 0;
+        std::uint32_t pos = 0;
         while (text.Search(strDot, /*out*/pos, prevPos))
         {
-            const ULONG length = pos - prevPos;
+            const std::uint32_t length = pos - prevPos;
             KStringView strView(PWCHAR(pBuffer + prevPos), length, length);
 
             if (!WriteDnsLabel(/*out*/spResult, strView, encodingType))
@@ -146,7 +146,7 @@ bool DnsText::Serialize(
 
         if (prevPos < text.Length())
         {
-            const ULONG length = text.Length() - prevPos;
+            const std::uint32_t length = text.Length() - prevPos;
             KStringView strView(PWCHAR(pBuffer + prevPos), length, length);
 
             if (!WriteDnsLabel(/*out*/spResult, strView, encodingType))
@@ -239,7 +239,7 @@ bool WriteDnsLabel(
     {
         WCHAR wszAsciiLabel[MAX_DNS_LABEL_SIZE];
 
-        DWORD flags = 0;
+        std::uint32_t flags = 0;
         int numberOfChars = 0;
         numberOfChars = IdnToAscii(flags,
             text, text.Length(),
@@ -268,7 +268,7 @@ bool WriteDnsLabel(
     {
         auto label = opensf::dns::to_utf8({static_cast<LPCWSTR>(text), text.Length()}, MAX_DNS_LABEL_SIZE);
         if (!label || !spAsciiText->AppendChar(static_cast<char>(label->size()))) return false;
-        auto size = static_cast<ULONG>(label->size());
+        auto size = static_cast<std::uint32_t>(label->size());
         return spAsciiText->Concat(KStringViewA(label->data(), size, size));
     }
 

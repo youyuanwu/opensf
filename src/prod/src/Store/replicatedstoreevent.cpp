@@ -29,7 +29,7 @@ namespace Store
                 case SecondaryPumpClosed: w << "SecondaryPumpClosed"; return;
                 case Close: w << "Close"; return;
             }
-            w << "ReplicatedStoreEvent(" << static_cast<uint>(e) << ')';
+            w << "ReplicatedStoreEvent(" << static_cast<unsigned int>(e) << ')';
         }
 
         ENUM_STRUCTURED_TRACE( ReplicatedStoreEvent, FirstValidEnum, LastValidEnum )

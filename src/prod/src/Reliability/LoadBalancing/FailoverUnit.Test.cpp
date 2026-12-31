@@ -185,8 +185,8 @@ namespace PlacementAndLoadBalancingUnitTest
 
         // Report move cost: primary - high, secondary - medium. Move cost doesn't have UseSeparateSecondaryLoad supported, but it
         // requires that LoadOrMoveCostDescription use secondaryLoads map.
-        std::map<Federation::NodeId, uint> secondaryMoveCost;
-        secondaryMoveCost.insert(make_pair<Federation::NodeId, uint>(CreateNodeId(1), FABRIC_MOVE_COST_MEDIUM));
+        std::map<Federation::NodeId, unsigned int> secondaryMoveCost;
+        secondaryMoveCost.insert(make_pair<Federation::NodeId, unsigned int>(CreateNodeId(1), FABRIC_MOVE_COST_MEDIUM));
 
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(
             0, serviceName, *Reliability::LoadBalancingComponent::Constants::MoveCostMetricName,
@@ -339,9 +339,9 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
 
         // Report loads with same values as defaults
-        std::map<Federation::NodeId, uint> SecondaryLoad;
-        SecondaryLoad.insert(make_pair<Federation::NodeId, uint>(CreateNodeId(1), 12));
-        SecondaryLoad.insert(make_pair<Federation::NodeId, uint>(CreateNodeId(2), 12));
+        std::map<Federation::NodeId, unsigned int> SecondaryLoad;
+        SecondaryLoad.insert(make_pair<Federation::NodeId, unsigned int>(CreateNodeId(1), 12));
+        SecondaryLoad.insert(make_pair<Federation::NodeId, unsigned int>(CreateNodeId(2), 12));
 
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, serviceName, metric, 11, SecondaryLoad));
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, serviceName, metric2, 11, SecondaryLoad));
@@ -416,8 +416,8 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
 
         // Report load values
-        std::map<Federation::NodeId, uint> SecondaryLoad;
-        SecondaryLoad.insert(make_pair<Federation::NodeId, uint>(CreateNodeId(1), 22));
+        std::map<Federation::NodeId, unsigned int> SecondaryLoad;
+        SecondaryLoad.insert(make_pair<Federation::NodeId, unsigned int>(CreateNodeId(1), 22));
 
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, serviceName, metric, 21, SecondaryLoad));
 
@@ -507,8 +507,8 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
 
         // Report load values
-        std::map<Federation::NodeId, uint> SecondaryLoad;
-        SecondaryLoad.insert(make_pair<Federation::NodeId, uint>(CreateNodeId(1), 22));
+        std::map<Federation::NodeId, unsigned int> SecondaryLoad;
+        SecondaryLoad.insert(make_pair<Federation::NodeId, unsigned int>(CreateNodeId(1), 22));
         //SecondaryLoad.insert(make_pair<Federation::NodeId, uint>(CreateNodeId(2), 13));
 
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, serviceName, metric, 21, SecondaryLoad));
@@ -647,9 +647,9 @@ namespace PlacementAndLoadBalancingUnitTest
         fm_->RefreshPLB(Stopwatch::Now());
 
         // Report load values
-        std::map<Federation::NodeId, uint> SecondaryLoad;
-        SecondaryLoad.insert(make_pair<Federation::NodeId, uint>(CreateNodeId(0), 22));
-        SecondaryLoad.insert(make_pair<Federation::NodeId, uint>(CreateNodeId(1), 23));
+        std::map<Federation::NodeId, unsigned int> SecondaryLoad;
+        SecondaryLoad.insert(make_pair<Federation::NodeId, unsigned int>(CreateNodeId(0), 22));
+        SecondaryLoad.insert(make_pair<Federation::NodeId, unsigned int>(CreateNodeId(1), 23));
 
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(0, serviceName, metric, 21, SecondaryLoad));
 

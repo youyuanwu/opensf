@@ -68,7 +68,7 @@ Return Value:
 BOOLEAN
 IsValidString(
     PWCHAR String,
-    /* [in] */ ULONG StringWcharLengthIncludingNullTerminator
+    /* [in] */ std::uint32_t StringWcharLengthIncludingNullTerminator
     )
 
 /*++
@@ -102,7 +102,7 @@ IsValidListenEndpoint(
     /* [in] */ PTRANSPORT_LISTEN_ENDPOINT listenEndpoint
     )
 {
-    ULONG terminatorIndex;
+    std::uint32_t terminatorIndex;
 
     if (listenEndpoint->Port == 0)
     {
@@ -149,7 +149,7 @@ IsValidListenEndpoint(
 
 BOOLEAN
 IsValidDuration(
-    /* [in] */ LONG Duration
+    /* [in] */ std::int32_t Duration
     )
 
 /*++

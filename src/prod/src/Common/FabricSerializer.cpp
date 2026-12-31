@@ -8,7 +8,6 @@
 #include <KtlStatus.h>
 #include <stddef.h>
 #include "Common/AssertWF.h"
-#include "Common/IntegerTypes.h"
 #include "serialization/inc/Serialization.h"
 #include "Common/DateTime.h"
 #include "Common/ErrorCode.h"
@@ -51,12 +50,12 @@ Common::SfStatus FabricSerializationHelper::Read(Common::LargeInteger & value)
 
 namespace Common
 {
-    size_t SizeEstimatorHelper::EvaluateDynamicSize(LargeInteger const & value)
+    std::size_t SizeEstimatorHelper::EvaluateDynamicSize(LargeInteger const & value)
     {
         return EvaluateDynamicSize(value.Low) + EvaluateDynamicSize(value.High);
     }
 
-    ErrorCode FabricSerializer::EstimateSize(Serialization::IFabricSerializable const & object, size_t & size)
+    ErrorCode FabricSerializer::EstimateSize(Serialization::IFabricSerializable const & object, std::size_t & size)
     {
         Serialization::IFabricSerializableStreamUPtr stream;
         auto error = Serialize(&object, stream);
@@ -99,7 +98,8 @@ namespace Common
 
     ErrorCode FabricSerializer::Deserialize(Serialization::IFabricSerializable & serializable, ByteBuffer & bytes)
     {
-        return Common::NtStatusInterop::ToErrorCode(InnerDeserialize(serializable, static_cast<Win32ULong>(bytes.size()), bytes.data()));
+        if (bytes.size() > UINT32_MAX) return NtStatusInterop::ToErrorCode(ktl::status::integer_overflow);
+        return NtStatusInterop::ToErrorCode(InnerDeserialize(serializable, static_cast<std::uint32_t>(bytes.size()), bytes.data()));
     }
 
     ErrorCode FabricSerializer::Deserialize(Serialization::IFabricSerializable & serializable, Win32ULong size, void * buffer)
@@ -132,6 +132,7 @@ namespace Common
                 return K_STATUS_OTHER_SERIALIZATION_ERRORS;
             }
 
+            if (buffer.length > UINT32_MAX - totalSize) return ktl::status::integer_overflow;
             FABRIC_OPERATION_DATA_BUFFER operationBuffer;
             operationBuffer.Buffer = static_cast<byte*>(buffer.buffer);
             operationBuffer.BufferSize = buffer.length;
@@ -148,7 +149,7 @@ namespace Common
             return status;                
         }
 
-        if(*(buffers[0].Buffer) != Serialization::FabricSerializationTypes::Object)
+        if (buffers.empty() || buffers[0].BufferSize == 0 || *buffers[0].Buffer != Serialization::FabricSerializationTypes::Object)
         {
             Common::Assert::TestAssert("Extension buffers not supported yet in fabric user mode");
             return K_STATUS_OTHER_SERIALIZATION_ERRORS;
@@ -226,28 +227,31 @@ namespace Common
     {
         Serialization::FabricIOBuffer bufferListOnStack[16];
         Serialization::FabricIOBuffer* bufferList = bufferListOnStack;
+        std::unique_ptr<Serialization::FabricIOBuffer[]> bufferListInHeap;
 
-        size_t count = sizeof(bufferListOnStack) / sizeof(Serialization::FabricIOBuffer);
+        std::size_t count = std::size(bufferListOnStack);
         auto status = stream.GetAllBuffers(bufferList, count);
-        if (!ktl::status::succeeded(status))
+        // This sizing result is informational, so succeeded() alone cannot detect it.
+        if (status == K_STATUS_BUFFER_TOO_SMALL)
         {
-            Invariant(status == K_STATUS_BUFFER_TOO_SMALL);
-            auto bufferListInHeap = std::make_unique<Serialization::FabricIOBuffer[]>(count);
+            bufferListInHeap = std::make_unique<Serialization::FabricIOBuffer[]>(count);
             bufferList = bufferListInHeap.get();
 
             status = stream.GetAllBuffers(bufferList, count);
-            Invariant(ktl::status::succeeded(status));
         }
+        if (status == K_STATUS_BUFFER_TOO_SMALL) return ktl::status::buffer_too_small;
+        if (!ktl::status::succeeded(status)) return status;
 
         status = KBuffer::Create(stream.Size(), buffer, Serialization::FabricSerializationCommon::GetPagedKtlAllocator());
         if (!ktl::status::succeeded(status)) return status;
 
-        byte* pointer = (byte*)buffer->GetBuffer();
-        size_t size = 0;
-        for (uint i = 0; i < count; ++i)
+        auto pointer = static_cast<byte*>(buffer->GetBuffer());
+        std::size_t offset = 0;
+        for (auto const & segment : std::span(bufferList, count))
         {
-            KMemCpySafe(pointer + size, buffer->QuerySize() - size, bufferList[i].buffer, bufferList[i].length);
-            size += bufferList[i].length;
+            if (segment.length > buffer->QuerySize() - offset) return ktl::status::buffer_too_small;
+            KMemCpySafe(pointer + offset, buffer->QuerySize() - offset, segment.buffer, segment.length);
+            offset += segment.length;
         }
 
         return status;
@@ -269,7 +273,7 @@ namespace Common
         }
 
         byte* pointer = (byte*)bytes.GetBuffer();
-        Win32ULong size = 0;
+        std::size_t size = 0;
 
         Serialization::FabricIOBuffer buffer;
         bool isExtensionBuffer;
@@ -312,7 +316,7 @@ namespace Common
 
         bytes.resize(streamUPtr->Size());
         byte * pointer = bytes.data();
-        Win32ULong size = 0;
+        std::size_t size = 0;
 
         Serialization::FabricIOBuffer buffer;
         bool isExtensionBuffer;
@@ -357,7 +361,7 @@ namespace Common
 
     SfStatus FabricSerializer::InnerDeserialize(Serialization::IFabricSerializable & serializable, Win32ULong size, std::vector<Serialization::FabricIOBuffer> const & buffers)
     {
-        KMemChannel::UPtr memoryStream = KMemChannel::UPtr(_new (WF_SERIALIZATION_TAG, GetSFDefaultNonPagedKAllocator()) KMemChannel(GetSFDefaultNonPagedKAllocator(), static_cast<Win32ULong>(size)));
+        KMemChannel::UPtr memoryStream = KMemChannel::UPtr(_new (WF_SERIALIZATION_TAG, GetSFDefaultNonPagedKAllocator()) KMemChannel(GetSFDefaultNonPagedKAllocator(), size));
 
         if (!memoryStream)
         {

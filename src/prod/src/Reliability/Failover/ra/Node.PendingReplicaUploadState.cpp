@@ -165,7 +165,7 @@ std::string PendingReplicaUploadTraceData::AddField(Common::TraceEvent& traceEve
     size_t index = 0;
 
     traceEvent.AddEventField<FailoverManagerId>(format, name + ".owner", index);
-    traceEvent.AddEventField<int64>(format, name + ".pendingCount", index);
+    traceEvent.AddEventField<std::int64_t>(format, name + ".pendingCount", index);
     traceEvent.AddEventField<bool>(format, name + ".isComplete", index);
     traceEvent.AddEventField<TimeSpan>(format, name + ".elapsed", index);
     traceEvent.AddEventField<std::string>(format, name + ".pendingEntityId", index);

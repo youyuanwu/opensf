@@ -155,7 +155,7 @@ ErrorCode SecurityCredentials::AcquireWin(
             "AcquireCredentialsHandle({0}) failed on principal \"{1}\": 0x{2:x}",
             securityProvider,
             securityPrincipal,
-            (uint)status);
+            (unsigned int)status);
 
         return ErrorCode::FromHResult(status);
     }
@@ -269,7 +269,7 @@ ErrorCode SecurityCredentials::AcquireSsl(
 
     if (status != SEC_E_OK)
     {
-        WriteError(TraceType, "AcquireCredentialsHandle({0}) failed: 0x{1:x}", UNISP_NAME, (uint)status);
+        WriteError(TraceType, "AcquireCredentialsHandle({0}) failed: 0x{1:x}", UNISP_NAME, (unsigned int)status);
         error = ErrorCode::FromHResult(status);
         return error;
     }
@@ -467,7 +467,7 @@ SecurityCredentials::~SecurityCredentials()
     WriteInfo(TraceType, "dtor: object count = {0}", count);
 }
 
-uint64 SecurityCredentials::ObjCount()
+std::uint64_t SecurityCredentials::ObjCount()
 {
     return objCount.load();
 }

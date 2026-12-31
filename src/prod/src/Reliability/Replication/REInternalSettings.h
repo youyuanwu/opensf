@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace ReplicationComponent
@@ -65,26 +67,26 @@ namespace Reliability
             ReplicatorSettingsUPtr const userSettings_;
 
             // The following are global settings
-            int64 maxPendingAcknowledgements_;
+            std::int64_t maxPendingAcknowledgements_;
             bool enableReplicationOperationHeaderInBody_;
             Common::TimeSpan traceInterval_;
             Common::TimeSpan queueFullTraceInterval_;
             Common::TimeSpan queueHealthMonitoringInterval_ ;
             Common::TimeSpan slowApiMonitoringInterval_ ;
-            int64 queueHealthWarningAtUsagePercent_;
-            int64 completeReplicateThreadCount_ ;
+            std::int64_t queueHealthWarningAtUsagePercent_;
+            std::int64_t completeReplicateThreadCount_ ;
             bool allowMultipleQuorumSet_;
             bool enableSlowIdleRestartForVolatile_;
             bool enableSlowIdleRestartForPersisted_;
-            int64 slowIdleRestartAtQueueUsagePercent_ ;
+            std::int64_t slowIdleRestartAtQueueUsagePercent_ ;
             bool enableSlowActiveSecondaryRestartForVolatile_;
             bool enableSlowActiveSecondaryRestartForPersisted_;
-            int64 slowActiveSecondaryRestartAtQueueUsagePercent_ ;
-            int64 activeSecondaryCountAdditionalToWriteQuorumNotRestaredDueToSlowness_ ;
+            std::int64_t slowActiveSecondaryRestartAtQueueUsagePercent_ ;
+            std::int64_t activeSecondaryCountAdditionalToWriteQuorumNotRestaredDueToSlowness_ ;
             Common::TimeSpan slowActiveSecondaryRestartAtAgeOfOldestPrimaryOperation_ ;
             double secondaryProgressRateDecayFactor_ ;
             Common::TimeSpan idleReplicaMaxLagDurationBeforePromotion_;
-            int64 secondaryReplicatorBatchTracingArraySize_;
+            std::int64_t secondaryReplicatorBatchTracingArraySize_;
 
             // The following are over-ridable settings
             Common::TimeSpan retryInterval_;
@@ -96,18 +98,18 @@ namespace Reliability
             bool requireServiceAck_;
             bool secondaryClearAcknowledgedOperations_;
             bool useStreamFaultsAndEndOfStreamOperationAck_;
-            int64 initialReplicationQueueSize_;
-            int64 maxReplicationQueueSize_;
-            int64 initialCopyQueueSize_;
-            int64 maxCopyQueueSize_;
-            int64 maxReplicationQueueMemorySize_;
-            int64 maxReplicationMessageSize_;
-            int64 initialPrimaryReplicationQueueSize_;
-            int64 maxPrimaryReplicationQueueSize_;
-            int64 maxPrimaryReplicationQueueMemorySize_;
-            int64 initialSecondaryReplicationQueueSize_;
-            int64 maxSecondaryReplicationQueueSize_;
-            int64 maxSecondaryReplicationQueueMemorySize_;
+            std::int64_t initialReplicationQueueSize_;
+            std::int64_t maxReplicationQueueSize_;
+            std::int64_t initialCopyQueueSize_;
+            std::int64_t maxCopyQueueSize_;
+            std::int64_t maxReplicationQueueMemorySize_;
+            std::int64_t maxReplicationMessageSize_;
+            std::int64_t initialPrimaryReplicationQueueSize_;
+            std::int64_t maxPrimaryReplicationQueueSize_;
+            std::int64_t maxPrimaryReplicationQueueMemorySize_;
+            std::int64_t initialSecondaryReplicationQueueSize_;
+            std::int64_t maxSecondaryReplicationQueueSize_;
+            std::int64_t maxSecondaryReplicationQueueMemorySize_;
         };
     }
 }

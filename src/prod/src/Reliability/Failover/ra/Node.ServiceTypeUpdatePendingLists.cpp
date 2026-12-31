@@ -240,7 +240,7 @@ bool ServiceTypeUpdatePendingLists::TryGetMessage(/* [out] */ MessageDescription
 void ServiceTypeUpdatePendingLists::GetPendingServiceTypes(
     ServiceTypeUpdateKind::Enum updateEvent,
     /* [out] */ vector<ServiceTypeIdentifier> & serviceTypes,
-    /* [out] */ uint64 & sequenceNumber)
+    /* [out] */ std::uint64_t & sequenceNumber)
 {
     auto & pendingUpdatesSet = updateEvent == ServiceTypeUpdateKind::Disabled ? pendingDisabledServices_ : pendingEnabledServices_;
     serviceTypes = vector<ServiceTypeIdentifier>(pendingUpdatesSet.cbegin(), pendingUpdatesSet.cend());
@@ -249,7 +249,7 @@ void ServiceTypeUpdatePendingLists::GetPendingServiceTypes(
 
 void ServiceTypeUpdatePendingLists::GetPendingPartitions(
     /* [out] */ vector<PartitionId> & partitions,
-    /* [out] */ uint64 & sequenceNumber)
+    /* [out] */ std::uint64_t & sequenceNumber)
 {
     partitions = vector<PartitionId>(disabledPartitions_.cbegin(), disabledPartitions_.cend());
     sequenceNumber = ++serviceTypeUpdateMsgSeqNum_;
@@ -257,7 +257,7 @@ void ServiceTypeUpdatePendingLists::GetPendingPartitions(
 
 ServiceTypeUpdatePendingLists::ProcessReplyResult ServiceTypeUpdatePendingLists::TryProcessReply(
     ServiceTypeUpdateKind::Enum updateEvent,
-    uint64 sequenceNumber)
+    std::uint64_t sequenceNumber)
 {
     // Only process reply if corresponds to the current list
     if (sequenceNumber != serviceTypeUpdateMsgSeqNum_.load())

@@ -54,8 +54,8 @@ namespace ReplicationUnitTest
     public:
         ReplicatorTestWrapper(
             bool hasPersistedState,
-            int64 numberOfCopyOps,
-            int64 numberOfCopyContextOps,
+            std::int64_t numberOfCopyOps,
+            std::int64_t numberOfCopyContextOps,
             bool changeStateOnDataLoss) 
             :   partitionId_(Common::Guid::NewGuid()),
                 failoverUnitId_(partitionId_.ToString()),
@@ -350,8 +350,8 @@ namespace ReplicationUnitTest
         vector<::FABRIC_REPLICA_ID> secondaryIds_;
         ::FABRIC_EPOCH epoch_;
         bool hasPersistedState_;
-        int64 numberOfCopyOps_;
-        int64 numberOfCopyContextOps_;
+        std::int64_t numberOfCopyOps_;
+        std::int64_t numberOfCopyContextOps_;
         bool changeStateOnDataLoss_;
         ComProxyTestReplicatorSPtr primary_;
         vector<ComProxyTestReplicatorSPtr> secondaries_;
@@ -364,8 +364,8 @@ namespace ReplicationUnitTest
     {
     public:
         ComTestFaultyStateProvider(
-            int64 numberOfCopyOps,
-            int64 numberOfCopyContextOps,
+            std::int64_t numberOfCopyOps,
+            std::int64_t numberOfCopyContextOps,
             bool failGetCopyContext,
             Common::ComponentRoot const & root) 
             :   ComTestStateProvider(numberOfCopyOps, numberOfCopyContextOps, root, false),
@@ -481,8 +481,8 @@ namespace ReplicationUnitTest
         epoch.ConfigurationNumber = 122;
         epoch.Reserved = NULL;
 
-        int64 numberOfCopyOps = 2;
-        int64 numberOfCopyContextOps = 1;
+        std::int64_t numberOfCopyOps = 2;
+        std::int64_t numberOfCopyContextOps = 1;
 
         auto transportSecondary0 = TestChangeRole::CreateAndOpen(
             s0Id, 
@@ -513,6 +513,23 @@ namespace ReplicationUnitTest
         // Invalid segment ranges must fail synchronously, before allocation or callback delivery.
         BYTE byteValue = 0;
         constexpr auto maxSize = (std::numeric_limits<ULONG>::max)();
+        ComPointer<IFabricOperationData> managed;
+        ULONG oversized[] = {maxSize, 1};
+        expect(comReplicator->CreateOperationData(oversized, 2, managed.InitializationAddress()) == E_INVALIDARG) << fatal;
+        expect(managed.GetRawPointer() == nullptr) << fatal;
+        expect(comReplicator->CreateOperationData(nullptr, 1, managed.InitializationAddress()) == E_POINTER) << fatal;
+        expect(comReplicator->CreateOperationData(nullptr, 0, managed.InitializationAddress()) == S_OK) << fatal;
+        ULONG count = 1;
+        FABRIC_OPERATION_DATA_BUFFER const * data = nullptr;
+        expect(managed->GetData(&count, &data) == S_OK && count == 0 && data == nullptr) << fatal;
+
+        managed.Release();
+        ULONG sizes[] = {3, 0, 2};
+        expect(comReplicator->CreateOperationData(sizes, 3, managed.InitializationAddress()) == S_OK) << fatal;
+        expect(managed->GetData(&count, &data) == S_OK && count == 3 && data != nullptr) << fatal;
+        expect(data[0].BufferSize == 3 && data[1].BufferSize == 0 && data[2].BufferSize == 2) << fatal;
+        expect(data[2].Buffer == data[0].Buffer + 3) << fatal;
+
         FABRIC_OPERATION_DATA_BUFFER_EX1 segments[]{{0, maxSize, &byteValue}, {0, 1, &byteValue}};
         expect(comReplicator->BeginReplicate2(2, segments, callback.GetRawPointer(),
             &sequenceNumber, context.InitializationAddress()) == E_INVALIDARG) << fatal;
@@ -987,7 +1004,7 @@ namespace ReplicationUnitTest
 
         // Create replicators at multiple ports and check the factory
 
-        uint16 basePort = 0;
+        std::uint16_t basePort = 0;
         TestPortHelper::GetPorts(10, basePort);
         wstring addr1 = wformatString("127.0.0.1:{0}", basePort++);
         wstring addr2 = wformatString("127.0.0.1:{0}", basePort++);
@@ -1059,8 +1076,8 @@ namespace ReplicationUnitTest
     void Cases::TestCancelBuildIdle()
     {
         bool hasPersistedState = true;
-        int64 numberOfCopyOps = 13891;
-        int64 numberOfCopyContextOps = hasPersistedState ? 0 : -1;
+        std::int64_t numberOfCopyOps = 13891;
+        std::int64_t numberOfCopyContextOps = hasPersistedState ? 0 : -1;
         
         ComTestOperation::WriteInfo(
             PublicTestSource,
@@ -1096,8 +1113,8 @@ namespace ReplicationUnitTest
     void Cases::TestBuildUnreachable()
     {
         bool hasPersistedState = true;
-        int64 numberOfCopyOps = 1;
-        int64 numberOfCopyContextOps = hasPersistedState ? 0 : -1;
+        std::int64_t numberOfCopyOps = 1;
+        std::int64_t numberOfCopyContextOps = hasPersistedState ? 0 : -1;
 
         ComTestOperation::WriteInfo(
             PublicTestSource,
@@ -1113,7 +1130,7 @@ namespace ReplicationUnitTest
         ComTestStatefulServicePartition * partition = nullptr;
         wrapper.CreatePrimary(&partition);
 
-        uint16 unusedPort = 0;
+        std::uint16_t unusedPort = 0;
         TestPortHelper::GetPorts(1, unusedPort);
         ReplicaInformation replica(
             12341,
@@ -1185,8 +1202,8 @@ namespace ReplicationUnitTest
     void Cases::TestBuildIdleWithSecondaryCopyContextErrors()
     {
         bool hasPersistedState = true;
-        int64 numberOfCopyOps = 13891;
-        int64 numberOfCopyContextOps = hasPersistedState ? 120 : -1;
+        std::int64_t numberOfCopyOps = 13891;
+        std::int64_t numberOfCopyContextOps = hasPersistedState ? 120 : -1;
         
         ComTestOperation::WriteInfo(
             PublicTestSource,
@@ -1254,8 +1271,8 @@ namespace ReplicationUnitTest
     void Cases::TestCancelCatchUp()
     {
         bool hasPersistedState = true;
-        int64 numberOfCopyOps = 0;
-        int64 numberOfCopyContextOps = hasPersistedState ? 0 : -1;
+        std::int64_t numberOfCopyOps = 0;
+        std::int64_t numberOfCopyContextOps = hasPersistedState ? 0 : -1;
         
         ComTestOperation::WriteInfo(
             PublicTestSource,
@@ -1350,6 +1367,53 @@ namespace ReplicationUnitTest
     static const boost::ut::suite<"TestPublicApiSuite"> tests = []
     {
         using boost::ut::operator""_test;
+        "TestPublicApiSuite/OperationSizeDoesNotWrap"_test = []
+        {
+            struct LargeOperation : ComTestOperation
+            {
+                BYTE byte{};
+                FABRIC_OPERATION_DATA_BUFFER segments[2]{{UINT32_MAX, &byte}, {1, &byte}};
+
+                HRESULT STDMETHODCALLTYPE GetData(ULONG * count, FABRIC_OPERATION_DATA_BUFFER const ** buffers) override
+                {
+                    *count = 2;
+                    *buffers = segments;
+                    return S_OK;
+                }
+            };
+
+            auto operation = make_com<LargeOperation, IFabricOperationData>();
+            std::wstring error;
+            expect(ValidateOperation(operation, UINT32_MAX, error) == FABRIC_E_REPLICATION_OPERATION_TOO_LARGE);
+            expect(ValidateOperation(operation, std::int64_t{UINT32_MAX} + 1, error) == S_OK);
+        };
+
+        "TestPublicApiSuite/BatchSizeAndLastSequenceNumberDoNotWrap"_test = []
+        {
+            struct Batch : IFabricBatchOperationData, Common::ComUnknownBase
+            {
+                COM_INTERFACE_LIST1(Batch, __uuidof(IFabricBatchOperationData), IFabricBatchOperationData)
+            public:
+                BYTE byte{};
+                FABRIC_OPERATION_DATA_BUFFER segment{0x80000000u, &byte};
+                FABRIC_SEQUENCE_NUMBER STDMETHODCALLTYPE get_FirstSequenceNumber() override { return INT64_MAX - 1; }
+                FABRIC_SEQUENCE_NUMBER STDMETHODCALLTYPE get_LastSequenceNumber() override { return INT64_MAX; }
+
+                HRESULT STDMETHODCALLTYPE GetData(FABRIC_SEQUENCE_NUMBER lsn, ULONG * count, FABRIC_OPERATION_DATA_BUFFER const ** buffers) override
+                {
+                    if (lsn < get_FirstSequenceNumber()) return E_INVALIDARG;
+                    *count = 1;
+                    *buffers = &segment;
+                    return S_OK;
+                }
+            };
+
+            auto batch = make_com<Batch, IFabricBatchOperationData>();
+            std::wstring error;
+            expect(ValidateBatchOperation(batch, UINT32_MAX, error) == FABRIC_E_REPLICATION_OPERATION_TOO_LARGE);
+            expect(ValidateBatchOperation(batch, std::int64_t{UINT32_MAX} + 1, error) == S_OK);
+        };
+
         "TestPublicApiSuite/TestStateReplicator1"_test = [] { Cases().TestStateReplicator1(); };
         "TestPublicApiSuite/TestStateReplicator2"_test = [] { Cases().TestStateReplicator2(); };
         "TestPublicApiSuite/TestDataLoss1"_test = [] { Cases().TestDataLoss1(); };
@@ -1375,8 +1439,8 @@ namespace ReplicationUnitTest
             "Start TestStateReplicator, persisted state {0}",
             hasPersistedState);
 
-        int64 numberOfCopyOps = 0;
-        int64 numberOfCopyContextOps = hasPersistedState ? 0 : -1;
+        std::int64_t numberOfCopyOps = 0;
+        std::int64_t numberOfCopyContextOps = hasPersistedState ? 0 : -1;
 
         ReplicatorTestWrapper wrapper(
             hasPersistedState, 
@@ -1400,8 +1464,8 @@ namespace ReplicationUnitTest
     void TestPublicApi::TestDataLoss(bool changeStateOnDataLoss)
     {
         bool hasPersistedState = true;
-        int64 numberOfCopyOps = 0;
-        int64 numberOfCopyContextOps = hasPersistedState ? 0 : -1;
+        std::int64_t numberOfCopyOps = 0;
+        std::int64_t numberOfCopyContextOps = hasPersistedState ? 0 : -1;
                 
         ComTestOperation::WriteInfo(
             PublicTestSource,

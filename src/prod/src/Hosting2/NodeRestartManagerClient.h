@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Hosting2
 {
     class NodeRestartManagerClient 
@@ -65,7 +67,7 @@ namespace Hosting2
 
         std::unique_ptr<Transport::IpcClient> ipcClient_;
         std::wstring nodeId_;
-        uint32 processId_;
+        std::uint32_t processId_;
         std::wstring clientId_;
         std::wstring executor_;
         std::wstring executorPrefix_;

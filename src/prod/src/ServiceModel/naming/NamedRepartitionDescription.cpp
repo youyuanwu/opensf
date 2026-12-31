@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/FormatHandler.h"
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.tracing;
@@ -43,7 +42,7 @@ NamedRepartitionDescription::NamedRepartitionDescription(NamedRepartitionDescrip
 {
 }
 
-void NamedRepartitionDescription::OnWriteToEtw(uint16 contextSequenceId) const
+void NamedRepartitionDescription::OnWriteToEtw(std::uint16_t contextSequenceId) const
 {
     ServiceModel::ServiceModelEventSource::Trace->NamedRepartitionDescription(
         contextSequenceId,

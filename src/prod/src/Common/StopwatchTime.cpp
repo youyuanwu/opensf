@@ -6,7 +6,6 @@
 #include "Common/StopwatchTime.h"
 
 #include "Common/DateTime.h"
-#include "Common/IntegerTypes.h"
 #include "Common/Stopwatch.h"
 #include "Common/TimeSpan.h"
 
@@ -16,7 +15,7 @@ import opensf.common.formatting;
 namespace Common
 {
     StopwatchTime const StopwatchTime::Zero = StopwatchTime(0);
-    StopwatchTime const StopwatchTime::MaxValue = StopwatchTime(std::numeric_limits<int64>::max());
+    StopwatchTime const StopwatchTime::MaxValue = StopwatchTime(std::numeric_limits<std::int64_t>::max());
     TimeSpan const StopwatchTime::TimerMargin = TimeSpan::FromTicks(300000);
 
     TimeSpan StopwatchTime::operator- (StopwatchTime const& rhs) const
@@ -35,7 +34,7 @@ namespace Common
         {
             if (rhs == TimeSpan::MaxValue)
             {
-                this->ticks_ = std::numeric_limits<int64>::max();
+                this->ticks_ = std::numeric_limits<std::int64_t>::max();
             }
             else
             {

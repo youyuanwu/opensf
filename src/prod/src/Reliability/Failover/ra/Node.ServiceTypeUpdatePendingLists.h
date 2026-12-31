@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace ReconfigurationAgentComponent
@@ -30,7 +32,7 @@ namespace Reliability
                     MessageDescription();
 
                     ServiceTypeUpdateKind::Enum UpdateEvent;
-                    uint64 SequenceNumber;
+                    std::uint64_t SequenceNumber;
                     std::vector<ServiceModel::ServiceTypeIdentifier> ServiceTypes;
                     std::vector<PartitionId> Partitions;
                 };
@@ -38,7 +40,7 @@ namespace Reliability
                 bool TryGetMessage(/* [out] */ MessageDescription & description);
 
                 typedef enum { Stale, NoPending, HasPending } ProcessReplyResult;
-                ProcessReplyResult TryProcessReply(ServiceTypeUpdateKind::Enum updateEvent, uint64 sequenceNumber);
+                ProcessReplyResult TryProcessReply(ServiceTypeUpdateKind::Enum updateEvent, std::uint64_t sequenceNumber);
 
             private:
                 bool CancelPendingOtherServiceTypeUpdate(
@@ -71,10 +73,10 @@ namespace Reliability
                 void GetPendingServiceTypes(
                     ServiceTypeUpdateKind::Enum updateEvent,
                     /* [out] */ std::vector<ServiceModel::ServiceTypeIdentifier> & serviceTypes,
-                    /* [out] */ uint64 & sequenceNumber);
+                    /* [out] */ std::uint64_t & sequenceNumber);
                 void GetPendingPartitions(
                     /* [out] */ std::vector<PartitionId> & partitions,
-                    /* [out] */ uint64 & sequenceNumber);
+                    /* [out] */ std::uint64_t & sequenceNumber);
 
                 // Message sequence number for service type disabled/enabled processing
                 Common::atomic_uint64 serviceTypeUpdateMsgSeqNum_;

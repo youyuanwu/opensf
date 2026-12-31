@@ -88,7 +88,7 @@ namespace Reliability
         Hosting2::IHostingSubsystem * HostingSubsystem;
         Hosting2::IRuntimeSharingHelper * RuntimeSharingHelper;
         Common::FabricNodeConfigSPtr NodeConfig;
-        std::map<std::wstring, uint> NodeCapacityMap;
+        std::map<std::wstring, unsigned int> NodeCapacityMap;
         Transport::SecuritySettings const * SecuritySettings;
         std::wstring WorkingDir;
         Common::ComponentRoot const * Root;

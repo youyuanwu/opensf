@@ -29,7 +29,7 @@ SerialLogRecordsDispatcher::SerialLogRecordsDispatcher(
         TracePartitionId,
         ReplicaId,
         L"SerialLogRecordsDispatcher",
-        reinterpret_cast<uintptr_t>(this));
+        reinterpret_cast<std::uintptr_t>(this));
 }
 
 SerialLogRecordsDispatcher::~SerialLogRecordsDispatcher()
@@ -38,7 +38,7 @@ SerialLogRecordsDispatcher::~SerialLogRecordsDispatcher()
         TracePartitionId,
         ReplicaId,
         L"SerialLogRecordsDispatcher",
-        reinterpret_cast<uintptr_t>(this));
+        reinterpret_cast<std::uintptr_t>(this));
 }
 
 LogRecordsDispatcher::SPtr SerialLogRecordsDispatcher::Create(

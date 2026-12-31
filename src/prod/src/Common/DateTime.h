@@ -5,9 +5,9 @@
 
 #pragma once
 
+#include <cstdint>
 #include <ctime>
 #include <string>
-#include "Common/IntegerTypes.h"
 #include "Common/TimeSpan.h"
 
 struct FabricSerializationHelper;
@@ -22,9 +22,9 @@ namespace Common
     public:
         DateTime() : ticks_ (0) {} 
         explicit DateTime (std::wstring const & str) : ticks_ (Parse(str).ticks_) {}
-        explicit DateTime(int64 ticks) : ticks_(ticks) {}
+        explicit DateTime(std::int64_t ticks) : ticks_(ticks) {}
 
-        __declspec (property(get = get_Ticks))      int64 Ticks;
+        __declspec (property(get = get_Ticks))      std::int64_t Ticks;
 
         TimeSpan operator- (DateTime const& rhs) const;
         bool operator == (DateTime const& rhs) const { return ticks_ == rhs.ticks_; }
@@ -60,7 +60,7 @@ namespace Common
             return *this - Now();
         }
 
-        int64 get_Ticks() const
+        std::int64_t get_Ticks() const
         {
             return ticks_;
         }
@@ -70,14 +70,14 @@ namespace Common
         static DateTime Parse (std::wstring const & str);
         static bool TryParse (std::wstring const & str, /* [out] */ DateTime & result);
 
-        static DateTime FromUnixTime(int64 seconds, int64 nanoseconds);
+        static DateTime FromUnixTime(std::int64_t seconds, std::int64_t nanoseconds);
         static DateTime const Zero;
         static DateTime const MaxValue;
 
         friend struct ::FabricSerializationHelper;
 
     private:
-        int64 SafeAdd (int64 lhsTicks, int64 rhsTicks) const;
-        int64 ticks_;
+        std::int64_t SafeAdd (std::int64_t lhsTicks, std::int64_t rhsTicks) const;
+        std::int64_t ticks_;
     };
 };

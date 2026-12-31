@@ -38,7 +38,7 @@ PhysicalLogWriterCallbackManager::PhysicalLogWriterCallbackManager(
         TracePartitionId,
         ReplicaId,
         L"PhysicalLogWriterCallbackManager",
-        reinterpret_cast<uintptr_t>(this));
+        reinterpret_cast<std::uintptr_t>(this));
 }
 
 PhysicalLogWriterCallbackManager::~PhysicalLogWriterCallbackManager()
@@ -47,7 +47,7 @@ PhysicalLogWriterCallbackManager::~PhysicalLogWriterCallbackManager()
         TracePartitionId,
         ReplicaId,
         L"PhysicalLogWriterCallbackManager",
-        reinterpret_cast<uintptr_t>(this));
+        reinterpret_cast<std::uintptr_t>(this));
 }
 
 PhysicalLogWriterCallbackManager::SPtr PhysicalLogWriterCallbackManager::Create(

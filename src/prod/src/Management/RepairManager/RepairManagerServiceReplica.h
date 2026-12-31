@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Management
 {
     namespace RepairManager
@@ -61,12 +63,12 @@ namespace Management
                 Common::AsyncOperationSPtr const &);
             Common::ErrorCode EndAcceptCreateRepairRequest(
                 Common::AsyncOperationSPtr const & op,
-                /* [out] */ int64 & commitVersion) { return EndAcceptRequest(op, commitVersion); }
+                /* [out] */ std::int64_t & commitVersion) { return EndAcceptRequest(op, commitVersion); }
 
             Common::AsyncOperationSPtr BeginAcceptCancelRepairRequest(
                 RepairScopeIdentifierBase const &,
                 std::wstring const &,
-                int64 const,
+                std::int64_t const,
                 bool const,
                 ClientRequestSPtr &&,
                 Common::TimeSpan const,
@@ -74,24 +76,24 @@ namespace Management
                 Common::AsyncOperationSPtr const &);
             Common::ErrorCode EndAcceptCancelRepairRequest(
                 Common::AsyncOperationSPtr const & op,
-                /* [out] */ int64 & commitVersion) { return EndAcceptRequest(op, commitVersion); }
+                /* [out] */ std::int64_t & commitVersion) { return EndAcceptRequest(op, commitVersion); }
 
             Common::AsyncOperationSPtr BeginAcceptForceApproveRepair(
                 RepairScopeIdentifierBase const &,
                 std::wstring const &,
-                int64 const,
+                std::int64_t const,
                 ClientRequestSPtr &&,
                 Common::TimeSpan const,
                 Common::AsyncCallback const &,
                 Common::AsyncOperationSPtr const &);
             Common::ErrorCode EndAcceptForceApproveRepair(
                 Common::AsyncOperationSPtr const & op,
-                /* [out] */ int64 & commitVersion) { return EndAcceptRequest(op, commitVersion); }
+                /* [out] */ std::int64_t & commitVersion) { return EndAcceptRequest(op, commitVersion); }
 
             Common::AsyncOperationSPtr BeginAcceptDeleteRepairRequest(
                 RepairScopeIdentifierBase const &,
                 std::wstring const &,
-                int64 const,
+                std::int64_t const,
                 ClientRequestSPtr &&,
                 Common::TimeSpan const,
                 Common::AsyncCallback const &,
@@ -107,12 +109,12 @@ namespace Management
                 Common::AsyncOperationSPtr const &);
             Common::ErrorCode EndAcceptUpdateRepairExecutionState(
                 Common::AsyncOperationSPtr const & op,
-                /* [out] */ int64 & commitVersion) { return EndAcceptRequest(op, commitVersion); }
+                /* [out] */ std::int64_t & commitVersion) { return EndAcceptRequest(op, commitVersion); }
 
             Common::AsyncOperationSPtr BeginAcceptUpdateRepairTaskHealthPolicy(
                 RepairScopeIdentifierBase const &,
                 std::wstring const &,
-                int64 const,
+                std::int64_t const,
                 std::shared_ptr<bool> const &,
                 std::shared_ptr<bool> const &,
                 ClientRequestSPtr &&,
@@ -121,7 +123,7 @@ namespace Management
                 Common::AsyncOperationSPtr const &);
             Common::ErrorCode EndAcceptUpdateRepairTaskHealthPolicy(
                 Common::AsyncOperationSPtr const & op,
-                /* [out] */ int64 & commitVersion) { return EndAcceptRequest(op, commitVersion); }
+                /* [out] */ std::int64_t & commitVersion) { return EndAcceptRequest(op, commitVersion); }
 
             Common::ErrorCode ProcessQuery(
                 Query::QueryNames::Enum queryName,
@@ -175,7 +177,7 @@ namespace Management
             class FinishAcceptRequestAsyncOperation;
 
             Common::ErrorCode EndAcceptRequest(Common::AsyncOperationSPtr const &);
-            Common::ErrorCode EndAcceptRequest(Common::AsyncOperationSPtr const &, int64 &);
+            Common::ErrorCode EndAcceptRequest(Common::AsyncOperationSPtr const &, std::int64_t &);
 
             // ****************
             // Message Handling
@@ -311,8 +313,8 @@ namespace Management
 
             std::set<std::wstring> knownFabricNodes_;
 
-            uint activeRepairTaskCount_;
-            uint totalRepairTaskCount_;
+            unsigned int activeRepairTaskCount_;
+            unsigned int totalRepairTaskCount_;
 
             std::map<std::wstring, std::shared_ptr<RepairTaskContext>> busyTasks_;
             Common::TimerSPtr backgroundProcessingTimer_;

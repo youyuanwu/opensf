@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace LoadBalancingComponent
@@ -23,10 +25,10 @@ namespace Reliability
             double get_ResourceUsed() const { return resourceUsed_; }
             void put_ResourceUsed(double value) { resourceUsed_ = value; }
 
-            __declspec(property(get = get_ResourceTotal)) uint64_t ResourceTotal;
-            uint64_t get_ResourceTotal() const { return resourceTotal_; }
-            void AddResourceTotal(uint64_t res) { resourceTotal_ += res; }
-            void RemoveResourceTotal(uint64_t res);
+            __declspec(property(get = get_ResourceTotal)) std::uint64_t ResourceTotal;
+            std::uint64_t get_ResourceTotal() const { return resourceTotal_; }
+            void AddResourceTotal(std::uint64_t res) { resourceTotal_ += res; }
+            void RemoveResourceTotal(std::uint64_t res);
 
             __declspec(property(get = get_MinRequest)) double MinRequest;
             double get_MinRequest() const { return minRequest_; }
@@ -44,7 +46,7 @@ namespace Reliability
             // How much is currently used in the cluster
             double resourceUsed_;
             // Total amount of resource in the cluser (this is not capacity)
-            uint64_t resourceTotal_;
+            std::uint64_t resourceTotal_;
             // Minimum resource request
             double minRequest_;
             // Maximum resource request (0 means nonthing is governed)
@@ -76,17 +78,17 @@ namespace Reliability
             // Updates loads and configuration parameters
             void Update(Snapshot const&);
 
-            __declspec(property(get = get_ServicePackageCount)) uint64_t ServicePackageCount;
-            uint64_t get_ServicePackageCount() const { return servicePackageCount_; }
+            __declspec(property(get = get_ServicePackageCount)) std::uint64_t ServicePackageCount;
+            std::uint64_t get_ServicePackageCount() const { return servicePackageCount_; }
 
-            __declspec(property(get = get_GovernedServicePackageCount)) uint64_t GovernedServicePackageCount;
-            uint64_t get_GovernedServicePackageCount() const { return governedServicePackageCount_; }
+            __declspec(property(get = get_GovernedServicePackageCount)) std::uint64_t GovernedServicePackageCount;
+            std::uint64_t get_GovernedServicePackageCount() const { return governedServicePackageCount_; }
 
-            __declspec(property(get = get_NumSharedServices)) uint64_t SharedServicesCount;
-            uint64_t get_NumSharedServices() const { return numSharedServices_; }
+            __declspec(property(get = get_NumSharedServices)) std::uint64_t SharedServicesCount;
+            std::uint64_t get_NumSharedServices() const { return numSharedServices_; }
 
-            __declspec(property(get = get_NumExclusiveServices)) uint64_t ExclusiveServicesCount;
-            uint64_t get_NumExclusiveServices() const { return numExclusiveServices_; }
+            __declspec(property(get = get_NumExclusiveServices)) std::uint64_t ExclusiveServicesCount;
+            std::uint64_t get_NumExclusiveServices() const { return numExclusiveServices_; }
 
             __declspec(property(get = get_MemoryInMBResource)) ResourceMetricStatistics MemoryInMBStatistics;
             ResourceMetricStatistics get_MemoryInMBResource() const { return memoryInMBStats_; }
@@ -104,14 +106,14 @@ namespace Reliability
             bool autoDetectEnabled_;
 
             // Total number of service packages present in PLB.
-            uint64_t servicePackageCount_;
+            std::uint64_t servicePackageCount_;
             // Total number of governed service packages present in PLB.
-            uint64_t governedServicePackageCount_;
+            std::uint64_t governedServicePackageCount_;
 
             // Total number of services with exclusive service package.
-            uint64_t numSharedServices_;
+            std::uint64_t numSharedServices_;
             // Total number of services with shared service package.
-            uint64_t numExclusiveServices_;
+            std::uint64_t numExclusiveServices_;
 
             // Statistics related to CPU resource.
             ResourceMetricStatistics cpuCoresStats_;

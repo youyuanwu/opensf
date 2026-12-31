@@ -22,7 +22,7 @@ LoadMetricStats::LoadMetricStats()
 {
 }
 
-LoadMetricStats::LoadMetricStats(std::wstring && name, uint value, StopwatchTime timestamp)
+LoadMetricStats::LoadMetricStats(std::wstring && name, unsigned int value, StopwatchTime timestamp)
     : name_(move(name)), 
     lastReportValue_(value), 
     lastReportTime_(timestamp),
@@ -92,7 +92,7 @@ void LoadMetricStats::AdjustTimestamp(TimeSpan diff)
     lastReportTime_ += diff;
 }
 
-bool LoadMetricStats::Update(uint value, StopwatchTime timestamp)
+bool LoadMetricStats::Update(unsigned int value, StopwatchTime timestamp)
 {
     ValidateValues();
 
@@ -221,7 +221,7 @@ bool LoadMetricStats::Update(LoadMetricStats && other)
     return updated;
 }
 
-uint LoadMetricStats::get_Value() const
+unsigned int LoadMetricStats::get_Value() const
 {
     ValidateValues();
 
@@ -247,7 +247,7 @@ uint LoadMetricStats::get_Value() const
             }
             else
             {
-                return static_cast<uint>(value);
+                return static_cast<unsigned int>(value);
             }
         }
     }

@@ -25,7 +25,7 @@ protected:
     ~ReservationManagerTest() { expect(Cleanup()) << fatal; }
     bool Cleanup();
 
-    list<uint> *CreateIPs(int count, uint start, uint delta);
+    list<unsigned int> *CreateIPs(int count, unsigned int start, unsigned int delta);
     void VerifyCounts(
         int added, int removed, 
         int expectedFree, int expectedReserved, int expectedAdded, int expectedRemoved);
@@ -49,7 +49,7 @@ struct Cases : ReservationManagerTest
 
 void Cases::InitialLoadTest()
 {
-    list<uint> *newIPs = this->CreateIPs(2, 1000, 1);
+    list<unsigned int> *newIPs = this->CreateIPs(2, 1000, 1);
     unordered_set<wstring> conflicts;
     int added = -1;
     int removed = -1;
@@ -65,7 +65,7 @@ void Cases::InitialLoadTest()
 
 void Cases::UpdateLoadNoReservationsTest()
 {
-    list<uint> *firstIPs = this->CreateIPs(10, 1000, 10);
+    list<unsigned int> *firstIPs = this->CreateIPs(10, 1000, 10);
     unordered_set<wstring> conflicts;
     int added = -1;
     int removed = -1;
@@ -90,7 +90,7 @@ void Cases::UpdateLoadNoReservationsTest()
 
     // remove an IP from the set.
 
-    uint first = firstIPs->front();
+    unsigned int first = firstIPs->front();
     firstIPs->pop_front();
     firstIPs->pop_front();
     firstIPs->push_back(first);
@@ -116,7 +116,7 @@ void Cases::UpdateLoadNoReservationsTest()
 
 void Cases::BasicReservationTest()
 {
-    list<uint> *firstIPs = this->CreateIPs(10, 1000, 10);
+    list<unsigned int> *firstIPs = this->CreateIPs(10, 1000, 10);
     unordered_set<wstring> conflicts;
     int added = -1;
     int removed = -1;
@@ -124,8 +124,8 @@ void Cases::BasicReservationTest()
     this->manager_.AddIPs(*firstIPs, conflicts, added, removed);
 
     // Reserve a single entry
-    uint ip;
-    uint ip2;
+    unsigned int ip;
+    unsigned int ip2;
 
     bool result = this->manager_.Reserve(L"Test", ip);
 
@@ -147,7 +147,7 @@ void Cases::BasicReservationTest()
 
 void Cases::BasicReleaseTest()
 {
-    list<uint> *firstIPs = this->CreateIPs(10, 1000, 10);
+    list<unsigned int> *firstIPs = this->CreateIPs(10, 1000, 10);
     unordered_set<wstring> conflicts;
     int added = -1;
     int removed = -1;
@@ -155,7 +155,7 @@ void Cases::BasicReleaseTest()
     this->manager_.AddIPs(*firstIPs, conflicts, added, removed);
 
     // Reserve a single entry
-    uint ip;
+    unsigned int ip;
 
     bool result = this->manager_.Reserve(L"Test", ip);
 
@@ -196,16 +196,16 @@ void Cases::BasicReleaseTest()
 
 void Cases::ExhaustPoolTest()
 {
-    list<uint> *firstIPs = this->CreateIPs(10, 1000, 10);
+    list<unsigned int> *firstIPs = this->CreateIPs(10, 1000, 10);
     unordered_set<wstring> conflicts;
     int added = -1;
     int removed = -1;
 
-    std::set<uint> returnedIPs;
+    std::set<unsigned int> returnedIPs;
 
     this->manager_.AddIPs(*firstIPs, conflicts, added, removed);
 
-    uint ip;
+    unsigned int ip;
     for (int i = 0; i < 10; i++)
     {
         wstringstream name;
@@ -235,7 +235,7 @@ void Cases::ExhaustPoolTest()
 
 void Cases::ReserveSpecificTest()
 {
-    list<uint> *firstIPs = this->CreateIPs(10, 1000, 10);
+    list<unsigned int> *firstIPs = this->CreateIPs(10, 1000, 10);
     unordered_set<wstring> conflicts;
     int added = -1;
     int removed = -1;
@@ -277,15 +277,15 @@ void Cases::ReserveSpecificTest()
 
 void Cases::ReserveReleaseCycleTest()
 {
-    list<uint> *firstIPs = this->CreateIPs(10, 1000, 10);
+    list<unsigned int> *firstIPs = this->CreateIPs(10, 1000, 10);
     unordered_set<wstring> conflicts;
     int added = -1;
     int removed = -1;
 
     this->manager_.AddIPs(*firstIPs, conflicts, added, removed);
 
-    uint ip;
-    uint ipMatch;
+    unsigned int ip;
+    unsigned int ipMatch;
 
     bool result = this->manager_.Reserve(L"Test", ip);
     expect(result) << fatal;
@@ -344,15 +344,15 @@ void Cases::ReserveReleaseCycleTest()
 
 void Cases::ForceConflictOnLoadUpdateTest()
 {
-    list<uint> *firstIPs = this->CreateIPs(10, 1000, 10);
+    list<unsigned int> *firstIPs = this->CreateIPs(10, 1000, 10);
     unordered_set<wstring> conflicts;
     int added = -1;
     int removed = -1;
 
     this->manager_.AddIPs(*firstIPs, conflicts, added, removed);
 
-    uint ip;
-    uint ipMatch;
+    unsigned int ip;
+    unsigned int ipMatch;
 
     bool result = this->manager_.Reserve(L"Test", ip);
     expect(result) << fatal;
@@ -396,10 +396,10 @@ static const boost::ut::suite<"ReservationManagerTestSuite"> tests = []
 };
 }
 
-list<uint> *ReservationManagerTest::CreateIPs(int count, uint start, uint delta)
+list<unsigned int> *ReservationManagerTest::CreateIPs(int count, unsigned int start, unsigned int delta)
 {
-    auto result = new list<uint>();
-    uint ip = start;
+    auto result = new list<unsigned int>();
+    unsigned int ip = start;
 
     for (int i = 0; i < count; i++)
     {

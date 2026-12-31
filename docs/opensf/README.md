@@ -264,6 +264,11 @@ wrapping the buffers or changing their ownership. Keep `FabricSerializerImpl.h`
 and `FabricSerializationHelper.h` private to the provider, implementation
 and raw-header reference tests.
 
+Use `std::size_t` for local buffer offsets and check totals before narrowing
+to the stream's 32-bit byte count. `GetAllBuffers` reports an undersized
+descriptor array with the informational `K_STATUS_BUFFER_TOO_SMALL`. Check
+it before `ktl::status::succeeded` and retain the resized array through the copy.
+
 `Serialization::Status` is the stream alias for `Common::SfStatus`. The module keeps the exact
 KTL scalar types in `Serialization` without exporting global `NTSTATUS`,
 `ULONG`, or other platform names. `FabricSerializationStatus` uses the original NT severity
@@ -299,7 +304,7 @@ JSON tests. The reader borrows the input bytes for the duration of parsing;
 the writer publishes bytes only after a complete document is available.
 Keep the visitors and serialization macros independent of Windows headers.
 Use `Common::SfResult` and `Common::HResultValues` for JSON results. A
-negative result means failure. The default `int64` and `uint64` properties
+negative result means failure. The default `std::int64_t` and `std::uint64_t` properties
 use decimal strings to preserve precision; `SERIALIZABLE_PROPERTY_INT64_AS_NUM_IF`
 opts a field into JSON numbers.
 
@@ -486,7 +491,7 @@ Health query, filter, aggregate, chunk and evaluation implementations import
 and `opensf.common.error` for results. The health module exposes
 `HMResource` and `PublicApiHelper` and instantiates the node chunk
 list conversions so Clang parses the templates before other lists use them.
-`ServiceModel::HealthStateFilterMask` and health counters use native `uint32`.
+`ServiceModel::HealthStateFilterMask` and health counters use `std::uint32_t`.
 Convert to SDK fields in the public API adapters. Use `opensf::invalid_replica_id`
 for the SDK sentinel without including the generated header for its macro.
 The events module instantiates each health trace writer arity so importers
@@ -595,7 +600,7 @@ For Transport's serialized action, actor, ID, IPC, request instance and
 connection headers, import
 [opensf.transport.headers](../../opensf/modules/transport/headers.cppm).
 Use the matching enum header for its values and non-member text writer.
-Use `uint32` for IPC process IDs and `int64` for request instances.
+Use `std::uint32_t` for IPC process IDs and `std::int64_t` for request instances.
 `Common::SfStatus` preserves stream status values. A negative status
 fails a success check, but use `FabricSerializationStatus::IsError` where
 the serializer distinguishes warnings from errors.
@@ -652,6 +657,12 @@ it after releasing the client reference. `FragmentedHeaderAndSharedBodyLifetime`
 that a split header is reassembled without copying the remaining body and
 that disposal waits for the last shared transport message.
 
+Use `ComFabricTransportMessage::Create` and
+`ComFabricServiceCommunicationMessage::Create` to wrap native messages.
+They validate sizes before constructing a COM object and return failures
+as HRESULTs. Check each segment for scatter/gather output, but check the
+combined byte count before copying into a single `FABRIC_MESSAGE_BUFFER`.
+
 Native `LeaseAgent` uses direct Common and Transport dependencies instead
 of a PCH. `LeaseAgent.h` imports [opensf.lease.types](../../opensf/modules/lease/types.cppm)
 for the driver endpoint, lease durations and ABI types. The module
@@ -672,6 +683,13 @@ Capture failures immediately with `opensf::os::last_error()` in shared
 code. Internal registration uses `ktl::status::succeeded` so pending counts
 as success. A remote agent's `Common::ManualResetEvent` stays signaled after
 its last reference is released. Cleanup either polls it or waits for it.
+
+Lease durations are signed 32-bit milliseconds. `LeaseAgent::TryGetLeaseMilliseconds`
+maps `TimeSpan::MaxValue` to the driver's infinite TTL and reports
+`InvalidParameter` if finite milliseconds do not fit. Multiply by
+`Common::TimeSpan::TicksPerMillisecond` to compute 100 ns ticks in 64 bits.
+Widening after multiplication overflows for grants longer than 214,748 ms.
+Lease list counts and byte lengths stay unsigned 32-bit values on the wire.
 
 Native `Federation`, `SfFederationRanges`, `Federation.Test` and
 `FederationLoopback.Test` have zero PAL-header limits. Both test targets
@@ -863,7 +881,7 @@ provision or delete system accounts.
 
 The private [endpoint module](../../opensf/modules/hosting/endpoints.cppm)
 provides endpoint reservations, service-package network assignments and port
-ACL and certificate callbacks. Ports and reference counts use `uint`; the
+ACL and certificate callbacks. Ports and reference counts use `unsigned int`; the
 firewall port list retains `Common::Win32Long` to match the activation IPC
 contract.
 
@@ -963,8 +981,8 @@ decimal values; `FabricEnvironment` detects the base from the prefix. Use
 `Common/PlatformString.h` for `StringT`, `StringLiteralT` and `GlobalStringT`
 without the rest of `Common/Utility.h`.
 
-Use `Common/IntegerTypes.h` for the SF integer aliases, `Common/StringLiteral.h`
-for literal views and `Common/StringCollection.h` for `StringCollection` and
+Use `Common/StringLiteral.h` for literal views and
+`Common/StringCollection.h` for `StringCollection` and
 `StringMap`. These remain available through
 `Common/Types.h`, but including that header also pulls in the certificate
 types and OpenSSL. Enum headers that only declare `WriteToTextWriter` can
@@ -1328,6 +1346,13 @@ error codes. `opensf::win32::FromWin32` and `FromNt` preserve the SDK's
 HRESULT encodings. Use `Common::NtStatusInterop`
 for KTL status conversions.
 
+Import Win32 constants directly from `opensf.win32.errors`, `.records`,
+`.security` or `.certificates` rather than copying them into `opensf::abi`.
+Similar names do not imply the same encoding: `opensf::abi::Pending` is
+`STATUS_PENDING`, while `opensf::win32::Pending` is `E_PENDING`.
+Use `opensf::win32::InvalidHandleValue` for the handle sentinel and
+`opensf::win32::InvalidHandle` for the error code.
+
 Header-based adapters use `Common/ComContracts.h` for async callbacks,
 contexts and string results. Module consumers that need the internal
 string-map or last-error interfaces import `opensf.fabriccommon.internal`
@@ -1396,14 +1421,43 @@ rejects SAL dependencies outside SDK ABI consumers. Keep SDK, COM and
 Windows contracts intact, including buffer lengths and lock ownership annotations.
 Use `import std;` in implementations and direct prerequisites in shared headers.
 
-Use fixed-width integers and native value types in business logic. For example,
-IPC process IDs, message indexes and rollout counters use `uint32` from
-`Common/IntegerTypes.h` even when the corresponding SDK field is a `DWORD`. For
-implementations matching SDK declarations, use `Common::Win32Long`
+Use standard fixed-width types in native C++: `std::uint32_t` for IPC process
+IDs, message indexes and rollout counters, and `std::int64_t` for LSNs.
+Include `<cstdint>` in headers or use `import std;` in implementations.
+Use `std::uintptr_t` for pointer-sized integers. `check_modules.py` rejects
+the retired `Common/IntegerTypes.h` header and checks native C++ sources
+and their Ninja header dependencies for `uint`, `int16` through `int64`
+and their unsigned counterparts. Use `unsigned int` for the former `uint`.
+
+Keep transport retry counts signed (`std::int32_t`) and frame sizes,
+replication segment sizes, backup indexes and health counters unsigned
+(`std::uint32_t`). Use `std::size_t` for offsets into local buffers.
+Use the SDK type at the call boundary, for example `Common::Win32ULong`
+for a buffer count passed by pointer to `IFabricOperation::GetData`.
+
+Check ServiceModel list sizes before allocating SDK arrays. For `void`
+exporters, use [PublicApiList.h](../../src/prod/src/ServiceModel/PublicApiList.h):
+`ToPublicApiArray` uses one checked count for allocation, iteration and
+publication. `ToPublicApiListWithNullableItems` preserves a null `Items`
+pointer for empty lists. Exporters returning `ErrorCode` should return
+arithmetic overflow instead of throwing or truncating the list.
+Use [ToPublicApplicationParameters](../../src/prod/src/ServiceModel/PublicApplicationParameters.h)
+for application, default and upgrade parameter maps. Query results include
+an empty list; upgrade requests omit the list when there are no parameters.
+
+The Linux XML memory writer stores UTF-8 in libxml, but its `IStream`
+reports and seeks in **UTF-16 bytes**. Use the decoded byte length for
+`Stat` and `Read`, and check the full `cbSize.QuadPart` before converting
+to a single COM read count.
+In contrast, `IXmlReader::ReadValueChunk` takes and returns counts of
+UTF-16 **code units**. Its cursor belongs to the current node and resets
+on a read or a successful move to another attribute or element.
+
+For implementations matching SDK declarations, use `Common::Win32Long`
 for `LONG` and `Common::Win32ULong` for `DWORD` or `ULONG` from
 [Win32Types.h](../../src/prod/src/Common/Win32Types.h). These aliases preserve
 the exact C++ types on LP64 and Windows, not just the 32-bit width. For
-`UINT`, use `uint` from `Common/IntegerTypes.h`. Use `UINT32_MAX` and
+`UINT`, use `unsigned int`. Use `UINT32_MAX` and
 `INT32_MAX` for SDK field limits: the standard `ULONG_MAX` and `LONG_MAX`
 describe 64-bit native `long` on Linux.
 
@@ -1553,6 +1607,8 @@ guards the standalone UTF-16, timer awaitable, threading, volume namespace,
 block file and log path tests. The KTL test harness and SDK interop tests
 import `opensf.win32.scalars`, `opensf.win32.errors` or `opensf.win32.records`
 as needed, without adding the SDK include directory.
+`KCoreTest` checks GUID compatibility before poisoning SDK integer and pointer
+aliases, so the native KTL headers must compile without those names.
 
 The [serializer](../../src/prod/shared/serialization/inc/Serialization.h)
 and [round-trip test](../../opensf/tests/serialization/SerializationRoundTrip.cpp)
@@ -2782,7 +2838,11 @@ KTL headers. Keep file listing flags byte-sized and the file transfer
 sentinel at `UINT32_MAX` even though sequence numbers are 64-bit.
 
 The client owns [`opensf.client.config`](../../opensf/modules/client/config.cppm)
-for client settings and constants. Fault, chaos and orchestration results
+for client settings and constants. `FabricClientInternalSettings::GetSettings`
+returns a snapshot without an error channel. It truncates fractional seconds
+and clamps the result to `0` through `UINT32_MAX` without changing the live
+timeouts. The auth-token buffer size stays `std::uint32_t` throughout.
+Fault, chaos and orchestration results
 import their ServiceModel modules directly.
 
 Use `client/ConnectionTypes.h` for connection settings and transport types,
@@ -2975,8 +3035,14 @@ opening a socket. Each TXT chunk carries at most 255 octets, excluding
 its length byte. The reader and writer use `std::byteswap` on little-endian hosts.
 Keep KTL template definitions in the sources that operate on the buffers.
 
-The parser and UDP code use ABI scalars and typed socket errors without
-importing COM. The DNS resolver, health reporting and `FabricDnsService` host use
+Use `std::uint16_t` for DNS IDs, flags, wire counts and SRV ports, and
+`std::uint32_t` for IPv4 addresses, TTLs and buffer byte counts. Reject
+record counts above `UINT16_MAX` before writing the header. The OPT record
+advertises at most `UINT16_MAX` bytes even when the backing buffer is larger.
+
+The parser and UDP code use typed socket errors without importing COM.
+Keep Winsock and COM output pointers in their SDK types. The DNS resolver,
+health reporting and `FabricDnsService` host use
 `DnsComImports.h` to import `opensf.fabricclient.internal` and
 `opensf.fabricruntime`. Resolution
 needs `IInternalFabricServiceManagementClient2`; the runtime API is public.
@@ -3053,6 +3119,9 @@ The runtime module needs neither FabricClient nor KTL.
 
 `ServiceGroup` uses `Common/TraceEventWriter.h` for the structured event
 sources and direct counter headers for performance registrations.
+Use `std::uint32_t` for internal load values and reject sums that exceed
+`UINT32_MAX`. An outgoing operation needs one extra buffer for group
+metadata, so check the count before adding that buffer.
 `ServiceGroup.Test` runs both inherited suites: factory
 registration, stateful and stateless member creation, and replicator settings.
 The standalone test supplies a loopback node context to check the address
@@ -3134,7 +3203,7 @@ The FabricHost activation, restart and trace session managers share
 [`opensf.hosting.config`](../../opensf/modules/hosting/config.cppm) with
 `ActivatorRequestor`, `ApplicationService` and the hosted service lifecycle.
 The provider exposes the hosted service and restart IPC messages.
-Process IDs and exit codes use `uint32` across activation callbacks, with
+Process IDs and exit codes use `std::uint32_t` across activation callbacks, with
 `pid_t` at the Linux wait boundary. The process module
 keeps the Win32 and NT status values for Ctrl+C distinct.
 `HostedServiceActivationManager` traces both as expected terminations,
@@ -3151,7 +3220,7 @@ selection, file access masks and well-known SID types. `ParseDebugEnvironment`
 passes the manifest string's character buffer to the environment parser
 with an extra null terminator for the final empty entry. Code packages
 and their instances keep process exit codes and continuous failure counts
-as `uint32` through the termination callbacks and health updates. The
+as `std::uint32_t` through the termination callbacks and health updates. The
 activator uses the same width for retry limits, including the maximum
 value used after upgrades. The deactivator's usage counts remain signed.
 
@@ -3369,6 +3438,14 @@ need them.
 `NativeQueueTransport.Test.cpp` exercises queue reset, start-copy and ACK
 messages without either runtime header or the operations module.
 
+`CreateOperationData` accepts empty segments but rejects a combined size
+above `UINT32_MAX` before allocation. Replication and Store check the buffer
+count before returning it through the SDK's `ULONG*` in `GetData`.
+Validate incoming replication operations and batches against the full
+64-bit `MaxReplicationMessageSize`. Store's copy context and secondary pump
+use `CollectOperationBuffers` to check that the total fits the serializer's
+32-bit size before borrowing any buffers.
+
 `Replication.Test` scans all 18 sources without a PCH. Use
 `TestReplicatorTypes.h` for the COM factory and public API fixtures; the queue,
 transport and replica tests use the corresponding production type headers.
@@ -3418,7 +3495,7 @@ These bundles work without SDK headers. `TSSettingsTypes.h` uses the
 without the KTL log container or the COM result wrapper. The wrapper belongs
 in `opensf.servicemodel.replication`. `ClusterManager.SingleNode.Test` checks
 the V2 settings round trip and rejects a missing shared log. Use `Common::SfStatus` for
-NT status values, `Common::SfResult` for HRESULTs and `int64` for LSNs.
+NT status values, `Common::SfResult` for HRESULTs and `std::int64_t` for LSNs.
 `TSReplicaTypes.h` adds the state provider and change handler interfaces;
 `TSLocalStoreTypes.h` supplies the node logger and local store declarations.
 Use `FabricAsyncContextBase.h` and `KUnknown.h` directly for the async

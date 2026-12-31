@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include <functional>
 #include <memory>
 #include <stddef.h>
@@ -14,7 +15,6 @@
 #include "Common/TextTraceComponent.h"
 #include "Common/TimeSpan.h"
 #include "Common/TraceTaskCodes.h"
-#include "Common/Win32Types.h"
 
 namespace Common
 {
@@ -35,7 +35,7 @@ namespace Common
         DENY_COPY(ProcessWait);
 
     public:
-        typedef std::function<void(pid_t, Common::ErrorCode const & waitResult, Win32ULong processExitCode)> WaitCallback;
+        typedef std::function<void(pid_t, Common::ErrorCode const & waitResult, std::uint32_t processExitCode)> WaitCallback;
 
         //LINUXTODO, consider getting pid from handle instead of passing a seperate parameter
         static ProcessWaitSPtr Create();

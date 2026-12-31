@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "Transport/ISendTarget.h"
 #include "Transport/Actor.h"
 #include "Transport/ClaimsHandlers.h"
@@ -27,7 +28,7 @@ namespace Transport
         virtual std::wstring const & get_IdString() const = 0;
         virtual std::wstring const & TraceId() const = 0;
 
-        virtual void SetInstance(uint64 instance) = 0;
+        virtual void SetInstance(std::uint64_t instance) = 0;
 
         virtual TransportSecuritySPtr Security() const = 0;
         virtual Common::ErrorCode SetSecurity(SecuritySettings const & securitySettings) = 0;
@@ -59,13 +60,13 @@ namespace Transport
         ISendTarget::SPtr ResolveTarget(
             std::wstring const & address,
             std::wstring const & targetId = L"",
-            uint64 instance = 0);
+            std::uint64_t instance = 0);
 
         ISendTarget::SPtr ResolveTarget(
             std::wstring const & address,
             std::wstring const & targetId,
             std::wstring const & sspiTarget,
-            uint64 instance = 0);
+            std::uint64_t instance = 0);
 
         static std::wstring TargetAddressToTransportAddress(std::wstring const & targetAddress);
 
@@ -118,7 +119,7 @@ namespace Transport
         virtual std::wstring const & ListenAddress() const = 0;
 
         // Set send queue size limit per send target
-        virtual Common::ErrorCode SetPerTargetSendQueueLimit(uint32 limitInBytes) = 0;
+        virtual Common::ErrorCode SetPerTargetSendQueueLimit(std::uint32_t limitInBytes) = 0;
 
         // Set how long an outgoing message can be queued until being sent or dropped
         virtual Common::ErrorCode SetOutgoingMessageExpiration(Common::TimeSpan expiration) = 0;
@@ -131,8 +132,8 @@ namespace Transport
         virtual void RemoveClaimsHandler() = 0;
 
         // For DOS attack alleviation 
-        virtual void SetMaxIncomingFrameSize(uint32) = 0;
-        virtual void SetMaxOutgoingFrameSize(uint32) = 0;
+        virtual void SetMaxIncomingFrameSize(std::uint32_t) = 0;
+        virtual void SetMaxOutgoingFrameSize(std::uint32_t) = 0;
 
         // The following is meaningful only When the underlaying transport is session based, e.g. TCP
         virtual Common::TimeSpan ConnectionOpenTimeout() const = 0;
@@ -182,7 +183,7 @@ namespace Transport
             std::wstring const & address,
             std::wstring const & targetId,
             std::wstring const & sspiTarget,
-            uint64 instance) = 0;
+            std::uint64_t instance) = 0;
 
         friend class UnreliableTransport;
     };

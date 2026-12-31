@@ -5,12 +5,12 @@
 
 #pragma once
 
+#include <cstdint>
 #include <string>
 #include <vector>
 #if !defined(PLATFORM_UNIX)
 #include <windows.h>
 #endif
-#include "Common/Win32Types.h"
 #include "Common/macro.h"
 
 namespace Common
@@ -22,7 +22,7 @@ namespace Common
 
         RegistryKey(std::wstring const & name, wchar_t const * machineName, bool const readOnly = true, bool const openExisting = false);
 
-        bool GetValue(std::wstring const & name, Win32ULong & value);
+        bool GetValue(std::wstring const & name, std::uint32_t & value);
 
         bool GetValue(std::wstring const & name, std::wstring & value);
 
@@ -30,13 +30,13 @@ namespace Common
 
         bool GetValue(std::wstring const & name, std::vector<std::wstring> & value);
 
-        bool SetValue(std::wstring const & name, Win32ULong value);
+        bool SetValue(std::wstring const & name, std::uint32_t value);
 
         bool SetValue(std::wstring const & name, std::wstring const & value, bool typeRegSZ = false);
 
         bool SetValue(std::wstring const & name, std::vector<std::wstring> const & value);
 
-        bool SetValue(std::wstring const & name, const unsigned char * value, Win32ULong valueLen);
+        bool SetValue(std::wstring const & name, const unsigned char * value, std::uint32_t valueLen);
 
         bool DeleteValue(std::wstring const & name);
 
@@ -50,8 +50,8 @@ namespace Common
         __declspec( property(get=GetIsValid)) bool IsValid;
         bool GetIsValid() { return error_ == 0; }
 
-        __declspec( property(get=GetError)) Win32ULong Error;
-        Win32ULong GetError() { return error_; }
+        __declspec( property(get=GetError)) std::uint32_t Error;
+        std::uint32_t GetError() { return error_; }
 
     private:
         DENY_COPY(RegistryKey);
@@ -64,6 +64,6 @@ namespace Common
 #endif
         bool existed_;
         bool initialized_;
-        Win32ULong error_;
+        std::uint32_t error_;
     };
 }

@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include <deque>
 #include <memory>
 #include <string>
@@ -22,7 +23,6 @@
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/Global.h"
-#include "Common/IntegerTypes.h"
 #include "Common/JobQueueConfigSettingsHolder.h"
 #include "Common/JobQueueDequePolicyHelper.h"
 #include "Common/JobQueueThreads.h"
@@ -162,7 +162,7 @@ namespace Common
         }
 
         // The job item async processing came back on a different thread. Enqueue the work and schedule threads if possible.
-        void OnAsyncWorkReadyToComplete(uint64 sequenceNumber)
+        void OnAsyncWorkReadyToComplete(std::uint64_t sequenceNumber)
         {
             // The job must be in the map of pending items, so this can't cause queue full.
             ComponentRootSPtr root;
@@ -223,7 +223,7 @@ namespace Common
                     else
                     {
                         // Pick up the items from the input list and put it in pending processing map
-                        uint64 sequenceNumber;
+                        std::uint64_t sequenceNumber;
                         if (TryGetItemToExecuteCallerHoldsLock(sequenceNumber))
                         {
                             crtItemIt = pendingProcessItems_.find(sequenceNumber);
@@ -265,7 +265,7 @@ namespace Common
 
                     jobItemState = JobTraits<T>::ProcessJob(
                         crtItemIt->second,
-                        [this, root](uint64 sequenceNumber) { this->OnAsyncWorkReadyToComplete(sequenceNumber); });
+                        [this, root](std::uint64_t sequenceNumber) { this->OnAsyncWorkReadyToComplete(sequenceNumber); });
 
                     ASSERT_IFNOT(jobItemState == AsyncWorkJobItemState::CompletedSync || jobItemState == AsyncWorkJobItemState::AsyncPending, "{0}: ProcessJob: item shouldn't return {1} state: {2}", name_, jobItemState, *this);
                     if (perfCounters_ && jobItemState == AsyncWorkJobItemState::CompletedSync)
@@ -407,7 +407,7 @@ namespace Common
             return std::move(asyncReadyItem);
         }
 
-        bool TryGetItemToExecuteCallerHoldsLock(/* [in][out] */ uint64 & sequenceNumber)
+        bool TryGetItemToExecuteCallerHoldsLock(/* [in][out] */ std::uint64_t & sequenceNumber)
         {
             if (items_.empty())
             {
@@ -451,7 +451,7 @@ namespace Common
             return true;
         }
 
-        void AddEndWorkCallerHoldsLock(uint64 sequenceNumber)
+        void AddEndWorkCallerHoldsLock(std::uint64_t sequenceNumber)
         {
             CheckQueueInvariantsCallerHoldsLock();
 
@@ -534,7 +534,7 @@ namespace Common
                 return item.OnEnqueueFailed(std::move(error));
             }
 
-            static uint64 GetSequenceNumber(J const & item)
+            static std::uint64_t GetSequenceNumber(J const & item)
             {
                 return item.SequenceNumber;
             }
@@ -559,7 +559,7 @@ namespace Common
                 return item->OnEnqueueFailed(std::move(error));
             }
 
-            static uint64 GetSequenceNumber(std::unique_ptr<JU> const & item)
+            static std::uint64_t GetSequenceNumber(std::unique_ptr<JU> const & item)
             {
                 ASSERT_IFNOT(item, "GetSequenceNumber item not set");
                 return item->SequenceNumber;
@@ -585,7 +585,7 @@ namespace Common
                 return item->OnEnqueueFailed(std::move(error));
             }
 
-            static uint64 GetSequenceNumber(std::shared_ptr<JS> const & item)
+            static std::uint64_t GetSequenceNumber(std::shared_ptr<JS> const & item)
             {
                 ASSERT_IFNOT(item, "GetSequenceNumber item not set");
                 return item->SequenceNumber;
@@ -621,7 +621,7 @@ namespace Common
         std::deque<T> items_;
         std::vector<T> asyncReadyItems_;
 
-        using PendingProcessItemMap = std::unordered_map<uint64, T>;
+        using PendingProcessItemMap = std::unordered_map<std::uint64_t, T>;
         PendingProcessItemMap pendingProcessItems_;
 
         MUTABLE_RWLOCK(AsyncWorkJobQueue, lock_);

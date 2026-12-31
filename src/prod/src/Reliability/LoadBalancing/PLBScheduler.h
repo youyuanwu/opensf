@@ -83,7 +83,7 @@ namespace Reliability
             bool AreMovementsThrottled(ISystemState const & systemState,
                 size_t currentMovementCount,
                 double allowedPercentageToMove,
-                uint maxReplicasToMove);
+                unsigned int maxReplicasToMove);
             bool ThrottleGlobalMovements(ISystemState const & systemState, std::wstring const& action);
             bool ThrottleGlobalBalancingMovements(ISystemState const & systemState);
             bool ThrottleGlobalPlacementMovements(ISystemState const & systemState);

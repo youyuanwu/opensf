@@ -11,7 +11,6 @@
 #include "Common/Environment.h"
 #include "Common/File.h"
 #include "Common/Global.h"
-#include "Common/IntegerTypes.h"
 #include "Common/LogLevel.h"
 #include "Common/OperationFlags.h"
 #include "Common/Parse.h"
@@ -33,7 +32,7 @@ namespace Common
     WStringLiteral const Extension(L".trace");
 
     int const TraceTextFileSink::DefaultMaxFilesToKeep = 3;
-    int64 const TraceTextFileSink::DefaultSizeCheckIntervalInMinutes = 5;
+    std::int64_t const TraceTextFileSink::DefaultSizeCheckIntervalInMinutes = 5;
 
     Global<TraceTextFileSink> TraceTextFileSink::Singleton = make_global<TraceTextFileSink>();
 
@@ -76,9 +75,9 @@ namespace Common
         this->CloseFile();
     }
 
-    DateTime TraceTextFileSink::CalculateCheckTime(DateTime now, int64 minutes)
+    DateTime TraceTextFileSink::CalculateCheckTime(DateTime now, std::int64_t minutes)
     {
-        int64 ticks = (now + TimeSpan::FromMinutes(static_cast<double>(minutes))).Ticks;
+        std::int64_t ticks = (now + TimeSpan::FromMinutes(static_cast<double>(minutes))).Ticks;
         ticks -= (ticks % (TimeSpan::TicksPerMinute * minutes));
 
         return DateTime(ticks);
@@ -160,7 +159,7 @@ namespace Common
 
             if (option == instanceIdOption_)
             {
-                int64 ticks = DateTime::Now().Ticks;
+                std::int64_t ticks = DateTime::Now().Ticks;
                 fileName += wformatString("-{0}", ticks);
             }
 
@@ -305,7 +304,7 @@ namespace Common
 
             if (now > sizeCheckTime_)
             {
-                int64 size;
+                std::int64_t size;
                 if (file_.TryGetSize(size) && (size >= maxSize_))
                 {
                     CloseFile();

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Management::ImageStore { class IImageStore; }
 namespace ServiceModel
 {
@@ -73,7 +75,7 @@ namespace Hosting2
             ServiceModel::ApplicationVersion const & applicationVersion,
             ServiceModel::ServicePackageActivationContext const& activationContext,
             std::wstring const & applicationName,
-            uint32 maxFailureCount,
+            std::uint32_t maxFailureCount,
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndDownloadApplicationPackage(
@@ -93,7 +95,7 @@ namespace Hosting2
             ServiceModel::ServicePackageVersion const & servicePackageVersion,
             ServiceModel::ServicePackageActivationContext const & activationContext,
             std::wstring const & applicationName,
-            uint32 maxFailureCount,
+            std::uint32_t maxFailureCount,
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndDownloadServicePackage(

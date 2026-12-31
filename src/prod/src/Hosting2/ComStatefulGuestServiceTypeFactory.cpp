@@ -38,7 +38,7 @@ SfResult ComStatefulGuestServiceTypeFactory::CreateReplica(
     /* [in] */ wchar_t const * serviceTypeName,
     /* [in] */ FABRIC_URI serviceName,
     /* [in] */ Win32ULong,
-    /* [size_is][in] */ uint8_t const *,
+    /* [size_is][in] */ std::uint8_t const *,
     /* [in] */ FABRIC_PARTITION_ID partitionId,
     /* [in] */ FABRIC_REPLICA_ID replicaId,
     /* [retval][out] */ IFabricStatefulServiceReplica **serviceReplica)

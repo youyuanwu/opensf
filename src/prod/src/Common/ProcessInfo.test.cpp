@@ -4,11 +4,11 @@
 // ------------------------------------------------------------
 
 #include "Common/ProcessInfo.h"
+#include <cstdint>
 #include <cstdlib>
 #include <ktl.h>
 #include <stddef.h>
 #include <unistd.h>
-#include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
 #include <malloc.h>
 
@@ -61,7 +61,7 @@ namespace Common
         // touch every page to trigger rss/workingSet increase
         char* str = (char*)bl;
         auto pageSize = getpagesize();
-        for(uint i = 0; i < largeBufSize; )
+        for(unsigned int i = 0; i < largeBufSize; )
         {
             str[i] = (char)i;
             i += pageSize; 
@@ -88,11 +88,11 @@ namespace Common
         {
             auto const processId = ProcessInfo::CurrentProcessId();
             auto const threadId = ProcessInfo::CurrentThreadId();
-            expect(processId == static_cast<uint32>(getpid()));
-            expect(threadId == static_cast<uint32>(gettid()));
+            expect(processId == static_cast<std::uint32_t>(getpid()));
+            expect(threadId == static_cast<std::uint32_t>(gettid()));
 
-            uint32 workerProcessId = 0;
-            uint32 workerThreadId = 0;
+            std::uint32_t workerProcessId = 0;
+            std::uint32_t workerThreadId = 0;
             std::thread worker([&] {
                 workerProcessId = ProcessInfo::CurrentProcessId();
                 workerThreadId = ProcessInfo::CurrentThreadId();

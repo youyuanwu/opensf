@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace ReconfigurationAgentComponent
@@ -68,18 +70,18 @@ namespace Reliability
                 static std::string AddField(Common::TraceEvent & traceEvent, std::string const & )
                 {
                     size_t index = 0;
-                    traceEvent.AddEventField<int64>("lockDuration", index);
-                    traceEvent.AddEventField<int64>("processDuration", index);
-                    traceEvent.AddEventField<int64>("postProcessDuration", index);
+                    traceEvent.AddEventField<std::int64_t>("lockDuration", index);
+                    traceEvent.AddEventField<std::int64_t>("processDuration", index);
+                    traceEvent.AddEventField<std::int64_t>("postProcessDuration", index);
 
                     return "LockDuration: {0}ms ProcessDuration: {1}ms PostProcessDuration: {2}ms";
                 }
 
                 void FillEventData(Common::TraceEventContext & context) const
                 {
-                    context.WriteCopy<int64>(LockDuration.TotalMilliseconds());
-                    context.WriteCopy<int64>(ProcessDuration.TotalMilliseconds());
-                    context.WriteCopy<int64>(PostProcessDuration.TotalMilliseconds());
+                    context.WriteCopy<std::int64_t>(LockDuration.TotalMilliseconds());
+                    context.WriteCopy<std::int64_t>(ProcessDuration.TotalMilliseconds());
+                    context.WriteCopy<std::int64_t>(PostProcessDuration.TotalMilliseconds());
                 }
 
                 void WriteTo(Common::TextWriter& w, Common::FormatOptions const &) const

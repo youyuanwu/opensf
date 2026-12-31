@@ -5,7 +5,6 @@
 
 #include "Common/AssertWF.h"
 #include "Common/FormatHandler.h"
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.tracing;
@@ -69,7 +68,7 @@ namespace Reliability
         }
     }
 
-    void ConsistencyUnitDescription::WriteToEtw(uint16 contextSequenceId) const
+    void ConsistencyUnitDescription::WriteToEtw(std::uint16_t contextSequenceId) const
     {
         wstring partitionKindDetails;
         switch (partitionKind_)

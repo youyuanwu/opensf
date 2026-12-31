@@ -15,7 +15,7 @@ using namespace Reliability::LoadBalancingComponent;
 
 ApplicationEntry::ApplicationEntry(
     wstring && name,
-    uint64 applicationId,
+    std::uint64_t applicationId,
     int scaleoutCount,
     LoadEntry && appCapacities,
     LoadEntry && perNodeCapacities,
@@ -46,19 +46,19 @@ ApplicationEntry::ApplicationEntry(
         "Application capacities size {0} and capacity per node size {1} should be equal",
         appCapacities_.Values.size(), perNodeCapacities_.Values.size());
 
-    if (find_if(appCapacities_.Values.begin(), appCapacities_.Values.end(), [](int64 value) { return value >= 0; })
+    if (find_if(appCapacities_.Values.begin(), appCapacities_.Values.end(), [](std::int64_t value) { return value >= 0; })
         != appCapacities_.Values.end())
     {
         hasAppCapacity_ = true;
     }
 
-    if (find_if(perNodeCapacities_.Values.begin(), perNodeCapacities_.Values.end(), [](int64 value) { return value >= 0; })
+    if (find_if(perNodeCapacities_.Values.begin(), perNodeCapacities_.Values.end(), [](std::int64_t value) { return value >= 0; })
         != perNodeCapacities_.Values.end())
     {
         hasPerNodeCapacity_ = true;
     }
 
-    if (find_if(reservation_.Values.begin(), reservation_.Values.end(), [](int64 value) { return value > 0; })
+    if (find_if(reservation_.Values.begin(), reservation_.Values.end(), [](std::int64_t value) { return value > 0; })
         != reservation_.Values.end())
     {
         hasReservation_ = true;
@@ -115,7 +115,7 @@ ApplicationEntry & ApplicationEntry::operator = (ApplicationEntry && other)
 }
 
 // return the effective load reservation.
-int64 ApplicationEntry::GetReservationDiff(size_t capacityIndex, int64 actualNodeLoad) const
+std::int64_t ApplicationEntry::GetReservationDiff(size_t capacityIndex, std::int64_t actualNodeLoad) const
 {
     if (reservation_.Values.empty())
     {
@@ -123,11 +123,11 @@ int64 ApplicationEntry::GetReservationDiff(size_t capacityIndex, int64 actualNod
         return 0;
     }
 
-    int64 diff = (actualNodeLoad < reservation_.Values[capacityIndex] ? (reservation_.Values[capacityIndex] - actualNodeLoad) : 0);
+    std::int64_t diff = (actualNodeLoad < reservation_.Values[capacityIndex] ? (reservation_.Values[capacityIndex] - actualNodeLoad) : 0);
     return diff;
 }
 
-int64 ApplicationEntry::GetMetricNodeLoad(NodeEntry const* node, size_t metricIndex) const
+std::int64_t ApplicationEntry::GetMetricNodeLoad(NodeEntry const* node, size_t metricIndex) const
 {
     auto itOrigLoad = NodeLoads.find(node);
     if (itOrigLoad != NodeLoads.end())
@@ -138,7 +138,7 @@ int64 ApplicationEntry::GetMetricNodeLoad(NodeEntry const* node, size_t metricIn
     return 0;
 }
 
-int64 ApplicationEntry::GetDisappearingMetricNodeLoad(NodeEntry const* node, size_t metricIndex) const
+std::int64_t ApplicationEntry::GetDisappearingMetricNodeLoad(NodeEntry const* node, size_t metricIndex) const
 {
     auto itDisappearingLoad = DisappearingNodeLoads.find(node);
     if (itDisappearingLoad != DisappearingNodeLoads.end())
@@ -269,7 +269,7 @@ void ApplicationEntry::WriteTo(TextWriter& writer, FormatOptions const&) const
         hasAppCapacity_, hasPerNodeCapacity_, totalLoads_);
 }
 
-void ApplicationEntry::WriteToEtw(uint16 contextSequenceId) const
+void ApplicationEntry::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     PlacementAndLoadBalancing::PLBTrace->PLBDump(contextSequenceId, wformatString(*this));
 }

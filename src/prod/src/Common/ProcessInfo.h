@@ -5,9 +5,9 @@
 
 #pragma once
 
+#include <cstdint>
 #include <string>
 #include <stddef.h>
-#include "Common/IntegerTypes.h"
 #include "Common/macro.h"
 
 namespace Common
@@ -19,8 +19,8 @@ namespace Common
         ProcessInfo();
         ~ProcessInfo();
 
-        static uint32 CurrentProcessId() noexcept;
-        static uint32 CurrentThreadId() noexcept;
+        static std::uint32_t CurrentProcessId() noexcept;
+        static std::uint32_t CurrentThreadId() noexcept;
 
         void RefreshAll();
 
@@ -39,7 +39,7 @@ namespace Common
         void read_proc_self_status();
 
         static std::string GenerateSummaryString(
-            uint threadCount,
+            unsigned int threadCount,
             size_t dataSize,
             size_t vmSize,
             size_t vmPeak,
@@ -53,6 +53,6 @@ namespace Common
         size_t dataSize_;
         size_t vmPeak_; 
         size_t rssPeak_;
-        uint threadCount_;
+        unsigned int threadCount_;
     };
 }

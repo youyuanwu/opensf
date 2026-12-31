@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include <cstdint>
+
 namespace Api
 {
     class IRepairManagementClient
@@ -19,7 +21,7 @@ namespace Api
             Common::AsyncOperationSPtr const & parent) = 0;
         virtual Common::ErrorCode EndCreateRepairTask(
             Common::AsyncOperationSPtr const & operation,
-            /* [out] */ int64 & commitVersion) = 0;
+            /* [out] */ std::int64_t & commitVersion) = 0;
 
         virtual Common::AsyncOperationSPtr BeginCancelRepairTask(
             Management::RepairManager::CancelRepairTaskMessageBody const & requestBody,
@@ -28,7 +30,7 @@ namespace Api
             Common::AsyncOperationSPtr const & parent) = 0;
         virtual Common::ErrorCode EndCancelRepairTask(
             Common::AsyncOperationSPtr const & operation,
-            /* [out] */ int64 & commitVersion) = 0;
+            /* [out] */ std::int64_t & commitVersion) = 0;
 
         virtual Common::AsyncOperationSPtr BeginForceApproveRepairTask(
             Management::RepairManager::ApproveRepairTaskMessageBody const & requestBody,
@@ -37,7 +39,7 @@ namespace Api
             Common::AsyncOperationSPtr const & parent) = 0;
         virtual Common::ErrorCode EndForceApproveRepairTask(
             Common::AsyncOperationSPtr const & operation,
-            /* [out] */ int64 & commitVersion) = 0;
+            /* [out] */ std::int64_t & commitVersion) = 0;
 
         virtual Common::AsyncOperationSPtr BeginDeleteRepairTask(
             Management::RepairManager::DeleteRepairTaskMessageBody const & requestBody,
@@ -54,7 +56,7 @@ namespace Api
             Common::AsyncOperationSPtr const & parent) = 0;
         virtual Common::ErrorCode EndUpdateRepairExecutionState(
             Common::AsyncOperationSPtr const & operation,
-            /* [out] */ int64 & commitVersion) = 0;
+            /* [out] */ std::int64_t & commitVersion) = 0;
 
         virtual Common::AsyncOperationSPtr BeginGetRepairTaskList(
             Management::RepairManager::RepairScopeIdentifierBase & scope,
@@ -75,6 +77,6 @@ namespace Api
             Common::AsyncOperationSPtr const & parent) = 0;
         virtual Common::ErrorCode EndUpdateRepairTaskHealthPolicy(
             Common::AsyncOperationSPtr const & operation,
-            /* [out] */ int64 & commitVersion) = 0;
+            /* [out] */ std::int64_t & commitVersion) = 0;
     };
 }

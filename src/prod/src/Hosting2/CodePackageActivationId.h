@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Hosting2
 {
     class CodePackageActivationId : public Serialization::FabricSerializable
@@ -18,8 +20,8 @@ namespace Hosting2
         __declspec(property(get=get_HostId)) std::wstring const & HostId;
         inline std::wstring const & get_HostId() const { return hostId_; };
 
-        __declspec(property(get=get_InstanceId)) int64 const & InstanceId;
-        inline int64 const & get_InstanceId() const { return instanceId_; };
+        __declspec(property(get=get_InstanceId)) std::int64_t const & InstanceId;
+        inline std::int64_t const & get_InstanceId() const { return instanceId_; };
         
         CodePackageActivationId const & operator = (CodePackageActivationId const & other);
         CodePackageActivationId const & operator = (CodePackageActivationId && other);
@@ -35,6 +37,6 @@ namespace Hosting2
 
     private:
         std::wstring hostId_;
-        int64 instanceId_;
+        std::int64_t instanceId_;
     };
 }

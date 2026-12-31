@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Client
 {
     // Class the holds callbacks registered for notifications.
@@ -30,9 +32,9 @@ namespace Client
 
         void AddAndPostUpdate(
             Api::ServicePartitionResolutionChangeCallback const& handler,
-            /* [out] */ int64 & handlerId);
+            /* [out] */ std::int64_t & handlerId);
 
-        bool TryRemove(int64 handlerId);
+        bool TryRemove(std::int64_t handlerId);
 
         void PostUpdate(Naming::ResolvedServicePartitionSPtr const & update, bool cacheUpdate);
         void PostUpdate(Naming::AddressDetectionFailureSPtr const & update, bool cacheUpdate);
@@ -40,10 +42,10 @@ namespace Client
         struct HandlerIdWrapper
         {
         public:
-            explicit HandlerIdWrapper(int64 id) : Id(id) {}
+            explicit HandlerIdWrapper(std::int64_t id) : Id(id) {}
             void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const;
-            void WriteToEtw(uint16 contextSequenceId) const;
-            int64 Id;
+            void WriteToEtw(std::uint16_t contextSequenceId) const;
+            std::int64_t Id;
         };
 
         struct HandlerNotification
@@ -60,7 +62,7 @@ namespace Client
             HandlerNotification(
                 Api::ServicePartitionResolutionChangeCallback const & callback,
                 Naming::ResolvedServicePartitionSPtr const & result, 
-                int64 handlerId)
+                std::int64_t handlerId)
                 : Callback(callback)
                 , resultSPtr_(result)
                 , handlerId_(handlerId)
@@ -71,7 +73,7 @@ namespace Client
             HandlerNotification(
                 Api::ServicePartitionResolutionChangeCallback const & callback,
                 Naming::AddressDetectionFailureSPtr const & error, 
-                int64 handlerId)
+                std::int64_t handlerId)
                 : Callback(callback)
                 , failureSPtr_(error)
                 , handlerId_(handlerId)
@@ -109,13 +111,13 @@ namespace Client
                 handlerId_ = -1;
             }
 
-            __declspec(property(get=get_HandlerId)) int64 HandlerId;
-            int64 get_HandlerId() { return handlerId_; }
+            __declspec(property(get=get_HandlerId)) std::int64_t HandlerId;
+            std::int64_t get_HandlerId() { return handlerId_; }
 
             Api::ServicePartitionResolutionChangeCallback Callback;
             Naming::ResolvedServicePartitionSPtr resultSPtr_;
             Naming::AddressDetectionFailureSPtr failureSPtr_;
-            int64 handlerId_;
+            std::int64_t handlerId_;
         };
 
         bool TryGetNotification(/* [out] */ HandlerNotification & notification);
@@ -124,14 +126,14 @@ namespace Client
 
         void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const;
         std::wstring ToString() const;
-        void WriteToEtw(uint16 contextSequenceId) const;
+        void WriteToEtw(std::uint16_t contextSequenceId) const;
 
     private:
         
         // Map that keeps track of the address change handler for each request, 
         // by the handlerId
-        typedef std::pair<int64, Api::ServicePartitionResolutionChangeCallback> NotificationRequest;
-        typedef std::map<int64, Api::ServicePartitionResolutionChangeCallback> NotificationRequestMap;
+        typedef std::pair<std::int64_t, Api::ServicePartitionResolutionChangeCallback> NotificationRequest;
+        typedef std::map<std::int64_t, Api::ServicePartitionResolutionChangeCallback> NotificationRequestMap;
         NotificationRequestMap handlers_;
         // Keep the handlers in a duplicate list for easy tracing
         std::vector<HandlerIdWrapper> handlerList_;

@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringUtility.h"
 #include "Common/TraceTaskCodes.h"
@@ -21,10 +20,10 @@ using namespace ServiceModel;
 StringLiteral const FabricClientSettingsTrace("FabricClientSettings");
 
 const size_t FabricClientSettings::MaxClientFriendlyNameLength = 256;
-const uint32 FabricClientSettings::DefaultPartitionLocationCacheBucketCount = 1024;
-const uint32 FabricClientSettings::DefaultNotificationGatewayConnectionTimeoutInSeconds = 30;
-const uint32 FabricClientSettings::DefaultNotificationCacheUpdateTimeoutInSeconds = 30;
-const uint32 FabricClientSettings::DefaultAuthTokenBufferSize = 4096;
+const std::uint32_t FabricClientSettings::DefaultPartitionLocationCacheBucketCount = 1024;
+const std::uint32_t FabricClientSettings::DefaultNotificationGatewayConnectionTimeoutInSeconds = 30;
+const std::uint32_t FabricClientSettings::DefaultNotificationCacheUpdateTimeoutInSeconds = 30;
+const std::uint32_t FabricClientSettings::DefaultAuthTokenBufferSize = 4096;
 
 FabricClientSettings::FabricClientSettings()
     : clientFriendlyName_()
@@ -44,13 +43,13 @@ FabricClientSettings::FabricClientSettings()
 }
 
 FabricClientSettings::FabricClientSettings(
-    uint32 partitionLocationCacheLimit,
-    uint32 keepAliveIntervalInSeconds,
-    uint32 serviceChangePollIntervalInSeconds,
-    uint32 connectionInitializationTimeoutInSeconds,
-    uint32 healthOperationTimeoutInSeconds,
-    uint32 healthReportSendIntervalInSeconds,
-    uint32 connectionIdleTimeoutInSeconds)
+    std::uint32_t partitionLocationCacheLimit,
+    std::uint32_t keepAliveIntervalInSeconds,
+    std::uint32_t serviceChangePollIntervalInSeconds,
+    std::uint32_t connectionInitializationTimeoutInSeconds,
+    std::uint32_t healthOperationTimeoutInSeconds,
+    std::uint32_t healthReportSendIntervalInSeconds,
+    std::uint32_t connectionIdleTimeoutInSeconds)
     : clientFriendlyName_()
     , partitionLocationCacheLimit_(partitionLocationCacheLimit)
     , serviceChangePollIntervalInSeconds_(serviceChangePollIntervalInSeconds)
@@ -69,18 +68,18 @@ FabricClientSettings::FabricClientSettings(
 
 FabricClientSettings::FabricClientSettings(
     wstring const & clientFriendlyName,
-    uint32 partitionLocationCacheLimit,
-    uint32 keepAliveIntervalInSeconds,
-    uint32 serviceChangePollIntervalInSeconds,
-    uint32 connectionInitializationTimeoutInSeconds,
-    uint32 healthOperationTimeoutInSeconds,
-    uint32 healthReportSendIntervalInSeconds,
-    uint32 healthReportRetrySendIntervalInSeconds,
-    uint32 partitionLocationCacheBucketCount,
-    uint32 notificationGatewayConnectionTimeoutInSeconds,
-    uint32 notificationCacheUpdateTimeoutInSeconds,
-    uint32 authTokenBufferSize,
-    uint32 connectionIdleTimeoutInSeconds)
+    std::uint32_t partitionLocationCacheLimit,
+    std::uint32_t keepAliveIntervalInSeconds,
+    std::uint32_t serviceChangePollIntervalInSeconds,
+    std::uint32_t connectionInitializationTimeoutInSeconds,
+    std::uint32_t healthOperationTimeoutInSeconds,
+    std::uint32_t healthReportSendIntervalInSeconds,
+    std::uint32_t healthReportRetrySendIntervalInSeconds,
+    std::uint32_t partitionLocationCacheBucketCount,
+    std::uint32_t notificationGatewayConnectionTimeoutInSeconds,
+    std::uint32_t notificationCacheUpdateTimeoutInSeconds,
+    std::uint32_t authTokenBufferSize,
+    std::uint32_t connectionIdleTimeoutInSeconds)
     : clientFriendlyName_(clientFriendlyName)
     , partitionLocationCacheLimit_(partitionLocationCacheLimit)
     , serviceChangePollIntervalInSeconds_(serviceChangePollIntervalInSeconds)

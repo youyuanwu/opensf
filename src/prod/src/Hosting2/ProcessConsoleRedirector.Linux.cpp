@@ -26,7 +26,7 @@ ProcessConsoleRedirector::ProcessConsoleRedirector(
     string const & redirectedFileNamePrefix,
     bool isOutFile,
     int maxRetentionCount,
-    int32 maxFileSizeInKb):
+    std::int32_t maxFileSizeInKb):
     MaxFileRetentionCount(maxRetentionCount),
     MaxFileSize(maxFileSizeInKb * 1024),    
     pipeHandle_(pipeHandle),
@@ -86,7 +86,7 @@ ErrorCode ProcessConsoleRedirector::CreateOutputRedirector(
     std::string const & redirectedFileLocation,
     std::string const & redirectedFileNamePrefix,
     int maxRetentionCount,
-    int32 maxFileSizeInKb,
+    std::int32_t maxFileSizeInKb,
     int & stdoutPipeHandle,
     /* [out] */ ProcessConsoleRedirectorSPtr & stdoutProcessRedirector)
 {
@@ -104,7 +104,7 @@ ErrorCode ProcessConsoleRedirector::CreateErrorRedirector(
     std::string const & redirectedFileLocation,
     std::string const & redirectedFileNamePrefix,
     int maxRetentionCount,
-    int32 maxFileSizeInKb,
+    std::int32_t maxFileSizeInKb,
     int & stderrPipeHandle,
     /* [out] */ ProcessConsoleRedirectorSPtr & stderrProcessRedirector)
     
@@ -124,7 +124,7 @@ ErrorCode ProcessConsoleRedirector::Create(
     std::string const & redirectedFileNamePrefix,
     bool isOutFile, 
     int maxRetentionCount,
-    int32 maxFileSizeInKb,
+    std::int32_t maxFileSizeInKb,
     int & pipeHandle,
     /* [out] */ ProcessConsoleRedirectorSPtr & processRedirector)
 {

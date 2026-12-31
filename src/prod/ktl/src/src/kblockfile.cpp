@@ -22,6 +22,7 @@ Revision History:
 
 --*/
 
+#include <cstdint>
 #include <unistd.h>
 #include <ktl.h>
 
@@ -3883,7 +3884,7 @@ Return Value:
     LengthNotAdded = Length - length;
 
     Packet->AlignedBuffers[Packet->NumAlignedBuffers++] = {
-        reinterpret_cast<uintptr_t>(Buffer), 0, length / _PageSize};
+        reinterpret_cast<std::uintptr_t>(Buffer), 0, length / _PageSize};
 
     Packet->Length += length;
 }
@@ -3894,10 +3895,10 @@ KBlockFileStandard::SendIoPacket(/* [in][out] */ IoPacket* Packet)
     std::atomic_ref(g_BlockFileNumBytesSent).fetch_add(Packet->Length);
     auto& completion = Packet->Request;
     ktl::StatusCode status = ktl::status::invalid_parameter;
-    if (Packet->Buffer && !(reinterpret_cast<uintptr_t>(Packet->Buffer) % _PageSize) &&
+    if (Packet->Buffer && !(reinterpret_cast<std::uintptr_t>(Packet->Buffer) % _PageSize) &&
         !(Packet->Length % _PageSize))
     {
-        Packet->AlignedBuffers[0] = {reinterpret_cast<uintptr_t>(Packet->Buffer), 0, Packet->Length / _PageSize};
+        Packet->AlignedBuffers[0] = {reinterpret_cast<std::uintptr_t>(Packet->Buffer), 0, Packet->Length / _PageSize};
         Packet->NumAlignedBuffers = 1;
     }
     if (Packet->NumAlignedBuffers && !(Packet->Offset % _PageSize))

@@ -5,7 +5,6 @@
 
 #pragma once
 
-#include "Common/IntegerTypes.h"
 
 namespace Hosting2
 {
@@ -24,7 +23,7 @@ namespace Hosting2
             bool ctrlCSpecified,
             std::wstring const & serviceNodeName,
             std::wstring const & parentServiceName = std::wstring(),
-            uint port = 0,
+            unsigned int port = 0,
             std::wstring const & protocol = std::wstring(),
             bool runasSpecified = false,
             std::wstring const & runasAccountName = std::wstring(),
@@ -35,9 +34,9 @@ namespace Hosting2
             std::wstring const & sslCertStoreLocation = std::wstring(),
             Common::X509FindType::Enum sslCertificateFindType = Common::X509FindType::FindByThumbprint,
             std::wstring const & cpusetCpus = std::wstring(),
-            uint cpuShares = 0,
-            uint memoryInMB = 0,
-            uint memorySwapInMB = 0);
+            unsigned int cpuShares = 0,
+            unsigned int memoryInMB = 0,
+            unsigned int memorySwapInMB = 0);
 
         __declspec(property(get=get_ServiceName)) std::wstring const & ServiceName;
         std::wstring const & get_ServiceName() const { return serviceName_; }
@@ -63,20 +62,20 @@ namespace Hosting2
         __declspec(property(get=get_ParentServiceName)) std::wstring const & ParentServiceName;
         std::wstring const & get_ParentServiceName() const { return parentServiceName_; } 
 
-        __declspec(property(get=get_Port)) uint Port;
-        uint get_Port() const { return port_; }
+        __declspec(property(get=get_Port)) unsigned int Port;
+        unsigned int get_Port() const { return port_; }
 
         __declspec(property(get = get_CpusetCpus)) std::wstring const & CpusetCpus;
         std::wstring const & get_CpusetCpus() const { return cpusetCpus_; }
 
-        __declspec(property(get = get_CpuShares)) uint CpuShares;
-        uint get_CpuShares() const { return cpuShares_; }
+        __declspec(property(get = get_CpuShares)) unsigned int CpuShares;
+        unsigned int get_CpuShares() const { return cpuShares_; }
 
-        __declspec(property(get = get_MemoryInMB)) uint MemoryInMB;
-        uint get_MemoryInMB() const { return memoryInMB_; }
+        __declspec(property(get = get_MemoryInMB)) unsigned int MemoryInMB;
+        unsigned int get_MemoryInMB() const { return memoryInMB_; }
 
-        __declspec(property(get = get_MemorySwapInMB)) uint MemorySwapInMB;
-        uint get_MemorySwapInMB() const { return memorySwapInMB_; }
+        __declspec(property(get = get_MemorySwapInMB)) unsigned int MemorySwapInMB;
+        unsigned int get_MemorySwapInMB() const { return memorySwapInMB_; }
 
         __declspec(property(get=get_EndpointProtocol)) std::wstring const & EndpointProtocol;
         std::wstring const & get_EndpointProtocol() const { return protocol_; }
@@ -141,7 +140,7 @@ namespace Hosting2
         bool ctrlCSpecified_;
         std::wstring serviceNodeName_;
         std::wstring parentServiceName_;
-        uint port_;
+        unsigned int port_;
         std::wstring protocol_;
         bool runasSpecified_;
         std::wstring runasAccountName_;
@@ -152,8 +151,8 @@ namespace Hosting2
         std::wstring sslCertStoreLocation_;
         Common::X509FindType::Enum sslCertificateFindType_;
         std::wstring cpusetCpus_;
-        uint cpuShares_;
-        uint memoryInMB_;
-        uint memorySwapInMB_;
+        unsigned int cpuShares_;
+        unsigned int memoryInMB_;
+        unsigned int memorySwapInMB_;
     };
 }

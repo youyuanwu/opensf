@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Federation
 {
     struct JoinLock : public Serialization::FabricSerializable
@@ -15,16 +17,16 @@ namespace Federation
         {
         }
 
-        JoinLock(int64 id, NodeIdRange range, bool isRenew = false)
+        JoinLock(std::int64_t id, NodeIdRange range, bool isRenew = false)
             : id_(id), hoodRange_(range), isRenew_(isRenew)
         {
         }
 
-        __declspec(property(get=getId)) int64 Id;
+        __declspec(property(get=getId)) std::int64_t Id;
         __declspec(property(get=getHoodRange)) NodeIdRange HoodRange;
         __declspec(property(get=getIsRenew)) bool IsRenew;
 
-        int64 getId() const { return id_; }
+        std::int64_t getId() const { return id_; }
         NodeIdRange getHoodRange() const { return hoodRange_; }
         bool getIsRenew() const { return isRenew_; }
 
@@ -36,7 +38,7 @@ namespace Federation
         }
 
     private:
-        int64 id_;
+        std::int64_t id_;
         NodeIdRange hoodRange_;
         bool isRenew_;
     };

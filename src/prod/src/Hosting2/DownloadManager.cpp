@@ -30,6 +30,7 @@
 import std;
 import opensf.common.tracing;
 import opensf.hosting.events;
+import opensf.win32.security;
 
 using namespace std;
 using namespace Common;
@@ -617,7 +618,7 @@ private:
             return;
         }
 
-        uint32 retryCount = 0;
+        std::uint32_t retryCount = 0;
         {
             AcquireReadLock lock(lock_);
             retryCount = status_.FailureCount;
@@ -793,7 +794,7 @@ private:
             vector<wstring> sidStrings{sidStr};
             auto operation = owner_.hosting_.FabricActivatorClientObj->BeginConfigureResourceACLs(
                 sidStrings,
-                opensf::abi::GenericAll,
+                opensf::win32::GenericAll,
                 certificateAccessDescriptions,
                 applicationFolders,
                 applicationId_.ApplicationNumber,
@@ -887,7 +888,7 @@ private:
 
 #endif
 
-    void QueryDeletedApplicationInstance(AsyncOperationSPtr const & thisSPtr, uint32 const retryCount, ErrorCode && originalError)
+    void QueryDeletedApplicationInstance(AsyncOperationSPtr const & thisSPtr, std::uint32_t const retryCount, ErrorCode && originalError)
     {
         vector<wstring> appIds;
         appIds.push_back(applicationId_.ToString());
@@ -926,7 +927,7 @@ private:
             thisSPtr);
     }
 
-    void OnGetDeletedApplicationsListCompleted(AsyncOperationSPtr const & operation, uint32 const retryCount, ErrorCode const & originalError)
+    void OnGetDeletedApplicationsListCompleted(AsyncOperationSPtr const & operation, std::uint32_t const retryCount, ErrorCode const & originalError)
     {
         QueryResult result;
         wstring queryObStr;
@@ -1001,7 +1002,7 @@ private:
         return retval;
     }
 
-    static TimeSpan GetRetryDueTime(int32 retryCount, TimeSpan const retryBackoffInterval, TimeSpan const maxRetryInterval)
+    static TimeSpan GetRetryDueTime(std::int32_t retryCount, TimeSpan const retryBackoffInterval, TimeSpan const maxRetryInterval)
     {
         auto deploymentFailedRetryIntervalRange = HostingConfig::GetConfig().DeploymentFailedRetryIntervalRange;
 
@@ -1041,7 +1042,7 @@ protected:
     ApplicationIdentifier applicationId_;
 
 private:
-    uint32 const maxFailureCount_;
+    std::uint32_t const maxFailureCount_;
     RwLock lock_;
     TimerSPtr retryTimer_;
 };
@@ -1144,7 +1145,7 @@ protected:
         {
             Assert::CodingError("Pending operation count is already 0");
         }
-        uint64 pendingOperationCount = --pendingOperationCount_;
+        std::uint64_t pendingOperationCount = --pendingOperationCount_;
         if (!error.IsSuccess())
         {
             lastError_.ReadValue();
@@ -1430,7 +1431,7 @@ public:
         ApplicationVersion const & applicationVersion,
         ServicePackageActivationContext const & activationContext,
         wstring const & applicationName,
-        uint32 maxFailureCount,
+        std::uint32_t maxFailureCount,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
         : DownloadAsyncOperation(
@@ -2539,7 +2540,7 @@ public:
         ServicePackageVersion const & servicePackageVersion,
         ServicePackageActivationContext const & activationContext,
         wstring const & applicationName,
-        uint32 maxFailureCount,
+        std::uint32_t maxFailureCount,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
         : DownloadAsyncOperation(
@@ -3217,7 +3218,7 @@ private:
     wstring storeManifestFilePath_;
     wstring storeManifestChechsumFilePath_;
     PackageSharingPolicyList sharingPolicies_;
-    uint32 sharingScope_;
+    std::uint32_t sharingScope_;
     vector<ContainerImageDescription> containerImages_;
     vector<ContainerPoliciesDescription> containerPolicies_;
     vector<FileDownloadSpec> filesToDownload_;
@@ -3243,7 +3244,7 @@ public:
         wstring const & applicationTypeVersion,
         wstring const & serviceManifestName,
         PackageSharingPolicyList const & sharingPolicies,
-        uint32 maxFailureCount,
+        std::uint32_t maxFailureCount,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
         : DownloadAsyncOperation(
@@ -3334,7 +3335,7 @@ private:
     wstring const serviceManifestName_;
     StoreLayoutSpecification cacheLayout_;
     PackageSharingPolicyList sharingPolicies_;
-    uint32 sharingScope_;
+    std::uint32_t sharingScope_;
     vector<ContainerImageDescription> containerImages_;
 };
 
@@ -3352,7 +3353,7 @@ public:
     DownloadFabricUpgradePackageAsyncOperation(
         /* [in] */ DownloadManager & owner,
         FabricVersion const & fabricVersion,
-        uint32 maxFailureCount,
+        std::uint32_t maxFailureCount,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
         : DownloadAsyncOperation(
@@ -3807,11 +3808,11 @@ private:
 
         statusMap_->Set(DownloadManager::GetOperationId(servicePackageId, servicePackageVersion), downloadStatus);
 
-        uint64 currentPackageCount = --packageCount_;
+        std::uint64_t currentPackageCount = --packageCount_;
         CheckPendingDownloads(operation->Parent, currentPackageCount);
     }
 
-    void CheckPendingDownloads(AsyncOperationSPtr const & thisSPtr, uint64 currentPackageCount)
+    void CheckPendingDownloads(AsyncOperationSPtr const & thisSPtr, std::uint64_t currentPackageCount)
     {
         if (currentPackageCount == 0)
         {
@@ -4126,7 +4127,7 @@ AsyncOperationSPtr DownloadManager::BeginDownloadApplicationPackage(
     ApplicationVersion const & applicationVersion,
     ServicePackageActivationContext const & activationContext,
     wstring const & applicationName,
-    uint32 maxFailureCount,
+    std::uint32_t maxFailureCount,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
 {
@@ -4172,7 +4173,7 @@ AsyncOperationSPtr DownloadManager::BeginDownloadServicePackage(
     ServicePackageVersion const & servicePackageVersion,
     ServicePackageActivationContext const & activationContext,
     wstring const & applicationName,
-    uint32 maxFailureCount,
+    std::uint32_t maxFailureCount,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
 {

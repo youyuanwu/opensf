@@ -27,7 +27,7 @@ class ServiceNotificationResult::Version
     , public Api::IServiceEndpointsVersion
 {
 public:
-    Version(GenerationNumber const & generation, int64 version)
+    Version(GenerationNumber const & generation, std::int64_t version)
         : generation_(generation)
         , version_(version)
     {
@@ -62,14 +62,14 @@ public:
         return generation_;
     }
 
-    virtual int64 GetVersion() const
+    virtual std::int64_t GetVersion() const
     {
         return version_;
     }
 
 private:
     GenerationNumber generation_;
-    int64 version_;
+    std::int64_t version_;
 };
 
 //

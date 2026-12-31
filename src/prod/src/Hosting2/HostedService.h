@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Hosting2
 {
     class HostedServiceInstance;
@@ -39,21 +41,21 @@ namespace Hosting2
         {
             RunStats();
 
-            uint32 LastExitCode;
+            std::uint32_t LastExitCode;
             Common::DateTime LastActivationTime;
             Common::DateTime LastExitTime;
             Common::DateTime LastSuccessfulActivationTime;
             Common::DateTime LastSuccessfulExitTime;
-            uint32 ActivationFailureCount;
-            uint32 CountinousActivationFailureCount;
-            uint32 ExitFailureCount;
-            uint32 ContinousExitFailureCount;
-            uint32 ActivationCount;
-            uint32 ExitCount;
+            std::uint32_t ActivationFailureCount;
+            std::uint32_t CountinousActivationFailureCount;
+            std::uint32_t ExitFailureCount;
+            std::uint32_t ContinousExitFailureCount;
+            std::uint32_t ActivationCount;
+            std::uint32_t ExitCount;
 
             void UpdateProcessActivationStats(bool success);
-            void UpdateProcessExitStats(uint32 exitCode);
-            uint32 GetMaxContinuousFailureCount();
+            void UpdateProcessExitStats(std::uint32_t exitCode);
+            std::uint32_t GetMaxContinuousFailureCount();
             void WriteTo( /* [in] */ Common::TextWriter& w, Common::FormatOptions const &) const;
         };
 
@@ -67,7 +69,7 @@ namespace Hosting2
             std::wstring const & environment, 
             bool ctrlCSpecified,
             std::wstring const & serviceNodeName,
-            uint32 port = 0,
+            std::uint32_t port = 0,
             std::wstring const & protocol = std::wstring(),
             SecurityUserSPtr const & runAs = SecurityUserSPtr(),
             std::wstring const& sslCertificateFindValue = std::wstring(),
@@ -85,7 +87,7 @@ namespace Hosting2
             std::wstring const & environment, 
             bool ctrlCSpecified,
             std::wstring const & serviceNodeName,
-            uint32 port,
+            std::uint32_t port,
             std::wstring const & protocol,
             SecurityUserSPtr const & runAs,
             std::wstring const & sslCertificateFindValue,
@@ -95,7 +97,7 @@ namespace Hosting2
             /* [out] */ HostedServiceSPtr & hostedService
             );
 
-        uint32 GetMaxContinuousFailureCount();
+        std::uint32_t GetMaxContinuousFailureCount();
 
         __declspec(property(get=get_RunAs)) SecurityUserSPtr const & RunAs;
         SecurityUserSPtr const & get_RunAs() const { return this->securityUser_; }        
@@ -143,7 +145,7 @@ namespace Hosting2
 
         void TerminateServiceInstance();
 
-        bool RescheduleServiceActivation(uint32 exitCode);
+        bool RescheduleServiceActivation(std::uint32_t exitCode);
 
         bool IsRGPolicyUpdateNeeded(Common::StringMap const & entries);
         bool IsRGPolicyUpdateNeeded(HostedServiceParameters const & params);
@@ -198,7 +200,7 @@ namespace Hosting2
         std::vector<std::wstring> childServiceNames_;
         Common::RwLock childServiceLock_;
 
-        uint32 port_;
+        std::uint32_t port_;
         ServiceModel::ProtocolType::Enum protocol_;
         bool needPortAcls_;
         ProcessDescriptionUPtr processDescription_;

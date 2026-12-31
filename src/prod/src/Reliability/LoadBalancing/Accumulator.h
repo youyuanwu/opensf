@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace LoadBalancingComponent
@@ -46,8 +48,8 @@ namespace Reliability
             double get_CapacitySum() const { return capacitySum_; }
 
             virtual void Clear();
-            virtual void AddOneValue(int64 value, int64 capacity);
-            virtual void AdjustOneValue(int64 oldValue, int64 newValue, int64 capacity);
+            virtual void AddOneValue(std::int64_t value, std::int64_t capacity);
+            virtual void AdjustOneValue(std::int64_t oldValue, std::int64_t newValue, std::int64_t capacity);
 
         private:
             // Number of values in accumulator

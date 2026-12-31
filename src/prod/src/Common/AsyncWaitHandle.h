@@ -12,7 +12,6 @@
 #include "Common/WaitHandle.h"
 #include "Common/ErrorCode.h"
 #include "Common/EventLoop.h"
-#include "Common/IntegerTypes.h"
 #include "Common/macro.h"
 #include "Common/RwLock.h"
 #include "Common/TimedAsyncOperation.h"
@@ -48,7 +47,7 @@ namespace Common
         ErrorCode TryAddWaitOperation(AsyncOperationSPtr const & wop);
         std::deque<AsyncOperationSPtr> TryStartComplete_MutexHeld();
         static void FinishComplete(std::deque<AsyncOperationSPtr> const & ops);
-        void EventFdReadCallback(int fd, uint evts);
+        void EventFdReadCallback(int fd, unsigned int evts);
 
         int eventFd_ = -1;
         EventLoop* evtLoop_ = nullptr;

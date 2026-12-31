@@ -249,7 +249,7 @@ void ViolationList::WriteTo(Common::TextWriter& writer, Common::FormatOptions co
     writer.Write("]");
 }
 
-void ViolationList::WriteToEtw(uint16 contextSequenceId) const
+void ViolationList::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     WritePLBDump(contextSequenceId, wformatString(*this));
 }

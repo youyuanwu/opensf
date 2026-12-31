@@ -47,7 +47,7 @@ namespace Reliability
             //Map from metrics to metricIds. Makes metrics easier to represent in the metric connection graph
             std::unordered_map<std::wstring, int> metricConnectionIds_;
             //Sparse adjacency matrix representation of the metric connection graph
-            std::vector<std::unordered_map<int, uint>*> metricConnections_;
+            std::vector<std::unordered_map<int, unsigned int>*> metricConnections_;
             //List of all metrics in the system
             std::vector<std::wstring> metrics_;
         };

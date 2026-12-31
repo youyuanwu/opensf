@@ -88,7 +88,7 @@ void LruClientCacheManager::ProcessServiceNotificationAsyncOperation::UpdateCach
     }
     else
     {
-        pendingCount_.store(static_cast<int32>(steNotifications_.size()));
+        pendingCount_.store(static_cast<std::int32_t>(steNotifications_.size()));
 
         for (auto const & pair : steNotifications_)
         {

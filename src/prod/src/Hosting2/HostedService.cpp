@@ -542,7 +542,7 @@ void HostedService::RunStats::UpdateProcessActivationStats(bool success)
     } 
 }
 
-void HostedService::RunStats::UpdateProcessExitStats(uint32 exitCode)
+void HostedService::RunStats::UpdateProcessExitStats(std::uint32_t exitCode)
 {    
     this->LastExitCode = exitCode;
     this->LastExitTime = DateTime::Now();
@@ -570,7 +570,7 @@ void HostedService::RunStats::UpdateProcessExitStats(uint32 exitCode)
     }    
 }
 
-uint32 HostedService::RunStats::GetMaxContinuousFailureCount()
+std::uint32_t HostedService::RunStats::GetMaxContinuousFailureCount()
 {
     if (this->ContinousExitFailureCount > this->CountinousActivationFailureCount)
     {
@@ -607,7 +607,7 @@ HostedService::HostedService(
     std::wstring const & environment, 
     bool ctrlCSpecified, 
     std::wstring const & serviceNodeName,
-    uint32 port,
+    std::uint32_t port,
     wstring const & protocol,
     SecurityUserSPtr const & runAs,
     wstring const & sslCertificateFindValue,
@@ -769,7 +769,7 @@ void HostedService::Create(
     std::wstring const & environment, 
     bool ctrlCSpecified, 
     std::wstring const & serviceNodeName,
-    uint32 port,
+    std::uint32_t port,
     wstring const & protocol,
     SecurityUserSPtr const & runAs,
     wstring const & sslCertificateFindValue,
@@ -840,7 +840,7 @@ TimeSpan HostedService::GetDueTime(RunStats stats, TimeSpan runInterval)
         // If there is a failure, even periodic entry point is run similar to continuous.
         // To calculate exponential back-off interval we pick 1.5 as the base so that the 
         // delay is not very large for the first 4-5 attempts.
-        int64 retryTicks = (int64) (FabricHostConfig::GetConfig().ActivationRetryBackoffInterval.Ticks * failureCounts);
+        std::int64_t retryTicks = (std::int64_t) (FabricHostConfig::GetConfig().ActivationRetryBackoffInterval.Ticks * failureCounts);
         auto maxRetryInterval = FabricHostConfig::GetConfig().ActivationMaxRetryInterval;
         if (retryTicks > maxRetryInterval.Ticks)
         {
@@ -870,7 +870,7 @@ wstring HostedService::GetServiceNameForCGroupOrJobObject()
 #endif
 }
 
-uint32 HostedService::GetMaxContinuousFailureCount()
+std::uint32_t HostedService::GetMaxContinuousFailureCount()
 {
     {
         AcquireReadLock lock(statsLock_);
@@ -1057,7 +1057,7 @@ void HostedService::FinishServiceInstanceStartCompleted(AsyncOperationSPtr const
 }
 
 
-bool HostedService::RescheduleServiceActivation(uint32 exitCode)
+bool HostedService::RescheduleServiceActivation(std::uint32_t exitCode)
 {
     WriteTrace(
         ((exitCode == 0 || exitCode == ProcessActivator::ProcessDeactivateExitCode || exitCode == ControlCExitCode) ? LogLevel::Info : LogLevel::Warning),
@@ -1124,7 +1124,7 @@ bool HostedService::IsRGPolicyUpdateNeeded(StringMap const & entries)
         itRgEntry = entries.find(Constants::HostedServiceCpuShares);
         if (itRgEntry != entries.end())
         {
-            if (!Config::TryParse<uint32>(rgPolicyUpdateDescription_.CpuShares, itRgEntry->second))
+            if (!Config::TryParse<std::uint32_t>(rgPolicyUpdateDescription_.CpuShares, itRgEntry->second))
             {
                 WriteWarning(
                     TraceType,
@@ -1143,7 +1143,7 @@ bool HostedService::IsRGPolicyUpdateNeeded(StringMap const & entries)
         itRgEntry = entries.find(Constants::HostedServiceMemoryInMB);
         if (itRgEntry != entries.end())
         {
-            if (!Config::TryParse<uint32>(rgPolicyUpdateDescription_.MemoryInMB, itRgEntry->second))
+            if (!Config::TryParse<std::uint32_t>(rgPolicyUpdateDescription_.MemoryInMB, itRgEntry->second))
             {
                 WriteWarning(
                     TraceType,
@@ -1162,7 +1162,7 @@ bool HostedService::IsRGPolicyUpdateNeeded(StringMap const & entries)
         itRgEntry = entries.find(Constants::HostedServiceMemorySwapInMB);
         if (itRgEntry != entries.end())
         {
-            if (!Config::TryParse<uint32>(rgPolicyUpdateDescription_.MemorySwapInMB, itRgEntry->second))
+            if (!Config::TryParse<std::uint32_t>(rgPolicyUpdateDescription_.MemorySwapInMB, itRgEntry->second))
             {
                 WriteWarning(
                     TraceType,
@@ -1368,7 +1368,7 @@ ErrorCode HostedService::UpdateCredentials()
 
 bool HostedService::CanScheduleUpdate()
 {
-    uint64 currentState = this->GetState();
+    std::uint64_t currentState = this->GetState();
     if(currentState == HostedService::Deactivating ||
         ((HostedService::GetTerminalStatesMask () & currentState) != 0))
     {

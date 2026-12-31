@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Store
 {
     class ReplicatedStore::Transaction : public TransactionBase
@@ -25,7 +27,7 @@ namespace Store
         __declspec(property(get=get_TransactionSettings)) Store::TransactionSettings const & TransactionSettings;
         Store::TransactionSettings const & get_TransactionSettings() const { return txSettings_; }
 
-        uint64 get_MigrationTxKey() const override { return this->TrackerId; }
+        std::uint64_t get_MigrationTxKey() const override { return this->TrackerId; }
 
         bool get_IsEnumerationSupported() const override { return true; };
 

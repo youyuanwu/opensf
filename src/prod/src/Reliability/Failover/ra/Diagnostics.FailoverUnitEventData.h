@@ -4,6 +4,8 @@
 // ------------------------------------------------------------
 
 #pragma once
+
+#include <cstdint>
 #include "Diagnostics.IEventData.h"
 
 namespace Reliability
@@ -112,7 +114,7 @@ namespace Reliability
                 ReplicaStateChangeEventData(
                     std::wstring const & nodeInstance,
                     Common::Guid const & ftId,
-                    int64 replicaId,
+                    std::int64_t replicaId,
                     Epoch const & ccEpoch,
                     ReplicaLifeCycleState::Enum replicaState,
                     ReplicaRole::Enum replicaRole,
@@ -134,8 +136,8 @@ namespace Reliability
                 __declspec (property(get = get_FtId)) const Common::Guid & FtId;
                 const Common::Guid & get_FtId() const { return ftId_; }
 
-                __declspec (property(get = get_ReplicaId)) int64 ReplicaId;
-                int64 get_ReplicaId() const { return replicaId_; }
+                __declspec (property(get = get_ReplicaId)) std::int64_t ReplicaId;
+                std::int64_t get_ReplicaId() const { return replicaId_; }
 
                 __declspec (property(get = get_CcEpoch)) const Reliability::Epoch & CurrentConfigurationEpoch;
                 const Reliability::Epoch & get_CcEpoch() const { return ccEpoch_; }
@@ -157,7 +159,7 @@ namespace Reliability
             private:
                 std::wstring nodeInstance_;
                 Common::Guid ftId_;
-                int64 const replicaId_;
+                std::int64_t const replicaId_;
                 Reliability::Epoch ccEpoch_;
                 ReplicaLifeCycleState::Enum replicaState_;
                 ReplicaRole::Enum replicaRole_;

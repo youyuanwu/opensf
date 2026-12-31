@@ -611,7 +611,7 @@ void BackgroundManager::PreProcessFailoverUnit(
     vector<StateMachineTaskUPtr> const & tasks = failoverUnit->IsStateful ? statefulTasks_ : statelessTasks_;
     vector<DynamicStateMachineTaskUPtr> const & dynamicTasks = failoverUnit.GetExecutingTasks();
 
-    fm_.FTEvents.FTProcessing(failoverUnit->Id.Guid, static_cast<uint16>(dynamicTasks.size()));
+    fm_.FTEvents.FTProcessing(failoverUnit->Id.Guid, static_cast<std::uint16_t>(dynamicTasks.size()));
 
     failoverUnit->ProcessingStartTime = Stopwatch::Now();
 
@@ -646,8 +646,8 @@ void BackgroundManager::PostProcessFailoverUnit(
     vector<StateMachineActionUPtr> const & actions,
     bool updated,
     int replicaDifference,
-    int64 commitDuration,
-    int64 plbDuration,
+    std::int64_t commitDuration,
+    std::int64_t plbDuration,
     bool isBackground)
 {
     if (!updated)
@@ -708,7 +708,7 @@ bool BackgroundManager::ProcessFailoverUnit(
     }
     else if (failoverUnit.SkipPersistence)
     {
-        int64 plbDuration(0);
+        std::int64_t plbDuration(0);
         replicaDifference = failoverUnit->ReplicaDifference;
         ErrorCode error = fm_.FailoverUnitCacheObj.PostUpdateFailoverUnit(
             failoverUnit,

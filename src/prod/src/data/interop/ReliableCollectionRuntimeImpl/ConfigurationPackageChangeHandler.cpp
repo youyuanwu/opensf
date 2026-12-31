@@ -147,7 +147,7 @@ ConfigurationPackageChangeHandler::ConfigurationPackageChangeHandler(
     RCREventSource::Events->ConfigurationPackageChangeHandlerCtor(
         TracePartitionId,
         ReplicaId,
-        reinterpret_cast<uintptr_t>(fabricPrimaryReplicator),
+        reinterpret_cast<std::uintptr_t>(fabricPrimaryReplicator),
         configPackageName,
         replicatorSettingsSectionName,
         replicatorSecuritySectionName);

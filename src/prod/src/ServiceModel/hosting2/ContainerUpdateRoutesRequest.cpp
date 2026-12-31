@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.formatting;
@@ -39,7 +38,7 @@ ContainerUpdateRoutesRequest::ContainerUpdateRoutesRequest(
     bool autoRemove,
     bool isContainerRoot,
     std::wstring const & cgroupName,
-    int64 timeoutTicks)
+    std::int64_t timeoutTicks)
     : containerId_(containerId), 
     containerName_(containerName),
     applicationId_(applicationId),

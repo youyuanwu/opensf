@@ -12,7 +12,6 @@ import opensf.fabriccommon.internal;
 #include "Common/AssertWF.h"
 #include "Common/CommonEventSource.h"
 #include "Common/ErrorCodeValue.h"
-#include "Common/IntegerTypes.h"
 #include "Common/LogLevel.h"
 #include "Common/StringLiteral.h"
 #include "Common/TraceTaskCodes.h"
@@ -231,7 +230,7 @@ void ErrorCode::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) c
     w << value_;
 }
 
-void ErrorCode::WriteToEtw(uint16 contextSequenceId) const
+void ErrorCode::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     wstring temp;
     StringWriter(temp).Write("{0}", value_);
@@ -451,7 +450,7 @@ std::string ErrorCode::AddField(Common::TraceEvent & traceEvent, std::string con
 
 void ErrorCode::FillEventData(Common::TraceEventContext & context) const
 {
-    context.WriteCopy<uint>(static_cast<uint>(value_));
+    context.WriteCopy<unsigned int>(static_cast<unsigned int>(value_));
 }
 
 //

@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "Common/IntegerTypes.h"
+#include <cstdint>
 
 namespace Management
 {
@@ -18,7 +18,7 @@ namespace Management
         {
         public:
             HealthStateCount();
-            HealthStateCount(uint32 okCount, uint32 warningCount, uint32 errorCount);
+            HealthStateCount(std::uint32_t okCount, std::uint32_t warningCount, std::uint32_t errorCount);
 
             ~HealthStateCount();
 
@@ -28,16 +28,16 @@ namespace Management
             HealthStateCount(HealthStateCount && other);
             HealthStateCount & operator = (HealthStateCount && other);
             
-            __declspec(property(get = get_OkCount)) uint32 OkCount;
-            uint32 get_OkCount() const { return okCount_; }
+            __declspec(property(get = get_OkCount)) std::uint32_t OkCount;
+            std::uint32_t get_OkCount() const { return okCount_; }
 
-            __declspec(property(get = get_WarningCount)) uint32 WarningCount;
-            uint32 get_WarningCount() const { return warningCount_; }
+            __declspec(property(get = get_WarningCount)) std::uint32_t WarningCount;
+            std::uint32_t get_WarningCount() const { return warningCount_; }
 
-            __declspec(property(get = get_ErrorCount)) uint32 ErrorCount;
-            uint32 get_ErrorCount() const { return errorCount_; }
+            __declspec(property(get = get_ErrorCount)) std::uint32_t ErrorCount;
+            std::uint32_t get_ErrorCount() const { return errorCount_; }
 
-            uint32 GetTotal() const { return okCount_ + warningCount_ + errorCount_; }
+            std::uint32_t GetTotal() const { return okCount_ + warningCount_ + errorCount_; }
 
             bool IsEmpty() const { return okCount_ == 0 && warningCount_ == 0 && errorCount_ == 0; }
 
@@ -71,9 +71,9 @@ namespace Management
             END_DYNAMIC_SIZE_ESTIMATION()
                 
         protected:
-            uint32 okCount_;
-            uint32 warningCount_;
-            uint32 errorCount_;
+            std::uint32_t okCount_;
+            std::uint32_t warningCount_;
+            std::uint32_t errorCount_;
         };
     }
 }

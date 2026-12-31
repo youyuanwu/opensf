@@ -135,7 +135,7 @@ ErrorCode FileStoreServiceFactory::InitializeRoutingAgentProxy()
         return ErrorCodeValue::OperationFailed;
     }
 
-    uint64 nodeInstanceId = fabricNodeContext->NodeInstanceId;
+    std::uint64_t nodeInstanceId = fabricNodeContext->NodeInstanceId;
     nodeInstance_ = Federation::NodeInstance(nodeId, nodeInstanceId);
     nodeName_ = fabricNodeContext->NodeName;
 

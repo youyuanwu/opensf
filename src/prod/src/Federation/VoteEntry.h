@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "Federation/VoteTicket.h"
 #include "Federation/TicketTransfer.h"
 #include "Federation/VoteProxy.h"
@@ -83,7 +84,7 @@ namespace Federation
         Common::ErrorCode Initialize(bool acquireSharedVoter);
         void Dispose();
         void WriteTo(Common::TextWriter& w, Common::FormatOptions const&) const;
-        void WriteToEtw(uint16 contextSequenceId) const;
+        void WriteToEtw(std::uint16_t contextSequenceId) const;
 
         bool IsSuperTicketOwned() const;
         bool IsSuperTicketEffective() const;

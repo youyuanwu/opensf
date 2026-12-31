@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Client
 {
     class ServiceAddressTracker : public Common::ComponentRoot
@@ -36,10 +38,10 @@ namespace Client
         Common::ErrorCode AddRequest(
             Api::ServicePartitionResolutionChangeCallback const &handler,
             Transport::FabricActivityHeader const & activityHeader,
-            /* [out] */ int64 & handlerId);
+            /* [out] */ std::int64_t & handlerId);
 
         // Remove handler if it exists
-        bool TryRemoveRequest(int64 handlerId);
+        bool TryRemoveRequest(std::int64_t handlerId);
 
         // Create a request for updates to be sent to the gateway
         // to get newer information.
@@ -68,7 +70,7 @@ namespace Client
 
         void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const;
         std::wstring ToString() const;
-        void WriteToEtw(uint16 contextSequenceId) const;
+        void WriteToEtw(std::uint16_t contextSequenceId) const;
 
     private:
         void PostProcessedUpdate(

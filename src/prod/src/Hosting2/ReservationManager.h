@@ -11,7 +11,6 @@
 #include <map>
 #include <string>
 #include <unordered_set>
-#include "Common/IntegerTypes.h"
 #include "Common/RwLock.h"
 
 namespace Hosting2
@@ -28,7 +27,7 @@ namespace Hosting2
         class IPEntry
         {
         public:
-            IPEntry(uint address, bool mark) :
+            IPEntry(unsigned int address, bool mark) :
                 IPV4Address_(address),
                 reservationId_(),
                 marked_(mark)
@@ -36,8 +35,8 @@ namespace Hosting2
 
             virtual ~IPEntry() {};
 
-            __declspec(property(get = get_Address)) uint Address;
-            uint get_Address() const { return this->IPV4Address_; }
+            __declspec(property(get = get_Address)) unsigned int Address;
+            unsigned int get_Address() const { return this->IPV4Address_; }
 
             __declspec(property(get = get_ReservationId, put = set_ReservationId)) const std::wstring &ReservationId;
             const std::wstring &get_ReservationId() const { return this->reservationId_; }
@@ -48,7 +47,7 @@ namespace Hosting2
             void set_Marked(bool marked) { this->marked_ = marked; }
 
         private:
-            uint IPV4Address_;
+            unsigned int IPV4Address_;
             std::wstring reservationId_;
             bool marked_;
         };
@@ -58,7 +57,7 @@ namespace Hosting2
     public:
         // Defines a reserved (unusable) IP address as a specific invalid marker.
         //
-        static const uint INVALID_IP = 0xFFFFFFFF;
+        static const unsigned int INVALID_IP = 0xFFFFFFFF;
 
         ReservationManager();
         virtual ~ReservationManager();
@@ -74,7 +73,7 @@ namespace Hosting2
         //  removed: Updated with the number of IPs that were removed with this call.
         //
         void AddIPs(
-            std::list<uint> &newIPs, 
+            std::list<unsigned int> &newIPs,
             std::unordered_set<std::wstring> &conflicts, 
             int &added, 
             int &removed);
@@ -101,7 +100,7 @@ namespace Hosting2
         // Returns:
         //  true, if an ip was reserved; false, if it was not.
         //
-        bool Reserve(const std::wstring &reservationId, uint &ip);
+        bool Reserve(const std::wstring &reservationId, unsigned int &ip);
 
         // Reserve a specific IP.  This is an idempotent call, in that if the
         // reservation with a matching IP already exists, the call simply
@@ -116,7 +115,7 @@ namespace Hosting2
         // Returns:
         //  true, if an ip was reserved; false, if it was not.
         //
-        bool ReserveSpecific(const std::wstring &reservationId, uint ip);
+        bool ReserveSpecific(const std::wstring &reservationId, unsigned int ip);
 
         // Dump the details of the current state of this reservation pool into
         // a string.  This is to support diagnostic traces and test runs.
@@ -154,16 +153,16 @@ namespace Hosting2
         // Contains the full set of IPs currently managed by this object.  This
         // holds the definitive IP definitions that the other maps reference.
         //
-        std::map<uint, IPEntry *> knownIPs_;
+        std::map<unsigned int, IPEntry *> knownIPs_;
 
         // Holds the currently active reservations.
         //
-        std::map<std::wstring, uint> reservations_;
+        std::map<std::wstring, unsigned int> reservations_;
 
         // Holds the IPs that are currently not reserved, sorted by the order
         // that they were released.  This avoids reusing IPs any earlier than
         // necessary.
         //
-        std::deque<uint> freeIPs_;
+        std::deque<unsigned int> freeIPs_;
     };
 }

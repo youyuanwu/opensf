@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <cstdint>
 #include "BinaryReader.h"
 #include "BinaryWriter.h"
 
@@ -20,32 +21,32 @@ namespace DNS
 
     protected:
         DnsAnswerRecordBase(
-            /* [in] */ USHORT type,
+            /* [in] */ std::uint16_t type,
             /* [in] */ IDnsRecord& question
         );
 
     public:
         static bool DeserializeHeader(
-            /* [out] */ USHORT& type,
-            /* [out] */ USHORT& rdLength,
+            /* [out] */ std::uint16_t& type,
+            /* [out] */ std::uint16_t& rdLength,
             /* [in] */ BinaryReader& reader
         );
 
     public:
         // IDnsRecord Impl.
-        virtual USHORT Type() const override { return _type; }
+        virtual std::uint16_t Type() const override { return _type; }
         virtual KString& Name() const override { return _question.Name(); }
         virtual DnsTextEncodingType Encoding() const override { return _question.Encoding(); }
 
     protected:
         bool Serialize(
             /* [in] */ BinaryWriter& writer,
-            /* [in] */ ULONG ttl,
-            /* [in] */ USHORT nClass = 1
+            /* [in] */ std::uint32_t ttl,
+            /* [in] */ std::uint16_t nClass = 1
         ) const;
 
     protected:
-        const USHORT _type;
+        const std::uint16_t _type;
         IDnsRecord& _question;
     };
 
@@ -59,13 +60,13 @@ namespace DNS
             /* [out] */ DnsAnswerUnsupportedRecord::SPtr& spRecord,
             /* [in] */ KAllocator& allocator,
             /* [in] */ IDnsRecord& question,
-            /* [in] */ USHORT type
+            /* [in] */ std::uint16_t type
         );
 
     private:
         DnsAnswerUnsupportedRecord(
             /* [in] */ IDnsRecord& question,
-            /* [in] */ USHORT type
+            /* [in] */ std::uint16_t type
         );
 
     public:

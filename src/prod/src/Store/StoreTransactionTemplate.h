@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "Common/StringUtility.h"
 
 class KBuffer;
@@ -116,7 +117,7 @@ namespace Store
             std::wstring const & type,
             std::wstring const & key,
             /* [out] */ std::vector<byte> &,
-            /* [out] */ int64 &) const;
+            /* [out] */ std::int64_t &) const;
 
     private:
 

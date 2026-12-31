@@ -20,7 +20,6 @@
 #include "Common/EventLoop.h"
 #include "Common/Global.h"
 #include "Common/Handle.h"
-#include "Common/IntegerTypes.h"
 #include "Common/RwLock.h"
 #include "Common/Stopwatch.h"
 #include "Common/StopwatchTime.h"
@@ -316,7 +315,7 @@ void* ProcessWaitImpl::WaitLoop(void*)
 
         Invariant((retval % sizeof(SigChildInfo)) == 0);
 #if DBG
-        for (uint i = 0; i < retval/sizeof(SigChildInfo); ++i)
+        for (unsigned int i = 0; i < retval/sizeof(SigChildInfo); ++i)
         {
             WriteInfo(
                 TraceType,
@@ -499,7 +498,7 @@ void ProcessWaitImpl::OnStart(AsyncOperationSPtr const & thisSPtr)
             }
 
             eventLoop_ = &EventLoopPool::GetDefault()->Assign();
-            pidContext_ = eventLoop_->RegisterFd(pidFd_, EPOLLIN, false, [thisSPtr](int, uint events)
+            pidContext_ = eventLoop_->RegisterFd(pidFd_, EPOLLIN, false, [thisSPtr](int, unsigned int events)
             {
                 if (events & (EPOLLIN | EPOLLHUP))
                 {

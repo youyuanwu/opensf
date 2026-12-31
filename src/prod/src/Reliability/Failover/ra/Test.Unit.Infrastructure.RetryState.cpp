@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/Stopwatch.h"
+#include <cstdint>
 #include "Common/ConfigEntry.h"
 
 import boost.ut;
@@ -45,7 +46,7 @@ protected:
 
     bool ShouldRetry(int seconds)
     {
-        int64 unused = 0;
+        std::int64_t unused = 0;
         auto actual = state_.ShouldRetry(GetTime(seconds), unused);
 
         if (!actual)
@@ -56,9 +57,9 @@ protected:
         return actual;
     }
 
-    int64 GetSequenceNumber(int seconds)
+    std::int64_t GetSequenceNumber(int seconds)
     {
-        int64 sequenceNumber = 0;
+        std::int64_t sequenceNumber = 0;
         auto shouldRetry = state_.ShouldRetry(GetTime(seconds), sequenceNumber);
         Verify::IsTrue(shouldRetry, L"ShouldRetry returned false when looking for seq num");
         return sequenceNumber;
@@ -70,13 +71,13 @@ protected:
         Verify::AreEqual(expected, actual, L"Verify Should retry failed");
     }
 
-    void VerifyOnRetry(int64 sequenceNumber, int seconds, bool expected)
+    void VerifyOnRetry(std::int64_t sequenceNumber, int seconds, bool expected)
     {
         auto actual = OnRetry(sequenceNumber, seconds);
         Verify::AreEqual(expected, actual, L"OnRetry");
     }
 
-    bool OnRetry(int64 sequenceNumber, int seconds)
+    bool OnRetry(std::int64_t sequenceNumber, int seconds)
     {
         return state_.OnRetry(sequenceNumber, GetTime(seconds));
     }

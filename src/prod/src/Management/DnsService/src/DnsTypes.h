@@ -1,4 +1,5 @@
 #pragma once
+#include <cstdint>
 
 #include <ktl.h>
 #include "IDnsTracer.h"
@@ -8,5 +9,5 @@
 
 namespace DNS
 {
-    BOOLEAN CompareKString(KString::SPtr const &, KString::SPtr const &);
+    std::uint8_t CompareKString(KString::SPtr const &, KString::SPtr const &);
 }

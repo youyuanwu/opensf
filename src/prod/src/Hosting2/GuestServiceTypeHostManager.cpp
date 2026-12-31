@@ -253,7 +253,7 @@ protected:
         CheckIfAllActivatedTypeHostClosed(operation->Parent, --activatedTypeHostClosedCount_);
     }
 
-    void CheckIfAllActivatedTypeHostClosed(AsyncOperationSPtr const & thisSPtr, uint64 count)
+    void CheckIfAllActivatedTypeHostClosed(AsyncOperationSPtr const & thisSPtr, std::uint64_t count)
     {
         if (count == 0)
         {
@@ -720,7 +720,7 @@ void GuestServiceTypeHostManager::OnAbort()
     }
 }
 
-void GuestServiceTypeHostManager::NotifyAppHostHostManager(std::wstring const & hostId, uint exitCode)
+void GuestServiceTypeHostManager::NotifyAppHostHostManager(std::wstring const & hostId, unsigned int exitCode)
 {
     auto componentRoot = this->Root.CreateComponentRoot();
 

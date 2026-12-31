@@ -5,13 +5,14 @@
 
 #pragma once
 
+#include <cstdint>
 #include <stdint.h>
 
 namespace Common
 {
     namespace TraceSinkType
     {
-        enum Enum : uint8_t
+        enum Enum : std::uint8_t
         {
             ETW = 0,
             TextFile = 1,

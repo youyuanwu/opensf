@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "Common/IntegerTypes.h"
 #include "Common/SizeEstimationMacros.h"
 
 import std;
@@ -28,7 +27,7 @@ namespace Naming
     {
     }
 
-    PartitionInfo::PartitionInfo(int64 lowKeyInclusive, int64 highKeyInclusive)
+    PartitionInfo::PartitionInfo(std::int64_t lowKeyInclusive, std::int64_t highKeyInclusive)
       : scheme_(FABRIC_PARTITION_SCHEME::FABRIC_PARTITION_SCHEME_UNIFORM_INT64_RANGE)
       , lowKeyInclusive_(lowKeyInclusive)
       , highKeyInclusive_(highKeyInclusive)

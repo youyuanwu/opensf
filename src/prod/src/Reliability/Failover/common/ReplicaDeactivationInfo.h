@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     class ReplicaDeactivationInfo : public Serialization::FabricSerializable
@@ -19,7 +21,7 @@ namespace Reliability
 
         ReplicaDeactivationInfo(
             Reliability::Epoch const & deactivationEpoch,
-            int64 catchupLSN);
+            std::int64_t catchupLSN);
 
         ReplicaDeactivationInfo(ReplicaDeactivationInfo && other);
         ReplicaDeactivationInfo& operator=(ReplicaDeactivationInfo && other);
@@ -36,8 +38,8 @@ namespace Reliability
         __declspec(property(get = get_DeactivationEpoch)) Reliability::Epoch const & DeactivationEpoch;
         Reliability::Epoch const & get_DeactivationEpoch() const { return deactivationEpoch_; } 
 
-        __declspec(property(get = get_CatchupLSN)) int64 CatchupLSN;
-        int64 get_CatchupLSN() const { return catchupLSN_; } 
+        __declspec(property(get = get_CatchupLSN)) std::int64_t CatchupLSN;
+        std::int64_t get_CatchupLSN() const { return catchupLSN_; }
 
         bool IsDeactivatedIn(Reliability::Epoch const & other) const;
 
@@ -58,10 +60,10 @@ namespace Reliability
         
         static ReplicaDeactivationInfo CreateDroppedDeactivationInfo();
     private:
-        void AssertCatchupLSNMustMatch(int64 otherCatchupLSN) const;
+        void AssertCatchupLSNMustMatch(std::int64_t otherCatchupLSN) const;
 
         Reliability::Epoch deactivationEpoch_;
-        int64 catchupLSN_;
+        std::int64_t catchupLSN_;
     };
 }
 

@@ -146,7 +146,7 @@ ErrorCode TcpTransportUtility::GetLocalFqdn(std::wstring & hostname)
 bool TcpTransportUtility::TryParseHostNameAddress(
     wstring const & hostnameAddress,
     /* [out] */ wstring & hostnameResult,
-    /* [out] */ uint16 & portResult)
+    /* [out] */ std::uint16_t & portResult)
 {
     size_t delimiterOffset = hostnameAddress.find(L":");
     if (delimiterOffset == wstring::npos)
@@ -181,7 +181,7 @@ ErrorCode TcpTransportUtility::TryResolveHostNameAddress(
     std::vector<Endpoint> & endpoints)
 {
     wstring hostname;
-    uint16 portValue;
+    std::uint16_t portValue;
 
     if (!TryParseHostNameAddress(hostnameAddress, hostname, portValue))
     {
@@ -196,7 +196,7 @@ ErrorCode TcpTransportUtility::TryResolveHostNameAddress(
 
     for (auto iter = endpoints.begin(); iter != endpoints.end(); ++ iter)
     {
-        iter->put_Port(static_cast<unsigned short>(portValue));
+        iter->put_Port(portValue);
     }
 
     return ErrorCode();
@@ -365,7 +365,7 @@ ErrorCode TcpTransportUtility::GetLocalAddresses(vector<Endpoint> & result, Reso
     // global -> site local -> link local -> loopback
     for (auto & addrEntry : addrMap)
     {
-        WriteNoise(Constants::TcpTrace, "GetLocalAddresses: {0}, scopeLevel={1}", addrEntry.second, (uint)addrEntry.first);
+        WriteNoise(Constants::TcpTrace, "GetLocalAddresses: {0}, scopeLevel={1}", addrEntry.second, (unsigned int)addrEntry.first);
         result.emplace_back(move(addrEntry.second));
     }
 
@@ -424,13 +424,13 @@ std::wstring TcpTransportUtility::ParseHostString(wstring const & address)
     Common::Assert::CodingError("Supplied ip address is invalid: {0}", address);
 }
 
-uint16 TcpTransportUtility::ParsePortString(wstring const & address)
+std::uint16_t TcpTransportUtility::ParsePortString(wstring const & address)
 {
     wstring host;
     wstring port;
     if (TcpTransportUtility::TryParseHostPortString(address, host, port).IsSuccess())
     { 
-        uint16 clientConnectionPort = 0;
+        std::uint16_t clientConnectionPort = 0;
         if (TryParsePortString(port, clientConnectionPort))
         {
             return clientConnectionPort;
@@ -451,8 +451,8 @@ ErrorCode TcpTransportUtility::TryParseEndpointString(std::wstring const & addre
         return error;
     }
 
-    uint16 portLong;
-    if (!TryParsePortString(port, portLong))
+    std::uint16_t portValue;
+    if (!TryParsePortString(port, portValue))
     {
         WriteError(
             Constants::TcpTrace, "TryParseEndpointString: cannot convert '{0}' in address '{1}' to tcp port",
@@ -467,7 +467,7 @@ ErrorCode TcpTransportUtility::TryParseEndpointString(std::wstring const & addre
         return error;
     }
 
-    endpoint.put_Port(static_cast<uint16>(portLong));
+    endpoint.put_Port(portValue);
     return ErrorCodeValue::Success;;
 }
 
@@ -501,7 +501,7 @@ ErrorCode TcpTransportUtility::TryParseHostPortString(std::wstring const & addre
     return ErrorCodeValue::Success;;
 }
 
-bool TcpTransportUtility::TryParsePortString(std::wstring const & portString, /* [out] */ uint16 & port)
+bool TcpTransportUtility::TryParsePortString(std::wstring const & portString, /* [out] */ std::uint16_t & port)
 {
     // Replication addresses can carry a demux suffix after the port.
     return StringUtility::TryFromWString(IDatagramTransport::TargetAddressToTransportAddress(portString), port, 10);
@@ -529,7 +529,7 @@ void TcpTransportUtility::EnableTcpFastLoopbackIfNeeded(
 
 wstring TcpTransportUtility::ConstructAddressString(
     wstring const & ipAddressOrFQDN,
-    uint port)
+    unsigned int port)
 {
     Endpoint endpoint;
     ErrorCode error = Endpoint::TryParse(ipAddressOrFQDN, endpoint);
@@ -541,6 +541,6 @@ wstring TcpTransportUtility::ConstructAddressString(
         return result;
     }
 
-    endpoint.put_Port(static_cast<unsigned short>(port));
+    endpoint.put_Port(static_cast<std::uint16_t>(port));
     return endpoint.ToString();
 }

@@ -344,7 +344,7 @@ Common::ErrorCode ServiceEntity::EvaluatePartitionChunks(
     std::vector<HealthEvaluation> childUnhealthyEvaluationsList;
 
     HealthCount partitionHealthCount;
-    uint32 totalCount = 0;
+    std::uint32_t totalCount = 0;
     for (auto & partition : partitions)
     {
         ErrorCode error(ErrorCodeValue::Success);

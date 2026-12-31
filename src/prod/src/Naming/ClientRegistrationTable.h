@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Naming
 {
     class ClientRegistrationId
@@ -35,8 +37,8 @@ namespace Naming
 
     private:
 
-        typedef std::pair<uint64, Reliability::ServiceNotificationFilterSPtr> FilterPair;
-        typedef std::map<uint64, Reliability::ServiceNotificationFilterSPtr> FiltersMap;
+        typedef std::pair<std::uint64_t, Reliability::ServiceNotificationFilterSPtr> FilterPair;
+        typedef std::map<std::uint64_t, Reliability::ServiceNotificationFilterSPtr> FiltersMap;
 
         typedef std::function<void(ClientRegistrationId const &)> RegistrationFaultHandler;
 
@@ -63,7 +65,7 @@ namespace Naming
 
         Common::ErrorCode TryAddFilter(Reliability::ServiceNotificationFilterSPtr const & filter);
 
-        Reliability::ServiceNotificationFilterSPtr TryRemoveFilter(uint64 filterId);
+        Reliability::ServiceNotificationFilterSPtr TryRemoveFilter(std::uint64_t filterId);
 
         void StartSender();
 

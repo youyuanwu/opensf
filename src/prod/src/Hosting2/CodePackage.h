@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "Common/IntegerTypes.h"
+#include <cstdint>
 #include "Common/Random.h"
 
 namespace Hosting2
@@ -60,9 +60,9 @@ namespace Hosting2
 
             ServiceModel::CodePackageEntryPointStatistics stats;
             void UpdateProcessActivationStats(Common::ErrorCode const & error);
-            void UpdateProcessExitStats(uint32 exitCode, bool ignoreReporting);
-            uint32 GetMaxContinuousFailureCount();
-            void UpdateDockerHealthCheckStatusStats(ContainerHealthStatusInfo const & healthStatusInfo, int64 instanceId);
+            void UpdateProcessExitStats(std::uint32_t exitCode, bool ignoreReporting);
+            std::uint32_t GetMaxContinuousFailureCount();
+            void UpdateDockerHealthCheckStatusStats(ContainerHealthStatusInfo const & healthStatusInfo, std::int64_t instanceId);
             
             Common::ErrorCode Open();
             void Close();
@@ -70,9 +70,9 @@ namespace Hosting2
             void WriteTo(Common::TextWriter& w, Common::FormatOptions const &) const;
 
         private:
-            void OnContinousExitFailureResetTimeout(Common::TimerSPtr const & timer, uint32 exitCount);
+            void OnContinousExitFailureResetTimeout(Common::TimerSPtr const & timer, std::uint32_t exitCount);
 
-            uint32 GetMaxContinuousFailureCount_CallerHoldsLock();
+            std::uint32_t GetMaxContinuousFailureCount_CallerHoldsLock();
             void GetHealth_CallerHoldsLock(
                 /* [out] */ bool & shouldRaiseEvent,
                 /* [out] */ Common::SystemHealthReportCode::Enum & reportCode,
@@ -96,7 +96,7 @@ namespace Hosting2
             
             // Time in seconds (measured from 01/01/1970) when last health was reported 
             // corresponding to docker health check event for this container.
-            int64 lastReportedHealthCheckStatusTimeInSec_;
+            std::int64_t lastReportedHealthCheckStatusTimeInSec_;
         };
 
     public:
@@ -105,12 +105,12 @@ namespace Hosting2
             VersionedServicePackageHolder const & versionedServicePackageHolder,
             ServiceModel::DigestedCodePackageDescription const & description,
             ServicePackageInstanceIdentifier const & servicePackageInstanceId,
-            int64 const servicePackageInstanceSeqNum,
+            std::int64_t const servicePackageInstanceSeqNum,
             ServiceModel::ServicePackageVersionInstance const & servicePackageVersionInstance,
             std::wstring const & applicationName,
             ServiceModel::RolloutVersion rolloutVersion,
             ServicePackageInstanceEnvironmentContextSPtr const & envContextSPtr,
-            int64 activatorCodePackageInstanceId,
+            std::int64_t activatorCodePackageInstanceId,
             Common::EnvironmentMap && onDemandActivationEnvironment,
             std::wstring const & runAsId = L"",
             std::wstring const & setupRunas = std::wstring(),
@@ -122,7 +122,7 @@ namespace Hosting2
 
         virtual ~CodePackage();
 
-        uint32 GetMaxContinuousFailureCount();
+        std::uint32_t GetMaxContinuousFailureCount();
         void SetDebugParameters(ProcessDebugParameters const & debugParameters);
 
         __declspec(property(get=get_CodePackageContext)) CodePackageContext const & Context;
@@ -134,8 +134,8 @@ namespace Hosting2
         __declspec(property(get = get_ServicePackageInstanceId)) ServicePackageInstanceIdentifier const & ServicePackageInstanceId;
         inline ServicePackageInstanceIdentifier const & get_ServicePackageInstanceId() const { return this->context_.CodePackageInstanceId.ServicePackageInstanceId; }
 
-        __declspec(property(get=get_InstanceId)) int64 const InstanceId;
-        int64 const get_InstanceId() const { return this->instanceId_; }
+        __declspec(property(get=get_InstanceId)) std::int64_t const InstanceId;
+        std::int64_t const get_InstanceId() const { return this->instanceId_; }
 
         __declspec(property(get=get_Version)) std::wstring const & Version;
         inline std::wstring const & get_Version() const { return this->description_.CodePackage.Version; }
@@ -161,8 +161,8 @@ namespace Hosting2
         __declspec(property(get = get_IsActivator)) bool const IsActivator;
         bool const get_IsActivator() const { return description_.CodePackage.IsActivator; }
 
-        __declspec(property(get = get_ActivatorCodePackageInstanceId)) int64 ActivatorCodePackageInstanceId;
-        int64 get_ActivatorCodePackageInstanceId() const { return activatorCodePackageInstanceId_; }
+        __declspec(property(get = get_ActivatorCodePackageInstanceId)) std::int64_t ActivatorCodePackageInstanceId;
+        std::int64_t get_ActivatorCodePackageInstanceId() const { return activatorCodePackageInstanceId_; }
 
         __declspec(property(get = get_OnDemandActivationEnvironment)) Common::EnvironmentMap const & OnDemandActivationEnvironment;
         inline Common::EnvironmentMap const & get_OnDemandActivationEnvironment() const { return onDemandActivationEnvironment_; }
@@ -206,7 +206,7 @@ namespace Hosting2
             Common::AsyncOperationSPtr const & operation);
 
         Common::AsyncOperationSPtr BeginRestartCodePackageInstance(
-            int64 instanceIdOfCodePackageInstance,
+            std::int64_t instanceIdOfCodePackageInstance,
             Common::TimeSpan const timeout,
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & parent);
@@ -214,7 +214,7 @@ namespace Hosting2
             Common::AsyncOperationSPtr const & operation);
 
         Common::AsyncOperationSPtr BeginGetContainerInfo(
-            int64 instanceIdOfCodePackageInstance,
+            std::int64_t instanceIdOfCodePackageInstance,
             std::wstring const & containerInfoTypeArgument,
             std::wstring const & containerInfoArgsArgument,
             Common::TimeSpan const timeout,
@@ -226,30 +226,30 @@ namespace Hosting2
 
         Common::AsyncOperationSPtr BeginApplicationHostCodePackageOperation(
             ApplicationHostCodePackageOperationRequest const & request,
-            int64 requestorInstanceId,
+            std::int64_t requestorInstanceId,
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & parent);
 
         Common::ErrorCode EndApplicationHostCodePackageOperation(
             Common::AsyncOperationSPtr const & operation);
 
-        void OnMainEntryPointStarted(Common::ErrorCode error, int64 instanceId);
-        void OnMainEntryPointTerminated(uint32 exitCode, int64 instanceId);
+        void OnMainEntryPointStarted(Common::ErrorCode error, std::int64_t instanceId);
+        void OnMainEntryPointTerminated(std::uint32_t exitCode, std::int64_t instanceId);
 
-        void OnSetupEntryPointStarted(Common::ErrorCode error, int64 instanceId);
-        void OnSetupEntryPointTerminated(uint32 exitCode, int64 instanceId);
+        void OnSetupEntryPointStarted(Common::ErrorCode error, std::int64_t instanceId);
+        void OnSetupEntryPointTerminated(std::uint32_t exitCode, std::int64_t instanceId);
 
         ServiceModel::DeployedCodePackageQueryResult GetDeployedCodePackageQueryResult();
 
-        void RestartCodePackage(int64 instanceId);
+        void RestartCodePackage(std::int64_t instanceId);
 
         void SendDependentCodePackageEvent(
             CodePackageEventDescription const & eventDesc,
-            int64 targetActivatorCodePackageInstanceId);
+            std::int64_t targetActivatorCodePackageInstanceId);
 
         void GetMainEntryPointAndCurrentState(
             /* [out] */ CodePackageInstanceSPtr & mainEntryPoint,
-            /* [out] */ uint64 & currentState);
+            /* [out] */ std::uint64_t & currentState);
 
         Common::ErrorCode TerminateCodePackageExternally(/* [out] */ Common::TimeSpan & retryDueTime);
 
@@ -277,9 +277,9 @@ namespace Hosting2
         Common::ErrorCode InitializeMainEntryPoint(); 
         void FinishSetupEntryPointStartCompleted(Common::AsyncOperationSPtr const & operation);
         void FinishMainEntryPointStartCompleted(Common::AsyncOperationSPtr const & operation);
-        void RestartTerminatedCodePackageInstance(int64);
+        void RestartTerminatedCodePackageInstance(std::int64_t);
         void CleanupTimer();
-        void NotifyMainEntryPointTermination(uint32 exitCode, int64 instanceId);
+        void NotifyMainEntryPointTermination(std::uint32_t exitCode, std::int64_t instanceId);
         void NotifyMainEntryPointDeactivation(CodePackageInstanceSPtr mainEntryPoint);
 
         void GetHostTypeAndIsolationMode(
@@ -293,10 +293,10 @@ namespace Hosting2
         void FinishNotifyMainEntryPointTermination(
             Common::AsyncOperationSPtr const & operation,
             bool expectedCompletedSynhronously,
-            int64 instanceId);
+            std::int64_t instanceId);
 
         Common::ErrorCode GetEntryPoint(
-            int64 const instanceIdOfCodePackageInstance, 
+            std::int64_t const instanceIdOfCodePackageInstance,
             /* [out] */ CodePackageInstanceSPtr & entryPoint);
 
     private:
@@ -314,7 +314,7 @@ namespace Hosting2
         HostingSubsystemHolder const hostingHolder_;
         VersionedServicePackageHolder const versionedServicePackageHolder_;
         CodePackageInstanceIdentifier const id_;
-        int64 const instanceId_;
+        std::int64_t const instanceId_;
         ServiceModel::DigestedCodePackageDescription const description_;
         ServicePackageInstanceEnvironmentContextSPtr envContext_;
         std::wstring const runAsId_;
@@ -346,7 +346,7 @@ namespace Hosting2
         // This is set to non-zero value if this CP is
         // activated on-demand by an activator/master CP.
         //
-        int64 activatorCodePackageInstanceId_;
+        std::int64_t activatorCodePackageInstanceId_;
         Common::EnvironmentMap onDemandActivationEnvironment_;
     };
 }

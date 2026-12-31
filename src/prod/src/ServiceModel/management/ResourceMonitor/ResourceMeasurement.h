@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Management
 {
     namespace ResourceMonitor
@@ -14,15 +16,15 @@ namespace Management
         public:
 
             ResourceMeasurement() = default;
-            ResourceMeasurement(uint64 memoryUsage, uint64 totalCpuTime, Common::DateTime const & timeRead);
+            ResourceMeasurement(std::uint64_t memoryUsage, std::uint64_t totalCpuTime, Common::DateTime const & timeRead);
 
-            __declspec(property(get = get_MemoryUsage,put=put_MemoryUsage)) uint64 MemoryUsage;
-            uint64 get_MemoryUsage() const { return memoryUsage_; }
-            void put_MemoryUsage(uint64 value) { memoryUsage_ = value; }
+            __declspec(property(get = get_MemoryUsage,put=put_MemoryUsage)) std::uint64_t MemoryUsage;
+            std::uint64_t get_MemoryUsage() const { return memoryUsage_; }
+            void put_MemoryUsage(std::uint64_t value) { memoryUsage_ = value; }
 
-            __declspec(property(get=get_CpuLoad,put=put_CpuLoad)) uint64 TotalCpuTime;
-            uint64 get_CpuLoad() const { return totalCpuTime_; }
-            void put_CpuLoad(uint64 value) { totalCpuTime_ = value; }
+            __declspec(property(get=get_CpuLoad,put=put_CpuLoad)) std::uint64_t TotalCpuTime;
+            std::uint64_t get_CpuLoad() const { return totalCpuTime_; }
+            void put_CpuLoad(std::uint64_t value) { totalCpuTime_ = value; }
 
             __declspec(property(get = get_Time,put=put_Time)) Common::DateTime TimeRead;
             Common::DateTime get_Time() const { return timeRead_; }
@@ -33,8 +35,8 @@ namespace Management
             FABRIC_FIELDS_03(memoryUsage_, totalCpuTime_, timeRead_);
 
         private:
-            uint64 memoryUsage_;
-            uint64 totalCpuTime_;
+            std::uint64_t memoryUsage_;
+            std::uint64_t totalCpuTime_;
             Common::DateTime timeRead_;
         };
     }

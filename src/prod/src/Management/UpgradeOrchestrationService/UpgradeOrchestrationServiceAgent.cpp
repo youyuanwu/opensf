@@ -456,7 +456,7 @@ ErrorCode UpgradeOrchestrationServiceAgent::Create(/* [out] */ shared_ptr<Upgrad
         return ErrorCodeValue::OperationFailed;
     }
 
-    uint64 nodeInstanceId = fabricNodeContext->NodeInstanceId;
+    std::uint64_t nodeInstanceId = fabricNodeContext->NodeInstanceId;
     Federation::NodeInstance nodeInstance(nodeId, nodeInstanceId);
 
     IpcClient & ipcClient = castedRuntimePtr->Runtime->Host.Client;

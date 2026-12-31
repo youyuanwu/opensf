@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     class NodeUpAckMessageBody : public Serialization::FabricSerializable
@@ -19,7 +21,7 @@ namespace Reliability
         {
         }
 
-        NodeUpAckMessageBody(Common::FabricVersionInstance && fabricVersionInstance, std::vector<UpgradeDescription> && upgrades, bool isNodeActivated, int64 nodeActivationSequenceNumber)
+        NodeUpAckMessageBody(Common::FabricVersionInstance && fabricVersionInstance, std::vector<UpgradeDescription> && upgrades, bool isNodeActivated, std::int64_t nodeActivationSequenceNumber)
         : fabricVersionInstance_(std::move(fabricVersionInstance)), 
             upgrades_(std::move(upgrades)),
             isNodeActivated_(isNodeActivated),
@@ -44,12 +46,12 @@ namespace Reliability
         __declspec(property(get=get_IsNodeActivated)) bool IsNodeActivated;
         bool get_IsNodeActivated() const { return isNodeActivated_; }
 
-        __declspec(property(get=get_NodeActivationSequenceNumber)) int64 NodeActivationSequenceNumber;
-        int64 get_NodeActivationSequenceNumber() { return nodeActivationSequenceNumber_; }
+        __declspec(property(get=get_NodeActivationSequenceNumber)) std::int64_t NodeActivationSequenceNumber;
+        std::int64_t get_NodeActivationSequenceNumber() { return nodeActivationSequenceNumber_; }
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const&) const;
 
-        void WriteToEtw(uint16 contextSequenceId) const;
+        void WriteToEtw(std::uint16_t contextSequenceId) const;
 
         FABRIC_FIELDS_04(upgrades_, fabricVersionInstance_, isNodeActivated_, nodeActivationSequenceNumber_);
 
@@ -58,6 +60,6 @@ namespace Reliability
         Common::FabricVersionInstance fabricVersionInstance_;
         std::vector<UpgradeDescription> upgrades_;
         bool isNodeActivated_;
-        int64 nodeActivationSequenceNumber_;
+        std::int64_t nodeActivationSequenceNumber_;
     };
 }

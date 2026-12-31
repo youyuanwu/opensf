@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Naming
 {
     class EntreeService::GetServiceDescriptionAsyncOperation : public EntreeService::NamingRequestAsyncOperationBase
@@ -24,7 +26,7 @@ namespace Naming
         static Common::ErrorCode End(
             Common::AsyncOperationSPtr const & asyncOperation, 
             /* [out] */ PartitionedServiceDescriptorSPtr & psd,
-            /* [out] */ int64 & storeVersion);
+            /* [out] */ std::int64_t & storeVersion);
 
         static Common::AsyncOperationSPtr BeginGetCached(
             /* [in] */ GatewayProperties & properties,
@@ -41,7 +43,7 @@ namespace Naming
         static Common::ErrorCode EndGetCached(
             Common::AsyncOperationSPtr const & asyncOperation,
             /* [out] */ PartitionedServiceDescriptorSPtr & psd,
-            /* [out] */ int64 & storeVersion);
+            /* [out] */ std::int64_t & storeVersion);
 
     protected:
 
@@ -133,7 +135,7 @@ namespace Naming
         std::wstring cachedName_;
         bool isSystemService_;
         PartitionedServiceDescriptorSPtr psd_;
-        int64 storeVersion_;
+        std::int64_t storeVersion_;
         bool refreshCache_;
         bool expectsReplyMessage_;
     };

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace ServiceModel
 {
     class UpgradeDomainDeltaNodesCheckHealthEvaluation
@@ -18,9 +20,9 @@ namespace ServiceModel
         UpgradeDomainDeltaNodesCheckHealthEvaluation(
             FABRIC_HEALTH_STATE aggregatedHealthState,
             std::wstring const & upgradeDomainName,
-            uint32 baselineErrorCount,
-            uint32 baselineTotalCount,
-            uint32 totalCount,
+            std::uint32_t baselineErrorCount,
+            std::uint32_t baselineTotalCount,
+            std::uint32_t totalCount,
             unsigned char maxPercentUpgradeDomainDeltaUnhealthyNodes,
             HealthEvaluationList && unhealthyEvaluations);
 
@@ -32,14 +34,14 @@ namespace ServiceModel
         __declspec(property(get = get_UpgradeDomainName)) std::wstring const & UpgradeDomainName;
         std::wstring const & get_UpgradeDomainName() const { return upgradeDomainName_; }
 
-        __declspec(property(get = get_BaselineErrorCount)) uint32 BaselineErrorCount;
-        uint32 get_BaselineErrorCount() const { return baselineErrorCount_; }
+        __declspec(property(get = get_BaselineErrorCount)) std::uint32_t BaselineErrorCount;
+        std::uint32_t get_BaselineErrorCount() const { return baselineErrorCount_; }
 
-        __declspec(property(get = get_BaselineTotalCount)) uint32 BaselineTotalCount;
-        uint32 get_BaselineTotalCount() const { return baselineTotalCount_; }
+        __declspec(property(get = get_BaselineTotalCount)) std::uint32_t BaselineTotalCount;
+        std::uint32_t get_BaselineTotalCount() const { return baselineTotalCount_; }
 
-        __declspec(property(get = get_TotalCount)) uint32 TotalCount;
-        uint32 get_TotalCount() const { return totalCount_; }
+        __declspec(property(get = get_TotalCount)) std::uint32_t TotalCount;
+        std::uint32_t get_TotalCount() const { return totalCount_; }
 
         __declspec(property(get = get_MaxPercentUpgradeDomainDeltaUnhealthyNodes)) unsigned char MaxPercentUpgradeDomainDeltaUnhealthyNodes;
         unsigned char get_MaxPercentUpgradeDomainDeltaUnhealthyNodes() const { return maxPercentUpgradeDomainDeltaUnhealthyNodes_; }
@@ -73,9 +75,9 @@ namespace ServiceModel
 
     private:
         std::wstring upgradeDomainName_;
-        uint32 baselineErrorCount_;
-        uint32 baselineTotalCount_;
-        uint32 totalCount_;
+        std::uint32_t baselineErrorCount_;
+        std::uint32_t baselineTotalCount_;
+        std::uint32_t totalCount_;
         unsigned char maxPercentUpgradeDomainDeltaUnhealthyNodes_;
     };
 

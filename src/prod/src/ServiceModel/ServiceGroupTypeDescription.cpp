@@ -5,7 +5,7 @@
 
 #include <map>
 #include "Common/ScopedHeap.h"
-#include "Common/Win32Types.h"
+#include "ServiceModel/PublicApiList.h"
 
 import std;
 import opensf.common.error;
@@ -101,24 +101,7 @@ void ServiceGroupTypeMemberDescription::ToPublicApi(/* [in] */ Common::ScopedHea
     auto name = heap.AddString(ServiceTypeName);
 
     auto loadMetricsList = heap.AddItem<FABRIC_SERVICE_LOAD_METRIC_DESCRIPTION_LIST>();
-    Common::Win32ULong const loadMetricsSize = static_cast<Common::Win32ULong>(LoadMetrics.size());
-
-    loadMetricsList->Count = loadMetricsSize;
-
-    if (loadMetricsSize > 0)
-    {
-        auto loadMetrics = heap.AddArray<FABRIC_SERVICE_LOAD_METRIC_DESCRIPTION>(loadMetricsSize);
-        for (size_t i = 0; i < LoadMetrics.size(); i++)
-        {
-            LoadMetrics[i].ToPublicApi(heap, loadMetrics[i]);
-        }
-
-        loadMetricsList->Items = loadMetrics.GetRawArray();
-    }
-    else
-    {
-        loadMetricsList->Items = nullptr;
-    }
+    ToPublicApiListWithNullableItems(heap, LoadMetrics, *loadMetricsList);
 
     publicDescription.ServiceTypeName = name;
     publicDescription.LoadMetrics = loadMetricsList.GetRawPointer();
@@ -650,24 +633,7 @@ void ServiceGroupTypeDescription::ToPublicApi(
     /* [in] */ std::vector<ServiceGroupTypeDescription> const & serviceGroupTypes,
     /* [out] */ FABRIC_SERVICE_GROUP_TYPE_DESCRIPTION_LIST & publicServiceGroupTypes)
 {
-    auto serviceGroupCount = serviceGroupTypes.size();
-    publicServiceGroupTypes.Count = static_cast<Common::Win32ULong>(serviceGroupCount);
-
-    if (serviceGroupCount > 0)
-    {
-        auto items = heap.AddArray<FABRIC_SERVICE_GROUP_TYPE_DESCRIPTION>(serviceGroupCount);
-
-        for (size_t i = 0; i < items.GetCount(); ++i)
-        {
-            serviceGroupTypes[i].ToPublicApi(heap, items[i]);
-        }
-
-        publicServiceGroupTypes.Items = items.GetRawArray();
-    }
-    else
-    {
-        publicServiceGroupTypes.Items = nullptr;
-    }
+    ToPublicApiListWithNullableItems(heap, serviceGroupTypes, publicServiceGroupTypes);
 }
 
 void ServiceGroupTypeDescription::ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_SERVICE_GROUP_TYPE_DESCRIPTION & publicDescription) const
@@ -677,23 +643,7 @@ void ServiceGroupTypeDescription::ToPublicApi(/* [in] */ Common::ScopedHeap & he
     Description.ToPublicApi(heap, *description);
 
     auto memberList = heap.AddItem<FABRIC_SERVICE_GROUP_TYPE_MEMBER_DESCRIPTION_LIST>();
-    Common::Win32ULong const memberListSize = static_cast<Common::Win32ULong>(Members.size());
-    memberList->Count = memberListSize;
-
-    if (memberListSize > 0)
-    {
-        auto members = heap.AddArray<FABRIC_SERVICE_GROUP_TYPE_MEMBER_DESCRIPTION>(memberListSize);
-        for (size_t i = 0; i < Members.size(); i++)
-        {
-            Members[i].ToPublicApi(heap, members[i]);
-        }
-
-        memberList->Items = members.GetRawArray();
-    }
-    else
-    {
-        memberList->Items = nullptr;
-    }
+    ToPublicApiListWithNullableItems(heap, Members, *memberList);
 
     publicDescription.UseImplicitFactory = this->UseImplicitFactory;
 
@@ -705,7 +655,7 @@ void ServiceGroupTypeDescription::CombineLoadBalancingMetrics(Common::XmlReaderU
 {
     if (this->Description.LoadMetrics.empty())
     {
-        map<wstring, pair<uint, uint> > metrics;
+        map<wstring, pair<unsigned int, unsigned int> > metrics;
 
         for (auto member = begin(Members); member != end(Members); ++member)
         {
@@ -737,14 +687,14 @@ void ServiceGroupTypeDescription::CombineLoadBalancingMetrics(Common::XmlReaderU
 
 }
 
-uint ServiceGroupTypeDescription::CombineMetric(uint lhs, uint rhs, Common::XmlReaderUPtr const & xmlReader)
+unsigned int ServiceGroupTypeDescription::CombineMetric(unsigned int lhs, unsigned int rhs, Common::XmlReaderUPtr const & xmlReader)
 {
     if (lhs > ~rhs)
     {
         Parser::ThrowInvalidContent(
             xmlReader, 
             L"uint", 
-            wformatString(">= {0}", static_cast<uint64>(lhs) + rhs), 
+            wformatString(">= {0}", static_cast<std::uint64_t>(lhs) + rhs),
             L"aggregated default load or move cost would overflow");
     }
 

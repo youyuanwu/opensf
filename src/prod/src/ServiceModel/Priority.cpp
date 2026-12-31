@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "ServiceModel/Priority.h"
-#include "Common/IntegerTypes.h"
 #include "Common/EnumTraceMacros.h"
 
 import std;
@@ -29,7 +28,7 @@ namespace ServiceModel
             case High: w << "High"; return;
             case Higher: w << "Higher"; return;
             case Critical: w << "Critical"; return;
-            default: w << "Priority(" << static_cast<uint>(val) << ')'; return;
+            default: w << "Priority(" << static_cast<unsigned int>(val) << ')'; return;
             }
         }
 

@@ -46,7 +46,7 @@ void Management::FileStoreService::FileStoreServiceCounters::OnSuccessfulCreateU
     this->RateOfSuccessfulCreateUploadSessionRequests.Increment();
 }
 
-void Management::FileStoreService::FileStoreServiceCounters::OnSuccessfulCommitUploadSessionRequest(int64 elapsedTicks)
+void Management::FileStoreService::FileStoreServiceCounters::OnSuccessfulCommitUploadSessionRequest(std::int64_t elapsedTicks)
 {
     this->NumberOfSuccessfulCommitUploadSessionRequests.Increment();
     this->RateOfSuccessfulCommitUploadSessionRequests.Increment();

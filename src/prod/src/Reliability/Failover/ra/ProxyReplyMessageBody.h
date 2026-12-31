@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace ReconfigurationAgentComponent
@@ -54,7 +56,7 @@ namespace Reliability
             ProxyMessageFlags::Enum  const & get_Flags() const { return flags_; }
 
             void WriteTo(Common::TextWriter& w, Common::FormatOptions const&) const;
-            void WriteToEtw(uint16 contextSequenceId) const;
+            void WriteToEtw(std::uint16_t contextSequenceId) const;
 
             FABRIC_FIELDS_05(fudesc_, localReplica_, remoteReplicas_, proxyErrorCode_, flags_);
 

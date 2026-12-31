@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "Common/IntegerTypes.h"
+#include <cstdint>
 #include "Common/AssertWF.h"
 #include "Common/VariableArgument.h"
 
@@ -17,27 +17,27 @@ namespace Reliability
     class KeyRange
     {
     public:
-        KeyRange(int64 lowKeyInclusive, int64 highKeyInclusive) :
+        KeyRange(std::int64_t lowKeyInclusive, std::int64_t highKeyInclusive) :
             highKeyInclusive_(highKeyInclusive),
             lowKeyInclusive_(lowKeyInclusive)
         {
             ASSERT_IF(highKeyInclusive_ < lowKeyInclusive_, "Invalid key range {0} {1}", lowKeyInclusive, highKeyInclusive);
         }
 
-        __declspec(property(get = get_LowKeyInclusive)) int64 LowKey;
-        inline int64 get_LowKeyInclusive() const { return lowKeyInclusive_; }
+        __declspec(property(get = get_LowKeyInclusive)) std::int64_t LowKey;
+        inline std::int64_t get_LowKeyInclusive() const { return lowKeyInclusive_; }
 
-        __declspec(property(get = get_HighKeyInclusive)) int64 HighKey;
-        inline int64 get_HighKeyInclusive() const { return highKeyInclusive_; }
+        __declspec(property(get = get_HighKeyInclusive)) std::int64_t HighKey;
+        inline std::int64_t get_HighKeyInclusive() const { return highKeyInclusive_; }
 
-        bool ContainsKey(int64 key) const
+        bool ContainsKey(std::int64_t key) const
         {
             return key >= lowKeyInclusive_ && key <= highKeyInclusive_;
         }
 
     private:
-        int64 lowKeyInclusive_;
-        int64 highKeyInclusive_;
+        std::int64_t lowKeyInclusive_;
+        std::int64_t highKeyInclusive_;
     };
 }
 

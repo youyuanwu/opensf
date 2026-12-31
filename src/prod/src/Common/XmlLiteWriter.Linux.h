@@ -7,6 +7,9 @@
 
 #include "Common/XmlImports.h"
 #include <atomic>
+#include <cstddef>
+#include <cstdint>
+#include <string>
 #include <libxml/tree.h>
 
 #define U_HAVE_INT64_T  1
@@ -19,8 +22,8 @@ namespace Common
     class XmlLiteWriterOutputStream : public IStream, public IUnknown
     {
     public: 
-        XmlLiteWriterOutputStream(xmlBufferPtr buf) : buf_(buf), pos_(0),refCount_(0) { };
-        virtual ~XmlLiteWriterOutputStream() { };
+        explicit XmlLiteWriterOutputStream(xmlBufferPtr buf) : buf_(buf) { }
+        virtual ~XmlLiteWriterOutputStream() { xmlBufferFree(buf_); }
 
     public:
         virtual HRESULT STDMETHODCALLTYPE QueryInterface( 
@@ -81,15 +84,23 @@ namespace Common
         xmlBufferPtr GetXmlBuffer() { return buf_; }
 
     private:
+        HRESULT RefreshContent();
+        std::size_t ByteSize() const { return content_.size() * sizeof(wchar_t); }
+
         xmlBufferPtr buf_;
-        int pos_;
-        std::atomic<LONG> refCount_;
+        std::wstring content_;
+        std::size_t utf8Size_ = 0;
+        std::size_t pos_ = 0;
+        std::atomic<std::int32_t> refCount_{1};
     };
 
     class XmlLiteWriter : public IXmlWriter, public IUnknown
     {
     public: 
-        XmlLiteWriter(xmlTextWriterPtr wr) : writer_(wr),refCount_(0) { };
+        explicit XmlLiteWriter(xmlTextWriterPtr wr, IUnknown * output = nullptr) : writer_(wr)
+        {
+            output_.SetAndAddRef(output);
+        }
 
     public:
         virtual HRESULT STDMETHODCALLTYPE QueryInterface( 
@@ -205,7 +216,8 @@ namespace Common
 
     private:
         xmlTextWriterPtr writer_;
-        std::atomic<LONG> refCount_;
+        ComPointer<IUnknown> output_;
+        std::atomic<std::int32_t> refCount_{0};
     };
 }
 

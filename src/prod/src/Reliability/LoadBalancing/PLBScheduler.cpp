@@ -563,7 +563,7 @@ void PLBScheduler::RefreshTimedCounters(StopwatchTime timeStamp)
 set<Guid> PLBScheduler::GetMovementThrottledFailoverUnits() const
 {
     set<Guid> throttled;
-    uint threshold = PLBConfig::GetConfig().MovementPerPartitionThrottleThreshold;
+    unsigned int threshold = PLBConfig::GetConfig().MovementPerPartitionThrottleThreshold;
     for (auto it = movementCounterPerFU_.begin(); it != movementCounterPerFU_.end(); it++)
     {
         if (it->second.GetCount() >= threshold)
@@ -705,7 +705,7 @@ bool PLBScheduler::ThrottleBalancingForSmallStdDevChange(ISystemState const & sy
 bool PLBScheduler::AreMovementsThrottled(ISystemState const & systemState,
     size_t currentMovementCount,
     double allowedPercentageToMove,
-    uint maxReplicasToMove)
+    unsigned int maxReplicasToMove)
 {
     size_t maxMovements = SIZE_MAX;
     // First check if we have a throttle on absolute number of movements.
@@ -732,7 +732,7 @@ bool PLBScheduler::ThrottleGlobalBalancingMovements(ISystemState const & systemS
     // global throttle
     PLBConfig const& config = PLBConfig::GetConfig();
     size_t balancingMovements = systemState.BalancingMovementCount();
-    uint balancingThreshold = config.GlobalMovementThrottleThresholdForBalancing;
+    unsigned int balancingThreshold = config.GlobalMovementThrottleThresholdForBalancing;
     if (AreMovementsThrottled(systemState, balancingMovements, config.GlobalMovementThrottleThresholdPercentageForBalancing, balancingThreshold))
     {
         trace_.SchedulerActionSkip(serviceDomainId_, L"Balancing",
@@ -751,7 +751,7 @@ bool PLBScheduler::ThrottleGlobalPlacementMovements(ISystemState const & systemS
     // global throttle
     PLBConfig const& config = PLBConfig::GetConfig();
     size_t placementMovements = systemState.PlacementMovementCount();
-    uint placementThreshold = config.GlobalMovementThrottleThresholdForPlacement;
+    unsigned int placementThreshold = config.GlobalMovementThrottleThresholdForPlacement;
     if (AreMovementsThrottled(systemState, placementMovements, config.GlobalMovementThrottleThresholdPercentageForPlacement, placementThreshold))
     {
         trace_.SchedulerActionSkip(serviceDomainId_, L"Placement",
@@ -770,7 +770,7 @@ bool PLBScheduler::ThrottleGlobalMovements(ISystemState const & systemState, std
     // global throttle
     PLBConfig const& config = PLBConfig::GetConfig();
     size_t totalMovements = systemState.BalancingMovementCount() +systemState.PlacementMovementCount();
-    uint threshold = config.GlobalMovementThrottleThreshold;
+    unsigned int threshold = config.GlobalMovementThrottleThreshold;
     if (AreMovementsThrottled(systemState, totalMovements, config.GlobalMovementThrottleThresholdPercentage, threshold))
     {
         trace_.SchedulerActionSkip(serviceDomainId_,

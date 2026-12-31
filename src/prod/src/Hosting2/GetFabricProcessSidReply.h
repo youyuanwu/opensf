@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "Common/IntegerTypes.h"
+#include <cstdint>
 
 namespace Hosting2
 {
@@ -13,19 +13,19 @@ namespace Hosting2
     {
     public:
         GetFabricProcessSidReply();
-        GetFabricProcessSidReply(std::wstring const & fabricProcessSid, uint32 fabricProcessId);
+        GetFabricProcessSidReply(std::wstring const & fabricProcessSid, std::uint32_t fabricProcessId);
 
         __declspec(property(get=get_FabricProcessSid)) std::wstring const & FabricProcessSid;
         std::wstring const & get_FabricProcessSid() const { return fabricProcessSid_; }
 
-        __declspec(property(get=get_FabricProcessId)) uint32 FabricProcessId;
-        uint32 get_FabricProcessId() const { return fabricProcessId_; }
+        __declspec(property(get=get_FabricProcessId)) std::uint32_t FabricProcessId;
+        std::uint32_t get_FabricProcessId() const { return fabricProcessId_; }
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
         FABRIC_FIELDS_02(fabricProcessSid_, fabricProcessId_);
 
     private:
         std::wstring fabricProcessSid_;
-        uint32 fabricProcessId_;
+        std::uint32_t fabricProcessId_;
     };
 }

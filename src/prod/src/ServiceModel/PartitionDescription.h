@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include <cstdint>
+
 namespace ServiceModel
 {
     struct ApplicationServiceDescription;
@@ -13,7 +15,7 @@ namespace ServiceModel
     {
     public:
         PartitionDescription();
-        PartitionDescription(PartitionSchemeDescription::Enum , int ,int64 , int64, std::vector<std::wstring> const&);
+        PartitionDescription(PartitionSchemeDescription::Enum , int ,std::int64_t , std::int64_t, std::vector<std::wstring> const&);
         PartitionDescription(PartitionDescription const & other);
         PartitionDescription(PartitionDescription && other);
 
@@ -41,9 +43,9 @@ namespace ServiceModel
         PartitionSchemeDescription::Enum Scheme;
 
         // UniformInt64Partition
-        uint PartitionCount;
-        int64 LowKey;
-        int64 HighKey;
+        unsigned int PartitionCount;
+        std::int64_t LowKey;
+        std::int64_t HighKey;
 
         // NamedPartition
         std::vector<std::wstring> PartitionNames;

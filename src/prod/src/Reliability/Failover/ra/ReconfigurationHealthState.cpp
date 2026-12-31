@@ -19,7 +19,7 @@ using namespace ReconfigurationAgentComponent;
 using namespace Health;
 
 
-ReconfigurationHealthState::ReconfigurationHealthState(const FailoverUnitId * failoverUnitId, Reliability::ServiceDescription * serviceDescription, int64 * localReplicaId, int64 * localReplicaInstanceId) :
+ReconfigurationHealthState::ReconfigurationHealthState(const FailoverUnitId * failoverUnitId, Reliability::ServiceDescription * serviceDescription, std::int64_t * localReplicaId, std::int64_t * localReplicaInstanceId) :
     failoverUnitId_(failoverUnitId),
     serviceDesc_(serviceDescription),
     localReplicaId_(localReplicaId),
@@ -27,7 +27,7 @@ ReconfigurationHealthState::ReconfigurationHealthState(const FailoverUnitId * fa
 {
 }
 
-ReconfigurationAgentComponent::ReconfigurationHealthState::ReconfigurationHealthState(const FailoverUnitId * failoverUnitId, Reliability::ServiceDescription * serviceDescription, int64 * localReplicaId, int64 * localReplicaInstanceId, ReconfigurationHealthState const & other) :
+ReconfigurationAgentComponent::ReconfigurationHealthState::ReconfigurationHealthState(const FailoverUnitId * failoverUnitId, Reliability::ServiceDescription * serviceDescription, std::int64_t * localReplicaId, std::int64_t * localReplicaInstanceId, ReconfigurationHealthState const & other) :
     failoverUnitId_(failoverUnitId),
     serviceDesc_(serviceDescription),
     localReplicaId_(localReplicaId),

@@ -5,7 +5,6 @@
 
 #include <map>
 #include "Common/AssertWF.h"
-#include "Common/IntegerTypes.h"
 #include "Common/macro.h"
 #include "ResourceMacros.h"
 #include "RolloutContextType.h"
@@ -98,7 +97,7 @@ ApplicationUpgradeContext::ApplicationUpgradeContext(
     ApplicationUpgradeDescription const & upgradeDescription,
     ServiceModelVersion const & rollbackApplicationTypeVersion,
     std::wstring const & targetApplicationManifestId,
-    uint64 upgradeInstance)
+    std::uint64_t upgradeInstance)
     : RolloutContext(ApplicationUpgradeContextType, replica, request)
     , upgradeDescription_(upgradeDescription)
     , upgradeState_(ApplicationUpgradeState::RollingForward)
@@ -137,7 +136,7 @@ ApplicationUpgradeContext::ApplicationUpgradeContext(
     ClientRequestSPtr const & request,
     ApplicationUpgradeDescription const & upgradeDescription,
     ServiceModelVersion const & rollbackApplicationTypeVersion,
-    uint64 upgradeInstance,
+    std::uint64_t upgradeInstance,
     ApplicationDefinitionKind::Enum applicationDefinitionKind)
     : RolloutContext(ApplicationUpgradeContextType, replica, request)
     , upgradeDescription_(upgradeDescription)
@@ -177,7 +176,7 @@ ApplicationUpgradeContext::ApplicationUpgradeContext(
     ApplicationUpgradeDescription const & upgradeDescription,
     ServiceModelVersion const & rollbackApplicationTypeVersion,
     wstring const & targetApplicationManifestId,
-    uint64 upgradeInstance,
+    std::uint64_t upgradeInstance,
     ApplicationDefinitionKind::Enum applicationDefinitionKind)
     : RolloutContext(ApplicationUpgradeContextType, activityId)
     , upgradeDescription_(upgradeDescription)
@@ -394,17 +393,17 @@ ErrorCode ApplicationUpgradeContext::CompleteUpgrade(StoreTransaction const & st
     return this->Complete(storeTx);
 }
 
-uint64 ApplicationUpgradeContext::get_RollforwardInstance() const 
+std::uint64_t ApplicationUpgradeContext::get_RollforwardInstance() const
 { 
     return upgradeInstance_; 
 }
 
-uint64 ApplicationUpgradeContext::get_RollbackInstance() const 
+std::uint64_t ApplicationUpgradeContext::get_RollbackInstance() const
 { 
     return (upgradeInstance_ + 1); 
 }
 
-uint64 ApplicationUpgradeContext::get_UpgradeCompletionInstance() const
+std::uint64_t ApplicationUpgradeContext::get_UpgradeCompletionInstance() const
 {
     // Depends on ProcessApplicationUpgradeContextAsyncOperation updating the 
     // upgrade state first before accessing this field to complete the corresponding
@@ -434,7 +433,7 @@ uint64 ApplicationUpgradeContext::get_UpgradeCompletionInstance() const
     }
 }
 
-uint64 ApplicationUpgradeContext::GetNextUpgradeInstance(uint64 applicationPackageInstance)
+std::uint64_t ApplicationUpgradeContext::GetNextUpgradeInstance(std::uint64_t applicationPackageInstance)
 {
     // The sequence of versions used by the old (V1) CM is as follows. 
     // Where S = stable (no upgrades/rollbacks), U = upgrading, R = rolling back.
@@ -475,7 +474,7 @@ uint64 ApplicationUpgradeContext::GetNextUpgradeInstance(uint64 applicationPacka
     return (applicationPackageInstance + 1);
 }
 
-uint64 ApplicationUpgradeContext::GetDeleteApplicationInstance(uint64 applicationPackageInstance)
+std::uint64_t ApplicationUpgradeContext::GetDeleteApplicationInstance(std::uint64_t applicationPackageInstance)
 {
     // PackageInstance(i) = N
     // RollforwardInstance = N + 1

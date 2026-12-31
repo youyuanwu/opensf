@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Naming
 {
     class NamedRepartitionDescription : public RepartitionDescription
@@ -38,7 +40,7 @@ namespace Naming
 
     protected:
 
-        void OnWriteToEtw(uint16 contextSequenceId) const override;
+        void OnWriteToEtw(std::uint16_t contextSequenceId) const override;
 
     private:
         std::vector<std::wstring> namesToAdd_;

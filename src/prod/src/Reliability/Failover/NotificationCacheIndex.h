@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     class NotificationCacheIndex
@@ -37,13 +39,13 @@ namespace Reliability
             std::vector<ServiceNotificationFilterSPtr> const & filters,
             Common::VersionRangeCollectionSPtr const & clientVersions);
 
-        int64 GetLastDeletedEmptyPartitionVersion();
+        std::int64_t GetLastDeletedEmptyPartitionVersion();
 
         size_t GetEmptyPartitionsCount();
 
         size_t GetAllPartitionsCount();
     
-        std::vector<int64> GetDeletedVersions(std::vector<VersionedConsistencyUnitId> const & partitionsToCheck);
+        std::vector<std::int64_t> GetDeletedVersions(std::vector<VersionedConsistencyUnitId> const & partitionsToCheck);
 
     private:
         class NameIndexEntry;
@@ -51,12 +53,12 @@ namespace Reliability
 
         typedef std::pair<Common::NamingUri, NameIndexEntrySPtr> NameEntryPair;
         typedef std::map<Common::NamingUri, NameIndexEntrySPtr> NameEntriesMap;
-        typedef std::map<int64, CachedServiceTableEntrySPtr> VersionedPartitionsMap;
+        typedef std::map<std::int64_t, CachedServiceTableEntrySPtr> VersionedPartitionsMap;
         typedef std::unordered_set<ConsistencyUnitId, ConsistencyUnitId::Hasher> PartitionHash;
 
         void UpdateVersionMapAndTrimEmptyPartitions(
             Common::ActivityId const &,
-            int64 previousVersion,
+            std::int64_t previousVersion,
             CachedServiceTableEntrySPtr const & updatedEntry);
 
         void GetExactMatch(
@@ -90,6 +92,6 @@ namespace Reliability
         //
         VersionedPartitionsMap emptyPartitionsByVersion_;
         PartitionHash allPartitionsByCuid_;
-        int64 lastDeletedEmptyPartitionVersion_;
+        std::int64_t lastDeletedEmptyPartitionVersion_;
     };
 }

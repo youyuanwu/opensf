@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Management
 {
     namespace ClusterManager
@@ -14,8 +16,8 @@ namespace Management
         public:
             StoreDataGlobalInstanceCounter();
 
-            __declspec(property(get=get_Value)) uint64 Value;
-            uint64 get_Value() const { return value_; }
+            __declspec(property(get=get_Value)) std::uint64_t Value;
+            std::uint64_t get_Value() const { return value_; }
 
             virtual ~StoreDataGlobalInstanceCounter() { }
             virtual std::wstring const & get_Type() const;
@@ -36,7 +38,7 @@ namespace Management
             virtual std::wstring ConstructKey() const;
 
         private:
-            uint64 value_;
+            std::uint64_t value_;
         };
     }
 }

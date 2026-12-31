@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/Global.h"
-#include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
 
 import std;
@@ -23,7 +22,7 @@ namespace Store
         WriteNoise(TraceComponent,"{0} constructor",this->TraceId);
     }
 
-    FabricTimeData::FabricTimeData(int64 logicalTimeStamp):logicalTimeStamp_(logicalTimeStamp)
+    FabricTimeData::FabricTimeData(std::int64_t logicalTimeStamp):logicalTimeStamp_(logicalTimeStamp)
     {
         WriteNoise(TraceComponent,"{0} constructor",this->TraceId);
     }
@@ -39,7 +38,7 @@ namespace Store
         inMemoryStopWatch_.Start();
     }
 
-    int64 FabricTimeData::RefreshAndGetCurrentStoreTime()
+    std::int64_t FabricTimeData::RefreshAndGetCurrentStoreTime()
     {
         //update logical timer in memory
         logicalTimeStamp_+=inMemoryStopWatch_.ElapsedTicks;

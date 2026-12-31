@@ -21,11 +21,11 @@ namespace
         pid_t pid = 0;
         ProcessWaitSPtr wait;
 
-        std::future<std::pair<ErrorCode, Win32ULong>> Wait(TimeSpan timeout = TimeSpan::FromSeconds(5))
+        std::future<std::pair<ErrorCode, std::uint32_t>> Wait(TimeSpan timeout = TimeSpan::FromSeconds(5))
         {
-            auto done = std::make_shared<std::promise<std::pair<ErrorCode, Win32ULong>>>();
+            auto done = std::make_shared<std::promise<std::pair<ErrorCode, std::uint32_t>>>();
             wait = ProcessWait::CreateAndStart(Handle(*process, Handle::DUPLICATE()), pid,
-                [done](pid_t, ErrorCode const & error, Win32ULong status) { done->set_value({error, status}); },
+                [done](pid_t, ErrorCode const & error, std::uint32_t status) { done->set_value({error, status}); },
                 timeout);
             return done->get_future();
         }

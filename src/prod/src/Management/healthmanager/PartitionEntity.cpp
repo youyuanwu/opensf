@@ -341,7 +341,7 @@ Common::ErrorCode PartitionEntity::EvaluateReplicaChunks(
     std::vector<HealthEvaluation> childUnhealthyEvaluationsList;
     HealthCount replicaHealthCount;
 
-    uint32 totalCount = 0;
+    std::uint32_t totalCount = 0;
     for (auto it = replicas.begin(); it != replicas.end(); ++it)
     {
         auto & replica = *it;

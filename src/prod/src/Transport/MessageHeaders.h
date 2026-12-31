@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "Transport/TransportFwd.h"
 #include "Transport/MessageHeader.h"
 #include "Transport/Actor.h"
@@ -51,8 +52,8 @@ namespace Transport
         bool IsReply() const;
 
         // Size limit for all serialized message headers combined
-        static constexpr Common::Win32ULong SizeLimitStatic();
-        Common::Win32ULong SizeLimit() const;
+        static constexpr std::uint32_t SizeLimitStatic();
+        std::uint32_t SizeLimit() const;
 
         static void Test_SetOutgoingChunkSize(size_t value);
         static void Test_SetOutgoingChunkSizeToDefault();
@@ -63,7 +64,7 @@ namespace Transport
         __declspec(property(get=get_Actor)) Actor::Enum Actor;
         __declspec(property(get=get_MessageId)) Transport::MessageId const & MessageId;
         __declspec(property(get=get_RelatesTo)) Transport::MessageId const & RelatesTo;
-        __declspec(property(get=get_RetryCount)) Common::Win32Long const & RetryCount;
+        __declspec(property(get=get_RetryCount)) std::int32_t const & RetryCount;
         __declspec(property(get=get_ExpectsReply)) bool ExpectsReply;
         __declspec(property(get=get_Idempotent, put=set_Idempotent)) bool Idempotent;
         __declspec(property(get=get_HighPriority)) bool HighPriority;
@@ -76,7 +77,7 @@ namespace Transport
         Actor::Enum get_Actor() const;
         Transport::MessageId const & get_MessageId() const;
         Transport::MessageId const & get_RelatesTo() const;
-        Common::Win32Long const & get_RetryCount() const;
+        std::int32_t const & get_RetryCount() const;
         bool get_ExpectsReply() const;
         bool get_Idempotent() const;
         void set_Idempotent(bool value);
@@ -99,7 +100,7 @@ namespace Transport
         BiqueChunkIterator BeginChunks();
         BiqueChunkIterator EndChunks();
 
-        uint SerializedSize(); // The total size of serialized headers, incoming plus locally added
+        unsigned int SerializedSize(); // The total size of serialized headers, incoming plus locally added
 
         // Serializes and adds the header to the collection. Allows multiple instances of the same type.
         // A message header object is serialized into byte stream in the following way: MessageHeaderId
@@ -340,8 +341,8 @@ namespace Transport
         Common::ErrorCodeValue::Enum faultErrorCodeValue_ = Common::ErrorCodeValue::Success;
         size_t deletedHeaderByteCount_ = 0;
 
-        Common::Win32ULong sizeLimit_ = SizeLimitStatic();
-        Common::Win32Long retryCount_ = 0;
+        std::uint32_t sizeLimit_ = SizeLimitStatic();
+        std::int32_t retryCount_ = 0;
 
         ByteBiqueRange sharedHeaders_;
         ByteBique nonSharedHeaders_;
@@ -352,19 +353,19 @@ namespace Transport
         friend class Message;
     };
 
-    inline constexpr Common::Win32ULong MessageHeaders::SizeLimitStatic()
+    inline constexpr std::uint32_t MessageHeaders::SizeLimitStatic()
     {
         return std::numeric_limits<MessageHeaderSize>::max();
     }
 
-    inline Common::Win32ULong MessageHeaders::SizeLimit() const
+    inline std::uint32_t MessageHeaders::SizeLimit() const
     {
         return sizeLimit_;
     }
 
     inline void MessageHeaders::RaiseSizeLimitForTracingUnsafe()
     {
-        sizeLimit_ = std::numeric_limits<Common::Win32ULong>::max();
+        sizeLimit_ = std::numeric_limits<std::uint32_t>::max();
     }
 
     inline void MessageHeaders::UpdateTraceId()
@@ -647,7 +648,7 @@ namespace Transport
         return relatesTo_;
     }
 
-    inline Common::Win32Long const & MessageHeaders::get_RetryCount() const
+    inline std::int32_t const & MessageHeaders::get_RetryCount() const
     {
         return retryCount_;
     }

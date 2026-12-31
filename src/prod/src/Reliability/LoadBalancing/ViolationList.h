@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "IConstraint.h"
 #include "IViolation.h"
 
@@ -29,7 +30,7 @@ namespace Reliability
 
             void WriteTo(Common::TextWriter& writer, Common::FormatOptions const&) const;
 
-            void WriteToEtw(uint16 contextSequenceId) const;
+            void WriteToEtw(std::uint16_t contextSequenceId) const;
 
         private:
             std::map<int, std::vector<IConstraint::Enum>> violationPriorityList_;

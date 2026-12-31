@@ -4,6 +4,8 @@
 // ------------------------------------------------------------
 
 #pragma once
+
+#include <cstdint>
 #include "IConstraint.h"
 
 namespace Reliability
@@ -56,7 +58,7 @@ namespace Reliability
                 NodeEntry const *node,
                 TempSolution const& tempSolution,
                 std::vector<PlacementReplica const*> const& replicas,
-                int64 replicaLoadValue,
+                std::int64_t replicaLoadValue,
                 bool useNodeBufferCapacity,
                 size_t capacityIndex,
                 size_t globalMetricIndex,
@@ -78,7 +80,7 @@ namespace Reliability
         {
             DENY_COPY(ApplicationCapacityConstraint);
 
-            int64 ApplicationCapacityConstraint::CalculateNodeLoadDiff(
+            std::int64_t ApplicationCapacityConstraint::CalculateNodeLoadDiff(
                 TempSolution const& tempSolution,
                 ApplicationEntry const* application,
                 NodeEntry const* node,

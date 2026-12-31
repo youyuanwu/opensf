@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.tracing;
@@ -32,7 +31,7 @@ ApplicationUpgradeSpecification::ApplicationUpgradeSpecification(
     ApplicationIdentifier const & applicationId, 
     ApplicationVersion const & applicationVersion, 
     wstring const & applicationName,
-    uint64 instanceId, 
+    std::uint64_t instanceId,
     UpgradeType::Enum upgradeType,
     bool isMonitored,
     bool isManual,
@@ -306,7 +305,7 @@ void ApplicationUpgradeSpecification::FillEventData(Common::TraceEventContext & 
     context.Write<ServiceModel::ApplicationIdentifier>(applicationId_);
     context.Write<ServiceModel::ApplicationVersion>(applicationVersion_);
     context.Write<wstring>(applicationName_);
-    context.Write<uint64>(instanceId_);
+    context.Write<std::uint64_t>(instanceId_);
     context.WriteCopy<std::wstring>(Common::wformatString(upgradeType_));
     context.Write<bool>(isMonitored_);
     context.Write<bool>(isManual_);

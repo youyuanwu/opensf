@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Management
 {
     namespace FileStoreService
@@ -18,7 +20,7 @@ namespace Management
             UploadSessionMetadata(
                 std::wstring const & storeRelativePath,
                 Common::Guid const & sessionId, 
-                uint64 fileSize);
+                std::uint64_t fileSize);
 
             virtual ~UploadSessionMetadata();
 
@@ -28,8 +30,8 @@ namespace Management
             __declspec(property(get=get_SessionId)) Common::Guid const & SessionId;
             Common::Guid const & get_SessionId() const { return sessionId_; }
 
-            __declspec(property(get=get_FileSize)) uint64 FileSize;
-            uint64 get_FileSize() const { return fileSize_; }
+            __declspec(property(get=get_FileSize)) std::uint64_t FileSize;
+            std::uint64_t get_FileSize() const { return fileSize_; }
     
             __declspec(property(get = get_LastModifiedTime)) Common::DateTime const & LastModifiedTime;
             Common::DateTime const & get_LastModifiedTime() const { return lastModifiedTime_; }
@@ -37,8 +39,8 @@ namespace Management
             void GetNextExpectedRanges(/* [out] */ std::vector<UploadSessionInfo::ChunkRangePair> & nextExpectedRanges);
             Common::ErrorCode GetSortedStagingLocation(/* [out] */ std::vector<std::wstring> & sortedStagingLocation);
             void GetStagingLocation(/* [out] */ std::vector<std::wstring> & stagingLocation);
-            Common::ErrorCode AddRange(uint64 startPosition, uint64 endPosition, std::wstring const & stagingLocation);
-            Common::ErrorCode CheckRange(uint64 startPosition, uint64 endPosition);
+            Common::ErrorCode AddRange(std::uint64_t startPosition, std::uint64_t endPosition, std::wstring const & stagingLocation);
+            Common::ErrorCode CheckRange(std::uint64_t startPosition, std::uint64_t endPosition);
 
             void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
@@ -56,13 +58,13 @@ namespace Management
 
             struct UploadChunk
             {
-                uint64 StartPosition;
-                uint64 EndPosition;
+                std::uint64_t StartPosition;
+                std::uint64_t EndPosition;
                 std::wstring StagingLocation;
 
                 UploadChunk(
-                    uint64 startPosition,
-                    uint64 endPosition,
+                    std::uint64_t startPosition,
+                    std::uint64_t endPosition,
                     std::wstring const & stagingLocation)
                     : StartPosition(startPosition)
                     , EndPosition(endPosition)
@@ -77,14 +79,14 @@ namespace Management
             };
 
             RangeRelativePosition GetRangeRelativePosition(
-                std::pair<uint64, uint64> const & existingRange, 
-                std::pair<uint64, uint64> const & newRange);
+                std::pair<std::uint64_t, std::uint64_t> const & existingRange,
+                std::pair<std::uint64_t, std::uint64_t> const & newRange);
 
             Common::Guid sessionId_;
             std::wstring storeRelativePath_;
-            uint64 fileSize_;
+            std::uint64_t fileSize_;
             std::vector<UploadChunk> receivedChunks_;
-            std::list<std::pair<uint64, uint64>> edges_;
+            std::list<std::pair<std::uint64_t, std::uint64_t>> edges_;
             Common::DateTime lastModifiedTime_;
         };
     }

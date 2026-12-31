@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     class ReplicaUpMessageBody : public Serialization::FabricSerializable
@@ -51,7 +53,7 @@ namespace Reliability
                 replicaList_, droppedReplicas_, isLastReplicaUpMessage_, isFromFMM_);
         }
 
-        void WriteToEtw(uint16 contextSequenceId) const;
+        void WriteToEtw(std::uint16_t contextSequenceId) const;
 
         FABRIC_FIELDS_04(replicaList_, droppedReplicas_, isLastReplicaUpMessage_, isFromFMM_);
 

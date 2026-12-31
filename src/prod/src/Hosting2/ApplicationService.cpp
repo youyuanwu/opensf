@@ -169,8 +169,8 @@ protected:
             return;
         }
 
-        uint64 memoryUsage;
-        uint64 totalCpuTime;
+        std::uint64_t memoryUsage;
+        std::uint64_t totalCpuTime;
         Common::DateTime timeRead;
         auto error = owner_.ActivationManager.containerActivator_->EndGetStats(operation, memoryUsage, totalCpuTime, timeRead);
 
@@ -215,7 +215,7 @@ public:
     {
     }
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, uint32 & processId)
+    static ErrorCode End(AsyncOperationSPtr const & operation, std::uint32_t & processId)
     {
         auto thisPtr = AsyncOperation::End<ActivateAsyncOperation>(operation);
         if (thisPtr->Error.IsSuccess())
@@ -754,7 +754,7 @@ protected:
         auto root = owner_.ActivationManager.Root.CreateComponentRoot();
 
         return ProcessWait::WaitCallback(
-            [root, &controller, serviceId, parentId, exePath, exeStartTime](pid_t processId, ErrorCode const & waitResult, uint32 processExitCode)
+            [root, &controller, serviceId, parentId, exePath, exeStartTime](pid_t processId, ErrorCode const & waitResult, std::uint32_t processExitCode)
         {
             controller.OnApplicationServiceTerminated(processId, exeStartTime, waitResult, processExitCode, parentId, serviceId, exePath);
         });
@@ -763,7 +763,7 @@ protected:
 private:
     ApplicationService & owner_;
     TimeoutHelper timeoutHelper_;
-    uint32 processId_;
+    std::uint32_t processId_;
     ErrorCode lastError_;
 };
 
@@ -1165,7 +1165,7 @@ ApplicationService::ApplicationService(
     ProcessDescription const & processDescription,
     wstring const & fabricBinFolder,
     SecurityUserSPtr const & runAs,
-    int32 isContainerHost,
+    std::int32_t isContainerHost,
     ContainerDescription const & containerDescription)
     : ComponentRoot(),
     StateMachine(Inactive),
@@ -1213,7 +1213,7 @@ AsyncOperationSPtr ApplicationService::BeginActivate(
 
 ErrorCode ApplicationService::EndActivate(
     AsyncOperationSPtr const & operation,
-    uint32 & processId)
+    std::uint32_t & processId)
 {
     return ActivateAsyncOperation::End(operation, processId);
 }
@@ -1433,7 +1433,7 @@ ProcessActivatorUPtr const & ApplicationService::GetProcessActivator() const
     return this->activatorHolder_.RootedObject.ProcessActivatorObj; 
 }
 
-Common::ErrorCode ApplicationService::GetProcessId(/* [out] */ uint32 & processId)
+Common::ErrorCode ApplicationService::GetProcessId(/* [out] */ std::uint32_t & processId)
 {
     ErrorCode error(ErrorCodeValue::InvalidArgument);
     {
@@ -1447,9 +1447,9 @@ Common::ErrorCode ApplicationService::GetProcessId(/* [out] */ uint32 & processI
     return error;
 }
 
-bool ApplicationService::IsApplicationHostProcess(uint32 processId)
+bool ApplicationService::IsApplicationHostProcess(std::uint32_t processId)
 {
-    uint32 procId;
+    std::uint32_t procId;
     auto error = GetProcessId(procId);
     if (!error.IsSuccess())
     {
@@ -1480,11 +1480,11 @@ bool ApplicationService::IsSecurityUserLocalSystem()
 }
 
 #ifndef SF_PROCESS_ONLY_HOSTING
-bool ApplicationService::Test_VerifyLimitsEnforced(std::vector<double> & cpuLimitCP, std::vector<uint64> & memoryLimitCP)
+bool ApplicationService::Test_VerifyLimitsEnforced(std::vector<double> & cpuLimitCP, std::vector<std::uint64_t> & memoryLimitCP)
 {
     AcquireWriteLock lock(rwlock_);
-    uint64 cpuLimit = 0;
-    uint64 memoryLimit = 0;
+    std::uint64_t cpuLimit = 0;
+    std::uint64_t memoryLimit = 0;
 
     if (isContainerHost_)
     {
@@ -1544,7 +1544,7 @@ bool ApplicationService::Test_VerifyLimitsEnforced(std::vector<double> & cpuLimi
                 return false;
             }
 
-            if (static_cast<uint64>(this->processDescription_.ResourceGovernancePolicy.MemoryInMB) * 1024 * 1024 != memoryLimit)
+            if (static_cast<std::uint64_t>(this->processDescription_.ResourceGovernancePolicy.MemoryInMB) * 1024 * 1024 != memoryLimit)
             {
                 WriteError(
                     TraceType_ActivationManager,
@@ -1552,7 +1552,7 @@ bool ApplicationService::Test_VerifyLimitsEnforced(std::vector<double> & cpuLimi
                     "Mismatch of memory limit for {0}, found {1}, expected {2}",
                     appServiceId_,
                     memoryLimit,
-                    static_cast<uint64>(this->processDescription_.ResourceGovernancePolicy.MemoryInMB) * 1024 * 1024);
+                    static_cast<std::uint64_t>(this->processDescription_.ResourceGovernancePolicy.MemoryInMB) * 1024 * 1024);
                 return false;
             }
 
@@ -1625,7 +1625,7 @@ bool ApplicationService::Test_VerifyLimitsEnforced(std::vector<double> & cpuLimi
             }
 #endif
 
-            if (static_cast<uint64>(this->processDescription_.ResourceGovernancePolicy.MemoryInMB) * 1024 * 1024 != memoryLimit)
+            if (static_cast<std::uint64_t>(this->processDescription_.ResourceGovernancePolicy.MemoryInMB) * 1024 * 1024 != memoryLimit)
             {
                 WriteError(
                     TraceType_ActivationManager,
@@ -1633,7 +1633,7 @@ bool ApplicationService::Test_VerifyLimitsEnforced(std::vector<double> & cpuLimi
                     "Mismatch of memory limit for {0}, found {1}, expected {2}",
                     appServiceId_,
                     memoryLimit,
-                    static_cast<uint64>(this->processDescription_.ResourceGovernancePolicy.MemoryInMB) * 1024 * 1024);
+                    static_cast<std::uint64_t>(this->processDescription_.ResourceGovernancePolicy.MemoryInMB) * 1024 * 1024);
                 return false;
             }
         }
@@ -1741,8 +1741,8 @@ bool ApplicationService::Test_VerifyContainerGroupSettings()
         {
             std::string cgroupNameUtf8;
             StringUtility::Utf16ToUtf8(containerInspect.HostConfig.CgroupName, cgroupNameUtf8);
-            uint64 cpuLimit = 0;
-            uint64 memoryLimit = 0;
+            std::uint64_t cpuLimit = 0;
+            std::uint64_t memoryLimit = 0;
 
             auto error = GetProcessActivator()->Test_QueryCgroupInfo(cgroupNameUtf8, cpuLimit, memoryLimit);
             if (error != 0)
@@ -1767,8 +1767,8 @@ bool ApplicationService::Test_VerifyContainerGroupSettings()
                     processDescription_.ServicePackageResourceGovernance.CpuCores * Constants::CgroupsCpuPeriod,
                     processDescription_.ServicePackageResourceGovernance.MemoryInMB * 1024 * 1024);
 
-                success = success && (cpuLimit == (uint64)(processDescription_.ServicePackageResourceGovernance.CpuCores * Constants::CgroupsCpuPeriod));
-                success = success && (memoryLimit == (uint64)(processDescription_.ServicePackageResourceGovernance.MemoryInMB) * 1024 * 1024);
+                success = success && (cpuLimit == (std::uint64_t)(processDescription_.ServicePackageResourceGovernance.CpuCores * Constants::CgroupsCpuPeriod));
+                success = success && (memoryLimit == (std::uint64_t)(processDescription_.ServicePackageResourceGovernance.MemoryInMB) * 1024 * 1024);
             }
         }
 #endif
@@ -1781,7 +1781,7 @@ bool ApplicationService::Test_VerifyContainerGroupSettings()
 }
 
 #endif
-void ApplicationService::SetTerminatedExternally(int32 terminatedExternally)
+void ApplicationService::SetTerminatedExternally(std::int32_t terminatedExternally)
 {
     terminatedExternally_.store(terminatedExternally);
     WriteInfo(

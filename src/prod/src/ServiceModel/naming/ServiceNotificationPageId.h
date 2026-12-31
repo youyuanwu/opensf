@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Naming
 {
     class ServiceNotificationPageId : public Serialization::FabricSerializable
@@ -27,13 +29,13 @@ namespace Naming
 
         ServiceNotificationPageId(
             Common::ActivityId const & notificationId,
-            uint64 pageIndex);
+            std::uint64_t pageIndex);
 
          __declspec (property(get=get_NotificationId)) Common::ActivityId const & NotificationId;
          Common::ActivityId const & get_NotificationId() const { return notificationId_; }
 
-         __declspec (property(get=get_PageIndex)) uint64 PageIndex;
-         uint64 get_PageIndex() const { return pageIndex_; }
+         __declspec (property(get=get_PageIndex)) std::uint64_t PageIndex;
+         std::uint64_t get_PageIndex() const { return pageIndex_; }
 
         bool operator < (ServiceNotificationPageId const & other) const;
         bool operator == (ServiceNotificationPageId const & other) const;
@@ -47,6 +49,6 @@ namespace Naming
 
     private:
         Common::ActivityId notificationId_;
-        uint64 pageIndex_;
+        std::uint64_t pageIndex_;
     };
 }

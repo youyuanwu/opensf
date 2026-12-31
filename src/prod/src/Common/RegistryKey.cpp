@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "stdafx.h"
+#include <cstdint>
 #include "windows.h"
 
 #define MAX_VALUE_NAME 16383
@@ -47,7 +48,7 @@ RegistryKey::RegistryKey(wstring const & name, LPCWSTR machineName, bool const r
     keyName_ = name;
 }
 
-bool RegistryKey::SetValue(wstring const & name, DWORD value)
+bool RegistryKey::SetValue(wstring const & name, std::uint32_t value)
 {
     error_ = RegSetValueEx(key_, name.c_str(), 0, REG_DWORD_LITTLE_ENDIAN, (const BYTE *) &value, sizeof(DWORD));
     return  IsValid;
@@ -59,7 +60,7 @@ bool RegistryKey::SetValue(wstring const & name, wstring const & value, bool typ
     return  IsValid;
 }
 
-bool RegistryKey::SetValue(wstring const & name, const BYTE * value, ULONG valueLen)
+bool RegistryKey::SetValue(wstring const & name, const BYTE * value, std::uint32_t valueLen)
 {
     error_ = RegSetValueEx(key_, name.c_str(), 0, REG_BINARY, value, valueLen);
     return  IsValid;
@@ -89,7 +90,7 @@ bool RegistryKey::SetValue(wstring const & name, vector<wstring> const & value)
     return IsValid;
 }
 
-bool RegistryKey::GetValue(wstring const & name, DWORD & value)
+bool RegistryKey::GetValue(wstring const & name, std::uint32_t & value)
 {
     DWORD size = sizeof(DWORD);
     error_ = RegGetValue(key_, NULL, name.c_str(), RRF_RT_REG_DWORD, NULL, &value, &size);

@@ -5,6 +5,7 @@
 
 module;
 
+#include <cstdint>
 #include "Common/ComponentImports.h"
 #include "Common/TraceEventMacros.h"
 
@@ -24,12 +25,12 @@ export namespace Federation
     class SiteNodeEventSource
     {
     public:
-        Common::TraceEventWriter<std::wstring, uint64> LeaseFailed;
-        Common::TraceEventWriter<std::wstring, uint64> NeighborhoodLost;
+        Common::TraceEventWriter<std::wstring, std::uint64_t> LeaseFailed;
+        Common::TraceEventWriter<std::wstring, std::uint64_t> NeighborhoodLost;
         Common::TraceEventWriter<std::wstring> NeighborhoodChanged;
         Common::TraceEventWriter<std::wstring> RoutingTokenChanged;
-        Common::TraceEventWriter<std::wstring, uint64> GlobalLeaseQuorumLost;
-        Common::TraceEventWriter<std::wstring, uint64> RestartInstance;
+        Common::TraceEventWriter<std::wstring, std::uint64_t> GlobalLeaseQuorumLost;
+        Common::TraceEventWriter<std::wstring, std::uint64_t> RestartInstance;
 
         SiteNodeEventSource();
 
@@ -39,7 +40,7 @@ export namespace Federation
     class ArbitrationEventSource
     {
     public:
-        Common::TraceEventWriter<std::wstring, uint64, std::wstring, uint64, std::wstring, int64, int64, std::string> Failure;
+        Common::TraceEventWriter<std::wstring, std::uint64_t, std::wstring, std::uint64_t, std::wstring, std::int64_t, std::int64_t, std::string> Failure;
 
         ArbitrationEventSource();
 
@@ -49,12 +50,12 @@ export namespace Federation
     class VoteManagerEventSource
     {
     public:
-        Common::TraceEventWriter<Federation::NodeId, Federation::VoteManager, int64> UpdateGlobalTickets;
-        Common::TraceEventWriter<Federation::NodeId, std::wstring, int, int64> TTL;
-        Common::TraceEventWriter<std::wstring, Common::TimeSpan, int64, Common::TimeSpan, Common::TimeSpan> InvalidLowerTimeRange;
-        Common::TraceEventWriter<std::wstring, Common::TimeSpan, int64, Common::TimeSpan, Common::TimeSpan> InvalidUpperTimeRange;
-        Common::TraceEventWriter<uint16, Common::StringLiteral, std::vector<std::unique_ptr<Federation::VoteEntry>>> VoteManager;
-        Common::TraceEventWriter<uint16, Federation::NodeId, Federation::NodeId, bool, std::wstring, int64> VoteEntry;
+        Common::TraceEventWriter<Federation::NodeId, Federation::VoteManager, std::int64_t> UpdateGlobalTickets;
+        Common::TraceEventWriter<Federation::NodeId, std::wstring, int, std::int64_t> TTL;
+        Common::TraceEventWriter<std::wstring, Common::TimeSpan, std::int64_t, Common::TimeSpan, Common::TimeSpan> InvalidLowerTimeRange;
+        Common::TraceEventWriter<std::wstring, Common::TimeSpan, std::int64_t, Common::TimeSpan, Common::TimeSpan> InvalidUpperTimeRange;
+        Common::TraceEventWriter<std::uint16_t, Common::StringLiteral, std::vector<std::unique_ptr<Federation::VoteEntry>>> VoteManager;
+        Common::TraceEventWriter<std::uint16_t, Federation::NodeId, Federation::NodeId, bool, std::wstring, std::int64_t> VoteEntry;
 
         VoteManagerEventSource();
 
@@ -65,7 +66,7 @@ export namespace Federation
     {
     public:
         Common::TraceEventWriter<Federation::NodeId, Common::DateTime, Common::DateTime, Common::DateTime> VoteOwnerDataRead;
-        Common::TraceEventWriter<Federation::NodeId, Common::DateTime, Common::DateTime, Common::DateTime, int64> VoteOwnerDataWrite;
+        Common::TraceEventWriter<Federation::NodeId, Common::DateTime, Common::DateTime, Common::DateTime, std::int64_t> VoteOwnerDataWrite;
 
     public:
         VoteProxyEventSource();
@@ -89,8 +90,8 @@ export namespace Federation
     class PointToPointEventSource
     {
     public:
-        Common::TraceEventWriter<std::wstring, std::wstring, NodeInstance, Transport::MessageId, bool, uint32> Send;
-        Common::TraceEventWriter<std::wstring, std::wstring, NodeInstance, Transport::MessageId, bool, uint32> Receive;
+        Common::TraceEventWriter<std::wstring, std::wstring, NodeInstance, Transport::MessageId, bool, std::uint32_t> Send;
+        Common::TraceEventWriter<std::wstring, std::wstring, NodeInstance, Transport::MessageId, bool, std::uint32_t> Receive;
 
         PointToPointEventSource();
     };

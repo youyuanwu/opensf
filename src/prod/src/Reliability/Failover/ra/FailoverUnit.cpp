@@ -2034,7 +2034,7 @@ void FailoverUnit::RemoveReplicasWithOldDeactivationEpoch(ReplicaPointerList & r
     replicas.erase(start, replicas.end());
 }
 
-int64 FailoverUnit::FindReplicaWithHighestLastLSN(
+std::int64_t FailoverUnit::FindReplicaWithHighestLastLSN(
     ReplicaPointerList const & replicas) const
 {
     return (*FindReplicaIteratorWithHighestLastLSN(replicas))->ReplicaId;
@@ -2051,7 +2051,7 @@ FailoverUnit::ReplicaPointerList::const_iterator FailoverUnit::FindReplicaIterat
     });
 }
 
-int64 FailoverUnit::FindPrimaryWithBestCatchupCapability(ReplicaPointerList const & replicas) const
+std::int64_t FailoverUnit::FindPrimaryWithBestCatchupCapability(ReplicaPointerList const & replicas) const
 {
     // If the local replica is not present then it must have been filtered out because it had false progress
     // If it had false progress RA should be performing change configuration and not continuing with primary election
@@ -2059,7 +2059,7 @@ int64 FailoverUnit::FindPrimaryWithBestCatchupCapability(ReplicaPointerList cons
     ASSERT_IF(LocalReplica.ReplicaId != (*replicas.cbegin())->ReplicaId, "Local Replica is not present in the list of replicas to find best based on catchup capability {0}", *this);
 
     auto candidate = replicas.cbegin();
-    int64 lowestLastLSN = (*candidate)->GetLastAcknowledgedLSN();
+    std::int64_t lowestLastLSN = (*candidate)->GetLastAcknowledgedLSN();
 
     auto localReplicaFirstAcknowledegedLSN = LocalReplica.GetFirstAcknowledgedLSN();
     auto localReplicaLastAcknowledegedLSN = LocalReplica.GetLastAcknowledgedLSN();
@@ -2100,7 +2100,7 @@ int64 FailoverUnit::FindPrimaryWithBestCatchupCapability(ReplicaPointerList cons
     return isFound ? (*candidate)->ReplicaId : LocalReplicaId;
  }
 
-bool FailoverUnit::TryFindPrimary(int64 & replicaId) const
+bool FailoverUnit::TryFindPrimary(std::int64_t & replicaId) const
 {
     auto eligibleReplicas = GetReplicasToBeConsideredForGetLSN();
     if (eligibleReplicas.empty())
@@ -2166,7 +2166,7 @@ bool FailoverUnit::TryFindPrimary(int64 & replicaId) const
     return true;
 }
 
-bool FailoverUnit::TryFindPrimaryDuringDataLoss(int64 & primary) const
+bool FailoverUnit::TryFindPrimaryDuringDataLoss(std::int64_t & primary) const
 {
     TESTASSERT_IF(!failoverUnitDesc_.IsDataLossBetweenPCAndCC, "There must be data loss {0}", *this);
 
@@ -2184,7 +2184,7 @@ bool FailoverUnit::TryFindPrimaryDuringDataLoss(int64 & primary) const
     return true;
 }
 
-bool FailoverUnit::TryFindPrimary(ReplicaPointerList const & eligibleReplicas, int64 & primary) const
+bool FailoverUnit::TryFindPrimary(ReplicaPointerList const & eligibleReplicas, std::int64_t & primary) const
 {
     /*
         Return the first up replica with the highest LSN
@@ -2885,7 +2885,7 @@ bool FailoverUnit::SendActivateMessage(Replica const & replica, StateMachineActi
 }
 
 void FailoverUnit::FinishPhase1GetLSN(
-    int64 primaryReplicaId,
+    std::int64_t primaryReplicaId,
     FailoverUnitEntityExecutionContext & executionContext)
 {
     ASSERT_IF(primaryReplicaId == -1, "Phase1 completed and did not find a primary {0}", *this);
@@ -3019,7 +3019,7 @@ void FailoverUnit::UpdateReplicaSetCountsAtPhase1GetLSN(
     }
 }
 
-ReconfigurationProgressStages::Enum FailoverUnit::CheckPhase1GetLSNProgress(int64 & primaryReplicaId, FailoverUnitEntityExecutionContext & executionContext)
+ReconfigurationProgressStages::Enum FailoverUnit::CheckPhase1GetLSNProgress(std::int64_t & primaryReplicaId, FailoverUnitEntityExecutionContext & executionContext)
 {
     primaryReplicaId = -1;
 
@@ -3082,8 +3082,8 @@ bool FailoverUnit::CheckDataLossAtPhase1GetLSN(
         return false;
     }
 
-    int64 ccDataLossVersion = CurrentConfigurationEpoch.DataLossVersion;
-    int64 pcDataLossVersion = PreviousConfigurationEpoch.DataLossVersion;
+    std::int64_t ccDataLossVersion = CurrentConfigurationEpoch.DataLossVersion;
+    std::int64_t pcDataLossVersion = PreviousConfigurationEpoch.DataLossVersion;
 
     if ((pcCounter.IsBelowReadQuorum && (ccDataLossVersion == pcDataLossVersion)) ||
         (ccCounter.IsBelowReadQuorum && (dataLossVersionToReport_ == 0 || ccDataLossVersion <= dataLossVersionToReport_)))
@@ -3326,7 +3326,7 @@ ReconfigurationProgressStages::Enum FailoverUnit::CheckReconfigurationProgress(
     {
     case FailoverUnitReconfigurationStage::Phase1_GetLSN:
         {
-            int64 primaryReplicaId = -1;
+            std::int64_t primaryReplicaId = -1;
             phaseProgressStatus = CheckPhase1GetLSNProgress(primaryReplicaId, executionContext);
             if (phaseProgressStatus == ReconfigurationProgressStages::CurrentPhaseFinished)
             {
@@ -3389,7 +3389,7 @@ void FailoverUnit::ResetReconfigurationStates()
     IntermediateConfigurationEpoch = Epoch::InvalidEpoch();
 
     // Reset state of replicas.
-    vector<int64> replicasToRemove;
+    vector<std::int64_t> replicasToRemove;
     for (auto & replica : replicaStore_)
     {
         if (!replica.IsInConfiguration) continue;
@@ -3570,7 +3570,7 @@ void FailoverUnit::RevertConfiguration()
         IN addition, there could be replicas with PC role as I (I/S)
         Marking the CC Role as I would make these I/N/I which makes no sense so remove these replicas
      */
-    vector<int64> replicasToRemove;
+    vector<std::int64_t> replicasToRemove;
     for (auto & replica : replicaStore_)
     {
         if (!replica.IsInConfiguration) continue;
@@ -4162,7 +4162,7 @@ vector<Reliability::ReplicaDescription> FailoverUnit::CreateCurrentConfiguration
     return replicaDescriptionList;
 }
 
-vector<Reliability::ReplicaDescription> FailoverUnit::CreateChangeConfigurationReplicaDescriptionList(int64 replicaIdOfBestPrimary) const
+vector<Reliability::ReplicaDescription> FailoverUnit::CreateChangeConfigurationReplicaDescriptionList(std::int64_t replicaIdOfBestPrimary) const
 {
     vector<Reliability::ReplicaDescription> replicaDescriptionList;
 
@@ -4201,7 +4201,7 @@ vector<Reliability::ReplicaDescription> FailoverUnit::CreateChangeConfigurationR
 }
 
 vector<ReplicaDescription> FailoverUnit::CreateConfigurationDescriptionListForDeactivateOrActivate(
-    int64 replicaIdToWhichMessageIsBeingSent) const
+    std::int64_t replicaIdToWhichMessageIsBeingSent) const
 {
     vector<Reliability::ReplicaDescription> replicaDescriptionList;
 
@@ -4558,7 +4558,7 @@ void FailoverUnit::AssertInvariants() const
     TESTASSERT_IF(!nonLifecycleMessageFlagCanBeSet && messageRetryActiveFlag_.IsSet, "Message retry flag {0}", *this);
     TESTASSERT_IF(!nonLifecycleMessageFlagCanBeSet && LocalReplicaServiceDescriptionUpdatePending.IsSet, "SD Update flag {0}", *this);
 
-    vector<int64> logicalStoreList;
+    vector<std::int64_t> logicalStoreList;
 
     for (auto const & it : replicaStore_.ConfigurationRemoteReplicas())
     {
@@ -4584,7 +4584,7 @@ void FailoverUnit::AssertInvariants() const
         the set of all the replicas in the replicas_ vector and ensure that
         the replica store is consistent
     */
-    vector<int64> physicalStoreList;
+    vector<std::int64_t> physicalStoreList;
     for (auto const & it : replicaStore_)
     {
         physicalStoreList.push_back(it.ReplicaId);
@@ -5348,7 +5348,7 @@ void FailoverUnit::ProcessReplicaOpenReply(
 
         if (updateDeactivationInfo)
         {
-            int64 catchupLSN = 0; // New primary so 0 is fine
+            std::int64_t catchupLSN = 0; // New primary so 0 is fine
             if (failoverUnitDesc_.IsDataLossBetweenPCAndCC && transitionErrorCode.IsError(ErrorCodeValue::RAProxyStateChangedOnDataLoss))
             {
                 TESTASSERT_IF(replicaDescription.LastAcknowledgedLSN == FABRIC_INVALID_SEQUENCE_NUMBER, "Sequence number must be valid in reply for primary on data loss {0} {1}", replicaDescription, *this);
@@ -5809,7 +5809,7 @@ void FailoverUnit::OnReplicaUploaded(
 
 void FailoverUnit::OnFMMessageSent(
     Common::StopwatchTime now,
-    int64 sequenceNumber,
+    std::int64_t sequenceNumber,
     FailoverUnitEntityExecutionContext & context) 
 {
     fmMessageState_.OnRetry(now, sequenceNumber, context.StateUpdateContextObj);
@@ -5822,7 +5822,7 @@ bool FailoverUnit::TryComposeFMMessage(
 {
     message = FMMessageData();
 
-    int64 sequenceNumber = 0;
+    std::int64_t sequenceNumber = 0;
     if (FMMessageStage == FMMessageStage::None || !fmMessageState_.ShouldRetry(now, sequenceNumber))
     {
         return false;
@@ -5852,7 +5852,7 @@ bool FailoverUnit::TryComposeFMMessage(
 
 FMMessageData FailoverUnit::ComposeReplicaUpMessageBody(
     NodeInstance const & nodeInstance,
-    int64 msgSequenceNumber) const
+    std::int64_t msgSequenceNumber) const
 {
     FailoverUnitInfo ftInfo;
     
@@ -6055,7 +6055,7 @@ wstring FailoverUnit::ToString() const
     return result;
 }
 
-void FailoverUnit::WriteToEtw(uint16 contextSequenceId) const
+void FailoverUnit::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     TraceWriter writer(*this);
 
@@ -6091,11 +6091,11 @@ string FailoverUnitTraceWriter::AddField(Common::TraceEvent & traceEvent, string
     traceEvent.AddEventField<Epoch>(format, name + ".icEpoch", index);
     traceEvent.AddEventField<Epoch>(format, name + ".ccEpoch", index);
     traceEvent.AddEventField<Reliability::ReplicaDeactivationInfo>(format, name + ".deactivationInfo", index);
-    traceEvent.AddEventField<int64>(format, name + ".localReplicaId", index);
-    traceEvent.AddEventField<int64>(format, name + ".localReplicaInstanceId", index);
+    traceEvent.AddEventField<std::int64_t>(format, name + ".localReplicaId", index);
+    traceEvent.AddEventField<std::int64_t>(format, name + ".localReplicaInstanceId", index);
     traceEvent.AddEventField<int>(format, name + ".targetReplicaSetSize", index);
     traceEvent.AddEventField<int>(format, name + ".minReplicaSetSize", index);
-    traceEvent.AddEventField<uint64>(format, name + ".updateVersion", index);
+    traceEvent.AddEventField<std::uint64_t>(format, name + ".updateVersion", index);
 
     traceEvent.AddEventField<RAReplicaOpenMode::Trace>(format, name + ".rom", index);
     traceEvent.AddEventField<ReplicaCloseMode>(format, name + ".rcm", index);
@@ -6122,7 +6122,7 @@ void FailoverUnitTraceWriter::FillEventData(Common::TraceEventContext & context)
     // If a property accessor is used it may actually create a copy of the object (int64's bools etc)
     // and this will lead to garbage being traced out
     context.Write(ft_.failoverUnitDesc_.FailoverUnitId.Guid);
-    context.WriteCopy<uint>(static_cast<uint>(lifeCycleState));
+    context.WriteCopy<unsigned int>(static_cast<unsigned int>(lifeCycleState));
     context.Write(ft_.reconfigState_);
     context.Write(ft_.PreviousConfigurationEpoch);
     context.Write(ft_.IntermediateConfigurationEpoch);
@@ -6134,7 +6134,7 @@ void FailoverUnitTraceWriter::FillEventData(Common::TraceEventContext & context)
     context.WriteCopy(ft_.MinReplicaSetSize);
     context.WriteCopy(ft_.ServiceDescription.UpdateVersion);
 
-    context.WriteCopy<uint>(static_cast<uint>(ft_.OpenMode));
+    context.WriteCopy<unsigned int>(static_cast<unsigned int>(ft_.OpenMode));
     context.Write<ReplicaCloseMode>(ft_.replicaCloseMode_);
     context.Write<FMMessageState>(ft_.fmMessageState_);
     context.WriteCopy(static_cast<char>(ft_.LocalReplicaDeleted));

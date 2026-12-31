@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include <memory>
 #include <stddef.h>
 #include <string>
@@ -15,7 +16,6 @@
 #include "Common/ExtendedEventMetadata.h"
 #include "Common/Global.h"
 #include "Common/Guid.h"
-#include "Common/IntegerTypes.h"
 #include "Common/LogLevel.h"
 #include "Common/macro.h"
 #include "Common/StringLiteral.h"
@@ -38,7 +38,7 @@ namespace Common
     public:
         TraceEventWriter(
             TraceTaskCodes::Enum taskId,
-            uint16 eventId,
+            std::uint16_t eventId,
             StringLiteral eventName,
             LogLevel::Enum level,
             StringLiteral format,
@@ -78,7 +78,7 @@ namespace Common
 
         TraceEventWriter(
             TraceTaskCodes::Enum taskId,
-            uint16 eventId,
+            std::uint16_t eventId,
             StringLiteral eventName,
             LogLevel::Enum level,
             TraceChannelType::Enum channel,
@@ -120,7 +120,7 @@ namespace Common
         TraceEventWriter(
             std::unique_ptr<ExtendedEventMetadata> extendedMetadata,
             TraceTaskCodes::Enum taskId,
-            uint16 eventId,
+            std::uint16_t eventId,
             StringLiteral eventName,
             LogLevel::Enum level,
             TraceChannelType::Enum channel,
@@ -167,7 +167,7 @@ namespace Common
 
         TraceEventWriter(
             TraceTaskCodes::Enum taskId,
-            uint16 eventId,
+            std::uint16_t eventId,
             StringLiteral eventName,
             LogLevel::Enum level,
             TraceChannelType::Enum channel,
@@ -210,7 +210,7 @@ namespace Common
         TraceEventWriter(
             std::unique_ptr<ExtendedEventMetadata> extendedMetadata,
             TraceTaskCodes::Enum taskId,
-            uint16 eventId,
+            std::uint16_t eventId,
             StringLiteral eventName,
             LogLevel::Enum level,
             TraceChannelType::Enum channel,

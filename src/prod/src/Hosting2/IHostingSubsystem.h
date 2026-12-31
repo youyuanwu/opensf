@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Hosting2
 {   
     // This is the interface of the hosting subsystem to other components
@@ -39,7 +41,7 @@ namespace Hosting2
             ServiceModel::VersionedServiceTypeIdentifier const & versionedServiceTypeId,
             Reliability::ServiceDescription const & serviceDescription, 
             ServiceModel::ServicePackageActivationContext const & activationContext,
-            /* [out] */ uint64 & sequenceNumber,
+            /* [out] */ std::uint64_t & sequenceNumber,
             /* [out] */ Hosting2::ServiceTypeRegistrationSPtr & registration) = 0;
 
         virtual Common::ErrorCode GetHostId(
@@ -100,7 +102,7 @@ namespace Hosting2
             Common::AsyncOperationSPtr const & operation) = 0;
 
         virtual Common::AsyncOperationSPtr BeginRestartDeployedPackage(
-            int64 codePackageInstanceId,
+            std::int64_t codePackageInstanceId,
             std::wstring applicationNameArgument,
             std::wstring serviceManifestNameArgument,
             std::wstring codePackageNameArgument,
@@ -110,7 +112,7 @@ namespace Hosting2
             Common::AsyncOperationSPtr const & parent) = 0;
 
         virtual Common::AsyncOperationSPtr BeginRestartDeployedPackage(
-            int64 codePackageInstanceId,
+            std::int64_t codePackageInstanceId,
             std::wstring const & applicationNameArgument,
             std::wstring const & serviceManifestNameArgument,
             std::wstring const & servicePackageActivationId,
@@ -162,7 +164,7 @@ namespace Hosting2
         virtual ApplicationHostClosedEventHHandler RegisterApplicationHostClosedEventHandler(ApplicationHostClosedEventHandler const & handler) = 0;
         virtual bool UnregisterApplicationHostClosedEventHandler(ApplicationHostClosedEventHHandler const & hHandler) = 0;
 
-        virtual uint64 GetResourceNodeCapacity(std::wstring const& resourceName) const = 0;
+        virtual std::uint64_t GetResourceNodeCapacity(std::wstring const& resourceName) const = 0;
 
         virtual AvailableContainerImagesEventHHandler RegisterSendAvailableContainerImagesEventHandler(AvailableContainerImagesEventHandler const & handler) = 0;
         virtual bool UnregisterSendAvailableContainerImagesEventHandler(AvailableContainerImagesEventHHandler const & hHandler) = 0;

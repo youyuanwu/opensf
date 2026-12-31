@@ -74,9 +74,9 @@ extern "C" HRESULT Transaction_CommitAsync(
 
 struct Transaction_Info_v1
 {
-    uint32_t Size;
-    int64_t CommitSequenceNumber;
-    int64_t Id;
+    std::uint32_t Size;
+    std::int64_t CommitSequenceNumber;
+    std::int64_t Id;
 };
 
 extern "C" HRESULT Transaction_GetInfo(/* [in] */ TransactionHandle txnHandle, /* [out] */ Transaction_Info *info)
@@ -97,7 +97,7 @@ ktl::Task TransactionGetVisibilitySequenceNumberAsyncInternal(
     fnNotifyGetVisibilitySequenceNumberCompletion callback,
     void* ctx,
     NTSTATUS& status,
-    int64_t &sequenceNumber,
+    std::int64_t &sequenceNumber,
     BOOL& synchronouscomplete)
 {
     status = STATUS_SUCCESS;
@@ -119,7 +119,7 @@ ktl::Task TransactionGetVisibilitySequenceNumberAsyncInternal(
 
 extern "C" HRESULT Transaction_GetVisibilitySequenceNumberAsync(
     /* [in] */ TransactionHandle txnHandle,
-    /* [out] */ int64_t *sequenceNumber,
+    /* [out] */ std::int64_t *sequenceNumber,
     /* [in] */ fnNotifyGetVisibilitySequenceNumberCompletion callback,
     /* [in] */ void* ctx,
     /* [out] */ BOOL* synchronousComplete)

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     class DeleteServiceMessageBody : public BasicFailoverRequestMessageBody
@@ -19,17 +21,17 @@ namespace Reliability
         DeleteServiceMessageBody(
             std::wstring const & serviceName,
             bool const isForce,
-            uint64 instanceId)
+            std::uint64_t instanceId)
             : BasicFailoverRequestMessageBody(serviceName)
             , isForce_(isForce)
             , instanceId_(instanceId)
         {
         }
 
-        __declspec (property(get=get_InstanceId)) uint64 InstanceId;
+        __declspec (property(get=get_InstanceId)) std::uint64_t InstanceId;
         __declspec (property(get=get_IsForce)) bool IsForce;
 
-        uint64 get_InstanceId() const { return instanceId_; }
+        std::uint64_t get_InstanceId() const { return instanceId_; }
         bool get_IsForce() const { return isForce_; }
 
         void WriteTo(Common::TextWriter& w, Common::FormatOptions const&) const
@@ -40,7 +42,7 @@ namespace Reliability
         FABRIC_FIELDS_02(instanceId_, isForce_);
 
     private:
-        uint64 instanceId_;
+        std::uint64_t instanceId_;
         bool isForce_;
     };
 }

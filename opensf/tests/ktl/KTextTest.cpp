@@ -1,3 +1,4 @@
+#include <cstdint>
 #include <cstdlib>
 #include <cstring>
 #include <filesystem>
@@ -32,7 +33,7 @@ static void CheckUnicode()
     catch (std::range_error const&) {}
 }
 
-static void CheckFile(KAllocator& allocator, std::string_view bytes, NTSTATUS expected)
+static void CheckFile(KAllocator& allocator, std::string_view bytes, ktl::StatusCode expected)
 {
     char path[] = "ktl-text-XXXXXX";
     int fd = mkstemp(path);
@@ -114,8 +115,8 @@ static void CheckBoundedText()
     KInvariant(evaluations == 1);
 
     static std::string trace;
-    static USHORT level;
-    RegisterKtlTraceCallback([](LPCWSTR, USHORT severity, LPCSTR message) {
+    static std::uint16_t level;
+    RegisterKtlTraceCallback([](wchar_t const*, std::uint16_t severity, char const* message) {
         trace = message;
         level = severity;
     });

@@ -17,7 +17,6 @@ import opensf.win32.errors;
 #include "Common/File.h"
 #include "Common/FileReaderLock.h"
 #include "Common/FileWriterLock.h"
-#include "Common/IntegerTypes.h"
 #include "Common/macro.h"
 #include "Common/OperationFlags.h"
 #include "Common/Path.h"
@@ -852,7 +851,7 @@ namespace Common
         }
     }
 
-    vector<wstring> Directory::Find(wstring const & path, wstring const & filePattern, uint expectedFileCount, bool findRecursively)
+    vector<wstring> Directory::Find(wstring const & path, wstring const & filePattern, unsigned int expectedFileCount, bool findRecursively)
     {                
         vector<wstring> fileList;
         map<std::wstring, WIN32_FIND_DATA> fileListMap = FindWithFileProperties(path, filePattern, expectedFileCount, findRecursively);
@@ -867,7 +866,7 @@ namespace Common
         return fileList;
     }
 
-    map<std::wstring, WIN32_FIND_DATA> Directory::FindWithFileProperties(wstring const & path, wstring const & filePattern, uint expectedFileCount, bool findRecursively)
+    map<std::wstring, WIN32_FIND_DATA> Directory::FindWithFileProperties(wstring const & path, wstring const & filePattern, unsigned int expectedFileCount, bool findRecursively)
     {                
         map<std::wstring, WIN32_FIND_DATA> fileList;
 
@@ -1196,7 +1195,7 @@ namespace Common
         return false;
     }
 
-    int64 Directory::GetSize(wstring const & path)
+    std::int64_t Directory::GetSize(wstring const & path)
     {
         if (!Directory::Exists(path))
         {
@@ -1206,8 +1205,8 @@ namespace Common
         vector<wstring> files = GetFiles(path, L"*", true, false);
 
         ErrorCode error(ErrorCodeValue::Success);
-        int64 accumulator = 0;
-        int64 size = 0;
+        std::int64_t accumulator = 0;
+        std::int64_t size = 0;
         for (auto& file : files)
         {
             error = File::GetSize(file, size);

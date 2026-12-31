@@ -5,7 +5,6 @@
 
 #include "Common/AssertWF.h"
 #include "Common/DateTimeInterop.h"
-#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "ServiceModel/PublicApiHelper.h"
 
@@ -41,7 +40,7 @@ DeployedServiceReplicaDetailQueryResult::DeployedServiceReplicaDetailQueryResult
 DeployedServiceReplicaDetailQueryResult::DeployedServiceReplicaDetailQueryResult(
     std::wstring const & serviceName,
     Common::Guid const & partitionId,
-    int64 instanceId,
+    std::int64_t instanceId,
     FABRIC_QUERY_SERVICE_OPERATION_NAME currentServiceOperation,
     Common::DateTime currentServiceOperationStartTime,
     std::vector<ServiceModel::LoadMetricReport> && reportedLoad)
@@ -66,7 +65,7 @@ DeployedServiceReplicaDetailQueryResult::DeployedServiceReplicaDetailQueryResult
 DeployedServiceReplicaDetailQueryResult::DeployedServiceReplicaDetailQueryResult(
     std::wstring const & serviceName,
     Common::Guid const & partitionId,
-    int64 replicaId,
+    std::int64_t replicaId,
     FABRIC_QUERY_SERVICE_OPERATION_NAME currentServiceOperation,
     Common::DateTime currentServiceOperationStartTime,
     FABRIC_QUERY_REPLICATOR_OPERATION_NAME currentReplicatorOperation,

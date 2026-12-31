@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     // Contains the FailoverUnit description that needs to be exchanged between FM-RA, RA-RA.
@@ -24,7 +26,7 @@ namespace Reliability
         Reliability::FailoverUnitDescription const & get_FailoverUnitDescription() const { return fudesc_; }
 
         void WriteTo(Common::TextWriter& w, Common::FormatOptions const&) const;
-        void WriteToEtw(uint16 contextSequenceId) const;
+        void WriteToEtw(std::uint16_t contextSequenceId) const;
 
         FABRIC_FIELDS_01(fudesc_);
 

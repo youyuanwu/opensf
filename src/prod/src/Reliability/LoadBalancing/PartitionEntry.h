@@ -4,6 +4,8 @@
 // ------------------------------------------------------------
 
 #pragma once
+
+#include <cstdint>
 #include "ReplicaRole.h"
 #include "LoadEntry.h"
 #include "NodeSet.h"
@@ -36,15 +38,15 @@ namespace Reliability
 
             PartitionEntry(
                 Common::Guid partitionId,
-                int64 version,
+                std::int64_t version,
                 bool isInTransition,
                 bool movable,
                 ServiceEntry const* service,
                 std::vector<PlacementReplica *> && replicas,
                 LoadEntry && primary,
                 LoadEntry && secondary,
-                uint primaryMoveCost,
-                uint secondaryMoveCost,
+                unsigned int primaryMoveCost,
+                unsigned int secondaryMoveCost,
                 std::vector<NodeEntry const*> && standByLocations,
                 NodeEntry const* primarySwapOutLocation,
                 NodeEntry const* primaryUpgradeLocation,
@@ -55,7 +57,7 @@ namespace Reliability
                 SingletonReplicaUpgradeOptimizationType upgradeOptimization,
                 int order,
                 int extraReplicas,
-                std::map<Federation::NodeId, std::vector<uint>> const& ftSecondaryMap,
+                std::map<Federation::NodeId, std::vector<unsigned int>> const& ftSecondaryMap,
                 std::vector<PlacementReplica *> && standbyReplicas,
                 SearcherSettings const & settings,
                 int targetReplicaSetSize);
@@ -77,8 +79,8 @@ namespace Reliability
             __declspec (property(get=get_PartitionId)) Common::Guid PartitionId;
             Common::Guid get_PartitionId() const { return partitionId_; }
 
-            __declspec (property(get=get_Version)) int64 Version;
-            int64 get_Version() const { return version_; }
+            __declspec (property(get=get_Version)) std::int64_t Version;
+            std::int64_t get_Version() const { return version_; }
 
             __declspec (property(get = get_IsInTransition)) bool IsInTransition;
             bool get_IsInTransition() const { return isInTransition_; }
@@ -191,7 +193,7 @@ namespace Reliability
 
             LoadEntry const& GetReplicaEntry(ReplicaRole::Enum role, bool useNodeId = false, Federation::NodeId const & nodeId = Federation::NodeId()) const;
 
-            uint GetMoveCost(ReplicaRole::Enum role) const;
+            unsigned int GetMoveCost(ReplicaRole::Enum role) const;
 
             void SetUpgradeIndex(size_t upgradeIndex);
 
@@ -201,12 +203,12 @@ namespace Reliability
 
             void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
 
-            void WriteToEtw(uint16 contextSequenceId) const;
+            void WriteToEtw(std::uint16_t contextSequenceId) const;
 
         private:
 
             Common::Guid partitionId_;
-            int64 version_;
+            std::int64_t version_;
             bool isInTransition_;
 
             bool movable_;
@@ -224,8 +226,8 @@ namespace Reliability
             std::map<Federation::NodeId, LoadEntry> secondaryMap_;
             LoadEntry secondaryAverage_;
 
-            uint primaryMoveCost_;
-            uint secondaryMoveCost_;
+            unsigned int primaryMoveCost_;
+            unsigned int secondaryMoveCost_;
 
             // Number of extra replicas for this partition
             int numberOfExtraReplicas_;
@@ -256,7 +258,7 @@ namespace Reliability
 
             int targetReplicaSetSize_;
 
-            void SetSecondaryLoadMap(std::map<Federation::NodeId, std::vector<uint>> const& inputMap, Federation::NodeId const& node);
+            void SetSecondaryLoadMap(std::map<Federation::NodeId, std::vector<unsigned int>> const& inputMap, Federation::NodeId const& node);
         };
     }
 }

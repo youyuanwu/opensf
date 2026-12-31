@@ -5,7 +5,6 @@
 
 #include <map>
 #include "Common/AssertWF.h"
-#include "Common/IntegerTypes.h"
 #include "Common/RwLock.h"
 
 import std;
@@ -277,7 +276,7 @@ ErrorCode RuntimeRegistrationTable::RemoveRegistrationsFromHost(
 
 ErrorCode RuntimeRegistrationTable::RemoveRegistrationsFromServicePackage(
     ServicePackageInstanceIdentifier const & servicePackageInstanceId,
-    int64 servicePackageInstanceSeqNum,
+    std::int64_t servicePackageInstanceSeqNum,
     /* [out] */ vector<RuntimeRegistrationSPtr> & registrations)
 {
      vector<EntrySPtr> removed;
@@ -329,7 +328,7 @@ ErrorCode RuntimeRegistrationTable::RemoveRegistrationsFromServicePackage(
 
 ErrorCode RuntimeRegistrationTable::RemoveRegistrationsFromCodePackage(
     CodePackageInstanceIdentifier const & codePackageInstanceId,
-    int64 codePackageInstanceSeqNum,
+    std::int64_t codePackageInstanceSeqNum,
     /* [out] */ vector<RuntimeRegistrationSPtr> & registrations)
 {
     vector<EntrySPtr> removed;

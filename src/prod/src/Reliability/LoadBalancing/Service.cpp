@@ -126,9 +126,9 @@ void Service::OnFailoverUnitDeleted(FailoverUnit const& failoverUnit, SearcherSe
     DeleteNodeLoad(failoverUnit, failoverUnit.FuDescription.Replicas, settings);
 }
 
-vector<uint> Service::GetDefaultLoads(ReplicaRole::Enum role) const
+vector<unsigned int> Service::GetDefaultLoads(ReplicaRole::Enum role) const
 {
-    vector<uint> loads;
+    vector<unsigned int> loads;
     loads.reserve(serviceDesc_.Metrics.size());
     ASSERT_IF(role == ReplicaRole::None, "Invalid role for getting loads");
 
@@ -140,7 +140,7 @@ vector<uint> Service::GetDefaultLoads(ReplicaRole::Enum role) const
     return loads;
 }
 
-uint Service::GetDefaultMetricLoad(uint metricIndex, ReplicaRole::Enum role) const
+unsigned int Service::GetDefaultMetricLoad(unsigned int metricIndex, ReplicaRole::Enum role) const
 {
     bool isPrimary = (role == ReplicaRole::Primary);
     bool isStateful = serviceDesc_.IsStateful;
@@ -269,7 +269,7 @@ bool Service::GetAverageLoadPerPartitions(std::wstring const & metricName, Servi
     return true;
 }
 
-uint Service::GetDefaultMoveCost(ReplicaRole::Enum role) const
+unsigned int Service::GetDefaultMoveCost(ReplicaRole::Enum role) const
 {
     (void)role;
     return serviceDesc_.DefaultMoveCost;

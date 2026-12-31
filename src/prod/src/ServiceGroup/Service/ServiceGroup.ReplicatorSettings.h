@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "Common/Guid.h"
 #include "Common/TextTraceComponent.h"
 #include "Common/SecureString.h"
@@ -95,7 +96,7 @@ namespace ServiceGroup
         Common::ErrorCode ReadSettingsValue(
             /* [in] */ IFabricConfigurationPackage * configPackage,
             /* [in] */ std::wstring const & name,
-            /* [out] */ DWORD & value,
+            /* [out] */ std::uint32_t & value,
             /* [out] */ bool & hasValue);
 
         Common::ErrorCode ReadSettingsValue(
@@ -119,31 +120,31 @@ namespace ServiceGroup
         Common::ErrorCode GetEndpointResourceFromManifest(
             /* [in] */ IFabricCodePackageActivationContext * activationContext,
             /* [in] */ std::wstring & endpointName,
-            /* [out] */ USHORT & port,
+            /* [out] */ std::uint16_t & port,
             /* [out] */ std::wstring & certificateName);
 
-        DWORD flags_;
-        DWORD retryIntervalMilliseconds_;
-        DWORD batchAcknowledgementIntervalMilliseconds_;
+        std::uint32_t flags_;
+        std::uint32_t retryIntervalMilliseconds_;
+        std::uint32_t batchAcknowledgementIntervalMilliseconds_;
         std::wstring replicatorAddress_;
         std::wstring replicatorListenAddress_;
         std::wstring replicatorPublishAddress_;
         BOOLEAN requireServiceAck_;
-        DWORD initialReplicationQueueSize_;
-        DWORD maxReplicationQueueSize_;
-        DWORD initialSecondaryReplicationQueueSize_;
-        DWORD initialPrimaryReplicationQueueSize_;
-        DWORD maxReplicationQueueMemorySize_;
-        DWORD maxSecondaryReplicationQueueSize_;
-        DWORD maxPrimaryReplicationQueueSize_;
-        DWORD maxSecondaryReplicationQueueMemorySize_;
-        DWORD maxPrimaryReplicationQueueMemorySize_;
-        DWORD initialCopyQueueSize_;
-        DWORD maxCopyQueueSize_;
+        std::uint32_t initialReplicationQueueSize_;
+        std::uint32_t maxReplicationQueueSize_;
+        std::uint32_t initialSecondaryReplicationQueueSize_;
+        std::uint32_t initialPrimaryReplicationQueueSize_;
+        std::uint32_t maxReplicationQueueMemorySize_;
+        std::uint32_t maxSecondaryReplicationQueueSize_;
+        std::uint32_t maxPrimaryReplicationQueueSize_;
+        std::uint32_t maxSecondaryReplicationQueueMemorySize_;
+        std::uint32_t maxPrimaryReplicationQueueMemorySize_;
+        std::uint32_t initialCopyQueueSize_;
+        std::uint32_t maxCopyQueueSize_;
         BOOLEAN secondaryClearAcknowledgedOperations_;
-        DWORD maxReplicationMessageSize_;
+        std::uint32_t maxReplicationMessageSize_;
         BOOLEAN useStreamFaultsAndEndOfStreamOperationAck_;
-        DWORD primaryWaitForPendingQuorumsTimeoutMilliseconds_;
+        std::uint32_t primaryWaitForPendingQuorumsTimeoutMilliseconds_;
         
         Transport::SecuritySettings securitySettings_;
 

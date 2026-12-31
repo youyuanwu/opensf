@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include <cstdint>
 #include <iostream>
 #include "Common/ConfigEntry.h"
 #include "Common/EnumTrace.h"
@@ -210,7 +211,7 @@ protected:
         VerifyFTState(e);
     }
 
-    void VerifyPackageVersionInstance(uint64 instance)
+    void VerifyPackageVersionInstance(std::uint64_t instance)
     {
         Verify::AreEqual(instance, Test.GetFT(FT).LocalReplica.PackageVersionInstance.InstanceId, L"Package version instance");
     }

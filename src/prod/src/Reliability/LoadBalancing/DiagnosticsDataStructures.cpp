@@ -18,7 +18,7 @@ using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
-void DecisionToken::WriteToEtw(uint16 contextSequenceId) const
+void DecisionToken::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     GetPLBTrace().DecisionToken1(contextSequenceId,
                                                         decisionId_,
@@ -84,7 +84,7 @@ std::wstring DecisionToken::ToString() const
 
             break;
         default:
-        Common::Assert::TestAssert("Invalid value for scheduler stage {0}", static_cast<int64>(s));
+        Common::Assert::TestAssert("Invalid value for scheduler stage {0}", static_cast<std::int64_t>(s));
     }
 
     return flagString;
@@ -142,7 +142,7 @@ void DecisionToken::SetToken(Common::Guid const & id, SchedulerStage::Stage stag
 
             break;
         default:
-            Common::Assert::TestAssert("Invalid value for scheduler stage {0}", static_cast<int64>(stage));
+            Common::Assert::TestAssert("Invalid value for scheduler stage {0}", static_cast<std::int64_t>(stage));
     }
 }
 
@@ -181,7 +181,7 @@ bool DecisionToken::CheckToken(SchedulerStage::Stage stage) const
             return ((reasonToken_ & (1 << 9)) !=0);
             break;
         default:
-        Common::Assert::TestAssert("Invalid value for scheduler stage {0}", static_cast<int64>(stage));
+        Common::Assert::TestAssert("Invalid value for scheduler stage {0}", static_cast<std::int64_t>(stage));
         return false;
     }
 }
@@ -264,8 +264,8 @@ MetricCapacityDiagnosticInfo::MetricCapacityDiagnosticInfo(
     std::wstring const & metricName,
     Federation::NodeId const & nodeId,
     std::wstring const & nodeName,
-    int64 load,
-    int64 capacity,
+    std::int64_t load,
+    std::int64_t capacity,
     std::wstring const & applicationName /* = L"" */):
         metricName_(metricName),
         nodeId_(nodeId),
@@ -544,7 +544,7 @@ bool ServiceDomainSchedulerStageDiagnostics::WhyNot(Common::TextWriter& writer, 
     return isValid;
 }
 
-void ServiceDomainSchedulerStageDiagnostics::WriteToEtw(uint16 contextSequenceId) const
+void ServiceDomainSchedulerStageDiagnostics::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     GetPLBTrace().PLBDump(contextSequenceId, wformatString(*this));
 }
@@ -950,12 +950,12 @@ SchedulingDiagnostics::ServiceDomainSchedulerStageDiagnosticsSPtr SchedulingDiag
 
 NodeCapacityViolationDiagnosticsData::NodeCapacityViolationDiagnosticsData(
     std::wstring && metricName,
-    int64 replicaLoad,
-    int64 currentLoad,
-    int64 disappearingLoad,
-    int64 appearingLoad,
-    int64 reservedLoad,
-    int64 capacity,
+    std::int64_t replicaLoad,
+    std::int64_t currentLoad,
+    std::int64_t disappearingLoad,
+    std::int64_t appearingLoad,
+    std::int64_t reservedLoad,
+    std::int64_t capacity,
     bool diagnosticsSucceeded)
     : metricName_(std::move(metricName)),
     replicaLoad_(replicaLoad),

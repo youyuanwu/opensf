@@ -39,9 +39,9 @@ namespace ServiceModel
         std::vector<ServiceLoadMetricDescription> LoadMetrics;
         std::wstring PlacementConstraints;
         bool IsPlacementConstraintsSpecified;
-        uint DefaultMoveCost;
+        unsigned int DefaultMoveCost;
         bool IsDefaultMoveCostSpecified;
-        uint ScaleoutCount;
+        unsigned int ScaleoutCount;
         std::vector<ServiceCorrelationDescription> ServiceCorrelations;
         std::vector<ServicePlacementPolicyDescription> ServicePlacementPolicies;
         std::vector<ServiceGroupMemberDescription> ServiceGroupMembers;
@@ -50,8 +50,8 @@ namespace ServiceModel
         int InstanceCount;
 
         // Stateful ApplicationServiceDescription
-        uint TargetReplicaSetSize;
-        uint MinReplicaSetSize;
+        unsigned int TargetReplicaSetSize;
+        unsigned int MinReplicaSetSize;
         Common::TimeSpan ReplicaRestartWaitDuration;
         Common::TimeSpan QuorumLossWaitDuration;
         Common::TimeSpan StandByReplicaKeepDuration;

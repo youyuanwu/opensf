@@ -37,7 +37,7 @@ REInternalSettings::REInternalSettings(
     LoadSettings();
 }
 
-int64 REInternalSettings::get_MaxPendingAcknowledgements() const
+std::int64_t REInternalSettings::get_MaxPendingAcknowledgements() const
 {
     AcquireReadLock grab(lock_);
     return maxPendingAcknowledgements_;
@@ -73,13 +73,13 @@ TimeSpan REInternalSettings::get_SlowApiMonitoringInterval() const
     return slowApiMonitoringInterval_;
 }
 
-int64 REInternalSettings::get_QueueHealthWarningAtUsagePercent() const
+std::int64_t REInternalSettings::get_QueueHealthWarningAtUsagePercent() const
 {
     AcquireReadLock grab(lock_);
     return queueHealthWarningAtUsagePercent_;
 }
 
-int64 REInternalSettings::get_CompleteReplicateThreadCount() const
+std::int64_t REInternalSettings::get_CompleteReplicateThreadCount() const
 {
     AcquireReadLock grab(lock_);
     return completeReplicateThreadCount_;
@@ -103,7 +103,7 @@ bool REInternalSettings::get_EnableSlowIdleRestartForPersisted() const
     return enableSlowIdleRestartForPersisted_;
 }
 
-int64 REInternalSettings::get_SlowIdleRestartAtQueueUsagePercent() const
+std::int64_t REInternalSettings::get_SlowIdleRestartAtQueueUsagePercent() const
 {
     AcquireReadLock grab(lock_);
     return slowIdleRestartAtQueueUsagePercent_;
@@ -121,7 +121,7 @@ bool REInternalSettings::get_EnableSlowActiveSecondaryRestartForPersisted() cons
     return enableSlowActiveSecondaryRestartForPersisted_;
 }
 
-int64 REInternalSettings::get_SlowActiveSecondaryRestartAtQueueUsagePercent() const
+std::int64_t REInternalSettings::get_SlowActiveSecondaryRestartAtQueueUsagePercent() const
 {
     AcquireReadLock grab(lock_);
     return slowActiveSecondaryRestartAtQueueUsagePercent_;
@@ -133,7 +133,7 @@ TimeSpan REInternalSettings::get_SlowActiveSecondaryRestartAtAgeOfOldestPrimaryO
     return slowActiveSecondaryRestartAtAgeOfOldestPrimaryOperation_;
 }
 
-int64 REInternalSettings::get_ActiveSecondaryCountAdditionalToWriteQuorumNotRestaredDueToSlowness() const
+std::int64_t REInternalSettings::get_ActiveSecondaryCountAdditionalToWriteQuorumNotRestaredDueToSlowness() const
 {
     AcquireReadLock grab(lock_);
     return activeSecondaryCountAdditionalToWriteQuorumNotRestaredDueToSlowness_;
@@ -151,7 +151,7 @@ TimeSpan REInternalSettings::get_IdleReplicaMaxLagDurationBeforePromotion() cons
     return idleReplicaMaxLagDurationBeforePromotion_;
 }
 
-int64 REInternalSettings::get_SecondaryReplicatorBatchTracingArraySize() const
+std::int64_t REInternalSettings::get_SecondaryReplicatorBatchTracingArraySize() const
 {
     AcquireReadLock grab(lock_);
     return secondaryReplicatorBatchTracingArraySize_;
@@ -193,73 +193,73 @@ TimeSpan REInternalSettings::get_PrimaryWaitForPendingQuorumsTimeout() const
     return primaryWaitForPendingQuorumsTimeout_;
 }
 
-int64 REInternalSettings::get_InitialReplicationQueueSize() const
+std::int64_t REInternalSettings::get_InitialReplicationQueueSize() const
 {
     AcquireReadLock grab(lock_);
     return initialReplicationQueueSize_;
 }
 
-int64 REInternalSettings::get_MaxReplicationQueueSize() const
+std::int64_t REInternalSettings::get_MaxReplicationQueueSize() const
 {
     AcquireReadLock grab(lock_);
     return maxReplicationQueueSize_;
 }
 
-int64 REInternalSettings::get_InitialCopyQueueSize() const
+std::int64_t REInternalSettings::get_InitialCopyQueueSize() const
 {
     AcquireReadLock grab(lock_);
     return initialCopyQueueSize_;
 }
 
-int64 REInternalSettings::get_MaxCopyQueueSize() const
+std::int64_t REInternalSettings::get_MaxCopyQueueSize() const
 {
     AcquireReadLock grab(lock_);
     return maxCopyQueueSize_;
 }
 
-int64 REInternalSettings::get_MaxReplicationQueueMemorySize() const
+std::int64_t REInternalSettings::get_MaxReplicationQueueMemorySize() const
 {
     AcquireReadLock grab(lock_);
     return maxReplicationQueueMemorySize_;
 }
 
-int64 REInternalSettings::get_MaxReplicationMessageSize() const
+std::int64_t REInternalSettings::get_MaxReplicationMessageSize() const
 {
     AcquireReadLock grab(lock_);
     return maxReplicationMessageSize_;
 }
 
-int64 REInternalSettings::get_InitialPrimaryReplicationQueueSize() const
+std::int64_t REInternalSettings::get_InitialPrimaryReplicationQueueSize() const
 {
     AcquireReadLock grab(lock_);
     return initialPrimaryReplicationQueueSize_;
 }
 
-int64 REInternalSettings::get_MaxPrimaryReplicationQueueSize() const
+std::int64_t REInternalSettings::get_MaxPrimaryReplicationQueueSize() const
 {
     AcquireReadLock grab(lock_);
     return maxPrimaryReplicationQueueSize_;
 }
 
-int64 REInternalSettings::get_MaxPrimaryReplicationQueueMemorySize() const
+std::int64_t REInternalSettings::get_MaxPrimaryReplicationQueueMemorySize() const
 {
     AcquireReadLock grab(lock_);
     return maxPrimaryReplicationQueueMemorySize_;
 }
 
-int64 REInternalSettings::get_InitialSecondaryReplicationQueueSize() const
+std::int64_t REInternalSettings::get_InitialSecondaryReplicationQueueSize() const
 {
     AcquireReadLock grab(lock_);
     return initialSecondaryReplicationQueueSize_;
 }
 
-int64 REInternalSettings::get_MaxSecondaryReplicationQueueSize() const
+std::int64_t REInternalSettings::get_MaxSecondaryReplicationQueueSize() const
 {
     AcquireReadLock grab(lock_);
     return maxSecondaryReplicationQueueSize_;
 }
 
-int64 REInternalSettings::get_MaxSecondaryReplicationQueueMemorySize() const
+std::int64_t REInternalSettings::get_MaxSecondaryReplicationQueueMemorySize() const
 {
     AcquireReadLock grab(lock_);
     return maxSecondaryReplicationQueueMemorySize_;
@@ -315,7 +315,7 @@ int REInternalSettings::LoadGlobalSettingsCallerHoldsLock()
         AcquireExclusiveLock grab(lock_);
 
         ReplicatorEventSource::Events->ReplicatorConfigUpdate(
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             L"CompleteReplicateThreadCount",
             Common::wformatString("{0}", this->completeReplicateThreadCount_),
             Common::wformatString("{0}", globalConfig_->CompleteReplicateThreadCount));
@@ -331,7 +331,7 @@ int REInternalSettings::LoadGlobalSettingsCallerHoldsLock()
         AcquireExclusiveLock grab(lock_);
 
         ReplicatorEventSource::Events->ReplicatorConfigUpdate(
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             L"AllowMultipleQuorumSet",
             Common::wformatString("{0}", this->allowMultipleQuorumSet_),
             Common::wformatString("{0}", globalConfig_->AllowMultipleQuorumSet));
@@ -347,7 +347,7 @@ int REInternalSettings::LoadGlobalSettingsCallerHoldsLock()
         AcquireExclusiveLock grab(lock_);
 
         ReplicatorEventSource::Events->ReplicatorConfigUpdate(
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             L"MaxPendingAcknowledgements",
             Common::wformatString("{0}", this->maxPendingAcknowledgements_),
             Common::wformatString("{0}", globalConfig_->MaxPendingAcknowledgements));
@@ -363,7 +363,7 @@ int REInternalSettings::LoadGlobalSettingsCallerHoldsLock()
         AcquireExclusiveLock grab(lock_);
 
         ReplicatorEventSource::Events->ReplicatorConfigUpdate(
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             L"EnableReplicationOperationHeaderInBody",
             Common::wformatString("{0}", this->enableReplicationOperationHeaderInBody_),
             Common::wformatString("{0}", globalConfig_->EnableReplicationOperationHeaderInBody));
@@ -379,7 +379,7 @@ int REInternalSettings::LoadGlobalSettingsCallerHoldsLock()
         AcquireExclusiveLock grab(lock_);
 
         ReplicatorEventSource::Events->ReplicatorConfigUpdate(
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             L"TraceInterval",
             Common::wformatString("{0}", this->traceInterval_.TotalMilliseconds()),
             Common::wformatString("{0}", globalConfig_->TraceInterval.TotalMilliseconds()));
@@ -395,7 +395,7 @@ int REInternalSettings::LoadGlobalSettingsCallerHoldsLock()
         AcquireExclusiveLock grab(lock_);
 
         ReplicatorEventSource::Events->ReplicatorConfigUpdate(
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             L"QueueFullTraceInterval",
             Common::wformatString("{0}", this->queueFullTraceInterval_.TotalMilliseconds()),
             Common::wformatString("{0}", globalConfig_->QueueFullTraceInterval.TotalMilliseconds()));
@@ -411,7 +411,7 @@ int REInternalSettings::LoadGlobalSettingsCallerHoldsLock()
         AcquireExclusiveLock grab(lock_);
 
         ReplicatorEventSource::Events->ReplicatorConfigUpdate(
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             L"QueueHealthMonitoringInterval",
             Common::wformatString("{0}", this->queueHealthMonitoringInterval_.TotalMilliseconds()),
             Common::wformatString("{0}", globalConfig_->QueueHealthMonitoringInterval.TotalMilliseconds()));
@@ -427,7 +427,7 @@ int REInternalSettings::LoadGlobalSettingsCallerHoldsLock()
         AcquireExclusiveLock grab(lock_);
 
         ReplicatorEventSource::Events->ReplicatorConfigUpdate(
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             L"QueueHealthWarningAtUsagePercent",
             Common::wformatString("{0}", this->queueHealthWarningAtUsagePercent_),
             Common::wformatString("{0}", globalConfig_->QueueHealthWarningAtUsagePercent));
@@ -443,7 +443,7 @@ int REInternalSettings::LoadGlobalSettingsCallerHoldsLock()
         AcquireExclusiveLock grab(lock_);
 
         ReplicatorEventSource::Events->ReplicatorConfigUpdate(
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             L"SlowApiMonitoringInterval",
             Common::wformatString("{0}", this->slowApiMonitoringInterval_.TotalMilliseconds()),
             Common::wformatString("{0}", globalConfig_->SlowApiMonitoringInterval.TotalMilliseconds()));
@@ -459,7 +459,7 @@ int REInternalSettings::LoadGlobalSettingsCallerHoldsLock()
         AcquireExclusiveLock grab(lock_);
 
         ReplicatorEventSource::Events->ReplicatorConfigUpdate(
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             L"EnableSlowIdleRestartForVolatile",
             Common::wformatString("{0}", this->enableSlowIdleRestartForVolatile_),
             Common::wformatString("{0}", globalConfig_->EnableSlowIdleRestartForVolatile));
@@ -475,7 +475,7 @@ int REInternalSettings::LoadGlobalSettingsCallerHoldsLock()
         AcquireExclusiveLock grab(lock_);
 
         ReplicatorEventSource::Events->ReplicatorConfigUpdate(
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             L"EnableSlowIdleRestartForPersisted",
             Common::wformatString("{0}", this->enableSlowIdleRestartForPersisted_),
             Common::wformatString("{0}", globalConfig_->EnableSlowIdleRestartForPersisted));
@@ -491,7 +491,7 @@ int REInternalSettings::LoadGlobalSettingsCallerHoldsLock()
         AcquireExclusiveLock grab(lock_);
 
         ReplicatorEventSource::Events->ReplicatorConfigUpdate(
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             L"SlowIdleRestartAtQueueUsagePercent",
             Common::wformatString("{0}", this->slowIdleRestartAtQueueUsagePercent_),
             Common::wformatString("{0}", globalConfig_->SlowIdleRestartAtQueueUsagePercent));
@@ -507,7 +507,7 @@ int REInternalSettings::LoadGlobalSettingsCallerHoldsLock()
         AcquireExclusiveLock grab(lock_);
 
         ReplicatorEventSource::Events->ReplicatorConfigUpdate(
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             L"EnableSlowActiveSecondaryRestartForVolatile",
             Common::wformatString("{0}", this->enableSlowActiveSecondaryRestartForVolatile_),
             Common::wformatString("{0}", globalConfig_->EnableSlowActiveSecondaryRestartForVolatile));
@@ -523,7 +523,7 @@ int REInternalSettings::LoadGlobalSettingsCallerHoldsLock()
         AcquireExclusiveLock grab(lock_);
 
         ReplicatorEventSource::Events->ReplicatorConfigUpdate(
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             L"EnableSlowActiveSecondaryRestartForPersisted",
             Common::wformatString("{0}", this->enableSlowActiveSecondaryRestartForPersisted_),
             Common::wformatString("{0}", globalConfig_->EnableSlowActiveSecondaryRestartForPersisted));
@@ -539,7 +539,7 @@ int REInternalSettings::LoadGlobalSettingsCallerHoldsLock()
         AcquireExclusiveLock grab(lock_);
 
         ReplicatorEventSource::Events->ReplicatorConfigUpdate(
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             L"SlowActiveSecondaryRestartAtQueueUsagePercent",
             Common::wformatString("{0}", this->slowActiveSecondaryRestartAtQueueUsagePercent_),
             Common::wformatString("{0}", globalConfig_->SlowActiveSecondaryRestartAtQueueUsagePercent));
@@ -555,7 +555,7 @@ int REInternalSettings::LoadGlobalSettingsCallerHoldsLock()
         AcquireExclusiveLock grab(lock_);
 
         ReplicatorEventSource::Events->ReplicatorConfigUpdate(
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             L"ActiveSecondaryCountAdditionalToWriteQuorumNotRestaredDueToSlowness",
             Common::wformatString("{0}", this->activeSecondaryCountAdditionalToWriteQuorumNotRestaredDueToSlowness_),
             Common::wformatString("{0}", globalConfig_->ActiveSecondaryCountAdditionalToWriteQuorumNotRestaredDueToSlowness));
@@ -571,7 +571,7 @@ int REInternalSettings::LoadGlobalSettingsCallerHoldsLock()
         AcquireExclusiveLock grab(lock_);
 
         ReplicatorEventSource::Events->ReplicatorConfigUpdate(
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             L"SlowActiveSecondaryRestartAtAgeOfOldestPrimaryOperation",
             Common::wformatString("{0}", this->slowActiveSecondaryRestartAtAgeOfOldestPrimaryOperation_),
             Common::wformatString("{0}", globalConfig_->SlowActiveSecondaryRestartAtAgeOfOldestPrimaryOperation));
@@ -587,7 +587,7 @@ int REInternalSettings::LoadGlobalSettingsCallerHoldsLock()
         AcquireExclusiveLock grab(lock_);
 
         ReplicatorEventSource::Events->ReplicatorConfigUpdate(
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             L"SecondaryProgressRateDecayFactor",
             Common::wformatString("{0}", this->secondaryProgressRateDecayFactor_),
             Common::wformatString("{0}", globalConfig_->SecondaryProgressRateDecayFactor));
@@ -603,7 +603,7 @@ int REInternalSettings::LoadGlobalSettingsCallerHoldsLock()
         AcquireExclusiveLock grab(lock_);
 
         ReplicatorEventSource::Events->ReplicatorConfigUpdate(
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             L"IdleReplicaMaxLagDurationBeforePromotion",
             Common::wformatString("{0}", this->idleReplicaMaxLagDurationBeforePromotion_),
             Common::wformatString("{0}", globalConfig_->IdleReplicaMaxLagDurationBeforePromotion));
@@ -619,7 +619,7 @@ int REInternalSettings::LoadGlobalSettingsCallerHoldsLock()
         AcquireExclusiveLock grab(lock_);
 
         ReplicatorEventSource::Events->ReplicatorConfigUpdate(
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             L"SecondaryReplicatorBatchTracingArraySize",
             Common::wformatString("{0}", this->secondaryReplicatorBatchTracingArraySize_),
             Common::wformatString("{0}", globalConfig_->SecondaryReplicatorBatchTracingArraySize));
@@ -748,21 +748,21 @@ void REInternalSettings::LoadOverRidableSettingsCallerHoldsLock()
 
     if ((flags & FABRIC_REPLICATOR_REPLICATION_QUEUE_INITIAL_SIZE) != 0)
     {
-        this->initialReplicationQueueSize_ = static_cast<Common::Win32ULong>(userSettings_->InitialReplicationQueueSize);
-        this->initialPrimaryReplicationQueueSize_ = static_cast<Common::Win32ULong>(userSettings_->InitialReplicationQueueSize);
-        this->initialSecondaryReplicationQueueSize_ = static_cast<Common::Win32ULong>(userSettings_->InitialReplicationQueueSize);
+        this->initialReplicationQueueSize_ = static_cast<std::uint32_t>(userSettings_->InitialReplicationQueueSize);
+        this->initialPrimaryReplicationQueueSize_ = static_cast<std::uint32_t>(userSettings_->InitialReplicationQueueSize);
+        this->initialSecondaryReplicationQueueSize_ = static_cast<std::uint32_t>(userSettings_->InitialReplicationQueueSize);
     }
     if ((flags & FABRIC_REPLICATOR_REPLICATION_QUEUE_MAX_SIZE) != 0)
     {
-        this->maxReplicationQueueSize_ = static_cast<Common::Win32ULong>(userSettings_->MaxReplicationQueueSize);
-        this->maxPrimaryReplicationQueueSize_ = static_cast<Common::Win32ULong>(userSettings_->MaxReplicationQueueSize);
-        this->maxSecondaryReplicationQueueSize_ = static_cast<Common::Win32ULong>(userSettings_->MaxReplicationQueueSize);
+        this->maxReplicationQueueSize_ = static_cast<std::uint32_t>(userSettings_->MaxReplicationQueueSize);
+        this->maxPrimaryReplicationQueueSize_ = static_cast<std::uint32_t>(userSettings_->MaxReplicationQueueSize);
+        this->maxSecondaryReplicationQueueSize_ = static_cast<std::uint32_t>(userSettings_->MaxReplicationQueueSize);
     }
     if ((flags & FABRIC_REPLICATOR_REPLICATION_QUEUE_MAX_MEMORY_SIZE) != 0)
     {
-        this->maxReplicationQueueMemorySize_ = static_cast<Common::Win32ULong>(userSettings_->MaxReplicationQueueMemorySize);
-        this->maxPrimaryReplicationQueueMemorySize_ = static_cast<Common::Win32ULong>(userSettings_->MaxReplicationQueueMemorySize);
-        this->maxSecondaryReplicationQueueMemorySize_ = static_cast<Common::Win32ULong>(userSettings_->MaxReplicationQueueMemorySize);
+        this->maxReplicationQueueMemorySize_ = static_cast<std::uint32_t>(userSettings_->MaxReplicationQueueMemorySize);
+        this->maxPrimaryReplicationQueueMemorySize_ = static_cast<std::uint32_t>(userSettings_->MaxReplicationQueueMemorySize);
+        this->maxSecondaryReplicationQueueMemorySize_ = static_cast<std::uint32_t>(userSettings_->MaxReplicationQueueMemorySize);
 
         // if only memory limit is provided, the number of item will not be limited.
         if ((flags & FABRIC_REPLICATOR_REPLICATION_QUEUE_MAX_SIZE) == 0)
@@ -774,11 +774,11 @@ void REInternalSettings::LoadOverRidableSettingsCallerHoldsLock()
     }
     if ((flags & FABRIC_REPLICATOR_COPY_QUEUE_INITIAL_SIZE) != 0)
     {
-        this->initialCopyQueueSize_ = static_cast<Common::Win32ULong>(userSettings_->InitialCopyQueueSize);
+        this->initialCopyQueueSize_ = static_cast<std::uint32_t>(userSettings_->InitialCopyQueueSize);
     }
     if ((flags & FABRIC_REPLICATOR_COPY_QUEUE_MAX_SIZE) != 0)
     {
-        this->maxCopyQueueSize_ = static_cast<Common::Win32ULong>(userSettings_->MaxCopyQueueSize);
+        this->maxCopyQueueSize_ = static_cast<std::uint32_t>(userSettings_->MaxCopyQueueSize);
     }
     if ((flags & FABRIC_REPLICATOR_SECONDARY_CLEAR_ACKNOWLEDGED_OPERATIONS) != 0)
     {
@@ -786,7 +786,7 @@ void REInternalSettings::LoadOverRidableSettingsCallerHoldsLock()
     }
     if ((flags & FABRIC_REPLICATOR_REPLICATION_MESSAGE_MAX_SIZE) != 0)
     {
-        this->maxReplicationMessageSize_ = static_cast<Common::Win32ULong>(userSettings_->MaxReplicationMessageSize);
+        this->maxReplicationMessageSize_ = static_cast<std::uint32_t>(userSettings_->MaxReplicationMessageSize);
     }
     if ((flags & FABRIC_REPLICATOR_USE_STREAMFAULTS_AND_ENDOFSTREAM_OPERATIONACK) != 0)
     {
@@ -794,15 +794,15 @@ void REInternalSettings::LoadOverRidableSettingsCallerHoldsLock()
     }
     if ((flags & FABRIC_REPLICATOR_SECONDARY_REPLICATION_QUEUE_INITIAL_SIZE) != 0)
     {
-        this->initialSecondaryReplicationQueueSize_ = static_cast<Common::Win32ULong>(userSettings_->InitialSecondaryReplicationQueueSize);
+        this->initialSecondaryReplicationQueueSize_ = static_cast<std::uint32_t>(userSettings_->InitialSecondaryReplicationQueueSize);
     }
     if ((flags & FABRIC_REPLICATOR_SECONDARY_REPLICATION_QUEUE_MAX_SIZE) != 0)
     {
-        this->maxSecondaryReplicationQueueSize_ = static_cast<Common::Win32ULong>(userSettings_->MaxSecondaryReplicationQueueSize);
+        this->maxSecondaryReplicationQueueSize_ = static_cast<std::uint32_t>(userSettings_->MaxSecondaryReplicationQueueSize);
     }
     if ((flags & FABRIC_REPLICATOR_SECONDARY_REPLICATION_QUEUE_MAX_MEMORY_SIZE) != 0)
     {
-        this->maxSecondaryReplicationQueueMemorySize_ = static_cast<Common::Win32ULong>(userSettings_->MaxSecondaryReplicationQueueMemorySize);
+        this->maxSecondaryReplicationQueueMemorySize_ = static_cast<std::uint32_t>(userSettings_->MaxSecondaryReplicationQueueMemorySize);
         
         // If only memory size is specified, we will allow any number of operations
         if ((flags & FABRIC_REPLICATOR_SECONDARY_REPLICATION_QUEUE_MAX_SIZE) == 0)
@@ -812,15 +812,15 @@ void REInternalSettings::LoadOverRidableSettingsCallerHoldsLock()
     }
     if ((flags & FABRIC_REPLICATOR_PRIMARY_REPLICATION_QUEUE_INITIAL_SIZE) != 0)
     {
-        this->initialPrimaryReplicationQueueSize_ = static_cast<Common::Win32ULong>(userSettings_->InitialPrimaryReplicationQueueSize);
+        this->initialPrimaryReplicationQueueSize_ = static_cast<std::uint32_t>(userSettings_->InitialPrimaryReplicationQueueSize);
     }
     if ((flags & FABRIC_REPLICATOR_PRIMARY_REPLICATION_QUEUE_MAX_SIZE) != 0)
     {
-        this->maxPrimaryReplicationQueueSize_ = static_cast<Common::Win32ULong>(userSettings_->MaxPrimaryReplicationQueueSize);
+        this->maxPrimaryReplicationQueueSize_ = static_cast<std::uint32_t>(userSettings_->MaxPrimaryReplicationQueueSize);
     }
     if ((flags & FABRIC_REPLICATOR_PRIMARY_REPLICATION_QUEUE_MAX_MEMORY_SIZE) != 0)
     {
-        this->maxPrimaryReplicationQueueMemorySize_ = static_cast<Common::Win32ULong>(userSettings_->MaxPrimaryReplicationQueueMemorySize);
+        this->maxPrimaryReplicationQueueMemorySize_ = static_cast<std::uint32_t>(userSettings_->MaxPrimaryReplicationQueueMemorySize);
 
         // If only memory size is specified, we will allow any number of operations
         if ((flags & FABRIC_REPLICATOR_PRIMARY_REPLICATION_QUEUE_MAX_SIZE) == 0)
@@ -862,7 +862,7 @@ wstring REInternalSettings::GetFormattedStringForTrailingSettingsToTrace() const
         "{0}, IdleReplicaMaxLagDurationBeforePromotion = {1} this = {2}", // Ensure "this =" is always at the end
         string1,
         this->IdleReplicaMaxLagDurationBeforePromotion,
-        reinterpret_cast<uintptr_t>(this));
+        reinterpret_cast<std::uintptr_t>(this));
     
     return string2;
 }
@@ -907,31 +907,31 @@ std::string REInternalSettings::AddField(Common::TraceEvent & traceEvent, std::s
 
     traceEvent.AddEventField<bool>(format, name + ".allowmultiplequorumset", index);
     traceEvent.AddEventField<TimeSpan>(format, name + ".batchackinterval", index);
-    traceEvent.AddEventField<int64>(format, name + ".completereplicatethread", index);
-    traceEvent.AddEventField<int64>(format, name + ".initialcopyqueuesize", index);
-    traceEvent.AddEventField<int64>(format, name + ".initialreplicationqueuesize", index);
-    traceEvent.AddEventField<int64>(format, name + ".maxcopyqueuesize", index);
-    traceEvent.AddEventField<int64>(format, name + ".maxpendingacknowledgement", index);
-    traceEvent.AddEventField<int64>(format, name + ".maxreplicationmessagesize", index);
-    traceEvent.AddEventField<int64>(format, name + ".maxreplicationqueuememsize", index);
-    traceEvent.AddEventField<int64>(format, name + ".maxreplicationqueuesize", index);
+    traceEvent.AddEventField<std::int64_t>(format, name + ".completereplicatethread", index);
+    traceEvent.AddEventField<std::int64_t>(format, name + ".initialcopyqueuesize", index);
+    traceEvent.AddEventField<std::int64_t>(format, name + ".initialreplicationqueuesize", index);
+    traceEvent.AddEventField<std::int64_t>(format, name + ".maxcopyqueuesize", index);
+    traceEvent.AddEventField<std::int64_t>(format, name + ".maxpendingacknowledgement", index);
+    traceEvent.AddEventField<std::int64_t>(format, name + ".maxreplicationmessagesize", index);
+    traceEvent.AddEventField<std::int64_t>(format, name + ".maxreplicationqueuememsize", index);
+    traceEvent.AddEventField<std::int64_t>(format, name + ".maxreplicationqueuesize", index);
     traceEvent.AddEventField<wstring>(format, name + ".replicatoraddress", index);
     traceEvent.AddEventField<bool>(format, name + ".requireserviceack", index);
     traceEvent.AddEventField<TimeSpan>(format, name + ".retryinterval", index);
     traceEvent.AddEventField<bool>(format, name + ".secondaryclearacknowledgedops", index);
     traceEvent.AddEventField<TimeSpan>(format, name + ".traceint", index);
     traceEvent.AddEventField<bool>(format, name + ".usestreamfaultsandeosack", index);
-    traceEvent.AddEventField<int64>(format, name + ".initialsecondaryreplicationqueuesize", index);
-    traceEvent.AddEventField<int64>(format, name + ".maxsecondaryreplicationqueuesize", index);
-    traceEvent.AddEventField<int64>(format, name + ".maxsecondaryreplicationqueuememorysize", index);
-    traceEvent.AddEventField<int64>(format, name + ".initialPrimaryreplicationqueuesize", index);
-    traceEvent.AddEventField<int64>(format, name + ".maxPrimaryreplicationqueuesize", index);
-    traceEvent.AddEventField<int64>(format, name + ".maxPrimaryreplicationqueuememorysize", index);
+    traceEvent.AddEventField<std::int64_t>(format, name + ".initialsecondaryreplicationqueuesize", index);
+    traceEvent.AddEventField<std::int64_t>(format, name + ".maxsecondaryreplicationqueuesize", index);
+    traceEvent.AddEventField<std::int64_t>(format, name + ".maxsecondaryreplicationqueuememorysize", index);
+    traceEvent.AddEventField<std::int64_t>(format, name + ".initialPrimaryreplicationqueuesize", index);
+    traceEvent.AddEventField<std::int64_t>(format, name + ".maxPrimaryreplicationqueuesize", index);
+    traceEvent.AddEventField<std::int64_t>(format, name + ".maxPrimaryreplicationqueuememorysize", index);
     traceEvent.AddEventField<TimeSpan>(format, name + ".primarywaitforpendingquorumstimeout", index);
     traceEvent.AddEventField<TimeSpan>(format, name + ".queuefulltraceinterval", index);
     traceEvent.AddEventField<TimeSpan>(format, name + ".queuehealthmonitoringinterval", index);
     traceEvent.AddEventField<TimeSpan>(format, name + ".slowapimonitoringinterval", index);
-    traceEvent.AddEventField<int64>(format, name + ".queuehealthwarningatusagepercent", index);
+    traceEvent.AddEventField<std::int64_t>(format, name + ".queuehealthwarningatusagepercent", index);
     traceEvent.AddEventField<bool>(format, name + ".enableslowidlerestartforpersisted", index);
     traceEvent.AddEventField<wstring>(format, name + ".enableslowidlerestartforvolatile", index);
 
@@ -942,31 +942,31 @@ void REInternalSettings::FillEventData(Common::TraceEventContext & context) cons
 {
     context.Write<bool>(this->AllowMultipleQuorumSet); 
     context.Write<TimeSpan>(this->BatchAcknowledgementInterval);
-    context.WriteCopy<int64>(this->CompleteReplicateThreadCount);
-    context.WriteCopy<int64>(this->InitialCopyQueueSize);
-    context.WriteCopy<int64>(this->InitialReplicationQueueSize);
-    context.WriteCopy<int64>(this->MaxCopyQueueSize);
-    context.WriteCopy<int64>(this->MaxPendingAcknowledgements);
-    context.WriteCopy<int64>(this->MaxReplicationMessageSize);
-    context.WriteCopy<int64>(this->MaxReplicationQueueMemorySize);
-    context.WriteCopy<int64>(this->MaxReplicationQueueSize);
+    context.WriteCopy<std::int64_t>(this->CompleteReplicateThreadCount);
+    context.WriteCopy<std::int64_t>(this->InitialCopyQueueSize);
+    context.WriteCopy<std::int64_t>(this->InitialReplicationQueueSize);
+    context.WriteCopy<std::int64_t>(this->MaxCopyQueueSize);
+    context.WriteCopy<std::int64_t>(this->MaxPendingAcknowledgements);
+    context.WriteCopy<std::int64_t>(this->MaxReplicationMessageSize);
+    context.WriteCopy<std::int64_t>(this->MaxReplicationQueueMemorySize);
+    context.WriteCopy<std::int64_t>(this->MaxReplicationQueueSize);
     context.WriteCopy<wstring>(this->ReplicatorAddress);
     context.Write<bool>(this->RequireServiceAck);
     context.Write<TimeSpan>(this->RetryInterval);
     context.Write<bool>(this->SecondaryClearAcknowledgedOperations);
     context.Write<TimeSpan>(this->TraceInterval);        
     context.Write<bool>(this->UseStreamFaultsAndEndOfStreamOperationAck);
-    context.WriteCopy<int64>(this->InitialSecondaryReplicationQueueSize);
-    context.WriteCopy<int64>(this->MaxSecondaryReplicationQueueSize);
-    context.WriteCopy<int64>(this->MaxSecondaryReplicationQueueMemorySize);
-    context.WriteCopy<int64>(this->InitialPrimaryReplicationQueueSize);
-    context.WriteCopy<int64>(this->MaxPrimaryReplicationQueueSize);
-    context.WriteCopy<int64>(this->MaxPrimaryReplicationQueueMemorySize);
+    context.WriteCopy<std::int64_t>(this->InitialSecondaryReplicationQueueSize);
+    context.WriteCopy<std::int64_t>(this->MaxSecondaryReplicationQueueSize);
+    context.WriteCopy<std::int64_t>(this->MaxSecondaryReplicationQueueMemorySize);
+    context.WriteCopy<std::int64_t>(this->InitialPrimaryReplicationQueueSize);
+    context.WriteCopy<std::int64_t>(this->MaxPrimaryReplicationQueueSize);
+    context.WriteCopy<std::int64_t>(this->MaxPrimaryReplicationQueueMemorySize);
     context.Write<TimeSpan>(this->PrimaryWaitForPendingQuorumsTimeout);
     context.Write<TimeSpan>(this->QueueFullTraceInterval);
     context.Write<TimeSpan>(this->QueueHealthMonitoringInterval);
     context.Write<TimeSpan>(this->SlowApiMonitoringInterval);
-    context.WriteCopy<int64>(this->QueueHealthWarningAtUsagePercent);
+    context.WriteCopy<std::int64_t>(this->QueueHealthWarningAtUsagePercent);
     context.Write<bool>(this->EnableSlowIdleRestartForPersisted);
     context.WriteCopy<wstring>(GetFormattedStringForTrailingSettingsToTrace());
 }

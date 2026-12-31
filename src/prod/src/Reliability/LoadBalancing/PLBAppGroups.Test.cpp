@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "TestFM.h"
+#include <cstdint>
 
 import boost.ut;
 import opensf.common.tracing;
@@ -36,8 +37,8 @@ namespace PlacementAndLoadBalancingUnitTest
         bool ClassCleanup();
         bool TestSetup();
 
-        void VerifyReservedCapacityAndLoad(wstring const& metricName, int64 expectedReservedCapacity, int64 expectedReservedLoadUsed);
-        void VerifyAllApplicationReservedLoadPerNode(wstring const& metricName, int64 expectedReservedLoadUsed, Federation::NodeId nodeId);
+        void VerifyReservedCapacityAndLoad(wstring const& metricName, std::int64_t expectedReservedCapacity, std::int64_t expectedReservedLoadUsed);
+        void VerifyAllApplicationReservedLoadPerNode(wstring const& metricName, std::int64_t expectedReservedLoadUsed, Federation::NodeId nodeId);
 
         shared_ptr<TestFM> fm_;
 
@@ -1555,7 +1556,7 @@ namespace PlacementAndLoadBalancingUnitTest
         //we cannot fix affinity
         expect(0u == actionList.size()) << fatal;
 
-        map<NodeId, uint> newLoads;
+        map<NodeId, unsigned int> newLoads;
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(2, L"TestService3", L"CPU", 200, newLoads));
         plb.UpdateApplication(CreateApplicationDescriptionWithCapacities(
             L"App2",
@@ -2917,7 +2918,7 @@ namespace PlacementAndLoadBalancingUnitTest
         // Default load for the new secondary is: M1 = 71, M2 = 71
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(0), wstring(L"TestService"), 0, CreateReplicas(L"P/0,SB/1,SB/2,SB/3,SB/4,SB/5,SB/6"), 1));
 
-        map<NodeId, uint> newLoads;
+        map<NodeId, unsigned int> newLoads;
         // Update load for metric M1
         newLoads.insert(make_pair(CreateNodeId(1), 90)); // M1: nodeId=1, capacity = 100, SB_load = 90
         newLoads.insert(make_pair(CreateNodeId(2), 50));
@@ -2967,7 +2968,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), wstring(L"TestService1"), 0, CreateReplicas(L"P/0,S/1,S/2,S/3"), -1));
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(2), wstring(L"TestService2"), 0, CreateReplicas(L"S/0,SB/1,P/2,SB/3"), 2));
 
-        map<NodeId, uint> newLoads;
+        map<NodeId, unsigned int> newLoads;
         newLoads.insert(make_pair(CreateNodeId(0), 100));
         newLoads.insert(make_pair(CreateNodeId(1), 20));
         newLoads.insert(make_pair(CreateNodeId(3), 40));
@@ -3005,7 +3006,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateService(CreateServiceDescriptionWithApplication(L"TestService", L"TestServiceType", L"TestApp", true, CreateMetrics(L"M1/1/100/100")));
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(1), wstring(L"TestService"), 0, CreateReplicas(L"P/0,S/1,S/2,SB/3"), 1));
 
-        map<NodeId, uint> newLoads;
+        map<NodeId, unsigned int> newLoads;
         newLoads.insert(make_pair(CreateNodeId(1), 100));
         newLoads.insert(make_pair(CreateNodeId(2), 60));
         newLoads.insert(make_pair(CreateNodeId(3), 60));
@@ -3051,7 +3052,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(4), wstring(L"TestService1"), 0, CreateReplicas(L"SB/0,SB/1,SB/2,P/3"), 1));
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(5), wstring(L"TestService5"), 0, CreateReplicas(L"P/0,S/1,S/3"), 1));
 
-        map<NodeId, uint> newLoads;
+        map<NodeId, unsigned int> newLoads;
         newLoads.insert(make_pair(CreateNodeId(0), 20));
         newLoads.insert(make_pair(CreateNodeId(2), 30));
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(2, L"TestService2", L"M1", 30, newLoads));
@@ -3120,7 +3121,7 @@ namespace PlacementAndLoadBalancingUnitTest
 
         plb.UpdateService(CreateServiceDescriptionWithApplication(L"TestService4", L"TestServiceType", L"TestApp2", true, CreateMetrics(L"M4/1/20/20,M5/1/20/20,M6/1/20/20")));
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(4), wstring(L"TestService4"), 0, CreateReplicas(L"P/1,S/2"), 1));
-        map<NodeId, uint> newLoads;
+        map<NodeId, unsigned int> newLoads;
         newLoads.insert(make_pair(CreateNodeId(2), 10));
         plb.UpdateLoadOrMoveCost(CreateLoadOrMoveCost(4, L"TestService4", L"M4", 10, newLoads));
         newLoads.clear();
@@ -5834,10 +5835,10 @@ namespace PlacementAndLoadBalancingUnitTest
     };
     }
 
-    void TestPLBAppGroups::VerifyAllApplicationReservedLoadPerNode(wstring const& metricName, int64 expectedReservedLoad, Federation::NodeId nodeId)
+    void TestPLBAppGroups::VerifyAllApplicationReservedLoadPerNode(wstring const& metricName, std::int64_t expectedReservedLoad, Federation::NodeId nodeId)
     {
         PlacementAndLoadBalancingTestHelper const& plbTestHelper = fm_->PLBTestHelper;
-        int64 reservedLoad(0);
+        std::int64_t reservedLoad(0);
         
         plbTestHelper.GetReservedLoadNode(metricName, reservedLoad, nodeId);
 
@@ -5850,12 +5851,12 @@ namespace PlacementAndLoadBalancingUnitTest
     }
 
     void TestPLBAppGroups::VerifyReservedCapacityAndLoad(wstring const& metricName,
-        int64 expectedReservedCapacity,
-        int64 expectedReservedLoadUsed)
+        std::int64_t expectedReservedCapacity,
+        std::int64_t expectedReservedLoadUsed)
     {
         PlacementAndLoadBalancingTestHelper const& plbTestHelper = fm_->PLBTestHelper;
-        int64 reservedCapacity(0);
-        int64 reservedLoadUsed(0);
+        std::int64_t reservedCapacity(0);
+        std::int64_t reservedLoadUsed(0);
 
         plbTestHelper.GetReservedLoad(metricName, reservedCapacity, reservedLoadUsed);
 

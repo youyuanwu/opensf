@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Federation
 {
     struct JoinThrottleHeader : public Transport::MessageHeader<Transport::MessageHeaderId::JoinThrottle>, public Serialization::FabricSerializable
@@ -15,7 +17,7 @@ namespace Federation
         {
         }
 
-        JoinThrottleHeader(int64 sequence, bool queryNeeded)
+        JoinThrottleHeader(std::int64_t sequence, bool queryNeeded)
             : sequence_(sequence), queryNeeded_(queryNeeded)
         {
         }
@@ -25,8 +27,8 @@ namespace Federation
             w << sequence_;
         }
 
-        __declspec(property(get = getSequence)) int64 Sequence;
-        int64 getSequence() const { return this->sequence_; }
+        __declspec(property(get = getSequence)) std::int64_t Sequence;
+        std::int64_t getSequence() const { return this->sequence_; }
 
         __declspec(property(get = getQueryNeeded)) bool QueryNeeded;
         bool getQueryNeeded() const { return this->queryNeeded_; }
@@ -34,7 +36,7 @@ namespace Federation
         FABRIC_FIELDS_02(sequence_, queryNeeded_);
 
     private:
-        int64 sequence_;
+        std::int64_t sequence_;
         bool queryNeeded_;
     };
 }

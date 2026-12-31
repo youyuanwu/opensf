@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include <unordered_set>
 #include "ServicePackageDescription.h"
 
@@ -33,14 +34,14 @@ namespace Reliability
             __declspec(property(get = get_HasContainerImages)) bool HasContainerImages;
             bool get_HasContainerImages() const { return (description_.ContainersImages.size() > 0); }
 
-            __declspec(property(get = get_Services)) std::unordered_set<uint64> & Services;
-            std::unordered_set<uint64> & get_Services() { return services_; }
+            __declspec(property(get = get_Services)) std::unordered_set<std::uint64_t> & Services;
+            std::unordered_set<std::uint64_t> & get_Services() { return services_; }
 
             bool UpdateDescription(ServicePackageDescription && description);
 
         private:
             ServicePackageDescription description_;
-            std::unordered_set<uint64> services_;
+            std::unordered_set<std::uint64_t> services_;
         };
     }
 }

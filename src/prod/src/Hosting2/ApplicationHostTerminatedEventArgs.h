@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Hosting2
 {
     class ApplicationHostTerminatedEventArgs : public Common::EventArgs
@@ -13,7 +15,7 @@ namespace Hosting2
         ApplicationHostTerminatedEventArgs (
             Common::ActivityDescription const & activityDescription,
             std::wstring const & hostId, 
-            uint32 exitCode)
+            std::uint32_t exitCode)
             : activityDescription_(activityDescription)
             , hostId_(hostId)
             , exitCode_(exitCode)
@@ -26,12 +28,12 @@ namespace Hosting2
         __declspec(property(get=get_HostId)) std::wstring const & HostId;
         inline std::wstring const & get_HostId() const { return hostId_; }
 
-        __declspec(property(get=get_ExitCode)) uint32 ExitCode;
-        inline uint32 get_ExitCode() const { return exitCode_; }
+        __declspec(property(get=get_ExitCode)) std::uint32_t ExitCode;
+        inline std::uint32_t get_ExitCode() const { return exitCode_; }
 
     private:
         Common::ActivityDescription activityDescription_;
         std::wstring hostId_;
-        uint32 exitCode_;
+        std::uint32_t exitCode_;
     };
 }

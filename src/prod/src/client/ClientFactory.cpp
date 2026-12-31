@@ -39,7 +39,7 @@ ClientFactory::~ClientFactory()
 }
 
 ErrorCode ClientFactory::CreateClientFactory(
-    uint16 connectionStringSize,
+    std::uint16_t connectionStringSize,
     /* [in][size_is(connectionStringSize)] */ wchar_t const * const *connectionStrings,
     /* [out] */ IClientFactoryPtr &clientFactoryPtr)
 {
@@ -52,7 +52,7 @@ ErrorCode ClientFactory::CreateClientFactory(
 }
 
 ErrorCode ClientFactory::CreateClientFactory(
-    uint16 connectionStringSize,
+    std::uint16_t connectionStringSize,
     /* [in][size_is(connectionStringSize)] */ wchar_t const * const *connectionStrings,
     IServiceNotificationEventHandlerPtr const & notificationHandler,
     IClientConnectionEventHandlerPtr const & connectionHandler,
@@ -151,7 +151,7 @@ ErrorCode ClientFactory::CreateLocalClientFactory(
 }
 
 ErrorCode ClientFactory::ParseConnectionStringsParameter(
-    uint16 connectionStringsSize,
+    std::uint16_t connectionStringsSize,
     wchar_t const * const *connectionStrings,
     /* [in][out] */ std::vector<std::wstring> & connectionStringList)
 {

@@ -4,7 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/ScopedHeap.h"
-#include "Common/Win32Types.h"
+#include "ServiceModel/PublicApiList.h"
 
 import std;
 import opensf.fabrictypes;
@@ -51,10 +51,10 @@ void ServiceGroupMemberQueryResult::ToPublicApi(
 {
     publicServiceGroupMemberQueryResult.ServiceName = heap.AddString(serviceName_.ToString());
     
-    Common::Win32ULong length = static_cast<Common::Win32ULong>(serviceGroupMemberDescriptions_.size());
+    auto const length = CheckedPublicApiCount(serviceGroupMemberDescriptions_.size());
     auto publicArray = heap.AddArray<FABRIC_SERVICE_GROUP_MEMBER_MEMBER_QUERY_RESULT_ITEM>(length);
 
-    for (int i = 0; i < serviceGroupMemberDescriptions_.size(); i++)
+    for (std::size_t i = 0; i < length; ++i)
     {
         publicArray[i].ServiceType = heap.AddString(serviceGroupMemberDescriptions_[i].ServiceType);
         publicArray[i].ServiceName = heap.AddString(serviceGroupMemberDescriptions_[i].ServiceName);

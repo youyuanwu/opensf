@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Management
 {
     namespace FileStoreService
@@ -13,12 +15,12 @@ namespace Management
         {
         public:
             VersionNumber();
-            VersionNumber(uint64 const versionNumber);
+            VersionNumber(std::uint64_t const versionNumber);
             virtual ~VersionNumber();
 
-            __declspec(property(get=get_LastDeletedVersionNumber, put=set_LastDeletedVersionNumber)) uint64 LastDeletedVersionNumber;
-            uint64 get_LastDeletedVersionNumber() const { return versionNumber_; }
-            void set_LastDeletedVersionNumber(uint64 const value) { versionNumber_ = value; }
+            __declspec(property(get=get_LastDeletedVersionNumber, put=set_LastDeletedVersionNumber)) std::uint64_t LastDeletedVersionNumber;
+            std::uint64_t get_LastDeletedVersionNumber() const { return versionNumber_; }
+            void set_LastDeletedVersionNumber(std::uint64_t const value) { versionNumber_ = value; }
             
             __declspec (property(get=get_Type)) std::wstring const & Type;
             virtual std::wstring const & get_Type() const { return *(Constants::StoreType::LastDeletedVersionNumber); }
@@ -31,7 +33,7 @@ namespace Management
             virtual std::wstring ConstructKey() const;
 
         private:
-            uint64 versionNumber_;
+            std::uint64_t versionNumber_;
         };
     }
 }

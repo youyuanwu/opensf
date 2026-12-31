@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "Common/IntegerTypes.h"
 #include "AccumulatorWithMinMax.h"
 
 import std;
@@ -52,7 +51,7 @@ void AccumulatorWithMinMax::Clear()
     nonBeneficialCount_ = 0;
 }
 
-void AccumulatorWithMinMax::AddOneValue(int64 value, int64 capacity, Federation::NodeId const & nodeId)
+void AccumulatorWithMinMax::AddOneValue(std::int64_t value, std::int64_t capacity, Federation::NodeId const & nodeId)
 {
     if (IsEmpty)
     {
@@ -81,7 +80,7 @@ void AccumulatorWithMinMax::AddOneValue(int64 value, int64 capacity, Federation:
     Accumulator::AddOneValue(value, capacity);
 }
 
-void AccumulatorWithMinMax::AdjustOneValue(int64 oldValue, int64 newValue, int64 capacity, Federation::NodeId const & nodeId)
+void AccumulatorWithMinMax::AdjustOneValue(std::int64_t oldValue, std::int64_t newValue, std::int64_t capacity, Federation::NodeId const & nodeId)
 {
     ASSERT_IF(maxValid_ && oldValue > max_, "Error: old value {0}, max {1}", oldValue, max_);
     ASSERT_IF(minValid_ && oldValue < min_, "Error: old value {0}, min {1}", oldValue, min_);
@@ -120,13 +119,13 @@ void AccumulatorWithMinMax::AdjustOneValue(int64 oldValue, int64 newValue, int64
     Accumulator::AdjustOneValue(oldValue, newValue, capacity);
 }
 
-int64 AccumulatorWithMinMax::get_Min() const
+std::int64_t AccumulatorWithMinMax::get_Min() const
 {
     ASSERT_IFNOT(minValid_, "Min value is not valid");
     return min_;
 }
 
-int64 AccumulatorWithMinMax::get_Max() const
+std::int64_t AccumulatorWithMinMax::get_Max() const
 {
     ASSERT_IFNOT(maxValid_, "Max value is not valid");
     return max_;
@@ -148,13 +147,13 @@ void AccumulatorWithMinMax::AddEmptyNodes(size_t nodeCount){
     emptyNodeCount_ += nodeCount;
 }
 
-void AccumulatorWithMinMax::AddNonEmptyLoad(int64 val)
+void AccumulatorWithMinMax::AddNonEmptyLoad(std::int64_t val)
 {
     ++nonEmptyNodeCount_;
     nonEmptyNodeLoad_ += val;
 }
 
-void AccumulatorWithMinMax::AddNonBeneficialLoad(int64 val)
+void AccumulatorWithMinMax::AddNonBeneficialLoad(std::int64_t val)
 {
     if (nonBeneficialCount_ == 0)
     {

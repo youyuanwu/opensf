@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "PrimaryTypes.h"
+#include <cstdint>
 #include "SecondaryTypes.h"
 #include "TransportTypes.h"
 #include "ReplicationFromHeader.h"
@@ -54,7 +55,7 @@ namespace ReplicationUnitTest
     namespace {
     typedef std::function<void(std::wstring const &)> MessageReceivedCallback;
 
-    static uint MaxQueueCapacity = 8;
+    static unsigned int MaxQueueCapacity = 8;
     class ReplicatorTestWrapper;
 
     class PrimaryReplicatorHelper : public Common::ComponentRoot
@@ -64,8 +65,8 @@ namespace ReplicationUnitTest
             REConfigSPtr const & config,
             bool hasPersistedState,
             FABRIC_EPOCH const & epoch, 
-            int64 numberOfCopyOperations,
-            int64 numberOfCopyContextOperations,
+            std::int64_t numberOfCopyOperations,
+            std::int64_t numberOfCopyContextOperations,
             Common::Guid partitionId);
 
          virtual ~PrimaryReplicatorHelper() {}
@@ -101,7 +102,7 @@ namespace ReplicationUnitTest
             virtual void CopyContextMessageHandler(
                 /* [in] */ Transport::Message & message, ReplicationFromHeader const & fromHeader);
 
-            void AddExpectedAck(int64 secondaryId, FABRIC_SEQUENCE_NUMBER replLSN, FABRIC_SEQUENCE_NUMBER copyLSN)
+            void AddExpectedAck(std::int64_t secondaryId, FABRIC_SEQUENCE_NUMBER replLSN, FABRIC_SEQUENCE_NUMBER copyLSN)
             {
                 Common::AcquireExclusiveLock lock(this->lock_);
 
@@ -116,10 +117,10 @@ namespace ReplicationUnitTest
 
         private:
             typedef pair<FABRIC_SEQUENCE_NUMBER, FABRIC_SEQUENCE_NUMBER> AckReplCopyPair;
-            typedef map<int64, AckReplCopyPair> AckReplCopyMap;
+            typedef map<std::int64_t, AckReplCopyPair> AckReplCopyMap;
 
             static void AddAckCallerHoldsLock(
-                /* [in] */ AckReplCopyMap & ackMap, int64 secondaryId, FABRIC_SEQUENCE_NUMBER replLSN, FABRIC_SEQUENCE_NUMBER copyLSN);
+                /* [in] */ AckReplCopyMap & ackMap, std::int64_t secondaryId, FABRIC_SEQUENCE_NUMBER replLSN, FABRIC_SEQUENCE_NUMBER copyLSN);
 
             static void DumpAckTable(AckReplCopyMap const & mapToDump);
 
@@ -192,8 +193,8 @@ namespace ReplicationUnitTest
             REConfigSPtr const & config,
             FABRIC_REPLICA_ID replicaId,
             bool hasPersistedState,
-            int64 numberOfCopyOps,
-            int64 numberOfCopyContextOps,
+            std::int64_t numberOfCopyOps,
+            std::int64_t numberOfCopyContextOps,
             Common::Guid partitionId,
             bool dropReplicationAcks);
 
@@ -332,63 +333,63 @@ namespace ReplicationUnitTest
         }
 
         void CreatePrimary(
-            int64 numberOfCopyOps,
-            int64 numberOfCopyContextOps,
+            std::int64_t numberOfCopyOps,
+            std::int64_t numberOfCopyContextOps,
             bool smallRetryInterval, 
             FABRIC_EPOCH const & epoch,
             bool hasPersistedState,
             Common::Guid partitionId,
             /* [out] */ PrimaryReplicatorHelperSPtr & primary);
         void CreateSecondary(
-            int64 primaryId,
-            uint index,
-            int64 numberOfCopyOps,
-            int64 numberOfCopyContextOps,
+            std::int64_t primaryId,
+            unsigned int index,
+            std::int64_t numberOfCopyOps,
+            std::int64_t numberOfCopyContextOps,
             bool dropReplicationAcks,
             bool hasPersistedState,
             Common::Guid partitionId,
-            /* [out] */ int64 & secondaryId,
+            /* [out] */ std::int64_t & secondaryId,
             /* [out] */ SecondaryReplicatorHelperSPtr & secondary);
         void CreateConfiguration(
             int numberSecondaries,
             int numberIdles, 
             FABRIC_EPOCH const & epoch,
-            int64 numberOfCopyOps,
-            int64 numberOfCopyContextOps,
+            std::int64_t numberOfCopyOps,
+            std::int64_t numberOfCopyContextOps,
             bool hasPersistedState,
             Common::Guid partitionId,
             /* [out] */ PrimaryReplicatorHelperSPtr & primary,
             /* [out] */ vector<SecondaryReplicatorHelperSPtr> & secondaries,
-            /* [out] */ vector<int64> & secondaryIds,
+            /* [out] */ vector<std::int64_t> & secondaryIds,
             bool dropReplicationAcks = false);
         void PromoteIdlesToSecondaries(
             int currentNumberSecondaries,
             int newNumberSecondaries,
             /* [in] */ PrimaryReplicatorHelperSPtr const & primary,
             /* [in] */ vector<SecondaryReplicatorHelperSPtr> & secondaries,
-            vector<int64> const & secondaryIds);
+            vector<std::int64_t> const & secondaryIds);
         void BuildIdles(
-            int64 startReplSeq,
+            std::int64_t startReplSeq,
             /* [in] */ PrimaryReplicatorHelperSPtr & primary,
             /* [in] */ vector<SecondaryReplicatorHelperSPtr> & secondaries,
-            vector<int64> const & secondaryIds,
-            int64 numberOfCopyOps,
-            int64 numberOfCopyContextOps);
+            vector<std::int64_t> const & secondaryIds,
+            std::int64_t numberOfCopyOps,
+            std::int64_t numberOfCopyContextOps);
         void BeginAddIdleCopyNotFinished(
             int index,
-            int64 numberOfCopyOps,
-            int64 numberOfCopyContextOps,
+            std::int64_t numberOfCopyOps,
+            std::int64_t numberOfCopyContextOps,
             PrimaryReplicatorHelperSPtr const & primary,
             bool hasPersistedState,
             Common::Guid partitionId,
             /* [out] */ SecondaryReplicatorHelperSPtr & secondary,
-            /* [out] */ int64 & secondaryId,
+            /* [out] */ std::int64_t & secondaryId,
             /* [in] */ ManualResetEvent & copyDoneEvent);
         void EndAddIdleCopyNotFinished(
             /* [in] */ SecondaryReplicatorHelperSPtr & secondary,
             /* [in] */ ManualResetEvent & copyDoneEvent);
             
-        static void Replicate(/* [in] */ PrimaryReplicatorHelper & repl, FABRIC_SEQUENCE_NUMBER expectedSequenceNumber, uint numberOfOperations = 1);
+        static void Replicate(/* [in] */ PrimaryReplicatorHelper & repl, FABRIC_SEQUENCE_NUMBER expectedSequenceNumber, unsigned int numberOfOperations = 1);
         static void WaitForProgress(
             /* [in] */ PrimaryReplicatorHelper & repl, FABRIC_REPLICA_SET_QUORUM_MODE catchUpMode, bool expectTimeout = false);
 
@@ -476,14 +477,14 @@ namespace ReplicationUnitTest
 
         PrimaryReplicatorHelperSPtr primary;
         vector<SecondaryReplicatorHelperSPtr> secondaries;
-        vector<int64> secondaryIds;
+        vector<std::int64_t> secondaryIds;
 
         // Configuration: 1 Primary, 1 secondary, Quorum count = 2
         // Replicate done when primary receives 2 ACKs
         int numberOfIdles = 1;
         int numberOfSecondaries = 2;
-        int64 numberOfCopyOperations = 0;
-        int64 numberOfCopyContextOperations = hasPersistedState ? 0 : -1;
+        std::int64_t numberOfCopyOperations = 0;
+        std::int64_t numberOfCopyContextOperations = hasPersistedState ? 0 : -1;
         FABRIC_EPOCH epoch;
         epoch.DataLossNumber = 1;
         epoch.ConfigurationNumber = 100;
@@ -510,7 +511,7 @@ namespace ReplicationUnitTest
         // Add an idle replica with copy in progress (drop all acks for copy)
         // The copy should provide repl seq = 2, because 1 is already committed(and completed)
         SecondaryReplicatorHelperSPtr secondary;
-        int64 secondaryId;
+        std::int64_t secondaryId;
         ManualResetEvent copyDoneEvent;
         int index = numberOfSecondaries + numberOfIdles;
         wrapper.BeginAddIdleCopyNotFinished(index, numberOfCopyOperations, numberOfCopyContextOperations, primary, hasPersistedState, partitionId, secondary, secondaryId, copyDoneEvent);
@@ -591,8 +592,8 @@ namespace ReplicationUnitTest
         epoch.DataLossNumber = 132984;
         epoch.ConfigurationNumber = 999;
         epoch.Reserved = NULL;
-        int64 numberOfCopyOps = 12132;
-        int64 numberOfCopyContextOps = hasPersistedState ? 100 : -1;
+        std::int64_t numberOfCopyOps = 12132;
+        std::int64_t numberOfCopyContextOps = hasPersistedState ? 100 : -1;
         wrapper.CreatePrimary(numberOfCopyOps, numberOfCopyContextOps, false, epoch, hasPersistedState, partitionId, primary);
         wrapper.CreateSecondary(primary->PrimaryId, 0, numberOfCopyOps, numberOfCopyContextOps, false, hasPersistedState, partitionId, secondaryId, secondary);
       
@@ -642,21 +643,21 @@ namespace ReplicationUnitTest
 
         PrimaryReplicatorHelperSPtr primary;
         vector<SecondaryReplicatorHelperSPtr> secondaries;
-        vector<int64> secondaryIds;
+        vector<std::int64_t> secondaryIds;
 
         // The provider has more operations that the queue capacity
         // Because the state provider gives the operations very quickly, 
         // the queue full will be reached.
-        int64 numberOfCopyOps = MaxQueueCapacity + 50;
+        std::int64_t numberOfCopyOps = MaxQueueCapacity + 50;
         FABRIC_EPOCH epoch;
         epoch.DataLossNumber = 232;
         epoch.ConfigurationNumber = 323;
         epoch.Reserved = NULL;
-        int64 numberOfCopyContextOps = hasPersistedState ? 0 : -1;
+        std::int64_t numberOfCopyContextOps = hasPersistedState ? 0 : -1;
         wrapper.CreatePrimary(numberOfCopyOps, numberOfCopyContextOps, false, epoch, hasPersistedState, partitionId, primary);
 
         // Create the secondary that will be built
-        int64 secondaryId;
+        std::int64_t secondaryId;
         SecondaryReplicatorHelperSPtr secondary;
         wrapper.CreateSecondary(primary->PrimaryId, 0, numberOfCopyOps, numberOfCopyContextOps, false, hasPersistedState, partitionId, secondaryId, secondary);
         secondaryIds.push_back(secondaryId);
@@ -704,14 +705,14 @@ namespace ReplicationUnitTest
         epoch.DataLossNumber = 23424;
         epoch.ConfigurationNumber = 666;
         epoch.Reserved = NULL;
-        int64 numberOfCopyOps = 2;
-        int64 numberOfCopyContextOps = 0;
+        std::int64_t numberOfCopyOps = 2;
+        std::int64_t numberOfCopyContextOps = 0;
         wrapper.CreatePrimary(numberOfCopyOps, numberOfCopyContextOps, false, epoch, hasPersistedState, partitionId, primary);
         PrimaryReplicatorHelper & repl = *primary.get();
 
         // Replicate more operations 
         // than the queue limit 
-        uint numberOfReplicateOps = MaxQueueCapacity + 2;
+        unsigned int numberOfReplicateOps = MaxQueueCapacity + 2;
         wrapper.Replicate(repl, 1, numberOfReplicateOps);
 
         repl.CheckCurrentProgress(static_cast<FABRIC_SEQUENCE_NUMBER>(numberOfReplicateOps));
@@ -732,12 +733,12 @@ namespace ReplicationUnitTest
         ReplicatorTestWrapper wrapper;
         PrimaryReplicatorHelperSPtr primary;
         vector<SecondaryReplicatorHelperSPtr> secondaries;
-        vector<int64> secondaryIds;
+        vector<std::int64_t> secondaryIds;
 
         int numberOfIdles = 0;
         int numberOfSecondaries = 1;
-        int64 numberOfCopyOperations = 4;
-        int64 numberOfCopyContextOperations = -1;
+        std::int64_t numberOfCopyOperations = 4;
+        std::int64_t numberOfCopyContextOperations = -1;
                 
         FABRIC_EPOCH epoch;
         epoch.DataLossNumber = 4387483;
@@ -766,12 +767,12 @@ namespace ReplicationUnitTest
             hasPersistedState, partitionId);
 
         ReplicatorTestWrapper wrapper;
-        int64 numberOfCopyOps = 3;
+        std::int64_t numberOfCopyOps = 3;
         FABRIC_EPOCH epoch;
         epoch.DataLossNumber = 1111;
         epoch.ConfigurationNumber = 1111;
         epoch.Reserved = NULL;
-        int64 numberOfCopyContextOps = hasPersistedState ? 0 : -1;
+        std::int64_t numberOfCopyContextOps = hasPersistedState ? 0 : -1;
 
         PrimaryReplicatorHelperSPtr primary;
         wrapper.CreatePrimary(numberOfCopyOps, numberOfCopyContextOps, false, epoch, hasPersistedState, partitionId, primary);
@@ -832,12 +833,12 @@ namespace ReplicationUnitTest
             hasPersistedState, partitionId);
 
         ReplicatorTestWrapper wrapper;
-        int64 numberOfCopyOps = 2;
+        std::int64_t numberOfCopyOps = 2;
         FABRIC_EPOCH epoch;
         epoch.DataLossNumber = 9999;
         epoch.ConfigurationNumber = 9999;
         epoch.Reserved = NULL;
-        int64 numberOfCopyContextOps = hasPersistedState ? 0 : -1;
+        std::int64_t numberOfCopyContextOps = hasPersistedState ? 0 : -1;
 
         PrimaryReplicatorHelperSPtr primary;
         wrapper.CreatePrimary(numberOfCopyOps, numberOfCopyContextOps, true, epoch, hasPersistedState, partitionId, primary);
@@ -921,14 +922,14 @@ namespace ReplicationUnitTest
 
         PrimaryReplicatorHelperSPtr primary;
         vector<SecondaryReplicatorHelperSPtr> secondaries;
-        vector<int64> secondaryIds;
+        vector<std::int64_t> secondaryIds;
 
         // Configuration: 1 Primary, 2 secondaries, 1 idle, Quorum count = 2
         // Replicate done when primary receives sufficient ACKs
         int numberOfIdles = 1;
         int numberOfSecondaries = 2;
-        int64 numberOfCopyOperations = 0;
-        int64 numberOfCopyContextOperations = hasPersistedState ? 0 : -1;
+        std::int64_t numberOfCopyOperations = 0;
+        std::int64_t numberOfCopyContextOperations = hasPersistedState ? 0 : -1;
         FABRIC_EPOCH epoch;
         epoch.DataLossNumber = 1;
         epoch.ConfigurationNumber = 100;
@@ -955,7 +956,7 @@ namespace ReplicationUnitTest
         // Add an idle replica with copy in progress (drop all acks for copy)
         // The copy should provide repl seq = 2, because 1 is already committed
         SecondaryReplicatorHelperSPtr secondary;
-        int64 secondaryId;
+        std::int64_t secondaryId;
         ManualResetEvent copyDoneEvent;
         int index = numberOfSecondaries + numberOfIdles;
         wrapper.BeginAddIdleCopyNotFinished(index, numberOfCopyOperations, numberOfCopyContextOperations, primary, hasPersistedState, partitionId, secondary, secondaryId, copyDoneEvent);
@@ -1028,11 +1029,11 @@ namespace ReplicationUnitTest
 
         PrimaryReplicatorHelperSPtr primary;
         vector<SecondaryReplicatorHelperSPtr> secondaries;
-        vector<int64> secondaryIds;
+        vector<std::int64_t> secondaryIds;
                 
         int numberOfSecondaries = 2;
-        int64 numberOfCopyOperations = 0;
-        int64 numberOfCopyContextOperations = hasPersistedState ? 0 : -1;
+        std::int64_t numberOfCopyOperations = 0;
+        std::int64_t numberOfCopyContextOperations = hasPersistedState ? 0 : -1;
         FABRIC_EPOCH epoch;
         epoch.DataLossNumber = 2;
         epoch.ConfigurationNumber = 100;
@@ -1042,11 +1043,11 @@ namespace ReplicationUnitTest
 
         PrimaryReplicatorHelper &repl = *(primary.get());
 
-        uint numberOfOperations = 3;
+        unsigned int numberOfOperations = 3;
         // All replicas should receive the replicate messages;
         for(size_t i = 0; i < secondaries.size(); ++i)
         {
-            for(int64 j = 1; j <= numberOfOperations; ++j)
+            for(std::int64_t j = 1; j <= numberOfOperations; ++j)
             {
                 // Primary retries on timer because some of the ACKs are dropped.
                 // Since we don't know which ACKs are dropped,
@@ -1090,8 +1091,8 @@ namespace ReplicationUnitTest
 
         PrimaryReplicatorHelperSPtr primary;
         // The copy provider will send 6 operations until copy is finished
-        int64 numberOfCopyOps = 6;
-        int64 numberOfCopyContextOps = hasPersistedState ? 4 : -1;
+        std::int64_t numberOfCopyOps = 6;
+        std::int64_t numberOfCopyContextOps = hasPersistedState ? 4 : -1;
         FABRIC_EPOCH epoch;
         epoch.DataLossNumber = 1;
         epoch.ConfigurationNumber = 156;
@@ -1154,8 +1155,8 @@ namespace ReplicationUnitTest
         REConfigSPtr const & config, 
         bool hasPersistedState,
         FABRIC_EPOCH const & epoch, 
-        int64 numberOfCopyOperations,
-        int64 numberOfCopyContextOperations,
+        std::int64_t numberOfCopyOperations,
+        std::int64_t numberOfCopyContextOperations,
         Common::Guid partitionId)
         : 
         primaryId_(PrimaryReplicaId),
@@ -1174,7 +1175,7 @@ namespace ReplicationUnitTest
             config, perfCounters_, primaryId_, hasPersistedState, endpointUniqueId_, epoch, primaryTransport_, stateProvider, temp, temp2);
     }
 
-    int64 PrimaryReplicatorHelper::PrimaryReplicaId = 1;
+    std::int64_t PrimaryReplicatorHelper::PrimaryReplicaId = 1;
     
     void PrimaryReplicatorHelper::ProcessMessage(
         /* [in] */ Transport::Message & message, /* [out] */ Transport::ReceiverContextUPtr &)
@@ -1351,12 +1352,12 @@ namespace ReplicationUnitTest
     }
 
     void PrimaryReplicatorHelper::PrimaryReplicatorWrapper::AddAckCallerHoldsLock(
-        /* [in] */ AckReplCopyMap & ackMap, int64 secondaryId, FABRIC_SEQUENCE_NUMBER replLSN, FABRIC_SEQUENCE_NUMBER copyLSN)
+        /* [in] */ AckReplCopyMap & ackMap, std::int64_t secondaryId, FABRIC_SEQUENCE_NUMBER replLSN, FABRIC_SEQUENCE_NUMBER copyLSN)
     {
         auto it = ackMap.find(secondaryId);
         if (it == ackMap.end())
         {
-            ackMap.insert(pair<int64, AckReplCopyPair>(
+            ackMap.insert(pair<std::int64_t, AckReplCopyPair>(
                 secondaryId, pair<FABRIC_SEQUENCE_NUMBER, FABRIC_SEQUENCE_NUMBER>(replLSN, copyLSN)));
         }
         else
@@ -1401,8 +1402,8 @@ namespace ReplicationUnitTest
         REConfigSPtr const & config,
         FABRIC_REPLICA_ID replicaId,
         bool hasPersistedState,
-        int64 numberOfCopyOps,
-        int64 numberOfCopyContextOps,
+        std::int64_t numberOfCopyOps,
+        std::int64_t numberOfCopyContextOps,
         Common::Guid partitionId,
         bool dropReplicationAcks)
         :
@@ -1864,8 +1865,8 @@ namespace ReplicationUnitTest
     }
     
     void ReplicatorTestWrapper::CreatePrimary(
-        int64 numberOfCopyOps,
-        int64 numberOfCopyContextOps,
+        std::int64_t numberOfCopyOps,
+        std::int64_t numberOfCopyContextOps,
         bool smallRetryInterval, 
         FABRIC_EPOCH const & epoch,
         bool hasPersistedState,
@@ -1890,14 +1891,14 @@ namespace ReplicationUnitTest
     }
 
     void ReplicatorTestWrapper::CreateSecondary(
-        int64 primaryId,
-        uint index,
-        int64 numberOfCopyOps,
-        int64 numberOfCopyContextOps,
+        std::int64_t primaryId,
+        unsigned int index,
+        std::int64_t numberOfCopyOps,
+        std::int64_t numberOfCopyContextOps,
         bool dropReplicationAcks,
         bool hasPersistedState,
         Common::Guid partitionId,
-        /* [out] */ int64 & secondaryId,
+        /* [out] */ std::int64_t & secondaryId,
         /* [out] */ SecondaryReplicatorHelperSPtr & secondary)
     {
         REConfigSPtr config = TestReplicateCopyOperations::CreateGenericConfig();
@@ -1922,20 +1923,20 @@ namespace ReplicationUnitTest
         int numberSecondaries,
         int numberIdles, 
         FABRIC_EPOCH const & epoch,
-        int64 numberOfCopyOps,
-        int64 numberOfCopyContextOps,
+        std::int64_t numberOfCopyOps,
+        std::int64_t numberOfCopyContextOps,
         bool hasPersistedState,
         Common::Guid partitionId,
         /* [out] */ PrimaryReplicatorHelperSPtr & primary,
         /* [out] */ vector<SecondaryReplicatorHelperSPtr> & secondaries,
-        /* [out] */ vector<int64> & secondaryIds,
+        /* [out] */ vector<std::int64_t> & secondaryIds,
         bool dropReplicationAcks)
     {
         CreatePrimary(numberOfCopyOps, numberOfCopyContextOps, dropReplicationAcks, epoch, hasPersistedState, partitionId, primary);
 
         for(int i = 0; i < numberIdles + numberSecondaries; ++i)
         {
-            int64 secondaryId;
+            std::int64_t secondaryId;
             SecondaryReplicatorHelperSPtr secondary;
             CreateSecondary(primary->PrimaryId, i, numberOfCopyOps, numberOfCopyContextOps, dropReplicationAcks, hasPersistedState, partitionId, secondaryId, secondary);
             secondaryIds.push_back(secondaryId);
@@ -1965,7 +1966,7 @@ namespace ReplicationUnitTest
         int newNumberSecondaries,
         /* [in] */ PrimaryReplicatorHelperSPtr const & primary,
         /* [in] */ vector<SecondaryReplicatorHelperSPtr> & secondaries,
-        vector<int64> const & secondaryIds)
+        vector<std::int64_t> const & secondaryIds)
     {
         ReplicaInformationVector replicas;
         // Transform idles to secondaries for as many secondaries are required
@@ -2002,12 +2003,12 @@ namespace ReplicationUnitTest
     }
 
     void ReplicatorTestWrapper::BuildIdles(
-        int64 startReplSeq,
+        std::int64_t startReplSeq,
         /* [in] */ PrimaryReplicatorHelperSPtr & primary,
         /* [in] */ vector<SecondaryReplicatorHelperSPtr> & secondaries,
-        vector<int64> const & secondaryIds,
-        int64 numberOfCopyOps,
-        int64 numberOfCopyContextOps)
+        vector<std::int64_t> const & secondaryIds,
+        std::int64_t numberOfCopyOps,
+        std::int64_t numberOfCopyContextOps)
     {
         vector<ReplicaInformation> replicas;
         // Transform idles to secondaries for as many secondaries are required
@@ -2025,14 +2026,14 @@ namespace ReplicationUnitTest
             replicas.push_back(std::move(replica));
             
             primary->Replicator.AddExpectedAck(secondaries[i]->SecondaryId, startReplSeq, Constants::NonInitializedLSN);
-            for (int64 j = 1; j <= numberOfCopyOps + 1; ++j)
+            for (std::int64_t j = 1; j <= numberOfCopyOps + 1; ++j)
             {
                 secondaries[i]->Replicator.AddExpectedCopyMessage(primary->EndpointUniqueId, j);
             }
 
             if (numberOfCopyContextOps >= 0)
             {
-                for (int64 j = 1; j <= numberOfCopyContextOps + 1; ++j)
+                for (std::int64_t j = 1; j <= numberOfCopyContextOps + 1; ++j)
                 {
                     primary->Replicator.AddExpectedCopyContextMessage(secondaries[i]->EndpointUniqueId, j);
                 }
@@ -2046,13 +2047,13 @@ namespace ReplicationUnitTest
 
     void ReplicatorTestWrapper::BeginAddIdleCopyNotFinished(
         int index,
-        int64 numberOfCopyOps,
-        int64 numberOfCopyContextOps,
+        std::int64_t numberOfCopyOps,
+        std::int64_t numberOfCopyContextOps,
         PrimaryReplicatorHelperSPtr const & primary,
         bool hasPersistedState,
         Common::Guid partitionId,
         /* [out] */ SecondaryReplicatorHelperSPtr & secondary,
-        /* [out] */ int64 & secondaryId,
+        /* [out] */ std::int64_t & secondaryId,
         /* [in] */ ManualResetEvent & copyDoneEvent)
     {
         CreateSecondary(primary->PrimaryId, index, numberOfCopyOps, numberOfCopyContextOps, false, hasPersistedState, partitionId, secondaryId, secondary);
@@ -2081,14 +2082,14 @@ namespace ReplicationUnitTest
                 copyDoneEvent.Set();
             }, AsyncOperationSPtr());
 
-        for (int64 i = 1; i <= numberOfCopyOps + 1; ++i)
+        for (std::int64_t i = 1; i <= numberOfCopyOps + 1; ++i)
         {
             secondary->Replicator.AddExpectedCopyMessage(primary->EndpointUniqueId, i);
         }
 
         if (numberOfCopyContextOps >= 0)
         {
-            for (int64 j = 1; j <= numberOfCopyContextOps + 1; ++j)
+            for (std::int64_t j = 1; j <= numberOfCopyContextOps + 1; ++j)
             {
                 primary->Replicator.AddExpectedCopyContextMessage(secondary->EndpointUniqueId, j);
             }
@@ -2151,7 +2152,7 @@ namespace ReplicationUnitTest
     void ReplicatorTestWrapper::Replicate(
         /* [in] */ PrimaryReplicatorHelper & repl,
         FABRIC_SEQUENCE_NUMBER startExpectedSequenceNumber,
-        uint numberOfOperations)
+        unsigned int numberOfOperations)
     {
         ManualResetEvent replicateDoneEvent;
         std::atomic<ULONGLONG> count = numberOfOperations;

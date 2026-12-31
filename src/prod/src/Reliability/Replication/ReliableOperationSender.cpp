@@ -35,13 +35,13 @@ using std::list;
 using std::move;
 using std::wstring;
 
-uint64 const ReliableOperationSender::DEFAULT_MAX_SWS_WHEN_0 = 1024;
+std::uint64_t const ReliableOperationSender::DEFAULT_MAX_SWS_WHEN_0 = 1024;
 int const ReliableOperationSender::DEFAULT_MAX_SWS_FACTOR_WHEN_0 = 4;
 
 ReliableOperationSender::ReliableOperationSender(
     REInternalSettingsSPtr const & config,
-    uint64 startSendWindowSize,
-    uint64 maxSendWindowSize,
+    std::uint64_t startSendWindowSize,
+    std::uint64_t maxSendWindowSize,
     Common::Guid const & partitionId,
     std::wstring const & purpose,
     ReplicationEndpointId const & endpointUniqueId,
@@ -242,7 +242,7 @@ void ReliableOperationSender::Add(
             lastAckedApplySequenceNumber_,
             operations[0]->SequenceNumber,
             operations[operations.size() - 1]->SequenceNumber,
-            static_cast<uint64>(sendWindowSize_));
+            static_cast<std::uint64_t>(sendWindowSize_));
 
         if (!isActive_)
         {
@@ -410,7 +410,7 @@ void ReliableOperationSender::Add(
             lastAckedReceivedSequenceNumber_, 
             lastAckedApplySequenceNumber_,
             operationPtr->SequenceNumber,
-            static_cast<uint64>(sendWindowSize_));
+            static_cast<std::uint64_t>(sendWindowSize_));
     
         // Insert at the correct position to keep the list sorted:
         // Since it's more probable to have the operations in order, 
@@ -818,7 +818,7 @@ void ReliableOperationSender::GetNextSendAndSetTimerCallerHoldsLock(
                 purpose_,
                 operationsToSend.front()->SequenceNumber,
                 operationsToSend.back()->SequenceNumber,
-                static_cast<uint64>(sendWindowSize_));
+                static_cast<std::uint64_t>(sendWindowSize_));
         }
     }
     
@@ -873,7 +873,7 @@ std::string ReliableOperationSender::AddField(Common::TraceEvent & traceEvent, s
     traceEvent.AddEventField<wstring>(format, name + ".avgReceiveAckDur", index);
     traceEvent.AddEventField<FABRIC_SEQUENCE_NUMBER>(format, name + ".lastACKedQuorum", index);
     traceEvent.AddEventField<wstring>(format, name + ".avgApplyAckDur", index);
-    traceEvent.AddEventField<uint64>(format, name + ".sws", index);
+    traceEvent.AddEventField<std::uint64_t>(format, name + ".sws", index);
     traceEvent.AddEventField<FABRIC_SEQUENCE_NUMBER>(format, name + ".completedLSN", index);
 
     return format;
@@ -889,7 +889,7 @@ void ReliableOperationSender::FillEventData(Common::TraceEventContext & context)
     context.WriteCopy<wstring>(averageReceiveAckDuration_.ToString());
     context.WriteCopy<FABRIC_SEQUENCE_NUMBER>(lastAckedApplySequenceNumber_);
     context.WriteCopy<wstring>(averageApplyAckDuration_.ToString());
-    context.WriteCopy<uint64>(static_cast<uint64>(sendWindowSize_));
+    context.WriteCopy<std::uint64_t>(static_cast<std::uint64_t>(sendWindowSize_));
     context.WriteCopy<FABRIC_SEQUENCE_NUMBER>(completedSeqNumber_);
 }
 
@@ -980,8 +980,8 @@ void ReliableOperationSender::OperationLatencyList::ComputeAverageAckDuration(
     TimeSpan& receiveAckDuration,
     TimeSpan& applyAckDuration)
 {
-    int64 receiveDurationOpCount = 0;
-    int64 applyDurationOpCount = 0;
+    std::int64_t receiveDurationOpCount = 0;
+    std::int64_t applyDurationOpCount = 0;
 
     items_.erase(
         std::remove_if(

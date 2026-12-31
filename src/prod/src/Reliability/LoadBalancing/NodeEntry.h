@@ -4,6 +4,8 @@
 // ------------------------------------------------------------
 
 #pragma once
+
+#include <cstdint>
 #include "LoadEntry.h"
 
 namespace Reliability
@@ -96,13 +98,13 @@ namespace Reliability
             __declspec (property(get = get_NodeTypeName)) std::wstring const& NodeTypeName;
             std::wstring const& get_NodeTypeName() const { return nodeTypeName_; }
 
-            int64 GetLoadLevel(size_t metricIndex) const;
-            int64 GetLoadLevel(size_t metricIndex, int64 diff) const;
-            int64 GetNodeCapacity(size_t metricIndex) const;
+            std::int64_t GetLoadLevel(size_t metricIndex) const;
+            std::int64_t GetLoadLevel(size_t metricIndex, std::int64_t diff) const;
+            std::int64_t GetNodeCapacity(size_t metricIndex) const;
 
             void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
 
-            void WriteToEtw(uint16 contextSequenceId) const;
+            void WriteToEtw(std::uint16_t contextSequenceId) const;
 
         private:
             // Index among all nodes, used for fast node related lookups.

@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 #include "Common/AssertWF.h"
 #include "Common/StringLiteral.h"
 #include "Common/EnumTrace.h"
@@ -54,7 +53,7 @@ void EntityJobItemTraceInformation::WriteTo(Common::TextWriter & w, Common::Form
     w << wformatString("{0}{1} {2}\r\n", *traceMetadata_, name_, *activityId_);
 }
 
-void EntityJobItemTraceInformation::WriteToEtw(uint16 contextSequenceId) const
+void EntityJobItemTraceInformation::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     RAEventSource::Events->EntityJobItemTraceInformation(contextSequenceId, *traceMetadata_, name_, *activityId_);
 }

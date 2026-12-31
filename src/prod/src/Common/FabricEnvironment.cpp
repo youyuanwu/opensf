@@ -16,7 +16,6 @@
 #include "Common/File.h"
 #include "Common/FileWriter.h"
 #include "Common/Global.h"
-#include "Common/IntegerTypes.h"
 #include "Common/LinuxPackageManagerType.h"
 #include "Common/OperationFlags.h"
 #include "Common/Path.h"
@@ -222,7 +221,7 @@ ErrorCode FabricEnvironment::GetFabricVersion(/* [out] */ wstring & fabricVersio
         return error;
     }
 
-    int64 fileSize = fileReader.size();
+    std::int64_t fileSize = fileReader.size();
     size_t size = static_cast<size_t>(fileSize);
 
     string text;
@@ -375,7 +374,7 @@ ErrorCode FabricEnvironment::GetEnableCircularTraceSession(/* [out] */ bool & en
 ErrorCode FabricEnvironment::GetEnableCircularTraceSession(wchar_t const * machineName, /* [out] */ bool & enableCircularTraceSession)
 {
     // Default to false and ignore if not present
-    Win32ULong val = 0;
+    std::uint32_t val = 0;
     auto err = GetRegistryKeyHelper(FabricConstants::EnableCircularTraceSessionRegKeyName, EnableCircularTraceSessionEnvironmentVariable, ErrorCodeValue::Success, machineName, val);
     enableCircularTraceSession = val != 0;
     return err;
@@ -456,7 +455,7 @@ ErrorCode FabricEnvironment::GetRegistryKeyHelper(const wstring & name, const ws
     }
 }
 
-ErrorCode FabricEnvironment::GetRegistryKeyHelper(const wstring & name, const wstring & environmentVariable, ErrorCode valueNotFound, wchar_t const * machineName, /* [out] */ Win32ULong & value)
+ErrorCode FabricEnvironment::GetRegistryKeyHelper(const wstring & name, const wstring & environmentVariable, ErrorCode valueNotFound, wchar_t const * machineName, /* [out] */ std::uint32_t & value)
 {
     if (machineName == nullptr || machineName[0] == 0)
     {
@@ -511,7 +510,7 @@ ErrorCode FabricEnvironment::SetEtcConfigValue(const wstring & name, const wstri
     return ErrorCodeValue::Success;
 }
 
-ErrorCode FabricEnvironment::SetEtcConfigValue(const wstring & name, Win32ULong value)
+ErrorCode FabricEnvironment::SetEtcConfigValue(const wstring & name, std::uint32_t value)
 {
     return SetEtcConfigValue(name, wformatString("{0}", value));
 }
@@ -533,7 +532,7 @@ ErrorCode FabricEnvironment::GetEtcConfigValue(const wstring & name, ErrorCode v
             return valueNotFound;
         }
 
-        int64 fileSize = fileReader.size();
+        std::int64_t fileSize = fileReader.size();
         size_t size = static_cast<size_t>(fileSize);
 
         string text;
@@ -551,7 +550,7 @@ ErrorCode FabricEnvironment::GetEtcConfigValue(const wstring & name, ErrorCode v
     return Environment::Expand(value, value);
 }
 
-ErrorCode FabricEnvironment::GetEtcConfigValue(const wstring & name, ErrorCode valueNotFound, /* [out] */ Win32ULong & value)
+ErrorCode FabricEnvironment::GetEtcConfigValue(const wstring & name, ErrorCode valueNotFound, /* [out] */ std::uint32_t & value)
 {
     wstring stringValue;
     auto err = GetEtcConfigValue(name, valueNotFound, stringValue);
@@ -561,7 +560,7 @@ ErrorCode FabricEnvironment::GetEtcConfigValue(const wstring & name, ErrorCode v
     }
 
     auto text = StringUtility::Utf16ToUtf8(stringValue);
-    value = static_cast<Win32ULong>(std::strtoul(text.c_str(), nullptr, 0));
+    value = static_cast<std::uint32_t>(std::strtoul(text.c_str(), nullptr, 0));
 
     return ErrorCode::Success();
 }
@@ -581,7 +580,7 @@ ErrorCode FabricEnvironment::GetRegistryKeyHelper(RegistryKey & regKey, const ws
     return Environment::Expand(value, value);
 }
 
-ErrorCode FabricEnvironment::GetRegistryKeyHelper(RegistryKey & regKey, const wstring & name, ErrorCode valueNotFound, /* [out] */ Win32ULong & value)
+ErrorCode FabricEnvironment::GetRegistryKeyHelper(RegistryKey & regKey, const wstring & name, ErrorCode valueNotFound, /* [out] */ std::uint32_t & value)
 {
     if (!regKey.IsValid)
     {
@@ -659,7 +658,7 @@ ErrorCode FabricEnvironment::SetEnableUnsupportedPreviewFeatures(bool enableUnsu
 ErrorCode FabricEnvironment::GetEnableUnsupportedPreviewFeatures(bool & enableUnsupportedPreviewFeatures)
 {
     // Default to false and ignore if not present
-    Win32ULong val = 0;
+    std::uint32_t val = 0;
     auto err = GetRegistryKeyHelper(FabricConstants::EnableUnsupportedPreviewFeaturesRegKeyName, FabricConstants::EnableUnsupportedPreviewFeaturesRegKeyName, ErrorCodeValue::Success, nullptr, val);
     enableUnsupportedPreviewFeatures = val != 0;
     return err;
@@ -673,7 +672,7 @@ ErrorCode FabricEnvironment::SetIsSFVolumeDiskServiceEnabled(bool isSFVolumeDisk
 ErrorCode FabricEnvironment::GetIsSFVolumeDiskServiceEnabled(bool & isSFVolumeDiskServiceEnabled)
 {
     // Default to false and ignore if not present
-    Win32ULong val = 0;
+    std::uint32_t val = 0;
     auto err = GetRegistryKeyHelper(FabricConstants::IsSFVolumeDiskServiceEnabledRegKeyName, FabricConstants::IsSFVolumeDiskServiceEnabledRegKeyName, ErrorCodeValue::Success, nullptr, val);
     isSFVolumeDiskServiceEnabled = val != 0;
     return err;
@@ -708,7 +707,7 @@ ErrorCode FabricEnvironment::SetRegistryKeyHelper(const wstring & name, const ws
     }
 }
 
-ErrorCode FabricEnvironment::SetRegistryKeyHelper(const wstring & name, Win32ULong value, wchar_t const * machineName)
+ErrorCode FabricEnvironment::SetRegistryKeyHelper(const wstring & name, std::uint32_t value, wchar_t const * machineName)
 {
     if (machineName == nullptr || machineName[0] == 0)
     {
@@ -743,7 +742,7 @@ ErrorCode FabricEnvironment::SetRegistryKeyHelper(RegistryKey & regKey, const ws
 }
 
 
-ErrorCode FabricEnvironment::SetRegistryKeyHelper(RegistryKey & regKey, const wstring & name, Win32ULong value)
+ErrorCode FabricEnvironment::SetRegistryKeyHelper(RegistryKey & regKey, const wstring & name, std::uint32_t value)
 {
     if (regKey.IsValid)
     {

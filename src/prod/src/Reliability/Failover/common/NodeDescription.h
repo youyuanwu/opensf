@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "Common/Win32Types.h"
+#include <cstdint>
 
 namespace Reliability
 {
@@ -23,12 +23,12 @@ namespace Reliability
             std::wstring const& nodeUpgradeDomainId,
             std::vector<Common::Uri> const& nodeFaultDomainIds,
             std::map<std::wstring, std::wstring> const& nodePropertyMap,
-            std::map<std::wstring, uint> const& nodeCapacityRatioMap,
-            std::map<std::wstring, uint> const& nodeCapacityMap,
+            std::map<std::wstring, unsigned int> const& nodeCapacityRatioMap,
+            std::map<std::wstring, unsigned int> const& nodeCapacityMap,
             std::wstring const& nodeName,
             std::wstring const& nodeType,
             std::wstring const& ipAddressOrFQDN,
-            Common::Win32ULong clusterConnectionPort,
+            std::uint32_t clusterConnectionPort,
             unsigned short httpGatewayPort);
 
         NodeDescription(NodeDescription const& other) = default;
@@ -51,11 +51,11 @@ namespace Reliability
         __declspec (property(get=get_NodePropertyMap)) std::map<std::wstring, std::wstring> const& NodePropertyMap;
         std::map<std::wstring, std::wstring> const& get_NodePropertyMap() const { return nodePropertyMap_; }
 
-        __declspec (property(get=get_NodeCapacityRatioMap)) std::map<std::wstring, uint> const& NodeCapacityRatioMap;
-        std::map<std::wstring, uint> const& get_NodeCapacityRatioMap() const { return nodeCapacityRatioMap_; }
+        __declspec (property(get=get_NodeCapacityRatioMap)) std::map<std::wstring, unsigned int> const& NodeCapacityRatioMap;
+        std::map<std::wstring, unsigned int> const& get_NodeCapacityRatioMap() const { return nodeCapacityRatioMap_; }
 
-        __declspec (property(get=get_NodeCapacityMap)) std::map<std::wstring, uint> const& NodeCapacityMap;
-        std::map<std::wstring, uint> const& get_NodeCapacityMap() const { return nodeCapacityMap_; }
+        __declspec (property(get=get_NodeCapacityMap)) std::map<std::wstring, unsigned int> const& NodeCapacityMap;
+        std::map<std::wstring, unsigned int> const& get_NodeCapacityMap() const { return nodeCapacityMap_; }
 
         __declspec (property(get=get_NodeName)) std::wstring const& NodeName;
         std::wstring const& get_NodeName() const { return nodeName_; }
@@ -66,8 +66,8 @@ namespace Reliability
         __declspec (property(get=get_ipAddressOrFQDN)) std::wstring const& IpAddressOrFQDN;
         std::wstring const& get_ipAddressOrFQDN() const { return ipAddressOrFQDN_; }
 
-        __declspec (property(get=get_clusterConnectionPort)) Common::Win32ULong ClusterConnectionPort;
-        Common::Win32ULong get_clusterConnectionPort() const { return clusterConnectionPort_; }
+        __declspec (property(get=get_clusterConnectionPort)) std::uint32_t ClusterConnectionPort;
+        std::uint32_t get_clusterConnectionPort() const { return clusterConnectionPort_; }
 
         __declspec (property(get = get_httpGatewayPort)) unsigned short HttpGatewayPort;
         unsigned short get_httpGatewayPort() const { return httpGatewayPort_; }
@@ -82,14 +82,14 @@ namespace Reliability
         std::wstring nodeUpgradeDomainId_;
         std::vector<Common::Uri> nodeFaultDomainIds_;
         std::map<std::wstring, std::wstring> nodePropertyMap_;
-        std::map<std::wstring, uint> nodeCapacityRatioMap_;
-        std::map<std::wstring, uint> nodeCapacityMap_;
+        std::map<std::wstring, unsigned int> nodeCapacityRatioMap_;
+        std::map<std::wstring, unsigned int> nodeCapacityMap_;
         std::wstring nodeName_;
         std::wstring nodeType_;
         std::wstring ipAddressOrFQDN_;
-        Common::Win32ULong clusterConnectionPort_;
+        std::uint32_t clusterConnectionPort_;
         unsigned short httpGatewayPort_ = 0;
     };
 }
 
-DEFINE_USER_MAP_UTILITY(std::wstring, uint);
+DEFINE_USER_MAP_UTILITY(std::wstring, unsigned int);

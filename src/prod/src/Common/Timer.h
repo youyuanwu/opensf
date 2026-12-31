@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include <condition_variable>
 #include <functional>
 #include <memory>
@@ -49,7 +50,7 @@ namespace Common
 
     private:
         void ArmLocked(TimeSpan delay, TimeSpan period);
-        void Fire(uint64 generation);
+        void Fire(std::uint64_t generation);
         void FinishCallback();
 
         std::shared_ptr<opensf::timer_service::timer> timer_;
@@ -63,7 +64,7 @@ namespace Common
         bool cancelled_ = false;
         bool armed_ = false;
         bool recurring_ = false;
-        uint64 generation_ = 0;
+        std::uint64_t generation_ = 0;
         unsigned running_ = 0;
         std::thread::id callbackThread_;
     };

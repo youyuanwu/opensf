@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace FailoverManagerComponent
@@ -58,7 +60,7 @@ namespace Reliability
 
             Common::ErrorCode ProcessFailoverUnits(bool shouldDropOfflineReplicas, std::vector<StateMachineActionUPtr> & actions);
 
-            bool UpdateServiceInstance(std::wstring const & name, uint64 instance);
+            bool UpdateServiceInstance(std::wstring const & name, std::uint64_t instance);
 
             Common::ErrorCode RecoverPartition(InBuildFailoverUnitUPtr & inBuildFailoverUnit);
 
@@ -78,7 +80,7 @@ namespace Reliability
             FailoverManagerStore& fmStore_;
 
             std::map<FailoverUnitId, InBuildFailoverUnitUPtr> inBuildFailoverUnits_;
-            std::map<std::wstring, uint64> serviceInstances_;
+            std::map<std::wstring, std::uint64_t> serviceInstances_;
 
             bool anyReplicaFound_;
 

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Client
 {
     // Notifies cache updates to service location notification feature.
@@ -33,8 +35,8 @@ namespace Client
             return *this;
         }
 
-        Common::Win32Long IncrementRefCount() { return refcount_++; }
-        Common::Win32Long DecrementRefCount() { return refcount_--; }
+        std::int32_t IncrementRefCount() { return refcount_++; }
+        std::int32_t DecrementRefCount() { return refcount_--; }
 
     private:
         RspUpdateCallback callback_;

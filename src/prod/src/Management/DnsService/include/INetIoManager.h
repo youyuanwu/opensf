@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <cstdint>
 #include "IDnsTracer.h"
 
 #if defined(PLATFORM_UNIX)
@@ -16,8 +17,8 @@ inline constexpr auto WSA_OPERATION_ABORTED = opensf::win32::SocketInterrupted;
 namespace DNS
 {
     typedef KDelegate<void(/* [in] */ NTSTATUS)> UdpListenerCallback;
-    typedef KDelegate<void(/* [in] */ NTSTATUS, /* [in] */ KBuffer&, /* [in] */ ULONG)> UdpReadOpCompletedCallback;
-    typedef KDelegate<void(/* [in] */ NTSTATUS, /* [in] */ ULONG)> UdpWriteOpCompletedCallback;
+    typedef KDelegate<void(/* [in] */ NTSTATUS, /* [in] */ KBuffer&, /* [in] */ std::uint32_t)> UdpReadOpCompletedCallback;
+    typedef KDelegate<void(/* [in] */ NTSTATUS, /* [in] */ std::uint32_t)> UdpWriteOpCompletedCallback;
 
     struct ISocketAddress
     {
@@ -37,8 +38,8 @@ namespace DNS
     void CreateSocketAddress(
         /* [out] */ ISocketAddress::SPtr& spAddress,
         /* [in] */ KAllocator& allocator,
-        /* [in] */ ULONG address,
-        /* [in] */ USHORT port
+        /* [in] */ std::uint32_t address,
+        /* [in] */ std::uint16_t port
     );
 
     struct IUdpListener
@@ -48,7 +49,7 @@ namespace DNS
     public:
         virtual bool StartListener(
             /* [in][optional] */ KAsyncContextBase* const parent,
-            /* [in][out] */ USHORT& port,
+            /* [in][out] */ std::uint16_t& port,
             /* [in] */ UdpListenerCallback completionCallback
         ) = 0;
 
@@ -59,12 +60,12 @@ namespace DNS
             /* [out] */ KBuffer& buffer,
             /* [out] */ ISocketAddress& addressFrom,
             /* [in] */ UdpReadOpCompletedCallback readCallback,
-            /* [in] */ ULONG timeoutInMs
+            /* [in] */ std::uint32_t timeoutInMs
         ) = 0;
 
         virtual void WriteAsync(
             /* [in] */ KBuffer& buffer,
-            /* [in] */ ULONG numberOfBytesToWrite,
+            /* [in] */ std::uint32_t numberOfBytesToWrite,
             /* [in] */ ISocketAddress& addressTo,
             /* [in] */ UdpWriteOpCompletedCallback writeCallback
         ) = 0;
@@ -76,13 +77,13 @@ namespace DNS
 
     public:
         virtual void IOCP_Completion(
-            /* [in] */ ULONG status,
-            /* [in] */ ULONG bytesTransferred
+            /* [in] */ std::uint32_t status,
+            /* [in] */ std::uint32_t bytesTransferred
         ) = 0;
 
         virtual KBuffer::SPtr GetBuffer() = 0;
 
-        virtual ULONG GetBufferDataLength() = 0;
+        virtual std::uint32_t GetBufferDataLength() = 0;
 
         virtual ISocketAddress::SPtr GetAddress() = 0;
     };
@@ -115,16 +116,16 @@ namespace DNS
         virtual int ReadAsync(
             /* [in] */ int socket,
             /* [in] */ IUdpAsyncOp& overlapOp,
-            /* [out] */ ULONG& bytesRead
+            /* [out] */ std::uint32_t& bytesRead
         ) = 0;
 
         virtual int WriteAsync(
             /* [in] */ int socket,
             /* [in] */ KBuffer& buffer,
-            /* [in] */ ULONG count,
+            /* [in] */ std::uint32_t count,
             /* [in] */ ISocketAddress& address,
             /* [in] */ IUdpAsyncOp& overlapOp,
-            /* [out] */ ULONG& bytesWritten
+            /* [out] */ std::uint32_t& bytesWritten
         ) = 0;
 #endif
     };
@@ -133,7 +134,7 @@ namespace DNS
         /* [out] */ INetIoManager::SPtr& spManager,
         /* [in] */ KAllocator& allocator,
         /* [in] */ const IDnsTracer::SPtr& spTracer,
-        /* [in] */ ULONG numberOfConcurrentQueries
+        /* [in] */ std::uint32_t numberOfConcurrentQueries
     );
 }
 

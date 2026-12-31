@@ -17,6 +17,7 @@
 
 import std;
 import opensf.common.tracing;
+import opensf.win32.errors;
 
 using namespace std;
 using namespace Common;
@@ -149,7 +150,7 @@ protected:
             fabricDeployerProcessWait_ = ProcessWait::CreateAndStart(
                 Handle(fabricDeployerProcessHandle_->Value, Handle::DUPLICATE()),
                 pid,
-                [this, thisSPtr, tempOutputFile, tempErrorFile](pid_t, ErrorCode const & waitResult, uint32 exitCode) { OnFabricDeployerProcessTerminated(thisSPtr, waitResult, exitCode, tempOutputFile, tempErrorFile); });
+                [this, thisSPtr, tempOutputFile, tempErrorFile](pid_t, ErrorCode const & waitResult, std::uint32_t exitCode) { OnFabricDeployerProcessTerminated(thisSPtr, waitResult, exitCode, tempOutputFile, tempErrorFile); });
         }
         else
         {
@@ -161,7 +162,7 @@ protected:
     void OnFabricDeployerProcessTerminated(
         AsyncOperationSPtr const & thisSPtr,
         Common::ErrorCode const & waitResult,
-        uint32 fabricDeployerExitCode,
+        std::uint32_t fabricDeployerExitCode,
         wstring const & tempOutputFile, 
         wstring const & tempErrorFile)
     {
@@ -433,7 +434,7 @@ protected:
 #if defined(PLATFORM_UNIX)
 			downloadedFabricPackage = move(installerFilePath);
 #else
-            DWORD useFabricInstallerSvc;
+            std::uint32_t useFabricInstallerSvc;
             RegistryKey regKey(FabricConstants::FabricRegistryKeyPath, true, true);
             if (regKey.IsValid 
                 && regKey.GetValue(FabricConstants::UseFabricInstallerSvcKeyName, useFabricInstallerSvc)
@@ -803,7 +804,7 @@ protected:
         ASSERT_IF(!error.IsSuccess(), "GetLinuxPackageManagerType failed. Type: {0}. Error: {1}", packageManagerType, error);
         CODING_ERROR_ASSERT(packageManagerType != Common::LinuxPackageManagerType::Enum::Unknown);
 
-        uint32 dwErr = 0;
+        std::uint32_t dwErr = 0;
         string command;
 
         // Extract doupgrade.sh to [DataRoot]/doupgrade.sh
@@ -840,7 +841,7 @@ protected:
                 if (dwErr != 0)
                 {
                     dwErr = dwErr >> 8;
-                    if (dwErr == opensf::abi::ErrorFileNotFound)
+                    if (dwErr == opensf::win32::FileNotFound)
                     {
                         WriteWarning(TraceType,
                             owner_.Root.TraceId,
@@ -888,7 +889,7 @@ protected:
                 if (dwErr != 0)
                 {
                     dwErr = dwErr >> 8;
-                    if (dwErr == opensf::abi::ErrorInvalidName)
+                    if (dwErr == opensf::win32::InvalidName)
                     {
                         WriteWarning(TraceType,
                             owner_.Root.TraceId,
@@ -949,7 +950,7 @@ protected:
             return ErrorCode::FromWin32Error(dwErr);
         }
 
-        int64 size;
+        std::int64_t size;
         error = File::GetSize(tmpServicePath, size);
         if (!error.IsSuccess())
         {

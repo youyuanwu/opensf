@@ -54,7 +54,7 @@ void ServiceCache::ProcessUpgradeAsyncOperation::OnStart(AsyncOperationSPtr cons
         return;
     }
 
-    uint64 appInstanceId = lockedAppInfo->InstanceId;
+    std::uint64_t appInstanceId = lockedAppInfo->InstanceId;
     if (instanceId_ < appInstanceId)
     {
         TryComplete(thisSPtr, ErrorCodeValue::StaleRequest);

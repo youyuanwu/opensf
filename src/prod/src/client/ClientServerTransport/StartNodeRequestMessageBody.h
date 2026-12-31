@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Naming
 {
     class StartNodeRequestMessageBody : public ServiceModel::ClientServerMessageBody
@@ -14,15 +16,15 @@ namespace Naming
 
         StartNodeRequestMessageBody(
             std::wstring && nodeName,
-            uint64 instanceId,
+            std::uint64_t instanceId,
             std::wstring && ipAddressOrFQDN,
-            uint32 clusterConnectionPort);
+            std::uint32_t clusterConnectionPort);
 
         StartNodeRequestMessageBody(
             std::wstring const & nodeName,
-            uint64 instanceId,
+            std::uint64_t instanceId,
             std::wstring const & ipAddressOrFQDN,
-            uint32 clusterConnectionPort);
+            std::uint32_t clusterConnectionPort);
 
         StartNodeRequestMessageBody(StartNodeRequestMessageBody && other);
 
@@ -31,14 +33,14 @@ namespace Naming
         __declspec(property(get=get_NodeName)) std::wstring const & NodeName;
         std::wstring const & get_NodeName() const { return nodeName_; }
 
-        __declspec(property(get=get_InstanceId)) uint64  InstanceId;
-        uint64 const get_InstanceId() const { return instanceId_; }
+        __declspec(property(get=get_InstanceId)) std::uint64_t  InstanceId;
+        std::uint64_t const get_InstanceId() const { return instanceId_; }
 
         __declspec(property(get=get_IpAddressOrFQDN)) std::wstring const & IpAddressOrFQDN;
         std::wstring const & get_IpAddressOrFQDN() const { return ipAddressOrFQDN_; }
 
-        __declspec(property(get=get_ClusterConnectionPort)) uint32 const & ClusterConnectionPort;
-        uint32 const & get_ClusterConnectionPort() const { return clusterConnectionPort_; }
+        __declspec(property(get=get_ClusterConnectionPort)) std::uint32_t const & ClusterConnectionPort;
+        std::uint32_t const & get_ClusterConnectionPort() const { return clusterConnectionPort_; }
 
         void WriteTo(Common::TextWriter& w, Common::FormatOptions const &) const
         {
@@ -49,9 +51,9 @@ namespace Naming
 
     private:
         std::wstring nodeName_;
-        uint64 instanceId_;
+        std::uint64_t instanceId_;
         std::wstring ipAddressOrFQDN_;
-        uint32 clusterConnectionPort_;
+        std::uint32_t clusterConnectionPort_;
     };
 }
 

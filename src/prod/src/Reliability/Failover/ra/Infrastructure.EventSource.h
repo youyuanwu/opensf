@@ -4,6 +4,8 @@
 // ------------------------------------------------------------
 
 #pragma once
+
+#include <cstdint>
 #include "Diagnostics.IEventData.h"
 
 #define DECLARE_RA_STRUCTURED_TRACE(trace_name, ...) Common::TraceEventWriter<__VA_ARGS__> trace_name
@@ -28,7 +30,7 @@ namespace Reliability
 
                 DECLARE_RA_STRUCTURED_TRACE(LifeCycleOpenSuccess,
                     std::wstring, //node id
-                    uint64
+                    std::uint64_t
                     );
                 
                 DECLARE_RA_STRUCTURED_TRACE(LifeCycleCloseBegin,
@@ -164,17 +166,17 @@ namespace Reliability
                 // the trace for a RA Failover unit is composed of multiple traces
                 // this is the parent trace
                 DECLARE_RA_STRUCTURED_TRACE(RAFailoverUnit,
-                    uint16,
+                    std::uint16_t,
                     FailoverUnitTraceWriter,
                     std::vector<Replica>
                     );
 
                 DECLARE_RA_STRUCTURED_TRACE(RAReplica,
-                    uint16,
+                    std::uint16_t,
                     ReplicaTraceWriter);
 
                 DECLARE_RA_STRUCTURED_TRACE(ProxyReplyMessageBody,
-                    uint16, // context seq id
+                    std::uint16_t, // context seq id
                     Reliability::FailoverUnitDescription, 
                     Reliability::ReplicaDescription, // local replica
                     std::vector<Reliability::ReplicaDescription>, // remote replicas                    
@@ -183,7 +185,7 @@ namespace Reliability
                     );
 
                 DECLARE_RA_STRUCTURED_TRACE(ProxyRequestMessageBody,
-                    uint16, // context seq id
+                    std::uint16_t, // context seq id
                     Reliability::FailoverUnitDescription, 
                     Reliability::ReplicaDescription, // local replica
                     std::vector<Reliability::ReplicaDescription>, // remote replicas
@@ -192,7 +194,7 @@ namespace Reliability
                     );
 
                 DECLARE_RA_STRUCTURED_TRACE(ProxyUpdateServiceDescriptionReplyMessageBody,
-                    uint16, // context seq id
+                    std::uint16_t, // context seq id
                     Reliability::FailoverUnitDescription, 
                     Reliability::ServiceDescription,
                     Reliability::ReplicaDescription, // local replica
@@ -248,7 +250,7 @@ namespace Reliability
                     ServiceModel::ServiceTypeIdentifier,
                     ServiceTypeUpdateKind::Trace, // event type tag
                     ReconfigurationAgentComponent::Node::ServiceTypeUpdateResult::Trace, // result
-                    uint64 // sequence number
+                    std::uint64_t // sequence number
                     );
 
                 DECLARE_RA_STRUCTURED_TRACE(HostingProcessPartitionEvent,
@@ -256,7 +258,7 @@ namespace Reliability
                     PartitionId,
                     ServiceTypeUpdateKind::Trace, // event type tag
                     ReconfigurationAgentComponent::Node::ServiceTypeUpdateResult::Trace, // result
-                    uint64 // sequence number
+                    std::uint64_t // sequence number
                     );
             
                 DECLARE_RA_STRUCTURED_TRACE(HostingProcessClosedEvent,
@@ -270,17 +272,17 @@ namespace Reliability
                 DECLARE_RA_STRUCTURED_TRACE(HostingSendServiceTypeMessage,
                     std::wstring, // node instance
                     ServiceTypeUpdateKind::Trace, // tag
-                    uint64);
+                    std::uint64_t);
 
                 DECLARE_RA_STRUCTURED_TRACE(HostingSendPartitionNotificationMessage,
                     std::wstring, // node instance
-                    uint64);
+                    std::uint64_t);
 
                 DECLARE_RA_STRUCTURED_TRACE(HostingProcessServiceTypeReplyMessage,
                     std::wstring, // node instance
                     ServiceTypeUpdateKind::Trace, // event type tag
                     std::wstring,
-                    uint64);
+                    std::uint64_t);
 
                 DECLARE_RA_STRUCTURED_TRACE(HostingIgnoreStaleServiceTypeReplyMessage,
                     std::wstring, // node instance
@@ -297,20 +299,20 @@ namespace Reliability
                     std::wstring, // node instance
                     Transport::MessageId,
                     std::wstring,
-                    uint64);
+                    std::uint64_t);
 
                 DECLARE_RA_STRUCTURED_TRACE(NodeActivationDeactivationMessageDrop,
                     std::wstring, // node instance
                     Transport::MessageId,
                     bool, // isActivate
-                    int64);            
+                    std::int64_t);
 
                 DECLARE_RA_STRUCTURED_TRACE(NodeActivationDeactivationDropBecauseStale,
                     std::wstring, // nodeinstance
                     Transport::MessageId,
                     bool, // isactivate
-                    int64, 
-                    int64);
+                    std::int64_t,
+                    std::int64_t);
 
                 DECLARE_RA_STRUCTURED_TRACE(HostingSendingReplicaUpMessage,
                     std::wstring, // node instance
@@ -328,7 +330,7 @@ namespace Reliability
                     Common::Guid, // local activity id
                     std::wstring, // node instance id
                     Common::Guid, // partition id
-                    int64, // replica id
+                    std::int64_t, // replica id
                     Reliability::FaultType::Trace,
                     bool, // is force 
                     Common::ActivityDescription
@@ -346,8 +348,8 @@ namespace Reliability
 
                 DECLARE_RA_STRUCTURED_TRACE(RetryTimerTryCancel,
                     std::wstring, // id
-                    int64, // passed in seq number
-                    int64 // timer sequence number
+                    std::int64_t, // passed in seq number
+                    std::int64_t // timer sequence number
                     );
 
                 DECLARE_RA_STRUCTURED_TRACE(RetryTimerFire,
@@ -356,7 +358,7 @@ namespace Reliability
 
                 DECLARE_RA_STRUCTURED_TRACE(RetryTimerSetCalled,
                     std::wstring, // id
-                    int64, // current sequence number
+                    std::int64_t, // current sequence number
                     Common::StringLiteral
                     );
 
@@ -374,8 +376,8 @@ namespace Reliability
                 DECLARE_RA_STRUCTURED_TRACE(ServiceLocationUpdate,
                     Common::Guid, // FT id
                     Federation::NodeInstance, // node instance
-                    int64, // replica id
-                    int64, // instance id
+                    std::int64_t, // replica id
+                    std::int64_t, // instance id
                     std::wstring, // new endpoint
                     std::wstring  // old endpoint
                     );
@@ -383,8 +385,8 @@ namespace Reliability
                 DECLARE_RA_STRUCTURED_TRACE(ReplicatorLocationUpdate,
                     Common::Guid, // FT id
                     Federation::NodeInstance, // node instance
-                    int64, // replica id
-                    int64, // instance id
+                    std::int64_t, // replica id
+                    std::int64_t, // instance id
                     std::wstring, // new endpoint
                     std::wstring  // old endpoint
                     );
@@ -433,7 +435,7 @@ namespace Reliability
                     );
 
                 DECLARE_RA_STRUCTURED_TRACE(EntityJobItemTraceInformation,
-                    uint16, // id
+                    std::uint16_t, // id
                     std::wstring, // trace metadata
                     JobItemName::Trace,
                     std::wstring // activityId
@@ -510,7 +512,7 @@ namespace Reliability
                 DECLARE_RA_STRUCTURED_TRACE(MultipleFTWorkBegin,
                     std::wstring, // id
                     std::wstring, // activity id
-                    uint64
+                    std::uint64_t
                     );
 
                 DECLARE_RA_STRUCTURED_TRACE(MultipleFTWorkCompletionCallbackEnqueued,
@@ -533,7 +535,7 @@ namespace Reliability
                     std::wstring, // activity id
                     std::string, // name
                     bool, // tag
-                    uint64 // count
+                    std::uint64_t // count
                     );
 
                 DECLARE_RA_STRUCTURED_TRACE(UpgradeStateMachineEnterState,
@@ -560,13 +562,13 @@ namespace Reliability
                     Common::StringLiteral, // tag
                     Upgrade::UpgradeStateName::Trace, // operation name
                     Common::ErrorCode, // error
-                    uintptr_t
+                    std::uintptr_t
                     );
 
                 DECLARE_RA_STRUCTURED_TRACE(UpgradeCloseCompletionCheckResult,
                     std::wstring, // node instance
                     std::wstring, // activity id
-                    uint64, // still open fts
+                    std::uint64_t, // still open fts
                     Infrastructure::EntityEntryBaseList, // FTs to be closed
                     Infrastructure::EntityEntryBaseList // FTs to be dropped
                     );
@@ -574,7 +576,7 @@ namespace Reliability
                 DECLARE_RA_STRUCTURED_TRACE(UpgradeReplicaDownCompletionCheckResult,
                     std::wstring, // node instance
                     std::wstring, // activity Id
-                    uint64, // still pending count
+                    std::uint64_t, // still pending count
                     std::vector<FailoverUnitId> // pending
                     );
 
@@ -591,13 +593,13 @@ namespace Reliability
                     Common::TraceCorrelatedEventBase);
 
                 DECLARE_RA_STRUCTURED_TRACE(FabricUpgrade,
-                    uint16, 
+                    std::uint16_t,
                     std::wstring,
                     bool,
                     ServiceModel::FabricUpgradeSpecification);
 
                 DECLARE_RA_STRUCTURED_TRACE(ApplicationUpgrade,
-                    uint16,
+                    std::uint16_t,
                     std::wstring,
                     ServiceModel::ApplicationUpgradeSpecification);
 
@@ -605,9 +607,9 @@ namespace Reliability
                     std::wstring, // node instance
                     Common::StringLiteral, // source
                     Common::StringLiteral, // tag
-                    uint64, // incoming cancel instance id
+                    std::uint64_t, // incoming cancel instance id
                     std::wstring, // incoming upgrade message
-                    uint64, // current cancel instance id
+                    std::uint64_t, // current cancel instance id
                     std::wstring,  // current
                     Upgrade::UpgradeStateName::Trace // current state
                     );
@@ -623,7 +625,7 @@ namespace Reliability
                     std::wstring, // node instance
                     std::wstring, // activity id
                     Common::ErrorCode, // error code
-                    uint64 // count
+                    std::uint64_t // count
                     );
 
                 DECLARE_RA_STRUCTURED_TRACE(ReplicaHealth,
@@ -631,14 +633,14 @@ namespace Reliability
                     Federation::NodeInstance, 
                     Health::ReplicaHealthEvent::Trace, // state
                     Common::ErrorCode,
-                    uint64,
-                    uint64);
+                    std::uint64_t,
+                    std::uint64_t);
 
                 DECLARE_RA_STRUCTURED_TRACE(QueryResponse,
                     std::wstring, // node instance
                     std::wstring, // activity id
                     Common::ErrorCode, // error
-                    uint64 // count
+                    std::uint64_t // count
                     );
 
                 DECLARE_RA_STRUCTURED_TRACE(DeployedReplicaDetailQueryResponse,
@@ -680,19 +682,19 @@ namespace Reliability
 
                 DECLARE_RA_STRUCTURED_TRACE(ResourceUsageReportExclusiveHost,
                     Common::Guid, // partition id
-                    int64, // replica id
+                    std::int64_t, // replica id
                     ReplicaRole::Trace, // replica rolerep
                     std::wstring, // node instance
                     double, // cpu usage weighted average
-                    int64,  // memory usage weighted average
+                    std::int64_t,  // memory usage weighted average
                     double, // cpu usage raw
-                    int64 // memory usage raw
+                    std::int64_t // memory usage raw
                     );
 
                 DECLARE_RA_STRUCTURED_TRACE(ReplicaStateChange,
                     std::wstring, // node instance id
                     Common::Guid, // partition id
-                    int64, // replica id
+                    std::int64_t, // replica id
                     Reliability::Epoch,
                     ReplicaLifeCycleState::Trace,
                     ReplicaRole::Trace,

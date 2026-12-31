@@ -45,7 +45,7 @@ namespace Reliability
             double decayFactor_;
             Common::TimeSpan decayInterval_;
             Common::StopwatchTime lastUpdatedTime_;
-            uint lastValueMilliSeconds_;
+            unsigned int lastValueMilliSeconds_;
             double weightedSumMilliSeconds_;
             double sumOfWeightMilliSeconds_;
         };

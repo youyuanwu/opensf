@@ -5,7 +5,6 @@
 
 #include "Common/StringUtility.h"
 #include "ServiceModel/federation/NodeInstance.h"
-#include "Common/IntegerTypes.h"
 #include "ServiceModel/federation/NodeId.h"
 
 import std;
@@ -31,7 +30,7 @@ string NodeInstance::AddField(Common::TraceEvent & traceEvent, string const & na
     size_t index = 0;
 
     traceEvent.AddEventField<Federation::NodeId>(format, name + ".id", index);
-    traceEvent.AddEventField<uint64>(format, name + ".instance", index);
+    traceEvent.AddEventField<std::uint64_t>(format, name + ".instance", index);
             
     return format;
 }
@@ -39,7 +38,7 @@ string NodeInstance::AddField(Common::TraceEvent & traceEvent, string const & na
 void NodeInstance::FillEventData(TraceEventContext & context) const
 {
     context.Write<Federation::NodeId>(id_);
-    context.Write<uint64>(instanceId_);
+    context.Write<std::uint64_t>(instanceId_);
 }
 
 bool NodeInstance::TryParse(wstring const & data, /* [out] */ NodeInstance & nodeInstance)
@@ -53,8 +52,8 @@ bool NodeInstance::TryParse(wstring const & data, /* [out] */ NodeInstance & nod
     wstring nodeIdStr = data.substr(0, splitLoc);
     wstring iIdStr = data.substr(splitLoc + 1);
 
-    uint64 instanceId;
-    if (!StringUtility::TryFromWString<uint64>(iIdStr, instanceId))
+    std::uint64_t instanceId;
+    if (!StringUtility::TryFromWString<std::uint64_t>(iIdStr, instanceId))
     {
         return false; 
     }

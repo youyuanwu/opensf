@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/EnumTraceMacros.h"
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.error;
@@ -77,7 +76,7 @@ void Reliability::NodeDeactivationIntent::WriteToTextWriter(TextWriter & w, Enum
         case RemoveNode:
             w << L"RemoveNode"; return;
         default:
-            w << "NodeDeactivationIntent(" << static_cast<uint>(value) << ')'; return;
+            w << "NodeDeactivationIntent(" << static_cast<unsigned int>(value) << ')'; return;
     }
 }
 

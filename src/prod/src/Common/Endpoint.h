@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include <string>
 #include <stddef.h>
 #if defined(PLATFORM_UNIX)
@@ -22,10 +23,8 @@ using SOCKET_ADDRESS = _SOCKET_ADDRESS;
 #endif
 #include "Common/AssertWF.h"
 #include "Common/ErrorCode.h"
-#include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
 #include "Common/Throw.h"
-#include "Common/Win32Types.h"
 #if !defined(PLATFORM_UNIX)
 #include <ws2ipdef.h>
 #include <mstcpip.h>
@@ -81,7 +80,7 @@ namespace Common
         };
     };
 
-    int32 CreateMask(int bitsToSet);
+    std::int32_t CreateMask(int bitsToSet);
 
     class Socket;
 
@@ -91,8 +90,8 @@ namespace Common
         __declspec(property(get=get_AddressFamily)) AddressFamily::Enum AddressFamily;
         __declspec(property(get=get_AsSockAddr))    ::sockaddr*         AsSockAddr;
         __declspec(property(get=get_AddressLength)) int                 AddressLength;
-        __declspec(property(get=get_Port,put=put_Port)) uint16          Port;
-        __declspec(property(get=get_ScopeId,put=put_ScopeId)) Win32ULong ScopeId;
+        __declspec(property(get=get_Port,put=put_Port)) std::uint16_t          Port;
+        __declspec(property(get=get_ScopeId,put=put_ScopeId)) std::uint32_t ScopeId;
 
     public:
 
@@ -113,7 +112,7 @@ namespace Common
 
         explicit Endpoint ( SOCKET_ADDRESS const & address );
 
-        explicit Endpoint ( int32 networkByteOrderAddress );
+        explicit Endpoint ( std::int32_t networkByteOrderAddress );
 
         explicit Endpoint(Socket const & socket);
 
@@ -136,7 +135,7 @@ namespace Common
             return ( address.ss_family == AF_INET ) ? sizeof( sockaddr_in ) : sizeof ( sockaddr_in6 );
         }
 
-        Win32ULong get_ScopeId() const
+        std::uint32_t get_ScopeId() const
         {
             ASSERT_IFNOT(address.ss_family == AF_INET6, "scoped id is supported only for IPv6 address");
             return as_sockaddr_in6()->sin6_scope_id;
@@ -145,20 +144,20 @@ namespace Common
         //
         // Do not complain if the family is not AF_INET6
         //
-        void put_ScopeId(Win32ULong scopeId)
+        void put_ScopeId(std::uint32_t scopeId)
         {
             if ( address.ss_family == AF_INET6 ) {
                 as_sockaddr_in6()->sin6_scope_id = scopeId;
             }
         }
 
-        uint16 get_Port() const
+        std::uint16_t get_Port() const
         {
             // note that this works also for sockaddr_in6
             return ntohs(reinterpret_cast<const struct ::sockaddr_in*>(&address)->sin_port);
         }
 
-        void put_Port(uint16 value)
+        void put_Port(std::uint16_t value)
         {
             // note that this works also for sockaddr_in6
             reinterpret_cast<struct ::sockaddr_in*>(&address)->sin_port = htons(value);

@@ -4,6 +4,8 @@
 // ------------------------------------------------------------
 #pragma once
 
+#include <cstdint>
+
 namespace Management
 {
     namespace FaultAnalysisService
@@ -20,8 +22,8 @@ namespace Management
             ChaosScheduleDescription(ChaosScheduleDescription &&) = default;
             ChaosScheduleDescription & operator = (ChaosScheduleDescription && other) = default;
 
-            __declspec(property(get = get_Version)) Common::Win32ULong const& Version;
-            Common::Win32ULong const& get_Version() const { return version_; }
+            __declspec(property(get = get_Version)) std::uint32_t const& Version;
+            std::uint32_t const& get_Version() const { return version_; }
 
             _declspec(property(get = get_Schedule)) std::unique_ptr<ChaosSchedule> const& Schedule;
             std::unique_ptr<ChaosSchedule> const& get_Schedule() const { return scheduleUPtr_; }
@@ -40,7 +42,7 @@ namespace Management
 
         private:
 
-            Common::Win32ULong version_;
+            std::uint32_t version_;
             std::unique_ptr<ChaosSchedule> scheduleUPtr_;
         };
     }

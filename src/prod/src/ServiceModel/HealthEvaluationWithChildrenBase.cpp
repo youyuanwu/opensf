@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/FormatHandler.h"
-#include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
 
 import std;
@@ -112,7 +111,7 @@ void HealthEvaluationWithChildrenBase::WriteTo(/* [in] */ TextWriter& writer, Fo
     }
 }
 
-void HealthEvaluationWithChildrenBase::WriteToEtw(uint16 contextSequenceId) const
+void HealthEvaluationWithChildrenBase::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     if (unhealthyEvaluations_.empty())
     {

@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/AccessToken.h"
+#include <cstdint>
 #include "Common/NtStatusInterop.h"
 #include <charconv>
 #include <memory>
@@ -56,7 +57,7 @@ ErrorCode AccessToken::DuplicateToken(Win32ULong desiredAccess, /* [out] */ Acce
 ErrorCode AccessToken::CreateProcessToken(NativeHandle processHandle, Win32ULong desiredAccess, /* [out] */ AccessTokenSPtr & accessToken)
 {
     uid_t uid = 0;
-    auto processId = reinterpret_cast<uintptr_t>(processHandle);
+    auto processId = reinterpret_cast<std::uintptr_t>(processHandle);
 
     char buf[4096];
     string_view status;

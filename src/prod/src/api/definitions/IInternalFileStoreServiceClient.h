@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include <cstdint>
+
 namespace Api
 {
     class IInternalFileStoreServiceClient
@@ -128,7 +130,7 @@ namespace Api
             Common::Guid const & targetPartitionId,
             std::wstring const & storeRelativePath,
             Common::Guid const & sessionId,
-            uint64 fileSize,
+            std::uint64_t fileSize,
             Common::TimeSpan const timeout,
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & parent) = 0;
@@ -139,8 +141,8 @@ namespace Api
             Common::Guid const & targetPartitionId,
             std::wstring const & stagingFullPath,
             Common::Guid const & sessionId,
-            uint64 startPosition,
-            uint64 endPosition,
+            std::uint64_t startPosition,
+            std::uint64_t endPosition,
             Common::TimeSpan const timeout,
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & parent) = 0;

@@ -17,7 +17,9 @@ Abstract:
     this file or any other file.
 
 --*/
+#include <atomic>
 #include <chrono>
+#include <cinttypes>
 #include <semaphore>
 #include <thread>
 #include <unistd.h>
@@ -48,7 +50,7 @@ class TestWorkItem : public KThreadPool::WorkItem {
     private:
 
         KEvent _Event;
-        std::atomic<LONG> _RefCount;
+        std::atomic<std::int32_t> _RefCount;
 
 };
 
@@ -62,9 +64,7 @@ VOID
 TestWorkItem::Execute(
     )
 {
-    LONG r;
-
-    r = --_RefCount;
+    auto const r = --_RefCount;
 
     KtlSystem& system = KtlSystem::GetDefaultKtlSystem();
 
@@ -160,15 +160,15 @@ class NestedWorkItem : public KThreadPool::WorkItem, public KShared<NestedWorkIt
 {
     KThreadPool&        _ThreadPool;
     KEvent&             _CompEvent;
-    ULONG               _DepthToDo;
-    ULONG               _DepthDone;
-    static std::thread::id      g_ThreadId;
-    static UCHAR*           g_TestAddr;
+    std::uint32_t       _DepthToDo;
+    std::uint32_t       _DepthDone;
+    static std::thread::id g_ThreadId;
+    static std::uint8_t* g_TestAddr;
 
 public:
-    static LONG volatile    g_NumberDone;
+    inline static std::atomic<std::uint32_t> g_NumberDone{0};
 
-    NestedWorkItem(KThreadPool& ThreadPool, ULONG DepthToDo, ULONG DepthDone, KEvent& CompEvent)
+    NestedWorkItem(KThreadPool& ThreadPool, std::uint32_t DepthToDo, std::uint32_t DepthDone, KEvent& CompEvent)
         :   _CompEvent(CompEvent),
             _DepthToDo(DepthToDo),
             _DepthDone(DepthDone),
@@ -179,10 +179,8 @@ public:
     void
     Execute() override
     {
-        UCHAR       testAddr = 0;
-
-
-        ++std::atomic_ref(g_NumberDone);
+        std::uint8_t testAddr = 0;
+        ++g_NumberDone;
 
         // Level 1 is note one of our thread pool threads - it's the test main thread.
         if (_DepthDone == 2)
@@ -200,7 +198,7 @@ public:
 
         if (_DepthToDo != _DepthDone)
         {
-            UCHAR           bigStackObj[4096];
+            std::uint8_t bigStackObj[4096];
             bigStackObj;
 
             NestedWorkItem::SPtr  child;
@@ -221,8 +219,7 @@ public:
 };
 
 std::thread::id     NestedWorkItem::g_ThreadId;
-LONG volatile   NestedWorkItem::g_NumberDone;
-UCHAR*          NestedWorkItem::g_TestAddr;
+std::uint8_t* NestedWorkItem::g_TestAddr;
 
 
 
@@ -234,12 +231,12 @@ TestNestedWorkItems()
     auto Test = [&](KThreadPool& ThreadPool, char const* TestName)
     {
         KTestPrintf("Starting: %s\n", TestName);
-        LONG const          depthToTest = 1024;
+        constexpr std::uint32_t depthToTest = 1024;
         KEvent              childrenPending(false);
 
         NestedWorkItem::g_NumberDone = 0;
 
-        NestedWorkItem::SPtr    child = _new(KTL_TAG_TEST, allocator) NestedWorkItem(ThreadPool, (ULONG)depthToTest, 1, childrenPending);
+        NestedWorkItem::SPtr child = _new(KTL_TAG_TEST, allocator) NestedWorkItem(ThreadPool, depthToTest, 1, childrenPending);
 
         ThreadPool.QueueWorkItem(*(NestedWorkItem*)child.Detach(), true);
         childrenPending.WaitUntilSet();
@@ -259,8 +256,8 @@ class DetachingWorkItem : public KThreadPool::WorkItem, public KShared<Detaching
     KEvent&             _LastDoneEvent;
 
 public:
-    static LONG volatile    g_NumberDone;
-    static LONG volatile    g_NumberToDo;
+    inline static std::atomic<std::uint32_t> g_NumberDone{0};
+    static constexpr std::uint32_t g_NumberToDo = 128;
 
     DetachingWorkItem(KThreadPool& ThreadPool, std::binary_semaphore& CompEvent, KEvent& LastDoneEvent)
         :   _ThreadPool(ThreadPool),
@@ -279,11 +276,11 @@ public:
         // thread queue logic in UM.
         std::binary_semaphore childDone{0};
 
-        LONG        myOrder = ++std::atomic_ref(g_NumberDone) - 1;
+        auto const myOrder = g_NumberDone.fetch_add(1);
 
         if (myOrder == g_NumberToDo)
         {
-            --std::atomic_ref(g_NumberDone);
+            --g_NumberDone;
             _LastDoneEvent.SetEvent();
             Release();
             return;
@@ -323,9 +320,6 @@ public:
     }
 };
 
-LONG volatile   DetachingWorkItem::g_NumberDone;
-LONG volatile   DetachingWorkItem::g_NumberToDo;
-
 
 void
 TestDetachThread()
@@ -337,7 +331,6 @@ TestDetachThread()
     std::binary_semaphore childrenPending{0};
 
     DetachingWorkItem::g_NumberDone = 0;
-    DetachingWorkItem::g_NumberToDo = 128;
     KEvent lastDone;
 
 
@@ -409,17 +402,16 @@ void TestParameterizedWorkItem()
 
 }
 
-thread_local int        tls_TestCoreLoadingCount = 0;
-bool                    TestCoreLoadingDone = false;
-volatile int            TestCoreLoadingThreadCount = 0;
-volatile LONGLONG       TotalTestCoreLoadingThreadCount = 0;
+thread_local std::uint64_t tls_TestCoreLoadingCount = 0;
+std::atomic<bool> TestCoreLoadingDone{false};
+std::atomic<std::uint64_t> TotalTestCoreLoadingThreadCount{0};
 KThreadPool*            TestCoreLoadingThreadPool = nullptr;
 
 void TestCoreLoading()
 {
     KAllocator&         allocator = KtlSystem::GlobalNonPagedAllocator();
     TestCoreLoadingThreadPool = &allocator.GetKtlSystem().DefaultThreadPool();
-    TestCoreLoadingThreadCount = TestCoreLoadingThreadPool->GetThreadCount();
+    auto const threadCount = TestCoreLoadingThreadPool->GetThreadCount();
 
     class MyWorkItemType : public KThreadPool::WorkItem
     {
@@ -431,11 +423,11 @@ void TestCoreLoading()
                 KTestPrintf("TestCoreLoading: Thread Start: %d\n", gettid());
             }
             tls_TestCoreLoadingCount++;
-            ++std::atomic_ref(TotalTestCoreLoadingThreadCount);
+            ++TotalTestCoreLoadingThreadCount;
 
             if (TestCoreLoadingDone)
             {
-                KTestPrintf("TestCoreLoading: Thread Stop: %d; Count: %i\n", gettid(), tls_TestCoreLoadingCount);
+                KTestPrintf("TestCoreLoading: Thread Stop: %d; Count: %" PRIu64 "\n", gettid(), tls_TestCoreLoadingCount);
             }
             else
             {
@@ -445,10 +437,10 @@ void TestCoreLoading()
         }
     };
 
-    MyWorkItemType*     workItems = _newArray<MyWorkItemType>(KTL_TAG_TEST, allocator, TestCoreLoadingThreadCount);
+    MyWorkItemType* workItems = _newArray<MyWorkItemType>(KTL_TAG_TEST, allocator, threadCount);
 
     // Prime 1 WI / Core
-    for (int ix = 0; ix < TestCoreLoadingThreadCount; ix++)
+    for (std::uint32_t ix = 0; ix < threadCount; ix++)
     {
         TestCoreLoadingThreadPool->QueueWorkItem(workItems[ix], false);
     }
@@ -461,7 +453,7 @@ void TestCoreLoading()
 
     _deleteArray<MyWorkItemType>(workItems);
 
-    KTestPrintf("TestCoreLoading: %llu IOCP events processed over 3mins\n", TotalTestCoreLoadingThreadCount);
+    KTestPrintf("TestCoreLoading: %" PRIu64 " IOCP events processed over 3mins\n", TotalTestCoreLoadingThreadCount.load());
 }
 
 NTSTATUS

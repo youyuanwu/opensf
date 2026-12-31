@@ -6,6 +6,7 @@
 #include <map>
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
+#include "Common/Throw.h"
 #include "Common/Win32Types.h"
 
 import std;
@@ -51,7 +52,7 @@ ErrorCode AttributeList::FromPublicApi(FABRIC_STRING_PAIR_LIST const & attribute
 {
     if (attributeList.Count > 0)
     {
-        for (Common::Win32ULong i = 0; i < attributeList.Count; i++)
+        for (std::uint32_t i = 0; i < attributeList.Count; i++)
         {
             attributes_.insert(pair<wstring, wstring>(attributeList.Items[i].Name, attributeList.Items[i].Value));
         }
@@ -64,9 +65,13 @@ Common::ErrorCode AttributeList::ToPublicApi(
     /* [in] */ Common::ScopedHeap & heap,
     /* [out] */ FABRIC_STRING_PAIR_LIST & attributes) const
 {
-    Common::Win32ULong count = static_cast<Common::Win32ULong>(attributes_.size());
+    if (!std::in_range<Common::Win32ULong>(attributes_.size()))
+    {
+        return ErrorCode::FromWin32Error(Common::detail::ArithmeticOverflowError().value());
+    }
+    auto const count = static_cast<Common::Win32ULong>(attributes_.size());
     auto nativeAttributes = heap.AddArray<FABRIC_STRING_PAIR>(count);
-    size_t i = 0;
+    std::size_t i = 0;
     for (auto it = attributes_.begin(); it != attributes_.end(); ++it, ++i)
     {
         nativeAttributes[i].Name = heap.AddString(it->first);

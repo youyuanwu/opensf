@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "Common/Win32Types.h"
 
 namespace Hosting2
@@ -20,7 +21,7 @@ namespace Hosting2
             /* [in] */ HostingSubsystem & hosting,
             std::wstring const & nodeId,
             std::wstring const & fabricBinFolder,
-            uint64 nodeInstanceId);
+            std::uint64_t nodeInstanceId);
 
         virtual ~FabricActivatorClient();
 
@@ -43,7 +44,7 @@ namespace Hosting2
             Common::TimeSpan,
             Common::AsyncCallback const &,
             Common::AsyncOperationSPtr const &) override;
-        Common::ErrorCode EndActivateProcess(Common::AsyncOperationSPtr const &, /* [out] */ uint32 & processId) override;
+        Common::ErrorCode EndActivateProcess(Common::AsyncOperationSPtr const &, /* [out] */ std::uint32_t & processId) override;
 
         Common::AsyncOperationSPtr BeginDeactivateProcess(
             std::wstring const & appServiceId,
@@ -75,7 +76,7 @@ namespace Hosting2
 
         Common::AsyncOperationSPtr BeginConfigureSecurityPrincipals(
             std::wstring const & applicationId,
-            uint32 applicationPackageCounter,
+            std::uint32_t applicationPackageCounter,
             ServiceModel::PrincipalsDescription const & principalsDescription,
             Common::TimeSpan,
             Common::AsyncCallback const &,
@@ -88,7 +89,7 @@ namespace Hosting2
         // The only failure that is allowed is CertificateNotFound
         Common::AsyncOperationSPtr BeginConfigureSecurityPrincipalsForNode(
             std::wstring const & applicationId,
-            uint32 applicationPackageCounter,
+            std::uint32_t applicationPackageCounter,
             ServiceModel::PrincipalsDescription const & principalsDescription,
             int allowedUserCreationFailureCount,
             bool updateExisting,
@@ -129,7 +130,7 @@ namespace Hosting2
 
         Common::AsyncOperationSPtr BeginConfigureSMBShare(
             std::vector<std::wstring> const & sidPrincipals,
-            uint32 accessMask,
+            std::uint32_t accessMask,
             std::wstring const & localFullPath,
             std::wstring const & shareName,
             Common::TimeSpan,
@@ -139,10 +140,10 @@ namespace Hosting2
 
         Common::AsyncOperationSPtr BeginConfigureResourceACLs(
             std::vector<std::wstring> const & sids,
-            uint32 accessMask,
+            std::uint32_t accessMask,
             std::vector<CertificateAccessDescription> const & certificateAccessDescriptions,
             std::vector<std::wstring> const & applicationFolders,
-            uint32 applicationCounter,
+            std::uint32_t applicationCounter,
             std::wstring const & nodeId,
             Common::TimeSpan,
             Common::AsyncCallback const &,
@@ -172,7 +173,7 @@ namespace Hosting2
 
         Common::AsyncOperationSPtr BeginConfigureEndpointSecurity(
             std::wstring const & principalSid,
-            uint port,
+            unsigned int port,
             bool isHttps,
             bool cleanupAcls,
             std::wstring const & prefix,
@@ -185,7 +186,7 @@ namespace Hosting2
 
         Common::AsyncOperationSPtr BeginCreateSymbolicLink(
             std::vector<ArrayPair<std::wstring, std::wstring>> const & symbolicLinks,
-            uint32 flags,
+            std::uint32_t flags,
             Common::TimeSpan,
             Common::AsyncCallback const &,
             Common::AsyncOperationSPtr const &) override;
@@ -332,7 +333,7 @@ namespace Hosting2
 
         Common::ErrorCode ConfigureEndpointSecurity(
             std::wstring const & principalSid,
-            uint port,
+            unsigned int port,
             bool isHttps,
             bool cleanupAcls,
             std::wstring const & servicePackageId,
@@ -440,13 +441,13 @@ namespace Hosting2
         HostingSubsystem & hosting_;
         std::unique_ptr<Transport::IpcClient> ipcClient_;
         std::wstring nodeId_;
-        uint32 processId_;
+        std::uint32_t processId_;
         std::wstring fabricBinFolder_;
         std::wstring clientId_;
         Common::Event processTerminationEvent_;
         Common::Event containerHealthStatusChangeEvent_;
         Common::Event containerRootDiedEvent_;
-        uint64 nodeInstanceId_;
+        std::uint64_t nodeInstanceId_;
 
         class OpenAsyncOperation;
         class CloseAsyncOperation;

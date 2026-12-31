@@ -4,6 +4,8 @@
 // ------------------------------------------------------------
 
 #pragma once
+
+#include <cstdint>
 #include <vector>
 
 namespace Reliability
@@ -46,7 +48,7 @@ namespace Reliability
 
             bool Check(size_t element) const
             {
-                if (static_cast<int64>(element) > maxElement_)
+                if (static_cast<std::int64_t>(element) > maxElement_)
                 {
                     return false;
                 }
@@ -62,7 +64,7 @@ namespace Reliability
 
             void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
         private:
-            typedef uint32 BitmapElementType;
+            typedef std::uint32_t BitmapElementType;
             const static int BitmapElementSize = sizeof(BitmapElementType) * 8;
 
             void InternalAdd(size_t element)
@@ -87,7 +89,7 @@ namespace Reliability
 
             size_t elementCount_;
 
-            int64 maxElement_;
+            std::int64_t maxElement_;
             int bitmapLength_;
             std::vector<BitmapElementType> bitmap_;
             BitmapElementType * bitmapPtr_;

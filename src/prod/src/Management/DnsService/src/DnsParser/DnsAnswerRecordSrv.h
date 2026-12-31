@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <cstdint>
 #include "DnsAnswerRecordBase.h"
 
 namespace DNS
@@ -21,14 +22,14 @@ namespace DNS
             /* [in] */ KAllocator& allocator,
             /* [in] */ IDnsRecord& question,
             /* [in] */ KString& strHost,
-            /* [in] */ USHORT port
+            /* [in] */ std::uint16_t port
         );
 
     private:
         DnsAnswerRecordSrv(
             /* [in] */ IDnsRecord& question,
             /* [in] */ KString& strHost,
-            /* [in] */ USHORT port
+            /* [in] */ std::uint16_t port
         );
 
     public:
@@ -36,16 +37,16 @@ namespace DNS
         virtual KString::SPtr DebugString() const override;
 
         KString& Host() const { return *_spHost; }
-        USHORT Port() const { return _port; }
+        std::uint16_t Port() const { return _port; }
 
     public:
         bool Serialize(
             /* [in] */ BinaryWriter& writer,
-            /* [in] */ ULONG ttl
+            /* [in] */ std::uint32_t ttl
         ) const;
 
     private:
-        USHORT _port;
+        std::uint16_t _port;
         KString::SPtr _spHost;
     };
 }

@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include <cstdint>
+
 namespace ServiceModel
 {
     class DeployedCodePackageQueryResult
@@ -21,7 +23,7 @@ namespace ServiceModel
             HostType::Enum hostType,
             HostIsolationMode::Enum hostIsolationMode,
             DeploymentStatus::Enum deployedCodePackageStatus,
-            Common::Win32ULong runFrequencyInterval,
+            std::uint32_t runFrequencyInterval,
             bool hasSetupEntryPoint,
             ServiceModel::CodePackageEntryPoint && mainEntryPoint,
             ServiceModel::CodePackageEntryPoint && setupEntryPoint,
@@ -57,8 +59,8 @@ namespace ServiceModel
         __declspec(property(get=get_DeploymentStatus)) DeploymentStatus::Enum DeployedCodePackageStatus;
         DeploymentStatus::Enum get_DeploymentStatus() const { return deployedCodePackageStatus_; }
 
-        __declspec(property(get=get_RunFrequencyInterval)) Common::Win32ULong RunFrequencyInterval;
-        Common::Win32ULong get_RunFrequencyInterval() const { return runFrequencyInterval_; }
+        __declspec(property(get=get_RunFrequencyInterval)) std::uint32_t RunFrequencyInterval;
+        std::uint32_t get_RunFrequencyInterval() const { return runFrequencyInterval_; }
 
         __declspec(property(get=get_EntryPoint)) CodePackageEntryPoint const &EntryPoint;
         CodePackageEntryPoint const& get_EntryPoint() const { return mainEntryPoint_; }
@@ -113,7 +115,7 @@ namespace ServiceModel
         HostType::Enum hostType_;
         HostIsolationMode::Enum hostIsolationMode_;
         DeploymentStatus::Enum deployedCodePackageStatus_;
-        Common::Win32ULong runFrequencyInterval_;
+        std::uint32_t runFrequencyInterval_;
         CodePackageEntryPoint setupEntryPoint_;
         CodePackageEntryPoint mainEntryPoint_;
         bool hasSetupEntryPoint_;

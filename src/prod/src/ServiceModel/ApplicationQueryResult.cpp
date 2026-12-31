@@ -3,9 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
+#include "ServiceModel/PublicApplicationParameters.h"
 
 import std;
 import opensf.common.error;
@@ -64,19 +64,7 @@ void ApplicationQueryResult::ToPublicApi(
     publicApplicationQueryResult.ApplicationTypeName = heap.AddString(applicationTypeName_);
     publicApplicationQueryResult.ApplicationTypeVersion = heap.AddString(applicationTypeVersion_);
     publicApplicationQueryResult.Status = ApplicationStatus::ConvertToPublicApplicationStatus(applicationStatus_);
-    auto applicationParameters = heap.AddItem<::FABRIC_APPLICATION_PARAMETER_LIST>();
-    applicationParameters->Count = static_cast<uint32>(applicationParameters_.size());
-    auto applicationParametersArray = heap.AddArray<FABRIC_APPLICATION_PARAMETER>(applicationParameters->Count);
-
-    int i = 0;
-    for (auto itParameterItem = applicationParameters_.begin(); itParameterItem != applicationParameters_.end(); ++itParameterItem)
-    {
-        applicationParametersArray[i].Name = heap.AddString(itParameterItem->first);
-        applicationParametersArray[i].Value = heap.AddString(itParameterItem->second);
-        i++;
-    }
-    applicationParameters->Items = applicationParametersArray.GetRawArray();
-    publicApplicationQueryResult.ApplicationParameters = applicationParameters.GetRawPointer();
+    publicApplicationQueryResult.ApplicationParameters = ToPublicApplicationParameters(heap, applicationParameters_);
     publicApplicationQueryResult.HealthState = healthState_;
 
     // Ex1 is a deprecated struct
@@ -85,22 +73,7 @@ void ApplicationQueryResult::ToPublicApi(
     {
         queryResultEx1->UpgradeTypeVersion = heap.AddString(upgradeTypeVersion_);
 
-        auto upgradeParametersEx1 = heap.AddItem<FABRIC_APPLICATION_PARAMETER_LIST>();
-        upgradeParametersEx1->Count = static_cast<uint32>(upgradeParameters_.size());
-
-        auto upgradeParametersArrayEx1 = heap.AddArray<FABRIC_APPLICATION_PARAMETER>(upgradeParameters_.size());
-
-        i = 0;
-        for (auto it = upgradeParameters_.begin(); it != upgradeParameters_.end(); ++it)
-        {
-            upgradeParametersArrayEx1[i].Name = heap.AddString(it->first);
-            upgradeParametersArrayEx1[i].Value = heap.AddString(it->second);
-            i++;
-        }
-
-        upgradeParametersEx1->Items = upgradeParametersArrayEx1.GetRawArray();
-
-        queryResultEx1->UpgradeParameters = upgradeParametersEx1.GetRawPointer();
+        queryResultEx1->UpgradeParameters = ToPublicApplicationParameters(heap, upgradeParameters_);
     }
 
     auto queryResultEx2 = heap.AddItem<FABRIC_APPLICATION_QUERY_RESULT_ITEM_EX2>();
@@ -125,21 +98,29 @@ ErrorCode ApplicationQueryResult::FromPublicApi(/* [in] */ FABRIC_APPLICATION_QU
 
     applicationStatus_ = ApplicationStatus::ConvertToServiceModelApplicationStatus(publicApplicationQueryResult.Status);
 
-    if (publicApplicationQueryResult.ApplicationParameters != nullptr)
+    auto readParameters = [](FABRIC_APPLICATION_PARAMETER_LIST const * list, bool allowNullValues,
+        std::map<std::wstring, std::wstring> & parameters) -> ErrorCode
     {
-        for(uint32 i = 0; i < publicApplicationQueryResult.ApplicationParameters->Count; i++)
+        if (!list) { return ErrorCode::Success(); }
+        if (list->Count && !list->Items) { return ErrorCodeValue::ArgumentNull; }
+        for (std::size_t i = 0; i < list->Count; ++i)
         {
+            auto const & item = list->Items[i];
             wstring name;
-            hr = StringUtility::LpcwstrToWstring(publicApplicationQueryResult.ApplicationParameters->Items[i].Name, false, name);
+            auto hr = StringUtility::LpcwstrToWstring(item.Name, false, name);
             if (hr < 0) { return ErrorCode::FromHResult(hr); }
 
             wstring value;
-            hr = StringUtility::LpcwstrToWstring(publicApplicationQueryResult.ApplicationParameters->Items[i].Value, false, value);
+            hr = StringUtility::LpcwstrToWstring(item.Value, allowNullValues, value);
             if (hr < 0) { return ErrorCode::FromHResult(hr); }
 
-            applicationParameters_.insert(make_pair(name, value));
+            parameters.emplace(std::move(name), std::move(value));
         }
-    }
+        return ErrorCode::Success();
+    };
+
+    auto error = readParameters(publicApplicationQueryResult.ApplicationParameters, false, applicationParameters_);
+    if (!error.IsSuccess()) { return error; }
 
     healthState_ = publicApplicationQueryResult.HealthState;
 
@@ -154,18 +135,8 @@ ErrorCode ApplicationQueryResult::FromPublicApi(/* [in] */ FABRIC_APPLICATION_QU
             hr = StringUtility::LpcwstrToWstring(queryResultEx1->UpgradeTypeVersion, true, upgradeTypeVersion_);
             if (hr < 0) { return ErrorCode::FromHResult(hr); }
 
-            for (uint32 i = 0; i < queryResultEx1->UpgradeParameters->Count; ++i)
-            {
-                wstring paramName;
-                hr = StringUtility::LpcwstrToWstring(queryResultEx1->UpgradeParameters[i].Items->Name, false, paramName);
-                if (hr < 0) { return ErrorCode::FromHResult(hr); }
-
-                wstring paramValue;
-                hr = StringUtility::LpcwstrToWstring(queryResultEx1->UpgradeParameters[i].Items->Value, true, paramValue);
-                if (hr < 0) { return ErrorCode::FromHResult(hr); }
-
-                upgradeParameters_.insert(make_pair(paramName, paramValue));
-            }
+            error = readParameters(queryResultEx1->UpgradeParameters, true, upgradeParameters_);
+            if (!error.IsSuccess()) { return error; }
         }
 
         if (queryResultEx1->Reserved != nullptr)

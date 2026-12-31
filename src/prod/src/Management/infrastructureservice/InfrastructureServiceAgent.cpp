@@ -172,7 +172,7 @@ public:
 protected:
     virtual AsyncOperationSPtr BeginDispatch(
         wstring const & taskId, 
-        uint64 instanceId, 
+        std::uint64_t instanceId,
         TimeSpan const, 
         AsyncCallback const &, 
         AsyncOperationSPtr const & parent) = 0;
@@ -232,7 +232,7 @@ public:
 protected:
     AsyncOperationSPtr BeginDispatch(
         wstring const & taskId, 
-        uint64 instanceId,
+        std::uint64_t instanceId,
         TimeSpan const timeout, 
         AsyncCallback const & callback, 
         AsyncOperationSPtr const & parent)
@@ -271,7 +271,7 @@ public:
 protected:
     AsyncOperationSPtr BeginDispatch(
         wstring const & taskId, 
-        uint64 instanceId,
+        std::uint64_t instanceId,
         TimeSpan const timeout, 
         AsyncCallback const & callback, 
         AsyncOperationSPtr const & parent)
@@ -310,7 +310,7 @@ public:
 protected:
     AsyncOperationSPtr BeginDispatch(
         wstring const & taskId, 
-        uint64 instanceId,
+        std::uint64_t instanceId,
         TimeSpan const timeout, 
         AsyncCallback const & callback, 
         AsyncOperationSPtr const & parent)
@@ -445,7 +445,7 @@ public:
     FinishInfrastructureTaskAsyncOperation(
         /* [in] */ ServiceRoutingAgentProxy & proxy,
         wstring const & taskId,
-        uint64 instanceId,
+        std::uint64_t instanceId,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & root)
@@ -580,7 +580,7 @@ ErrorCode InfrastructureServiceAgent::Create(/* [out] */ shared_ptr<Infrastructu
         return ErrorCodeValue::OperationFailed;
     }
 
-    uint64 nodeInstanceId = fabricNodeContext->NodeInstanceId;
+    std::uint64_t nodeInstanceId = fabricNodeContext->NodeInstanceId;
     Federation::NodeInstance nodeInstance(nodeId, nodeInstanceId);
     
     IpcClient & ipcClient = runtimeImpl->Host.Client;
@@ -839,7 +839,7 @@ ErrorCode InfrastructureServiceAgent::EndStartInfrastructureTask(
 
 AsyncOperationSPtr InfrastructureServiceAgent::BeginFinishInfrastructureTask(
     wstring const & taskId,
-    uint64 instance,
+    std::uint64_t instance,
     TimeSpan const timeout,
     AsyncCallback const & callback, 
     AsyncOperationSPtr const & parent)

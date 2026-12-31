@@ -5,7 +5,6 @@
 
 #pragma once
 
-#include "Common/IntegerTypes.h"
 
 namespace Hosting2
 {
@@ -20,19 +19,19 @@ namespace Hosting2
 
         Common::ErrorCode GetOrAdd(
             std::wstring const & principalSid,
-            uint port,
+            unsigned int port,
             bool isHttps,
             std::vector<std::wstring> const & prefixes,
             /* [out] */ PortAclRefSPtr & portAclRef);
 
         Common::ErrorCode Find(
             std::wstring const & principalSid,
-            uint port,
+            unsigned int port,
             /* [out] */ PortAclRefSPtr & portAclRef) const;
-        Common::ErrorCode Remove(uint port);
+        Common::ErrorCode Remove(unsigned int port);
 
         Common::ErrorCode GetOrAddCertRef(
-            uint port,
+            unsigned int port,
             std::wstring const & principalSid,
             std::wstring const & x509FindValue,
             std::wstring const & x509StoreName,
@@ -40,7 +39,7 @@ namespace Hosting2
             /* [out] */ PortCertRefSPtr & portCertRef);
 
         Common::ErrorCode GetCertRef(
-            uint port,
+            unsigned int port,
             std::wstring const & principalSid,
             std::wstring const & x509FindValue,
             std::wstring const & x509StoreName,
@@ -48,10 +47,10 @@ namespace Hosting2
             /* [out] */ PortCertRefSPtr & portCertRef);
 
         Common::ErrorCode FindCertRef(
-            uint port,
+            unsigned int port,
             /* [out] */ PortCertRefSPtr & portCertRef) const;
 
-        Common::ErrorCode RemoveCertRef(uint port);
+        Common::ErrorCode RemoveCertRef(unsigned int port);
 
         std::vector<PortAclRefSPtr> Close();
         
@@ -66,7 +65,7 @@ namespace Hosting2
 
         bool closed_;
 
-        std::map<uint, PortAclRefSPtr> map_;
-        std::map < uint, PortCertRefSPtr> certRefMap_;
+        std::map<unsigned int, PortAclRefSPtr> map_;
+        std::map < unsigned int, PortCertRefSPtr> certRefMap_;
     };
 }

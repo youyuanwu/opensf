@@ -5,24 +5,24 @@
 
 #pragma once
 
+#include <cstdint>
 #include <string>
-#include "Common/IntegerTypes.h"
 
 namespace Hosting2
 {
 	class CodePackageRuntimeInformation
 	{
 	public:
-		CodePackageRuntimeInformation(std::wstring const & processPath, uint32 processId);
+		CodePackageRuntimeInformation(std::wstring const & processPath, std::uint32_t processId);
 
 		__declspec(property(get=get_ExePath)) std::wstring const & ExePath;
 		std::wstring const & get_ExePath() const;
 
-		__declspec(property(get=get_ProcessId)) uint32 ProcessId;
-		uint32 get_ProcessId() const;
+		__declspec(property(get=get_ProcessId)) std::uint32_t ProcessId;
+		std::uint32_t get_ProcessId() const;
 
 	private:
 		std::wstring processPath_;
-		uint32 processId_;
+		std::uint32_t processId_;
 	};
 }

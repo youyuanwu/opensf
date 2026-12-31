@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Management
 {
     namespace ClusterManager
@@ -268,7 +270,7 @@ namespace Management
                 std::vector<StoreDataServicePackage> const & removedTypes,
                 DigestedApplicationDescription::CodePackageNameMap const &,
                 Common::TimeSpan const replicaSetCheckTimeout,
-                uint64 instanceId,
+                std::uint64_t instanceId,
                 std::map<ServiceModel::ServicePackageIdentifier, ServiceModel::ServicePackageResourceGovernanceDescription> &&,
                 std::map<ServiceModel::ServicePackageIdentifier, ServiceModel::CodePackageContainersImagesDescription> &&,
                 std::vector<std::wstring> &&,

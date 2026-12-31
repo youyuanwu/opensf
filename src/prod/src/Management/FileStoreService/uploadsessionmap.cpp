@@ -74,7 +74,7 @@ ErrorCode UploadSessionMap::GetUploadSessionMapEntry(
 ErrorCode UploadSessionMap::CreateUploadSessionMapEntry(
     std::wstring const & storeRelativePath,
     Common::Guid const & sessionId,
-    uint64 fileSize)
+    std::uint64_t fileSize)
 {
     Common::AcquireWriteLock grab(this->lock_);
     if (this->map_.empty())
@@ -116,8 +116,8 @@ ErrorCode UploadSessionMap::DeleteUploadSessionMapEntry(
 
 ErrorCode UploadSessionMap::UpdateUploadSessionMapEntry(
     Common::Guid const & sessionId,
-    uint64 startPosition,
-    uint64 endPosition,
+    std::uint64_t startPosition,
+    std::uint64_t endPosition,
     std::wstring const & stagingLocation)
 {
     Common::AcquireWriteLock grab(this->lock_);

@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 
 import std;
@@ -28,8 +27,8 @@ ServiceLoadMetricDescription::ServiceLoadMetricDescription() :
 
 ServiceLoadMetricDescription::ServiceLoadMetricDescription(wstring name, 
             WeightType::Enum weight,
-            uint primaryDefaultLoad,
-            uint secondaryDefaultLoad) :
+            unsigned int primaryDefaultLoad,
+            unsigned int secondaryDefaultLoad) :
     PrimaryDefaultLoad(primaryDefaultLoad),
     SecondaryDefaultLoad(secondaryDefaultLoad),
 	Name(name),
@@ -124,7 +123,7 @@ void ServiceLoadMetricDescription::ReadFromXml(Common::XmlReaderUPtr const & xml
     if(xmlReader->HasAttribute(*SchemaNames::Attribute_PrimaryDefaultLoad))
     {
         wstring attrValue = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_PrimaryDefaultLoad);
-        if (!StringUtility::TryFromWString<uint>(
+        if (!StringUtility::TryFromWString<unsigned int>(
             attrValue, 
             this->PrimaryDefaultLoad))
         {
@@ -135,7 +134,7 @@ void ServiceLoadMetricDescription::ReadFromXml(Common::XmlReaderUPtr const & xml
     if(xmlReader->HasAttribute(*SchemaNames::Attribute_DefaultLoad))
     {
         wstring attrValue = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_DefaultLoad);
-        if (!StringUtility::TryFromWString<uint>(
+        if (!StringUtility::TryFromWString<unsigned int>(
             attrValue, 
             this->PrimaryDefaultLoad))
         {
@@ -146,7 +145,7 @@ void ServiceLoadMetricDescription::ReadFromXml(Common::XmlReaderUPtr const & xml
     if(xmlReader->HasAttribute(*SchemaNames::Attribute_SecondaryDefaultLoad))
     {
         wstring attrValue = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_SecondaryDefaultLoad);
-        if (!StringUtility::TryFromWString<uint>(
+        if (!StringUtility::TryFromWString<unsigned int>(
             attrValue, 
             this->SecondaryDefaultLoad))
         {
@@ -226,7 +225,7 @@ std::wstring ServiceLoadMetricDescription::ToString() const
 {
     return wformatString("Name = '{0}'; Weight = '{1}'; PrimaryDefaultLoad = '{2}'; SecondaryDefaultLoad = '{3}'", 
         Name, 
-        static_cast<uint>(Weight),
+        static_cast<unsigned int>(Weight),
         PrimaryDefaultLoad,
         SecondaryDefaultLoad); 
 }

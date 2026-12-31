@@ -5,7 +5,6 @@
 
 #include "Common/JobQueue.h"
 #include "Common/ErrorCodeValue.h"
-#include "Common/IntegerTypes.h"
 #include "Common/TextTraceWriter.h"
 #include "Common/macro.h"
 
@@ -64,14 +63,14 @@ void FailoverUnitCommitJobItem::SetCommitError(ErrorCode error)
     error_ = error;
 }
 
-void FailoverUnitCommitJobItem::SetCommitDuration(int64 commitDuration)
+void FailoverUnitCommitJobItem::SetCommitDuration(std::int64_t commitDuration)
 {
     commitDuration_ = commitDuration;
 }
 
 bool FailoverUnitCommitJobItem::ProcessJob(FailoverManager & failoverManager)
 {
-    int64 plbDuration;
+    std::int64_t plbDuration;
     error_ = failoverManager.FailoverUnitCacheObj.PostUpdateFailoverUnit(failoverUnit_, persistenceState_, shouldUpdateLooupVersion_, shouldReportHealth_, error_, plbDuration);
 
     if (error_.IsSuccess())
@@ -140,8 +139,8 @@ bool FailoverUnitCommitJobItem::ResumeProcessingQueue(FailoverManager & failover
 CreateServiceCommitJobItem::CreateServiceCommitJobItem(
     Common::AsyncOperationSPtr const& operation,
     Common::ErrorCode error,
-    int64 commitDuration, 
-    int64 plbDuration)
+    std::int64_t commitDuration,
+    std::int64_t plbDuration)
     : operation_(operation)
     , error_(error)
     , commitDuration_(commitDuration)
@@ -164,7 +163,7 @@ bool CreateServiceCommitJobItem::ProcessJob(FailoverManager & fm)
 
 RemoveServiceCommitJobItem::RemoveServiceCommitJobItem(
     LockedServiceInfo && lockedServiceInfo,
-    int64 commitDuration)
+    std::int64_t commitDuration)
     : lockedServiceInfo_(move(lockedServiceInfo))
     , commitDuration_(commitDuration)
 {
@@ -181,7 +180,7 @@ bool RemoveServiceCommitJobItem::ProcessJob(FailoverManager & fm)
 
 RemoveServiceTypeCommitJobItem::RemoveServiceTypeCommitJobItem(
     LockedServiceType && lockedServiceType,
-    int64 commitDuration)
+    std::int64_t commitDuration)
     : lockedServiceType_(move(lockedServiceType))
     , commitDuration_(commitDuration)
 {
@@ -198,8 +197,8 @@ bool RemoveServiceTypeCommitJobItem::ProcessJob(FailoverManager & fm)
 
 RemoveApplicationCommitJobItem::RemoveApplicationCommitJobItem(
     LockedApplicationInfo && lockedApplicationInfo,
-    int64 commitDuration,
-    int64 plbDuration)
+    std::int64_t commitDuration,
+    std::int64_t plbDuration)
     : lockedApplicationInfo_(move(lockedApplicationInfo))
     , commitDuration_(commitDuration)
     , plbDuration_(plbDuration)
@@ -217,7 +216,7 @@ bool RemoveApplicationCommitJobItem::ProcessJob(FailoverManager & fm)
 
 RemoveNodeCommitJobItem::RemoveNodeCommitJobItem(
     LockedNodeInfo && lockedNodeInfo,
-    int64 commitDuration)
+    std::int64_t commitDuration)
     : lockedNodeInfo_(move(lockedNodeInfo))
     , commitDuration_(commitDuration)
 {

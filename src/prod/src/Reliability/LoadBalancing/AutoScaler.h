@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace LoadBalancingComponent
@@ -17,18 +19,18 @@ namespace Reliability
         // Client will be invoked outside of lock: all needed info is here.
         struct AutoScalingRepartitionInfo
         {
-            AutoScalingRepartitionInfo(uint64_t id, std::wstring const& name, bool stateful, uint currentCount, int change)
+            AutoScalingRepartitionInfo(std::uint64_t id, std::wstring const& name, bool stateful, unsigned int currentCount, int change)
                 : ServiceId(id), ServiceName(name), IsStateful(stateful), CurrentPartitionCount(currentCount), Change(change)
             {}
 
             // The Id of the service that is repartitioned.
-            uint64_t ServiceId;
+            std::uint64_t ServiceId;
             // Service name
             std::wstring ServiceName;
             // Is the service stateful?
             bool IsStateful;
             // Current partition count
-            uint CurrentPartitionCount;
+            unsigned int CurrentPartitionCount;
             // Change in number of partitions
             int Change;
         };
@@ -57,10 +59,10 @@ namespace Reliability
         struct ServiceAndExpiry
         {
             Common::StopwatchTime Expiry;
-            uint64_t ServiceId;
+            std::uint64_t ServiceId;
 
             ServiceAndExpiry() = default;
-            ServiceAndExpiry(uint64_t id, Common::StopwatchTime exp) : ServiceId(id), Expiry(exp) {}
+            ServiceAndExpiry(std::uint64_t id, Common::StopwatchTime exp) : ServiceId(id), Expiry(exp) {}
 
             bool operator<(ServiceAndExpiry const& other) const
             {
@@ -89,13 +91,13 @@ namespace Reliability
             void ProcessFailoverUnitTargetUpdate(Common::Guid const & failoverUnitId, int targetReplicaSetSize);
 
             // Add new service with auto scaling
-            void AddService(uint64_t serviceId, Common::StopwatchTime expiry);
+            void AddService(std::uint64_t serviceId, Common::StopwatchTime expiry);
             // Remove service with auto scaling
-            void RemoveService(uint64_t serviceId, Common::StopwatchTime expiry);
+            void RemoveService(std::uint64_t serviceId, Common::StopwatchTime expiry);
             // Update partition count when FM updates the service
-            void UpdateServicePartitionCount(uint64_t serviceId, int change);
+            void UpdateServicePartitionCount(std::uint64_t serviceId, int change);
             // Auto scaling operation has failed
-            void UpdateServiceAutoScalingOperationFailed(uint64_t serviceId);
+            void UpdateServiceAutoScalingOperationFailed(std::uint64_t serviceId);
             // Used for merging auto scalers from different service domains.
             void MergeAutoScaler(AutoScaler && other);
         private:
@@ -109,7 +111,7 @@ namespace Reliability
 
             // Pending set of services
             std::set<ServiceAndExpiry> pendingAutoScaleServices_;
-            std::map<uint64_t, int> ongoingServiceUpdates_;
+            std::map<std::uint64_t, int> ongoingServiceUpdates_;
         };
 
     }

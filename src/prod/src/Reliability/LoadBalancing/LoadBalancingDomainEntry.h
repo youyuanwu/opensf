@@ -4,6 +4,8 @@
 // ------------------------------------------------------------
 
 #pragma once
+
+#include <cstdint>
 #include "AccumulatorWithMinMax.h"
 #include "DynamicNodeLoadSet.h"
 #include "Metric.h"
@@ -102,7 +104,7 @@ namespace Reliability
 
             void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
 
-            void WriteToEtw(uint16 contextSequenceId) const;
+            void WriteToEtw(std::uint16_t contextSequenceId) const;
 
         private:
             // Check if defrag need to be triggered by previous implementation

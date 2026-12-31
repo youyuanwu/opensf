@@ -5,8 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
 #include <map>
-#include "Common/IntegerTypes.h"
 
 namespace Common
 {
@@ -30,13 +30,13 @@ namespace Hosting2
         bool TryGet(std::wstring const & id, /* [out] */ OperationStatus & status) const;
 
         void SetState(std::wstring const & id, OperationState::Enum const & state);
-        void SetFailureCount(std::wstring const & id, uint32 failureCount);
+        void SetFailureCount(std::wstring const & id, std::uint32_t failureCount);
         void SetError(std::wstring const & id, Common::ErrorCode const & error);
         void Set( std::wstring const & id, 
             Common::ErrorCode const & error, 
             OperationState::Enum const & state = OperationState::Completed, 
-            uint32 failureCount = 0,
-            uint32 internalFailureCount = 0);
+            std::uint32_t failureCount = 0,
+            std::uint32_t internalFailureCount = 0);
         void Set( std::wstring const & id, OperationStatus const status);
 
         bool TryRemove(std::wstring const & id, /* [out] */ OperationStatus & status);

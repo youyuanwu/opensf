@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Naming
 {
     class ServiceCheckReplyBody : public Serialization::FabricSerializable
@@ -18,7 +20,7 @@ namespace Naming
         {
         }
 
-        explicit ServiceCheckReplyBody(int64 storeVersion)
+        explicit ServiceCheckReplyBody(std::int64_t storeVersion)
             : serviceExists_(false)
             , description_()
             , storeVersion_(storeVersion)
@@ -42,8 +44,8 @@ namespace Naming
         __declspec(property(get=get_DoesExist)) bool DoesExist;
         bool get_DoesExist() const { return serviceExists_; }
                 
-        __declspec(property(get=get_StoreVersion)) int64 StoreVersion;
-        int64 get_StoreVersion() const { return storeVersion_; }
+        __declspec(property(get=get_StoreVersion)) std::int64_t StoreVersion;
+        std::int64_t get_StoreVersion() const { return storeVersion_; }
 
         __declspec(property(get=get_PartitionedServiceDescriptor)) Naming::PartitionedServiceDescriptor const & PartitionedServiceDescriptor;
         Naming::PartitionedServiceDescriptor const & get_PartitionedServiceDescriptor() const { return description_; }
@@ -55,6 +57,6 @@ namespace Naming
     private:
         bool serviceExists_;
         Naming::PartitionedServiceDescriptor description_;
-        int64 storeVersion_;
+        std::int64_t storeVersion_;
     };
 }

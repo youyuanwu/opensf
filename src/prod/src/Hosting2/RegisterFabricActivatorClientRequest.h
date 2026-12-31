@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "Common/IntegerTypes.h"
+#include <cstdint>
 
 namespace Hosting2
 {
@@ -15,26 +15,26 @@ namespace Hosting2
     public:
         RegisterFabricActivatorClientRequest();
         RegisterFabricActivatorClientRequest(
-            uint32 parentProcessId,
+            std::uint32_t parentProcessId,
             std::wstring const & nodeId,
-            uint64 nodeInstanceId = 0);
+            std::uint64_t nodeInstanceId = 0);
             
-        __declspec(property(get=get_ProcessId)) uint32 ParentProcessId;
-        uint32 get_ProcessId() const { return parentProcessId_; }
+        __declspec(property(get=get_ProcessId)) std::uint32_t ParentProcessId;
+        std::uint32_t get_ProcessId() const { return parentProcessId_; }
 
         __declspec(property(get=get_NodeId)) std::wstring const & NodeId;
         std::wstring const & get_NodeId() const { return nodeId_; }
 
-        __declspec(property(get=get_NodeInstanceId)) uint64 NodeInstanceId;
-        uint64 get_NodeInstanceId() const { return nodeInstanceId_; }
+        __declspec(property(get=get_NodeInstanceId)) std::uint64_t NodeInstanceId;
+        std::uint64_t get_NodeInstanceId() const { return nodeInstanceId_; }
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
         FABRIC_FIELDS_03(parentProcessId_, nodeId_, nodeInstanceId_);
 
     private:
-        uint32 parentProcessId_;
+        std::uint32_t parentProcessId_;
         std::wstring nodeId_;
-        uint64 nodeInstanceId_;
+        std::uint64_t nodeInstanceId_;
     };
 }

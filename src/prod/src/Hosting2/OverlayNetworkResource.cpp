@@ -19,8 +19,8 @@ using namespace Hosting2;
 namespace Hosting2
 {
     OverlayNetworkResource::OverlayNetworkResource(
-        uint ipAddress,
-        uint64 macAddress) :
+        unsigned int ipAddress,
+        std::uint64_t macAddress) :
         IPV4Address_(ipAddress),
         macAddress_(macAddress),
         reservationId_() 
@@ -28,8 +28,8 @@ namespace Hosting2
     }
 
     OverlayNetworkResource::OverlayNetworkResource(
-        uint ipAddress,
-        uint64 macAddress,
+        unsigned int ipAddress,
+        std::uint64_t macAddress,
         wstring reservationId) :
         IPV4Address_(ipAddress),
         macAddress_(macAddress),

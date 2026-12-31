@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     class ServiceResolver;
@@ -83,7 +85,7 @@ namespace Reliability
         Federation::FederationSubsystem & federation_;
         ServiceResolver * serviceResolver_;
         const std::wstring traceId_;
-        int64 fmLookupVersion_;
+        std::int64_t fmLookupVersion_;
         GenerationNumber fmGeneration_;
         Federation::NodeInstance fmPrimaryNodeInstance_;
         bool isFMPrimaryValid_;

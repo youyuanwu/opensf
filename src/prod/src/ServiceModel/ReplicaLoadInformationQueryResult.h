@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include <cstdint>
+
 namespace ServiceModel
 {
     class ReplicaLoadInformationQueryResult
@@ -16,7 +18,7 @@ namespace ServiceModel
 
         ReplicaLoadInformationQueryResult(
             Common::Guid partitionId,
-            int64 replicaOrInstanceId,
+            std::int64_t replicaOrInstanceId,
             std::vector<ServiceModel::LoadMetricReport> && loadMetricReports);
                 
         ReplicaLoadInformationQueryResult(ReplicaLoadInformationQueryResult const & other);
@@ -44,7 +46,7 @@ namespace ServiceModel
 
     private:
         Common::Guid partitionId_;
-        int64 replicaOrInstanceId_;
+        std::int64_t replicaOrInstanceId_;
         std::vector<ServiceModel::LoadMetricReport> loadMetricReports_;
     };
 }

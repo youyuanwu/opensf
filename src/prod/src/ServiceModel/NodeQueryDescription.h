@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace ServiceModel
 {
     class NodeQueryDescription
@@ -24,8 +26,8 @@ namespace ServiceModel
         void set_NodeName(std::wstring && nodeName) { nodeNameFilter_ = std::move(nodeName); }
         void set_NodeName(std::wstring const & nodeName) { nodeNameFilter_ = nodeName; }
 
-        __declspec(property(get = get_NodeStatus, put = set_NodeStatus)) Common::Win32ULong const & NodeStatusFilter;
-        Common::Win32ULong const & get_NodeStatus() const { return nodeStatusFilter_; }
+        __declspec(property(get = get_NodeStatus, put = set_NodeStatus)) std::uint32_t const & NodeStatusFilter;
+        std::uint32_t const & get_NodeStatus() const { return nodeStatusFilter_; }
         void set_NodeStatus(Common::Win32ULong & nodeStatus) { nodeStatusFilter_ = nodeStatus; }
 
         __declspec(property(get = get_QueryPagingDescription, put = set_QueryPagingDescription)) QueryPagingDescriptionUPtr const & PagingDescription;
@@ -40,7 +42,7 @@ namespace ServiceModel
 
     private:
         std::wstring nodeNameFilter_;
-        Common::Win32ULong nodeStatusFilter_;
+        std::uint32_t nodeStatusFilter_;
         QueryPagingDescriptionUPtr queryPagingDescription_;
     };
 }

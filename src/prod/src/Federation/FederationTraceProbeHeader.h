@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Federation
 {
     struct FederationTraceProbeHeader : public Transport::MessageHeader<Transport::MessageHeaderId::FederationTraceProbe>, public Serialization::FabricSerializable
@@ -14,7 +16,7 @@ namespace Federation
         {
         }
 
-        FederationTraceProbeHeader(TraceProbeNode const & startNode, uint64 sourceVersion, bool isSuccDirection, NodeIdRange const & range)
+        FederationTraceProbeHeader(TraceProbeNode const & startNode, std::uint64_t sourceVersion, bool isSuccDirection, NodeIdRange const & range)
             : traceProbeNodes_(), isSuccDirection_(isSuccDirection), sourceVersion_(sourceVersion), range_(range)
         {
             AddNode(startNode);
@@ -52,7 +54,7 @@ namespace Federation
             traceProbeNodes_[index] = node;
         }
 
-        uint64 GetSourceVersion()
+        std::uint64_t GetSourceVersion()
         {
             return sourceVersion_;
         }
@@ -60,7 +62,7 @@ namespace Federation
     private:
         std::vector<TraceProbeNode> traceProbeNodes_;
         bool isSuccDirection_;
-        uint64 sourceVersion_;
+        std::uint64_t sourceVersion_;
         NodeIdRange range_;
     };
 }

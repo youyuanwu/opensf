@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Management
 {
     namespace ClusterManager
@@ -29,14 +31,14 @@ namespace Management
                 ClientRequestSPtr const &,
                 FabricUpgradeDescription const &,
                 Common::FabricVersion const &,
-                uint64 upgradeInstance);
+                std::uint64_t upgradeInstance);
 
             FabricUpgradeContext(
                 Common::ComponentRoot const &,
                 Store::ReplicaActivityId const &,
                 FabricUpgradeDescription const &,
                 Common::FabricVersion const &,
-                uint64 upgradeInstance);
+                std::uint64_t upgradeInstance);
 
             virtual ~FabricUpgradeContext();
 
@@ -63,14 +65,14 @@ namespace Management
             __declspec(property(get=get_PendingUpgradeDomains)) std::vector<std::wstring> const & PendingUpgradeDomains;
             std::vector<std::wstring> const & get_PendingUpgradeDomains() const { return pendingUpgradeDomains_; }
 
-            __declspec(property(get=get_RollforwardInstance)) uint64 RollforwardInstance;
-            uint64 get_RollforwardInstance() const { return upgradeInstance_; }
+            __declspec(property(get=get_RollforwardInstance)) std::uint64_t RollforwardInstance;
+            std::uint64_t get_RollforwardInstance() const { return upgradeInstance_; }
 
-            __declspec(property(get=get_RollbackInstance)) uint64 RollbackInstance;
-            uint64 get_RollbackInstance() const { return (upgradeInstance_ + 1); }
+            __declspec(property(get=get_RollbackInstance)) std::uint64_t RollbackInstance;
+            std::uint64_t get_RollbackInstance() const { return (upgradeInstance_ + 1); }
 
-            __declspec(property(get=get_UpgradeCompletionInstance)) uint64 UpgradeCompletionInstance;
-            uint64 get_UpgradeCompletionInstance() const { return (upgradeInstance_ + 2); }
+            __declspec(property(get=get_UpgradeCompletionInstance)) std::uint64_t UpgradeCompletionInstance;
+            std::uint64_t get_UpgradeCompletionInstance() const { return (upgradeInstance_ + 2); }
 
             __declspec(property(get=get_IsUpgradeCompletedState)) bool IsUpgradeCompletedState;
             bool get_IsUpgradeCompletedState() const 
@@ -166,7 +168,7 @@ namespace Management
             Common::ErrorCode CompleteRollforward(Store::StoreTransaction const &);
             Common::ErrorCode CompleteRollback(Store::StoreTransaction const &);
 
-            void RefreshUpgradeInstance(uint64 instance);
+            void RefreshUpgradeInstance(std::uint64_t instance);
 
             bool TryInterrupt();
             bool TryUpdateHealthPolicies(FabricUpgradeDescription const &);
@@ -208,7 +210,7 @@ namespace Management
             std::vector<std::wstring> completedUpgradeDomains_;
             std::vector<std::wstring> pendingUpgradeDomains_;
 
-            uint64 upgradeInstance_;    // Used by FM to detect stale upgrade requests
+            std::uint64_t upgradeInstance_;    // Used by FM to detect stale upgrade requests
             bool isInterrupted_;        // flags that this upgrade has been interrupted by the client and should be rolled back
             bool isPreparingUpgrade_;   // flags that this upgrade is still loading the cluster snapshot in preparation for upgrade (added in 3.1)
 

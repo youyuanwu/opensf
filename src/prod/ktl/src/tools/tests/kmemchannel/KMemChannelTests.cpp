@@ -17,6 +17,7 @@ Abstract:
     this file or any other file.
 
 --*/
+#include <cstdint>
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -31,14 +32,14 @@ Abstract:
 // Bugs: Fix seek + subsequent rewrite in middle
 //
 
-ULONG BoundedRandNz(ULONG Max)
+std::uint32_t BoundedRandNz(std::uint32_t Max)
 {
     return (rand() % Max) + 1;
 }
 
-ULONG BoundedRandNz(ULONG Min, ULONG Max)
+std::uint32_t BoundedRandNz(std::uint32_t Min, std::uint32_t Max)
 {
-    ULONG Try = 0;
+    std::uint32_t Try = 0;
     while (1)
     {
         Try = BoundedRandNz(Max);
@@ -55,12 +56,12 @@ NTSTATUS RandomReadWrite()
 {
     NTSTATUS Result;
 
-    unsigned randBlockSize = BoundedRandNz(9000);
+    std::uint32_t randBlockSize = BoundedRandNz(9000);
 
     KMemChannel Ch(KtlSystem::GlobalNonPagedAllocator(), randBlockSize);
 
-    unsigned ArrayLength = BoundedRandNz(512);
-    for (ULONG i = 0; i < ArrayLength; i++)
+    std::uint32_t ArrayLength = BoundedRandNz(512);
+    for (std::uint32_t i = 0; i < ArrayLength; i++)
     {
         Result = Ch.Write(sizeof(i), &i);
         RETURN_ON_FAIL(Result);
@@ -69,14 +70,14 @@ NTSTATUS RandomReadWrite()
     Result = Ch.SetCursor(0, KMemChannel::eFromBegin);
     RETURN_ON_FAIL(Result);
 
-    for (unsigned i = 0; i < ArrayLength; i++)
+    for (std::uint32_t i = 0; i < ArrayLength; i++)
     {
-        ULONG Val = 0;
-        ULONG TotalRead = 0;
-        Result = Ch.Read(sizeof(ULONG), &Val, &TotalRead);
+        std::uint32_t Val = 0;
+        std::uint32_t TotalRead = 0;
+        Result = Ch.Read(sizeof(Val), &Val, &TotalRead);
         RETURN_ON_FAIL(Result);
 
-        if (TotalRead != sizeof(ULONG))
+        if (TotalRead != sizeof(Val))
         {
             return STATUS_UNSUCCESSFUL;
         }
@@ -113,11 +114,11 @@ NTSTATUS Test1()
 
 NTSTATUS Test2()
 {
-    KMemChannel Ch(KtlSystem::GlobalNonPagedAllocator(), 28);  // 7 ULONGs, that is odd enough for our test.
+    KMemChannel Ch(KtlSystem::GlobalNonPagedAllocator(), 7 * sizeof(std::uint32_t));
     NTSTATUS Result;
 
-    unsigned ArrayLength = 512;
-    for (ULONG i = 0; i < ArrayLength; i++)
+    std::uint32_t ArrayLength = 512;
+    for (std::uint32_t i = 0; i < ArrayLength; i++)
     {
         Result = Ch.Write(sizeof(i), &i);
         RETURN_ON_FAIL(Result);
@@ -125,17 +126,17 @@ NTSTATUS Test2()
 
     // Now we will seek the truth
     //
-    for (unsigned i = 0; i < ArrayLength; i++)
+    for (std::uint32_t i = 0; i < ArrayLength; i++)
     {
-        Result = Ch.SetCursor(i*sizeof(ULONG), KMemChannel::eFromBegin);
+        Result = Ch.SetCursor(i * sizeof(std::uint32_t), KMemChannel::eFromBegin);
         RETURN_ON_FAIL(Result);
 
-        ULONG Val = 0;
-        ULONG TotalRead = 0;
-        Result = Ch.Read(sizeof(ULONG), &Val, &TotalRead);
+        std::uint32_t Val = 0;
+        std::uint32_t TotalRead = 0;
+        Result = Ch.Read(sizeof(Val), &Val, &TotalRead);
         RETURN_ON_FAIL(Result);
 
-        if (TotalRead != sizeof(ULONG))
+        if (TotalRead != sizeof(Val))
         {
             return STATUS_UNSUCCESSFUL;
         }
@@ -150,21 +151,21 @@ NTSTATUS Test2()
     Result = Ch.SetCursor(0, KMemChannel::eBeforeEnd);
     RETURN_ON_FAIL(Result);
 
-    for (unsigned i = ArrayLength-1; ; i--)
+    for (std::uint32_t i = ArrayLength-1; ; i--)
     {
         Result = Ch.SetCursor(4, KMemChannel::eBeforeCurrent);
         RETURN_ON_FAIL(Result);
 
-        ULONG Val = 0;
-        ULONG TotalRead = 0;
-        Result = Ch.Read(sizeof(ULONG), &Val, &TotalRead);
+        std::uint32_t Val = 0;
+        std::uint32_t TotalRead = 0;
+        Result = Ch.Read(sizeof(Val), &Val, &TotalRead);
         RETURN_ON_FAIL(Result);
 
         Result = Ch.SetCursor(4, KMemChannel::eBeforeCurrent);
         RETURN_ON_FAIL(Result);
 
 
-        if (TotalRead != sizeof(ULONG))
+        if (TotalRead != sizeof(Val))
         {
             return STATUS_UNSUCCESSFUL;
         }
@@ -195,31 +196,31 @@ NTSTATUS Test2()
 //
 
 NTSTATUS Test3_b(
-    ULONG InitSize,
-    ULONG MinGrowBy,
-    ULONG MaxGrowBy,
-    ULONG InitSize2,
-    ULONG MinGrowBy2,
-    ULONG MaxGrowBy2,
-    ULONG Limit
+    std::uint32_t InitSize,
+    std::uint32_t MinGrowBy,
+    std::uint32_t MaxGrowBy,
+    std::uint32_t InitSize2,
+    std::uint32_t MinGrowBy2,
+    std::uint32_t MaxGrowBy2,
+    std::uint32_t Limit
     )
 {
     KMemChannel Ch1(KtlSystem::GlobalNonPagedAllocator(), InitSize, MinGrowBy, MaxGrowBy);
     KMemChannel Ch2(KtlSystem::GlobalNonPagedAllocator(), InitSize2, MinGrowBy2, MaxGrowBy2);
 
-    for (ULONG i = 0; i < Limit; i++)
+    for (std::uint32_t i = 0; i < Limit; i++)
     {
-        Ch1.Write(sizeof(ULONG), &i);
+        Ch1.Write(sizeof(i), &i);
     }
 
     Ch1.SetCursor(0, KMemChannel::eFromBegin);
 
-    ULONG TotalSize = Ch1.Size();
-    ULONG TotalRead = 0;
+    std::uint32_t TotalSize = Ch1.Size();
+    std::uint32_t TotalRead = 0;
     while (1)
     {
-        UCHAR Buffer[55];
-        ULONG Total = 0;
+        std::uint8_t Buffer[55];
+        std::uint32_t Total = 0;
         Ch1.Read(55, Buffer, &Total);
         if (Total == 0)
             break;
@@ -234,13 +235,13 @@ NTSTATUS Test3_b(
 
     Ch2.ResetCursor();  // Back to the beginning
 
-    for (ULONG i = 0; i < Limit; i++)
+    for (std::uint32_t i = 0; i < Limit; i++)
     {
-        ULONG Check;
-        ULONG Val;
-        Ch2.Read(sizeof(ULONG), &Val, &Check);
+        std::uint32_t Check;
+        std::uint32_t Val;
+        Ch2.Read(sizeof(Val), &Val, &Check);
 
-        if (Check != sizeof(ULONG))
+        if (Check != sizeof(Val))
         {
             return STATUS_UNSUCCESSFUL;
         }
@@ -251,7 +252,7 @@ NTSTATUS Test3_b(
         }
     }
 
-    ULONG Sz = Ch2.Size();
+    std::uint32_t Sz = Ch2.Size();
     Ch2.Reset();
     Sz = Ch2.Size();
 
@@ -261,14 +262,14 @@ NTSTATUS Test3_b(
 
 NTSTATUS Test3()
 {
-    for (ULONG Limit = 32; Limit < 20000; Limit += 16)
+    for (std::uint32_t Limit = 32; Limit < 20000; Limit += 16)
     {
-        ULONG InitSize   = BoundedRandNz(32, 255);
-        ULONG MinGrowBy  = BoundedRandNz(32, 255);
-        ULONG MaxGrowBy  = BoundedRandNz(256, 1024);
-        ULONG InitSize2  = BoundedRandNz(55, 127);
-        ULONG MinGrowBy2 = BoundedRandNz(55, 127);
-        ULONG MaxGrowBy2 = BoundedRandNz(128, 1200);
+        std::uint32_t InitSize   = BoundedRandNz(32, 255);
+        std::uint32_t MinGrowBy  = BoundedRandNz(32, 255);
+        std::uint32_t MaxGrowBy  = BoundedRandNz(256, 1024);
+        std::uint32_t InitSize2  = BoundedRandNz(55, 127);
+        std::uint32_t MinGrowBy2 = BoundedRandNz(55, 127);
+        std::uint32_t MaxGrowBy2 = BoundedRandNz(128, 1200);
 
         NTSTATUS Result = Test3_b(InitSize, MinGrowBy, MaxGrowBy, InitSize2, MinGrowBy2, MaxGrowBy2, Limit);
         if (!ktl::status::succeeded(Result))
@@ -282,31 +283,31 @@ NTSTATUS Test3()
 }
 
 
-NTSTATUS Test4_b(unsigned NUM_ELEMENTS, unsigned channelSize)
+NTSTATUS Test4_b(std::uint32_t NUM_ELEMENTS, std::uint32_t channelSize)
 {
     //
     KMemChannel Ch1(KtlSystem::GlobalNonPagedAllocator(), channelSize);
     KMemChannel Ch2(KtlSystem::GlobalNonPagedAllocator(), channelSize);
 
-    for (ULONG i = 0; i < NUM_ELEMENTS; i++)
+    for (std::uint32_t i = 0; i < NUM_ELEMENTS; i++)
     {
-        Ch1.Write(sizeof(ULONG), &i);
+        Ch1.Write(sizeof(i), &i);
     }
 
     Ch1.SetCursor(0, KMemChannel::eFromBegin);
 
-    ULONG Ch1Size = Ch1.Size();
+    std::uint32_t Ch1Size = Ch1.Size();
     NTSTATUS status = Ch2.TakeBlocks(Ch1);
     if (!ktl::status::succeeded(status)) { return status; }
 
 
-    for (ULONG i = 0; i < NUM_ELEMENTS; i++)
+    for (std::uint32_t i = 0; i < NUM_ELEMENTS; i++)
     {
-        ULONG Check;
-        ULONG Val;
-        Ch2.Read(sizeof(ULONG), &Val, &Check);
+        std::uint32_t Check;
+        std::uint32_t Val;
+        Ch2.Read(sizeof(Val), &Val, &Check);
 
-        if (Check != sizeof(ULONG))
+        if (Check != sizeof(Val))
         {
                 return STATUS_UNSUCCESSFUL;
         }
@@ -320,10 +321,10 @@ NTSTATUS Test4_b(unsigned NUM_ELEMENTS, unsigned channelSize)
 
     // Check channel 2 blocks for total sizeness
 
-    ULONG NumBlocksIn2 = Ch2.GetBlockCount();
-    ULONG CheckSizeOn2 = 0;
+    std::uint32_t NumBlocksIn2 = Ch2.GetBlockCount();
+    std::uint32_t CheckSizeOn2 = 0;
 
-    for (ULONG i = 0; i < NumBlocksIn2; i++)
+    for (std::uint32_t i = 0; i < NumBlocksIn2; i++)
     {
         KMemRef r;
         Ch2.GetBlock(i, r);
@@ -331,7 +332,7 @@ NTSTATUS Test4_b(unsigned NUM_ELEMENTS, unsigned channelSize)
     }
 
 
-    ULONG Sz = Ch2.Size();
+    std::uint32_t Sz = Ch2.Size();
     if (Sz != Ch1Size)
     {
         KTestPrintf("Channel2 size is not the same as Channel 1\n");
@@ -354,9 +355,9 @@ NTSTATUS Test4()
 {
     NTSTATUS Res;
 
-    for (ULONG i = 1; i < 4000; i++)
+    for (std::uint32_t i = 1; i < 4000; i++)
     {
-        ULONG ChSize = BoundedRandNz(256);
+        std::uint32_t ChSize = BoundedRandNz(256);
 
         Res = Test4_b(i, ChSize);
         if (!ktl::status::succeeded(Res))
@@ -380,17 +381,17 @@ NTSTATUS Test5()
 
     KMemChannel Ch(KtlSystem::GlobalNonPagedAllocator(), 64, 64, 64);
 
-    for (ULONG i = 0; i < 16; i++)
+    for (std::uint32_t i = 0; i < 16; i++)
     {
-        Ch.Write(sizeof(ULONG), &i);
+        Ch.Write(sizeof(i), &i);
     }
 
-    KTestPrintf("Size is %d\n", Ch.Size());
+    KTestPrintf("Size is %u\n", Ch.Size());
 
     // Seek back to beginning
-    ULONG CursorPosition = 999999;
+    std::uint32_t CursorPosition = 999999;
 
-    ULONG Test = 1000;
+    std::uint32_t Test = 1000;
     Res = Ch.SetCursor(0, KMemChannel::eFromBegin);
     if (!ktl::status::succeeded(Res))
     {
@@ -405,7 +406,7 @@ NTSTATUS Test5()
         return STATUS_UNSUCCESSFUL;
     }
 
-    Res = Ch.Read(sizeof(ULONG), &Test);
+    Res = Ch.Read(sizeof(Test), &Test);
     if (!ktl::status::succeeded(Res))
     {
         return STATUS_UNSUCCESSFUL;
@@ -427,8 +428,8 @@ NTSTATUS Test5()
     // Now try to read the next element
 
     Test = 0;
-    Res = Ch.Read(sizeof(ULONG), &Test);
-    if (!ktl::status::succeeded(Test))
+    Res = Ch.Read(sizeof(Test), &Test);
+    if (!ktl::status::succeeded(Res))
     {
         return STATUS_UNSUCCESSFUL;
     }
@@ -463,8 +464,8 @@ NTSTATUS Test5()
     }
 
     Test = 199;
-    Res = Ch.Write(sizeof(ULONG), &Test);
-    if (!ktl::status::succeeded(Test))
+    Res = Ch.Write(sizeof(Test), &Test);
+    if (!ktl::status::succeeded(Res))
     {
         return STATUS_UNSUCCESSFUL;
     }
@@ -478,7 +479,7 @@ NTSTATUS Test5()
     }
 
     Res = Ch.SetCursor(4, KMemChannel::eBeforeEnd);
-    if (!ktl::status::succeeded(Test))
+    if (!ktl::status::succeeded(Res))
     {
         return STATUS_UNSUCCESSFUL;
     }
@@ -491,8 +492,8 @@ NTSTATUS Test5()
         return STATUS_UNSUCCESSFUL;
     }
 
-    Res = Ch.Read(sizeof(ULONG), &Test);
-    if (!ktl::status::succeeded(Test))
+    Res = Ch.Read(sizeof(Test), &Test);
+    if (!ktl::status::succeeded(Res))
     {
         return STATUS_UNSUCCESSFUL;
     }
@@ -520,24 +521,24 @@ NTSTATUS Test5()
         return STATUS_UNSUCCESSFUL;
     }
 
-    for (ULONG i = 0; i < 17; i++)
+    for (std::uint32_t i = 0; i < 17; i++)
     {
-        ULONG Test1 = 0;
-        Res = Ch.Read(sizeof(ULONG), &Test1);
+        std::uint32_t Test1 = 0;
+        Res = Ch.Read(sizeof(Test1), &Test1);
         if (!ktl::status::succeeded(Res))
         {
-            KTestPrintf("Failed to read element %d\n", i);
+            KTestPrintf("Failed to read element %u\n", i);
         }
         else
         {
-            KTestPrintf("Test = %d\n", Test1);
+            KTestPrintf("Test = %u\n", Test1);
         }
     }
 
     // Try to read past end
 
     Test = 2000;
-    Res = Ch.Read(sizeof(ULONG), &Test);
+    Res = Ch.Read(sizeof(Test), &Test);
     if (Ch.Eof())
     {
         KTestPrintf("End of file\n");
@@ -549,30 +550,30 @@ NTSTATUS Test5()
 
 // Comprehensive random seek & write and test
 //
-NTSTATUS Test6b(ULONG ChannelCfg, ULONG Limit)
+NTSTATUS Test6b(std::uint32_t ChannelCfg, std::uint32_t Limit)
 {
     KTestPrintf("Start Test6b()\n");
 
     NTSTATUS Res;
 
-    std::vector<ULONG> Tracker(Limit);
+    std::vector<std::uint32_t> Tracker(Limit);
 
     KMemChannel Ch(KtlSystem::GlobalNonPagedAllocator(), ChannelCfg, ChannelCfg, ChannelCfg);
 
-    for (ULONG i = 0; i < Limit; i++)
+    for (std::uint32_t i = 0; i < Limit; i++)
     {
-        Ch.Write(sizeof(ULONG), &i);
+        Ch.Write(sizeof(i), &i);
         Tracker[i] = i;
     }
 
     // Now, randomly seek & populate
 
-    ULONG Iterations = 50000;
+    std::uint32_t Iterations = 50000;
     while (Iterations--)
     {
-        ULONG ArrayPos = BoundedRandNz(Limit-1);
+        std::uint32_t ArrayPos = BoundedRandNz(Limit-1);
 
-        ULONG SeekPos = ArrayPos * sizeof(ULONG);
+        std::uint32_t SeekPos = ArrayPos * sizeof(std::uint32_t);
 
         Res = Ch.SetCursor(SeekPos, KMemChannel::eFromBegin);
         if (!ktl::status::succeeded(Res))
@@ -582,9 +583,9 @@ NTSTATUS Test6b(ULONG ChannelCfg, ULONG Limit)
         }
 
         // Write a random value
-        ULONG Val = BoundedRandNz(10000);
+        std::uint32_t Val = BoundedRandNz(10000);
 
-        Res = Ch.Write(sizeof(ULONG), &Val);
+        Res = Ch.Write(sizeof(Val), &Val);
         if (!ktl::status::succeeded(Res))
         {
             KTestPrintf("Failed to write\n");
@@ -600,9 +601,9 @@ NTSTATUS Test6b(ULONG ChannelCfg, ULONG Limit)
 
     // Now verify
 
-    for (ULONG i = 0; i < Limit; i++)
+    for (std::uint32_t i = 0; i < Limit; i++)
     {
-        ULONG SeekPos = i * sizeof(ULONG);
+        std::uint32_t SeekPos = i * sizeof(std::uint32_t);
 
         Res = Ch.SetCursor(SeekPos, KMemChannel::eFromBegin);
         if (!ktl::status::succeeded(Res))
@@ -611,14 +612,14 @@ NTSTATUS Test6b(ULONG ChannelCfg, ULONG Limit)
             return STATUS_UNSUCCESSFUL;
         }
 
-        ULONG Val = 0xFFFFFFFF;
-        Ch.Read(sizeof(ULONG), &Val);
+        std::uint32_t Val = 0xFFFFFFFF;
+        Ch.Read(sizeof(Val), &Val);
 
         //KTestPrintf("Value retrieved at [array=%d / seekpost=%d] is %d and tracker as %d\n", i, SeekPos, Val, Tracker[i]);
 
         if (Val != Tracker[i])
         {
-            KTestPrintf("Failed to match at iteration %d\n", i);
+            KTestPrintf("Failed to match at iteration %u\n", i);
             return STATUS_UNSUCCESSFUL;
         }
     }
@@ -632,11 +633,11 @@ NTSTATUS Test6()
 {
     KTestPrintf("Test6()\n");
 
-    for (ULONG Cfg = 32 ; Cfg < 4096; Cfg += 127)
+    for (std::uint32_t Cfg = 32 ; Cfg < 4096; Cfg += 127)
     {
-        for (ULONG Limit = 32; Limit < 10000; Limit += 992)
+        for (std::uint32_t Limit = 32; Limit < 10000; Limit += 992)
         {
-            KTestPrintf("Iteration cfg = %d Limit = %d\n", Cfg, Limit);
+            KTestPrintf("Iteration cfg = %u Limit = %u\n", Cfg, Limit);
             NTSTATUS Result = Test6b(Cfg, Limit);
             if (!ktl::status::succeeded(Result))
             {
@@ -653,9 +654,9 @@ NTSTATUS Test7()
 {
     KMemChannel Ch(KtlSystem::GlobalNonPagedAllocator());
 
-    ULONG Val1 = 33;
+    std::uint32_t Val1 = 33;
 
-    Ch.Write(sizeof(ULONG), &Val1);
+    Ch.Write(sizeof(Val1), &Val1);
 
     return STATUS_SUCCESS;
 }
@@ -721,7 +722,7 @@ NTSTATUS Test8()
 NTSTATUS TestSequence()
 {
     NTSTATUS        Result;
-    LONGLONG        initialAllocations = KAllocatorSupport::gs_AllocsRemaining;
+    std::int64_t initialAllocations = KAllocatorSupport::gs_AllocsRemaining;
 
     KTestPrintf("Starting TestSequence...\n");
 

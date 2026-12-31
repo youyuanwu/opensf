@@ -28,14 +28,14 @@ ServiceDescription::ServiceDescription(
     wstring && affinitizedService,
     bool alignedAffinity,
     vector<ServiceMetric> && metrics,
-    uint defaultMoveCost,
+    unsigned int defaultMoveCost,
     bool onEveryNode,
     int partitionCount,
     int targetReplicaSetSize,
     bool hasPersistedState,
     ServiceModel::ServicePackageIdentifier && servicePackageIdentifier,
     ServiceModel::ServicePackageActivationMode::Enum servicePackageActivationMode,
-    uint64 serviceInstance,
+    std::uint64_t serviceInstance,
     vector<Reliability::ServiceScalingPolicyDescription> && scalingPolicies)
     : serviceName_(move(serviceName)),
     serviceTypeName_(move(serviceTypeName)),
@@ -183,7 +183,7 @@ bool ServiceDescription::operator != (ServiceDescription const & other ) const
     return !(*this == other);
 }
 
-bool ServiceDescription::AddRGMetric(wstring metricName, double weight, uint primaryLoad, uint secondaryLoad)
+bool ServiceDescription::AddRGMetric(wstring metricName, double weight, unsigned int primaryLoad, unsigned int secondaryLoad)
 {
     for (auto & metric : metrics_)
     {
@@ -208,14 +208,14 @@ bool ServiceDescription::HasRGMetric() const
     return false;
 }
 
-void ServiceDescription::UpdateRGMetrics(std::map<std::wstring, uint> const & resources)
+void ServiceDescription::UpdateRGMetrics(std::map<std::wstring, unsigned int> const & resources)
 {
     vector<ServiceMetric> metrics;
     PLBConfig const& config = PLBConfig::GetConfig();
     for (auto itResource = resources.begin(); itResource != resources.end(); ++itResource)
     {
-        uint primaryLoad = 0;
-        uint secondaryLoad = 0;
+        unsigned int primaryLoad = 0;
+        unsigned int secondaryLoad = 0;
         if (servicePackageActivationMode_ == ServiceModel::ServicePackageActivationMode::ExclusiveProcess)
         {
             primaryLoad = itResource->second;
@@ -287,7 +287,7 @@ void ServiceDescription::WriteTo(TextWriter& writer, FormatOptions const&) const
         metrics_, defaultMoveCost_, onEveryNode_, partitionCount_, targetReplicaSetSize_, servicePackageIdentifier_, servicePackageActivationMode_, serviceInstance_, scalingPolicies_);
 }
 
-void ServiceDescription::WriteToEtw(uint16 contextSequenceId) const
+void ServiceDescription::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     WritePLBDump(contextSequenceId, wformatString(*this));
 }

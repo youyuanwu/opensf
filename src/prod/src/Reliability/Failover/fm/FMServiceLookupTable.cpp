@@ -24,7 +24,7 @@ StringLiteral const TraceLookupTable("LookupTable");
 FMServiceLookupTable::FMServiceLookupTable(
     FailoverManager& fm,
     vector<FailoverUnitUPtr>& failoverUnits,
-    int64 savedLookupVersion,
+    std::int64_t savedLookupVersion,
     Common::ComponentRoot const & root)
     : ServiceLookupTable(root),
     fm_(fm),
@@ -55,7 +55,7 @@ FMServiceLookupTable::FMServiceLookupTable(
     StartBroadcastTimer();
 }
 
-void FMServiceLookupTable::set_EndVersion(int64 value)
+void FMServiceLookupTable::set_EndVersion(std::int64_t value)
 {
 	endVersion_ = value;
 
@@ -121,7 +121,7 @@ void FMServiceLookupTable::GetUpdatesCallerHoldingLock(
 
     pageSizeLimit -= versionRangeCollection_.EstimateSize();
 
-    int64 nextVersion = GetUpdatedEntriesCallerHoldingLock(
+    std::int64_t nextVersion = GetUpdatedEntriesCallerHoldingLock(
         pageSizeLimit,
         entriesToUpdate,
         knownVersionRangeCollection);
@@ -139,7 +139,7 @@ bool FMServiceLookupTable::GetUpdates(
     VersionRangeCollection && knownVersionRangeCollection,
     /* [out] */ vector<ServiceTableEntry> & entriesToUpdate,
     /* [out] */ VersionRangeCollection & versionRangesToUpdate,
-    /* [out] */ int64 & endVersion) const
+    /* [out] */ std::int64_t & endVersion) const
 {
     AcquireReadLock grab(LockObject);
 
@@ -212,7 +212,7 @@ bool FMServiceLookupTable::TryGetServiceTableUpdateMessageBody(/* [out] */ Servi
         return false;
     }
 
-    int64 endVersion = (versionRangesToBroadcast.IsEmpty ? versionRangeCollection_.EndVersion : versionRangesToBroadcast.EndVersion);
+    std::int64_t endVersion = (versionRangesToBroadcast.IsEmpty ? versionRangeCollection_.EndVersion : versionRangesToBroadcast.EndVersion);
 
     body = ServiceTableUpdateMessageBody(move(entries), fm_.Generation, move(versionRangesToBroadcast), endVersion, fm_.IsMaster);
     return true;

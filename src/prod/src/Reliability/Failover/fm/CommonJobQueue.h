@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace FailoverManagerComponent
@@ -68,7 +70,7 @@ namespace Reliability
             NodeSequenceNumberCommitJobItem(
                 ServiceTypeUpdateKind::Enum serviceTypeUpdateEvent,
                 std::vector<ServiceModel::ServiceTypeIdentifier> && serviceTypeIds,
-                uint64 sequenceNumber,
+                std::uint64_t sequenceNumber,
                 Transport::MessageId const& messageId,
                 Federation::NodeInstance const& from);
 
@@ -82,7 +84,7 @@ namespace Reliability
 
             ServiceTypeUpdateKind::Enum serviceTypeUpdateEvent_;
             std::vector<ServiceModel::ServiceTypeIdentifier> serviceTypeIds_;
-            uint64 sequenceNumber_;
+            std::uint64_t sequenceNumber_;
             Transport::MessageId messageId_;
             Federation::NodeInstance from_;
         };

@@ -5,7 +5,6 @@
 
 #include "Common/ActivityType.h"
 #include "Common/Global.h"
-#include "Common/IntegerTypes.h"
 #include "Common/LogLevel.h"
 #include "Common/TimeSpan.h"
 
@@ -173,8 +172,8 @@ int CopyCount = 0;
 
     void Cases::FormatFullWidthIntegers()
     {
-        auto const min = std::numeric_limits<int64>::min();
-        auto const max = std::numeric_limits<uint64>::max();
+        auto const min = std::numeric_limits<std::int64_t>::min();
+        auto const max = std::numeric_limits<std::uint64_t>::max();
         expect(formatString("{0} {1}", min, max) == "-9223372036854775808 18446744073709551615") << fatal;
         expect(formatString("{0:B}", max) == "b'" + std::string(64, '1') + "'") << fatal;
         expect(formatString("{0:B}", min) == "b'-1" + std::string(63, '0') + "'") << fatal;
@@ -190,21 +189,21 @@ int CopyCount = 0;
         TraceEventContext context(1);
         context.Write(*activity);
         auto const & field = context.GetEvents()[0];
-        uint value;
+        unsigned int value;
         expect(field.Size == sizeof(value)) << fatal;
         std::memcpy(&value, reinterpret_cast<void const *>(field.Ptr), sizeof(value));
-        expect(value == static_cast<uint>(ActivityType::ReplicaEvent)) << fatal;
+        expect(value == static_cast<unsigned int>(ActivityType::ReplicaEvent)) << fatal;
     }
 
     void Cases::TraceContextCorrelatesChildEvents()
     {
         struct Child
         {
-            std::vector<uint16> & ids;
-            void WriteToEtw(uint16 id) const { ids.push_back(id); }
+            std::vector<std::uint16_t> & ids;
+            void WriteToEtw(std::uint16_t id) const { ids.push_back(id); }
         };
 
-        std::vector<uint16> ids;
+        std::vector<std::uint16_t> ids;
         TraceEventContext context(2);
         context.Write(Child{ids});
         context.Write(std::vector<Child>{{ids}, {ids}});
@@ -213,7 +212,7 @@ int CopyCount = 0;
         auto fields = context.GetEvents();
         for (int i = 0; i < 2; ++i)
         {
-            uint16 id;
+            std::uint16_t id;
             expect(fields[i].Size == sizeof(id)) << fatal;
             std::memcpy(&id, reinterpret_cast<void const *>(fields[i].Ptr), sizeof(id));
             expect(id == ids[i]) << fatal;

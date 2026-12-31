@@ -57,7 +57,7 @@ public:
         ServiceTypeInstanceIdentifier const & serviceTypeInstanceId, 
         wstring const & applicationName, 
         ServiceTypeStatus::Enum initialStatus, 
-        uint64 lastSequenceNumber)
+        std::uint64_t lastSequenceNumber)
         : ServiceTypeInstanceId(serviceTypeInstanceId),
         ApplicationName(applicationName),
         State(initialStatus, lastSequenceNumber),
@@ -879,7 +879,7 @@ void ServiceTypeStateManager::OnServicePackageDeactivated(vector<ServiceTypeInst
     }
 }
 
-void ServiceTypeStateManager::OnServiceTypeRegistrationNotFoundAfterTimeout(ServiceTypeInstanceIdentifier const & serviceTypeInstanceId, uint64 const sequenceNumber)
+void ServiceTypeStateManager::OnServiceTypeRegistrationNotFoundAfterTimeout(ServiceTypeInstanceIdentifier const & serviceTypeInstanceId, std::uint64_t const sequenceNumber)
 {
     FABRIC_SEQUENCE_NUMBER healthSequence = 0;
     {
@@ -939,7 +939,7 @@ void ServiceTypeStateManager::DisableAdhocTypes(vector<ServiceTypeInstanceIdenti
 void ServiceTypeStateManager::ProcessServiceTypeUnregistered_CallerHoldsLock(
     bool isRuntimeClosed,
     wstring const & runtimeOrHostId,
-    uint64 sequenceNumber,
+    std::uint64_t sequenceNumber,
     /* [out] */ vector<ServiceTypeInstanceIdentifier> & adhocDisableList,
     /* [out] */ vector<ServiceTypeInstanceIdentifier> & serviceTypeInstanceIds,
     /* [out] */ vector<ServiceTypeIdentifier> & serviceTypeIds,
@@ -984,7 +984,7 @@ void ServiceTypeStateManager::OnRuntimeClosed(wstring const & runtimeId, wstring
      vector<ServiceTypeInstanceIdentifier> serviceTypeInstanceIds;
      vector<ServiceTypeIdentifier> serviceTypeIds;
      FABRIC_SEQUENCE_NUMBER healthSequence;
-     uint64 sequenceNumber = 0;
+     std::uint64_t sequenceNumber = 0;
      ApplicationIdentifier applicationId;
      ServicePackageInstanceIdentifier servicePackageInstanceId;
      ServicePackageActivationContext activationContext;
@@ -1043,7 +1043,7 @@ void ServiceTypeStateManager::OnApplicationHostClosed(
     vector<ServiceTypeInstanceIdentifier> serviceTypeInstanceIds;
     vector<ServiceTypeIdentifier> serviceTypeIds;
     FABRIC_SEQUENCE_NUMBER healthSequence;
-    uint64 sequenceNumber = 0;
+    std::uint64_t sequenceNumber = 0;
     ApplicationIdentifier applicationId;
     ServicePackageInstanceIdentifier servicePackageInstanceId;
     ServicePackageActivationContext activationContext;
@@ -1085,7 +1085,7 @@ void ServiceTypeStateManager::OnApplicationHostClosed(
 
 void ServiceTypeStateManager::ProcessApplicationHostOrRuntimeClosed(
     EntrySPtr const & entry, 
-    uint64 sequenceNumber, 
+    std::uint64_t sequenceNumber,
     /* [out] */ vector<ServiceTypeInstanceIdentifier> & adhocDisableList)
 {
     WriteNoise(
@@ -1243,7 +1243,7 @@ void ServiceTypeStateManager::ProcessDisable(EntrySPtr const & entry, wstring co
         *entry);
 }
 
-void ServiceTypeStateManager::OnDisableTimerCallback(ServiceTypeInstanceIdentifier const & serviceTypeInstanceId, uint64 sequenceNumber)
+void ServiceTypeStateManager::OnDisableTimerCallback(ServiceTypeInstanceIdentifier const & serviceTypeInstanceId, std::uint64_t sequenceNumber)
 {
     WriteNoise(
         TraceType,
@@ -1324,7 +1324,7 @@ void ServiceTypeStateManager::OnDisableTimerCallback(ServiceTypeInstanceIdentifi
         *entry);
 }
 
-void ServiceTypeStateManager::OnRecoveryTimerCallback(ServiceTypeInstanceIdentifier const & serviceTypeInstanceId, uint64 sequenceNumber)
+void ServiceTypeStateManager::OnRecoveryTimerCallback(ServiceTypeInstanceIdentifier const & serviceTypeInstanceId, std::uint64_t sequenceNumber)
 {
     ASSERT_IFNOT(serviceTypeInstanceId.ApplicationId.IsAdhoc(), "OnRecoveryTimerCallback should be called only for adhoc ServiceTypes. serviceTypeInstanceId:{0}", serviceTypeInstanceId);
 
@@ -1573,7 +1573,7 @@ void ServiceTypeStateManager::CloseEntry(EntrySPtr const & entry)
     }
 }
 
-uint64 ServiceTypeStateManager::GetNextSequenceNumber_CallerHoldsLock()
+std::uint64_t ServiceTypeStateManager::GetNextSequenceNumber_CallerHoldsLock()
 {
     return ++sequenceNumber_;
 }
@@ -1632,7 +1632,7 @@ void ServiceTypeStateManager::RaiseApplicationHostClosedEvent_CallerHoldsLock(
     Common::ActivityDescription const & activityDescription,
     std::wstring const & hostId, 
     vector<ServiceTypeIdentifier> const & serviceTypes, 
-    uint64 sequenceNumber,
+    std::uint64_t sequenceNumber,
     ServicePackageActivationContext const & activationContext,
     wstring const & servicePackageActivationId)
 {
@@ -1644,7 +1644,7 @@ void ServiceTypeStateManager::RaiseRuntimeClosedEvent_CallerHoldsLock(
     std::wstring const & runtimeId, 
     std::wstring const & hostId, 
     vector<ServiceTypeIdentifier> const & serviceTypes, 
-    uint64 sequenceNumber,
+    std::uint64_t sequenceNumber,
     ServicePackageActivationContext const & activationContext,
     wstring const & servicePackageActivationId)
 {

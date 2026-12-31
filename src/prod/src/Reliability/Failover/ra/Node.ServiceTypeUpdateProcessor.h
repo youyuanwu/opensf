@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace ReconfigurationAgentComponent
@@ -26,11 +28,11 @@ namespace Reliability
 
                 void ProcessServiceTypeDisabled(
                     ServiceModel::ServiceTypeIdentifier const& serviceTypeId,
-                    uint64 sequenceNumber,
+                    std::uint64_t sequenceNumber,
                     ServiceModel::ServicePackageActivationContext const& activationContext);
                 void ProcessServiceTypeEnabled(
                     ServiceModel::ServiceTypeIdentifier const& serviceTypeId,
-                    uint64 sequenceNumber,
+                    std::uint64_t sequenceNumber,
                     ServiceModel::ServicePackageActivationContext const& activationContext);
 
                 void ServiceTypeEnabledReplyHandler(Transport::Message & request);
@@ -46,11 +48,11 @@ namespace Reliability
                 void ServiceTypeUpdateProcessor::ProcessServiceTypeUpdate(
                     ServiceTypeUpdateKind::Enum updateEvent,
                     ServiceModel::ServiceTypeIdentifier const& serviceTypeId,
-                    uint64 sequenceNumber);
+                    std::uint64_t sequenceNumber);
                 void ProcessPartitionUpdate(
                     ServiceTypeUpdateKind::Enum updateEvent,
                     PartitionId partitionId,
-                    uint64 sequenceNumber);
+                    std::uint64_t sequenceNumber);
 
                 bool MessageSendCallback();
 
@@ -59,7 +61,7 @@ namespace Reliability
 
                 void ServiceTypeUpdateReplyHandler(ServiceTypeUpdateKind::Enum updateEvent, Transport::Message& request);
 
-                void CancelRetryTimer(int64 sequenceNumber);
+                void CancelRetryTimer(std::int64_t sequenceNumber);
 
                 void OnCleanupTimerCallback();
 

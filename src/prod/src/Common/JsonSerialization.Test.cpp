@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include <cstdint>
 #include <cwchar>
 #include <stddef.h>
 #include "Common/AssertWF.h"
@@ -10,7 +11,6 @@
 #include "Common/DateTime.h"
 #include "Common/DateTimeInterop.h"
 #include "Common/Guid.h"
-#include "Common/IntegerTypes.h"
 #include "Common/Serializable.h"
 import opensf.common.json;
 #include "Common/TimeSpan.h"
@@ -83,7 +83,7 @@ namespace Common
                 w << L"OBJECT_KIND_INVALID";
                 return;
             default:
-                Common::Assert::CodingError("Unknown ObjectKind value {0}", static_cast<uint>(val));
+                Common::Assert::CodingError("Unknown ObjectKind value {0}", static_cast<unsigned int>(val));
             }
         }
     }
@@ -805,7 +805,7 @@ namespace Common
     {
     public:
         TestObjectInt64AsNum() {}
-        TestObjectInt64AsNum(uint64 v1, int64 v2)
+        TestObjectInt64AsNum(std::uint64_t v1, std::int64_t v2)
         {
             uint64_ = v1;
             int64_ = v2;
@@ -821,15 +821,15 @@ namespace Common
             return int64_ == other.int64_ && uint64_ == other.uint64_;
         }
 
-        uint64 uint64_;
-        int64 int64_;
+        std::uint64_t uint64_;
+        std::int64_t int64_;
     };
     
     class ObjectWithNums : public Common::IFabricJsonSerializable
     {
     public:
         ObjectWithNums() {}
-        ObjectWithNums(byte i, int j, unsigned int k, LONG l, ULONG m, int64 n, uint64 o)
+        ObjectWithNums(byte i, int j, unsigned int k, LONG l, ULONG m, std::int64_t n, std::uint64_t o)
         {
             byte_ = i;
             int_ = j;
@@ -866,8 +866,8 @@ namespace Common
         unsigned int uint_;
         LONG long_;
         ULONG ulong_;
-        int64 int64_;
-        uint64 uint64_;
+        std::int64_t int64_;
+        std::uint64_t uint64_;
     };
 
 
@@ -1208,8 +1208,8 @@ namespace Common
         wstring nodeType = L"TestNode";
         wstring codeVersion = L"1.0";
         wstring configVersion = L"1.0";
-        int64 nodeUpTimeInSeconds = 3600;
-        int64 nodeDownTimeInSeconds = 0;
+        std::int64_t nodeUpTimeInSeconds = 3600;
+        std::int64_t nodeDownTimeInSeconds = 0;
         DateTime nodeUpAt = DateTime::Now();
         DateTime nodeDownAt = DateTime::Zero;
         bool isSeed = true;
@@ -1819,8 +1819,8 @@ namespace Common
     {
         {
             wstring jsonOutput;
-            uint64 value1 = 5000000000;
-            int64 value2 = 5000000000;
+            std::uint64_t value1 = 5000000000;
+            std::int64_t value2 = 5000000000;
 
             TestObjectInt64AsNum object(value1, value2);
 
@@ -1839,8 +1839,8 @@ namespace Common
         }
         {
             wstring jsonOutput;
-            uint64 value1 = 10;
-            int64 value2 = 20;
+            std::uint64_t value1 = 10;
+            std::int64_t value2 = 20;
 
             TestObjectInt64AsNum object(value1, value2);
 
@@ -1859,8 +1859,8 @@ namespace Common
         }
         {
             wstring jsonOutput;
-            uint64 value1 = 18446744073709551615;
-            int64 value2 = -9223372036854775807 - 1;
+            std::uint64_t value1 = 18446744073709551615;
+            std::int64_t value2 = -9223372036854775807 - 1;
 
             TestObjectInt64AsNum object(value1, value2);
 
@@ -1874,8 +1874,8 @@ namespace Common
         }
         {
             wstring jsonOutput;
-            uint64 value1 = 18446744073709551615;
-            int64 value2 = 9223372036854775807;
+            std::uint64_t value1 = 18446744073709551615;
+            std::int64_t value2 = 9223372036854775807;
 
             TestObjectInt64AsNum object(value1, value2);
 
@@ -1889,8 +1889,8 @@ namespace Common
         }
         {
             wstring jsonOutput;
-            uint64 value1 = 10;
-            int64 value2 = -20;
+            std::uint64_t value1 = 10;
+            std::int64_t value2 = -20;
 
             TestObjectInt64AsNum object(value1, value2);
 

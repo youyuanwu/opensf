@@ -4,7 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/ScopedHeap.h"
-#include "Common/Win32Types.h"
+#include "ServiceModel/PublicApiList.h"
 
 import std;
 import opensf.fabrictypes;
@@ -38,23 +38,7 @@ void ServiceGroupMemberTypeQueryResult::ToPublicApi(
     publicServiceGroupMemberTypeQueryResult.ServiceManifestVersion = heap.AddString(serviceManifestVersion_);
 
     auto memberList = heap.AddItem<FABRIC_SERVICE_GROUP_TYPE_MEMBER_DESCRIPTION_LIST>();
-    Common::Win32ULong const memberListSize = static_cast<Common::Win32ULong>(serviceGroupMembers_.size());
-    memberList->Count = memberListSize;
-
-    if (memberListSize > 0)
-    {
-        auto members = heap.AddArray<FABRIC_SERVICE_GROUP_TYPE_MEMBER_DESCRIPTION>(memberListSize);
-        for (size_t i = 0; i < serviceGroupMembers_.size(); i++)
-        {
-            serviceGroupMembers_[i].ToPublicApi(heap, members[i]);
-        }
-
-        memberList->Items = members.GetRawArray();
-    }
-    else
-    {
-        memberList->Items = nullptr;
-    }
+    ToPublicApiListWithNullableItems(heap, serviceGroupMembers_, *memberList);
 
     publicServiceGroupMemberTypeQueryResult.ServiceGroupMemberTypeDescription = memberList.GetRawPointer();
 

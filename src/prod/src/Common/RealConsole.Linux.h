@@ -5,9 +5,9 @@
 
 #pragma once
 
+#include <cstdint>
 #include <iosfwd>
 #include <span>
-#include "Common/IntegerTypes.h"
 #include "Common/TextWriter.h"
 
 namespace Common
@@ -35,14 +35,14 @@ namespace Common
         void * inHandle_;
         void * outHandle_;
         int consoleOutput_;
-        uint32 currentColor_ = 0;
+        std::uint32_t currentColor_ = 0;
 
     public:
         RealConsole();
 
-        void SetColor(uint32 color);
+        void SetColor(std::uint32_t color);
 
-        uint32 Color() const
+        std::uint32_t Color() const
         {
             return currentColor_;
         }

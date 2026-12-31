@@ -5,9 +5,9 @@
 
 #pragma once
 
+#include <cstdint>
 #include <string>
 #include "Common/FabricSerialization.h"
-#include "Common/IntegerTypes.h"
 #include "Common/Serializable.h"
 import opensf.common.json;
 #include "ServiceModel/Constants.h"
@@ -32,12 +32,12 @@ namespace Reliability
     public:
         GenerationNumber();
 
-        GenerationNumber(int64 generation, Federation::NodeId const & owner);
+        GenerationNumber(std::int64_t generation, Federation::NodeId const & owner);
 
         GenerationNumber(GenerationNumber const & oldGeneration, Federation::NodeId const & owner);
 
-        __declspec(property(get=get_Value)) int64 Value;
-        int64 get_Value() const { return generation_; }
+        __declspec(property(get=get_Value)) std::int64_t Value;
+        std::int64_t get_Value() const { return generation_; }
 
         bool operator==(GenerationNumber const & other) const;
         bool operator!=(GenerationNumber const & other) const;
@@ -65,7 +65,7 @@ namespace Reliability
         FABRIC_FIELDS_02(generation_, owner_);
 
     private:
-        int64 generation_;
+        std::int64_t generation_;
         Federation::NodeId owner_;
     };
 }

@@ -32,7 +32,6 @@ import opensf.win32.errors;
 #include "Common/FileReaderLock.h"
 #include "Common/FileWriterLock.h"
 #include "Common/Global.h"
-#include "Common/IntegerTypes.h"
 #include "Common/macro.h"
 #include "Common/OperationFlags.h"
 #include "Common/Path.h"
@@ -528,14 +527,14 @@ BOOL ReadFile(HANDLE hFile, LPVOID lpBuffer, DWORD nNumberOfBytesToRead, LPDWORD
         return false;
     }
 
-    BOOL readSucceeded = 0;
+    bool readSucceeded = false;
     while(true)
     {
-        int res = read((int)hFile, lpBuffer, nNumberOfBytesToRead);
+        auto const res = read((int)hFile, lpBuffer, nNumberOfBytesToRead);
         if (res >= 0)
         {
-            *lpNumberOfBytesRead = res;
-            readSucceeded = 1;
+            *lpNumberOfBytesRead = static_cast<DWORD>(res);
+            readSucceeded = true;
             break;
         }
         else if (opensf::os::errno_code() != std::errc::interrupted)
@@ -561,12 +560,12 @@ BOOL WriteFile(HANDLE hFile, LPCVOID lpBuffer, DWORD nNumberOfBytesToWrite, LPDW
         return false;
     }
 
-    BOOL writeSucceeded = 0;
+    bool writeSucceeded = false;
     while (true) {
-        int res = write((int) hFile, lpBuffer, nNumberOfBytesToWrite);
+        auto const res = write((int)hFile, lpBuffer, nNumberOfBytesToWrite);
         if (res >= 0) {
-            *lpNumberOfBytesWritten = res;
-            writeSucceeded = 1;
+            *lpNumberOfBytesWritten = static_cast<DWORD>(res);
+            writeSucceeded = true;
             break;
         }
         else if (opensf::os::errno_code() != std::errc::interrupted) {
@@ -579,31 +578,26 @@ BOOL WriteFile(HANDLE hFile, LPCVOID lpBuffer, DWORD nNumberOfBytesToWrite, LPDW
 
 BOOL SetFilePointerEx(HANDLE hFile, LARGE_INTEGER liDistanceToMove, PLARGE_INTEGER lpNewFilePointer, DWORD dwMoveMethod)
 {
-    LONG dist_low = (LONG)liDistanceToMove.u.LowPart;
-    LONG dist_high = liDistanceToMove.u.HighPart;
-
-    std::map<DWORD, int> WhenceMap = {
-            {Common::SeekOrigin::Begin, SEEK_SET},
-            {Common::SeekOrigin::Current, SEEK_CUR},
-            {Common::SeekOrigin::End, SEEK_END}
-    };
-    if (WhenceMap.find(dwMoveMethod) == WhenceMap.end())
+    int seek_whence;
+    switch (dwMoveMethod)
     {
+    case Common::SeekOrigin::Begin: seek_whence = SEEK_SET; break;
+    case Common::SeekOrigin::Current: seek_whence = SEEK_CUR; break;
+    case Common::SeekOrigin::End: seek_whence = SEEK_END; break;
+    default:
         opensf::os::set_last_error(opensf::win32::InvalidParameter);
         return false;
     }
-    int seek_whence = WhenceMap[dwMoveMethod];
-    int64_t seek_offset = 0L;
-    seek_offset = ((int64_t)dist_high << 32);
-    seek_offset |= (ULONG) dist_low;
 
-    off_t old_offset = lseek((int)hFile, 0, SEEK_CUR);
+    auto const fd = static_cast<int>(reinterpret_cast<std::intptr_t>(hFile));
+    off_t const seek_offset = liDistanceToMove.QuadPart;
+    off_t const old_offset = lseek(fd, 0, SEEK_CUR);
     if (old_offset == -1)
     {
         opensf::os::set_last_error(opensf::win32::AccessDenied);
         return false;
     }
-    if ((seek_whence == SEEK_SET && seek_offset < 0) || (seek_whence == SEEK_CUR && seek_offset + old_offset < 0))
+    if ((seek_whence == SEEK_SET && seek_offset < 0) || (seek_whence == SEEK_CUR && seek_offset < -old_offset))
     {
         opensf::os::set_last_error(opensf::win32::NegativeSeek);
         return false;
@@ -611,30 +605,25 @@ BOOL SetFilePointerEx(HANDLE hFile, LARGE_INTEGER liDistanceToMove, PLARGE_INTEG
     else if (seek_whence == SEEK_END && seek_offset < 0)
     {
         struct stat fileData;
-        if (fstat((int)hFile, &fileData) == -1)
+        if (fstat(fd, &fileData) == -1)
         {
             opensf::os::set_last_error(opensf::win32::AccessDenied);
             return false;
         }
-        if (fileData.st_size < -seek_offset)
+        if (seek_offset < -fileData.st_size)
         {
             opensf::os::set_last_error(opensf::win32::NegativeSeek);
             return false;
         }
     }
-    int64_t seek_res = (int64_t)lseek((int)hFile, seek_offset, seek_whence);
-    if ( seek_res < 0 )
+    auto const seek_res = lseek(fd, seek_offset, seek_whence);
+    if (seek_res < 0)
     {
-        lseek((int)hFile, old_offset, SEEK_SET);
         opensf::os::set_last_error(opensf::win32::AccessDenied);
         return false;
     }
-    else
-    {
-        lpNewFilePointer->HighPart = (DWORD)(seek_res >> 32);
-        lpNewFilePointer->LowPart = (DWORD)seek_res;
-        return true;
-    }
+    if (lpNewFilePointer) lpNewFilePointer->QuadPart = seek_res;
+    return true;
 }
 
 BOOL GetFileSizeEx(HANDLE hFile,PLARGE_INTEGER lpFileSize)
@@ -655,8 +644,7 @@ BOOL GetFileSizeEx(HANDLE hFile,PLARGE_INTEGER lpFileSize)
         opensf::os::set_last_error(FileGetLastErrorFromErrno());
         return false;
     }
-    lpFileSize->HighPart = (DWORD) (stat_data.st_size >> 32);
-    lpFileSize->LowPart = (DWORD)stat_data.st_size;
+    lpFileSize->QuadPart = stat_data.st_size;
     opensf::os::set_last_error(0);
     return true;
 }
@@ -1389,12 +1377,12 @@ namespace Common
         return make_shared<FileFind>(move(pattern));
     }
 
-    bool File::TryGetSize(/* [out] */ int64 & size) const
+    bool File::TryGetSize(/* [out] */ std::int64_t & size) const
     {
         return GetSize(size).IsSuccess();
     }
 
-    ErrorCode File::GetSize(int64 & size) const
+    ErrorCode File::GetSize(std::int64_t & size) const
     {
         ::LARGE_INTEGER length;
         if (GetFileSizeEx(handle_, &length) == 0)
@@ -1407,7 +1395,7 @@ namespace Common
         return ErrorCode();
     }
 
-    ErrorCode File::GetSize(wstring const & fname, /* [out] */ int64 & size)
+    ErrorCode File::GetSize(wstring const & fname, /* [out] */ std::int64_t & size)
     {
         if (!File::Exists(fname))
         {
@@ -1433,7 +1421,7 @@ namespace Common
             return error;
         }
 
-        int64 fileSize = 0;
+        std::int64_t fileSize = 0;
         error = file.GetSize(fileSize);
         if (!error.IsSuccess()) 
         { 
@@ -1463,15 +1451,15 @@ namespace Common
         return error;
     }
 
-    int64 File::size() const
+    std::int64_t File::size() const
     {
-        int64 size;
+        std::int64_t size;
         CHK_WBOOL(TryGetSize(size));
         return size;
     }
 
 #if !defined(PLATFORM_UNIX)
-    void File::resize(int64 position)
+    void File::resize(std::int64_t position)
     {
         ::LARGE_INTEGER oldPosition, delta;
         delta.QuadPart = position;
@@ -1480,7 +1468,7 @@ namespace Common
     }
 #endif
 
-    int64 File::Seek(int64 offset, Common::SeekOrigin::Enum origin)
+    std::int64_t File::Seek(std::int64_t offset, Common::SeekOrigin::Enum origin)
     {
         ::LARGE_INTEGER newPosition, delta;
         delta.QuadPart = offset;

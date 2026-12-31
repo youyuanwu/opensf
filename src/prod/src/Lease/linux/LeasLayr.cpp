@@ -82,7 +82,7 @@ Return Value:
 --*/
 
 {
-    BOOLEAN CompleteRequest = false;
+    bool CompleteRequest = false;
     KIRQL OldIrql;
 
     //
@@ -157,7 +157,7 @@ Return Value:
 --*/
 
 {
-    BOOLEAN RestartRemoteLeaseAgent = true;
+    bool RestartRemoteLeaseAgent = true;
     //
     // Iterate over remote lease agents.
     //
@@ -298,7 +298,7 @@ DestructArbitrationNeutralRemoteLeaseAgents(/* [in] */ PLEASE_AGENT_CONTEXT Leas
                 );
 
             PREMOTE_LEASE_AGENT_CONTEXT OpenRemoteLeaseAgentContext = NULL;
-            BOOLEAN FoundOpenRemoteLeaseAgent = false;
+            bool FoundOpenRemoteLeaseAgent = false;
 
             for (auto IterOpenRemoteLeaseAgent = LeaseAgentContext->RemoteLeaseAgentContextHashTable.begin();
                 IterOpenRemoteLeaseAgent != LeaseAgentContext->RemoteLeaseAgentContextHashTable.end();
@@ -355,7 +355,7 @@ DestructArbitrationNeutralRemoteLeaseAgents(/* [in] */ PLEASE_AGENT_CONTEXT Leas
     }
 }
 
-LONG
+std::int32_t
 GetConfigLeaseDuration(/* [in] */ PREMOTE_LEASE_AGENT_CONTEXT RemoteLeaseAgentContext)
 {
     if (LEASE_DURATION_ACROSS_FAULT_DOMAIN == RemoteLeaseAgentContext->LeaseRelationshipContext->EstablishDurationType)
@@ -376,7 +376,7 @@ UpdateIndirectLeaseLimit(/* [in] */ PLEASE_AGENT_CONTEXT LeaseAgentContext)
     if (LeaseAgentContext->LeaseConfigDurations.LeaseDuration != 0)
     {
         LeaseAgentContext->ConsecutiveIndirectLeaseLimit =
-            (LONG)(LeaseAgentContext->LeaseConfigDurations.MaxIndirectLeaseTimeout / LeaseAgentContext->LeaseConfigDurations.LeaseDuration);
+            static_cast<std::int32_t>(LeaseAgentContext->LeaseConfigDurations.MaxIndirectLeaseTimeout / LeaseAgentContext->LeaseConfigDurations.LeaseDuration);
     }
     else
     {
@@ -387,19 +387,19 @@ UpdateIndirectLeaseLimit(/* [in] */ PLEASE_AGENT_CONTEXT LeaseAgentContext)
 VOID
 GetDurationsForRequest(
     /* [in] */ PREMOTE_LEASE_AGENT_CONTEXT RemoteLeaseAgentContext,
-    /* [in][out] */ PLONG PRequestLeaseDuration,
-    /* [in][out] */ PLONG PRequestLeaseSuspendDuration,
-    /* [in][out] */ PLONG PRequestArbitrationDuration,
+    /* [in][out] */ std::int32_t* PRequestLeaseDuration,
+    /* [in][out] */ std::int32_t* PRequestLeaseSuspendDuration,
+    /* [in][out] */ std::int32_t* PRequestArbitrationDuration,
     /* [in] */ BOOLEAN UpdateLeaseRelationship
     )
 {
-    LONG ConfigLeaseDuration;
-    LONG ConfigLeaseSuspendDuration;
-    LONG ConfigArbitrationDuration;
+    std::int32_t ConfigLeaseDuration;
+    std::int32_t ConfigLeaseSuspendDuration;
+    std::int32_t ConfigArbitrationDuration;
 
-    LONG RemoteLeaseDuration;
-    LONG RemoteLeaseSuspendDuration;
-    LONG RemoteArbitrationDuration;
+    std::int32_t RemoteLeaseDuration;
+    std::int32_t RemoteLeaseSuspendDuration;
+    std::int32_t RemoteArbitrationDuration;
 
     LAssert(PRequestLeaseDuration != NULL && PRequestLeaseSuspendDuration != NULL && PRequestArbitrationDuration != NULL);
 
@@ -493,8 +493,8 @@ static void MaintenanceWorkerThread(std::stop_token stop);
 NTSTATUS
 CreateLeaseAgent(
     WDFREQUEST & Request,
-    /* [in] */ size_t OutputBufferLength,
-    /* [in] */ size_t InputBufferLength
+    /* [in] */ std::size_t OutputBufferLength,
+    /* [in] */ std::size_t InputBufferLength
     )
 
 /*++
@@ -522,11 +522,11 @@ Return Value:
     PVOID InputBuffer = NULL;
     PVOID OutputBuffer = NULL;
     PVOID IterLeaseAgent = NULL;
-    ULONG BytesTransferred = 0;
-    size_t Length = 0;
-    BOOLEAN Inserted = false;
-    BOOLEAN Found = false;
-    BOOLEAN SecuritySettingMatch = true;
+    std::uint32_t BytesTransferred = 0;
+    std::size_t Length = 0;
+    bool Inserted = false;
+    bool Found = false;
+    bool SecuritySettingMatch = true;
     KIRQL OldIrql;
     
     PLEASE_AGENT_CONTEXT LeaseAgentContext = NULL;
@@ -1099,8 +1099,8 @@ Return Value:
 NTSTATUS
 CloseLeaseAgent(
     WDFREQUEST & Request,
-    /* [in] */ size_t OutputBufferLength,
-    /* [in] */ size_t InputBufferLength,
+    /* [in] */ std::size_t OutputBufferLength,
+    /* [in] */ std::size_t InputBufferLength,
     /* [in] */ BOOL FaultLeases
     )
 
@@ -1128,8 +1128,8 @@ Return Value:
 {
     NTSTATUS Status = STATUS_UNSUCCESSFUL;
     PVOID InputBuffer = NULL;
-    BOOLEAN Found = false;
-    size_t Length = 0;
+    bool Found = false;
+    std::size_t Length = 0;
     KIRQL OldIrql;
     
     PLEASE_AGENT_CONTEXT LeaseAgentContextLookup = NULL;
@@ -1305,8 +1305,8 @@ End:
 NTSTATUS
 BlockLeaseConnection(
     WDFREQUEST & Request,
-    /* [in] */ size_t OutputBufferLength,
-    /* [in] */ size_t InputBufferLength
+    /* [in] */ std::size_t OutputBufferLength,
+    /* [in] */ std::size_t InputBufferLength
     )
 
 /*++
@@ -1332,8 +1332,8 @@ Return Value:
 {
     NTSTATUS Status = STATUS_UNSUCCESSFUL;
     PVOID InputBuffer = NULL;
-    BOOLEAN Found = false;
-    size_t Length = 0;
+    bool Found = false;
+    std::size_t Length = 0;
     KIRQL OldIrql;
     
     PLEASE_AGENT_CONTEXT LeaseAgentContextLookup = NULL;
@@ -1549,8 +1549,8 @@ End:
 NTSTATUS
 SetListenerSecurityDescriptor(
     WDFREQUEST & Request,
-    /* [in] */ size_t OutputBufferLength,
-    /* [in] */ size_t InputBufferLength
+    /* [in] */ std::size_t OutputBufferLength,
+    /* [in] */ std::size_t InputBufferLength
     )
 /*++
 Routine Description:
@@ -1560,8 +1560,8 @@ Routine Description:
 {
     NTSTATUS Status = STATUS_UNSUCCESSFUL;
     PVOID InputBuffer = NULL;
-    BOOLEAN Found = false;
-    size_t Length = 0;
+    bool Found = false;
+    std::size_t Length = 0;
     KIRQL OldIrql;
 
     PSET_SECURITY_DESCRIPTOR_INPUT_BUFFER setSecurityDescriptorBuffer = NULL;
@@ -1647,8 +1647,8 @@ NTSTATUS
 UpdateConfigLeaseDuration
 (
      WDFREQUEST & Request,
-    /* [in] */ size_t OutputBufferLength,
-    /* [in] */ size_t InputBufferLength
+    /* [in] */ std::size_t OutputBufferLength,
+    /* [in] */ std::size_t InputBufferLength
     )
 /*++
 Routine Description:
@@ -1658,11 +1658,11 @@ Routine Description:
 {
     NTSTATUS Status = STATUS_UNSUCCESSFUL;
     PVOID InputBuffer = NULL;
-    BOOLEAN Found = false;
-    size_t Length = 0;
+    bool Found = false;
+    std::size_t Length = 0;
     KIRQL OldIrql;
-    BOOLEAN IsDurationChanged = false;
-    BOOLEAN IsDurationAcrossFDChanged = false;
+    bool IsDurationChanged = false;
+    bool IsDurationAcrossFDChanged = false;
 
     PUPDATE_LEASE_DURATION_INPUT_BUFFER UpdateLeaseDurationBuffer = NULL;
 
@@ -1787,8 +1787,8 @@ End:
 NTSTATUS
 QueryLeaseDuration(
     WDFREQUEST & Request,
-    /* [in] */ size_t OutputBufferLength,
-    /* [in] */ size_t InputBufferLength
+    /* [in] */ std::size_t OutputBufferLength,
+    /* [in] */ std::size_t InputBufferLength
     )
 /*++
 Routine Description:
@@ -1798,9 +1798,9 @@ Routine Description:
     NTSTATUS Status = STATUS_UNSUCCESSFUL;
     PVOID InputBuffer = NULL;
     PVOID OutputBuffer = NULL;
-    BOOLEAN Found = false;
-    size_t Length = 0;
-    ULONG BytesTransferred = 0;
+    bool Found = false;
+    std::size_t Length = 0;
+    std::uint32_t BytesTransferred = 0;
     KIRQL OldIrql;
 
     PLEASE_AGENT_CONTEXT LeaseAgentContextLookup = NULL;
@@ -1988,15 +1988,15 @@ End:
 NTSTATUS
 GetRemoteLeaseExpirationTime(
 /* [in] */ WDFREQUEST Request,
-/* [in] */ size_t OutputBufferLength,
-/* [in] */ size_t InputBufferLength
+/* [in] */ std::size_t OutputBufferLength,
+/* [in] */ std::size_t InputBufferLength
 )
 {
     NTSTATUS Status = STATUS_SUCCESS;
-    ULONG BytesTransferred = 0;
+    std::uint32_t BytesTransferred = 0;
     PVOID InputBuffer = NULL;
     PVOID OutputBuffer = NULL;
-    size_t Length = 0;
+    std::size_t Length = 0;
 
     PREMOTE_LEASE_EXPIRATION_RESULT_INPUT_BUFFER GetRemoteLeaseExpirationTimeInputBuffer = NULL;
     PREMOTE_LEASE_EXPIRATION_RESULT_OUTPUT_BUFFER GetRemoteLeaseExpirationTimeOutputBuffer = NULL;
@@ -2005,8 +2005,8 @@ GetRemoteLeaseExpirationTime(
     PVOID IterLeasingApplication = NULL;
     PVOID IterRemoteLeaseAgent = NULL;
     PVOID IterRemoteLeaseIdentifier = NULL;
-    BOOLEAN FoundLeasingApplication = false;
-    BOOLEAN FoundRemoteLeasingApplicationIdentifier = false;
+    bool FoundLeasingApplication = false;
+    bool FoundRemoteLeasingApplicationIdentifier = false;
     KIRQL OldIrql;
     
     PLEASE_AGENT_CONTEXT LeaseAgentContext = NULL;
@@ -2019,8 +2019,8 @@ GetRemoteLeaseExpirationTime(
     LARGE_INTEGER TTL;
 
     PDRIVER_CONTEXT DriverContext = LeaseLayerDriverGetContext();
-    LONG MonitorTTL = -opensf::lease::MaxLong;
-    LONG SubjectTTL = -opensf::lease::MaxLong;
+    std::int32_t MonitorTTL = -opensf::lease::MaxLong;
+    std::int32_t SubjectTTL = -opensf::lease::MaxLong;
     //
     // Retrieve the input buffer from the request.
     //
@@ -2205,7 +2205,7 @@ GetRemoteLeaseExpirationTime(
                             if (RemoteLeaseAgentContextIter->LeaseRelationshipContext->SubjectExpireTime.QuadPart != INT64_MAX)
                             {
                                 LARGE_INTEGER_SUBTRACT_LARGE_INTEGER_AND_ASSIGN(TTL, RemoteLeaseAgentContextIter->LeaseRelationshipContext->SubjectExpireTime, Now);
-                                LONG LocalSubjectTTL = (LONG)(TTL.QuadPart / MILLISECOND_TO_NANOSECOND_FACTOR);
+                                std::int32_t LocalSubjectTTL = static_cast<std::int32_t>(TTL.QuadPart / Common::TimeSpan::TicksPerMillisecond);
                                 if (LocalSubjectTTL > SubjectTTL)
                                 {
                                     SubjectTTL = LocalSubjectTTL;
@@ -2215,7 +2215,7 @@ GetRemoteLeaseExpirationTime(
                             if (RemoteLeaseAgentContextIter->LeaseRelationshipContext->MonitorExpireTime.QuadPart != INT64_MAX)
                             {
                                 LARGE_INTEGER_SUBTRACT_LARGE_INTEGER_AND_ASSIGN(TTL, RemoteLeaseAgentContextIter->LeaseRelationshipContext->MonitorExpireTime, Now);
-                                LONG LocalMonitorTTL = (LONG)(TTL.QuadPart / MILLISECOND_TO_NANOSECOND_FACTOR);
+                                std::int32_t LocalMonitorTTL = static_cast<std::int32_t>(TTL.QuadPart / Common::TimeSpan::TicksPerMillisecond);
                                 if (LocalMonitorTTL > MonitorTTL)
                                 {
                                     MonitorTTL = LocalMonitorTTL;
@@ -2323,13 +2323,13 @@ End:
 NTSTATUS
 removeLeaseBehavior(
     /* [in] */ WDFREQUEST Request,
-    /* [in] */ size_t OutputBufferLength,
-    /* [in] */ size_t InputBufferLength
+    /* [in] */ std::size_t OutputBufferLength,
+    /* [in] */ std::size_t InputBufferLength
 )
 {
     NTSTATUS Status = STATUS_UNSUCCESSFUL;
     PVOID InputBuffer = NULL;
-    size_t Length = 0;
+    std::size_t Length = 0;
 
     PTRANSPORT_BEHAVIOR_BUFFER LeaseAgentInputBuffer = NULL;
     PVOID IterTransportBlockingBehavior = NULL;
@@ -2338,8 +2338,8 @@ removeLeaseBehavior(
     // Retrieve driver context area.
     //
     PDRIVER_CONTEXT DriverContext = LeaseLayerDriverGetContext();
-    BOOLEAN ClearAll = false;
-    BOOLEAN Deleted = false;
+    bool ClearAll = false;
+    bool Deleted = false;
     //
     // Check request output size.
     //
@@ -2423,8 +2423,8 @@ removeLeaseBehavior(
 NTSTATUS
 addLeaseBehavior(
     /* [in] */ WDFREQUEST Request,
-    /* [in] */ size_t OutputBufferLength,
-    /* [in] */ size_t InputBufferLength
+    /* [in] */ std::size_t OutputBufferLength,
+    /* [in] */ std::size_t InputBufferLength
 )
 
 /*++
@@ -2450,7 +2450,7 @@ addLeaseBehavior(
 {
     NTSTATUS Status = STATUS_UNSUCCESSFUL;
     PVOID InputBuffer = NULL;
-    size_t Length = 0;
+    std::size_t Length = 0;
 
     PTRANSPORT_BEHAVIOR_BUFFER LeaseAgentInputBuffer = NULL;
 
@@ -2540,8 +2540,8 @@ addLeaseBehavior(
 NTSTATUS
 CreateLeasingApplication(
     WDFREQUEST & Request,
-    /* [in] */ size_t OutputBufferLength,
-    /* [in] */ size_t InputBufferLength
+    /* [in] */ std::size_t OutputBufferLength,
+    /* [in] */ std::size_t InputBufferLength
     )
 
 /*++
@@ -2568,12 +2568,12 @@ Return Value:
     NTSTATUS Status = STATUS_UNSUCCESSFUL;
     PVOID InputBuffer = NULL;
     PVOID OutputBuffer = NULL;
-    ULONG BytesTransferred = 0;
-    size_t Length = 0;
-    BOOLEAN Inserted = false;
-    BOOLEAN Deleted = false;
+    std::uint32_t BytesTransferred = 0;
+    std::size_t Length = 0;
+    bool Inserted = false;
+    bool Deleted = false;
     KIRQL OldIrql;
-    BOOLEAN Found = false;
+    bool Found = false;
     PLEASING_APPLICATION_CONTEXT LeasingApplicationContext = NULL;
     PCREATE_LEASING_APPLICATION_INPUT_BUFFER_DEVICE_IOCTL CreateLeasingApplicationInputBuffer = NULL;
     PLEASING_APPLICATION_BUFFER_DEVICE_IOCTL LeasingApplicationOutputBuffer = NULL;
@@ -2856,8 +2856,8 @@ End:
 NTSTATUS
 RegisterLeasingApplication(
     WDFREQUEST & Request,
-    /* [in] */ size_t OutputBufferLength,
-    /* [in] */ size_t InputBufferLength
+    /* [in] */ std::size_t OutputBufferLength,
+    /* [in] */ std::size_t InputBufferLength
     )
 
 /*++
@@ -2887,9 +2887,9 @@ Return Value:
     PVOID OutputBuffer = NULL;
     PVOID IterLeaseAgent = NULL;
     LEASING_APPLICATION_CONTEXT_SET::iterator IterLeasingApplication;
-    size_t Length = 0;
-    BOOLEAN Found = false;
-    BOOLEAN Delayed = false;
+    std::size_t Length = 0;
+    bool Found = false;
+    bool Delayed = false;
     KIRQL OldIrql;
     
     PLEASING_APPLICATION_CONTEXT LeasingApplicationContext = NULL;
@@ -3088,8 +3088,8 @@ End:
 VOID
 GetLeasingApplicationTTL(
     /* [in] */ PLEASING_APPLICATION_CONTEXT LeasingApplicationContext,
-    /* [in] */ LONG RequestTTL,
-    /* [out] */ PLONG TimeToLive
+    /* [in] */ std::int32_t RequestTTL,
+    /* [out] */ std::int32_t* TimeToLive
     )
 {
 
@@ -3098,7 +3098,7 @@ GetLeasingApplicationTTL(
     LARGE_INTEGER Min;
     PLEASE_AGENT_CONTEXT LeaseAgentContext = NULL;
     PREMOTE_LEASE_AGENT_CONTEXT RemoteLeaseAgentContextForDebug = NULL;
-    LONG ttl = 0;
+    std::int32_t ttl = 0;
     LARGE_INTEGER lastGrantTime;
     LARGE_INTEGER grantExpireTime;
 
@@ -3133,7 +3133,7 @@ GetLeasingApplicationTTL(
             // If already passed the last grant time, ttl of 0 is used since there's no need to delay
             LARGE_INTEGER_SUBTRACT_LARGE_INTEGER_AND_ASSIGN(lastGrantTime, lastGrantTime, Now);
 
-            ttl = (LONG)(lastGrantTime.QuadPart / MILLISECOND_TO_NANOSECOND_FACTOR);
+            ttl = static_cast<std::int32_t>(lastGrantTime.QuadPart / Common::TimeSpan::TicksPerMillisecond);
 
             EventWriteGetExpireTimeForFailureReport(
                 NULL,
@@ -3227,7 +3227,7 @@ GetLeasingApplicationTTL(
         else
         {
             LARGE_INTEGER_SUBTRACT_LARGE_INTEGER_AND_ASSIGN(Min, Min, Now);
-            ttl = (LONG) (Min.QuadPart / MILLISECOND_TO_NANOSECOND_FACTOR);
+            ttl = static_cast<std::int32_t>(Min.QuadPart / Common::TimeSpan::TicksPerMillisecond);
 
             EventWriteGetExpireTimeWithRequestTTL(
                 NULL,
@@ -3262,8 +3262,7 @@ GetLeasingApplicationTTL(
                 }
 
                 // Update the granted expire time for delayed failure report
-                //LeasingApplicationContext->LastGrantExpireTime.QuadPart = Now.QuadPart + (LONGLONG)(ttl * MILLISECOND_TO_NANOSECOND_FACTOR);
-                grantExpireTime.QuadPart = Now.QuadPart + (LONGLONG)(ttl * MILLISECOND_TO_NANOSECOND_FACTOR);
+                grantExpireTime.QuadPart = Now.QuadPart + ttl * Common::TimeSpan::TicksPerMillisecond;
 
                 if (INT64_MAX == LeasingApplicationContext->LastGrantExpireTime.QuadPart ||
                     IS_LARGE_INTEGER_GREATER_THAN_LARGE_INTEGER(grantExpireTime, LeasingApplicationContext->LastGrantExpireTime))
@@ -3315,9 +3314,9 @@ Return Value:
 
 {
     NTSTATUS Status = STATUS_INVALID_PARAMETER;
-    BOOLEAN Compare = false;
+    bool Compare = false;
 
-    LONG LeasingApplicationTTL;
+    std::int32_t LeasingApplicationTTL;
     
     //
     // Check to see if this lease agent contains the leasing application.
@@ -3347,7 +3346,7 @@ Return Value:
         if (Compare) {
             EventWriteCleanupApplication(
                 NULL,
-                (UINT64)TerminatingProcessId,
+                reinterpret_cast<std::uintptr_t>(TerminatingProcessId),
                 TransportIdentifier(LeaseAgentContext->Transport),
                 LeasingApplicationContext->LeasingApplicationIdentifier);
     
@@ -3405,8 +3404,8 @@ Return Value:
 NTSTATUS
 UnregisterLeasingApplication(
     WDFREQUEST & Request,
-    /* [in] */ size_t OutputBufferLength,
-    /* [in] */ size_t InputBufferLength
+    /* [in] */ std::size_t OutputBufferLength,
+    /* [in] */ std::size_t InputBufferLength
     )
 
 /*++
@@ -3432,8 +3431,8 @@ Return Value:
 {
     NTSTATUS Status = STATUS_UNSUCCESSFUL;
     PVOID InputBuffer = NULL;
-    size_t Length = 0;
-    BOOLEAN Found = false;
+    std::size_t Length = 0;
+    bool Found = false;
     KIRQL OldIrql;
 
     PUNREGISTER_LEASING_APPLICATION_INPUT_BUFFER_DEVICE_IOCTL LeasingApplicationInputBuffer = NULL;
@@ -3584,8 +3583,8 @@ End:
 NTSTATUS
 CrashLeasingApplication(
 /* [in] */ WDFREQUEST Request,
-/* [in] */ size_t OutputBufferLength,
-/* [in] */ size_t InputBufferLength
+/* [in] */ std::size_t OutputBufferLength,
+/* [in] */ std::size_t InputBufferLength
 )
 {
     static_cast<void>(OutputBufferLength);
@@ -3603,8 +3602,8 @@ CrashLeasingApplication(
 NTSTATUS
 EstablishLeaseRelationship(
     WDFREQUEST & Request,
-    /* [in] */ size_t OutputBufferLength,
-    /* [in] */ size_t InputBufferLength
+    /* [in] */ std::size_t OutputBufferLength,
+    /* [in] */ std::size_t InputBufferLength
     )
 
 /*++
@@ -3633,12 +3632,12 @@ Return Value:
     PVOID InputBuffer = NULL;
     PVOID OutputBuffer = NULL;
     PVOID IterLeaseAgent = NULL;
-    ULONG BytesTransferred = 0;
-    size_t Length = 0;
-    BOOLEAN InsertedRemoteLeaseAgent = false;
-    BOOLEAN InsertedLeaseRelationship = false;
-    BOOLEAN Deleted = false;
-    BOOLEAN Found = false;
+    std::uint32_t BytesTransferred = 0;
+    std::size_t Length = 0;
+    bool InsertedRemoteLeaseAgent = false;
+    bool InsertedLeaseRelationship = false;
+    bool Deleted = false;
+    bool Found = false;
     NTSTATUS ConnectionStatus = STATUS_SUCCESS;
     KIRQL OldIrql;
     
@@ -3879,7 +3878,7 @@ Return Value:
 
                 RemoteLeaseAgentContext->LeaseRelationshipContext->EstablishDurationType = EstablishLeaseInputBuffer->LeaseDurationType;
 
-                BOOLEAN RemoteLeaseAgentFound = false;
+                bool RemoteLeaseAgentFound = false;
                 //
                 // Check to see if this lease agent contains already the remote lease agent.
                 // If a remote lease agent of the same remote address exists and is still  
@@ -4444,8 +4443,8 @@ End:
 NTSTATUS
 TerminateLeaseRelationship(
     WDFREQUEST & Request,
-    /* [in] */ size_t OutputBufferLength,
-    /* [in] */ size_t InputBufferLength
+    /* [in] */ std::size_t OutputBufferLength,
+    /* [in] */ std::size_t InputBufferLength
     )
 
 /*++
@@ -4471,8 +4470,8 @@ Return Value:
 {
     NTSTATUS Status = STATUS_UNSUCCESSFUL;
     PVOID InputBuffer = NULL;
-    size_t Length = 0;
-    BOOLEAN FoundLeaseRelationshipIdentifier = false;
+    std::size_t Length = 0;
+    bool FoundLeaseRelationshipIdentifier = false;
     KIRQL OldIrql;
     
     PLEASE_RELATIONSHIP_IDENTIFIER LeaseRelationshipIdentifier = NULL;
@@ -4673,8 +4672,8 @@ Return Value:
 
     if (!FoundLeaseRelationshipIdentifier) {
         EventWriteTerminateLeaseRemoteLeaseAgentNotFound(NULL,
-            (LONGLONG)LeaseInputBuffer->LeasingApplicationHandle,
-            (LONGLONG)LeaseInputBuffer->LeaseHandle,
+            reinterpret_cast<std::intptr_t>(LeaseInputBuffer->LeasingApplicationHandle),
+            reinterpret_cast<std::intptr_t>(LeaseInputBuffer->LeaseHandle),
             LeaseInputBuffer->RemoteLeasingApplicationIdentifier
             );
         
@@ -4695,8 +4694,8 @@ End:
 NTSTATUS
 GetLeasingApplicationExpirationTime(
     WDFREQUEST & Request,
-    /* [in] */ size_t OutputBufferLength,
-    /* [in] */ size_t InputBufferLength
+    /* [in] */ std::size_t OutputBufferLength,
+    /* [in] */ std::size_t InputBufferLength
     )
 
 /*++
@@ -4725,17 +4724,17 @@ Return Value:
     PVOID InputBuffer = NULL;
     PVOID OutputBuffer = NULL;
     PVOID IterLeaseAgent = NULL;
-    ULONG BytesTransferred = 0;
-    size_t Length = 0;
+    std::uint32_t BytesTransferred = 0;
+    std::size_t Length = 0;
     LARGE_INTEGER Now;
-    BOOLEAN Found = false;
+    bool Found = false;
     KIRQL OldIrql;
 
     PLEASING_APPLICATION_CONTEXT LeasingApplicationContext = NULL;
     PGET_LEASING_APPLICATION_EXPIRATION_INPUT_BUFFER GetLeasingApplicationExpirationTimeInputBuffer = NULL;
     PGET_LEASING_APPLICATION_EXPIRATION_OUTPUT_BUFFER GetLeasingApplicationExpirationTimeOutputBuffer = NULL;
 
-    LONG InputRequestTTL = 0;
+    std::int32_t InputRequestTTL = 0;
 
     //
     // Retrieve driver context area.
@@ -4887,7 +4886,7 @@ Return Value:
             // Set the output buffer kernel time in milliseconds
             // 
             GetLeasingApplicationExpirationTimeOutputBuffer->KernelSystemTime = 
-                Now.QuadPart / MILLISECOND_TO_NANOSECOND_FACTOR;
+                Now.QuadPart / Common::TimeSpan::TicksPerMillisecond;
 
             EventWriteGetLeasingAPPTTL(
                 NULL,
@@ -4935,8 +4934,8 @@ End:
 NTSTATUS
 SetGlobalLeaseExpirationTime(
     WDFREQUEST & Request,
-    /* [in] */ size_t OutputBufferLength,
-    /* [in] */ size_t InputBufferLength
+    /* [in] */ std::size_t OutputBufferLength,
+    /* [in] */ std::size_t InputBufferLength
     )
 
 /*++
@@ -4964,8 +4963,8 @@ Return Value:
     PVOID InputBuffer = NULL;
     PVOID IterLeaseAgent = NULL;
     PVOID IterLeasingApplication = NULL;
-    size_t Length = 0;
-    BOOLEAN Found = false;
+    std::size_t Length = 0;
+    bool Found = false;
     KIRQL OldIrql;
 
     PLEASING_APPLICATION_CONTEXT LeasingApplicationContext = NULL;
@@ -5083,7 +5082,7 @@ Return Value:
         if (Found)
         {
             LeasingApplicationContext->GlobalLeaseExpireTime.QuadPart = 
-                SetLeaseExpirationTimeInputBuffer->LeaseExpireTime * MILLISECOND_TO_NANOSECOND_FACTOR;
+                SetLeaseExpirationTimeInputBuffer->LeaseExpireTime * Common::TimeSpan::TicksPerMillisecond;
         }
 
         KeReleaseSpinLock(&LeaseAgentContext->Lock, OldIrql);
@@ -5116,8 +5115,8 @@ End:
 NTSTATUS
 ProcessArbitrationResult(
     WDFREQUEST & Request,
-    /* [in] */ size_t OutputBufferLength,
-    /* [in] */ size_t InputBufferLength
+    /* [in] */ std::size_t OutputBufferLength,
+    /* [in] */ std::size_t InputBufferLength
     )
 
 /*++
@@ -5146,8 +5145,8 @@ Return Value:
     PVOID IterLeaseAgent = NULL;
     PVOID IterRemoteLeaseAgent = NULL;
     PVOID IterLeasingApplication = NULL;
-    size_t Length = 0;
-    BOOLEAN Found = false;
+    std::size_t Length = 0;
+    bool Found = false;
     KIRQL OldIrql;
 
     PLEASING_APPLICATION_CONTEXT LeasingApplicationContext = NULL;
@@ -5479,8 +5478,8 @@ End:
 NTSTATUS
 UpdateSecuritySettings(
     WDFREQUEST & Request,
-    /* [in] */ size_t OutputBufferLength,
-    /* [in] */ size_t InputBufferLength
+    /* [in] */ std::size_t OutputBufferLength,
+    /* [in] */ std::size_t InputBufferLength
     )
 
 /*++
@@ -5508,10 +5507,10 @@ Return Value:
     PVOID InputBuffer = NULL;
     PVOID IterLeaseAgent = NULL;
     PVOID IterLeasingApplication = NULL;
-    size_t Length = 0;
-    BOOLEAN Found = false;
+    std::size_t Length = 0;
+    bool Found = false;
     KIRQL OldIrql;
-    ULONG certStoreNameLength = 0;
+    std::uint32_t certStoreNameLength = 0;
 
     PLEASING_APPLICATION_CONTEXT LeasingApplicationContext = NULL;
     PUPDATE_SECURITY_SETTINGS_INPUT_BUFFER securitySettingsInputBuffer = NULL;
@@ -5680,7 +5679,7 @@ void RemoveAllLeasingApplication()
 
     EventWriteProcessCleanup(
         NULL,
-        (UINT64)UserModeCallingProcessId);
+        reinterpret_cast<std::uintptr_t>(UserModeCallingProcessId));
 
     ExAcquireFastMutex(&DriverContext->LeaseAgentContextHashTableAccessMutex);
 
@@ -5724,8 +5723,8 @@ void RemoveAllLeasingApplication()
 NTSTATUS
 LeaseLayerEvtIoDeviceControl (
     WDFREQUEST & Request,
-    /* [in] */ size_t OutputBufferLength,
-    /* [in] */ size_t InputBufferLength,
+    /* [in] */ std::size_t OutputBufferLength,
+    /* [in] */ std::size_t InputBufferLength,
     /* [in] */ ULONG IoControlCode
     )
     
@@ -6157,8 +6156,8 @@ DoMaintenance(
     /* [in] */ PDRIVER_CONTEXT DriverContext
     )
 {
-    BOOLEAN Deleted = false;
-    BOOLEAN RestartLeaseAgent = true;
+    bool Deleted = false;
+    bool RestartLeaseAgent = true;
     KIRQL OldIrql;
 
     LARGE_INTEGER Now;
@@ -6202,7 +6201,8 @@ DoMaintenance(
 
                 if (0 == LeaseAgentContext->TimeToBeFailed.QuadPart)
                 {
-                    LeaseAgentContext->TimeToBeFailed.QuadPart = Now.QuadPart + (LONGLONG) (MAINTENANCE_INTERVAL - 1) * 1000 * MILLISECOND_TO_NANOSECOND_FACTOR;
+                    LeaseAgentContext->TimeToBeFailed.QuadPart =
+                        Now.QuadPart + (MAINTENANCE_INTERVAL - 1) * Common::TimeSpan::TicksPerSecond;
                 }
                 else if (LeaseAgentContext->TimeToBeFailed.QuadPart < Now.QuadPart)
                 {

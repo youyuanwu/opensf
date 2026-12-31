@@ -21,8 +21,8 @@ namespace ServiceModel
         ServiceLoadMetricDescription();
         ServiceLoadMetricDescription(std::wstring name, 
             WeightType::Enum weight,
-            uint primaryDefaultLoad,
-            uint secondaryDefaultLoad);
+            unsigned int primaryDefaultLoad,
+            unsigned int secondaryDefaultLoad);
         ServiceLoadMetricDescription(ServiceLoadMetricDescription const & other);
         ServiceLoadMetricDescription(ServiceLoadMetricDescription && other);
 
@@ -52,8 +52,8 @@ namespace ServiceModel
         FABRIC_FIELDS_04(PrimaryDefaultLoad, SecondaryDefaultLoad, Name, Weight);
 
     public:
-        uint PrimaryDefaultLoad;
-        uint SecondaryDefaultLoad;
+        unsigned int PrimaryDefaultLoad;
+        unsigned int SecondaryDefaultLoad;
         std::wstring Name;
         WeightType::Enum Weight;
 

@@ -46,7 +46,7 @@ namespace Store
     string PartitionedReplicaId::AddField(Common::TraceEvent & traceEvent, string const & name)
     {   
         traceEvent.AddField<Guid>(name + ".partitionId");
-        traceEvent.AddField<int64>(name + ".replicaId");    
+        traceEvent.AddField<std::int64_t>(name + ".replicaId");
 
         return "({0}:{1})";
     }
@@ -54,6 +54,6 @@ namespace Store
     void PartitionedReplicaId::FillEventData(Common::TraceEventContext & context) const
     {
         context.Write<Guid>(partitionId_);
-        context.Write<int64>(static_cast<int64>(replicaId_));
+        context.Write<std::int64_t>(static_cast<std::int64_t>(replicaId_));
     }
 }

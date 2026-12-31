@@ -54,7 +54,7 @@ void UnreliableTransport::SetMessageHandler(MessageHandler const & handler)
 }
 
 ISendTarget::SPtr UnreliableTransport::Resolve(
-    wstring const & address, wstring const & targetId, wstring const & sspiTarget, uint64 instance)
+    wstring const & address, wstring const & targetId, wstring const & sspiTarget, std::uint64_t instance)
 {
     return this->innerTransport_->Resolve(address, targetId, sspiTarget, instance);
 }
@@ -146,7 +146,7 @@ ErrorCode UnreliableTransport::SetSecurity(SecuritySettings const & securitySett
     return this->innerTransport_->SetSecurity(securitySetting);
 }
 
-ErrorCode UnreliableTransport::SetPerTargetSendQueueLimit(uint32 limitInBytes)
+ErrorCode UnreliableTransport::SetPerTargetSendQueueLimit(std::uint32_t limitInBytes)
 {
     return innerTransport_->SetPerTargetSendQueueLimit(limitInBytes);
 }
@@ -171,7 +171,7 @@ wstring const & UnreliableTransport::ListenAddress() const
     return innerTransport_->ListenAddress();
 }
 
-void UnreliableTransport::SetInstance(uint64 instance)
+void UnreliableTransport::SetInstance(std::uint64_t instance)
 {
     innerTransport_->SetInstance(instance);
 }
@@ -201,12 +201,12 @@ void UnreliableTransport::AllowThrottleReplyMessage()
     innerTransport_->AllowThrottleReplyMessage();
 }
 
-void UnreliableTransport::SetMaxIncomingFrameSize(uint32 limit)
+void UnreliableTransport::SetMaxIncomingFrameSize(std::uint32_t limit)
 {
     innerTransport_->SetMaxIncomingFrameSize(limit);
 }
 
-void UnreliableTransport::SetMaxOutgoingFrameSize(uint32 limit)
+void UnreliableTransport::SetMaxOutgoingFrameSize(std::uint32_t limit)
 {
     innerTransport_->SetMaxOutgoingFrameSize(limit);
 }

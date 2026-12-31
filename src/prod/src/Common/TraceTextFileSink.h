@@ -5,12 +5,12 @@
 
 #pragma once
 
+#include <cstdint>
 #include <string>
 #include <vector>
 #include "Common/DateTime.h"
 #include "Common/File.h"
 #include "Common/Global.h"
-#include "Common/IntegerTypes.h"
 #include "Common/LogLevel.h"
 #include "Common/macro.h"
 #include "Common/RwLock.h"
@@ -59,13 +59,13 @@ namespace Common
 
         static Global<TraceTextFileSink> Singleton;
 
-        static int64 const DefaultSizeCheckIntervalInMinutes;
+        static std::int64_t const DefaultSizeCheckIntervalInMinutes;
         static int const DefaultMaxFilesToKeep;
 
         friend Global<TraceTextFileSink> make_global<TraceTextFileSink>();
         TraceTextFileSink();
 
-        DateTime CalculateCheckTime(DateTime now, int64 minutes);
+        DateTime CalculateCheckTime(DateTime now, std::int64_t minutes);
         void CloseFile();
         void OpenFile();
         void PrivateSetPath(std::wstring const & path);
@@ -81,8 +81,8 @@ namespace Common
         std::wstring option_;
         DateTime segmentTime_;
         DateTime sizeCheckTime_;
-        int64 maxSize_;
-        int64 sizeCheckIntervalInMinutes_;
+        std::int64_t maxSize_;
+        std::int64_t sizeCheckIntervalInMinutes_;
         bool enabled_;
 
         std::wstring const processNameOption_;

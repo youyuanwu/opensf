@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 
 import std;
@@ -288,7 +287,7 @@ void PrincipalsDescription::ToPublicApi(
     {
         auto securityUserDescriptionList = heap.AddItem<FABRIC_SECURITY_USER_DESCRIPTION_LIST>();
         auto userCount = this->Users.size();
-        securityUserDescriptionList->Count = static_cast<uint32>(userCount);
+        securityUserDescriptionList->Count = static_cast<std::uint32_t>(userCount);
 
         if (userCount > 0)
         {
@@ -312,7 +311,7 @@ void PrincipalsDescription::ToPublicApi(
     {
         auto securityGroupDescriptionList = heap.AddItem<FABRIC_SECURITY_GROUP_DESCRIPTION_LIST>();
         auto groupCount = this->Groups.size();
-        securityGroupDescriptionList->Count = static_cast<uint32>(groupCount);
+        securityGroupDescriptionList->Count = static_cast<std::uint32_t>(groupCount);
 
         if (groupCount > 0)
         {
@@ -392,7 +391,7 @@ bool PrincipalsDescription::ReadSIDsFromFile(wstring const& fileName, map<wstrin
             return false;
         }
 
-        int64 fileSize = fileReader.size();
+        std::int64_t fileSize = fileReader.size();
         size_t size = static_cast<size_t>(fileSize);
 
         string text;

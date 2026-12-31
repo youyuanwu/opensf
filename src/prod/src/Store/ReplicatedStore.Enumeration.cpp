@@ -155,7 +155,7 @@ namespace Store
             }, 1);
     }
 
-    ErrorCode ReplicatedStore::Enumeration::CurrentOperationLSN(/* [out] */ int64 & lsn)
+    ErrorCode ReplicatedStore::Enumeration::CurrentOperationLSN(/* [out] */ std::int64_t & lsn)
     {
         return this->CheckAndPerform([this, &lsn]() { return innerEnumeration_->CurrentOperationLSN(lsn); }, 2);
     }

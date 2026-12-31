@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Transport
 {
 #define TRANSPORT_STRUCTURED_TRACE(trace_name, trace_id, trace_level, ...) \
@@ -20,38 +22,38 @@ namespace Transport
     {
     public:
         // transport
-        DECLARE_STRUCTURED_TRACE(TransportCreated, std::wstring, std::wstring, std::wstring, uint64);
-        DECLARE_STRUCTURED_TRACE(TransportDestroyed, std::wstring, uint64);
-        DECLARE_STRUCTURED_TRACE(TransportInstanceSet, std::wstring, std::wstring, uint64, uint64);
-        DECLARE_STRUCTURED_TRACE(Started, std::wstring, std::wstring, uint64);
+        DECLARE_STRUCTURED_TRACE(TransportCreated, std::wstring, std::wstring, std::wstring, std::uint64_t);
+        DECLARE_STRUCTURED_TRACE(TransportDestroyed, std::wstring, std::uint64_t);
+        DECLARE_STRUCTURED_TRACE(TransportInstanceSet, std::wstring, std::wstring, std::uint64_t, std::uint64_t);
+        DECLARE_STRUCTURED_TRACE(Started, std::wstring, std::wstring, std::uint64_t);
         DECLARE_STRUCTURED_TRACE(Stopped, std::wstring, std::wstring);
-        DECLARE_STRUCTURED_TRACE(State, std::wstring, std::wstring, std::wstring, uint64, std::wstring);
-        DECLARE_STRUCTURED_TRACE(SuspendAccept, std::wstring, std::wstring, uint64);
-        DECLARE_STRUCTURED_TRACE(ResumeAccept, uint64);
+        DECLARE_STRUCTURED_TRACE(State, std::wstring, std::wstring, std::wstring, std::uint64_t, std::wstring);
+        DECLARE_STRUCTURED_TRACE(SuspendAccept, std::wstring, std::wstring, std::uint64_t);
+        DECLARE_STRUCTURED_TRACE(ResumeAccept, std::uint64_t);
         DECLARE_STRUCTURED_TRACE(AcceptResumed, std::wstring, std::wstring);
         DECLARE_STRUCTURED_TRACE(AcceptResumeFailed, std::wstring, std::wstring, Common::ErrorCode, Common::TimeSpan);
         DECLARE_STRUCTURED_TRACE(CreateListenInstanceMessage, std::wstring, ListenInstance, std::wstring);
-        DECLARE_STRUCTURED_TRACE(TcpKeepAliveTimeoutSet, std::wstring, int64);
-        DECLARE_STRUCTURED_TRACE(ConnectionIdleTimeoutSet, std::wstring, int64);
+        DECLARE_STRUCTURED_TRACE(TcpKeepAliveTimeoutSet, std::wstring, std::int64_t);
+        DECLARE_STRUCTURED_TRACE(ConnectionIdleTimeoutSet, std::wstring, std::int64_t);
         DECLARE_STRUCTURED_TRACE(OutgoingMessageExpirationSet, std::wstring, Common::TimeSpan);
-        DECLARE_STRUCTURED_TRACE(SendQueueSizeMaxIncreased, std::wstring, std::wstring, std::wstring, uint64);
-        DECLARE_STRUCTURED_TRACE(Named_TargetAdded, std::wstring, std::wstring, std::wstring, std::wstring, uint64, uint64);
-        DECLARE_STRUCTURED_TRACE(Anonymous_TargetAdded, std::wstring, std::wstring, std::wstring, std::wstring, uint64, uint64);
+        DECLARE_STRUCTURED_TRACE(SendQueueSizeMaxIncreased, std::wstring, std::wstring, std::wstring, std::uint64_t);
+        DECLARE_STRUCTURED_TRACE(Named_TargetAdded, std::wstring, std::wstring, std::wstring, std::wstring, std::uint64_t, std::uint64_t);
+        DECLARE_STRUCTURED_TRACE(Anonymous_TargetAdded, std::wstring, std::wstring, std::wstring, std::wstring, std::uint64_t, std::uint64_t);
         DECLARE_STRUCTURED_TRACE(TargetRemoved, std::wstring, std::wstring, std::wstring, std::wstring);
 
         // target
-        DECLARE_STRUCTURED_TRACE(TargetDown, std::wstring, std::wstring, std::wstring, uint64, bool, uint64);
+        DECLARE_STRUCTURED_TRACE(TargetDown, std::wstring, std::wstring, std::wstring, std::uint64_t, bool, std::uint64_t);
         DECLARE_STRUCTURED_TRACE(TargetClose, std::wstring, std::wstring, std::wstring, bool);
         DECLARE_STRUCTURED_TRACE(TargetReset, std::wstring, std::wstring, std::wstring);
-        DECLARE_STRUCTURED_TRACE(TargetInstanceUpdated, std::wstring, std::wstring, std::wstring, uint64, uint64);
-        DECLARE_STRUCTURED_TRACE(TargetInstanceIngored, std::wstring, std::wstring, std::wstring, uint64, uint64);
-        DECLARE_STRUCTURED_TRACE(TargetConnectionsChanged, std::wstring, std::wstring, std::wstring, bool, uint64, size_t, std::wstring);
+        DECLARE_STRUCTURED_TRACE(TargetInstanceUpdated, std::wstring, std::wstring, std::wstring, std::uint64_t, std::uint64_t);
+        DECLARE_STRUCTURED_TRACE(TargetInstanceIngored, std::wstring, std::wstring, std::wstring, std::uint64_t, std::uint64_t);
+        DECLARE_STRUCTURED_TRACE(TargetConnectionsChanged, std::wstring, std::wstring, std::wstring, bool, std::uint64_t, size_t, std::wstring);
         DECLARE_STRUCTURED_TRACE(CannotSend, std::wstring, std::wstring, std::wstring, Common::ErrorCode, MessageId, Actor::Trace, std::wstring);
         DECLARE_STRUCTURED_TRACE(CloseConnection, std::wstring, std::wstring, std::wstring, std::wstring, bool);
 
         // connection
-        DECLARE_STRUCTURED_TRACE(ConnectionCreated, std::wstring, std::wstring, std::wstring, std::wstring, bool, uint32, TransportPriority::Trace, uint64);
-        DECLARE_STRUCTURED_TRACE(ConnectionDestroyed, std::wstring, bool, uint64);
+        DECLARE_STRUCTURED_TRACE(ConnectionCreated, std::wstring, std::wstring, std::wstring, std::wstring, bool, std::uint32_t, TransportPriority::Trace, std::uint64_t);
+        DECLARE_STRUCTURED_TRACE(ConnectionDestroyed, std::wstring, bool, std::uint64_t);
         DECLARE_STRUCTURED_TRACE(ConnectionBoundLocally, std::wstring, std::wstring);
         DECLARE_STRUCTURED_TRACE(ConnectionState, std::wstring, std::wstring, std::wstring, TcpConnectionState::Trace, std::wstring, bool, bool);
         DECLARE_STRUCTURED_TRACE(ConnectionStateTransit, std::wstring, std::wstring, std::wstring, TcpConnectionState::Trace, TcpConnectionState::Trace, bool, bool);
@@ -64,35 +66,35 @@ namespace Transport
         DECLARE_STRUCTURED_TRACE(ConnectionClose, std::wstring, std::wstring, std::wstring, bool, TcpConnectionState::Trace, bool, bool);
         DECLARE_STRUCTURED_TRACE(Msg_InvalidStateForSend, std::wstring, std::wstring, std::wstring, TcpConnectionState::Trace, Common::ErrorCode, MessageId, Actor::Trace, std::wstring);
         DECLARE_STRUCTURED_TRACE(Null_InvalidStateForSend, std::wstring, std::wstring, std::wstring, TcpConnectionState::Trace, Common::ErrorCode);
-        DECLARE_STRUCTURED_TRACE(ConnectionInstanceConfirmed, std::wstring, uint64, ListenInstance);
-        DECLARE_STRUCTURED_TRACE(ConnectionInstanceInitialized, uint64, Common::Guid, uint64);
+        DECLARE_STRUCTURED_TRACE(ConnectionInstanceConfirmed, std::wstring, std::uint64_t, ListenInstance);
+        DECLARE_STRUCTURED_TRACE(ConnectionInstanceInitialized, std::uint64_t, Common::Guid, std::uint64_t);
         DECLARE_STRUCTURED_TRACE(ConnectionIdleTimeout, std::wstring);
         DECLARE_STRUCTURED_TRACE(ConnectionInstanceObsolete, std::wstring);
-        DECLARE_STRUCTURED_TRACE(Enqueue, std::wstring, MessageId, bool, std::wstring, uint32, uint32, uint32);
-        DECLARE_STRUCTURED_TRACE(LTEnqueue, std::wstring, uint64, uint32, uint32, uint32);
-        DECLARE_STRUCTURED_TRACE(Dequeue, std::wstring, MessageId, bool, uint64);
-        DECLARE_STRUCTURED_TRACE(LTDequeue, std::wstring, uint64, uint64);
+        DECLARE_STRUCTURED_TRACE(Enqueue, std::wstring, MessageId, bool, std::wstring, std::uint32_t, std::uint32_t, std::uint32_t);
+        DECLARE_STRUCTURED_TRACE(LTEnqueue, std::wstring, std::uint64_t, std::uint32_t, std::uint32_t, std::uint32_t);
+        DECLARE_STRUCTURED_TRACE(Dequeue, std::wstring, MessageId, bool, std::uint64_t);
+        DECLARE_STRUCTURED_TRACE(LTDequeue, std::wstring, std::uint64_t, std::uint64_t);
         DECLARE_STRUCTURED_TRACE(BeginConnect, std::wstring, std::wstring, std::wstring, std::wstring);
         DECLARE_STRUCTURED_TRACE(BeginReceive, std::wstring);
         DECLARE_STRUCTURED_TRACE(ReceiveFailed, std::wstring, std::wstring, std::wstring, Common::ErrorCode);
-        DECLARE_STRUCTURED_TRACE(ReceivedData, std::wstring, uint64, uint64);
-        DECLARE_STRUCTURED_TRACE(DispatchMsg, std::wstring, MessageId, bool, uint32, uint32);
-        DECLARE_STRUCTURED_TRACE(DispatchActivity, std::wstring, MessageId, bool, uint32, uint32, Actor::Trace, std::wstring, Common::ActivityId);
-        DECLARE_STRUCTURED_TRACE(FailedToConnect, std::wstring, std::wstring, std::wstring, std::wstring, Common::ErrorCode, uint64, std::wstring);
+        DECLARE_STRUCTURED_TRACE(ReceivedData, std::wstring, std::uint64_t, std::uint64_t);
+        DECLARE_STRUCTURED_TRACE(DispatchMsg, std::wstring, MessageId, bool, std::uint32_t, std::uint32_t);
+        DECLARE_STRUCTURED_TRACE(DispatchActivity, std::wstring, MessageId, bool, std::uint32_t, std::uint32_t, Actor::Trace, std::wstring, Common::ActivityId);
+        DECLARE_STRUCTURED_TRACE(FailedToConnect, std::wstring, std::wstring, std::wstring, std::wstring, Common::ErrorCode, std::uint64_t, std::wstring);
         DECLARE_STRUCTURED_TRACE(BeginSend, std::wstring);
-        DECLARE_STRUCTURED_TRACE(SendCompleted, std::wstring, uint64, uint64);
+        DECLARE_STRUCTURED_TRACE(SendCompleted, std::wstring, std::uint64_t, std::uint64_t);
         DECLARE_STRUCTURED_TRACE(StartCloseDrainingSend, std::wstring, std::wstring, std::wstring);
-        DECLARE_STRUCTURED_TRACE(ReceiveMissingDetected, std::wstring, std::wstring, std::wstring, Common::TimeSpan, uint, std::wstring);
+        DECLARE_STRUCTURED_TRACE(ReceiveMissingDetected, std::wstring, std::wstring, std::wstring, Common::TimeSpan, unsigned int, std::wstring);
         DECLARE_STRUCTURED_TRACE(DropMessageOnAbort, MessageId, Actor::Trace, std::wstring, Common::ErrorCode);
-        DECLARE_STRUCTURED_TRACE(SendQueueFull, std::wstring, std::wstring, std::wstring, uint64, int64, uint64, MessageId, uint32, Actor::Trace, std::wstring);
+        DECLARE_STRUCTURED_TRACE(SendQueueFull, std::wstring, std::wstring, std::wstring, std::uint64_t, std::int64_t, std::uint64_t, MessageId, std::uint32_t, Actor::Trace, std::wstring);
 
         // security
-        DECLARE_STRUCTURED_TRACE(SecurityContextCreated, std::wstring, SecurityProvider::Trace, uint64, uint64, bool, bool, std::wstring);
-        DECLARE_STRUCTURED_TRACE(SecurityNegotiationStatus, std::wstring, SecurityProvider::Trace, std::wstring, uint32);
-        DECLARE_STRUCTURED_TRACE(SecurityNegotiationFailed, std::wstring, SecurityProvider::Trace, std::wstring, uint32);
-        DECLARE_STRUCTURED_TRACE(SecurityNegotiationSucceeded, std::wstring, SecurityProvider::Trace, std::wstring, std::wstring, uint32, std::wstring);
+        DECLARE_STRUCTURED_TRACE(SecurityContextCreated, std::wstring, SecurityProvider::Trace, std::uint64_t, std::uint64_t, bool, bool, std::wstring);
+        DECLARE_STRUCTURED_TRACE(SecurityNegotiationStatus, std::wstring, SecurityProvider::Trace, std::wstring, std::uint32_t);
+        DECLARE_STRUCTURED_TRACE(SecurityNegotiationFailed, std::wstring, SecurityProvider::Trace, std::wstring, std::uint32_t);
+        DECLARE_STRUCTURED_TRACE(SecurityNegotiationSucceeded, std::wstring, SecurityProvider::Trace, std::wstring, std::wstring, std::uint32_t, std::wstring);
 
-        DECLARE_STRUCTURED_TRACE(SecurityContextDestructing, std::wstring, uint64, uint64);
+        DECLARE_STRUCTURED_TRACE(SecurityContextDestructing, std::wstring, std::uint64_t, std::uint64_t);
         DECLARE_STRUCTURED_TRACE(SecurityNegotiationDispatch, std::wstring, MessageId, bool, Actor::Trace);
         DECLARE_STRUCTURED_TRACE(SecurityNegotiationSend, std::wstring, MessageId);
         DECLARE_STRUCTURED_TRACE(SecurityNegotiationOngoing, std::wstring, MessageId);
@@ -104,21 +106,21 @@ namespace Transport
 
         // serialization
         DECLARE_STRUCTURED_TRACE(InvalidFrame, std::wstring, std::wstring, std::wstring, std::wstring, TcpFrameHeader);
-        DECLARE_STRUCTURED_TRACE(IncomingMessageTooLarge, std::wstring, std::wstring, std::wstring, std::wstring, uint64, uint64);
-        DECLARE_STRUCTURED_TRACE(OutgoingMessageTooLarge, std::wstring, std::wstring, std::wstring, uint64, uint64, MessageId, Actor::Trace, std::wstring);
+        DECLARE_STRUCTURED_TRACE(IncomingMessageTooLarge, std::wstring, std::wstring, std::wstring, std::wstring, std::uint64_t, std::uint64_t);
+        DECLARE_STRUCTURED_TRACE(OutgoingMessageTooLarge, std::wstring, std::wstring, std::wstring, std::uint64_t, std::uint64_t, MessageId, Actor::Trace, std::wstring);
         DECLARE_STRUCTURED_TRACE(OutgoingMessageExpired, std::wstring, std::wstring, std::wstring, MessageId, Actor::Trace, std::wstring);
-        DECLARE_STRUCTURED_TRACE(MessageHeaderDeserializationFailure, uint64, int32);
-        DECLARE_STRUCTURED_TRACE(MessageBodyDeserializationFailure, uint64, int32);
-        DECLARE_STRUCTURED_TRACE(BiqueRangeStreamRangeCheckingFailure, uint64);
-        DECLARE_STRUCTURED_TRACE(DroppingInvalidMessage, uint64, int32);
-        DECLARE_STRUCTURED_TRACE(MessageHeaderAddFailure, uint64, uint64, uint64, std::wstring);
+        DECLARE_STRUCTURED_TRACE(MessageHeaderDeserializationFailure, std::uint64_t, std::int32_t);
+        DECLARE_STRUCTURED_TRACE(MessageBodyDeserializationFailure, std::uint64_t, std::int32_t);
+        DECLARE_STRUCTURED_TRACE(BiqueRangeStreamRangeCheckingFailure, std::uint64_t);
+        DECLARE_STRUCTURED_TRACE(DroppingInvalidMessage, std::uint64_t, std::int32_t);
+        DECLARE_STRUCTURED_TRACE(MessageHeaderAddFailure, std::uint64_t, std::uint64_t, std::uint64_t, std::wstring);
 
         // throttle
-        DECLARE_STRUCTURED_TRACE(Throttle, int32, int32, int32, int64, int64, MessageId, Actor::Trace, std::wstring);
+        DECLARE_STRUCTURED_TRACE(Throttle, std::int32_t, std::int32_t, std::int32_t, std::int64_t, std::int64_t, MessageId, Actor::Trace, std::wstring);
         DECLARE_STRUCTURED_TRACE(ThrottleReadThreadCount, unsigned int);
-        DECLARE_STRUCTURED_TRACE(ThrottleExceeded, int64, unsigned int, unsigned int, int64, int64);
+        DECLARE_STRUCTURED_TRACE(ThrottleExceeded, std::int64_t, unsigned int, unsigned int, std::int64_t, std::int64_t);
         DECLARE_STRUCTURED_TRACE(ProcessPerfDataIsOld);
-        DECLARE_STRUCTURED_TRACE(MemoryThrottleIncresed, int64, int64);
+        DECLARE_STRUCTURED_TRACE(MemoryThrottleIncresed, std::int64_t, std::int64_t);
 
         TransportEventSource()
             : TRANSPORT_STRUCTURED_TRACE(

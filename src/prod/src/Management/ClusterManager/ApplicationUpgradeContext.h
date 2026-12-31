@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Management
 {
     namespace ClusterManager
@@ -70,14 +72,14 @@ namespace Management
                 ApplicationUpgradeDescription const &,
                 ServiceModelVersion const &,
                 std::wstring const & targetApplicationManifestId,
-                uint64 upgradeInstance);
+                std::uint64_t upgradeInstance);
 
             ApplicationUpgradeContext(
                 Common::ComponentRoot const &,
                 ClientRequestSPtr const &,
                 ApplicationUpgradeDescription const &,
                 ServiceModelVersion const &,
-                uint64 upgradeInstance,
+                std::uint64_t upgradeInstance,
                 ApplicationDefinitionKind::Enum);
 
             ApplicationUpgradeContext(
@@ -85,7 +87,7 @@ namespace Management
                 ApplicationUpgradeDescription const &,
                 ServiceModelVersion const &,
                 std::wstring const & targetApplicationManifestId,
-                uint64 upgradeInstance,
+                std::uint64_t upgradeInstance,
                 ApplicationDefinitionKind::Enum);
 
             virtual ~ApplicationUpgradeContext();
@@ -115,17 +117,17 @@ namespace Management
             __declspec(property(get=get_PendingUpgradeDomains)) std::vector<std::wstring> const & PendingUpgradeDomains;
             std::vector<std::wstring> const & get_PendingUpgradeDomains() const { return pendingUpgradeDomains_; }
 
-            __declspec(property(get=get_RollforwardInstance)) uint64 RollforwardInstance;
-            uint64 get_RollforwardInstance() const;
+            __declspec(property(get=get_RollforwardInstance)) std::uint64_t RollforwardInstance;
+            std::uint64_t get_RollforwardInstance() const;
 
-            __declspec(property(get=get_RollbackInstance)) uint64 RollbackInstance;
-            uint64 get_RollbackInstance() const;
+            __declspec(property(get=get_RollbackInstance)) std::uint64_t RollbackInstance;
+            std::uint64_t get_RollbackInstance() const;
 
-            __declspec(property(get=get_UpgradeCompletionInstance)) uint64 UpgradeCompletionInstance;
-            uint64 get_UpgradeCompletionInstance() const;
+            __declspec(property(get=get_UpgradeCompletionInstance)) std::uint64_t UpgradeCompletionInstance;
+            std::uint64_t get_UpgradeCompletionInstance() const;
 
-            static uint64 GetNextUpgradeInstance(uint64 applicationPackageInstance);
-            static uint64 GetDeleteApplicationInstance(uint64 applicationPackageInstance);
+            static std::uint64_t GetNextUpgradeInstance(std::uint64_t applicationPackageInstance);
+            static std::uint64_t GetDeleteApplicationInstance(std::uint64_t applicationPackageInstance);
 
             __declspec(property(get=get_IsUpgradeCompletedState)) bool IsUpgradeCompletedState;
             bool get_IsUpgradeCompletedState() const 
@@ -303,7 +305,7 @@ namespace Management
             std::vector<std::wstring> completedUpgradeDomains_;
             std::vector<std::wstring> pendingUpgradeDomains_;
 
-            uint64 upgradeInstance_;    // Used by FM to detect stale upgrade requests
+            std::uint64_t upgradeInstance_;    // Used by FM to detect stale upgrade requests
             bool isInterrupted_;        // flags that this upgrade has been interrupted by the client and should be rolled back
             bool isPreparingUpgrade_;   // flags that this upgrade is still loading the application changes and performing pre-upgrade verification
 

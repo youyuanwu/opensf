@@ -30,7 +30,7 @@ void BoundedSet<T>::WriteTo(Common::TextWriter& writer, Common::FormatOptions co
 }
 
 template<typename T>
-void BoundedSet<T>::WriteToEtw(uint16 contextSequenceId) const
+void BoundedSet<T>::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     WritePLBDump(contextSequenceId, wformatString(*this));
 }

@@ -5,7 +5,6 @@
 
 #include "Common/AssertWF.h"
 #include "Common/Global.h"
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.formatting;
@@ -23,7 +22,7 @@ GlobalWString ServiceMetric::ReplicaCountName = make_global<wstring>(L"ReplicaCo
 GlobalWString ServiceMetric::InstanceCountName = make_global<wstring>(L"InstanceCount");
 GlobalWString ServiceMetric::CountName = make_global<wstring>(L"Count");
 
-ServiceMetric::ServiceMetric(wstring && name, double weight, uint primaryDefaultLoad, uint secondaryDefaultLoad, bool isRGMetric)
+ServiceMetric::ServiceMetric(wstring && name, double weight, unsigned int primaryDefaultLoad, unsigned int secondaryDefaultLoad, bool isRGMetric)
     : name_(move(name)), 
       builtInType_(ParseName(name_)), 
       weight_(weight), 

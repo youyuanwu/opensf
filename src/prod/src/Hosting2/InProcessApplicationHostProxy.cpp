@@ -10,7 +10,6 @@ module;
 #include "Common/ComponentRoot.h"
 #include "Common/CompletedAsyncOperation.h"
 #include "Common/TraceTaskCodes.h"
-#include "Common/Win32Types.h"
 #include "Hosting2/ApplicationHostType.h"
 
 module opensf.hosting.proxies;
@@ -87,7 +86,7 @@ namespace Hosting2
         virtual bool HasHostedCodePackages() override;
 
         virtual void OnApplicationHostRegistered() override;
-        virtual void OnApplicationHostTerminated(Win32ULong exitCode) override;
+        virtual void OnApplicationHostTerminated(std::uint32_t exitCode) override;
 
         virtual void OnContainerHealthCheckStatusChanged(ContainerHealthStatusInfo const & healthStatusInfo) override;
 
@@ -696,7 +695,7 @@ void InProcessApplicationHostProxy::OnAbort()
     this->NotifyCodePackageInstance();
 }
 
-void InProcessApplicationHostProxy::OnApplicationHostTerminated(Win32ULong exitCode)
+void InProcessApplicationHostProxy::OnApplicationHostTerminated(std::uint32_t exitCode)
 {
     this->exitCode_.store(exitCode);
 
@@ -764,7 +763,7 @@ void InProcessApplicationHostProxy::NotifyCodePackageInstance()
         shouldNotify_ = false;
     }
 
-    auto exitCode = static_cast<uint32>(exitCode_.load());
+    auto exitCode = static_cast<std::uint32_t>(exitCode_.load());
 
     //
     // InProc FabricTypeHost is implementation detail for guest app and is only

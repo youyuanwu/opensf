@@ -5,7 +5,6 @@
 
 #include "Common/AssertWF.h"
 #include "Common/FormatHandler.h"
-#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringLiteral.h"
@@ -124,7 +123,7 @@ ErrorCode HealthEvaluationBase::FromPublicApi(
     return ErrorCode(ErrorCodeValue::InvalidArgument);
 }
 
-int HealthEvaluationBase::GetUnhealthyPercent(size_t unhealthyCount, uint32 totalCount)
+int HealthEvaluationBase::GetUnhealthyPercent(size_t unhealthyCount, std::uint32_t totalCount)
 {
     if (totalCount == 0)
     {
@@ -264,7 +263,7 @@ void HealthEvaluationBase::WriteTo(/* [in] */ TextWriter& writer, FormatOptions 
     writer.Write("{0}: {1}: [{2}]", kind_, aggregatedHealthState_, description_);
 }
 
-void HealthEvaluationBase::WriteToEtw(uint16 contextSequenceId) const
+void HealthEvaluationBase::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     ServiceModel::ServiceModelEventSource::Trace->HealthEvaluationBaseTrace(
         contextSequenceId,

@@ -67,7 +67,7 @@ STDMETHODIMP CStatefulServiceUnit::FinalConstruct(
     )
 {
     ServiceGroupStatefulEventSource::GetEvents().Info_0_StatefulServiceGroupMember(
-        reinterpret_cast<uintptr_t>(this),
+        reinterpret_cast<std::uintptr_t>(this),
         partitionId_,
         replicaId_
         );
@@ -78,7 +78,7 @@ STDMETHODIMP CStatefulServiceUnit::FinalConstruct(
     {
         hr = opensf::win32::FromWin32(opensf::win32::ArithmeticOverflow);
         ServiceGroupStatefulEventSource::GetEvents().Error_0_StatefulServiceGroupMember(
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
             replicaId_,
             hr
@@ -93,7 +93,7 @@ STDMETHODIMP CStatefulServiceUnit::FinalConstruct(
     if (FAILED(hr))
     {
         ServiceGroupStatefulEventSource::GetEvents().Error_1_StatefulServiceGroupMember(
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
             replicaId_
             );
@@ -115,7 +115,7 @@ STDMETHODIMP CStatefulServiceUnit::FinalConstruct(
     {
         ServiceGroupStatefulMemberEventSource::GetEvents().Error_0_StatefulServiceGroupMember(
             serviceName_,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
             replicaId_,
             hr
@@ -124,7 +124,7 @@ STDMETHODIMP CStatefulServiceUnit::FinalConstruct(
 
     ServiceGroupStatefulMemberEventSource::GetEvents().Info_0_StatefulServiceGroupMember(
         serviceName_,
-        reinterpret_cast<uintptr_t>(this),
+        reinterpret_cast<std::uintptr_t>(this),
         partitionId_,
         replicaId_
         );
@@ -139,7 +139,7 @@ STDMETHODIMP CStatefulServiceUnit::FinalDestruct(void)
     Common::AcquireWriteLock lock(lock_);
 
     ServiceGroupStatefulEventSource::GetEvents().Info_1_StatefulServiceGroupMember(
-        reinterpret_cast<uintptr_t>(this),
+        reinterpret_cast<std::uintptr_t>(this),
         partitionId_,
         replicaId_
         );
@@ -236,7 +236,7 @@ STDMETHODIMP CStatefulServiceUnit::BeginOpen(
 
     ServiceGroupStatefulMemberEventSource::GetEvents().Info_1_StatefulServiceGroupMember(
         serviceName_,
-        reinterpret_cast<uintptr_t>(this),
+        reinterpret_cast<std::uintptr_t>(this),
         partitionId_,
         replicaId_
         );
@@ -246,7 +246,7 @@ STDMETHODIMP CStatefulServiceUnit::BeginOpen(
     {
         ServiceGroupStatefulMemberEventSource::GetEvents().Error_1_StatefulServiceGroupMember(
             serviceName_,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
             replicaId_,
             hr
@@ -264,7 +264,7 @@ void CStatefulServiceUnit::FixUpFailedOpen(void)
 
         ServiceGroupStatefulMemberEventSource::GetEvents().Warning_0_StatefulServiceGroupMember(
             serviceName_,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
             replicaId_
             );
@@ -313,7 +313,7 @@ STDMETHODIMP CStatefulServiceUnit::EndOpen(
 
     ServiceGroupStatefulMemberEventSource::GetEvents().Info_2_StatefulServiceGroupMember(
         serviceName_,
-        reinterpret_cast<uintptr_t>(this),
+        reinterpret_cast<std::uintptr_t>(this),
         partitionId_,
         replicaId_
         );
@@ -331,7 +331,7 @@ STDMETHODIMP CStatefulServiceUnit::EndOpen(
         {
             ServiceGroupStatefulMemberEventSource::GetEvents().Error_2_StatefulServiceGroupMember(
                 serviceName_,
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 partitionId_,
                 replicaId_
                 );
@@ -346,7 +346,7 @@ STDMETHODIMP CStatefulServiceUnit::EndOpen(
         {
             ServiceGroupStatefulMemberEventSource::GetEvents().Info_3_StatefulServiceGroupMember(
                 serviceName_,
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 partitionId_,
                 replicaId_
                 );
@@ -356,7 +356,7 @@ STDMETHODIMP CStatefulServiceUnit::EndOpen(
     {
         ServiceGroupStatefulMemberEventSource::GetEvents().Error_3_StatefulServiceGroupMember(
             serviceName_,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
             replicaId_,
             hr
@@ -385,7 +385,7 @@ STDMETHODIMP CStatefulServiceUnit::BeginChangeRole(
 
         ServiceGroupStatefulMemberEventSource::GetEvents().Info_4_StatefulServiceGroupMember(
             serviceName_,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
             replicaId_,
             ROLE_TEXT(newRole)
@@ -413,7 +413,7 @@ STDMETHODIMP CStatefulServiceUnit::BeginChangeRole(
 
     ServiceGroupStatefulMemberEventSource::GetEvents().Info_5_StatefulServiceGroupMember(
         serviceName_,
-        reinterpret_cast<uintptr_t>(this),
+        reinterpret_cast<std::uintptr_t>(this),
         partitionId_,
         replicaId_,
         ROLE_TEXT(currentReplicaRole_),
@@ -429,7 +429,7 @@ STDMETHODIMP CStatefulServiceUnit::BeginChangeRole(
 
         ServiceGroupStatefulMemberEventSource::GetEvents().Error_4_StatefulServiceGroupMember(
             serviceName_,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
             replicaId_,
             ROLE_TEXT(currentReplicaRole_),
@@ -452,7 +452,7 @@ STDMETHODIMP CStatefulServiceUnit::EndChangeRole(
     {
         ServiceGroupStatefulMemberEventSource::GetEvents().Info_6_StatefulServiceGroupMember(
             serviceName_,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
             replicaId_,
             ROLE_TEXT(currentReplicaRole_)
@@ -468,7 +468,7 @@ STDMETHODIMP CStatefulServiceUnit::EndChangeRole(
     
     ServiceGroupStatefulMemberEventSource::GetEvents().Info_7_StatefulServiceGroupMember(
         serviceName_,
-        reinterpret_cast<uintptr_t>(this),
+        reinterpret_cast<std::uintptr_t>(this),
         partitionId_,
         replicaId_,
         ROLE_TEXT(currentReplicaRole_),
@@ -480,7 +480,7 @@ STDMETHODIMP CStatefulServiceUnit::EndChangeRole(
     {
         ServiceGroupStatefulMemberEventSource::GetEvents().Info_8_StatefulServiceGroupMember(
             serviceName_,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
             replicaId_,
             ROLE_TEXT(currentReplicaRole_),
@@ -502,7 +502,7 @@ STDMETHODIMP CStatefulServiceUnit::EndChangeRole(
     {
         ServiceGroupStatefulMemberEventSource::GetEvents().Error_5_StatefulServiceGroupMember(
             serviceName_,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
             replicaId_,
             ROLE_TEXT(currentReplicaRole_),
@@ -527,7 +527,7 @@ STDMETHODIMP CStatefulServiceUnit::BeginClose(
     {
         ServiceGroupStatefulMemberEventSource::GetEvents().Info_9_StatefulServiceGroupMember(
             serviceName_,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
             replicaId_
             );
@@ -555,7 +555,7 @@ STDMETHODIMP CStatefulServiceUnit::BeginClose(
 
     ServiceGroupStatefulMemberEventSource::GetEvents().Info_10_StatefulServiceGroupMember(
         serviceName_,
-        reinterpret_cast<uintptr_t>(this),
+        reinterpret_cast<std::uintptr_t>(this),
         partitionId_,
         replicaId_
         );
@@ -565,7 +565,7 @@ STDMETHODIMP CStatefulServiceUnit::BeginClose(
     {
         ServiceGroupStatefulMemberEventSource::GetEvents().Error_6_StatefulServiceGroupMember(
             serviceName_,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
             replicaId_,
             hr
@@ -582,7 +582,7 @@ STDMETHODIMP CStatefulServiceUnit::EndClose(/* [in] */ IFabricAsyncOperationCont
     {
         ServiceGroupStatefulMemberEventSource::GetEvents().Info_11_StatefulServiceGroupMember(
             serviceName_,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
             replicaId_
             );
@@ -592,7 +592,7 @@ STDMETHODIMP CStatefulServiceUnit::EndClose(/* [in] */ IFabricAsyncOperationCont
 
     ServiceGroupStatefulMemberEventSource::GetEvents().Info_12_StatefulServiceGroupMember(
         serviceName_,
-        reinterpret_cast<uintptr_t>(this),
+        reinterpret_cast<std::uintptr_t>(this),
         partitionId_,
         replicaId_
         );
@@ -602,7 +602,7 @@ STDMETHODIMP CStatefulServiceUnit::EndClose(/* [in] */ IFabricAsyncOperationCont
     {
         ServiceGroupStatefulMemberEventSource::GetEvents().Error_7_StatefulServiceGroupMember(
             serviceName_,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
             replicaId_,
             hr
@@ -619,7 +619,7 @@ STDMETHODIMP_(void) CStatefulServiceUnit::Abort()
     {
         ServiceGroupStatefulMemberEventSource::GetEvents().Info_13_StatefulServiceGroupMember(
             serviceName_,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
             replicaId_
             );
@@ -629,7 +629,7 @@ STDMETHODIMP_(void) CStatefulServiceUnit::Abort()
 
     ServiceGroupStatefulMemberEventSource::GetEvents().Info_14_StatefulServiceGroupMember(
         serviceName_,
-        reinterpret_cast<uintptr_t>(this),
+        reinterpret_cast<std::uintptr_t>(this),
         partitionId_,
         replicaId_
         );
@@ -657,7 +657,7 @@ STDMETHODIMP CStatefulServiceUnit::GetPartitionInfo(/* [out] */ const FABRIC_SER
         {
             ServiceGroupStatefulMemberEventSource::GetEvents().Error_8_StatefulServiceGroupMember(
                 serviceName_,
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 partitionId_,
                 replicaId_
                 );
@@ -706,7 +706,7 @@ STDMETHODIMP CStatefulServiceUnit::ReportLoad(/* [in] */ ULONG metricCount, /* [
         {
             ServiceGroupStatefulMemberEventSource::GetEvents().Error_8_StatefulServiceGroupMember(
                 serviceName_,
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 partitionId_,
                 replicaId_
                 );
@@ -745,7 +745,7 @@ STDMETHODIMP CStatefulServiceUnit::ReportFault(FABRIC_FAULT_TYPE faultType)
         {
             ServiceGroupStatefulMemberEventSource::GetEvents().Error_8_StatefulServiceGroupMember(
                 serviceName_,
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 partitionId_,
                 replicaId_
                 );
@@ -785,7 +785,7 @@ STDMETHODIMP CStatefulServiceUnit::ReportMoveCost(FABRIC_MOVE_COST moveCost)
         {
             ServiceGroupStatefulMemberEventSource::GetEvents().Error_8_StatefulServiceGroupMember(
                 serviceName_,
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 partitionId_,
                 replicaId_
                 );
@@ -829,7 +829,7 @@ STDMETHODIMP CStatefulServiceUnit::GetReadStatus(/* [out] */ FABRIC_SERVICE_PART
         {
             ServiceGroupStatefulMemberEventSource::GetEvents().Error_8_StatefulServiceGroupMember(
                 serviceName_,
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 partitionId_,
                 replicaId_
                 );
@@ -873,7 +873,7 @@ STDMETHODIMP CStatefulServiceUnit::GetWriteStatus(/* [out] */ FABRIC_SERVICE_PAR
         {
             ServiceGroupStatefulMemberEventSource::GetEvents().Error_8_StatefulServiceGroupMember(
                 serviceName_,
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 partitionId_,
                 replicaId_
                 );
@@ -980,7 +980,7 @@ STDMETHODIMP CStatefulServiceUnit::CreateReplicator(
     {
         ServiceGroupStatefulMemberEventSource::GetEvents().Error_8_StatefulServiceGroupMember(
             serviceName_,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
             replicaId_
             );
@@ -992,7 +992,7 @@ STDMETHODIMP CStatefulServiceUnit::CreateReplicator(
     {
         ServiceGroupStatefulMemberEventSource::GetEvents().Error_9_StatefulServiceGroupMember(
             serviceName_,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
             replicaId_
             );
@@ -1002,7 +1002,7 @@ STDMETHODIMP CStatefulServiceUnit::CreateReplicator(
 
     ServiceGroupStatefulMemberEventSource::GetEvents().Info_15_StatefulServiceGroupMember(
         serviceName_,
-        reinterpret_cast<uintptr_t>(this),
+        reinterpret_cast<std::uintptr_t>(this),
         partitionId_,
         replicaId_
         );
@@ -1012,7 +1012,7 @@ STDMETHODIMP CStatefulServiceUnit::CreateReplicator(
     {
         ServiceGroupStatefulMemberEventSource::GetEvents().Info_16_StatefulServiceGroupMember(
             serviceName_,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
             replicaId_
             );
@@ -1025,7 +1025,7 @@ STDMETHODIMP CStatefulServiceUnit::CreateReplicator(
         {
             ServiceGroupStatefulMemberEventSource::GetEvents().Info_17_StatefulServiceGroupMember(
                 serviceName_,
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 partitionId_,
                 replicaId_
                 );
@@ -1034,7 +1034,7 @@ STDMETHODIMP CStatefulServiceUnit::CreateReplicator(
         {
             ServiceGroupStatefulMemberEventSource::GetEvents().Info_18_StatefulServiceGroupMember(
                 serviceName_,
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 partitionId_,
                 replicaId_
                 );
@@ -1083,7 +1083,7 @@ STDMETHODIMP CStatefulServiceUnit::ReportReplicaHealth2(
         {
             ServiceGroupStatefulMemberEventSource::GetEvents().Error_8_StatefulServiceGroupMember(
                 serviceName_,
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 partitionId_,
                 replicaId_
             );
@@ -1129,7 +1129,7 @@ STDMETHODIMP CStatefulServiceUnit::ReportPartitionHealth2(
         {
             ServiceGroupStatefulMemberEventSource::GetEvents().Error_8_StatefulServiceGroupMember(
                 serviceName_,
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 partitionId_,
                 replicaId_
             );
@@ -1179,7 +1179,7 @@ STDMETHODIMP CStatefulServiceUnit::ResolveMember(
         {
             ServiceGroupStatefulMemberEventSource::GetEvents().Error_8_StatefulServiceGroupMember(
                 serviceName_,
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 partitionId_,
                 replicaId_
                 );
@@ -1228,7 +1228,7 @@ STDMETHODIMP CStatefulServiceUnit::BeginReplicate(
     {
         ServiceGroupStatefulMemberEventSource::GetEvents().Error_10_StatefulServiceGroupMember(
             serviceName_,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
             replicaId_
             );
@@ -1246,7 +1246,7 @@ STDMETHODIMP CStatefulServiceUnit::BeginReplicate(
     {
         ServiceGroupStatefulMemberEventSource::GetEvents().Error_11_StatefulServiceGroupMember(
             serviceName_,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
             replicaId_
             );
@@ -1260,7 +1260,7 @@ STDMETHODIMP CStatefulServiceUnit::BeginReplicate(
     {
         ServiceGroupStatefulMemberEventSource::GetEvents().Error_12_StatefulServiceGroupMember(
             serviceName_,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
             replicaId_,
             hr
@@ -1277,7 +1277,7 @@ STDMETHODIMP CStatefulServiceUnit::BeginReplicate(
         {
             ServiceGroupStatefulMemberEventSource::GetEvents().Error_13_StatefulServiceGroupMember(
                 serviceName_,
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 partitionId_,
                 replicaId_
                 );
@@ -1318,14 +1318,17 @@ STDMETHODIMP CStatefulServiceUnit::BeginReplicate2(
     /* [out, retval] */ IFabricAsyncOperationContext ** context)
 {
     if (bufferCount && !buffers) return Common::ComUtility::OnPublicApiReturn(E_POINTER);
-    for (ULONG count = 0; count < bufferCount; count++)
+    std::uint32_t totalSize = 0;
+    for (auto const & buffer : std::span(buffers, bufferCount))
     {
-        if (buffers[count].Buffer == NULL || buffers[count].Count == 0)
+        if (buffer.Buffer == nullptr || buffer.Count == 0)
         {
             return Common::ComUtility::OnPublicApiReturn(E_POINTER);
         }
-        if (buffers[count].Offset > (std::numeric_limits<ULONG>::max)() - buffers[count].Count)
+        auto const remaining = UINT32_MAX - buffer.Count;
+        if (buffer.Offset > remaining || totalSize > remaining)
             return Common::ComUtility::OnPublicApiReturn(E_INVALIDARG);
+        totalSize += buffer.Count;
     }
 
     Common::ComPointer<IFabricOperationData> operationData;
@@ -1358,7 +1361,7 @@ STDMETHODIMP CStatefulServiceUnit::EndReplicate(/* [in] */ IFabricAsyncOperation
         {
             ServiceGroupStatefulMemberEventSource::GetEvents().Error_13_StatefulServiceGroupMember(
                 serviceName_,
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 partitionId_,
                 replicaId_
                 );
@@ -1392,7 +1395,7 @@ STDMETHODIMP CStatefulServiceUnit::GetCopyStream(/* [out] */ IFabricOperationStr
         return Common::ComUtility::OnPublicApiReturn(E_POINTER);
     }
 
-    BOOLEAN startCopyStream = false;
+    bool startCopyStream = false;
     {
         Common::AcquireWriteLock lockReplicator(lock_);
 
@@ -1400,7 +1403,7 @@ STDMETHODIMP CStatefulServiceUnit::GetCopyStream(/* [out] */ IFabricOperationStr
         {
             ServiceGroupStatefulMemberEventSource::GetEvents().Error_13_StatefulServiceGroupMember(
                 serviceName_,
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 partitionId_,
                 replicaId_
                 );
@@ -1412,7 +1415,7 @@ STDMETHODIMP CStatefulServiceUnit::GetCopyStream(/* [out] */ IFabricOperationStr
         {
             ServiceGroupStatefulMemberEventSource::GetEvents().Error_14_StatefulServiceGroupMember(
                 serviceName_,
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 partitionId_,
                 replicaId_
                 );
@@ -1429,7 +1432,7 @@ STDMETHODIMP CStatefulServiceUnit::GetCopyStream(/* [out] */ IFabricOperationStr
 
     ServiceGroupStatefulMemberEventSource::GetEvents().Info_19_StatefulServiceGroupMember(
         serviceName_,
-        reinterpret_cast<uintptr_t>(this),
+        reinterpret_cast<std::uintptr_t>(this),
         partitionId_,
         replicaId_
         );
@@ -1439,7 +1442,7 @@ STDMETHODIMP CStatefulServiceUnit::GetCopyStream(/* [out] */ IFabricOperationStr
     {
         ServiceGroupStatefulMemberEventSource::GetEvents().Info_20_StatefulServiceGroupMember(
             serviceName_,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
             replicaId_
             );
@@ -1471,7 +1474,7 @@ STDMETHODIMP CStatefulServiceUnit::GetCopyStream(/* [out] */ IFabricOperationStr
     {
         ServiceGroupStatefulMemberEventSource::GetEvents().Error_15_StatefulServiceGroupMember(
             serviceName_,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
             replicaId_,
             hr
@@ -1487,7 +1490,7 @@ STDMETHODIMP CStatefulServiceUnit::GetReplicationStream(/* [out] */ IFabricOpera
         return Common::ComUtility::OnPublicApiReturn(E_POINTER);
     }
 
-    BOOLEAN startReplicationStream = false;
+    bool startReplicationStream = false;
     {
         Common::AcquireWriteLock lockReplicator(lock_);
 
@@ -1495,7 +1498,7 @@ STDMETHODIMP CStatefulServiceUnit::GetReplicationStream(/* [out] */ IFabricOpera
         {
             ServiceGroupStatefulMemberEventSource::GetEvents().Error_13_StatefulServiceGroupMember(
                 serviceName_,
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 partitionId_,
                 replicaId_
                 );
@@ -1507,7 +1510,7 @@ STDMETHODIMP CStatefulServiceUnit::GetReplicationStream(/* [out] */ IFabricOpera
         {
             ServiceGroupStatefulMemberEventSource::GetEvents().Error_16_StatefulServiceGroupMember(
                 serviceName_,
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 partitionId_,
                 replicaId_
                 );
@@ -1527,7 +1530,7 @@ STDMETHODIMP CStatefulServiceUnit::GetReplicationStream(/* [out] */ IFabricOpera
     {
         ServiceGroupStatefulMemberEventSource::GetEvents().Info_21_StatefulServiceGroupMember(
             serviceName_,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
             replicaId_
             );
@@ -1626,10 +1629,10 @@ HRESULT CStatefulServiceUnit::EnqueueCopyOperation(/* [in][optional] */ IFabricO
 
     ServiceGroupStatefulMemberEventSource::GetEvents().Info_22_StatefulServiceGroupMember(
         serviceName_,
-        reinterpret_cast<uintptr_t>(this),
+        reinterpret_cast<std::uintptr_t>(this),
         partitionId_,
         replicaId_,
-        reinterpret_cast<uintptr_t>(operation),
+        reinterpret_cast<std::uintptr_t>(operation),
         (NULL == operation) ? -1 : operationMetadata->SequenceNumber
         );
 
@@ -1648,10 +1651,10 @@ HRESULT CStatefulServiceUnit::EnqueueReplicationOperation(/* [in][optional] */ I
 
     ServiceGroupStatefulMemberEventSource::GetEvents().Info_23_StatefulServiceGroupMember(
         serviceName_,
-        reinterpret_cast<uintptr_t>(this),
+        reinterpret_cast<std::uintptr_t>(this),
         partitionId_,
         replicaId_,
-        reinterpret_cast<uintptr_t>(operation),
+        reinterpret_cast<std::uintptr_t>(operation),
         (NULL == operation) ? -1 : operationMetadata->SequenceNumber
         );
 
@@ -1663,7 +1666,7 @@ HRESULT CStatefulServiceUnit::ForceDrainReplicationStream(/* [in] */ BOOLEAN wai
 {
     ServiceGroupStatefulMemberEventSource::GetEvents().Warning_1_StatefulServiceGroupMember(
         serviceName_,
-        reinterpret_cast<uintptr_t>(this),
+        reinterpret_cast<std::uintptr_t>(this),
         partitionId_,
         replicaId_,
         waitForNullDispatch
@@ -1677,7 +1680,7 @@ HRESULT CStatefulServiceUnit::ClearOperationStreams(void)
 {
     ServiceGroupStatefulMemberEventSource::GetEvents().Info_24_StatefulServiceGroupMember(
         serviceName_,
-        reinterpret_cast<uintptr_t>(this),
+        reinterpret_cast<std::uintptr_t>(this),
         partitionId_,
         replicaId_
         );
@@ -1710,7 +1713,7 @@ HRESULT CStatefulServiceUnit::InnerQueryInterface(/* [in] */ REFIID riid, /* [ou
     {
         ServiceGroupStatefulMemberEventSource::GetEvents().Info_25_StatefulServiceGroupMember(
             serviceName_,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
             replicaId_
             );
@@ -1722,7 +1725,7 @@ HRESULT CStatefulServiceUnit::InnerQueryInterface(/* [in] */ REFIID riid, /* [ou
         {
             ServiceGroupStatefulMemberEventSource::GetEvents().Info_26_StatefulServiceGroupMember(
                 serviceName_,
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 partitionId_,
                 replicaId_,
                 hr
@@ -1749,7 +1752,7 @@ HRESULT CStatefulServiceUnit::StartOperationStreams(void)
 
     ServiceGroupStatefulMemberEventSource::GetEvents().Info_27_StatefulServiceGroupMember(
         serviceName_,
-        reinterpret_cast<uintptr_t>(this),
+        reinterpret_cast<std::uintptr_t>(this),
         partitionId_,
         replicaId_
         );
@@ -1763,7 +1766,7 @@ HRESULT CStatefulServiceUnit::StartOperationStreams(void)
     {
         ServiceGroupStatefulMemberEventSource::GetEvents().Error_17_StatefulServiceGroupMember(
             serviceName_,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
             replicaId_
             );
@@ -1776,7 +1779,7 @@ HRESULT CStatefulServiceUnit::StartOperationStreams(void)
     {
         ServiceGroupStatefulMemberEventSource::GetEvents().Error_18_StatefulServiceGroupMember(
             serviceName_,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
             replicaId_
             );
@@ -1789,7 +1792,7 @@ HRESULT CStatefulServiceUnit::StartOperationStreams(void)
     {
         ServiceGroupStatefulMemberEventSource::GetEvents().Error_19_StatefulServiceGroupMember(
             serviceName_,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
             replicaId_
             );
@@ -1804,7 +1807,7 @@ HRESULT CStatefulServiceUnit::StartOperationStreams(void)
     {
         ServiceGroupStatefulMemberEventSource::GetEvents().Error_20_StatefulServiceGroupMember(
             serviceName_,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
             replicaId_
             );
@@ -1820,7 +1823,7 @@ HRESULT CStatefulServiceUnit::StartOperationStreams(void)
     {
         ServiceGroupStatefulMemberEventSource::GetEvents().Error_21_StatefulServiceGroupMember(
             serviceName_,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
             replicaId_
             );
@@ -1840,7 +1843,7 @@ HRESULT CStatefulServiceUnit::StartOperationStreams(void)
     {
         ServiceGroupStatefulMemberEventSource::GetEvents().Info_28_StatefulServiceGroupMember(
             serviceName_,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
             replicaId_
             );
@@ -1860,7 +1863,7 @@ HRESULT CStatefulServiceUnit::DrainUpdateEpoch(void)
 {
     ServiceGroupStatefulMemberEventSource::GetEvents().Info_29_StatefulServiceGroupMember(
         serviceName_,
-        reinterpret_cast<uintptr_t>(this),
+        reinterpret_cast<std::uintptr_t>(this),
         partitionId_,
         replicaId_,
         ROLE_TEXT(currentReplicaRole_)
@@ -1875,7 +1878,7 @@ HRESULT CStatefulServiceUnit::DrainUpdateEpoch(void)
 
         ServiceGroupStatefulMemberEventSource::GetEvents().Info_30_StatefulServiceGroupMember(
             serviceName_,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
             replicaId_
             );
@@ -1885,7 +1888,7 @@ HRESULT CStatefulServiceUnit::DrainUpdateEpoch(void)
         {
             ServiceGroupStatefulMemberEventSource::GetEvents().Warning_2_StatefulServiceGroupMember(
                 serviceName_,
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 partitionId_,
                 replicaId_,
                 hrCopyDrain
@@ -1895,7 +1898,7 @@ HRESULT CStatefulServiceUnit::DrainUpdateEpoch(void)
         {
             ServiceGroupStatefulMemberEventSource::GetEvents().Info_31_StatefulServiceGroupMember(
                 serviceName_,
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 partitionId_,
                 replicaId_
                 );
@@ -1906,7 +1909,7 @@ HRESULT CStatefulServiceUnit::DrainUpdateEpoch(void)
         {
             ServiceGroupStatefulMemberEventSource::GetEvents().Error_23_StatefulServiceGroupMember(
                 serviceName_,
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 partitionId_,
                 replicaId_
                 );
@@ -1919,7 +1922,7 @@ HRESULT CStatefulServiceUnit::DrainUpdateEpoch(void)
         {
             ServiceGroupStatefulMemberEventSource::GetEvents().Error_24_StatefulServiceGroupMember(
                 serviceName_,
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 partitionId_,
                 replicaId_
                 );
@@ -1933,7 +1936,7 @@ HRESULT CStatefulServiceUnit::DrainUpdateEpoch(void)
         {
             ServiceGroupStatefulMemberEventSource::GetEvents().Error_25_StatefulServiceGroupMember(
                 serviceName_,
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 partitionId_,
                 replicaId_
                 );
@@ -1944,7 +1947,7 @@ HRESULT CStatefulServiceUnit::DrainUpdateEpoch(void)
 
         ServiceGroupStatefulMemberEventSource::GetEvents().Info_32_StatefulServiceGroupMember(
             serviceName_,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
             replicaId_
             );
@@ -1955,7 +1958,7 @@ HRESULT CStatefulServiceUnit::DrainUpdateEpoch(void)
         {
             ServiceGroupStatefulMemberEventSource::GetEvents().Error_26_StatefulServiceGroupMember(
                 serviceName_,
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 partitionId_,
                 replicaId_,
                 hrReplicationDrain
@@ -1965,7 +1968,7 @@ HRESULT CStatefulServiceUnit::DrainUpdateEpoch(void)
         {
             ServiceGroupStatefulMemberEventSource::GetEvents().Info_33_StatefulServiceGroupMember(
                 serviceName_,
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 partitionId_,
                 replicaId_
                 );
@@ -1974,7 +1977,7 @@ HRESULT CStatefulServiceUnit::DrainUpdateEpoch(void)
 
     ServiceGroupStatefulMemberEventSource::GetEvents().Info_34_StatefulServiceGroupMember(
         serviceName_,
-        reinterpret_cast<uintptr_t>(this),
+        reinterpret_cast<std::uintptr_t>(this),
         partitionId_,
         replicaId_
         );
@@ -2013,7 +2016,7 @@ STDMETHODIMP CStatefulServiceUnit::BeginUpdateEpoch(
 
     ServiceGroupStatefulMemberEventSource::GetEvents().Info_35_StatefulServiceGroupMember(
         serviceName_,
-        reinterpret_cast<uintptr_t>(this),
+        reinterpret_cast<std::uintptr_t>(this),
         partitionId_,
         replicaId_
         );
@@ -2023,7 +2026,7 @@ STDMETHODIMP CStatefulServiceUnit::BeginUpdateEpoch(
     {
         ServiceGroupStatefulMemberEventSource::GetEvents().Error_27_StatefulServiceGroupMember(
             serviceName_,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
             replicaId_,
             hr
@@ -2043,7 +2046,7 @@ STDMETHODIMP CStatefulServiceUnit::EndUpdateEpoch(
 
     ServiceGroupStatefulMemberEventSource::GetEvents().Info_36_StatefulServiceGroupMember(
         serviceName_,
-        reinterpret_cast<uintptr_t>(this),
+        reinterpret_cast<std::uintptr_t>(this),
         partitionId_,
         replicaId_
         );
@@ -2053,7 +2056,7 @@ STDMETHODIMP CStatefulServiceUnit::EndUpdateEpoch(
     {
         ServiceGroupStatefulMemberEventSource::GetEvents().Error_28_StatefulServiceGroupMember(
             serviceName_,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
             replicaId_,
             hr
@@ -2071,7 +2074,7 @@ STDMETHODIMP CStatefulServiceUnit::GetLastCommittedSequenceNumber(/* [out] */ FA
 
     ServiceGroupStatefulMemberEventSource::GetEvents().Info_37_StatefulServiceGroupMember(
         serviceName_,
-        reinterpret_cast<uintptr_t>(this),
+        reinterpret_cast<std::uintptr_t>(this),
         partitionId_,
         replicaId_
         );
@@ -2081,7 +2084,7 @@ STDMETHODIMP CStatefulServiceUnit::GetLastCommittedSequenceNumber(/* [out] */ FA
     {
         ServiceGroupStatefulMemberEventSource::GetEvents().Error_29_StatefulServiceGroupMember(
             serviceName_,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
             replicaId_,
             hr
@@ -2102,7 +2105,7 @@ STDMETHODIMP CStatefulServiceUnit::BeginOnDataLoss(
 
     ServiceGroupStatefulMemberEventSource::GetEvents().Info_38_StatefulServiceGroupMember(
         serviceName_,
-        reinterpret_cast<uintptr_t>(this),
+        reinterpret_cast<std::uintptr_t>(this),
         partitionId_,
         replicaId_
         );
@@ -2112,7 +2115,7 @@ STDMETHODIMP CStatefulServiceUnit::BeginOnDataLoss(
     {
         ServiceGroupStatefulMemberEventSource::GetEvents().Error_30_StatefulServiceGroupMember(
             serviceName_,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
             replicaId_,
             hr
@@ -2133,7 +2136,7 @@ STDMETHODIMP CStatefulServiceUnit::EndOnDataLoss(
 
     ServiceGroupStatefulMemberEventSource::GetEvents().Info_39_StatefulServiceGroupMember(
         serviceName_,
-        reinterpret_cast<uintptr_t>(this),
+        reinterpret_cast<std::uintptr_t>(this),
         partitionId_,
         replicaId_
         );
@@ -2143,7 +2146,7 @@ STDMETHODIMP CStatefulServiceUnit::EndOnDataLoss(
     {
         ServiceGroupStatefulMemberEventSource::GetEvents().Error_31_StatefulServiceGroupMember(
             serviceName_,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
             replicaId_,
             hr
@@ -2161,7 +2164,7 @@ STDMETHODIMP CStatefulServiceUnit::GetCopyContext(/* [out] */ IFabricOperationDa
 
     ServiceGroupStatefulMemberEventSource::GetEvents().Info_40_StatefulServiceGroupMember(
         serviceName_,
-        reinterpret_cast<uintptr_t>(this),
+        reinterpret_cast<std::uintptr_t>(this),
         partitionId_,
         replicaId_
         );
@@ -2171,7 +2174,7 @@ STDMETHODIMP CStatefulServiceUnit::GetCopyContext(/* [out] */ IFabricOperationDa
     {
         ServiceGroupStatefulMemberEventSource::GetEvents().Error_32_StatefulServiceGroupMember(
             serviceName_,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
             replicaId_,
             hr
@@ -2193,7 +2196,7 @@ STDMETHODIMP CStatefulServiceUnit::GetCopyState(
 
     ServiceGroupStatefulMemberEventSource::GetEvents().Info_41_StatefulServiceGroupMember(
         serviceName_,
-        reinterpret_cast<uintptr_t>(this),
+        reinterpret_cast<std::uintptr_t>(this),
         partitionId_,
         replicaId_
         );
@@ -2207,7 +2210,7 @@ STDMETHODIMP CStatefulServiceUnit::GetCopyState(
     {
         ServiceGroupStatefulMemberEventSource::GetEvents().Error_33_StatefulServiceGroupMember(
             serviceName_,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
             replicaId_,
             hr
@@ -2227,6 +2230,12 @@ STDMETHODIMP CStatefulServiceUnit::CreateOperationData(
 {
     ASSERT_IF(segmentSizesCount == 0, "Unexpected segmentSizesCount");
     ASSERT_IF(NULL == segmentSizes, "Unexpected segmentSizes");
+    std::uint32_t totalSize = 0;
+    for (auto size : std::span(segmentSizes, segmentSizesCount))
+    {
+        if (size > UINT32_MAX - totalSize) return E_INVALIDARG;
+        totalSize += size;
+    }
     
     COperationDataFactory* operationDataFactory = new (std::nothrow) COperationDataFactory();
     if (NULL == operationDataFactory)
@@ -2286,7 +2295,7 @@ STDMETHODIMP CStatefulServiceUnit::CreateAtomicGroup(/* [out] */ FABRIC_ATOMIC_G
         {
             ServiceGroupStatefulMemberEventSource::GetEvents().Error_34_StatefulServiceGroupMember(
                 serviceName_,
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 partitionId_,
                 replicaId_
                 );
@@ -2332,7 +2341,7 @@ STDMETHODIMP CStatefulServiceUnit::BeginReplicateAtomicGroupOperation(
     {
         ServiceGroupStatefulMemberEventSource::GetEvents().Error_10_StatefulServiceGroupMember(
             serviceName_,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
             replicaId_
             );
@@ -2350,7 +2359,7 @@ STDMETHODIMP CStatefulServiceUnit::BeginReplicateAtomicGroupOperation(
     {
         ServiceGroupStatefulMemberEventSource::GetEvents().Error_11_StatefulServiceGroupMember(
             serviceName_,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
             replicaId_
             );
@@ -2366,7 +2375,7 @@ STDMETHODIMP CStatefulServiceUnit::BeginReplicateAtomicGroupOperation(
         {
             ServiceGroupStatefulMemberEventSource::GetEvents().Error_34_StatefulServiceGroupMember(
                 serviceName_,
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 partitionId_,
                 replicaId_
                 );
@@ -2419,7 +2428,7 @@ STDMETHODIMP CStatefulServiceUnit::EndReplicateAtomicGroupOperation(/* [in] */ I
         {
             ServiceGroupStatefulMemberEventSource::GetEvents().Error_34_StatefulServiceGroupMember(
                 serviceName_,
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 partitionId_,
                 replicaId_
                 );
@@ -2485,7 +2494,7 @@ STDMETHODIMP CStatefulServiceUnit::BeginReplicateAtomicGroupCommit(
         {
             ServiceGroupStatefulMemberEventSource::GetEvents().Error_34_StatefulServiceGroupMember(
                 serviceName_,
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 partitionId_,
                 replicaId_
                 );
@@ -2538,7 +2547,7 @@ STDMETHODIMP CStatefulServiceUnit::EndReplicateAtomicGroupCommit(/* [in] */ IFab
         {
             ServiceGroupStatefulMemberEventSource::GetEvents().Error_34_StatefulServiceGroupMember(
                 serviceName_,
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 partitionId_,
                 replicaId_
                 );
@@ -2606,7 +2615,7 @@ STDMETHODIMP CStatefulServiceUnit::BeginReplicateAtomicGroupRollback(
         {
             ServiceGroupStatefulMemberEventSource::GetEvents().Error_34_StatefulServiceGroupMember(
                 serviceName_,
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 partitionId_,
                 replicaId_
                 );
@@ -2660,7 +2669,7 @@ STDMETHODIMP CStatefulServiceUnit::EndReplicateAtomicGroupRollback(/* [in] */ IF
         {
             ServiceGroupStatefulMemberEventSource::GetEvents().Error_34_StatefulServiceGroupMember(
                 serviceName_,
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 partitionId_,
                 replicaId_
                 );
@@ -2704,7 +2713,7 @@ STDMETHODIMP CStatefulServiceUnit::BeginAtomicGroupCommit(
 
     ServiceGroupStatefulMemberEventSource::GetEvents().Info_42_StatefulServiceGroupMember(
         serviceName_,
-        reinterpret_cast<uintptr_t>(this),
+        reinterpret_cast<std::uintptr_t>(this),
         partitionId_,
         replicaId_,
         atomicGroupId,
@@ -2716,7 +2725,7 @@ STDMETHODIMP CStatefulServiceUnit::BeginAtomicGroupCommit(
     {
         ServiceGroupStatefulMemberEventSource::GetEvents().Error_35_StatefulServiceGroupMember(
             serviceName_,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
             replicaId_,
             atomicGroupId,
@@ -2732,7 +2741,7 @@ STDMETHODIMP CStatefulServiceUnit::EndAtomicGroupCommit(/* [in] */ IFabricAsyncO
 
     ServiceGroupStatefulMemberEventSource::GetEvents().Info_43_StatefulServiceGroupMember(
         serviceName_,
-        reinterpret_cast<uintptr_t>(this),
+        reinterpret_cast<std::uintptr_t>(this),
         partitionId_,
         replicaId_
         );
@@ -2742,7 +2751,7 @@ STDMETHODIMP CStatefulServiceUnit::EndAtomicGroupCommit(/* [in] */ IFabricAsyncO
     {
         ServiceGroupStatefulMemberEventSource::GetEvents().Error_36_StatefulServiceGroupMember(
             serviceName_,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
             replicaId_,
             hr
@@ -2762,7 +2771,7 @@ STDMETHODIMP CStatefulServiceUnit::BeginAtomicGroupRollback(
 
     ServiceGroupStatefulMemberEventSource::GetEvents().Info_44_StatefulServiceGroupMember(
         serviceName_,
-        reinterpret_cast<uintptr_t>(this),
+        reinterpret_cast<std::uintptr_t>(this),
         partitionId_,
         replicaId_,
         atomicGroupId,
@@ -2774,7 +2783,7 @@ STDMETHODIMP CStatefulServiceUnit::BeginAtomicGroupRollback(
     {
         ServiceGroupStatefulMemberEventSource::GetEvents().Error_37_StatefulServiceGroupMember(
             serviceName_,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
             replicaId_,
             atomicGroupId,
@@ -2790,7 +2799,7 @@ STDMETHODIMP CStatefulServiceUnit::EndAtomicGroupRollback(/* [in] */ IFabricAsyn
 
     ServiceGroupStatefulMemberEventSource::GetEvents().Info_45_StatefulServiceGroupMember(
         serviceName_,
-        reinterpret_cast<uintptr_t>(this),
+        reinterpret_cast<std::uintptr_t>(this),
         partitionId_,
         replicaId_
         );
@@ -2800,7 +2809,7 @@ STDMETHODIMP CStatefulServiceUnit::EndAtomicGroupRollback(/* [in] */ IFabricAsyn
     {
         ServiceGroupStatefulMemberEventSource::GetEvents().Error_38_StatefulServiceGroupMember(
             serviceName_,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
             replicaId_,
             hr
@@ -2819,7 +2828,7 @@ STDMETHODIMP CStatefulServiceUnit::BeginUndoProgress(
 
     ServiceGroupStatefulMemberEventSource::GetEvents().Info_46_StatefulServiceGroupMember(
         serviceName_,
-        reinterpret_cast<uintptr_t>(this),
+        reinterpret_cast<std::uintptr_t>(this),
         partitionId_,
         replicaId_,
         fromCommitSequenceNumber
@@ -2830,7 +2839,7 @@ STDMETHODIMP CStatefulServiceUnit::BeginUndoProgress(
     {
         ServiceGroupStatefulMemberEventSource::GetEvents().Error_39_StatefulServiceGroupMember(
             serviceName_,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
             replicaId_,
             hr
@@ -2845,7 +2854,7 @@ STDMETHODIMP CStatefulServiceUnit::EndUndoProgress(/* [in] */ IFabricAsyncOperat
 
     ServiceGroupStatefulMemberEventSource::GetEvents().Info_47_StatefulServiceGroupMember(
         serviceName_,
-        reinterpret_cast<uintptr_t>(this),
+        reinterpret_cast<std::uintptr_t>(this),
         partitionId_,
         replicaId_
         );
@@ -2855,7 +2864,7 @@ STDMETHODIMP CStatefulServiceUnit::EndUndoProgress(/* [in] */ IFabricAsyncOperat
     {
         ServiceGroupStatefulMemberEventSource::GetEvents().Error_40_StatefulServiceGroupMember(
             serviceName_,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
             replicaId_,
             hr
@@ -2870,7 +2879,7 @@ HRESULT CStatefulServiceUnit::UpdateOperationStreams(/* [in] */ BOOLEAN isClosin
     {
         ServiceGroupStatefulMemberEventSource::GetEvents().Info_48_StatefulServiceGroupMember(
             serviceName_,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
             replicaId_
             );
@@ -2879,7 +2888,7 @@ HRESULT CStatefulServiceUnit::UpdateOperationStreams(/* [in] */ BOOLEAN isClosin
 
     ServiceGroupStatefulMemberEventSource::GetEvents().Info_49_StatefulServiceGroupMember(
         serviceName_,
-        reinterpret_cast<uintptr_t>(this),
+        reinterpret_cast<std::uintptr_t>(this),
         partitionId_,
         replicaId_,
         ROLE_TEXT(currentReplicaRole_),
@@ -2896,7 +2905,7 @@ HRESULT CStatefulServiceUnit::UpdateOperationStreams(/* [in] */ BOOLEAN isClosin
         
         ServiceGroupStatefulMemberEventSource::GetEvents().Info_30_StatefulServiceGroupMember(
             serviceName_,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
             replicaId_
             );
@@ -2906,7 +2915,7 @@ HRESULT CStatefulServiceUnit::UpdateOperationStreams(/* [in] */ BOOLEAN isClosin
         {
             ServiceGroupStatefulMemberEventSource::GetEvents().Warning_2_StatefulServiceGroupMember(
                 serviceName_,
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 partitionId_,
                 replicaId_,
                 hrCopyDrain
@@ -2916,7 +2925,7 @@ HRESULT CStatefulServiceUnit::UpdateOperationStreams(/* [in] */ BOOLEAN isClosin
         {
             ServiceGroupStatefulMemberEventSource::GetEvents().Info_31_StatefulServiceGroupMember(
                 serviceName_,
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 partitionId_,
                 replicaId_
                 );
@@ -2928,7 +2937,7 @@ HRESULT CStatefulServiceUnit::UpdateOperationStreams(/* [in] */ BOOLEAN isClosin
 
             ServiceGroupStatefulMemberEventSource::GetEvents().Info_32_StatefulServiceGroupMember(
                 serviceName_,
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 partitionId_,
                 replicaId_
                 );
@@ -2938,7 +2947,7 @@ HRESULT CStatefulServiceUnit::UpdateOperationStreams(/* [in] */ BOOLEAN isClosin
             {
                 ServiceGroupStatefulMemberEventSource::GetEvents().Warning_3_StatefulServiceGroupMember(
                     serviceName_,
-                    reinterpret_cast<uintptr_t>(this),
+                    reinterpret_cast<std::uintptr_t>(this),
                     partitionId_,
                     replicaId_,
                     hrReplicationDrain
@@ -2948,7 +2957,7 @@ HRESULT CStatefulServiceUnit::UpdateOperationStreams(/* [in] */ BOOLEAN isClosin
             {
                 ServiceGroupStatefulMemberEventSource::GetEvents().Info_33_StatefulServiceGroupMember(
                     serviceName_,
-                    reinterpret_cast<uintptr_t>(this),
+                    reinterpret_cast<std::uintptr_t>(this),
                     partitionId_,
                     replicaId_
                     );
@@ -2963,7 +2972,7 @@ HRESULT CStatefulServiceUnit::UpdateOperationStreams(/* [in] */ BOOLEAN isClosin
         
         ServiceGroupStatefulMemberEventSource::GetEvents().Info_30_StatefulServiceGroupMember(
             serviceName_,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
             replicaId_
             );
@@ -2973,7 +2982,7 @@ HRESULT CStatefulServiceUnit::UpdateOperationStreams(/* [in] */ BOOLEAN isClosin
         {
             ServiceGroupStatefulMemberEventSource::GetEvents().Warning_2_StatefulServiceGroupMember(
                 serviceName_,
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 partitionId_,
                 replicaId_,
                 hrCopyDrain
@@ -2983,7 +2992,7 @@ HRESULT CStatefulServiceUnit::UpdateOperationStreams(/* [in] */ BOOLEAN isClosin
         {
             ServiceGroupStatefulMemberEventSource::GetEvents().Info_31_StatefulServiceGroupMember(
                 serviceName_,
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 partitionId_,
                 replicaId_
                 );
@@ -2991,7 +3000,7 @@ HRESULT CStatefulServiceUnit::UpdateOperationStreams(/* [in] */ BOOLEAN isClosin
         
         ServiceGroupStatefulMemberEventSource::GetEvents().Info_32_StatefulServiceGroupMember(
             serviceName_,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
             replicaId_
             );
@@ -3001,7 +3010,7 @@ HRESULT CStatefulServiceUnit::UpdateOperationStreams(/* [in] */ BOOLEAN isClosin
         {
             ServiceGroupStatefulMemberEventSource::GetEvents().Warning_3_StatefulServiceGroupMember(
                 serviceName_,
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 partitionId_,
                 replicaId_,
                 hrReplicationDrain
@@ -3011,7 +3020,7 @@ HRESULT CStatefulServiceUnit::UpdateOperationStreams(/* [in] */ BOOLEAN isClosin
         {
             ServiceGroupStatefulMemberEventSource::GetEvents().Info_33_StatefulServiceGroupMember(
                 serviceName_,
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 partitionId_,
                 replicaId_
                 );
@@ -3021,7 +3030,7 @@ HRESULT CStatefulServiceUnit::UpdateOperationStreams(/* [in] */ BOOLEAN isClosin
     {
         ServiceGroupStatefulMemberEventSource::GetEvents().Info_50_StatefulServiceGroupMember(
             serviceName_,
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
             replicaId_
             );
@@ -3068,8 +3077,8 @@ void CStatefulServiceUnit::InternalTerminateOperationStreams(/* [in] */ BOOLEAN 
             //
             // On fault don't wait for null dispatch.
             //
-            BOOLEAN waitForNullDispatchOnReplicationStream = false;
-            BOOLEAN waitForNullDispatchOnCopyStream = false;
+            bool waitForNullDispatchOnReplicationStream = false;
+            bool waitForNullDispatchOnCopyStream = false;
             if (!isReportFault)
             {
                 //
@@ -3083,7 +3092,7 @@ void CStatefulServiceUnit::InternalTerminateOperationStreams(/* [in] */ BOOLEAN 
             {
                 ServiceGroupStatefulEventSource::GetEvents().Warning_5_StatefulReportFault(
                     serviceName_,
-                    reinterpret_cast<uintptr_t>(this),
+                    reinterpret_cast<std::uintptr_t>(this),
                     partitionId_,
                     replicaId_,
                     ROLE_TEXT(currentReplicaRole_),
@@ -3095,7 +3104,7 @@ void CStatefulServiceUnit::InternalTerminateOperationStreams(/* [in] */ BOOLEAN 
             {
                 ServiceGroupStatefulEventSource::GetEvents().Warning_2_StatefulServiceGroupAbort(
                     serviceName_,
-                    reinterpret_cast<uintptr_t>(this),
+                    reinterpret_cast<std::uintptr_t>(this),
                     partitionId_,
                     replicaId_,
                     ROLE_TEXT(currentReplicaRole_),

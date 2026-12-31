@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/OperationFlags.h"
+#include <cstdint>
 #include "Common/Environment.h"
 #include "ImageStoreTypes.h"
 #include "Common/Config.h"
@@ -198,7 +199,7 @@ void Cases::TestSfpkg()
         L"Test.changes",
         ErrorCode(ErrorCodeValue::Success),
         sfpkgFilePath2);
-    int64 size;
+    std::int64_t size;
     auto error = File::GetSize(sfpkgFilePath2, size);
     VERIFY(error.IsSuccess(), "File::GetSize(sfpkgFilePath2, size) failed with {0}.", error);
 
@@ -211,7 +212,7 @@ void Cases::TestSfpkg()
         L"Test.sfpkg",
         ErrorCode(ErrorCodeValue::Success),
         sfpkgFilePath2);
-    int64 size2;
+    std::int64_t size2;
     error = File::GetSize(sfpkgFilePath2, size2);
     VERIFY(error.IsSuccess(), "File::GetSize(sfpkgFilePath2, size2) failed with {0}.", error);
 

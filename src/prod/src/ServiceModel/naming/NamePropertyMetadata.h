@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Naming
 {
     class NamePropertyMetadata 
@@ -24,7 +26,7 @@ namespace Naming
         NamePropertyMetadata(
             std::wstring const & propertyName,
             ::FABRIC_PROPERTY_TYPE_ID typeId,
-            Common::Win32ULong sizeInBytes,
+            std::uint32_t sizeInBytes,
             std::wstring const & customTypeId);
 
         __declspec(property(get=get_PropertyName)) std::wstring const & PropertyName;
@@ -33,8 +35,8 @@ namespace Naming
         __declspec(property(get=get_NamePropertyTypeId)) ::FABRIC_PROPERTY_TYPE_ID TypeId;
         inline ::FABRIC_PROPERTY_TYPE_ID get_NamePropertyTypeId() const { return typeId_; }
         
-        __declspec(property(get=get_SizeInBytes)) Common::Win32ULong SizeInBytes;
-        inline Common::Win32ULong get_SizeInBytes() const { return sizeInBytes_; }
+        __declspec(property(get=get_SizeInBytes)) std::uint32_t SizeInBytes;
+        inline std::uint32_t get_SizeInBytes() const { return sizeInBytes_; }
 
         __declspec(property(get=get_CustomTypeId)) std::wstring const & CustomTypeId;
         inline std::wstring const & get_CustomTypeId() const { return customTypeId_; }
@@ -56,7 +58,7 @@ namespace Naming
     protected:
         std::wstring propertyName_;
         ::FABRIC_PROPERTY_TYPE_ID typeId_;
-        Common::Win32ULong sizeInBytes_;
+        std::uint32_t sizeInBytes_;
         std::wstring customTypeId_;
     };
 }

@@ -289,7 +289,7 @@ ErrorCode UnreliableTransportConfig::ReadTextFile(wstring const & fileName, stri
     }
     // TODO: if files are large, read line by line
     // instead of all file content
-    int64 fileSize = fileReader.size();
+    std::int64_t fileSize = fileReader.size();
     // For now, we don't expect the files to be large.
     ASSERT_IF(fileSize > 100000, "File size is {0}", fileSize);
     size_t size = static_cast<size_t>(fileSize);
@@ -333,7 +333,7 @@ ErrorCode UnreliableTransportConfig::WriteTextFile(wstring const & fileName, std
         sw.Write("{0}={1}\n", parameter.first, parameter.second);
     }
 
-    auto written = file.TryWrite(s.c_str(), (uint)s.size());
+    auto written = file.TryWrite(s.c_str(), (unsigned int)s.size());
     if (written != s.size())
     {
         UnreliableTransport::WriteError(

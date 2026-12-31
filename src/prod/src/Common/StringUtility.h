@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include <cctype>
 #include <cstring>
 #if defined(PLATFORM_UNIX)
@@ -573,14 +574,14 @@ namespace Common
                 std::is_same<T, short>::value ||
                 std::is_same<T, int>::value ||
                 std::is_same<T, long>::value ||
-                std::is_same<T, int64>::value;
+                std::is_same<T, std::int64_t>::value;
         };
 
         template <typename T>
         static bool TryFromWString(
             std::wstring const & string,
             /* [out] */ T & parsed,
-            uint base)
+            unsigned int base)
         {
             static_assert(std::is_integral<T>::value, "must be integral types");
             return TraceParseReturn(
@@ -597,7 +598,7 @@ namespace Common
             static bool Try(
                 std::wstring const & string,
                 /* [out] */ TInt & parsed,
-                uint base);
+                unsigned int base);
         };
 
         template <typename TInt>
@@ -606,9 +607,9 @@ namespace Common
             static bool Try(
                 std::wstring const & string,
                 /* [out] */ TInt & parsed,
-                uint base)
+                unsigned int base)
             {
-                uint64 value = 0;
+                std::uint64_t value = 0;
                 auto parseSucceeded = TryParseUInt64(string, value, base);
                 parsed = (TInt)value;
                 return parseSucceeded && (std::numeric_limits<TInt>::lowest() <= value) && (value <= std::numeric_limits<TInt>::max());
@@ -621,9 +622,9 @@ namespace Common
             static bool Try(
                 std::wstring const & string,
                 /* [out] */ TInt & parsed,
-                uint base)
+                unsigned int base)
             {
-                int64 value = 0;
+                std::int64_t value = 0;
                 auto parseSucceeded = TryParseInt64(string, value, base);
                 parsed = (TInt)value;
                 return parseSucceeded && (std::numeric_limits<TInt>::lowest() <= value) && (value <= std::numeric_limits<TInt>::max());
@@ -656,11 +657,11 @@ namespace Common
         // -----------------------------------------------------
         static SfResult FromLPCWSTRArray(Win32ULong count, wchar_t const ** items, /* [out] */ std::vector<std::wstring> & output);
 
-        static Win32ULong GetDataLength(wchar_t const * data)
+        static std::uint32_t GetDataLength(wchar_t const * data)
         {
             // +1 to include trailing null character.
             // http://msdn.microsoft.com/en-us/library/78zh94ax.aspx
-            return data == nullptr ? 0 : static_cast<Win32ULong>((std::char_traits<wchar_t>::length(data) + 1) * sizeof(wchar_t));
+            return data == nullptr ? 0 : static_cast<std::uint32_t>((std::char_traits<wchar_t>::length(data) + 1) * sizeof(wchar_t));
         }
 
         // -----------------------------------------------------

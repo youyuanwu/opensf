@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Management
 {
     namespace HealthManager
@@ -27,8 +29,8 @@ namespace Management
             __declspec(property(get=get_OwnerRemainingTime)) Common::TimeSpan OwnerRemainingTime;
             Common::TimeSpan get_OwnerRemainingTime() const;
        
-            __declspec(property(get=get_StartTime)) int64 StartTime;
-            int64 get_StartTime() const { return startTime_; }
+            __declspec(property(get=get_StartTime)) std::int64_t StartTime;
+            std::int64_t get_StartTime() const { return startTime_; }
 
             __declspec(property(get = get_Priority)) ServiceModel::Priority::Enum Priority;
             virtual ServiceModel::Priority::Enum get_Priority() const = 0;
@@ -36,15 +38,15 @@ namespace Management
             __declspec(property(get = get_Error)) Common::ErrorCode const & Error;
             Common::ErrorCode const & get_Error() const { return error_; }
 
-            __declspec(property(get = get_IsAcceptedForProcessing, put = set_IsAcceptedForProcessing)) int64 IsAcceptedForProcessing;
-            int64 get_IsAcceptedForProcessing() const { return isAccepted_; }
+            __declspec(property(get = get_IsAcceptedForProcessing, put = set_IsAcceptedForProcessing)) std::int64_t IsAcceptedForProcessing;
+            std::int64_t get_IsAcceptedForProcessing() const { return isAccepted_; }
             void set_IsAcceptedForProcessing(bool value) const { isAccepted_ = value; }
 
             void SetError(Common::ErrorCode const & value) const;
             void SetError(Common::ErrorCode && value) const;
             bool IsErrorSet() const { return error_.ReadValue() != Common::ErrorCodeValue::NotReady; }
 
-            uint64 GetEstimatedSize() const;
+            std::uint64_t GetEstimatedSize() const;
 
             virtual void OnRequestCompleted() = 0;
 
@@ -65,12 +67,12 @@ namespace Management
 
             // The time at which the operation was started. Used to compute the total duration
             // when the request is completed.
-            int64 startTime_;
+            std::int64_t startTime_;
 
             // The error set after processing the context.
             mutable Common::ErrorCode error_;
 
-            mutable uint64 estimatedSize_;
+            mutable std::uint64_t estimatedSize_;
             mutable bool isAccepted_;
         };
     }

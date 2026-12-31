@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Hosting2
 {
     class CrashDumpConfigurationManager : 
@@ -84,6 +86,6 @@ namespace Hosting2
         static const std::wstring ApplicationCrashDumpsFolderName;
         static const std::wstring DumpFolderValueName;
         static const std::wstring DumpTypeValueName;
-        static const uint32 DumpTypeFullDump = 2;
+        static const std::uint32_t DumpTypeFullDump = 2;
     };
 }

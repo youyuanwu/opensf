@@ -102,10 +102,11 @@ ErrorCode ComProxyFabricTransportCallbackMessageHandler::HandleOneWay(
     wstring const & ,
     MessageUPtr && message)
 {
-    ComPointer<IFabricTransportMessage> msgCPointer = make_com<ComFabricTransportMessage,
-        IFabricTransportMessage>(move(message));
+    ComPointer<IFabricTransportMessage> msgCPointer;
+    auto hr = ComFabricTransportMessage::Create(move(message), msgCPointer.InitializationAddress());
+    if (FAILED(hr)) { return ErrorCode::FromHResult(hr); }
 
-    auto hr = comImpl_->HandleOneWay(
+    hr = comImpl_->HandleOneWay(
         msgCPointer.GetRawPointer());
 
     return ErrorCode::FromHResult(hr);

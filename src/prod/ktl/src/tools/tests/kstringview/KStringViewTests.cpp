@@ -18,6 +18,7 @@ Abstract:
 
 --*/
 #pragma once
+#include <cinttypes>
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -29,8 +30,6 @@ Abstract:
 
 
 KAllocator* g_Allocator = nullptr;
-
-extern volatile LONGLONG gs_AllocsRemaining;
 
 // {77D752E7-213D-406F-848C-A73B3E0A33D2}
 static const GUID TestGUID =
@@ -138,17 +137,17 @@ KStringViewTest(
     KFinally([&](){ KtlSystem::Shutdown(); });
     g_Allocator = &KtlSystem::GlobalNonPagedAllocator();
 
-    ULONGLONG StartingAllocs = KAllocatorSupport::gs_AllocsRemaining;
+    auto const StartingAllocs = KAllocatorSupport::AllocsRemaining();
 
     if (ktl::status::succeeded(Result))
     {
        Result = TestSequence();
     }
 
-    ULONGLONG Leaks = KAllocatorSupport::gs_AllocsRemaining - StartingAllocs;
+    auto const Leaks = KAllocatorSupport::AllocsRemaining() - StartingAllocs;
     if (Leaks)
     {
-        KTestPrintf("Leaks = %u\n", Leaks);
+        KTestPrintf("Leaks = %" PRId64 "\n", Leaks);
         Result = STATUS_UNSUCCESSFUL;
     }
     else

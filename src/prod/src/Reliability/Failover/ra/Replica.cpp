@@ -25,8 +25,8 @@ Replica::Replica() :
 
 Replica::Replica(
     Federation::NodeInstance federationNodeInstance, 
-    int64 replicaId,
-    int64 instance) : 
+    std::int64_t replicaId,
+    std::int64_t instance) :
     desc_(federationNodeInstance, replicaId, instance),
     lastUpdated_(DateTime::Now())
 {
@@ -317,12 +317,12 @@ void Replica::MarkAsDropped()
     messageStage_ = ReplicaMessageStage::None;
 }
 
-int64 Replica::GetLastAcknowledgedLSN() const
+std::int64_t Replica::GetLastAcknowledgedLSN() const
 {
     return desc_.LastAcknowledgedLSN;
 }
 
-int64 Replica::GetFirstAcknowledgedLSN() const
+std::int64_t Replica::GetFirstAcknowledgedLSN() const
 {
     return desc_.FirstAcknowledgedLSN;
 }
@@ -338,8 +338,8 @@ bool Replica::IsLSNSet() const
 }
 
 void Replica::SetFirstAndLastLSN(
-    int64 firstLSN, 
-    int64 lastLSN)
+    std::int64_t firstLSN,
+    std::int64_t lastLSN)
 {
     TESTASSERT_IF(firstLSN == FABRIC_INVALID_SEQUENCE_NUMBER, "Cannot ask to set invalid LSN");
     TESTASSERT_IF(firstLSN == Constants::UnknownLSN || lastLSN == Constants::UnknownLSN, "Setting Unknown LSN must happen explicitly with the call to set unknown LSN");
@@ -347,8 +347,8 @@ void Replica::SetFirstAndLastLSN(
 }
 
 void Replica::SetFirstAndLastLSNWithoutValidation(
-    int64 firstLSN,
-    int64 lastLSN)
+    std::int64_t firstLSN,
+    std::int64_t lastLSN)
 {
     desc_.FirstAcknowledgedLSN = firstLSN;
     desc_.LastAcknowledgedLSN = lastLSN;
@@ -375,8 +375,8 @@ bool Replica::TrySetFirstAndLastLSNIfPresentInParameter(
 }
 
 void Replica::SetProgress(
-    int64 firstLSN,
-    int64 lastLSN,
+    std::int64_t firstLSN,
+    std::int64_t lastLSN,
     Reliability::ReplicaDeactivationInfo const & deactivationInfo)
 {
     SetFirstAndLastLSN(firstLSN, lastLSN);
@@ -384,8 +384,8 @@ void Replica::SetProgress(
 }
 
 void Replica::Test_SetProgress(
-    int64 firstLSN,
-    int64 lastLSN,
+    std::int64_t firstLSN,
+    std::int64_t lastLSN,
     Reliability::ReplicaDeactivationInfo const & deactivationInfo)
 {
     SetFirstAndLastLSNWithoutValidation(firstLSN, lastLSN);
@@ -402,7 +402,7 @@ void Replica::SetProgress(
         deactivationInfo);
 }
 
-void Replica::SetLastLSN(int64 lastLSN)
+void Replica::SetLastLSN(std::int64_t lastLSN)
 {
     desc_.LastAcknowledgedLSN = lastLSN;
 }
@@ -450,7 +450,7 @@ void Replica::WriteTo(TextWriter& writer, FormatOptions const &) const
     writer.Write(traceWriter);
 }
 
-void Replica::WriteToEtw(uint16 contextSequenceId) const
+void Replica::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     TraceWriter traceWriter(*this);
 
@@ -480,12 +480,12 @@ string ReplicaTraceWriter::AddField(Common::TraceEvent & traceEvent, std::string
     traceEvent.AddEventField<char>(format, name + ".toBeRestarted", index);
 
     traceEvent.AddEventField<Federation::NodeInstance>(format, name + ".nodeInstance", index);
-    traceEvent.AddEventField<int64>(format, name + ".replicaId", index);
-    traceEvent.AddEventField<int64>(format, name + ".instanceId", index);
+    traceEvent.AddEventField<std::int64_t>(format, name + ".replicaId", index);
+    traceEvent.AddEventField<std::int64_t>(format, name + ".instanceId", index);
     traceEvent.AddEventField<ServicePackageVersionInstance>(format, name + ".spvi", index);
     
-    traceEvent.AddEventField<int64>(format, name + ".firstAckLSN", index);
-    traceEvent.AddEventField<int64>(format, name + ".lastAckLSN", index);
+    traceEvent.AddEventField<std::int64_t>(format, name + ".firstAckLSN", index);
+    traceEvent.AddEventField<std::int64_t>(format, name + ".lastAckLSN", index);
 
     traceEvent.AddEventField<Reliability::ReplicaDeactivationInfo>(format, name + ".deactivationInfo", index);
 
@@ -494,13 +494,13 @@ string ReplicaTraceWriter::AddField(Common::TraceEvent & traceEvent, std::string
 
 void ReplicaTraceWriter::FillEventData(Common::TraceEventContext & context) const
 {
-    context.WriteCopy<uint>(static_cast<uint>(replica_.PreviousConfigurationRole));
-    context.WriteCopy<uint>(static_cast<uint>(replica_.IntermediateConfigurationRole));
-    context.WriteCopy<uint>(static_cast<uint>(replica_.CurrentConfigurationRole));
+    context.WriteCopy<unsigned int>(static_cast<unsigned int>(replica_.PreviousConfigurationRole));
+    context.WriteCopy<unsigned int>(static_cast<unsigned int>(replica_.IntermediateConfigurationRole));
+    context.WriteCopy<unsigned int>(static_cast<unsigned int>(replica_.CurrentConfigurationRole));
 
-    context.WriteCopy<uint>(static_cast<uint>(replica_.State));
+    context.WriteCopy<unsigned int>(static_cast<unsigned int>(replica_.State));
     context.WriteCopy<string>(replica_.IsUp ? "U" : "D");
-    context.WriteCopy<uint>(static_cast<uint>(replica_.MessageStage));
+    context.WriteCopy<unsigned int>(static_cast<unsigned int>(replica_.MessageStage));
     context.WriteCopy(static_cast<char>(replica_.ToBeDeactivated));
     context.WriteCopy(static_cast<char>(replica_.ToBeActivated));    
     context.WriteCopy(static_cast<char>(replica_.replicatorRemovePending_));

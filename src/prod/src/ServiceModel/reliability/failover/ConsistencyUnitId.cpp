@@ -6,7 +6,6 @@
 #include "Common/AssertWF.h"
 #include "Common/Global.h"
 #include "Common/Guid.h"
-#include "Common/IntegerTypes.h"
 #include "Common/SizeEstimationMacros.h"
 
 import std;
@@ -33,7 +32,7 @@ namespace Reliability
 
     INITIALIZE_SIZE_ESTIMATION(ConsistencyUnitId)
 
-    const uint32 bitsPerByte = 8;
+    const std::uint32_t bitsPerByte = 8;
 
     Common::Guid ConsistencyUnitId::CreateNonreservedGuid()
     {
@@ -56,13 +55,13 @@ namespace Reliability
         }
     }
 
-    Common::Guid ConsistencyUnitId::ReservedIdRange::CreateReservedGuid(uint32 index) const
+    Common::Guid ConsistencyUnitId::ReservedIdRange::CreateReservedGuid(std::uint32_t index) const
     {
         ASSERT_IF(index > Count, "index cannot be greater than count");
 
         ::GUID guid{};
 
-        uint32 id = low_ + index;
+        std::uint32_t id = low_ + index;
 
         for (size_t i=0; i<sizeof(id); i++)
         {
@@ -73,16 +72,16 @@ namespace Reliability
         return Common::Guid(guid);
     }
 
-    uint32 ConsistencyUnitId::GetReservedId() const
+    std::uint32_t ConsistencyUnitId::GetReservedId() const
     {
         ASSERT_IFNOT(IsReserved(guid_), "IsReserved(guid_)");
-        uint32 id = 0;
+        std::uint32_t id = 0;
         ::GUID const & innerGUID = guid_.AsGUID();
 
         for (size_t i=0; i<sizeof(id); i++)
         {
             auto offset = sizeof(innerGUID.Data4) - (i + 1);
-            id += static_cast<uint32>(innerGUID.Data4[offset]) << (i * bitsPerByte);
+            id += static_cast<std::uint32_t>(innerGUID.Data4[offset]) << (i * bitsPerByte);
         }
 
         return id;

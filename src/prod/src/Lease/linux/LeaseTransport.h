@@ -4,11 +4,12 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <cstdint>
 
 typedef Transport::IDatagramTransportSPtr PLEASE_TRANSPORT;
 typedef Transport::ISendTarget::SPtr PTRANSPORT_SENDTARGET;
 
-typedef void (*TRANSPORT_MESSAGE_RECEIVED_CALLBACK)(PLEASE_TRANSPORT Listener, PTRANSPORT_SENDTARGET const & Target, PVOID Message, ULONG MessageSize, PVOID State);
+typedef void (*TRANSPORT_MESSAGE_RECEIVED_CALLBACK)(PLEASE_TRANSPORT Listener, PTRANSPORT_SENDTARGET const & Target, PVOID Message, std::uint32_t MessageSize, PVOID State);
 typedef void (*TRANSPORT_MESSAGE_SENDING_CALLBACK)(PVOID State, BOOLEAN sending);
 
 NTSTATUS TransportCreate(
@@ -42,12 +43,12 @@ PWCHAR TransportTargetIdentifier(/* [in] */ PTRANSPORT_SENDTARGET const & Target
 NTSTATUS ListenEndpointToWString(
     TRANSPORT_LISTEN_ENDPOINT const * endpoint,
     /* [out][byte_count(sizeInBytes)] */ PWCHAR string,
-    USHORT sizeInBytes);
+    std::uint16_t sizeInBytes);
 
-NTSTATUS TransportSendBuffer(/* [in] */ PTRANSPORT_SENDTARGET const & pTarget, /* [in] */ PVOID Buffer, ULONG Size);
+NTSTATUS TransportSendBuffer(/* [in] */ PTRANSPORT_SENDTARGET const & pTarget, /* [in] */ PVOID Buffer, std::uint32_t Size);
 NTSTATUS TransportSendBufferNotification(
     /* [in] */ PTRANSPORT_SENDTARGET const & pTarget,
     /* [in] */ PVOID Buffer,
-    ULONG Size,
+    std::uint32_t Size,
     /* [in][optional] */ TRANSPORT_MESSAGE_SENDING_CALLBACK messageSendingCallback,
     /* [in][optional] */ PVOID sendingCallbackState);

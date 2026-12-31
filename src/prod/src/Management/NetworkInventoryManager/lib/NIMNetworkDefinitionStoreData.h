@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 using namespace Reliability::FailoverManagerComponent;
 
 DEFINE_USER_ARRAY_UTILITY(Management::NetworkInventoryManager::NetworkDefinition);
@@ -32,9 +34,9 @@ namespace Management
             NetworkDefinitionSPtr get_NetworkDefinition() const { return this->networkDefinition_; };
             void set_NetworkDefinition(NetworkDefinitionSPtr & value) { this->networkDefinition_ = value; }
 
-            __declspec(property(get=get_SequenceNumber, put = set_SequenceNumber)) int64 SequenceNumber;
-            int64 get_SequenceNumber() const { return sequenceNumber_; }
-            void set_SequenceNumber(int64 value) { this->sequenceNumber_ = value; }
+            __declspec(property(get=get_SequenceNumber, put = set_SequenceNumber)) std::int64_t SequenceNumber;
+            std::int64_t get_SequenceNumber() const { return sequenceNumber_; }
+            void set_SequenceNumber(std::int64_t value) { this->sequenceNumber_ = value; }
 
             __declspec(property(get = get_AssociatedApplications, put = set_AssociatedApplications)) Common::StringCollection & AssociatedApplications;
             Common::StringCollection & get_AssociatedApplications() { return this->associatedApplications_; };
@@ -43,7 +45,7 @@ namespace Management
 
             void PostUpdate(Common::DateTime updatedTime);
 
-            void PostRead(int64 operationLSN)
+            void PostRead(std::int64_t operationLSN)
             {
                 operationLSN = 0;
                 StoreData::PostRead(operationLSN);
@@ -54,7 +56,7 @@ namespace Management
         private:
             std::wstring id_;
             Common::DateTime lastUpdateTime_;
-            int64 sequenceNumber_;
+            std::int64_t sequenceNumber_;
 
             NetworkDefinitionSPtr networkDefinition_;
             Common::StringCollection associatedApplications_;

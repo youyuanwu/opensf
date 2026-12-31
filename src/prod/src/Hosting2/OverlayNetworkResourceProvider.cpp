@@ -165,7 +165,7 @@ namespace Hosting2
                 Assert::CodingError("Pending operation count is already 0.");
             }
 
-            uint64 pendingOperationsCount = --pendingOperationsCount_;
+            std::uint64_t pendingOperationsCount = --pendingOperationsCount_;
 
             WriteInfo(
                 TraceOverlayNetworkResourceProvider,
@@ -373,7 +373,7 @@ namespace Hosting2
                 Assert::CodingError("Pending operation count is already 0.");
             }
 
-            uint64 pendingOperationsCount = --pendingOperationsCount_;
+            std::uint64_t pendingOperationsCount = --pendingOperationsCount_;
 
             WriteInfo(
                 TraceOverlayNetworkResourceProvider,
@@ -538,7 +538,7 @@ namespace Hosting2
                 Assert::CodingError("Pending operation count is already 0.");
             }
 
-            uint64 pendingOperationsCount = --pendingOperationsCount_;
+            std::uint64_t pendingOperationsCount = --pendingOperationsCount_;
 
             WriteInfo(
                 TraceOverlayNetworkResourceProvider,
@@ -671,7 +671,7 @@ namespace Hosting2
                 Assert::CodingError("Pending operation count is already 0.");
             }
 
-            uint64 pendingOperationsCount = --pendingOperationsCount_;
+            std::uint64_t pendingOperationsCount = --pendingOperationsCount_;
 
             WriteInfo(
                 TraceOverlayNetworkResourceProvider,
@@ -894,10 +894,10 @@ namespace Hosting2
         {
             for (auto const & ipMacPair : ipMacAddressMap)
             {
-                uint ip;
+                unsigned int ip;
                 if (IPHelper::TryParse(ipMacPair.first, ip))
                 {
-                    uint64 mac;
+                    std::uint64_t mac;
                     if (MACHelper::TryParse(ipMacPair.second, mac))
                     {
                         auto nr = make_shared<OverlayNetworkResource>(ip, mac);

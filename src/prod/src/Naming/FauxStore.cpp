@@ -19,7 +19,7 @@ namespace Naming
     using namespace Federation;
     using namespace ClientServerTransport;
 
-    int64 FauxStore::OperationSequenceNumber(0);
+    std::int64_t FauxStore::OperationSequenceNumber(0);
     // Async Operations
 
     class FauxStoreAsyncOperation : public AsyncOperation
@@ -149,7 +149,7 @@ namespace Naming
                             FauxStore::PropertyData data;
                             if (store_.TryGetProperty(name, body.Operations[i].PropertyName, data))
                             {
-                                NamePropertyMetadata metadata(data.Name, data.TypeId, static_cast<Common::Win32ULong>(data.PropertyValue.size()), data.CustomTypeId);
+                                NamePropertyMetadata metadata(data.Name, data.TypeId, static_cast<std::uint32_t>(data.PropertyValue.size()), data.CustomTypeId);
                                 if (body.Operations[i].BoolParam)
                                 {
                                     // IncludeValues
@@ -456,7 +456,7 @@ namespace Naming
         return services_[name];
     }
 
-    int64 FauxStore::GetStoreVersion()
+    std::int64_t FauxStore::GetStoreVersion()
     {
         AcquireReadLock lock(lock_);
         return storeVersion_;

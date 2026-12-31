@@ -61,7 +61,7 @@ public:
     CachedServiceTableEntrySPtr AddOrUpdateEntry(
         ActivityId const & activityId,
         ServiceTableEntrySPtr const & entry,
-        /* [out] */ int64 & previousVersion)
+        /* [out] */ std::int64_t & previousVersion)
     {
         CachedServiceTableEntrySPtr cachedEntry;
         previousVersion = -1;
@@ -189,7 +189,7 @@ CachedServiceTableEntrySPtr NotificationCacheIndex::AddOrUpdateEntry(
     if (NamingUri::TryParse(entry->ServiceName, uri))
     {
         NameIndexEntrySPtr indexEntry;
-        int64 previousVersion = 0;
+        std::int64_t previousVersion = 0;
 
         auto findIt = indexEntriesByName_.find(uri);
         if (findIt == indexEntriesByName_.end())
@@ -253,7 +253,7 @@ MatchedServiceTableEntryMap NotificationCacheIndex::GetMatches(
 
 void NotificationCacheIndex::UpdateVersionMapAndTrimEmptyPartitions(
     ActivityId const & activityId,
-    int64 previousVersion,
+    std::int64_t previousVersion,
     CachedServiceTableEntrySPtr const & updatedEntry)
 {
     emptyPartitionsByVersion_.erase(previousVersion);
@@ -331,7 +331,7 @@ void NotificationCacheIndex::UpdateVersionMapAndTrimEmptyPartitions(
     }
 }
 
-int64 NotificationCacheIndex::GetLastDeletedEmptyPartitionVersion()
+std::int64_t NotificationCacheIndex::GetLastDeletedEmptyPartitionVersion()
 {
     return lastDeletedEmptyPartitionVersion_;
 }
@@ -347,10 +347,10 @@ size_t NotificationCacheIndex::GetAllPartitionsCount()
 }
 
 
-vector<int64> NotificationCacheIndex::GetDeletedVersions(
+vector<std::int64_t> NotificationCacheIndex::GetDeletedVersions(
     vector<VersionedConsistencyUnitId> const & partitionsTocheck)
 {
-    vector<int64> deletedVersions;
+    vector<std::int64_t> deletedVersions;
 
     for (auto partition : partitionsTocheck)
     {

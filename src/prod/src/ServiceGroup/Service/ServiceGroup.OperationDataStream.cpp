@@ -53,7 +53,7 @@ STDMETHODIMP COperationDataStream::BeginGetNext(/* [in] */ IFabricAsyncOperation
     if (NULL == asyncContext)
     {
         ServiceGroupReplicationEventSource::GetEvents().Error_0_StatefulServiceMemberCopyContextProcessing(
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_
             );
 
@@ -63,9 +63,9 @@ STDMETHODIMP COperationDataStream::BeginGetNext(/* [in] */ IFabricAsyncOperation
     if (FAILED(hr))
     {
         ServiceGroupReplicationEventSource::GetEvents().Error_1_StatefulServiceMemberCopyContextProcessing(
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
-            reinterpret_cast<uintptr_t>(asyncContext),
+            reinterpret_cast<std::uintptr_t>(asyncContext),
             hr
             );
 
@@ -87,7 +87,7 @@ STDMETHODIMP COperationDataStream::BeginGetNext(/* [in] */ IFabricAsyncOperation
         operationDataLock_.ReleaseExclusive();
 
         ServiceGroupReplicationEventSource::GetEvents().Warning_0_StatefulServiceMemberCopyContextProcessing(
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
             errorCode_
             );
@@ -111,7 +111,7 @@ STDMETHODIMP COperationDataStream::BeginGetNext(/* [in] */ IFabricAsyncOperation
         operationDataLock_.ReleaseExclusive();
         
         ServiceGroupReplicationEventSource::GetEvents().Warning_1_StatefulServiceMemberCopyContextProcessing(
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_
             );
 
@@ -165,7 +165,7 @@ STDMETHODIMP COperationDataStream::BeginGetNext(/* [in] */ IFabricAsyncOperation
     if (lastOperationDataSeen_)
     {
         ServiceGroupReplicationEventSource::GetEvents().Info_0_StatefulServiceMemberCopyContextProcessing(
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_
             );
         
@@ -213,9 +213,9 @@ STDMETHODIMP COperationDataStream::BeginGetNext(/* [in] */ IFabricAsyncOperation
         operationDataLock_.ReleaseExclusive();
         
         ServiceGroupReplicationEventSource::GetEvents().Error_2_StatefulServiceMemberCopyContextProcessing(
-            reinterpret_cast<uintptr_t>(this),
+            reinterpret_cast<std::uintptr_t>(this),
             partitionId_,
-            reinterpret_cast<uintptr_t>(asyncContext)
+            reinterpret_cast<std::uintptr_t>(asyncContext)
             );
     
         asyncContext->Release();
@@ -331,9 +331,9 @@ HRESULT COperationDataStream::EnqueueOperationData(
                 if (FAILED(hr))
                 {
                     ServiceGroupReplicationEventSource::GetEvents().Error_4_StatefulServiceMemberCopyContextProcessing(
-                        reinterpret_cast<uintptr_t>(this),
+                        reinterpret_cast<std::uintptr_t>(this),
                         partitionId_,
-                        reinterpret_cast<uintptr_t>(operationData)
+                        reinterpret_cast<std::uintptr_t>(operationData)
                         );
         
                     return hr;
@@ -426,7 +426,7 @@ HRESULT COperationDataStream::EnqueueOperationData(
         if (FAILED(hr))
         {
             ServiceGroupReplicationEventSource::GetEvents().Info_1_StatefulServiceMemberCopyContextProcessing(
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 partitionId_,
                 hr
                 );
@@ -434,7 +434,7 @@ HRESULT COperationDataStream::EnqueueOperationData(
         else if (NULL == operationDataCompleted)
         {
             ServiceGroupReplicationEventSource::GetEvents().Info_2_StatefulServiceMemberCopyContextProcessing(
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 partitionId_,
                 L"NULL"
                 );
@@ -498,9 +498,9 @@ HRESULT COperationDataStream::ForceDrain(/* [in] */ HRESULT errorCode)
                iterateOperation++)
         {
             ServiceGroupReplicationEventSource::GetEvents().Warning_2_StatefulServiceMemberCopyContextProcessing(
-                reinterpret_cast<uintptr_t>(this),
+                reinterpret_cast<std::uintptr_t>(this),
                 partitionId_,
-                reinterpret_cast<uintptr_t>((*iterateOperation))
+                reinterpret_cast<std::uintptr_t>((*iterateOperation))
                 );
 
             (*iterateOperation)->Release();
@@ -557,7 +557,7 @@ void COperationDataStream::CompleteWaiterOnThreadPool(
     /* [in] */ CGetOperationDataAsyncOperationContext* contextCompleted,
     /* [in] */ IFabricOperationData* operationCompleted)
 {
-    BOOL threadPoolPostSuccess = true;
+    bool threadPoolPostSuccess = true;
     try
     {
         Common::Threadpool::Post

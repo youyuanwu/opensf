@@ -26,8 +26,8 @@ ReportReplicaHealthStateMachineAction::ReportReplicaHealthStateMachineAction(
     ReplicaHealthEvent::Enum type,
     FailoverUnitId ftId,
     bool isStateful,
-    uint64 replicaId,
-    uint64 instanceId,
+    std::uint64_t replicaId,
+    std::uint64_t instanceId,
     IHealthDescriptorSPtr const & reportDescriptor) :
     type_(type),
     isStateful_(isStateful),

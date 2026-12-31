@@ -5,6 +5,9 @@
 
 #pragma once
 
+#include <cstdint>
+
+
 namespace Management
 {
     namespace ClusterManager
@@ -23,7 +26,7 @@ namespace Management
         {
             DENY_COPY(AppTypeCleanupJobQueue)
         public:
-            AppTypeCleanupJobQueue(std::wstring const & name, R & root, bool forceEnqueue, int maxThreads = 0, uint64 queueSize = UINT64_MAX)
+            AppTypeCleanupJobQueue(std::wstring const & name, R & root, bool forceEnqueue, int maxThreads = 0, std::uint64_t queueSize = UINT64_MAX)
                 : Common::DefaultJobQueue<R>(
                     name,
                     root,
@@ -296,7 +299,7 @@ namespace Management
             Common::AsyncOperationSPtr BeginAcceptReportUpgradeHealth(
                 Common::NamingUri const & appName,
                 std::vector<std::wstring> && upgradeDomains,
-                uint64 upgradeInstance,
+                std::uint64_t upgradeInstance,
                 ClientRequestSPtr &&,
                 Common::TimeSpan const,
                 Common::AsyncCallback const &,
@@ -350,7 +353,7 @@ namespace Management
 
             Common::AsyncOperationSPtr BeginAcceptReportFabricUpgradeHealth(
                 std::vector<std::wstring> && upgradeDomains,
-                uint64 upgradeInstance,
+                std::uint64_t upgradeInstance,
                 ClientRequestSPtr &&,
                 Common::TimeSpan const,
                 Common::AsyncCallback const &,
@@ -468,8 +471,8 @@ namespace Management
                 std::wstring && applicationPolicyString,
                 std::wstring const & applicationTypeName,
                 ApplicationDefinitionKind::Enum const applicationDefinitionKind,
-                uint64 instanceId,
-                uint64 sequenceNumber,
+                std::uint64_t instanceId,
+                std::uint64_t sequenceNumber,
                 /* [in][out] */ std::vector<ServiceModel::HealthReport> & reports) const;
 
             void CreateApplicationHealthReport(
@@ -480,8 +483,8 @@ namespace Management
 
             void CreateDeleteApplicationHealthReport(
                 std::wstring const & applicationName,
-                uint64 instanceId,
-                uint64 sequenceNumber,
+                std::uint64_t instanceId,
+                std::uint64_t sequenceNumber,
                 /* [in][out] */ std::vector<ServiceModel::HealthReport> & reports) const;
 
             Common::ErrorCode ReportApplicationsType(
@@ -832,8 +835,6 @@ namespace Management
 
             static std::wstring ToWString(FABRIC_REPLICA_ROLE);
             static bool IsExclusiveFilterHelper(bool const isValid, bool & hasFilterSet);
-
-            static bool IsStatusFilterDefaultOrAll(DWORD replicaStatusFilter);
 
             std::wstring workingDir_;
             Reliability::FederationWrapper & federation_;

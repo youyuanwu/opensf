@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Federation/ComponentImports.h"
+#include <cstdint>
 #include "Federation/NodeTypes.h"
 #include "Transport/MessageHeader.h"
 #include "Federation/FederationRoutingTokenHeader.h"
@@ -14,12 +15,12 @@ namespace Federation
 {
     using namespace Common;
 
-    bool RoutingToken::IsMergeSafe(uint64 version) const
+    bool RoutingToken::IsMergeSafe(std::uint64_t version) const
     {
         ASSERT_IF(version_ < version,
             "The current token version {0} is smaller than the incoming {1}",
             version_, version);
-        uint64 diff = version_ - version;
+        std::uint64_t diff = version_ - version;
         return diff < RECOVERY_INCREMENT;
     }
 
@@ -89,7 +90,7 @@ namespace Federation
         return true;
     }
 
-    FederationRoutingTokenHeader RoutingToken::SplitFullToken(PartnerNodeSPtr const & neighbor, uint64 targetVersion, 
+    FederationRoutingTokenHeader RoutingToken::SplitFullToken(PartnerNodeSPtr const & neighbor, std::uint64_t targetVersion,
         NodeId const & ownerId)
     {
         NodeId succMid = ownerId.GetSuccMidPoint(neighbor->Id);
@@ -102,7 +103,7 @@ namespace Federation
             version_, targetVersion);
     }
 
-    FederationRoutingTokenHeader RoutingToken::SplitSuccToken(PartnerNodeSPtr const & succ, uint64 targetVersion, 
+    FederationRoutingTokenHeader RoutingToken::SplitSuccToken(PartnerNodeSPtr const & succ, std::uint64_t targetVersion,
         NodeId const & ownerId)
     {
         if (succ->Id == ownerId)
@@ -129,7 +130,7 @@ namespace Federation
         return FederationRoutingTokenHeader(NodeIdRange(transferId, oldEnd), version_, targetVersion);
     }
 
-    FederationRoutingTokenHeader RoutingToken::SplitPredToken(PartnerNodeSPtr const & pred, uint64 targetVersion, 
+    FederationRoutingTokenHeader RoutingToken::SplitPredToken(PartnerNodeSPtr const & pred, std::uint64_t targetVersion,
         NodeId const & ownerId)
     {
         if (pred->Id == ownerId)

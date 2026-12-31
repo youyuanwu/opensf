@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "Common/IntegerTypes.h"
+#include <cstdint>
 
 namespace Management
 {
@@ -16,18 +16,18 @@ namespace Management
         {
         public:
             UnhealthyState();
-            UnhealthyState(uint32 errorCount, uint32 totalCount);
+            UnhealthyState(std::uint32_t errorCount, std::uint32_t totalCount);
 
             bool operator == (UnhealthyState const & other) const;
             bool operator != (UnhealthyState const & other) const;
 
             float GetUnhealthyPercent() const;
-            static float GetUnhealthyPercent(uint32 errorCount, uint32 totalCount);
+            static float GetUnhealthyPercent(std::uint32_t errorCount, std::uint32_t totalCount);
 
             FABRIC_FIELDS_02(ErrorCount, TotalCount)
 
-            uint32 ErrorCount;
-            uint32 TotalCount;
+            std::uint32_t ErrorCount;
+            std::uint32_t TotalCount;
         };
 
         class ClusterUpgradeStateSnapshot
@@ -54,12 +54,12 @@ namespace Management
 
             bool IsValid() const;
 
-            void SetGlobalState(uint32 errorCount, uint32 totalCount);
+            void SetGlobalState(std::uint32_t errorCount, std::uint32_t totalCount);
 
             void AddUpgradeDomainEntry(
                 std::wstring const & upgradeDomainName,
-                uint32 errorCount,
-                uint32 totalCount);
+                std::uint32_t errorCount,
+                std::uint32_t totalCount);
 
             bool HasUpgradeDomainEntry(std::wstring const & upgradeDomainName) const;
 
@@ -67,12 +67,12 @@ namespace Management
             // or error otherwise
             Common::ErrorCode TryGetUpgradeDomainEntry(
                 std::wstring const & upgradeDomainName,
-                /* [in][out] */ uint32 & errorCount,
-                /* [in][out] */ uint32 & totalCount) const;
+                /* [in][out] */ std::uint32_t & errorCount,
+                /* [in][out] */ std::uint32_t & totalCount) const;
 
             bool IsGlobalDeltaRespected(
-                uint32 errorCount,
-                uint32 totalCount,
+                std::uint32_t errorCount,
+                std::uint32_t totalCount,
                 unsigned char maxPercentDelta) const;
             
             void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const;
@@ -80,10 +80,10 @@ namespace Management
             FABRIC_FIELDS_02(globalUnhealthyState_, upgradeDomainUnhealthyStates_)
 
             static bool IsDeltaRespected(
-                uint32 baselineErrorCount,
-                uint32 baselineTotalCount,
-                uint32 errorCount,
-                uint32 totalCount,
+                std::uint32_t baselineErrorCount,
+                std::uint32_t baselineTotalCount,
+                std::uint32_t errorCount,
+                std::uint32_t totalCount,
                 unsigned char maxPercentDelta);
 
         private:

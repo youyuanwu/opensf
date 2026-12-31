@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Naming
 {
     // Will contain arguments needed for creating a new partitioned reliable service
@@ -27,7 +29,7 @@ namespace Naming
             ServiceModel::ServiceTypeIdentifier && typeOverride,
             std::vector<byte> && initializationDataOverride,
             std::vector<Reliability::ServiceLoadMetricDescription> && loadMetricOverride,
-            uint defaultMoveCostOverride);
+            unsigned int defaultMoveCostOverride);
 
         PartitionedServiceDescriptor(
             PartitionedServiceDescriptor const & other);
@@ -42,8 +44,8 @@ namespace Naming
 
         static Common::ErrorCode Create(
             Reliability::ServiceDescription const & service,
-            int64 minPartitionIdInclusive,
-            int64 maxPartitionIdInclusive,
+            std::int64_t minPartitionIdInclusive,
+            std::int64_t maxPartitionIdInclusive,
             /* [out] */ PartitionedServiceDescriptor &);
 
         static Common::ErrorCode Create(
@@ -73,13 +75,13 @@ namespace Naming
         FABRIC_PARTITION_SCHEME get_PartitionScheme() const { return partitionScheme_; }
         void Test_SetPartitionScheme(FABRIC_PARTITION_SCHEME value) { partitionScheme_ = value; }
 
-        __declspec(property(get=get_LowRange)) int64 LowRange;
-        int64 get_LowRange() const { return lowRange_; }
-        void Test_SetLowRange(int64 value) { lowRange_ = value; }
+        __declspec(property(get=get_LowRange)) std::int64_t LowRange;
+        std::int64_t get_LowRange() const { return lowRange_; }
+        void Test_SetLowRange(std::int64_t value) { lowRange_ = value; }
 
-        __declspec(property(get=get_HighRange)) int64 HighRange;
-        int64 get_HighRange() const { return highRange_; }
-        void Test_SetHighRange(int64 value) { highRange_ = value; }
+        __declspec(property(get=get_HighRange)) std::int64_t HighRange;
+        std::int64_t get_HighRange() const { return highRange_; }
+        void Test_SetHighRange(std::int64_t value) { highRange_ = value; }
 
         __declspec(property(get=get_Names)) std::vector<std::wstring> const & Names;
         std::vector<std::wstring> const & get_Names() const { return partitionNames_; }
@@ -88,9 +90,9 @@ namespace Naming
         __declspec(property(get=get_Cuids)) std::vector<Reliability::ConsistencyUnitId> const & Cuids;
         std::vector<Reliability::ConsistencyUnitId> const & get_Cuids() const { return cuids_; }
 
-        __declspec(property(get=get_Version, put=set_Version)) int64 Version;
-        int64 get_Version() const { return version_; }
-        void set_Version(int64 value) { version_ = value; }
+        __declspec(property(get=get_Version, put=set_Version)) std::int64_t Version;
+        std::int64_t get_Version() const { return version_; }
+        void set_Version(std::int64_t value) { version_ = value; }
 
         __declspec(property(get=get_IsPlacementPolicyValid)) bool IsPlacementPolicyValid;
         bool get_IsPlacementPolicyValid() const { return isPlacementPolicyValid_; }
@@ -128,8 +130,8 @@ namespace Naming
 
         // For tooling usage - prefer instance functions in product code
         //
-        static bool TryGetPartitionRange( int64 serviceLowKey, int64 serviceHighKey, int numPartitions, int partitionIndex, /* [out] */ int64 & low, /* [out] */ int64 & high);
-        static bool TryGetPartitionIndex( int64 serviceLowKey, int64 serviceHighKey, int numPartitions, int64 key, /* [out] */ int & partitionIndex);
+        static bool TryGetPartitionRange( std::int64_t serviceLowKey, std::int64_t serviceHighKey, int numPartitions, int partitionIndex, /* [out] */ std::int64_t & low, /* [out] */ std::int64_t & high);
+        static bool TryGetPartitionIndex( std::int64_t serviceLowKey, std::int64_t serviceHighKey, int numPartitions, std::int64_t key, /* [out] */ int & partitionIndex);
 
         bool TryGetPartitionInfo(Reliability::ConsistencyUnitId const &, /* [out] */ PartitionInfo &) const;
         PartitionInfo GetPartitionInfo(Reliability::ConsistencyUnitId const &) const;
@@ -148,7 +150,7 @@ namespace Naming
         void SortNamesForUpgradeDiff();
 
         void WriteTo(/* [in] */ Common::TextWriter& writer, Common::FormatOptions const&) const;
-        void WriteToEtw(uint16 contextSequenceId) const;
+        void WriteToEtw(std::uint16_t contextSequenceId) const;
         std::wstring ToString() const;
 
         FABRIC_FIELDS_09(
@@ -171,7 +173,7 @@ namespace Naming
     protected:
         PartitionedServiceDescriptor(
             Reliability::ServiceDescription service,
-            int64 version);
+            std::int64_t version);
 
     private:
         template <typename TKey>
@@ -195,16 +197,16 @@ namespace Naming
         //
         PartitionedServiceDescriptor(
             Reliability::ServiceDescription const & service,
-            int64 minPartitionIdInclusive,
-            int64 maxPartitionIdInclusive,
-            int64 version = -1);
+            std::int64_t minPartitionIdInclusive,
+            std::int64_t maxPartitionIdInclusive,
+            std::int64_t version = -1);
 
         explicit PartitionedServiceDescriptor(Reliability::ServiceDescription const & service);
 
         PartitionedServiceDescriptor(
             Reliability::ServiceDescription const & service,
             std::vector<std::wstring> const & partitionNames,
-            int64 version = -1);
+            std::int64_t version = -1);
         //
         ////////////////////////////////
 
@@ -221,8 +223,8 @@ namespace Naming
             int minReplicaSetSize,
             bool isStateful,
             FABRIC_PARTITION_SCHEME scheme,
-            int64 lowRange,
-            int64 highRange,
+            std::int64_t lowRange,
+            std::int64_t highRange,
             std::vector<std::wstring> const & partitionNames) const;
 
         Common::ErrorCode ValidateServiceScalingPolicy(
@@ -244,7 +246,7 @@ namespace Naming
         static Common::ErrorCode TraceAndGetInvalidArgumentDetails(std::wstring &&);
         static Common::ErrorCode TraceAndGetErrorDetails(Common::ErrorCodeValue::Enum, std::wstring &&);
         
-        void GetPartitionRange(int partitionIndex, /* [out] */ int64 & low, /* [out] */ int64 & high) const;
+        void GetPartitionRange(int partitionIndex, /* [out] */ std::int64_t & low, /* [out] */ std::int64_t & high) const;
 
         static bool ArePartitionNamesValid(std::vector<std::wstring> const & partitionNames);
 
@@ -256,11 +258,11 @@ namespace Naming
 
         FABRIC_PARTITION_SCHEME partitionScheme_;
         std::vector<Reliability::ConsistencyUnitId> cuids_;
-        int64 version_;
+        std::int64_t version_;
 
         std::vector<std::wstring> partitionNames_;
-        int64 lowRange_;
-        int64 highRange_;
+        std::int64_t lowRange_;
+        std::int64_t highRange_;
 
         // Cache index mapping for CUIDs and partition names to avoid linear
         // search on every partition index lookup operation. Ideally, the CUIDs

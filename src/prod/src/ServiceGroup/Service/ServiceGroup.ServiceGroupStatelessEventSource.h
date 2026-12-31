@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "Common/TraceEventWriter.h"
 #include "Common/Utility.h"
 
@@ -22,69 +23,69 @@ namespace ServiceGroup
     class ServiceGroupStatelessEventSource
     {
     public:
-        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Info_0_StatelessCompositeOpenCloseOperationAsync, uintptr_t, Common::Guid);
-        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Error_0_StatelessCompositeOpenCloseOperationAsync, uintptr_t, Common::Guid, int32);
-        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Info_1_StatelessCompositeOpenCloseOperationAsync, uintptr_t, Common::Guid);
-        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Error_1_StatelessCompositeOpenCloseOperationAsync, uintptr_t, Common::Guid, int32);
-        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Info_2_StatelessCompositeOpenCloseOperationAsync, uintptr_t, Common::Guid, int32);
-        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Info_3_StatelessCompositeOpenCloseOperationAsync, uintptr_t, Common::Guid);
-        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Info_4_StatelessCompositeOpenCloseOperationAsync, uintptr_t, Common::Guid);
-        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Error_2_StatelessCompositeOpenCloseOperationAsync, uintptr_t, Common::Guid, int32);
-        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Info_5_StatelessCompositeOpenCloseOperationAsync, uintptr_t, Common::Guid);
-        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Info_6_StatelessCompositeOpenCloseOperationAsync, uintptr_t, Common::Guid);
-        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Error_3_StatelessCompositeOpenCloseOperationAsync, uintptr_t, Common::Guid, int32);
-        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Info_7_StatelessCompositeOpenCloseOperationAsync, uintptr_t, Common::Guid);
-        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Error_0_StatelessServiceGroupFactory, uintptr_t);
-        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Error_1_StatelessServiceGroupFactory, uintptr_t, int64, int32);
-        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Error_2_StatelessServiceGroupFactory, uintptr_t, int64, int32);
-        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Info_0_StatelessServiceGroupFactory, uintptr_t, int64);
-        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Error_3_StatelessServiceGroupFactory, uintptr_t);
-        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Error_4_StatelessServiceGroupFactory, uintptr_t);
-        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Info_0_StatelessServiceGroup, uintptr_t, int64);
-        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Error_0_StatelessServiceGroup, uintptr_t, int64, std::wstring);
-        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Error_1_StatelessServiceGroup, uintptr_t, int64, std::wstring);
-        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Error_2_StatelessServiceGroup, uintptr_t, int64, Common::Guid, int32);
-        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Info_1_StatelessServiceGroup, uintptr_t, int64, Common::Guid);
-        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Error_3_StatelessServiceGroup, uintptr_t, int64, Common::Guid);
-        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Info_2_StatelessServiceGroup, uintptr_t, int64, Common::Guid);
-        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Error_4_StatelessServiceGroup, uintptr_t, int64, int32);
-        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Info_3_StatelessServiceGroup, uintptr_t, int64);
-        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Info_4_StatelessServiceGroup, std::wstring, uintptr_t, int64);
-        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Error_5_StatelessServiceGroup, std::wstring, uintptr_t, int64);
-        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Error_0_StatelessReportFault, std::wstring, uintptr_t, int64);
-        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Error_6_StatelessServiceGroup, std::wstring, uintptr_t, Common::Guid);
-        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Error_7_StatelessServiceGroup, std::wstring, uintptr_t, Common::Guid, std::wstring);
-        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Error_8_StatelessServiceGroup, std::wstring, uintptr_t, Common::Guid, std::wstring);
-        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Error_9_StatelessServiceGroup, std::wstring, uintptr_t, Common::Guid);
-        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Error_10_StatelessServiceGroup, std::wstring, uintptr_t, Common::Guid);
-        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Error_0_StatelessServiceGroupOpen, uintptr_t, int64, int32);
-        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Error_1_StatelessServiceGroupOpen, uintptr_t, int64);
-        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Warning_0_StatelessServiceGroupOpen, std::wstring, uintptr_t, int64);
-        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Info_0_StatelessServiceGroupOpen, std::wstring, uintptr_t, int64);
-        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Error_2_StatelessServiceGroupOpen, std::wstring, uintptr_t, int64, int32);
-        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Error_3_StatelessServiceGroupOpen, std::wstring, uintptr_t, int64, int32);
-        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Info_1_StatelessServiceGroupOpen, std::wstring, uintptr_t, int64);
-        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Info_2_StatelessServiceGroupOpen, std::wstring, uintptr_t, int64);
-        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Info_0_StatelessServiceGroupClose, std::wstring, uintptr_t, int64);
-        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Error_0_StatelessServiceGroupClose, std::wstring, uintptr_t, int64, int32);
-        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Info_1_StatelessServiceGroupClose, std::wstring, uintptr_t, int64);
-        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Info_0_StatelessServiceGroupAbort, std::wstring, uintptr_t, int64);
-        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Info_3_StatelessServiceGroupOpen, std::wstring, uintptr_t, int64);
-        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Error_4_StatelessServiceGroupOpen, std::wstring, uintptr_t, int64, int32);
-        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Info_4_StatelessServiceGroupOpen, std::wstring, uintptr_t, int64);
-        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Info_2_StatelessServiceGroupClose, std::wstring, uintptr_t, int64);
-        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Info_3_StatelessServiceGroupClose, std::wstring, uintptr_t, int64);
-        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Info_0_StatelessServiceGroupMember, uintptr_t, Common::Guid, int64);
-        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Error_0_StatelessServiceGroupMember, uintptr_t, Common::Guid, int64, int32);
-        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Error_1_StatelessServiceGroupMember, uintptr_t, Common::Guid, int64);
-        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Error_2_StatelessServiceGroupMember, uintptr_t, Common::Guid, int64, int32);
-        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Info_1_StatelessServiceGroupMember, uintptr_t, Common::Guid, int64);
-        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Info_2_StatelessServiceGroupMember, uintptr_t, Common::Guid, int64);
-        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Info_3_StatelessServiceGroupMember, uintptr_t, Common::Guid, int64);
-        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Info_4_StatelessServiceGroupMember, uintptr_t, Common::Guid, int64, int32);
-        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Error_0_StatelessReportMoveCost, std::wstring, uintptr_t, int64);
-        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Error_0_StatelessReportInstanceHealth, std::wstring, uintptr_t, int64);
-        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Error_0_StatelessReportPartitionHealth, std::wstring, uintptr_t, int64);
+        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Info_0_StatelessCompositeOpenCloseOperationAsync, std::uintptr_t, Common::Guid);
+        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Error_0_StatelessCompositeOpenCloseOperationAsync, std::uintptr_t, Common::Guid, std::int32_t);
+        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Info_1_StatelessCompositeOpenCloseOperationAsync, std::uintptr_t, Common::Guid);
+        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Error_1_StatelessCompositeOpenCloseOperationAsync, std::uintptr_t, Common::Guid, std::int32_t);
+        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Info_2_StatelessCompositeOpenCloseOperationAsync, std::uintptr_t, Common::Guid, std::int32_t);
+        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Info_3_StatelessCompositeOpenCloseOperationAsync, std::uintptr_t, Common::Guid);
+        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Info_4_StatelessCompositeOpenCloseOperationAsync, std::uintptr_t, Common::Guid);
+        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Error_2_StatelessCompositeOpenCloseOperationAsync, std::uintptr_t, Common::Guid, std::int32_t);
+        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Info_5_StatelessCompositeOpenCloseOperationAsync, std::uintptr_t, Common::Guid);
+        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Info_6_StatelessCompositeOpenCloseOperationAsync, std::uintptr_t, Common::Guid);
+        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Error_3_StatelessCompositeOpenCloseOperationAsync, std::uintptr_t, Common::Guid, std::int32_t);
+        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Info_7_StatelessCompositeOpenCloseOperationAsync, std::uintptr_t, Common::Guid);
+        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Error_0_StatelessServiceGroupFactory, std::uintptr_t);
+        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Error_1_StatelessServiceGroupFactory, std::uintptr_t, std::int64_t, std::int32_t);
+        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Error_2_StatelessServiceGroupFactory, std::uintptr_t, std::int64_t, std::int32_t);
+        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Info_0_StatelessServiceGroupFactory, std::uintptr_t, std::int64_t);
+        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Error_3_StatelessServiceGroupFactory, std::uintptr_t);
+        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Error_4_StatelessServiceGroupFactory, std::uintptr_t);
+        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Info_0_StatelessServiceGroup, std::uintptr_t, std::int64_t);
+        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Error_0_StatelessServiceGroup, std::uintptr_t, std::int64_t, std::wstring);
+        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Error_1_StatelessServiceGroup, std::uintptr_t, std::int64_t, std::wstring);
+        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Error_2_StatelessServiceGroup, std::uintptr_t, std::int64_t, Common::Guid, std::int32_t);
+        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Info_1_StatelessServiceGroup, std::uintptr_t, std::int64_t, Common::Guid);
+        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Error_3_StatelessServiceGroup, std::uintptr_t, std::int64_t, Common::Guid);
+        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Info_2_StatelessServiceGroup, std::uintptr_t, std::int64_t, Common::Guid);
+        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Error_4_StatelessServiceGroup, std::uintptr_t, std::int64_t, std::int32_t);
+        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Info_3_StatelessServiceGroup, std::uintptr_t, std::int64_t);
+        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Info_4_StatelessServiceGroup, std::wstring, std::uintptr_t, std::int64_t);
+        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Error_5_StatelessServiceGroup, std::wstring, std::uintptr_t, std::int64_t);
+        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Error_0_StatelessReportFault, std::wstring, std::uintptr_t, std::int64_t);
+        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Error_6_StatelessServiceGroup, std::wstring, std::uintptr_t, Common::Guid);
+        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Error_7_StatelessServiceGroup, std::wstring, std::uintptr_t, Common::Guid, std::wstring);
+        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Error_8_StatelessServiceGroup, std::wstring, std::uintptr_t, Common::Guid, std::wstring);
+        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Error_9_StatelessServiceGroup, std::wstring, std::uintptr_t, Common::Guid);
+        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Error_10_StatelessServiceGroup, std::wstring, std::uintptr_t, Common::Guid);
+        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Error_0_StatelessServiceGroupOpen, std::uintptr_t, std::int64_t, std::int32_t);
+        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Error_1_StatelessServiceGroupOpen, std::uintptr_t, std::int64_t);
+        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Warning_0_StatelessServiceGroupOpen, std::wstring, std::uintptr_t, std::int64_t);
+        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Info_0_StatelessServiceGroupOpen, std::wstring, std::uintptr_t, std::int64_t);
+        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Error_2_StatelessServiceGroupOpen, std::wstring, std::uintptr_t, std::int64_t, std::int32_t);
+        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Error_3_StatelessServiceGroupOpen, std::wstring, std::uintptr_t, std::int64_t, std::int32_t);
+        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Info_1_StatelessServiceGroupOpen, std::wstring, std::uintptr_t, std::int64_t);
+        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Info_2_StatelessServiceGroupOpen, std::wstring, std::uintptr_t, std::int64_t);
+        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Info_0_StatelessServiceGroupClose, std::wstring, std::uintptr_t, std::int64_t);
+        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Error_0_StatelessServiceGroupClose, std::wstring, std::uintptr_t, std::int64_t, std::int32_t);
+        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Info_1_StatelessServiceGroupClose, std::wstring, std::uintptr_t, std::int64_t);
+        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Info_0_StatelessServiceGroupAbort, std::wstring, std::uintptr_t, std::int64_t);
+        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Info_3_StatelessServiceGroupOpen, std::wstring, std::uintptr_t, std::int64_t);
+        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Error_4_StatelessServiceGroupOpen, std::wstring, std::uintptr_t, std::int64_t, std::int32_t);
+        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Info_4_StatelessServiceGroupOpen, std::wstring, std::uintptr_t, std::int64_t);
+        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Info_2_StatelessServiceGroupClose, std::wstring, std::uintptr_t, std::int64_t);
+        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Info_3_StatelessServiceGroupClose, std::wstring, std::uintptr_t, std::int64_t);
+        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Info_0_StatelessServiceGroupMember, std::uintptr_t, Common::Guid, std::int64_t);
+        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Error_0_StatelessServiceGroupMember, std::uintptr_t, Common::Guid, std::int64_t, std::int32_t);
+        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Error_1_StatelessServiceGroupMember, std::uintptr_t, Common::Guid, std::int64_t);
+        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Error_2_StatelessServiceGroupMember, std::uintptr_t, Common::Guid, std::int64_t, std::int32_t);
+        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Info_1_StatelessServiceGroupMember, std::uintptr_t, Common::Guid, std::int64_t);
+        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Info_2_StatelessServiceGroupMember, std::uintptr_t, Common::Guid, std::int64_t);
+        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Info_3_StatelessServiceGroupMember, std::uintptr_t, Common::Guid, std::int64_t);
+        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Info_4_StatelessServiceGroupMember, std::uintptr_t, Common::Guid, std::int64_t, std::int32_t);
+        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Error_0_StatelessReportMoveCost, std::wstring, std::uintptr_t, std::int64_t);
+        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Error_0_StatelessReportInstanceHealth, std::wstring, std::uintptr_t, std::int64_t);
+        DECLARE_SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Error_0_StatelessReportPartitionHealth, std::wstring, std::uintptr_t, std::int64_t);
 
         ServiceGroupStatelessEventSource() :
             SERVICEGROUPSTATELESS_STRUCTURED_TRACE(Info_0_StatelessCompositeOpenCloseOperationAsync, 4, Info, "this={0} partitionId={1} - Starting open", "object", "partitionId"),

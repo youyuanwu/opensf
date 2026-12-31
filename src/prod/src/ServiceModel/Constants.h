@@ -5,11 +5,11 @@
 
 #pragma once
 
+#include <cstdint>
 #include <cstddef>
 #include <string>
 #include <vector>
 #include "Common/GlobalFwd.h"
-#include "Common/IntegerTypes.h"
 #include "Common/PlatformString.h"
 #include "Common/StringLiteral.h"
 
@@ -50,7 +50,7 @@ public: \
         //
         // Naming Service
         //
-        static int64 const UninitializedVersion;
+        static std::int64_t const UninitializedVersion;
 
         //
         // JSON serialization - Field Names
@@ -868,7 +868,7 @@ public: \
         //
         static Common::GlobalWString const SystemMetricNameCpuCores;
         static Common::GlobalWString const SystemMetricNameMemoryInMB;
-        static uint const ResourceGovernanceCpuCorrectionFactor;
+        static unsigned int const ResourceGovernanceCpuCorrectionFactor;
 
         // Container Network
         static Common::WStringLiteral const NetworkType;

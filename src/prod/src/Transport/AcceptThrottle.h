@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <cstdint>
 
 namespace Transport
 {
@@ -26,7 +27,7 @@ namespace Transport
             IListenSocket & listenSocket,
             Common::Socket & socket,
             Common::Endpoint const & remoteEndpoint,
-            u_short localListenPort);
+            std::uint16_t localListenPort);
 
         size_t OnConnectionDestructed(
             TcpConnection const * connection,
@@ -38,8 +39,8 @@ namespace Transport
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
-        uint Test_GetThrottle() const;
-        void Test_SetThrottle(uint throttle = 0);
+        unsigned int Test_GetThrottle() const;
+        void Test_SetThrottle(unsigned int throttle = 0);
         ConnectionGroupMap Test_ConnectionGroups() const;
         void Test_Reset();
         static size_t Test_IncomingConnectionUpperBound();
@@ -49,7 +50,7 @@ namespace Transport
         AcceptThrottle();
 
         bool ShouldSuspendAccept_CallerHoldingLock() const;
-        bool ShouldThrottle_CallerHoldingLock(uint newConnectionAccepted = 0) const;
+        bool ShouldThrottle_CallerHoldingLock(unsigned int newConnectionAccepted = 0) const;
         void ReduceIncomingConnections_CallerHoldingLock(
             /* [out] */ std::vector<TcpConnectionSPtr> & abortedConnections,
             /* [in][optional] */ ConnectionGroup* topGroup = nullptr,
@@ -78,7 +79,7 @@ namespace Transport
         size_t incomingConnectionCount_;
         size_t connectionDropCount_;
         bool acceptSuspended_;
-        uint throttle_;
+        unsigned int throttle_;
 
         std::unordered_map<TcpDatagramTransport const *, TcpDatagramTransportWPtr> listeners_;
     };

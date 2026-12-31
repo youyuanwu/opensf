@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace ReplicationComponent
@@ -19,13 +21,13 @@ namespace Reliability
             {}
 
             ReplicationOperationBodyHeader(
-                Common::Win32ULong replicationOperationBodyHeaderSize)
+                std::uint32_t replicationOperationBodyHeaderSize)
                 : replicationOperationBodyHeaderSize_(replicationOperationBodyHeaderSize)
             {
             }
 
-            __declspec(property(get = get_ReplicationOperationBodyHeaderSize)) Common::Win32ULong ReplicationOperationBodyHeaderSize;
-            Common::Win32ULong get_ReplicationOperationBodyHeaderSize() const { return replicationOperationBodyHeaderSize_; }
+            __declspec(property(get = get_ReplicationOperationBodyHeaderSize)) std::uint32_t ReplicationOperationBodyHeaderSize;
+            std::uint32_t get_ReplicationOperationBodyHeaderSize() const { return replicationOperationBodyHeaderSize_; }
 
             void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const
             {
@@ -35,7 +37,7 @@ namespace Reliability
             FABRIC_FIELDS_01(replicationOperationBodyHeaderSize_);
 
         private:
-            Common::Win32ULong replicationOperationBodyHeaderSize_;
+            std::uint32_t replicationOperationBodyHeaderSize_;
         };
     }
 }

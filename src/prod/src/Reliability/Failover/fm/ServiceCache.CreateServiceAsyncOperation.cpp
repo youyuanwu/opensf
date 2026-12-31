@@ -6,7 +6,6 @@
 #include "Common/TraceEventWriter.h"
 #include "Common/AssertWF.h"
 #include "Common/ErrorCodeValue.h"
-#include "Common/IntegerTypes.h"
 #include "Common/Utility.h"
 #include "Common/macro.h"
 
@@ -200,7 +199,7 @@ void ServiceCache::CreateServiceAsyncOperation::OnStart(AsyncOperationSPtr const
         return;
     }
 
-    int64 plbUpdateServiceTypeDuration(0);
+    std::int64_t plbUpdateServiceTypeDuration(0);
     if (isNewServiceType_)
     {
         serviceCache_.PLBUpdateServiceType(*lockedServiceType_, plbUpdateServiceTypeDuration);
@@ -210,7 +209,7 @@ void ServiceCache::CreateServiceAsyncOperation::OnStart(AsyncOperationSPtr const
         lockedServiceType_.Release();
     }
     
-    int64 plbUpdateServiceDuration;
+    std::int64_t plbUpdateServiceDuration;
     error = serviceCache_.PLBUpdateService(*service_, plbUpdateServiceDuration);
     if (!error.IsSuccess())
     {
@@ -233,7 +232,7 @@ void ServiceCache::CreateServiceAsyncOperation::OnStart(AsyncOperationSPtr const
             "The FailoverUnit to be inserted does not have ToBeInserted state");
     }
 
-    int64 totalPlbDuration = plbUpdateServiceDuration + plbUpdateServiceTypeDuration;
+    std::int64_t totalPlbDuration = plbUpdateServiceDuration + plbUpdateServiceTypeDuration;
     AsyncCallback callback = [this](AsyncOperationSPtr const& updateOperation)
     {
         OnStoreUpdateCompleted(updateOperation);
@@ -245,17 +244,17 @@ void ServiceCache::CreateServiceAsyncOperation::OnStart(AsyncOperationSPtr const
         (isNewServiceType_ ? lockedServiceType_.Get() : nullptr),
         *service_,
         failoverUnits_,
-        OperationContextCallback<int64>(callback, move(totalPlbDuration)),
+        OperationContextCallback<std::int64_t>(callback, move(totalPlbDuration)),
         thisSPtr);
 }
 
 void ServiceCache::CreateServiceAsyncOperation::OnStoreUpdateCompleted(AsyncOperationSPtr const& updateOperation)
 {
-    unique_ptr<OperationContext<int64>> context = updateOperation->PopOperationContext<int64>();
+    unique_ptr<OperationContext<std::int64_t>> context = updateOperation->PopOperationContext<std::int64_t>();
 
     if (context)
     {
-        int64 commitDuration;
+        std::int64_t commitDuration;
         ErrorCode error = serviceCache_.fm_.Store.EndUpdateServiceAndFailoverUnits(
             updateOperation,
             (isNewApplication_ ? lockedApplication_.Get() : nullptr),
@@ -269,7 +268,7 @@ void ServiceCache::CreateServiceAsyncOperation::OnStoreUpdateCompleted(AsyncOper
     }
 }
 
-void ServiceCache::CreateServiceAsyncOperation::FinishCreateService(AsyncOperationSPtr const& thisSPtr, ErrorCode error, int64 commitDuration, int64 plbDuration)
+void ServiceCache::CreateServiceAsyncOperation::FinishCreateService(AsyncOperationSPtr const& thisSPtr, ErrorCode error, std::int64_t commitDuration, std::int64_t plbDuration)
 {
     if (healthSequence_ != FABRIC_INVALID_SEQUENCE_NUMBER)
     {
@@ -333,7 +332,7 @@ void ServiceCache::CreateServiceAsyncOperation::FinishCreateService(AsyncOperati
     }
     else
     {
-        int64 plbDeleteDuration;
+        std::int64_t plbDeleteDuration;
         serviceCache_.PLBDeleteService(serviceDescription_.Name, plbDeleteDuration);
 
         Revert();
@@ -384,7 +383,7 @@ void ServiceCache::CreateServiceAsyncOperation::Revert()
 
     if (isNewServiceType_)
     {
-        int64 plbDeleteServiceTypeDuration;
+        std::int64_t plbDeleteServiceTypeDuration;
         serviceCache_.PLBDeleteServiceType(lockedServiceType_->Type.QualifiedServiceTypeName, plbDeleteServiceTypeDuration);
 
         lockedServiceType_.IsDeleted = true;

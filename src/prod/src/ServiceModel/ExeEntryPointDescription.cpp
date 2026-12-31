@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/FabricSerialization.h"
 
@@ -281,12 +280,12 @@ void ExeEntryPointDescription::ReadFromXml(
             this->ConsoleRedirectionEnabled = true;
             if (xmlReader->HasAttribute(*SchemaNames::Attribute_FileRetentionCount))
             {
-                this->ConsoleRedirectionFileRetentionCount = xmlReader->ReadAttributeValueAs<uint32>(*SchemaNames::Attribute_FileRetentionCount);
+                this->ConsoleRedirectionFileRetentionCount = xmlReader->ReadAttributeValueAs<std::uint32_t>(*SchemaNames::Attribute_FileRetentionCount);
             }
 
             if (xmlReader->HasAttribute(*SchemaNames::Attribute_FileMaxSizeInKb))
             {
-                this->ConsoleRedirectionFileMaxSizeInKb = xmlReader->ReadAttributeValueAs<uint32>(*SchemaNames::Attribute_FileMaxSizeInKb);
+                this->ConsoleRedirectionFileMaxSizeInKb = xmlReader->ReadAttributeValueAs<std::uint32_t>(*SchemaNames::Attribute_FileMaxSizeInKb);
             }
 
             xmlReader->ReadElement();
@@ -299,7 +298,7 @@ void ExeEntryPointDescription::ReadFromXml(
             *SchemaNames::Element_RunFrequency,
             *SchemaNames::Namespace))
         {                        
-            this->PeriodicIntervalInSeconds = xmlReader->ReadAttributeValueAs<uint32>(*SchemaNames::Attribute_IntervalInSeconds);
+            this->PeriodicIntervalInSeconds = xmlReader->ReadAttributeValueAs<std::uint32_t>(*SchemaNames::Attribute_IntervalInSeconds);
             xmlReader->ReadElement();
         }
     }

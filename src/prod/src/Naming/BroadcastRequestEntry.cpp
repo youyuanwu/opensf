@@ -44,7 +44,7 @@ namespace Naming
         }
     }
 
-    void BroadcastRequestEntry::WriteToEtw(uint16 contextSequenceId) const
+    void BroadcastRequestEntry::WriteToEtw(std::uint16_t contextSequenceId) const
     {
         if (entry_.second.IsInvalid)
         {

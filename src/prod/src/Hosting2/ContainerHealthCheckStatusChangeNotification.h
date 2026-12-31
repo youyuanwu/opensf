@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Hosting2
 {
     class ContainerHealthStatusInfo : public Serialization::FabricSerializable
@@ -15,7 +17,7 @@ namespace Hosting2
         ContainerHealthStatusInfo(
             std::wstring const & hostId,
             std::wstring const & containerName,
-            int64 timeStampInSeconds,
+            std::int64_t timeStampInSeconds,
             bool isHealthy);
 
         __declspec(property(get = get_HostId)) std::wstring const & HostId;
@@ -24,8 +26,8 @@ namespace Hosting2
         __declspec(property(get = get_ContainerName)) std::wstring const & ContainerName;
         std::wstring const & get_ContainerName() const { return containerName_; }
 
-        __declspec(property(get = get_TimeStampInSeconds)) int64 TimeStampInSeconds;
-        int64 get_TimeStampInSeconds() const { return timeStampInSeconds_; }
+        __declspec(property(get = get_TimeStampInSeconds)) std::int64_t TimeStampInSeconds;
+        std::int64_t get_TimeStampInSeconds() const { return timeStampInSeconds_; }
 
         __declspec(property(get = get_IsHealthy)) bool IsHealthy;
         bool get_IsHealthy() const { return isHealthy_; }
@@ -40,7 +42,7 @@ namespace Hosting2
     private:
         std::wstring hostId_;
         std::wstring containerName_;
-        int64 timeStampInSeconds_;
+        std::int64_t timeStampInSeconds_;
         bool isHealthy_;
 
         static Common::DateTime OffsetTimeStamp;

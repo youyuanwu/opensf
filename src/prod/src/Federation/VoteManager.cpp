@@ -339,7 +339,7 @@ void VoteManager::WriteGlobalLeaseExpirationToLeaseAgentCallerHoldingLock()
 {
     LeaseAgent & leaseAgent = siteNode_.GetLeaseAgent();
     Common::Win32Long ttlInMilliseconds;
-    int64 kernelCurrentTime;
+    std::int64_t kernelCurrentTime;
     if (!leaseAgent.GetLeasingApplicationExpirationTime(&ttlInMilliseconds, &kernelCurrentTime))
     {
         WriteError(TraceGlobalTickets, "{0}: GetLeasingApplicationExpirationTime() failed with {1}", siteNode_.Id, opensf::os::last_error());
@@ -356,7 +356,7 @@ void VoteManager::WriteGlobalLeaseExpirationToLeaseAgentCallerHoldingLock()
         return;
     }
 
-    int64 globalLeaseExpirationToWrite = kernelCurrentTime + globalLeaseTtl.TotalPositiveMilliseconds();
+    std::int64_t globalLeaseExpirationToWrite = kernelCurrentTime + globalLeaseTtl.TotalPositiveMilliseconds();
     WriteNoise(
         TraceTTL,
         "{0}: KernelCurrentTime = {1}, globalLeaseExpirationToWrite = {2}, TTL = {3}",
@@ -1001,9 +1001,9 @@ void VoteManager::Arbitrate(
     LeaseAgentInstance const & remote,
     TimeSpan remoteTTL,
     TimeSpan historyNeeded,
-    int64 monitorLeaseInstance,
-    int64 subjectLeaseInstance,
-    int64 extraData,
+    std::int64_t monitorLeaseInstance,
+    std::int64_t subjectLeaseInstance,
+    std::int64_t extraData,
     ArbitrationType::Enum type)
 {
     FederationConfig const & config = FederationConfig::GetConfig();
@@ -1270,7 +1270,7 @@ void VoteManager::WriteTo(TextWriter& w, FormatOptions const & option) const
     }
 }
 
-void VoteManager::WriteToEtw(uint16 contextSequenceId) const 
+void VoteManager::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     StringLiteral const * tag;
     if (globalLeaseState_ == GlobalLeaseExpired)

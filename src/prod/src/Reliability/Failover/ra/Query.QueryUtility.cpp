@@ -70,7 +70,7 @@ void QueryUtility::SendResponseForGetServiceReplicaListDeployedOnNodeQuery(
     auto message = RSMessage::GetQueryReply().CreateMessage(result);
     ra.Federation.CompleteRequestReceiverContext(context, (move(message)));
 
-    RAEventSource::Events->QueryResponse(ra.NodeInstanceIdStr, activityId, ErrorCodeValue::Success, static_cast<uint64>(count));
+    RAEventSource::Events->QueryResponse(ra.NodeInstanceIdStr, activityId, ErrorCodeValue::Success, static_cast<std::uint64_t>(count));
 }
 
 void QueryUtility::SendResponseForGetDeployedServiceReplicaDetailQuery(

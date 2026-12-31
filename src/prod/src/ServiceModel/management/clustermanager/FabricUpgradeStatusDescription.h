@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Management
 {
     namespace ClusterManager
@@ -26,7 +28,7 @@ namespace Management
                 std::wstring && inProgressUpgradeDomain,
                 std::vector<std::wstring> && completedUpgradeDomains,
                 std::vector<std::wstring> && pendingUpgradeDomains,
-                uint64 upgradeInstance, 
+                std::uint64_t upgradeInstance,
                 ServiceModel::RollingUpgradeMode::Enum rollingUpgradeMode,
                 std::shared_ptr<FabricUpgradeDescription> && upgradeDescription,
                 Common::TimeSpan const upgradeDuration,
@@ -41,7 +43,7 @@ namespace Management
             __declspec(property(get=get_NextUpgradeDomain)) std::wstring const & NextUpgradeDomain;
             __declspec(property(get=get_CompletedUpgradeDomains)) std::vector<std::wstring> const & CompletedUpgradeDomains;
             __declspec(property(get=get_PendingUpgradeDomains)) std::vector<std::wstring> const & PendingUpgradeDomains;
-            __declspec(property(get=get_UpgradeInstance)) uint64 UpgradeInstance;
+            __declspec(property(get=get_UpgradeInstance)) std::uint64_t UpgradeInstance;
             __declspec(property(get=get_RollingUpgradeMode)) ServiceModel::RollingUpgradeMode::Enum const & RollingUpgradeMode;
             __declspec(property(get=get_UpgradeDescription)) std::shared_ptr<FabricUpgradeDescription> const & UpgradeDescription;
             __declspec(property(get=get_UpgradeDuration)) Common::TimeSpan const UpgradeDuration;
@@ -56,7 +58,7 @@ namespace Management
             std::wstring const & get_NextUpgradeDomain() const { return nextUpgradeDomain_; }
             std::vector<std::wstring> const & get_CompletedUpgradeDomains() const { return completedUpgradeDomains_; }
             std::vector<std::wstring> const & get_PendingUpgradeDomains() const { return pendingUpgradeDomains_; }
-            uint64 get_UpgradeInstance() const { return upgradeInstance_; }
+            std::uint64_t get_UpgradeInstance() const { return upgradeInstance_; }
             ServiceModel::RollingUpgradeMode::Enum const & get_RollingUpgradeMode() const { return rollingUpgradeMode_; }
             std::shared_ptr<FabricUpgradeDescription> const & get_UpgradeDescription() const { return upgradeDescription_; }
             Common::TimeSpan const get_UpgradeDuration() const { return upgradeDuration_; }
@@ -104,7 +106,7 @@ namespace Management
 
             ServiceModel::RollingUpgradeMode::Enum GetRollingUpgradeMode() const;
             std::wstring const& GetNextUpgradeDomain() const;
-            uint64 GetUpgradeInstance() const;
+            std::uint64_t GetUpgradeInstance() const;
             std::shared_ptr<FabricUpgradeDescription> const & GetUpgradeDescription() const;
             Common::TimeSpan const GetUpgradeDuration() const;
             Common::TimeSpan const GetCurrentUpgradeDomainDuration() const;
@@ -145,7 +147,7 @@ namespace Management
             std::wstring nextUpgradeDomain_;
             std::vector<std::wstring> completedUpgradeDomains_;
             std::vector<std::wstring> pendingUpgradeDomains_;
-            uint64 upgradeInstance_;
+            std::uint64_t upgradeInstance_;
             ServiceModel::RollingUpgradeMode::Enum rollingUpgradeMode_;
             std::shared_ptr<FabricUpgradeDescription> upgradeDescription_;
             Common::TimeSpan upgradeDuration_;

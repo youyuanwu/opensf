@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include <utility>
 #include <vector>
 #include <stddef.h>
@@ -89,7 +90,7 @@ namespace Common
                 lastError_.Overwrite(er);
             }
 
-            uint64 currentCount = --count_;
+            std::uint64_t currentCount = --count_;
             if(currentCount != 0){
                 return;
             }

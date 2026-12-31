@@ -5,8 +5,8 @@
 
 module;
 
+#include <cstdint>
 #include <string>
-#include "Common/IntegerTypes.h"
 
 export module opensf.hosting.addresses;
 
@@ -15,16 +15,16 @@ export namespace Hosting2
     class IPHelper
     {
     public:
-        static bool TryParse(const std::wstring &ipString, uint &ip);
-        static std::wstring Format(uint ip);
-        static bool TryParseCIDR(const std::wstring &cidr, uint &baseIp, int &maskNum);
-        static std::wstring FormatCIDR(uint ip, int maskNum);
+        static bool TryParse(const std::wstring &ipString, unsigned int &ip);
+        static std::wstring Format(unsigned int ip);
+        static bool TryParseCIDR(const std::wstring &cidr, unsigned int &baseIp, int &maskNum);
+        static std::wstring FormatCIDR(unsigned int ip, int maskNum);
     };
 
     class MACHelper
     {
     public:
-        static bool TryParse(const std::wstring & macString, uint64 & mac);
-        static std::wstring Format(uint64 mac);
+        static bool TryParse(const std::wstring & macString, std::uint64_t & mac);
+        static std::wstring Format(std::uint64_t mac);
     };
 }

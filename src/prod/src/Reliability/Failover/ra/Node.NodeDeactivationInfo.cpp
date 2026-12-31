@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 #include "Common/TraceEvent.h"
 #include "Common/TraceEventContext.h"
 
@@ -23,7 +22,7 @@ std::string NodeDeactivationInfo::AddField(Common::TraceEvent& traceEvent, std::
     size_t index = 0;
 
     traceEvent.AddEventField<bool>(format, name + ".isActivated", index);
-    traceEvent.AddEventField<int64>(format, name + ".sequenceNumber", index);
+    traceEvent.AddEventField<std::int64_t>(format, name + ".sequenceNumber", index);
 
     return format;
 }

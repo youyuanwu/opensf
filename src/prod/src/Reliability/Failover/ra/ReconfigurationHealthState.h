@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace ReconfigurationAgentComponent
@@ -15,9 +17,9 @@ namespace Reliability
 
         public:
 
-            ReconfigurationHealthState(const FailoverUnitId * failoverUnitId, Reliability::ServiceDescription * serviceDescription, int64 * localReplicaId, int64 * localReplicaInstanceId);
+            ReconfigurationHealthState(const FailoverUnitId * failoverUnitId, Reliability::ServiceDescription * serviceDescription, std::int64_t * localReplicaId, std::int64_t * localReplicaInstanceId);
 
-            ReconfigurationHealthState(const FailoverUnitId * failoverUnitId, Reliability::ServiceDescription * serviceDescription, int64 * localReplicaId, int64 * localReplicaInstanceId, ReconfigurationHealthState const  & other);
+            ReconfigurationHealthState(const FailoverUnitId * failoverUnitId, Reliability::ServiceDescription * serviceDescription, std::int64_t * localReplicaId, std::int64_t * localReplicaInstanceId, ReconfigurationHealthState const  & other);
 
             __declspec(property(get = get_CurrentReport)) ReconfigurationStuckDescriptorSPtr CurrentReport;
             ReconfigurationStuckDescriptorSPtr get_CurrentReport() { return currentReport_; }
@@ -32,8 +34,8 @@ namespace Reliability
             ReconfigurationStuckDescriptorSPtr currentReport_;
             const FailoverUnitId * failoverUnitId_;
             const Reliability::ServiceDescription * serviceDesc_;
-            const int64 * localReplicaId_;
-            const int64 * localReplicaInstanceId_;
+            const std::int64_t * localReplicaId_;
+            const std::int64_t * localReplicaInstanceId_;
         };        
     }
 }

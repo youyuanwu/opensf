@@ -4,8 +4,8 @@
 // ------------------------------------------------------------
 
 #include "Common/Timer.h"
+#include <cstdint>
 #include "Common/Atomics.h"
-#include "Common/IntegerTypes.h"
 #include "Common/RwLock.h"
 #include "Common/Stopwatch.h"
 #include "Common/TimeSpan.h"
@@ -88,7 +88,7 @@ namespace Common
 
     void TestRecurringNoConcurrency()
     {
-        const int32 total = 10;
+        const std::int32_t total = 10;
         shared_ptr<atomic_long> callCounter = make_shared<atomic_long>(0);
         shared_ptr<ManualResetEvent> taskCompleted = make_shared<ManualResetEvent>(false);
         TimerSPtr timer = Timer::Create(
@@ -116,7 +116,7 @@ namespace Common
 
     void TestRecurringNoConcurrencyCancelInCallback()
     {
-        const int32 total = 10;
+        const std::int32_t total = 10;
         shared_ptr<atomic_long> callCounter = make_shared<atomic_long>(0);
         shared_ptr<ManualResetEvent> taskCompleted = make_shared<ManualResetEvent>(false);
         TimerSPtr timer = Timer::Create(
@@ -147,7 +147,7 @@ namespace Common
 
     void TestRecurringWithConcurrency()
     {
-        const int32 teamSize = 10;
+        const std::int32_t teamSize = 10;
         shared_ptr<RwLock> lock = make_shared<RwLock>();
         shared_ptr<atomic_long> callCounter = make_shared<atomic_long>(0);
         shared_ptr<ManualResetEvent> taskCompleted = make_shared<ManualResetEvent>(false);
@@ -216,7 +216,7 @@ namespace Common
 
     void TestRecurringWithConcurrencyCancelInCallback()
     {
-        const int32 teamSize = 10;
+        const std::int32_t teamSize = 10;
         shared_ptr<RwLock> lock = make_shared<RwLock>();
         shared_ptr<atomic_long> callCounter = make_shared<atomic_long>(0);
         shared_ptr<ManualResetEvent> taskCompleted = make_shared<ManualResetEvent>(false);
@@ -296,8 +296,8 @@ namespace Common
         vector<TimerSPtr> timers;
         Common::AutoResetEvent allCompleted(false);
         atomic_long callCount(0);
-        const uint timerCount = 10000;
-        for(uint i = 0; i < timerCount; ++i)
+        const unsigned int timerCount = 10000;
+        for(unsigned int i = 0; i < timerCount; ++i)
         {
             TimerSPtr timer = Timer::Create(
                 TimerTagDefault,
@@ -547,7 +547,7 @@ namespace Common
     {
         Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
-        const int32 totalExpected = 10;
+        const std::int32_t totalExpected = 10;
         shared_ptr<atomic_long> callCounter = make_shared<atomic_long>(0);
         shared_ptr<ManualResetEvent> taskCompleted = make_shared<ManualResetEvent>(false);
         TimerSPtr timer = Timer::Create(
@@ -581,7 +581,7 @@ namespace Common
     {
         Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
-        const int32 totalExpected = 10;
+        const std::int32_t totalExpected = 10;
         shared_ptr<atomic_long> callCounter = make_shared<atomic_long>(0);
         shared_ptr<ManualResetEvent> taskCompleted = make_shared<ManualResetEvent>(false);
         TimerSPtr timer = Timer::Create(

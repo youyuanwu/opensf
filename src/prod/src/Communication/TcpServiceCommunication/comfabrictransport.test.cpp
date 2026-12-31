@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Transport/ComponentImports.h"
+#include <cstdint>
 #include "Common/ComImports.h"
 #include "ComFabricTransportDummyHandler.h"
 #include "ComFabricTransportDummyCallbackHandler.h"
@@ -293,7 +294,8 @@ namespace Communication
             auto source = std::make_unique<Message>(
                 buffers, [&released](vector<const_buffer> const &, void *) { ++released; }, nullptr);
             source->Headers.Add(FabricTransportMessageHeader{4});
-            auto wrapper = make_com<ComFabricTransportMessage, IFabricTransportMessage>(move(source));
+            ComPointer<IFabricTransportMessage> wrapper;
+            expect(ComFabricTransportMessage::Create(move(source), wrapper.InitializationAddress()) == S_OK) << fatal;
             auto original = wrapper.GetRawPointer();
 
             MessageUPtr native;
@@ -309,7 +311,8 @@ namespace Communication
             expect(released == 0);
             expect(disposed == 0);
 
-            auto reply = make_com<ComFabricTransportMessage, IFabricTransportMessage>(move(clone));
+            ComPointer<IFabricTransportMessage> reply;
+            expect(ComFabricTransportMessage::Create(move(clone), reply.InitializationAddress()) == S_OK) << fatal;
             FABRIC_TRANSPORT_MESSAGE_BUFFER const * header = nullptr;
             FABRIC_TRANSPORT_MESSAGE_BUFFER const * body = nullptr;
             ULONG count = 0;
@@ -649,7 +652,7 @@ namespace Communication
             Trace.WriteInfo(ComTestSource, "Entering {0}", __FUNCTION__);
 
             wstring pathWithDelimiter = Common::wformatString("{0}{1}{2}{3}", L"3298479847", Constants::ListenAddressPathDelimiter, "454546", Constants::ListenAddressPathDelimiter);
-            uint16 port;
+            std::uint16_t port;
             TestPortHelper::GetPorts(1, port);
 
             //Message to be send
@@ -1053,8 +1056,8 @@ namespace Communication
             auto sendmessgae = std::make_unique<Message>(
                 buffers, [](vector<Common::const_buffer> const &, void *) {}, state);
             sendmessgae->Headers.Add(headers);
-            ComPointer<IFabricTransportMessage> message = make_com<ComFabricTransportMessage,
-                IFabricTransportMessage>(move(sendmessgae));
+            ComPointer<IFabricTransportMessage> message;
+            expect(ComFabricTransportMessage::Create(move(sendmessgae), message.InitializationAddress()) == S_OK) << fatal;
             return message;
         }
 
@@ -1078,8 +1081,8 @@ namespace Communication
                 replybuffers, [](vector<Common::const_buffer> const &, void *) {}, nullptr);
             replymsg->Headers.Add(replyheaders);
 
-            ComPointer<IFabricTransportMessage> replymessage = make_com<ComFabricTransportMessage,
-                IFabricTransportMessage>(move(replymsg));
+            ComPointer<IFabricTransportMessage> replymessage;
+            expect(ComFabricTransportMessage::Create(move(replymsg), replymessage.InitializationAddress()) == S_OK) << fatal;
             return replymessage;
         }
 

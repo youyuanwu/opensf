@@ -6,6 +6,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Management
 {
     namespace InfrastructureService
@@ -15,19 +17,19 @@ namespace Management
         public:
             ReportTaskMessageBody() : taskId_(), instanceId_(0) { }
 
-            ReportTaskMessageBody(std::wstring const & taskId, uint64 instanceId) : taskId_(taskId), instanceId_(instanceId) { }
+            ReportTaskMessageBody(std::wstring const & taskId, std::uint64_t instanceId) : taskId_(taskId), instanceId_(instanceId) { }
 
             __declspec(property(get=get_TaskId)) std::wstring const & TaskId;
-            __declspec(property(get=get_InstanceId)) uint64 InstanceId;
+            __declspec(property(get=get_InstanceId)) std::uint64_t InstanceId;
 
             std::wstring const & get_TaskId() const { return taskId_; }
-            uint64 get_InstanceId() const { return instanceId_; }
+            std::uint64_t get_InstanceId() const { return instanceId_; }
 
             FABRIC_FIELDS_02(taskId_, instanceId_);
 
         private:
             std::wstring taskId_;
-            uint64 instanceId_;
+            std::uint64_t instanceId_;
         };
     }
 }

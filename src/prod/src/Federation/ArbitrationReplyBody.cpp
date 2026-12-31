@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Federation/ComponentImports.h"
+#include <cstdint>
 import opensf.node.services;
 #include "Transport/Message.h"
 #include "Federation/Types.h"
@@ -103,8 +104,8 @@ namespace Federation
     DelayedArbitrationReplyBody::DelayedArbitrationReplyBody(
         LeaseWrapper::LeaseAgentInstance const & monitor,
         LeaseWrapper::LeaseAgentInstance const & subject,
-        int64 monitorLeaseInstance,
-        int64 subjectLeaseInstance,
+        std::int64_t monitorLeaseInstance,
+        std::int64_t subjectLeaseInstance,
         ArbitrationDecision::Enum decision,
         TimeSpan subjectTTL,
         bool subjectReported,

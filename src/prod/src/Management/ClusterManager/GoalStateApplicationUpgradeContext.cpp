@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.tracing;
@@ -22,7 +21,7 @@ GoalStateApplicationUpgradeContext::GoalStateApplicationUpgradeContext(
     ApplicationUpgradeDescription const & description,
     ServiceModelVersion const & targetVersion,
     std::wstring const & targetApplicationManifestId,
-    uint64 upgradeInstance)
+    std::uint64_t upgradeInstance)
     : ApplicationUpgradeContext(
         root,
         clientRequest,

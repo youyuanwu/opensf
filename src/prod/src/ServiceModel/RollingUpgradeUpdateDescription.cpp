@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
 #include "Common/StringResource.h"
 #include "Common/Win32Types.h"
@@ -129,7 +128,7 @@ Common::ErrorCode RollingUpgradeUpdateDescription::FromPublicApi(
     FABRIC_ROLLING_UPGRADE_UPDATE_FLAGS const & flags,
     FABRIC_ROLLING_UPGRADE_POLICY_DESCRIPTION const & publicDescription)
 {
-    auto dwordFlags = static_cast<uint32>(flags);
+    auto dwordFlags = static_cast<std::uint32_t>(flags);
 
     if (dwordFlags & FABRIC_ROLLING_UPGRADE_UPDATE_FLAGS_UPGRADE_MODE)        
     {

@@ -70,15 +70,15 @@ public:
         partitionsWithInstOnEveryNodeCount_ += state.PartitionsWithInstOnEveryNodeCount;
     }
 
-    int64 nodeCount_;
-    int64 serviceCount_;
-    int64 partitionCount_;
-    int64 existingReplicaCount_;
-    int64 toBeCreatedReplicaCount_;
-    int64 movableReplicaCount_;
-    int64 inTransitionPartitionCount_;
-    int64 partitionsWithNewReplicaCount_;
-    int64 partitionsWithInstOnEveryNodeCount_;
+    std::int64_t nodeCount_;
+    std::int64_t serviceCount_;
+    std::int64_t partitionCount_;
+    std::int64_t existingReplicaCount_;
+    std::int64_t toBeCreatedReplicaCount_;
+    std::int64_t movableReplicaCount_;
+    std::int64_t inTransitionPartitionCount_;
+    std::int64_t partitionsWithNewReplicaCount_;
+    std::int64_t partitionsWithInstOnEveryNodeCount_;
 };
 
 Global<PLBEventSource> const PlacementAndLoadBalancing::PLBTrace = make_global<PLBEventSource>(TraceTaskCodes::PLB);
@@ -91,7 +91,7 @@ PLBEventSource const & Reliability::LoadBalancingComponent::GetPLBTrace()
     return *PlacementAndLoadBalancing::PLBTrace;
 }
 
-void Reliability::LoadBalancingComponent::WritePLBDump(uint16 contextSequenceId, std::wstring const & text)
+void Reliability::LoadBalancingComponent::WritePLBDump(std::uint16_t contextSequenceId, std::wstring const & text)
 {
     PlacementAndLoadBalancing::PLBTrace->PLBDump(contextSequenceId, text);
 }
@@ -157,7 +157,7 @@ PlacementAndLoadBalancing::PlacementAndLoadBalancing(
     plbStatistics_(),
     WriteWarning(isMaster ? Common::TraceTaskCodes::PLBM : Common::TraceTaskCodes::PLB, LogLevel::Warning)
 {
-    Trace.PLBConstruct(static_cast<int64>(nodes.size()), static_cast<int64>(serviceTypes.size()), static_cast<int64>(services.size()), static_cast<int64>(failoverUnits.size()), static_cast<int64>(loadOrMoveCosts.size()));
+    Trace.PLBConstruct(static_cast<std::int64_t>(nodes.size()), static_cast<std::int64_t>(serviceTypes.size()), static_cast<std::int64_t>(services.size()), static_cast<std::int64_t>(failoverUnits.size()), static_cast<std::int64_t>(loadOrMoveCosts.size()));
 
     for (auto itNode = nodes.begin(); itNode != nodes.end(); ++itNode)
     {
@@ -290,7 +290,7 @@ void PlacementAndLoadBalancing::ProcessUpdateNode(NodeDescription && nodeDescrip
 {
     Federation::NodeId nodeId = nodeDescription.NodeId;
     auto itNodeId = nodeToIndexMap_.find(nodeId);
-    uint64 nodeIndex = UINT64_MAX;
+    std::uint64_t nodeIndex = UINT64_MAX;
     if (itNodeId != nodeToIndexMap_.end())
     {
         // Existing node, just reuse the index.
@@ -398,7 +398,7 @@ void PlacementAndLoadBalancing::ProcessUpdateNodeImages(Federation::NodeId const
 Common::ErrorCode PlacementAndLoadBalancing::InternalUpdateServicePackageCallerHoldsLock(ServicePackageDescription && description, bool & changed)
 {
     auto itServicePackageId = servicePackageToIdMap_.find(description.ServicePackageIdentifier);
-    std::map<uint64, ServicePackage>::iterator itServicePackage = servicePackageTable_.end();
+    std::map<std::uint64_t, ServicePackage>::iterator itServicePackage = servicePackageTable_.end();
 
     if (itServicePackageId == servicePackageToIdMap_.end())
     {
@@ -616,7 +616,7 @@ Common::ErrorCode PlacementAndLoadBalancing::UpdateApplication(ApplicationDescri
         applicationDescription.ApplicationId = appIter->second;
     }
 
-    uint64 applicationId = applicationDescription.ApplicationId;
+    std::uint64_t applicationId = applicationDescription.ApplicationId;
 
     bool changed = false;
     bool appGroupsAdded = false;
@@ -719,11 +719,11 @@ Common::ErrorCode PlacementAndLoadBalancing::UpdateApplication(ApplicationDescri
         // Add reserved load in the new app description
         UpdateAppReservedCapacity(applicationDescription, true);
 
-        std::map<wstring, uint64> applicationReservationMetrics;
-        std::map<wstring, uint64> oldApplicationReservationMetrics;
+        std::map<wstring, std::uint64_t> applicationReservationMetrics;
+        std::map<wstring, std::uint64_t> oldApplicationReservationMetrics;
         std::set<wstring> allMetricsWithReservation;
-        std::map<wstring, uint64> applicationMaxInstanceCapMetrics;
-        std::map<wstring, uint64> oldApplicationMaxInstanceCapMetrics;
+        std::map<wstring, std::uint64_t> applicationMaxInstanceCapMetrics;
+        std::map<wstring, std::uint64_t> oldApplicationMaxInstanceCapMetrics;
         std::set<wstring> allMetricsWithMaxInstanceCapMetrics;
 
         //capacities were merely modified...
@@ -920,7 +920,7 @@ Common::ErrorCode PlacementAndLoadBalancing::UpdateApplication(ApplicationDescri
         {
             // Update the metric Connections
             // Metric connections are as follows: each service is connected to the one alphabetically before it, and the first service is connected to the application's capacity metrics...
-            uint64 relatedServiceId(0);
+            std::uint64_t relatedServiceId(0);
             bool toExecuteDomainChange = false;
             if (applicationMetrics != oldApplicationMetrics)
             {
@@ -1050,7 +1050,7 @@ void PlacementAndLoadBalancing::DeleteApplication(std::wstring const& applicatio
         return;
     }
 
-    uint64 applicationId = applicationToIdMap_.find(applicationName)->second;
+    std::uint64_t applicationId = applicationToIdMap_.find(applicationName)->second;
     // If application was updated not to have scaleout, then it is already deleted from PLB
     auto itApp = applicationTable_.find(applicationId);
     if (itApp != applicationTable_.end())
@@ -1132,7 +1132,7 @@ void PlacementAndLoadBalancing::DeleteApplication(std::wstring const& applicatio
 /// <param name="serviceName">Name of the service.</param>
 /// <param name="metrics">The metrics.</param>
 /// <param name="originalMetrics">The original metrics, whose connections need to be removed. Will be empty if it is a new service.</param>
-void PlacementAndLoadBalancing::ChangeServiceMetricsForApplication(uint64 applicationId, wstring serviceName, vector<ServiceMetric> const& metrics, vector<ServiceMetric> const& originalMetrics)
+void PlacementAndLoadBalancing::ChangeServiceMetricsForApplication(std::uint64_t applicationId, wstring serviceName, vector<ServiceMetric> const& metrics, vector<ServiceMetric> const& originalMetrics)
 {
     vector<wstring> applicationMetrics;
     auto itApp = applicationTable_.find(applicationId);
@@ -1414,8 +1414,8 @@ int PlacementAndLoadBalancing::CompareNodeForPromotion(wstring const& serviceNam
 
         AcquireReadLock grab(lock_);
 
-        uint64 node1Index = GetNodeIndex(node1);
-        uint64 node2Index = GetNodeIndex(node2);
+        std::uint64_t node1Index = GetNodeIndex(node1);
+        std::uint64_t node2Index = GetNodeIndex(node2);
 
         bool nodeExist1 = node1Index != UINT64_MAX && nodes_[node1Index].NodeDescriptionObj.IsUpAndActivated;
         bool nodeExist2 = node2Index != UINT64_MAX && nodes_[node2Index].NodeDescriptionObj.IsUpAndActivated;
@@ -1436,7 +1436,7 @@ int PlacementAndLoadBalancing::CompareNodeForPromotion(wstring const& serviceNam
         {
             auto const& itServiceIdMap = serviceToIdMap_.find(serviceName);
 
-            uint64 serviceId = 0;
+            std::uint64_t serviceId = 0;
             if (itServiceIdMap != serviceToIdMap_.end())
             {
                 serviceId = itServiceIdMap->second;
@@ -1601,7 +1601,7 @@ void PlacementAndLoadBalancing::Refresh(StopwatchTime now)
 
     engineStopwatch.Start();
     StopwatchTime engineStartTime = Stopwatch::Now();
-    uint64 msTimeCountForPrepare = (engineStartTime - startTime).TotalMilliseconds();
+    std::uint64_t msTimeCountForPrepare = (engineStartTime - startTime).TotalMilliseconds();
     Trace.PLBPrepareEnd(msTimeCountForPrepare);
     Trace.PLBStart(
         stats.nodeCount_,
@@ -1724,7 +1724,7 @@ void PlacementAndLoadBalancing::Refresh(StopwatchTime now)
             }
         }
 
-        uint64 moveCount = static_cast<uint64>(totalOperationCount);
+        std::uint64_t moveCount = static_cast<std::uint64_t>(totalOperationCount);
         durationStopwatch.Stop();
         engineStopwatch.Stop();
         plbRefreshTimers_.msTimeCountForEngine = engineStopwatch.ElapsedMilliseconds;
@@ -1872,7 +1872,7 @@ void PlacementAndLoadBalancing::UpdateNextActionPeriod(Common::TimeSpan nextActi
 
 void PlacementAndLoadBalancing::PLBRefreshTimers::CalculateRemainderTime()
 {
-    uint64 msNonRefreshTime =
+    std::uint64_t msNonRefreshTime =
         msPendingUpdatesTime +
         msBeginRefreshTime +
         msEndRefreshTime +
@@ -2412,7 +2412,7 @@ pair<ErrorCode, bool> PlacementAndLoadBalancing::InternalUpdateService(ServiceDe
                 {
                     for (auto itChild = childServices->second.begin(); itChild != childServices->second.end(); itChild++)
                     {
-                        uint64 childServiceId = GetServiceId(*itChild);
+                        std::uint64_t childServiceId = GetServiceId(*itChild);
 
                         if (childServiceId != 0)
                         {
@@ -2570,9 +2570,9 @@ pair<ErrorCode, bool> PlacementAndLoadBalancing::InternalUpdateService(ServiceDe
                     "original metrics size does not match with load entry size in failover unit. MetricsSize:{0}, PrimaryEntry:{1}, SecondaryEntry:{2}",
                     originalMetrics.size(), ft.PrimaryEntries.size(), ft.SecondaryEntries.size());
 
-                vector<uint> primaryEntries;
-                vector<uint> secondaryEntries;
-                map<Federation::NodeId, std::vector<uint>> newSecondaryEntriesMap;
+                vector<unsigned int> primaryEntries;
+                vector<unsigned int> secondaryEntries;
+                map<Federation::NodeId, std::vector<unsigned int>> newSecondaryEntriesMap;
 
                 for (int j = 0; j < metrics.size(); ++j)
                 {
@@ -2737,14 +2737,14 @@ bool PlacementAndLoadBalancing::CheckClusterResource(ServiceDescription & servic
 
     for (auto itMetric = serviceDescription.Metrics.begin(); itMetric != serviceDescription.Metrics.end(); ++itMetric)
     {
-        int64 metricRequiredLoad = primaryCount * static_cast<int64>(itMetric->PrimaryDefaultLoad)
-            + secondaryCount * static_cast<int64>(itMetric->SecondaryDefaultLoad);
+        std::int64_t metricRequiredLoad = primaryCount * static_cast<std::int64_t>(itMetric->PrimaryDefaultLoad)
+            + secondaryCount * static_cast<std::int64_t>(itMetric->SecondaryDefaultLoad);
 
         PLBConfig const& config = PLBConfig::GetConfig();
         auto itNodeBufferPercentage = config.NodeBufferPercentage.find(itMetric->Name);
         double nodeBufferPercentage = itNodeBufferPercentage != config.NodeBufferPercentage.end() ? itNodeBufferPercentage->second : 0;
 
-        int64 reservedAppCapacity = GetTotalApplicationReservedCapacity(itMetric->Name, serviceDescription.ApplicationId);
+        std::int64_t reservedAppCapacity = GetTotalApplicationReservedCapacity(itMetric->Name, serviceDescription.ApplicationId);
 
         // First, find out If there is an existing service domain
         auto itMetricToDomain = metricToDomainTable_.find(itMetric->Name);
@@ -2767,13 +2767,13 @@ bool PlacementAndLoadBalancing::CheckClusterResource(ServiceDescription & servic
         else
         {
             ServiceDomainTable::iterator itDomain = itMetricToDomain->second;
-            int64 metricTotalRemainingResource = itDomain->second.GetTotalRemainingResource(itMetric->Name, nodeBufferPercentage);
+            std::int64_t metricTotalRemainingResource = itDomain->second.GetTotalRemainingResource(itMetric->Name, nodeBufferPercentage);
 
-            int64 reservedLoadUsed = itDomain->second.GetTotalReservedLoadUsed(itMetric->Name);
+            std::int64_t reservedLoadUsed = itDomain->second.GetTotalReservedLoadUsed(itMetric->Name);
 
             // PLB object maintain all applications reserved capacity = MinNode * nodeReservation
             // ServiceDomain maintain load used for each application and it is guaranteed to be less than the application reserved capacity
-            int64 metricTotalReservedLoad = 0;
+            std::int64_t metricTotalReservedLoad = 0;
             if (reservedAppCapacity > reservedLoadUsed)
             {
                 // Capacity is adjusted by removing application for this application, so it may be less than the load
@@ -2823,7 +2823,7 @@ bool PlacementAndLoadBalancing::CheckClusterResourceForReservation(ApplicationDe
 {
     auto const& appIdIter = applicationToIdMap_.find(appDescription.Name);
     bool isNew = false;
-    uint64 applicationId = 0;
+    std::uint64_t applicationId = 0;
     Uint64UnorderedMap<Application>::const_iterator appIter;
     if (appIdIter != applicationToIdMap_.end())
     {
@@ -2848,13 +2848,13 @@ bool PlacementAndLoadBalancing::CheckClusterResourceForReservation(ApplicationDe
         double nodeBufferPercentage = itNodeBufferPercentage != config.NodeBufferPercentage.end() ? itNodeBufferPercentage->second : 0.0;
 
         // The amount of reservation that we need for this update
-        int64 newReservation = appDescription.MinimumNodes * capacityDescription.second.ReservationCapacity;
+        std::int64_t newReservation = appDescription.MinimumNodes * capacityDescription.second.ReservationCapacity;
         // The amount of reservation that we had with existing application description
-        int64 oldReservation(0);
+        std::int64_t oldReservation(0);
         // How much capacity is left for this metric in the cluster
-        int64 remainingCapacity(0);
+        std::int64_t remainingCapacity(0);
         // How much load are services of this application using
-        int64 applicationLoadUsed(0);
+        std::int64_t applicationLoadUsed(0);
 
         if (!isNew)
         {
@@ -2894,10 +2894,10 @@ bool PlacementAndLoadBalancing::CheckClusterResourceForReservation(ApplicationDe
         }
 
         // Difference between reservation and load that is already used (>=0 because of previous check)
-        int64 loadReservationDiff = newReservation - applicationLoadUsed;
+        std::int64_t loadReservationDiff = newReservation - applicationLoadUsed;
 
         // Calculate for how much we need to increase the reservation
-        int64 requiredReservationIncrease = newReservation - oldReservation;
+        std::int64_t requiredReservationIncrease = newReservation - oldReservation;
         if (loadReservationDiff < requiredReservationIncrease)
         {
             // In case when we are using more than old reservation then we just need this diff
@@ -2905,7 +2905,7 @@ bool PlacementAndLoadBalancing::CheckClusterResourceForReservation(ApplicationDe
         }
 
         // Get the remaining capacity and reservation load that is used
-        int64 reservationLoadUsed(0);
+        std::int64_t reservationLoadUsed(0);
         auto const& itMetricToDomain = metricToDomainTable_.find(metricName);
         if (itMetricToDomain != metricToDomainTable_.end())
         {
@@ -2919,12 +2919,12 @@ bool PlacementAndLoadBalancing::CheckClusterResourceForReservation(ApplicationDe
             if (remainingCapacity != INT64_MAX)
             {
                 // In case when capacity is INT_MAX and buffer is 0.0 this may overflow
-                remainingCapacity = static_cast<int64>(remainingCapacity * (1.0 - nodeBufferPercentage));
+                remainingCapacity = static_cast<std::int64_t>(remainingCapacity * (1.0 - nodeBufferPercentage));
             }
         }
 
         // How much load we still have to reserve for all applications that use this metric (sum - already used reservation).
-        int64 remainingReservation = GetTotalApplicationReservedCapacity(metricName, 0);
+        std::int64_t remainingReservation = GetTotalApplicationReservedCapacity(metricName, 0);
         remainingReservation = remainingReservation - reservationLoadUsed;
         if (remainingReservation < 0)
         {
@@ -3025,7 +3025,7 @@ Common::ErrorCode PlacementAndLoadBalancing::ToggleVerboseServicePlacementHealth
     return success;
 }
 
-int64 PlacementAndLoadBalancing::GetTotalClusterCapacity(std::wstring const& metricName) const
+std::int64_t PlacementAndLoadBalancing::GetTotalClusterCapacity(std::wstring const& metricName) const
 {
     if (nodes_.size() == 0)
     {
@@ -3039,7 +3039,7 @@ int64 PlacementAndLoadBalancing::GetTotalClusterCapacity(std::wstring const& met
     return clusterMetricCapacity_.at(metricName);
 }
 
-int64 PlacementAndLoadBalancing::GetTotalApplicationReservedCapacity(std::wstring const& metricName, uint64 appId) const
+std::int64_t PlacementAndLoadBalancing::GetTotalApplicationReservedCapacity(std::wstring const& metricName, std::uint64_t appId) const
 {
     // Exclude the application for the service creation being checked
     int serviceAppReservedLoad(0);
@@ -3085,7 +3085,7 @@ void PlacementAndLoadBalancing::UpdateAppReservedCapacity(ApplicationDescription
 
 }
 
-void PlacementAndLoadBalancing::AddAppReservedMetricCapacity(wstring const& metricName, uint capacity)
+void PlacementAndLoadBalancing::AddAppReservedMetricCapacity(wstring const& metricName, unsigned int capacity)
 {
     auto it = totalReservedCapacity_.find(metricName);
     if (it != totalReservedCapacity_.end())
@@ -3098,7 +3098,7 @@ void PlacementAndLoadBalancing::AddAppReservedMetricCapacity(wstring const& metr
     }
 }
 
-void PlacementAndLoadBalancing::DeleteAppReservedMetricCapacity(wstring const& metricName, uint capacity)
+void PlacementAndLoadBalancing::DeleteAppReservedMetricCapacity(wstring const& metricName, unsigned int capacity)
 {
     auto it = totalReservedCapacity_.find(metricName);
     ASSERT_IF(it == totalReservedCapacity_.end(), "Metric {0} should be in reserved capacity table {1}", metricName);
@@ -3107,9 +3107,9 @@ void PlacementAndLoadBalancing::DeleteAppReservedMetricCapacity(wstring const& m
     it->second -= capacity;
 }
 
-int64 PlacementAndLoadBalancing::RecomputeTotalClusterCapacity(std::wstring metricName, Federation::NodeId excludedNode) const
+std::int64_t PlacementAndLoadBalancing::RecomputeTotalClusterCapacity(std::wstring metricName, Federation::NodeId excludedNode) const
 {
-    int64 clusterCapacity = 0;
+    std::int64_t clusterCapacity = 0;
 
     for (auto const& node : nodes_)
     {
@@ -3128,7 +3128,7 @@ int64 PlacementAndLoadBalancing::RecomputeTotalClusterCapacity(std::wstring metr
         }
         else
         {
-            clusterCapacity += static_cast<int64>(itCapacity->second);
+            clusterCapacity += static_cast<std::int64_t>(itCapacity->second);
         }
     }
 
@@ -3148,9 +3148,9 @@ void PlacementAndLoadBalancing::UpdateTotalClusterCapacity(const NodeDescription
     // For each metric that is defined on this node, we will update the capacity If needed
     for (auto itNodeMetricCapacity = newDescription.Capacities.begin(); itNodeMetricCapacity != newDescription.Capacities.end(); itNodeMetricCapacity++)
     {
-        uint64 newClusterCapacity = INT64_MAX;
-        uint64 oldNodeCapacity;
-        uint64 newNodeCapacity = itNodeMetricCapacity->second;
+        std::uint64_t newClusterCapacity = INT64_MAX;
+        std::uint64_t oldNodeCapacity;
+        std::uint64_t newNodeCapacity = itNodeMetricCapacity->second;
         if (oldDescription.Capacities.find(itNodeMetricCapacity->first) == oldDescription.Capacities.end())
         {
             oldNodeCapacity = INT64_MAX;
@@ -3344,7 +3344,7 @@ bool PlacementAndLoadBalancing::AddApplicationToDomain(
     }
 
     wstring const& applicationName = applicationDescription.Name;
-    uint64 applicationId = applicationDescription.ApplicationId;
+    std::uint64_t applicationId = applicationDescription.ApplicationId;
     // add the service to domain id mappings
     auto appIt = applicationToDomainTable_.find(applicationId);
     ServiceDomainTable::iterator oldDomain = serviceDomainTable_.end();
@@ -3445,7 +3445,7 @@ PlacementAndLoadBalancing::ServiceDomainTable::iterator PlacementAndLoadBalancin
 
         // modify service mapping
         Uint64UnorderedMap<Service> const& services = itCurrentDomain->second.Services;
-        set<uint64> applicationIds;
+        set<std::uint64_t> applicationIds;
         for (auto itService = services.begin(); itService != services.end(); ++itService)
         {
             auto itServiceToDomain = serviceToDomainTable_.find(itService->second.ServiceDesc.ServiceId);
@@ -3532,7 +3532,7 @@ void PlacementAndLoadBalancing::SplitDomain(ServiceDomainTable::iterator domainI
         ServiceDescription serviceDescription = *it;
         vector<wstring> deletedMetrics;
         bool depended;
-        uint64 applicationId;
+        std::uint64_t applicationId;
         wstring affinitizedService;
 
         domainIter->second.DeleteService(serviceDescription.ServiceId, serviceDescription.Name, applicationId, deletedMetrics, depended, affinitizedService, false);
@@ -3560,7 +3560,7 @@ void PlacementAndLoadBalancing::SplitDomain(ServiceDomainTable::iterator domainI
         }
     }
     //check for leftover applications...
-    vector<uint64> applicationsToDisconnect;
+    vector<std::uint64_t> applicationsToDisconnect;
     for (auto it = applicationToDomainTable_.begin(); it != applicationToDomainTable_.end(); it++)
     {
         if (it->second->second.Id == domainIter->second.Id)
@@ -3610,7 +3610,7 @@ bool PlacementAndLoadBalancing::InternalDeleteService(wstring const& serviceName
     //Already under lock_ so this is safe
     serviceNameToPlacementConstraintTable_.erase(serviceName);
 
-    uint64 serviceId = GetServiceId(serviceName);
+    std::uint64_t serviceId = GetServiceId(serviceName);
     //service was never really added?
     if (serviceId == 0)
     {
@@ -3624,7 +3624,7 @@ bool PlacementAndLoadBalancing::InternalDeleteService(wstring const& serviceName
 
         //metrics which must be disconnected because of this service delete...
         vector<wstring> metricsToDisconnect;
-        uint64 applicationId(0);
+        std::uint64_t applicationId(0);
 
         auto itService = itCurrentDomain->second.Services.find(serviceId);
         DBGASSERT_IF(itService == itCurrentDomain->second.Services.end(), "Service {0} not found in its domain", serviceName);
@@ -3832,7 +3832,7 @@ void PlacementAndLoadBalancing::InternalDeleteFailoverUnit(wstring && serviceNam
 
 bool PlacementAndLoadBalancing::ProcessUpdateFailoverUnit(FailoverUnitDescription && failoverUnitDescription, StopwatchTime timeStamp)
 {
-    uint64 serviceId = 0;
+    std::uint64_t serviceId = 0;
     auto serviceIdIterator = serviceToIdMap_.find(failoverUnitDescription.ServiceName);
     if (serviceIdIterator != serviceToIdMap_.end())
     {
@@ -4232,7 +4232,7 @@ void PlacementAndLoadBalancing::RunSearcher(ServiceDomain::DomainData * searcher
         if (!searcherDomainData->isInterrupted_ || !searcherDomainData->action_.IsBalancing())
         {
             size_t movementCount = 0;
-            uint64 noneMoves = 0, swapMoves = 0, moveMoves = 0, addMoves = 0, promoteMoves = 0, addAndPromoteMoves = 0, voidMoves = 0, dropMoves = 0;
+            std::uint64_t noneMoves = 0, swapMoves = 0, moveMoves = 0, addMoves = 0, promoteMoves = 0, addAndPromoteMoves = 0, voidMoves = 0, dropMoves = 0;
             for (size_t moveIndex = 0; moveIndex < solution.MaxNumberOfCreationAndMigration; ++moveIndex)
             {
                 Movement const& m = solution.GetMovement(moveIndex);
@@ -4303,8 +4303,8 @@ void PlacementAndLoadBalancing::RunSearcher(ServiceDomain::DomainData * searcher
             auto movementTypeTuple = make_tuple(noneMoves, swapMoves, moveMoves, addMoves, promoteMoves, addAndPromoteMoves, voidMoves, dropMoves);
 
             this->LoadBalancingCounters->UpdateCategoricalPerformanceCounters(
-                static_cast<uint64>(movementCount),
-                static_cast<uint64>(domainDelta.TotalMilliseconds()),
+                static_cast<std::uint64_t>(movementCount),
+                static_cast<std::uint64_t>(domainDelta.TotalMilliseconds()),
                 searcherDomainData->action_, movementTypeTuple);
 
             Trace.PLBDomainEnd(
@@ -4359,7 +4359,7 @@ void PlacementAndLoadBalancing::EndRefresh(ServiceDomain::DomainData* searcherDo
 
 void PlacementAndLoadBalancing::TracePeriodical(ServiceDomainStats& stats, Common::StopwatchTime refreshTime)
 {
-    int64 nodeCount = stats.nodeCount_;
+    std::int64_t nodeCount = stats.nodeCount_;
     for (auto const& node : nodes_)
     {
         if (node.NodeDescriptionObj.IsUpAndActivated)
@@ -4408,7 +4408,7 @@ void PlacementAndLoadBalancing::TracePeriodical(ServiceDomainStats& stats, Commo
                 &nextNodeToBeTraced_,
                 PLBConfig::GetConfig().PLBPeriodicalTraceNodeCount
                 ),
-            TraceDescriptions<uint64, Application, ApplicationDescription, Uint64UnorderedMap<Application>>(
+            TraceDescriptions<std::uint64_t, Application, ApplicationDescription, Uint64UnorderedMap<Application>>(
                 applicationTable_,
                 &nextApplicationToBeTraced_,
                 PLBConfig::GetConfig().PLBPeriodicalTraceApplicationCount
@@ -4512,14 +4512,14 @@ ServiceType const& PlacementAndLoadBalancing::GetServiceType(ServiceDescription 
     return  it->second;
 }
 
-Application const& PlacementAndLoadBalancing::GetApplication(uint64 applicationId) const
+Application const& PlacementAndLoadBalancing::GetApplication(std::uint64_t applicationId) const
 {
     TESTASSERT_IF(applicationId == 0, "Attempting to GetApplication(0)");
     return applicationTable_.find(applicationId)->second;
 }
 
 //returns null in case the application is not present!
-Application const* PlacementAndLoadBalancing::GetApplicationPtrCallerHoldsLock(uint64 applicationId) const
+Application const* PlacementAndLoadBalancing::GetApplicationPtrCallerHoldsLock(std::uint64_t applicationId) const
 {
     auto it = applicationTable_.find(applicationId);
     if (it != applicationTable_.end())
@@ -4673,7 +4673,7 @@ bool PlacementAndLoadBalancing::DoAllReplicasMatch(vector<ReplicaDescription> co
 {
     for (ReplicaDescription const& replica : replicas)
     {
-        uint64 nodeIndex = GetNodeIndex(replica.NodeId);
+        std::uint64_t nodeIndex = GetNodeIndex(replica.NodeId);
 
         if (nodeIndex == UINT64_MAX)
         {
@@ -5971,7 +5971,7 @@ Common::ErrorCode PlacementAndLoadBalancing::GetClusterLoadInformationQueryResul
                 loadMetricInformation.BalancingThreshold = j->BalancingThreshold;
                 loadMetricInformation.ActivityThreshold = j->ActivityThreshold;
                 loadMetricInformation.ClusterCapacity = j->ClusterTotalCapacity;
-                int64 clusterLoad = j->ClusterLoad + metricReservationLoad.Values[metricIdx];
+                std::int64_t clusterLoad = j->ClusterLoad + metricReservationLoad.Values[metricIdx];
                 loadMetricInformation.ClusterLoad = clusterLoad;
 
                 loadMetricInformation.RemainingUnbufferedCapacity = 0;
@@ -6020,14 +6020,14 @@ Common::ErrorCode PlacementAndLoadBalancing::GetClusterLoadInformationQueryResul
                         doubleRemainingBufferedCapacity = 0;
                     }
 
-                    loadMetricInformation.ClusterCapacity = static_cast<int64>(ceil(doubleTotalCapacity));
-                    loadMetricInformation.BufferedCapacity = static_cast<int64>(ceil(doubleBufferedCapacity));
+                    loadMetricInformation.ClusterCapacity = static_cast<std::int64_t>(ceil(doubleTotalCapacity));
+                    loadMetricInformation.BufferedCapacity = static_cast<std::int64_t>(ceil(doubleBufferedCapacity));
                     loadMetricInformation.CurrentClusterLoad = doubleTotalLoad;
                     loadMetricInformation.BufferedClusterCapacityRemaining = doubleRemainingBufferedCapacity;
                     loadMetricInformation.ClusterCapacityRemaining = doubleRemainingCapacity;
-                    loadMetricInformation.ClusterLoad = static_cast<int64>(ceil(doubleTotalLoad));
-                    loadMetricInformation.RemainingBufferedCapacity = static_cast<int64>(floor(doubleRemainingBufferedCapacity));
-                    loadMetricInformation.RemainingUnbufferedCapacity = static_cast<int64>(floor(doubleRemainingCapacity));
+                    loadMetricInformation.ClusterLoad = static_cast<std::int64_t>(ceil(doubleTotalLoad));
+                    loadMetricInformation.RemainingBufferedCapacity = static_cast<std::int64_t>(floor(doubleRemainingBufferedCapacity));
+                    loadMetricInformation.RemainingUnbufferedCapacity = static_cast<std::int64_t>(floor(doubleRemainingCapacity));
                 }
                 else
                 {
@@ -6049,11 +6049,11 @@ Common::ErrorCode PlacementAndLoadBalancing::GetClusterLoadInformationQueryResul
             for (size_t j = 0; j < globalMetricCount; ++j)
             {
                 // Application reserved load has only global metric load info
-                int64 nodeReservedLoad = pl.ApplicationReservedLoads.HasKey(&node) ?
+                std::int64_t nodeReservedLoad = pl.ApplicationReservedLoads.HasKey(&node) ?
                     pl.ApplicationReservedLoads.operator[](&node).Values[j] :
                     0;
                 size_t totalIndex = globalMetricStartIndex + j;
-                int64 nodeLoad = node.Loads.Values[totalIndex] + nodeReservedLoad;
+                std::int64_t nodeLoad = node.Loads.Values[totalIndex] + nodeReservedLoad;
                 wstring metricName = pl.LBDomains.back().Metrics[j].Name;
                 ServiceModel::LoadMetricInformation & loadMetricInformation = metricsMap[metricName];
 
@@ -6061,7 +6061,7 @@ Common::ErrorCode PlacementAndLoadBalancing::GetClusterLoadInformationQueryResul
                 if (loadMetricInformation.Name == ServiceModel::Constants::SystemMetricNameCpuCores)
                 {
                     loadValue = static_cast<double>(nodeLoad) / ServiceModel::Constants::ResourceGovernanceCpuCorrectionFactor;
-                    nodeLoad = static_cast<int64>(ceil(loadValue));
+                    nodeLoad = static_cast<std::int64_t>(ceil(loadValue));
                 }
                 else
                 {
@@ -6130,15 +6130,15 @@ Common::ErrorCode PlacementAndLoadBalancing::GetNodeLoadInformationQueryResult(F
 
                 for (size_t i = 0; i < globalMetricCount; ++i)
                 {
-                    int64 nodeReservedLoad = pl.ApplicationReservedLoads.HasKey(&node) ?
+                    std::int64_t nodeReservedLoad = pl.ApplicationReservedLoads.HasKey(&node) ?
                         pl.ApplicationReservedLoads.operator[](&node).Values[i] :
                         0;
                     size_t totalIndex = globalMetricStartIndex + i;
-                    int64 nodeLoad = node.Loads.Values[totalIndex] + nodeReservedLoad;
+                    std::int64_t nodeLoad = node.Loads.Values[totalIndex] + nodeReservedLoad;
                     wstring metricName = pl.LBDomains.back().Metrics[i].Name;
 
-                    int64 nodeTotalCapacity = node.TotalCapacities.Values[i];
-                    int64 nodeReaminingCapacity = 0;
+                    std::int64_t nodeTotalCapacity = node.TotalCapacities.Values[i];
+                    std::int64_t nodeReaminingCapacity = 0;
                     if (nodeTotalCapacity > 0)
                     {
                         if (nodeLoad < nodeTotalCapacity)
@@ -6147,8 +6147,8 @@ Common::ErrorCode PlacementAndLoadBalancing::GetNodeLoadInformationQueryResult(F
                         }
                     }
 
-                    int64 nodeBufferedCapacity = node.BufferedCapacities.Values[i];
-                    int64 nodeReaminingBufferedCapacity = 0;
+                    std::int64_t nodeBufferedCapacity = node.BufferedCapacities.Values[i];
+                    std::int64_t nodeReaminingBufferedCapacity = 0;
                     bool isCapacityViolation = false;
                     if (nodeBufferedCapacity > 0)
                     {
@@ -6174,11 +6174,11 @@ Common::ErrorCode PlacementAndLoadBalancing::GetNodeLoadInformationQueryResult(F
                         double doubleNodeRemainingCapacity = doubleNodeCapacity - doubleNodeLoad;
                         double doubleNodeRemainingBufferedCapacity = doubleNodeBufferedCapacity - doubleNodeLoad;
 
-                        nodeLoadMetricInformation.NodeLoad = static_cast<int64>(ceil(doubleNodeLoad));
-                        nodeLoadMetricInformation.NodeCapacity = static_cast<int64>(ceil(doubleNodeCapacity));
-                        nodeLoadMetricInformation.NodeRemainingCapacity = static_cast<int64>(floor(doubleNodeRemainingCapacity));
-                        nodeLoadMetricInformation.NodeBufferedCapacity = static_cast<int64>(ceil(doubleNodeBufferedCapacity));
-                        nodeLoadMetricInformation.NodeRemainingBufferedCapacity = static_cast<int64>(floor(doubleNodeRemainingBufferedCapacity));
+                        nodeLoadMetricInformation.NodeLoad = static_cast<std::int64_t>(ceil(doubleNodeLoad));
+                        nodeLoadMetricInformation.NodeCapacity = static_cast<std::int64_t>(ceil(doubleNodeCapacity));
+                        nodeLoadMetricInformation.NodeRemainingCapacity = static_cast<std::int64_t>(floor(doubleNodeRemainingCapacity));
+                        nodeLoadMetricInformation.NodeBufferedCapacity = static_cast<std::int64_t>(ceil(doubleNodeBufferedCapacity));
+                        nodeLoadMetricInformation.NodeRemainingBufferedCapacity = static_cast<std::int64_t>(floor(doubleNodeRemainingBufferedCapacity));
                         // Double values in the query
                         nodeLoadMetricInformation.CurrentNodeLoad = doubleNodeLoad;
                         nodeLoadMetricInformation.NodeCapacityRemaining = doubleNodeRemainingCapacity;
@@ -6225,7 +6225,7 @@ Common::ErrorCode PlacementAndLoadBalancing::GetApplicationLoadInformationResult
         AcquireReadLock grab_(lock_);
 
         auto appIdIter = applicationToIdMap_.find(applicationName);
-        uint64 applicationId = (appIdIter == applicationToIdMap_.end()) ? 0 : appIdIter->second;
+        std::uint64_t applicationId = (appIdIter == applicationToIdMap_.end()) ? 0 : appIdIter->second;
 
         Application const * app = GetApplicationPtrCallerHoldsLock(applicationId);
         if (nullptr == app)
@@ -6251,7 +6251,7 @@ Common::ErrorCode PlacementAndLoadBalancing::GetApplicationLoadInformationResult
         {
             ServiceDomain const& serviceDomain = serviceDomainIterator->second->second;
             applicationLoad = &serviceDomain.GetApplicationLoad(applicationId);
-            result.NodeCount = static_cast<uint> (applicationLoad->NodeCounts.size());
+            result.NodeCount = static_cast<unsigned int> (applicationLoad->NodeCounts.size());
         }
 
         // Create empty structures to fill from placement info
@@ -6290,7 +6290,7 @@ Common::ErrorCode PlacementAndLoadBalancing::GetApplicationLoadInformationResult
 /// </summary>
 /// <param name="serviceName">Name of the service.</param>
 /// <returns>the service identifier</returns>
-uint64 PlacementAndLoadBalancing::GetServiceId(wstring const& serviceName) const
+std::uint64_t PlacementAndLoadBalancing::GetServiceId(wstring const& serviceName) const
 {
     auto const& itId = serviceToIdMap_.find(serviceName);
     if (itId != serviceToIdMap_.end())
@@ -6459,7 +6459,7 @@ void PlacementAndLoadBalancing::ProcessAutoScalingRepartitioning()
     pendingAutoScalingRepartitions_.clear();
 }
 
-void PlacementAndLoadBalancing::OnAutoScalingRepartitioningComplete(Common::AsyncOperationSPtr const & operation, uint64_t serviceId)
+void PlacementAndLoadBalancing::OnAutoScalingRepartitioningComplete(Common::AsyncOperationSPtr const & operation, std::uint64_t serviceId)
 {
     auto error = serviceManagementClient_->EndUpdateService(operation);
     if (!error.IsSuccess())

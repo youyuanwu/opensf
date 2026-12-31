@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace ServiceModel
 {
     class DeployedServicePackageHealthStateChunkList
@@ -16,7 +18,7 @@ namespace ServiceModel
         DeployedServicePackageHealthStateChunkList();
 
         DeployedServicePackageHealthStateChunkList(
-            uint32 totalCount,
+            std::uint32_t totalCount,
             std::vector<DeployedServicePackageHealthStateChunk> && items);
 
         DeployedServicePackageHealthStateChunkList(DeployedServicePackageHealthStateChunkList && other) = default;

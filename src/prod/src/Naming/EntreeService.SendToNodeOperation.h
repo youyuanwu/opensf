@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Naming
 {
     class EntreeService::SendToNodeOperation : public EntreeService::RequestAsyncOperationBase
@@ -17,7 +19,7 @@ namespace Naming
             Common::AsyncCallback const & callback, 
             Common::AsyncOperationSPtr const & parent,
             Federation::NodeId nodeId,
-            uint64 nodeInstanceId = 0);
+            std::uint64_t nodeInstanceId = 0);
 
     protected:
         void OnRetry(Common::AsyncOperationSPtr const & thisSPtr);
@@ -31,6 +33,6 @@ namespace Naming
 
     private:
         Federation::NodeId nodeId_;
-        uint64 nodeInstanceId_;
+        std::uint64_t nodeInstanceId_;
     };
 }

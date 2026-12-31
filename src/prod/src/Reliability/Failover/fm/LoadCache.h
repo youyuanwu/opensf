@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace FailoverManagerComponent
@@ -37,8 +39,8 @@ namespace Reliability
             void Enqueue(FailoverUnitId const &);
             void StartPersist();
             Common::ErrorCode PersistBatchAsync(size_t listIndex);
-            void OnPersistCompleted(size_t listIndex, bool isSuccess, int64 operationLSN);
-            void PersistCallback(size_t listIndex, int64 operationLSN, Common::ErrorCode result);
+            void OnPersistCompleted(size_t listIndex, bool isSuccess, std::int64_t operationLSN);
+            void PersistCallback(size_t listIndex, std::int64_t operationLSN, Common::ErrorCode result);
 
             FailoverManager& fm_;
             FailoverManagerStore& fmStore_;

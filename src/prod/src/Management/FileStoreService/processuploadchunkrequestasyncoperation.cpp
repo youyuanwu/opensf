@@ -27,8 +27,8 @@ public:
         RequestManager & requestManager,
         std::wstring stagingFullPath,
         Common::Guid sessionId,
-        uint64 startPosition,
-        uint64 endPosition,
+        std::uint64_t startPosition,
+        std::uint64_t endPosition,
         Common::TimeSpan const timeout,
         Common::AsyncCallback const & callback,
         Common::AsyncOperationSPtr const & parent)
@@ -135,8 +135,8 @@ private:
     TimeoutHelper timeoutHelper_;
     std::wstring stagingFullPath_;
     Common::Guid sessionId_;
-    uint64 startPosition_;
-    uint64 endPosition_;
+    std::uint64_t startPosition_;
+    std::uint64_t endPosition_;
 };
 
 

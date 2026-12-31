@@ -16,7 +16,7 @@ VersionNumber::VersionNumber()
     : versionNumber_(0)
 {
 }
- VersionNumber::VersionNumber(uint64 const versionNumber)
+ VersionNumber::VersionNumber(std::uint64_t const versionNumber)
      : versionNumber_(versionNumber)
  {
  }

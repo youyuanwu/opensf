@@ -25,9 +25,9 @@ namespace Naming
 
     StartNodeRequestMessageBody::StartNodeRequestMessageBody(
         wstring && nodeName,
-        uint64 instanceId,
+        std::uint64_t instanceId,
         wstring && ipAddressOrFQDN,
-        uint32 clusterConnectionPort)
+        std::uint32_t clusterConnectionPort)
     : nodeName_(move(nodeName)),
       instanceId_(instanceId),
       ipAddressOrFQDN_(move(ipAddressOrFQDN)),
@@ -37,9 +37,9 @@ namespace Naming
 
     StartNodeRequestMessageBody::StartNodeRequestMessageBody(
         wstring const & nodeName,
-        uint64 instanceId,
+        std::uint64_t instanceId,
         wstring const & ipAddressOrFQDN,
-        uint32 clusterConnectionPort)
+        std::uint32_t clusterConnectionPort)
     : nodeName_(nodeName),
       instanceId_(instanceId),
       ipAddressOrFQDN_(ipAddressOrFQDN),

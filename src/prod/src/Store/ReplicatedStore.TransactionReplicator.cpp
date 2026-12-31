@@ -66,8 +66,8 @@ namespace Store
         __declspec(property(get=get_OperationLSN)) ::FABRIC_SEQUENCE_NUMBER InnerOperationLSN;
         ::FABRIC_SEQUENCE_NUMBER get_OperationLSN() const { return operationLSN_; }
 
-        __declspec(property(get=get_OperationDataSize)) ULONG OperationDataSize;
-        ULONG get_OperationDataSize() const { return replicationOperation_->OperationDataSize; }
+        __declspec(property(get=get_OperationDataSize)) std::uint32_t OperationDataSize;
+        std::uint32_t get_OperationDataSize() const { return replicationOperation_->OperationDataSize; }
 
         static ErrorCode End(AsyncOperationSPtr const & operation);
 
@@ -237,7 +237,7 @@ namespace Store
             pendingCommitWaiterCount_.store(2);
         }
 
-        LONG DecrementPendingCommitWaiterCount()
+        std::int32_t DecrementPendingCommitWaiterCount()
         {
             return --pendingCommitWaiterCount_;
         }
@@ -307,7 +307,7 @@ namespace Store
             FABRIC_SEQUENCE_NUMBER lastCommittedLSN)
             : owner_(owner)
             , isFlushing_(false)
-            , quorumAckedLsn_(static_cast<uint64>(lastCommittedLSN))
+            , quorumAckedLsn_(static_cast<std::uint64_t>(lastCommittedLSN))
             , pendingCommits_()
             , pendingCommitsLock_()
         {
@@ -316,8 +316,8 @@ namespace Store
         __declspec(property(get=get_Lock)) ExclusiveLock & Lock;
         ExclusiveLock & get_Lock() { return pendingCommitsLock_; }
 
-        __declspec(property(get=get_QuorumAckedLsn)) uint64 QuorumAckedLsn;
-        uint64 get_QuorumAckedLsn() { return quorumAckedLsn_.load(); }
+        __declspec(property(get=get_QuorumAckedLsn)) std::uint64_t QuorumAckedLsn;
+        std::uint64_t get_QuorumAckedLsn() { return quorumAckedLsn_.load(); }
 
         void Enqueue_CallerHoldsLock(AsyncOperationSPtr const & operation)
         {
@@ -340,7 +340,7 @@ namespace Store
 
             auto currentLsn = casted->OperationLSN;
 
-            if (quorumAckedLsn_.load() < static_cast<uint64>(currentLsn))
+            if (quorumAckedLsn_.load() < static_cast<std::uint64_t>(currentLsn))
             {
                 quorumAckedLsn_.store(currentLsn);
             }
@@ -893,7 +893,7 @@ namespace Store
         auto commitTimeMillis = casted->GetElapsedCommitTime().TotalMilliseconds();
         auto slowCommitTraceThreshold = StoreConfig::GetConfig().SlowCommitTraceThreshold;
 
-        if (commitTimeMillis < static_cast<int64>(slowCommitTraceThreshold.TotalPositiveMilliseconds())
+        if (commitTimeMillis < static_cast<std::int64_t>(slowCommitTraceThreshold.TotalPositiveMilliseconds())
             && !replicatedStore_.Test_GetSlowCommitTestEnabled())
         {
             ReplicatedStoreEventSource::Trace->PrimaryCommitFast(
@@ -978,8 +978,8 @@ namespace Store
 
     bool ReplicatedStore::TransactionReplicator::IsThrottleNeededInternalCallerHoldsLock()
     {
-        ULONGLONG operationCount = thLastUpdatedReplicationQueueOperationCount_ + thPendingReplicationQueueOperationCount_;
-        ULONGLONG queueSizeBytes = thLastUpdatedReplicationQueueSizeBytes_ + thPendingReplicationQueueSizeBytes_;
+        auto const operationCount = thLastUpdatedReplicationQueueOperationCount_ + thPendingReplicationQueueOperationCount_;
+        auto const queueSizeBytes = thLastUpdatedReplicationQueueSizeBytes_ + thPendingReplicationQueueSizeBytes_;
 
         auto const & settings = replicatedStore_.Settings;
 
@@ -1336,7 +1336,7 @@ namespace Store
             operationLSN = casted->OperationLSN;
 
             if (casted->owner_.replicatedStore_.IsThrottleEnabled &&
-                ++casted->owner_.currentReplicationCompletedOperationCount_ > static_cast<uint64>(StoreConfig::GetConfig().ThrottleCountersRefreshIntervalInOperationCount))
+                ++casted->owner_.currentReplicationCompletedOperationCount_ > static_cast<std::uint64_t>(StoreConfig::GetConfig().ThrottleCountersRefreshIntervalInOperationCount))
             {
                 casted->owner_.UpdateThrottleCounters();
             }

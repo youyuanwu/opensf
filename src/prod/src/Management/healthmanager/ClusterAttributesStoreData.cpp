@@ -6,7 +6,6 @@
 #include <map>
 #include "Common/AssertWF.h"
 #include "Common/ErrorCodeValue.h"
-#include "Common/IntegerTypes.h"
 #include "Common/StringUtility.h"
 #include "Common/TraceEventWriter.h"
 
@@ -377,7 +376,7 @@ void ClusterAttributesStoreData::WriteTo(/* [in] */ Common::TextWriter & w, Comm
     w.Write("{0} {1} {2} {3} {4}", this->Key, healthPolicyString_, stateFlags_, upgradeHealthPolicyString_, applicationHealthPoliciesString_);
 }
 
-void ClusterAttributesStoreData::WriteToEtw(uint16 contextSequenceId) const
+void ClusterAttributesStoreData::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     HMCommonEvents::Trace->ClusterAttributesStoreDataTrace(
         contextSequenceId,

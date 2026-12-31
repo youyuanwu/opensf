@@ -397,6 +397,9 @@ sub ParseConfigEntry
         if ($line =~ /$_/)
         {
             my $type = $1;
+            # Keep the configuration schema independent of the native C++ spelling.
+            $type = "uint" if $type eq "unsigned int";
+            $type = "int64" if $type eq "std::int64_t";
             my $scopeOperator = rindex($type, "::");
             if ($scopeOperator > 0)
             {

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Naming
 {
     class PropertyValueDescription;
@@ -108,7 +110,7 @@ namespace Naming
         };
 
     PROPERTY_VALUE_DESCRIPTION(Binary, FABRIC_PROPERTY_TYPE_BINARY, Common::ByteBuffer);
-    PROPERTY_VALUE_DESCRIPTION(Int64, FABRIC_PROPERTY_TYPE_INT64, int64);
+    PROPERTY_VALUE_DESCRIPTION(Int64, FABRIC_PROPERTY_TYPE_INT64, std::int64_t);
     PROPERTY_VALUE_DESCRIPTION(Double, FABRIC_PROPERTY_TYPE_DOUBLE, double);
     PROPERTY_VALUE_DESCRIPTION(String, FABRIC_PROPERTY_TYPE_WSTRING, std::wstring);
     PROPERTY_VALUE_DESCRIPTION(Guid, FABRIC_PROPERTY_TYPE_GUID, Common::Guid);

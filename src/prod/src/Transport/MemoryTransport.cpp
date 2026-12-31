@@ -39,7 +39,7 @@ namespace Transport
 
         std::wstring const & TraceId() const override;
 
-        void SetInstance(uint64 instance) override;
+        void SetInstance(std::uint64_t instance) override;
 
         TransportSecuritySPtr Security() const override;
         Common::ErrorCode SetSecurity(SecuritySettings const & securitySettings) override;
@@ -66,7 +66,7 @@ namespace Transport
         void SetConnectionFaultHandler(ConnectionFaultHandler const & handler) override;
         void RemoveConnectionFaultHandler() override;
 
-        Common::ErrorCode SetPerTargetSendQueueLimit(uint32 limitInBytes) override;
+        Common::ErrorCode SetPerTargetSendQueueLimit(std::uint32_t limitInBytes) override;
         Common::ErrorCode SetOutgoingMessageExpiration(Common::TimeSpan expiration) override;
 
         std::wstring const & ListenAddress() const override;
@@ -85,8 +85,8 @@ namespace Transport
         void SetClaimsHandler(ClaimsHandler const & handler) override;
         void RemoveClaimsHandler() override;
 
-        void SetMaxIncomingFrameSize(uint32) override {}
-        void SetMaxOutgoingFrameSize(uint32) override {}
+        void SetMaxIncomingFrameSize(std::uint32_t) override {}
+        void SetMaxOutgoingFrameSize(std::uint32_t) override {}
 
         Common::TimeSpan ConnectionOpenTimeout() const override;
         void SetConnectionOpenTimeout(Common::TimeSpan timeout) override;
@@ -116,7 +116,7 @@ namespace Transport
             std::wstring const & address,
             std::wstring const & targetId,
             std::wstring const & sspiTarget,
-            uint64 instance) override;
+            std::uint64_t instance) override;
 
         void HandleMessage(MessageUPtr && message, ISendTarget::SPtr const & sender);
 
@@ -272,7 +272,7 @@ void MemoryTransport::SetMessageHandler(MessageHandler const & handler)
 }
 
 ISendTarget::SPtr MemoryTransport::Resolve(
-    wstring const & address, wstring const & targetId, wstring const & sspiTarget, uint64 instance)
+    wstring const & address, wstring const & targetId, wstring const & sspiTarget, std::uint64_t instance)
 {
     instance;
     sspiTarget;
@@ -476,7 +476,7 @@ void MemoryTransport::RemoveConnectionFaultHandler()
     faultHandler_ = nullptr;
 }
 
-ErrorCode MemoryTransport::SetPerTargetSendQueueLimit(uint32 limitInBytes)
+ErrorCode MemoryTransport::SetPerTargetSendQueueLimit(std::uint32_t limitInBytes)
 {
     limitInBytes;
     return ErrorCode();
@@ -525,7 +525,7 @@ ErrorCode MemoryTransport::SetSecurity(SecuritySettings const &)
     return ErrorCode::Success();
 }
 
-void MemoryTransport::SetInstance(uint64)
+void MemoryTransport::SetInstance(std::uint64_t)
 {
 }
 

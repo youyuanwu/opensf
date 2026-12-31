@@ -21,6 +21,7 @@
 
 import std;
 import opensf.common.tracing;
+import opensf.win32.errors;
 
 using namespace Transport;
 using namespace Common;
@@ -73,7 +74,7 @@ SecurityContext::SecurityContext(
     , transportSecurity_(transportSecurity)
     , targetName_(targetName)
     , securityRequirements_(transportSecurity->SecurityRequirements)
-    , negotiationState_(opensf::abi::FalseResult)
+    , negotiationState_(opensf::win32::FalseResult)
     , connectionAuthorizationState_(opensf::abi::Pending)
     , roleMask_(transportSecurity_->Settings().DefaultRemoteRole(inbound_))
     , sessionExpiration_(StopwatchTime::MaxValue)
@@ -277,12 +278,12 @@ SecurityStatus SecurityContext::NegotiateSecurityContext(MessageUPtr const & inp
     output.reset();
 
     SecurityStatus state = negotiationState_;
-    if ((state != opensf::abi::FalseResult) && (state != SEC_I_CONTINUE_NEEDED))
+    if ((state != opensf::win32::FalseResult) && (state != SEC_I_CONTINUE_NEEDED))
     {
         WriteWarning(
             TraceType, id_,
             "unexpected security negotiation state 0x{0:x}",
-            (uint)state);
+            (unsigned int)state);
 
         return state;
     }
@@ -304,14 +305,14 @@ SecurityStatus SecurityContext::NegotiateSecurityContext(MessageUPtr const & inp
     negotiationState_ = OnNegotiateSecurityContext(input, &outputBufferDesc, output);
     if (FAILED(negotiationState_))
     {
-        trace.SecurityNegotiationFailed(id_, transportSecurity_->SecurityProvider, targetName_, (uint32)negotiationState_);
+        trace.SecurityNegotiationFailed(id_, transportSecurity_->SecurityProvider, targetName_, (std::uint32_t)negotiationState_);
         return negotiationState_;
     }
 
     SetNegotiationStartIfNeeded();
     if (output) AddServerAuthHeaderIfNeeded(*output);
 
-    trace.SecurityNegotiationStatus(id_, transportSecurity_->SecurityProvider, targetName_, (uint32)negotiationState_);
+    trace.SecurityNegotiationStatus(id_, transportSecurity_->SecurityProvider, targetName_, (std::uint32_t)negotiationState_);
     if (negotiationState_ == SEC_I_CONTINUE_NEEDED)
     {
         return negotiationState_;
@@ -333,7 +334,7 @@ SecurityStatus SecurityContext::NegotiateSecurityContext(MessageUPtr const & inp
         SecurityStatus status = QueryAttributes(SECPKG_ATTR_NEGOTIATION_INFO, &negotiationInfo);
         if (FAILED(status) && (status != SEC_E_UNSUPPORTED_FUNCTION))
         {
-            WriteError(TraceType, id_, "QueryAttributes(SECPKG_ATTR_NEGOTIATION_INFO) failed: 0x{0:x}", (uint)status);
+            WriteError(TraceType, id_, "QueryAttributes(SECPKG_ATTR_NEGOTIATION_INFO) failed: 0x{0:x}", (unsigned int)status);
             return status;
         }
 
@@ -367,7 +368,7 @@ SecurityStatus SecurityContext::NegotiateSecurityContext(MessageUPtr const & inp
         return connectionAuthorizationState_;
     }
 
-    TRACE_AND_TESTASSERT(WriteError, TraceType, id_, "unexpected state=0x{0:x}, ending negotiation...", (uint)state);
+    TRACE_AND_TESTASSERT(WriteError, TraceType, id_, "unexpected state=0x{0:x}, ending negotiation...", (unsigned int)state);
     return Common::HResultValues::OperationFailed;
 }
 

@@ -5,8 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
 #include "Common/DateTime.h"
-#include "Common/IntegerTypes.h"
 #include "Common/LogLevel.h"
 #include "Common/StringLiteral.h"
 #include "Common/TimeSpan.h"
@@ -21,17 +21,17 @@ namespace Common
     class TimerEventSource
     {
     public:
-        DECLARE_STRUCTURED_TRACE(Created, uint64, StringLiteral, uint64); 
-        DECLARE_STRUCTURED_TRACE(CreatedQueued, uint64, StringLiteral, uint64, uint64); 
-        DECLARE_STRUCTURED_TRACE(Destructed, uint64, uint64); 
-        DECLARE_STRUCTURED_TRACE(DestructedQueued, uint64, uint64); 
-        DECLARE_STRUCTURED_TRACE(Scheduled, uint64, bool, TimeSpan, TimeSpan);
-        DECLARE_STRUCTURED_TRACE(Scheduled2, uint64, bool, DateTime, TimeSpan);
-        DECLARE_STRUCTURED_TRACE(CancelCalled, uint64, bool);
-        DECLARE_STRUCTURED_TRACE(CancelWaitSkipped, uint64);
-        DECLARE_STRUCTURED_TRACE(CancelWait, uint64);
-        DECLARE_STRUCTURED_TRACE(EnterCallback, uint64);
-        DECLARE_STRUCTURED_TRACE(LeaveCallback, uint64);
+        DECLARE_STRUCTURED_TRACE(Created, std::uint64_t, StringLiteral, std::uint64_t);
+        DECLARE_STRUCTURED_TRACE(CreatedQueued, std::uint64_t, StringLiteral, std::uint64_t, std::uint64_t);
+        DECLARE_STRUCTURED_TRACE(Destructed, std::uint64_t, std::uint64_t);
+        DECLARE_STRUCTURED_TRACE(DestructedQueued, std::uint64_t, std::uint64_t);
+        DECLARE_STRUCTURED_TRACE(Scheduled, std::uint64_t, bool, TimeSpan, TimeSpan);
+        DECLARE_STRUCTURED_TRACE(Scheduled2, std::uint64_t, bool, DateTime, TimeSpan);
+        DECLARE_STRUCTURED_TRACE(CancelCalled, std::uint64_t, bool);
+        DECLARE_STRUCTURED_TRACE(CancelWaitSkipped, std::uint64_t);
+        DECLARE_STRUCTURED_TRACE(CancelWait, std::uint64_t);
+        DECLARE_STRUCTURED_TRACE(EnterCallback, std::uint64_t);
+        DECLARE_STRUCTURED_TRACE(LeaveCallback, std::uint64_t);
 
         TimerEventSource()
             : TIMER_STRUCTURED_TRACE(

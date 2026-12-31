@@ -3,8 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
+#include "ServiceModel/PublicApplicationParameters.h"
 
 import std;
 import opensf.common.error;
@@ -47,8 +47,12 @@ Common::ErrorCode ApplicationUpgradeDescriptionWrapper::FromPublicApi(/* [in] */
 
     if (publicDesc.ApplicationParameters != nullptr)
     {
-        size_t maxParamLength = ServiceModelConfig::GetConfig().MaxApplicationParameterLength;
-        for (uint32 i = 0; i < publicDesc.ApplicationParameters->Count; i++)
+        if (publicDesc.ApplicationParameters->Count && !publicDesc.ApplicationParameters->Items)
+        {
+            return ErrorCodeValue::ArgumentNull;
+        }
+        std::size_t const maxParamLength = ServiceModelConfig::GetConfig().MaxApplicationParameterLength;
+        for (std::size_t i = 0; i < publicDesc.ApplicationParameters->Count; ++i)
         {
             FABRIC_APPLICATION_PARAMETER parameter = publicDesc.ApplicationParameters->Items[i];
             wstring name;
@@ -116,26 +120,9 @@ void ApplicationUpgradeDescriptionWrapper::ToPublicApi(/* [in] */ Common::Scoped
     publicDescription.ApplicationName = heap.AddString(applicationName_);
     publicDescription.TargetApplicationTypeVersion = heap.AddString(targetAppTypeVersion_);
 
-    if (!parameterList_.empty())
-    {
-        auto parameterCollection = heap.AddItem<FABRIC_APPLICATION_PARAMETER_LIST>();
-        publicDescription.ApplicationParameters = parameterCollection.GetRawPointer();
-        parameterCollection->Count = static_cast<uint32>(parameterList_.size());
-
-        auto parameters = heap.AddArray<FABRIC_APPLICATION_PARAMETER>(parameterCollection->Count);
-        parameterCollection->Items = &parameters[0];
-
-        int i = 0;
-        for (auto itr = parameterList_.begin(); itr != parameterList_.end(); ++itr, ++i)
-        {
-            parameters[i].Name = heap.AddString(itr->first);
-            parameters[i].Value = heap.AddString(itr->second);
-        }
-    }
-    else
-    {
-        publicDescription.ApplicationParameters = nullptr;
-    }
+    publicDescription.ApplicationParameters = parameterList_.empty()
+        ? nullptr
+        : ToPublicApplicationParameters(heap, parameterList_);
 
     switch (upgradeType_)
     {

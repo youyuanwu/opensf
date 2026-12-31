@@ -5,11 +5,11 @@
 
 #pragma once
 
+#include <cstdint>
 #include <string>
 #include <vector>
 #include <stddef.h>
 #include "Common/FabricSerialization.h"
-#include "Common/IntegerTypes.h"
 #include "Common/macro.h"
 #include "Common/StringLiteral.h"
 #include "Common/ISizeEstimator.h"
@@ -90,7 +90,7 @@ namespace Common
 
         std::wstring ToString() const;
         void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const;
-        void WriteToEtw(uint16 contextSequenceId) const;
+        void WriteToEtw(std::uint16_t contextSequenceId) const;
 
         static bool TryParse(std::wstring const & uriText, /* [out] */ Uri & uri);
         static bool TryParseAndTraceOnFailure(std::wstring const & uriText, /* [out] */ Uri & uri);

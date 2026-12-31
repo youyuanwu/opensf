@@ -5,7 +5,6 @@
 
 #include <map>
 #include <set>
-#include "Common/IntegerTypes.h"
 #include "Common/RwLock.h"
 #include "Common/StringLiteral.h"
 #include "Common/StringUtility.h"
@@ -23,7 +22,7 @@ StringLiteral const TraceSource("PortAclRef");
 
 PortAclRef::PortAclRef(
     wstring const & principalSid,
-    uint port,
+    unsigned int port,
     bool isHttps,
     vector<wstring> const & prefixes)
     : ownerIds_()
@@ -144,7 +143,7 @@ ErrorCode PortAclRef::RemoveAllForNode(
         {
             if (!it->second.empty())
             {
-                refCount_ -= static_cast<uint>(it->second.size());
+                refCount_ -= static_cast<unsigned int>(it->second.size());
                 if (refCount_ == 0 )
                 {
                     if (!sddl.empty())

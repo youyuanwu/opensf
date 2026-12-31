@@ -14,7 +14,7 @@ using namespace std;
 using namespace Common;
 using namespace Reliability::LoadBalancingComponent;
 
-LoadMetric::LoadMetric(std::wstring && name, uint value)
+LoadMetric::LoadMetric(std::wstring && name, unsigned int value)
     : name_(move(name)), value_(value)
 {
 }

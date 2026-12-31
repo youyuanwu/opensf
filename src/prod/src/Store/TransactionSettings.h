@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "Common/Win32Types.h"
+#include <cstdint>
 
 namespace Store
 {
@@ -13,14 +13,14 @@ namespace Store
     {
     public:
         TransactionSettings();
-        TransactionSettings(Common::Win32ULong serializationBlockSize);
+        TransactionSettings(std::uint32_t serializationBlockSize);
 
-        __declspec(property(get=get_SerializationBlockSize)) Common::Win32ULong SerializationBlockSize;
-        Common::Win32ULong get_SerializationBlockSize() const { return serializationBlockSize_; }
+        __declspec(property(get=get_SerializationBlockSize)) std::uint32_t SerializationBlockSize;
+        std::uint32_t get_SerializationBlockSize() const { return serializationBlockSize_; }
 
         Common::ErrorCode FromPublicApi(/* [in] */ FABRIC_KEY_VALUE_STORE_TRANSACTION_SETTINGS const&);
 
     private:
-        Common::Win32ULong serializationBlockSize_;
+        std::uint32_t serializationBlockSize_;
     };
 }

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Client
 {
     //
@@ -38,9 +40,9 @@ namespace Client
             Api::ServicePartitionResolutionChangeCallback const &handler,
             Common::NamingUri const& name,
             Naming::PartitionKey const& partitionKey,
-            /* [out] */ int64 & handlerId);
+            /* [out] */ std::int64_t & handlerId);
 
-        bool RemoveTracker(int64 handlerId);
+        bool RemoveTracker(std::int64_t handlerId);
 
         void CancelPendingRequests();
 
@@ -52,7 +54,7 @@ namespace Client
             Common::AsyncOperationSPtr const & pollOperation,
             bool expectedCompletedSynchronously);
 
-        void CheckIfAllPendingPollRequestsDone(uint64 pendingOperationCount);
+        void CheckIfAllPendingPollRequestsDone(std::uint64_t pendingOperationCount);
 
         void PostPartitionUpdateCallerHoldsLock(
             Naming::ResolvedServicePartitionSPtr const & partition,

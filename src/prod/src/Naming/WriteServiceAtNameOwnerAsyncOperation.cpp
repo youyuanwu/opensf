@@ -90,7 +90,7 @@ namespace Naming
         auto nameString = name_.ToString();
 
         NameData nameData;
-        int64 nameSequenceNumber = -1;
+        std::int64_t nameSequenceNumber = -1;
 
         if (error.IsSuccess())
         {

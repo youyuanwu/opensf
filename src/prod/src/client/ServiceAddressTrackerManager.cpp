@@ -60,7 +60,7 @@ namespace Client
         Api::ServicePartitionResolutionChangeCallback const &handler,
         NamingUri const& name,
         PartitionKey const& partitionKey,
-        /* [out] */ int64 & handlerId)
+        /* [out] */ std::int64_t & handlerId)
     {
         // For service groups, extract the base name which is actually resolved.
         // The full name is used to see whether the locations pertain to this service.
@@ -124,7 +124,7 @@ namespace Client
         return error;
     }
 
-    bool ServiceAddressTrackerManager::RemoveTracker(int64 handlerId)
+    bool ServiceAddressTrackerManager::RemoveTracker(std::int64_t handlerId)
     {
         AcquireExclusiveLock acquire(lock_);
 
@@ -167,7 +167,7 @@ namespace Client
         if (batchedPollRequests.empty() ||
             !batchedPollRequests.back().CanFit(pendingRequest, pendingRequestSize))
         {
-            uint64 index = static_cast<uint64>(batchedPollRequests.size());
+            std::uint64_t index = static_cast<std::uint64_t>(batchedPollRequests.size());
             batchedPollRequests.push_back(ServiceAddressTrackerPollRequests(
                 activityHeader, 
                 client_.TraceContext, 
@@ -338,11 +338,11 @@ namespace Client
             }
         } // end lock
         
-        uint64 pendingOperationCount = --pendingBatchedPollCount_;
+        std::uint64_t pendingOperationCount = --pendingBatchedPollCount_;
         CheckIfAllPendingPollRequestsDone(pendingOperationCount);
     }
 
-    void ServiceAddressTrackerManager::CheckIfAllPendingPollRequestsDone(uint64 pendingOperationCount)
+    void ServiceAddressTrackerManager::CheckIfAllPendingPollRequestsDone(std::uint64_t pendingOperationCount)
     {
         if (pendingOperationCount == 0)
         {
@@ -419,7 +419,7 @@ namespace Client
             client_.Trace.TrackerADFNotRelevant(
                 client_.TraceContext,
                 activityHeader.ActivityId, 
-                static_cast<uint64>(trackers_.size()),
+                static_cast<std::uint64_t>(trackers_.size()),
                 *failure);
             return;
         }
@@ -462,7 +462,7 @@ namespace Client
             client_.Trace.TrackerRSPNotRelevant(
                 client_.TraceContext,
                 activityHeader.ActivityId, 
-                static_cast<uint64>(trackers_.size()),
+                static_cast<std::uint64_t>(trackers_.size()),
                 *partition);
             return;
         }
@@ -498,7 +498,7 @@ namespace Client
 
         client_.Trace.TrackerCancelAll(
             client_.TraceContext,
-            static_cast<uint64>(trackers.size()));
+            static_cast<std::uint64_t>(trackers.size()));
         for (auto iter = trackers.begin(); iter != trackers.end(); ++iter)
         {
             iter->second->Cancel();

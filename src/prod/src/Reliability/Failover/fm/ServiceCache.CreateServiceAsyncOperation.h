@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace FailoverManagerComponent
@@ -28,7 +30,7 @@ namespace Reliability
 
             static Common::ErrorCode End(Common::AsyncOperationSPtr const& operation);
 
-            void FinishCreateService(Common::AsyncOperationSPtr const& thisSPtr, Common::ErrorCode error, int64 commitDuration, int64 plbDuration);
+            void FinishCreateService(Common::AsyncOperationSPtr const& thisSPtr, Common::ErrorCode error, std::int64_t commitDuration, std::int64_t plbDuration);
 
         protected:
 

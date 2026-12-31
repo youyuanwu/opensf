@@ -5,7 +5,6 @@
 
 #include "ClientImplementationTypes.h"
 #include "Common/CryptoUtility.h"
-#include "Common/IntegerTypes.h"
 #include "Common/Win32Types.h"
 
 import std;
@@ -577,7 +576,7 @@ namespace Client
     AsyncOperationSPtr FabricClientImpl::BeginInternalCreateService(
         PartitionedServiceDescriptor const &psd,
         ServicePackageVersion const &packageVersion,
-        uint64 packageInstance,
+        std::uint64_t packageInstance,
         TimeSpan const timeout,
         AsyncCallback const &callback,
         AsyncOperationSPtr const &parent)
@@ -1145,7 +1144,7 @@ namespace Client
         NamingUri const& name,
         PartitionKey const& key,
         Api::ServicePartitionResolutionChangeCallback const &handler,
-        /* [in][out] */ int64 * callbackHandle)
+        /* [in][out] */ std::int64_t * callbackHandle)
     {
         auto error = EnsureOpened();
         if (!error.IsSuccess())
@@ -1171,7 +1170,7 @@ namespace Client
     }
 
     ErrorCode FabricClientImpl::UnRegisterServicePartitionResolutionChangeHandler(
-        int64 callbackHandle)
+        std::int64_t callbackHandle)
     {
         if (serviceAddressManager_->RemoveTracker(callbackHandle))
         {
@@ -1229,7 +1228,7 @@ namespace Client
     AsyncOperationSPtr FabricClientImpl::BeginReportFault(
         wstring const & nodeName,
         Guid const & partitionId,
-        int64 replicaId,
+        std::int64_t replicaId,
         FaultType::Enum faultType,
         bool isForce,
         TimeSpan const timeout,
@@ -1306,7 +1305,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndRegisterServiceNotificationFilter(
         AsyncOperationSPtr const & operation,
-        /* [out] */ uint64 & filterId)
+        /* [out] */ std::uint64_t & filterId)
     {
         if (operation->FailedSynchronously)
         {
@@ -1319,7 +1318,7 @@ namespace Client
     }
 
     AsyncOperationSPtr FabricClientImpl::BeginUnregisterServiceNotificationFilter(
-        uint64 filterId,
+        std::uint64_t filterId,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -2076,7 +2075,7 @@ namespace Client
 
     AsyncOperationSPtr FabricClientImpl::BeginGetReplicaList(
         Guid const &partitionId,
-        int64 replicaOrInstanceIdFilter,
+        std::int64_t replicaOrInstanceIdFilter,
         Win32ULong replicaStatusFilter,
         wstring const &continuationToken,
         TimeSpan const timeout,
@@ -2533,7 +2532,7 @@ namespace Client
 
     AsyncOperationSPtr FabricClientImpl::BeginStartNode(
         wstring const & nodeName,
-        uint64 instanceId,
+        std::uint64_t instanceId,
         wstring const & ipAddressOrFQDN,
         Win32ULong clusterConnectionPort,
         TimeSpan const timeout,
@@ -2554,7 +2553,7 @@ namespace Client
                 nodeName,
                 instanceId,
                 ipAddressOrFQDN,
-                static_cast<uint64>(clusterConnectionPort));
+                static_cast<std::uint64_t>(clusterConnectionPort));
         }
 
         return AsyncOperation::CreateAndStart<RequestReplyAsyncOperation>(
@@ -2950,7 +2949,7 @@ namespace Client
 
     AsyncOperationSPtr FabricClientImpl::BeginGetReplicaLoadInformation(
         Guid const &partitionId,
-        int64 replicaOrInstanceId,
+        std::int64_t replicaOrInstanceId,
         TimeSpan const timeout,
         AsyncCallback const &callback,
         AsyncOperationSPtr const &parent)
@@ -4233,7 +4232,7 @@ namespace Client
             error = progressPtr->GetUpgradeDomains(inProgressDomain, pendingDomains, completedDomains);
             if (error.IsSuccess())
             {
-                uint64 upgradeInstance = progressPtr->GetUpgradeInstance();
+                std::uint64_t upgradeInstance = progressPtr->GetUpgradeInstance();
                 message = ClusterManagerTcpMessage::GetReportUpgradeHealth(
                     std::make_unique<ReportUpgradeHealthMessageBody>(
                         applicationNameUri,
@@ -6259,7 +6258,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndCreateRepairTask(
         AsyncOperationSPtr const & operation,
-        /* [out] */ int64 & commitVersion)
+        /* [out] */ std::int64_t & commitVersion)
     {
         commitVersion = 0;
 
@@ -6317,7 +6316,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndCancelRepairTask(
         AsyncOperationSPtr const & operation,
-        /* [out] */ int64 & commitVersion)
+        /* [out] */ std::int64_t & commitVersion)
     {
         commitVersion = 0;
 
@@ -6374,7 +6373,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndForceApproveRepairTask(
         AsyncOperationSPtr const & operation,
-        /* [out] */ int64 & commitVersion)
+        /* [out] */ std::int64_t & commitVersion)
     {
         commitVersion = 0;
 
@@ -6475,7 +6474,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndUpdateRepairExecutionState(
         AsyncOperationSPtr const & operation,
-        /* [out] */ int64 & commitVersion)
+        /* [out] */ std::int64_t & commitVersion)
     {
         commitVersion = 0;
 
@@ -6581,7 +6580,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndUpdateRepairTaskHealthPolicy(
         AsyncOperationSPtr const & operation,
-        /* [out] */ int64 & commitVersion)
+        /* [out] */ std::int64_t & commitVersion)
     {
         commitVersion = 0;
 
@@ -7723,7 +7722,7 @@ namespace Client
                 description.NodeName,
                 description.NodeInstanceId,
                 description.IPAddressOrFQDN,
-                static_cast<uint64>(description.ClusterConnectionPort));
+                static_cast<std::uint64_t>(description.ClusterConnectionPort));
         }
 
         return AsyncOperation::CreateAndStart<RequestReplyAsyncOperation>(
@@ -9203,7 +9202,7 @@ namespace Client
 
     AsyncOperationSPtr FabricClientImpl::BeginReportStartTaskSuccess(
         wstring const &taskId,
-        uint64 instanceId,
+        std::uint64_t instanceId,
         Guid const & targetPartitionId,
         TimeSpan const timeout,
         AsyncCallback const & callback,
@@ -9239,7 +9238,7 @@ namespace Client
 
     AsyncOperationSPtr FabricClientImpl::BeginReportFinishTaskSuccess(
         wstring const &taskId,
-        uint64 instanceId,
+        std::uint64_t instanceId,
         Guid const & targetPartitionId,
         TimeSpan const timeout,
         AsyncCallback const & callback,
@@ -9275,7 +9274,7 @@ namespace Client
 
     AsyncOperationSPtr FabricClientImpl::BeginReportTaskFailure(
         wstring const &taskId,
-        uint64 instanceId,
+        std::uint64_t instanceId,
         Guid const & targetPartitionId,
         TimeSpan const timeout,
         AsyncCallback const & callback,
@@ -9971,7 +9970,7 @@ namespace Client
         Common::Guid const & targetPartitionId,
         std::wstring const & storeRelativePath,
         Common::Guid const & sessionId,
-        uint64 fileSize,
+        std::uint64_t fileSize,
         Common::TimeSpan const timeout,
         Common::AsyncCallback const & callback,
         Common::AsyncOperationSPtr const & parent)
@@ -10013,8 +10012,8 @@ namespace Client
         Common::Guid const & targetPartitionId,
         std::wstring const & localSource,
         Common::Guid const & sessionId,
-        uint64 startPosition,
-        uint64 endPosition,
+        std::uint64_t startPosition,
+        std::uint64_t endPosition,
         Common::TimeSpan const timeout,
         Common::AsyncCallback const & callback,
         Common::AsyncOperationSPtr const & parent)
@@ -11906,7 +11905,7 @@ namespace Client
                     ASSERT_IF(!error.IsSuccess(), "Getting HOST IP failed - {0}", error);
                     ASSERT_IF(gatewayAddressPerAdapter.size() > 1, "Found more than one adapter in container");
 
-                    uint16 port = TcpTransportUtility::ParsePortString(config_->ClientConnectionAddress);
+                    std::uint16_t port = TcpTransportUtility::ParsePortString(config_->ClientConnectionAddress);
                     return TcpTransportUtility::ConstructAddressString(gatewayAddressPerAdapter.begin()->second[0], port);
                 }
                 else

@@ -87,8 +87,8 @@ NTSTATUS
 K$TestFunction(FindAndMatchTest)()
 {
     K$KStringView Src(K$STRING("ABCD;F"));
-    BOOLEAN Res;
-    ULONG Pos;
+    bool Res;
+    std::uint32_t Pos;
 
     Res = Src.Find('C', Pos);
     if (!Res || Pos != 2)
@@ -369,7 +369,7 @@ K$TestFunction(UnencodeEscapeTest)()
 NTSTATUS
 K$TestFunction(InsertRemoveConcat)()
 {
-    BOOLEAN Res;
+    bool Res;
     K$CHAR Buf[10];
     K$KStringView main(Buf, 10);
 
@@ -387,7 +387,7 @@ K$TestFunction(InsertRemoveConcat)()
 
     // Now there is no room left
 
-    ULONG Free = main.FreeSpace();
+    std::uint32_t Free = main.FreeSpace();
     if (Free != 0)
     {
         return STATUS_UNSUCCESSFUL;
@@ -537,18 +537,14 @@ K$TestFunction(Conversions)()
     K$KStringView v(Buf, 128);
 
     {
-        ULONG Vals[] = { 0, 1, 2, 0x1000, 0x7FFFFFFF, 0x80000000, 0xFFFFFFFE, 0xFFFFFFFF };
-        LONG LVals[] = { 0, 1, 2, 123123, -1241294129, LONG(0x7FFFFFFF), LONG(0xFFFFFFFE), LONG(0xFFFFFFFF) };
-
-        ULONG Count = sizeof(Vals) / sizeof(ULONG);
-        ULONG UStart, URes;
-        LONG  LStart, LRes;
-
+        constexpr std::uint32_t Vals[] = { 0, 1, 2, 0x1000, INT32_MAX, 0x80000000, UINT32_MAX - 1, UINT32_MAX };
+        constexpr std::int32_t LVals[] = { 0, 1, 2, 123123, -1241294129, INT32_MIN, INT32_MAX, -2, -1 };
+        std::uint32_t URes;
+        std::int32_t LRes;
 
         // Verify extreme ranges on 32 bit
-        for (ULONG ix = 0; ix < Count; ix++)
+        for (auto UStart : Vals)
         {
-            UStart = Vals[ix];
             v.FromULONG(UStart);
             if (!v.ToULONG(URes))
             {
@@ -562,7 +558,7 @@ K$TestFunction(Conversions)()
             // Append test
             v.Clear();
             v.Concat(K$STRING("Test Preamble "));
-            int  sizeOfPreamble = v.Length();
+            auto const sizeOfPreamble = v.Length();
 
             v.FromULONG(UStart, false, true);
             if (!v.RightString(v.Length() - sizeOfPreamble).ToULONG(URes))
@@ -576,9 +572,8 @@ K$TestFunction(Conversions)()
         }
 
         // Hex form of test
-        for (ULONG ix = 0; ix < Count; ix++)
+        for (auto UStart : Vals)
         {
-            UStart = Vals[ix];
             v.FromULONG(UStart, true);
             if (!v.ToULONG(URes))
             {
@@ -592,7 +587,7 @@ K$TestFunction(Conversions)()
             // Append test
             v.Clear();
             v.Concat(K$STRING("Test Preamble "));
-            int  sizeOfPreamble = v.Length();
+            auto const sizeOfPreamble = v.Length();
 
             v.FromULONG(UStart, true, true);
             if (!v.RightString(v.Length() - sizeOfPreamble).ToULONG(URes))
@@ -605,11 +600,8 @@ K$TestFunction(Conversions)()
             }
         }
 
-        Count = sizeof(LVals) / sizeof(LONG);
-
-        for (ULONG ix = 0; ix < Count; ix++)
+        for (auto LStart : LVals)
         {
-            LStart = LVals[ix];
             v.FromLONG(LStart);
             if (!v.ToLONG(LRes))
             {
@@ -623,7 +615,7 @@ K$TestFunction(Conversions)()
             // Append test
             v.Clear();
             v.Concat(K$STRING("Test Preamble "));
-            int  sizeOfPreamble = v.Length();
+            auto const sizeOfPreamble = v.Length();
 
             v.FromLONG(LStart, true);
             if (!v.RightString(v.Length() - sizeOfPreamble).ToLONG(LRes))
@@ -637,20 +629,15 @@ K$TestFunction(Conversions)()
         }
     }
 
-    //* Now prove ULONGLONG and LONGLONG conversion
     {
-        ULONGLONG Vals[] = { 0, 1, 2, 0x1000, 0x7FFFFFFFFFFFFFFF, 0x8000000000000000, 0xFFFFFFFFFFFFFFFE, 0xFFFFFFFFFFFFFFFF };
-        LONGLONG LVals[] = { 0, 1, 2, 123123, -12412941299214, LONGLONG(0x7FFFFFFFFFFFFFFF), LONGLONG(0x7FFFFFFFFFFFFFFE), LONGLONG(0xFFFFFFFFFFFFFFFF) };
-
-        ULONG Count = sizeof(Vals) / sizeof(ULONGLONG);
-        ULONGLONG UStart, URes;
-        LONGLONG  LStart, LRes;
-
+        constexpr std::uint64_t Vals[] = { 0, 1, 2, 0x1000, INT64_MAX, 0x8000000000000000, UINT64_MAX - 1, UINT64_MAX };
+        constexpr std::int64_t LVals[] = { 0, 1, 2, 123123, -12412941299214, INT64_MIN, INT64_MAX, INT64_MAX - 1, -1 };
+        std::uint64_t URes;
+        std::int64_t LRes;
 
         // Verify extreme ranges on 64 bit
-        for (ULONG ix = 0; ix < Count; ix++)
+        for (auto UStart : Vals)
         {
-            UStart = Vals[ix];
             v.FromULONGLONG(UStart);
             if (!v.ToULONGLONG(URes))
             {
@@ -664,7 +651,7 @@ K$TestFunction(Conversions)()
             // Append test
             v.Clear();
             v.Concat(K$STRING("Test Preamble "));
-            int  sizeOfPreamble = v.Length();
+            auto const sizeOfPreamble = v.Length();
 
             v.FromULONGLONG(UStart, false, true);
             if (!v.RightString(v.Length() - sizeOfPreamble).ToULONGLONG(URes))
@@ -678,9 +665,8 @@ K$TestFunction(Conversions)()
         }
 
         // Hex format version of test
-        for (ULONG ix = 0; ix < Count; ix++)
+        for (auto UStart : Vals)
         {
-            LStart = Vals[ix];
             v.FromULONGLONG(UStart, true);
             if (!v.ToULONGLONG(URes))
             {
@@ -694,7 +680,7 @@ K$TestFunction(Conversions)()
             // Append test
             v.Clear();
             v.Concat(K$STRING("Test Preamble "));
-            int  sizeOfPreamble = v.Length();
+            auto const sizeOfPreamble = v.Length();
 
             v.FromULONGLONG(UStart, true, true);
             if (!v.RightString(v.Length() - sizeOfPreamble).ToULONGLONG(URes))
@@ -707,11 +693,8 @@ K$TestFunction(Conversions)()
             }
         }
 
-        Count = sizeof(LVals) / sizeof(LONGLONG);
-
-        for (ULONG ix = 0; ix < Count; ix++)
+        for (auto LStart : LVals)
         {
-            LStart = LVals[ix];
             v.FromLONGLONG(LStart);
             if (!v.ToLONGLONG(LRes))
             {
@@ -725,7 +708,7 @@ K$TestFunction(Conversions)()
             // Append test
             v.Clear();
             v.Concat(K$STRING("Test Preamble "));
-            int  sizeOfPreamble = v.Length();
+            auto const sizeOfPreamble = v.Length();
 
             v.FromLONGLONG(LStart, true);
             if (!v.RightString(v.Length() - sizeOfPreamble).ToLONGLONG(LRes))
@@ -749,12 +732,12 @@ K$TestFunction(Conversions2)()
     K$CHAR Buf[132];
     K$KStringView buf(Buf, 132);
 
-    ULONG Count = 0;
+    std::uint32_t Count = 0;
 
-    for (LONG i = 1; Count < 0x10000; i -= 11379)
+    for (std::int32_t i = 1; Count < 0x10000; i -= 11379)
     {
         buf.FromLONG(i);
-        LONG i2 = 0;
+        std::int32_t i2 = 0;
         buf.ToLONG(i2);
 
         if (i2 != i)
@@ -762,18 +745,19 @@ K$TestFunction(Conversions2)()
             return STATUS_UNSUCCESSFUL;
         }
 
-        buf.FromULONG(ULONG(i), true);
-        ULONG i3 = 0;
+        auto const unsignedValue = static_cast<std::uint32_t>(i);
+        buf.FromULONG(unsignedValue, true);
+        std::uint32_t i3 = 0;
         buf.ToULONG(i3);
-        if (i3 != ULONG(i))
+        if (i3 != unsignedValue)
         {
             return STATUS_UNSUCCESSFUL;
         }
 
-        buf.FromULONG(ULONG(i), false);
-        ULONG i4 = 0;
+        buf.FromULONG(unsignedValue, false);
+        std::uint32_t i4 = 0;
         buf.ToULONG(i4);
-        if (i4 != ULONG(i))
+        if (i4 != unsignedValue)
         {
             return STATUS_UNSUCCESSFUL;
         }
@@ -790,8 +774,8 @@ K$TestFunction(SearchTests)()
 {
     K$KStringView main(K$STRING("ABCDEFG"));
 
-    ULONG Pos;
-    BOOLEAN Res = main.Search(K$KStringView(K$STRING("DEF")), Pos);
+    std::uint32_t Pos;
+    bool Res = main.Search(K$KStringView(K$STRING("DEF")), Pos);
     if (!Res || Pos != 3)
     {
         return STATUS_UNSUCCESSFUL;
@@ -903,7 +887,7 @@ K$TestFunction(GuidConvert)()
        v.Clear();
        v.Concat(K$STRING("Test Preamble: "));
 
-       ULONG    sizeOfPreamble = v.Length();
+       auto const sizeOfPreamble = v.Length();
 
        v.FromGUID(TestGUID, true);
 
@@ -1178,7 +1162,7 @@ K$TestFunction(KStringTests)()
 #if !defined(K$AnsiStringTarget)
         LPCWSTR constWideString = L"Another test string";
         opensf::utf16::counted_string unicodeString;
-        unicodeString.Length = static_cast<USHORT>(std::wstring_view(constWideString).size() * sizeof(WCHAR));
+        unicodeString.Length = static_cast<std::uint16_t>(std::wstring_view(constWideString).size() * sizeof(WCHAR));
         unicodeString.MaximumLength = unicodeString.Length;
         unicodeString.Buffer = const_cast<PWCHAR>(constWideString);
 
@@ -1219,7 +1203,7 @@ NTSTATUS
 K$TestFunction(KBufferStringTests)()
 {
     NTSTATUS status;
-    BOOLEAN res;
+    bool res;
     K$KBufferString firstString;
     K$KBufferString secondString;
     K$KSharedBufferString::SPtr sharedString;
@@ -1254,7 +1238,7 @@ K$TestFunction(KBufferStringTests)()
 
     status = sharedString->MapBackingBuffer(
         *kBuffer,
-        static_cast<ULONG>(K$STRLEN(buffer)),
+        static_cast<std::uint32_t>(K$STRLEN(buffer)),
         0 // Entire string
         );
     if (! ktl::status::succeeded(status))
@@ -1309,9 +1293,9 @@ K$TestFunction(KBufferStringTests)()
     //  Map the test strings
     status = firstString.MapBackingBuffer(
         *kBuffer,
-        static_cast<ULONG>(K$STRLEN(K$STRING("First.string"))),         // Length in chars
-        static_cast<ULONG>(K$STRLEN(K$STRING("...")) * sizeof(K$CHAR)),  // Offset
-        ULONG_MAX  // Can be expanded
+        static_cast<std::uint32_t>(K$STRLEN(K$STRING("First.string"))),         // Length in chars
+        static_cast<std::uint32_t>(K$STRLEN(K$STRING("...")) * sizeof(K$CHAR)),  // Offset
+        UINT32_MAX  // Can be expanded
         );
     if (! ktl::status::succeeded(status))
     {
@@ -1327,9 +1311,9 @@ K$TestFunction(KBufferStringTests)()
 
     status = secondString.MapBackingBuffer(
         *kBuffer,
-        static_cast<ULONG>(K$STRLEN(K$STRING("Second.string"))),
-        static_cast<ULONG>((firstString.Length() + 3) * sizeof(K$CHAR)),
-        static_cast<ULONG>(K$STRLEN(K$STRING("Second.string"))) // do not allow expansion
+        static_cast<std::uint32_t>(K$STRLEN(K$STRING("Second.string"))),
+        static_cast<std::uint32_t>((firstString.Length() + 3) * sizeof(K$CHAR)),
+        static_cast<std::uint32_t>(K$STRLEN(K$STRING("Second.string"))) // do not allow expansion
         );
     if (! ktl::status::succeeded(status))
     {
@@ -1422,7 +1406,7 @@ K$TestFunction(KBufferStringTests)()
 NTSTATUS
 K$TestFunction(DateConversions)()
 {
-    LONGLONG Now = 0x01cd0c461bbd3253;
+    std::int64_t Now = 0x01cd0c461bbd3253;
 
     K$KLocalString<128> Str;
 
@@ -1445,7 +1429,7 @@ K$TestFunction(DateConversions)()
         Str.Clear();
         Str.Concat(K$STRING("Current System Time: "));
 
-        ULONG       sizeOfPreamble = Str.Length();
+        auto const sizeOfPreamble = Str.Length();
 
         if (!Str.FromSystemTimeToIso8601(Now, true))
         {
@@ -1514,8 +1498,8 @@ K$TestFunction(SearchAndReplace)()
     K$KLocalString<256> Buf;
     Buf.CopyFrom(K$KStringView(K$STRING("The cat was a good cat.")));
 
-    ULONG Count;
-    BOOLEAN Res = Buf.Replace(K$KStringView(K$STRING("cat")), K$KStringView(K$STRING("Dog")), Count);
+    std::uint32_t Count;
+    bool Res = Buf.Replace(K$KStringView(K$STRING("cat")), K$KStringView(K$STRING("Dog")), Count);
 
     if (!Res || Buf.Compare(K$KStringView(K$STRING("The Dog was a good Dog."))) != 0)
     {
@@ -1633,7 +1617,7 @@ K$TestFunction(DynReplace)()
         return STATUS_INSUFFICIENT_RESOURCES;
     }
 
-    ULONG ReplacementCount = 0;
+    std::uint32_t ReplacementCount = 0;
     if (!Str.Replace(K$KStringView(K$STRING("a")), K$KStringView(K$STRING("xx")), ReplacementCount, true))
     {
         return STATUS_INSUFFICIENT_RESOURCES;

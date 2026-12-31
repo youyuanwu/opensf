@@ -138,7 +138,7 @@ void FederationSubsystem::OnAbort()
 AsyncOperationSPtr FederationSubsystem::OnBeginRoute(
     Transport::MessageUPtr && message,
     NodeId nodeId,
-    uint64 instance,
+    std::uint64_t instance,
     wstring const & toRing,
     bool useExactRouting,
     TimeSpan retryTimeout,
@@ -166,7 +166,7 @@ ErrorCode FederationSubsystem::EndRoute(Common::AsyncOperationSPtr const & opera
 AsyncOperationSPtr FederationSubsystem::OnBeginRouteRequest(
     Transport::MessageUPtr && request,
     NodeId nodeId,
-    uint64 instance,
+    std::uint64_t instance,
     wstring const & toRing,
     bool useExactRouting,
     TimeSpan retryTimeout,
@@ -295,7 +295,7 @@ void FederationSubsystem::Register(GlobalStoreProviderSPtr const & provider)
     siteNode_->GetGlobalStore().Register(provider);
 }
 
-int64 FederationSubsystem::GetGlobalTimeInfo(int64 & lowerBound, int64 & upperBound, bool isAuthority)
+std::int64_t FederationSubsystem::GetGlobalTimeInfo(std::int64_t & lowerBound, std::int64_t & upperBound, bool isAuthority)
 {
     if (!siteNode_->IsRouting)
     {

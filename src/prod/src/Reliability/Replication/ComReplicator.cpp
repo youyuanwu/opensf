@@ -45,23 +45,16 @@ namespace Reliability
         COM_INTERFACE_LIST1(ComManagedOperationData, IID_IFabricOperationData, IFabricOperationData)
 
     public:
-        ComManagedOperationData(ULONG * segmentSizes, ULONG segmentSizesCount)
-            : bytes_()
+        ComManagedOperationData(std::span<ULONG const> segmentSizes, std::uint32_t size)
+            : bytes_(size)
         {
-            ULONG size = 0;
-            for (ULONG i = 0; i < segmentSizesCount; ++i)
-            {
-                size += segmentSizes[i];
-            }
-
-            bytes_.resize(size);
             BYTE * dataPtr = bytes_.data();
-
-            for (ULONG i = 0; i < segmentSizesCount; ++i)
+            replicaBuffers_.reserve(segmentSizes.size());
+            for (auto segmentSize : segmentSizes)
             {
                 FABRIC_OPERATION_DATA_BUFFER buffer;
                 buffer.Buffer = dataPtr;
-                buffer.BufferSize = segmentSizes[i];
+                buffer.BufferSize = segmentSize;
 
                 dataPtr += buffer.BufferSize;
 
@@ -70,23 +63,19 @@ namespace Reliability
         }
         
         // This does a mem cpy and stores the buffers
-        ComManagedOperationData(
-            ULONG bufferCount,
-            FABRIC_OPERATION_DATA_BUFFER_EX1 const * buffers,
-            ULONG size)
+        ComManagedOperationData(std::span<FABRIC_OPERATION_DATA_BUFFER_EX1 const> buffers, std::uint32_t size)
+            : bytes_(size)
         {
-            bytes_.resize(size);
             BYTE * dataPtr = bytes_.data();
-
-            for (ULONG count = 0; count < bufferCount; count++)
+            replicaBuffers_.reserve(buffers.size());
+            for (auto const & source : buffers)
             {
                 FABRIC_OPERATION_DATA_BUFFER storeBuffer;
                 storeBuffer.Buffer = dataPtr;
-                storeBuffer.BufferSize = buffers[count].Count;
+                storeBuffer.BufferSize = source.Count;
 
-                std::memcpy(dataPtr, buffers[count].Buffer + buffers[count].Offset, storeBuffer.BufferSize);
-                    
-                dataPtr += buffers[count].Count;
+                std::memcpy(dataPtr, source.Buffer + source.Offset, storeBuffer.BufferSize);
+                dataPtr += source.Count;
 
                 replicaBuffers_.push_back(storeBuffer);
             }
@@ -105,17 +94,13 @@ namespace Reliability
                 return ComUtility::OnPublicApiReturn(E_POINTER);
             }
 
+            if (!std::in_range<ULONG>(replicaBuffers_.size()))
+            {
+                return ComUtility::OnPublicApiReturn(opensf::win32::FromWin32(opensf::win32::ArithmeticOverflow));
+            }
+
             *count = static_cast<ULONG>(replicaBuffers_.size());
-
-            if (replicaBuffers_.empty())
-            {
-                *buffers = nullptr;
-            }
-            else
-            {
-                *buffers = replicaBuffers_.data();
-            }
-
+            *buffers = replicaBuffers_.empty() ? nullptr : replicaBuffers_.data();
             return ComUtility::OnPublicApiReturn(S_OK);
         }
 
@@ -248,7 +233,7 @@ namespace Reliability
         
         // Do not allow empty data operation
         std::wstring errorMessage;
-        HRESULT hr = ValidateOperation(userOperation, static_cast<LONG>(replicator_.Config->MaxReplicationMessageSize), errorMessage);
+        HRESULT hr = ValidateOperation(userOperation, replicator_.Config->MaxReplicationMessageSize, errorMessage);
         if (FAILED(hr)) 
         {
             ReplicatorEventSource::Events->PrimaryReplicateFailed(
@@ -1094,9 +1079,18 @@ namespace Reliability
             return ComUtility::OnPublicApiReturn(E_POINTER);
         }
 
-        auto operationDataCPtr = make_com<ComManagedOperationData>(
-            segmentSizes,
-            segmentSizesCount);
+        *operationData = nullptr;
+        if (segmentSizesCount && !segmentSizes) return ComUtility::OnPublicApiReturn(E_POINTER);
+
+        std::span<ULONG const> sizes(segmentSizes, segmentSizesCount);
+        std::uint32_t size = 0;
+        for (auto segmentSize : sizes)
+        {
+            if (segmentSize > UINT32_MAX - size) return ComUtility::OnPublicApiReturn(E_INVALIDARG);
+            size += segmentSize;
+        }
+
+        auto operationDataCPtr = make_com<ComManagedOperationData>(sizes, size);
 
         *operationData = operationDataCPtr.DetachNoRelease();
         return ComUtility::OnPublicApiReturn(S_OK);
@@ -1110,23 +1104,21 @@ namespace Reliability
         /* [out, retval] */ IFabricAsyncOperationContext ** context)
     {
         if (bufferCount && !buffers) return ComUtility::OnPublicApiReturn(E_POINTER);
-        ULONG size = 0;
-        for (ULONG count = 0; count < bufferCount; count++)
+        std::span<FABRIC_OPERATION_DATA_BUFFER_EX1 const> segments(buffers, bufferCount);
+        std::uint32_t size = 0;
+        for (auto const & segment : segments)
         {
-            if (buffers[count].Buffer == NULL || buffers[count].Count == 0)
+            if (segment.Buffer == nullptr || segment.Count == 0)
             {
-                return ComUtility::OnPublicApiReturn(E_POINTER); 
+                return ComUtility::OnPublicApiReturn(E_POINTER);
             }
-            auto remaining = (std::numeric_limits<ULONG>::max)() - buffers[count].Count;
-            if (size > remaining || buffers[count].Offset > remaining)
+            auto const remaining = UINT32_MAX - segment.Count;
+            if (size > remaining || segment.Offset > remaining)
                 return ComUtility::OnPublicApiReturn(E_INVALIDARG);
-            size += buffers[count].Count;
+            size += segment.Count;
         }
 
-        auto operation = make_com<ComManagedOperationData>(
-            bufferCount,
-            buffers,
-            size);
+        auto operation = make_com<ComManagedOperationData>(segments, size);
             
         HRESULT hr = BeginReplicate( 
             operation.GetRawPointer(),

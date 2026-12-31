@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/Global.h"
-#include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
 
 import std;
@@ -39,11 +38,11 @@ Common::StringLiteral const Constants::ServiceResolverSource("ServiceResolver");
 
 Common::StringLiteral const Constants::NIMApiSource("NIMApi");
 
-int64 const Constants::InvalidConfigurationVersion = 0;
-int64 const Constants::InvalidDataLossVersion = 0;
-int64 const Constants::InvalidReplicaId = -1;
+std::int64_t const Constants::InvalidConfigurationVersion = 0;
+std::int64_t const Constants::InvalidDataLossVersion = 0;
+std::int64_t const Constants::InvalidReplicaId = -1;
 
-int64 const Constants::InvalidNodeActivationSequenceNumber = -1;
+std::int64_t const Constants::InvalidNodeActivationSequenceNumber = -1;
 
 size_t const Constants::FMStoreBufferSize = 8192;
 size_t const Constants::RAStoreBufferSize = 8192;

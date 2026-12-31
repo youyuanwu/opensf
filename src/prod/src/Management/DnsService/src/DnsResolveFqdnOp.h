@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <cstdint>
 #include "DnsRemoteQueryOp.h"
 
 namespace DNS
@@ -82,7 +83,7 @@ namespace DNS
     private:
         void OnDnsRemoteQueryCompleted(
             /* [in] */ KBuffer& buffer,
-            /* [in] */ ULONG numberOfBytesInBuffer,
+            /* [in] */ std::uint32_t numberOfBytesInBuffer,
             /* [in][optional] */ PVOID context
         );
 
@@ -102,7 +103,7 @@ namespace DNS
         IDnsMessage::SPtr _spMessage;
 
         bool _fIsFqdnRelative;
-        ULONG _currentSuffixIndex;
+        std::uint32_t _currentSuffixIndex;
         PVOID _context;
     };
 }

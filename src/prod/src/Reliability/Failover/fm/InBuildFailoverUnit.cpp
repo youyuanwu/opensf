@@ -21,7 +21,7 @@ using namespace Reliability;
 using namespace Reliability::FailoverManagerComponent;
 using namespace ServiceModel;
 
-const int64 PrimaryEpochIncrement = 4;
+const std::int64_t PrimaryEpochIncrement = 4;
 
 StringLiteral const InBuildFailoverUnitCheckReplicaTag("CheckReplica");
 
@@ -864,7 +864,7 @@ void InBuildFailoverUnit::PostUpdate(DateTime updatedTime)
     lastUpdated_ = updatedTime;
 }
 
-void InBuildFailoverUnit::PostRead(int64 operationLSN)
+void InBuildFailoverUnit::PostRead(std::int64_t operationLSN)
 {
     StoreData::PostRead(operationLSN);
 

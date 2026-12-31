@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Hosting2
 {
 
@@ -14,13 +16,13 @@ namespace Hosting2
         ConfigreSharedFolderACLRequest();
         ConfigreSharedFolderACLRequest(
             std::vector<std::wstring> const & sharedFolders,
-            int64 timeoutTicks);
+            std::int64_t timeoutTicks);
 
         __declspec(property(get=get_SharedFolders)) std::vector<std::wstring> const & SharedFolders;
         std::vector<std::wstring> const & get_SharedFolders() const { return sharedFolders_; }
 
-        __declspec(property(get = get_TimeoutTicks)) int64 TimeoutInTicks;
-        int64 get_TimeoutTicks() const { return ticks_; }
+        __declspec(property(get = get_TimeoutTicks)) std::int64_t TimeoutInTicks;
+        std::int64_t get_TimeoutTicks() const { return ticks_; }
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
@@ -28,6 +30,6 @@ namespace Hosting2
 
     private:
         std::vector<std::wstring> sharedFolders_;
-        int64 ticks_;
+        std::int64_t ticks_;
     };
 }

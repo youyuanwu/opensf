@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include <cstdint>
+
 namespace ServiceModel
 {
     class DeployedServiceReplicaQueryResult
@@ -20,11 +22,11 @@ namespace ServiceModel
             std::shared_ptr<std::wstring> const & servicePackageActivationIdFilterSPtr,
             std::wstring const & codePackageName,
             Common::Guid const & partitionId,
-            int64 replicaId,
+            std::int64_t replicaId,
             FABRIC_REPLICA_ROLE replicaRole, 
             FABRIC_QUERY_SERVICE_REPLICA_STATUS replicaStatus,
             std::wstring const & address,
-            int64 const & hostProcessId,
+            std::int64_t const & hostProcessId,
             ReconfigurationInformation const & reconfigurationInformation);
 
         DeployedServiceReplicaQueryResult(
@@ -34,10 +36,10 @@ namespace ServiceModel
             std::shared_ptr<std::wstring> const & servicePackageActivationIdFilterSPtr,
             std::wstring const & codePackageName,
             Common::Guid const & partitionId,
-            int64 instanceId,
+            std::int64_t instanceId,
             FABRIC_QUERY_SERVICE_REPLICA_STATUS replicaStatus,
             std::wstring const & address,
-            int64 hostProcessId);
+            std::int64_t hostProcessId);
 
         __declspec(property(get=get_ServiceName)) std::wstring const & ServiceName;
         std::wstring const & get_ServiceName() const { return serviceName_; }
@@ -57,11 +59,11 @@ namespace ServiceModel
         __declspec(property(get=get_CodePackageName)) std::wstring const & CodePackageName;
         std::wstring const & get_CodePackageName() const { return codePackageName_; }
 
-        __declspec(property(get=get_InstanceId)) int64 InstanceId;
-        int64 get_InstanceId() const { return instanceId_; }
+        __declspec(property(get=get_InstanceId)) std::int64_t InstanceId;
+        std::int64_t get_InstanceId() const { return instanceId_; }
 
-        __declspec(property(get=get_ReplicaId)) int64 ReplicaId;
-        int64 get_ReplicaId() const { return replicaId_; }
+        __declspec(property(get=get_ReplicaId)) std::int64_t ReplicaId;
+        std::int64_t get_ReplicaId() const { return replicaId_; }
 
         __declspec(property(get=get_PartitionId)) Common::Guid PartitionId;
         Common::Guid get_PartitionId() const { return partitionId_; }
@@ -75,8 +77,8 @@ namespace ServiceModel
         __declspec(property(get=get_ReplicaRole)) FABRIC_REPLICA_ROLE ReplicaRole;
         FABRIC_REPLICA_ROLE get_ReplicaRole() const { return replicaRole_; }
 
-        __declspec(property(get = get_HostProcessId)) int64 HostProcessId;
-        int64 get_HostProcessId() const { return hostProcessId_; }
+        __declspec(property(get = get_HostProcessId)) std::int64_t HostProcessId;
+        std::int64_t get_HostProcessId() const { return hostProcessId_; }
 
         __declspec(property(get = get_ReconfigurationInformation)) ReconfigurationInformation ReconfigInformation;
         ReconfigurationInformation get_ReconfigurationInformation() const { return reconfigurationInformation_; }
@@ -141,14 +143,14 @@ namespace ServiceModel
         std::wstring serviceManifestVersion_;
         std::wstring codePackageName_;
         Common::Guid partitionId_;
-        int64 replicaId_;
-        int64 instanceId_;
+        std::int64_t replicaId_;
+        std::int64_t instanceId_;
         FABRIC_REPLICA_ROLE replicaRole_; 
         FABRIC_QUERY_SERVICE_REPLICA_STATUS replicaStatus_;
         std::wstring address_;
         std::wstring serviceManifestName_;
         std::shared_ptr<std::wstring> servicePackageActivationIdFilterSPtr_;
-        int64 hostProcessId_;
+        std::int64_t hostProcessId_;
         ReconfigurationInformation reconfigurationInformation_;
     };
 }

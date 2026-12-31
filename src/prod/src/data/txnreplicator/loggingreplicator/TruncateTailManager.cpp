@@ -42,7 +42,7 @@ TruncateTailManager::TruncateTailManager(
         TracePartitionId,
         ReplicaId,
         L"TruncateTailManager",
-        reinterpret_cast<uintptr_t>(this));
+        reinterpret_cast<std::uintptr_t>(this));
 }
 
 TruncateTailManager::~TruncateTailManager()
@@ -51,7 +51,7 @@ TruncateTailManager::~TruncateTailManager()
         TracePartitionId,
         ReplicaId,
         L"TruncateTailManager",
-        reinterpret_cast<uintptr_t>(this));
+        reinterpret_cast<std::uintptr_t>(this));
 }
 
 TruncateTailManager::SPtr TruncateTailManager::Create(

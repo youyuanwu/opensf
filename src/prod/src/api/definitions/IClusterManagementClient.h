@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Api
 {
     class IClusterManagementClient
@@ -250,7 +252,7 @@ namespace Api
 
         virtual Common::AsyncOperationSPtr BeginStartNode(
             std::wstring const & nodeName,
-            uint64 instanceId,
+            std::uint64_t instanceId,
             std::wstring const & ipAddressOrFQDN,
             Common::Win32ULong clusterConnectionPort,
             Common::TimeSpan const timeout,

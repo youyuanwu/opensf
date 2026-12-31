@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace ServiceModel
 {
     class ServiceGroupFromTemplateDescription :
@@ -33,7 +35,7 @@ namespace ServiceModel
             FABRIC_URI applicationName,
             FABRIC_URI serviceName,
             wchar_t const * serviceTypeName,
-            Common::Win32ULong initializationDataSize,
+            std::uint32_t initializationDataSize,
             unsigned char *initializationData);
 
         __declspec(property(get = get_ApplicationName)) Common::NamingUri const & ApplicationName;
@@ -69,7 +71,7 @@ namespace ServiceModel
             FABRIC_URI serviceName,
             wchar_t const * serviceTypeName,
             FABRIC_SERVICE_PACKAGE_ACTIVATION_MODE servicePackageActivationMode,
-            Common::Win32ULong initializationDataSize,
+            std::uint32_t initializationDataSize,
             unsigned char *initializationData);
 
         Common::NamingUri applicationName_;

@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.error;
@@ -90,7 +89,7 @@ ErrorCode StoreDataSingleInstanceDeploymentCounter::GetSingleInstanceDeploymentT
     return error;
 }
 
-ErrorCode StoreDataSingleInstanceDeploymentCounter::GetVersionNumber(ServiceModelVersion const &version, uint64 *versionNumber)
+ErrorCode StoreDataSingleInstanceDeploymentCounter::GetVersionNumber(ServiceModelVersion const &version, std::uint64_t *versionNumber)
 {
     auto versionString = version.Value;
     StringUtility::TrimLeading<wstring>(versionString, L"v");
@@ -103,7 +102,7 @@ ErrorCode StoreDataSingleInstanceDeploymentCounter::GetVersionNumber(ServiceMode
     return ErrorCodeValue::Success;
 }
 
-ServiceModelVersion StoreDataSingleInstanceDeploymentCounter::GenerateServiceModelVersion(uint64 number)
+ServiceModelVersion StoreDataSingleInstanceDeploymentCounter::GenerateServiceModelVersion(std::uint64_t number)
 {
     return ServiceModelVersion(wformatString("v{0}", number));
 }

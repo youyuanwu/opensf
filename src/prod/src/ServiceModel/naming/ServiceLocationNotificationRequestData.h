@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Naming
 {
     typedef std::map<Reliability::ConsistencyUnitId, ServiceLocationVersion> PartitionVersionMap;
@@ -37,8 +39,8 @@ namespace Naming
         __declspec(property(get=get_PreviousError)) Common::ErrorCodeValue::Enum PreviousError;   
         inline Common::ErrorCodeValue::Enum get_PreviousError() const { return previousError_; }
 
-        __declspec(property(get=get_PreviousErrorVersion)) int64 PreviousErrorVersion;
-        inline int64 get_PreviousErrorVersion() const { return previousErrorVersion_; }
+        __declspec(property(get=get_PreviousErrorVersion)) std::int64_t PreviousErrorVersion;
+        inline std::int64_t get_PreviousErrorVersion() const { return previousErrorVersion_; }
 
         __declspec(property(get=get_IsWholeService)) bool IsWholeService;
         inline bool get_IsWholeService() const { return partitionKey_.IsWholeService; }
@@ -50,7 +52,7 @@ namespace Naming
 
         void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const;
 
-        void WriteToEtw(uint16 contextSequenceId) const;
+        void WriteToEtw(std::uint16_t contextSequenceId) const;
 
         FABRIC_FIELDS_05(name_, previousResolves_, previousError_, previousErrorVersion_, partitionKey_);
 
@@ -64,7 +66,7 @@ namespace Naming
         Common::NamingUri name_;
         PartitionVersionMap previousResolves_;
         Common::ErrorCodeValue::Enum previousError_;
-        int64 previousErrorVersion_;
+        std::int64_t previousErrorVersion_;
         PartitionKey partitionKey_;
     };
 }

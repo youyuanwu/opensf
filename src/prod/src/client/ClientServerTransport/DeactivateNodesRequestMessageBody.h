@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     class DeactivateNodesRequestMessageBody : public ServiceModel::ClientServerMessageBody
@@ -18,7 +20,7 @@ namespace Reliability
         DeactivateNodesRequestMessageBody(
             std::map<Federation::NodeId, NodeDeactivationIntent::Enum> const& nodes,
             std::wstring const& batchId,
-            int64 sequenceNumber)
+            std::int64_t sequenceNumber)
             : nodes_(nodes),
               batchId_(batchId),
               sequenceNumber_(sequenceNumber)
@@ -31,8 +33,8 @@ namespace Reliability
         __declspec (property(get=get_BatchId)) std::wstring const& BatchId;
         std::wstring const& get_BatchId() const { return batchId_; }
 
-        __declspec (property(get=get_SequenceNumber)) int64 SequenceNumber;
-        int64 get_SequenceNumber() const { return sequenceNumber_; }
+        __declspec (property(get=get_SequenceNumber)) std::int64_t SequenceNumber;
+        std::int64_t get_SequenceNumber() const { return sequenceNumber_; }
 
         std::map<Federation::NodeId, NodeDeactivationIntent::Enum> TakeNodes() { return std::move(nodes_); }
 
@@ -52,7 +54,7 @@ namespace Reliability
 
         std::map<Federation::NodeId, NodeDeactivationIntent::Enum> nodes_;
         std::wstring batchId_;
-        int64 sequenceNumber_;
+        std::int64_t sequenceNumber_;
     };
 
 }

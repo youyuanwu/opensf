@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace ReconfigurationAgentComponent
@@ -18,13 +20,13 @@ namespace Reliability
             bool operator == (HealthReportReplica const & rhs) const;
             bool operator != (HealthReportReplica const & rhs) const;
             std::wstring GetStringRepresentation() const;
-            int64 Test_GetReplicaID() const { return replicaId_; }
+            std::int64_t Test_GetReplicaID() const { return replicaId_; }
 
         private:
             ReplicaRole::Enum currentRole_;
             ReplicaRole::Enum previousRole_;
             ::FABRIC_QUERY_SERVICE_REPLICA_STATUS queryStatus_;
-            int64 replicaId_;
+            std::int64_t replicaId_;
             Federation::NodeId nodeId_;
         };
     }

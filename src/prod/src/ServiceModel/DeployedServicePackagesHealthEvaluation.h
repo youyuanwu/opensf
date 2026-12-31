@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace ServiceModel
 {
     class DeployedServicePackagesHealthEvaluation
@@ -18,15 +20,15 @@ namespace ServiceModel
         DeployedServicePackagesHealthEvaluation(
             FABRIC_HEALTH_STATE aggregatedHealthState,
             HealthEvaluationList && unhealthyEvaluations,
-            uint32 totalCount);
+            std::uint32_t totalCount);
 
         DeployedServicePackagesHealthEvaluation(DeployedServicePackagesHealthEvaluation && other) = default;
         DeployedServicePackagesHealthEvaluation & operator = (DeployedServicePackagesHealthEvaluation && other) = default;
 
         virtual ~DeployedServicePackagesHealthEvaluation();
 
-        __declspec(property(get=get_TotalCount)) uint32 TotalCount;
-        uint32 get_TotalCount() const { return totalCount_; }
+        __declspec(property(get=get_TotalCount)) std::uint32_t TotalCount;
+        std::uint32_t get_TotalCount() const { return totalCount_; }
 
         virtual void SetDescription() override;
 
@@ -51,7 +53,7 @@ namespace ServiceModel
         END_DYNAMIC_SIZE_ESTIMATION()
 
     private:
-        uint32 totalCount_;
+        std::uint32_t totalCount_;
     };
 
     DEFINE_HEALTH_EVALUATION_ACTIVATOR( DeployedServicePackagesHealthEvaluation, FABRIC_HEALTH_EVALUATION_KIND_DEPLOYED_SERVICE_PACKAGES )

@@ -5,7 +5,6 @@
 
 #include "Common/ComponentRoot.h"
 #include "Common/DateTime.h"
-#include "Common/IntegerTypes.h"
 #include "Common/AsyncOperation.h"
 #include "Common/RootedObject.h"
 #include "Common/TextTraceComponent.h"
@@ -59,7 +58,7 @@ public:
 protected:
     void OnStart(AsyncOperationSPtr const & thisSPtr)
     {
-        uint baseIP = 0;
+        unsigned int baseIP = 0;
         int maskNum = 0;
         if (!IPHelper::TryParseCIDR(owner_.networkRange_, baseIP, maskNum))
         {
@@ -68,26 +67,26 @@ protected:
         }
 
         // Convert the mask number to a bitmask.
-        uint mask = 0;
+        unsigned int mask = 0;
         for (int i = 0; i < maskNum; i++)
         {
             mask >>= 1;
             mask |= 0x80000000;
         }
 
-        uint size = (sizeof(uint) * 8) - (maskNum);
-        uint totalIpCount = 1;
-        for (uint i = 0; i < size; i++)
+        unsigned int size = (sizeof(unsigned int) * 8) - (maskNum);
+        unsigned int totalIpCount = 1;
+        for (unsigned int i = 0; i < size; i++)
         {
             totalIpCount <<= 1;
         }
 
         // Calculate IP addresses.
         // Skip the first since that is the gateway ip.
-        list<uint> ipaddresses;
-        for (uint i = 1; i < totalIpCount; i++)
+        list<unsigned int> ipaddresses;
+        for (unsigned int i = 1; i < totalIpCount; i++)
         {
-            uint startIP = (baseIP & mask) + i + 1;
+            unsigned int startIP = (baseIP & mask) + i + 1;
             ipaddresses.push_back(startIP);
         }
 
@@ -137,7 +136,7 @@ ErrorCode NatIPAM::EndInitialize(AsyncOperationSPtr const & operation)
     return InitializeAsyncOperation::End(operation);
 }
 
-ErrorCode NatIPAM::Reserve(wstring const &reservationId, uint &ip)
+ErrorCode NatIPAM::Reserve(wstring const &reservationId, unsigned int &ip)
 {
     if (!this->initialized_)
     {
@@ -212,7 +211,7 @@ list<wstring> NatIPAM::GetGhostReservations()
     return ghosts;
 }
 
-void NatIPAM::OnNewIpamData(list<uint> ipAddresses)
+void NatIPAM::OnNewIpamData(list<unsigned int> ipAddresses)
 {
     int added;
     int removed;

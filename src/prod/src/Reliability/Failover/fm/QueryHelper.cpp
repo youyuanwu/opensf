@@ -742,10 +742,10 @@ ErrorCode FMQueryHelper::GetNodesList(QueryArgumentMap const & queryArgs, QueryR
     }
 
     wstring nodeStatusFilterString;
-    DWORD nodeStatusFilter = (DWORD)FABRIC_QUERY_NODE_STATUS_FILTER_DEFAULT;
+    std::uint32_t nodeStatusFilter = static_cast<std::uint32_t>(FABRIC_QUERY_NODE_STATUS_FILTER_DEFAULT);
     if (queryArgs.TryGetValue(QueryResourceProperties::Node::NodeStatusFilter, nodeStatusFilterString))
     {
-        if (!StringUtility::TryFromWString<DWORD>(nodeStatusFilterString, nodeStatusFilter))
+        if (!StringUtility::TryFromWString(nodeStatusFilterString, nodeStatusFilter))
         {
             return ErrorCodeValue::InvalidArgument;
         }
@@ -754,7 +754,7 @@ ErrorCode FMQueryHelper::GetNodesList(QueryArgumentMap const & queryArgs, QueryR
     fm_.WriteInfo(Constants::QuerySource, "{0}: Cache nodes: continuation token={1}, count={2}", activityId, continuationToken, nodes.size());
 
     // Get max results value
-    int64 maxResults;
+    std::int64_t maxResults;
     auto error = QueryPagingDescription::TryGetMaxResultsFromArgumentMap(queryArgs, maxResults, activityId.ToString(), L"FMQueryHelper::GetNodesList");
     if (!error.IsSuccess())
     {
@@ -775,13 +775,13 @@ ErrorCode FMQueryHelper::GetNodesList(QueryArgumentMap const & queryArgs, QueryR
 
         if ((!filter || (filter && nodeInfo->NodeName == desiredNodeName)))
         {
-            int64 nodeUpTimeInSecs = 0;
+            std::int64_t nodeUpTimeInSecs = 0;
             if (nodeInfo->IsUp && (nodeInfo->NodeUpTime != DateTime::Zero))
             {
                 nodeUpTimeInSecs = (DateTime::Now() - nodeInfo->NodeUpTime).TotalSeconds();
             }
 
-            int64 nodeDownTimeInSecs = 0;
+            std::int64_t nodeDownTimeInSecs = 0;
             if (!nodeInfo->IsUp && (nodeInfo->NodeDownTime != DateTime::Zero))
             {
                 nodeDownTimeInSecs = (DateTime::Now() - nodeInfo->NodeDownTime).TotalSeconds();
@@ -841,7 +841,7 @@ ErrorCode FMQueryHelper::GetSystemServicesList(QueryArgumentMap const & queryArg
     bool checkContinuationToken = queryArgs.TryGetValue(QueryResourceProperties::QueryMetadata::ContinuationToken, continuationToken);
 
     // Get max results value
-    int64 maxResults;
+    std::int64_t maxResults;
     auto error = QueryPagingDescription::TryGetMaxResultsFromArgumentMap(queryArgs, maxResults, activityId.ToString(), L"FMQueryHelper::GetSystemServicesList");
     if (!error.IsSuccess())
     {
@@ -939,7 +939,7 @@ ErrorCode FMQueryHelper::GetServicesList(QueryArgumentMap const & queryArgs, Que
     bool checkContinuationToken = queryArgs.TryGetValue(QueryResourceProperties::QueryMetadata::ContinuationToken, continuationToken);
 
     // Get max results value
-    int64 maxResults;
+    std::int64_t maxResults;
     auto error = QueryPagingDescription::TryGetMaxResultsFromArgumentMap(queryArgs, maxResults, activityId.ToString(), L"FMQueryHelper::GetServicesList");
     if (!error.IsSuccess())
     {
@@ -1076,8 +1076,8 @@ ServicePartitionInformation FMQueryHelper::CheckPartitionInformation(Reliability
     {
         return ServicePartitionInformation(
             consistencyUnitDescription.ConsistencyUnitId.Guid,
-            static_cast<int64>(consistencyUnitDescription.LowKey),
-            static_cast<int64>(consistencyUnitDescription.HighKey));
+            static_cast<std::int64_t>(consistencyUnitDescription.LowKey),
+            static_cast<std::int64_t>(consistencyUnitDescription.HighKey));
     }
     else if (consistencyUnitDescription.PartitionKind == FABRIC_SERVICE_PARTITION_KIND_NAMED)
     {
@@ -1286,14 +1286,14 @@ ErrorCode FMQueryHelper::GetPartitionLoadInformation(QueryArgumentMap const & qu
         {
             primaryLoads.push_back(LoadMetricReport(
                 metric.Name,
-                static_cast<uint>(metric.PrimaryDefaultLoad),
+                static_cast<unsigned int>(metric.PrimaryDefaultLoad),
                 metric.PrimaryDefaultLoad,
                 DateTime::Zero));
             if (failoverUnitPtr->IsStateful)
             {
                 secondaryLoads.push_back(LoadMetricReport(
                     metric.Name,
-                    static_cast<uint>(metric.SecondaryDefaultLoad),
+                    static_cast<unsigned int>(metric.SecondaryDefaultLoad),
                     metric.SecondaryDefaultLoad,
                     DateTime::Zero));
             }
@@ -1344,10 +1344,10 @@ ErrorCode FMQueryHelper::GetServicePartitionReplicaList(QueryArgumentMap const &
     }
 
     wstring replicaStatusFilterString;
-    DWORD replicaStatusFilter = (DWORD)FABRIC_QUERY_SERVICE_REPLICA_STATUS_FILTER_DEFAULT;
+    std::uint32_t replicaStatusFilter = static_cast<std::uint32_t>(FABRIC_QUERY_SERVICE_REPLICA_STATUS_FILTER_DEFAULT);
     if (queryArgs.TryGetValue(QueryResourceProperties::Replica::ReplicaStatusFilter, replicaStatusFilterString))
     {
-        if (!StringUtility::TryFromWString<DWORD>(replicaStatusFilterString, replicaStatusFilter))
+        if (!StringUtility::TryFromWString(replicaStatusFilterString, replicaStatusFilter))
         {
             return ErrorCodeValue::InvalidArgument;
         }
@@ -1631,7 +1631,7 @@ ErrorCode FMQueryHelper::GetReplicaLoadInformation(QueryArgumentMap const & quer
                     {
                         loadMetricReports.push_back(LoadMetricReport(
                             metric.Name,
-                            static_cast<uint>(metric.SecondaryDefaultLoad),
+                            static_cast<unsigned int>(metric.SecondaryDefaultLoad),
                             metric.SecondaryDefaultLoad,
                             DateTime::Zero));
                     }
@@ -1639,7 +1639,7 @@ ErrorCode FMQueryHelper::GetReplicaLoadInformation(QueryArgumentMap const & quer
                     {
                         loadMetricReports.push_back(LoadMetricReport(
                             metric.Name,
-                            static_cast<uint>(metric.PrimaryDefaultLoad),
+                            static_cast<unsigned int>(metric.PrimaryDefaultLoad),
                             metric.PrimaryDefaultLoad,
                             DateTime::Zero));
                     }
@@ -1786,13 +1786,13 @@ ErrorCode FMQueryHelper::ProcessNIMQuery(Query::QueryNames::Enum queryname, Quer
     return fm_.NIS.ProcessNIMQuery(queryname, queryArgs, queryResult, activityId);
 }
 
-bool FMQueryHelper::IsMatch(FABRIC_QUERY_SERVICE_REPLICA_STATUS replicaStatus, DWORD replicaStatusFilter)
+bool FMQueryHelper::IsMatch(FABRIC_QUERY_SERVICE_REPLICA_STATUS replicaStatus, std::uint32_t replicaStatusFilter)
 {
-    if (replicaStatusFilter == (DWORD)FABRIC_QUERY_SERVICE_REPLICA_STATUS_FILTER_DEFAULT)
+    if (replicaStatusFilter == static_cast<std::uint32_t>(FABRIC_QUERY_SERVICE_REPLICA_STATUS_FILTER_DEFAULT))
     {
         return (replicaStatus != FABRIC_QUERY_SERVICE_REPLICA_STATUS_DROPPED);
     }
-    if (replicaStatusFilter == (DWORD)FABRIC_QUERY_SERVICE_REPLICA_STATUS_FILTER_ALL)
+    if (replicaStatusFilter == static_cast<std::uint32_t>(FABRIC_QUERY_SERVICE_REPLICA_STATUS_FILTER_ALL))
     {
         return true;
     }
@@ -1816,13 +1816,13 @@ bool FMQueryHelper::IsMatch(FABRIC_QUERY_SERVICE_REPLICA_STATUS replicaStatus, D
     }
 }
 
-bool FMQueryHelper::IsMatch(FABRIC_QUERY_NODE_STATUS nodeStatus, DWORD nodeStatusFilter)
+bool FMQueryHelper::IsMatch(FABRIC_QUERY_NODE_STATUS nodeStatus, std::uint32_t nodeStatusFilter)
 {
-    if (nodeStatusFilter == (DWORD)FABRIC_QUERY_NODE_STATUS_FILTER_DEFAULT)
+    if (nodeStatusFilter == static_cast<std::uint32_t>(FABRIC_QUERY_NODE_STATUS_FILTER_DEFAULT))
     {
         return (nodeStatus != FABRIC_QUERY_NODE_STATUS_UNKNOWN && nodeStatus != FABRIC_QUERY_NODE_STATUS_REMOVED);
     }
-    if (nodeStatusFilter == (DWORD)FABRIC_QUERY_NODE_STATUS_FILTER_ALL)
+    if (nodeStatusFilter == static_cast<std::uint32_t>(FABRIC_QUERY_NODE_STATUS_FILTER_ALL))
     {
         return true;
     }
@@ -1856,11 +1856,11 @@ void FMQueryHelper::ConvertToLoadMetricReport(
 {
     for(auto iter = loadMetricStats.begin(); iter != loadMetricStats.end();++iter)
     {
-        uint loadValue = static_cast<uint>(iter->Value);
+        unsigned int loadValue = static_cast<unsigned int>(iter->Value);
         double currentloadValue = iter->Value;
         if (iter->Name == ServiceModel::Constants::SystemMetricNameCpuCores)
         {
-            loadValue = static_cast<uint>(loadValue / ServiceModel::Constants::ResourceGovernanceCpuCorrectionFactor);
+            loadValue = static_cast<unsigned int>(loadValue / ServiceModel::Constants::ResourceGovernanceCpuCorrectionFactor);
             currentloadValue = currentloadValue / ServiceModel::Constants::ResourceGovernanceCpuCorrectionFactor;
         }
         loadMetricReport.push_back(LoadMetricReport(iter->Name, loadValue, currentloadValue, StopwatchTime::ToDateTime(iter->LastReportTime)));

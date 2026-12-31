@@ -12,7 +12,6 @@
 #include <stddef.h>
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
-#include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
 #include "Common/TraceTaskCodes.h"
 #include "Common/Types.h"
@@ -268,9 +267,9 @@ static const FormatOptions hexByteFormat(2, true, "x");
 
 void Thumbprint::WriteTo(TextWriter & w, FormatOptions const &) const
 {
-    for (uint32 i = 0; i < value_.cbData; ++i)
+    for (std::uint32_t i = 0; i < value_.cbData; ++i)
     {
-        uint64 byteToWrite = value_.pbData[i];
+        std::uint64_t byteToWrite = value_.pbData[i];
         w.WriteNumber(byteToWrite, hexByteFormat, false);
     }
 }
@@ -295,7 +294,7 @@ unsigned char const * Thumbprint::Hash() const
     return value_.pbData;
 }
 
-Win32ULong Thumbprint::HashSizeInBytes() const
+std::uint32_t Thumbprint::HashSizeInBytes() const
 {
     return value_.cbData;
 }

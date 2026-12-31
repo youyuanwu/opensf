@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Management
 {
     namespace ClusterManager
@@ -34,7 +36,7 @@ namespace Management
                 std::wstring const &,
                 Common::NamingUri const &,
                 ServiceModelApplicationId const &,
-                uint64 globalInstanceCount,
+                std::uint64_t globalInstanceCount,
                 ServiceModelTypeName const &,
                 ServiceModelVersion const &);
 
@@ -47,8 +49,8 @@ namespace Management
             __declspec(property(get=get_ApplicationId)) ServiceModelApplicationId const & ApplicationId;
             ServiceModelApplicationId const & get_ApplicationId() const { return applicationId_; }
 
-            __declspec(property(get=get_GlobalInstanceCount)) uint64 const & GlobalInstanceCount;
-            uint64 const & get_GlobalInstanceCount() const { return globalInstanceCount_; }
+            __declspec(property(get=get_GlobalInstanceCount)) std::uint64_t const & GlobalInstanceCount;
+            std::uint64_t const & get_GlobalInstanceCount() const { return globalInstanceCount_; }
 
             __declspec(property(get=get_TypeName)) ServiceModelTypeName const & TypeName;
             ServiceModelTypeName const & get_TypeName() const { return appTypeName_; }
@@ -122,7 +124,7 @@ namespace Management
             // Increments globally for each application instance created of any application type.
             // Used to generate application Id.
             //
-            uint64 globalInstanceCount_;
+            std::uint64_t globalInstanceCount_;
 
             ServiceModelTypeName appTypeName_;
             ServiceModelVersion appTypeVersion_;

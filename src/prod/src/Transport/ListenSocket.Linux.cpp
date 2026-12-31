@@ -30,7 +30,7 @@ ListenSocket::ListenSocket(
 {
 }
 
-void ListenSocket::AcceptCallback(int sd, uint events)
+void ListenSocket::AcceptCallback(int sd, unsigned int events)
 {
     Invariant(sd == listenSocket_.GetHandle());
 
@@ -179,7 +179,7 @@ ErrorCode ListenSocket::OnOpen()
         listenSocket_.GetHandle(),
         EPOLLIN,
         true,
-        [this] (int sd, uint events) { AcceptCallback(sd, events); });
+        [this] (int sd, unsigned int events) { AcceptCallback(sd, events); });
 
     return error;
 }

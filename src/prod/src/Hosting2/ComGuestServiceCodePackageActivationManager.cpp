@@ -51,7 +51,7 @@ public:
     SfResult Initialize(
         /* [in] */ ComponentRootSPtr const & rootSPtr,
         /* [in] */ FABRIC_STRING_MAP *environment,
-        /* [in] */ uint32 timeoutMilliseconds,
+        /* [in] */ std::uint32_t timeoutMilliseconds,
         /* [in] */ IFabricAsyncOperationCallback * callback)
     {
         auto hr = this->ComAsyncOperationContext::Initialize(rootSPtr, callback);
@@ -146,7 +146,7 @@ public:
 
     SfResult Initialize(
         /* [in] */ ComponentRootSPtr const & rootSPtr,
-        /* [in] */ uint32 timeoutMilliseconds,
+        /* [in] */ std::uint32_t timeoutMilliseconds,
         /* [in] */ IFabricAsyncOperationCallback * callback)
     {
         auto hr = this->ComAsyncOperationContext::Initialize(rootSPtr, callback);
@@ -226,7 +226,7 @@ public:
     }
 
 protected:
-    uint32 GetTimeoutMilliseconds() { return static_cast<uint32>(timeout_.TotalMilliseconds()); }
+    std::uint32_t GetTimeoutMilliseconds() { return static_cast<std::uint32_t>(timeout_.TotalMilliseconds()); }
 
     SfResult BeginComAsyncOperation(
         IFabricAsyncOperationCallback * callback, 
@@ -297,7 +297,7 @@ public:
     }
 
 protected:
-    uint32 GetTimeoutMilliseconds() { return static_cast<uint32>(timeout_.TotalMilliseconds()); }
+    std::uint32_t GetTimeoutMilliseconds() { return static_cast<std::uint32_t>(timeout_.TotalMilliseconds()); }
 
     SfResult BeginComAsyncOperation(
         IFabricAsyncOperationCallback * callback,
@@ -620,7 +620,7 @@ void ComGuestServiceCodePackageActivationManager::Close()
 
 SfResult ComGuestServiceCodePackageActivationManager::BeginActivateCodePackagesAndWaitForEvent(
     /* [in] */ FABRIC_STRING_MAP *environment,
-    /* [in] */ uint32 timeoutMilliseconds,
+    /* [in] */ std::uint32_t timeoutMilliseconds,
     /* [in] */ IFabricAsyncOperationCallback *callback,
     /* [retval][out] */ IFabricAsyncOperationContext **context)
 {
@@ -650,7 +650,7 @@ SfResult ComGuestServiceCodePackageActivationManager::EndActivateCodePackagesAnd
 }
 
 SfResult ComGuestServiceCodePackageActivationManager::BeginDeactivateCodePackages(
-    /* [in] */ uint32 timeoutMilliseconds,
+    /* [in] */ std::uint32_t timeoutMilliseconds,
     /* [in] */ IFabricAsyncOperationCallback *callback,
     /* [retval][out] */ IFabricAsyncOperationContext **context)
 {
@@ -725,7 +725,7 @@ void ComGuestServiceCodePackageActivationManager::AbortCodePackages()
 
 ErrorCode ComGuestServiceCodePackageActivationManager::RegisterServiceInstance(
     ComPointer<IGuestServiceInstance> const & serviceInstance,
-    /* [out] */ uint64 & registrationHandle)
+    /* [out] */ std::uint64_t & registrationHandle)
 {
     AcquireWriteLock writeLock(serviceRegistrationLock_);
 
@@ -742,7 +742,7 @@ ErrorCode ComGuestServiceCodePackageActivationManager::RegisterServiceInstance(
 
 ErrorCode ComGuestServiceCodePackageActivationManager::RegisterServiceReplica(
     ComPointer<IGuestServiceReplica> const & serviceReplica,
-    /* [out] */ uint64 & registrationHandle)
+    /* [out] */ std::uint64_t & registrationHandle)
 {
     AcquireWriteLock writeLock(serviceRegistrationLock_);
 
@@ -758,7 +758,7 @@ ErrorCode ComGuestServiceCodePackageActivationManager::RegisterServiceReplica(
 }
 
 void ComGuestServiceCodePackageActivationManager::UnregisterServiceReplicaOrInstance(
-    uint64 serviceRegistrationhandle)
+    std::uint64_t serviceRegistrationhandle)
 {
     AcquireWriteLock writeLock(serviceRegistrationLock_);
 
@@ -805,10 +805,10 @@ bool ComGuestServiceCodePackageActivationManager::IsFailureCountExceeded(
     auto iter = eventDesc.Properties.find(CodePackageEventProperties::FailureCount);
     if (iter != eventDesc.Properties.end())
     {
-        Win32ULong failureCount;
-        if (StringUtility::TryFromWString<Win32ULong>(iter->second, failureCount))
+        std::uint32_t failureCount;
+        if (StringUtility::TryFromWString<std::uint32_t>(iter->second, failureCount))
         {
-            auto failureCountThreshold = (Win32ULong)HostingConfig::GetConfig().DeployedServiceFailoverContinuousFailureThreshold;
+            auto failureCountThreshold = static_cast<std::uint32_t>(HostingConfig::GetConfig().DeployedServiceFailoverContinuousFailureThreshold);
             return (failureCount >= failureCountThreshold);
         }
 
@@ -966,7 +966,7 @@ void ComGuestServiceCodePackageActivationManager::TrackCodePackage(CodePackageEv
 }
 
 TimeSpan ComGuestServiceCodePackageActivationManager::GetTimeout(
-    uint32 timeoutMilliseconds)
+    std::uint32_t timeoutMilliseconds)
 {
     if (timeoutMilliseconds == InfiniteComTimeout)
     {

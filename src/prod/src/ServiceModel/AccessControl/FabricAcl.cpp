@@ -7,7 +7,6 @@
 #include "Common/EnumTraceMacros.h"
 #include "Common/FormatHandler.h"
 #include "Common/Global.h"
-#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 
 import std;
@@ -87,7 +86,7 @@ SecurityPrincipal const & FabricAce::Principal() const
     return *principal_;
 }
 
-uint32 FabricAce::AccessMask() const
+std::uint32_t FabricAce::AccessMask() const
 {
     return accessMask_;
 }
@@ -101,7 +100,7 @@ string FabricAce::AddField(Common::TraceEvent & traceEvent, std::string const & 
 {
     FabricAceType::Trace::AddField(traceEvent, name + ".type");
     SecurityPrincipal::AddField(traceEvent, name + ".principal");
-    traceEvent.AddField<uint32>(name + ".accessMask");
+    traceEvent.AddField<std::uint32_t>(name + ".accessMask");
     return "{0},{1},{2:x}";
 }
 
@@ -109,7 +108,7 @@ void FabricAce::FillEventData(Common::TraceEventContext & context) const
 {
     context.Write<FabricAceType::Enum>(type_);
     context.Write<SecurityPrincipal>(*principal_);
-    context.Write<uint32>(accessMask_);
+    context.Write<std::uint32_t>(accessMask_);
 }
 
 FabricAcl::FabricAcl()
@@ -124,7 +123,7 @@ ErrorCode FabricAcl::FromPublic(const FABRIC_SECURITY_ACL * acl, FabricAcl & res
         return ErrorCodeValue::ArgumentNull;
     }
 
-    for (uint32 i = 0; i < acl->AceCount; ++i)
+    for (std::uint32_t i = 0; i < acl->AceCount; ++i)
     {
         FabricAce ace;
         auto error = FabricAce::FromPublic(acl->AceItems[i], ace);
@@ -141,20 +140,20 @@ ErrorCode FabricAcl::FromPublic(const FABRIC_SECURITY_ACL * acl, FabricAcl & res
 
 void FabricAcl::ToPublic(ScopedHeap & heap, FABRIC_SECURITY_ACL & fabricAcl) const
 {
-    fabricAcl.AceCount = (uint32)aceList_.size();
+    fabricAcl.AceCount = (std::uint32_t)aceList_.size();
     fabricAcl.Reserved = nullptr;
     auto refArray = heap.AddArray<FABRIC_SECURITY_ACE>(fabricAcl.AceCount);
     fabricAcl.AceItems = refArray.GetRawArray();
 
-    for (uint32 i = 0; i < fabricAcl.AceCount; ++ i)
+    for (std::uint32_t i = 0; i < fabricAcl.AceCount; ++ i)
     {
         aceList_[i].ToPublic(heap, refArray[i]);
     }
 }
 
-bool FabricAcl::AccessCheckX509(wstring const & commonName, uint32 desiredAccess) const
+bool FabricAcl::AccessCheckX509(wstring const & commonName, std::uint32_t desiredAccess) const
 {
-    uint32 accessGranted = 0;
+    std::uint32_t accessGranted = 0;
     for (auto const & ace : aceList_)
     {
         if ((ace.Type() == FabricAceType::Allowed) && ace.Principal().CheckCommonName(commonName))
@@ -170,9 +169,9 @@ bool FabricAcl::AccessCheckX509(wstring const & commonName, uint32 desiredAccess
     return false;
 }
 
-bool FabricAcl::AccessCheckClaim(Transport::SecuritySettings::RoleClaims const & claims, uint32 desiredAccess) const
+bool FabricAcl::AccessCheckClaim(Transport::SecuritySettings::RoleClaims const & claims, std::uint32_t desiredAccess) const
 {
-    uint32 accessGranted = 0;
+    std::uint32_t accessGranted = 0;
     for (auto const & ace : aceList_)
     {
         if ((ace.Type() == FabricAceType::Allowed) && ace.Principal().CheckClaim(claims))
@@ -188,11 +187,11 @@ bool FabricAcl::AccessCheckClaim(Transport::SecuritySettings::RoleClaims const &
     return false;
 }
 
-bool FabricAcl::AccessCheckWindows(TokenHandle token, uint32 desiredAccess) const
+bool FabricAcl::AccessCheckWindows(TokenHandle token, std::uint32_t desiredAccess) const
 {
     // Possible optimization: create a security descriptor from all Windows ACE and cache it,
     // for each access check, we just need to call ::AccessCheck() on the security descriptor.
-    uint32 accessGranted = 0;
+    std::uint32_t accessGranted = 0;
     for (auto const & ace : aceList_)
     {
         if ((ace.Type() == FabricAceType::Allowed) && ace.Principal().CheckTokenMembership(token))
@@ -221,7 +220,7 @@ void FabricAcl::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) c
     }
 }
 
-void FabricAcl::WriteToEtw(uint16 contextSequenceId) const
+void FabricAcl::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     wstring temp;
     StringWriter(temp).Write(*this);

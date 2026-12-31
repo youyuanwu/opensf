@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Transport
 {
     class SecurityContextSsl : public SecurityContext
@@ -91,7 +93,7 @@ namespace Transport
             PCCERT_CONTEXT certContext,
             Common::Thumbprint const & incoming,
             SecurityStatus certChainErrorStatus,
-            uint certChainFlags,
+            unsigned int certChainFlags,
             bool onlyCrlOfflineEncountered,
             Common::ThumbprintSet const & thumbprintSet);
 
@@ -146,7 +148,7 @@ namespace Transport
         int CertVerifyCallback(int, X509_STORE_CTX*);
 
         void AddDataToDecrypt(void const* buffer, size_t len);
-        SecurityStatus Decrypt(void* buffer, /* [in][out] */ int64& len);
+        SecurityStatus Decrypt(void* buffer, /* [in][out] */ std::int64_t& len);
         static constexpr size_t DecryptedPendingMax();
 
         Common::LinuxCryptUtil cryptUtil_;

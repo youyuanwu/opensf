@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace ServiceModel
 {
     class DeltaNodesCheckHealthEvaluation
@@ -17,9 +19,9 @@ namespace ServiceModel
 
         DeltaNodesCheckHealthEvaluation(
             FABRIC_HEALTH_STATE aggregatedHealthState,
-            uint32 baselineErrorCount,
-            uint32 baselineTotalCount,
-            uint32 totalCount,
+            std::uint32_t baselineErrorCount,
+            std::uint32_t baselineTotalCount,
+            std::uint32_t totalCount,
             unsigned char maxPercentDeltaUnhealthyNodes,
             HealthEvaluationList && unhealthyEvaluations);
 
@@ -28,14 +30,14 @@ namespace ServiceModel
 
         virtual ~DeltaNodesCheckHealthEvaluation();
 
-        __declspec(property(get = get_BaselineErrorCount)) uint32 BaselineErrorCount;
-        uint32 get_BaselineErrorCount() const { return baselineErrorCount_; }
+        __declspec(property(get = get_BaselineErrorCount)) std::uint32_t BaselineErrorCount;
+        std::uint32_t get_BaselineErrorCount() const { return baselineErrorCount_; }
 
-        __declspec(property(get = get_BaselineTotalCount)) uint32 BaselineTotalCount;
-        uint32 get_BaselineTotalCount() const { return baselineTotalCount_; }
+        __declspec(property(get = get_BaselineTotalCount)) std::uint32_t BaselineTotalCount;
+        std::uint32_t get_BaselineTotalCount() const { return baselineTotalCount_; }
 
-        __declspec(property(get = get_TotalCount)) uint32 TotalCount;
-        uint32 get_TotalCount() const { return totalCount_; }
+        __declspec(property(get = get_TotalCount)) std::uint32_t TotalCount;
+        std::uint32_t get_TotalCount() const { return totalCount_; }
 
         __declspec(property(get = get_MaxPercentDeltaUnhealthyNodes)) unsigned char MaxPercentDeltaUnhealthyNodes;
         unsigned char get_MaxPercentDeltaUnhealthyNodes() const { return maxPercentDeltaUnhealthyNodes_; }
@@ -65,9 +67,9 @@ namespace ServiceModel
             DYNAMIC_SIZE_ESTIMATION_MEMBER(unhealthyEvaluations_)
         END_DYNAMIC_SIZE_ESTIMATION()
     private:
-        uint32 baselineErrorCount_;
-        uint32 baselineTotalCount_;
-        uint32 totalCount_;
+        std::uint32_t baselineErrorCount_;
+        std::uint32_t baselineTotalCount_;
+        std::uint32_t totalCount_;
         unsigned char maxPercentDeltaUnhealthyNodes_;
     };
 

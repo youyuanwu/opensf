@@ -5,7 +5,6 @@
 
 #include "Common/AssertWF.h"
 #include "Common/EnumTrace.h"
-#include "Common/IntegerTypes.h"
 import opensf.fabrictypes;
 #include "ReplicaRole.h"
 #include "ReplicaStates.h"
@@ -19,7 +18,7 @@ using namespace std;
 using namespace Common;
 using namespace Reliability;
 
-void ReplicaInfo::WriteToEtw(uint16 contextSequenceId) const
+void ReplicaInfo::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     ReliabilityEventSource::Events->ReplicaInfo(
         contextSequenceId,

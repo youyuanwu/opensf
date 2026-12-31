@@ -4,6 +4,8 @@
 // ------------------------------------------------------------
 
 #pragma once
+
+#include <cstdint>
 #include <atomic>
 
 namespace Reliability
@@ -45,10 +47,10 @@ namespace Reliability
 
             void CleanupServiceTypesAndApplications();
 
-            void CompleteServiceUpdateAsync(std::wstring const& serviceName, uint64 serviceInstance, uint64 updateVersion);
+            void CompleteServiceUpdateAsync(std::wstring const& serviceName, std::uint64_t serviceInstance, std::uint64_t updateVersion);
 
             // Removes this as well all previous instances of the node from block lists.
-            Common::ErrorCode RemoveFromDisabledNodes(uint64 sequenceNumber, Federation::NodeId const& nodeId);
+            Common::ErrorCode RemoveFromDisabledNodes(std::uint64_t sequenceNumber, Federation::NodeId const& nodeId);
 
             void GetApplications(std::vector<ApplicationInfoSPtr> & applications) const;
             ApplicationInfoSPtr GetApplication(ServiceModel::ApplicationIdentifier const& applicationId) const;
@@ -81,19 +83,19 @@ namespace Reliability
             Common::AsyncOperationSPtr BeginDeleteService(
                 std::wstring const& serviceName,
                 bool const isForce,
-                uint64 serviceInstance,
+                std::uint64_t serviceInstance,
                 Common::AsyncCallback const& callback,
                 Common::AsyncOperationSPtr const& parent);
             Common::ErrorCode EndDeleteService(Common::AsyncOperationSPtr const& operation);
 
-            void MarkServiceAsToBeDeletedAsync(std::wstring const& serviceName, uint64 serviceInstance);
-            void MarkServiceAsDeletedAsync(std::wstring const& serviceName, uint64 serviceInstance);
+            void MarkServiceAsToBeDeletedAsync(std::wstring const& serviceName, std::uint64_t serviceInstance);
+            void MarkServiceAsDeletedAsync(std::wstring const& serviceName, std::uint64_t serviceInstance);
 
             Common::AsyncOperationSPtr BeginCreateApplication(
                 ServiceModel::ApplicationIdentifier const& applicationId,
-                uint64 instanceId,
+                std::uint64_t instanceId,
                 Common::NamingUri const & applicationName,
-                uint64 updateId,
+                std::uint64_t updateId,
                 ApplicationCapacityDescription const& applicationCapacity,
                 ServiceModel::ServicePackageResourceGovernanceMap const& rgDescription,
                 ServiceModel::CodePackageContainersImagesMap const& cpContainersImages,
@@ -105,7 +107,7 @@ namespace Reliability
 
             Common::AsyncOperationSPtr BeginDeleteApplication(
                 ServiceModel::ApplicationIdentifier const& applicationId,
-                uint64 instanceId,
+                std::uint64_t instanceId,
                 Common::AsyncCallback const& callback,
                 Common::AsyncOperationSPtr const& parent);
             Common::ErrorCode EndDeleteApplication(Common::AsyncOperationSPtr const& operation);
@@ -135,7 +137,7 @@ namespace Reliability
 
             Common::AsyncOperationSPtr BeginUpdateApplication(
                 ServiceModel::ApplicationIdentifier const & applicationId,
-                uint64 updateId,
+                std::uint64_t updateId,
                 ApplicationCapacityDescription const& capacityDescription,
                 Common::AsyncCallback const& callback,
                 Common::AsyncOperationSPtr const& state);
@@ -149,7 +151,7 @@ namespace Reliability
 
             Common::AsyncOperationSPtr BeginUpdateServiceTypes(
                 std::vector<ServiceModel::ServiceTypeIdentifier> && serviceTypes,
-                uint64 sequenceNumber,
+                std::uint64_t sequenceNumber,
                 Federation::NodeId const& nodeId,
                 ServiceTypeUpdateKind::Enum serviceTypeUpdateEvent,
                 Common::AsyncCallback const& callback,
@@ -157,7 +159,7 @@ namespace Reliability
             Common::ErrorCode EndUpdateServiceTypes(Common::AsyncOperationSPtr const& operation);
 
             Common::AsyncOperationSPtr BeginRemoveFromDisabledNodes(
-                uint64 sequenceNumber,
+                std::uint64_t sequenceNumber,
                 Federation::NodeId const& nodeId,
                 Common::AsyncCallback const& callback,
                 Common::AsyncOperationSPtr const& state);
@@ -190,7 +192,7 @@ namespace Reliability
 
             bool UpdateServicePackageVersionInstanceAsync(LockedApplicationInfo & lockedAppInfo);
 
-            Common::ErrorCode ProcessUpgradeReply(ServiceModel::ApplicationIdentifier const & applicationId, uint64 instanceId, Federation::NodeInstance const & from);
+            Common::ErrorCode ProcessUpgradeReply(ServiceModel::ApplicationIdentifier const & applicationId, std::uint64_t instanceId, Federation::NodeInstance const & from);
 
             bool GetTargetVersion(
                 ServiceModel::ServicePackageIdentifier const & packageId,
@@ -207,7 +209,7 @@ namespace Reliability
                 Common::AsyncOperationSPtr const& state);
             Common::ErrorCode EndAddFailoverUnitId(Common::AsyncOperationSPtr const& operation);
 
-            void SetFailoverUnitIdsAsync(std::wstring const& serviceName, uint64 serviceInstance, std::set<FailoverUnitId> && failoverUnitIds);
+            void SetFailoverUnitIdsAsync(std::wstring const& serviceName, std::uint64_t serviceInstance, std::set<FailoverUnitId> && failoverUnitIds);
 
             Common::ErrorCode IterateOverFailoverUnits(std::wstring const& serviceName, std::function<Common::ErrorCode(LockedFailoverUnitPtr &)> const& func) const;
             Common::ErrorCode IterateOverFailoverUnits(std::wstring const& serviceName, std::function<bool(FailoverUnitId const&)> const& filter, std::function<Common::ErrorCode(LockedFailoverUnitPtr &)> const& func) const;
@@ -217,9 +219,9 @@ namespace Reliability
             static ServiceDescription GetFMServiceDescription();
             static ServiceDescription GetTombstoneServiceDescription();
 
-            void FinishRemoveService(LockedServiceInfo & lockedServiceInfo, int64 commitDuration);
-            void FinishRemoveServiceType(LockedServiceType & lockedServiceType, int64 commitDuration);
-            void FinishRemoveApplication(LockedApplicationInfo & lockedApplicationInfo, int64 commitDuration, int64 plbDuration);
+            void FinishRemoveService(LockedServiceInfo & lockedServiceInfo, std::int64_t commitDuration);
+            void FinishRemoveServiceType(LockedServiceType & lockedServiceType, std::int64_t commitDuration);
+            void FinishRemoveApplication(LockedApplicationInfo & lockedApplicationInfo, std::int64_t commitDuration, std::int64_t plbDuration);
 
             class CreateServiceAsyncOperation;
             class DeleteServiceAsyncOperation;
@@ -239,13 +241,13 @@ namespace Reliability
             ServiceTypeSPtr GetServiceTypeCallerHoldsLock(ServiceModel::ServiceTypeIdentifier const& serviceTypeId) const;
             ApplicationInfoSPtr GetApplicationCallerHoldsLock(ServiceModel::ApplicationIdentifier const& applicationId) const;
 
-            void InternalUpdateServiceInfoCache(LockedServiceInfo & lockedServiceInfo, ServiceInfoSPtr && newServiceInfo, int64 commitDuration, int64 plbDuration);
+            void InternalUpdateServiceInfoCache(LockedServiceInfo & lockedServiceInfo, ServiceInfoSPtr && newServiceInfo, std::int64_t commitDuration, std::int64_t plbDuration);
 
             void PostUpdateApplication(
                 LockedApplicationInfo & lockedApplication,
                 ApplicationInfoSPtr && newApplication,
-                int64 commitDuration,
-                int64 plbDuration,
+                std::int64_t commitDuration,
+                std::int64_t plbDuration,
                 Common::ErrorCode error,
                 bool isPlbUpdated);
 
@@ -270,7 +272,7 @@ namespace Reliability
 
             Common::AsyncOperationSPtr ServiceCache::BeginUpdateServiceType(
                 ServiceTypeEntrySPtr const& serviceTypeEntry,
-                uint64 sequenceNumber,
+                std::uint64_t sequenceNumber,
                 Federation::NodeId const& nodeId,
                 ServiceTypeUpdateKind::Enum serviceTypeUpdateEvent,
                 Common::AsyncCallback const& callback,
@@ -297,22 +299,22 @@ namespace Reliability
             Common::ErrorCode CreateOrGetLockedApplication(
                 ServiceModel::ApplicationIdentifier const& applicationId,
                 Common::NamingUri const& applicationName,
-                uint64 instanceId,
-                uint64 updateId,
+                std::uint64_t instanceId,
+                std::uint64_t updateId,
                 ApplicationCapacityDescription const& capacityDescription,
                 ServiceModel::ServicePackageResourceGovernanceMap const& rgDescription,
                 ServiceModel::CodePackageContainersImagesMap const& cpContainersImages,
                 /* [out] */ LockedApplicationInfo & lockedApplication,
                 /* [out] */ bool & isNewApplication);
 
-            Common::ErrorCode PLBUpdateService(ServiceInfo const& serviceInfo, /* [out] */ int64 & plbElapsedMilliseconds, bool forceUpdate = false);
-            void PLBDeleteService(std::wstring const& serviceName, /* [out] */ int64 & plbElapsedMilliseconds);
+            Common::ErrorCode PLBUpdateService(ServiceInfo const& serviceInfo, /* [out] */ std::int64_t & plbElapsedMilliseconds, bool forceUpdate = false);
+            void PLBDeleteService(std::wstring const& serviceName, /* [out] */ std::int64_t & plbElapsedMilliseconds);
 
-            void PLBUpdateServiceType(ServiceType const& serviceType, /* [out] */ int64 & plbElapsedMilliseconds);
-            void PLBDeleteServiceType(std::wstring const& serviceTypeName, /* [out] */ int64 & plbElapsedMilliseconds);
+            void PLBUpdateServiceType(ServiceType const& serviceType, /* [out] */ std::int64_t & plbElapsedMilliseconds);
+            void PLBDeleteServiceType(std::wstring const& serviceTypeName, /* [out] */ std::int64_t & plbElapsedMilliseconds);
 
-            Common::ErrorCode PLBUpdateApplication(ApplicationInfo & applicationInfo, /* [out] */ int64 & plbElapsedMilliseconds, bool forceUpdate = false);
-            void PLBDeleteApplication(Common::NamingUri const& applicationName, /* [out] */ int64 & plbElapsedMilliseconds, bool forceUpdate = false);
+            Common::ErrorCode PLBUpdateApplication(ApplicationInfo & applicationInfo, /* [out] */ std::int64_t & plbElapsedMilliseconds, bool forceUpdate = false);
+            void PLBDeleteApplication(Common::NamingUri const& applicationName, /* [out] */ std::int64_t & plbElapsedMilliseconds, bool forceUpdate = false);
 
             void InitializeHealthState();
             void ReportServiceHealth(ServiceInfoSPtr const & serviceInfo, Common::ErrorCode error, FABRIC_SEQUENCE_NUMBER healthSequence = FABRIC_INVALID_SEQUENCE_NUMBER);

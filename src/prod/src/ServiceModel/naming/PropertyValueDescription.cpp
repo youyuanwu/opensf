@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include <memory>
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.error;
@@ -54,7 +53,7 @@ namespace Naming
     ErrorCode Int64PropertyValueDescription::GetValueBytes(/* [out] */ ByteBuffer & buffer)
     {
         std::uint8_t const * ptr = reinterpret_cast<std::uint8_t const *>(&value_);
-        buffer = ByteBuffer(ptr, ptr + sizeof(int64));
+        buffer = ByteBuffer(ptr, ptr + sizeof(std::int64_t));
         return ErrorCode::Success();
     }
 

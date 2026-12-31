@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace ReconfigurationAgentComponent
@@ -242,7 +244,7 @@ namespace Reliability
                 Federation::NodeInstance const & nodeInstance, 
                 std::wstring const & activityId) const;
 
-            void WriteToEtw(uint16 contextSequenceId) const;
+            void WriteToEtw(std::uint16_t contextSequenceId) const;
 
         private:
             FailoverUnitInfo ftInfo_;
@@ -517,7 +519,7 @@ namespace Reliability
             static const bool HasCorrelatedTrace = false;
 
             HostQueryJobItemContext(
-                int64 const & replicaId,
+                std::int64_t const & replicaId,
                 Federation::RequestReceiverContextUPtr && requestContext)
                 : replicaId_(replicaId),
                   requestContext_(std::move(requestContext))
@@ -533,11 +535,11 @@ namespace Reliability
             __declspec(property(get=get_RequestContext)) std::shared_ptr<Federation::RequestReceiverContext> & RequestContext;
             std::shared_ptr<Federation::RequestReceiverContext> & get_RequestContext() { return requestContext_; }
 
-            __declspec(property(get=get_ReplicaId)) int64 const & ReplicaId;
-            int64 const & get_ReplicaId() const { return replicaId_; }
+            __declspec(property(get=get_ReplicaId)) std::int64_t const & ReplicaId;
+            std::int64_t const & get_ReplicaId() const { return replicaId_; }
 
         private:
-            int64 const replicaId_;
+            std::int64_t const replicaId_;
             std::shared_ptr<Federation::RequestReceiverContext> requestContext_;
         };
 
@@ -565,8 +567,8 @@ namespace Reliability
             {
             }
 
-            __declspec(property(get=get_LocalReplicaId)) int64 LocalReplicaId;
-            int64 get_LocalReplicaId() const { return body_.ReplicaId; }
+            __declspec(property(get=get_LocalReplicaId)) std::int64_t LocalReplicaId;
+            std::int64_t get_LocalReplicaId() const { return body_.ReplicaId; }
 
             __declspec(property(get=get_FaultType)) FaultType::Enum FaultType;
             FaultType::Enum get_FaultType() const { return body_.FaultType; }

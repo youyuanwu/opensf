@@ -11,7 +11,6 @@
 #include "Common/ErrorCodeValue.h"
 #include "Common/FabricSerializerImpl.h"
 #include "Common/Guid.h"
-#include "Common/IntegerTypes.h"
 #include "Common/Random.h"
 #include "Common/StopwatchTime.h"
 #include "Common/TimeSpan.h"
@@ -59,7 +58,7 @@ using std::unique_ptr;
         wstring name_;
         Guid guid_;
         vector<byte> bytes_;
-        uint64 checksum_;
+        std::uint64_t checksum_;
         wstring id_;
 
         FABRIC_FIELDS_05(name_, guid_, bytes_, checksum_, id_);
@@ -246,7 +245,7 @@ using std::unique_ptr;
         T Field;
     };
 
-    typedef USER_TYPE<uint64> USER_TYPE_UINT64;
+    typedef USER_TYPE<std::uint64_t> USER_TYPE_UINT64;
     FABRIC_SERIALIZE_AS_BYTEARRAY(USER_TYPE_UINT64);
 
     DEFINE_USER_MAP_UTILITY(int, int);
@@ -344,14 +343,14 @@ using std::unique_ptr;
         TEST_TYPE##CompatibilityTest( TEST_OBJV2, bool, true, false, false) \
         TEST_TYPE##CompatibilityTest( TEST_OBJV2, char, 'a', 'b', 'c') \
         TEST_TYPE##CompatibilityTest( TEST_OBJV2, unsigned char, 'a', 'b', 'c') \
-        TEST_TYPE##CompatibilityTest( TEST_OBJV2, int16, 11, 22, 33) \
-        TEST_TYPE##CompatibilityTest( TEST_OBJV2, uint16, 11, 22, 33) \
+        TEST_TYPE##CompatibilityTest( TEST_OBJV2, std::int16_t, 11, 22, 33) \
+        TEST_TYPE##CompatibilityTest( TEST_OBJV2, std::uint16_t, 11, 22, 33) \
         TEST_TYPE##CompatibilityTest( TEST_OBJV2, int, 11, 22, 33) \
-        TEST_TYPE##CompatibilityTest( TEST_OBJV2, uint, 11, 22, 33) \
+        TEST_TYPE##CompatibilityTest( TEST_OBJV2, unsigned int, 11, 22, 33) \
         TEST_TYPE##CompatibilityTest( TEST_OBJV2, Win32Long, 11, 22, 33) \
         TEST_TYPE##CompatibilityTest( TEST_OBJV2, Win32ULong, 11, 22, 33) \
-        TEST_TYPE##CompatibilityTest( TEST_OBJV2, int64, 11, 22, 33) \
-        TEST_TYPE##CompatibilityTest( TEST_OBJV2, uint64, 11, 22, 33) \
+        TEST_TYPE##CompatibilityTest( TEST_OBJV2, std::int64_t, 11, 22, 33) \
+        TEST_TYPE##CompatibilityTest( TEST_OBJV2, std::uint64_t, 11, 22, 33) \
         TEST_TYPE##CompatibilityTest( TEST_OBJV2, GUID, Guid::NewGuid().AsGUID(), Guid::NewGuid().AsGUID(), Guid::NewGuid().AsGUID()) \
         TEST_TYPE##CompatibilityTest( TEST_OBJV2, double, 11.1, 22.2, 33.3) \
         TEST_TYPE##CompatibilityTest( TEST_OBJV2, Test::Enum, Test::Enum::First, Test::Enum::Second, Test::Enum::Third) \

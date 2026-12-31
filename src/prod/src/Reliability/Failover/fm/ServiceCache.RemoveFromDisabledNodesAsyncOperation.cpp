@@ -20,7 +20,7 @@ using namespace Reliability::FailoverManagerComponent;
 
 ServiceCache::RemoveFromDisabledNodesAsyncOperation::RemoveFromDisabledNodesAsyncOperation(
     ServiceCache & serviceCache,
-    uint64 sequenceNumber,
+    std::uint64_t sequenceNumber,
     Federation::NodeId const& nodeId,
     AsyncCallback const& callback,
     AsyncOperationSPtr const& parent)

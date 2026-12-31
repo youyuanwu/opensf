@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Naming
 {
     class FileSequenceHeader : 
@@ -19,7 +21,7 @@ namespace Naming
         { 
         }
 
-        explicit FileSequenceHeader(uint64 const sequenceNumber, bool const isLast, uint64 const bufferSize) 
+        explicit FileSequenceHeader(std::uint64_t const sequenceNumber, bool const isLast, std::uint64_t const bufferSize)
             : sequenceNumber_(sequenceNumber)
             , isLast_(isLast)
             , bufferSize_(bufferSize)
@@ -33,14 +35,14 @@ namespace Naming
         {
         }
 
-        __declspec(property(get=get_SequenceNumber)) uint64 const SequenceNumber;
-        inline uint64 const get_SequenceNumber() const { return sequenceNumber_; }        
+        __declspec(property(get=get_SequenceNumber)) std::uint64_t const SequenceNumber;
+        inline std::uint64_t const get_SequenceNumber() const { return sequenceNumber_; }
 
         __declspec(property(get=get_IsLast)) bool const IsLast;
         bool const get_IsLast() { return isLast_; }
 
-        __declspec(property(get=get_BufferSize)) uint64 const BufferSize;
-        uint64 const get_BufferSize() { return bufferSize_; }
+        __declspec(property(get=get_BufferSize)) std::uint64_t const BufferSize;
+        std::uint64_t const get_BufferSize() { return bufferSize_; }
 
         void WriteTo(Common::TextWriter& w, Common::FormatOptions const&) const 
         { 
@@ -54,8 +56,8 @@ namespace Naming
         FABRIC_FIELDS_03(sequenceNumber_, isLast_, bufferSize_);
 
     private:
-        uint64 sequenceNumber_;
+        std::uint64_t sequenceNumber_;
         bool isLast_;
-        uint64 bufferSize_;
+        std::uint64_t bufferSize_;
     };
 }

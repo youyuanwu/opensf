@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include <cstdint>
+
 namespace ServiceModel
 {
     class ApplicationLoadMetricInformation 
@@ -24,17 +26,17 @@ namespace ServiceModel
         std::wstring const& get_Name() const { return name_; }
         void put_Name(std::wstring && name) { name_ = std::move(name); }
 
-        __declspec(property(get = get_ReservationCapacity, put = put_ReservationCapacity)) int64 ReservationCapacity;
-        int64 get_ReservationCapacity() const { return reservationCapacity_; }
-        void put_ReservationCapacity(int64 reservationCapacity) { reservationCapacity_ = reservationCapacity; }
+        __declspec(property(get = get_ReservationCapacity, put = put_ReservationCapacity)) std::int64_t ReservationCapacity;
+        std::int64_t get_ReservationCapacity() const { return reservationCapacity_; }
+        void put_ReservationCapacity(std::int64_t reservationCapacity) { reservationCapacity_ = reservationCapacity; }
 
-        __declspec(property(get = get_ApplicationCapacity, put = put_ApplicationCapacity)) int64 ApplicationCapacity;
-        int64 get_ApplicationCapacity() const { return applicationCapacity_; }
-        void put_ApplicationCapacity(int64 applicationCapacity) { applicationCapacity_ = applicationCapacity; }
+        __declspec(property(get = get_ApplicationCapacity, put = put_ApplicationCapacity)) std::int64_t ApplicationCapacity;
+        std::int64_t get_ApplicationCapacity() const { return applicationCapacity_; }
+        void put_ApplicationCapacity(std::int64_t applicationCapacity) { applicationCapacity_ = applicationCapacity; }
 
-        __declspec(property(get = get_ApplicationLoad, put = put_ApplicationLoad)) int64 ApplicationLoad;
-        int64 get_ApplicationLoad() const { return applicationLoad_; }
-        void put_ApplicationLoad(int64 applicationLoad) { applicationLoad_ = applicationLoad; }
+        __declspec(property(get = get_ApplicationLoad, put = put_ApplicationLoad)) std::int64_t ApplicationLoad;
+        std::int64_t get_ApplicationLoad() const { return applicationLoad_; }
+        void put_ApplicationLoad(std::int64_t applicationLoad) { applicationLoad_ = applicationLoad; }
 
         void ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_APPLICATION_LOAD_METRIC_INFORMATION  &) const;
         Common::ErrorCode FromPublicApi(/* [in] */ FABRIC_APPLICATION_LOAD_METRIC_INFORMATION  const &);
@@ -56,9 +58,9 @@ namespace ServiceModel
 
     private:
         std::wstring name_;
-        int64 reservationCapacity_;
-        int64 applicationCapacity_;
-        int64 applicationLoad_;
+        std::int64_t reservationCapacity_;
+        std::int64_t applicationCapacity_;
+        std::int64_t applicationLoad_;
     };
 }
 

@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include <cstdint>
 #include <thread>
 #include "Transport/ComponentImports.h"
 #include "Common/Stopwatch.h"
@@ -74,7 +75,7 @@ namespace Transport
             std::wstring const & receiverAddress,
             SecuritySettings const & receiverSecSettings);
 
-        void EncryptionTestX509(uint32 outgoingHeaderChunkSize);
+        void EncryptionTestX509(std::uint32_t outgoingHeaderChunkSize);
 
         void ClientServerMessageSizeLimitTest_WithoutClientRole(
             bool disableIncomingMessageSizeLimitOnClient,
@@ -944,7 +945,7 @@ namespace Transport
         expect(sender->SetSecurity(senderSecSettings).ReadValue() == ErrorCodeValue::Success) << fatal;
         expect(receiver->SetSecurity(receiverSecSettings).ReadValue() == ErrorCodeValue::Success) << fatal;
 
-        const uint64 replyId = numeric_limits<uint64>::max() / 11; 
+        const std::uint64_t replyId = numeric_limits<std::uint64_t>::max() / 11;
         AutoResetEvent replyReceived;
         sender->SetMessageHandler(
             [&replyReceived](MessageUPtr & msg, ISendTarget::SPtr const & st) -> void
@@ -977,7 +978,7 @@ namespace Transport
                 replyReceived.Set();
             });
 
-        const uint64 requestId = numeric_limits<uint64>::max() / 7; 
+        const std::uint64_t requestId = numeric_limits<std::uint64_t>::max() / 7;
         AutoResetEvent messageReceived;
         receiver->SetMessageHandler(
             [&receiver, &messageReceived, &sender](MessageUPtr & msg, ISendTarget::SPtr const & st) -> void
@@ -1809,7 +1810,7 @@ namespace Transport
         expect(adminClient->SetSecurity(adminClientSecSettings).IsSuccess()) << fatal;
         expect(server->SetSecurity(serverSecSettings).IsSuccess()) << fatal;
 
-        uint32 lowMessageSizeLimit = 1024;
+        std::uint32_t lowMessageSizeLimit = 1024;
         client->SetMaxOutgoingFrameSize(lowMessageSizeLimit);
         adminClient->SetMaxOutgoingFrameSize(lowMessageSizeLimit);
         server->SetMaxIncomingFrameSize(lowMessageSizeLimit);
@@ -1976,7 +1977,7 @@ namespace Transport
             expect(clientReceivedMsg.WaitOne(TimeSpan::FromSeconds(10))) << fatal;
 
             Trace.WriteInfo(TraceType, "Increase message size limit on sender: {0} -> {1}", lowMessageSizeLimit, messageSize);
-            client->SetMaxOutgoingFrameSize(static_cast<uint32>(messageSize));
+            client->SetMaxOutgoingFrameSize(static_cast<std::uint32_t>(messageSize));
 
             auto oneway1 = make_unique<Message>(requestBody);
             oneway1->Headers.Add(ActionHeader(testAction));
@@ -1988,7 +1989,7 @@ namespace Transport
             expect(!(messageReceived.WaitOne(TimeSpan::FromSeconds(0.1)))) << "Message should be dropped due to size limit on the receiver" << fatal;
 
             Trace.WriteInfo(TraceType, "Increase message size limit on receiver: {0} -> {1}", lowMessageSizeLimit, messageSize);
-            server->SetMaxIncomingFrameSize(static_cast<uint32>(messageSize));
+            server->SetMaxIncomingFrameSize(static_cast<std::uint32_t>(messageSize));
 
             Trace.WriteInfo(TraceType, "wait for old connection cleanup to complete so that new messages will not be dropped due to cleanup");
             TTestUtil::WaitUntil([&] { return target->ConnectionCount() == 0; }, TimeSpan::FromSeconds(3));
@@ -2078,7 +2079,7 @@ namespace Transport
         auto client = TcpDatagramTransport::CreateClient();
         expect(client->SetSecurity(clientSecSettings).IsSuccess()) << fatal;
         auto size = 10000;
-        client->SetMaxIncomingFrameSize(static_cast<uint32>(size));
+        client->SetMaxIncomingFrameSize(static_cast<std::uint32_t>(size));
 
         auto clientDemuxer = make_shared<Demuxer>(*clientRootSPtr, client);
 
@@ -2185,7 +2186,7 @@ namespace Transport
 
         auto server = TcpDatagramTransport::Create(TTestUtil::GetListenAddress());
         expect(server->SetSecurity(serverSecSettings).IsSuccess()) << fatal;
-        uint32 serverOutgoingLimit = 10000;
+        std::uint32_t serverOutgoingLimit = 10000;
         server->SetMaxOutgoingFrameSize(serverOutgoingLimit);
 
         auto serverDemuxer = make_shared<Demuxer>(*serverRoot, server);
@@ -3171,7 +3172,7 @@ namespace Transport
         TestMessageHeader(size_t size)
         {
             data_.reserve(size);
-            for (uint32 i = 0; i < size; ++ i)
+            for (std::uint32_t i = 0; i < size; ++ i)
             {
                 data_.push_back((::byte)i);
             }
@@ -3183,7 +3184,7 @@ namespace Transport
         std::vector<::byte> data_;
     };
 
-    void SecureTransportTests::EncryptionTestX509(uint32 outgoingHeaderChunkSize)
+    void SecureTransportTests::EncryptionTestX509(std::uint32_t outgoingHeaderChunkSize)
     {
         Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
@@ -3204,7 +3205,7 @@ namespace Transport
         expect(receiver->SetSecurity(securitySettings).IsSuccess()) << fatal;
         expect(sender->SetSecurity(securitySettings).IsSuccess()) << fatal;
 
-        uint32 headerSizes[] = {
+        std::uint32_t headerSizes[] = {
             0,
             1,
             2,
@@ -3222,8 +3223,8 @@ namespace Transport
             (outgoingHeaderChunkSize < 1024) ? (outgoingHeaderChunkSize * 32) : 32 * 1024
         };
 
-        uint32 receiveChunkSize = (uint32)TransportConfig::GetConfig().SslReceiveChunkSize;
-        uint32 bodySizes[] = {
+        std::uint32_t receiveChunkSize = (std::uint32_t)TransportConfig::GetConfig().SslReceiveChunkSize;
+        std::uint32_t bodySizes[] = {
             0,
             1,
             2,
@@ -3241,8 +3242,8 @@ namespace Transport
             receiveChunkSize * 3 + receiveChunkSize / 3
         };
 
-        const uint32 messageExpected = sizeof(headerSizes) / sizeof(uint32);
-        uint32 messageReceived = 0;
+        const std::uint32_t messageExpected = sizeof(headerSizes) / sizeof(std::uint32_t);
+        std::uint32_t messageReceived = 0;
         AutoResetEvent allMessageReceived;
 
         receiver->SetMessageHandler([&allMessageReceived, &receiver, messageExpected, &messageReceived](MessageUPtr & message, ISendTarget::SPtr const & st) -> void
@@ -3268,7 +3269,7 @@ namespace Transport
         ISendTarget::SPtr target = sender->ResolveTarget(receiver->ListenAddress(), L"");
         expect(target) << fatal;
 
-        for (uint32 i = 0; i < messageExpected; ++ i)
+        for (std::uint32_t i = 0; i < messageExpected; ++ i)
         {
             MessageUPtr message;
             if (bodySizes[i] == 0)
@@ -3945,10 +3946,10 @@ namespace Transport
         msgWithLargeBufferChunk->Headers.Add(ActionHeader(action));
         msgWithLargeBufferChunk->Headers.Add(MessageIdHeader());
 
-        const uint largeMessageSize = msgWithLargeBufferChunk->SerializedSize();
+        const unsigned int largeMessageSize = msgWithLargeBufferChunk->SerializedSize();
 
         static const int requestTotal = 37;
-        static const uint maxRequestSize = TransportConfig::GetConfig().SslReceiveChunkSize * 5;
+        static const unsigned int maxRequestSize = TransportConfig::GetConfig().SslReceiveChunkSize * 5;
 
         atomic_uint64 receiveCount(0);
         AutoResetEvent messageReceived;
@@ -4558,7 +4559,7 @@ namespace Transport
         expect(client->SetSecurity(clientSecSettings).IsSuccess()) << fatal;
         expect(server->SetSecurity(serverSecSettings).IsSuccess()) << fatal;
 
-        uint32 lowMessageSizeLimit = 1024;
+        std::uint32_t lowMessageSizeLimit = 1024;
         client->SetMaxOutgoingFrameSize(lowMessageSizeLimit);
         if (!disableIncomingMessageSizeLimitOnClient)
         {

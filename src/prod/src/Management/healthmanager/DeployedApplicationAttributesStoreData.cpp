@@ -5,7 +5,6 @@
 
 #include <map>
 #include "Common/ErrorCodeValue.h"
-#include "Common/IntegerTypes.h"
 #include "Common/StringUtility.h"
 #include "Common/TraceEventWriter.h"
 
@@ -229,7 +228,7 @@ void DeployedApplicationAttributesStoreData::WriteTo(/* [in] */ Common::TextWrit
         stateFlags_);
 }
 
-void DeployedApplicationAttributesStoreData::WriteToEtw(uint16 contextSequenceId) const
+void DeployedApplicationAttributesStoreData::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     HMCommonEvents::Trace->DeployedApplicationAttributesStoreDataTrace(
         contextSequenceId,

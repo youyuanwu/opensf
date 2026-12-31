@@ -5,7 +5,6 @@
 
 #include <map>
 #include <set>
-#include "Common/IntegerTypes.h"
 #include "Common/RwLock.h"
 #include "Common/StringLiteral.h"
 #include "Common/StringUtility.h"
@@ -23,7 +22,7 @@ StringLiteral const TraceSource("PortCertRef");
 
 PortCertRef::PortCertRef(
     wstring const & principalSid,
-    uint port,
+    unsigned int port,
     std::wstring const & x509FindValue,
     std::wstring const & x509StoreName,
     Common::X509FindType::Enum x509FindType)
@@ -164,7 +163,7 @@ ErrorCode PortCertRef::RemoveAllForNode(
         {
             if (!it->second.empty())
             {
-                refCount_ -= static_cast<uint>(it->second.size());
+                refCount_ -= static_cast<unsigned int>(it->second.size());
                 if (refCount_ == 0)
                 {
                     error = certCallback(port_, x509FindValue_, x509StoreName_, x509FindType_, principalSid_);

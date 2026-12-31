@@ -5,12 +5,12 @@
 
 #pragma once
 
+#include <cstdint>
 #include <cstring>
 #include <string>
 #include <stddef.h>
 #include <vector>
 import opensf.win32types;
-#include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
 
 struct FabricSerializationHelper;
@@ -40,8 +40,8 @@ namespace Common
         Guid(Guid const & rhs) : guid(rhs.guid) {}
 
         Guid(int data1,
-            uint16 data2,
-            uint16 data3,
+            std::uint16_t data2,
+            std::uint16_t data3,
             unsigned char data4_0,
             unsigned char data4_1,
             unsigned char data4_2,
@@ -216,7 +216,7 @@ namespace Common
             return ::memcmp(&luid, &rhs.luid, sizeof(luid)) == 0;
         }
 
-        int64 AsInt64() const
+        std::int64_t AsInt64() const
             // TODO: make this a property??
         {
             return this->luid.Value;

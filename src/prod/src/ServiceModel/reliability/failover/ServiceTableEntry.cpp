@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/FormatHandler.h"
-#include "Common/IntegerTypes.h"
 #include "Common/SizeEstimationMacros.h"
 
 import std;
@@ -113,7 +112,7 @@ bool ServiceTableEntry::operator!=(ServiceTableEntry const & other) const
     return !(*this == other);
 }
 
-void ServiceTableEntry::EnsureEmpty(int64 version)
+void ServiceTableEntry::EnsureEmpty(std::int64_t version)
 {
     Reliability::ServiceReplicaSet empty(
         serviceReplicaSet_.get_IsStateful(),
@@ -130,7 +129,7 @@ void ServiceTableEntry::WriteTo(/* [in] */ Common::TextWriter & w, Common::Forma
     w << "ConsistencyUnitId: " << consistencyUnitId_ << ", " << serviceReplicaSet_;
 }
 
-void ServiceTableEntry::WriteToEtw(uint16 contextSequenceId) const
+void ServiceTableEntry::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     if (serviceReplicaSet_.get_IsStateful())
     {

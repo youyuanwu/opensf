@@ -5,7 +5,7 @@
 
 #pragma once 
 
-#include "Common/IntegerTypes.h"
+#include <cstdint>
 
 namespace Hosting2
 {
@@ -39,9 +39,9 @@ namespace Hosting2
         __declspec(property(get = get_IsCodePackageActivatorHost)) bool IsCodePackageActivatorHost;
         inline bool get_IsCodePackageActivatorHost() const { return isCodePackageActivatorHost_; };
 
-        __declspec(property(get = get_ProcessId, put = put_ProcessId)) uint32 ProcessId;
-        inline uint32 get_ProcessId() const { return processId_; };
-        inline void put_ProcessId(uint32 value) { processId_ = value; }
+        __declspec(property(get = get_ProcessId, put = put_ProcessId)) std::uint32_t ProcessId;
+        inline std::uint32_t get_ProcessId() const { return processId_; };
+        inline void put_ProcessId(std::uint32_t value) { processId_ = value; }
 
         ApplicationHostContext const & operator = (ApplicationHostContext const & other);
         ApplicationHostContext const & operator = (ApplicationHostContext && other);
@@ -62,7 +62,7 @@ namespace Hosting2
     private:
         std::wstring hostId_;
         ApplicationHostType::Enum hostType_;
-        uint32 processId_;
+        std::uint32_t processId_;
         bool isContainerHost_;
         bool isCodePackageActivatorHost_;
 

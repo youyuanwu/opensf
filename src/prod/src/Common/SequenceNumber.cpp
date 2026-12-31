@@ -4,16 +4,16 @@
 // ------------------------------------------------------------
 
 #include "Common/SequenceNumber.h"
+#include <cstdint>
 
 #include <atomic>
 #include "Common/DateTime.h"
-#include "Common/IntegerTypes.h"
 
 namespace Common
 {
-    int64 SequenceNumber::GetNext()
+    std::int64_t SequenceNumber::GetNext()
     {
-        static std::atomic<int64> lastTimeStamp{0};
+        static std::atomic<std::int64_t> lastTimeStamp{0};
         auto const now = DateTime::Now().Ticks;
         auto previous = lastTimeStamp.load();
         for (;;)

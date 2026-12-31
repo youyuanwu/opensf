@@ -4,6 +4,8 @@
 // ------------------------------------------------------------
 
 #pragma once
+
+#include <cstdint>
 #include "ServiceDomainMetric.h"
 #include "Application.h"
 
@@ -16,7 +18,7 @@ namespace Reliability
             DENY_COPY(ApplicationLoad);
 
         public:
-            explicit ApplicationLoad(uint64 applicationId);
+            explicit ApplicationLoad(std::uint64_t applicationId);
 
             ApplicationLoad(ApplicationLoad && other);
 
@@ -28,17 +30,17 @@ namespace Reliability
 
             static Common::GlobalWString const FormatHeader;
 
-            void AddLoad(std::wstring const& metricName, int64 load);
-            void DeleteLoad(std::wstring const& metricName, int64 load);
+            void AddLoad(std::wstring const& metricName, std::int64_t load);
+            void DeleteLoad(std::wstring const& metricName, std::int64_t load);
 
-            void AddNodeLoad(std::wstring const& metricName, Federation::NodeId node, uint load, bool shouldDisappear);
-            void DeleteNodeLoad(std::wstring const& metricName, Federation::NodeId node, uint load, bool shouldDisappear);
+            void AddNodeLoad(std::wstring const& metricName, Federation::NodeId node, unsigned int load, bool shouldDisappear);
+            void DeleteNodeLoad(std::wstring const& metricName, Federation::NodeId node, unsigned int load, bool shouldDisappear);
 
             void AddReplicaToNode(Federation::NodeId node);
             void DeleteReplicaFromNode(Federation::NodeId node);
 
             // Get reserved load that is used (totalReservedCapacity if more is used)
-            int64 GetReservedLoadUsed(std::wstring const& metricName, int64 totalReservedCapacity) const;
+            std::int64_t GetReservedLoadUsed(std::wstring const& metricName, std::int64_t totalReservedCapacity) const;
 
             // merge application loads
             void Merge(ApplicationLoad& other);
@@ -48,10 +50,10 @@ namespace Reliability
 
         private:
 
-            uint64 applicationId_;
+            std::uint64_t applicationId_;
 
             // MetricName to total load table
-            std::map<std::wstring, int64> loadTable_;
+            std::map<std::wstring, std::int64_t> loadTable_;
 
             // MetricName to ServiceDomainMetric table
             std::map<std::wstring, ServiceDomainMetric> metricLoads_;

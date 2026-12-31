@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include <map>
 #include "ServiceModel/federation/NodeId.h"
 
@@ -22,30 +23,30 @@ namespace Reliability
 
             static std::wstring const FormatHeader;
 
-            __declspec(property(get = get_NodeReservedLoad)) std::map<Federation::NodeId, int64> const& NodeReservedLoad;
-            std::map<Federation::NodeId, int64> const& get_NodeReservedLoad() const { return nodeReservedLoad_; }
+            __declspec(property(get = get_NodeReservedLoad)) std::map<Federation::NodeId, std::int64_t> const& NodeReservedLoad;
+            std::map<Federation::NodeId, std::int64_t> const& get_NodeReservedLoad() const { return nodeReservedLoad_; }
 
-            __declspec(property(get = get_TotalReservedLoadUsed)) int64 TotalReservedLoadUsed;
-             int64 get_TotalReservedLoadUsed() const { return totalReservedLoadUsed_; }
+            __declspec(property(get = get_TotalReservedLoadUsed)) std::int64_t TotalReservedLoadUsed;
+             std::int64_t get_TotalReservedLoadUsed() const { return totalReservedLoadUsed_; }
 
             // add load for metrics -> affects totalReservedLoadUsed_
-            void UpdateTotalReservedLoadUsed(int64 load);
+            void UpdateTotalReservedLoadUsed(std::int64_t load);
 
             // update on specific node load -> affects nodeReservedLoadUsed_
-            void AddNodeReservedLoadForAllApps(Federation::NodeId node, int64 load);
-            void DeleteNodeReservedLoadForAllApps(Federation::NodeId node, int64 load);
+            void AddNodeReservedLoadForAllApps(Federation::NodeId node, std::int64_t load);
+            void DeleteNodeReservedLoadForAllApps(Federation::NodeId node, std::int64_t load);
             
-            int64 GetNodeReservedLoadUsed(Federation::NodeId nodeId) const;
+            std::int64_t GetNodeReservedLoadUsed(Federation::NodeId nodeId) const;
 
             void MergeReservedLoad(ReservationLoad& other);
 
         private:
             // NodeID to reservation load for all applications on that node
-            std::map<Federation::NodeId, int64> nodeReservedLoad_;
+            std::map<Federation::NodeId, std::int64_t> nodeReservedLoad_;
 
             // metric to total reserved load map for all applications, for all nodes
             // Total equal to the sum of all application reserved load (actual load if less than capacity)
-            int64 totalReservedLoadUsed_;
+            std::int64_t totalReservedLoadUsed_;
         };
     }
 }

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Management
 {
     namespace ClusterManager
@@ -121,7 +123,7 @@ namespace Management
             Common::ErrorCode LoadMessageBody(
                 Common::FabricVersion const &,
                 Common::TimeSpan const replicaSetCheckTimeout,
-                uint64 instanceId,
+                std::uint64_t instanceId,
                 bool isMonitored,
                 bool isManual,
                 bool isRollback,

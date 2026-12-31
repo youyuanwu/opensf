@@ -289,7 +289,7 @@ void HealthEntityCache<TEntityId>::LoadStoreEntitiesEvents(
     }
 
     // Events are loaded. Organize events per entity id and pass them to associated entity.
-    uint64 eventCount = static_cast<uint64>(storeEvents.size());
+    std::uint64_t eventCount = static_cast<std::uint64_t>(storeEvents.size());
 
     using EntityEvents = std::vector<EntityHealthEventStoreData<TEntityId>>;
     map<TEntityId, EntityEvents> eventsPerTEntityId;
@@ -388,7 +388,7 @@ void HealthEntityCache<TEntityId>::LoadStoreEntitiesEvents(
                 this->PartitionedReplicaId.TraceId,
                 activityId,
                 this->EntitiesType,
-                static_cast<uint64>(entities_.size()),
+                static_cast<std::uint64_t>(entities_.size()),
                 eventCount);
 
             loadStoreDataTimer_->Cancel();
@@ -599,8 +599,8 @@ void HealthEntityCache<TEntityId>::CleanupEntitiesTimerCallback()
             this->PartitionedReplicaId.TraceId,
             activityId,
             this->EntitiesType,
-            static_cast<int32>(startEntityCount),
-            static_cast<int32>(entities_.size()),
+            static_cast<std::int32_t>(startEntityCount),
+            static_cast<std::int32_t>(entities_.size()),
             scheduledJobItems,
             skippedJobItems,
             previouslyScheduledJobItems);

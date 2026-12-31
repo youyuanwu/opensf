@@ -11,7 +11,6 @@
 #include "Common/ErrorCode.h"
 #include "Common/FabricEnvironment.h"
 #include "Common/File.h"
-#include "Common/IntegerTypes.h"
 #include "Common/Path.h"
 #include "Common/StringLiteral.h"
 
@@ -332,7 +331,7 @@ namespace Common
     }
 
     // additionalBytes allows us to allocate a structure for querying current session status.
-    unique_ptr<EVENT_TRACE_PROPERTIES, decltype(free)*> TraceSession::GetSessionProperties(DataCollectorSetInfo const & info, uint additionalBytes)
+    unique_ptr<EVENT_TRACE_PROPERTIES, decltype(free)*> TraceSession::GetSessionProperties(DataCollectorSetInfo const & info, unsigned int additionalBytes)
     {
         wstring traceFolder = GetTraceFolder(info);
 
@@ -660,7 +659,7 @@ namespace Common
             return error.ToHResult();
         }
 
-        int64 fileSize = fileReader.size();
+        std::int64_t fileSize = fileReader.size();
         size_t size = static_cast<size_t>(fileSize);
 
         string text;

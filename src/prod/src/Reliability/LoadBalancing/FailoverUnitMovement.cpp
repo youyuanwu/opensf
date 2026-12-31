@@ -22,7 +22,7 @@ FailoverUnitMovement::FailoverUnitMovement(
     Guid failoverUnitId,
     wstring && serviceName,
     bool isStateful,
-    int64 version,
+    std::int64_t version,
     bool isFuInTransition,
     vector<PLBAction> && actions)
     : failoverUnitId_(failoverUnitId),

@@ -6,7 +6,6 @@
 #include <memory>
 #include "Common/FormatHandler.h"
 #include "Common/Global.h"
-#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
 #include "Common/StringResource.h"
@@ -298,7 +297,7 @@ void KtlLoggerSharedLogSettings::GetDefaultSettingsFromClusterConfig(
 
     settings.containerId_ = sharedLogId;
     settings.containerPath_ = L"";
-    settings.logSize_ = static_cast<int64>(ServiceModelConfig::GetConfig().SharedLogSizeInMB) * 1024 * 1024;
+    settings.logSize_ = static_cast<std::int64_t>(ServiceModelConfig::GetConfig().SharedLogSizeInMB) * 1024 * 1024;
     settings.maximumNumberStreams_ = ServiceModelConfig::GetConfig().SharedLogNumberStreams;
     settings.maximumRecordSize_ = ServiceModelConfig::GetConfig().SharedLogMaximumRecordSizeInKB;
     settings.createFlags_ = ServiceModelConfig::GetConfig().SharedLogCreateFlags;
@@ -439,7 +438,7 @@ void KtlLoggerSharedLogSettings::set_ContainerId(wstring const & value)
     containerId_ = value;
 }
 
-int64 KtlLoggerSharedLogSettings::get_LogSize() const
+std::int64_t KtlLoggerSharedLogSettings::get_LogSize() const
 {
     return logSize_;
 }
@@ -454,7 +453,7 @@ int KtlLoggerSharedLogSettings::get_MaximumRecordSize() const
     return maximumRecordSize_;
 }
 
-uint KtlLoggerSharedLogSettings::get_CreateFlags() const
+unsigned int KtlLoggerSharedLogSettings::get_CreateFlags() const
 {
     return createFlags_;
 }

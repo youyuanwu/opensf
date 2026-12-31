@@ -65,7 +65,7 @@ AsyncOperationSPtr UpdateRepairExecutionStateAsyncOperation::BeginAcceptRequest(
 
 ErrorCode UpdateRepairExecutionStateAsyncOperation::EndAcceptRequest(AsyncOperationSPtr const & operation)
 {
-    int64 commitVersion = 0;
+    std::int64_t commitVersion = 0;
     ErrorCode error = this->Replica.EndAcceptUpdateRepairExecutionState(operation, commitVersion);
 
     if (error.IsSuccess())

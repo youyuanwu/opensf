@@ -157,7 +157,7 @@ ErrorCode ClientServerTcpTransport::SetKeepAliveTimeout(TimeSpan const &keepAliv
 ISendTarget::SPtr ClientServerTcpTransport::ResolveTarget(
     wstring const & address,
     wstring const & targetId,
-    uint64 instance)
+    std::uint64_t instance)
 {
     STATE_CHECK_ASSERT();
     return transport_->ResolveTarget(address, targetId, instance);

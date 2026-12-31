@@ -61,7 +61,7 @@ AsyncOperationSPtr RoutingManager::InternalBeginRoute(
     MessageUPtr && message,
     bool isRequest,
     NodeId nodeId,
-    uint64 instance,
+    std::uint64_t instance,
     wstring const & toRing,
     bool useExactRouting,
     TimeSpan retryTimeout,
@@ -100,7 +100,7 @@ AsyncOperationSPtr RoutingManager::InternalBeginRoute(
 AsyncOperationSPtr RoutingManager::BeginRoute(
     MessageUPtr && message,
     NodeId nodeId,
-    uint64 instance,
+    std::uint64_t instance,
     wstring const & toRing,
     bool useExactRouting,
     TimeSpan retryTimeout,
@@ -128,7 +128,7 @@ ErrorCode RoutingManager::EndRoute(AsyncOperationSPtr const & operation)
 shared_ptr<AsyncOperation> RoutingManager::BeginRouteRequest(
     MessageUPtr && request,
     NodeId nodeId,
-    uint64 instance,
+    std::uint64_t instance,
     wstring const & toRing,
     bool useExactRouting,
     TimeSpan retryTimeout,
@@ -293,7 +293,7 @@ void RoutingManager::ProcessRoutedMessages(RoutingContextUPtr && context)
     RoutingHeader const & routingHeader = context->routingHeader_;
     auto & requestReceiverContext = context->requestReceiverContext_;
     auto & request = context->message_;
-    Common::Win32Long retryCount = request->RetryCount;
+    std::int32_t retryCount = request->RetryCount;
 
     TimeSpan remainingTime = context->timeoutHelper_.GetRemainingTime();
 

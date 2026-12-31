@@ -954,7 +954,7 @@ public:
     // Other typedefs for things defined in Types.h
 #if !defined(PLATFORM_UNIX)
     DEFINE_WRITE_READ(int, Serialization::Int32, Int32);
-    DEFINE_WRITE_READ(uint, Serialization::UInt32, UInt32);
+    DEFINE_WRITE_READ(unsigned int, Serialization::UInt32, UInt32);
 #endif
 
 private:

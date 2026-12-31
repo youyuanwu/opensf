@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Hosting2
 {
     class ServiceTypeStateManager :
@@ -38,7 +40,7 @@ namespace Hosting2
         void OnApplicationHostClosed(Common::ActivityDescription const & activityDescription, std::wstring const & hostId);
         void OnRuntimeClosed(std::wstring const & runtimeId, std::wstring const & hostId);
         
-        void OnServiceTypeRegistrationNotFoundAfterTimeout(ServiceTypeInstanceIdentifier const & serviceTypeId, uint64 const sequenceNumber);
+        void OnServiceTypeRegistrationNotFoundAfterTimeout(ServiceTypeInstanceIdentifier const & serviceTypeId, std::uint64_t const sequenceNumber);
         
         Common::ErrorCode OnServicePackageActivated(std::vector<ServiceTypeInstanceIdentifier> const & serviceTypeIds, std::wstring const & applicationName, std::wstring const & componentId);
         void OnServicePackageDeactivated(std::vector<ServiceTypeInstanceIdentifier> const & serviceTypeIds, std::wstring const & componentId);
@@ -83,9 +85,9 @@ namespace Hosting2
         void SetFailureId_CallerHoldsLock(EntrySPtr const & entry, std::wstring const & failureId);
         void ResetFailureId_CallerHoldsLock(EntrySPtr const & entry);
 
-        void OnDisableTimerCallback(ServiceTypeInstanceIdentifier const & serviceTypeId, uint64 sequenceNumber);
-        void OnRecoveryTimerCallback(ServiceTypeInstanceIdentifier const & serviceTypeId, uint64 sequenceNumber);
-        uint64 GetNextSequenceNumber_CallerHoldsLock();
+        void OnDisableTimerCallback(ServiceTypeInstanceIdentifier const & serviceTypeId, std::uint64_t sequenceNumber);
+        void OnRecoveryTimerCallback(ServiceTypeInstanceIdentifier const & serviceTypeId, std::uint64_t sequenceNumber);
+        std::uint64_t GetNextSequenceNumber_CallerHoldsLock();
         void CreateAndStartDisableTimer(EntrySPtr const & entry, Common::TimeSpan const disableInterval);
         void CreateAndStartRecoveryTimerIfNeeded(EntrySPtr const & entry);
         void CloseEntry(EntrySPtr const & entry);
@@ -99,7 +101,7 @@ namespace Hosting2
         void ProcessServiceTypeUnregistered_CallerHoldsLock(
             bool isRuntimeClosed,
             std::wstring const & runtimeOrHostId,
-            uint64 sequenceNumber,
+            std::uint64_t sequenceNumber,
             /* [out] */ std::vector<ServiceTypeInstanceIdentifier> & adhocDisableList,
             /* [out] */ std::vector<ServiceTypeInstanceIdentifier> & serviceTypeInstanceIds,
             /* [out] */ std::vector<ServiceModel::ServiceTypeIdentifier> & serviceTypeIds,
@@ -120,7 +122,7 @@ namespace Hosting2
         void ProcessFinishRegisterSuccess_InProgress_Enabled(EntrySPtr const & entry, FabricRuntimeContext const & runtimeContext);
         void ProcessFinishRegisterFailure_InProgress_Enabled(EntrySPtr const & entry);
 
-        void ProcessApplicationHostOrRuntimeClosed(EntrySPtr const & entry, uint64 sequenceNumber, /* [out] */ std::vector<ServiceTypeInstanceIdentifier> & adhocDisableList);
+        void ProcessApplicationHostOrRuntimeClosed(EntrySPtr const & entry, std::uint64_t sequenceNumber, /* [out] */ std::vector<ServiceTypeInstanceIdentifier> & adhocDisableList);
 
         void ProcessUnregisterFailure(EntrySPtr const & entry);
         void ProcessUnregisterFailure_NotRegistered_DisableScheduled(EntrySPtr const & entry);
@@ -138,7 +140,7 @@ namespace Hosting2
             Common::ActivityDescription const & activityDescription,
             std::wstring const & hostId, 
             std::vector<ServiceModel::ServiceTypeIdentifier> const & serviceTypes,
-            uint64 sequenceNumber,
+            std::uint64_t sequenceNumber,
             ServiceModel::ServicePackageActivationContext const & activationContext,
             std::wstring const & servicePackageActivationId);
 
@@ -146,7 +148,7 @@ namespace Hosting2
             std::wstring const & runtimeId, 
             std::wstring const & hostId, 
             std::vector<ServiceModel::ServiceTypeIdentifier> const & serviceTypes, 
-            uint64 sequenceNumber,
+            std::uint64_t sequenceNumber,
             ServiceModel::ServicePackageActivationContext const & activationContext,
             std::wstring const & servicePackageActivationId);
 
@@ -154,7 +156,7 @@ namespace Hosting2
 
     private:
         HostingSubsystem & hosting_;
-        uint64 sequenceNumber_;
+        std::uint64_t sequenceNumber_;
         bool isClosed_;
         mutable Common::RwLock lock_;
         EntryMap map_;

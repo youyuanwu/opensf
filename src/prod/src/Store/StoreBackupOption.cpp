@@ -83,7 +83,7 @@ namespace Store
             default: 
                 // we should never hit this line. Not prefering to do an Assert::CodingError
                 // since this is just an enum-to-string dumping method				
-                w << "StoreBackupOption(" << static_cast<Common::Win32ULong>(e) << ')';
+                w << "StoreBackupOption(" << static_cast<std::uint32_t>(e) << ')';
             }			
         }
 

@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "Common/IntegerTypes.h"
+#include <cstdint>
 
 namespace Common
 {
@@ -14,6 +14,6 @@ namespace Common
     class SequenceNumber
     {
     public:
-        static int64 GetNext();
+        static std::int64_t GetNext();
     };
 }

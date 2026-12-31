@@ -6,7 +6,6 @@
 #include <map>
 #include "Common/AssertWF.h"
 #include "Common/ErrorCodeValue.h"
-#include "Common/IntegerTypes.h"
 #include "Common/StringUtility.h"
 #include "Common/TraceEventWriter.h"
 #include "ServiceModel/management/clustermanager/ApplicationDefinitionKind.h"
@@ -202,9 +201,9 @@ Common::ErrorCode ApplicationAttributesStoreData::HasAttributeMatch(
     }
     else if (attributeName == HealthAttributeNames::ApplicationDefinitionKind)
     {
-        uint32 applicationDefinitionKindFilter = static_cast<uint32>(FABRIC_APPLICATION_DEFINITION_KIND_FILTER_DEFAULT);
+        std::uint32_t applicationDefinitionKindFilter = static_cast<std::uint32_t>(FABRIC_APPLICATION_DEFINITION_KIND_FILTER_DEFAULT);
         int applicationDefinitionKind = 0;
-        if (StringUtility::TryFromWString<uint32>(attributeValue, applicationDefinitionKindFilter)
+        if (StringUtility::TryFromWString<std::uint32_t>(attributeValue, applicationDefinitionKindFilter)
          && StringUtility::TryFromWString<int>(this->ApplicationDefinitionKind, applicationDefinitionKind))
         {
             isMatch = Management::ClusterManager::ApplicationDefinitionKind::IsMatch(
@@ -305,7 +304,7 @@ void ApplicationAttributesStoreData::WriteTo(/* [in] */ Common::TextWriter & w, 
         stateFlags_);
 }
 
-void ApplicationAttributesStoreData::WriteToEtw(uint16 contextSequenceId) const
+void ApplicationAttributesStoreData::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     HMCommonEvents::Trace->ApplicationAttributesStoreDataTrace(
         contextSequenceId,

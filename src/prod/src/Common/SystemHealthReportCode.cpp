@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/SystemHealthReportCode.h"
-#include "Common/IntegerTypes.h"
 #include "Common/EnumTraceMacros.h"
 
 import std;
@@ -133,7 +132,7 @@ namespace Common
             case CRM_ServiceDescriptionOK: w << "CRM_ServiceDescriptionOK"; return;
             case CRM_MovementsDropped: w << "CRM_MovementsDropped"; return;
             case TR_SlowIO: w << "TR_SlowIO"; return;
-            default: w << "SystemHealthReportCode(" << static_cast<uint>(e) << ')'; return;
+            default: w << "SystemHealthReportCode(" << static_cast<unsigned int>(e) << ')'; return;
             }
         }
 

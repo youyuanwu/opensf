@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     class LookupVersionGlobalState : public Federation::SerializableWithActivation
@@ -20,8 +22,8 @@ namespace Reliability
             return fmGeneration_;
         }
 
-        __declspec(property(get = get_FMEndVersion)) int64 FMEndVersion;
-        int64 get_FMEndVersion() const
+        __declspec(property(get = get_FMEndVersion)) std::int64_t FMEndVersion;
+        std::int64_t get_FMEndVersion() const
         {
             return fmEndVersion_;
         }
@@ -32,15 +34,15 @@ namespace Reliability
             return fmmGeneration_;
         }
 
-        __declspec(property(get = get_FMMEndVersion)) int64 FMMEndVersion;
-        int64 get_FMMEndVersion() const
+        __declspec(property(get = get_FMMEndVersion)) std::int64_t FMMEndVersion;
+        std::int64_t get_FMMEndVersion() const
         {
             return fmmEndVersion_;
         }
 
         bool Update(LookupVersionGlobalState const & other);
-        bool UpdateFMState(GenerationNumber const & generation, int64 endVersion);
-        bool UpdateFMMState(GenerationNumber const & generation, int64 endVersion);
+        bool UpdateFMState(GenerationNumber const & generation, std::int64_t endVersion);
+        bool UpdateFMMState(GenerationNumber const & generation, std::int64_t endVersion);
 
         FABRIC_FIELDS_04(fmGeneration_, fmEndVersion_, fmmGeneration_, fmmEndVersion_);
 
@@ -48,9 +50,9 @@ namespace Reliability
 
     private:
         GenerationNumber fmGeneration_;
-        int64 fmEndVersion_;
+        std::int64_t fmEndVersion_;
         GenerationNumber fmmGeneration_;
-        int64 fmmEndVersion_;
+        std::int64_t fmmEndVersion_;
     };
 
     class LookupVersionStoreProvider : public Federation::GlobalStoreProvider, public Common::TextTraceComponent<Common::TraceTaskCodes::Reliability>
@@ -61,8 +63,8 @@ namespace Reliability
         virtual void AddOutputState(Federation::SerializableWithActivationList & output, Federation::NodeInstance const* target);
         virtual void ProcessInputState(Federation::SerializableWithActivation const & input, Federation::NodeInstance const & from);
 
-        void UpdateFMState(GenerationNumber const & generation, int64 endVersion);
-        void UpdateFMMState(GenerationNumber const & generation, int64 endVersion);
+        void UpdateFMState(GenerationNumber const & generation, std::int64_t endVersion);
+        void UpdateFMMState(GenerationNumber const & generation, std::int64_t endVersion);
 
         LookupVersionGlobalState GetState();
 

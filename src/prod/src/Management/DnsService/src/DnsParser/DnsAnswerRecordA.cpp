@@ -15,7 +15,7 @@ void DnsAnswerRecordA::Create(
     /* [out] */ DnsAnswerRecordA::SPtr& spRecord,
     /* [in] */ KAllocator& allocator,
     /* [in] */ IDnsRecord& question,
-    /* [in] */ ULONG address
+    /* [in] */ std::uint32_t address
 )
 {
     spRecord = _new(TAG, allocator) DnsAnswerRecordA(question, address);
@@ -24,7 +24,7 @@ void DnsAnswerRecordA::Create(
 
 DnsAnswerRecordA::DnsAnswerRecordA(
     /* [in] */ IDnsRecord& question,
-    /* [in] */ ULONG address
+    /* [in] */ std::uint32_t address
 ) : DnsAnswerRecordBase(DnsRecordTypeA, question),
     _address(address)
 {
@@ -36,7 +36,7 @@ DnsAnswerRecordA::~DnsAnswerRecordA()
 
 bool DnsAnswerRecordA::Serialize(
     /* [in] */ BinaryWriter& writer,
-    /* [in] */ ULONG ttl
+    /* [in] */ std::uint32_t ttl
 ) const
 {
     if (!__super::Serialize(writer, ttl))
@@ -44,7 +44,7 @@ bool DnsAnswerRecordA::Serialize(
         return false;
     }
 
-    USHORT rdLength = sizeof(_address);
+    std::uint16_t rdLength = sizeof(_address);
     if (!writer.WriteUInt16(rdLength))
     {
         return false;
@@ -66,7 +66,7 @@ bool DnsAnswerRecordA::Deserialize(
     /* [in] */ IDnsRecord& question
 )
 {
-    ULONG address;
+    std::uint32_t address;
     if (!reader.ReadUInt32(address))
     {
         return false;

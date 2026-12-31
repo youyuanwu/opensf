@@ -158,7 +158,7 @@ void ServiceInfo::PostUpdate(DateTime updatedTime)
     lastUpdated_ = updatedTime;
 }
 
-void ServiceInfo::PostRead(int64 operationLSN)
+void ServiceInfo::PostRead(std::int64_t operationLSN)
 {
     StoreData::PostRead(operationLSN);
 }
@@ -304,8 +304,8 @@ std::string ServiceInfo::AddField(Common::TraceEvent & traceEvent, std::string c
     size_t index = 0;
     traceEvent.AddEventField<Reliability::ServiceDescription>(format, name + ".serviceDescription", index);
     traceEvent.AddEventField<std::string>(format, name + ".flags", index);
-    traceEvent.AddEventField<int64>(format, name + ".healthSequence", index);
-    traceEvent.AddEventField<int64>(format, name + ".lsn", index);
+    traceEvent.AddEventField<std::int64_t>(format, name + ".healthSequence", index);
+    traceEvent.AddEventField<std::int64_t>(format, name + ".lsn", index);
     traceEvent.AddEventField<DateTime>(format, name + ".lastUpdated", index);
     traceEvent.AddEventField<wstring>(format, name + ".failoverUnitIds", index);
     return format;

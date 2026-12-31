@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Store
 {
     class ReplicatedStore::SimpleTransactionGroup
@@ -27,8 +29,8 @@ namespace Store
             int commitBatchingSizeLimit);
         virtual ~SimpleTransactionGroup();
 
-        __declspec(property(get=get_MigrationTxKey)) uint64 MigrationTxKey;
-        uint64 get_MigrationTxKey() const { return migrationTxKey_; }
+        __declspec(property(get=get_MigrationTxKey)) std::uint64_t MigrationTxKey;
+        std::uint64_t get_MigrationTxKey() const { return migrationTxKey_; }
 
         __declspec(property(get=get_ReplicatedStore)) Store::ReplicatedStore & ReplicatedStore;
         __declspec(property(get=get_ReplicationOperations)) std::vector<ReplicationOperation> const & ReplicationOperations;
@@ -121,6 +123,6 @@ namespace Store
         
         ::FABRIC_SEQUENCE_NUMBER operationLSN_;
 
-        uint64 migrationTxKey_;
+        std::uint64_t migrationTxKey_;
     };
 }

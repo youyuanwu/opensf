@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/Parse.h"
+#include <cstdint>
 #include "TestStoreTypes.h"
 #include "TestTypes.h"
 #include "ManagerTypes.h"
@@ -65,7 +66,7 @@ NodeId TestHelper::CreateNodeId(int id)
     return NodeId(LargeInteger(0, id));
 }
 
-NodeInstance TestHelper::CreateNodeInstance(int id, uint64 instance)
+NodeInstance TestHelper::CreateNodeInstance(int id, std::uint64_t instance)
 {
     return NodeInstance(CreateNodeId(id), instance);
 }
@@ -206,15 +207,15 @@ ReplicaInfo TestHelper::ReplicaInfoFromString(wstring const& replicaInfoStr, /* 
     StringUtility::Split<wstring>(replicaInfoStr, tempStrings, L" ");
 
     int replicaNodeId;
-    uint64 replicaNodeInstance = 1;
-    int64 replicaInstanceId = 1;
+    std::uint64_t replicaNodeInstance = 1;
+    std::int64_t replicaInstanceId = 1;
     if (tempStrings[0].find(L':') != wstring::npos)
     {
         vector<wstring> temp;
         StringUtility::Split<wstring>(tempStrings[0], temp, L":");
 
         replicaNodeId = Int32_Parse(temp[0]);
-        replicaNodeInstance = static_cast<uint64>(Int32_Parse(temp[1]));
+        replicaNodeInstance = static_cast<std::uint64_t>(Int32_Parse(temp[1]));
         if (temp.size() > 2)
         {
             replicaInstanceId = Int64_Parse(temp[2]);
@@ -256,7 +257,7 @@ ReplicaInfo TestHelper::ReplicaInfoFromString(wstring const& replicaInfoStr, /* 
     bool isReplicaUp = (tempStrings[4] == L"Up");
 
     NodeInstance nodeInstance = CreateNodeInstance(replicaNodeId, replicaNodeInstance);
-    int64 replicaId = replicaNodeId;
+    std::int64_t replicaId = replicaNodeId;
 
     return ReplicaInfo(
         ReplicaDescription(
@@ -278,9 +279,9 @@ ReplicaInfo TestHelper::ReplicaInfoFromString(wstring const& replicaInfoStr, /* 
 Reliability::Epoch TestHelper::EpochFromString(wstring const& value)
 {
     size_t len = value.size();
-    int64 v0 = (len >= 1 ? value[len - 1] - L'0' : 0);
-    int64 v1 = (len >= 2 ? value[len - 2] - L'0' : 0);
-    int64 v2 = (len >= 3 ? value[len - 3] - L'0' : 0);
+    std::int64_t v0 = (len >= 1 ? value[len - 1] - L'0' : 0);
+    std::int64_t v1 = (len >= 2 ? value[len - 2] - L'0' : 0);
+    std::int64_t v2 = (len >= 3 ? value[len - 3] - L'0' : 0);
 
     return Reliability::Epoch(v2, (v1 << 32) + v0);
 }
@@ -543,7 +544,7 @@ NodeInstance TestHelper::FailoverUnitInfoFromString(wstring const& report, /* [o
     StringUtility::Split<wstring>(report, temp, L"|");
 
     int nodeId;
-    int64 nodeInstanceId;
+    std::int64_t nodeInstanceId;
 
     if (temp[0].find(L':') != wstring::npos)
     {

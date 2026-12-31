@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Test.Utility.ContextTypes.h"
+#include <cstdint>
 
 import boost.ut;
 import opensf.common.tracing;
@@ -61,7 +62,7 @@ namespace
             VnPlusOne = 2,
         };
 
-        static FabricVersionInstance GetVersion(Version::Enum e, uint64 instance)
+        static FabricVersionInstance GetVersion(Version::Enum e, std::uint64_t instance)
         {
             FabricVersion fabricVersion = GetVersion(e);
 
@@ -76,7 +77,7 @@ namespace
     private:
         static FabricVersion GetVersion(Version::Enum e)
         {
-            uint major = GetMajorVersion(e);
+            unsigned int major = GetMajorVersion(e);
             FabricCodeVersion code(major, 0, 0, 0);
 
             FabricConfigVersion configVersion;
@@ -86,7 +87,7 @@ namespace
             return FabricVersion(code, configVersion);
         }
 
-        static uint GetMajorVersion(Version::Enum e)
+        static unsigned int GetMajorVersion(Version::Enum e)
         {
             switch (e)
             {
@@ -124,13 +125,13 @@ public:
 
     void ExecuteAndVerifyAllCodeVersionsForIncoming(
         wstring const & log,
-        uint64 nodeInstance,
+        std::uint64_t nodeInstance,
         FabricVersionInstance const & incoming,
         FabricUpgradeStalenessCheckResult::Enum expected);
 
     void ExecuteAndVerifyAllCodeVersionsForIncoming(
         wstring const & log,
-        uint64 nodeInstance,
+        std::uint64_t nodeInstance,
         FabricVersionInstance const & incoming,
         FabricUpgradeStalenessCheckResult::Enum expectedVnMinusOne,
         FabricUpgradeStalenessCheckResult::Enum expectedVn,
@@ -159,7 +160,7 @@ void TestRunner::ExecuteAndVerifyWithBaselineAndWithoutBaseline(
 
 void TestRunner::ExecuteAndVerifyAllCodeVersionsForIncoming(
     wstring const & log,
-    uint64 nodeInstance,
+    std::uint64_t nodeInstance,
     FabricVersionInstance const & incoming,
     FabricUpgradeStalenessCheckResult::Enum expected)
 {
@@ -174,7 +175,7 @@ void TestRunner::ExecuteAndVerifyAllCodeVersionsForIncoming(
 
 void TestRunner::ExecuteAndVerifyAllCodeVersionsForIncoming(
     wstring const & log,
-    uint64 nodeInstance,
+    std::uint64_t nodeInstance,
     FabricVersionInstance const & incoming,
     FabricUpgradeStalenessCheckResult::Enum expectedVnMinusOne,
     FabricUpgradeStalenessCheckResult::Enum expectedVn,

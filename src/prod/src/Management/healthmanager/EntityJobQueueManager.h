@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Management
 {
     namespace HealthManager
@@ -173,7 +175,7 @@ namespace Management
                         
             // Increasing sequence number associated with a job item
             // and used to execute job items in the order they were enqueued
-            uint64 sequenceNumber_;
+            std::uint64_t sequenceNumber_;
 
             MUTABLE_RWLOCK(HM.JobQueue, lock_);
 

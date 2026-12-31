@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Federation
 {
     class RouteAsyncOperation : public Common::AsyncOperation
@@ -55,7 +57,7 @@ namespace Federation
         Common::TimeoutHelper timeoutHelper_;
         Transport::MessageUPtr reply_;
         Common::TimerSPtr timer_;
-        Common::Win32Long retryCount_;
+        std::int32_t retryCount_;
         Common::ExclusiveLock lock_;
     };
 }

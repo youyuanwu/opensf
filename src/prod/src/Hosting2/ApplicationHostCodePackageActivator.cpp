@@ -29,7 +29,7 @@ StringLiteral const TraceType("ApplicationHostCodePackageActivator");
 struct ApplicationHostCodePackageActivator::EventHandlerInfo
 {
     EventHandlerInfo(
-        uint64 hanlderId,
+        std::uint64_t hanlderId,
         ComPointer<IFabricCodePackageEventHandler> const & eventHandler,
         wstring const & sourceComObjectId)
         : HanlderId(hanlderId)
@@ -38,7 +38,7 @@ struct ApplicationHostCodePackageActivator::EventHandlerInfo
     {
     }
 
-    uint64 HanlderId;
+    std::uint64_t HanlderId;
     wstring SourceComObjectId;
     ComPointer<IFabricCodePackageEventHandler> EventHandler;
 };
@@ -361,11 +361,11 @@ void ApplicationHostCodePackageActivator::AbortCodePackage(
     }
 }
 
-uint64 ApplicationHostCodePackageActivator::RegisterCodePackageEventHandler(
+std::uint64_t ApplicationHostCodePackageActivator::RegisterCodePackageEventHandler(
     ComPointer<IFabricCodePackageEventHandler> const & eventHandlerCPtr,
     wstring const & sourceId)
 {
-    uint64 handleId;
+    std::uint64_t handleId;
 
     {
         AcquireWriteLock lock(eventHandlersLock_);
@@ -381,7 +381,7 @@ uint64 ApplicationHostCodePackageActivator::RegisterCodePackageEventHandler(
     return handleId;
 }
 
-void ApplicationHostCodePackageActivator::UnregisterCodePackageEventHandler(uint64 handlerId)
+void ApplicationHostCodePackageActivator::UnregisterCodePackageEventHandler(std::uint64_t handlerId)
 {
     AcquireWriteLock lock(eventHandlersLock_);
 

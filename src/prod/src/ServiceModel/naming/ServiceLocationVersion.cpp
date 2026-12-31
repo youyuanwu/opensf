@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 #include "Common/SizeEstimationMacros.h"
 
 import std;
@@ -20,7 +19,7 @@ namespace Naming
 
     INITIALIZE_SIZE_ESTIMATION(ServiceLocationVersion)
 
-    int64 ServiceLocationVersion::CompareTo(ServiceLocationVersion const & other) const
+    std::int64_t ServiceLocationVersion::CompareTo(ServiceLocationVersion const & other) const
     {
         if (generationNumber_ < other.generationNumber_)
         {
@@ -57,18 +56,18 @@ namespace Naming
 
     std::string ServiceLocationVersion::AddField(Common::TraceEvent & traceEvent, std::string const & name)
     {
-        traceEvent.AddField<int64>(name + ".generation");
-        traceEvent.AddField<int64>(name + ".fmVer");
-        traceEvent.AddField<int64>(name + ".psdVer");
+        traceEvent.AddField<std::int64_t>(name + ".generation");
+        traceEvent.AddField<std::int64_t>(name + ".fmVer");
+        traceEvent.AddField<std::int64_t>(name + ".psdVer");
             
         return "ServiceLocationVersion(generation={0}, fmVer={1}, psdVer={2})";
     }
 
     void ServiceLocationVersion::FillEventData(Common::TraceEventContext & context) const
     {
-        context.Write<int64>(generationNumber_.Value);
-        context.Write<int64>(fmVersion_);
-        context.Write<int64>(storeVersion_);
+        context.Write<std::int64_t>(generationNumber_.Value);
+        context.Write<std::int64_t>(fmVersion_);
+        context.Write<std::int64_t>(storeVersion_);
     }
 
     std::wstring ServiceLocationVersion::ToString() const

@@ -79,7 +79,7 @@ void RetryTimer::Set()
     }
 }
 
-bool RetryTimer::TryCancel(int64 sequenceNumber)
+bool RetryTimer::TryCancel(std::int64_t sequenceNumber)
 {
     Common::AcquireWriteLock grab(lock_);
 
@@ -140,7 +140,7 @@ void RetryTimer::CreateTimerUnderLock()
     auto root = component_.Root.CreateComponentRoot();
     timer_ = Common::Timer::Create("RA.Retry", [this, root] (Common::TimerSPtr const &)
     {
-        int64 currentSequenceNumber = 0;
+        std::int64_t currentSequenceNumber = 0;
 
         {
             Common::AcquireWriteLock grab(lock_);

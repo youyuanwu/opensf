@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Management
 {
     namespace HealthManager
@@ -60,8 +62,8 @@ namespace Management
             __declspec(property(get = get_ContinuationToken)) std::wstring const & ContinuationToken;
             std::wstring const & get_ContinuationToken() const { return continuationToken_; }
 
-            __declspec(property(get = get_maxResults)) int64 MaxResults;
-            int64 get_maxResults() const { return maxResults_; }
+            __declspec(property(get = get_maxResults)) std::int64_t MaxResults;
+            std::int64_t get_maxResults() const { return maxResults_; }
 
             __declspec(property(get=get_ChildrenKind,put=set_ChildrenKind)) HealthEntityKind::Enum ChildrenKind;
             HealthEntityKind::Enum get_ChildrenKind() const { return childrenKind_; }
@@ -106,7 +108,7 @@ namespace Management
             std::wstring GetFilterDescription() const;
 
             void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const;
-            void WriteToEtw(uint16 contextSequenceId) const;
+            void WriteToEtw(std::uint16_t contextSequenceId) const;
 
             template<class TAggregatedChild>
             void AddQueryListResults(ServiceModel::ListPager<TAggregatedChild> && pager);
@@ -130,7 +132,7 @@ namespace Management
             HealthEntityKind::Enum childrenKind_;
             std::wstring contextId_;
             std::wstring continuationToken_;
-            int64 maxResults_;
+            std::int64_t maxResults_;
             mutable bool canCacheResult_;
         };
     }

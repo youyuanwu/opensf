@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.formatting;
@@ -13,7 +12,7 @@ using namespace std;
 using namespace Common;
 using namespace Management::ResourceMonitor;
 
-ResourceMeasurement::ResourceMeasurement(uint64 memoryUsage, uint64 totalCpuTime, Common::DateTime const & timeRead)
+ResourceMeasurement::ResourceMeasurement(std::uint64_t memoryUsage, std::uint64_t totalCpuTime, Common::DateTime const & timeRead)
     : memoryUsage_(memoryUsage),
       totalCpuTime_(totalCpuTime),
       timeRead_(timeRead)

@@ -148,7 +148,7 @@ void FailoverUnitCache::Visitor::Reset()
 FailoverUnitCache::FailoverUnitCache(
     FailoverManager& fm,
     vector<FailoverUnitUPtr> & failoverUnits,
-    int64 savedLookupVersion,
+    std::int64_t savedLookupVersion,
     Common::ComponentRoot const & root)
     : fm_(fm),
     fmStore_(fm.Store),
@@ -165,7 +165,7 @@ FailoverUnitCache::FailoverUnitCache(
     healthInitialized_(false)
 {
     FABRIC_SEQUENCE_NUMBER nextSequence = 0;
-    int64 plbElapsedMilliseconds;
+    std::int64_t plbElapsedMilliseconds;
     for (size_t i = 0; i < failoverUnits.size(); i++)
     {
         if (failoverUnits[i]->HealthSequence >= nextSequence)
@@ -240,7 +240,7 @@ void FailoverUnitCache::InsertFailoverUnitInCache(FailoverUnitUPtr && failoverUn
         insertedFailoverUnit.ReplicaDifference = 0;
     }
 
-    int64 plbElapsedMilliseconds;
+    std::int64_t plbElapsedMilliseconds;
     plb_.UpdateFailoverUnit(insertedFailoverUnit.GetPLBFailoverUnitDescription(Stopwatch::Now()), plbElapsedMilliseconds);
 
     vector<StateMachineActionUPtr> noActions;
@@ -364,7 +364,7 @@ ErrorCode FailoverUnitCache::PostUpdateFailoverUnit(
     bool shouldUpdateLookupVersion,
     bool shouldReportHealth,
     ErrorCode error,
-    /* [out] */ int64 & plbDuration)
+    /* [out] */ std::int64_t & plbDuration)
 {
     if (shouldReportHealth)
     {
@@ -516,7 +516,7 @@ ErrorCode FailoverUnitCache::PostUpdateFailoverUnit(
 
 ErrorCode FailoverUnitCache::UpdateFailoverUnit(LockedFailoverUnitPtr & failoverUnit)
 {
-    int64 plbDuration(0);
+    std::int64_t plbDuration(0);
     if (failoverUnit->PersistenceState == PersistenceState::NoChange)
     {
         if (failoverUnit->ReplicaDifference != 0)
@@ -533,7 +533,7 @@ ErrorCode FailoverUnitCache::UpdateFailoverUnit(LockedFailoverUnitPtr & failover
     
     PreUpdateFailoverUnit(failoverUnit, persistenceState, shouldUpdateLooupVersion, shouldReportHealth);
 
-    int64 commitDuration;
+    std::int64_t commitDuration;
     ErrorCode error = fmStore_.UpdateData(*failoverUnit.Current, commitDuration);
 
     return PostUpdateFailoverUnit(failoverUnit, persistenceState, shouldUpdateLooupVersion, shouldReportHealth, error, plbDuration);
@@ -560,7 +560,7 @@ void FailoverUnitCache::UpdateFailoverUnitAsync(
         *(commitJobItem->GetFailoverUnit()),
         [this, commitJobItem, persistenceState, shouldUpdateLooupVersion, shouldReportHealth](AsyncOperationSPtr const& updateOperation) mutable
         {
-            int64 commitDuration;
+            std::int64_t commitDuration;
             ErrorCode error = fmStore_.EndUpdateData(*(commitJobItem->GetFailoverUnit().Current), updateOperation, commitDuration);
 
             FailoverUnitCommitJobItemUPtr commitJobItemUPtr(commitJobItem);
@@ -571,7 +571,7 @@ void FailoverUnitCache::UpdateFailoverUnitAsync(
         fm_.CreateAsyncOperationRoot());
 }
 
-void FailoverUnitCache::UpdatePlacementAndLoadBalancer(LockedFailoverUnitPtr & failoverUnit, PersistenceState::Enum persistenceState, int64 & plbDuration) const
+void FailoverUnitCache::UpdatePlacementAndLoadBalancer(LockedFailoverUnitPtr & failoverUnit, PersistenceState::Enum persistenceState, std::int64_t & plbDuration) const
 {
     if (failoverUnit.Current->IsOrphaned && !failoverUnit.Old->IsOrphaned)
     {
@@ -689,7 +689,7 @@ bool FailoverUnitCache::IsSafeToRemove(FailoverUnit const& failoverUnit) const
 {
     bool result = false;
 
-    int64 highestLookupVersion = serviceLookupTable_.EndVersion - 1;
+    std::int64_t highestLookupVersion = serviceLookupTable_.EndVersion - 1;
 
     if (failoverUnit.LookupVersion < highestLookupVersion)
     {
@@ -713,7 +713,7 @@ bool FailoverUnitCache::IsSafeToRemove(FailoverUnit const& failoverUnit) const
     return result;
 }
 
-void FailoverUnitCache::SaveLookupVersion(int64 lookupVersion)
+void FailoverUnitCache::SaveLookupVersion(std::int64_t lookupVersion)
 {
     AcquireWriteLock grab(lock_);
 

@@ -74,7 +74,7 @@ namespace Hosting2
         virtual void OnAbort() override;
 
     private:
-        void NotifyAppHostHostManager(std::wstring const & hostId, uint exitCode);
+        void NotifyAppHostHostManager(std::wstring const & hostId, unsigned int exitCode);
 
     private:
         class OpenAsyncOperation;

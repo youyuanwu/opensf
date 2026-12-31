@@ -552,7 +552,7 @@ protected:
     virtual void ReportHealthEvent(
         TEntity const & entity, 
         wstring const & applicationName, 
-        int64 const instanceId,            
+        std::int64_t const instanceId,
         wstring const & propertyName,
         SystemHealthReportCode::Enum reportCode,
         wstring const & healthDescription,
@@ -561,14 +561,14 @@ protected:
     virtual void DeleteHealthEvent(
         TEntity const & entity, 
         wstring const & applicationName, 
-        int64 const instanceId,            
+        std::int64_t const instanceId,
         wstring const & propertyName,
         FABRIC_SEQUENCE_NUMBER healthSequenceNumber) = 0;
 
     virtual void DeleteHealthEntity(
         TEntity const & entity, 
         wstring const & applicationName, 
-        int64 const instanceId,
+        std::int64_t const instanceId,
         FABRIC_SEQUENCE_NUMBER healthSequenceNumber) = 0;                
 
 protected:
@@ -623,7 +623,7 @@ public:
 public:
     TEntity const EntityId;
     wstring const ApplicationName;
-    int64 const InstanceId;
+    std::int64_t const InstanceId;
     map<wstring, bool> RegisteredComponents;
     bool HasSentReport;
 };  
@@ -644,7 +644,7 @@ protected:
     virtual void ReportHealthEvent(
         ApplicationIdentifier const & applicationId, 
         wstring const & applicationName, 
-        int64 const instanceId,            
+        std::int64_t const instanceId,
         wstring const & propertyName,
         SystemHealthReportCode::Enum reportCode,
         wstring const & healthDescription,
@@ -682,7 +682,7 @@ protected:
     virtual void DeleteHealthEvent(
         ApplicationIdentifier const & applicationId,
         wstring const & applicationName, 
-        int64 const instanceId,            
+        std::int64_t const instanceId,
         wstring const & propertyName,
         FABRIC_SEQUENCE_NUMBER healthSequenceNumber)
     {
@@ -712,7 +712,7 @@ protected:
     virtual void DeleteHealthEntity(
         ApplicationIdentifier const & applicationId, 
         wstring const & applicationName, 
-        int64 const instanceId,
+        std::int64_t const instanceId,
         FABRIC_SEQUENCE_NUMBER healthSequenceNumber)
     {        
         static_cast<void>(applicationId);
@@ -755,7 +755,7 @@ protected:
     virtual void ReportHealthEvent(
         ServicePackageInstanceIdentifier const & servicePackageInstanceId,
         wstring const & applicationName, 
-        int64 const instanceId,            
+        std::int64_t const instanceId,
         wstring const & propertyName,
         SystemHealthReportCode::Enum reportCode,
         wstring const & healthDescription,
@@ -793,7 +793,7 @@ protected:
     virtual void DeleteHealthEvent(
         ServicePackageInstanceIdentifier const & servicePackageInstanceId,
         wstring const & applicationName, 
-        int64 const instanceId,            
+        std::int64_t const instanceId,
         wstring const & propertyName,
         FABRIC_SEQUENCE_NUMBER healthSequenceNumber)
     {
@@ -823,7 +823,7 @@ protected:
     virtual void DeleteHealthEntity(
         ServicePackageInstanceIdentifier const & servicePackageInstanceId,
         wstring const & applicationName, 
-        int64 const instanceId,
+        std::int64_t const instanceId,
         FABRIC_SEQUENCE_NUMBER healthSequenceNumber)
     {
         auto entityInfo = EntityHealthInformation::CreateDeployedServicePackageEntityHealthInformation(

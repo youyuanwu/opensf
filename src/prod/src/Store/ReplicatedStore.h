@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace FailoverManagerComponent
@@ -145,7 +147,7 @@ namespace Store
             std::wstring const & dir, 
             StoreBackupOption::Enum backupOption,
             /* [out] */ Common::Guid & backupChainFullBackupGuid,
-            /* [out] */ Common::Win32ULong & backupIndex);
+            /* [out] */ std::uint32_t & backupIndex);
 
         Common::AsyncOperationSPtr BeginBackupLocal(
             std::wstring const & backupDirectory,
@@ -175,7 +177,7 @@ namespace Store
         Common::ErrorCode EndRestoreLocal(/* [in] */ Common::AsyncOperationSPtr const & operation) override;
 
         Common::ErrorCode DisableIncrementalBackup();
-        Common::ErrorCode SetIncrementalBackupState(Common::Guid const & backupChainfullBackupGuid, Common::Win32ULong const & prevBackupIndex);
+        Common::ErrorCode SetIncrementalBackupState(Common::Guid const & backupChainfullBackupGuid, std::uint32_t const & prevBackupIndex);
 
         // *********
         // TestHooks
@@ -363,7 +365,7 @@ namespace Store
             /* [in] */ std::wstring const & type,
             /* [in] */ std::wstring const & key,
             /* [out] */ std::vector<byte> & value,
-            /* [out] */ int64 & operationLsn);
+            /* [out] */ std::int64_t & operationLsn);
 
         virtual Common::ErrorCode GetCurrentEpoch(/* [out] */ FABRIC_EPOCH & epoch) const override;
 
@@ -454,7 +456,7 @@ namespace Store
         // Logical Timer support
         // ********************
 
-        virtual Common::ErrorCode ReplicatedStore::GetCurrentStoreTime(/* [out] */ int64 &);
+        virtual Common::ErrorCode ReplicatedStore::GetCurrentStoreTime(/* [out] */ std::int64_t &);
 
         // *********************
         // Repair Policy support
@@ -732,13 +734,13 @@ namespace Store
             std::wstring const & dir, 
             StoreBackupType::Enum const & backupType,
             Common::Guid const & backupChainGuid,
-            Common::Win32ULong & backupIndex);
+            std::uint32_t & backupIndex);
 
 		void GetBackupFiles(/* [in] */ std::wstring const & restoreDir, /* [out] */ std::unordered_set<std::wstring> & backupFiles);
 
         Common::ErrorCode ValidateBackupChain(
             /* [in] */ std::wstring const & restoreDir,
-            /* [out] */ std::map<Common::Win32ULong, std::wstring> & backupChainOrderedDirList);
+            /* [out] */ std::map<std::uint32_t, std::wstring> & backupChainOrderedDirList);
 
 		Common::ErrorCode ValidateBackupInfo(/* [in] */ std::wstring const & dataFileName, /* [in] */ BackupRestoreData const & restoreData);
 		Common::ErrorCode ValidateBackupFiles(/* [in] */ std::wstring const & restoreDir, /* [in] */ BackupRestoreData const & restoreData);
@@ -751,9 +753,9 @@ namespace Store
             /* [in] */ TransactionSPtr & txSPtr,
             /* [out] */ bool & allowed,
             /* [out] */ Common::Guid & backupChainfullBackupGuid,
-            /* [out] */ Common::Win32ULong & prevBackupIndex);
+            /* [out] */ std::uint32_t & prevBackupIndex);
 
-        Common::ErrorCode SetIncrementalBackupState(bool allow, Common::Guid const & backupChainfullBackupGuid, Common::Win32ULong const & prevBackupIndex);
+        Common::ErrorCode SetIncrementalBackupState(bool allow, Common::Guid const & backupChainfullBackupGuid, std::uint32_t const & prevBackupIndex);
         Common::ErrorCode InlineReopen();
 
 		Common::ErrorCode DisableIncrementalBackup(/* [in] */ TransactionSPtr & txSPtr);
@@ -761,7 +763,7 @@ namespace Store
 			/* [in] */ TransactionSPtr & txSPtr,
 			bool allow, 
 			Common::Guid const & backupChainfullBackupGuid, 
-			Common::Win32ULong const & prevBackupIndex);
+			std::uint32_t const & prevBackupIndex);
 
         void LogTruncationTimerCallback();
         void LogTruncationCallback(Common::AsyncOperationSPtr const & asyncOp);

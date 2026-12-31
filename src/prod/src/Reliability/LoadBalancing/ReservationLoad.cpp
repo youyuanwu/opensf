@@ -28,9 +28,9 @@ ReservationLoad::ReservationLoad(ReservationLoad && other)
 {
 }
 
-void ReservationLoad::AddNodeReservedLoadForAllApps(Federation::NodeId nodeId, int64 loadChange)
+void ReservationLoad::AddNodeReservedLoadForAllApps(Federation::NodeId nodeId, std::int64_t loadChange)
 {
-    int64 checkLoad = loadChange;
+    std::int64_t checkLoad = loadChange;
     auto it = nodeReservedLoad_.find(nodeId);
     if (it != nodeReservedLoad_.end())
     {
@@ -44,13 +44,13 @@ void ReservationLoad::AddNodeReservedLoadForAllApps(Federation::NodeId nodeId, i
     ASSERT_IF(checkLoad < 0, "Existing reserved load {0} is less than the updated load {1} when updating reserved load", it->second, loadChange);
 }
 
-void ReservationLoad::DeleteNodeReservedLoadForAllApps(Federation::NodeId nodeId, int64 loadChange)
+void ReservationLoad::DeleteNodeReservedLoadForAllApps(Federation::NodeId nodeId, std::int64_t loadChange)
 {
     AddNodeReservedLoadForAllApps(nodeId, -loadChange);
 }
 
 
-int64 ReservationLoad::GetNodeReservedLoadUsed(Federation::NodeId nodeId) const
+std::int64_t ReservationLoad::GetNodeReservedLoadUsed(Federation::NodeId nodeId) const
 {
     auto it = nodeReservedLoad_.find(nodeId);
     if (it != nodeReservedLoad_.end())
@@ -61,7 +61,7 @@ int64 ReservationLoad::GetNodeReservedLoadUsed(Federation::NodeId nodeId) const
 }
 
 
-void ReservationLoad::UpdateTotalReservedLoadUsed(int64 loadChange)
+void ReservationLoad::UpdateTotalReservedLoadUsed(std::int64_t loadChange)
 {
     totalReservedLoadUsed_ += loadChange;
 }

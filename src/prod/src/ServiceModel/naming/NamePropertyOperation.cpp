@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/FormatHandler.h"
-#include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
 
 import std;
@@ -75,7 +74,7 @@ namespace Naming
     {
     }
               
-    void NamePropertyOperation::WriteToEtw(uint16 contextSequenceId) const
+    void NamePropertyOperation::WriteToEtw(std::uint16_t contextSequenceId) const
     {
         switch(operationType_)
         {

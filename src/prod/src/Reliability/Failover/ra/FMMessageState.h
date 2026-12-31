@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace ReconfigurationAgentComponent
@@ -41,22 +43,22 @@ namespace Reliability
             Infrastructure::SetMembershipFlag const & get_FMMessageRetryPending() const { return fmMessageRetryPendingFlag_; }
             Infrastructure::SetMembershipFlag & Test_FMMessageRetryPending() { return fmMessageRetryPendingFlag_; }
 
-            __declspec(property(get = get_DownReplicaInstanceId)) int64 DownReplicaInstanceId;
-            int64 get_DownReplicaInstanceId() const
+            __declspec(property(get = get_DownReplicaInstanceId)) std::int64_t DownReplicaInstanceId;
+            std::int64_t get_DownReplicaInstanceId() const
             {
                 AssertIfInstanceIsNotSet();
                 return preReopenLocalReplicaInstanceId_;
             }
-            int64 Test_GetDownReplicaInstanceId() const { return preReopenLocalReplicaInstanceId_; }
-            void Test_SetDownReplicaInstanceId(int64 value) { preReopenLocalReplicaInstanceId_ = value; }
+            std::int64_t Test_GetDownReplicaInstanceId() const { return preReopenLocalReplicaInstanceId_; }
+            void Test_SetDownReplicaInstanceId(std::int64_t value) { preReopenLocalReplicaInstanceId_ = value; }
 
             bool ShouldRetry(
                 Common::StopwatchTime now,
-                /* [out] */ int64 & sequenceNumber) const;
+                /* [out] */ std::int64_t & sequenceNumber) const;
 
             void OnRetry(
                 Common::StopwatchTime now,
-                int64 sequenceNumber, 
+                std::int64_t sequenceNumber,
                 Infrastructure::StateUpdateContext & stateUpdateContext);
 
             void OnLastReplicaUpPending(
@@ -82,18 +84,18 @@ namespace Reliability
 
             void OnReplicaDown(
                 bool isPersisted,
-                int64 replicaInstance,
+                std::int64_t replicaInstance,
                 Infrastructure::StateUpdateContext & stateUpdateContext);
 
             void OnLoadedFromLfum(
-                int64 replicaInstance,
+                std::int64_t replicaInstance,
                 Infrastructure::StateUpdateContext & stateUpdateContext);
 
             void OnReplicaUpAcknowledged(
                 Infrastructure::StateUpdateContext & stateUpdateContext);
 
             void OnReplicaDownReply(
-                int64 replicaInstance,
+                std::int64_t replicaInstance,
                 Infrastructure::StateUpdateContext & stateUpdateContext);
 
             void OnReplicaDroppedReply(
@@ -108,7 +110,7 @@ namespace Reliability
             void WriteTo(Common::TextWriter&, Common::FormatOptions const&) const;
 
         private:
-            const int64 InvalidInstance = -1;
+            const std::int64_t InvalidInstance = -1;
 
             __declspec(property(get = get_IsDeleted)) bool IsDeleted;
             bool get_IsDeleted() const { return *localReplicaDeleted_; }
@@ -127,7 +129,7 @@ namespace Reliability
                 Infrastructure::StateUpdateContext & stateUpdateContext);
             
             void SetInstance(
-                int64 replicaInstance,
+                std::int64_t replicaInstance,
                 Infrastructure::StateUpdateContext & stateUpdateContext);
             
             void AssertIfMessageStageIsNot(
@@ -147,7 +149,7 @@ namespace Reliability
             Infrastructure::RetryState retryState_;
 
             FMMessageStage::Enum messageStage_;
-            int64 preReopenLocalReplicaInstanceId_;
+            std::int64_t preReopenLocalReplicaInstanceId_;
             bool const * localReplicaDeleted_;
         };
     }

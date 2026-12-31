@@ -26,7 +26,7 @@ ComProxyStateReplicator::ComProxyStateReplicator(
         TracePartitionId,
         ReplicaId,
         L"ComProxyStateReplicator",
-        reinterpret_cast<uintptr_t>(this));
+        reinterpret_cast<std::uintptr_t>(this));
 }
 
 ComProxyStateReplicator::~ComProxyStateReplicator()
@@ -35,7 +35,7 @@ ComProxyStateReplicator::~ComProxyStateReplicator()
         TracePartitionId,
         ReplicaId,
         L"ComProxyStateReplicator",
-        reinterpret_cast<uintptr_t>(this));
+        reinterpret_cast<std::uintptr_t>(this));
 }
 
 NTSTATUS ComProxyStateReplicator::Create(
@@ -96,7 +96,7 @@ NTSTATUS ComProxyStateReplicator::GetReplicationStream(/* [out] */ IOperationStr
     return GetOperationStream(false, result);
 }
 
-int64 ComProxyStateReplicator::GetMaxReplicationMessageSize()
+std::int64_t ComProxyStateReplicator::GetMaxReplicationMessageSize()
 {
     ComPointer <IFabricStateReplicator2> comStateReplicator2;
     HRESULT hr = comStateReplicator_->QueryInterface(IID_IFabricStateReplicator2, comStateReplicator2.VoidInitializationAddress());

@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.formatting;
@@ -24,10 +23,10 @@ ConfigureSMBShareRequest::ConfigureSMBShareRequest()
 
 ConfigureSMBShareRequest::ConfigureSMBShareRequest(
     std::vector<std::wstring> const & sids,
-    uint32 accessMask,
+    std::uint32_t accessMask,
     std::wstring const & localFullPath,
     std::wstring const & shareName,
-    int64 timeoutTicks)
+    std::int64_t timeoutTicks)
     : sids_(sids)
     , accessMask_(accessMask)
     , localFullPath_(localFullPath)

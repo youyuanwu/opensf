@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Naming
 {
     // Types kept in the list of waiters, associated with a service name
@@ -25,7 +27,7 @@ namespace Naming
 
         void WriteTo(/* [in] */ Common::TextWriter & writer, Common::FormatOptions const &) const;
 
-        void WriteToEtw(uint16 contextSequenceId) const;
+        void WriteToEtw(std::uint16_t contextSequenceId) const;
 
     private:
         std::pair<Common::NamingUri, Reliability::ConsistencyUnitId> entry_;

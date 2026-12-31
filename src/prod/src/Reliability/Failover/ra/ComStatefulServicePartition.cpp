@@ -202,7 +202,7 @@ HRESULT ComStatefulServicePartition::CreateReplicator(
     if(FAILED(hr))
     {
         RAPEventSource::Events->SFPartitionFailedToCreateReplicator(
-            static_cast<int64>(replicaId_),
+            static_cast<std::int64_t>(replicaId_),
             hr);
         return ComUtility::OnPublicApiReturn(hr);
     }
@@ -412,7 +412,7 @@ HRESULT ComStatefulServicePartition::CreateTransactionalReplicator(
     if (FAILED(hr))
     {
         RAPEventSource::Events->SFPartitionFailedToCreateReplicator(
-            static_cast<int64>(replicaId_),
+            static_cast<std::int64_t>(replicaId_),
             hr);
     }
 
@@ -462,7 +462,7 @@ HRESULT ComStatefulServicePartition::CreateTransactionalReplicatorInternal(
     if (FAILED(hr))
     {
         RAPEventSource::Events->SFPartitionFailedToCreateReplicator(
-            static_cast<int64>(replicaId_),
+            static_cast<std::int64_t>(replicaId_),
             hr);
     }
 
@@ -475,7 +475,7 @@ HRESULT ComStatefulServicePartition::GetKtlSystem(
     FailoverUnitProxySPtr failoverUnitProxySPtr = failoverUnitProxyWPtr_.lock();
     if (!failoverUnitProxySPtr)
     {
-        RAPEventSource::Events->SFPartitionCouldNotGetFUP(static_cast<int64>(replicaId_));
+        RAPEventSource::Events->SFPartitionCouldNotGetFUP(static_cast<std::int64_t>(replicaId_));
         return ComUtility::OnPublicApiReturn(ErrorCode(ErrorCodeValue::ObjectClosed));
     }
 
@@ -529,19 +529,19 @@ FABRIC_SERVICE_PARTITION_ACCESS_STATUS ComStatefulServicePartition::GetWriteStat
 
 HRESULT ComStatefulServicePartition::PrepareToCreateReplicator(/* [out] */ FailoverUnitProxySPtr & failoverUnitProxySPtr)
 {
-    RAPEventSource::Events->SFPartitionCreatingReplicator(static_cast<int64>(replicaId_));
+    RAPEventSource::Events->SFPartitionCreatingReplicator(static_cast<std::int64_t>(replicaId_));
     AcquireWriteLock grab(lock_);
 
     if (!isValidPartition_)
     {
-        RAPEventSource::Events->SFPartitionInvalidReplica(static_cast<int64>(replicaId_));
+        RAPEventSource::Events->SFPartitionInvalidReplica(static_cast<std::int64_t>(replicaId_));
         return ErrorCode(ErrorCodeValue::ObjectClosed).ToHResult();
     }
 
     if (createReplicatorAlreadyCalled_ || isServiceOpened_)
     {
         RAPEventSource::Events->SFPartitionReplicaAlreadyOpen(
-            static_cast<int64>(replicaId_),
+            static_cast<std::int64_t>(replicaId_),
             isServiceOpened_,
             createReplicatorAlreadyCalled_);
         return ErrorCode(ErrorCodeValue::InvalidState).ToHResult();
@@ -553,7 +553,7 @@ HRESULT ComStatefulServicePartition::PrepareToCreateReplicator(/* [out] */ Failo
 
     if (!failoverUnitProxySPtr)
     {
-        RAPEventSource::Events->SFPartitionCouldNotGetFUP(static_cast<int64>(replicaId_));
+        RAPEventSource::Events->SFPartitionCouldNotGetFUP(static_cast<std::int64_t>(replicaId_));
         return ErrorCode(ErrorCodeValue::ObjectClosed).ToHResult();
     }
 

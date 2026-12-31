@@ -5,7 +5,6 @@
 
 #include <map>
 #include "Common/EnumTraceMacros.h"
-#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
 #include "ServiceModel/PublicApiHelper.h"
@@ -39,7 +38,7 @@ namespace Hosting2
             case Health: w << "Health"; return;
             case Stopped: w << "Stopped"; return;
             case Terminated: w << "Terminated"; return;
-            default: w << "CodePackageEventType(" << static_cast<uint32>(e) << ')'; return;
+            default: w << "CodePackageEventType(" << static_cast<std::uint32_t>(e) << ')'; return;
             }
         }
 
@@ -135,7 +134,7 @@ namespace Hosting2
         bool isContainerHost,
         CodePackageEventType::Enum eventType,
         Common::DateTime timeStamp,
-        int64 squenceNumber,
+        std::int64_t squenceNumber,
         map<wstring, wstring> const & properties)
         : codePackageName_(codePackageName)
         , isSetupEntryPoint_(isSetupEntryPoint)

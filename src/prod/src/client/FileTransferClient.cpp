@@ -557,8 +557,8 @@ private:
             },
                 false);
 
-            auto interval = min<int64>(
-                (int64)(commitResponseSendCount_.load() + 1) * ClientConfig::GetConfig().FileUploadCommitRetryInterval.TotalMilliseconds(), 
+            auto interval = min<std::int64_t>(
+                (std::int64_t)(commitResponseSendCount_.load() + 1) * ClientConfig::GetConfig().FileUploadCommitRetryInterval.TotalMilliseconds(),
                 timeoutHelper_.GetRemainingTime().TotalMilliseconds());
             timer_->Change(TimeSpan::Zero, TimeSpan::FromMilliseconds(static_cast<double>(interval)));
         }

@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <cstdint>
 
 import opensf.win32.scalars;
 
@@ -36,19 +37,19 @@ namespace DNS
         ) = 0;
 
         virtual void TracesDnsServiceStartingOpen(
-            /* [in] */ ULONG port
+            /* [in] */ std::uint32_t port
         ) = 0;
 
         virtual void TraceDnsExchangeOpRemoteResolve(
-            /* [in] */ ULONG count
+            /* [in] */ std::uint32_t count
         ) = 0;
 
         virtual void TraceDnsExchangeOpReadQuestion(
-            /* [in] */ ULONG count
+            /* [in] */ std::uint32_t count
         ) = 0;
 
         virtual void TraceDnsExchangeOpFabricResolve(
-            /* [in] */ ULONG count
+            /* [in] */ std::uint32_t count
         ) = 0;
     };
 }

@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.formatting;
@@ -20,7 +19,7 @@ RegisterContainerActivatorServiceRequest::RegisterContainerActivatorServiceReque
 }
 
 RegisterContainerActivatorServiceRequest::RegisterContainerActivatorServiceRequest(
-    uint32 processId,
+    std::uint32_t processId,
     wstring const & listenAddress)
     : processId_(processId)
     , listenAddress_(listenAddress)

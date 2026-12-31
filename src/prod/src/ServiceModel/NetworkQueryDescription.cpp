@@ -5,7 +5,6 @@
 
 #include "Common/FormatHandler.h"
 #include "Common/Global.h"
-#include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
 #include "Common/StringResource.h"
 #include "Common/StringUtility.h"
@@ -64,11 +63,11 @@ void NetworkQueryDescription::GetQueryArgumentMap(/* [out] */ QueryArgumentMap &
             networkNameFilter_);
     }
 
-    if (networkStatusFilter_ != (uint32)FABRIC_NETWORK_STATUS_FILTER_DEFAULT)
+    if (networkStatusFilter_ != (std::uint32_t)FABRIC_NETWORK_STATUS_FILTER_DEFAULT)
     {
         argMap.Insert(
             QueryResourceProperties::Network::NetworkStatusFilter,
-            StringUtility::ToWString<uint32>(networkStatusFilter_));
+            StringUtility::ToWString<std::uint32_t>(networkStatusFilter_));
     }
 
     if (queryPagingDescription_ != nullptr)

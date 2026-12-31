@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     namespace ReconfigurationAgentComponent
@@ -26,7 +28,7 @@ namespace Reliability
                     ICancelUpgradeContextSPtr CancellationContext;
                 public:
 
-                    bool CanProcess(uint64 incomingInstanceId)
+                    bool CanProcess(std::uint64_t incomingInstanceId)
                     {
                         return !HasQueuedOperation && !IsStale(incomingInstanceId);
                     }
@@ -38,7 +40,7 @@ namespace Reliability
                         return Current != nullptr && (Queued != nullptr || CancellationContext != nullptr); 
                     }
 
-                    bool IsStale(uint64 incomingInstanceId)
+                    bool IsStale(std::uint64_t incomingInstanceId)
                     {
                         if (Current != nullptr && incomingInstanceId < Current->InstanceId)
                         {
@@ -80,7 +82,7 @@ namespace Reliability
             private:
 
                 template<typename T> 
-                static uint64 GetInstanceId(std::shared_ptr<T> const & ptr)
+                static std::uint64_t GetInstanceId(std::shared_ptr<T> const & ptr)
                 {
                     return ptr != nullptr ? ptr->InstanceId : 0;
                 }
@@ -107,7 +109,7 @@ namespace Reliability
 
                 void DecideUpgradeAction(
                     std::wstring const & applicationId, 
-                    uint64 instanceId, 
+                    std::uint64_t instanceId,
                     UpgradeStateMachineSPtr const & newUpgrade,
                     Action::Enum & newUpgradeAction,
                     UpgradeStateMachineSPtr & oldUpgrade,

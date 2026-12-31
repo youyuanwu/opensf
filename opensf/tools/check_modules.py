@@ -183,6 +183,7 @@ UMBRELLAS = (
     "/Management/TokenValidationService/TokenValidationService.h",
 )
 FORBIDDEN = PCH_FILES + UMBRELLAS + (
+    "/Common/IntegerTypes.h",
     "/ServiceModel/PublicFabricTypes.h", "/ServiceModel/InternalFabricTypes.h",
     "/evntprov.h", "/perflib.h", "/winperf.h", "/compat/sdk/security.h", "/windef.h",
     "/compat/sdk/bldver.h", "/compat/sdk/Shlwapi.h", "/compat/sdk/synchapi.h",
@@ -378,9 +379,28 @@ def check_map(build, obj, tracked_imports, target, module_files):
                 yield f"{obj}: missing compiled interface for {name}"
 
 
+LEGACY_INTEGER = re.compile(r"\b(?:uint|u?int(?:16|32|64))\b")
+COMMENTS_AND_LITERALS = re.compile(
+    r'//(?:\\\n|[^\n])*|/\*.*?\*/|R"([^\s()\\]{0,16})\(.*?\)\1"|"(?:\\.|[^"\\\n])*"|'
+    r"(?<!\d)'(?:\\.|[^'\\\n])+'", re.DOTALL)
+
+
+def check_integer_names(path):
+    text = path.read_text(encoding="utf-8-sig", errors="replace")
+    if not LEGACY_INTEGER.search(text):
+        return
+    # Keep line numbers for diagnostics, including after multiline comments.
+    code = COMMENTS_AND_LITERALS.sub(lambda match: " " + "\n" * match[0].count("\n"), text)
+    for line, content in enumerate(code.splitlines(), 1):
+        for name in LEGACY_INTEGER.findall(content):
+            replacement = "unsigned int" if name == "uint" else f"std::{name}_t"
+            yield f"{path}:{line}: retired integer alias {name}; use {replacement}"
+
+
 def check_dependencies(build, objects, pal_counts, native_values, serialization_importers, snapshot):
     pal_prefixes = (str(PAL_ROOT) + "/", os.path.relpath(PAL_ROOT, build) + "/")
     abi_prefixes = (str(SDK_ABI) + "/", os.path.relpath(SDK_ABI, build) + "/")
+    native_files = set()
     # Bound both Ninja's command line and the dependency listing held in memory.
     names = list(objects)
     for start in range(0, len(names), 64):
@@ -394,6 +414,7 @@ def check_dependencies(build, objects, pal_counts, native_values, serialization_
             if not header.endswith("(VALID)"):
                 yield f"{obj}: missing or stale Ninja dependencies"
             target, source, forbidden, sdk_include = objects[obj]
+            native_files.add(source)
             if obj in serialization_importers and (
                     "/Common/FabricSerialization.h" not in record or target in (
                         "objects_Common", "OpenSF.SerializationFields.Test") or obj.endswith((
@@ -430,6 +451,8 @@ def check_dependencies(build, objects, pal_counts, native_values, serialization_
             sdk_header_free = not (midl or iid or source in SDK_MODULE_SOURCES)
             transport_provider = obj.endswith(("/common/components.cppm.o", "/servicemodel/security.cppm.o"))
             for path in dependencies:
+                if path.endswith((".h", ".hpp", ".inl")):
+                    native_files.add(path.strip())
                 if target == "SfComponentModules" and "/Hosting2/" in path:
                     yield f"{obj}: shared component interface depends on Hosting2: {path.strip()}"
                 if transport_provider and "/Transport/" in path:
@@ -450,6 +473,13 @@ def check_dependencies(build, objects, pal_counts, native_values, serialization_
                 yield f"{obj}: unused SDK include directory in native compiler command"
         for obj in sorted(pending):
             yield f"{obj}: missing Ninja dependency record"
+
+    for name in sorted(native_files):
+        path = (build / name).resolve()
+        if path.suffix == ".c" or path.is_relative_to(PREBUILT) or path.is_relative_to(SDK_ABI):
+            continue
+        if path.is_relative_to(OPENSF_ROOT) or path.is_relative_to(OPENSF_ROOT.parent / "src/prod"):
+            yield from check_integer_names(path)
 
 
 def main():

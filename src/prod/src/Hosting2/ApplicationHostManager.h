@@ -5,9 +5,11 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Hosting2
 {
-    typedef std::function<void(uint32 exitCode)> EntryPointCallback;
+    typedef std::function<void(std::uint32_t exitCode)> EntryPointCallback;
         
     class ApplicationHostManager :
         public Common::RootedObject,
@@ -84,7 +86,7 @@ namespace Hosting2
         void OnApplicationHostTerminated(
             Common::ActivityDescription const & activityDescription,
             std::wstring const & hostId,
-            uint32 exitCode);
+            std::uint32_t exitCode);
 
         Common::AsyncOperationSPtr BeginTerminateServiceHost(
             std::wstring const & hostId,
@@ -223,7 +225,7 @@ namespace Hosting2
         ApplicationHostActivationTableUPtr activationTable_;
         Common::RwLock updateContextlock_;
 
-        uint32 processId_;
+        std::uint32_t processId_;
         std::wstring processSid_;
         std::unique_ptr<Common::ResourceHolder<Common::HHandler>> terminationNotificationHandler_;
         std::unique_ptr<Common::ResourceHolder<Common::HHandler>> healthStatusChangeNotificationHandler_;

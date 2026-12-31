@@ -112,7 +112,7 @@ public:
         }
 
         ktlSystem_ = CreateHostKtlSystem();
-        ktlSystem_->Activate(static_cast<uint32>(timeout.TotalMilliseconds()));
+        ktlSystem_->Activate(static_cast<std::uint32_t>(timeout.TotalMilliseconds()));
 
         auto status = ktlSystem_->Status();
 
@@ -149,7 +149,7 @@ public:
             return;
         }
 
-        ktlSystem_->Deactivate(static_cast<uint32>(timeout.TotalMilliseconds()));
+        ktlSystem_->Deactivate(static_cast<std::uint32_t>(timeout.TotalMilliseconds()));
 
         auto status = ktlSystem_->Status();
 
@@ -983,7 +983,7 @@ private:
             owner_.TraceId,
             "InitializeLeaseMonitoring: ErrorCode={0}, NodeLeaseHandle={1}, InitialLeaseTTL={2}ms, requestTime={3}, initialLeaseExpiration={4}, NodeLeaseDuration={5}",
             error,
-            (uint64)(replyBody.NodeLeaseHandle),
+            (std::uint64_t)(replyBody.NodeLeaseHandle),
             replyBody.InitialLeaseTTL(),
             requestTime,
             replyBody.InitialLeaseTTL(),
@@ -2382,9 +2382,9 @@ public:
         wstring const & runtimeId,
         ServiceTypeIdentifier const & serviceTypeId,
         wstring const & serviceName,
-        vector<uint8_t> const & initializationData,
+        vector<std::uint8_t> const & initializationData,
         Guid const & partitionId,
-        int64 & instanceId,
+        std::int64_t & instanceId,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
         : AsyncOperation(callback, parent),
@@ -2487,9 +2487,9 @@ private:
     std::wstring const runtimeId_;
     ServiceTypeIdentifier const serviceTypeId_;
     std::wstring const serviceName_;
-    std::vector<uint8_t> const initializationData_;
+    std::vector<std::uint8_t> const initializationData_;
     Common::Guid const partitionId_;
-    int64 instanceId_;
+    std::int64_t instanceId_;
     Common::ComPointer<IFabricStatelessServiceInstance> statelessService_;
 };
 
@@ -2508,9 +2508,9 @@ public:
         wstring const & runtimeId,
         ServiceTypeIdentifier const & serviceTypeId,
         wstring const & serviceName,
-        vector<uint8_t> const & initializationData,
+        vector<std::uint8_t> const & initializationData,
         Guid const & partitionId,
-        int64 & replicaId,
+        std::int64_t & replicaId,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
         : AsyncOperation(callback, parent),
@@ -2613,9 +2613,9 @@ private:
     std::wstring const runtimeId_;
     ServiceTypeIdentifier const serviceTypeId_;
     std::wstring const serviceName_;
-    std::vector<uint8_t> const initializationData_;
+    std::vector<std::uint8_t> const initializationData_;
     Common::Guid const partitionId_;
-    int64 replicaId_;
+    std::int64_t replicaId_;
     Common::ComPointer<IFabricStatefulServiceReplica> statefulService_;
 };
 
@@ -2858,9 +2858,9 @@ AsyncOperationSPtr ApplicationHost::BeginGetFactoryAndCreateInstance(
     ServiceTypeIdentifier const & serviceTypeId,
     ServicePackageActivationContext const & activationContext,
     wstring const & serviceName,
-    vector<uint8_t> const & initializationData,
+    vector<std::uint8_t> const & initializationData,
     Guid const & partitionId,
-    int64 instanceId,
+    std::int64_t instanceId,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
 {
@@ -2891,9 +2891,9 @@ AsyncOperationSPtr ApplicationHost::BeginGetFactoryAndCreateReplica(
     ServiceTypeIdentifier const & serviceTypeId,
     ServicePackageActivationContext const & activationContext,
     wstring const & serviceName,
-    vector<uint8_t> const & initializationData,
+    vector<std::uint8_t> const & initializationData,
     Guid const & partitionId,
-    int64 replicaId,
+    std::int64_t replicaId,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
 {
@@ -2921,7 +2921,7 @@ ErrorCode ApplicationHost::EndGetFactoryAndCreateReplica(
 
 ErrorCode ApplicationHost::GetHostInformation(
     wstring & nodeIdOut,
-    uint64 & nodeInstanceIdOut,
+    std::uint64_t & nodeInstanceIdOut,
     wstring & hostIdOut,
     wstring & nodeNameOut)
 {
@@ -3369,7 +3369,7 @@ void ApplicationHost::ProcessCodePackageEventRequest(Message & message, IpcRecei
     context->Reply(move(reply));
 }
 
-ErrorCode ApplicationHost::InitializeNodeHostMonitoring(uint32 nodeHostProcessId)
+ErrorCode ApplicationHost::InitializeNodeHostMonitoring(std::uint32_t nodeHostProcessId)
 {
     // There is no need to monitor Fabric.exe from an activated process as it goes down 
     // automatically being part of the job object that gets closed when Fabric.exe dies.
@@ -3388,7 +3388,7 @@ ErrorCode ApplicationHost::InitializeNodeHostMonitoring(uint32 nodeHostProcessId
         this->nodeHostProcessWait_ = ProcessWait::CreateAndStart(
             Handle(*nodeHostProcessHandle,Handle::DUPLICATE()),
             nodeHostProcessId, 
-            [this, rootSPtr](pid_t, ErrorCode const & waitResult, uint32) { OnNodeHostProcessDown(waitResult); });
+            [this, rootSPtr](pid_t, ErrorCode const & waitResult, std::uint32_t) { OnNodeHostProcessDown(waitResult); });
 
         WriteNoise(TraceType, TraceId, "NodeHost Monitoring is initialized.");
     }
@@ -3400,7 +3400,7 @@ ErrorCode ApplicationHost::InitializeNodeHostMonitoring(uint32 nodeHostProcessId
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode ApplicationHost::InitializeLeaseMonitoring(NodeLeaseHandle leaseHandle, int64 initialLeaseExpiration, TimeSpan const leaseDuration)
+ErrorCode ApplicationHost::InitializeLeaseMonitoring(NodeLeaseHandle leaseHandle, std::int64_t initialLeaseExpiration, TimeSpan const leaseDuration)
 {
 #ifdef PLATFORM_UNIX
     // On linux we always use IPC for lease instead of direct call

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 #include <list>
 #include <map>
 #include <string>
@@ -154,7 +156,7 @@ namespace ServiceGroup
     protected:
         HRESULT errorCode_;
         CBaseAsyncOperation* parentOperation_;
-        BOOLEAN startedSuccessfully_;
+        bool startedSuccessfully_;
     };
     
     //
@@ -187,7 +189,7 @@ namespace ServiceGroup
         STDMETHOD(Compose)(/* [in] */ CBaseAsyncOperation* operation);
     
     protected:
-        std::atomic<LONGLONG> count_;
+        std::atomic<std::int64_t> count_;
         std::list<CBaseAsyncOperation*> asyncOperations_;
     };
     
@@ -671,7 +673,7 @@ namespace ServiceGroup
         
     private:
         IFabricAtomicGroupStateProvider* atomicGroupStateProvider_;
-        BOOLEAN isCommit_;
+        bool isCommit_;
         FABRIC_ATOMIC_GROUP_ID atomicGroupId_;
         FABRIC_SEQUENCE_NUMBER sequenceNumber_;
     };
@@ -703,7 +705,7 @@ namespace ServiceGroup
         
     private:
         IFabricAtomicGroupStateProvider* atomicGroupStateProvider_;
-        BOOLEAN isCommit_;
+        bool isCommit_;
         FABRIC_ATOMIC_GROUP_ID atomicGroupId_;
         FABRIC_SEQUENCE_NUMBER sequenceNumber_;
     };
@@ -1204,7 +1206,7 @@ namespace ServiceGroup
     
     private:
         FABRIC_ATOMIC_GROUP_ID atomicGroupId_;
-        BOOLEAN isCommit_;
+        bool isCommit_;
         CStatefulServiceGroup* owner_;
     };
 }

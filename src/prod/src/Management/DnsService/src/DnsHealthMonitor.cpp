@@ -13,7 +13,7 @@ import std;
 
 using namespace DNS;
 
-DWORD TimeoutInSeconds = 60;
+std::uint32_t TimeoutInSeconds = 60;
 WCHAR SourceId[] = L"System.FabricDnsService";
 WCHAR PropertyEnvironment[] = L"Environment";
 

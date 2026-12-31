@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstddef>
+
 namespace Api
 {
     class ComFabricServiceCommunicationMessage : public IFabricServiceCommunicationMessage,
@@ -26,7 +28,7 @@ namespace Api
 
         virtual ~ComFabricServiceCommunicationMessage();
         ComFabricServiceCommunicationMessage();
-        ComFabricServiceCommunicationMessage::ComFabricServiceCommunicationMessage(Transport::MessageUPtr  & transportMessage);
+        static HRESULT Create(Transport::MessageUPtr const & transportMessage, IFabricServiceCommunicationMessage ** result);
 
         virtual FABRIC_MESSAGE_BUFFER * Get_Body();
 
@@ -37,7 +39,7 @@ namespace Api
         Common::ReferencePointer<FABRIC_MESSAGE_BUFFER>  headers_;
         std::vector<::byte> bodyBytes_;
         Common::ScopedHeap heap_;
-        void SetBodyBuffer(/* [in] */ std::vector<Common::const_buffer> const & vector);
+        void SetBodyBuffer(std::vector<Common::const_buffer> const & body, std::size_t size);
         void SetHeaderBuffer(/* [in] */ std::vector<::byte> const & vector);
     };
 }

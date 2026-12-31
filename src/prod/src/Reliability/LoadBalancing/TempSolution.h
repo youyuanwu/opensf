@@ -4,6 +4,8 @@
 // ------------------------------------------------------------
 
 #pragma once
+
+#include <cstdint>
 #include "NodeMetrics.h"
 #include "LazyMap.h"
 #include "ReplicaSet.h"
@@ -158,19 +160,19 @@ namespace Reliability
             void set_IsSwapPreferred(bool isSwapPreferred) { isSwapPreferred_ = isSwapPreferred; }
 
             // Get reserved load on a node from this object.
-            int64 GetApplicationReservedLoad(NodeEntry const* node, size_t capacityIndex) const
+            std::int64_t GetApplicationReservedLoad(NodeEntry const* node, size_t capacityIndex) const
             {
                 return ((LoadEntry const&)applicationReservedLoads_[node]).Values[capacityIndex];
             }
 
             // Get reserved load on a node from base solution.
-            int64 GetBaseApplicationReservedLoad(NodeEntry const* node, size_t capacityIndex) const
+            std::int64_t GetBaseApplicationReservedLoad(NodeEntry const* node, size_t capacityIndex) const
             {
                 return ((LoadEntry const&)baseSolution_.ApplicationReservedLoads[node]).Values[capacityIndex];
             }
 
             // Get reserved load on a node from original placement.
-            int64 GetOriginalApplicationReservedLoad(NodeEntry const* node, size_t capacityIndex) const
+            std::int64_t GetOriginalApplicationReservedLoad(NodeEntry const* node, size_t capacityIndex) const
             {
                 return ((LoadEntry const&)baseSolution_.OriginalPlacement->ApplicationReservedLoads[node]).Values[capacityIndex];
             }

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace ServiceModel
 {
     class HealthEvent
@@ -53,7 +55,7 @@ namespace ServiceModel
         bool get_RemoveWhenExpired() const { return removeWhenExpired_; }
 
         void WriteTo(/* [in] */ Common::TextWriter&, Common::FormatOptions const &) const;
-        void WriteToEtw(uint16 contextSequenceId) const;
+        void WriteToEtw(std::uint16_t contextSequenceId) const;
         std::wstring ToString() const;
 
         Common::ErrorCode ToPublicApi(

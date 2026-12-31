@@ -134,7 +134,7 @@ ErrorCode ProcessListRequestAsyncOperation::ListMetadata()
                 return error;
             }
 
-            int64 size;
+            std::int64_t size;
             error = file.GetSize(size);
             if(!error.IsSuccess())
             {
@@ -286,7 +286,7 @@ ErrorCode ProcessListRequestAsyncOperation::ListMetadata()
     else
     {
         wstring folderPath;
-        uint16 fileCounter = 0;
+        std::uint16_t fileCounter = 0;
 
         for (std::vector<FileMetadata>::size_type ix = startIndex; ix != metadataList.size(); ++ix)
         {

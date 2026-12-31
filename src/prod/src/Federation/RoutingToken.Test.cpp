@@ -56,11 +56,11 @@ namespace FederationUnitTests
         expect(!token.IsRecoverySafe(0)) << fatal;
         expect(token.IsRecoverySafe(1)) << fatal;
 
-        RoutingToken token1(NodeIdRange::Empty, 3ULL << sizeof(uint) * 8);
-        expect(!token1.IsMergeSafe(1ULL << sizeof(uint) * 8)) << fatal;
-        expect(token1.IsMergeSafe((3ULL << sizeof(uint) * 8) - 1)) << fatal;
+        RoutingToken token1(NodeIdRange::Empty, 3ULL << sizeof(unsigned int) * 8);
+        expect(!token1.IsMergeSafe(1ULL << sizeof(unsigned int) * 8)) << fatal;
+        expect(token1.IsMergeSafe((3ULL << sizeof(unsigned int) * 8) - 1)) << fatal;
         token1.IncrementRecoveryVersion();
-        expect(token1.Version == 4ULL << sizeof(uint) * 8) << fatal;
+        expect(token1.Version == 4ULL << sizeof(unsigned int) * 8) << fatal;
     }
 
     void Cases::TestRangeArithmeticIsCorrect()

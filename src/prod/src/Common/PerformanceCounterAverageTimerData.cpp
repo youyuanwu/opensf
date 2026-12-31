@@ -4,7 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/PerformanceCounterAverageTimerData.h"
-#include "Common/IntegerTypes.h"
+#include <cstdint>
 #include "Common/PerformanceCounterData.h"
 #include "Common/Stopwatch.h"
 #include "Common/TimeSpan.h"
@@ -22,9 +22,9 @@ PerformanceCounterAverageTimerData::~PerformanceCounterAverageTimerData()
 {
 }
 
-void PerformanceCounterAverageTimerData::Update(int64 operationStartTime)
+void PerformanceCounterAverageTimerData::Update(std::int64_t operationStartTime)
 {
-    int64 operationEndTime = Stopwatch::GetTimestamp();
+    std::int64_t operationEndTime = Stopwatch::GetTimestamp();
     
     ++operationCount_;
 
@@ -35,7 +35,7 @@ void PerformanceCounterAverageTimerData::Update(int64 operationStartTime)
     counter_.Value = TimeSpan::FromTicks(averageTicks_).TotalMilliseconds();
 }
 
-void PerformanceCounterAverageTimerData::UpdateWithNormalizedTime(int64 elapsedTicks)
+void PerformanceCounterAverageTimerData::UpdateWithNormalizedTime(std::int64_t elapsedTicks)
 {
     ++operationCount_;
     auto delta = (elapsedTicks - averageTicks_) / operationCount_;

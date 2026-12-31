@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Management
 {
     namespace ClusterManager
@@ -42,7 +44,7 @@ namespace Management
                 ServiceModelApplicationId const &,
                 ServiceModelPackageName const &,
                 ServiceModelVersion const &,
-                uint64 packageInstance,
+                std::uint64_t packageInstance,
                 Naming::PartitionedServiceDescriptor const &);
 
             // for non-default services
@@ -52,7 +54,7 @@ namespace Management
                 ServiceModelApplicationId const &,
                 ServiceModelPackageName const &,
                 ServiceModelVersion const &,
-                uint64 packageInstance,
+                std::uint64_t packageInstance,
                 Naming::PartitionedServiceDescriptor const &);
 
             virtual ~ServiceContext();
@@ -64,7 +66,7 @@ namespace Management
             __declspec(property(get=get_ServiceTypeName)) ServiceModelTypeName const & ServiceTypeName;
             __declspec(property(get=get_PackageName)) ServiceModelPackageName const & PackageName;
             __declspec(property(get=get_PackageVersion)) ServiceModelVersion const & PackageVersion;
-            __declspec(property(get=get_PackageInstance)) uint64 PackageInstance;
+            __declspec(property(get=get_PackageInstance)) std::uint64_t PackageInstance;
             __declspec(property(get=get_ServiceDescriptor)) Naming::PartitionedServiceDescriptor const & ServiceDescriptor;
             __declspec(property(get=get_IsRequired)) bool IsDefaultService;
 
@@ -75,7 +77,7 @@ namespace Management
             ServiceModelTypeName const & get_ServiceTypeName() const { return typeName_; }
             ServiceModelPackageName const & get_PackageName() const { return packageName_; }
             ServiceModelVersion const & get_PackageVersion() const { return packageVersion_; }
-            uint64 const & get_PackageInstance() const { return packageInstance_; }
+            std::uint64_t const & get_PackageInstance() const { return packageInstance_; }
             Naming::PartitionedServiceDescriptor const & get_ServiceDescriptor() const { return partitionedServiceDescriptor_; }
             bool get_IsRequired() const { return isDefaultService_; }
 
@@ -134,7 +136,7 @@ namespace Management
             ServiceModelTypeName typeName_;
             ServiceModelPackageName packageName_;
             ServiceModelVersion packageVersion_;
-            uint64 packageInstance_;
+            std::uint64_t packageInstance_;
             Naming::PartitionedServiceDescriptor partitionedServiceDescriptor_;
             bool isDefaultService_;
             bool isCommitPending_;

@@ -637,11 +637,11 @@ void CodePackageActivationContext::UnregisterITentativeCodePackageActivationCont
     sourcePointers_.erase(iter);
 }
 
-int64 CodePackageActivationContext::RegisterCodePackageChangeHandler(
+std::int64_t CodePackageActivationContext::RegisterCodePackageChangeHandler(
     ComPointer<IFabricCodePackageChangeHandler> const & handlerCPtr,
     wstring const & sourceId)
 {
-    int64 handleId;
+    std::int64_t handleId;
 
     {
         AcquireWriteLock lock(handlersLock_);
@@ -657,18 +657,18 @@ int64 CodePackageActivationContext::RegisterCodePackageChangeHandler(
     return handleId;
 }
 
-void CodePackageActivationContext::UnregisterCodePackageChangeHandler(int64 handlerId)
+void CodePackageActivationContext::UnregisterCodePackageChangeHandler(std::int64_t handlerId)
 {
     AcquireWriteLock lock(handlersLock_);
 
     std::erase_if(codeChangeHandlers_, [handlerId](auto const & handler) { return handler->Id == handlerId; });
 }
 
-int64 CodePackageActivationContext::RegisterConfigurationPackageChangeHandler(
+std::int64_t CodePackageActivationContext::RegisterConfigurationPackageChangeHandler(
     ComPointer<IFabricConfigurationPackageChangeHandler> const & handlerCPtr,
     wstring const & sourceId)
 {
-    int64 handleId;
+    std::int64_t handleId;
 
     {
         AcquireWriteLock lock(handlersLock_);
@@ -684,18 +684,18 @@ int64 CodePackageActivationContext::RegisterConfigurationPackageChangeHandler(
     return handleId;
 }
 
-void CodePackageActivationContext::UnregisterConfigurationPackageChangeHandler(int64 handlerId)
+void CodePackageActivationContext::UnregisterConfigurationPackageChangeHandler(std::int64_t handlerId)
 {
     AcquireWriteLock lock(handlersLock_);
 
     std::erase_if(configChangeHandlers_, [handlerId](auto const & handler) { return handler->Id == handlerId; });
 }
 
-int64 CodePackageActivationContext::RegisterDataPackageChangeHandler(
+std::int64_t CodePackageActivationContext::RegisterDataPackageChangeHandler(
     ComPointer<IFabricDataPackageChangeHandler> const & handlerCPtr,
     wstring const & sourceId)
 {
-    int64 handleId;
+    std::int64_t handleId;
 
     {
         AcquireWriteLock lock(handlersLock_);
@@ -711,7 +711,7 @@ int64 CodePackageActivationContext::RegisterDataPackageChangeHandler(
     return handleId;
 }
 
-void CodePackageActivationContext::UnregisterDataPackageChangeHandler(int64 handlerId)
+void CodePackageActivationContext::UnregisterDataPackageChangeHandler(std::int64_t handlerId)
 {
     AcquireWriteLock lock(handlersLock_);
 

@@ -55,7 +55,7 @@ FabricClientInternalSettings::FabricClientInternalSettings(
     , partitionLocationCacheBucketCount_(settings.PartitionLocationCacheBucketCount)
     , notificationGatewayConnectionTimeout_(TimeSpan::FromSeconds(settings.NotificationGatewayConnectionTimeoutInSeconds))
     , notificationCacheUpdateTimeout_(TimeSpan::FromSeconds(settings.NotificationCacheUpdateTimeoutInSeconds))
-    , authTokenBufferSize_(move(settings.AuthTokenBufferSize))
+    , authTokenBufferSize_(settings.AuthTokenBufferSize)
 {
     wstring temp(L"Client settings:\n\r");
     temp.append(wformatString("ClientFriendlyName='{0}'\n\r", clientFriendlyName_));
@@ -77,7 +77,7 @@ FabricClientInternalSettings::FabricClientInternalSettings(
 
 FabricClientInternalSettings::FabricClientInternalSettings(
     std::wstring const & traceId,
-    Common::Win32ULong keepAliveIntervalInSeconds)
+    std::uint32_t keepAliveIntervalInSeconds)
     : useConfigValues_(true)
     , traceId_(traceId)
     , isStale_(false)
@@ -102,17 +102,17 @@ FabricClientInternalSettings::~FabricClientInternalSettings()
 {
 }
 
-Common::Win32ULong FabricClientInternalSettings::get_KeepAliveIntervalInSeconds() const
+std::uint32_t FabricClientInternalSettings::get_KeepAliveIntervalInSeconds() const
 {
     if (useKeepAliveConfigValue_)
     {
-        return static_cast<Common::Win32ULong>(ClientConfig::GetConfig().KeepAliveIntervalInSeconds);
+        return static_cast<std::uint32_t>(ClientConfig::GetConfig().KeepAliveIntervalInSeconds);
     }
 
     return keepAliveIntervalInSeconds_;
 }
 
-Common::Win32ULong FabricClientInternalSettings::get_ConnectionIdleTimeoutInSeconds() const
+std::uint32_t FabricClientInternalSettings::get_ConnectionIdleTimeoutInSeconds() const
 {
     return connectionIdleTimeoutInSeconds_;
 }
@@ -127,7 +127,7 @@ TimeSpan const FabricClientInternalSettings::get_ConnectionIdleTimeout() const
     return TimeSpan::FromSeconds(this->get_ConnectionIdleTimeoutInSeconds());
 }
 
-Common::Win32ULong FabricClientInternalSettings::get_PartitionLocationCacheLimit() const
+std::uint32_t FabricClientInternalSettings::get_PartitionLocationCacheLimit() const
 {
     if (useConfigValues_)
     {
@@ -192,7 +192,7 @@ TimeSpan const FabricClientInternalSettings::get_HealthReportRetrySendInterval()
     return healthReportRetrySendInterval_;
 }
 
-Common::Win32ULong FabricClientInternalSettings::get_PartitionLocationCacheBucketCount() const
+std::uint32_t FabricClientInternalSettings::get_PartitionLocationCacheBucketCount() const
 {
     return partitionLocationCacheBucketCount_;
 }
@@ -207,26 +207,32 @@ TimeSpan const FabricClientInternalSettings::get_NotificationCacheUpdateTimeout(
     return notificationCacheUpdateTimeout_;
 }
 
-size_t const FabricClientInternalSettings::get_AuthTokenBufferSize() const
+std::uint32_t FabricClientInternalSettings::get_AuthTokenBufferSize() const
 {
     return authTokenBufferSize_;
 }
 
 ServiceModel::FabricClientSettings FabricClientInternalSettings::GetSettings() const
 {
+    // Snapshots cannot return an error. Saturate rather than wrap out-of-range config values.
+    auto seconds = [](TimeSpan duration)
+    {
+        return static_cast<std::uint32_t>(std::clamp<std::int64_t>(duration.TotalSeconds(), 0, UINT32_MAX));
+    };
+
     return FabricClientSettings(
         this->ClientFriendlyName,
         this->PartitionLocationCacheLimit,
         this->KeepAliveIntervalInSeconds,
-        static_cast<Common::Win32ULong>(this->ServiceChangePollInterval.TotalSeconds()),
-        static_cast<Common::Win32ULong>(this->ConnectionInitializationTimeout.TotalSeconds()),
-        static_cast<Common::Win32ULong>(this->HealthOperationTimeout.TotalSeconds()),
-        static_cast<Common::Win32ULong>(this->HealthReportSendInterval.TotalSeconds()),
-        static_cast<Common::Win32ULong>(this->HealthReportRetrySendInterval.TotalSeconds()),
+        seconds(this->ServiceChangePollInterval),
+        seconds(this->ConnectionInitializationTimeout),
+        seconds(this->HealthOperationTimeout),
+        seconds(this->HealthReportSendInterval),
+        seconds(this->HealthReportRetrySendInterval),
         this->PartitionLocationCacheBucketCount,
-        static_cast<Common::Win32ULong>(this->NotificationGatewayConnectionTimeout.TotalSeconds()),
-        static_cast<Common::Win32ULong>(this->NotificationCacheUpdateTimeout.TotalSeconds()),
-        static_cast<Common::Win32ULong>(this->AuthTokenBufferSize),
+        seconds(this->NotificationGatewayConnectionTimeout),
+        seconds(this->NotificationCacheUpdateTimeout),
+        this->AuthTokenBufferSize,
         this->ConnectionIdleTimeoutInSeconds);
 }
 

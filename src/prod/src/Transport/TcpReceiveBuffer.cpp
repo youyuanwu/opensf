@@ -149,7 +149,7 @@ Common::SfStatus TcpReceiveBuffer::GetNextMessage(MessageUPtr & message, Stopwat
 
     if (totalBufferUsed < static_cast<size_t>(currentFrame_.FrameLength()))
     {
-        currentFrameMissing_ = currentFrame_.FrameLength() - static_cast<uint32>(totalBufferUsed);
+        currentFrameMissing_ = currentFrame_.FrameLength() - static_cast<std::uint32_t>(totalBufferUsed);
         // don't have a message yet
         return opensf::abi::Pending;
     }

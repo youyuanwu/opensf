@@ -6,7 +6,6 @@
 #include <memory>
 #include "Common/AssertWF.h"
 #include "Common/FormatHandler.h"
-#include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
 
 import std;
@@ -63,12 +62,12 @@ Serialization::IFabricSerializable * RepartitionDescription::FabricSerializerAct
     }
 }
 
-void RepartitionDescription::WriteToEtw(uint16 contextSequenceId) const
+void RepartitionDescription::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     this->OnWriteToEtw(contextSequenceId);
 }
 
-void RepartitionDescription::OnWriteToEtw(uint16 contextSequenceId) const
+void RepartitionDescription::OnWriteToEtw(std::uint16_t contextSequenceId) const
 {
     ServiceModel::ServiceModelEventSource::Trace->RepartitionDescription(contextSequenceId, kind_);
 }

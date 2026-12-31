@@ -25,6 +25,7 @@ import std;
 import boost.ut;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.win32.records;
 
 using boost::ut::expect;
 using boost::ut::fatal;
@@ -43,10 +44,10 @@ private:
     {
         ManualResetEvent received;
         std::atomic<int> count{0};
-        uint32 code = 0;
+        std::uint32_t code = 0;
         bool success = false;
 
-        void Record(ErrorCode const & error, uint32 exitCode)
+        void Record(ErrorCode const & error, std::uint32_t exitCode)
         {
             if (++count == 1)
             {
@@ -56,7 +57,7 @@ private:
             }
         }
 
-        void Verify(uint32 expectedCode)
+        void Verify(std::uint32_t expectedCode)
         {
             expect(received.WaitOne(TimeSpan::FromSeconds(5))) << fatal;
             expect(count.load() == 1) << fatal;
@@ -85,7 +86,7 @@ private:
             pollfd ready{syncEventFD_, POLLIN, 0};
             expect(poll(&ready, 1, 10000) == 1) << fatal;
             expect(ready.revents & POLLIN) << fatal;
-            uint64 value;
+            std::uint64_t value;
             expect(read(syncEventFD_, &value, sizeof(value)) == sizeof(value)) << fatal;
         }
 
@@ -138,7 +139,7 @@ void ProcessActivatorTest::OpenFileWithRetry(int retryMaxCount, std::wstring con
     while (++retryCount < retryMaxCount && !fileHandle.TryOpen(fileName, FileMode::Open, FileAccess::Read, FileShare::Read, FileAttributes::None).IsSuccess())
     {
     }
-    expect(fileHandle.GetHandle() != opensf::abi::InvalidHandle) << fatal;
+    expect(fileHandle.GetHandle() != opensf::win32::InvalidHandleValue) << fatal;
 }
 
 void ProcessActivatorTest::ActivateTestProcess(
@@ -221,7 +222,7 @@ void ProcessActivatorTest::DeactivateProcessTest(bool forceTerminateProcess)
 
     auto procExited = make_shared<ExitNotification>();
     ProcessWait::WaitCallback const processExitCallback =
-        [procExited](pid_t, ErrorCode const & error, uint32 exitCode)
+        [procExited](pid_t, ErrorCode const & error, std::uint32_t exitCode)
         {
             procExited->Record(error, exitCode);
         };
@@ -232,12 +233,12 @@ void ProcessActivatorTest::DeactivateProcessTest(bool forceTerminateProcess)
     auto host = make_shared<FabricActivationManager>();
     ProcessActivationManager manager(*host, *host);
     auto const pid = processActivationContext->ProcessId;
-    constexpr uint64 instance = 0x100000003ULL;
+    constexpr std::uint64_t instance = 0x100000003ULL;
     auto notified = make_shared<promise<bool>>();
     auto result = notified->get_future();
     ActivatorRequestor requestor(
         ProcessActivationManagerHolder(manager, host),
-        [notified, pid](uint32 processId, wstring const & id, ErrorCode const & error, uint64 nodeInstance)
+        [notified, pid](std::uint32_t processId, wstring const & id, ErrorCode const & error, std::uint64_t nodeInstance)
         {
             notified->set_value(error.IsSuccess() && processId == pid && id == L"requestor" && nodeInstance == instance);
         },
@@ -302,7 +303,7 @@ void ProcessActivatorTest::ProcessEnvironmentTestHelper(Common::EnvironmentMap c
 
     auto procExited = make_shared<ExitNotification>();
     ProcessWait::WaitCallback const processExitCallback =
-        [procExited](pid_t, ErrorCode const & error, uint32 exitCode)
+        [procExited](pid_t, ErrorCode const & error, std::uint32_t exitCode)
         {
             procExited->Record(error, exitCode);
         };
@@ -404,8 +405,8 @@ struct Cases : ProcessActivatorTest
 
 void Cases::ProcessActivationMessagesRoundTrip()
 {
-    constexpr uint32 processId = 0x80000003u;
-    constexpr int64 timeout = 0x100000009LL;
+    constexpr std::uint32_t processId = 0x80000003u;
+    constexpr std::int64_t timeout = 0x100000009LL;
     ProcessDescription process(
         L"/app/bin", L"--arg", L"/app", EnvironmentMap(), L"log", L"work", L"temp", L"data",
         false, false, false, false);

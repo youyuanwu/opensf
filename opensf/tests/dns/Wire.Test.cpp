@@ -24,24 +24,73 @@ int main()
         expect(writer.WriteByte('a'));
         expect(writer.WriteUInt16(0x1234));
         expect(writer.WriteUInt32(0x56789abc));
-        BYTE payload[]{1, 2};
+        std::uint8_t payload[]{1, 2};
         expect(!writer.WriteBytes(payload, 1, 2));
         expect(!writer.WriteBytes(nullptr, 2, 2));
         expect(writer.WriteBytes(payload, 2, 2));
         expect(!writer.WriteByte('b'));
-        constexpr BYTE expected[]{'a', 0x12, 0x34, 0x56, 0x78, 0x9a, 0xbc, 1, 2};
+        constexpr std::uint8_t expected[]{'a', 0x12, 0x34, 0x56, 0x78, 0x9a, 0xbc, 1, 2};
         expect(std::memcmp(buffer->GetBuffer(), expected, sizeof(expected)) == 0);
 
         DNS::BinaryReader reader(*buffer, buffer->QuerySize());
-        USHORT shortValue = 0;
-        ULONG longValue = 0;
+        std::uint16_t shortValue = 0;
+        std::uint32_t longValue = 0;
         expect(reader.Skip(1));
-        expect(!reader.Skip((std::numeric_limits<ULONG>::max)()));
+        expect(!reader.Skip((std::numeric_limits<std::uint32_t>::max)()));
         expect(reader.ReadUInt16(shortValue) && shortValue == 0x1234);
         expect(reader.ReadUInt32(longValue) && longValue == 0x56789abc);
         expect(!reader.ReadBytes(*output, 3));
         expect(reader.ReadBytes(*output, 2) && std::memcmp(output->GetBuffer(), payload, 2) == 0);
         expect(!reader.ReadUInt16(shortValue));
+    };
+
+    "DnsWire/FullWidthRecordsAndPayloadSize"_test = [&]
+    {
+        IDnsParser::SPtr parser;
+        CreateDnsParser(parser, allocator);
+        auto name = KString::Create(L"x", allocator);
+        auto message = parser->CreateQuestionMessage(0xfedc, *name, DnsRecordTypeAll);
+        message->SetFlags(0x8180);
+        auto & question = *message->Questions()[0];
+        expect(ktl::status::succeeded(message->Answers().Append(parser->CreateRecordA(question, 0xc0000201)))) << fatal;
+        expect(ktl::status::succeeded(message->Answers().Append(parser->CreateRecordSrv(question, *name, UINT16_MAX)))) << fatal;
+
+        KBuffer::SPtr buffer;
+        expect(ktl::status::succeeded(KBuffer::Create(65536, buffer, allocator))) << fatal;
+        std::uint32_t written = 0;
+        expect(parser->Serialize(*buffer, written, *message, 0x89abcdef)) << fatal;
+        constexpr std::uint8_t expected[]{
+            0xfe, 0xdc, 0x81, 0x80, 0, 1, 0, 2, 0, 0, 0, 1,
+            1, 'x', 0, 0, 255, 0, 1,
+            1, 'x', 0, 0, 1, 0, 1, 0x89, 0xab, 0xcd, 0xef, 0, 4, 192, 0, 2, 1,
+            1, 'x', 0, 0, 33, 0, 1, 0x89, 0xab, 0xcd, 0xef, 0, 9, 0, 0, 0, 0, 255, 255, 1, 'x', 0,
+            0, 0, 41, 255, 255, 0, 0, 0, 0, 0, 0};
+        expect(written == sizeof(expected)) << fatal;
+        expect(std::memcmp(buffer->GetBuffer(), expected, sizeof(expected)) == 0);
+
+        IDnsMessage::SPtr decoded;
+        expect(parser->Deserialize(decoded, *buffer, written)) << fatal;
+        expect(decoded->Id() == 0xfedc && decoded->Flags() == 0x8180);
+        expect(decoded->Answers().Count() == 1) << fatal;
+        expect(*static_cast<std::uint32_t*>(decoded->Answers()[0]->ValuePtr()) == 0xc0000201);
+    };
+
+    "DnsWire/RejectsCountOverflowBeforeWritingHeader"_test = [&]
+    {
+        IDnsParser::SPtr parser;
+        CreateDnsParser(parser, allocator);
+        auto name = KString::Create(L"x", allocator);
+        auto message = parser->CreateQuestionMessage(1, *name, DnsRecordTypeA);
+        auto & questions = message->Questions();
+        constexpr std::uint32_t count = UINT16_MAX + 1u;
+        expect(ktl::status::succeeded(questions.Reserve(count)) && questions.SetCount(count)) << fatal;
+        std::fill(questions.begin() + 1, questions.end(), questions[0]);
+        KBuffer::SPtr buffer;
+        expect(ktl::status::succeeded(KBuffer::Create(12, buffer, allocator))) << fatal;
+        buffer->Zero();
+        std::uint32_t written = 1;
+        expect(!parser->Serialize(*buffer, written, *message, 30));
+        expect(written == 0 && static_cast<std::uint8_t*>(buffer->GetBuffer())[1] == 0);
     };
 
     "DnsWire/ValidationCountsUtf8Bytes"_test = []
@@ -82,7 +131,7 @@ int main()
             expect(parsed->Encoding() == encoding);
             expect(parsed->Name().IsNullTerminated() && parsed->Name().Compare(KStringView(L"b\u00fccher.example")) == 0);
         }
-        BYTE truncated[]{1, 0xc3, 0};
+        std::uint8_t truncated[]{1, 0xc3, 0};
         std::memcpy(buffer->GetBuffer(), truncated, sizeof(truncated));
         BinaryReader reader(*buffer, sizeof(truncated));
         KString::SPtr decoded;
@@ -108,7 +157,7 @@ int main()
             BinaryWriter writer(*buffer);
             expect(record->Serialize(writer, 30)) << fatal;
             BinaryReader reader(*buffer, writer.GetWritePosition());
-            USHORT type, size;
+            std::uint16_t type, size;
             expect(DnsAnswerRecordBase::DeserializeHeader(type, size, reader)) << fatal;
             expect(type == DnsRecordTypeTxt && size == length + (length + 254) / 255);
             std::string payload;

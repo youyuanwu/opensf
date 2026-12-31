@@ -8,7 +8,6 @@
 #include "Common/Directory.h"
 #include "Common/Environment.h"
 #include "Common/File.h"
-#include "Common/IntegerTypes.h"
 #include "Common/OperationFlags.h"
 #include "Common/Path.h"
 #include "Common/StringLiteral.h"
@@ -533,7 +532,7 @@ namespace Common
         error = file.TryRead2(reinterpret_cast<void*>(buffer.data()), static_cast<int>(fileSize), bytesRead);
 
         expect(error.IsSuccess()) << fatal;
-        expect(static_cast<int64>(bytesRead) == fileSize) << fatal;
+        expect(static_cast<std::int64_t>(bytesRead) == fileSize) << fatal;
 
         error = file.Close2();
 

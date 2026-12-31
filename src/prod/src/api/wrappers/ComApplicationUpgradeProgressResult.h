@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Api
 {
     //81b4e3e4-ec56-4f75-99aa-f0eb96c967f6
@@ -54,7 +56,7 @@ namespace Api
 
         FABRIC_APPLICATION_UPGRADE_PROGRESS * STDMETHODCALLTYPE get_UpgradeProgress();
 
-        uint64 GetUpgradeInstance();
+        std::uint64_t GetUpgradeInstance();
 
     private:
         IApplicationUpgradeProgressResultPtr impl_;

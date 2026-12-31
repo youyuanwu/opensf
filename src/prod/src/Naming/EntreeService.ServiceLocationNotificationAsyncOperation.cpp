@@ -110,7 +110,7 @@ namespace Naming
         auto const & thisSPtr = operation->Parent;
 
         PartitionedServiceDescriptorSPtr psd;
-        int64 storeVersion;
+        std::int64_t storeVersion;
         auto error = GetServiceDescriptionAsyncOperation::EndGetCached(operation, psd, storeVersion);
 
         this->ProcessPsdForCurrentRequestData(
@@ -123,7 +123,7 @@ namespace Naming
     void EntreeService::ServiceLocationNotificationAsyncOperation::ProcessPsdForCurrentRequestData(
         AsyncOperationSPtr const & thisSPtr,
         PartitionedServiceDescriptorSPtr const & psd,
-        int64 storeVersion,
+        std::int64_t storeVersion,
         ErrorCode const & error)
     {
         bool continueProcessing = true;
@@ -391,7 +391,7 @@ namespace Naming
     bool EntreeService::ServiceLocationNotificationAsyncOperation::TryAddFailureToReply(
         ServiceLocationNotificationRequestData const & request,
         ErrorCodeValue::Enum const newError,
-        int64 storeVersion)
+        std::int64_t storeVersion)
     {
         if (storeVersion == ServiceModel::Constants::UninitializedVersion)
         {

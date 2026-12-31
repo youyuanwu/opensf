@@ -89,11 +89,11 @@ void DnsService::OnStart()
     _fActive = true;
 
     Tracer().Trace(DnsTraceLevel_Info, "Parameters: DnsPort = {0}, NumberOfConcurrentQueries = {1}, MaxMessageSizeInKB = {2}, IsRecursiveQueryEnabled = {3}",
-        static_cast<ULONG>(_params.Port), _params.NumberOfConcurrentQueries, _params.MaxMessageSizeInKB, (BOOLEAN)_params.IsRecursiveQueryEnabled);
+        static_cast<std::uint32_t>(_params.Port), _params.NumberOfConcurrentQueries, _params.MaxMessageSizeInKB, static_cast<std::uint8_t>(_params.IsRecursiveQueryEnabled));
     Tracer().Trace(DnsTraceLevel_Info, "Parameters: MaxCacheSize = {0}, FabricQueryTimeoutInSeconds = {1}, RecursiveQueryTimeoutInSeconds = {2}, NDots = {3}",
         _params.MaxCacheSize, _params.FabricQueryTimeoutInSeconds, _params.RecursiveQueryTimeoutInSeconds, _params.NDots);
     Tracer().Trace(DnsTraceLevel_Info, "Parameters: AllowMultipleListeners = {0}",
-        (BOOLEAN)_params.AllowMultipleListeners);
+        static_cast<std::uint8_t>(_params.AllowMultipleListeners));
 
     _spNetIoManager->StartManager(this/*parent*/);
 
@@ -127,7 +127,7 @@ void DnsService::OnCancel()
 
     K_LOCK_BLOCK(_lockExchangeOp)
     {
-        for (ULONG i = 0; i < _arrOps.Count(); i++)
+        for (std::uint32_t i = 0; i < _arrOps.Count(); i++)
         {
             DnsExchangeOp::SPtr spExchangeOp = _arrOps[i];
             spExchangeOp->Cancel();
@@ -157,12 +157,12 @@ void DnsService::OnCompleted()
 
 
 bool DnsService::Open(
-    /* [in][out] */ USHORT& port,
+    /* [in][out] */ std::uint16_t& port,
     /* [in] */ DnsServiceCallback callback
 )
 {
     Tracer().TracesDnsServiceStartingOpen(
-        static_cast<ULONG>(port)
+        static_cast<std::uint32_t>(port)
     );
 
     _completionCallback = callback;
@@ -205,7 +205,7 @@ bool DnsService::Open(
 #endif
 
         Tracer().Trace(DnsTraceLevel_Info, "Begin execute command '{0}'", STR(command.c_str()));
-        const ULONG timeoutInSec = 3;
+        const std::uint32_t timeoutInSec = 3;
         DNS::ExecuteCommandLine(command, output, timeoutInSec, Tracer());
         Tracer().Trace(DnsTraceLevel_Info, "End execute command '{0}', result '{1}'", STR(command.c_str()), STR(output.c_str()));
 
@@ -294,7 +294,7 @@ void DnsService::StartExchangeOps()
 {
     Tracer().Trace(DnsTraceLevel_Noise, "DnsService: starting {0} ExchangeOps", _params.NumberOfConcurrentQueries);
 
-    for (ULONG i = 0; i < _params.NumberOfConcurrentQueries; i++)
+    for (std::uint32_t i = 0; i < _params.NumberOfConcurrentQueries; i++)
     {
         DnsExchangeOp::SPtr spExchangeOp;
         DnsExchangeOp::Create(
@@ -317,7 +317,7 @@ void DnsService::StartExchangeOps()
     }
 
     KAsyncContextBase::CompletionCallback callback(this, &DnsService::OnExchangeOpCompleted);
-    for (ULONG i = 0; i < _arrOps.Count(); i++)
+    for (std::uint32_t i = 0; i < _arrOps.Count(); i++)
     {
         DnsExchangeOp::SPtr spExchangeOp = _arrOps[i];
         spExchangeOp->StartExchange(this, callback);

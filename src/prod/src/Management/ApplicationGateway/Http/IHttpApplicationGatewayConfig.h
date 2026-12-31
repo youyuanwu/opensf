@@ -53,8 +53,8 @@ namespace HttpApplicationGateway
         __declspec (property(get = get_ResolveServiceBackoffInterval)) Common::TimeSpan const & ResolveServiceBackoffInterval;
         virtual Common::TimeSpan get_ResolveServiceBackoffInterval() const = 0;
 
-        __declspec (property(get = get_BodyChunkSize)) uint const & BodyChunkSize;
-        virtual uint get_BodyChunkSize() const = 0;
+        __declspec (property(get = get_BodyChunkSize)) unsigned int const & BodyChunkSize;
+        virtual unsigned int get_BodyChunkSize() const = 0;
 
         __declspec (property(get = get_RemoveServiceResponseHeaders)) std::wstring const & RemoveServiceResponseHeaders;
         virtual std::wstring get_RemoveServiceResponseHeaders() const = 0;
@@ -62,17 +62,17 @@ namespace HttpApplicationGateway
         __declspec (property(get = get_ResolveTimeout)) Common::TimeSpan const & ResolveTimeout;
         virtual Common::TimeSpan get_ResolveTimeout() const = 0;
 
-        __declspec (property(get = get_WebSocketOpenHandshakeTimeout)) uint const & WebSocketOpenHandshakeTimeout;
-        virtual uint get_WebSocketOpenHandshakeTimeout() const = 0;
+        __declspec (property(get = get_WebSocketOpenHandshakeTimeout)) unsigned int const & WebSocketOpenHandshakeTimeout;
+        virtual unsigned int get_WebSocketOpenHandshakeTimeout() const = 0;
 
-        __declspec (property(get = get_WebSocketReceiveBufferSize)) uint const & WebSocketReceiveBufferSize;
-        virtual uint get_WebSocketReceiveBufferSize() const = 0;
+        __declspec (property(get = get_WebSocketReceiveBufferSize)) unsigned int const & WebSocketReceiveBufferSize;
+        virtual unsigned int get_WebSocketReceiveBufferSize() const = 0;
 
-        __declspec (property(get = get_WebSocketSendBufferSize)) uint const & WebSocketSendBufferSize;
-        virtual uint get_WebSocketSendBufferSize() const = 0;
+        __declspec (property(get = get_WebSocketSendBufferSize)) unsigned int const & WebSocketSendBufferSize;
+        virtual unsigned int get_WebSocketSendBufferSize() const = 0;
 
-        __declspec (property(get = get_WebSocketCloseHandshakeTimeout)) uint const & WebSocketCloseHandshakeTimeout;
-        virtual uint get_WebSocketCloseHandshakeTimeout() const = 0;
+        __declspec (property(get = get_WebSocketCloseHandshakeTimeout)) unsigned int const & WebSocketCloseHandshakeTimeout;
+        virtual unsigned int get_WebSocketCloseHandshakeTimeout() const = 0;
 
         __declspec (property(get = get_ApplicationCertificateValidationPolicy)) std::wstring const & ApplicationCertificateValidationPolicy;
         virtual std::wstring get_ApplicationCertificateValidationPolicy() const = 0;
@@ -83,8 +83,8 @@ namespace HttpApplicationGateway
         __declspec (property(get = get_ServiceCommonNameAndIssuer)) Common::SecurityConfig::X509NameMap const & ServiceCommonNameAndIssuer;
         virtual Common::SecurityConfig::X509NameMap const& get_ServiceCommonNameAndIssuer() const = 0;
 
-        __declspec (property(get = get_CrlCheckingFlag)) uint const & CrlCheckingFlag;
-        virtual uint get_CrlCheckingFlag() const = 0;
+        __declspec (property(get = get_CrlCheckingFlag)) unsigned int const & CrlCheckingFlag;
+        virtual unsigned int get_CrlCheckingFlag() const = 0;
 
         __declspec (property(get = get_IgnoreCrlOfflineError)) bool const & IgnoreCrlOfflineError;
         virtual bool get_IgnoreCrlOfflineError() const = 0;

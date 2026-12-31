@@ -35,10 +35,10 @@ MessageHeaders::MessageHeaders(ByteBiqueRange && shared, StopwatchTime recvTime)
     UpdateCommonHeaders();
 }
 
-uint MessageHeaders::SerializedSize()
+unsigned int MessageHeaders::SerializedSize()
 {
     // size overflow checking is done at other places, no need to repeat here
-    return (uint)(sharedHeaders_.End - sharedHeaders_.Begin + nonSharedHeaders_.size());
+    return (unsigned int)(sharedHeaders_.End - sharedHeaders_.Begin + nonSharedHeaders_.size());
 }
 
 void MessageHeaders::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
@@ -156,7 +156,7 @@ Common::SfStatus MessageHeaders::Add(
     }
 
     bws.SeekToEnd();
-    for (uint i = 0; i < count; ++i)
+    for (unsigned int i = 0; i < count; ++i)
     {
         bws.WriteBytes(bufferList[i].buffer, bufferList[i].length);
     }
@@ -232,7 +232,7 @@ bool MessageHeaders::HeaderReference::TryDeserializeInternal(Serialization::IFab
         return false;
     }
 
-    Common::Win32ULong bytesLeft = static_cast<Common::Win32ULong>(this->serializedHeaderObjectSize_);
+    std::uint32_t bytesLeft = static_cast<std::uint32_t>(this->serializedHeaderObjectSize_);
 
     while (bytesLeft > 0)
     {
@@ -251,7 +251,7 @@ bool MessageHeaders::HeaderReference::TryDeserializeInternal(Serialization::IFab
         }
 
         this->bufferStream_->SeekForward(buffer.size());
-        bytesLeft -= static_cast<Common::Win32ULong>(count);
+        bytesLeft -= static_cast<std::uint32_t>(count);
     }
 
     Serialization::IFabricStream * receiveByteStream;
@@ -543,7 +543,7 @@ void MessageHeaders::HeaderReference::WriteTo(Common::TextWriter & w, Common::Fo
         TextTracePtr(&(*start_)), headerIterator_->InFirstStream(), serializedHeaderObjectSize_, id_);
 
     ByteBiqueIterator iter = start_;
-    for (Common::Win32ULong i = 0; i < byteTotalInStream_; ++ i, ++ iter)
+    for (std::uint32_t i = 0; i < byteTotalInStream_; ++ i, ++ iter)
     {
         ::byte byteValue = *iter;
         w.Write(" {0:x}", byteValue);

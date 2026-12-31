@@ -7,7 +7,6 @@
 
 #include <string>
 #include "Common/Global.h"
-#include "Common/IntegerTypes.h"
 #include "Common/RwLock.h"
 #include <mutex>
 
@@ -56,6 +55,6 @@ namespace Common
 
     struct StringResource
     {
-        static std::wstring Get(uint);
+        static std::wstring Get(unsigned int);
     };
 }

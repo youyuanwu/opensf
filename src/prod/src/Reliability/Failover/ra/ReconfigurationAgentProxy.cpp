@@ -61,7 +61,7 @@ AsyncOperationSPtr ReconfigurationAgentProxy::OnBeginOpen(
     (void)timeout;
 
     wstring nodeIdString, hostIdString, nodeName;
-    uint64 nodeInstanceId = 0;
+    std::uint64_t nodeInstanceId = 0;
 
     auto error = applicationHost_.GetHostInformation(nodeIdString, nodeInstanceId, hostIdString, nodeName);
     if(!error.IsSuccess())

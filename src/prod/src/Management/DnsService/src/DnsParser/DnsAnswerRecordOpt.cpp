@@ -15,7 +15,7 @@ void DnsAnswerRecordOpt::Create(
     /* [out] */ DnsAnswerRecordOpt::SPtr& spRecord,
     /* [in] */ KAllocator& allocator,
     /* [in] */ IDnsRecord& question,
-    /* [in] */ USHORT size
+    /* [in] */ std::uint16_t size
 )
 {
     spRecord = _new(TAG, allocator) DnsAnswerRecordOpt(question, size);
@@ -24,7 +24,7 @@ void DnsAnswerRecordOpt::Create(
 
 DnsAnswerRecordOpt::DnsAnswerRecordOpt(
     /* [in] */ IDnsRecord& question,
-    /* [in] */ USHORT size
+    /* [in] */ std::uint16_t size
 ) : DnsAnswerRecordBase(DnsRecordTypeOpt, question),
 _size(size)
 {
@@ -36,7 +36,7 @@ DnsAnswerRecordOpt::~DnsAnswerRecordOpt()
 
 bool DnsAnswerRecordOpt::Serialize(
     /* [in] */ BinaryWriter& writer,
-    /* [in] */ ULONG ttl
+    /* [in] */ std::uint32_t ttl
 ) const
 {
     // OPT is special, it repurposes the header.
@@ -49,7 +49,7 @@ bool DnsAnswerRecordOpt::Serialize(
         return false;
     }
 
-    USHORT rdLength = 0;
+    std::uint16_t rdLength = 0;
     if (!writer.WriteUInt16(rdLength))
     {
         return false;

@@ -125,7 +125,7 @@ void SearchInsight::WriteTo(TextWriter& writer, FormatOptions const&) const
     }
 }
 
-void SearchInsight::WriteToEtw(uint16 contextSequenceId) const
+void SearchInsight::WriteToEtw(std::uint16_t contextSequenceId) const
 {
     WritePLBDump(contextSequenceId, wformatString(*this));
 }

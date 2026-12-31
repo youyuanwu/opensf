@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/AsyncWorkJobItemState.h"
-#include "Common/IntegerTypes.h"
 #include "Common/EnumTraceMacros.h"
 
 import std;
@@ -22,7 +21,7 @@ namespace Common
             case AsyncPending: w << "AsyncPending"; return;
             case CompletedSync: w << "CompletedSync"; return;
             case CompletedAsync: w << "CompletedAsync"; return;
-            default: w << "AsyncWorkJobItemState(" << static_cast<uint>(e) << ')'; return;
+            default: w << "AsyncWorkJobItemState(" << static_cast<unsigned int>(e) << ')'; return;
             }
         }
 

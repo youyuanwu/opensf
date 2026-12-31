@@ -9,7 +9,7 @@ import std;
 
 using namespace DNS;
 
-BOOLEAN DNS::CompareKString(
+std::uint8_t DNS::CompareKString(
     /* [in] */ const KString::SPtr& spKeyOne,
     /* [in] */ const KString::SPtr& spKeyTwo
 )

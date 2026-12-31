@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Naming
 {
     class NotificationClientConnectionReplyBody : public ServiceModel::ClientServerMessageBody
@@ -19,7 +21,7 @@ namespace Naming
 
         NotificationClientConnectionReplyBody(
             Reliability::GenerationNumber const & generation,
-            int64 lastDeletedEmptyPartitionVersion,
+            std::int64_t lastDeletedEmptyPartitionVersion,
             GatewayDescription const & gateway)
             : generation_(generation)
             , lastDeletedEmptyPartitionVersion_(lastDeletedEmptyPartitionVersion)
@@ -28,14 +30,14 @@ namespace Naming
         }
 
         Reliability::GenerationNumber const & GetGeneration() { return generation_; }
-        int64 GetLastDeletedEmptyPartitionVersion() { return lastDeletedEmptyPartitionVersion_; }
+        std::int64_t GetLastDeletedEmptyPartitionVersion() { return lastDeletedEmptyPartitionVersion_; }
         GatewayDescription const & GetGatewayDescription() { return gateway_; }
 
         FABRIC_FIELDS_03(generation_, lastDeletedEmptyPartitionVersion_, gateway_);
         
     private:
         Reliability::GenerationNumber generation_;
-        int64 lastDeletedEmptyPartitionVersion_;
+        std::int64_t lastDeletedEmptyPartitionVersion_;
         GatewayDescription gateway_;
     };
 }

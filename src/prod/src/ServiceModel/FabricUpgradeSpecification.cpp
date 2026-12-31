@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/FormatHandler.h"
-#include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
 
 import std;
@@ -28,7 +27,7 @@ FabricUpgradeSpecification::FabricUpgradeSpecification()
 
 FabricUpgradeSpecification::FabricUpgradeSpecification(
     FabricVersion const & fabricVersion, 
-    uint64 instanceId, 
+    std::uint64_t instanceId,
     UpgradeType::Enum upgradeType,
     bool isMonitored,
     bool isManual)
@@ -98,7 +97,7 @@ string FabricUpgradeSpecification::AddField(Common::TraceEvent & traceEvent, str
 
     size_t index = 0;
     traceEvent.AddEventField<FabricVersion>(format, name + ".version", index);
-    traceEvent.AddEventField<uint64>(format, name + ".instanceId", index);
+    traceEvent.AddEventField<std::uint64_t>(format, name + ".instanceId", index);
     traceEvent.AddEventField<UpgradeType::Trace>(format, name + ".upgradeType", index);
     traceEvent.AddEventField<bool>(format, name + ".isMonitored", index);
     traceEvent.AddEventField<bool>(format, name + ".isManual", index);
@@ -109,7 +108,7 @@ string FabricUpgradeSpecification::AddField(Common::TraceEvent & traceEvent, str
 void FabricUpgradeSpecification::FillEventData(Common::TraceEventContext & context) const
 {
     context.Write<Common::FabricVersion>(fabricVersion_);
-    context.Write<uint64>(instanceId_);
+    context.Write<std::uint64_t>(instanceId_);
     context.Write<UpgradeType::Trace>(upgradeType_);
     context.Write<bool>(isMonitored_);
     context.Write<bool>(isManual_);

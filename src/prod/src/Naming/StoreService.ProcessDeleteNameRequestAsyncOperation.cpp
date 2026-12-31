@@ -542,7 +542,7 @@ namespace Naming
         wstring const & nameString = tentativeNames_.CurrentNameString;
         
         // Can't delete a name that doesn't exist
-        int64 nameSequenceNumber = -1;
+        std::int64_t nameSequenceNumber = -1;
         EnumerationSPtr enumSPtr(nullptr);
         error = this->Store.TryGetCurrentSequenceNumber(
             txSPtr,
@@ -620,7 +620,7 @@ namespace Naming
         //            
         if (tentativeNames_.IsCurrentNameCompletePending)
         {
-            int64 parentNameSequenceNumber = -1;
+            std::int64_t parentNameSequenceNumber = -1;
             wstring const & parentNameString = tentativeNames_.CurrentParentNameString;
             error = this->Store.TryGetCurrentSequenceNumber(
                 txSPtr,
@@ -691,7 +691,7 @@ namespace Naming
 
         EnumerationSPtr enumSPtr = nullptr;
 
-        int64 nameSequenceNumber = -1;
+        std::int64_t nameSequenceNumber = -1;
         wstring const & dataType = Constants::HierarchyNameEntryType;
         wstring const & nameString = tentativeNames_.CurrentNameString;
         error = Store.TryGetCurrentSequenceNumber(txSPtr, dataType, nameString, nameSequenceNumber, enumSPtr);

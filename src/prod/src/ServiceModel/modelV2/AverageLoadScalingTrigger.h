@@ -21,7 +21,7 @@ namespace ServiceModel
                 AutoScalingMetricSPtr autoScalingMetric,
                 double lowerLoadThreshold,
                 double upperLoadThreshold,
-                uint scaleIntervalInSeconds);
+                unsigned int scaleIntervalInSeconds);
 
             DEFAULT_MOVE_ASSIGNMENT(AverageLoadScalingTrigger)
             DEFAULT_MOVE_CONSTRUCTOR(AverageLoadScalingTrigger)
@@ -41,8 +41,8 @@ namespace ServiceModel
             __declspec(property(get = get_UpperLoadThreshold)) double UpperLoadThreshold;
             double get_UpperLoadThreshold() const { return upperLoadThreshold_; }
 
-            __declspec(property(get = get_ScaleIntervalInSeconds)) uint ScaleIntervalInSeconds;
-            uint get_ScaleIntervalInSeconds() const { return scaleIntervalInSeconds_; }
+            __declspec(property(get = get_ScaleIntervalInSeconds)) unsigned int ScaleIntervalInSeconds;
+            unsigned int get_ScaleIntervalInSeconds() const { return scaleIntervalInSeconds_; }
 
             std::wstring GetMetricName() const { return autoScalingMetric_->GetName(); }
 
@@ -65,7 +65,7 @@ namespace ServiceModel
             AutoScalingMetricSPtr autoScalingMetric_;
             double lowerLoadThreshold_;
             double upperLoadThreshold_;
-            uint scaleIntervalInSeconds_;
+            unsigned int scaleIntervalInSeconds_;
         };
     }
 }

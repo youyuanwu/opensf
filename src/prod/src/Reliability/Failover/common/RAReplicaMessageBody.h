@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     class RAReplicaMessageBody : public ReplicaMessageBody
@@ -26,7 +28,7 @@ namespace Reliability
         __declspec(property(get = get_DeactivationInfo)) Reliability::ReplicaDeactivationInfo const & DeactivationInfo;
         Reliability::ReplicaDeactivationInfo const & get_DeactivationInfo() const { return deactivationInfo_; } 
 
-        void WriteToEtw(uint16 contextSequenceId) const;
+        void WriteToEtw(std::uint16_t contextSequenceId) const;
         void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
 
         FABRIC_FIELDS_01(deactivationInfo_);

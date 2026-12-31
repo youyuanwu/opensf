@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Reliability
 {
     class ReportFaultReplyMessageBody : public Serialization::FabricSerializable
@@ -26,7 +28,7 @@ namespace Reliability
 
         void FillEventData(Common::TraceEventContext & context) const;
         void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
-        void WriteToEtw(uint16 contextSequenceId) const;
+        void WriteToEtw(std::uint16_t contextSequenceId) const;
 
         FABRIC_FIELDS_02(error_, message_);
 

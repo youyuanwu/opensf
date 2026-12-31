@@ -5,8 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
 #include "ClientRequestMacros.h"
-#include "Common/IntegerTypes.h"
 
 namespace Management
 {
@@ -48,11 +48,11 @@ namespace Management
                 /* [out] */ Federation::RequestReceiverContextUPtr & requestContext);
 
             __declspec(property(get=get_Timeout)) Common::TimeSpan Timeout;
-            __declspec(property(get=get_RequestInstance)) int64 RequestInstance;
+            __declspec(property(get=get_RequestInstance)) std::int64_t RequestInstance;
             __declspec(property(get=get_RequestMessageId)) Transport::MessageId const & RequestMessageId;
 
             Common::TimeSpan get_Timeout() const { return this->OriginalTimeout; }
-            int64 get_RequestInstance() const { return requestInstance_; }
+            std::int64_t get_RequestInstance() const { return requestInstance_; }
             Transport::MessageId get_RequestMessageId() const { return request_->MessageId; }
 
             void SetReply(Transport::MessageUPtr &&);
@@ -98,7 +98,7 @@ namespace Management
             Transport::MessageUPtr request_;
             Transport::MessageUPtr reply_;
             Federation::RequestReceiverContextUPtr requestContext_;
-            int64 requestInstance_;
+            std::int64_t requestInstance_;
             Common::TimerSPtr retryTimer_;
             Common::ExclusiveLock timerLock_;
             bool isLocalRetry_;

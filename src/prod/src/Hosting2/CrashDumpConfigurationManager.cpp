@@ -11,6 +11,7 @@
 
 import std;
 import opensf.common.tracing;
+import opensf.win32.errors;
 
 using namespace std;
 using namespace Common;
@@ -520,7 +521,7 @@ bool CrashDumpConfigurationManager::IsCrashDumpCollectionEnabled(
     RegistryKey key(keyName, true, true);
     if (!key.IsValid)
     {
-        if ((key.Error != opensf::abi::ErrorPathNotFound) && (key.Error != opensf::abi::ErrorFileNotFound))
+        if ((key.Error != opensf::win32::PathNotFound) && (key.Error != opensf::win32::FileNotFound))
         {
             WriteWarning(
                 TraceCrashDumpConfigurationManager, 
@@ -533,7 +534,7 @@ bool CrashDumpConfigurationManager::IsCrashDumpCollectionEnabled(
     wstring exeCrashDumpPath;
     if (!key.GetValue(DumpFolderValueName, exeCrashDumpPath))
     {
-        if ((key.Error != opensf::abi::ErrorPathNotFound) && (key.Error != opensf::abi::ErrorFileNotFound))
+        if ((key.Error != opensf::win32::PathNotFound) && (key.Error != opensf::win32::FileNotFound))
         {
             WriteWarning(
                 TraceCrashDumpConfigurationManager, 
@@ -544,10 +545,10 @@ bool CrashDumpConfigurationManager::IsCrashDumpCollectionEnabled(
         }
         return false;
     }
-    uint32 dumpType;
+    std::uint32_t dumpType;
     if (!key.GetValue(DumpTypeValueName, dumpType))
     {
-        if ((key.Error != opensf::abi::ErrorPathNotFound) && (key.Error != opensf::abi::ErrorFileNotFound))
+        if ((key.Error != opensf::win32::PathNotFound) && (key.Error != opensf::win32::FileNotFound))
         {
             WriteWarning(
                 TraceCrashDumpConfigurationManager, 

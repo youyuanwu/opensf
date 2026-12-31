@@ -32,7 +32,7 @@ void MultipleEntityWorkManager::Execute(MultipleEntityWorkSPtr && work)
 
 void MultipleEntityWorkManager::Execute(MultipleEntityWorkSPtr const & work)
 {
-    RAEventSource::Events->MultipleFTWorkBegin(ra_.NodeInstanceIdStr, work->ActivityId, static_cast<uint64>(work->JobItems.size()));
+    RAEventSource::Events->MultipleFTWorkBegin(ra_.NodeInstanceIdStr, work->ActivityId, static_cast<std::uint64_t>(work->JobItems.size()));
 
     if (work->JobItems.empty())
     {

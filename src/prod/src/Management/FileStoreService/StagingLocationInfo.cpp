@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 #include "Common/VariableArgument.h"
 #include "Common/TextWriter.h"
 
@@ -48,7 +47,7 @@ StagingLocationInfo const & StagingLocationInfo::operator = (StagingLocationInfo
     return *this;
 }
 
-StagingLocationInfo::StagingLocationInfo(wstring const & stagingLocation, uint64 const sequenceNumber)
+StagingLocationInfo::StagingLocationInfo(wstring const & stagingLocation, std::uint64_t const sequenceNumber)
     : stagingLocation_(stagingLocation)
     , sequenceNumber_(sequenceNumber)
 {

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Store
 {
     class CopyStatistics
@@ -20,25 +22,25 @@ namespace Store
     public:
         CopyStatistics();
 
-        uint64 OnPartialCopy();
-        uint64 OnFullCopy();
-        uint64 OnFileStreamFullCopy();
-        uint64 OnFileStreamRebuildFullCopy();
-        uint64 OnFalseProgress();
-        uint64 OnStaleSecondary();
+        std::uint64_t OnPartialCopy();
+        std::uint64_t OnFullCopy();
+        std::uint64_t OnFileStreamFullCopy();
+        std::uint64_t OnFileStreamRebuildFullCopy();
+        std::uint64_t OnFalseProgress();
+        std::uint64_t OnStaleSecondary();
 
-        uint64 GetPartialCopyCount();
-        uint64 GetFullCopyCount();
-        uint64 GetFileStreamFullCopyCount();
-        uint64 GetFileStreamRebuildFullCopyCount();
-        uint64 GetFalseProgressCount();
-        uint64 GetStaleSecondaryCount();
+        std::uint64_t GetPartialCopyCount();
+        std::uint64_t GetFullCopyCount();
+        std::uint64_t GetFileStreamFullCopyCount();
+        std::uint64_t GetFileStreamRebuildFullCopyCount();
+        std::uint64_t GetFalseProgressCount();
+        std::uint64_t GetStaleSecondaryCount();
 
     private:
-        uint64 IncrementCount(size_t index);
-        uint64 GetCount(size_t index);
+        std::uint64_t IncrementCount(size_t index);
+        std::uint64_t GetCount(size_t index);
 
-        std::vector<uint64> stats_;
+        std::vector<std::uint64_t> stats_;
         Common::RwLock statsLock_;
     };
 }

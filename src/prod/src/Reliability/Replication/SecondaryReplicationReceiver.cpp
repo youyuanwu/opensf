@@ -777,7 +777,7 @@ inline void SecondaryReplicationReceiver::UpdatePerfCountersAndReportHealthIfNee
     {
         perfCounters_->NumberOfBytesReplicationQueue.Value = replicationQueue_->TotalMemorySize;
         perfCounters_->NumberOfOperationsReplicationQueue.Value = replicationQueue_->OperationCount;
-        uint queueUsage = Replicator::GetQueueFullPercentage(*replicationQueue_);
+        unsigned int queueUsage = Replicator::GetQueueFullPercentage(*replicationQueue_);
         perfCounters_->ReplicationQueueFullPercentage.Value = queueUsage;
 
         if (queueUsage < config_->QueueHealthWarningAtUsagePercent)
@@ -789,7 +789,7 @@ inline void SecondaryReplicationReceiver::UpdatePerfCountersAndReportHealthIfNee
             wstring description = GetHealthReportWarningDescription(
                 replicationQueue_,
                 queueUsage,
-                static_cast<uint>(config_->QueueHealthWarningAtUsagePercent));
+                static_cast<unsigned int>(config_->QueueHealthWarningAtUsagePercent));
 
             healthReporter_->ScheduleWarningReport(description);
         }
@@ -804,8 +804,8 @@ void SecondaryReplicationReceiver::OnStreamReportFault(Common::ComponentRoot con
 
 wstring SecondaryReplicationReceiver::GetHealthReportWarningDescription(
     /* [in] */ OperationQueueUPtr const & queue,
-    /* [in] */ uint const & queueUsage,
-    /* [in] */ uint const & queueUsageThreshold)
+    /* [in] */ unsigned int const & queueUsage,
+    /* [in] */ unsigned int const & queueUsageThreshold)
 {
     std::wstring content;
     Common::StringWriter writer(content);

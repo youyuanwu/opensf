@@ -999,7 +999,7 @@ public:
         wstring const & applicationName,
         ServicePackageInstanceIdentifier const & servicePackageInstanceId,
         ServiceModel::ServicePackageDescription const & servicePackageDescription,
-        int64 instanceId,
+        std::int64_t instanceId,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -1817,11 +1817,11 @@ private:
             *endpointResourceToRemove = nullptr;
         }
 
-        uint64 pendingOperationCount = --endpointsAclCount_;
+        std::uint64_t pendingOperationCount = --endpointsAclCount_;
         CheckPendingOperations(operation->Parent, pendingOperationCount);
     }
 
-    void CheckPendingOperations(AsyncOperationSPtr thisSPtr, uint64 pendingOperationCount)
+    void CheckPendingOperations(AsyncOperationSPtr thisSPtr, std::uint64_t pendingOperationCount)
     {
         if (pendingOperationCount == 0)
         {
@@ -2159,7 +2159,7 @@ private:
     wstring const applicationName_;
     ServicePackageInstanceIdentifier const servicePackageInstanceId_;
     ServiceModel::ServicePackageDescription servicePackageDescription_;
-    int64 instanceId_;
+    std::int64_t instanceId_;
     TimeoutHelper timeoutHelper_;
     ServicePackageInstanceEnvironmentContextSPtr packageInstanceEnvironmentContext;
     bool setupContainerGroup_;
@@ -2187,7 +2187,7 @@ public:
         EnvironmentManager & owner,
         ServicePackageInstanceEnvironmentContextSPtr const & packageEnvironmentContext,
         ServiceModel::ServicePackageDescription const & servicePackageDescription,
-        int64 instanceId,
+        std::int64_t instanceId,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -2586,11 +2586,11 @@ private:
             lastError_.Overwrite(error);
         }
 
-        uint64 pendingOperationCount = --pendingOperations_;
+        std::uint64_t pendingOperationCount = --pendingOperations_;
         CheckPendingOperations(operation->Parent, pendingOperationCount);
     }
 
-    void CheckPendingOperations(AsyncOperationSPtr thisSPtr, uint64 pendingOperationCount)
+    void CheckPendingOperations(AsyncOperationSPtr thisSPtr, std::uint64_t pendingOperationCount)
     {
         if (pendingOperationCount == 0)
         {
@@ -2771,7 +2771,7 @@ private:
     ErrorCode lastError_;
     atomic_uint64 pendingOperations_;
     ServiceModel::ServicePackageDescription servicePackageDescription_;
-    int64 instanceId_;
+    std::int64_t instanceId_;
     wstring servicePackageInstaceId_;
 };
 
@@ -2950,7 +2950,7 @@ AsyncOperationSPtr EnvironmentManager::BeginSetupServicePackageInstanceEnvironme
     ApplicationEnvironmentContextSPtr const & appEnvironmentContext,
     wstring const & applicationName,
     ServicePackageInstanceIdentifier const & servicePackageInstanceId,
-    int64 instanceId,
+    std::int64_t instanceId,
     ServiceModel::ServicePackageDescription const & servicePackageDescription,
     TimeSpan const timeout,
     AsyncCallback const & callback,
@@ -2978,7 +2978,7 @@ ErrorCode EnvironmentManager::EndSetupServicePackageInstanceEnvironment(
 AsyncOperationSPtr EnvironmentManager::BeginCleanupServicePackageInstanceEnvironment(
     ServicePackageInstanceEnvironmentContextSPtr const & packageEnvironmentContext,
     ServiceModel::ServicePackageDescription const & packageDescription,
-    int64 instanceId,
+    std::int64_t instanceId,
     TimeSpan const timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
@@ -3002,7 +3002,7 @@ ErrorCode EnvironmentManager::EndCleanupServicePackageInstanceEnvironment(
 void EnvironmentManager::AbortServicePackageInstanceEnvironment(
     ServicePackageInstanceEnvironmentContextSPtr const & packageEnvironmentContext,
     ServiceModel::ServicePackageDescription const & packageDescription,
-    int64 instanceId)
+    std::int64_t instanceId)
 {
     auto error = CleanupServicePackageInstanceEnvironment(
         packageEnvironmentContext,
@@ -3019,7 +3019,7 @@ void EnvironmentManager::AbortServicePackageInstanceEnvironment(
 ErrorCode EnvironmentManager::CleanupServicePackageInstanceEnvironment(
     ServicePackageInstanceEnvironmentContextSPtr const & packageEnvironmentContext,
     ServicePackageDescription const & packageDescription,
-    int64 instanceId)
+    std::int64_t instanceId)
 {
     if (!packageEnvironmentContext)
     {
@@ -3241,7 +3241,7 @@ ErrorCode EnvironmentManager::GetEndpointBindingPolicies(
     return ErrorCodeValue::Success;
 }
 
-std::wstring EnvironmentManager::GetServicePackageIdentifier(std::wstring const & servicePackageId, int64 instanceId)
+std::wstring EnvironmentManager::GetServicePackageIdentifier(std::wstring const & servicePackageId, std::int64_t instanceId)
 {
     return wformatString("{0}:{1}", servicePackageId, instanceId);
 }

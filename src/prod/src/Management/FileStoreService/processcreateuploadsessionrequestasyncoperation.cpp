@@ -27,7 +27,7 @@ public:
         RequestManager & requestManager,
         std::wstring const & storeRelativePath,
         Common::Guid const & sessionId,
-        uint64 fileSize,
+        std::uint64_t fileSize,
         Common::TimeSpan const timeout,
         Common::AsyncCallback const & callback,
         Common::AsyncOperationSPtr const & parent)
@@ -63,7 +63,7 @@ private:
     TimeoutHelper timeoutHelper_;
     std::wstring storeRelativePath_;
     Common::Guid sessionId_;
-    uint64 fileSize_;
+    std::uint64_t fileSize_;
 };
 
 ProcessCreateUploadSessionRequestAsyncOperation::ProcessCreateUploadSessionRequestAsyncOperation(

@@ -4,12 +4,13 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <cstdint>
 
 import opensf.win32.scalars;
 
 namespace DNS
 {
-    enum DnsRecordType : USHORT
+    enum DnsRecordType : std::uint16_t
     {
         DnsRecordTypeA = 1,
         DnsRecordTypeTxt = 16,
@@ -18,7 +19,7 @@ namespace DNS
         DnsRecordTypeAll = 255
     };
 
-    enum DnsTextEncodingType : USHORT
+    enum DnsTextEncodingType : std::uint16_t
     {
         DnsTextEncodingTypeInvalid = 1,
         DnsTextEncodingTypeUTF8,
@@ -30,7 +31,7 @@ namespace DNS
         K_SHARED_INTERFACE(IDnsRecord);
 
     public:
-        virtual USHORT Type() const = 0;
+        virtual std::uint16_t Type() const = 0;
         virtual KString& Name() const = 0;
         virtual DnsTextEncodingType Encoding() const = 0;
         virtual PVOID ValuePtr() = 0;
@@ -42,9 +43,9 @@ namespace DNS
         K_SHARED_INTERFACE(IDnsMessage);
 
     public:
-        virtual USHORT Id() const = 0;
-        virtual USHORT Flags() const = 0;
-        virtual void SetFlags(USHORT flags) = 0;
+        virtual std::uint16_t Id() const = 0;
+        virtual std::uint16_t Flags() const = 0;
+        virtual void SetFlags(std::uint16_t flags) = 0;
         virtual KArray<IDnsRecord::SPtr>& Questions() = 0;
         virtual KArray<IDnsRecord::SPtr>& Answers() = 0;
         virtual KString::SPtr ToString() const = 0;
@@ -57,42 +58,42 @@ namespace DNS
     public:
         virtual bool Serialize(
             /* [out] */ KBuffer& buffer,
-            /* [out] */ ULONG& numberOfBytesWritten,
+            /* [out] */ std::uint32_t& numberOfBytesWritten,
             /* [in] */ IDnsMessage& message,
-            /* [in] */ ULONG ttl,
+            /* [in] */ std::uint32_t ttl,
             /* [in] */ DnsTextEncodingType encodingType = DnsTextEncodingTypeUTF8
         ) const = 0;
 
         virtual bool Deserialize(
             /* [out] */ IDnsMessage::SPtr& message,
             /* [in] */ KBuffer& buffer,
-            /* [in] */ ULONG numberOfBytes,
+            /* [in] */ std::uint32_t numberOfBytes,
             /* [in] */ bool fIncludeUnsupportedRecords = false
         ) const = 0;
 
         virtual bool GetHeader(
-            /* [out] */ USHORT& id,
-            /* [out] */ USHORT& flags,
-            /* [out] */ USHORT& questionCount,
-            /* [out] */ USHORT& answerCount,
-            /* [out] */ USHORT& nsCount,
-            /* [out] */ USHORT& adCount,
+            /* [out] */ std::uint16_t& id,
+            /* [out] */ std::uint16_t& flags,
+            /* [out] */ std::uint16_t& questionCount,
+            /* [out] */ std::uint16_t& answerCount,
+            /* [out] */ std::uint16_t& nsCount,
+            /* [out] */ std::uint16_t& adCount,
             /* [in] */ KBuffer& buffer,
-            /* [in] */ ULONG numberOfBytes
+            /* [in] */ std::uint32_t numberOfBytes
         ) const = 0;
 
         virtual bool SetHeader(
             /* [in] */ KBuffer& buffer,
-            /* [in] */ USHORT id,
-            /* [in] */ USHORT flags,
-            /* [in] */ USHORT qdCount,
-            /* [in] */ USHORT anCount,
-            /* [in] */ USHORT nsCount,
-            /* [in] */ USHORT adCount
+            /* [in] */ std::uint16_t id,
+            /* [in] */ std::uint16_t flags,
+            /* [in] */ std::uint16_t qdCount,
+            /* [in] */ std::uint16_t anCount,
+            /* [in] */ std::uint16_t nsCount,
+            /* [in] */ std::uint16_t adCount
         ) const = 0;
 
         virtual IDnsMessage::SPtr CreateQuestionMessage(
-            /* [in] */ USHORT id,
+            /* [in] */ std::uint16_t id,
             /* [in] */ KString& strQuestion,
             /* [in] */ DnsRecordType type,
             /* [in] */ DnsTextEncodingType encodingType = DnsTextEncodingTypeUTF8
@@ -100,7 +101,7 @@ namespace DNS
 
         virtual IDnsRecord::SPtr CreateRecordA(
             /* [in] */ IDnsRecord& question,
-            /* [in] */ ULONG address
+            /* [in] */ std::uint32_t address
         ) const = 0;
 
         virtual IDnsRecord::SPtr CreateRecordTxt(
@@ -111,7 +112,7 @@ namespace DNS
         virtual IDnsRecord::SPtr CreateRecordSrv(
             /* [in] */ IDnsRecord& question,
             /* [in] */ KString& strHost,
-            /* [in] */ USHORT port
+            /* [in] */ std::uint16_t port
         ) const = 0;
     };
 
@@ -122,7 +123,7 @@ namespace DNS
 
     namespace DnsFlags
     {
-        enum DNS_FLAG : USHORT
+        enum DNS_FLAG : std::uint16_t
         {
             RECURSION_AVAILABLE = (1 << 7),
             RECURSION_DESIRED = (1 << 8),
@@ -131,7 +132,7 @@ namespace DNS
             RESPONSE = (1 << 15),
         };
 
-        enum DNS_RESPONSE_CODE : USHORT
+        enum DNS_RESPONSE_CODE : std::uint16_t
         {
             RC_NOERROR = 0,
             RC_FORMERR = 1,
@@ -139,11 +140,11 @@ namespace DNS
             RC_NXDOMAIN = 3
         };
 
-        void SetFlag(/* [out] */ USHORT& flags, DNS_FLAG flag);
-        void UnsetFlag(/* [out] */ USHORT& flags, DNS_FLAG flag);
-        bool IsFlagSet(/* [in] */ USHORT flags, DNS_FLAG flag);
-        void SetResponseCode(/* [out] */ USHORT& flags, DNS_RESPONSE_CODE code);
-        USHORT GetResponseCode(/* [in] */ USHORT flags);
-        bool IsSuccessResponseCode(/* [in] */ USHORT rc);
+        void SetFlag(/* [out] */ std::uint16_t& flags, DNS_FLAG flag);
+        void UnsetFlag(/* [out] */ std::uint16_t& flags, DNS_FLAG flag);
+        bool IsFlagSet(/* [in] */ std::uint16_t flags, DNS_FLAG flag);
+        void SetResponseCode(/* [out] */ std::uint16_t& flags, DNS_RESPONSE_CODE code);
+        std::uint16_t GetResponseCode(/* [in] */ std::uint16_t flags);
+        bool IsSuccessResponseCode(/* [in] */ std::uint16_t rc);
     };
 }

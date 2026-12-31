@@ -304,7 +304,7 @@ namespace Transport
         expect(receivedAllTracked.WaitOne(TimeSpan::FromSeconds(3))) << fatal;
 
         Trace.WriteInfo(TraceType, "creating more cliens to the first listener to trigger throttle");
-        for (uint i = 0; i < AcceptThrottle::GetThrottle()->Test_GetThrottle() * 2; ++i)
+        for (unsigned int i = 0; i < AcceptThrottle::GetThrottle()->Test_GetThrottle() * 2; ++i)
         {
             auto client1 = TcpDatagramTransport::CreateClient();
             expect(client1->Start().IsSuccess()) << fatal;
@@ -331,10 +331,10 @@ namespace Transport
         Trace.WriteInfo(TraceType, "AcceptThrottle dump: {0}", *AcceptThrottle::GetThrottle());
         auto connectionGroups = AcceptThrottle::GetThrottle()->Test_ConnectionGroups();
         expect(connectionGroups.size() == servers.size()) << fatal;
-        uint totalConnectionInAllGroups = 0;
+        unsigned int totalConnectionInAllGroups = 0;
         for (auto const & connectionGroup : connectionGroups)
         {
-            totalConnectionInAllGroups += static_cast<uint>(connectionGroup.second.size());
+            totalConnectionInAllGroups += static_cast<unsigned int>(connectionGroup.second.size());
         }
 
         expect(totalConnectionInAllGroups < AcceptThrottle::GetThrottle()->Test_GetThrottle()) << fatal;
@@ -476,10 +476,10 @@ namespace Transport
         Trace.WriteInfo(TraceType, "AcceptThrottle dump: {0}", *AcceptThrottle::GetThrottle());
         auto connectionGroups = AcceptThrottle::GetThrottle()->Test_ConnectionGroups();
         expect(connectionGroups.size() <= servers.size()) << fatal;
-        uint totalConnectionInAllGroups = 0;
+        unsigned int totalConnectionInAllGroups = 0;
         for (auto const & connectionGroup : connectionGroups)
         {
-            totalConnectionInAllGroups += static_cast<uint>(connectionGroup.second.size());
+            totalConnectionInAllGroups += static_cast<unsigned int>(connectionGroup.second.size());
         }
 
         expect(totalConnectionInAllGroups < AcceptThrottle::GetThrottle()->Test_GetThrottle()) << fatal;
@@ -617,10 +617,10 @@ namespace Transport
         Trace.WriteInfo(TraceType, "AcceptThrottle dump: {0}", *AcceptThrottle::GetThrottle());
         auto connectionGroups = AcceptThrottle::GetThrottle()->Test_ConnectionGroups();
         expect(connectionGroups.size() <= servers.size()) << fatal;
-        uint totalConnectionInAllGroups = 0;
+        unsigned int totalConnectionInAllGroups = 0;
         for (auto const & connectionGroup : connectionGroups)
         {
-            totalConnectionInAllGroups += static_cast<uint>(connectionGroup.second.size());
+            totalConnectionInAllGroups += static_cast<unsigned int>(connectionGroup.second.size());
         }
 
         expect(totalConnectionInAllGroups < AcceptThrottle::GetThrottle()->Test_GetThrottle()) << fatal;
@@ -1760,9 +1760,9 @@ namespace Transport
 
         auto sender = TcpDatagramTransport::CreateClient();
         expect(sender->Start().IsSuccess()) << fatal;
-        const uint32 sendQueueLimit = 1024;
+        const std::uint32_t sendQueueLimit = 1024;
         sender->SetPerTargetSendQueueLimit(sendQueueLimit);
-        uint32 messageBodySize = sendQueueLimit * 2;
+        std::uint32_t messageBodySize = sendQueueLimit * 2;
         auto request = (make_unique<Message>(TestMessageBody(messageBodySize)));
         request->Headers.Add(MessageIdHeader());
         expect(receiver->Start().IsSuccess()) << fatal;
@@ -2000,7 +2000,7 @@ namespace Transport
 
     void Cases::DuplexRequestReplyTest()
     {
-        int32 notificationCount = 100;
+        std::int32_t notificationCount = 100;
 
         auto sender = TcpDatagramTransport::CreateClient();
         auto senderRootSPtr = make_shared<ComponentRoot>();
@@ -2198,8 +2198,8 @@ namespace Transport
     {
         Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
-        constexpr int32 TotalMessageCount = 100;
-        std::atomic<int32> messageCount{0};
+        constexpr std::int32_t TotalMessageCount = 100;
+        std::atomic<std::int32_t> messageCount{0};
 
         auto sender = TcpDatagramTransport::Create(TTestUtil::GetListenAddress());
         auto receiver = TcpDatagramTransport::Create(TTestUtil::GetListenAddress());
@@ -2222,7 +2222,7 @@ namespace Transport
         ISendTarget::SPtr target = sender->ResolveTarget(receiver->ListenAddress());
         expect(target) << fatal;
 
-        for (int32 i = 0; i < TotalMessageCount; ++i)
+        for (std::int32_t i = 0; i < TotalMessageCount; ++i)
         {
             TcpTestMessage body(L"Message message message message oh yeah");
             auto oneway(make_unique<Message>(body));
@@ -2687,17 +2687,17 @@ namespace Transport
         expect(receiver->Start().IsSuccess()) << fatal;
 
         auto sender = TcpDatagramTransport::CreateClient();
-        const uint32 sendQueueLimit = 1024;
+        const std::uint32_t sendQueueLimit = 1024;
         sender->SetPerTargetSendQueueLimit(sendQueueLimit);
         expect(sender->Start().IsSuccess()) << fatal;
 
         ISendTarget::SPtr target = sender->ResolveTarget(receiver->ListenAddress());
         expect(target) << fatal;
 
-        uint32 messageBodySize = sendQueueLimit * 2;
+        std::uint32_t messageBodySize = sendQueueLimit * 2;
         auto testMsg(make_unique<Message>(TestMessageBody(messageBodySize)));
         testMsg->Headers.Add(MessageIdHeader());
-        uint32 newSendQueueSizeLimit = testMsg->SerializedSize() * 2;
+        std::uint32_t newSendQueueSizeLimit = testMsg->SerializedSize() * 2;
         expect(sender->SendOneWay(target, std::move(testMsg)).IsError(ErrorCodeValue::TransportSendQueueFull)) << fatal;
 
         expect(!(messageReceived.WaitOne(TimeSpan::FromSeconds(0.1)))) << fatal;
@@ -2746,7 +2746,7 @@ namespace Transport
         receiver->DisableListenInstanceMessage();
         receiver->SetBufferFactory(make_unique<LTBufferFactory>());
 
-        const uint64 replyId = numeric_limits<uint64>::max() / 11; 
+        const std::uint64_t replyId = numeric_limits<std::uint64_t>::max() / 11;
         AutoResetEvent replyReceived;
         sender->SetMessageHandler(
             [&replyReceived](MessageUPtr & msg, ISendTarget::SPtr const & st) -> void
@@ -2779,7 +2779,7 @@ namespace Transport
                 replyReceived.Set();
             });
 
-        const uint64 requestId = numeric_limits<uint64>::max() / 7; 
+        const std::uint64_t requestId = numeric_limits<std::uint64_t>::max() / 7;
         AutoResetEvent messageReceived;
         receiver->SetMessageHandler(
             [&receiver, &messageReceived, &sender](MessageUPtr & msg, ISendTarget::SPtr const & st) -> void
@@ -3365,7 +3365,7 @@ namespace Transport
 
         AutoResetEvent receivedEnoughMessages;
 
-        const int32 sendTotal = 400;
+        const std::int32_t sendTotal = 400;
         shared_ptr<Common::atomic_long> receiveCount = make_shared<Common::atomic_long>(0);
 
         auto bodyByteBlock = make_shared<vector<::byte>>(messageSize);
@@ -3382,7 +3382,7 @@ namespace Transport
             {
                 ++(*receiveCount);
 
-                int32 receivedSoFar = receiveCount->load();
+                std::int32_t receivedSoFar = receiveCount->load();
                 Trace.WriteInfo(
                     TraceType, "DrainTest: received {0}, header = {1}, body = {2}, total message received = {3}",
                     msg->TraceId(), msg->SerializedHeaderSize(), msg->SerializedBodySize(), receivedSoFar);
@@ -3680,7 +3680,7 @@ namespace Transport
         TimeSpan receiveBlockingTime = TimeSpan::FromMilliseconds(outgoingMessageExpiration.TotalMilliseconds() * 2.0);
         AutoResetEvent messageReceived(false);
         Common::atomic_bool firstReceiveCallback(true);
-        uint32 lastReceivedMessageIndex;
+        std::uint32_t lastReceivedMessageIndex;
 
         wstring testAction = TTestUtil::GetGuidAction();
         TTestUtil::SetMessageHandler(
@@ -3758,7 +3758,7 @@ namespace Transport
             auto newMsg = make_unique<Message>();
             newMsg->Headers.Add(ActionHeader(testAction));
             newMsg->Headers.Add(MessageIdHeader());
-            uint32 sendingIndex = newMsg->MessageId.Index;
+            std::uint32_t sendingIndex = newMsg->MessageId.Index;
             sender->SendOneWay(target, std::move(newMsg));
 
             if (messageReceived.WaitOne(TimeSpan::FromMilliseconds(10)) && (sendingIndex == lastReceivedMessageIndex))

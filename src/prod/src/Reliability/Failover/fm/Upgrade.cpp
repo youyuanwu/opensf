@@ -29,7 +29,7 @@ Upgrade<TDescription>::Upgrade(
     TDescription && description,
     TimeSpan upgradeReplicaSetCheckTimeout,
     UpgradeDomainsCSPtr const& upgradeDomains,
-    int64 sequenceNumber,
+    std::int64_t sequenceNumber,
     bool isRollback,
     bool isPLBSafetyCheckDone,
     TimeSpan plbSafetyCheckTimeout)
@@ -288,7 +288,7 @@ bool Upgrade<TDescription>::UpdateUpgrade(
     TDescription && description,
     TimeSpan upgradeReplicaSetCheckTimeout,
     vector<wstring> && verifiedDomains,
-    int64 sequenceNumber)
+    std::int64_t sequenceNumber)
 {
     bool result = false;
 
@@ -393,7 +393,7 @@ FabricUpgrade::FabricUpgrade(
     FabricUpgradeSpecification && specification,
     TimeSpan upgradeReplicaSetCheckTimeout,
     UpgradeDomainsCSPtr const& upgradeDomains,
-    int64 sequenceNumber,
+    std::int64_t sequenceNumber,
     bool isRollback)
     : Upgrade(move(specification), upgradeReplicaSetCheckTimeout, upgradeDomains, sequenceNumber, isRollback),
       persistenceState_(PersistenceState::ToBeInserted)
@@ -439,7 +439,7 @@ ApplicationUpgrade::ApplicationUpgrade(
     UpgradeDescription && description,
     TimeSpan upgradeReplicaSetCheckTimeout,
     UpgradeDomainsCSPtr const& upgradeDomains,
-    int64 sequenceNumber,
+    std::int64_t sequenceNumber,
     bool isRollback,
     bool isPLBSafetyCheckDone,
     Common::TimeSpan plbSafetyCheckTimeout)

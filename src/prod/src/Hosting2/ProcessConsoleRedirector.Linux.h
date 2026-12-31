@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "Common/IntegerTypes.h"
+#include <cstdint>
 #include "Hosting2/ProcessPointers.h"
 
 namespace Hosting2 {
@@ -20,7 +20,7 @@ namespace Hosting2 {
                 std::string const &redirectedFileNamePrefix,
                 bool isOutFile,
                 int maxRetentionCount,
-                int32 maxFileSizeInKb);
+                std::int32_t maxFileSizeInKb);
 
         ~ProcessConsoleRedirector();
 
@@ -28,7 +28,7 @@ namespace Hosting2 {
                 std::string const &redirectedFileLocation,
                 std::string const &redirectedFileNamePrefix,
                 int maxRetentionCount,
-                int32 maxFileSizeInKb,
+                std::int32_t maxFileSizeInKb,
                 int &stdoutPipeHandle,
                 /* [out] */ Hosting2::ProcessConsoleRedirectorSPtr &stdoutProcessRedirector);
 
@@ -36,7 +36,7 @@ namespace Hosting2 {
                 std::string const &redirectedFileLocation,
                 std::string const &redirectedFileNamePrefix,
                 int maxRetentionCount,
-                int32 maxFileSizeInKb,
+                std::int32_t maxFileSizeInKb,
                 int &stderrPipeHandle,
                 /* [out] */ Hosting2::ProcessConsoleRedirectorSPtr &stderrProcessRedirector);
 
@@ -45,15 +45,15 @@ namespace Hosting2 {
                 std::string const & redirectedFileNamePrefix,
                 bool isOutFile,
                 int maxRetentionCount,
-                int32 maxFileSizeInKb,
+                std::int32_t maxFileSizeInKb,
                 int & pipeHandle,
                 /* [out] */ ProcessConsoleRedirectorSPtr & processRedirector);
 
         typedef std::function<void(void)> WaitCallback;
 
         static const size_t BufferSize = 2048;
-        static const int32 DeleteFileBackoffIntervalInMs = 500;
-        static const int32 DeleteFileRetryMaxCount = 5;
+        static const std::int32_t DeleteFileBackoffIntervalInMs = 500;
+        static const std::int32_t DeleteFileRetryMaxCount = 5;
         const int MaxFileRetentionCount;
         const size_t MaxFileSize;
 
@@ -71,8 +71,8 @@ namespace Hosting2 {
         int redirectedFile_;
         int pipeHandle_;
         char buffer_[BufferSize];
-        uint32 bytesRead_;
-        uint32 totalBytesWritten_;
+        std::uint32_t bytesRead_;
+        std::uint32_t totalBytesWritten_;
 
     };
 }

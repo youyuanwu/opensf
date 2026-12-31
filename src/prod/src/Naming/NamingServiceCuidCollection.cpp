@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 #include "Common/Global.h"
 #include "Common/NamingUri.h"
 #include "ServiceModel/reliability/failover/ConsistencyUnitId.h"
@@ -33,7 +32,7 @@ namespace Naming
             partitionCount = reservedCount;
         }
 
-        for (uint32 i = 0; i < partitionCount; ++i)
+        for (std::uint32_t i = 0; i < partitionCount; ++i)
         {
             namingServiceCuids_.push_back(ConsistencyUnitId::CreateReserved(namingIdRange, i));
         }

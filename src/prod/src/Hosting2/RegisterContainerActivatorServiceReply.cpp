@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.error;
@@ -26,7 +25,7 @@ RegisterContainerActivatorServiceReply::RegisterContainerActivatorServiceReply(
     ErrorCode error,
     bool isContainerServicePresent,
     bool isContainerServiceManaged,
-    uint64 eventSinceTime)
+    std::uint64_t eventSinceTime)
     : error_(error)
     , isContainerServicePresent_(isContainerServicePresent)
     , isContainerServiceManaged_(isContainerServiceManaged)

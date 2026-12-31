@@ -12,6 +12,7 @@ import boost.ut;
 import opensf.fabricruntime.contracts;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.win32.certificates;
 
 using boost::ut::expect;
 using boost::ut::fatal;
@@ -94,7 +95,7 @@ namespace Transport
         expect(error.IsSuccess()) << fatal;
 
         CERT_ALT_NAME_ENTRY const & certAltName = *((CERT_ALT_NAME_ENTRY const *)findValue->Value());
-        expect(certAltName.dwAltNameChoice == opensf::abi::DnsAltName) << fatal;
+        expect(certAltName.dwAltNameChoice == opensf::win32::DnsName) << fatal;
         expect(StringUtility::AreEqualCaseInsensitive(certAltName.pwszDNSName, nameValue.c_str())) << fatal;
 
         wstring invalidFindValue = L"2.5.29.17:2=" + nameValue;
@@ -120,7 +121,7 @@ namespace Transport
 
         expect(secSettings.X509FindValue()->Type() == X509FindType::FindByExtension) << fatal;
         CERT_ALT_NAME_ENTRY const & certAltName2 = *((CERT_ALT_NAME_ENTRY const *)secSettings.X509FindValue()->Value());
-        expect(certAltName2.dwAltNameChoice == opensf::abi::DnsAltName) << fatal;
+        expect(certAltName2.dwAltNameChoice == opensf::win32::DnsName) << fatal;
         expect(StringUtility::AreEqualCaseInsensitive(certAltName2.pwszDNSName, nameValue.c_str())) << fatal;
 
         ScopedHeap heap;
@@ -130,7 +131,7 @@ namespace Transport
         FABRIC_X509_CREDENTIALS const & x509Credentials = *((FABRIC_X509_CREDENTIALS const *)credentails.Value);
         expect(x509Credentials.FindType == FABRIC_X509_FIND_TYPE_FINDBYEXTENSION) << fatal;
         CERT_ALT_NAME_ENTRY const & certAltName3 = *((CERT_ALT_NAME_ENTRY const *)x509Credentials.FindValue);
-        expect(certAltName3.dwAltNameChoice == opensf::abi::DnsAltName) << fatal;
+        expect(certAltName3.dwAltNameChoice == opensf::win32::DnsName) << fatal;
         expect(StringUtility::AreEqualCaseInsensitive(certAltName3.pwszDNSName, nameValue.c_str())) << fatal;
 
         Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);

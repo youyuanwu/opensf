@@ -556,8 +556,8 @@ RequestManager::RequestManager(
     ImageStoreServiceReplicaHolder const & serviceReplicaHolder,
     std::wstring const & stagingShareLocation,
     std::wstring const & storeShareLocation,
-    int64 const epochDataLossNumber,
-    int64 const epochConfigurationNumber,
+    std::int64_t const epochDataLossNumber,
+    std::int64_t const epochConfigurationNumber,
     ServiceRoutingAgentProxy & routingAgentProxy)
     : StateMachine(Created),
     localStagingLocation_(),
@@ -1387,7 +1387,7 @@ void RequestManager::OnProcessRequest(
         this->ReplicaObj.FileStoreServiceCounters->OnCommitUploadSessionRequest();
         wstring storeRelativePath = uploadSessionRequest.StoreRelativePath;
         Guid sessionId = uploadSessionRequest.SessionId;
-        int64 startTime(Stopwatch::GetTimestamp());
+        std::int64_t startTime(Stopwatch::GetTimestamp());
         AsyncOperation::CreateAndStart<ProcessCommitUploadSessionRequestAsyncOperation>(
             *this,
             move(uploadSessionRequest),
@@ -1413,7 +1413,7 @@ void RequestManager::OnProcessChunkRequestComplete(
     Common::AsyncOperationSPtr const & operation,
     Guid const& sessionId,
     wstring const &storeRelativePath,
-    int64 startTime)
+    std::int64_t startTime)
 {
     IpcReceiverContextUPtr receiverContext;
     MessageUPtr reply;
@@ -1443,10 +1443,10 @@ void RequestManager::OnProcessChunkRequestComplete(
             }
             else
             {
-                int64 endTime(Stopwatch::GetTimestamp());
+                std::int64_t endTime(Stopwatch::GetTimestamp());
                 auto elapsedTime = (endTime - startTime);
 
-                int64 fileSize = uploadSessionMetadata->FileSize == 0 ? 1 : (static_cast<int64>(uploadSessionMetadata->FileSize));
+                std::int64_t fileSize = uploadSessionMetadata->FileSize == 0 ? 1 : (static_cast<std::int64_t>(uploadSessionMetadata->FileSize));
                 auto elapsedTimePerKBSize = (elapsedTime * 1000) / fileSize;
 
                 WriteInfo(

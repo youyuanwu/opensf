@@ -138,9 +138,9 @@ void SecurityConfig::IssuerStoreKeyValueMap::Add(std::wstring const & name, std:
 
 void SecurityConfig::IssuerStoreKeyValueMap::AddIssuerEntries(PCFABRIC_X509_ISSUER_NAME x509Issuers, Win32ULong count)
 {
-    for (Win32ULong i = 0; i < count; ++i)
+    for (std::uint32_t i = 0; i < count; ++i)
     {
-        for (Win32ULong j = 0; j < x509Issuers[i].IssuerStoreCount; ++j)
+        for (std::uint32_t j = 0; j < x509Issuers[i].IssuerStoreCount; ++j)
         {
             if (x509Issuers[i].Name == nullptr)
             {
@@ -197,7 +197,7 @@ SecurityConfig::X509NameMap SecurityConfig::X509NameMap::Parse(StringMap const &
 
 ErrorCode SecurityConfig::X509NameMap::AddNames(PCFABRIC_X509_NAME x509Names, Win32ULong count)
 {
-    for (Win32ULong i = 0; i < count; ++i)
+    for (std::uint32_t i = 0; i < count; ++i)
     {
         if (x509Names[i].Name == nullptr)
             return parseError_ = ErrorCodeValue::InvalidX509NameList;

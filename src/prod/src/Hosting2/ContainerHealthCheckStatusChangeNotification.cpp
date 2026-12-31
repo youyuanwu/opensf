@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 #include "Common/TimeSpan.h"
 #include "Common/DateTime.h"
 #include "Common/Global.h"
@@ -32,7 +31,7 @@ ContainerHealthStatusInfo::ContainerHealthStatusInfo()
 ContainerHealthStatusInfo::ContainerHealthStatusInfo(
     std::wstring const & hostId,
     std::wstring const & containerName,
-    int64 timeStampInSeconds,
+    std::int64_t timeStampInSeconds,
     bool isHealthy)
     : hostId_(hostId)
     , containerName_(containerName)

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Federation
 {
     class PointToPointManager : public Common::TextTraceComponent<Common::TraceTaskCodes::P2P>
@@ -32,7 +34,7 @@ namespace Federation
         void CancelPToPRequest(Transport::MessageId const & messageId);
 
         // Will send a request message again without updating the context table.  RetryHeader will be added.
-        void RetryPToPSendRequest(Transport::MessageUPtr && request, PartnerNodeSPtr const & to, bool exactInstance, PToPActor::Enum actor, Common::Win32Long retryNumber);
+        void RetryPToPSendRequest(Transport::MessageUPtr && request, PartnerNodeSPtr const & to, bool exactInstance, PToPActor::Enum actor, std::int32_t retryNumber);
 
         void PToPSend(Transport::MessageUPtr && message, PartnerNodeSPtr const & to, bool exactInstance, PToPActor::Enum actor) const;
 

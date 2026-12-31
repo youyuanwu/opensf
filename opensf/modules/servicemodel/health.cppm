@@ -1,5 +1,6 @@
 module;
 
+#include <cstdint>
 #include "Serialization.h"
 
 #include <set>
@@ -16,7 +17,7 @@ module;
 export module opensf.servicemodel.health;
 
 // Parse trace field registration before importing the health types with delayed templates.
-template void Common::TraceEvent::AddField<uint64>(std::string const &);
+template void Common::TraceEvent::AddField<std::uint64_t>(std::string const &);
 template void Common::TraceEvent::AddField<bool>(std::string const &);
 template void Common::TraceEvent::AddEventField<std::wstring>(std::string &, std::string const &, size_t &);
 template Serialization::Status FabricSerializationHelper::Write(std::unique_ptr<ServiceModel::NodeHealth> &);
@@ -57,7 +58,7 @@ template Common::ErrorCode ServiceModel::PublicApiHelper::FromPublicApiList(
 export namespace opensf
 {
     inline constexpr FABRIC_SEQUENCE_NUMBER auto_sequence_number = FABRIC_AUTO_SEQUENCE_NUMBER;
-    inline constexpr uint32 health_report_infinite_ttl = FABRIC_HEALTH_REPORT_INFINITE_TTL;
+    inline constexpr std::uint32_t health_report_infinite_ttl = FABRIC_HEALTH_REPORT_INFINITE_TTL;
 }
 
 export namespace Common

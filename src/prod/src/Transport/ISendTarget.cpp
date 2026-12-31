@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Transport/ComponentImports.h"
+#include <cstdint>
 #include "Transport/ISendTarget.h"
 
 import opensf.transport.events;
@@ -36,7 +37,7 @@ TransportFlags ISendTarget::GetTransportFlags() const
     return TransportFlags::None;
 }
 
-void ISendTarget::TargetDown(uint64)
+void ISendTarget::TargetDown(std::uint64_t)
 {
 }
 

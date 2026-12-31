@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include <string>
 #include <utility>
 #include "Common/ErrorCodeValue.h"
@@ -59,7 +60,7 @@ namespace Common
         void FillEventData(Common::TraceEventContext & context) const;
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
-        void WriteToEtw(uint16 contextSequenceId) const;
+        void WriteToEtw(std::uint16_t contextSequenceId) const;
         std::wstring ErrorCodeValueToString() const;
 
         SfResult ToHResult() const;
@@ -98,7 +99,7 @@ namespace Common
         ErrorCodeValue::Enum value_;
 
         std::wstring message_;
-        mutable uint32 messageTid_;
+        mutable std::uint32_t messageTid_;
         mutable bool read_;
 
         // This is set to true whenever we initialize or assign this from another ErrorCode.

@@ -5,10 +5,12 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Query
 {
     class GetServicePartitionReplicaListQuerySpecification
-        : public AggregateHealthParallelQuerySpecificationBase<ServiceModel::ServiceReplicaQueryResult, int64>
+        : public AggregateHealthParallelQuerySpecificationBase<ServiceModel::ServiceReplicaQueryResult, std::int64_t>
     {
         DENY_COPY(GetServicePartitionReplicaListQuerySpecification)
     public:
@@ -19,8 +21,8 @@ namespace Query
     protected:
 
         virtual bool IsEntityInformationQuery(Query::QuerySpecificationSPtr const & querySpecification);
-        Common::ErrorCode AddEntityKeyFromHealthResult(/* [in] */ ServiceModel::QueryResult & queryResult, /* [in][out] */ std::map<int64, FABRIC_HEALTH_STATE> & healthStateMap);
-        virtual int64 GetEntityKeyFromEntityResult(ServiceModel::ServiceReplicaQueryResult const & healthInformation);
+        Common::ErrorCode AddEntityKeyFromHealthResult(/* [in] */ ServiceModel::QueryResult & queryResult, /* [in][out] */ std::map<std::int64_t, FABRIC_HEALTH_STATE> & healthStateMap);
+        virtual std::int64_t GetEntityKeyFromEntityResult(ServiceModel::ServiceReplicaQueryResult const & healthInformation);
     private:
 
         static bool ShouldSendToFMM(ServiceModel::QueryArgumentMap const & queryArgs);

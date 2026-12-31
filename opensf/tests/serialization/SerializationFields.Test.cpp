@@ -1,4 +1,5 @@
 #include "Common/ActivityDescription.h"
+#include <cstdint>
 #include "Common/EnvironmentMap.h"
 #include "Common/ErrorCode.h"
 #include "Common/FabricSerializer.h"
@@ -15,7 +16,7 @@
 
 import boost.ut;
 
-DEFINE_USER_MAP_UTILITY(uint64, std::wstring)
+DEFINE_USER_MAP_UTILITY(std::uint64_t, std::wstring)
 
 std::vector<byte> RoundTripHeaderWords(std::vector<byte> & bytes);
 std::vector<byte> RoundTripHeaderMap(std::vector<byte> & bytes);
@@ -34,14 +35,14 @@ namespace
 
     struct IntegerWords : Serialization::FabricSerializable
     {
-        uint64 high;
-        uint64 low;
+        std::uint64_t high;
+        std::uint64_t low;
         FABRIC_FIELDS_02(high, low);
     };
 
     struct SingleWord : Serialization::FabricSerializable
     {
-        uint64 high;
+        std::uint64_t high;
         FABRIC_FIELDS_01(high);
     };
 
@@ -53,7 +54,7 @@ namespace
 
     struct IdMapRecord : Serialization::FabricSerializable
     {
-        std::map<uint64, std::wstring> entries;
+        std::map<std::uint64_t, std::wstring> entries;
         FABRIC_FIELDS_01(entries);
     };
 
@@ -117,8 +118,8 @@ int main()
         expect(Common::FabricSerializer::Deserialize(record, bytes).IsSuccess()) << fatal;
         expect(record.value == Common::LargeInteger(words.high, words.low));
         expect(Serialize(record) == bytes);
-        expect(eq(Common::SizeEstimatorHelper::EvaluateDynamicSize(record.value), 2 * sizeof(uint64)));
-        expect(eq(Common::SizeEstimatorHelper::EvaluateDynamicSize(Common::LargeInteger(0, 1)), sizeof(uint64)));
+        expect(eq(Common::SizeEstimatorHelper::EvaluateDynamicSize(record.value), 2 * sizeof(std::uint64_t)));
+        expect(eq(Common::SizeEstimatorHelper::EvaluateDynamicSize(Common::LargeInteger(0, 1)), sizeof(std::uint64_t)));
     };
 
     "CommonValueFieldsRoundTrip"_test = []

@@ -44,6 +44,7 @@
 import std;
 import opensf.federation.events;
 import opensf.common.tracing;
+import opensf.win32.errors;
 
 using namespace Federation;
 using namespace std;
@@ -148,7 +149,7 @@ protected:
 
         if (!errorCode.IsSuccess())
         {
-            if (errorCode.IsWin32Error(opensf::abi::ErrorRetry) && this->timeoutHelper_.GetRemainingTime() > config.LeaseDuration)
+            if (errorCode.IsWin32Error(opensf::win32::Retry) && this->timeoutHelper_.GetRemainingTime() > config.LeaseDuration)
             {
                 WriteWarning(TraceState, this->siteNode_.IdString, "Open SiteNode {0} with error code {1}, retry after {2}s, remaining time {3}s ",
                     this->siteNode_.Instance, errorCode.ReadValue(),
@@ -451,7 +452,7 @@ ErrorCode SiteNode::EndSendRequest(AsyncOperationSPtr const & operation, /* [out
 void SiteNode::Route(
     MessageUPtr && message,
     NodeId nodeId,
-    uint64 instance,
+    std::uint64_t instance,
     bool useExactRouting,
     TimeSpan retryTimeout,
     TimeSpan timeout)
@@ -482,7 +483,7 @@ void SiteNode::RouteCallback(AsyncOperationSPtr const & operation, wstring const
 AsyncOperationSPtr SiteNode::OnBeginRoute(
     MessageUPtr && message,
     NodeId nodeId,
-    uint64 instance,
+    std::uint64_t instance,
     wstring const & toRing,
     bool useExactRouting,
     TimeSpan retryTimeout,
@@ -501,7 +502,7 @@ ErrorCode SiteNode::EndRoute(AsyncOperationSPtr const & operation)
 AsyncOperationSPtr SiteNode::OnBeginRouteRequest(
     MessageUPtr && request,
     NodeId nodeId,
-    uint64 instance,
+    std::uint64_t instance,
     wstring const & toRing,
     bool useExactRouting,
     TimeSpan retryTimeout,
@@ -1227,10 +1228,10 @@ void SiteNode::Arbitrate(
     TimeSpan localTTL,
     LeaseAgentInstance const & remote,
     TimeSpan remoteTTL,
-    uint16 remoteVersion,
-    int64 monitorLeaseInstance,
-    int64 subjectLeaseInstance,
-    Common::Win32Long remoteArbitrationDurationUpperBound)
+    std::uint16_t remoteVersion,
+    std::int64_t monitorLeaseInstance,
+    std::int64_t subjectLeaseInstance,
+    std::int32_t remoteArbitrationDurationUpperBound)
 {
     static_cast<void>(localTTL);
 
@@ -1265,7 +1266,7 @@ void SiteNode::Arbitrate(
         type);
 }
 
-void SiteNode::ReportArbitrationFailure(LeaseAgentInstance const & local, LeaseAgentInstance const & remote, int64 monitorLeaseInstance, int64 subjectLeaseInstance, std::string const & arbitrationType)
+void SiteNode::ReportArbitrationFailure(LeaseAgentInstance const & local, LeaseAgentInstance const & remote, std::int64_t monitorLeaseInstance, std::int64_t subjectLeaseInstance, std::string const & arbitrationType)
 {
     if (!arbitrationFailureReported_.test_and_set())
     {
@@ -1339,7 +1340,7 @@ void SiteNode::ProcessLivenessQueryResponse(NodeInstance const & targetInstance,
     }
 }
 
-uint64 SiteNode::RetrieveInstanceID(std::wstring const & dir, Federation::NodeId nodeId)
+std::uint64_t SiteNode::RetrieveInstanceID(std::wstring const & dir, Federation::NodeId nodeId)
 {
     SiteNodeSavedInfo sni(0);          
     File file;  
@@ -1383,7 +1384,7 @@ uint64 SiteNode::RetrieveInstanceID(std::wstring const & dir, Federation::NodeId
         WriteWarning(TraceState, "Return code {0} when OpenOrCreate file {1} in function SiteNode::RetrieveInstanceID", error, fullpath );
     }
 
-    uint64 curTicks = DateTime::Now().get_Ticks();
+    std::uint64_t curTicks = DateTime::Now().get_Ticks();
     sni.InstanceId = (sni.InstanceId>=curTicks) ? sni.InstanceId+1 : curTicks;
             
     if (file.IsValid())
@@ -1392,7 +1393,7 @@ uint64 SiteNode::RetrieveInstanceID(std::wstring const & dir, Federation::NodeId
         data.clear();        
         if (Common::FabricSerializer::Serialize(&sni, data).IsSuccess())
         {
-            file.TryWrite(reinterpret_cast<char*>(data.data()), static_cast<uint32>(data.size()));
+            file.TryWrite(reinterpret_cast<char*>(data.data()), static_cast<std::uint32_t>(data.size()));
         }
         else
         {
@@ -1406,7 +1407,7 @@ uint64 SiteNode::RetrieveInstanceID(std::wstring const & dir, Federation::NodeId
 ISendTarget::SPtr SiteNode::ResolveTarget(
     wstring const & address,
     wstring const & targetId,
-    uint64 instance)
+    std::uint64_t instance)
 {
     return channelSPtr_->ResolveTarget(address, targetId, L"", instance);
 }

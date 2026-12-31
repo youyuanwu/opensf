@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/Stopwatch.h"
+#include <cstdint>
 
 import boost.ut;
 import opensf.failover.ra.infrastructure;
@@ -26,9 +27,9 @@ protected:
     ~TestExpiringMap() { expect(TestCleanup()) << fatal; }
     bool TestCleanup();
 
-    void Insert(int key, int value, int64 timeTicks) const;
-    void Assign(int key, int value, int64 timeTicks) const;
-    void PerformCleanup(int64 timeTicks) const;
+    void Insert(int key, int value, std::int64_t timeTicks) const;
+    void Assign(int key, int value, std::int64_t timeTicks) const;
+    void PerformCleanup(std::int64_t timeTicks) const;
 
     void VerifyValue(int key, int value) const;
     void VerifyNotInMap(int key) const;
@@ -43,17 +44,17 @@ bool TestExpiringMap::TestSetup()
     return true;
 }
 
-void TestExpiringMap::Insert(int key, int value, int64 timeTicks) const
+void TestExpiringMap::Insert(int key, int value, std::int64_t timeTicks) const
 {
     auto it = map_->insert(make_pair(key, value), StopwatchTime(timeTicks));
 }
 
-void TestExpiringMap::Assign(int key, int value, int64 timeTicks) const
+void TestExpiringMap::Assign(int key, int value, std::int64_t timeTicks) const
 {
     auto it = map_->insert_or_assign(key, value, StopwatchTime(timeTicks));
 }
 
-void TestExpiringMap::PerformCleanup(int64 timeTicks) const
+void TestExpiringMap::PerformCleanup(std::int64_t timeTicks) const
 {
     map_->PerformCleanup(StopwatchTime(timeTicks));
 }

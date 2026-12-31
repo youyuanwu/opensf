@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include <cstdint>
+
 namespace Hosting2
 {
     class ContainerEventNotification : public Serialization::FabricSerializable
@@ -12,11 +14,11 @@ namespace Hosting2
     public:
         ContainerEventNotification();
 
-        __declspec(property(get = get_SinceTime)) int64 SinceTime;
-        int64 get_SinceTime() const { return sinceTime_; }
+        __declspec(property(get = get_SinceTime)) std::int64_t SinceTime;
+        std::int64_t get_SinceTime() const { return sinceTime_; }
 
-        __declspec(property(get = get_UntilTime)) int64 UntilTime;
-        int64 get_UntilTime() const { return untilTime_; }
+        __declspec(property(get = get_UntilTime)) std::int64_t UntilTime;
+        std::int64_t get_UntilTime() const { return untilTime_; }
 
         __declspec(property(get = get_EventList)) std::vector<ContainerEventDescription> const & EventList;
         std::vector<ContainerEventDescription> const & get_EventList() const { return eventList_; }
@@ -28,8 +30,8 @@ namespace Hosting2
         FABRIC_FIELDS_03(sinceTime_, untilTime_, eventList_);
 
     private:
-        int64 sinceTime_;
-        int64 untilTime_;
+        std::int64_t sinceTime_;
+        std::int64_t untilTime_;
         std::vector<ContainerEventDescription> eventList_;
     };
 }

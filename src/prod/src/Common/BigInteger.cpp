@@ -3,11 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include <cstdint>
 #include <cstring>
 #include <random>
 #include "Common/BigInteger.h"
 #include "Common/DateTime.h"
-#include "Common/IntegerTypes.h"
 #include "Common/LargeInteger.h"
 #if defined(PLATFORM_UNIX)
 #include <chrono>
@@ -17,17 +17,17 @@
 using namespace std;
 using namespace Common;
 
-const uint32 MAX = 0xFFFFFFFF;
-const uint32 SEED = static_cast<uint32>(DateTime::Now().Ticks);
+const std::uint32_t MAX = 0xFFFFFFFF;
+const std::uint32_t SEED = static_cast<std::uint32_t>(DateTime::Now().Ticks);
 mt19937 engine(SEED);
-uniform_int_distribution<uint32> highestWordDistribution(1, MAX);
-uniform_int_distribution<uint32> wordDistribution(0, MAX);
-uniform_int_distribution<uint32> lengthDistribution(1, 100);
+uniform_int_distribution<std::uint32_t> highestWordDistribution(1, MAX);
+uniform_int_distribution<std::uint32_t> wordDistribution(0, MAX);
+uniform_int_distribution<std::uint32_t> lengthDistribution(1, 100);
 
-BigInteger::BigInteger(uint32 * digits, int size)
+BigInteger::BigInteger(std::uint32_t * digits, int size)
 {
-    digits_ = new uint32[size];
-    memcpy(digits_, digits, size * sizeof(uint32));
+    digits_ = new std::uint32_t[size];
+    memcpy(digits_, digits, size * sizeof(std::uint32_t));
     size_ = size;
 
     UpdateSize();
@@ -41,21 +41,21 @@ BigInteger::~BigInteger()
 // Treats each BigInteger as a base 2^32 number
 BigInteger & BigInteger::operator *=(BigInteger const & other)
 {
-    uint32 carry;
-    uint64 temp;
+    std::uint32_t carry;
+    std::uint64_t temp;
     int i, j;
 
-    uint32 * product = new uint32[size_ + other.size_];
+    std::uint32_t * product = new std::uint32_t[size_ + other.size_];
 
-    memset(product, 0, size_ * sizeof(uint32));
+    memset(product, 0, size_ * sizeof(std::uint32_t));
 
     for (j = 0; j < other.size_; ++j)
     {
         carry = 0;
         for (i = 0; i < size_; ++i)
         {
-            temp = static_cast<uint64>(digits_[i]) * other.digits_[j] + product[i + j] + carry;
-            product[i + j] = static_cast<uint32>(temp);
+            temp = static_cast<std::uint64_t>(digits_[i]) * other.digits_[j] + product[i + j] + carry;
+            product[i + j] = static_cast<std::uint32_t>(temp);
             carry = temp >> 32;
         }
 
@@ -75,7 +75,7 @@ BigInteger & BigInteger::operator *=(BigInteger const & other)
 BigInteger BigInteger::RandomBigInteger_()
 {
     const int nDigits = lengthDistribution(engine);
-    uint32 * digits = new uint32[nDigits];
+    std::uint32_t * digits = new std::uint32_t[nDigits];
 
     int i;
     for (i = 0; i < nDigits - 1; ++i)
@@ -96,7 +96,7 @@ LargeInteger BigInteger::ToLargeInteger() const
 {
     if (size_ == 0) return LargeInteger();
 
-    uint64 high = 0, low = 0;
+    std::uint64_t high = 0, low = 0;
 
     switch (size_)
     {
@@ -104,15 +104,15 @@ LargeInteger BigInteger::ToLargeInteger() const
         low = digits_[0];
         break;
     case 2:
-        low = (static_cast<uint64>(digits_[1]) << 32) + digits_[0];
+        low = (static_cast<std::uint64_t>(digits_[1]) << 32) + digits_[0];
         break;
     case 3:
         high = digits_[2];
-        low = (static_cast<uint64>(digits_[1]) << 32) + digits_[0];
+        low = (static_cast<std::uint64_t>(digits_[1]) << 32) + digits_[0];
         break;
     default:
-        high = ((static_cast<uint64>(digits_[3])) << 32) + digits_[2];
-        low = (static_cast<uint64>(digits_[1]) << 32) + digits_[0];
+        high = ((static_cast<std::uint64_t>(digits_[3])) << 32) + digits_[2];
+        low = (static_cast<std::uint64_t>(digits_[1]) << 32) + digits_[0];
         break;
     }
 

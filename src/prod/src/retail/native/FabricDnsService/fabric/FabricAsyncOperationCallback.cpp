@@ -37,7 +37,7 @@ void FabricAsyncOperationCallback::Invoke(
 }
 
 bool FabricAsyncOperationCallback::Wait(
-    /* [in] */ ULONG timeoutInMilliseconds
+    /* [in] */ std::uint32_t timeoutInMilliseconds
     )
 {
     Common::ErrorCode error = _event.Wait(timeoutInMilliseconds);

@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "Transport/TransportFwd.h"
 
 namespace Client
@@ -22,7 +23,7 @@ namespace Client
         , public Common::TextTraceComponent<Common::TraceTaskCodes::Client>        
     {
     public:
-        typedef uint64 HandlerId;
+        typedef std::uint64_t HandlerId;
         typedef std::function<void(HandlerId, Transport::ISendTarget::SPtr const &, Naming::GatewayDescription const &)> ConnectionHandler;
         typedef std::function<void(HandlerId, Transport::ISendTarget::SPtr const &, Naming::GatewayDescription const &, Common::ErrorCode const &)> DisconnectionHandler;
         typedef std::function<Common::ErrorCode(HandlerId, Transport::ClaimsRetrievalMetadataSPtr const &, std::wstring &)> ClaimsRetrievalHandler;
@@ -145,7 +146,7 @@ namespace Client
         class ConnectionEventHandlerEntry;
 
         typedef std::shared_ptr<SendToGatewayAsyncOperation> SendToGatewayAsyncOperationSPtr;
-        typedef std::map<uint64, SendToGatewayAsyncOperationSPtr> WaitingRequestsMap;
+        typedef std::map<std::uint64_t, SendToGatewayAsyncOperationSPtr> WaitingRequestsMap;
         typedef std::shared_ptr<ConnectionEventQueueItem> ConnectionEventQueueItemSPtr;
         typedef std::shared_ptr<ConnectionEventHandlerEntry> ConnectionEventHandlerEntrySPtr;
 

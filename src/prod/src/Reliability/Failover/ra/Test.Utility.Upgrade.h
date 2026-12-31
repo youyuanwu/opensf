@@ -4,6 +4,8 @@
 // ------------------------------------------------------------
 
 #pragma once
+
+#include <cstdint>
 #include "RATestPointers.h"
 #include <memory>
 
@@ -58,7 +60,7 @@ namespace Reliability
 
                     UpgradeStubBase(
                         Reliability::ReconfigurationAgentComponent::ReconfigurationAgent & ra,
-                        uint64 instanceId,
+                        std::uint64_t instanceId,
                         UpgradeStateDescriptionUPtr && state1 = UpgradeStateDescriptionUPtr(),
                         UpgradeStateDescriptionUPtr && state2 = UpgradeStateDescriptionUPtr(),
                         UpgradeStateDescriptionUPtr && state3 = UpgradeStateDescriptionUPtr());
@@ -90,7 +92,7 @@ namespace Reliability
                     ExitAsyncOperationStateFunctionPtr ExitAsyncOperationStateFunction;
                     AsyncOperationStateAsyncApiStub AsyncOperationStateAsyncApi;
 
-                    void WriteToEtw(uint16) const {}
+                    void WriteToEtw(std::uint16_t) const {}
                     void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const {}
 
                     RollbackSnapshotUPtr CreateRollbackSnapshot(UpgradeStateName::Enum state) const;

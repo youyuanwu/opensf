@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include <cstdint>
+
 namespace Hosting2
 {
     // Created at the HostingSubsystem and saved to Environment for Activated hosts. Read back by the ApplicationHost 
@@ -15,8 +17,8 @@ namespace Hosting2
         CodePackageContext();
         CodePackageContext(
             CodePackageInstanceIdentifier const & codePackageInstanceId,
-            int64 codePackageInstanceSeqNum,
-            int64 servicePackageInstanceSeqNum,
+            std::int64_t codePackageInstanceSeqNum,
+            std::int64_t servicePackageInstanceSeqNum,
             ServiceModel::ServicePackageVersionInstance const & servicePackageVersionInstance,
             std::wstring const & applicationName);
 
@@ -29,11 +31,11 @@ namespace Hosting2
         __declspec(property(get=get_ApplicationName)) std::wstring const & ApplicationName;
         std::wstring const & get_ApplicationName() const { return applicationName_; };
 
-        __declspec(property(get=get_CodePackageInstanceSeqNum)) int64 const CodePackageInstanceSeqNum;
-        int64 const get_CodePackageInstanceSeqNum() const { return codePackageInstanceSeqNum_; };
+        __declspec(property(get=get_CodePackageInstanceSeqNum)) std::int64_t const CodePackageInstanceSeqNum;
+        std::int64_t const get_CodePackageInstanceSeqNum() const { return codePackageInstanceSeqNum_; };
 
-        __declspec(property(get=get_ServicePackageInstanceSeqNum)) int64 const ServicePackageInstanceSeqNum;
-        int64 const get_ServicePackageInstanceSeqNum() const { return servicePackageInstanceSeqNum_; };
+        __declspec(property(get=get_ServicePackageInstanceSeqNum)) std::int64_t const ServicePackageInstanceSeqNum;
+        std::int64_t const get_ServicePackageInstanceSeqNum() const { return servicePackageInstanceSeqNum_; };
 
         __declspec(property(get=get_ServicePackageVersionInstance)) ServiceModel::ServicePackageVersionInstance const & servicePackageVersionInstance;
         ServiceModel::ServicePackageVersionInstance const & get_ServicePackageVersionInstance() const { return servicePackageVersionInstance_; };
@@ -59,8 +61,8 @@ namespace Hosting2
     private:
         CodePackageInstanceIdentifier codePackageInstanceId_;
         std::wstring applicationName_;
-        int64 codePackageInstanceSeqNum_;
-        int64 servicePackageInstanceSeqNum_;
+        std::int64_t codePackageInstanceSeqNum_;
+        std::int64_t servicePackageInstanceSeqNum_;
         ServiceModel::ServicePackageVersionInstance servicePackageVersionInstance_;
 
         static Common::GlobalWString EnvVarName_ServicePackageInstanceSeqNum;

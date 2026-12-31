@@ -205,7 +205,7 @@ bool ISubspace::FilterCandidateNodesForCapacityConstraints(
 
             size_t globalMetricIndex = replicaService->GlobalMetricIndices[metricIndex];
 
-            int64 loadValue(0);
+            std::int64_t loadValue(0);
             vector<NodeEntry const*> const& SBLocations = replica->Partition->StandByLocations;
             if (find(SBLocations.begin(), SBLocations.end(), node) != SBLocations.end())
             {
@@ -225,7 +225,7 @@ bool ISubspace::FilterCandidateNodesForCapacityConstraints(
     {
         for (size_t capacityIndex = 0; capacityIndex < globalMetricCount; ++capacityIndex)
         {
-            int64 loadValue = newApplicationLoad.second.Values[capacityIndex];
+            std::int64_t loadValue = newApplicationLoad.second.Values[capacityIndex];
 
             ApplicationEntry const* application = newApplicationLoad.first;
             // Check if we are bringing reservation - if it's the first one on the node
@@ -288,7 +288,7 @@ bool ISubspace::FilterByNodeCapacity(
     NodeEntry const *node,
     TempSolution const& tempSolution,
     std::vector<PlacementReplica const*> const& replicas,
-    int64 replicaLoadValue,
+    std::int64_t replicaLoadValue,
     bool useNodeBufferCapacity,
     size_t capacityIndex,
     size_t globalMetricIndex,

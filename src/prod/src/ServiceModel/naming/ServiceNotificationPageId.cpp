@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.tracing;
@@ -21,7 +20,7 @@ ServiceNotificationPageId::ServiceNotificationPageId()
 
 ServiceNotificationPageId::ServiceNotificationPageId(
     ActivityId const & notificationId,
-    uint64 pageIndex)
+    std::uint64_t pageIndex)
     : notificationId_(notificationId)
     , pageIndex_(pageIndex)
 {
@@ -60,8 +59,8 @@ void ServiceNotificationPageId::WriteTo(TextWriter& w, FormatOptions const&) con
 string ServiceNotificationPageId::AddField(Common::TraceEvent & traceEvent, string const & name)
 {
     traceEvent.AddField<Common::Guid>(name + ".aid");
-    traceEvent.AddField<uint64>(name + ".aindex");
-    traceEvent.AddField<uint64>(name + ".pindex");
+    traceEvent.AddField<std::uint64_t>(name + ".aindex");
+    traceEvent.AddField<std::uint64_t>(name + ".pindex");
     
     return "{0}:{1}:{2}";
 }
@@ -69,6 +68,6 @@ string ServiceNotificationPageId::AddField(Common::TraceEvent & traceEvent, stri
 void ServiceNotificationPageId::FillEventData(TraceEventContext & context) const
 {
     context.Write<Common::Guid>(notificationId_.Guid);
-    context.Write<uint64>(notificationId_.Index);
-    context.Write<uint64>(pageIndex_);
+    context.Write<std::uint64_t>(notificationId_.Index);
+    context.Write<std::uint64_t>(pageIndex_);
 }

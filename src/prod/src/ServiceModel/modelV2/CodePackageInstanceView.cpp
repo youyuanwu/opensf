@@ -3,7 +3,6 @@
 //------------------------------------------------------------
 
 #include "Common/SizeEstimationMacros.h"
-#include "Common/Win32Types.h"
 
 import std;
 import opensf.common.serialization;
@@ -18,7 +17,7 @@ INITIALIZE_SIZE_ESTIMATION(CodePackageInstanceView)
 
 InstanceState::InstanceState(
     wstring const & state,
-    Common::Win32ULong const exitCode)
+    std::uint32_t const exitCode)
     : state_(state)
     , exitCode_(exitCode)
 {

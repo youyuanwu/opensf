@@ -10,7 +10,6 @@
 #include "Common/AsyncOperationFwd.h"
 #include "Common/CommonConfig.h"
 #include "Common/DateTime.h"
-#include "Common/IntegerTypes.h"
 #include "Common/RwLock.h"
 #include "Common/StringLiteral.h"
 #include "Common/Timer.h"
@@ -30,14 +29,14 @@ namespace Common
     // ComponentRootReference
     //
 
-    typedef std::function<void(uint64)> ReleaseCallback;
+    typedef std::function<void(std::uint64_t)> ReleaseCallback;
 
     class ComponentRootReference : public ComponentRoot
     {
     public:
         ComponentRootReference(
             ComponentRootSPtr && root,
-            uint64 id,
+            std::uint64_t id,
             ReleaseCallback const & callback)
             : ComponentRoot(false) // enableReferenceTracking
             , root_(move(root))
@@ -71,7 +70,7 @@ namespace Common
 
     private:
         ComponentRootSPtr root_;
-        uint64 id_;
+        std::uint64_t id_;
         ReleaseCallback callback_;
         DateTime timestamp_;
         StackTrace stack_;
@@ -98,7 +97,7 @@ namespace Common
             auto referenceSPtr = make_shared<ComponentRootReference>(
                 move(root),
                 id,
-                [this](uint64 id) { this->OnReleaseReference(id); });
+                [this](std::uint64_t id) { this->OnReleaseReference(id); });
 
             {
                 AcquireWriteLock lock(lock_);
@@ -118,7 +117,7 @@ namespace Common
             // they release, the OnReleaseReference() callback will 
             // be executed, acquiring the lock again.
             //
-            unordered_map<uint64, ComponentRootSPtr> referencesCopy;
+            unordered_map<std::uint64_t, ComponentRootSPtr> referencesCopy;
             {
                 AcquireReadLock lock(lock_);
 
@@ -143,14 +142,14 @@ namespace Common
 
     private:
 
-        void OnReleaseReference(uint64 id)
+        void OnReleaseReference(std::uint64_t id)
         {
             AcquireWriteLock lock(lock_);
 
             references_.erase(id);
         }
 
-        unordered_map<uint64, ComponentRootWPtr> references_;
+        unordered_map<std::uint64_t, ComponentRootWPtr> references_;
         atomic_uint64 nextId_;
         mutable RwLock lock_;
     };
