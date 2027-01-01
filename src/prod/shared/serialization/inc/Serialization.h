@@ -5,7 +5,10 @@
 
 #pragma once
 
-#include <ktl.h>
+#include <cstdint>
+#include <opensf/utf16_types.h>
+
+import opensf.ktl.core;
 
 #define WF_SERIALIZATION_TAG 'WFSe'
 

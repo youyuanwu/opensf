@@ -500,6 +500,9 @@ def check_dependencies(build, objects, pal_counts, native_values, serialization_
                     native_files.add(path.strip())
                 if target in KTL_LIBRARY_TARGETS and ("/src/prod/src/" in path or "/src/prod/shared/" in path):
                     yield f"{obj}: KTL library depends on Service Fabric: {path.strip()}"
+                if (target in ("objects_serialization", "SerializationRoundTrip")
+                        or obj.endswith("/common/serialization.cppm.o")) and "/ktl/src/inc/" in path:
+                    yield f"{obj}: serialization must import KTL Core instead of including {path.strip()}"
                 if target == "SfComponentModules" and "/Hosting2/" in path:
                     yield f"{obj}: shared component interface depends on Hosting2: {path.strip()}"
                 if transport_provider and "/Transport/" in path:

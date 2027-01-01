@@ -43,7 +43,6 @@ add_executable(SerializationRoundTrip serialization/SerializationRoundTrip.cpp)
 set_property(TARGET SerializationRoundTrip PROPERTY OPENSF_SDK_FREE TRUE)
 set_property(TARGET SerializationRoundTrip PROPERTY INCLUDE_DIRECTORIES
     "$<TARGET_PROPERTY:objects_serialization,INCLUDE_DIRECTORIES>")
-target_compile_definitions(SerializationRoundTrip PRIVATE KTL_CORE_LIB)
 target_link_libraries(SerializationRoundTrip PRIVATE ${lib_Serialization} OpenSFTestModules)
 set_target_properties(SerializationRoundTrip PROPERTIES
     CXX_SCAN_FOR_MODULES ON RUNTIME_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}")

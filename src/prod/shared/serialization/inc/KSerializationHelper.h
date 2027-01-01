@@ -5,9 +5,11 @@
 
 #pragma once
 
-#include "IFabricSerializableStream.h"
+#include "Serialization.h"
 #include <cassert>
+#include <concepts>
 
+class KWString;
 template<class T> struct ArrayUtility;
 
 namespace Serialization
@@ -29,7 +31,7 @@ namespace Serialization
     template <class T>
     IFabricSerializable * DefaultActivator(FabricTypeInformation)
     {
-        return _new(WF_SERIALIZATION_TAG, FabricSerializationCommon::GetNonPagedKtlAllocator()) T();
+        return new (WF_SERIALIZATION_TAG, FabricSerializationCommon::GetNonPagedKtlAllocator()) T();
     }
 
     struct KSerializationHelper
@@ -98,7 +100,7 @@ namespace Serialization
             ktl::StatusCode status = this->stream_->ReadPointer(&pointer, activator);
 
             KUniquePtr<T> decoded(static_cast<T*>(pointer));
-            if (status == STATUS_SUCCESS) { object = std::move(decoded); }
+            if (status == ktl::status::success) { object = std::move(decoded); }
 
             return status;
         }
@@ -113,16 +115,18 @@ namespace Serialization
             return this->stream_->ReadSerializable(&object);
         }
 
-#ifndef KTL_CORE_LIB
-        ktl::StatusCode Write(KWString & field)
+        // Only Full callers that serialize KWString need its definition.
+        template <std::same_as<KWString> T>
+        ktl::StatusCode Write(T & field)
         { 
             auto& text = static_cast<opensf::utf16::counted_string&>(field);
             return this->stream_->WriteString(text.Buffer, text.Length / sizeof(wchar_t));
         }
 
-        ktl::StatusCode Read(KWString & field)
+        template <std::same_as<KWString> T>
+        ktl::StatusCode Read(T & field)
         {
-            field = KWString();
+            field = T();
 
             std::uint32_t size = 0;
             std::unique_ptr<opensf::utf16::code_unit[]> buffer;
@@ -139,12 +143,12 @@ namespace Serialization
 
                 if (buffer == nullptr)
                 {
-                    return STATUS_INSUFFICIENT_RESOURCES;
+                    return ktl::status::insufficient_resources;
                 }
             }
             else if (ktl::status::succeeded(status))
             {
-                return STATUS_SUCCESS;
+                return ktl::status::success;
             }
             else
             {
@@ -169,17 +173,15 @@ namespace Serialization
                 return field.Status();
             }
 
-            return STATUS_SUCCESS;
+            return ktl::status::success;
         }
-
-#endif
 
         template <class T>
         ktl::StatusCode Write(KArray<KUniquePtr<T>> & field)
         {
             if (field.IsEmpty()) { return stream_->WritePointerArray(nullptr, 0); }
             std::unique_ptr<IFabricSerializable*[]> pointers(new (std::nothrow) IFabricSerializable*[field.Count()]);
-            if (!pointers) { return STATUS_INSUFFICIENT_RESOURCES; }
+            if (!pointers) { return ktl::status::insufficient_resources; }
             for (std::uint32_t i = 0; i < field.Count(); ++i) { pointers[i] = field[i].get(); }
             return stream_->WritePointerArray(pointers.get(), field.Count());
         }
@@ -194,17 +196,17 @@ namespace Serialization
 
             std::uint32_t size = 0;
             auto status = stream_->ReadPointerArray(nullptr, activator, size);
-            if (status == STATUS_SUCCESS) { field.Clear(); }
+            if (status == ktl::status::success) { field.Clear(); }
             if (status != K_STATUS_BUFFER_TOO_SMALL) { return status; }
 
             KArray<KUniquePtr<T>> decoded(size, size, 50);
             if (!ktl::status::succeeded(decoded.Status())) { return decoded.Status(); }
             std::unique_ptr<IFabricSerializable*[]> pointers(new (std::nothrow) IFabricSerializable*[size]{});
-            if (!pointers) { return STATUS_INSUFFICIENT_RESOURCES; }
+            if (!pointers) { return ktl::status::insufficient_resources; }
             status = stream_->ReadPointerArray(pointers.get(), activator, size);
             // The stream transfers each activated object even if a later read fails.
             for (std::uint32_t i = 0; i < decoded.Count(); ++i) { decoded[i].reset(static_cast<T*>(pointers[i])); }
-            if (status == STATUS_SUCCESS) { field = std::move(decoded); }
+            if (status == ktl::status::success) { field = std::move(decoded); }
             return status;
         }
 
@@ -235,7 +237,7 @@ namespace Serialization
                 bool setCount = field.SetCount(size);
                 assert(setCount);
 
-                return STATUS_SUCCESS;
+                return ktl::status::success;
             }
             else
             {

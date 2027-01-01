@@ -1,5 +1,6 @@
 #pragma once
 
+#include <ktl.h>
 #include "serialization/inc/Serialization.h"
 #include "Common/FabricSerializer.h"
 

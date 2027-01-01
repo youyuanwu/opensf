@@ -285,8 +285,9 @@ to the stream's 32-bit byte count. `GetAllBuffers` reports an undersized
 descriptor array with the informational `K_STATUS_BUFFER_TOO_SMALL`. Check
 it before `ktl::status::succeeded` and retain the resized array through the copy.
 
-`Serialization::Status` is the stream alias for `Common::SfStatus`. The module keeps the exact
-KTL scalar types in `Serialization` without exporting global `NTSTATUS`,
+`Serialization::Status` aliases `ktl::StatusCode` to match the virtual stream
+methods. On Windows, `Common::SfStatus` is a different 32-bit type (`long`).
+The module keeps the exact KTL scalar types in `Serialization` without exporting global `NTSTATUS`,
 `ULONG`, or other platform names. `FabricSerializationStatus` uses the original NT severity
 check and KTL scope-end value so an absent trailing field keeps its default.
 `check_modules.py` verifies the field header's module dependency, rejects
@@ -2103,8 +2104,12 @@ aliases, so the native KTL headers must compile without those names.
 
 The [serializer](../../src/prod/shared/serialization/inc/Serialization.h)
 and [round-trip test](../../opensf/tests/serialization/SerializationRoundTrip.cpp)
-compile with `KTL_CORE_LIB` and no SDK include path. `Serialization` links
-`ktlcore`, not `ktlfull`. Its page allocator uses `opensf::os_system_module`,
+use `import opensf.ktl.core;` without KTL or SDK include paths.
+`Serialization` links `ktlcore`, not `ktlfull`. The `KWString` overloads in
+`KSerializationHelper` need the Full definition only when instantiated.
+`check_modules.py` rejects textual KTL dependencies in the serializer,
+round-trip test and Common serialization module.
+The Core page allocator uses `opensf::os_system_module`,
 which provides `opensf.os.system` and `opensf.os.error` without building
 file I/O, process or IPC backends. `check_pal.py` checks the round-trip
 and standalone Core executables' link inputs for full runtime dependencies.
