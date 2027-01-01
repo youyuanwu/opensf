@@ -29,6 +29,41 @@ int main(int argc, char ** argv)
 
     using namespace boost::ut;
 
+    "AdapterPrefixesKeepIPv4NetworkByteOrder"_test = []
+    {
+        for (bool friendly : {false, true})
+        {
+            auto adapters = os::ipv4_addresses_by_adapter(friendly).value();
+            bool foundLoopback = false;
+            for (auto const & [name, prefixes] : adapters)
+            {
+                expect(!name.empty() && !prefixes.empty());
+                for (auto const & prefix : prefixes)
+                {
+                    expect(prefix.prefix_length <= 32u);
+                    auto bytes = std::bit_cast<std::array<std::uint8_t, 4>>(prefix.network_order_address);
+                    if (bytes == std::array<std::uint8_t, 4>{127, 0, 0, 1}) { foundLoopback = true; }
+                }
+            }
+            expect(foundLoopback);
+        }
+    };
+
+    "DnsDiscoveryReturnsIPv4Literals"_test = []
+    {
+        auto verify = [](std::string const & address) {
+            expect(std::ranges::count(address, '.') == 3 && address.find_first_not_of("0123456789.") == std::string::npos);
+        };
+        auto servers = os::ipv4_dns_servers().value();
+        for (auto const & server : servers) { verify(server); }
+        auto adapters = os::ipv4_dns_servers_by_adapter().value();
+        for (auto const & [name, addresses] : adapters)
+        {
+            expect(!name.empty() && !addresses.empty());
+            for (auto const & address : addresses) { verify(address); }
+        }
+    };
+
     "PathSyntaxKeepsVolumePrefixesAndLiteralBackslashes"_test = []
     {
         using namespace std::literals;

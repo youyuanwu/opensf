@@ -22,8 +22,6 @@ src/prod/src/Common/Environment.Test.cpp 5
 src/prod/src/Common/FabricConstants.cpp 1
 src/prod/src/Common/FabricEnvironment.cpp 14
 src/prod/src/Common/ImpersonationContext.cpp 4
-src/prod/src/Common/IpUtility.Test.cpp 1
-src/prod/src/Common/IpUtility.cpp 5
 src/prod/src/Common/JobHandle.cpp 1
 src/prod/src/Common/JsonSerialization.Test.cpp 2
 src/prod/src/Common/LongPath.Test.cpp 5

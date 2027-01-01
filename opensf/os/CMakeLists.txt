@@ -61,6 +61,7 @@ target_sources(opensf_os_module
         "${modules}/os/environment.cppm"
         "${modules}/os/file.cppm"
         "${modules}/os/identity.cppm"
+        "${modules}/os/network.cppm"
         "${modules}/os/process.cppm"
         "${modules}/os/socket.cppm"
     PRIVATE Environment.cpp File.cpp RunProcess.cpp ${backend}/Socket.cpp)
@@ -72,7 +73,9 @@ if(WIN32)
         PATH_SUFFIXES llfio/ntkernel-error-category/include REQUIRED)
     target_include_directories(opensf_os_module PRIVATE "${NTKERNEL_INCLUDE_DIR}")
     target_link_libraries(opensf_os_module PRIVATE llfio::ntkernel-error-category_hl
-        advapi32 netapi32 shell32 shlwapi ole32 uuid ws2_32)
+        advapi32 iphlpapi netapi32 shell32 shlwapi ole32 uuid ws2_32)
+else()
+    target_link_libraries(opensf_os_module PRIVATE resolv)
 endif()
 set_source_files_properties(File.cpp PROPERTIES INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR}/${backend}")
 if(WIN32 OR CMAKE_SYSTEM_NAME STREQUAL "Linux")
@@ -102,7 +105,8 @@ else()
     target_sources(opensf_os_module PRIVATE UnsupportedBlockFile.cpp)
 endif()
 target_sources(opensf_os_module PRIVATE
-    ${backend}/Diagnostics.cpp ${backend}/Environment.cpp ${backend}/File.cpp ${backend}/Identity.cpp ${backend}/Process.cpp)
+    ${backend}/Diagnostics.cpp ${backend}/Environment.cpp ${backend}/File.cpp ${backend}/Identity.cpp
+    ${backend}/Network.cpp ${backend}/Process.cpp)
 
 if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR AND BUILD_TESTING)
     include(../tests/Ut.cmake)

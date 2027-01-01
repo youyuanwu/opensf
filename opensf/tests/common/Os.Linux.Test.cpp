@@ -38,6 +38,13 @@ int main()
         expect(os::timestamp_to_ticks(-199) == -1);
     };
 
+    "ResolverDoesNotInventPerAdapterSettings"_test = []
+    {
+        expect(os::ipv4_dns_servers_by_adapter().value().empty());
+        auto gateways = os::ipv4_gateways_by_adapter();
+        expect(!gateways && gateways.error() == std::errc::operation_not_supported);
+    };
+
     "SocketOwnerPreservesFlagsAndTransfersTheDescriptor"_test = []
     {
         os::socket_handle socket;

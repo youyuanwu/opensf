@@ -1290,6 +1290,7 @@ and SF's UTF-16 strings at the Common boundary.
 | `opensf.os.async_file` | Native Asio positional scatter/gather transfers and asynchronous flushes on Linux and Windows |
 | `opensf.os.block_file` | Preallocation without changing EOF, sparse growth, hole punching and batched extent queries on Linux and Windows. Other backends return `std::errc::operation_not_supported` |
 | `opensf.os.identity` | Effective user's name and home directory, group members, user memberships and user comments |
+| `opensf.os.network` | IPv4 adapter addresses and prefix lengths, resolver addresses, and Windows per-adapter DNS servers and gateways |
 | `opensf.os.ipc_event` | Cross-process event signaling and cancellable Asio waits on Linux and Windows |
 | `opensf.os.ipc_socket` | Linux abstract Unix sequenced-packet sockets, cancellable Asio accept, connect, send and receive, and descriptor passing |
 | `opensf.os.socket` | Move-only native TCP/UDP socket ownership, nonblocking mode, shutdown and close |
@@ -1685,7 +1686,13 @@ use `opensf.asio` buffers with `size_t` lengths. TCP prepares `iovec`
 descriptors for `readv` and `writev` without copying payloads. A partial
 write advances only the unsent descriptors. `WSABUF` is Windows-only.
 The Linux endpoint, socket, IP prefix, IP utility and test port headers
-do not require SDK headers. `Endpoint.h` forward-declares `SOCKET_ADDRESS`;
+do not require SDK headers. `Common::IpUtility` uses `opensf.os.network`
+to retain every IPv4 address on an adapter in enumeration order. Addresses
+are in network byte order; adapter names are UTF-8. On Linux DNS servers
+are process-wide, so per-adapter DNS returns an empty map and gateway
+discovery returns `NotImplemented`.
+
+`Endpoint.h` forward-declares `SOCKET_ADDRESS`;
 `Endpoint.cpp` and its test import the complete
 [SDK record](../../opensf/compat/sdk/SocketRecords.h) through `opensf.win32.records`. The constructor
 copies the address from the borrowed pointer. Lease declares its own ABI
