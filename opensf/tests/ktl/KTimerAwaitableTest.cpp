@@ -9,8 +9,11 @@ static thread_local bool _g_ForceAwaitableTFrameAllocationFailure = false;
 #include <ktl.h>
 #include <KTpl.h>
 
-import std;
 import opensf.os.process;
+import boost.ut;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 static ktl::Awaitable<int> StartAwaitable()
 {
@@ -34,11 +37,11 @@ static void CheckAwaitableException()
     try
     {
         ktl::SyncAwait(ThrowAfterResume());
-        KInvariant(false);
+        expect(false) << fatal;
     }
     catch (ktl::Exception const& error)
     {
-        KInvariant(error.GetStatus() == STATUS_CANCELLED);
+        expect(error.GetStatus() == STATUS_CANCELLED) << fatal;
     }
 }
 
@@ -138,13 +141,13 @@ static void CheckExceptionFormatting()
     format(second);
     worker.join();
     ktl::Exception::ClearDebugInfoProvider();
-    KInvariant(provider.initializations == 1);
+    expect(provider.initializations == 1) << fatal;
     auto a = first.AsView();
     auto b = second.AsView();
     if (b.contains("store.cpp")) { std::swap(a, b); }
-    KInvariant(a.starts_with("***** Exception *****\r\nstore.cpp!Read Line(42)\r\n"));
-    KInvariant(b.starts_with("***** Exception *****\r\n!Worker Line(0)\r\n"));
-    KInvariant(!a.contains("ktl::Exception") && !b.contains("store.cpp"));
+    expect(a.starts_with("***** Exception *****\r\nstore.cpp!Read Line(42)\r\n")) << fatal;
+    expect(b.starts_with("***** Exception *****\r\n!Worker Line(0)\r\n")) << fatal;
+    expect(!a.contains("ktl::Exception") && !b.contains("store.cpp")) << fatal;
 }
 
 static bool CheckCompletionSource()
@@ -261,40 +264,22 @@ static bool CheckIndependentExpirations()
     return entered && completed && status == STATUS_SUCCESS && firstStatus == STATUS_SUCCESS;
 }
 
-int main()
+namespace
 {
-    ktl::StatusCode status = KtlSystem::Initialize();
-    if (!ktl::status::succeeded(status))
+    const boost::ut::suite<"KTimerAwaitable"> tests = []
     {
-        std::fprintf(stderr, "KtlSystem::Initialize failed: %#x\n", static_cast<std::uint32_t>(status));
-        return 1;
-    }
-
-    status = ktl::SyncAwait(KTimer::StartTimerAsync(
-        KtlSystem::GlobalNonPagedAllocator(), KTL_TAG_TEST, 10, nullptr));
-    bool timers = CheckTimerReuse();
-    bool independent = CheckIndependentExpirations();
-    bool completed = CheckCompletionSource();
-    bool frames = CheckFrameAllocationFailure();
-    CheckAwaitableException();
-    bool exceptions = CheckExceptionCopy();
-    CheckExceptionFormatting();
-    KtlSystem::Shutdown();
-    if (status != STATUS_SUCCESS || !timers || !independent)
-    {
-        std::fprintf(stderr, "KTimer await status: %#x, reset/cancel/reuse: %d, independent expirations: %d\n",
-            static_cast<std::uint32_t>(status), timers, independent);
-        return 1;
-    }
-    if (!completed)
-    {
-        std::fprintf(stderr, "Competing completions did not publish exactly one result\n");
-        return 1;
-    }
-    if (!frames || !exceptions)
-    {
-        std::fprintf(stderr, "KTL frame allocation: %d, exception copy: %d\n", frames, exceptions);
-        return 1;
-    }
-    return 0;
+        using boost::ut::operator""_test;
+        "KTimerAwaitable/Start"_test = []
+        {
+            expect(ktl::SyncAwait(KTimer::StartTimerAsync(
+                KtlSystem::GlobalNonPagedAllocator(), KTL_TAG_TEST, 10, nullptr)) == STATUS_SUCCESS);
+        };
+        "KTimerAwaitable/TimerReuse"_test = [] { expect(CheckTimerReuse()); };
+        "KTimerAwaitable/IndependentExpirations"_test = [] { expect(CheckIndependentExpirations()); };
+        "KTimerAwaitable/CompletionSource"_test = [] { expect(CheckCompletionSource()); };
+        "KTimerAwaitable/FrameAllocationFailure"_test = [] { expect(CheckFrameAllocationFailure()); };
+        "KTimerAwaitable/AwaitableException"_test = [] { CheckAwaitableException(); };
+        "KTimerAwaitable/ExceptionCopy"_test = [] { expect(CheckExceptionCopy()); };
+        "KTimerAwaitable/ExceptionFormatting"_test = [] { CheckExceptionFormatting(); };
+    };
 }

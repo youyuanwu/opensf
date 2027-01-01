@@ -1186,8 +1186,10 @@ after any headers. The module re-exports `std`, so no separate standard
 library import is needed. Register standalone SDK tests in `common/Name.Test.cpp` with
 `add_opensf_test(Name timeout_seconds dependencies...)` in
 [opensf/tests/CMakeLists.txt](../../opensf/tests/CMakeLists.txt). The test
-targets share one compilation of the package's `boost/ut.cppm` and use
-the same libc++ module as Common without linking Common itself.
+targets share one compilation of `boost.ut` without linking Common itself.
+Linux uses the package's `boost/ut.cppm`. The [Windows interface](../../opensf/tests/common/Ut.Windows.cppm)
+also includes the CRT argument declarations that the MSVC `std` module does
+not export.
 
 [OpenSF.Com.Test](../../opensf/tests/common/Com.Test.cpp),
 [OpenSF.AsyncCom.Test](../../opensf/tests/common/AsyncCom.Test.cpp),
@@ -1203,7 +1205,8 @@ Register cases in `boost::ut::suite` with names like `"Suite/Case"_test`.
 Construct a new fixture inside each case, not during registration.
 `LOAD_CONFIG` initializes SF configuration before the tests run;
 `LOAD_TRACING` also loads trace settings. Use `CUSTOM_MAIN` for executables
-with their own `main()`. The KTL timer test uses the KTL build settings.
+with their own `main()`. The KTL suites use their own [runner](../../opensf/tests/ktl/KtlTestMain.cpp)
+to initialize KTL before running the selected cases and shut it down afterward.
 Use `ctest --preset linux-dev -N` to list the test names.
 
 [Common's atomic shims](../../src/prod/src/Common/Atomics.h)
@@ -1897,12 +1900,12 @@ mirroring requires both `DEBUGOUT_TO_CONSOLE` and `KDbgMirrorToDebugger`.
 in `ktlcore`, `ktlfull`, `KtlLoggerUser`, `KtlLoggerShimUnify` and its test,
 `opensf_utf16`, `SfWideString` and the selected KTL trace provider. It also
 guards the standalone UTF-16, timer awaitable, threading, volume namespace,
-block file and log path tests. The KTL test harness and SDK interop tests
+block file and log path tests. The inherited KTL cases and SDK interop tests
 import `opensf.win32.scalars`, `opensf.win32.errors` or `opensf.win32.records`
-as needed, without adding the SDK include directory. The console harness
-uses `opensf.os.process` for trace IDs and `opensf.os.system` for local
-timestamps. Console tests sharing `ktl.trace`
-use the `ktl_trace` CTest resource lock. `KText` checks a private trace file.
+as needed, without adding the SDK include directory. The KTL trace helper uses
+`opensf.os.process` for trace IDs and `opensf.os.system` for local timestamps.
+Suites sharing `ktl.trace` use the `ktl_trace` CTest resource lock.
+`KText` checks a private trace file.
 `KCoreTest` checks GUID compatibility before poisoning SDK integer and pointer
 aliases, so the native KTL headers must compile without those names.
 
@@ -2227,10 +2230,23 @@ For a standalone CMake installation in its default location, run:
 ```
 
 This builds `ktlcore.lib`, `ktlfull.lib` and `KtlLoggerUser.lib` in
-`out\build\windows-ktl\lib` and runs the portable KTL suite, including
-the console, file, logger and threading tests. Only `KBlockFileLinux` and
+`out\build\windows-ktl\lib` and runs the 18 portable KTL suites. Only `KBlockFileLinux` and
 `KVolumeNamespaceLinux` require Linux. To build the libraries without tests,
-configure with `-DBUILD_TESTING=OFF` and skip CTest.
+configure with `-DBUILD_TESTING=OFF` and skip CTest. This omits `bext-ut`.
+
+CTest selects whole executables. Run an executable directly to list or
+filter its `Suite/Case` names, for example:
+
+```bat
+out\build\windows-ktl\test\KCoreTest.exe --list-tests
+out\build\windows-ktl\test\KCoreTest.exe KCore/Queues
+out\build\windows-ktl\test\KStringViewUserTests.exe KStringView/Conversions
+```
+
+Use `expect` on the test thread. Return results from asynchronous operations
+to that thread rather than throwing a fatal assertion from a worker callback.
+`KUriUserTests.exe` still accepts a positional URI for inspection; use a
+`KUri/` case name or wildcard for filtering.
 
 The [Windows manifest](../../opensf/vcpkg/windows-ktl/vcpkg.json) uses the
 pinned vcpkg submodule without the Linux overlays. UTF conversion uses macros

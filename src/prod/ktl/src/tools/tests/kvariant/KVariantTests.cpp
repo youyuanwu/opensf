@@ -10,12 +10,6 @@ Abstract:
 
     This file contains test case implementations.
 
-    To add a new unit test case:
-    1. Declare your test case routine in KVariantTests.h.
-    2. Add an entry to the gs_KuTestCases table in KVariantTestCases.cpp.
-    3. Implement your test case routine. The implementation can be in
-    this file or any other file.
-
 --*/
 #include <cinttypes>
 #include <cstring>
@@ -26,9 +20,11 @@ Abstract:
 
 
 #include "KVariantTests.h"
-#include <CommandLineParser.h>
 
-import std;
+import boost.ut;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 KAllocator* g_Allocator = nullptr;
 
@@ -858,118 +854,19 @@ NTSTATUS ExecuteSubtests(KAllocator& Alloc)
     return STATUS_SUCCESS;
 }
 
-NTSTATUS
-TestSequence()
+namespace
 {
-    NTSTATUS Res;
-    Res = BasicNumericTests();
-    if (!ktl::status::succeeded(Res))
+    const boost::ut::suite<"KVariant"> tests = []
     {
-        return Res;
-    }
-
-    Res = BasicCopyConstructTests();
-    if (!ktl::status::succeeded(Res))
-    {
-        return Res;
-    }
-
-    Res = BasicStringTests();
-    if (!ktl::status::succeeded(Res))
-    {
-        return Res;
-    }
-
-    Res = ToStringTests();
-    if (!ktl::status::succeeded(Res))
-    {
-        return Res;
-    }
-
-
-    Res = DateTimeTests();
-    if (!ktl::status::succeeded(Res))
-    {
-        return Res;
-    }
-
-
-    Res = KBufferTests();
-    if (!ktl::status::succeeded(Res))
-    {
-        return Res;
-    }
-
-
-    Res = UriTests();
-    if (!ktl::status::succeeded(Res))
-    {
-        return Res;
-    }
-
-    return ConvertTests();
+        using boost::ut::operator""_test;
+        g_Allocator = &KtlSystem::GlobalNonPagedAllocator();
+        "KVariant/BasicNumericTests"_test = [] { expect(ktl::status::succeeded(BasicNumericTests())); };
+        "KVariant/BasicCopyConstructTests"_test = [] { expect(ktl::status::succeeded(BasicCopyConstructTests())); };
+        "KVariant/BasicStringTests"_test = [] { expect(ktl::status::succeeded(BasicStringTests())); };
+        "KVariant/ToStringTests"_test = [] { expect(ktl::status::succeeded(ToStringTests())); };
+        "KVariant/DateTimeTests"_test = [] { expect(ktl::status::succeeded(DateTimeTests())); };
+        "KVariant/KBufferTests"_test = [] { expect(ktl::status::succeeded(KBufferTests())); };
+        "KVariant/UriTests"_test = [] { expect(ktl::status::succeeded(UriTests())); };
+        "KVariant/ConvertTests"_test = [] { expect(ktl::status::succeeded(ConvertTests())); };
+    };
 }
-
-
-NTSTATUS
-KVariantTest(
-    int argc, WCHAR* args[]
-    )
-{
-    static_cast<void>(argc);
-    static_cast<void>(args);
-
-    NTSTATUS status = KtlTraceRegister();
-    if (! ktl::status::succeeded(status))
-    {
-        KTestPrintf("Failed to KtlTraceRegister\n");
-        return(status);
-    }
-
-    KTestPrintf("KVariantTest: STARTED\n");
-
-    NTSTATUS Result;
-    Result = KtlSystem::Initialize();
-    if (!ktl::status::succeeded(Result))
-    {
-        KTestPrintf("KtlSystem::Initializer() failure\n");
-        return Result;
-    }
-    KFinally([&](){ KtlSystem::Shutdown(); });
-    g_Allocator = &KtlSystem::GlobalNonPagedAllocator();
-
-    auto const StartingAllocs = KAllocatorSupport::gs_AllocsRemaining;
-
-    Result = TestSequence();
-
-    if (!ktl::status::succeeded(Result))
-    {
-        KTestPrintf("Test failure\n");
-    }
-
-    auto const Leaks = KAllocatorSupport::gs_AllocsRemaining - StartingAllocs;
-    if (Leaks)
-    {
-        KTestPrintf("Leaks = %" PRId64 "\n", Leaks);
-        Result = STATUS_UNSUCCESSFUL;
-    }
-    else
-    {
-        KTestPrintf("No leaks.\n");
-    }
-
-    KTestPrintf("KVariantTest: COMPLETED\n");
-
-    KtlTraceUnregister();
-    
-    return Result;
-}
-
-
-#if CONSOLE_TEST
-int main()
-{
-    return ktl::status::succeeded(KVariantTest(0, nullptr)) ? 0 : 1;
-}
-#endif
-

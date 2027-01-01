@@ -869,10 +869,6 @@ KAsyncHelperTests(int argc, WCHAR* args[])
     {
         KTestPrintf("KAsyncEventTest Unit Test: FAILED\n");
     }
-    else if ((status = KTimerTest(argc, args)) != STATUS_SUCCESS)
-    {
-        KTestPrintf("KTimerTest Unit Test: FAILED\n");
-    }
     else if ((status = KAsyncServiceTest(argc, args)) != STATUS_SUCCESS)
     {
         KTestPrintf("KAsyncServiceTest Unit Test: FAILED\n");

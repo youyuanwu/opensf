@@ -10,22 +10,20 @@ Abstract:
 
     This file contains test case implementations.
 
-    To add a new unit test case:
-    1. Declare your test case routine in KVolumeNamespaceTests.h.
-    2. Add an entry to the gs_KuTestCases table in KVolumeNamespaceTestCases.cpp.
-    3. Implement your test case routine. The implementation can be in
-    this file or any other file.
-
 --*/
-#pragma once
 #include <filesystem>
+#include "KtlTestDirectory.h"
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <ktl.h>
 #include <ktrace.h>
 #include "KVolumeNamespaceTests.h"
-#include <CommandLineParser.h>
+
+import boost.ut;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 static std::wstring CurrentDirectory()
 {
@@ -119,14 +117,14 @@ DeleteDir(WCHAR* DirPath, KAllocator& Allocator, BOOLEAN OkToFail = false)
     KSynchronizer       compSync;
     NTSTATUS            status = STATUS_SUCCESS;
     KWString            toDelete(Allocator, DirPath);
-    KInvariant(ktl::status::succeeded(toDelete.Status()));
+    expect(ktl::status::succeeded(toDelete.Status())) << fatal;
 
     // Recurse for each sub-dir
     KVolumeNamespace::NameArray namesToDelete;
     status = KVolumeNamespace::QueryDirectories(toDelete, namesToDelete, Allocator, compSync);
-    KInvariant(OkToFail || ktl::status::succeeded(status) || (status == STATUS_OBJECT_NAME_NOT_FOUND));
+    expect(OkToFail || ktl::status::succeeded(status) || (status == STATUS_OBJECT_NAME_NOT_FOUND)) << fatal;
     status = compSync.WaitForCompletion();
-    KInvariant(OkToFail || ktl::status::succeeded(status) || (status == STATUS_OBJECT_NAME_NOT_FOUND));
+    expect(OkToFail || ktl::status::succeeded(status) || (status == STATUS_OBJECT_NAME_NOT_FOUND)) << fatal;
 
     if (status == STATUS_OBJECT_NAME_NOT_FOUND)
     {
@@ -137,40 +135,40 @@ DeleteDir(WCHAR* DirPath, KAllocator& Allocator, BOOLEAN OkToFail = false)
     for (ULONG ix = 0; ix < namesToDelete.size(); ix++)
     {
         KWString        delPath(toDelete);
-        KInvariant(ktl::status::succeeded(delPath.Status()));
+        expect(ktl::status::succeeded(delPath.Status())) << fatal;
         delPath += KVolumeNamespace::PathSeparator;
-        KInvariant(ktl::status::succeeded(delPath.Status()));
+        expect(ktl::status::succeeded(delPath.Status())) << fatal;
         delPath += namesToDelete[ix].c_str();
-        KInvariant(ktl::status::succeeded(delPath.Status()));
+        expect(ktl::status::succeeded(delPath.Status())) << fatal;
 
         DeleteDir((WCHAR*)delPath, Allocator);
     }
 
     // Waste any files
     status = KVolumeNamespace::QueryFiles(toDelete, namesToDelete, Allocator, compSync);
-    KInvariant(ktl::status::succeeded(status));
+    expect(ktl::status::succeeded(status)) << fatal;
     status = compSync.WaitForCompletion();
-    KInvariant(OkToFail || ktl::status::succeeded(status));
+    expect(OkToFail || ktl::status::succeeded(status)) << fatal;
 
     for (ULONG ix = 0; ix < namesToDelete.size(); ix++)
     {
         KWString        delPath(toDelete);
-        KInvariant(ktl::status::succeeded(delPath.Status()));
+        expect(ktl::status::succeeded(delPath.Status())) << fatal;
         delPath += KVolumeNamespace::PathSeparator;
-        KInvariant(ktl::status::succeeded(delPath.Status()));
+        expect(ktl::status::succeeded(delPath.Status())) << fatal;
         delPath += namesToDelete[ix].c_str();
-        KInvariant(ktl::status::succeeded(delPath.Status()));
+        expect(ktl::status::succeeded(delPath.Status())) << fatal;
 
         status = KVolumeNamespace::DeleteFileOrDirectory(delPath, Allocator, compSync);
-        KInvariant(ktl::status::succeeded(status));
+        expect(ktl::status::succeeded(status)) << fatal;
         status = compSync.WaitForCompletion();
-        KInvariant(ktl::status::succeeded(status));
+        expect(ktl::status::succeeded(status)) << fatal;
     }
 
     status = KVolumeNamespace::DeleteFileOrDirectory(toDelete, Allocator, compSync);
-    KInvariant(ktl::status::succeeded(status));
+    expect(ktl::status::succeeded(status)) << fatal;
     status = compSync.WaitForCompletion();
-    KInvariant(OkToFail || ktl::status::succeeded(status));
+    expect(OkToFail || ktl::status::succeeded(status)) << fatal;
 };
 
 
@@ -321,7 +319,7 @@ NTSTATUS TestSplitObjectPathInPathAndFilename(
         {
             KTestPrintf("TestSplitObjectPathInPathAndFilename: %s expected status %x, actual status %x\n",
                          Utf16To8((PWCHAR)testCase[i].ObjectPath).c_str(), testCase[i].ExpectedStatus, status);
-            KInvariant(false);
+            expect(false) << fatal;
         }
 
         if (ktl::status::succeeded(status))
@@ -332,7 +330,7 @@ NTSTATUS TestSplitObjectPathInPathAndFilename(
                             Utf16To8((PWCHAR)testCase[i].ObjectPath).c_str(),
                             Utf16To8((PWCHAR)testCase[i].ExpectedPath).c_str(),
                             Utf16To8(path).c_str());
-                KInvariant(false);
+                expect(false) << fatal;
             }
 
             if (filename != testCase[i].ExpectedFilename.AsView())
@@ -341,7 +339,7 @@ NTSTATUS TestSplitObjectPathInPathAndFilename(
                             Utf16To8((PWCHAR)testCase[i].ObjectPath).c_str(),
                             Utf16To8((PWCHAR)testCase[i].ExpectedFilename).c_str(),
                             Utf16To8(filename).c_str());
-                KInvariant(false);
+                expect(false) << fatal;
             }
         }
         
@@ -366,9 +364,9 @@ CreateAFile(
                                 sync,
                                 NULL,
                                 Allocator);
-    KInvariant(ktl::status::succeeded(status));
+    expect(ktl::status::succeeded(status)) << fatal;
     status = sync.WaitForCompletion();
-    KInvariant(ktl::status::succeeded(status));
+    expect(ktl::status::succeeded(status)) << fatal;
     
     return(status);
 }
@@ -390,7 +388,7 @@ VerifyAFile(
                                 sync,
                                 NULL,
                                 Allocator);
-    KInvariant(ktl::status::succeeded(status));
+    expect(ktl::status::succeeded(status)) << fatal;
     status = sync.WaitForCompletion();
     
     return(status);
@@ -406,7 +404,7 @@ DeleteAFile(
     KSynchronizer sync;
     
     status = KVolumeNamespace::DeleteFileOrDirectory(FileName, Allocator, sync);
-    KInvariant(ktl::status::succeeded(status));
+    expect(ktl::status::succeeded(status)) << fatal;
     status = sync.WaitForCompletion();
     
     return(status);
@@ -626,52 +624,52 @@ TestRenameFiles(
         
         fromFile += KVolumeNamespace::PathSeparator;
         fromFile += L"FromFile";
-        KInvariant(ktl::status::succeeded(fromFile.Status()));
+        expect(ktl::status::succeeded(fromFile.Status())) << fatal;
         
         toFile += KVolumeNamespace::PathSeparator;
         toFile += L"ToFile";
-        KInvariant(ktl::status::succeeded(toFile.Status()));
+        expect(ktl::status::succeeded(toFile.Status())) << fatal;
 
         status = DeleteAFile(fromFile, Allocator);      
         status = DeleteAFile(toFile, Allocator);
         
         status = CreateAFile(fromFile, Allocator);
-        KInvariant(ktl::status::succeeded(status));
+        expect(ktl::status::succeeded(status)) << fatal;
 
         status = KVolumeNamespace::RenameFile(fromFile, toFile, false, Allocator, sync, NULL);
-        KInvariant(ktl::status::succeeded(status));
+        expect(ktl::status::succeeded(status)) << fatal;
         status = sync.WaitForCompletion();
-        KInvariant(ktl::status::succeeded(status));
+        expect(ktl::status::succeeded(status)) << fatal;
 
         status = VerifyAFile(toFile, Allocator);
-        KInvariant(ktl::status::succeeded(status));
+        expect(ktl::status::succeeded(status)) << fatal;
 
         status = VerifyAFile(fromFile, Allocator);
-        KInvariant(status == STATUS_OBJECT_NAME_NOT_FOUND);
+        expect(status == STATUS_OBJECT_NAME_NOT_FOUND) << fatal;
 
         status = DeleteAFile(toFile, Allocator);
-        KInvariant(ktl::status::succeeded(status));
+        expect(ktl::status::succeeded(status)) << fatal;
 
 
         //
         // Now try with the WCHAR version of the api
         //
         status = CreateAFile(fromFile, Allocator);
-        KInvariant(ktl::status::succeeded(status));
+        expect(ktl::status::succeeded(status)) << fatal;
 
         status = KVolumeNamespace::RenameFile((PWCHAR)fromFile, (PWCHAR)toFile, false, Allocator, sync, NULL);
-        KInvariant(ktl::status::succeeded(status));
+        expect(ktl::status::succeeded(status)) << fatal;
         status = sync.WaitForCompletion();
-        KInvariant(ktl::status::succeeded(status));
+        expect(ktl::status::succeeded(status)) << fatal;
 
         status = VerifyAFile(toFile, Allocator);
-        KInvariant(ktl::status::succeeded(status));
+        expect(ktl::status::succeeded(status)) << fatal;
 
         status = VerifyAFile(fromFile, Allocator);
-        KInvariant(status == STATUS_OBJECT_NAME_NOT_FOUND);
+        expect(status == STATUS_OBJECT_NAME_NOT_FOUND) << fatal;
 
         status = DeleteAFile(toFile, Allocator);
-        KInvariant(ktl::status::succeeded(status));
+        expect(ktl::status::succeeded(status)) << fatal;
         
     }
 
@@ -687,31 +685,31 @@ TestRenameFiles(
 
         fromFile += KVolumeNamespace::PathSeparator;
         fromFile += L"FromFile";
-        KInvariant(ktl::status::succeeded(fromFile.Status()));
+        expect(ktl::status::succeeded(fromFile.Status())) << fatal;
         
         toFile += KVolumeNamespace::PathSeparator;
         toFile += L"ToFile";
-        KInvariant(ktl::status::succeeded(toFile.Status()));
+        expect(ktl::status::succeeded(toFile.Status())) << fatal;
 
         status = CreateAFile(fromFile, Allocator);
-        KInvariant(ktl::status::succeeded(status));
+        expect(ktl::status::succeeded(status)) << fatal;
 
         status = CreateAFile(toFile, Allocator);
-        KInvariant(ktl::status::succeeded(status));
+        expect(ktl::status::succeeded(status)) << fatal;
 
         status = KVolumeNamespace::RenameFile(fromFile, toFile, true, Allocator, sync, NULL);
-        KInvariant(ktl::status::succeeded(status));
+        expect(ktl::status::succeeded(status)) << fatal;
         status = sync.WaitForCompletion();
-        KInvariant(ktl::status::succeeded(status));
+        expect(ktl::status::succeeded(status)) << fatal;
 
         status = VerifyAFile(toFile, Allocator);
-        KInvariant(ktl::status::succeeded(status));
+        expect(ktl::status::succeeded(status)) << fatal;
 
         status = VerifyAFile(fromFile, Allocator);
-        KInvariant(status == STATUS_OBJECT_NAME_NOT_FOUND);
+        expect(status == STATUS_OBJECT_NAME_NOT_FOUND) << fatal;
 
         status = DeleteAFile(toFile, Allocator);
-        KInvariant(ktl::status::succeeded(status));
+        expect(ktl::status::succeeded(status)) << fatal;
     }
 
     //
@@ -726,28 +724,28 @@ TestRenameFiles(
 
         fromFile += KVolumeNamespace::PathSeparator;
         fromFile += L"FromFile";
-        KInvariant(ktl::status::succeeded(fromFile.Status()));
+        expect(ktl::status::succeeded(fromFile.Status())) << fatal;
         
         toFile += KVolumeNamespace::PathSeparator;
         toFile += L"ToFile";
-        KInvariant(ktl::status::succeeded(toFile.Status()));
+        expect(ktl::status::succeeded(toFile.Status())) << fatal;
 
         status = CreateAFile(fromFile, Allocator);
-        KInvariant(ktl::status::succeeded(status));
+        expect(ktl::status::succeeded(status)) << fatal;
 
         status = KVolumeNamespace::RenameFile(fromFile, toFile, true, Allocator, sync, NULL);
-        KInvariant(ktl::status::succeeded(status));
+        expect(ktl::status::succeeded(status)) << fatal;
         status = sync.WaitForCompletion();
-        KInvariant(ktl::status::succeeded(status));
+        expect(ktl::status::succeeded(status)) << fatal;
 
         status = VerifyAFile(toFile, Allocator);
-        KInvariant(ktl::status::succeeded(status));
+        expect(ktl::status::succeeded(status)) << fatal;
 
         status = VerifyAFile(fromFile, Allocator);
-        KInvariant(status == STATUS_OBJECT_NAME_NOT_FOUND);
+        expect(status == STATUS_OBJECT_NAME_NOT_FOUND) << fatal;
 
         status = DeleteAFile(toFile, Allocator);
-        KInvariant(ktl::status::succeeded(status));
+        expect(ktl::status::succeeded(status)) << fatal;
     }
 
     //
@@ -762,34 +760,34 @@ TestRenameFiles(
 
         fromFile += KVolumeNamespace::PathSeparator;
         fromFile += L"FromFile";
-        KInvariant(ktl::status::succeeded(fromFile.Status()));
+        expect(ktl::status::succeeded(fromFile.Status())) << fatal;
         
         toFile += KVolumeNamespace::PathSeparator;
         toFile += L"ToFile";
-        KInvariant(ktl::status::succeeded(toFile.Status()));
+        expect(ktl::status::succeeded(toFile.Status())) << fatal;
 
         status = CreateAFile(fromFile, Allocator);
-        KInvariant(ktl::status::succeeded(status));
+        expect(ktl::status::succeeded(status)) << fatal;
 
         status = CreateAFile(toFile, Allocator);
-        KInvariant(ktl::status::succeeded(status));
+        expect(ktl::status::succeeded(status)) << fatal;
 
         status = KVolumeNamespace::RenameFile(fromFile, toFile, false, Allocator, sync, NULL);
-        KInvariant(ktl::status::succeeded(status));
+        expect(ktl::status::succeeded(status)) << fatal;
         status = sync.WaitForCompletion();
-        KInvariant(status == STATUS_OBJECT_NAME_COLLISION);
+        expect(status == STATUS_OBJECT_NAME_COLLISION) << fatal;
 
         status = VerifyAFile(toFile, Allocator);
-        KInvariant(ktl::status::succeeded(status));
+        expect(ktl::status::succeeded(status)) << fatal;
 
         status = VerifyAFile(fromFile, Allocator);
-        KInvariant(ktl::status::succeeded(status));
+        expect(ktl::status::succeeded(status)) << fatal;
 
         status = DeleteAFile(toFile, Allocator);
-        KInvariant(ktl::status::succeeded(status));
+        expect(ktl::status::succeeded(status)) << fatal;
         
         status = DeleteAFile(fromFile, Allocator);
-        KInvariant(ktl::status::succeeded(status));
+        expect(ktl::status::succeeded(status)) << fatal;
     }
 
     //
@@ -803,16 +801,16 @@ TestRenameFiles(
 
         fromFile += KVolumeNamespace::PathSeparator;
         fromFile += L"FromFile";
-        KInvariant(ktl::status::succeeded(fromFile.Status()));
+        expect(ktl::status::succeeded(fromFile.Status())) << fatal;
         
         toFile += KVolumeNamespace::PathSeparator;
         toFile += L"ToFile";
-        KInvariant(ktl::status::succeeded(toFile.Status()));
+        expect(ktl::status::succeeded(toFile.Status())) << fatal;
 
         status = KVolumeNamespace::RenameFile(fromFile, toFile, false, Allocator, sync, NULL);
-        KInvariant(ktl::status::succeeded(status));
+        expect(ktl::status::succeeded(status)) << fatal;
         status = sync.WaitForCompletion();
-        KInvariant(status == STATUS_OBJECT_NAME_NOT_FOUND);
+        expect(status == STATUS_OBJECT_NAME_NOT_FOUND) << fatal;
     }
     
     return(STATUS_SUCCESS);
@@ -820,13 +818,8 @@ TestRenameFiles(
 
 
 NTSTATUS
-KVolumeNamespaceTestX(
-    int argc, WCHAR* args[]
-    )
+TestDirectoryOperations()
 {
-    static_cast<void>(argc);
-    static_cast<void>(args);
-
     NTSTATUS status = STATUS_SUCCESS;
     TestContext::SPtr context;
     KAsyncContextBase::CompletionCallback completion;
@@ -844,24 +837,6 @@ KVolumeNamespaceTestX(
 
     KTestPrintf("Starting KVolumeNamespaceTest test\n");
 
-    //
-    // Test SplitObjectPathInPathAndFilename
-    //
-    status = TestSplitObjectPathInPathAndFilename();
-    KInvariant(ktl::status::succeeded(status));
-
-    //
-    // Test joining a name both with and without a trailing separator.
-    //
-    {
-        std::wstring root(KVolumeNamespace::PathSeparator);
-        auto directory = root + L"dir";
-        std::wstring actualName;
-        KInvariant(KVolumeNamespace::CreateFullyQualifiedName(root, L"filename", actualName) == STATUS_SUCCESS);
-        KInvariant(actualName == root + L"filename");
-        KInvariant(KVolumeNamespace::CreateFullyQualifiedName(directory, L"filename", actualName) == STATUS_SUCCESS);
-        KInvariant(actualName == directory + KVolumeNamespace::PathSeparator + L"filename");
-    }
     //
     // Create the test context that will allow this test to just run on this thread.
     //
@@ -919,13 +894,6 @@ KVolumeNamespaceTestX(
 
     if (!ktl::status::succeeded(status)) { goto Finish; }
 
-    //
-    // Rename files tests
-    //
-    status = TestRenameFiles(KtlSystem::GlobalNonPagedAllocator(), dirName.data());
-    KInvariant(ktl::status::succeeded(status));
-
-        
     //
     // Create some sub-directories and some files.
     //
@@ -1227,13 +1195,8 @@ LongPathnameTestAsync(
 }
 
 ktl::Awaitable<NTSTATUS>
-KVolumeNamespaceTestXAsync(
-    int argc, WCHAR* args[]
-    )
+TestDirectoryOperationsAsync()
 {
-    static_cast<void>(argc);
-    static_cast<void>(args);
-
     NTSTATUS status = STATUS_SUCCESS;
     TestContext::SPtr context;
     KAsyncContextBase::CompletionCallback completion;
@@ -1286,12 +1249,6 @@ KVolumeNamespaceTestXAsync(
     status = co_await KVolumeNamespace::CreateDirectoryAsync(dirName, KtlSystem::GlobalNonPagedAllocator());
 
     if (!ktl::status::succeeded(status)) { goto Finish; }
-
-    //
-    // Rename files tests
-    //
-    status = co_await TestRenameFilesAsync(KtlSystem::GlobalNonPagedAllocator(), dirName.data());
-    KInvariant(ktl::status::succeeded(status));
 
     //
     // Create some sub-directories and some files.
@@ -1464,8 +1421,7 @@ KVolumeNamespaceTestXAsync(
         }
     }
 
-    co_await LongPathnameTestAsync(KtlSystem::GlobalNonPagedAllocator(), dirName.data());
-    
+    status = co_await KVolumeNamespace::DeleteFileOrDirectoryAsync(dirName, KtlSystem::GlobalNonPagedAllocator());
 
 Finish:
 
@@ -1473,59 +1429,53 @@ Finish:
 }
 #endif
 
-
-NTSTATUS
-KVolumeNamespaceTest(
-    int argc, WCHAR* args[]
-    )
+namespace
 {
-    NTSTATUS status;
-
-    status = KtlTraceRegister();
-    if (! ktl::status::succeeded(status))
+    const boost::ut::suite<"KVolumeNamespaceIntegration"> tests = []
     {
-        KTestPrintf("Failed to KtlTraceRegister\n");
-        return(status);
-    }
-    
-    KTestPrintf("KVolumeNamespaceTest: STARTED\n");
-
-    status = KtlSystem::Initialize();
-
-    if (!ktl::status::succeeded(status)) {
-        return status;
-    }
-
-    status = KVolumeNamespaceTestX(argc, args);
-    if (! ktl::status::succeeded(status))
-    {
-        KInvariant(false);
-    }
-    
+        using boost::ut::operator""_test;
+        "KVolumeNamespaceIntegration/SplitPath"_test = []
+        {
+            expect(TestSplitObjectPathInPathAndFilename() == STATUS_SUCCESS);
+        };
+        "KVolumeNamespaceIntegration/JoinPath"_test = []
+        {
+            std::wstring root(KVolumeNamespace::PathSeparator);
+            auto directory = root + L"dir";
+            std::wstring actual;
+            expect(KVolumeNamespace::CreateFullyQualifiedName(root, L"filename", actual) == STATUS_SUCCESS);
+            expect(actual == root + L"filename");
+            expect(KVolumeNamespace::CreateFullyQualifiedName(directory, L"filename", actual) == STATUS_SUCCESS);
+            expect(actual == directory + KVolumeNamespace::PathSeparator + L"filename");
+        };
+        "KVolumeNamespaceIntegration/Rename"_test = []
+        {
+            KtlTestDirectory root;
+            auto path = root.path();
+            expect(TestRenameFiles(KtlSystem::GlobalNonPagedAllocator(), path.data()) == STATUS_SUCCESS);
+        };
+        "KVolumeNamespaceIntegration/Directories"_test = []
+        {
+            expect(ktl::status::succeeded(TestDirectoryOperations()));
+        };
 #if defined(K_UseResumable)
-    status = SyncAwait(KVolumeNamespaceTestXAsync(argc, args));
-    if (! ktl::status::succeeded(status))
-    {
-        KInvariant(false);
-    }
+        "KVolumeNamespaceIntegration/RenameAsync"_test = []
+        {
+            KtlTestDirectory root;
+            auto path = root.path();
+            expect(ktl::SyncAwait(TestRenameFilesAsync(KtlSystem::GlobalNonPagedAllocator(), path.data())) == STATUS_SUCCESS);
+        };
+        "KVolumeNamespaceIntegration/DirectoriesAsync"_test = []
+        {
+            expect(ktl::status::succeeded(ktl::SyncAwait(TestDirectoryOperationsAsync())));
+        };
+        "KVolumeNamespaceIntegration/LongPathAsync"_test = []
+        {
+            KtlTestDirectory root;
+            auto path = root.path();
+            ktl::SyncAwait(LongPathnameTestAsync(KtlSystem::GlobalNonPagedAllocator(), path.data()));
+            expect(!std::filesystem::exists(root.file(".")));
+        };
 #endif
-
-    KtlSystem::Shutdown();
-
-    KTestPrintf("KVolumeNamespaceTest: COMPLETED\n");
-
-    KtlTraceUnregister();
-    
-    return status;
+    };
 }
-
-#if CONSOLE_TEST
-int
-main(int argc, char* args[])
-{
-    static_cast<void>(argc);
-    static_cast<void>(args);
-
-    return ktl::status::succeeded(KVolumeNamespaceTest(0, nullptr)) ? 0 : 1;
-}
-#endif

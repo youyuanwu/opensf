@@ -10,12 +10,6 @@ Abstract:
 
     This file contains test case implementations.
 
-    To add a new unit test case:
-    1. Declare your test case routine in KMemChannelTests.h.
-    2. Add an entry to the gs_KuTestCases table in KMemChannelTestCases.cpp.
-    3. Implement your test case routine. The implementation can be in
-    this file or any other file.
-
 --*/
 #include <cstdint>
 #include <string.h>
@@ -24,9 +18,11 @@ Abstract:
 #include <ktl.h>
 #include <ktrace.h>
 #include "KMemChannelTests.h"
-#include <CommandLineParser.h>
 
-import std;
+import boost.ut;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 #define RETURN_ON_FAIL(x)  if (!ktl::status::succeeded(x)) { return x; }
 
@@ -672,181 +668,66 @@ NTSTATUS Test8()
         std::byte       data[100]{};
 
         NTSTATUS    status = ch.Write(sizeof(data), &data[0]);
-        KInvariant(ktl::status::succeeded(status));
+        expect(ktl::status::succeeded(status)) << fatal;
 
         status = ch.Write(1, &data[0]);
-        KInvariant(status == STATUS_INSUFFICIENT_RESOURCES);
+        expect(status == STATUS_INSUFFICIENT_RESOURCES) << fatal;
 
         // Prove status is latched
-        KInvariant(ch.Status() == STATUS_INSUFFICIENT_RESOURCES);
+        expect(ch.Status() == STATUS_INSUFFICIENT_RESOURCES) << fatal;
         status = ch.Write(1, &data[0]);
-        KInvariant(status == STATUS_INSUFFICIENT_RESOURCES);
+        expect(status == STATUS_INSUFFICIENT_RESOURCES) << fatal;
         status = ch.Read(1, &data[0]);
-        KInvariant(status == STATUS_INSUFFICIENT_RESOURCES);
+        expect(status == STATUS_INSUFFICIENT_RESOURCES) << fatal;
 
         // Prove Reset() unlatches
         ch.Reset();
-        KInvariant(ch.Status() == STATUS_SUCCESS);
+        expect(ch.Status() == STATUS_SUCCESS) << fatal;
 
         // Prove out of data (non error) behavior
         status = ch.Read(1, &data[0]);
-        KInvariant(status == STATUS_END_OF_MEDIA);
+        expect(status == STATUS_END_OF_MEDIA) << fatal;
 
         // Prove fixed size read behavior - including latching on short read
         ch.SetReadFullRequired(true);
         status = ch.Read(1, &data[0]);
-        KInvariant(status == K_STATUS_COULD_NOT_READ_STREAM);
-        KInvariant(ch.Status() == K_STATUS_COULD_NOT_READ_STREAM);
+        expect(status == K_STATUS_COULD_NOT_READ_STREAM) << fatal;
+        expect(ch.Status() == K_STATUS_COULD_NOT_READ_STREAM) << fatal;
         status = ch.Read(1, &data[0]);
-        KInvariant(ch.Status() == K_STATUS_COULD_NOT_READ_STREAM);
+        expect(ch.Status() == K_STATUS_COULD_NOT_READ_STREAM) << fatal;
         status = ch.Write(1, &data[0]);
-        KInvariant(ch.Status() == K_STATUS_COULD_NOT_READ_STREAM);
+        expect(ch.Status() == K_STATUS_COULD_NOT_READ_STREAM) << fatal;
 
         // Cover partial read-path failure with ReadFullRequired 
         ch.Reset();
-        KInvariant(ch.Status() == STATUS_SUCCESS);
+        expect(ch.Status() == STATUS_SUCCESS) << fatal;
         ch.SetReadFullRequired(true);
         status = ch.Write(50, &data[0]);
-        KInvariant(ktl::status::succeeded(status));
+        expect(ktl::status::succeeded(status)) << fatal;
         status = ch.Read(51, &data[0]);
-        KInvariant(status == K_STATUS_COULD_NOT_READ_STREAM);
+        expect(status == K_STATUS_COULD_NOT_READ_STREAM) << fatal;
         status = ch.Read(1, &data[0]);
-        KInvariant(status == K_STATUS_COULD_NOT_READ_STREAM);
-        KInvariant(ch.Status() == K_STATUS_COULD_NOT_READ_STREAM);
+        expect(status == K_STATUS_COULD_NOT_READ_STREAM) << fatal;
+        expect(ch.Status() == K_STATUS_COULD_NOT_READ_STREAM) << fatal;
         status = ch.Write(1, &data[0]);
-        KInvariant(ch.Status() == K_STATUS_COULD_NOT_READ_STREAM);
+        expect(ch.Status() == K_STATUS_COULD_NOT_READ_STREAM) << fatal;
     }
 
     return STATUS_SUCCESS;
 }
 
-NTSTATUS TestSequence()
+namespace
 {
-    NTSTATUS        Result;
-    std::int64_t initialAllocations = KAllocatorSupport::gs_AllocsRemaining;
-
-    KTestPrintf("Starting TestSequence...\n");
-
-    KTestPrintf("Test1()\n");
-
-    Result = Test1();
-    if (!ktl::status::succeeded(Result))
+    const boost::ut::suite<"KMemChannel"> tests = []
     {
-        KTestPrintf("FAIL: Test1()\n");
-        return Result;
-    }
-
-    KTestPrintf("Test2()\n");
-
-    Result = Test2();
-    if (!ktl::status::succeeded(Result))
-    {
-        KTestPrintf("FAIL: Test2()\n");
-        return Result;
-    }
-    KTestPrintf("Test3()\n");
-
-    Result = Test3();
-    if (!ktl::status::succeeded(Result))
-    {
-        KTestPrintf("FAIL: Test3()\n");
-        return Result;
-    }
-
-    KTestPrintf("Test4()\n");
-
-    Result = Test4();
-    if (!ktl::status::succeeded(Result))
-    {
-        KTestPrintf("FAIL: Test4()\n");
-        return Result;
-    }
-
-    KTestPrintf("Test5()\n");
-    Result = Test5();
-    if (!ktl::status::succeeded(Result))
-    {
-        KTestPrintf("FAIL: Test5()\n");
-        return Result;
-    }
-
-    KTestPrintf("Test6()\n");
-    Result = Test6();
-    if (!ktl::status::succeeded(Result))
-    {
-        KTestPrintf("FAIL: Test6()\n");
-        return Result;
-    }
-
-    KTestPrintf("Test7()\n");
-    Result = Test7();
-    if (!ktl::status::succeeded(Result))
-    {
-        KTestPrintf("FAIL: Test7()\n");
-        return Result;
-    }
-
-    KTestPrintf("Test8()\n");
-    Result = Test8();
-    if (!ktl::status::succeeded(Result))
-    {
-        KTestPrintf("FAIL: Test8()\n");
-        return Result;
-    }
-
-    KTestPrintf("Leak checks\n");
-
-    if (KAllocatorSupport::gs_AllocsRemaining != initialAllocations)
-    {
-        KTestPrintf("Outstanding allocations\n");
-        return STATUS_UNSUCCESSFUL;
-    }
-    else
-    {
-        KTestPrintf("No leaks.\n");
-    }
-
-    KTestPrintf("Ending TestSequence...\n");
-
-    return STATUS_SUCCESS;
+        using boost::ut::operator""_test;
+        "KMemChannel/RandomReadWrite"_test = [] { expect(ktl::status::succeeded(Test1())); };
+        "KMemChannel/Seek"_test = [] { expect(ktl::status::succeeded(Test2())); };
+        "KMemChannel/CopyBetweenChannels"_test = [] { expect(ktl::status::succeeded(Test3())); };
+        "KMemChannel/TakeBlocks"_test = [] { expect(ktl::status::succeeded(Test4())); };
+        "KMemChannel/AppendAtEnd"_test = [] { expect(ktl::status::succeeded(Test5())); };
+        "KMemChannel/RandomSeekAndOverwrite"_test = [] { expect(ktl::status::succeeded(Test6())); };
+        "KMemChannel/DefaultChannel"_test = [] { expect(ktl::status::succeeded(Test7())); };
+        "KMemChannel/LatchedErrors"_test = [] { expect(ktl::status::succeeded(Test8())); };
+    };
 }
-
-
-NTSTATUS
-KMemChannelTest(
-    int argc, WCHAR* args[]
-    )
-{
-    static_cast<void>(argc);
-    static_cast<void>(args);
-
-    NTSTATUS status = KtlTraceRegister();
-    if (! ktl::status::succeeded(status))
-    {
-        KTestPrintf("Failed to KtlTraceRegister\n");
-        return(status);
-    }
-    
-    KTestPrintf("KMemChannelTest: STARTED\n");
-
-    KTestPrintf("Starting KMemChannelTest test");
-
-    KFatal(ktl::status::succeeded(KtlSystem::Initialize()));
-
-    NTSTATUS Result = TestSequence();
-
-    KtlSystem::Shutdown();
-
-    KTestPrintf("KMemChannelTest: COMPLETED\n");
-
-    KtlTraceUnregister();
-    
-    return Result;
-}
-
-#if CONSOLE_TEST
-int main()
-{
-    return ktl::status::succeeded(KMemChannelTest(0, nullptr)) ? 0 : 1;
-}
-#endif

@@ -10,12 +10,6 @@ Abstract:
 
     This file contains test case implementations.
 
-    To add a new unit test case:
-    1. Declare your test case routine in KStringViewTests.h.
-    2. Add an entry to the gs_KuTestCases table in KStringViewTestCases.cpp.
-    3. Implement your test case routine. The implementation can be in
-    this file or any other file.
-
 --*/
 #include <cinttypes>
 #include <string.h>
@@ -25,8 +19,11 @@ Abstract:
 #include <ktl.h>
 #include <ktrace.h>
 #include "KStringViewTests.h"
-#include <CommandLineParser.h>
 
+import boost.ut;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 KAllocator* g_Allocator = nullptr;
 
@@ -44,139 +41,54 @@ static const GUID TestGUID =
 #undef K$AnsiStringTarget
 #include "KStringViewTests.proto.cpp"
 
-
-
-NTSTATUS
-TestSequence()
+namespace
 {
-    CompareEdgeTests();
-    CompareEdgeTestsA();
-
-    struct Test { const char* name; NTSTATUS (*run)(); };
-    constexpr Test cases[] = {
-        {"DynReplace", DynReplace},
-        {"DynReplaceA", DynReplaceA},
-        {"StripWhitespace", StripWhitespace},
-        {"StripWhitespaceA", StripWhitespaceA},
-        {"PrependTests", PrependTests},
-        {"PrependTestsA", PrependTestsA},
-        {"KWStringInterop", KWStringInterop},
-        {"UnencodeEscapeTest", UnencodeEscapeTest},
-        {"UnencodeEscapeTestA", UnencodeEscapeTestA},
-        {"ConstructorsTest", ConstructorsTest},
-        {"ConstructorsTestA", ConstructorsTestA},
-        {"SearchTests", SearchTests},
-        {"SearchTestsA", SearchTestsA},
-        {"InsertRemoveConcat", InsertRemoveConcat},
-        {"InsertRemoveConcatA", InsertRemoveConcatA},
-        {"FindAndMatchTest", FindAndMatchTest},
-        {"FindAndMatchTestA", FindAndMatchTestA},
-        {"GuidConvert", GuidConvert},
-        {"GuidConvertA", GuidConvertA},
-        {"LeftRightSub", LeftRightSub},
-        {"LeftRightSubA", LeftRightSubA},
-        {"Conversions", Conversions},
-        {"ConversionsA", ConversionsA},
-        {"Conversions2", Conversions2},
-        {"Conversions2A", Conversions2A},
-        {"KLocalStringTests", KLocalStringTests},
-        {"KLocalStringTestsA", KLocalStringTestsA},
-        {"KDynStringTests", KDynStringTests},
-        {"KDynStringTestsA", KDynStringTestsA},
-        {"KStringTests", KStringTests},
-        {"KStringTestsA", KStringTestsA},
-        {"KBufferStringTests", KBufferStringTests},
-        {"KBufferStringTestsA", KBufferStringTestsA},
-        {"DateConversions", DateConversions},
-        {"DateConversionsA", DateConversionsA},
-        {"AnsiConversion", AnsiConversion},
-        {"SearchAndReplace", SearchAndReplace},
-        {"SearchAndReplaceA", SearchAndReplaceA},
-        {"UnicodeStringTest", UnicodeStringTest},
-        {"MeasureThisTests", MeasureThisTests},
-        {"MeasureThisTestsA", MeasureThisTestsA},
+    const boost::ut::suite<"KStringView"> tests = []
+    {
+        using boost::ut::operator""_test;
+        g_Allocator = &KtlSystem::GlobalNonPagedAllocator();
+        "KStringView/CompareEdge"_test = [] { CompareEdgeTests(); };
+        "KStringView/CompareEdgeA"_test = [] { CompareEdgeTestsA(); };
+        "KStringView/DynReplace"_test = [] { expect(ktl::status::succeeded(DynReplace())); };
+        "KStringView/DynReplaceA"_test = [] { expect(ktl::status::succeeded(DynReplaceA())); };
+        "KStringView/StripWhitespace"_test = [] { expect(ktl::status::succeeded(StripWhitespace())); };
+        "KStringView/StripWhitespaceA"_test = [] { expect(ktl::status::succeeded(StripWhitespaceA())); };
+        "KStringView/PrependTests"_test = [] { expect(ktl::status::succeeded(PrependTests())); };
+        "KStringView/PrependTestsA"_test = [] { expect(ktl::status::succeeded(PrependTestsA())); };
+        "KStringView/KWStringInterop"_test = [] { expect(ktl::status::succeeded(KWStringInterop())); };
+        "KStringView/UnencodeEscapeTest"_test = [] { expect(ktl::status::succeeded(UnencodeEscapeTest())); };
+        "KStringView/UnencodeEscapeTestA"_test = [] { expect(ktl::status::succeeded(UnencodeEscapeTestA())); };
+        "KStringView/ConstructorsTest"_test = [] { expect(ktl::status::succeeded(ConstructorsTest())); };
+        "KStringView/ConstructorsTestA"_test = [] { expect(ktl::status::succeeded(ConstructorsTestA())); };
+        "KStringView/SearchTests"_test = [] { expect(ktl::status::succeeded(SearchTests())); };
+        "KStringView/SearchTestsA"_test = [] { expect(ktl::status::succeeded(SearchTestsA())); };
+        "KStringView/InsertRemoveConcat"_test = [] { expect(ktl::status::succeeded(InsertRemoveConcat())); };
+        "KStringView/InsertRemoveConcatA"_test = [] { expect(ktl::status::succeeded(InsertRemoveConcatA())); };
+        "KStringView/FindAndMatchTest"_test = [] { expect(ktl::status::succeeded(FindAndMatchTest())); };
+        "KStringView/FindAndMatchTestA"_test = [] { expect(ktl::status::succeeded(FindAndMatchTestA())); };
+        "KStringView/GuidConvert"_test = [] { expect(ktl::status::succeeded(GuidConvert())); };
+        "KStringView/GuidConvertA"_test = [] { expect(ktl::status::succeeded(GuidConvertA())); };
+        "KStringView/LeftRightSub"_test = [] { expect(ktl::status::succeeded(LeftRightSub())); };
+        "KStringView/LeftRightSubA"_test = [] { expect(ktl::status::succeeded(LeftRightSubA())); };
+        "KStringView/Conversions"_test = [] { expect(ktl::status::succeeded(Conversions())); };
+        "KStringView/ConversionsA"_test = [] { expect(ktl::status::succeeded(ConversionsA())); };
+        "KStringView/Conversions2"_test = [] { expect(ktl::status::succeeded(Conversions2())); };
+        "KStringView/Conversions2A"_test = [] { expect(ktl::status::succeeded(Conversions2A())); };
+        "KStringView/KLocalStringTests"_test = [] { expect(ktl::status::succeeded(KLocalStringTests())); };
+        "KStringView/KLocalStringTestsA"_test = [] { expect(ktl::status::succeeded(KLocalStringTestsA())); };
+        "KStringView/KDynStringTests"_test = [] { expect(ktl::status::succeeded(KDynStringTests())); };
+        "KStringView/KDynStringTestsA"_test = [] { expect(ktl::status::succeeded(KDynStringTestsA())); };
+        "KStringView/KStringTests"_test = [] { expect(ktl::status::succeeded(KStringTests())); };
+        "KStringView/KStringTestsA"_test = [] { expect(ktl::status::succeeded(KStringTestsA())); };
+        "KStringView/KBufferStringTests"_test = [] { expect(ktl::status::succeeded(KBufferStringTests())); };
+        "KStringView/KBufferStringTestsA"_test = [] { expect(ktl::status::succeeded(KBufferStringTestsA())); };
+        "KStringView/DateConversions"_test = [] { expect(ktl::status::succeeded(DateConversions())); };
+        "KStringView/DateConversionsA"_test = [] { expect(ktl::status::succeeded(DateConversionsA())); };
+        "KStringView/AnsiConversion"_test = [] { expect(ktl::status::succeeded(AnsiConversion())); };
+        "KStringView/SearchAndReplace"_test = [] { expect(ktl::status::succeeded(SearchAndReplace())); };
+        "KStringView/SearchAndReplaceA"_test = [] { expect(ktl::status::succeeded(SearchAndReplaceA())); };
+        "KStringView/UnicodeStringTest"_test = [] { expect(ktl::status::succeeded(UnicodeStringTest())); };
+        "KStringView/MeasureThisTests"_test = [] { expect(ktl::status::succeeded(MeasureThisTests())); };
+        "KStringView/MeasureThisTestsA"_test = [] { expect(ktl::status::succeeded(MeasureThisTestsA())); };
     };
-    for (auto test : cases)
-    {
-        auto status = test.run();
-        if (!ktl::status::succeeded(status))
-        {
-            KTestPrintf("%s failed: %x\n", test.name, status);
-            return status;
-        }
-    }
-    return STATUS_SUCCESS;
 }
-
-
-NTSTATUS
-KStringViewTest(
-    int argc, WCHAR* args[]
-    )
-{
-    static_cast<void>(argc);
-    static_cast<void>(args);
-
-    NTSTATUS status = KtlTraceRegister();
-    if (! ktl::status::succeeded(status))
-    {
-        KTestPrintf("Failed to KtlTraceRegister\n");
-        return(status);
-    }
-
-    KTestPrintf("KStringViewTest: STARTED\n");
-
-    NTSTATUS Result;
-    Result = KtlSystem::Initialize();
-    if (!ktl::status::succeeded(Result))
-    {
-        KTestPrintf("KtlSystem::Initializer() failure\n");
-        return Result;
-    }
-    KFinally([&](){ KtlSystem::Shutdown(); });
-    g_Allocator = &KtlSystem::GlobalNonPagedAllocator();
-
-    auto const StartingAllocs = KAllocatorSupport::AllocsRemaining();
-
-    if (ktl::status::succeeded(Result))
-    {
-       Result = TestSequence();
-    }
-
-    auto const Leaks = KAllocatorSupport::AllocsRemaining() - StartingAllocs;
-    if (Leaks)
-    {
-        KTestPrintf("Leaks = %" PRId64 "\n", Leaks);
-        Result = STATUS_UNSUCCESSFUL;
-    }
-    else
-    {
-        KTestPrintf("No leaks.\n");
-    }
-
-    if (ktl::status::succeeded(Result))
-    {
-        KTestPrintf("Completed. Success.\n");
-    }
-    else
-    {
-        KTestPrintf("Completed. Failure.\n");
-    }
-
-    KTestPrintf("KStringViewTest: COMPLETED\n");
-
-    KtlTraceUnregister();
-    
-    return Result;
-}
-
-
-
-#if CONSOLE_TEST
-int main()
-{
-    return ktl::status::succeeded(KStringViewTest(0, nullptr)) ? 0 : 1;
-}
-#endif
-
-

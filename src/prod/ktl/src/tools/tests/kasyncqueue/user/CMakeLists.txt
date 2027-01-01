@@ -4,7 +4,6 @@ set ( SOURCES
     ../KAsyncQueueTests.cpp
     ../KAsyncEventTests.cpp
     ../KAsyncServiceTests.cpp
-    ../KTimerTests.cpp
     ../KQuotaGateTests.cpp
     ../../kmuser.cpp
 )

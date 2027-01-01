@@ -10,23 +10,18 @@ Abstract:
 
     This file contains test case implementations.
 
-    To add a new unit test case:
-    1. Declare your test case routine in KChecksumTests.h.
-    2. Add an entry to the gs_KuTestCases table in KChecksumTestCases.cpp.
-    3. Implement your test case routine. The implementation can be in
-    this file or any other file.
-
 --*/
-#pragma once
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <ktl.h>
 #include <ktrace.h>
 #include "KChecksumTests.h"
-#include <CommandLineParser.h>
 
-import std;
+import boost.ut;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 NTSTATUS
 SlowCrc32(
@@ -130,162 +125,51 @@ Finish:
     return status;
 }
 
-NTSTATUS
-KChecksumTestX(
-    int argc, WCHAR* args[]
-    )
+namespace
 {
-    static_cast<void>(argc);
-    static_cast<void>(args);
+    constexpr ULONG size = 0x1000;
+    constexpr ULONG half = size / 2;
 
-    const ULONG TestSize = 0x1000;
-    NTSTATUS status = STATUS_SUCCESS;
-    KBuffer::SPtr buffer;
-    std::byte* buf;
-    ULONG i;
-    ULONG splitPoint;
-    ULONG crc32first;
-    ULONG crc32;
-    ULONGLONG crc64first;
-    ULONGLONG crc64;
-    ULONGLONG hash64first;
-    ULONGLONG hash64;
-
-    KTestPrintf("Starting KChecksumTest test");
-
-    //
-    // Use KBuffer to create a buffer to checksum.
-    //
-
-    status = KBuffer::Create(TestSize, buffer, KtlSystem::GlobalNonPagedAllocator());
-
-    if (!ktl::status::succeeded(status)) {
-        KTestPrintf("Could not create a buffer %x\n", status);
-        goto Finish;
-    }
-
-    buf = (std::byte*) buffer->GetBuffer();
-
-    //
-    // Set the buffer to a known pattern.
-    //
-
-    for (i = 0; i < TestSize; i++) {
-        buf[i] = static_cast<std::byte>(i + 9);
-    }
-
-    //
-    // Make sure that doing the checksum in 2 parts equals doing the checksum in one part.
-    //
-
-    splitPoint = TestSize/2;
-
-    crc32first = KChecksum::Crc32(buf, splitPoint);
-    crc32first = KChecksum::Crc32(buf + splitPoint, TestSize - splitPoint, crc32first);
-    crc32 = KChecksum::Crc32(buf, TestSize);
-
-    if (crc32 != crc32first) {
-        KTestPrintf("Cummulative checksum property of CRC32 violated\n");
-        status = STATUS_INVALID_PARAMETER;
-        goto Finish;
-    }
-
-    crc64first = KChecksum::Crc64(buf, splitPoint);
-    crc64first = KChecksum::Crc64(buf + splitPoint, TestSize - splitPoint, crc64first);
-    crc64 = KChecksum::Crc64(buf, TestSize);
-
-    if (crc64 != crc64first) {
-        KTestPrintf("Cummulative checksum property of CRC64 violated\n");
-        status = STATUS_INVALID_PARAMETER;
-        goto Finish;
-    }
-
-    hash64first = KChecksum::Hash64(buf, splitPoint);
-    hash64first = KChecksum::Hash64(buf + splitPoint, TestSize - splitPoint, hash64first);
-    hash64 = KChecksum::Hash64(buf, TestSize);
-
-    if (hash64 != hash64first) {
-        KTestPrintf("Cummulative checksum property of HASH64 violated\n");
-        status = STATUS_INVALID_PARAMETER;
-        goto Finish;
-    }
-
-    //
-    // Compare the CRC32 implementation with the simpler non optimized version.
-    //
-
-    status = SlowCrc32(buf, TestSize, crc32);
-
-    if (!ktl::status::succeeded(status)) {
-        KTestPrintf("Slow crc 32 failed with %x\n", status);
-        goto Finish;
-    }
-
-    //
-    // Compare the CRC64 implementation with the simpler non optimized version.
-    //
-
-    status = SlowCrc64(buf, TestSize, crc64);
-
-    if (!ktl::status::succeeded(status)) {
-        KTestPrintf("Slow crc 64 failed with %x\n", status);
-        goto Finish;
-    }
-
-    if (crc32 != crc32first) {
-        KTestPrintf("CRC32 algorithms don't get the same result\n");
-        status = STATUS_INVALID_PARAMETER;
-        goto Finish;
-    }
-
-    if (crc64 != crc64first) {
-        KTestPrintf("CRC64 algorithms don't get the same result\n");
-        status = STATUS_INVALID_PARAMETER;
-        goto Finish;
-    }
-
-Finish:
-
-    return status;
-}
-
-NTSTATUS
-KChecksumTest(
-    int argc, WCHAR* args[]
-    )
-{
-    NTSTATUS status;
-    
-    status = KtlTraceRegister();
-    if (! ktl::status::succeeded(status))
+    KBuffer::SPtr MakeInput()
     {
-        KTestPrintf("Failed to KtlTraceRegister\n");
-        return(status);
+        KBuffer::SPtr buffer;
+        expect(KBuffer::Create(size, buffer, KtlSystem::GlobalNonPagedAllocator()) == STATUS_SUCCESS) << fatal;
+        auto data = static_cast<std::byte*>(buffer->GetBuffer());
+        for (ULONG i = 0; i < size; ++i) { data[i] = static_cast<std::byte>(i + 9); }
+        return buffer;
     }
-    
-    KTestPrintf("KChecksumTest: STARTED\n");
 
-    status = KtlSystem::Initialize();
-
-    if (ktl::status::succeeded(status))
+    const boost::ut::suite<"KChecksum"> tests = []
     {
-        status = KChecksumTestX(argc, args);
-        KtlSystem::Shutdown();
-        KTestPrintf("KChecksumTest: COMPLETED\n");
-    }
+        using boost::ut::operator""_test;
+        "KChecksum/Crc32"_test = []
+        {
+            auto buffer = MakeInput();
+            auto data = static_cast<std::byte*>(buffer->GetBuffer());
+            auto crc = KChecksum::Crc32(data, size);
+            expect(KChecksum::Crc32(data + half, size - half, KChecksum::Crc32(data, half)) == crc);
+            ULONG reference;
+            expect(SlowCrc32(data, size, reference) == STATUS_SUCCESS) << fatal;
+            expect(reference == crc);
+        };
 
-    KtlTraceUnregister();
-    
-    return status;
+        "KChecksum/Crc64"_test = []
+        {
+            auto buffer = MakeInput();
+            auto data = static_cast<std::byte*>(buffer->GetBuffer());
+            auto crc = KChecksum::Crc64(data, size);
+            expect(KChecksum::Crc64(data + half, size - half, KChecksum::Crc64(data, half)) == crc);
+            ULONGLONG reference;
+            expect(SlowCrc64(data, size, reference) == STATUS_SUCCESS) << fatal;
+            expect(reference == crc);
+        };
+
+        "KChecksum/IncrementalHash64"_test = []
+        {
+            auto buffer = MakeInput();
+            auto data = static_cast<std::byte*>(buffer->GetBuffer());
+            auto first = KChecksum::Hash64(data, half);
+            expect(KChecksum::Hash64(data + half, size - half, first) == KChecksum::Hash64(data, size));
+        };
+    };
 }
-
-#if CONSOLE_TEST
-int
-main(int argc, char* args[])
-{
-    static_cast<void>(argc);
-    static_cast<void>(args);
-
-    return KChecksumTest(0, NULL) == STATUS_SUCCESS ? 0 : 1;
-}
-#endif
