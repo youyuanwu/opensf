@@ -773,7 +773,7 @@ namespace Naming
                         subNameCandidate);
                     return ErrorCodeValue::NameNotEmpty;
                 }
-                else if (StringUtility::StartsWith(currentName, nameString))
+                else if (currentName.starts_with(nameString))
                 {
                     // The list of subnames may not be contiguous in the database
                     continue;

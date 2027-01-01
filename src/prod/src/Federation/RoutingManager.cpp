@@ -12,6 +12,8 @@
 #include "Federation/RoutingManager.h"
 #include "Federation/RouteAsyncOperation.h"
 
+#include <opensf/once_callback.h>
+
 import std;
 import opensf.common.tracing;
 import opensf.federation.receivers;
@@ -450,17 +452,16 @@ void RoutingManager::ProcessRoutedMessages(RoutingContextUPtr && context)
             *request);
 
         // Use P2P so we don't add RoutingHeader again (it should still be there from clone)
-        MoveUPtr<RoutingContext> mover(std::move(context));
         this->siteNode_.pointToPointManager_->BeginPToPSendRequest(
             std::move(clonedMessage),
             closestTarget,
             false,
             PToPActor::Routing,
             timeout,
-            [this, mover, sendRoutingAck, closestTarget](AsyncOperationSPtr contextSPtr) mutable -> void
+            opensf::once_callback([this, context = std::move(context), sendRoutingAck, closestTarget](AsyncOperationSPtr const & contextSPtr) mutable
             {
-                this->OnRouteReply(mover.TakeUPtr(), sendRoutingAck, closestTarget, contextSPtr);
-            },
+                OnRouteReply(std::move(context), sendRoutingAck, closestTarget, contextSPtr);
+            }),
             AsyncOperationSPtr());
     }
 }

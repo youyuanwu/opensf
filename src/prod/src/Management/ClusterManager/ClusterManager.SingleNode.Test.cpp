@@ -836,7 +836,7 @@ void Cases::ImageBuilderProxy3()
         srcDirectory = Path::Combine(bins, L"FabricUnitTests");
     }
 	// RunCITs will end up setting current directory to FabricUnitTests\log
-	else if (StringUtility::EndsWith<std::wstring>(srcDirectory, L"log"))
+	else if (srcDirectory.ends_with(L"log"))
     {
         srcDirectory = Path::Combine(srcDirectory, L"..\\");
     }
@@ -1492,7 +1492,7 @@ void Cases::ApplicationDescriptionWrapperUnitTest()
 
     auto * publicParamList = const_cast<FABRIC_APPLICATION_PARAMETER_LIST *>(publicDescription->ApplicationParameters);
     publicParamList->Count = static_cast<ULONG>(parameters.size());
-    publicParamList->Items = heap.AddArray<FABRIC_APPLICATION_PARAMETER>(parameters.size()).GetRawArray();
+    publicParamList->Items = heap.AddArray<FABRIC_APPLICATION_PARAMETER>(parameters.size()).data();
 
     std::size_t index = 0;
     for (auto const & param : parameters)
@@ -1610,7 +1610,7 @@ void Cases::ApplicationUpgradeUpdateDescriptionUnitTest()
             auto error = internalDescription->FromPublicApi(publicDescription);
             VERIFY(error.IsError(ErrorCodeValue::InvalidArgument), "FromPublicAPI: error={0}", error);
             VERIFY(
-                StringUtility::StartsWith(error.Message, GET_RC(Invalid_Upgrade_Kind)),
+                error.Message.starts_with(GET_RC(Invalid_Upgrade_Kind)),
                 "FromPublicAPI: message={0}", error.Message);
         }
 
@@ -1621,7 +1621,7 @@ void Cases::ApplicationUpgradeUpdateDescriptionUnitTest()
             auto error = internalDescription->FromPublicApi(publicDescription);
             VERIFY(error.IsError(ErrorCodeValue::InvalidArgument), "FromPublicAPI: error={0}", error);
             VERIFY(
-                StringUtility::StartsWith(error.Message, GET_RC(Invalid_Flags)),
+                error.Message.starts_with(GET_RC(Invalid_Flags)),
                 "FromPublicAPI: message={0}", error.Message);
         }
 
@@ -1632,7 +1632,7 @@ void Cases::ApplicationUpgradeUpdateDescriptionUnitTest()
             auto error = internalDescription->FromPublicApi(publicDescription);
             VERIFY(error.IsError(ErrorCodeValue::ArgumentNull), "FromPublicAPI: error={0}", error);
             VERIFY(
-                StringUtility::StartsWith(error.Message, GET_RC(Invalid_Null_Pointer)),
+                error.Message.starts_with(GET_RC(Invalid_Null_Pointer)),
                 "FromPublicAPI: message={0}", error.Message);
         }
     }
@@ -1672,7 +1672,7 @@ void Cases::FabricUpgradeUpdateDescriptionUnitTest()
             auto error = internalDescription->FromPublicApi(publicDescription);
             VERIFY(error.IsError(ErrorCodeValue::InvalidArgument), "FromPublicAPI: error={0}", error);
             VERIFY(
-                StringUtility::StartsWith(error.Message, GET_RC(Invalid_Upgrade_Kind)),
+                error.Message.starts_with(GET_RC(Invalid_Upgrade_Kind)),
                 "FromPublicAPI: message={0}", error.Message);
         }
 
@@ -1683,7 +1683,7 @@ void Cases::FabricUpgradeUpdateDescriptionUnitTest()
             auto error = internalDescription->FromPublicApi(publicDescription);
             VERIFY(error.IsError(ErrorCodeValue::InvalidArgument), "FromPublicAPI: error={0}", error);
             VERIFY(
-                StringUtility::StartsWith(error.Message, GET_RC(Invalid_Flags)),
+                error.Message.starts_with(GET_RC(Invalid_Flags)),
                 "FromPublicAPI: message={0}", error.Message);
         }
 
@@ -1694,7 +1694,7 @@ void Cases::FabricUpgradeUpdateDescriptionUnitTest()
             auto error = internalDescription->FromPublicApi(publicDescription);
             VERIFY(error.IsError(ErrorCodeValue::ArgumentNull), "FromPublicAPI: error={0}", error);
             VERIFY(
-                StringUtility::StartsWith(error.Message, GET_RC(Invalid_Null_Pointer)),
+                error.Message.starts_with(GET_RC(Invalid_Null_Pointer)),
                 "FromPublicAPI: message={0}", error.Message);
         }
     }
@@ -2014,7 +2014,7 @@ void ClusterManagerTest::ImageBuilderProxyForSfpkgTestHelper(
         srcDirectory = Path::Combine(bins, L"FabricUnitTests");
     }
     // RunCITs will end up setting current directory to FabricUnitTests\log
-    else if (StringUtility::EndsWith<std::wstring>(srcDirectory, L"log"))
+    else if (srcDirectory.ends_with(L"log"))
     {
         srcDirectory = Path::Combine(srcDirectory, L"..\\");
     }
@@ -2344,7 +2344,7 @@ ErrorCode ClusterManagerTest::ImageBuilderProxyTestHelper(
         srcDirectory = Path::Combine(bins, L"FabricUnitTests");
     }
 	// RunCITs will end up setting current directory to FabricUnitTests\log
-	else if (StringUtility::EndsWith<std::wstring>(srcDirectory, L"log"))
+	else if (srcDirectory.ends_with(L"log"))
     {
         srcDirectory = Path::Combine(srcDirectory, L"..\\");
     }
@@ -2923,11 +2923,11 @@ void ClusterManagerTest::ApplicationUpgradeDescriptionWrapperUnitTestHelper(bool
 
     if (validHealthPolicy)
     {
-        VERIFY(StringUtility::Contains<std::wstring>(json, std::wstring(ServiceModel::Constants::ApplicationHealthPolicy.begin())), "Serialized JSON = '{0}'", json);
+        VERIFY(json.contains(ServiceModel::Constants::ApplicationHealthPolicy.begin()), "Serialized JSON = '{0}'", json);
     }
     else
     {
-        VERIFY(!StringUtility::Contains<std::wstring>(json, std::wstring(ServiceModel::Constants::ApplicationHealthPolicy.begin())), "Serialized JSON = '{0}'", json);
+        VERIFY(!json.contains(ServiceModel::Constants::ApplicationHealthPolicy.begin()), "Serialized JSON = '{0}'", json);
     }
 
     ApplicationUpgradeDescriptionWrapper rebuiltWrapper;
@@ -3363,13 +3363,13 @@ void ClusterManagerTest::FabricUpgradeDescriptionWrapperUnitTestHelper(bool vali
 
     if (validHealthPolicy)
     {
-        VERIFY(StringUtility::Contains<std::wstring>(json, std::wstring(ServiceModel::Constants::ClusterHealthPolicy.begin())), "Serialized JSON = '{0}'", json);
-        VERIFY(StringUtility::Contains<std::wstring>(json, std::wstring(ServiceModel::Constants::ClusterUpgradeHealthPolicy.begin())), "Serialized JSON = '{0}'", json);
+        VERIFY(json.contains(ServiceModel::Constants::ClusterHealthPolicy.begin()), "Serialized JSON = '{0}'", json);
+        VERIFY(json.contains(ServiceModel::Constants::ClusterUpgradeHealthPolicy.begin()), "Serialized JSON = '{0}'", json);
     }
     else
     {
-        VERIFY(!StringUtility::Contains<std::wstring>(json, std::wstring(ServiceModel::Constants::ClusterHealthPolicy.begin())), "Serialized JSON = '{0}'", json);
-        VERIFY(!StringUtility::Contains<std::wstring>(json, std::wstring(ServiceModel::Constants::ClusterUpgradeHealthPolicy.begin())), "Serialized JSON = '{0}'", json);
+        VERIFY(!json.contains(ServiceModel::Constants::ClusterHealthPolicy.begin()), "Serialized JSON = '{0}'", json);
+        VERIFY(!json.contains(ServiceModel::Constants::ClusterUpgradeHealthPolicy.begin()), "Serialized JSON = '{0}'", json);
     }
 
     FabricUpgradeDescriptionWrapper rebuiltWrapper;

@@ -9,7 +9,7 @@
 #include "QueueTypes.h"
 #include "client/HealthReportingTypes.h"
 #include "NetworkServiceTypes.h"
-#include "Common/MoveUPtr.h"
+#include <opensf/once_callback.h>
 #include "Common/WaitHandle.h"
 #include "ServiceModel/QueryResultTypes.h"
 #include "ServiceModel/ApplicationNetworkQueryResult.h"
@@ -179,12 +179,11 @@ void ServiceCache::StartPeriodicTask()
             newServiceInfo->HealthSequence = GetNextHealthSequence();
             newServiceInfo->PersistenceState = PersistenceState::ToBeUpdated;
 
-            auto lockedServiceInfoMover = MoveUPtr<LockedServiceInfo>(std::move(std::make_unique<LockedServiceInfo>(std::move(lockedServiceInfo))));
             auto newServiceInfoPtr = newServiceInfo.get();
-
             fmStore_.BeginUpdateData(
                 *newServiceInfoPtr,
-                [this, lockedServiceInfoMover, newServiceInfo](AsyncOperationSPtr const& updateOperation) mutable
+                opensf::once_callback([this, lockedServiceInfo = std::move(lockedServiceInfo), newServiceInfo]
+                    (AsyncOperationSPtr const& updateOperation) mutable
                 {
                     std::int64_t commitDuration(0);
                     ErrorCode error = fmStore_.EndUpdateData(*newServiceInfo, updateOperation, commitDuration);
@@ -195,14 +194,13 @@ void ServiceCache::StartPeriodicTask()
                     {
                         fm_.ServiceEvents.UpdatedHealthSequence(newServiceInfo->Name, *newServiceInfo, commitDuration);
 
-                        auto lockedServiceInfo = lockedServiceInfoMover.TakeUPtr();
-                        lockedServiceInfo->Commit(std::move(newServiceInfo));
+                        lockedServiceInfo.Commit(std::move(newServiceInfo));
                     }
                     else
                     {
                         fm_.ServiceEvents.UpdateHealthSequenceFailed(newServiceInfo->Name, *newServiceInfo, error, commitDuration);
                     }
-                },
+                }),
                 fm_.CreateAsyncOperationRoot());
 
             taskCounts.ServicesUpdateHealthSequenceStarted++;
@@ -656,21 +654,19 @@ void ServiceCache::CleanupServiceTypesAndApplications()
         LockedServiceInfo & lockedService = *it;
         lockedService->PersistenceState = PersistenceState::ToBeDeleted;
 
-        auto mover = MoveUPtr<LockedServiceInfo>(std::move(std::make_unique<LockedServiceInfo>(std::move(lockedService))));
-        ServiceInfo & serviceInfo = *mover->Get();
-
+        ServiceInfo & serviceInfo = *lockedService;
         fmStore_.BeginUpdateData(
             serviceInfo,
-            [this, mover](AsyncOperationSPtr const& updateOperation) mutable
+            opensf::once_callback([this, lockedService = std::move(lockedService)](AsyncOperationSPtr const& updateOperation) mutable
             {
                 std::int64_t commitDuration(0);
-                ErrorCode error = fmStore_.EndUpdateData(*mover->Get(), updateOperation, commitDuration);
+                ErrorCode error = fmStore_.EndUpdateData(*lockedService, updateOperation, commitDuration);
                 if (error.IsSuccess())
                 {
-                    RemoveServiceCommitJobItemUPtr commitJobItem = std::make_unique<RemoveServiceCommitJobItem>(std::move(*mover.TakeUPtr()), commitDuration);
+                    RemoveServiceCommitJobItemUPtr commitJobItem = std::make_unique<RemoveServiceCommitJobItem>(std::move(lockedService), commitDuration);
                     fm_.CommitQueue.Enqueue(std::move(commitJobItem));
                 }
-            },
+            }),
             fm_.CreateAsyncOperationRoot());
     }
 
@@ -680,21 +676,20 @@ void ServiceCache::CleanupServiceTypesAndApplications()
         LockedServiceType & lockedServiceType = *it;
         lockedServiceType->PersistenceState = PersistenceState::ToBeDeleted;
 
-        auto mover = MoveUPtr<LockedServiceType>(std::move(std::make_unique<LockedServiceType>(std::move(lockedServiceType))));
-        ServiceType & serviceType = *mover->Get();
-
+        ServiceType & serviceType = *lockedServiceType;
         fmStore_.BeginUpdateData(
             serviceType,
-            [this, mover](AsyncOperationSPtr const& updateOperation) mutable
+            opensf::once_callback([this, lockedServiceType = std::move(lockedServiceType)]
+                (AsyncOperationSPtr const& updateOperation) mutable
             {
                 std::int64_t commitDuration(0);
-                ErrorCode error = fmStore_.EndUpdateData(*mover->Get(), updateOperation, commitDuration);
+                ErrorCode error = fmStore_.EndUpdateData(*lockedServiceType, updateOperation, commitDuration);
                 if (error.IsSuccess())
                 {
-                    RemoveServiceTypeCommitJobItemUPtr commitJobItem = std::make_unique<RemoveServiceTypeCommitJobItem>(std::move(*mover.TakeUPtr()), commitDuration);
+                    RemoveServiceTypeCommitJobItemUPtr commitJobItem = std::make_unique<RemoveServiceTypeCommitJobItem>(std::move(lockedServiceType), commitDuration);
                     fm_.CommitQueue.Enqueue(std::move(commitJobItem));
                 }
-            },
+            }),
             fm_.CreateAsyncOperationRoot());
     }
 
@@ -704,21 +699,20 @@ void ServiceCache::CleanupServiceTypesAndApplications()
         LockedApplicationInfo & lockedApplication = *it;
         lockedApplication->PersistenceState = PersistenceState::ToBeDeleted;
 
-        auto mover = MoveUPtr<LockedApplicationInfo>(std::move(std::make_unique<LockedApplicationInfo>(std::move(lockedApplication))));
-        ApplicationInfo & applicationInfo = *mover->Get();
-
+        ApplicationInfo & applicationInfo = *lockedApplication;
         fmStore_.BeginUpdateData(
             applicationInfo,
-            [this, mover](AsyncOperationSPtr const& updateOperation) mutable
+            opensf::once_callback([this, lockedApplication = std::move(lockedApplication)]
+                (AsyncOperationSPtr const& updateOperation) mutable
             {
                 std::int64_t commitDuration(0);
-                ErrorCode error = fmStore_.EndUpdateData(*mover->Get(), updateOperation, commitDuration);
+                ErrorCode error = fmStore_.EndUpdateData(*lockedApplication, updateOperation, commitDuration);
                 if (error.IsSuccess())
                 {
-                    RemoveApplicationCommitJobItemUPtr commitJobItem = std::make_unique<RemoveApplicationCommitJobItem>(std::move(*mover.TakeUPtr()), commitDuration, 0);
+                    RemoveApplicationCommitJobItemUPtr commitJobItem = std::make_unique<RemoveApplicationCommitJobItem>(std::move(lockedApplication), commitDuration, 0);
                     fm_.CommitQueue.Enqueue(std::move(commitJobItem));
                 }
-            },
+            }),
             fm_.CreateAsyncOperationRoot());
     }
 }
@@ -793,24 +787,22 @@ void ServiceCache::CompleteServiceUpdateAsync(std::wstring const& serviceName, s
     newServiceInfo->IsServiceUpdateNeeded = false;
     newServiceInfo->RepartitionInfo = nullptr;
 
-    auto mover = MoveUPtr<LockedServiceInfo>(std::move(std::make_unique<LockedServiceInfo>(std::move(lockedServiceInfo))));
-
     fmStore_.BeginUpdateData(
         *newServiceInfo,
-        [this, mover, newServiceInfo](AsyncOperationSPtr const& updateOperation) mutable
+        opensf::once_callback([this, lockedServiceInfo = std::move(lockedServiceInfo), newServiceInfo]
+            (AsyncOperationSPtr const& updateOperation) mutable
         {
             std::int64_t commitDuration(0);
             ErrorCode error = fmStore_.EndUpdateData(*newServiceInfo, updateOperation, commitDuration);
             if (error.IsSuccess())
             {
-                auto lockedServiceInfo = mover.TakeUPtr();
-                InternalUpdateServiceInfoCache(*lockedServiceInfo, std::move(newServiceInfo), commitDuration, 0);
+                InternalUpdateServiceInfoCache(lockedServiceInfo, std::move(newServiceInfo), commitDuration, 0);
             }
             else
             {
                 fm_.ServiceEvents.ServiceUpdateFailure(newServiceInfo->Name, error, commitDuration, 0);
             }
-        },
+        }),
         fm_.CreateAsyncOperationRoot());
 }
 
@@ -878,11 +870,10 @@ void ServiceCache::MarkServiceAsDeletedAsync(std::wstring const& serviceName, st
     newServiceInfo->IsDeleted = true;
     newServiceInfo->HealthSequence = GetNextHealthSequence();
 
-    auto mover = MoveUPtr<LockedServiceInfo>(std::move(std::make_unique<LockedServiceInfo>(std::move(lockedServiceInfo))));
-
     fmStore_.BeginUpdateData(
         *newServiceInfo,
-        [this, mover, newServiceInfo](AsyncOperationSPtr const& updateOperation) mutable
+        opensf::once_callback([this, lockedServiceInfo = std::move(lockedServiceInfo), newServiceInfo]
+            (AsyncOperationSPtr const& updateOperation) mutable
         {
             std::int64_t commitDuration(0);
             ErrorCode error = fmStore_.EndUpdateData(*newServiceInfo, updateOperation, commitDuration);
@@ -891,16 +882,15 @@ void ServiceCache::MarkServiceAsDeletedAsync(std::wstring const& serviceName, st
             {
                 newServiceInfo->CompleteDeleteOperation(error);
 
-                auto lockedServiceInfo = mover.TakeUPtr();
                 std::int64_t plbDuration;
                 PLBDeleteService(newServiceInfo->ServiceDescription.Name, plbDuration);
-                InternalUpdateServiceInfoCache(*lockedServiceInfo, std::move(newServiceInfo), commitDuration, plbDuration);
+                InternalUpdateServiceInfoCache(lockedServiceInfo, std::move(newServiceInfo), commitDuration, plbDuration);
             }
             else
             {
                 fm_.ServiceEvents.ServiceUpdateFailure(newServiceInfo->Name, error, commitDuration, 0);
             }
-        },
+        }),
         fm_.CreateAsyncOperationRoot());
 }
 
@@ -1824,19 +1814,17 @@ void ServiceCache::SetFailoverUnitIdsAsync(std::wstring const& serviceName, std:
         return;
     }
 
-    auto mover = MoveUPtr<LockedServiceInfo>(std::move(std::make_unique<LockedServiceInfo>(std::move(lockedServiceInfo))));
-
     fmStore_.BeginUpdateData(
         *newServiceInfo,
-        [this, mover, newServiceInfo](AsyncOperationSPtr const& updateOperation) mutable
+        opensf::once_callback([this, lockedServiceInfo = std::move(lockedServiceInfo), newServiceInfo]
+            (AsyncOperationSPtr const& updateOperation) mutable
         {
             std::int64_t commitDuration(0);
             ErrorCode error = fmStore_.EndUpdateData(*newServiceInfo, updateOperation, commitDuration);
 
             if (error.IsSuccess())
             {
-                auto lockedServiceInfo = mover.TakeUPtr();
-                InternalUpdateServiceInfoCache(*lockedServiceInfo, std::move(newServiceInfo), commitDuration, 0);
+                InternalUpdateServiceInfoCache(lockedServiceInfo, std::move(newServiceInfo), commitDuration, 0);
             }
             else
             {
@@ -1844,7 +1832,7 @@ void ServiceCache::SetFailoverUnitIdsAsync(std::wstring const& serviceName, std:
                     Constants::ServiceSource, newServiceInfo->Name,
                     "SetFailoverUnitIdsAsync for service {0} failed with {1}", newServiceInfo->Name, error);
             }
-        },
+        }),
         fm_.CreateAsyncOperationRoot());
 }
 
@@ -2082,14 +2070,11 @@ bool ServiceCache::UpdateServicePackageVersionInstanceAsync(LockedApplicationInf
                 ServiceDescription newServiceDescription(lockedServiceInfo->ServiceDescription, versionInstance);
                 ServiceInfoSPtr newServiceInfo = std::make_shared<ServiceInfo>(*lockedServiceInfo, std::move(newServiceDescription));
 
-                auto mover = MoveUPtr<LockedServiceInfo>(std::move(std::make_unique<LockedServiceInfo>(std::move(lockedServiceInfo))));
-
                 fmStore_.BeginUpdateData(
                     *newServiceInfo,
-                    [this, mover, newServiceInfo](AsyncOperationSPtr const& updateOperation) mutable
+                    opensf::once_callback([this, lockedServiceInfo = std::move(lockedServiceInfo), newServiceInfo]
+                        (AsyncOperationSPtr const& updateOperation) mutable
                     {
-                        auto lockedServiceInfoUPtr = mover.TakeUPtr();
-                        LockedServiceInfo & lockedServiceInfo = *lockedServiceInfoUPtr;
 
                         std::int64_t commitDuration(0);
                         ErrorCode error = fmStore_.EndUpdateData(*newServiceInfo, updateOperation, commitDuration);
@@ -2101,7 +2086,7 @@ bool ServiceCache::UpdateServicePackageVersionInstanceAsync(LockedApplicationInf
                         {
                             fm_.ServiceEvents.ServiceUpdateFailure(newServiceInfo->Name, error, commitDuration, 0);
                         }
-                    },
+                    }),
                     fm_.CreateAsyncOperationRoot());
             }
         }

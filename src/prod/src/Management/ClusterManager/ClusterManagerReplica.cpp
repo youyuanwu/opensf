@@ -436,7 +436,7 @@ Common::ErrorCode Management::ClusterManager::ClusterManagerReplica::CheckAndDel
 Common::ErrorCode Management::ClusterManager::ClusterManagerReplica::CheckAndDeleteUnusedApplicationTypes(std::wstring const & appTypeName, Common::ActivityId const & activityId)
 {
     // Ignore compose deployment
-    if (StringUtility::StartsWith(appTypeName, *Constants::ComposeDeploymentTypePrefix))
+    if (appTypeName.starts_with(*Constants::ComposeDeploymentTypePrefix))
     {
         return ErrorCodeValue::Success;
     }
@@ -2232,7 +2232,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptUnprovisionApplicationType(
         return RejectRequest(std::move(clientRequest), ErrorCodeValue::NotImplemented, callback, root);
     }
 #endif
-    if (StringUtility::StartsWith(description.ApplicationTypeName, *Constants::ComposeDeploymentTypePrefix))
+    if (description.ApplicationTypeName.starts_with(*Constants::ComposeDeploymentTypePrefix))
     {
         return RejectRequest(std::move(clientRequest), ErrorCode(ErrorCodeValue::ApplicationTypeInUse, GET_RC( Not_SF_Application_Type)) , callback, root);
     }
@@ -2675,7 +2675,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptDeleteService(
 
     // For compatibility reasons, we must be able to delete a service created before path prefix check was introduced.
     // Only check string prefix and not Uri prefix so we can delete services created
-    if (!StringUtility::StartsWith(absoluteServiceName.ToString(), appName.ToString()))
+    if (!absoluteServiceName.ToString().starts_with(appName.ToString()))
     {
         auto error = this->TraceAndGetErrorDetails(ErrorCodeValue::InvalidNameUri, wformatString("{0} ({1}, {2})", GET_RC(Invalid_Service_Prefix),
             appName,
@@ -9857,7 +9857,7 @@ Common::ErrorCode ClusterManagerReplica::ValidateServiceDnsNameForPartitionedQue
     std::wstring labelDelimiter(L".");
 
     // Locate first Label
-    if (StringUtility::Contains<std::wstring>(serviceDnsName, labelDelimiter))
+    if (serviceDnsName.contains(labelDelimiter))
     {
         std::vector<std::wstring> labels;
         StringUtility::SplitOnString(serviceDnsName, labels, labelDelimiter);
@@ -9897,7 +9897,7 @@ ErrorCode ClusterManagerReplica::ValidateAndGetComposeDeploymentName(std::wstrin
 {
     std::wstring applicationNameAuthority;
     NamingUri::FabricNameToId(applicationName, applicationNameAuthority);
-    if (StringUtility::Contains<std::wstring>(applicationNameAuthority, L"/"))
+    if (applicationNameAuthority.contains(L'/'))
     {
         return this->TraceAndGetErrorDetails(
                 ErrorCodeValue::InvalidNameUri,

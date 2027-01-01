@@ -30,12 +30,12 @@ Common::ErrorCode BackupSchedule::ToPublicApi(
     if (itemCount > 0)
     {
         auto items = heap.AddArray<DWORD>(itemCount);
-        for (size_t i = 0; i < items.GetCount(); ++i)
+        for (size_t i = 0; i < items.size(); ++i)
         {
             items[i] = runTimes_[i];
         }
 
-        scheduleList->RunTimes = items.GetRawArray();
+        scheduleList->RunTimes = items.data();
     }
     else
     {

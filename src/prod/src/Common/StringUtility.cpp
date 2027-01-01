@@ -381,11 +381,6 @@ namespace Common
         return static_cast<std::size_t>((int)(val));
     }
 
-    bool StringUtility::StartsWith(std::wstring const & bigStr, WStringLiteral const & smallStr)
-    {
-        return bigStr.starts_with(std::wstring_view(smallStr.begin(), smallStr.size()));
-    }
-
     bool operator==(StringLiteral const & lhs, StringLiteral const & rhs)
     {
         if (lhs.size() != rhs.size())

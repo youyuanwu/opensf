@@ -1924,7 +1924,7 @@ void Utility::ParseConfigSection(wstring const & fileTextW, size_t & pos, Reliab
     {
         oldPos = pos;
         wstring lineBuf = ReadLine(fileTextW, pos);
-        if (oldPos == pos || StringUtility::Contains(lineBuf, SectionEnd))
+        if (oldPos == pos || lineBuf.contains(SectionEnd))
         {
             break;
         }

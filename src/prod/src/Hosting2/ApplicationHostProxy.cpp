@@ -497,8 +497,8 @@ void ApplicationHostProxy::AddEnvironmentVariable(
     std::wstring const &name,
     std::wstring const &value)
 {
-    if (StringUtility::StartsWith<std::wstring>(value, *Constants::WellKnownValueDelimiter) &&
-        StringUtility::EndsWith<std::wstring>(value, *Constants::WellKnownValueDelimiter))
+    if (value.starts_with(*Constants::WellKnownValueDelimiter) &&
+        value.ends_with(*Constants::WellKnownValueDelimiter))
     {
         envMap[name] = GetWellKnownValue(value);
     }

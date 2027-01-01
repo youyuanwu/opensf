@@ -6,6 +6,7 @@
 #include "Common/FormatHandler.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
+#include "ServiceModel/PublicApiList.h"
 
 import std;
 import opensf.common.error;
@@ -168,14 +169,14 @@ void ClusterHealthPolicy::ToPublicApi(
 
     auto publicAppTypePolicyMap = heap.AddItem<FABRIC_APPLICATION_TYPE_HEALTH_POLICY_MAP>();
     ex1->ApplicationTypeHealthPolicyMap = publicAppTypePolicyMap.GetRawPointer();
-    publicAppTypePolicyMap->Count = static_cast<decltype(publicAppTypePolicyMap->Count)>(applicationTypeMap_.size());
+    publicAppTypePolicyMap->Count = CheckedPublicApiCount(applicationTypeMap_.size());
 
     if (!applicationTypeMap_.empty())
     {
         auto mapItems = heap.AddArray<FABRIC_APPLICATION_TYPE_HEALTH_POLICY_MAP_ITEM>(publicAppTypePolicyMap->Count);
-        publicAppTypePolicyMap->Items = mapItems.GetRawArray();
+        publicAppTypePolicyMap->Items = mapItems.data();
 
-        int index = 0;
+        std::size_t index = 0;
         for (auto it = applicationTypeMap_.begin(); it != applicationTypeMap_.end(); ++it, ++index)
         {
             mapItems[index].ApplicationTypeName = heap.AddString(it->first);

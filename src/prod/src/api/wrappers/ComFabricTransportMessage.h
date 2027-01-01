@@ -7,6 +7,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <span>
 #include "api/wrappers/TransportCallbacks.h"
 
 namespace Api
@@ -41,7 +42,7 @@ namespace Api
         virtual void Dispose();
        
     private:
-        Common::ReferenceArray<FABRIC_TRANSPORT_MESSAGE_BUFFER> bodybuffer_;
+        std::span<FABRIC_TRANSPORT_MESSAGE_BUFFER> bodybuffer_;
         Common::ReferencePointer<FABRIC_TRANSPORT_MESSAGE_BUFFER>  header_;
         Common::ScopedHeap heap_;
         std::vector<std::byte> headerBytes_;

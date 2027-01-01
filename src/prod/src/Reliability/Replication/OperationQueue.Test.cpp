@@ -7,6 +7,7 @@
 #include "OperationTypes.h"
 #include "SettingsTypes.h"
 #include "Common/Random.h"
+#include "Common/ThreadRandom.h"
 #include "ReplicatorTypes.h"
 #include "QueryTypes.h"
 #include "ComTestOperation.h"
@@ -1149,7 +1150,7 @@ namespace ReplicationUnitTest
         for (int i = 0; i < numberOfItems - 1;)
         {
             int step = (maxOutOfOrder + i > numberOfItems) ? numberOfItems - i : maxOutOfOrder;
-            random_shuffle(it, it + step);
+            std::shuffle(it, it + step, ThreadRandom::Engine());
             it += step;
             i += step;
         }

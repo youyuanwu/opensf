@@ -61,7 +61,7 @@ void ServiceGroupMemberQueryResult::ToPublicApi(
 
     auto publicServiceGroupMembers = heap.AddItem<FABRIC_SERVICE_GROUP_MEMBER_MEMBER_QUERY_RESULT_LIST>();
     publicServiceGroupMembers->Count = length;
-    publicServiceGroupMembers->Items = publicArray.GetRawArray();
+    publicServiceGroupMembers->Items = publicArray.data();
 
     publicServiceGroupMemberQueryResult.Members = publicServiceGroupMembers.GetRawPointer();
 }

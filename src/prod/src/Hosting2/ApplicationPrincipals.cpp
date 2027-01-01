@@ -1003,7 +1003,7 @@ std::wstring ApplicationPrincipals::CreateComment(std::wstring const& actualAcco
 
 ErrorCode ApplicationPrincipals::AddNodeToComment(std::wstring & comment)
 {
-    if(StringUtility::StartsWith<std::wstring>(comment, ApplicationPrincipals::WinFabAplicationGroupCommentPrefix))
+    if(comment.starts_with(*ApplicationPrincipals::WinFabAplicationGroupCommentPrefix))
     {
         StringCollection collection;
         StringUtility::Split<std::wstring>(comment, collection, L"|");
@@ -1045,7 +1045,7 @@ ErrorCode ApplicationPrincipals::RemoveNodeFromComment(
     std::wstring const& nodeId,
     bool removeAll /*Indicates if all of entries for the given NodeId should be removed*/)
 {
-    if(StringUtility::StartsWith<std::wstring>(comment, ApplicationPrincipals::WinFabAplicationGroupCommentPrefix))
+    if(comment.starts_with(*ApplicationPrincipals::WinFabAplicationGroupCommentPrefix))
     {
         StringCollection collection;
         StringUtility::Split<std::wstring>(comment, collection, L"|");
@@ -1105,7 +1105,7 @@ bool ApplicationPrincipals::IsPrincipalOwned(
     bool & isLastNodeInComment)
 {
     isLastNodeInComment = false;
-    if(StringUtility::StartsWith<std::wstring>(comment, ApplicationPrincipals::WinFabAplicationGroupCommentPrefix))
+    if(comment.starts_with(*ApplicationPrincipals::WinFabAplicationGroupCommentPrefix))
     {
         StringCollection collection;
         StringUtility::Split<std::wstring>(comment, collection, L"|");

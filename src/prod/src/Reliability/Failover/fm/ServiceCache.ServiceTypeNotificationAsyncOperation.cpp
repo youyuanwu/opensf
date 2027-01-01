@@ -8,6 +8,7 @@
 #include "Common/ErrorCodeValue.h"
 #include "Common/Utility.h"
 #include "Common/macro.h"
+#include <opensf/once_callback.h>
 
 import std;
 import opensf.common.tracing;
@@ -123,20 +124,13 @@ void ServiceCache::ServiceTypeNotificationAsyncOperation::OnStart(AsyncOperation
                 info.VersionedServiceTypeId.servicePackageVersionInstance,
                 info.CodePackageName);
 
-            auto infoMover = MoveUPtr<ServiceTypeInfo>(std::move(std::make_unique<ServiceTypeInfo>(std::move(info))));
-            auto lockedServiceTypeMover = MoveUPtr<LockedServiceType>(std::move(std::make_unique<LockedServiceType>(std::move(lockedServiceType))));
-
-            auto newServiceTypePtr = newServiceType.get();
-
             serviceCache_.fmStore_.BeginUpdateData(
-                *newServiceTypePtr,
-                [this, infoMover, lockedServiceTypeMover, newServiceType](AsyncOperationSPtr const& operation) mutable
+                *newServiceType,
+                opensf::once_callback([this, info = std::move(info), lockedServiceType = std::move(lockedServiceType), newServiceType]
+                    (AsyncOperationSPtr const& operation) mutable
                 {
-					auto movedInfo = infoMover.TakeUPtr();
-					auto movedLockedServiceType = lockedServiceTypeMover.TakeUPtr();
-
-                    OnServiceTypeNotificationCompleted(operation, *movedInfo, *movedLockedServiceType, newServiceType);
-                },
+                    OnServiceTypeNotificationCompleted(operation, info, lockedServiceType, newServiceType);
+                }),
                 thisSPtr);
         }
     }

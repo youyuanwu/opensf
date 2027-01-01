@@ -4,7 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Transport/ComponentImports.h"
-#include "Common/MoveUPtr.h"
+#include <opensf/once_callback.h>
 #include "Transport/DatagramDeclarations.h"
 #include "Transport/IBufferFactory.h"
 #include "Transport/Message.h"
@@ -116,15 +116,11 @@ Common::ErrorCode UnreliableTransport::SendOneWay(
 
     UnreliableTransportEventSource::Trace.Delay(innerTransport_->IdString, message->Action, message->TraceId(), delay);
 
-    auto root = Root.CreateComponentRoot();        
-    auto transport = innerTransport_;
-    MoveUPtr<Message> mover(std::move(message));
-
-    Threadpool::Post([this, root, transport, target, mover, expiration]() mutable
-    {
-        transport->SendOneWay(target, mover.TakeUPtr(), expiration);
-    }, 
-    delay);
+    Threadpool::Post(opensf::once_callback(
+        [root = Root.CreateComponentRoot(), transport = innerTransport_, target, message = std::move(message), expiration]() mutable
+        {
+            transport->SendOneWay(target, std::move(message), expiration);
+        }), delay);
 
     return Common::ErrorCodeValue::Success;  //simply return success since we don't know the return value of dalayed SendOneWay
 }

@@ -8,7 +8,6 @@
 #include "Transport/UnreliableTransport.h"
 
 import std;
-import opensf.common.strings;
 import opensf.transport.memory;
 
 using namespace Transport;
@@ -40,7 +39,7 @@ IDatagramTransportSPtr DatagramTransportFactory::CreateTcpClient(std::wstring co
 IDatagramTransportSPtr DatagramTransportFactory::CreateMem(std::wstring const & name, std::wstring const & id)
 {
     std::wstring address;
-    if (StringUtility::StartsWith(name, L"localhost"))
+    if (name.starts_with(L"localhost"))
     {
         address = L"127.0.0.1" + name.substr(9);
     }

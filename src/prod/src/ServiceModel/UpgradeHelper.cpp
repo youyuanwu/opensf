@@ -103,47 +103,37 @@ void UpgradeHelper::ToPublicUpgradeDomains(
     std::wstring const& inProgress,
     std::vector<std::wstring> const& pending,
     std::vector<std::wstring> const& completed,
-    /* [out] */ ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> & array)
+    /* [out] */ std::span<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> & array)
 {
-    std::size_t inProgressDomainCount = inProgress.empty() ? 0 : 1;
-    std::size_t totalUpgradeDomainCount = inProgressDomainCount + completed.size() + pending.size();
+    auto const totalUpgradeDomainCount = completed.size() + pending.size() + !inProgress.empty();
 
     if (totalUpgradeDomainCount == 0)
     {
         return;
     }
 
+    ASSERT_IF(array.data() != nullptr, "Upgrade domains already initialized");
     array = heap.AddArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION>(totalUpgradeDomainCount);
-    for (std::size_t ix = 0; ix < totalUpgradeDomainCount; ++ix)
+    auto next = array.begin();
+    if (!inProgress.empty())
     {
-        FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION & description = array.GetRawArray()[ix];
-        description.State = FABRIC_UPGRADE_DOMAIN_STATE_INVALID;
+        next->Name = heap.AddString(inProgress);
+        next->State = FABRIC_UPGRADE_DOMAIN_STATE_IN_PROGRESS;
+        ++next;
     }
 
-    if (inProgressDomainCount > 0)
+    for (auto const & domain : completed)
     {
-        FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION & description = array.GetRawArray()[0];
-
-        description.Name = heap.AddString(inProgress);
-        description.State = FABRIC_UPGRADE_DOMAIN_STATE_IN_PROGRESS;
+        next->Name = heap.AddString(domain);
+        next->State = FABRIC_UPGRADE_DOMAIN_STATE_COMPLETED;
+        ++next;
     }
 
-    std::size_t startIndex = inProgressDomainCount;
-    for (std::size_t ix = startIndex; ix < startIndex + completed.size(); ++ix)
+    for (auto const & domain : pending)
     {
-        FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION & description = array.GetRawArray()[ix];
-
-        description.Name = heap.AddString(completed[ix - startIndex]);
-        description.State = FABRIC_UPGRADE_DOMAIN_STATE_COMPLETED;
-    }
-
-    startIndex = inProgressDomainCount + completed.size();
-    for (std::size_t ix = startIndex; ix < startIndex + pending.size(); ++ix)
-    {
-        FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION & description = array.GetRawArray()[ix];
-
-        description.Name = heap.AddString(pending[ix - startIndex]);
-        description.State = FABRIC_UPGRADE_DOMAIN_STATE_PENDING;
+        next->Name = heap.AddString(domain);
+        next->State = FABRIC_UPGRADE_DOMAIN_STATE_PENDING;
+        ++next;
     }
 }
 
@@ -151,21 +141,21 @@ void UpgradeHelper::ToPublicChangedUpgradeDomains(
     /* [in] */ ScopedHeap & heap,
     std::wstring const& changedInProgressDomain,
     std::vector<std::wstring> const& changedCompletedDomains,
-    /* [out] */ ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> & array)
+    /* [out] */ std::span<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> & array)
 {
-    std::size_t totalResultCount = changedInProgressDomain.empty() ? 0 : 1;
-    totalResultCount = totalResultCount + changedCompletedDomains.size();
+    auto const totalResultCount = changedCompletedDomains.size() + !changedInProgressDomain.empty();
 
     if (totalResultCount == 0)
     {
         return;
     }
     
+    ASSERT_IF(array.data() != nullptr, "Changed upgrade domains already initialized");
     array = heap.AddArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION>(totalResultCount);
 
     for (std::size_t ix = 0; ix < changedCompletedDomains.size(); ++ix)
     {
-        FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION & description = array.GetRawArray()[ix];
+        FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION & description = array[ix];
 
         ASSERT_IF(changedCompletedDomains[ix].empty(), "Completed domain cannot be with an empty name");
         description.Name = heap.AddString(changedCompletedDomains[ix]);
@@ -174,7 +164,7 @@ void UpgradeHelper::ToPublicChangedUpgradeDomains(
 
     if (!changedInProgressDomain.empty())
     {
-        FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION & description = array.GetRawArray()[totalResultCount - 1];
+        auto & description = array.back();
 
         description.Name = heap.AddString(changedInProgressDomain);
         description.State = FABRIC_UPGRADE_DOMAIN_STATE_IN_PROGRESS;

@@ -239,7 +239,7 @@ void RandomFabricTestSession::AssignNodeIds()
         LargeInteger id = iter->first;
         wstring udName1 = iter->second;
         if(!ContainsNode(seedNodes_, id) &&
-            /*Next check is to ensure every seed node goes to a different domain*/(udName1.empty() || !StringUtility::Contains<wstring>(udString, udName1)))
+            /*Next check is to ensure every seed node goes to a different domain*/(udName1.empty() || !udString.contains(udName1)))
         {
             seedNodes_.push_back(id);
             udString.append(udName1);
@@ -703,22 +703,22 @@ void RandomFabricTestSession::CreateServiceInner(wstring serviceName, wstring se
     bool isStateful = false;
     bool hasPersistedState = false;
 
-    if(StringUtility::StartsWith<wstring>(serviceName, TestStoreServicePrefix))
+    if(serviceName.starts_with(*TestStoreServicePrefix))
     {
         isStateful = true;
         hasPersistedState = false;
     }
-    else if (StringUtility::StartsWith<wstring>(serviceName, TestPersistedStoreServicePrefix))
+    else if (serviceName.starts_with(*TestPersistedStoreServicePrefix))
     {
         isStateful = true;
         hasPersistedState = true;
     }
-    else if (StringUtility::StartsWith<wstring>(serviceName, CalculatorServicePrefix))
+    else if (serviceName.starts_with(*CalculatorServicePrefix))
     {
         isStateful = false;
         hasPersistedState = false;
     }
-    else if (StringUtility::StartsWith<wstring>(serviceName, TXRServicePrefix))
+    else if (serviceName.starts_with(*TXRServicePrefix))
     {
         isStateful = true;
         hasPersistedState = true;
@@ -767,7 +767,7 @@ void RandomFabricTestSession::CreateServiceInner(wstring serviceName, wstring se
         AddInput(FabricTestCommands::StartClientCommand + FabricTestDispatcher::ParamDelimiter + serviceName);
     }
 
-    if (StringUtility::StartsWith<wstring>(serviceName, TXRServicePrefix))
+    if (serviceName.starts_with(*TXRServicePrefix))
     {
         wstring startTimestampValidationCmd = wformatString(
             "{0}{1}{2}{3}{4}",
@@ -1295,19 +1295,19 @@ void RandomFabricTestSession::CreateDeleteServices()
 
 wstring RandomFabricTestSession::GetServiceType(std::wstring const& serviceName)
 {
-    if(StringUtility::StartsWith<wstring>(serviceName, CalculatorServicePrefix))
+    if(serviceName.starts_with(*CalculatorServicePrefix))
     {
         return CalculatorService::DefaultServiceType;
     }
-    else if(StringUtility::StartsWith<wstring>(serviceName, TestStoreServicePrefix))
+    else if(serviceName.starts_with(*TestStoreServicePrefix))
     {
         return TestStoreService::DefaultServiceType;
     }
-    else if(StringUtility::StartsWith<wstring>(serviceName, TestPersistedStoreServicePrefix))
+    else if(serviceName.starts_with(*TestPersistedStoreServicePrefix))
     {
         return TestPersistedStoreService::DefaultServiceType;
     }
-    else if (StringUtility::StartsWith<wstring>(serviceName, TXRServicePrefix))
+    else if (serviceName.starts_with(*TXRServicePrefix))
     {
         return TXRService::DefaultServiceType;
     }

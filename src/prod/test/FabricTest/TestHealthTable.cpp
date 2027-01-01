@@ -529,7 +529,7 @@ bool TestEntity::Verify(vector<HealthEvent> const & events)
     systemError_ = systemWarning_ = 0;
     for (auto & hmEvent : events)
     {
-        bool isSystemReport = StringUtility::StartsWith<wstring>(hmEvent.SourceId, L"System");
+        bool isSystemReport = hmEvent.SourceId.starts_with(L"System");
 
         if (hmEvent.IsExpired)
         {

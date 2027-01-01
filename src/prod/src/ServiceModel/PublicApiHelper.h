@@ -42,7 +42,7 @@ namespace ServiceModel
             }
 
             publicList.Count = count;
-            publicList.Items = publicArray.GetRawArray();
+            publicList.Items = publicArray.data();
             return Common::ErrorCode::Success();
         }
 
@@ -116,7 +116,7 @@ namespace ServiceModel
                     ++i;
                 }
 
-                fabricStringPairList.Items = items.GetRawArray();
+                fabricStringPairList.Items = items.data();
             }
 
             return Common::ErrorCode::Success();

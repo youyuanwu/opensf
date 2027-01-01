@@ -340,7 +340,7 @@ namespace Naming
                     break;
                 }
             }
-            else if (StringUtility::StartsWith(subnameStr, this->NameString))
+            else if (subnameStr.starts_with(this->NameString))
             {
                 // Do not add this name, but keep scanning until we reach a name for
                 // which the root name is not a prefix

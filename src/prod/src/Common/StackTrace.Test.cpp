@@ -58,13 +58,13 @@ namespace Common
             Trace.WriteInfo(TraceType, "{0} : {1} [{2}]", bt.ModuleList()[i], bt.FuncAddrList()[i], bt.SrcFileLineNoList()[i]);
         }
 
-        VERIFY_IS_TRUE(StringUtility::Contains(bt.ModuleList()[0], exeNameA));
-        VERIFY_IS_TRUE(StringUtility::Contains(bt.FuncAddrList()[0], string("BackTraceTest")));
+        VERIFY_IS_TRUE(bt.ModuleList()[0].contains(exeNameA));
+        VERIFY_IS_TRUE(bt.FuncAddrList()[0].contains(string("BackTraceTest")));
 
         auto expectedFileLineNo = formatString("StackTrace.Test.cpp:{0}", lineNo);
         cout << "expected file and line number: " << expectedFileLineNo << endl;
         cout << "bt.SrcFileLineNoList()[0]: " << bt.SrcFileLineNoList()[0] << endl;
-        VERIFY_IS_TRUE(StringUtility::Contains(bt.SrcFileLineNoList()[0], expectedFileLineNo));
+        VERIFY_IS_TRUE(bt.SrcFileLineNoList()[0].contains(expectedFileLineNo));
     }
 */
     static CallStackRanking callerRanking;
@@ -124,7 +124,7 @@ namespace Common
             std::cout << "callstack: " << callstack << std::endl;
             auto expectedFunc = formatString("Caller{0}", r.second);
             std::cout << "expectedFunc: " << expectedFunc << std::endl;
-            expect(StringUtility::Contains(callstack, expectedFunc)) << fatal;
+            expect(callstack.contains(expectedFunc)) << fatal;
             ++count;
         }
     }

@@ -10,7 +10,6 @@
 #include "Common/SequenceNumber.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringLiteral.h"
-#include "Common/StringUtility.h"
 #include "Common/SystemHealthReportCode.h"
 #include "ServiceModel/Priority.h"
 
@@ -86,7 +85,7 @@ Common::StringCollection HealthReport::GetAuthoritySources(FABRIC_HEALTH_REPORT_
 
 Priority::Enum HealthReport::GetPriority(FABRIC_HEALTH_REPORT_KIND kind, std::wstring const & sourceId, std::wstring const & property)
 {
-    if (!StringUtility::StartsWith<std::wstring>(sourceId, *Constants::EventSystemSourcePrefix))
+    if (!sourceId.starts_with(*Constants::EventSystemSourcePrefix))
     {
         // User report
         return Priority::Normal;

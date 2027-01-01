@@ -7,7 +7,9 @@
 
 #include <cstddef>
 #include <cstdint>
-#include "Common/StringUtility.h"
+#include <string>
+#include <utility>
+#include <vector>
 
 class KBuffer;
 
@@ -175,7 +177,7 @@ namespace Store
 
                 if (error.IsSuccess())
                 {
-                    if (type == existingType && Common::StringUtility::StartsWith(existingKey, keyPrefix))
+                    if (type == existingType && existingKey.starts_with(keyPrefix))
                     {
                         std::vector<std::byte> data;
                         error = enumSPtr->CurrentValue(data);

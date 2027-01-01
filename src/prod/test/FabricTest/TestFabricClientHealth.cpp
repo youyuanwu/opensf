@@ -5822,7 +5822,7 @@ bool TestFabricClientHealth::VerifyEntityEventsAndHealthState(
         if (it != expectedDescriptions.end())
         {
             --expectedDescriptionsChecked;
-            if (!StringUtility::Contains<wstring>(eventDesc, it->second))
+            if (!eventDesc.contains(it->second))
             {
                 TestSession::WriteInfo(TraceSource, "Health description does not match expected:\"{0}\" actual:\"{1}\"",
                     it->second, eventDesc);
@@ -6794,7 +6794,7 @@ bool TestFabricClientHealth::VerifyChildrenEvaluation(
     if (maxUnhealthy != invalid)
     {
         wstring maxUnhealthyString = wformatString("{0}", maxUnhealthy);
-        if (!StringUtility::Contains<wstring>(description, maxUnhealthyString))
+        if (!description.contains(maxUnhealthyString))
         {
             TestSession::WriteInfo(TraceSource, "Reason doesn't contain the maxUnhealthy percent: \"{0}\", maxUnhealthy {1}", description, maxUnhealthy);
             return false;
@@ -7192,21 +7192,21 @@ bool TestFabricClientHealth::VerifyDeltaEvaluation(std::vector<std::wstring> con
     }
 
     wstring totalString = wformatString("{0}", total);
-    if (!StringUtility::Contains<wstring>(typedReason->Description, totalString))
+    if (!typedReason->Description.contains(totalString))
     {
         TestSession::WriteInfo(TraceSource, "Reason doesn't contain the total count: \"{0}\", total {1}", typedReason->Description, total);
         return false;
     }
 
     wstring baseErrorString = wformatString("{0}", baseError);
-    if (!StringUtility::Contains<wstring>(typedReason->Description, baseErrorString))
+    if (!typedReason->Description.contains(baseErrorString))
     {
         TestSession::WriteInfo(TraceSource, "Reason doesn't contain the baseline error count: \"{0}\", baseerror {1}", typedReason->Description, baseError);
         return false;
     }
 
     wstring baseTotalString = wformatString("{0}", baseTotal);
-    if (!StringUtility::Contains<wstring>(typedReason->Description, baseTotalString))
+    if (!typedReason->Description.contains(baseTotalString))
     {
         TestSession::WriteInfo(TraceSource, "Reason doesn't contain the baseline total count: \"{0}\", basetotal {1}", typedReason->Description, baseTotal);
         return false;
@@ -7294,21 +7294,21 @@ bool TestFabricClientHealth::VerifyDeltaPerUdEvaluation(std::vector<std::wstring
     }
 
     wstring baseErrorString = wformatString("{0}", baseError);
-    if (!StringUtility::Contains<wstring>(typedReason->Description, baseErrorString))
+    if (!typedReason->Description.contains(baseErrorString))
     {
         TestSession::WriteInfo(TraceSource, "Reason doesn't contain the baseline error count: \"{0}\", baseerror {1}", typedReason->Description, baseError);
         return false;
     }
 
     wstring baseTotalString = wformatString("{0}", baseTotal);
-    if (!StringUtility::Contains<wstring>(typedReason->Description, baseTotalString))
+    if (!typedReason->Description.contains(baseTotalString))
     {
         TestSession::WriteInfo(TraceSource, "Reason doesn't contain the baseline total count: \"{0}\", basetotal {1}", typedReason->Description, baseTotal);
         return false;
     }
 
     wstring totalString = wformatString("{0}", total);
-    if (!StringUtility::Contains<wstring>(typedReason->Description, totalString))
+    if (!typedReason->Description.contains(totalString))
     {
         TestSession::WriteInfo(TraceSource, "Reason doesn't contain the total count: \"{0}\", total {1}", typedReason->Description, total);
         return false;
@@ -8698,7 +8698,7 @@ bool TestFabricClientHealth::ShowHM(HealthManagerReplicaSPtr const & hm, StringC
 
     for (auto const & entity : entities)
     {
-        if (pattern.empty() || StringUtility::Contains<wstring>(entity->EntityIdString, pattern))
+        if (pattern.empty() || entity->EntityIdString.contains(pattern))
         {
             HealthEntityState::Enum entityState;
             AttributesStoreDataSPtr baseAttributes;
@@ -8912,7 +8912,7 @@ bool TestFabricClientHealth::VerifyParititionHealthReports(HealthManagerReplicaS
                         return false;
                     }
 
-                    if (it->State != FABRIC_HEALTH_STATE_ERROR || !StringUtility::Contains(it->Description, HMResource::GetResources().PartitionQuorumLoss))
+                    if (it->State != FABRIC_HEALTH_STATE_ERROR || !it->Description.contains(HMResource::GetResources().PartitionQuorumLoss))
                     {
                         TestSession::WriteInfo(TraceSource, "HM Partition {0}\n{1} does not match FM quorum loss state", *entity, *it);
                         return false;
@@ -8926,7 +8926,7 @@ bool TestFabricClientHealth::VerifyParititionHealthReports(HealthManagerReplicaS
                         return false;
                     }
 
-                    if (it->State != FABRIC_HEALTH_STATE_WARNING || !StringUtility::Contains(it->Description, HMResource::GetResources().PartitionReconfigurationStuck))
+                    if (it->State != FABRIC_HEALTH_STATE_WARNING || !it->Description.contains(HMResource::GetResources().PartitionReconfigurationStuck))
                     {
                         TestSession::WriteInfo(TraceSource, "HM Partition {0}\n{1} does not match FM reconfiguration state", *entity, *it);
                         return false;
@@ -8941,7 +8941,7 @@ bool TestFabricClientHealth::VerifyParititionHealthReports(HealthManagerReplicaS
                         return false;
                     }
 
-                    if (it->State != FABRIC_HEALTH_STATE_WARNING || !StringUtility::Contains(it->Description, HMResource::GetResources().PartitionPlacementStuck))
+                    if (it->State != FABRIC_HEALTH_STATE_WARNING || !it->Description.contains(HMResource::GetResources().PartitionPlacementStuck))
                     {
                         TestSession::WriteInfo(TraceSource, "HM Partition {0}\n{1} does not match FM below replica count state", *entity, *it);
                         return false;
@@ -8963,7 +8963,7 @@ bool TestFabricClientHealth::VerifyParititionHealthReports(HealthManagerReplicaS
                                 return false;
                             }
 
-                            if (it->State != FABRIC_HEALTH_STATE_WARNING || !StringUtility::StartsWith(it->Description, HMResource::GetResources().PartitionPlacementStuck) || !StringUtility::Contains(it->Description, replica->GetNode().NodeName))
+                            if (it->State != FABRIC_HEALTH_STATE_WARNING || !it->Description.starts_with(HMResource::GetResources().PartitionPlacementStuck) || !it->Description.contains(replica->GetNode().NodeName))
                             {
                                 TestSession::WriteInfo(TraceSource, "HM Partition {0}\n{1} does not match FM below replica inbuild state", *entity, *it);
                                 return false;
@@ -8979,7 +8979,7 @@ bool TestFabricClientHealth::VerifyParititionHealthReports(HealthManagerReplicaS
                             return false;
                         }
 
-                        if (it->State != FABRIC_HEALTH_STATE_OK || !StringUtility::Contains(it->Description, HMResource::GetResources().PartitionHealthy))
+                        if (it->State != FABRIC_HEALTH_STATE_OK || !it->Description.contains(HMResource::GetResources().PartitionHealthy))
                         {
                             TestSession::WriteInfo(TraceSource, "HM Partition {0}\n{1} does not match FM healthy state", *entity, *it);
                             return false;

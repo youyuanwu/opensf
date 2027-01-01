@@ -5,7 +5,6 @@
 
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
-#include "Common/StringUtility.h"
 #include "ServiceModel/PublicApiHelper.h"
 
 import std;
@@ -41,12 +40,12 @@ NodeDeactivationTaskId::NodeDeactivationTaskId(
 
 NodeDeactivationTaskId::NodeDeactivationTaskId(std::wstring const& batchId)
 {
-    if (StringUtility::StartsWith<std::wstring>(batchId, ServiceModel::Constants::NodeDeactivationTaskIdPrefixWindowsAzure.cbegin()))
+    if (batchId.starts_with(ServiceModel::Constants::NodeDeactivationTaskIdPrefixWindowsAzure.cbegin()))
     {
         type_ = FABRIC_NODE_DEACTIVATION_TASK_TYPE::FABRIC_NODE_DEACTIVATION_TASK_TYPE_INFRASTRUCTURE;
         id_ = batchId;
     }
-    else if (StringUtility::StartsWith<std::wstring>(batchId, ServiceModel::Constants::NodeDeactivationTaskIdPrefixRM.cbegin()))
+    else if (batchId.starts_with(ServiceModel::Constants::NodeDeactivationTaskIdPrefixRM.cbegin()))
     {
         type_ = FABRIC_NODE_DEACTIVATION_TASK_TYPE::FABRIC_NODE_DEACTIVATION_TASK_TYPE_REPAIR;
 

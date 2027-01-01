@@ -333,11 +333,9 @@ MessageUPtr ReplicationTransport::CreateReplicationOperationMessage(
 
     void * state = nullptr;
 
-    ComOperationCPtr copy(operation);
-    MoveCPtr<ComOperation> mover(std::move(copy));
     MessageUPtr message = std::make_unique<Message>(
         buffers,
-        [mover, sequenceNumber, lastSequenceNumberInBatch, replicationOperationBodyHeaderBuffer] (std::vector<Common::const_buffer> const & buffers, void *)
+        [operation, sequenceNumber, lastSequenceNumberInBatch, replicationOperationBodyHeaderBuffer] (std::vector<Common::const_buffer> const & buffers, void *)
         {
             //replicationOperationBodyHeaderBuffer is captured as its value is placed in the buffers that are sent out with the message
             //if not captures, it could be garbage collected and no correct message buffer will be sent.
@@ -588,11 +586,9 @@ MessageUPtr ReplicationTransport::CreateMessageFromCopyOperation(
             }
 
             void * state = nullptr;
-            ComOperationCPtr copy(operation);
-            MoveCPtr<ComOperation> mover(std::move(copy));
             message = std::make_unique<Message>(
                 buffers,
-                [mover, sequenceNumber] (std::vector<Common::const_buffer> const & buffers, void *)
+                [operation, sequenceNumber] (std::vector<Common::const_buffer> const & buffers, void *)
             {
                 std::size_t size = 0;
                 for (auto const & buffer : buffers)
@@ -663,11 +659,9 @@ MessageUPtr ReplicationTransport::CreateMessageFromCopyOperationWithHeaderInBody
     buffers.insert(buffers.begin(), Common::const_buffer(&(*copyOperationHeaderInBodyBuffer)[0], copyOperationHeaderInBodyBuffer->size()));
 
     void * state = nullptr;
-    ComOperationCPtr copy(operation);
-    MoveCPtr<ComOperation> mover(std::move(copy));
     message = std::make_unique<Message>(
         buffers,
-        [mover, sequenceNumber, isNullOperation, isEmptyOperation, copyOperationHeaderInBodyBuffer](std::vector<Common::const_buffer> const & buffers, void *)
+        [operation, sequenceNumber, isNullOperation, isEmptyOperation, copyOperationHeaderInBodyBuffer](std::vector<Common::const_buffer> const & buffers, void *)
     {
         //copyOperationHeaderInBodyBuffer is captured as its value is placed in the buffers that are sent out with the message
         //if not captured, it could be garbage collected and no correct message buffer will be sent.

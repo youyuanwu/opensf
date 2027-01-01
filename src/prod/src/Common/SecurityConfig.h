@@ -31,7 +31,6 @@ import opensf.fabrictypes;
 #include "Common/ComponentConfig.h"
 #include "Common/SingletonConfig.h"
 #include "Common/ReferencePointer.h"
-#include "Common/ReferenceArray.h"
 #include "Common/ScopedHeap.h"
 #include "Common/X509Identity.h"
 

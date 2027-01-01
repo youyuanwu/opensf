@@ -52,8 +52,8 @@ FABRIC_STRING_PAIR_LIST * STDMETHODCALLTYPE ComStringMapResult::get_Result(void)
         }
 
         result_ = heap_.AddItem<FABRIC_STRING_PAIR_LIST>();
-        result_->Count = static_cast<ULONG>(array.GetCount());
-        result_->Items = array.GetRawArray();
+        result_->Count = static_cast<ULONG>(array.size());
+        result_->Items = array.data();
     }
 
     return result_.GetRawPointer();

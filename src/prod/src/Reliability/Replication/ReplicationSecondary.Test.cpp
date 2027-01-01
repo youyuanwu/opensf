@@ -7,6 +7,7 @@
 #include <cstdint>
 #include "OperationTypes.h"
 #include "Common/Random.h"
+#include "Common/ThreadRandom.h"
 #include "TransportTypes.h"
 #include "ReplicationFromHeader.h"
 
@@ -1874,7 +1875,7 @@ namespace ReplicationUnitTest
                 }
                 else
                 {
-                    random_shuffle(ops_.begin(), ops_.end());
+                    std::shuffle(ops_.begin(), ops_.end(), ThreadRandom::Engine());
                 }
             }
 

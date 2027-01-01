@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <opensf/once_callback.h>
+
 namespace Federation
 {
     typedef std::function<void(Transport::MessageUPtr &, OneWayReceiverContextUPtr &)> OneWayMessageHandler;
@@ -35,15 +37,11 @@ namespace Federation
             }
             else
             {
-                Common::MoveUPtr<Transport::Message> messageMover(std::move(message));
-                Common::MoveUPtr<OneWayReceiverContext> contextMover(std::move(context));
-                OneWayMessageHandler & oneWayMessageHandler = oneWay_;
-                Common::Threadpool::Post([oneWayMessageHandler, messageMover, contextMover] () mutable
-                {
-                    Transport::MessageUPtr msg = messageMover.TakeUPtr();
-                    OneWayReceiverContextUPtr ctx = contextMover.TakeUPtr();
-                    oneWayMessageHandler(msg, ctx);
-                });
+                Common::Threadpool::Post(opensf::once_callback(
+                    [handler = oneWay_, msg = std::move(message), ctx = std::move(context)]() mutable
+                    {
+                        handler(msg, ctx);
+                    }));
             }
 
             return true;
@@ -62,15 +60,11 @@ namespace Federation
             }
             else
             {
-                Common::MoveUPtr<Transport::Message> messageMover(std::move(message));
-                Common::MoveUPtr<RequestReceiverContext> contextMover(std::move(context));
-                RequestMessageHandler & requestHandler = request_;
-                Common::Threadpool::Post([requestHandler, messageMover, contextMover] () mutable
-                {
-                    Transport::MessageUPtr msg = messageMover.TakeUPtr();
-                    RequestReceiverContextUPtr ctx = contextMover.TakeUPtr();
-                    requestHandler(msg, ctx);
-                });
+                Common::Threadpool::Post(opensf::once_callback(
+                    [handler = request_, msg = std::move(message), ctx = std::move(context)]() mutable
+                    {
+                        handler(msg, ctx);
+                    }));
             }
 
             return true;

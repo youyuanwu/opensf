@@ -5,6 +5,7 @@
 
 #pragma once
 #include <memory>
+#include <opensf/once_callback.h>
 
 namespace ClientServerTransport
 {
@@ -144,13 +145,10 @@ namespace ClientServerTransport
                     constBuffers.push_back(Common::const_buffer((*it).data(), (*it).size()));
                 }
 
-                Common::MoveUPtr<std::vector<Common::ByteBuffer>> composeMover(std::move(this->composeFiles_));
-                Common::MoveUPtr<std::vector<Common::ByteBuffer>> sfSettingsFileMover(std::move(this->sfSettingsFiles_));
                 msg = std::make_unique<Transport::Message>(
                     constBuffers,
-                    [composeMover, sfSettingsFileMover](std::vector<Common::const_buffer> const &, void *) 
-                    { 
-                    },
+                    opensf::once_callback([compose = std::move(composeFiles_), settings = std::move(sfSettingsFiles_)]
+                        (std::vector<Common::const_buffer> const &, void *) {}),
                     nullptr);
             }
             else

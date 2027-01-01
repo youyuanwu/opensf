@@ -13,6 +13,7 @@
 #include "Constants.h"
 
 #include "FauxFM.h"
+#include <opensf/once_callback.h>
 
 import std;
 import opensf.common.tracing;
@@ -373,14 +374,13 @@ namespace Naming
             RequestReceiverContextUPtr && requestReceiverContext)
         {
             Trace.WriteNoise(Constants::TestSource, "Sending message {0} to the FauxFM", message);
-            MoveUPtr<RequestReceiverContext> contextMover(std::move(requestReceiverContext));
             BeginProcessRequest(
                 message.Clone(),
                 TimeSpan::FromSeconds(15),
-                [&, contextMover](AsyncOperationSPtr const & asyncOperation) mutable
-                { 
-                    OnFMProcessRequestComplete(*(contextMover.TakeUPtr()), asyncOperation);
-                },
+                opensf::once_callback([this, context = std::move(requestReceiverContext)](AsyncOperationSPtr const & asyncOperation)
+                {
+                    OnFMProcessRequestComplete(*context, asyncOperation);
+                }),
                 CreateAsyncOperationRoot());
         }
 

@@ -123,14 +123,14 @@ namespace TestCommon
 
             WriteInfo("Command", "{0}", command);
 
-            if (StringUtility::StartsWith(commandText, TestSession::QuitCommand))
+            if (commandText.starts_with(TestSession::QuitCommand))
             {
                 LogWriterWriteLine(TestSession::QuitCommand);
                 result_ = 1;
             }
-            else if (!StringUtility::StartsWith(commandText, TestSession::Comment))
+            else if (!commandText.starts_with(TestSession::Comment))
             {
-                if (StringUtility::StartsWith(commandText, TestSession::LoadCommand))
+                if (commandText.starts_with(TestSession::LoadCommand))
                 {
                     // Such commands cannot be put into the commandText buffer
                     // because they will load the actual commands to the
@@ -181,7 +181,7 @@ namespace TestCommon
             return;
         }
 
-        if (StringUtility::StartsWith(command, TestSession::InternalCommandPrefix))
+        if (command.starts_with(TestSession::InternalCommandPrefix))
         {
             ExecuteInternalCommand(command);
         }
@@ -516,8 +516,8 @@ namespace TestCommon
                 // Insert the commands read from the file.
                 // Ignore session termination commands unless there is no more
                 // command in the buffer.
-                bool isTerminateCommand = StringUtility::StartsWith(command.Text, TestSession::QuitCommand) ||
-                    StringUtility::StartsWith(command.Text, TestSession::AbortCommand);
+                bool isTerminateCommand = command.Text.starts_with(TestSession::QuitCommand) ||
+                    command.Text.starts_with(TestSession::AbortCommand);
                 if (isLast || !isTerminateCommand)
                 {
                     AddInput(command);
@@ -690,8 +690,8 @@ namespace TestCommon
     void TestSession::Print(std::wstring const & param)
     {
         wstring temp = param;
-        if (StringUtility::StartsWith<wstring>(temp, L"<") &&
-            StringUtility::EndsWith<wstring>(temp, L">"))
+        if (temp.starts_with(L'<') &&
+            temp.ends_with(L'>'))
         {
             temp = temp.substr(1, temp.size() - 2);
         }
@@ -711,8 +711,8 @@ namespace TestCommon
         }
 
         wstring temp = params[1];
-        if (StringUtility::StartsWith<wstring>(temp, L"<") &&
-            StringUtility::EndsWith<wstring>(temp, L">"))
+        if (temp.starts_with(L'<') &&
+            temp.ends_with(L'>'))
         {
             temp = temp.substr(1, temp.size() - 2);
         }
@@ -737,7 +737,7 @@ namespace TestCommon
     wstring TestSession::GetState(std::wstring const & param)
     {
         wstring name = param;
-        if (StringUtility::StartsWith<wstring>(param, L"var."))
+        if (param.starts_with(L"var."))
         {
             name = param.substr(4);
             auto it = savedStates_.find(name);
@@ -754,7 +754,7 @@ namespace TestCommon
 
     bool TestSession::TryGetString(std::wstring const & param, __out std::wstring & result)
     {
-        if (StringUtility::StartsWith<wstring>(param, L"string."))
+        if (param.starts_with(L"string."))
         {
             wstring key = param.substr(7);
             auto it = savedStrings_.find(key);
@@ -838,8 +838,8 @@ namespace TestCommon
     void TestSession::VerifyState(std::wstring const & state, std::wstring const & expectedState, Common::TimeSpan timeout)
     {
         wstring stateName = state;
-        if (StringUtility::StartsWith<wstring>(stateName, L"<") &&
-            StringUtility::EndsWith<wstring>(stateName, L">"))
+        if (stateName.starts_with(L'<') &&
+            stateName.ends_with(L'>'))
         {
             stateName = stateName.substr(1, stateName.size() - 2);
         }

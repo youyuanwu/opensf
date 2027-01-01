@@ -65,7 +65,7 @@ void ServiceEndpointsUtility::SetEndpoints(
             ++index;
         }
 
-        *endpointsResult = array.GetRawArray();
+        *endpointsResult = array.data();
     }
     else
     {

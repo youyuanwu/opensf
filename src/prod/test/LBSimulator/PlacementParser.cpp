@@ -62,7 +62,7 @@ void PlacementParser::Parse(wstring const& fileName)
             continue;
         }
 
-        if (StringUtility::StartsWith(lineBuf, Utility::CommentInit))
+        if (lineBuf.starts_with(Utility::CommentInit))
         {
             continue;
         }

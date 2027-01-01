@@ -6,6 +6,7 @@
 #include "Common/ComBaseImports.h"
 import opensf.fabricruntime;
 #include "SubsystemTypes.h"
+#include <opensf/once_callback.h>
 #include "Common/ActivityDescription.h"
 #include "Common/Endpoint.h"
 #include "Hosting2/HostingInterfaceTypes.h"
@@ -357,16 +358,11 @@ void ReliabilitySubsystem::RaRequestMessageHandler(Transport::MessageUPtr & mess
         // TODO: Refactor this so that it is a little cleaner
         WriteInfo(TraceMessageName, traceId_, "Received GenerationProposal {0}", messagePtr->MessageId);
 
-        Common::MoveUPtr<Transport::Message> messageMover(std::move(messagePtr->Clone()));
-        Common::MoveUPtr<RequestReceiverContext> contextMover(std::move(requestReceiverContextPtr));
-
-        // Move to threadpool
-        Threadpool::Post([this, messageMover, contextMover] () mutable
-        {
-            Transport::MessageUPtr msg = messageMover.TakeUPtr();
-            RequestReceiverContextUPtr context = contextMover.TakeUPtr();
-            this->RaRequestMessageHandler_Threadpool(*msg, *context);
-        });
+        Threadpool::Post(opensf::once_callback(
+            [this, msg = messagePtr->Clone(), context = std::move(requestReceiverContextPtr)]
+            {
+                RaRequestMessageHandler_Threadpool(*msg, *context);
+            }));
     }
     else
     {

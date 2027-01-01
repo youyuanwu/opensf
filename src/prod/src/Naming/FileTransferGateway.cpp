@@ -1312,9 +1312,8 @@ void FileTransferGateway::CleanupUploadChunks()
 
 bool FileTransferGateway::IsNativeImageStoreEnabled() const
 {
-    return StringUtility::StartsWith<std::wstring>(
-        ManagementConfig::GetConfig().ImageStoreConnectionString.GetPlaintext(),
-        Management::ImageStore::Constants::NativeImageStoreSchemaTag) || Management::ImageStore::ImageStoreServiceConfig::GetConfig().Enabled;
+    return ManagementConfig::GetConfig().ImageStoreConnectionString.GetPlaintext().starts_with(
+        *Management::ImageStore::Constants::NativeImageStoreSchemaTag) || Management::ImageStore::ImageStoreServiceConfig::GetConfig().Enabled;
 }
 
 void FileTransferGateway::RegisterMessageHandlers()

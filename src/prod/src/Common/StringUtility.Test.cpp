@@ -84,17 +84,15 @@ static void SmokeIsLessCaseInsensitive()
 static void SmokeContains1()
 {
     std::string big = "Section one-two";
-    expect(StringUtility::Contains(big, std::string("one"))) << fatal;
     expect(StringUtility::ContainsCaseInsensitive(big, std::string("OnE"))) << fatal;
-    expect(!(StringUtility::Contains(big, std::string("OnE")))) << fatal;
+    expect(!StringUtility::ContainsCaseInsensitive(big, std::string("Only"))) << fatal;
 }
 
 static void SmokeContains2()
 {
     std::wstring big = L"Section one-two";
-    expect(StringUtility::Contains(big, std::wstring(L"one"))) << fatal;
     expect(StringUtility::ContainsCaseInsensitive(big, std::wstring(L"OnE"))) << fatal;
-    expect(!(StringUtility::Contains(big, std::wstring(L"OnE")))) << fatal;
+    expect(!StringUtility::ContainsCaseInsensitive(big, std::wstring(L"Only"))) << fatal;
 }
 
 static void SmokeSplit1()
@@ -271,14 +269,14 @@ static void SmokeToLower2()
 static void StartsWithEndsWith()
 {
     std::string s1 = "test";
-    expect(StringUtility::StartsWith(s1, std::string("t"))) << fatal;
-    expect(StringUtility::StartsWith(s1, std::string("test"))) << fatal;
-    expect(!StringUtility::StartsWith(s1, std::string("test1"))) << fatal;
+    expect(StringUtility::StartsWithCaseInsensitive(s1, std::string("T"))) << fatal;
+    expect(StringUtility::StartsWithCaseInsensitive(s1, std::string("Test"))) << fatal;
+    expect(!StringUtility::StartsWithCaseInsensitive(s1, std::string("Test1"))) << fatal;
 
     std::wstring const text(L"a\0bc", 4);
-    expect(StringUtility::StartsWith(text, WStringLiteral(L"a\0b"))) << fatal;
-    expect(!StringUtility::StartsWith(text, WStringLiteral(L"a\0x"))) << fatal;
-    expect(StringUtility::EndsWith(text, std::wstring(L"\0bc", 3))) << fatal;
+    expect(StringUtility::StartsWithCaseInsensitive(text, std::wstring(L"A\0B", 3))) << fatal;
+    expect(!StringUtility::StartsWithCaseInsensitive(text, std::wstring(L"A\0X", 3))) << fatal;
+    expect(StringUtility::EndsWithCaseInsensitive(text, std::wstring(L"\0BC", 3))) << fatal;
 
     expect(StringUtility::EndsWithCaseInsensitive(s1, std::string("T"))) << fatal;
     expect(StringUtility::EndsWithCaseInsensitive(s1, std::string("Test"))) << fatal;

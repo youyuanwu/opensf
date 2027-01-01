@@ -618,7 +618,7 @@ void DllHostEntryPointDescription::ToPublicApi(/* [in] */ ScopedHeap & heap, /* 
             this->HostedDlls[i].ToPublicApi(heap, items[i]);
         }
 
-        publicDescription.HostedDlls->Items = items.GetRawArray();
+        publicDescription.HostedDlls->Items = items.data();
     }
     else
     {

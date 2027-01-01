@@ -249,7 +249,7 @@ namespace Naming
 
             // Check for end of contiguous property entries
             //
-            if (error.IsSuccess() && !StringUtility::StartsWith(storeKey, storeKeyPrefix_))
+            if (error.IsSuccess() && !storeKey.starts_with(storeKeyPrefix_))
             {
                 error = ErrorCodeValue::EnumerationCompleted;
             }

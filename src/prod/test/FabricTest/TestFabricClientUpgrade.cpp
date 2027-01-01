@@ -501,8 +501,8 @@ bool TestFabricClientUpgrade::CreateApplication(StringCollection const & params)
     auto applicationParametersCollection = heap.AddItem<FABRIC_APPLICATION_PARAMETER_LIST>();
     auto applicationParameters = heap.AddArray<FABRIC_APPLICATION_PARAMETER>(appParameters.size());
 
-    applicationParametersCollection->Count = static_cast<ULONG>(applicationParameters.GetCount());
-    applicationParametersCollection->Items= applicationParameters.GetRawArray();
+    applicationParametersCollection->Count = static_cast<ULONG>(applicationParameters.size());
+    applicationParametersCollection->Items= applicationParameters.data();
 
     size_t index = 0;
     for(auto it = appParameters.begin(); it != appParameters.end(); it++)
@@ -548,7 +548,7 @@ bool TestFabricClientUpgrade::CreateApplication(StringCollection const & params)
                 metrics[i].TotalApplicationCapacity = static_cast<ULONG> (Common::Int64_Parse(scaleoutParameters[2 + 4 * i + 3]));
             }
 
-            metricList->Capacities = metrics.GetRawArray();
+            metricList->Capacities = metrics.data();
             applicationCapacityDescription->Metrics = metricList.GetRawPointer();
         }
         
@@ -564,10 +564,9 @@ bool TestFabricClientUpgrade::CreateApplication(StringCollection const & params)
     for (auto iter = defaultServices.begin(); iter != defaultServices.end(); iter++)
     { 
         wstring appName = name.ToString();
-        wstring slash(L"/");
-        if(!Common::StringUtility::EndsWith(appName, slash))
+        if (!appName.ends_with(L'/'))
         {
-            appName.append(slash);
+            appName.push_back(L'/');
         }
 
         defaultServiceNames.push_back(appName.append(*iter));
@@ -723,7 +722,7 @@ bool TestFabricClientUpgrade::UpdateApplication(StringCollection const & params)
                 metrics[i].TotalApplicationCapacity = static_cast<ULONG>(Common::Int64_Parse(metricCollection[4 * i + 3]));
             }
 
-            metricList->Capacities = metrics.GetRawArray();
+            metricList->Capacities = metrics.data();
             updateDescription.Metrics = metricList.GetRawPointer();
         }
     }
@@ -809,8 +808,8 @@ bool TestFabricClientUpgrade::UpgradeApplication(StringCollection const & params
     auto applicationParametersCollection = heap.AddItem<FABRIC_APPLICATION_PARAMETER_LIST>();
     auto applicationParameters = heap.AddArray<FABRIC_APPLICATION_PARAMETER>(appParameters.size());
 
-    applicationParametersCollection->Count = static_cast<ULONG>(applicationParameters.GetCount());
-    applicationParametersCollection->Items= applicationParameters.GetRawArray();
+    applicationParametersCollection->Count = static_cast<ULONG>(applicationParameters.size());
+    applicationParametersCollection->Items= applicationParameters.data();
 
     size_t index = 0;
     for(auto it = appParameters.begin(); it != appParameters.end(); it++)
@@ -2159,13 +2158,12 @@ void TestFabricClientUpgrade::CheckUpgradeAppComplete(
         ApplicationBuilder::GetDefaultServices(appTypeName, targetVersion, defaultServices);
 
         StringCollection defaultServiceNames;
-        wstring slash(L"/");
         for (auto iter = defaultServices.begin(); iter != defaultServices.end(); iter++)
         { 
             wstring applicationName = appName;
-            if(!Common::StringUtility::EndsWith(applicationName, slash))
+            if (!applicationName.ends_with(L'/'))
             {
-                applicationName.append(slash);
+                applicationName.push_back(L'/');
             }
 
             defaultServiceNames.push_back(applicationName.append(*iter));
@@ -2196,9 +2194,9 @@ void TestFabricClientUpgrade::CheckUpgradeAppComplete(
                 if (findIter == defaultServices.end())
                 {
                     wstring applicationName = appName;
-                    if(!Common::StringUtility::EndsWith(applicationName, slash))
+                    if (!applicationName.ends_with(L'/'))
                     {
-                        applicationName.append(slash);
+                        applicationName.push_back(L'/');
                     }
 
                     FABRICSESSION.FabricDispatcher.ServiceMap.MarkServiceAsDeleted(applicationName.append(*iter));
@@ -2582,10 +2580,9 @@ bool TestFabricClientUpgrade::CreateComposeDeployment(StringCollection const & p
             ApplicationBuilder::GetDefaultServices(appTypeName, appTypeVersion, defaultServices);
             StringCollection defaultServiceNames;
             wstring appNameWithSlash = applicationName;
-            wstring slash(L"/");
-            if (!Common::StringUtility::EndsWith(appNameWithSlash, slash))
+            if (!appNameWithSlash.ends_with(L'/'))
             {
-                appNameWithSlash.append(slash);
+                appNameWithSlash.push_back(L'/');
             }
 
             for (auto iter = defaultServices.begin(); iter != defaultServices.end(); iter++)
@@ -2631,10 +2628,9 @@ bool TestFabricClientUpgrade::CreateComposeDeployment(StringCollection const & p
                 ApplicationBuilder::GetDefaultServices(appTypeName, appTypeVersion, defaultServices);
                 StringCollection defaultServiceNames;
                 wstring appNameWithSlash = applicationName;
-                wstring slash(L"/");
-                if (!Common::StringUtility::EndsWith(appNameWithSlash, slash))
+                if (!appNameWithSlash.ends_with(L'/'))
                 {
-                    appNameWithSlash.append(slash);
+                    appNameWithSlash.push_back(L'/');
                 }
 
                 for (auto iter = defaultServices.begin(); iter != defaultServices.end(); iter++)
@@ -2792,7 +2788,7 @@ bool TestFabricClientUpgrade::UpgradeComposeDeployment(StringCollection const & 
     wstring pathToTemplate = Path::Combine(Environment::GetExecutablePath(), L"docker-compose.yml");
     paths[0] = heap.AddString(pathToTemplate);
 
-    pathList->Items = paths.GetRawArray();
+    pathList->Items = paths.data();
     upgradeDescription.ComposeFilePaths = *pathList;
 
     int64 timeoutInSeconds;

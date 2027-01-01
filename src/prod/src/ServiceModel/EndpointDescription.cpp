@@ -98,12 +98,12 @@ void EndpointDescription::ToPublicApi(
     {
         auto items = heap.AddArray<FABRIC_ENDPOINT_RESOURCE_DESCRIPTION>(endpointsCount);
 
-        for (std::size_t i = 0; i < items.GetCount(); ++i)
+        for (std::size_t i = 0; i < items.size(); ++i)
         {
             endpoints[i].ToPublicApi(heap, items[i]);
         }
 
-        publicEndpoints.Items = items.GetRawArray();
+        publicEndpoints.Items = items.data();
     }
     else
     {

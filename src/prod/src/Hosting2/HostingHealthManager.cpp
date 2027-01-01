@@ -7,7 +7,7 @@
 #include "Common/AsyncOperation.h"
 #include "Common/ComponentRoot.h"
 #include "Common/Global.h"
-#include "Common/MoveUPtr.h"
+#include <opensf/once_callback.h>
 #include "Common/RootedObject.h"
 #include "Common/SequenceNumber.h"
 #include "Common/TraceTaskCodes.h"
@@ -1017,18 +1017,13 @@ void HostingHealthManager::ForwardHealthReportFromApplicationHostToHealthManager
     // Ensure HM header is set
     msgPtr->Headers.Replace(Transport::ActorHeader(Transport::Actor::HM));
 
-    MoveUPtr<Transport::IpcReceiverContext> contextMover(std::move(ipcTransportContext));
-
-    AsyncOperationSPtr sendToHealthManager =
-        healthClient_->HealthReportingTransportObj.BeginReport(
+    healthClient_->HealthReportingTransportObj.BeginReport(
         std::move(msgPtr),
         Client::ClientConfig::GetConfig().HealthOperationTimeout,
-        [this, contextMover](AsyncOperationSPtr const & operation) mutable
-    {
-        Transport::IpcReceiverContextUPtr context = contextMover.TakeUPtr();
-
-        this->SendToHealthManagerCompletedCallback(operation, std::move(context));
-    },
+        opensf::once_callback([this, context = std::move(ipcTransportContext)](AsyncOperationSPtr const & operation) mutable
+        {
+            SendToHealthManagerCompletedCallback(operation, std::move(context));
+        }),
         hosting_.Root.CreateAsyncOperationRoot());
 }
 

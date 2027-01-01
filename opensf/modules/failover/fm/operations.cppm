@@ -24,7 +24,7 @@ import std;
 template Common::AsyncOperation * Common::AsyncOperation::End<Common::AsyncOperation>(
     Common::AsyncOperationSPtr const &);
 template std::unique_ptr<Common::OperationContext<std::int64_t>> Common::AsyncOperation::PopOperationContext<std::int64_t>();
-template class Common::OperationContextCallback<std::int64_t>;
+template Common::AsyncCallback Common::OperationContextCallback<std::int64_t>(Common::AsyncCallback const &, std::int64_t &&);
 namespace FM = Reliability::FailoverManagerComponent;
 template bool Common::JobQueue<FM::CommitJobItemUPtr, FM::FailoverManager>::Enqueue(FM::CommitJobItemUPtr &&);
 template void FM::Replica::GenerateAction<FM::DeleteReplicaAction>(
@@ -43,7 +43,6 @@ export namespace Common
     using ::Common::DateTime;
     using ::Common::ErrorCode;
     using ::Common::Guid;
-    using ::Common::MoveUPtr;
     using ::Common::NamingUri;
     using ::Common::operator!=;
     using ::Common::OperationContext;

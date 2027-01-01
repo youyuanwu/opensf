@@ -89,7 +89,7 @@ ErrorCode SystemServiceLocation::Create(
     std::wstring const & hostAddress,
     /* [out] */ SystemServiceLocation & result)
 {
-    if (StringUtility::Contains<std::wstring>(hostAddress, TokenDelimiter))
+    if (hostAddress.contains(*TokenDelimiter))
     {
         WriteWarning(
             TraceComponent,

@@ -15,7 +15,6 @@ module;
 module opensf.transport.memory;
 
 import std;
-import opensf.common.strings;
 import opensf.common.tracing;
 
 namespace Transport
@@ -213,7 +212,7 @@ ErrorCode MemoryTransport::Start(bool)
 
     // create empty pointer
     std::shared_ptr<MemoryTransport> transport;
-    if (StringUtility::EndsWith<std::wstring>(this->name_, L":0"))
+    if (this->name_.ends_with(L":0"))
     {
         this->name_ = this->name_.substr(0, this->name_.size() - 2);
         std::wstring name;

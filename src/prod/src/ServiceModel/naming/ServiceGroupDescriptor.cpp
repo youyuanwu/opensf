@@ -66,7 +66,7 @@ namespace Naming
             members[i].InitializationDataSize = ServiceModel::CheckedPublicApiCount(data.size());
             if (!data.empty())
             {
-                auto initData = heap.AddArray<unsigned char>(members[i].InitializationDataSize).GetRawArray();
+                auto initData = heap.AddArray<unsigned char>(members[i].InitializationDataSize).data();
                 members[i].InitializationData = initData;
 
                 std::memcpy(initData, data.data(), data.size());
@@ -79,7 +79,7 @@ namespace Naming
             members[i].MetricCount = ServiceModel::CheckedPublicApiCount(member.Metrics.size());
             if (!member.Metrics.empty())
             {
-                members[i].Metrics = heap.AddArray<FABRIC_SERVICE_LOAD_METRIC_DESCRIPTION>(members[i].MetricCount).GetRawArray();
+                members[i].Metrics = heap.AddArray<FABRIC_SERVICE_LOAD_METRIC_DESCRIPTION>(members[i].MetricCount).data();
 
                 for (std::size_t j = 0; j < members[i].MetricCount; ++j)
                 {
@@ -95,7 +95,7 @@ namespace Naming
             }
         }
 
-        serviceGroupDescription.MemberDescriptions = members.GetRawArray();
+        serviceGroupDescription.MemberDescriptions = members.data();
         serviceGroupDescription.MemberCount = memberCount;
     }
 

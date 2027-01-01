@@ -11,52 +11,39 @@ import std;
 
 namespace Common
 {
-    ScopedHeap::ScopedHeap()
-        : scopedHeapList_(), lock_()
-    {
-    }
-
-    ScopedHeap::~ScopedHeap()
-    {
-        for (auto & entry : scopedHeapList_)
-        {
-            delete[] entry.heapHead;
-            entry.heapHead = nullptr;
-            entry.heapCurrent = nullptr;
-            entry.sizeRemain = 0;
-        }
-    }
+    ScopedHeap::ScopedHeap() = default;
+    ScopedHeap::~ScopedHeap() = default;
 
     void * ScopedHeap::Allocate(size_t size)
     {
-        std::byte * result = nullptr;
+        return AllocateAligned(size, alignof(std::max_align_t));
+    }
+
+    void * ScopedHeap::AllocateAligned(size_t size, size_t alignment)
+    {
+        auto take = [size, alignment](ScopedHeapEntry & entry) -> void *
+        {
+            void * result = entry.heapCurrent;
+            if (!std::align(alignment, size, result, entry.sizeRemain)) { return nullptr; }
+            entry.heapCurrent = static_cast<std::byte *>(result) + size;
+            entry.sizeRemain -= size;
+            return result;
+        };
+
         Common::AcquireExclusiveLock acquire(lock_);
 
         for (auto & entry : scopedHeapList_)
         {
-            if (entry.sizeRemain >= size)
-            {
-                result = entry.heapCurrent;
-                entry.heapCurrent += size;
-                entry.sizeRemain -= size;
-
-                return result;
-            }
+            if (auto result = take(entry)) { return result; }
         }
 
-        size_t allocateSize = (size > allocateSizeDefault) ? allocateSizeDefault + size : allocateSizeDefault;
-
-        std::byte * buffer = new std::byte[allocateSize]();
-
-        ScopedHeapEntry entry;
-        entry.heapHead = buffer;
-        entry.heapCurrent = buffer + size;
-        entry.sizeRemain = allocateSize - size;
-        scopedHeapList_.push_back(entry);
-
-        result = buffer;
-        
-        return result;
+        auto const padding = alignment - 1;
+        if (size > (std::numeric_limits<size_t>::max)() - padding) { throw std::bad_alloc(); }
+        auto const allocateSize = std::max(allocateSizeDefault, size + padding);
+        auto buffer = std::make_unique<std::byte[]>(allocateSize);
+        auto * head = buffer.get();
+        scopedHeapList_.push_back({std::move(buffer), head, allocateSize});
+        return take(scopedHeapList_.back());
     }
 
     wchar_t const * ScopedHeap::AddString(std::wstring const & s)
@@ -66,18 +53,14 @@ namespace Common
 
     wchar_t const * ScopedHeap::AddString(std::wstring const & s, bool nullIfEmpty)
     {
-        wchar_t * result = nullptr;
         if (nullIfEmpty && s.empty())
         {
-            return result;
+            return nullptr;
         }
         
         size_t byteCount = (s.size() + 1) * sizeof(wchar_t);
-        result = reinterpret_cast<wchar_t*>(Allocate(byteCount));
-        if (result != nullptr)
-        {
-            std::memcpy(result, s.c_str(), byteCount);
-        }
+        auto * result = static_cast<wchar_t *>(AllocateAligned(byteCount, alignof(wchar_t)));
+        std::memcpy(result, s.c_str(), byteCount);
         
         return result;
     }

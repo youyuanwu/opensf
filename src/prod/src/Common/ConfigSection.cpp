@@ -175,7 +175,7 @@ void ConfigSection::ToPublicApi(/* [in] */ ScopedHeap & heap, /* [out] */ FABRIC
     if (parameterCount > 0)
     {
         auto publicItems = heap.AddArray<FABRIC_CONFIGURATION_PARAMETER>(parameterCount);
-        publicParameterList->Items = publicItems.GetRawArray();
+        publicParameterList->Items = publicItems.data();
 
         std::size_t ix = 0;
         for(auto iter = this->Parameters.cbegin(); iter != this->Parameters.cend(); ++iter)

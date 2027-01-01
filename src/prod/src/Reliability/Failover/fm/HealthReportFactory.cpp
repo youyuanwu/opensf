@@ -150,7 +150,7 @@ HealthReport HealthReportFactory::GenerateNodeDeactivationHealthReport(NodeInfoS
 HealthReport HealthReportFactory::GenerateServiceInfoHealthReport(ServiceInfoSPtr serviceInfo)
 {
     std::wstring publicName = SystemServiceApplicationNameHelper::GetPublicServiceName(serviceInfo->Name);
-    std::wstring appName = StringUtility::StartsWith<std::wstring>(publicName, *SystemServiceApplicationNameHelper::SystemServiceApplicationName) ? SystemServiceApplicationNameHelper::SystemServiceApplicationName : serviceInfo->ServiceDescription.ApplicationName;
+    std::wstring appName = publicName.starts_with(*SystemServiceApplicationNameHelper::SystemServiceApplicationName) ? SystemServiceApplicationNameHelper::SystemServiceApplicationName : serviceInfo->ServiceDescription.ApplicationName;
     FABRIC_SEQUENCE_NUMBER sequence = serviceInfo->HealthSequence;
     auto serviceEntityInfo = EntityHealthInformation::CreateServiceEntityHealthInformation(publicName, serviceInfo->Instance);
 

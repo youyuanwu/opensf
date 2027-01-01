@@ -45,9 +45,7 @@ namespace TestCommon
         {
             wstring param = params[i];
             size_t index = 0;
-            wstring dash(L"-");
-            wstring slash(L"/");
-            if(StringUtility::StartsWith(param, dash) || StringUtility::StartsWith(param, slash))
+            if (param.starts_with(L'-') || param.starts_with(L'/'))
             {
                 param = param.substr(1, param.size() - 1);
                 index = param.find_first_of(L":");
@@ -211,7 +209,7 @@ namespace TestCommon
         auto iterator = params_.find(name);
         if(iterator != params_.end())
         {
-            return StringUtility::Contains<wstring>(iterator->second, L":");
+            return iterator->second.contains(L':');
         }
         else
         {

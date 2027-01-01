@@ -60,7 +60,7 @@ void ImageStoreHandler::ImageStoreHandlerAsyncOperation::GetRequestBody(__in Com
         if (error.IsSuccess() && !chunkRange.empty())
         {
             wstring contentRangeUnit = Constants::ContentRangeUnit;
-            if (StringUtility::StartsWith(chunkRange, contentRangeUnit))
+            if (chunkRange.starts_with(contentRangeUnit))
             {
                 StringUtility::TrimLeading(chunkRange, contentRangeUnit);
                 StringUtility::TrimWhitespaces(chunkRange);

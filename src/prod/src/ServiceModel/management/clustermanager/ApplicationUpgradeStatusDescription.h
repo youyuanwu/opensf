@@ -6,6 +6,7 @@
 #pragma once
 
 #include <cstdint>
+#include <span>
 
 namespace Management
 {
@@ -79,7 +80,7 @@ namespace Management
 
             void ToPublicUpgradeDomains(
                 /* [in] */ Common::ScopedHeap &,
-                /* [out] */ Common::ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> &) const;
+                /* [out] */ std::span<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> &) const;
 
             Common::ErrorCode ToPublicChangedUpgradeDomains(
                 /* [in] */ Common::ScopedHeap &,
@@ -88,7 +89,7 @@ namespace Management
                 std::wstring const & prevTargetAppTypeVersion,
                 std::wstring const & prevInProgress,
                 std::vector<std::wstring> const & prevCompleted,
-                /* [out] */ Common::ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> &) const;
+                /* [out] */ std::span<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> &) const;
 
             wchar_t const * ToPublicNextUpgradeDomain() const;
 

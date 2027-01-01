@@ -255,7 +255,7 @@ FABRIC_UPGRADE_STATE FabricUpgradeStatusDescription::ToPublicUpgradeState() cons
 
 void FabricUpgradeStatusDescription::ToPublicUpgradeDomains(
     /* [in] */ ScopedHeap & heap,
-    /* [out] */ ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> & result) const
+    /* [out] */ std::span<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> & result) const
 {
     UpgradeHelper::ToPublicUpgradeDomains(
         heap,
@@ -271,7 +271,7 @@ ErrorCode FabricUpgradeStatusDescription::ToPublicChangedUpgradeDomains(
     FabricConfigVersion const & prevTargetConfigVersion,
     std::wstring const & prevInProgress,
     std::vector<std::wstring> const & prevCompleted,
-    /* [out] */ ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> & result) const
+    /* [out] */ std::span<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> & result) const
 {
     if (prevTargetCodeVersion != this->GetTargetCodeVersion())
     {
@@ -325,12 +325,12 @@ void FabricUpgradeStatusDescription::ToPublicApi(
 
     progressResult.NextUpgradeDomain = this->ToPublicNextUpgradeDomain();
 
-    ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> domains;
+    std::span<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> domains;
     this->ToPublicUpgradeDomains(heap, domains);
 
     auto domainListPtr = heap.AddItem<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION_LIST>();
-    domainListPtr->Count = static_cast<std::uint32_t>(domains.GetCount());
-    domainListPtr->Items = domains.GetRawArray();
+    domainListPtr->Count = static_cast<std::uint32_t>(domains.size());
+    domainListPtr->Items = domains.data();
 
     progressResult.UpgradeDomains = domainListPtr.GetRawPointer();
 

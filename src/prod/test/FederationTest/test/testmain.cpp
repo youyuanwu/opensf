@@ -56,21 +56,21 @@ bool ParseArguments(Common::StringCollection const& args)
         wstring arg = args[i];
         size_t index = arg.find_first_of(L":");
         if (args[i].empty()) continue;
-        else if (Common::StringUtility::StartsWith(arg, LabelArg)) 
+        else if (arg.starts_with(LabelArg))
         {
             TestSession::FailTestIf(index == wstring::npos, "Invalid args {0}", arg);
             Label = arg.substr(index + 1, arg.size());
         }
-        else if (Common::StringUtility::StartsWith(arg, LoadArg)) 
+        else if (arg.starts_with(LoadArg))
         {
             TestSession::FailTestIf(index == wstring::npos, "Invalid args {0}", arg);
             LoadFile = arg.substr(index + 1, arg.size());
         }
-        else if (Common::StringUtility::StartsWith(arg, AutoArg)) 
+        else if (arg.starts_with(AutoArg))
         {
             Auto = true;
         }
-        else if (Common::StringUtility::StartsWith(arg, RandomTestIterationArg)) 
+        else if (arg.starts_with(RandomTestIterationArg))
         {
             RandomSession = true;
             if(index != wstring::npos)
@@ -83,7 +83,7 @@ bool ParseArguments(Common::StringCollection const& args)
                 Iterations = std::numeric_limits<int>::max();
             }
         }
-        else if (Common::StringUtility::StartsWith(arg, RandomTestTimeArg)) 
+        else if (arg.starts_with(RandomTestTimeArg))
         {
             RandomSession = true;
             if(index != wstring::npos)
@@ -96,7 +96,7 @@ bool ParseArguments(Common::StringCollection const& args)
                 Timeout = 0;
             }
         }
-        else if (Common::StringUtility::StartsWith(arg, SecurityArg))
+        else if (arg.starts_with(SecurityArg))
         {
             vector<wstring> splitted;
             StringUtility::Split<wstring>(arg, splitted, L":");
@@ -130,7 +130,7 @@ bool ParseArguments(Common::StringCollection const& args)
             }
 #endif
         }
-        else if (Common::StringUtility::StartsWith(arg, PortRangeArg))
+        else if (arg.starts_with(PortRangeArg))
         {
             TestSession::FailTestIf(index == wstring::npos, "Invalid args {0}", arg);
             wstring value = arg.substr(index + 1, arg.size());
@@ -141,14 +141,14 @@ bool ParseArguments(Common::StringCollection const& args)
             EndPortRange = CommandLineParser::ParsePort(portRange[1], "end");
             TestSession::FailTestIfNot(EndPortRange - StartPortRange >= 50, "StartPortRange - EndPortRange should be greater than 50 {0}", arg);
         }
-        else if (Common::StringUtility::StartsWith(arg, LogArg))
+        else if (arg.starts_with(LogArg))
         {
             if(index != wstring::npos)
             {
                 LogOption = args[i].substr(index + 1);
             }
         }
-        else if (Common::StringUtility::StartsWith(arg, MultiRingArg))
+        else if (arg.starts_with(MultiRingArg))
         {
             if(index != wstring::npos)
             {

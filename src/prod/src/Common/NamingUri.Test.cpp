@@ -513,7 +513,7 @@ namespace Common
             srcDirectory = Path::Combine(bins, L"FabricUnitTests");
         }
 	    // RunCITs will end up setting current directory to FabricUnitTests\log
-	    else if (StringUtility::EndsWith<std::wstring>(srcDirectory, L"log"))
+        else if (srcDirectory.ends_with(L"log"))
         {
             srcDirectory = Path::Combine(srcDirectory, L"..\\");
         }
@@ -532,7 +532,7 @@ namespace Common
             std::wstring const & toParse = *iter;
 
             // skip comments
-            if (StringUtility::StartsWith<std::wstring>(toParse, L"#"))
+            if (toParse.starts_with(L'#'))
             {
                 continue;
             }

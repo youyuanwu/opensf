@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "stdafx.h"
+#include <string_view>
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
@@ -343,7 +344,7 @@ bool ProcessActivatorTest::FileStartsWith(File & file, wstring const & searchStr
     auto count = file.read(std::as_writable_bytes(std::span(buffer)));
     if (!count) { return false; }
     auto length = ::MultiByteToWideChar(CP_ACP, 0, buffer, static_cast<int>(*count), wideBuffer, 1000);
-    return StringUtility::Contains<wstring>(wstring(wideBuffer, length), searchString);
+    return std::wstring_view(wideBuffer, length).contains(searchString);
 }
 
 

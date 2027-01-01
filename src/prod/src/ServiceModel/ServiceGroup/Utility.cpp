@@ -216,7 +216,7 @@ bool Utility::TryExtractServiceGroupMemberAddresses(
         }
 
         auto const & serviceName = segments[0];
-        if (!StringUtility::StartsWith<std::wstring>(serviceName, L"fabric:/"))
+        if (!serviceName.starts_with(L"fabric:/"))
         {
             return false;
         }

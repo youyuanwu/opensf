@@ -5,13 +5,13 @@
 
 #pragma once
 
+#include <span>
 #include <string>
 #include "Common/ComContracts.h"
 #include <Unknwn.h>
 #include "Common/ComUnknownBaseDeclaration.h"
 #include "Common/ComUtility.h"
 #include "Common/macro.h"
-#include "Common/ReferenceArray.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SecureString.h"
 #include "Common/StringCollection.h"
@@ -85,7 +85,7 @@ namespace Common
 
     private:
         Common::ScopedHeap heap_;
-        Common::ReferenceArray<LPCWSTR> stringCollection_;
+        std::span<LPCWSTR> stringCollection_;
     };
 }
 

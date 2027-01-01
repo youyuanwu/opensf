@@ -249,7 +249,7 @@ void ComposeDeploymentUpgradeProgress::ToPublicApi(
     publicResult.UpgradeState = publicUpgradeState_;
     publicResult.NextUpgradeDomain = nextUpgradeDomain_.empty() ? nullptr : heap.AddString(nextUpgradeDomain_);
 
-    ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> domains;
+    std::span<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> domains;
     UpgradeHelper::ToPublicUpgradeDomains(
         heap,
         inProgressUpgradeDomain_,
@@ -257,8 +257,8 @@ void ComposeDeploymentUpgradeProgress::ToPublicApi(
         completedUpgradeDomains_,
         domains);
     auto domainListPtr = heap.AddItem<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION_LIST>();
-    domainListPtr->Count = static_cast<std::uint32_t>(domains.GetCount());
-    domainListPtr->Items = domains.GetRawArray();
+    domainListPtr->Count = static_cast<std::uint32_t>(domains.size());
+    domainListPtr->Items = domains.data();
     publicResult.UpgradeDomains = domainListPtr.GetRawPointer();
 
     publicResult.UpgradeDurationInSeconds = static_cast<std::uint32_t>(upgradeDuration_.TotalSeconds());

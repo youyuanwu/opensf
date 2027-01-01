@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <opensf/once_callback.h>
+
 namespace Transport
 {
     template<typename TKey, typename TReceiverContext>
@@ -238,15 +240,11 @@ namespace Transport
         }
         else
         {
-            Common::MoveUPtr<Transport::Message> messageMover(message->Clone());
-            Common::MoveUPtr<TReceiverContext> contextMover(std::move(context));
-            MessageHandler const & handler = handlerEntry.first;
-            Common::Threadpool::Post([handler, messageMover, contextMover] () mutable
-            {
-                TReceiverContextUPtr ctx = contextMover.TakeUPtr();
-                MessageUPtr msg = messageMover.TakeUPtr();
-                handler(msg, ctx);
-            });
+            Common::Threadpool::Post(opensf::once_callback(
+                [handler = handlerEntry.first, msg = message->Clone(), ctx = std::move(context)]() mutable
+                {
+                    handler(msg, ctx);
+                }));
         }
     }
 

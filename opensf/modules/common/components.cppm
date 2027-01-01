@@ -291,7 +291,6 @@ export namespace Common
     using ::Common::ProcessWaitSPtr;
     using ::Common::Random;
     using ::Common::ReaderQueue;
-    using ::Common::ReferenceArray;
     using ::Common::RealConsole;
     using ::Common::ReferencePointer;
     using ::Common::RegistryKey;
@@ -370,7 +369,7 @@ export namespace Common
     using ::Common::literal_holder;
     using ::Common::make_com;
     using ::Common::make_global;
-    using ::Common::make_unique;
+    using std::make_unique;
     using ::Common::mutable_buffer;
     using ::Common::operator!=;
     using ::Common::operator<<;

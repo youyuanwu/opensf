@@ -40,8 +40,7 @@ Common::ExclusiveLock ApplicationBuilder::applicationTypesLock_;
 
 bool ApplicationBuilder::IsApplicationBuilderCommand(std::wstring const& command)
 {
-    wstring string(L"app.");
-    return StringUtility::StartsWith(command, string) ? true : false;
+    return command.starts_with(L"app.");
 }
 
 bool ApplicationBuilder::ExecuteCommand(

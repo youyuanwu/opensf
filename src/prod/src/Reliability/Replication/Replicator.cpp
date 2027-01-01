@@ -29,7 +29,6 @@ using Common::AsyncOperation;
 using Common::AsyncOperationSPtr;
 using Common::ComPointer;
 using Common::ErrorCode;
-using Common::MoveUPtr;
 
 using Common::AcquireReadLock;
 using Common::AcquireWriteLock;

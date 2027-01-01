@@ -18,13 +18,13 @@ using namespace ServiceModel;
     StringUtility::Compare(internalServiceName, *Internal##ServiceName##Name) == 0
 
 #define CHECK_INTERNAL_MULTI_INSTANCE( ServiceName ) \
-    StringUtility::StartsWith(internalServiceName, *Internal##ServiceName##Name)
+    internalServiceName.starts_with(*Internal##ServiceName##Name)
 
 #define CHECK_PUBLIC_SINGLETON( ServiceName ) \
     StringUtility::Compare(publicServiceName, *Public##ServiceName##Name) == 0
 
 #define CHECK_PUBLIC_MULTI_INSTANCE( ServiceName ) \
-    StringUtility::StartsWith(publicServiceName, *Public##ServiceName##Name)
+    publicServiceName.starts_with(*Public##ServiceName##Name)
 
 #define TRY_GET_PUBLIC_SINGLETON_NAME( ServiceName ) \
     if (CHECK_INTERNAL_SINGLETON( ServiceName )) \
@@ -252,7 +252,7 @@ bool SystemServiceApplicationNameHelper::IsSystemServiceDeletable(std::wstring c
 
 bool SystemServiceApplicationNameHelper::IsNamespaceManagerName(std::wstring const& publicServiceName)
 {
-    return StringUtility::StartsWith(publicServiceName, *SystemServiceApplicationNameHelper::PublicNamespaceManagerServiceName);
+    return publicServiceName.starts_with(*SystemServiceApplicationNameHelper::PublicNamespaceManagerServiceName);
 }
  
 std::wstring SystemServiceApplicationNameHelper::CreatePublicNamespaceManagerServiceName(std::wstring const& suffix)

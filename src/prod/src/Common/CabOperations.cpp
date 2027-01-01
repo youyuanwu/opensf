@@ -442,12 +442,10 @@ public:
 
     bool ExcludeFile(std::wstring const & fileName)
     {
-        bool found = false;
-        for (auto i = 0; i < filters_.size() && !found; i++)
-        {
-            found = StringUtility::StartsWith(fileName, filters_[i]);
-        }
-        return inclusive_ && !found || found && !inclusive_;
+        bool const found = std::ranges::any_of(filters_, [&](auto const & prefix) {
+            return fileName.starts_with(prefix);
+        });
+        return found != inclusive_;
     }
 
 private:

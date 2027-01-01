@@ -76,7 +76,7 @@ namespace TestCommon
         {
             auto const & name = currentItem.first;
 
-            if (filter.size() == 0 || StringUtility::Contains<wstring>(name, filter))
+            if (name.contains(filter))
             {
                 auto pendingCleanupItem = pendingCleanup_.find(name);
                 if (pendingCleanupItem != pendingCleanup_.end())
@@ -102,7 +102,7 @@ namespace TestCommon
         {
             auto const & name = currentItem.first;
 
-            if (filter.size() == 0 || StringUtility::Contains<wstring>(name, filter))
+            if (name.contains(filter))
             {
                 auto pendingCleanupItem = pendingCleanup_.find(name);
                 if (pendingCleanupItem != pendingCleanup_.end())

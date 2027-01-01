@@ -4,7 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Transport/ComponentImports.h"
-#include "Common/MoveUPtr.h"
+#include <opensf/once_callback.h>
 #include "Transport/DatagramDeclarations.h"
 #include "Transport/Message.h"
 #include "Transport/ReceiverContext.h"
@@ -59,15 +59,11 @@ bool DuplexRequestReply::OnReplyMessage(Message & reply, ISendTarget::SPtr const
 
             if (!dispatchOnTransportThread_)
             {
-                MoveUPtr<Message> messageMover(reply.Clone());
-                MoveUPtr<ReceiverContext> contextMover(std::move(receiverContext));
-
-                Threadpool::Post([handler, messageMover, contextMover] () mutable
-                {
-                    auto context = contextMover.TakeUPtr();
-                    MessageUPtr replyUPtr = messageMover.TakeUPtr();
-                    handler(*replyUPtr, context);
-                });
+                Threadpool::Post(opensf::once_callback(
+                    [handler, reply = reply.Clone(), context = std::move(receiverContext)]() mutable
+                    {
+                        handler(*reply, context);
+                    }));
             }
             else
             {

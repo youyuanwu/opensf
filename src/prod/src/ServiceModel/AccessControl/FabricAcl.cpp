@@ -142,7 +142,7 @@ void FabricAcl::ToPublic(ScopedHeap & heap, FABRIC_SECURITY_ACL & fabricAcl) con
     fabricAcl.AceCount = (std::uint32_t)aceList_.size();
     fabricAcl.Reserved = nullptr;
     auto refArray = heap.AddArray<FABRIC_SECURITY_ACE>(fabricAcl.AceCount);
-    fabricAcl.AceItems = refArray.GetRawArray();
+    fabricAcl.AceItems = refArray.data();
 
     for (std::uint32_t i = 0; i < fabricAcl.AceCount; ++ i)
     {

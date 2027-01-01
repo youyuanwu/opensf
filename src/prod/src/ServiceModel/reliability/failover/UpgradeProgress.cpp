@@ -156,8 +156,8 @@ void NodeUpgradeProgress::ToPublicApi(
     }
 
     auto upgradeSafetyCheckList = heap.AddItem<FABRIC_UPGRADE_SAFETY_CHECK_LIST>();
-    upgradeSafetyCheckList->Count = static_cast<std::uint32_t>(pendingSafetyCheckArray.GetCount());
-    upgradeSafetyCheckList->Items = pendingSafetyCheckArray.GetRawArray();
+    upgradeSafetyCheckList->Count = static_cast<std::uint32_t>(pendingSafetyCheckArray.size());
+    upgradeSafetyCheckList->Items = pendingSafetyCheckArray.data();
 
     nodeUpgradeProgress.PendingSafetyChecks = upgradeSafetyCheckList.GetRawPointer();
 
@@ -317,14 +317,14 @@ void UpgradeDomainProgress::ToPublicApi(
 
     for (auto ix = 0; ix < nodeUpgradeProgressList_.size(); ++ix)
     {
-        auto & nodeUpgradeProgress = nodeUpgradeProgressArray.GetRawArray()[ix];
+        auto & nodeUpgradeProgress = nodeUpgradeProgressArray[ix];
 
         nodeUpgradeProgressList_[ix].ToPublicApi(heap, nodeUpgradeProgress);
     }
 
     auto nodeUpgradeProgressList = heap.AddItem<FABRIC_NODE_UPGRADE_PROGRESS_LIST>();
-    nodeUpgradeProgressList->Count = static_cast<std::uint32_t>(nodeUpgradeProgressArray.GetCount());
-    nodeUpgradeProgressList->Items = nodeUpgradeProgressArray.GetRawArray();
+    nodeUpgradeProgressList->Count = static_cast<std::uint32_t>(nodeUpgradeProgressArray.size());
+    nodeUpgradeProgressList->Items = nodeUpgradeProgressArray.data();
 
     upgradeDomainProgress.NodeProgressList = nodeUpgradeProgressList.GetRawPointer();
 

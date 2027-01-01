@@ -3,7 +3,6 @@ module;
 #include "Common/ComBaseImports.h"
 import opensf.fabricruntime;
 #include "Common/ComponentRoot.h"
-#include "Common/MoveCPtr.h"
 #include "Common/RwLock.h"
 #include "Common/Stopwatch.h"
 #include "Reliability/Replication/ReplicationPointers.h"
@@ -25,7 +24,6 @@ export namespace opensf
 export namespace Common
 {
     using ::Common::ComPointer;
-    using ::Common::MoveCPtr;
     using ::Common::make_com;
 }
 

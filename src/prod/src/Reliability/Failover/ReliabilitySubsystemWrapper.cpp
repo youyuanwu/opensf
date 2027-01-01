@@ -11,6 +11,7 @@
 #include "client/HealthReportingTransport.h"
 #include "ra/IReliabilitySubsystemWrapper.h"
 #include "ReliabilitySubsystemWrapper.h"
+#include <opensf/once_callback.h>
 
 import std;
 import opensf.common.tracing;
@@ -76,19 +77,14 @@ void ReliabilitySubsystemWrapper::ForwardHealthReportFromRAPToHealthManager(
     // Ensure HM header is set
     msgPtr->Headers.Replace(ActorHeader(Actor::HM));
 
-    MoveUPtr<IpcReceiverContext> contextMover(std::move(ipcTransportContext));
-
-    AsyncOperationSPtr sendToHealthManager = 
-        reliability_->HealthClient->HealthReportingTransportObj.BeginReport(
-            std::move(msgPtr),
-            Client::ClientConfig::GetConfig().HealthOperationTimeout,
-            [this, contextMover](AsyncOperationSPtr const & operation) mutable
-            { 
-                IpcReceiverContextUPtr context = contextMover.TakeUPtr();
-
-                this->SendToHealthManagerCompletedCallback(operation, std::move(context));
-            },
-            reliability_->Root.CreateAsyncOperationRoot());
+    reliability_->HealthClient->HealthReportingTransportObj.BeginReport(
+        std::move(msgPtr),
+        Client::ClientConfig::GetConfig().HealthOperationTimeout,
+        opensf::once_callback([this, context = std::move(ipcTransportContext)](AsyncOperationSPtr const & operation) mutable
+        {
+            SendToHealthManagerCompletedCallback(operation, std::move(context));
+        }),
+        reliability_->Root.CreateAsyncOperationRoot());
 }
 
 void ReliabilitySubsystemWrapper::SendToHealthManagerCompletedCallback(AsyncOperationSPtr const & asyncOperation, IpcReceiverContextUPtr && context)

@@ -136,7 +136,7 @@ SfResult ComConfigPackage::GetValues(
     auto parameterList = heap_.AddItem<FABRIC_CONFIGURATION_PARAMETER_LIST>();
     parameterList->Count = static_cast<std::uint32_t>(values.size());
     auto parameterItems = heap_.AddArray<FABRIC_CONFIGURATION_PARAMETER>(values.size());
-    parameterList->Items = parameterItems.GetRawArray();
+    parameterList->Items = parameterItems.data();
     int i = 0;
     for (auto iter = values.begin(); iter != values.end(); ++iter)
     {

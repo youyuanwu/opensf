@@ -6,7 +6,7 @@
 #include "Transport/ComponentImports.h"
 #include <cstdint>
 #include <kstatus.h>
-#include "Common/MoveUPtr.h"
+#include <opensf/once_callback.h>
 #include "Common/NtStatusInterop.h"
 #include "Common/Stopwatch.h"
 #include "Transport/MessageDeclarations.h"
@@ -2149,11 +2149,9 @@ namespace Transport
                 {
                     auto clone = msg->Clone();
                     clone->Headers.Add(ActionHeader(testAction));
-                    MoveUPtr<Message>  msgMover(std::move(clone));
-
-                    Threadpool::Post([receiver, st, msgMover] () mutable {
-                        receiver->SendOneWay(st, msgMover.TakeUPtr());
-                    });
+                    Threadpool::Post(opensf::once_callback([receiver, st, clone = std::move(clone)]() mutable {
+                        receiver->SendOneWay(st, std::move(clone));
+                    }));
 
                     // remove header while reply is being sent to test safety
                     for (auto iter = msg->Headers.Begin(); ; )
@@ -2249,19 +2247,16 @@ namespace Transport
                 {
                     auto cloneToSend = msg->Clone();
 
-                    std::vector<MoveUPtr<Message>> clonesForHeaderRemoval;
+                    std::vector<MessageUPtr> clonesForHeaderRemoval;
                     for (int thr = 0; thr < 3; ++thr)
                     {
-                        auto clone = msg->Clone();
-                        MoveUPtr<Message>  msgMover(std::move(clone));
-                        clonesForHeaderRemoval.emplace_back(msgMover);
+                        clonesForHeaderRemoval.push_back(msg->Clone());
                     }
 
-                    for(auto & msgMover : clonesForHeaderRemoval)
+                    for (auto & clone : clonesForHeaderRemoval)
                     {
-                        Threadpool::Post([msgMover]() mutable
+                        Threadpool::Post(opensf::once_callback([c = std::move(clone)]
                         {
-                            auto c = msgMover.TakeUPtr();
                             // remove header while reply is being sent to test safety
                             for (auto iter = c->Headers.Begin(); ; )
                             {
@@ -2274,7 +2269,7 @@ namespace Transport
                                     if (iter == c->Headers.End()) break;
                                 }
                             }
-                        });
+                        }));
                     }
 
                     cloneToSend->Headers.Add(ActionHeader(testAction));

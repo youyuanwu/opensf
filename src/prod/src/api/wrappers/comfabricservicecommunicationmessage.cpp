@@ -106,8 +106,8 @@ void ComFabricServiceCommunicationMessage::SetHeaderBuffer(/* [in] */ std::vecto
 {
     headers_ = heap_.AddItem<FABRIC_MESSAGE_BUFFER>();
     auto initData = heap_.AddArray<std::uint8_t>(vector.size());
-    if (!vector.empty()) std::memcpy(initData.GetRawArray(), vector.data(), vector.size());
-    headers_->Buffer = initData.GetRawArray();
+    if (!vector.empty()) std::memcpy(initData.data(), vector.data(), vector.size());
+    headers_->Buffer = initData.data();
     headers_->BufferSize = static_cast<ULONG>(vector.size());
 }
 

@@ -47,7 +47,7 @@ void TraceParser::Parse(wstring const& fileName)
     while (pos != std::wstring::npos && oldPos != pos)
     {
         StringUtility::TrimWhitespaces(lineBuf);
-        if (StringUtility::Contains<wstring>(lineBuf, TraceParser::PLBConstructTrace))
+        if (lineBuf.contains(TraceParser::PLBConstructTrace))
         {
             foundConstructTrace = true;
             break;
@@ -68,41 +68,41 @@ void TraceParser::Parse(wstring const& fileName)
 
     while (pos != std::wstring::npos &&
         oldPos != pos &&
-        !StringUtility::Contains<wstring>(lineBuf, TraceParser::PLBProcessPendingUpdatesTrace))
+        !lineBuf.contains(TraceParser::PLBProcessPendingUpdatesTrace))
     {
-        if (StringUtility::Contains<wstring>(lineBuf, TraceParser::UpdateNode))
+        if (lineBuf.contains(TraceParser::UpdateNode))
         {
             Reliability::LoadBalancingComponent::NodeDescription nodeDescription = ParseNodeUpdate(lineBuf);
             nodes_.push_back(move(nodeDescription));
         }
-        else if (StringUtility::Contains<wstring>(lineBuf, TraceParser::UpdateApplication))
+        else if (lineBuf.contains(TraceParser::UpdateApplication))
         {
             ApplicationDescription applicationDescription = ParseApplicationUpdate(lineBuf);
             applications_.push_back(move(applicationDescription));
         }
-        else if (StringUtility::Contains<wstring>(lineBuf, TraceParser::UpdateServiceType))
+        else if (lineBuf.contains(TraceParser::UpdateServiceType))
         {
             ServiceTypeDescription serviceTypeDescription = ParseServiceTypeUpdate(lineBuf);
             serviceTypes_.push_back(move(serviceTypeDescription));
         }
-        else if (StringUtility::Contains<wstring>(lineBuf, TraceParser::UpdateService) &&
-            !StringUtility::Contains<wstring>(lineBuf, TraceParser::UpdateServiceType) &&
-            !StringUtility::Contains<wstring>(lineBuf, TraceParser::UpdateServicePackage))
+        else if (lineBuf.contains(TraceParser::UpdateService) &&
+            !lineBuf.contains(TraceParser::UpdateServiceType) &&
+            !lineBuf.contains(TraceParser::UpdateServicePackage))
         {
             Reliability::LoadBalancingComponent::ServiceDescription serviceDescription = ParseServiceUpdate(lineBuf);
             services_.push_back(move(serviceDescription));
         }
-        else if (StringUtility::Contains<wstring>(lineBuf, TraceParser::UpdateFailoverUnitTrace))
+        else if (lineBuf.contains(TraceParser::UpdateFailoverUnitTrace))
         {
             FailoverUnitDescription failoverUnitDescription = ParseFailoverUnitUpdate(lineBuf);
             failoverUnits_.push_back(move(failoverUnitDescription));
         }
-        else if (StringUtility::Contains<wstring>(lineBuf, TraceParser::UpdateLoadOnNode))
+        else if (lineBuf.contains(TraceParser::UpdateLoadOnNode))
         {
             LoadOrMoveCostDescription loadOrMoveCostDescription = ParseLoadOnNodeUpdate(lineBuf);
             loadAndMoveCosts_.push_back(move(loadOrMoveCostDescription));
         }
-        else if (StringUtility::Contains<wstring>(lineBuf, TraceParser::UpdateLoad))
+        else if (lineBuf.contains(TraceParser::UpdateLoad))
         {
             Reliability::LoadBalancingComponent::LoadOrMoveCostDescription loadOrMoveCostDescription = ParseLoadUpdate(lineBuf);
             loadAndMoveCosts_.push_back(move(loadOrMoveCostDescription));

@@ -164,7 +164,7 @@ void ConfigSettings::ToPublicApi(/* [in] */ ScopedHeap & heap, /* [out] */ FABRI
     if (sectionCount > 0)
     {
         auto publicItems = heap.AddArray<FABRIC_CONFIGURATION_SECTION>(sectionCount);
-        publicSectionList->Items = publicItems.GetRawArray();
+        publicSectionList->Items = publicItems.data();
 
         std::size_t ix = 0;
         for(auto iter = this->Sections.cbegin(); iter != this->Sections.cend(); ++iter)

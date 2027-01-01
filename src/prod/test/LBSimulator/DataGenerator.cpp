@@ -78,7 +78,7 @@ void DataGenerator::Parse(wstring const & fileName)
         {
             break;
         }
-        if (StringUtility::StartsWith(lineBuf, Utility::CommentInit))
+        if (lineBuf.starts_with(Utility::CommentInit))
         {
             continue;
         }
@@ -88,7 +88,7 @@ void DataGenerator::Parse(wstring const & fileName)
         {
             continue;
         }
-        if (StringUtility::Contains(lineBuf, Utility::SectionConfig))
+        if (lineBuf.contains(Utility::SectionConfig))
         {
             Utility::ParseConfigSection(fileTextW, pos, config_);
             continue;

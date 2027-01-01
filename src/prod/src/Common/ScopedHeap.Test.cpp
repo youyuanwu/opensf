@@ -40,6 +40,27 @@ namespace Common
     {
         using boost::ut::operator""_test;
         "TestScopedHeapSuite/CheckLifetime"_test = [] { Cases().CheckLifetime(); };
+        "TestScopedHeapSuite/AlignedArraysSurviveHeapGrowth"_test = []
+        {
+            ScopedHeap heap;
+            heap.AddArray<std::byte>(1);
+            std::span<std::uint64_t> values = heap.AddArray<std::uint64_t>(2);
+            boost::ut::expect(reinterpret_cast<std::uintptr_t>(values.data()) % alignof(std::uint64_t) == 0) << boost::ut::fatal;
+            boost::ut::expect(values[0] == 0 && values[1] == 0);
+            values[1] = 42;
+            heap.AddArray<std::byte>(16000);
+            boost::ut::expect(values[1] == 42);
+
+            auto empty = heap.AddArray<std::uint64_t>(0);
+            boost::ut::expect(empty.empty() && empty.data() != nullptr);
+        };
+        "TestScopedHeapSuite/RejectsOverflowBeforeAllocation"_test = []
+        {
+            ScopedHeap heap;
+            boost::ut::expect(boost::ut::throws<std::bad_array_new_length>([&] {
+                heap.AddArray<std::uint64_t>(std::numeric_limits<std::size_t>::max() / sizeof(std::uint64_t) + 1);
+            }));
+        };
         "TestScopedHeapSuite/PreservesEmbeddedNullsAndOptionalStrings"_test = []
         {
             ScopedHeap heap;
@@ -72,7 +93,7 @@ namespace Common
         auto parameterList = heap.AddItem<FABRIC_APPLICATION_PARAMETER_LIST>();
         auto parameters = heap.AddArray<FABRIC_APPLICATION_PARAMETER>(count);
 
-        if (!description || !parameterList || !parameters)
+        if (!description || !parameterList || parameters.empty())
         {
             return ErrorCode(ErrorCodeValue::OutOfMemory);
         }
@@ -89,8 +110,8 @@ namespace Common
             return ErrorCode(ErrorCodeValue::OutOfMemory);
         }
 
-        parameterList->Count = static_cast<decltype(parameterList->Count)>(parameters.GetCount());
-        parameterList->Items = parameters.GetRawArray();
+        parameterList->Count = static_cast<decltype(parameterList->Count)>(parameters.size());
+        parameterList->Items = parameters.data();
 
         // Add 1000 strings of increasing length
         for (size_t i=0; i<count; i++)

@@ -36,7 +36,7 @@ namespace ServiceModel
             source[i].ToPublicApi(heap, array[i]);
         }
         count = size;
-        items = array.GetRawArray();
+        items = array.data();
     }
 
     template<class T, class TList>

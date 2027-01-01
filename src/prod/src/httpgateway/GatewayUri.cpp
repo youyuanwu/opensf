@@ -38,7 +38,7 @@ bool GatewayUri::TryParse(
     //
     // Confirm if the suffix is indeed a part of the Path
     //
-    if (!StringUtility::Contains(url, suffix)) { return false; }
+    if (!url.contains(suffix)) { return false; }
 
     //
     // Parse the url string. Parser in Common::Uri validates the Uri's well formedness
@@ -255,7 +255,7 @@ bool GatewayUri::ParseHierarchical(
                 // Api's that are in preview have the version format <apiversion>-preview. Eg: 3.0-preview
                 //
                 auto apiVersionStr = items_[*Constants::ApiVersionString];
-                if (StringUtility::EndsWith(apiVersionStr, *Constants::PreviewApiVersion))
+                if (apiVersionStr.ends_with(*Constants::PreviewApiVersion))
                 {
                     StringUtility::TrimTrailing(apiVersionStr, *Constants::PreviewApiVersion);
                 }
@@ -362,7 +362,7 @@ bool GatewayUri::ParseNonHierarchical(
                 // Api's that are in preview have the version format <apiversion>-preview. Eg: 3.0-preview
                 //
                 auto apiVersionStr = items_[*Constants::ApiVersionString];
-                if (StringUtility::EndsWith(apiVersionStr, *Constants::PreviewApiVersion))
+                if (apiVersionStr.ends_with(*Constants::PreviewApiVersion))
                 {
                     StringUtility::TrimTrailing(apiVersionStr, *Constants::PreviewApiVersion);
                 }
@@ -476,8 +476,8 @@ void GatewayUri::ParseQueryString(wstring const& queryString)
 
 bool GatewayUri::IsKey(wstring const &segment)
 {
-   if (!Common::StringUtility::StartsWith(segment, *itemDelimiterStart) ||
-       !Common::StringUtility::EndsWith(segment, *itemDelimiterEnd))
+   if (!segment.starts_with(*itemDelimiterStart) ||
+       !segment.ends_with(*itemDelimiterEnd))
    {
        return false;
    }

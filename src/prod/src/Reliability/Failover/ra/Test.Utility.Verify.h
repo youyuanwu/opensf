@@ -141,7 +141,7 @@ namespace Reliability
 
                 static void StringContains(std::wstring const & bigStr, std::wstring const & smallStr, std::wstring const & message)
                 {
-                    Verify::IsTrue(Common::StringUtility::Contains(bigStr, smallStr), GetMessageForStringContains(bigStr, smallStr, message));
+                    Verify::IsTrue(bigStr.contains(smallStr), GetMessageForStringContains(bigStr, smallStr, message));
                 }
 #pragma endregion
 

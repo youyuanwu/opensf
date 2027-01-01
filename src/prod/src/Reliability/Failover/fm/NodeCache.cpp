@@ -10,7 +10,7 @@
 #include "StoreTypes.h"
 #include "client/HealthReportingTypes.h"
 #include "QueueTypes.h"
-#include "Common/MoveUPtr.h"
+#include <opensf/once_callback.h>
 #include "Common/ThreadRandom.h"
 #include "Reliability/Failover/common/NodeActivateRequestMessageBody.h"
 #include "ServiceModel/federation/NodeIdGenerator.h"
@@ -197,11 +197,10 @@ void NodeCache::ProcessHealth()
             newNodeInfo->HealthSequence = healthSequence_.fetch_add(1);
             newNodeInfo->PersistenceState = PersistenceState::ToBeUpdated;
 
-            auto lockedNodeInfoMover = MoveUPtr<LockedNodeInfo>(std::move(std::make_unique<LockedNodeInfo>(std::move(lockedNodeInfo))));
-
             fm_.Store.BeginUpdateData(
                 *newNodeInfo,
-                [this, newNodeInfo, lockedNodeInfoMover](AsyncOperationSPtr const& operation) mutable
+                opensf::once_callback([this, newNodeInfo, lockedNodeInfo = std::move(lockedNodeInfo)]
+                    (AsyncOperationSPtr const& operation) mutable
                 {
                     std::int64_t commitDuration(0);
                     ErrorCode error = fm_.Store.EndUpdateData(*newNodeInfo, operation, commitDuration);
@@ -213,8 +212,7 @@ void NodeCache::ProcessHealth()
                         fm_.WriteInfo(Constants::NodeUpdateSource, newNodeInfo->IdString,
                             "Health sequence updated: {0}Commit Duration = {1} ms", *newNodeInfo, commitDuration);
 
-                        auto lockedNodeInfo = lockedNodeInfoMover.TakeUPtr();
-                        lockedNodeInfo->Commit(std::move(newNodeInfo));
+                        lockedNodeInfo.Commit(std::move(newNodeInfo));
                     }
                     else
                     {
@@ -222,7 +220,7 @@ void NodeCache::ProcessHealth()
                             Constants::NodeSource, newNodeInfo->IdString,
                             "Update health sequence for node {0} failed with {1}\r\nCommit Duration = {2} ms", newNodeInfo->Id, error, commitDuration);
                     }
-                },
+                }),
                 fm_.CreateAsyncOperationRoot());
         }
     }
@@ -731,11 +729,10 @@ void NodeCache::ProcessNodeDeactivateReplyAsync(NodeId const& nodeId, std::int64
         newNodeInfo->DeactivationInfo.Status = NodeDeactivationStatus::DeactivationComplete;
         newNodeInfo->IsPendingDeactivateNode = false;
 
-        auto lockedNodeInfoMover = MoveUPtr<LockedNodeInfo>(std::move(std::make_unique<LockedNodeInfo>(std::move(lockedNodeInfo))));
-
         fm_.Store.BeginUpdateData(
             *newNodeInfo,
-            [this, newNodeInfo, lockedNodeInfoMover](AsyncOperationSPtr const& operation) mutable
+            opensf::once_callback([this, newNodeInfo, lockedNodeInfo = std::move(lockedNodeInfo)]
+                (AsyncOperationSPtr const& operation) mutable
             {
                 std::int64_t commitDuration(0);
                 ErrorCode error = fm_.Store.EndUpdateData(*newNodeInfo, operation, commitDuration);
@@ -757,8 +754,7 @@ void NodeCache::ProcessNodeDeactivateReplyAsync(NodeId const& nodeId, std::int64
                         newNodeInfo->DeactivationInfo.GetBatchIdsWithIntent(),
                         newNodeInfo->DeactivationInfo.StartTime);
 
-                    auto lockedNodeInfo = lockedNodeInfoMover.TakeUPtr();
-                    lockedNodeInfo->Commit(std::move(newNodeInfo));
+                    lockedNodeInfo.Commit(std::move(newNodeInfo));
                 }
                 else
                 {
@@ -767,7 +763,7 @@ void NodeCache::ProcessNodeDeactivateReplyAsync(NodeId const& nodeId, std::int64
                         "NodeDeactivateReply processing for node {0} failed with {1}\r\nCommit Duration = {2} ms",
                         newNodeInfo->Id, error, commitDuration);
                 }
-            },
+            }),
             fm_.CreateAsyncOperationRoot());
     }
 }
@@ -806,11 +802,10 @@ void NodeCache::ProcessNodeActivateReplyAsync(NodeId const& nodeId, std::int64_t
         newNodeInfo->DeactivationInfo.Status = NodeDeactivationStatus::None;    
         newNodeInfo->IsPendingDeactivateNode = false;
 
-        auto lockedNodeInfoMover = MoveUPtr<LockedNodeInfo>(std::move(std::make_unique<LockedNodeInfo>(std::move(lockedNodeInfo))));
-
         fm_.Store.BeginUpdateData(
             *newNodeInfo,
-            [this, newNodeInfo, lockedNodeInfoMover](AsyncOperationSPtr const& operation) mutable
+            opensf::once_callback([this, newNodeInfo, lockedNodeInfo = std::move(lockedNodeInfo)]
+                (AsyncOperationSPtr const& operation) mutable
             {
                 std::int64_t commitDuration(0);
                 ErrorCode error = fm_.Store.EndUpdateData(*newNodeInfo, operation, commitDuration);
@@ -823,8 +818,7 @@ void NodeCache::ProcessNodeActivateReplyAsync(NodeId const& nodeId, std::int64_t
                         Constants::NodeUpdateSource, newNodeInfo->IdString,
                         "Node activation complete: {0}Commit Duration = {1} ms, PLB Duration = {2} ms", *newNodeInfo, commitDuration, plbElapsedTime);
 
-                    auto lockedNodeInfo = lockedNodeInfoMover.TakeUPtr();
-                    lockedNodeInfo->Commit(std::move(newNodeInfo));
+                    lockedNodeInfo.Commit(std::move(newNodeInfo));
                 }
                 else
                 {
@@ -833,7 +827,7 @@ void NodeCache::ProcessNodeActivateReplyAsync(NodeId const& nodeId, std::int64_t
                         "NodeActivateReply processing for node {0} failed with {1}\r\nCommit Duration = {2} ms",
                         newNodeInfo->Id, error, commitDuration);
                 }
-            },
+            }),
             fm_.CreateAsyncOperationRoot());
     }
 }
@@ -996,11 +990,10 @@ void NodeCache::UpdateVersionInstanceAsync(NodeInstance const& nodeInstance, Fab
     newNodeInfo->IsPendingFabricUpgrade = false;
     newNodeInfo->PersistenceState = PersistenceState::ToBeUpdated;
 
-    auto lockedNodeInfoMover = MoveUPtr<LockedNodeInfo>(std::move(std::make_unique<LockedNodeInfo>(std::move(lockedNodeInfo))));
-
     fm_.Store.BeginUpdateData(
         *newNodeInfo,
-        [this, newNodeInfo, lockedNodeInfoMover](AsyncOperationSPtr const& operation) mutable
+        opensf::once_callback([this, newNodeInfo, lockedNodeInfo = std::move(lockedNodeInfo)]
+            (AsyncOperationSPtr const& operation) mutable
         {
             std::int64_t commitDuration(0);
             ErrorCode error = fm_.Store.EndUpdateData(*newNodeInfo, operation, commitDuration);
@@ -1011,8 +1004,7 @@ void NodeCache::UpdateVersionInstanceAsync(NodeInstance const& nodeInstance, Fab
                     Constants::NodeUpdateSource, newNodeInfo->IdString,
                     "VersionInstance updated: {0}Commit Duration = {1} ms", *newNodeInfo, commitDuration);
 
-                auto lockedNodeInfo = lockedNodeInfoMover.TakeUPtr();
-                lockedNodeInfo->Commit(std::move(newNodeInfo));
+                lockedNodeInfo.Commit(std::move(newNodeInfo));
             }
             else
             {
@@ -1020,7 +1012,7 @@ void NodeCache::UpdateVersionInstanceAsync(NodeInstance const& nodeInstance, Fab
                     Constants::NodeSource, newNodeInfo->IdString,
                     "UpdateVersionInstance update for node {0} failed with {1}", newNodeInfo->NodeInstance, error);
             }
-        },
+        }),
         fm_.CreateAsyncOperationRoot());
 }
 
@@ -1939,21 +1931,20 @@ void NodeCache::RemoveNodesAsync(
         LockedNodeInfo & lockedNodeInfo = *it;
         lockedNodeInfo->PersistenceState = PersistenceState::ToBeDeleted;
 
-        auto mover = MoveUPtr<LockedNodeInfo>(std::move(std::make_unique<LockedNodeInfo>(std::move(lockedNodeInfo))));
-        NodeInfo & nodeInfo = *mover->Get();
-
+        NodeInfo & nodeInfo = *lockedNodeInfo;
         fm_.Store.BeginUpdateData(
             nodeInfo,
-            [this, mover](AsyncOperationSPtr const& updateOperation) mutable
+            opensf::once_callback([this, lockedNodeInfo = std::move(lockedNodeInfo)]
+                (AsyncOperationSPtr const& updateOperation) mutable
             {
                 std::int64_t commitDuration;
-                ErrorCode error = fm_.Store.EndUpdateData(*mover->Get(), updateOperation, commitDuration);
+                ErrorCode error = fm_.Store.EndUpdateData(*lockedNodeInfo, updateOperation, commitDuration);
                 if (error.IsSuccess())
                 {
-                    RemoveNodeCommitJobItemUPtr commitJobItem = std::make_unique<RemoveNodeCommitJobItem>(std::move(*mover.TakeUPtr()), commitDuration);
+                    RemoveNodeCommitJobItemUPtr commitJobItem = std::make_unique<RemoveNodeCommitJobItem>(std::move(lockedNodeInfo), commitDuration);
                     fm_.CommitQueue.Enqueue(std::move(commitJobItem));
                 }
-            },
+            }),
             fm_.CreateAsyncOperationRoot());
 
         taskCounts.NodesRemovesStarted++;

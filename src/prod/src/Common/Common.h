@@ -69,7 +69,6 @@
 #include "Common/HandleBase.h"
 #include "Common/WaitHandle.h"
 #include "Common/ReferencePointer.h"
-#include "Common/ReferenceArray.h"
 #include "Common/ScopedHeap.h"
 
 // Common retail headers
@@ -108,7 +107,6 @@
 #include "Common/FabricSerializer.h"
 #include "Common/EventArgs.h"
 #include "Common/Event.h"
-#include "Common/MoveUPtr.h"
 #include "Common/Threadpool.h"
 #ifdef PLATFORM_UNIX
 #include "Common/TimerQueue.h"
@@ -132,7 +130,6 @@
 #include "Common/ComComponentRoot.h"
 #include "Common/LinkableAsyncOperation.h"
 #include "Common/ParallelAsyncOperationBase.h"
-#include "Common/ParallelKeyValueAsyncOperation.h"
 #include "Common/ParallelVectorAsyncOperation.h"
 #include "Common/RootedObject.h"
 #include "Common/RootedObjectHolderT.h"
@@ -202,7 +199,6 @@
 #include "Common/LruCacheWaiterTable.h"
 #include "Common/LruCache.h"
 #include "Common/SynchronizedMap.h"
-#include "Common/SynchronizedSet.h"
 #include "Common/ReaderQueue.h"
 #include "Common/Uri.h"
 #include "Common/Uri.Parser.h"
@@ -211,21 +207,12 @@
 #include "Common/NamingUri.h"
 #include "Common/LruPrefixCache.h"
 
-// failpoint headers
-#include "Common/FailPointContext.h"
-#include "Common/IFailPointAction.h"
-#include "Common/IFailPointCriteria.h"
-#include "Common/FailPoint.h"
-#include "Common/FailPointList.h"
-#include "Common/FailPointManager.h"
-
 // COM headers
 #include "Common/ComAsyncOperationContext.h"
 #include "Common/ComAsyncOperationWaiter.h"
 #include "Common/ComCompletedAsyncOperationContext.h"
 #include "Common/ComProxyAsyncOperation.h"
 #include "Common/ParameterValidator.h"
-#include "Common/MoveCPtr.h"
 #include "Common/ComXmlFileStream.h"
 
 // PaasConfig

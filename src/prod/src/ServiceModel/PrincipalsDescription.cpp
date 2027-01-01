@@ -292,12 +292,12 @@ void PrincipalsDescription::ToPublicApi(
         {
             auto items = heap.AddArray<FABRIC_SECURITY_USER_DESCRIPTION>(userCount);
 
-            for (std::size_t i = 0; i < items.GetCount(); ++i)
+            for (std::size_t i = 0; i < items.size(); ++i)
             {
                 this->Users[i].ToPublicApi(heap, sids, items[i]);
             }
 
-            securityUserDescriptionList->Items = items.GetRawArray();
+            securityUserDescriptionList->Items = items.data();
         }
         else
         {
@@ -316,12 +316,12 @@ void PrincipalsDescription::ToPublicApi(
         {
             auto items = heap.AddArray<FABRIC_SECURITY_GROUP_DESCRIPTION>(groupCount);
 
-            for (std::size_t i = 0; i < items.GetCount(); ++i)
+            for (std::size_t i = 0; i < items.size(); ++i)
             {
                 this->Groups[i].ToPublicApi(heap, sids, items[i]);
             }
 
-            securityGroupDescriptionList->Items = items.GetRawArray();
+            securityGroupDescriptionList->Items = items.data();
         }
         else
         {
