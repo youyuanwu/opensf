@@ -84,6 +84,24 @@ int main(int argc, char ** argv)
         expect(adopted.set_non_blocking().value() == WSAENOTSOCK);
     };
 
+    "TcpListenerDoesNotEnableWinsockPortSharing"_test = []
+    {
+        os::socket_handle socket;
+        expect(!socket.open(os::socket_protocol::tcp, AF_INET)) << fatal;
+        sockaddr_in address{};
+        address.sin_family = AF_INET;
+        address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+        std::error_code reuseError;
+        expect(!socket.bind_listener(reinterpret_cast<sockaddr const &>(address), sizeof(address), reuseError)) << fatal;
+        BOOL reuse = TRUE;
+        int size = sizeof(reuse);
+        expect(::getsockopt(socket.get(), SOL_SOCKET, SO_REUSEADDR, reinterpret_cast<char *>(&reuse), &size) == 0) << fatal;
+        expect(!reuseError && !reuse);
+        expect(!socket.close()) << fatal;
+        auto bufferSize = socket.buffer_size(os::socket_buffer::send);
+        expect(!bufferSize && bufferSize.error().value() == WSAENOTSOCK);
+    };
+
     "NamedEventCanBeSignaledThroughASeparateHandle"_test = []
     {
         auto name = L"Local\\OpenSFIpcEvent-" + std::to_wstring(os::process_id());

@@ -523,6 +523,7 @@ void TcpTransportUtility::EnableTcpFastLoopbackIfNeeded(
     }
 
     auto error = socket.EnableFastLoopback();
+    if (error.IsError(ErrorCodeValue::NotImplemented)) return;
     WriteInfo(Constants::TcpTrace, traceId, "enable TCP fast loopback: {0}", error);
 }
 

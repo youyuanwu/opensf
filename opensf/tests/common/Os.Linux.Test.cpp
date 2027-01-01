@@ -1,5 +1,7 @@
 #include <cerrno>
 #include <fcntl.h>
+#include <netinet/in.h>
+#include <netinet/tcp.h>
 #include <signal.h>
 #include <sys/mman.h>
 #include <sys/socket.h>
@@ -277,6 +279,33 @@ int main()
             expect(::fcntl(fd, F_GETFD) == FD_CLOEXEC);
         }
         expect(::fcntl(fd, F_GETFD) == -1 && errno == EBADF);
+    };
+
+    "TcpListenerReuseAndKeepaliveMatchNativeOptions"_test = []
+    {
+        using namespace std::chrono_literals;
+        os::socket_handle socket;
+        expect(!socket.open(os::socket_protocol::tcp, AF_INET)) << fatal;
+        auto option = [&](int level, int name) {
+            int value = 0;
+            socklen_t size = sizeof(value);
+            expect(::getsockopt(socket.get(), level, name, &value, &size) == 0) << fatal;
+            return value;
+        };
+        sockaddr_in address{};
+        address.sin_family = AF_INET;
+        address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+        std::error_code reuseError;
+        expect(!socket.bind_listener(reinterpret_cast<sockaddr const &>(address), sizeof(address), reuseError)) << fatal;
+        expect(!reuseError && option(SOL_SOCKET, SO_REUSEADDR) == 1);
+        expect(!socket.set_no_delay(true) && option(IPPROTO_TCP, TCP_NODELAY) == 1);
+        expect(!socket.enable_keepalive(7500ms)) << fatal;
+        expect(option(SOL_SOCKET, SO_KEEPALIVE) == 1);
+        expect(option(IPPROTO_TCP, TCP_KEEPIDLE) == 7);
+        expect(option(IPPROTO_TCP, TCP_KEEPINTVL) == 1);
+        expect(!socket.close()) << fatal;
+        auto size = socket.buffer_size(os::socket_buffer::receive);
+        expect(!size && size.error() == std::errc::bad_file_descriptor);
     };
 
     "SocketShutdownLeavesTheReadSideOpen"_test = []

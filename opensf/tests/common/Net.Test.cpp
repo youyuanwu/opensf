@@ -22,14 +22,28 @@ int main()
     {
         using namespace std::chrono_literals;
         using opensf::os::socket_handle;
+        using opensf::os::socket_protocol;
         asio::io_context setup, data;
-        tcp::acceptor bound(setup, {asio::ip::address_v4::loopback(), 0});
+        tcp::endpoint loopback(asio::ip::address_v4::loopback(), 0);
+        socket_handle listening;
+        expect(!listening.open(socket_protocol::tcp, tcp::v4().family())) << fatal;
+        std::error_code reuseError;
+        expect(!listening.bind_listener(*loopback.data(), static_cast<int>(loopback.size()), reuseError)) << fatal;
+        expect(!reuseError && !listening.listen(8)) << fatal;
+        tcp::acceptor bound(setup);
+        bound.assign(tcp::v4(), listening.get());
+        listening.release();
         auto address = bound.local_endpoint();
+        socket_handle duplicate;
+        expect(!duplicate.open(socket_protocol::tcp, tcp::v4().family())) << fatal;
+        expect(duplicate.bind_listener(*address.data(), static_cast<int>(address.size()), reuseError)
+            == std::errc::address_in_use);
         opensf::net::tcp_listener listener(setup);
         expect(!listener.assign(tcp::v4(), socket_handle(bound.release()))) << fatal;
         opensf::net::tcp_socket client(setup);
         socket_handle native;
-        expect(!native.open(opensf::os::socket_protocol::tcp, tcp::v4().family())) << fatal;
+        expect(!native.open(socket_protocol::tcp, tcp::v4().family())) << fatal;
+        expect(!native.bind(*loopback.data(), static_cast<int>(loopback.size()))) << fatal;
         expect(!client.assign(tcp::v4(), std::move(native))) << fatal;
 
         socket_handle accepted;
@@ -41,6 +55,15 @@ int main()
         client.async_connect(address, [&](std::error_code ec) { connected = !ec; });
         setup.run_for(3s);
         expect(accepted.get() != socket_handle::invalid && connected) << fatal;
+        expect(!accepted.set_no_delay(true));
+        expect(!accepted.enable_keepalive(30s));
+        expect(!accepted.enable_receive_scaling());
+        for (auto kind : {opensf::os::socket_buffer::receive, opensf::os::socket_buffer::send})
+        {
+            expect(!accepted.set_buffer_size(kind, 16384)) << fatal;
+            auto size = accepted.buffer_size(kind);
+            expect(size && *size >= 16384);
+        }
 
         opensf::net::tcp_socket sender(data), receiver(data);
         std::error_code error;

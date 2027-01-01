@@ -3,12 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#ifdef PLATFORM_UNIX
-#include <netinet/tcp.h>
-#else
-#include <winsock2.h>
-#include <mstcpip.h>
-#endif
 #include "Common/ThreadRandom.h"
 #include "Transport/ComponentImports.h"
 #include "Common/NtStatusInterop.h"
@@ -248,7 +242,7 @@ bool TcpConnection::FinishSocketInit()
 
     if (tcpNoDelayEnabled)
     {
-        auto error = socket_.SetSocketOption(IPPROTO_TCP, TCP_NODELAY, 1);
+        auto error = socket_.SetNoDelay(true);
         if (!error.IsSuccess())
         {
             WriteWarning(
@@ -259,14 +253,14 @@ bool TcpConnection::FinishSocketInit()
     }
 
     int recvBufSize = 0;
-    auto error = socket_.GetSocketOption(SOL_SOCKET, SO_RCVBUF, recvBufSize);
+    auto error = socket_.GetBufferSize(Socket::BufferKind::receive, recvBufSize);
     if (!error.IsSuccess())
     {
         WriteWarning(TraceType, traceId_, "failed to get SO_RCVBUF: {0}", error);
     }
 
     int sendBufSize = 0;
-    error = socket_.GetSocketOption(SOL_SOCKET, SO_SNDBUF, sendBufSize);
+    error = socket_.GetBufferSize(Socket::BufferKind::send, sendBufSize);
     if (!error.IsSuccess())
     {
         WriteWarning(TraceType, traceId_, "failed to get SO_SNDBUF: {0}", error);
@@ -277,7 +271,7 @@ bool TcpConnection::FinishSocketInit()
     int sizeToSet = (int)(receiveBufferToReserve_);
     if (recvBufSize < sizeToSet)
     {
-        error = socket_.SetSocketOption(SOL_SOCKET, SO_RCVBUF, sizeToSet);
+        error = socket_.SetBufferSize(Socket::BufferKind::receive, sizeToSet);
         if (error.IsSuccess())
         {
             WriteInfo(TraceType, traceId_, "SO_RCVBUF set to {0}", sizeToSet);
@@ -290,7 +284,7 @@ bool TcpConnection::FinishSocketInit()
 
     if (sendBufSize < sizeToSet)
     {
-        error = socket_.SetSocketOption(SOL_SOCKET, SO_SNDBUF, sizeToSet);
+        error = socket_.SetBufferSize(Socket::BufferKind::send, sizeToSet);
         if (error.IsSuccess())
         {
             WriteInfo(TraceType, traceId_, "SO_SNDBUF set to {0}", sizeToSet);
@@ -301,37 +295,26 @@ bool TcpConnection::FinishSocketInit()
         }
     }
 
-#ifndef PLATFORM_UNIX
-    // Allow TCP window scaling as long as window size does not fall below the value set via SO_RCVBUF
-    DWORD outputSize = 0;
-    WSA_COMPATIBILITY_MODE cm = { WsaBehaviorReceiveBuffering, NTDDI_WIN8 };
-    int retval = WSAIoctl(
-        socket_.GetHandle(),
-        SIO_SET_COMPATIBILITY_MODE,
-        &cm,
-        sizeof(cm),
-        nullptr,
-        0,
-        &outputSize,
-        nullptr,
-        nullptr);
-
-    error = ErrorCode::FromWin32Error(::WSAGetLastError());
-    WriteTrace(
-        (retval == 0) ? LogLevel::Info : LogLevel::Error,
-        TraceType,
-        traceId_,
-        "WSAIoctl(BehaviorId=SIO_SET_COMPATIBILITY_MODE, TargetOsVersion={0:x}) returned {1}",
-        cm.TargetOsVersion, error);
+    error = socket_.EnableReceiveScaling();
+    if (!error.IsSuccess())
+    {
+        WriteWarning(TraceType, traceId_, "failed to enable TCP receive window scaling: {0}", error);
+    }
 
     if (!inbound_) //incoming socket inherits from listen socket already
     {
         TcpTransportUtility::EnableTcpFastLoopbackIfNeeded(socket_, traceId_);
     }
-#endif
 
-    // Enable keep alive so that non-responsive remote side can be detected
-    TcpConnection::EnableKeepAliveIfNeeded(socket_, keepAliveTimeout_);
+    if (keepAliveTimeout_ > TimeSpan::Zero)
+    {
+        error = socket_.EnableKeepAlive(std::chrono::milliseconds(keepAliveTimeout_.TotalMilliseconds()));
+        if (!error.IsSuccess())
+        {
+            WriteError(TraceType, traceId_, "{0}-{1} failed to enable TCP keepalive: {2}",
+                localAddress_, targetAddress_, error);
+        }
+    }
 
     AcquireWriteLock grab(lock_);
     if (state_ == TcpConnectionState::Closed) return false;
@@ -1148,69 +1131,6 @@ void TcpConnection::ResolveTargetHostName()
     }
 
     SubmitConnect();
-}
-
-ErrorCode TcpConnection::EnableKeepAliveIfNeeded(Socket const & socket, TimeSpan keepAliveTimeout)
-{
-    ErrorCode error;
-    if (keepAliveTimeout <= TimeSpan::Zero)
-    {
-        return error;
-    }
-
-#ifdef PLATFORM_UNIX
-    int keepalive = 1;
-    if (setsockopt(socket.GetHandle(), SOL_SOCKET, SO_KEEPALIVE, &keepalive, sizeof(keepalive)) < 0)
-    {
-        auto error = ErrorCode::FromErrno();
-        WriteError(TraceType, traceId_, "setsockopt(SO_KEEPALIVE) failed: {0}", error);
-        return error;
-    }
-
-    int keepidle = (int) keepAliveTimeout.TotalSeconds();
-    if (setsockopt(socket.GetHandle(), SOL_TCP, TCP_KEEPIDLE, &keepidle, sizeof(keepidle)) < 0)
-    {
-        auto error = ErrorCode::FromErrno();
-        WriteError(TraceType, traceId_, "setsockopt(TCP_KEEPIDLE) failed: {0}", error);
-        return error;
-    }
-
-    int keepintvl = 1;
-    if (setsockopt(socket.GetHandle(), SOL_TCP, TCP_KEEPINTVL, &keepintvl, sizeof(keepintvl)) < 0)
-    {
-        auto error = ErrorCode::FromErrno();
-        WriteError(TraceType, traceId_, "setsockopt(TCP_KEEPINTVL) failed: {0}", error);
-        return error;
-    }
-#else
-    struct tcp_keepalive keepAliveParam =
-    {
-        TRUE,
-        (ULONG)(keepAliveTimeout.TotalMilliseconds()),
-        1000 /* 1 second retry interval if keep alive packet is not ACKed */
-    };
-
-    DWORD outputSize = 0;
-    int retval = WSAIoctl(
-        socket.GetHandle(),
-        SIO_KEEPALIVE_VALS,
-        &keepAliveParam,
-        sizeof(keepAliveParam),
-        nullptr,
-        0,
-        &outputSize,
-        nullptr,
-        nullptr);
-
-    error = ErrorCode::FromWin32Error(::WSAGetLastError());
-    WriteTrace(
-        (retval == 0) ? LogLevel::Info : LogLevel::Error,
-        TraceType, traceId_,
-        "{0}-{1} enable TCP keep alive: {2}",
-        localAddress_, targetAddress_, error);
-#endif
-
-    return error;
 }
 
 void TcpConnection::OnConnectionOpenTimeout()

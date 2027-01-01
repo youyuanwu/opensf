@@ -1304,7 +1304,7 @@ and SF's UTF-16 strings at the Common boundary.
 | `opensf.os.network` | IPv4 adapter addresses and prefix lengths, resolver addresses, and Windows per-adapter DNS servers and gateways |
 | `opensf.os.ipc_event` | Cross-process event signaling and cancellable Asio waits on Linux and Windows |
 | `opensf.os.ipc_socket` | Linux abstract Unix sequenced-packet sockets, cancellable Asio accept, connect, send and receive, and descriptor passing |
-| `opensf.os.socket` | Move-only native TCP/UDP socket ownership, nonblocking mode, shutdown and close |
+| `opensf.os.socket` | Move-only TCP/UDP sockets, bind and listen, buffer sizes, TCP options, nonblocking mode, shutdown and close |
 | `opensf.os.descriptor_loop` | Linux one-shot descriptor readiness, worker scheduling and shutdown |
 | `opensf.os.process` | Native process and thread IDs, synchronous `run_process`, `run_command` and `capture_process` (reproc++) |
 | `opensf.os.child_process` | Native process handles, asynchronous launch and termination on Linux and Windows |
@@ -1766,6 +1766,14 @@ listener to an Asio TCP acceptor. Each `SubmitAccept` accepts one peer and
 transfers its nonblocking socket back to `Common::Socket`. Transport controls
 when to accept again for throttling and retries. Closing the listener cancels
 the pending accept without scheduling a retry.
+
+`opensf.os.socket` distinguishes ordinary `bind` from `bind_listener`.
+Listener binds enable `SO_REUSEADDR` on POSIX, but not on Windows where it
+would allow port sharing. A conflict returns `std::errc::address_in_use`
+on either platform. Transport chooses whether to enable `TCP_NODELAY` and
+keepalive, and only grows send and receive buffers below its configured
+minimum. The OS backend applies keepalive idle time in whole seconds on Linux
+and milliseconds on Windows, with a one-second retry interval on both.
 
 Outbound connections use `async_connect` on the same Asio context as
 the listeners. Each attempt owns its bound socket until it succeeds, fails,

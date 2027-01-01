@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <chrono>
 #if defined(PLATFORM_UNIX)
 #include <sys/socket.h>
 #else
@@ -36,6 +37,7 @@ namespace Common
 
     public:
         using Handle = opensf::os::socket_handle::handle;
+        using BufferKind = opensf::os::socket_buffer;
         static constexpr Handle InvalidHandle = opensf::os::socket_handle::invalid;
 
         Socket() = default;
@@ -57,10 +59,11 @@ namespace Common
 
         Endpoint GetLocalEP() const;
 
-        ErrorCode GetSocketOption(int level, int name, int& value);
-        ErrorCode SetSocketOption(int level, int name, int value);
-        ErrorCode SetSocketOption(int level, int name, const char * optVal, int optLen);
-
+        ErrorCode GetBufferSize(BufferKind buffer, int & bytes) const;
+        ErrorCode SetBufferSize(BufferKind buffer, int bytes) const;
+        ErrorCode SetNoDelay(bool enabled) const;
+        ErrorCode EnableReceiveScaling() const;
+        ErrorCode EnableKeepAlive(std::chrono::milliseconds idle) const;
         ErrorCode SetNonBlocking();
         ErrorCode EnableFastLoopback();
 

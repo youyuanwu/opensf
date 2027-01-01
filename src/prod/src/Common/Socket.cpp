@@ -144,71 +144,52 @@ ErrorCode Socket::EnableFastLoopback()
 
 ErrorCode Socket::Bind(const Endpoint& localEP)
 {
-    if (::bind(GetHandle(), localEP, localEP.AddressLength) != 0)
-    {
-#ifdef PLATFORM_UNIX
-        return ErrorCode::FromWin32Error();
-#else
-        return ErrorCode::FromWin32Error(::WSAGetLastError());
-#endif
-    }
-
-    return ErrorCode::Success();
+    return ErrorCode::FromWin32Error(handle_.bind(*localEP.get_AsSockAddr(), localEP.AddressLength).value());
 }
 
 ErrorCode Socket::BindListener(Endpoint const & localEP)
 {
-#ifdef PLATFORM_UNIX
-    auto reuse = SetSocketOption(SOL_SOCKET, SO_REUSEADDR, 1);
-    if (!reuse.IsSuccess())
+    std::error_code reuseError;
+    auto error = handle_.bind_listener(*localEP.get_AsSockAddr(), localEP.AddressLength, reuseError);
+    if (reuseError)
     {
-        Trace.WriteWarning("ListenSocket", "failed to enable SO_REUSEADDR: {0}", reuse);
+        Trace.WriteWarning("ListenSocket", "failed to enable SO_REUSEADDR: {0}", reuseError.value());
     }
-    auto error = Bind(localEP);
-    if (error.IsErrno(EADDRINUSE)) return ErrorCodeValue::AddressAlreadyInUse;
-#else
-    // SO_REUSEADDR permits a second listener on Windows, unlike on Linux.
-    auto error = Bind(localEP);
-    if (error.IsWin32Error(WSAEADDRINUSE) || error.IsWin32Error(WSAEACCES))
-        return ErrorCodeValue::AddressAlreadyInUse;
-#endif
-    return error;
+    if (error == std::errc::address_in_use) return ErrorCodeValue::AddressAlreadyInUse;
+    return ErrorCode::FromWin32Error(error.value());
 }
 
 ErrorCode Socket::Listen(int backlog)
 {
-    if (::listen(GetHandle(), backlog) != 0)
-    {
-        return ErrorCode::FromWin32Error();
-    }
+    return ErrorCode::FromWin32Error(handle_.listen(backlog).value());
+}
 
+ErrorCode Socket::GetBufferSize(BufferKind buffer, int & bytes) const
+{
+    auto result = handle_.buffer_size(buffer);
+    if (!result) return ErrorCode::FromWin32Error(result.error().value());
+    bytes = *result;
     return ErrorCode::Success();
 }
 
-ErrorCode Socket::GetSocketOption(int level, int name, int& value)
+ErrorCode Socket::SetBufferSize(BufferKind buffer, int bytes) const
 {
-    socklen_t optlen = sizeof(value);
-    if (getsockopt(GetHandle(), level, name, (char*)(&value), &optlen) != 0)
-    {
-        return ErrorCode::FromWin32Error();
-    }
-
-    return ErrorCode::Success();
+    return ErrorCode::FromWin32Error(handle_.set_buffer_size(buffer, bytes).value());
 }
 
-ErrorCode Socket::SetSocketOption(int level, int name, const char * optVal, int optLen)
+ErrorCode Socket::SetNoDelay(bool enabled) const
 {
-    if (::setsockopt(GetHandle(), level, name, optVal, optLen) != 0)
-    {
-        return ErrorCode::FromWin32Error();
-    }
-
-    return ErrorCode::Success();
+    return ErrorCode::FromWin32Error(handle_.set_no_delay(enabled).value());
 }
 
-ErrorCode Socket::SetSocketOption(int level, int name, int value)
+ErrorCode Socket::EnableReceiveScaling() const
 {
-    return SetSocketOption(level, name, reinterpret_cast<const char*>(&value), sizeof(value));
+    return ErrorCode::FromWin32Error(handle_.enable_receive_scaling().value());
+}
+
+ErrorCode Socket::EnableKeepAlive(std::chrono::milliseconds idle) const
+{
+    return ErrorCode::FromWin32Error(handle_.enable_keepalive(idle).value());
 }
 
 #ifndef PLATFORM_UNIX

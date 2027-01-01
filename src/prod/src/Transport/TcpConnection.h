@@ -115,8 +115,6 @@ namespace Transport
         Common::Endpoint const & GroupId() const;
         void SetGroupId(Common::Endpoint const & groupId);
 
-        Common::ErrorCode EnableKeepAliveIfNeeded(Common::Socket const & socket, Common::TimeSpan keepAliveTimeout);
-
         static std::uint64_t GetObjCount();
         static std::uint64_t OutgoingConnectionCount();
 
