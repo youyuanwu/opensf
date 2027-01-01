@@ -192,18 +192,39 @@ cmake --build --preset linux-dev --target OpenSF.Certificates.Test
 ctest --preset linux-dev -R '^OpenSF\.Certificates\.Test$'
 ```
 
-## Next steps
+## Linux compatibility checks
 
-1. **Compare against legacy behavior separately.** In the Linux
-   [Common tests](../../opensf/tests/CMakeLists.txt), use the same fixtures
-   with [CryptoUtility](../../src/prod/src/Common/CryptoUtility.cpp).
-   Compare result order, selected DER, UTC expiration,
-   [thumbprints](../../src/prod/src/Common/Thumbprint.cpp) and translated
-   errors. The portable suite must not depend on the legacy implementation.
-2. **Migrate one caller that needs no native handle.** Keep existing
-   `PCCertContext` consumers on their owning implementation until migrated.
-   Never cast a native handle to an SSC value or reconstruct a private-key
-   association from public DER.
+The [compatibility cases](../../opensf/tests/common/Certificates.Compatibility.Linux.Test.cpp)
+run in `Common.Test`, not the portable suite. They pass the same isolated
+PEM files to [CryptoUtility](../../src/prod/src/Common/CryptoUtility.cpp)
+and SSC-backed discovery. They compare single and multiple results for
+subject, CN, DNS SAN and thumbprint queries, including a nested bundle and
+an expired renewal. Compare DER and SHA-1 bytes exactly. For UTC expiration,
+allow for the legacy reader adding a whole-second OpenSSL interval to a
+separately sampled clock.
+
+Both paths accept compact thumbprints and hex octets separated by spaces.
+The new selector also accepts partial spacing between octets, whereas the
+[legacy parser](../../src/prod/src/Common/Thumbprint.cpp) treats each
+space-delimited token as a single byte. A successful lookup with no matches
+gives an empty collection rather than Fabric's `CertificateNotFound`. A
+malformed neighbor fails discovery rather than silently dropping that file.
+
+Run the cases by their exact names from the Common test directory:
+
+```sh
+cmake --build --preset linux-dev --target Common.Test
+cd out/build/linux-dev/src/prod/src/Common/test
+../../../../../test/Common.Test CertificateCompatibility/SelectorsAndRenewals
+../../../../../test/Common.Test CertificateCompatibility/NoMatchAndMalformedNeighbor
+```
+
+## Next step
+
+Migrate one caller that needs no native handle. Keep existing
+`PCCertContext` consumers on their owning implementation until migrated.
+Never cast a native handle to an SSC value or reconstruct a private-key
+association from public DER.
 
 ## Replacement order and compatibility tests
 
