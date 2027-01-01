@@ -1,5 +1,6 @@
 #include <cstdarg>
-#include <cstdio>
+
+import std;
 
 void KTestPrintf(const char* format, ...)
 {

@@ -11,13 +11,12 @@ Abstract:
     This file contains test case implementations.
 
 --*/
-#include <string.h>
-#include <stdio.h>
-#include <stdlib.h>
+#include <cstddef>
 #include <ktl.h>
 #include <ktrace.h>
 #include "KNodeTableTests.h"
 
+import std;
 import boost.ut;
 
 using boost::ut::expect;

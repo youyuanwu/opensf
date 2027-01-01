@@ -11,15 +11,11 @@ Abstract:
     This file contains test case implementations.
 
 --*/
-#include <cinttypes>
-#include <cstddef>
-#include <string.h>
-#include <stdio.h>
-#include <stdlib.h>
 #include <ktl.h>
 #include <ktrace.h>
 #include "KUriTests.h"
 
+import std;
 import boost.ut;
 
 using boost::ut::expect;

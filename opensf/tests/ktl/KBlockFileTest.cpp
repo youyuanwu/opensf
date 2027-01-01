@@ -1,6 +1,6 @@
-#include <cstring>
 #include "KtlTestDirectory.h"
 
+import std;
 import boost.ut;
 
 using boost::ut::expect;
@@ -17,7 +17,7 @@ static void CheckConcurrentFileTransfers(KAllocator& allocator, const KtlTestDir
 {
     constexpr std::uint32_t count = 48;
     std::array<File::SPtr, 2> files;
-    for (size_t i = 0; i < files.size(); ++i)
+    for (std::size_t i = 0; i < files.size(); ++i)
     {
         auto name = directory.path(std::to_string(i));
         expect(SyncAwait(File::CreateAsync(name, false, File::eCreateNew, File::eAlwaysUseFileSystem,
@@ -411,7 +411,8 @@ static void CheckDiskBlockDevice(KAllocator& allocator, const KtlTestDirectory& 
     KAsyncContextBase::SPtr split;
     expect(ktl::status::succeeded(device->AllocateNonContiguousReadContext(split))) << fatal;
     expect(device->Read(3 * block, block, result, done) == STATUS_INVALID_PARAMETER) << fatal;
-    expect(device->Read(UINT64_MAX - block + 1, block, result, done) == STATUS_INVALID_PARAMETER) << fatal;
+    constexpr auto lastBlock = std::numeric_limits<std::uint64_t>::max() - block + 1;
+    expect(device->Read(lastBlock, block, result, done) == STATUS_INVALID_PARAMETER) << fatal;
     expect(device->ReadNonContiguous(0, 3 * block, 0, result, done) == STATUS_INVALID_PARAMETER) << fatal;
     expect(device->ReadNonContiguous(0, 3 * block, 2 * block, result, done, nullptr, split) == STATUS_PENDING) << fatal;
     expect(done.WaitForCompletion(5000) == STATUS_SUCCESS) << fatal;

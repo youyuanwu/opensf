@@ -11,14 +11,11 @@ Abstract:
     This file contains test case implementations.
 
 --*/
-#include <cstdint>
-#include <string.h>
-#include <stdio.h>
-#include <stdlib.h>
 #include <ktl.h>
 #include <ktrace.h>
 #include "KMemChannelTests.h"
 
+import std;
 import boost.ut;
 
 using boost::ut::expect;
@@ -31,7 +28,7 @@ using boost::ut::fatal;
 
 std::uint32_t BoundedRandNz(std::uint32_t Max)
 {
-    return (rand() % Max) + 1;
+    return (std::rand() % Max) + 1;
 }
 
 std::uint32_t BoundedRandNz(std::uint32_t Min, std::uint32_t Max)

@@ -28,7 +28,7 @@ Abstract:
 #define K$KSharedBufferString KSharedBufferStringA
 #define K$CHAR CHAR
 #define K$CHARSIZE 1
-#define K$STRLEN strlen
+#define K$STRLEN std::strlen
 #define K$LPCSTR LPCSTR
 #define K$PCHAR PCHAR
 #define K$STRING(s) s

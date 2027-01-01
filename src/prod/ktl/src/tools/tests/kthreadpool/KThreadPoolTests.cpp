@@ -12,13 +12,11 @@ Abstract:
 
 --*/
 #include <cinttypes>
-#include <string.h>
-#include <stdio.h>
-#include <stdlib.h>
 #include <ktl.h>
 #include <ktrace.h>
 #include "KThreadPoolTests.h"
 
+import std;
 import opensf.os.process;
 import boost.ut;
 

@@ -11,16 +11,11 @@ Abstract:
     This file contains test case implementations.
 
 --*/
-#include <cinttypes>
-#include <cstring>
-#include <stdio.h>
-#include <stdlib.h>
 #include <ktl.h>
 #include <ktrace.h>
-
-
 #include "KVariantTests.h"
 
+import std;
 import boost.ut;
 
 using boost::ut::expect;
@@ -789,7 +784,7 @@ NTSTATUS Test2(KAllocator& Alloc)
     KVariant v3(v1);
 
     PWSTR pTest = PWSTR(v1);
-    if (wcscmp(Test, pTest) != 0)
+    if (std::wcscmp(Test, pTest) != 0)
     {
         KTestPrintf("FAILURE: Test2() (a) Basic comparison failed\n");
         return STATUS_UNSUCCESSFUL;
@@ -797,13 +792,13 @@ NTSTATUS Test2(KAllocator& Alloc)
 
     v2 = v1;
 
-    if (wcscmp(Test, v2) != 0)
+    if (std::wcscmp(Test, v2) != 0)
     {
         KTestPrintf("FAILURE: Test2() (b) Basic comparison failed\n");
         return STATUS_UNSUCCESSFUL;
     }
 
-    if (wcscmp(Test, v3) != 0)
+    if (std::wcscmp(Test, v3) != 0)
     {
         KTestPrintf("FAILURE: Test2() (c) Basic comparison failed\n");
         return STATUS_UNSUCCESSFUL;
@@ -811,7 +806,7 @@ NTSTATUS Test2(KAllocator& Alloc)
 
     opensf::utf16::counted_string pu = v3;
 
-    if (wcscmp(pu.Buffer, Test) != 0)
+    if (std::wcscmp(pu.Buffer, Test) != 0)
     {
         KTestPrintf("FAILURE: Test3() (d) Basic comparison failed\n");
         return STATUS_UNSUCCESSFUL;
@@ -827,7 +822,7 @@ NTSTATUS Test2(KAllocator& Alloc)
 
     v3 = v2;
 
-    if (wcscmp(Test, v3) != 0)
+    if (std::wcscmp(Test, v3) != 0)
     {
         KTestPrintf("FAILURE: Test2() (f) Conversion back to string failed\n");
         return STATUS_UNSUCCESSFUL;
