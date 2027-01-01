@@ -5,12 +5,15 @@
 
 #pragma once
 
+#if defined(PLATFORM_UNIX)
 #include <sys/socket.h>
-#if !defined(PLATFORM_UNIX)
+#else
 #include <sal.h>
 #include <winsock2.h>
+#include <mswsock.h>
 #include <synchapi.h>
 #include <ws2def.h>
+#include "Common/IoBuffers.h"
 #endif
 #include "Common/Endpoint.h"
 #include "Common/ErrorCode.h"

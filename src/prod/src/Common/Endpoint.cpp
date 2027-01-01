@@ -6,10 +6,7 @@
 #include "Common/Endpoint.h"
 import opensf.win32.errors;
 #include <cstring>
-#include <netinet/in.h>
 #include <stddef.h>
-#include <sys/socket.h>
-#include <sys/types.h>
 #if defined(PLATFORM_UNIX)
 import opensf.win32.records;
 #endif
@@ -22,7 +19,6 @@ import opensf.win32.records;
 import std;
 import opensf.asio;
 import opensf.os.error;
-import opensf.common.strings;
 import opensf.common.formatting;
 
 namespace Common 
@@ -82,51 +78,26 @@ namespace Common
     {
         ep.address = {};
 
-#ifdef PLATFORM_UNIX
-        auto text = StringUtility::Utf16ToUtf8(str);
-        std::error_code error;
-        auto ip = asio::ip::make_address(text, error);
-        // Asio also accepts zone identifiers; SF takes only a bare address.
-        if (error || text.find('%') != std::string::npos)
+        auto invalidAddress = []
         {
             opensf::os::set_last_error(opensf::win32::SocketInvalidArgument);
             return ErrorCode::FromWin32Error(opensf::win32::SocketInvalidArgument);
-        }
+        };
 
-        asio::ip::tcp::endpoint endpoint(ip, 0);
-        memcpy(&ep.address, endpoint.data(), endpoint.size());
-#else
-        int size = sizeof( ep.address );
-
-        //
-        // Try to first convert to an IPv4 address
-        //
-        int wsaError = ::WSAStringToAddressW( const_cast<LPWSTR>(str.c_str()),
-            AF_INET, 
-            nullptr, 
-            ep.as_sockaddr(),
-            &size );
-
-        if ( (wsaError == SOCKET_ERROR) && (WSAGetLastError() == opensf::win32::SocketInvalidArgument) )
+        // Asio's native parsers also accept zone IDs or ports on some platforms.
+        if (str.empty() || str.size() >= INET6_ADDRSTRLEN ||
+            str.find_first_not_of(L"0123456789abcdefABCDEF:.") != std::wstring::npos)
         {
-            //
-            // If that fails, try to convert to an IPv6 address
-            //
-            wsaError = ::WSAStringToAddressW(
-                const_cast<LPWSTR>(str.c_str()), 
-                AF_INET6,
-                nullptr,
-                ep.as_sockaddr(),
-                &size );
+            return invalidAddress();
         }
 
-        if (0 != wsaError)
-        {
-            opensf::os::set_last_error(WSAGetLastError());
-            return ErrorCode::FromWin32Error();
-        }
-#endif
+        std::string const text(str.begin(), str.end());
+        std::error_code error;
+        auto const ip = asio::ip::make_address(text, error);
+        if (error || (ip.is_v4() && ip.to_string() != text)) return invalidAddress();
 
+        asio::ip::tcp::endpoint const endpoint(ip, 0);
+        std::memcpy(&ep.address, endpoint.data(), endpoint.size());
         return ErrorCodeValue::Success;
     }
 
@@ -243,41 +214,18 @@ namespace Common
         return ScopeLevel::Global;
     }
 
-#ifdef PLATFORM_UNIX
     void Endpoint::GetIpString(wchar_t * ipString, socklen_t size) const
     {
-        std::wstring buffer;
-        GetIpString(buffer);
-        Invariant(size > buffer.size());
-        memcpy(ipString, buffer.c_str(), (buffer.size() + 1) * sizeof(wchar_t));
+        auto const text = IpAddress(*this).to_string();
+        Invariant(std::cmp_greater(size, text.size()));
+        *std::copy(text.begin(), text.end(), ipString) = L'\0';
     }
 
     void Endpoint::GetIpString(std::wstring & ipString) const
     {
-        StringUtility::Utf8ToUtf16(IpAddress(*this).to_string(), ipString);
+        auto const text = IpAddress(*this).to_string();
+        ipString.assign(text.begin(), text.end());
     }
-#else
-    _Use_decl_annotations_ void Endpoint::GetIpString(WCHAR * ipString, socklen_t size) const
-    {
-        if (IsIPv4())
-        {
-            Invariant(size >= INET_ADDRSTRLEN);
-            RtlIpv4AddressToString(&as_sockaddr_in()->sin_addr, ipString);
-            return;
-        }
-
-        Invariant(IsIPv6());
-        Invariant(size >= INET6_ADDRSTRLEN);
-        RtlIpv6AddressToString(&as_sockaddr_in6()->sin6_addr, ipString);
-    }
-
-    void Endpoint::GetIpString(std::wstring & ipString) const
-    {
-        WCHAR buffer[INET6_ADDRSTRLEN];
-        GetIpString(buffer);
-        ipString = std::wstring(buffer);
-    }
-#endif
 
     std::wstring Endpoint::GetIpString() const
     {

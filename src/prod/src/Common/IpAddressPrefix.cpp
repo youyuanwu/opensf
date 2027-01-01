@@ -5,8 +5,6 @@
 
 #include "Common/IpAddressPrefix.h"
 #include <cstring>
-#include <netinet/in.h>
-#include <sys/socket.h>
 #include "Common/AssertWF.h"
 #include "Common/Endpoint.h"
 #include "Common/Throw.h"

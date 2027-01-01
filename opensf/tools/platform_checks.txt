@@ -16,8 +16,8 @@ src/prod/src/Common/CryptoBitBlob.cpp 1
 src/prod/src/Common/CryptoUtility.Test.cpp 7
 src/prod/src/Common/CryptoUtility.cpp 25
 src/prod/src/Common/DesktopHandle.cpp 1
-src/prod/src/Common/Endpoint.Test.cpp 2
-src/prod/src/Common/Endpoint.cpp 3
+src/prod/src/Common/Endpoint.Test.cpp 1
+src/prod/src/Common/Endpoint.cpp 1
 src/prod/src/Common/Environment.Test.cpp 5
 src/prod/src/Common/FabricConstants.cpp 1
 src/prod/src/Common/FabricEnvironment.cpp 14
