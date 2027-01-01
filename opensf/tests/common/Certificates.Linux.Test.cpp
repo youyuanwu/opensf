@@ -11,17 +11,6 @@ namespace
         return ssc::crypto::private_key::generate_ec(provider, ssc::crypto::ec_curve::nist_p256,
             ssc::crypto::key_export_policy::exportable).value();
     }
-
-    void write_key(std::filesystem::path const & path, ssc::crypto::private_key const & key,
-        std::string_view certificate = {})
-    {
-        auto pem = key.export_unencrypted_pkcs8_pem().value();
-        std::ofstream stream(path, std::ios::binary);
-        stream.exceptions(std::ios::badbit | std::ios::failbit);
-        if (!certificate.empty()) stream << certificate << '\n';
-        stream.write(reinterpret_cast<char const *>(pem.bytes().data()), pem.bytes().size());
-        stream.close();
-    }
 }
 
 void opensf::tests::run_store_tests()

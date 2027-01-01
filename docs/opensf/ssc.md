@@ -8,9 +8,10 @@ The [OpenSsl tests](../../opensf/tests/common/OpenSsl.Test.cpp) check both
 against known answers. The [certificate policy module](../../opensf/modules/common/certificates.cppm)
 supports read-only discovery, in-memory selection and explicit identity
 loading on Windows and Linux.
-Linux compatibility tests compare these reads with legacy Common. Production
-certificate handling and TLS still use the legacy paths. The transport
-modules below are proposed, not yet built.
+Linux compatibility tests compare these reads with legacy Common. The
+[credential module](../../opensf/modules/transport/credentials.cppm) prepares
+native bindings independently of Transport. Production certificate handling
+and TLS still use the legacy paths. Rotation and TLS sessions are not yet built.
 
 ## Decision: separate certificate policy, credentials, TLS and sockets
 
@@ -118,19 +119,17 @@ provider operations, import only the SSC component needed by that caller:
 | `ssc.tls` | `ssc::tls_modules` | Credential snapshots, selection and validation policy inputs |
 | `ssc.tls.openssl` / `ssc.tls.schannel` | `ssc::tls_openssl_modules` / `ssc::tls_schannel_modules` | Private to the platform implementations of credentials and TLS |
 
-The first five components build by default. Enable `SSC_ENABLE_TLS_OPENSSL`
-or `SSC_ENABLE_TLS_SCHANNEL` only for the corresponding native integration.
+Before adding SSC, the root build enables `SSC_ENABLE_TLS_OPENSSL` on Linux
+or `SSC_ENABLE_TLS_SCHANNEL` on Windows. Neither changes the live TCP path.
 `SSC_BUILD_TESTS` is independent of OpenSF's `BUILD_TESTING`.
 
-For the proposed modules, register `transport/credentials.cppm` and
-`transport/tls.cppm` under [opensf/modules](../../opensf/modules) with
-`opensf_module` before the Windows return. Keep implementation units under
-`opensf/transport`, with CMake selecting `posix` (OpenSSL) or `windows`
-(Schannel). Build and test both modules without a Fabric runtime, SDK,
-listener or cluster. Keep provider handles in the selected implementation
-units; expose an opaque generation to the session, not a second public
-`SSL_CTX` or SSPI interface. Enable the matching SSC binding before
-`add_subdirectory(third_party/ssc)` when adding the credential target.
+Link `opensf::transport_credentials_module` and import
+`opensf.transport.credentials`. [CMake](../../opensf/CMakeLists.txt) selects
+a private `:binding` partition for [OpenSSL](../../opensf/transport/posix/Binding.cppm)
+or [Schannel](../../opensf/transport/windows/Binding.cppm). The
+[shared acquisition code](../../opensf/transport/Credentials.cpp) needs no
+Fabric SDK headers or sockets. Keep the future TLS session module separate
+and do not expose `SSL_CTX` or SSPI handles in the public contract.
 
 In the [Common build](../../src/prod/src/Common/lib/CMakeLists.txt),
 the object target compiles the importer, but the static library is assembled
@@ -251,8 +250,8 @@ serves live traffic. Do not first rewrite metadata extraction inside the old
 | --- | --- | --- |
 | 1. Discovery and selection (implemented) | Public store snapshots and ordered matches. | Portable tests on both platforms and the Linux comparisons above. |
 | 2. Identity loading (implemented) | Resolve a selected public certificate to a key-bearing SSC identity without changing discovery. | Correct key succeeds; missing, inaccessible, mismatched or replaced material fails. No implicit persistence, key export or trust changes. |
-| 3. Credentials (next) | Prepare role-specific bindings and select primary and secondary credentials. | Test both roles, validity boundaries, equal expiries, unusable renewals and fallback with a fixed clock. No socket required. |
-| 4. Rotation and health | Publish replacements for new connections; return status and diagnostics to the caller. | Test unchanged, replaced, failed, expired and withdrawn generations while an earlier generation remains in use. |
+| 3. Credentials (implemented) | Prepare role-specific bindings and select primary and secondary credentials. | Test both roles, validity boundaries, equal expiries, unusable renewals and fallback with a fixed clock. No socket required. |
+| 4. Rotation and health (next) | Publish replacements for new connections; return status and diagnostics to the caller. | Test unchanged, replaced, failed, expired and withdrawn generations while an earlier generation remains in use. |
 | 5. TLS sessions | Exchange handshake and record bytes entirely in memory. | Test server authentication and mutual TLS, rejected peers, fragmented input, pending output, application data and clean shutdown on both backends. |
 | 6. Existing Transport | Adapt a supported X.509 configuration to the new credentials and session behind the existing TCP listener and client. | Run the [live integration checks](#live-integration-checks) in both modes. Do not change framing or socket I/O in this phase. |
 | 7. Socket integration | Drive the same session through the new socket I/O adapter. | Repeat the same exchanges under short reads, partial writes, backpressure, cancellation and disconnects. |
@@ -296,11 +295,35 @@ use an isolated SSC memory store; they do not test Schannel preparation.
 
 ### Credential acquisition and publication
 
-Take a settings snapshot, role, provider and clock as inputs. Keep the
-selected identity, ordered intermediates, binding and metadata together.
-Derive expiration and thumbprint from that identity, not a second store read.
-The published generation is immutable and shared; it contains no mutable
-handshake state.
+`acquire(provider, settings, usage, at)` prepares **one role** at a fixed
+UTC second. Each source is a `store_query` (selector and optional explicit
+key path) against the configured `My` store, or an already selected SSC
+collection. Additional certificates supply issuer candidates, not peer trust.
+The result contains `usable` credentials and `errors`, both indexed by
+primary or secondary source and the original position within its ordered
+matches or supplied collection. An empty `usable` list cannot start TLS.
+
+Out-of-window leaves are skipped before key access. A failed key load or
+native acquisition remains a candidate error; discovery or selection
+failure fails the call. Each usable entry retains the identity, its expiry
+and legacy SHA-1 identifier, and an opaque shared binding that owns the
+prepared chain. No handshake state is shared.
+
+Within each source SSC sorts equal expiries by ascending SHA-256, not the
+reverse input order of public discovery. Legacy `SecurityCredentialsLess`
+compares expiration only. When merging, primary precedes secondary on ties,
+including duplicate certificates. Fallback is per role: success for a
+client does not satisfy a server request.
+
+The [credential suite](../../opensf/tests/common/Credentials.Test.cpp) runs
+without a listener. [Linux](../../opensf/tests/common/Credentials.Linux.Test.cpp)
+also exercises actual store queries. [Windows](../../opensf/tests/common/Credentials.Windows.Test.cpp)
+rejects ephemeral keys by default. Run `OpenSF.Credentials.Test.exe --windows-keys`
+explicitly to exercise successful Schannel acquisition: it creates a disposable
+CurrentUser KSP key, deletes it and checks removal without installing a certificate.
+
+For publication, prepare all required roles before making an immutable
+generation visible:
 
 1. Prepare the primary matches first for each required role. SSC's
    [`certificate_selector::select`](../../third_party/ssc/include/ssc/tls.hpp)

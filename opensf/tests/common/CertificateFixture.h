@@ -7,6 +7,8 @@ import ssc.x509;
 namespace opensf::tests
 {
     void run_store_tests();
+    int run_credential_tests(int argc, char ** argv);
+    void check_bindings(ssc::provider_context const & provider, ssc::crypto::private_key const & key);
 
     namespace fs = std::filesystem;
     namespace x509 = ssc::x509;
@@ -39,7 +41,19 @@ namespace opensf::tests
         }
     };
 
-    inline x509::certificate issue_identity(ssc::crypto::private_key const & key, int expiryYear)
+    inline void write_key(fs::path const & path, ssc::crypto::private_key const & key,
+        std::string_view certificate = {})
+    {
+        auto pem = key.export_unencrypted_pkcs8_pem().value();
+        std::ofstream stream(path, std::ios::binary);
+        stream.exceptions(std::ios::badbit | std::ios::failbit);
+        if (!certificate.empty()) stream << certificate << '\n';
+        stream.write(reinterpret_cast<char const *>(pem.bytes().data()), pem.bytes().size());
+        stream.close();
+    }
+
+    inline x509::certificate issue_identity(ssc::crypto::private_key const & key, int expiryYear,
+        char const * purpose = nullptr)
     {
         using namespace std::chrono;
         auto request = x509::certificate_request::create("CN=node.example.test", key,
@@ -47,6 +61,7 @@ namespace opensf::tests
         x509::subject_alternative_name san;
         san.dns_names.emplace_back("api.example.test");
         request.add_extension(san, false).value();
+        if (purpose) request.add_extension(x509::enhanced_key_usage{{purpose}}, false).value();
         return request.create_self_signed(
             sys_days{year{2010}/January/1}, sys_days{year{expiryYear}/January/1}).value();
     }

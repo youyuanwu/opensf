@@ -82,6 +82,11 @@ if(NOT CMAKE_CXX_STDLIB_MODULES_JSON)
     message(FATAL_ERROR "C++23 import std support was not detected. Install matching standard library modules and reconfigure with --fresh.")
 endif()
 
+if(WIN32)
+    set(SSC_ENABLE_TLS_SCHANNEL ON)
+else()
+    set(SSC_ENABLE_TLS_OPENSSL ON)
+endif()
 add_subdirectory(third_party/ssc)
 
 add_compile_definitions(K_UseResumable)

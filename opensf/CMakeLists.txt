@@ -34,6 +34,21 @@ else()
 endif()
 set_target_properties(opensf_common_certificates_module PROPERTIES
     CXX_SCAN_FOR_MODULES ON INCLUDE_DIRECTORIES "")
+
+opensf_module(transport.credentials opensf::common_certificates_module ssc::tls_modules)
+target_sources(opensf_transport_credentials_module PRIVATE transport/Credentials.cpp)
+if(WIN32)
+    target_sources(opensf_transport_credentials_module PRIVATE FILE_SET backend TYPE CXX_MODULES
+        BASE_DIRS transport FILES transport/windows/Binding.cppm)
+    target_link_libraries(opensf_transport_credentials_module PRIVATE ssc::tls_schannel_modules)
+else()
+    target_sources(opensf_transport_credentials_module PRIVATE FILE_SET backend TYPE CXX_MODULES
+        BASE_DIRS transport FILES transport/posix/Binding.cppm)
+    target_link_libraries(opensf_transport_credentials_module PRIVATE ssc::tls_openssl_modules)
+endif()
+set_target_properties(opensf_transport_credentials_module PROPERTIES
+    CXX_SCAN_FOR_MODULES ON INCLUDE_DIRECTORIES "")
+
 opensf_module(guid)
 set_target_properties(opensf_guid_module PROPERTIES
     CXX_SCAN_FOR_MODULES ON INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR}/include")

@@ -3373,7 +3373,9 @@ files so data-only headers do not pull in tracing and configuration.
 The Windows and Linux presets initialize the pinned [SSC submodule](../../third_party/ssc)
 if missing and build it with OpenSF. SSC uses Windows CNG or system OpenSSL 3
 on Linux. Link `ssc::x509` for headers or `ssc::x509_modules` for module imports.
-SSC's own tests and native TLS bindings remain opt-in. See the
+OpenSF enables the matching native TLS binding for
+[credential acquisition](ssc.md#credential-acquisition-and-publication).
+SSC's own tests remain opt-in. See the
 [SSC guide](ssc.md) for read-only discovery, selection and
 [explicit identity loading](ssc.md#identity-loading).
 The [transport implementation plan](ssc.md#transport-implementation-plan)
