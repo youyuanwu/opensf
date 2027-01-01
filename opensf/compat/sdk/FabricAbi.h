@@ -5,16 +5,22 @@
 
 #pragma once
 
+#include <limits.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <opensf/guid.h>
 
-// The Linux SDK uses LP64 native long for its 64-bit fields, but a 32-bit LONG.
 typedef void VOID;
-typedef int LONG;
-typedef unsigned int ULONG;
-typedef long LONGLONG, *PLONGLONG;
-typedef unsigned long ULONGLONG;
+// Match Common::Win32Long and Win32ULong exactly for COM overrides.
+#if LONG_MAX == INT32_MAX
+typedef long LONG;
+typedef unsigned long ULONG;
+#else
+typedef int32_t LONG;
+typedef uint32_t ULONG;
+#endif
+typedef int64_t LONGLONG, *PLONGLONG;
+typedef uint64_t ULONGLONG;
 typedef ULONGLONG DWORD64;
 typedef ULONGLONG *PULONGLONG;
 typedef ULONG *PULONG;
@@ -22,7 +28,7 @@ typedef short SHORT;
 typedef unsigned short USHORT;
 typedef unsigned char UCHAR;
 typedef UCHAR *PUCHAR;
-typedef unsigned int DWORD;
+typedef ULONG DWORD;
 typedef int BOOL;
 typedef unsigned char BYTE, byte;
 typedef unsigned short WORD;
@@ -39,12 +45,12 @@ typedef int INT;
 typedef unsigned int UINT;
 typedef BYTE BOOLEAN;
 typedef signed int INT32;
-typedef unsigned long UINT64;
+typedef uint64_t UINT64;
 typedef unsigned int ULONG32;
-typedef unsigned long ULONG64;
-typedef signed long LONG64;
-typedef long LONG_PTR;
-typedef unsigned long ULONG_PTR;
+typedef uint64_t ULONG64;
+typedef int64_t LONG64;
+typedef intptr_t LONG_PTR;
+typedef uintptr_t ULONG_PTR;
 typedef ULONG_PTR SIZE_T;
 typedef wchar_t WCHAR;
 typedef WCHAR *PWCHAR;
@@ -119,5 +125,7 @@ typedef LPVOID PSECURITY_DESCRIPTOR;
 #define CLSID_DEFINED
 #ifdef __cplusplus
 static_assert(sizeof(WCHAR) == 2 && sizeof(LONG) == 4 && sizeof(LONGLONG) == 8);
-static_assert(sizeof(FILETIME) == 8 && sizeof(LARGE_INTEGER) == 8);
+static_assert(sizeof(LONG_PTR) == sizeof(void *) && sizeof(ULONG_PTR) == sizeof(void *));
+static_assert(sizeof(FILETIME) == 8 && sizeof(SYSTEMTIME) == 16 && sizeof(NET_LUID) == 8);
+static_assert(sizeof(LARGE_INTEGER) == 8 && sizeof(ULARGE_INTEGER) == 8);
 #endif

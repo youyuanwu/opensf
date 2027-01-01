@@ -1457,8 +1457,13 @@ transitive headers for every compilation of each source.
 
 Run `python3 opensf/tools/check_sdk.py` after configuring `linux-dev`. The
 [SDK audit](../../opensf/tools/check_sdk.py) preprocesses the providers and
-IID definitions using their actual compiler flags. It checks macro expansions
-and conditional tests in temporary header copies, including empty SAL macros.
+IID definitions using their actual compiler flags. It also compiles the
+[SDK layout checks](../../opensf/tests/common/FabricAbi.c) against the generated
+Fabric types for x64 Linux (LP64) and Windows (LLP64), comparing sizes,
+alignments and field offsets of named `FABRIC_` records. These checks use
+Clang's freestanding C headers and do not require a Windows SDK or run
+Windows code. The audit checks macro expansions and conditional tests in
+temporary header copies, including empty SAL macros.
 For top-level types, functions and variables it looks for another occurrence
 of the name in a preprocessed translation unit. This is a cleanup signal,
 not an ABI check: keep record fields, enum values and COM method order intact
@@ -1466,7 +1471,9 @@ even when individual members have no callers. The compatibility headers are
 private to this build, not a standalone Windows SDK.
 
 [FabricAbi.h](../../opensf/compat/sdk/FabricAbi.h) defines SDK
-types, including `GUID`, `IID` and `CLSID` aliases for the native
+types. Use fixed-width integers for 64-bit IDs and sequence numbers, and
+`intptr_t` or `uintptr_t` for pointer-sized values. Native `long` is only
+32 bits on Windows x64. `GUID`, `IID` and `CLSID` are aliases for the native
 [GUID record](../../opensf/include/opensf/guid.h). These headers do not
 provide an OS runtime. `Unknwn.h` gets the COM method macros and `REFIID`
 from [ComMethods.h](../../opensf/compat/sdk/ComMethods.h) without `windows.h`.
