@@ -1,11 +1,12 @@
 // Copyright (c) Microsoft Corporation. All rights reserved.
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 
-#pragma once
+export module opensf.ktl.collections:priority_queue;
 
-#include <queue>
+import std;
+import opensf.ktl.memory;
 
-template<class T>
+export template<class T>
 class KPriorityQueue : public KObject<KPriorityQueue<T>>
 {
 public:

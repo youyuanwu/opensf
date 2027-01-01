@@ -199,7 +199,7 @@ namespace Ktl
         //          // ctor of KArray failed
         //      }
         //
-        //  See KArray.h for further usage information
+        //  See KArray in opensf.ktl.collections for further usage information
         //
         class KFabricOperationDataArray : public KArray<KBuffer::SPtr>
         {

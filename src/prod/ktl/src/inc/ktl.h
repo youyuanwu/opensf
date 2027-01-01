@@ -85,9 +85,7 @@ namespace KtlIfExistsUtil
 #include <ktlcommon.h>
 #include <kstatus.h>
 
-#include <KLinkList.h>
-
-import opensf.ktl.memory;
+import opensf.ktl.collections;
 
 #include <kpointer.h>
 #include <krtt.h>
@@ -310,33 +308,17 @@ struct KMemRef : public _KMemRef
     }
 };
 
-#ifdef KTL_CORE_LIB
-#include <kdelegate.h>
 #include <kbuffer.h>
 #include <kfinally.h>
-#include <kqueue.h>
-#include <karray.h>
 #include <kchecksum.h>
-#include <knodelist.h>
 #include <kiobuffer.h>
-#include <knodetable.h>
 
+#ifdef KTL_CORE_LIB
 #include <kevent.h>
-#include <karray.h>
-#include <knodelist.h>
 #include <KtlCoreAllocator.h>
 #include <KtlSystemCoreImp.h>
 #include <kmemchannel.h>
 #else
-#include <kdelegate.h>
-#include <kbuffer.h>
-#include <kfinally.h>
-#include <kqueue.h>
-#include <karray.h>
-#include <kchecksum.h>
-#include <knodelist.h>
-#include <kiobuffer.h>
-#include <knodetable.h>
 #include <kthreadpool.h>
 #include <KAsyncContext.h>
 #include <kdeferredcall.h>

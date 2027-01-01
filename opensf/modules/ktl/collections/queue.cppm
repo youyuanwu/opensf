@@ -1,11 +1,12 @@
 // Copyright (c) Microsoft Corporation. All rights reserved.
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 
-#pragma once
+export module opensf.ktl.collections:queue;
 
-#include <deque>
+import std;
+import opensf.ktl.memory;
 
-template<class T>
+export template<class T>
 class KQueue : public KObject<KQueue<T>>
 {
 public:
@@ -55,5 +56,5 @@ public:
 
 private:
     std::deque<T> _items;
-    size_t _cursor = 0;
+    std::size_t _cursor = 0;
 };

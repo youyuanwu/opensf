@@ -9,25 +9,29 @@
 
 --*/
 
-#pragma once
+module;
 
-#include <cstddef>
-#include <cstdint>
+#include <KtlAbi.h>
+#include <ktlcommon.h>
+
+export module opensf.ktl.collections:list;
+import std;
+import opensf.ktl.memory;
 
 // IPC free lists also link raw storage between object lifetimes.
-struct KListLink
+export struct KListLink
 {
     KListLink* Flink;
     KListLink* Blink;
 };
 
-struct KListEntry : KListLink
+export struct KListEntry : KListLink
 {
     KListEntry() : KListLink{nullptr, nullptr} {}
     ~KListEntry() { KFatal(Flink == nullptr && Blink == nullptr); }
 };
 
-namespace ktl
+export namespace ktl
 {
     // Unlike offsetof, this also works for hooks in non-standard-layout objects.
     template<class T, class Link>
@@ -39,7 +43,7 @@ namespace ktl
     }
 }
 
-template <class T>
+export template <class T>
 class KNodeList
 {
 public:
@@ -167,10 +171,9 @@ private:
     }
 };
 
-#ifndef KTL_CORE_LIB
 // A linked object owns one reference. Splicing transfers the entire list
 // without touching reference counts; removal hands the reference to the caller.
-template <class T>
+export template <class T>
 class KNodeListShared : private KNodeList<T>
 {
     using Base = KNodeList<T>;
@@ -212,4 +215,3 @@ private:
         return result;
     }
 };
-#endif

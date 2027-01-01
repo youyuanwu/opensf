@@ -13,7 +13,6 @@
 --*/
 
 #include "ktl.h"
-#include "KLinkList.h"
 #include "KAsyncLock.h"
 #include "KAsyncContext.h"
 

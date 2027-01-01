@@ -22,8 +22,12 @@ Revision History:
 
 --*/
 
-#include <ktl.h>
+module;
 
+#include <KtlAbi.h>
+#include <ktlcommon.h>
+
+module opensf.ktl.collections;
 import std;
 
 

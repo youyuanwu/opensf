@@ -1,13 +1,14 @@
 // Copyright (c) Microsoft Corporation. All rights reserved.
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 
-#pragma once
+module;
 
-#include <cstdint>
-#include <algorithm>
-#include <memory>
-#include <ranges>
-#include <vector>
+#include <KtlAbi.h>
+#include <ktlcommon.h>
+
+export module opensf.ktl.collections:array;
+import std;
+import opensf.ktl.memory;
 
 namespace ktl::detail
 {
@@ -17,20 +18,20 @@ namespace ktl::detail
         std::unique_ptr<bool[]> values;
         std::uint32_t count = 0;
 
-        explicit BoolSlots(size_t size = 0)
+        explicit BoolSlots(std::size_t size = 0)
             : values(size ? std::make_unique<bool[]>(size) : nullptr),
               count(static_cast<std::uint32_t>(size))
         {
         }
 
         bool* data() const { return values.get(); }
-        size_t size() const { return values ? count : 0; }
+        std::size_t size() const { return values ? count : 0; }
     };
 }
 
 // Serialization reads directly into Data()[0..Max()) and commits the logical
 // length with SetCount(). All slots, not just the active prefix, must be live.
-template<class T>
+export template<class T>
 class KArray : public KObject<KArray<T>>
 {
     using Slots = std::conditional_t<std::is_same_v<T, bool>, ktl::detail::BoolSlots, std::vector<T>>;
@@ -209,7 +210,5 @@ private:
     std::uint32_t _growth;
 };
 
-#ifndef KTL_CORE_LIB
-template<class T>
+export template<class T>
 using KSharedArray = KSharedType<KArray<T>>;
-#endif

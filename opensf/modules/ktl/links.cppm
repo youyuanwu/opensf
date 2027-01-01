@@ -2,7 +2,7 @@
 
     (c) 2010 by Microsoft Corp. All Rights Reserved.
 
-    KLinkList.h
+    opensf.ktl.links
 
     Description:
       Kernel Template Library (KTL): General Raw Linked List Definitions
@@ -11,31 +11,35 @@
       richhas          23-Sep-2010         Initial version.
 
 --*/
-#pragma once
+module;
 
+#include <KtlAbi.h>
+#include <ktlcommon.h>
 
-// BUG, richhas, xxxxxx, replace use cases with KNode and KNodeList at some point
-class LinkListEntry 
+export module opensf.ktl.links;
+
+export class LinkListEntry
 {
-    K_DENY_COPY(LinkListEntry);
+    LinkListEntry(LinkListEntry const&) = delete;
+    LinkListEntry& operator=(LinkListEntry const&) = delete;
 
 public:
-    inline 
+    inline
     LinkListEntry();
 
-    inline LinkListEntry& 
+    inline LinkListEntry&
     InsertAfter(LinkListEntry& After);
 
-    inline LinkListEntry& 
+    inline LinkListEntry&
     Remove();
 
     inline bool
     IsLinked();
 
-    inline LinkListEntry& 
+    inline LinkListEntry&
     GetNext();
 
-    inline LinkListEntry& 
+    inline LinkListEntry&
     GetPrevious();
 
 private:
@@ -47,12 +51,13 @@ protected:
     LinkListEntry* _Prev;
 };
 
-class LinkListHeader : private LinkListEntry 
+export class LinkListHeader : private LinkListEntry
 {
-    K_DENY_COPY(LinkListHeader);
+    LinkListHeader(LinkListHeader const&) = delete;
+    LinkListHeader& operator=(LinkListHeader const&) = delete;
 
 public:
-    inline 
+    inline
     LinkListHeader();
 
     operator LinkListEntry const *() { return this; }
@@ -63,34 +68,34 @@ public:
     inline bool
     IsEndOfList(LinkListEntry& Entry);
 
-    inline LinkListEntry& 
+    inline LinkListEntry&
     InsertTop(LinkListEntry& NewEntry);
 
-    inline LinkListEntry& 
+    inline LinkListEntry&
     InsertBottom(LinkListEntry& NewEntry);
 
-    inline LinkListEntry& 
+    inline LinkListEntry&
     GetTop();
 
-    inline LinkListEntry& 
+    inline LinkListEntry&
     GetBottom();
 };
 
 //** LinkList inline implementation
 inline void
-LinkListEntry::InitLinks() 
+LinkListEntry::InitLinks()
 {
     _Next = this;
     _Prev = this;
 }
 
-inline 
-LinkListEntry::LinkListEntry() 
-{ 
-    InitLinks(); 
+inline
+LinkListEntry::LinkListEntry()
+{
+    InitLinks();
 }
 
-inline LinkListEntry& 
+inline LinkListEntry&
 LinkListEntry::InsertAfter(LinkListEntry& After)
 {
     KAssert((_Next == _Prev) && _Next == this);
@@ -101,8 +106,8 @@ LinkListEntry::InsertAfter(LinkListEntry& After)
     return *this;
 }
 
-inline LinkListEntry& 
-LinkListEntry::Remove() 
+inline LinkListEntry&
+LinkListEntry::Remove()
 {
     _Prev->_Next = _Next;
     _Next->_Prev = _Prev;
@@ -111,67 +116,65 @@ LinkListEntry::Remove()
 }
 
 inline bool
-LinkListEntry::IsLinked() 
+LinkListEntry::IsLinked()
 {
     return _Prev != this;
 }
 
-inline LinkListEntry& 
-LinkListEntry::GetNext() 
+inline LinkListEntry&
+LinkListEntry::GetNext()
 {
     return *_Next;
 }
 
-inline LinkListEntry& 
-LinkListEntry::GetPrevious() 
+inline LinkListEntry&
+LinkListEntry::GetPrevious()
 {
     return *_Prev;
 }
 
 //** ListListHeader inline implementation
-inline 
-LinkListHeader::LinkListHeader() 
+inline
+LinkListHeader::LinkListHeader()
 {
 }
 
 inline bool
-LinkListHeader::IsEmpty() 
+LinkListHeader::IsEmpty()
 {
     return !IsLinked();
 }
 
 inline bool
-LinkListHeader::IsEndOfList(LinkListEntry& Entry) 
+LinkListHeader::IsEndOfList(LinkListEntry& Entry)
 {
     return this == &Entry;
 }
 
-inline LinkListEntry& 
-LinkListHeader::InsertTop(LinkListEntry& NewEntry) 
+inline LinkListEntry&
+LinkListHeader::InsertTop(LinkListEntry& NewEntry)
 {
     NewEntry.InsertAfter(*this);
     return NewEntry;
 }
 
-inline LinkListEntry& 
-LinkListHeader::InsertBottom(LinkListEntry& NewEntry) 
+inline LinkListEntry&
+LinkListHeader::InsertBottom(LinkListEntry& NewEntry)
 {
     NewEntry.InsertAfter(*_Prev);
     return NewEntry;
 }
 
-inline LinkListEntry& 
-LinkListHeader::GetTop() 
+inline LinkListEntry&
+LinkListHeader::GetTop()
 {
     KAssert(!IsEmpty());
     return *_Next;
 }
 
-inline LinkListEntry& 
-LinkListHeader::GetBottom() 
+inline LinkListEntry&
+LinkListHeader::GetBottom()
 {
     KAssert(!IsEmpty());
     return *_Prev;
 }
-
-

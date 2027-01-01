@@ -7,7 +7,7 @@ Abstract:       Contains unit test case routine declarations.
 
 #pragma once
 #include "KTestAssert.h"
-#include <kPriorityQueue.h>
+import opensf.ktl.collections;
 
 #include <KmUser.h>
 

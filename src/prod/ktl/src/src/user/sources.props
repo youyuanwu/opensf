@@ -13,7 +13,6 @@
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClInclude Include="..\..\..\inc\karray.h"/>
     <ClInclude Include="..\..\..\inc\KAsyncContext.h"/>
     <ClInclude Include="..\..\..\inc\KAsyncEvent.h"/>
     <ClInclude Include="..\..\..\inc\KAsyncLock.h"/>
@@ -29,7 +28,6 @@
     <ClInclude Include="..\..\..\inc\kchecksum.h"/>
     <ClInclude Include="..\..\..\inc\kdatetime.h"/>
     <ClInclude Include="..\..\..\inc\kdeferredcall.h"/>
-    <ClInclude Include="..\..\..\inc\kdelegate.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\kdgrammeta.h"/>
     <ClInclude Include="..\..\..\inc\KDom.h"/>
     <ClInclude Include="..\..\..\inc\kdompath.h"/>
@@ -44,7 +42,6 @@
     <ClInclude Include="..\..\..\inc\kinstrumentop.h"/>
     <ClInclude Include="..\..\..\inc\kiobuffer.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\kKerberos.h"/>
-    <ClInclude Include="..\..\..\inc\KLinkList.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\klookaside.h"/>
     <ClInclude Include="..\..\..\inc\kmemchannel.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\kmessageport.h"/>
@@ -54,12 +51,8 @@
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\knetfaultinjector.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\knetwork.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\knetworkendpoint.h"/>
-    <ClInclude Include="..\..\..\inc\knodelist.h"/>
-    <ClInclude Include="..\..\..\inc\knodetable.h"/>
     <ClInclude Include="..\..\..\inc\knt.h"/>
     <ClInclude Include="..\..\..\inc\kpointer.h"/>
-    <ClInclude Include="..\..\..\inc\kPriorityQueue.h"/>
-    <ClInclude Include="..\..\..\inc\kqueue.h"/>
     <ClInclude Include="..\..\..\inc\KQuotaGate.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\krangelock.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\kreadcache.h"/>

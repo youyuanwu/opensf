@@ -12,7 +12,6 @@ set( CORE_SOURCES
 
 set( FULL_SOURCES
     ../kbuffer.cpp
-    ../knodetable.cpp
     ../ktlbase.cpp
     ../KtlSystemBase.cpp
     ../kwstring.cpp

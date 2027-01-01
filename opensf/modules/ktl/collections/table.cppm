@@ -4,7 +4,7 @@ Copyright (c) 2010  Microsoft Corporation
 
 Module Name:
 
-    knodetable.h
+    opensf.ktl.collections:table
 
 Abstract:
 
@@ -23,18 +23,22 @@ Notes:
 
 --*/
 
-class KNodeTableBase;
+export module opensf.ktl.collections:table;
+import std;
+import :delegate;
 
-class KTableEntry {
+export class KNodeTableBase;
 
-    K_DENY_COPY(KTableEntry);
+export class KTableEntry {
+
+    KTableEntry(KTableEntry const&) = delete;
+    KTableEntry& operator=(KTableEntry const&) = delete;
 
     public:
 
         ~KTableEntry(
             );
 
-        NOFAIL
         KTableEntry(
             );
 
@@ -56,7 +60,7 @@ class KTableEntry {
 
 static_assert(sizeof(KTableEntry) == 4*sizeof(std::uint64_t));
 
-class KNodeTableBase {
+export class KNodeTableBase {
 
     public:
 
@@ -65,11 +69,10 @@ class KNodeTableBase {
         ~KNodeTableBase(
             );
 
-        NOFAIL
         KNodeTableBase(
             /* [in] */ std::uint32_t LinksOffset,
             /* [in] */ BaseCompareFunction Compare,
-            /* [in][optional] */ void* BaseAddress = NULL,
+            /* [in][optional] */ void* BaseAddress = nullptr,
             /* [in][optional] */ std::uint64_t RootOffset = 0,
             /* [in][optional] */ std::uint32_t Count = 0
             );
@@ -138,7 +141,8 @@ class KNodeTableBase {
 
     private:
 
-        K_DENY_COPY(KNodeTableBase);
+        KNodeTableBase(KNodeTableBase const&) = delete;
+        KNodeTableBase& operator=(KNodeTableBase const&) = delete;
 
         KTableEntry*
         TableEntryFromOffset(
@@ -200,20 +204,20 @@ class KNodeTableBase {
 
 };
 
-template <class T, class KT = T>
+export template <class T, class KT = T>
 class KNodeTable {
 
-    K_DENY_COPY(KNodeTable);
+    KNodeTable(KNodeTable const&) = delete;
+    KNodeTable& operator=(KNodeTable const&) = delete;
 
     public:
 
         typedef KDelegate<std::int32_t (/* [in] */ KT& First, /* [in] */ KT& Second)> CompareFunction;
 
-        NOFAIL
         KNodeTable(
             /* [in] */ std::uint32_t LinksOffset,
             /* [in] */ CompareFunction Compare,
-            /* [in][optional] */ void* BaseAddress = NULL,
+            /* [in][optional] */ void* BaseAddress = nullptr,
             /* [in][optional] */ std::uint64_t RootOffset = 0,
             /* [in][optional] */ std::uint32_t Count = 0
             ) :
@@ -368,7 +372,7 @@ class KNodeTable {
             )
         {
             if (!TableEntry) {
-                return NULL;
+                return nullptr;
             }
             return (T*) ((std::byte*) TableEntry - _LinksOffset - _KeyOffset);
         }

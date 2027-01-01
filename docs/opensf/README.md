@@ -2125,7 +2125,16 @@ page so `mprotect` cannot affect another allocation. Windows uses
 `VirtualAlloc` and `VirtualProtect`. Only owning `KIoBufferElement` instances
 can change access, and they restore write access before releasing the pages.
 
-Use standard containers directly for new code. `KArray` remains for fixed
+Use standard containers directly for new code. For the KTL contracts,
+link `KtlFoundation` and `import opensf.ktl.collections;`. The
+[primary interface](../../opensf/modules/ktl/collections.cppm) re-exports
+the memory and raw link modules plus [interface partitions](../../opensf/modules/ktl/collections)
+for arrays, queues, delegates, lists, node tables and hash tables. Import
+the primary module, not individual partitions. The node table implementation
+is part of `KtlFoundation`, so it needs neither `ktlfull` nor runtime startup.
+Hash overloads for `KMemRef`, strings and URIs still require `ktl.h`.
+
+`KArray` remains for fixed
 capacities, status returns and existing interface contracts. It uses ordinary
 `std::vector` storage and default-constructed elements; legacy constructor
 arguments no longer select an allocator. Its vector holds `Max()` live

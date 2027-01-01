@@ -11,7 +11,6 @@
 #include "Common/Common.h"
 #include <ktl.h>
 #include <KTpl.h>
-#include <kPriorityQueue.h>
 
 // External dependencies
 #include "../data.public.h"

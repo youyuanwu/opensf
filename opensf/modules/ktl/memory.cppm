@@ -16,14 +16,14 @@ module;
 
 #include <KtlAbi.h>
 #include <ktlcommon.h>
-#if DBG
-#include <KLinkList.h>
-#endif
 
 export module opensf.ktl.memory;
 import std;
 export import opensf.ktl.status;
 export import opensf.ktl.types;
+#if DBG
+import opensf.ktl.links;
+#endif
 
 // The full runtime defines KtlSystem outside this module.
 export extern "C++" { class KtlSystem; }

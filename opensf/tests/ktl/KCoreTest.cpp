@@ -20,7 +20,6 @@ extern "C" const IID IID_IUnknown;
 #pragma GCC poison UNICODE_STRING PUNICODE_STRING EVENT_TYPE NotificationEvent SynchronizationEvent
 #include <ktl.h>
 #include <ktrace.h>
-#include <kPriorityQueue.h>
 
 import std;
 import opensf.os.system;

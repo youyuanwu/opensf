@@ -6,6 +6,7 @@ import boost.ut;
 import opensf.ktl.status;
 import opensf.ktl.types;
 import opensf.ktl.memory;
+import opensf.ktl.collections;
 
 namespace
 {
@@ -59,5 +60,31 @@ int main()
         auto moved = std::move(second);
         expect(!second && moved.RawPtr() == &value && value.releases == 0);
         expect(moved.Reset() && value.releases == 1);
+    };
+
+    "FixedArrayNodesCanBeIndexedAndQueuedIndependently"_test = []
+    {
+        struct Node
+        {
+            int key;
+            KListEntry pending;
+            KTableEntry index;
+        };
+        KArray<Node> nodes(3, 3, 0);
+        expect(ktl::status::succeeded(nodes.Status())) << fatal;
+        KNodeList<Node> pending;
+        KNodeTable<Node> index(ktl::LinkOffset(nodes.Data(), &Node::index),
+            +[](Node& a, Node& b) -> std::int32_t { return a.key - b.key; });
+        for (auto& node : nodes)
+        {
+            node.key = 3 - static_cast<int>(pending.Count());
+            pending.AppendTail(&node, &Node::pending);
+            expect(index.Insert(node));
+        }
+        expect(index.VerifyTable() && index.First() == &nodes[2]);
+        expect(pending.RemoveHead() == &nodes[0]);
+        expect(index.Last() == &nodes[0]);
+        while (auto* node = index.First()) { index.Remove(*node); }
+        expect(pending.Count() == 2 && pending.PeekTail() == &nodes[2]);
     };
 }
