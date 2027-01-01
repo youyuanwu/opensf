@@ -23,6 +23,10 @@ endfunction()
 
 opensf_module(stdexec STDEXEC::stdexec)
 opensf_module(asio asio::asio)
+opensf_module(common.certificates ssc::x509_modules)
+set_target_properties(opensf_common_certificates_module PROPERTIES
+    CXX_SCAN_FOR_MODULES ON INCLUDE_DIRECTORIES "")
+
 add_library(OpenSFWorkerPool STATIC threadpool/WorkerPool.cpp)
 add_library(OpenSFTimerService STATIC threadpool/TimerService.cpp)
 set_target_properties(OpenSFWorkerPool OpenSFTimerService PROPERTIES
