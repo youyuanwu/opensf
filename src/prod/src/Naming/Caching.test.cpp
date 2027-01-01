@@ -2993,7 +2993,7 @@ namespace Naming
         LONG expectedResult, 
         bool expectedEqual)
     {
-        LONG compareResult;
+        std::int32_t compareResult;
         expect(left->CompareVersion(right, compareResult).IsSuccess()) << "Compare rsps" << fatal;
 
         bool actualEqual = (expectedResult == compareResult);

@@ -329,7 +329,7 @@ namespace Common
         return StringUtility::LpcwstrToWstring2(ptr, true, 0, ParameterValidator::MaxFilePathSize, path).ToHResult();
     }
 
-    SfResult StringUtility::FromLPCWSTRArray(Win32ULong count, wchar_t const ** items, /* [out] */ std::vector<std::wstring> & output)
+    SfResult StringUtility::FromLPCWSTRArray(std::uint32_t count, wchar_t const ** items, /* [out] */ std::vector<std::wstring> & output)
     {
         ASSERT_IF(((count > 0) && (items == NULL)), "The items must not be null.");
 

@@ -99,7 +99,7 @@ namespace Management
                 SERIALIZABLE_PROPERTY(ServiceModel::Constants::Version, version_)
                 SERIALIZABLE_PROPERTY(ServiceModel::Constants::Description, description_)
                 SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::State, state_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::Flags, (Common::Win32Long&)flags_)
+                SERIALIZABLE_PROPERTY(ServiceModel::Constants::Flags, (std::int32_t&)flags_)
                 SERIALIZABLE_PROPERTY(ServiceModel::Constants::Action, action_)
                 SERIALIZABLE_PROPERTY(ServiceModel::Constants::Target, target_)
                 SERIALIZABLE_PROPERTY(ServiceModel::Constants::Executor, executor_)

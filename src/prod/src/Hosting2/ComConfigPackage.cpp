@@ -134,7 +134,7 @@ SfResult ComConfigPackage::GetValues(
     }
 
     auto parameterList = heap_.AddItem<FABRIC_CONFIGURATION_PARAMETER_LIST>();
-    parameterList->Count = static_cast<Win32ULong>(values.size());
+    parameterList->Count = static_cast<std::uint32_t>(values.size());
     auto parameterItems = heap_.AddArray<FABRIC_CONFIGURATION_PARAMETER>(values.size());
     parameterList->Items = parameterItems.GetRawArray();
     int i = 0;

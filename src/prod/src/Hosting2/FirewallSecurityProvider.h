@@ -6,7 +6,6 @@
 #pragma once
 
 #include <cstdint>
-#include "Common/Win32Types.h"
 
 namespace Hosting2
 {
@@ -24,12 +23,12 @@ namespace Hosting2
 
         Common::ErrorCode ConfigurePortFirewallPolicy(
             std::wstring const & policyName,
-            std::vector<Common::Win32Long> ports,
+            std::vector<std::int32_t> ports,
             std::uint64_t nodeInstanceId);
 
         Common::ErrorCode RemoveFirewallRule(
             std::wstring const & policyName,
-            std::vector<Common::Win32Long> const& ports,
+            std::vector<std::int32_t> const& ports,
             std::uint64_t nodeInstanceId);
 
 #if !defined(PLATFORM_UNIX)
@@ -55,7 +54,7 @@ namespace Hosting2
             std::int32_t port,
             bool outgoing);
 
-        Common::ErrorCode CleanupRulesForAllProfiles(std::wstring const & policyName, std::vector<Common::Win32Long> const& ports, std::uint64_t nodeInstanceId);
+        Common::ErrorCode CleanupRulesForAllProfiles(std::wstring const & policyName, std::vector<std::int32_t> const& ports, std::uint64_t nodeInstanceId);
 #else
         HRESULT AddRule(
             Microsoft::WRL::ComPtr<INetFwRules> rules,
@@ -66,7 +65,7 @@ namespace Hosting2
             std::int32_t port,
             bool outgoing);
 
-        Common::ErrorCode CleanupRulesForAllProfiles(std::wstring const & policyName, Microsoft::WRL::ComPtr<INetFwRules> rules, vector<Common::Win32Long> const& ports, std::uint64_t nodeInstanceId);
+        Common::ErrorCode CleanupRulesForAllProfiles(std::wstring const & policyName, Microsoft::WRL::ComPtr<INetFwRules> rules, vector<std::int32_t> const& ports, std::uint64_t nodeInstanceId);
 #endif
 
         static std::wstring GetFirewallRuleName(
@@ -79,13 +78,13 @@ namespace Hosting2
 
         Common::ErrorCode ConfigurePortFirewallPolicyInternal(
             std::wstring const & policyName,
-            std::vector<Common::Win32Long> ports,
+            std::vector<std::int32_t> ports,
             std::uint64_t nodeInstanceId,
             bool isComInitialized);
 
         Common::ErrorCode RemoveFirewallRuleInternal(
             std::wstring const & policyName,
-            std::vector<Common::Win32Long> const& ports,
+            std::vector<std::int32_t> const& ports,
             std::uint64_t nodeInstanceId,
             bool isComInitialized);
 
@@ -100,8 +99,8 @@ namespace Hosting2
 #endif // !defined(PLATFORM_UNIX)
 
     private:
-        std::vector<Common::Win32Long> allprotocols_;
-        std::vector<Common::Win32Long> profilesEnabled_;
+        std::vector<std::int32_t> allprotocols_;
+        std::vector<std::int32_t> profilesEnabled_;
 
     };
 }

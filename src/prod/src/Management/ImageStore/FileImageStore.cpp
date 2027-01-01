@@ -215,7 +215,7 @@ ErrorCode FileImageStore::OnDoesContentExistInStore(
 
 ErrorCode FileImageStore::CreateAndAclTempDirectory(    
     SidSPtr const & sid,
-    Common::Win32ULong const accessMask,
+    std::uint32_t const accessMask,
     /* [out] */ std::unique_ptr<ResourceHolder<std::wstring>> & directoryHolder)
 {
     std::wstring directoryName = File::GetTempFileNameW();

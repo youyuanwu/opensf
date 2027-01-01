@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace ServiceModel
 {
     class RollingUpgradeMonitoringPolicy 
@@ -71,8 +73,8 @@ namespace ServiceModel
             healthCheckStableDuration_);
 
     private:
-        static Common::Win32ULong ToPublicTimeInSeconds(Common::TimeSpan const & time);
-        static Common::TimeSpan FromPublicTimeInSeconds(Common::Win32ULong time);
+        static std::uint32_t ToPublicTimeInSeconds(Common::TimeSpan const & time);
+        static Common::TimeSpan FromPublicTimeInSeconds(std::uint32_t time);
 
         MonitoredUpgradeFailureAction::Enum failureAction_;
         Common::TimeSpan healthCheckWaitDuration_;

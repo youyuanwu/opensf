@@ -896,7 +896,7 @@ protected:
         }
         else
         {
-            pendingCount_.store(static_cast<Common::Win32Long>(destinations_.size()));
+            pendingCount_.store(static_cast<std::int32_t>(destinations_.size()));
 
             auto delay = TimeSpan::FromMilliseconds(ImageStoreServiceConfig::GetConfig().ClientOperationDelayMilliseconds);
 

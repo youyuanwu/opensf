@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include <cstdint>
+
 namespace Api
 {
     class IClientSettings
@@ -16,7 +18,7 @@ namespace Api
             Transport::SecuritySettings && securitySettings) = 0;
 
         virtual Common::ErrorCode SetKeepAlive(
-            Common::Win32ULong keepAliveIntervalInSeconds) = 0;
+            std::uint32_t keepAliveIntervalInSeconds) = 0;
 
         virtual ServiceModel::FabricClientSettings GetSettings() = 0;
 

@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/ScopedHeap.h"
-#include "Common/Win32Types.h"
 
 import std;
 import opensf.common.formatting;
@@ -68,8 +67,8 @@ std::wstring TestCommandListQueryResult::ToString() const
 {   
     return wformatString("OperationId = '{0}', State = '{1}', ActionType = '{2}'",
         operationId_,
-        static_cast<Common::Win32ULong>(testCommandState_),
-        static_cast<Common::Win32ULong>(testCommandType_));
+        static_cast<std::uint32_t>(testCommandState_),
+        static_cast<std::uint32_t>(testCommandType_));
 }
 
 

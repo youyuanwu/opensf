@@ -14,7 +14,7 @@ namespace Api
     public:
         virtual ~IServiceEndpointsVersion() {};
 
-        virtual Common::Win32Long Compare(IServiceEndpointsVersion const & other) const = 0;
+        virtual std::int32_t Compare(IServiceEndpointsVersion const & other) const = 0;
 
         virtual Reliability::GenerationNumber GetGeneration() const = 0; 
 

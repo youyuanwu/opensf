@@ -438,7 +438,7 @@ TransportSecurity::ClaimsHandler TransportSecurity::ClaimsHandlerFunc() const
     return claimsHandler_;
 }
 
-Common::Win32ULong TransportSecurity::get_SecurityRequirements() const
+std::uint32_t TransportSecurity::get_SecurityRequirements() const
 {
     return securityRequirements_;
 }

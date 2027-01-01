@@ -778,9 +778,9 @@ namespace Common
 
             while (tokenType != JsonTokenType_EndArray)
             {
-                Win32Long value;
+                std::int32_t value;
 
-                hr = Set<Win32Long>(pVisitor, (void*)&value);
+                hr = Set<std::int32_t>(pVisitor, (void*)&value);
                 if (hr < 0) { return hr; }
 
                 objectArray->push_back(static_cast<std::byte>(value));
@@ -861,7 +861,7 @@ namespace Common
             return Set<T>(pVisitor, (*sharedPtr).get());\
         }\
 
-        EXPLICIT_INTRINSIC_SETSHAREDPOINTER(Win32Long)
+        EXPLICIT_INTRINSIC_SETSHAREDPOINTER(std::int32_t)
         EXPLICIT_INTRINSIC_SETSHAREDPOINTER(bool)
 #undef EXPLICIT_INTRINSIC_SETSHAREDPOINTER^M
 #endif
@@ -905,7 +905,7 @@ namespace Common
         return Set<T>(pVisitor, (*uniquePtr).get()); \
         }\
 
-        EXPLICIT_INTRINSIC_SETUNIQUEPOINTER(Win32Long)
+        EXPLICIT_INTRINSIC_SETUNIQUEPOINTER(std::int32_t)
             EXPLICIT_INTRINSIC_SETUNIQUEPOINTER(bool)
 #undef EXPLICIT_INTRINSIC_SETUNIQUEPOINTER^M
 #endif
@@ -1471,7 +1471,7 @@ namespace Common
             // Implementation is not needed since a bool is specialized for true and false
         };
 
-        // We will de-serialize enums given as string or Win32ULong
+        // We will de-serialize enums given as string or unsigned integer
         template <class T>
         struct SetterLookup<true, T>
         {

@@ -5,8 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
 #include "Common/EnumTrace.h"
-#include "Common/Win32Types.h"
 import opensf.fabrictypes;
 
 namespace Management
@@ -33,7 +33,7 @@ namespace Management
 
             void WriteToTextWriter(Common::TextWriter & w, Enum const & e);
 
-            bool IsMatch(Common::Win32ULong const publicValue, Enum const & value);
+            bool IsMatch(std::uint32_t const publicValue, Enum const & value);
 
             FABRIC_APPLICATION_DEFINITION_KIND ToPublicApi(Enum const & toConvert);
 

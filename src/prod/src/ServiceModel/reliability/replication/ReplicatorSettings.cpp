@@ -1060,7 +1060,7 @@ Common::SfResult ReplicatorSettings::FromConfig(
     }
 }
 
-bool ReplicatorSettings::IsReplicatorEx1FlagsUsed(Common::Win32ULong const & flags)
+bool ReplicatorSettings::IsReplicatorEx1FlagsUsed(std::uint32_t const & flags)
 {
     return 
         ((flags & FABRIC_REPLICATOR_REPLICATION_QUEUE_MAX_MEMORY_SIZE) != 0 ||
@@ -1068,13 +1068,13 @@ bool ReplicatorSettings::IsReplicatorEx1FlagsUsed(Common::Win32ULong const & fla
         (flags & FABRIC_REPLICATOR_REPLICATION_MESSAGE_MAX_SIZE) != 0);
 }
 
-bool ReplicatorSettings::IsReplicatorEx2FlagsUsed(Common::Win32ULong const & flags)
+bool ReplicatorSettings::IsReplicatorEx2FlagsUsed(std::uint32_t const & flags)
 {
     return
         ((flags & FABRIC_REPLICATOR_USE_STREAMFAULTS_AND_ENDOFSTREAM_OPERATIONACK) != 0);
 }
 
-bool ReplicatorSettings::IsReplicatorEx3FlagsUsed(Common::Win32ULong const & flags)
+bool ReplicatorSettings::IsReplicatorEx3FlagsUsed(std::uint32_t const & flags)
 {
     return
         ((flags & FABRIC_REPLICATOR_PRIMARY_REPLICATION_QUEUE_INITIAL_SIZE) != 0 ||
@@ -1086,7 +1086,7 @@ bool ReplicatorSettings::IsReplicatorEx3FlagsUsed(Common::Win32ULong const & fla
         (flags & FABRIC_REPLICATOR_PRIMARY_WAIT_FOR_PENDING_QUORUMS_TIMEOUT) != 0);
 }
 
-bool ReplicatorSettings::IsReplicatorEx4FlagsUsed(Common::Win32ULong const & flags)
+bool ReplicatorSettings::IsReplicatorEx4FlagsUsed(std::uint32_t const & flags)
 {
     return
         ((flags & FABRIC_REPLICATOR_LISTEN_ADDRESS) != 0 ||

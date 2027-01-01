@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Api
 {
 
@@ -14,7 +16,7 @@ namespace Api
         virtual ~ITestClient() {};
 
         virtual Common::ErrorCode GetNthNamingPartitionId(
-            Common::Win32ULong n,
+            std::uint32_t n,
             /* [in][out] */ Reliability::ConsistencyUnitId &partitionId) = 0;
 
         virtual Common::AsyncOperationSPtr BeginResolvePartition(

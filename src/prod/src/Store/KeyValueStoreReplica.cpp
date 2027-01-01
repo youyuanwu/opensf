@@ -1098,7 +1098,7 @@ ErrorCode KeyValueStoreReplica::CreateTransaction(
 ErrorCode KeyValueStoreReplica::Add(
     ITransactionBasePtr const & transaction,
     std::wstring const & key,
-    LONG valueSizeInBytes,
+    std::int32_t valueSizeInBytes,
     const std::byte * value)
 {
     auto keyValueStoreTx = this->GetCastedTransaction(transaction);
@@ -1128,7 +1128,7 @@ ErrorCode KeyValueStoreReplica::Remove(
 ErrorCode KeyValueStoreReplica::Update(
     ITransactionBasePtr const & transaction,
     std::wstring const & key,
-    LONG valueSizeInBytes,
+    std::int32_t valueSizeInBytes,
     const std::byte * value,
     ::FABRIC_SEQUENCE_NUMBER checkSequenceNumber)
 {
@@ -1162,7 +1162,7 @@ ErrorCode KeyValueStoreReplica::Get(
 ErrorCode KeyValueStoreReplica::TryAdd(
     ITransactionBasePtr const & transaction,
     std::wstring const & key,
-    LONG valueSizeInBytes,
+    std::int32_t valueSizeInBytes,
     const std::byte * value,
     /* [out] */ bool & added)
 {
@@ -1220,7 +1220,7 @@ ErrorCode KeyValueStoreReplica::TryRemove(
 ErrorCode KeyValueStoreReplica::TryUpdate(
     ITransactionBasePtr const & transaction,
     std::wstring const & key,
-    LONG valueSizeInBytes,
+    std::int32_t valueSizeInBytes,
     const std::byte * value,
     ::FABRIC_SEQUENCE_NUMBER checkSequenceNumber,
     /* [out] */ bool & exists)

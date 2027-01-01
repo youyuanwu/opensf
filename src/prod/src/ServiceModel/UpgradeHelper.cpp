@@ -5,7 +5,6 @@
 
 #include "Common/AssertWF.h"
 #include "Common/ScopedHeap.h"
-#include "Common/Win32Types.h"
 
 import std;
 import opensf.fabrictypes.internal;
@@ -14,7 +13,7 @@ import opensf.servicemodel.upgrades;
 using namespace Common;
 using namespace ServiceModel;
 
-TimeSpan UpgradeHelper::GetReplicaSetCheckTimeoutForInitialUpgrade(Common::Win32ULong wrapperTimeout)
+TimeSpan UpgradeHelper::GetReplicaSetCheckTimeoutForInitialUpgrade(std::uint32_t wrapperTimeout)
 {
     // Public API struct uses DWORD to express timeout in seconds, which is unsigned.
     //
@@ -24,7 +23,7 @@ TimeSpan UpgradeHelper::GetReplicaSetCheckTimeoutForInitialUpgrade(Common::Win32
     // Managed code will explicitly set the timeout to int.MaxValue, which should also default 
     // to a max-value safety check timeout.
     //
-    return (wrapperTimeout > 0 && wrapperTimeout < std::numeric_limits<Common::Win32ULong>::max()
+    return (wrapperTimeout > 0 && wrapperTimeout < std::numeric_limits<std::uint32_t>::max()
         ? TimeSpan::FromSeconds(wrapperTimeout)
         : TimeSpan::MaxValue);
 }
@@ -33,16 +32,16 @@ TimeSpan UpgradeHelper::GetReplicaSetCheckTimeoutForModify(TimeSpan const timeou
 {
     // Allow setting the replica set check timeout to 0 during modification.
     //
-    return (timeout < TimeSpan::FromSeconds(std::numeric_limits<Common::Win32ULong>::max())
+    return (timeout < TimeSpan::FromSeconds(std::numeric_limits<std::uint32_t>::max())
         ? timeout
         : TimeSpan::MaxValue);
 }
 
-Common::Win32ULong UpgradeHelper::ToPublicReplicaSetCheckTimeoutInSeconds(TimeSpan const timeout)
+std::uint32_t UpgradeHelper::ToPublicReplicaSetCheckTimeoutInSeconds(TimeSpan const timeout)
 {
     if (timeout == TimeSpan::MaxValue)
     {
-        return std::numeric_limits<Common::Win32ULong>::max();
+        return std::numeric_limits<std::uint32_t>::max();
     }
     else
     {

@@ -6,7 +6,6 @@
 #pragma once
 
 #include <cstdint>
-#include "Common/Win32Types.h"
 
 namespace Hosting2
 {
@@ -368,7 +367,7 @@ namespace Hosting2
        Common::ErrorCode ProcessActivationManager::ConfigureFirewallPolicy(
            bool removeRule,
            std::wstring const & servicePackageId,
-           std::vector<Common::Win32Long> const & ports,
+           std::vector<std::int32_t> const & ports,
            std::uint64_t nodeInstanceId);
 
        void ScheduleTimerForStats(Common::TimeSpan const& timeSpan);

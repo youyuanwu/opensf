@@ -37,7 +37,7 @@ namespace Transport
 
         static Common::ErrorCode AcquireSsl(
             Common::CertContextUPtr const & certContext,
-            Common::Win32ULong credentialUse,
+            std::uint32_t credentialUse,
             /* [out] */ SecurityCredentialsSPtr & credentials);
 
         static Common::ErrorCode AcquireAnonymousSslClient(/* [out] */ std::vector<SecurityCredentialsSPtr> & credentials);

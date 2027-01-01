@@ -702,7 +702,7 @@ int REInternalSettings::LoadGlobalDefaultsForOverRidableSettingsCallerHoldsLock(
 
 void REInternalSettings::LoadOverRidableSettingsCallerHoldsLock()
 {
-    Common::Win32ULong flags = userSettings_->Flags;
+    std::uint32_t flags = userSettings_->Flags;
 
     // relation between replicator address (legacy flag), relicator listen address and replicator publish address
     // replicator address provided: YES , listen and publish address provided: NO  => initialize listen and publish address to replicator address.
@@ -782,7 +782,7 @@ void REInternalSettings::LoadOverRidableSettingsCallerHoldsLock()
     }
     if ((flags & FABRIC_REPLICATOR_SECONDARY_CLEAR_ACKNOWLEDGED_OPERATIONS) != 0)
     {
-        this->secondaryClearAcknowledgedOperations_ = static_cast<Common::Win32ULong>(userSettings_->SecondaryClearAcknowledgedOperations);
+        this->secondaryClearAcknowledgedOperations_ = static_cast<std::uint32_t>(userSettings_->SecondaryClearAcknowledgedOperations);
     }
     if ((flags & FABRIC_REPLICATOR_REPLICATION_MESSAGE_MAX_SIZE) != 0)
     {

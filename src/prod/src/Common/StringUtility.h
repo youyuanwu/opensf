@@ -655,7 +655,7 @@ namespace Common
         // -----------------------------------------------------
         // Convert from NATIVE type
         // -----------------------------------------------------
-        static SfResult FromLPCWSTRArray(Win32ULong count, wchar_t const ** items, /* [out] */ std::vector<std::wstring> & output);
+        static SfResult FromLPCWSTRArray(std::uint32_t count, wchar_t const ** items, /* [out] */ std::vector<std::wstring> & output);
 
         static std::uint32_t GetDataLength(wchar_t const * data)
         {

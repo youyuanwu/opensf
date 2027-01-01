@@ -147,7 +147,7 @@ namespace Naming
             serviceInitData[i] = (std::byte)i;
         }
 
-        groupServiceDescriptionStateful.InitializationDataSize = static_cast<Common::Win32ULong>(serviceInitData.size());
+        groupServiceDescriptionStateful.InitializationDataSize = static_cast<std::uint32_t>(serviceInitData.size());
         groupServiceDescriptionStateful.InitializationData = reinterpret_cast<unsigned char *>(serviceInitData.data());
 
         members[0].ServiceName = L"fabric:/application/servicegroup#a";
@@ -168,7 +168,7 @@ namespace Naming
         members[1].ServiceName = L"fabric:/application/servicegroup#b";
         members[1].ServiceType = L"BType";
         members[1].InitializationData = reinterpret_cast<unsigned char *>(memberInitData.data());
-        members[1].InitializationDataSize = static_cast<Common::Win32ULong>(memberInitData.size());
+        members[1].InitializationDataSize = static_cast<std::uint32_t>(memberInitData.size());
         members[1].Metrics = NULL;
         members[1].MetricCount = 0;
         members[1].Reserved = 0;
@@ -301,7 +301,7 @@ namespace Naming
         expect(NULL != serviceDescriptionStateful->Metrics) << fatal;
 
         std::map<std::wstring, FABRIC_SERVICE_LOAD_METRIC_DESCRIPTION> metrics;
-        for (Common::Win32ULong i = 0; i < serviceDescriptionStateful->MetricCount; ++i)
+        for (std::uint32_t i = 0; i < serviceDescriptionStateful->MetricCount; ++i)
         {
             metrics[std::wstring(serviceDescriptionStateful->Metrics[i].Name)] = serviceDescriptionStateful->Metrics[i];
         }
@@ -417,7 +417,7 @@ namespace Naming
         expect(NULL != serviceDescriptionStateful->Metrics) << fatal;
 
         std::map<std::wstring, FABRIC_SERVICE_LOAD_METRIC_DESCRIPTION> metrics;
-        for (Common::Win32ULong i = 0; i < serviceDescriptionStateful->MetricCount; ++i)
+        for (std::uint32_t i = 0; i < serviceDescriptionStateful->MetricCount; ++i)
         {
             metrics[std::wstring(serviceDescriptionStateful->Metrics[i].Name)] = serviceDescriptionStateful->Metrics[i];
         }

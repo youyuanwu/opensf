@@ -5,7 +5,6 @@
 
 #include "Common/DateTimeInterop.h"
 #include "Common/ScopedHeap.h"
-#include "Common/Win32Types.h"
 
 import std;
 import opensf.common.error;
@@ -59,7 +58,7 @@ ErrorCode LoadMetricReport::ToPublicApi(
     /* [out] */ FABRIC_LOAD_METRIC_REPORT & publicResult) const
 {
     publicResult.Name = heap.AddString(name_);
-    publicResult.Value = static_cast<Common::Win32ULong>(value_);
+    publicResult.Value = static_cast<std::uint32_t>(value_);
     publicResult.LastReportedUtc = Common::DateTimeInterop::ToFileTime(lastReportedTime_);
 
     auto publicResultEx1 = heap.AddItem<FABRIC_LOAD_METRIC_REPORT_EX1>();
@@ -73,7 +72,7 @@ ErrorCode LoadMetricReport::ToPublicApi(
 Common::ErrorCode LoadMetricReport::FromPublicApi(/* [in] */ FABRIC_LOAD_METRIC_REPORT const& publicResult)
 {
     name_ = std::wstring(publicResult.Name);
-    value_ = static_cast<Common::Win32ULong>(publicResult.Value);
+    value_ = static_cast<std::uint32_t>(publicResult.Value);
     lastReportedTime_ = Common::DateTimeInterop::FromFileTime(publicResult.LastReportedUtc);
 
     if (publicResult.Reserved != nullptr)

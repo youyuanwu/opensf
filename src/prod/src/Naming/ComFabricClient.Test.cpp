@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/ComponentConfig.h"
+#include "Common/ReferencePointer.h"
 #include "client/ClientConfig.h"
 #include "Common/WaitHandle.h"
 #include "api/wrappers/FabricClientTypes.h"
@@ -11,6 +12,9 @@
 #include "ServiceModel/ReplicationConfigTypes.h"
 #include "NamingConfig.h"
 #include "ServiceModel/naming/NamingTypes.h"
+#include "api/definitions/IResolvedServicePartitionResult.h"
+#include "api/wrappers/ComResolvedServicePartitionResult.h"
+#include "client/ResolvedServicePartitionResult.h"
 
 import std;
 import boost.ut;
@@ -912,6 +916,30 @@ namespace Naming
     static const boost::ut::suite<"ComFabricClientTestSuite"> tests = []
     {
         using boost::ut::operator""_test;
+        "ComFabricClientTestSuite/CompareVersionPublishesOnlySuccessfulResults"_test = []
+        {
+            auto partition = [](std::int64_t version) {
+                Reliability::ServiceTableEntry entry(
+                    Reliability::ConsistencyUnitId::Zero, L"fabric:/test",
+                    Reliability::ServiceReplicaSet(false, false, {}, {}, version));
+                auto rsp = std::make_shared<ResolvedServicePartition>(
+                    false, entry, PartitionInfo(FABRIC_PARTITION_SCHEME_SINGLETON),
+                    Reliability::GenerationNumber(), 0, nullptr);
+                auto impl = std::make_shared<ResolvedServicePartitionResult>(rsp);
+                return make_com<ComResolvedServicePartitionResult>(
+                    IResolvedServicePartitionResultPtr(impl.get(), impl->CreateComponentRoot()));
+            };
+            auto older = partition(1);
+            auto newer = partition(2);
+            LONG result = 0;
+            CheckHRESULT(older->CompareVersion(newer.GetRawPointer(), &result), S_OK);
+            expect(result == -1);
+
+            auto empty = make_com<ComResolvedServicePartitionResult>();
+            result = 42;
+            CheckHRESULT(older->CompareVersion(empty.GetRawPointer(), &result), E_INVALIDARG);
+            expect(result == 42);
+        };
         "ComFabricClientTestSuite/TestSecuritySettingsParameterValidation"_test = [] { Cases().TestSecuritySettingsParameterValidation(); };
         "ComFabricClientTestSuite/TestServiceParameterValidation"_test = [] { Cases().TestServiceParameterValidation(); };
         "ComFabricClientTestSuite/TestServiceParameterValidationWithNamedPartition"_test = [] { Cases().TestServiceParameterValidationWithNamedPartition(); };

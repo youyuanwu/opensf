@@ -444,7 +444,7 @@ wchar_t* SecurityContext::TargetName() const
     return const_cast<wchar_t*>(targetName_.c_str());
 }
 
-SecurityStatus SecurityContext::QueryAttributes(Common::Win32ULong ulAttribute, void* pBuffer)
+SecurityStatus SecurityContext::QueryAttributes(std::uint32_t ulAttribute, void* pBuffer)
 {
 #ifdef PLATFORM_UNIX
     return SEC_E_OK;

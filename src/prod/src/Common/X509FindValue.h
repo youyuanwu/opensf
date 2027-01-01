@@ -5,12 +5,12 @@
 
 #pragma once
 
+#include <cstdint>
 #include <memory>
 #include <string>
 #include <utility>
 #include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
-#include "Common/Win32Types.h"
 #include "Common/X509FindType.h"
 
 namespace Common
@@ -48,7 +48,7 @@ namespace Common
 
         virtual X509FindType::Enum Type() const = 0;
         virtual void const * Value() const = 0;
-        virtual Win32ULong Flag() const { return 0; }
+        virtual std::uint32_t Flag() const { return 0; }
 
         virtual void* PrimaryValueToPublicPtr(Common::ScopedHeap & heap) const;
 

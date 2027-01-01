@@ -86,7 +86,7 @@ ErrorCode ImageStoreAccessDescription::Create(
 ErrorCode ImageStoreAccessDescription::CheckAccess(
     std::wstring const & path,
     AccessTokenSPtr const & accessToken,
-    Common::Win32ULong const accessMask,
+    std::uint32_t const accessMask,
     /* [out] */ bool & hasAccess)
 {
 #if !defined(PLATFORM_UNIX)

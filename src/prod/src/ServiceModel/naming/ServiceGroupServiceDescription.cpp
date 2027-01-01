@@ -44,7 +44,7 @@ namespace Naming
         if (hr < 0) { return hr; }
 
         // set the aggregated load metrics
-        if (!std::in_range<Common::Win32ULong>(loadMetrics_.size()))
+        if (!std::in_range<std::uint32_t>(loadMetrics_.size()))
         {
             return ErrorCode::FromWin32Error(Common::detail::ArithmeticOverflowError().value()).ToHResult();
         }
@@ -328,7 +328,7 @@ namespace Naming
             return;
         }
 
-        auto const count = static_cast<Common::Win32ULong>(loadMetrics_.size());
+        auto const count = static_cast<std::uint32_t>(loadMetrics_.size());
         auto metrics = heap_.AddArray<FABRIC_SERVICE_LOAD_METRIC_DESCRIPTION>(count);
 
         std::size_t index = 0;

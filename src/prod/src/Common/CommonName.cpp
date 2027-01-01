@@ -48,7 +48,7 @@ void const * CommonName::Value() const
     return &certRdn_;
 }
 
-Win32ULong CommonName::Flag() const
+std::uint32_t CommonName::Flag() const
 {
     return opensf::win32::UnicodeRdnAttributes;
 }

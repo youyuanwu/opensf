@@ -32,8 +32,8 @@ namespace Serialization
     using UChar = std::uint8_t;
     using Int16 = std::int16_t;
     using UInt16 = std::uint16_t;
-    using Int32 = Common::Win32Long;
-    using UInt32 = Common::Win32ULong;
+    using Int32 = std::int32_t;
+    using UInt32 = std::uint32_t;
     using Int64 = std::int64_t;
     using UInt64 = std::uint64_t;
 }
@@ -952,10 +952,10 @@ public:
 
     Common::SfStatus Read(double & field) { return this->stream_->ReadDouble(field); };
 
-    // Other typedefs for things defined in Types.h
+    // Windows SDK longs are distinct from the stream's int32_t and uint32_t.
 #if !defined(PLATFORM_UNIX)
-    DEFINE_WRITE_READ(int, Serialization::Int32, Int32);
-    DEFINE_WRITE_READ(unsigned int, Serialization::UInt32, UInt32);
+    DEFINE_WRITE_READ(Common::Win32Long, Serialization::Int32, Int32);
+    DEFINE_WRITE_READ(Common::Win32ULong, Serialization::UInt32, UInt32);
 #endif
 
 private:

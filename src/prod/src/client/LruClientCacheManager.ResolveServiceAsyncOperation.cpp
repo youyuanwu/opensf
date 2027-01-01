@@ -312,7 +312,7 @@ void LruClientCacheManager::ResolveServiceAsyncOperation::ProcessCachedRsp(
     }
     else
     {
-        Common::Win32Long result;
+        std::int32_t result;
         auto error = rsp->CompareVersion(*previousRspMetadata_, result);
         
         // Break RSP invalidation loop

@@ -33,7 +33,6 @@ import opensf.fabrictypes;
 #include "Common/ReferencePointer.h"
 #include "Common/ReferenceArray.h"
 #include "Common/ScopedHeap.h"
-#include "Common/Win32Types.h"
 #include "Common/X509Identity.h"
 
 namespace Common
@@ -98,7 +97,7 @@ namespace Common
             void Add(std::wstring const & name, X509Identity::SPtr const & issuerId);
             void Add(X509NameMap const & rhs);
             Common::ErrorCode AddNames(std::wstring const & names, std::wstring const & issuerCertThumbprints);
-            Common::ErrorCode AddNames(PCFABRIC_X509_NAME x509Names, Win32ULong count);
+            Common::ErrorCode AddNames(PCFABRIC_X509_NAME x509Names, std::uint32_t count);
 
             Common::ErrorCode SetDefaultIssuers(X509IdentitySet const & certIssuers);
             Common::ErrorCode OverwriteIssuers(X509IdentitySet const & certIssuers);
@@ -142,7 +141,7 @@ namespace Common
             Common::ErrorCode GetPublicKeys(/* [out] */ X509IdentitySet & publicKeys) const;
             void Add(std::wstring const & name, std::set<std::wstring, X509IssuerStoreNameIsLess> const & issuerStores);
             void Add(std::wstring const & name, std::wstring const & issuerStore);
-            void AddIssuerEntries(PCFABRIC_X509_ISSUER_NAME x509Issuers, Win32ULong count);
+            void AddIssuerEntries(PCFABRIC_X509_ISSUER_NAME x509Issuers, std::uint32_t count);
             void ToPublicApi(Common::ScopedHeap & heap, FABRIC_X509_CREDENTIALS_EX3 & x509Ex3) const;
 
             bool operator == (IssuerStoreKeyValueMap const & rhs) const;

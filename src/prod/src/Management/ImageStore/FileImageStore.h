@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Management
 {
     namespace ImageStore
@@ -50,7 +52,7 @@ namespace Management
 
             static Common::ErrorCode CreateAndAclTempDirectory(                 
                 Common::SidSPtr const & sid,
-                Common::Win32ULong const accessMask,
+                std::uint32_t const accessMask,
                 /* [out] */ std::unique_ptr<Common::ResourceHolder<std::wstring>> & directoryHolder);
 
             std::wstring rootUri_;

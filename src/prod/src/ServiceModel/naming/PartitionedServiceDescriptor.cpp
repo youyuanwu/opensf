@@ -13,7 +13,6 @@
 #include "Common/StringResource.h"
 #include "Common/StringUtility.h"
 #include "Common/TryParse.h"
-#include "Common/Win32Types.h"
 #include "ServiceModel/PublicApiList.h"
 #include "ServiceModel/ServiceModelMacros.h"
 #include "inc/resourceids.h"
@@ -791,7 +790,7 @@ namespace Naming
         auto const policyCount = CheckedPublicApiCount(Service.get_PlacementPolicies().size());
         auto const scalingPolicyCount = CheckedPublicApiCount(Service.get_ScalingPolicies().size());
         auto const partitionCount = PartitionScheme == FABRIC_PARTITION_SCHEME_NAMED
-            ? CheckedPublicApiCount<Common::Win32Long>(partitionNames_.size())
+            ? CheckedPublicApiCount<std::int32_t>(partitionNames_.size())
             : Service.get_PartitionCount();
         auto initData = heap.AddArray<std::uint8_t>(initDataSize);
         

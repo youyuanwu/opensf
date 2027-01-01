@@ -1840,7 +1840,7 @@ public:
         std::vector<EndpointCertificateBinding> endpointBindings,
         bool cleanup,
         bool cleanupFirewallPolicy,
-        std::vector<Common::Win32Long> const & firewallPorts,
+        std::vector<std::int32_t> const & firewallPorts,
         bool retryOnFailure,
         TimeSpan const & timeSpan,
         AsyncCallback const & callback,
@@ -2013,7 +2013,7 @@ private:
     std::vector<EndpointCertificateBinding> bindings_;
     bool cleanup_;
     bool cleanupFirewallPolicy_;
-    std::vector<Common::Win32Long> firewallPorts_;
+    std::vector<std::int32_t> firewallPorts_;
     bool retryOnFailure_;
     TimerSPtr timer_;
     int retryCount_;
@@ -4895,7 +4895,7 @@ AsyncOperationSPtr FabricActivatorClient::BeginConfigureEndpointCertificateAndFi
     std::vector<EndpointCertificateBinding> const & endpointCertBindings,
     bool cleanupEndpointCert,
     bool cleanupFirewallPolicy,
-    std::vector<Common::Win32Long> const & firewallPorts,
+    std::vector<std::int32_t> const & firewallPorts,
     TimeSpan timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
@@ -4919,7 +4919,7 @@ ErrorCode FabricActivatorClient::ConfigureEndpointBindingAndFirewallPolicy(
     std::vector<EndpointCertificateBinding> const & certBindings,
     bool cleanupEndpointCert,
     bool cleanupFirewallPolicy,
-    std::vector<Common::Win32Long> const & firewallPorts)
+    std::vector<std::int32_t> const & firewallPorts)
 {
     AsyncOperationWaiterSPtr operationWaiter = std::make_shared<AsyncOperationWaiter>();
 

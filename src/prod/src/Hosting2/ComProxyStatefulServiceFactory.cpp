@@ -5,7 +5,6 @@
 
 #include "Common/AssertWF.h"
 #include "Common/Guid.h"
-#include "Common/Win32Types.h"
 
 import std;
 import opensf.common.error;
@@ -28,7 +27,7 @@ ErrorCode ComProxyStatefulServiceFactory::CreateReplica(
     auto hr = factory_->CreateReplica(
         serviceType.c_str(),
         serviceName.c_str(),
-        static_cast<Win32ULong>(initParams.size()),
+        static_cast<std::uint32_t>(initParams.size()),
         reinterpret_cast<unsigned char const *>(initParams.data()),
         partitionId.AsGUID(),
         replicaId,

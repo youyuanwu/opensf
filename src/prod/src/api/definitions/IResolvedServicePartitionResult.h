@@ -19,7 +19,7 @@ namespace Api
             /* [out] */ FABRIC_RESOLVED_SERVICE_PARTITION & resolvedServicePartition) = 0;
 
         virtual Reliability::ServiceReplicaSet const& GetServiceReplicaSet() = 0;
-        virtual Common::ErrorCode CompareVersion(IResolvedServicePartitionResultPtr other, Common::Win32Long *result) = 0;
+        virtual Common::ErrorCode CompareVersion(IResolvedServicePartitionResultPtr other, std::int32_t *result) = 0;
         virtual Common::ErrorCode GetFMVersion(std::int64_t *value) = 0;
         virtual Common::ErrorCode GetGeneration(std::int64_t *value) = 0;
     };

@@ -6,7 +6,7 @@
 #pragma once
 
 #include <cstddef>
-#include "Common/Win32Types.h"
+#include <cstdint>
 
 namespace Api
 {
@@ -33,7 +33,7 @@ namespace Api
         virtual Common::ErrorCode Add(
             ITransactionBasePtr const & transaction,
             std::wstring const & key,
-            Common::Win32Long valueSizeInBytes,
+            std::int32_t valueSizeInBytes,
             const std::byte * value) = 0;
 
         virtual Common::ErrorCode Remove(
@@ -44,7 +44,7 @@ namespace Api
         virtual Common::ErrorCode Update(
             ITransactionBasePtr const & transaction,
             std::wstring const & key,
-            Common::Win32Long valueSizeInBytes,
+            std::int32_t valueSizeInBytes,
             const std::byte * value,
             ::FABRIC_SEQUENCE_NUMBER checkSequenceNumber) = 0;
 
@@ -56,7 +56,7 @@ namespace Api
         virtual Common::ErrorCode TryAdd(
             ITransactionBasePtr const & transaction,
             std::wstring const & key,
-            Common::Win32Long valueSizeInBytes,
+            std::int32_t valueSizeInBytes,
             const std::byte * value,
             /* [out] */ bool & added) = 0;
 
@@ -69,7 +69,7 @@ namespace Api
         virtual Common::ErrorCode TryUpdate(
             ITransactionBasePtr const & transaction,
             std::wstring const & key,
-            Common::Win32Long valueSizeInBytes,
+            std::int32_t valueSizeInBytes,
             const std::byte * value,
             ::FABRIC_SEQUENCE_NUMBER checkSequenceNumber,
             /* [out] */ bool & exists) = 0;

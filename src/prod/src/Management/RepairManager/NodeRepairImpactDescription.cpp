@@ -70,7 +70,7 @@ void NodeRepairImpactDescription::ToPublicApi(/* [in] */ Common::ScopedHeap & he
         nodeImpactList_[ix].ToPublicApi(heap, items[ix]);
     }
 
-    impactList->Count = static_cast<Common::Win32ULong>(impactCount);
+    impactList->Count = static_cast<std::uint32_t>(impactCount);
     impactList->Items = items.GetRawArray();
 
     result.Kind = RepairImpactKind::ToPublicApi(kind_);

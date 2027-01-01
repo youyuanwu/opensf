@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "Common/Win32Types.h"
+#include <cstdint>
 
 namespace Management
 {
@@ -106,8 +106,8 @@ namespace Management
             unsigned char maxPercentDeltaUnhealthyNodes_;
             unsigned char maxPercentUpgradeDomainDeltaUnhealthyNodes_;
 
-            Common::TimeSpan FromPublicTimeInSeconds(Common::Win32ULong time);
-            Common::Win32ULong ToPublicTimeInSeconds(Common::TimeSpan const & time) const;
+            Common::TimeSpan FromPublicTimeInSeconds(std::uint32_t time);
+            std::uint32_t ToPublicTimeInSeconds(Common::TimeSpan const & time) const;
 
             ServiceModel::ApplicationHealthPolicyMap applicationHealthPolicies_;
         };

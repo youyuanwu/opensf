@@ -6,7 +6,6 @@
 #include "Common/Global.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringResource.h"
-#include "Common/Win32Types.h"
 #include "ServiceModel/ServiceModelMacros.h"
 #include "inc/resourceids.h"
 
@@ -204,7 +203,7 @@ void RollingUpgradeMonitoringPolicy::WriteTo(TextWriter& w, FormatOptions const 
         upgradeTimeout_);
 }
 
-Common::Win32ULong RollingUpgradeMonitoringPolicy::ToPublicTimeInSeconds(TimeSpan const & time)
+std::uint32_t RollingUpgradeMonitoringPolicy::ToPublicTimeInSeconds(TimeSpan const & time)
 {
     if (time == TimeSpan::MaxValue)
     {
@@ -214,7 +213,7 @@ Common::Win32ULong RollingUpgradeMonitoringPolicy::ToPublicTimeInSeconds(TimeSpa
     return static_cast<std::uint32_t>(time.TotalSeconds());
 }
 
-TimeSpan RollingUpgradeMonitoringPolicy::FromPublicTimeInSeconds(Common::Win32ULong time)
+TimeSpan RollingUpgradeMonitoringPolicy::FromPublicTimeInSeconds(std::uint32_t time)
 {
     if (time == FABRIC_INFINITE_DURATION)
     {

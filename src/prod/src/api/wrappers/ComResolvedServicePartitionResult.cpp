@@ -144,7 +144,12 @@ HRESULT ComResolvedServicePartitionResult::CompareVersion(
         return ComUtility::OnPublicApiReturn(E_INVALIDARG);
     }
 
-    auto error = impl_->CompareVersion(otherRsp->get_Impl(), compareResult);
+    std::int32_t result = 0;
+    auto error = impl_->CompareVersion(otherRsp->get_Impl(), &result);
+    if (error.IsSuccess())
+    {
+        *compareResult = result;
+    }
     return ComUtility::OnPublicApiReturn(error.ToHResult());
 }
 

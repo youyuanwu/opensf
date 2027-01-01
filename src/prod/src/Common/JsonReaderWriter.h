@@ -45,7 +45,7 @@ namespace Common
     // This is the mapping between the primitive types of the REST gateway and the Json serialized type.
     // bool  - true/false
     // short - Json Number
-    // Win32Long  - Json Number
+    // std::int32_t - Json Number
     // byte[] - Array of Json Number
     // all other types - Json string.
     //
@@ -351,7 +351,7 @@ namespace Common
 
             for (size_t i = 0; i < byteArray.size(); i++)
             {
-                Win32Long value = std::to_integer<Win32Long>(byteArray[i]);
+                std::int32_t value = std::to_integer<std::int32_t>(byteArray[i]);
                 hr = Visit(nullptr, value, condition);
                 if (hr < 0) { return hr; }
             }
@@ -392,7 +392,7 @@ namespace Common
             return HResultValues::Success;\
         }
 
-        EXPLICIT_INTRINSIC_VISIT(Win32Long)
+        EXPLICIT_INTRINSIC_VISIT(std::int32_t)
         EXPLICIT_INTRINSIC_VISIT(bool)
 #undef EXPLICIT_INTRINSIC_VISIT
 #endif
@@ -430,7 +430,7 @@ namespace Common
         return HResultValues::Success; \
         }
 
-        EXPLICIT_INTRINSIC_VISIT(Win32Long)
+        EXPLICIT_INTRINSIC_VISIT(std::int32_t)
             EXPLICIT_INTRINSIC_VISIT(bool)
 #undef EXPLICIT_INTRINSIC_VISIT
 #endif

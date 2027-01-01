@@ -5,6 +5,7 @@
 
 #include "stdafx.h"
 
+#include <cstdint>
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
 #include "Hosting2/FabricNodeHost.Test.h"
@@ -701,7 +702,7 @@ public:
         vector<EndpointCertificateBinding> const & endpointCertBindings,
         bool cleanupEndpointCert,
         bool cleanupFirewallPolicy,
-        std::vector<LONG> const & firewallPorts,
+        std::vector<std::int32_t> const & firewallPorts,
         TimeSpan timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -747,7 +748,7 @@ public:
         vector<Hosting2::EndpointCertificateBinding> const & endpointCertBindings,
         bool isCleanup,
         bool cleanupFirewallPolicy,
-        std::vector<LONG> const & firewallPorts)
+        std::vector<std::int32_t> const & firewallPorts)
     {
         UNREFERENCED_PARAMETER(servicePackageId);
         UNREFERENCED_PARAMETER(endpointCertBindings);

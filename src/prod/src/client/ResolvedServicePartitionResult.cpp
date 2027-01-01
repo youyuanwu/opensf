@@ -45,7 +45,7 @@ ServiceReplicaSet const& ResolvedServicePartitionResult::GetServiceReplicaSet()
     return rsp_->Locations.ServiceReplicaSet;
 }
 
-ErrorCode ResolvedServicePartitionResult::CompareVersion(IResolvedServicePartitionResultPtr other, /* [in][out] */ Common::Win32Long *result)
+ErrorCode ResolvedServicePartitionResult::CompareVersion(IResolvedServicePartitionResultPtr other, /* [in][out] */ std::int32_t *result)
 {
     ResolvedServicePartitionResult *otherResult = (ResolvedServicePartitionResult*)(other.get());
     if (otherResult == nullptr)

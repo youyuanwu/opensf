@@ -54,18 +54,18 @@ namespace Reliability
                 /* [in] */ Transport::SecuritySettings const& securitySettings,
                 /* [out] */ ReplicatorSettingsUPtr & output);
 
-            static bool IsReplicatorEx1FlagsUsed(Common::Win32ULong const & flags);
+            static bool IsReplicatorEx1FlagsUsed(std::uint32_t const & flags);
 
-            static bool IsReplicatorEx2FlagsUsed(Common::Win32ULong const & flags);
+            static bool IsReplicatorEx2FlagsUsed(std::uint32_t const & flags);
 
-            static bool IsReplicatorEx3FlagsUsed(Common::Win32ULong const & flags);
+            static bool IsReplicatorEx3FlagsUsed(std::uint32_t const & flags);
 
-            static bool IsReplicatorEx4FlagsUsed(Common::Win32ULong const & flags);
+            static bool IsReplicatorEx4FlagsUsed(std::uint32_t const & flags);
 
             DECLARE_RE_OVERRIDABLE_SETTINGS_PROPERTIES()
 
-            __declspec(property(get=get_Flags)) Common::Win32ULong Flags;
-            Common::Win32ULong get_Flags() const
+            __declspec(property(get=get_Flags)) std::uint32_t Flags;
+            std::uint32_t get_Flags() const
             {
                 return flags_;
             }
@@ -122,7 +122,7 @@ namespace Reliability
 
             static bool IsPowerOf2(int value) { return 0 == (value & (value-1)); }
 
-            Common::Win32ULong flags_;
+            std::uint32_t flags_;
             
             Common::TimeSpan retryInterval_;
             Common::TimeSpan batchAckInterval_;

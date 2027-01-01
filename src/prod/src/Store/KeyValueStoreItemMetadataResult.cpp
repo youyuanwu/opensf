@@ -16,7 +16,7 @@ using namespace Store;
 
 KeyValueStoreItemMetadataResult::KeyValueStoreItemMetadataResult(
     std::wstring const & key,
-    Win32Long valueSizeInBytes,
+    std::int32_t valueSizeInBytes,
     FABRIC_SEQUENCE_NUMBER sequenceNumber,
     FILETIME lastModifiedUtc,
     FILETIME lastModifiedOnPrimaryUtc)

@@ -6,6 +6,7 @@
 #pragma once
 
 #include <cstddef>
+#include <cstdint>
 #include "Transport/SecurityStatus.h"
 
 namespace Common { class ByteBuffer2; }
@@ -85,7 +86,7 @@ namespace Transport
 
     protected:
         bool NegotiationStarted() const;
-        SecurityStatus QueryAttributes(Common::Win32ULong ulAttribute, /* [out] */ void* pBuffer);
+        SecurityStatus QueryAttributes(std::uint32_t ulAttribute, /* [out] */ void* pBuffer);
         wchar_t* TargetName() const;
 
         MessageUPtr CreateSecurityNegoMessage(/* [in] */ PSecBufferDesc pBuffers);
@@ -140,7 +141,7 @@ namespace Transport
 #endif
 
         std::wstring const targetName_;
-        Common::Win32ULong securityRequirements_;
+        std::uint32_t securityRequirements_;
 
         CtxtHandle hSecurityContext_;
         std::vector<SecurityCredentialsSPtr> credentials_;

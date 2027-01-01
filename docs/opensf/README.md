@@ -895,7 +895,7 @@ provision or delete system accounts.
 The private [endpoint module](../../opensf/modules/hosting/endpoints.cppm)
 provides endpoint reservations, service-package network assignments and port
 ACL and certificate callbacks. Ports and reference counts use `unsigned int`; the
-firewall port list retains `Common::Win32Long` to match the activation IPC
+firewall port list uses signed `std::int32_t` to match the activation IPC
 contract.
 
 Keep `ServiceModel/ServiceModel.h` out of converted
@@ -1664,8 +1664,13 @@ and their unsigned counterparts. Use `unsigned int` for the former `uint`.
 Keep transport retry counts signed (`std::int32_t`) and frame sizes,
 replication segment sizes, backup indexes and health counters unsigned
 (`std::uint32_t`). Use `std::size_t` for offsets into local buffers.
-Use the SDK type at the call boundary, for example `Common::Win32ULong`
-for a buffer count passed by pointer to `IFabricOperation::GetData`.
+Keep internal counts, flags and filters in fixed-width types even when the
+public API takes a Win32 scalar by value. Use the exact SDK type at pointer
+and reference boundaries, for example `Common::Win32ULong` for the count
+passed to `IFabricOperation::GetData`. When adapting an internal output,
+copy it to the SDK field only on success, as in
+`ComResolvedServicePartitionResult::CompareVersion`. Do not cast between
+`LONG*` and `std::int32_t*`: their pointee types differ on Windows.
 
 Check ServiceModel list sizes before allocating SDK arrays. For `void`
 exporters, use [PublicApiList.h](../../src/prod/src/ServiceModel/PublicApiList.h):

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstddef>
+#include <cstdint>
 #include <type_traits>
 #include <utility>
 #include <vector>
@@ -11,7 +12,7 @@
 namespace ServiceModel
 {
     // For void exporters, report overflow before allocating a truncated SDK array.
-    template<class TCount = Common::Win32ULong>
+    template<class TCount = std::uint32_t>
     TCount CheckedPublicApiCount(std::size_t size)
     {
         if (!std::in_range<TCount>(size))

@@ -32,7 +32,7 @@ public:
     {
     }
 
-    virtual Common::Win32Long Compare(IServiceEndpointsVersion const & other) const
+    virtual std::int32_t Compare(IServiceEndpointsVersion const & other) const
     {
         if (generation_ < other.GetGeneration())
         {

@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/EnumTraceMacros.h"
-#include "Common/Win32Types.h"
 
 import std;
 import opensf.common.tracing;
@@ -31,7 +30,7 @@ namespace Management
                 w << "ApplicationDefinitionKind(" << static_cast<int>(e) << ')';
             }
 
-            bool IsMatch(Common::Win32ULong const publicFilter, Enum const & value)
+            bool IsMatch(std::uint32_t const publicFilter, Enum const & value)
             {
                 if (publicFilter == FABRIC_APPLICATION_DEFINITION_KIND_FILTER_DEFAULT || publicFilter == FABRIC_APPLICATION_DEFINITION_KIND_FILTER_ALL)
                 {

@@ -162,7 +162,7 @@ namespace Store
     void ReplicatedStoreSettings::ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_KEY_VALUE_STORE_REPLICA_SETTINGS & publicSettings) const
     {
         publicSettings.SecondaryNotificationMode = SecondaryNotificationMode::ToPublicApi(secondaryNotificationMode_);
-        publicSettings.TransactionDrainTimeoutInSeconds = static_cast<Win32ULong>(transactionDrainTimeout_.TotalSeconds());
+        publicSettings.TransactionDrainTimeoutInSeconds = static_cast<std::uint32_t>(transactionDrainTimeout_.TotalSeconds());
 
         auto castedEx1 = heap.AddItem<FABRIC_KEY_VALUE_STORE_REPLICA_SETTINGS_EX1>();
         castedEx1->EnableCopyNotificationPrefetch = enableCopyNotificationPrefetch_;
@@ -171,7 +171,7 @@ namespace Store
         castedEx2->FullCopyMode = FullCopyMode::ToPublicApi(fullCopyMode_);
 
         auto castedEx3 = heap.AddItem<FABRIC_KEY_VALUE_STORE_REPLICA_SETTINGS_EX3>();
-        castedEx3->LogTruncationIntervalInMinutes = static_cast<Win32Long>(logTruncationInterval_.TotalRoundedMinutes());
+        castedEx3->LogTruncationIntervalInMinutes = static_cast<std::int32_t>(logTruncationInterval_.TotalRoundedMinutes());
 
         publicSettings.Reserved = castedEx1.GetRawPointer();
         castedEx1->Reserved = castedEx2.GetRawPointer();
