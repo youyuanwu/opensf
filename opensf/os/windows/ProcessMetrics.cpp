@@ -1,5 +1,10 @@
 module;
 
+// LLFIO targets Windows 7, but the SDK gates process snapshots on Windows 8.1.
+#if defined(_WIN32_WINNT) && _WIN32_WINNT < 0x0603
+#undef _WIN32_WINNT
+#define _WIN32_WINNT 0x0603
+#endif
 #include <windows.h>
 #include <processsnapshot.h>
 #include <psapi.h>

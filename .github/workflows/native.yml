@@ -131,6 +131,13 @@ jobs:
           ninja --version
           cmake --preset linux-dev -DOPENSF_USE_SCCACHE=ON
 
+      # These audits need the compile database and generated SDK headers, not object files.
+      - name: Check platform conditionals
+        run: python3 opensf/tools/check_platform.py
+
+      - name: Check SDK record layouts and unused compatibility names
+        run: python3 opensf/tools/check_sdk.py
+
       - name: Build KTL and in-process logger libraries
         shell: bash
         run: |
@@ -151,17 +158,11 @@ jobs:
       - name: Check FabricCommon loads into an existing process
         run: python3 -c 'import ctypes; ctypes.CDLL("./out/build/linux-dev/lib/libFabricCommon.so").FabricFileOpen'
 
-      - name: Check for unused compatibility SDK names
-        run: python3 opensf/tools/check_sdk.py
-
       - name: Check native PAL dependencies
         run: python3 opensf/tools/check_pal.py
 
       - name: Check KTL shim dependencies
         run: python3 opensf/tools/check_ktl_shims.py
-
-      - name: Check platform conditionals
-        run: python3 opensf/tools/check_platform.py
 
       - name: Build opensf.os without SF or PAL
         run: |

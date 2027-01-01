@@ -1144,7 +1144,10 @@ the shared and Windows-specific OS tests, and the UTF-16, synchronization
 networking and certificate selection tests.
 
 The Linux job builds the full `linux-dev` preset once on Ubuntu 26.04 with
-Clang 21, using Ninja and LLD defaults.
+Clang 21, using Ninja and LLD defaults. It checks platform conditionals and
+SDK layouts and names immediately after configuration, before compiling.
+Module, PAL and KTL shim checks run after the build because they inspect
+compiler outputs.
 It uses [Mozilla's sccache action](https://github.com/mozilla-actions/sccache-action)
 with the GitHub Actions cache for compiler outputs and reports cache statistics
 at the end of the job. Only builds on `main` write compiler cache entries.
