@@ -575,7 +575,6 @@ ktl::StatusCode FileObjectTable::CreateAndRegisterOverlayManagerInternal(
     // Create and register the overlay manager
     //
     KtlLogManager::MemoryThrottleLimits memoryThrottleLimits;
-    KtlLogManager::SharedLogContainerSettings sharedLogContainerSettings;
     KtlLogManager::AcceleratedFlushLimits accelerateFlushLimits;
 
     //
@@ -591,20 +590,6 @@ ktl::StatusCode FileObjectTable::CreateAndRegisterOverlayManagerInternal(
     memoryThrottleLimits.MaximumDestagingWriteOutstanding = KtlLogManager::MemoryThrottleLimits::_DefaultMaximumDestagingWriteOutstanding;
     memoryThrottleLimits.SharedLogThrottleLimit = KtlLogManager::MemoryThrottleLimits::_DefaultSharedLogThrottleLimit;
 
-    //
-    // Use global default settings in the case that FabricNode does not
-    // call down to configure the initial shared log container default
-    // settings. This should only be the case where unit tests are
-    // being run.
-    //
-    KGuid guidNull(0x00000000,0x0000,0x0000,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00);
-    sharedLogContainerSettings.Path[0] = 0;
-    sharedLogContainerSettings.LogContainerId = guidNull;
-    sharedLogContainerSettings.LogSize = KtlLogManager::SharedLogContainerSettings::_DefaultLogSize;
-    sharedLogContainerSettings.MaximumNumberStreams = KtlLogManager::SharedLogContainerSettings::_DefaultMaximumNumberStreamsMax;
-    sharedLogContainerSettings.MaximumRecordSize = 0;
-    sharedLogContainerSettings.Flags = 0;
-
     accelerateFlushLimits.AccelerateFlushActiveTimerInMs = KtlLogManager::AcceleratedFlushLimits::DefaultAccelerateFlushActiveTimerInMs;
     accelerateFlushLimits.AccelerateFlushPassiveTimerInMs = KtlLogManager::AcceleratedFlushLimits::DefaultAccelerateFlushPassiveTimerInMs;
     accelerateFlushLimits.AccelerateFlushActivePercent = KtlLogManager::AcceleratedFlushLimits::DefaultAccelerateFlushActivePercent;
@@ -614,7 +599,6 @@ ktl::StatusCode FileObjectTable::CreateAndRegisterOverlayManagerInternal(
 
     status = OverlayManager::Create(overlayManager,
                                     memoryThrottleLimits,
-                                    sharedLogContainerSettings,
                                     accelerateFlushLimits,
                                     Allocator,
                                     AllocationTag

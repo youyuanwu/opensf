@@ -5580,9 +5580,8 @@ class OverlayManager : public OverlayManagerBase
     K_FORCE_SHARED(OverlayManager);
 
     public:
-        OverlayManager::OverlayManager(
+        OverlayManager(
             /* [in] */ KtlLogManager::MemoryThrottleLimits& MemoryThrottleLimits,
-            /* [in] */ KtlLogManager::SharedLogContainerSettings& SharedLogContainerSettings,
             /* [in] */ KtlLogManager::AcceleratedFlushLimits& AcceleratedFlushLimits
             );
 
@@ -5590,7 +5589,6 @@ class OverlayManager : public OverlayManagerBase
         static ktl::StatusCode Create(
            /* [out] */ OverlayManager::SPtr& Result,
            /* [in] */ KtlLogManager::MemoryThrottleLimits& MemoryThrottleLimits,
-           /* [in] */ KtlLogManager::SharedLogContainerSettings& SharedLogContainerSettings,
            /* [in] */ KtlLogManager::AcceleratedFlushLimits& AcceleratedFlushLimits,
            /* [in] */ KAllocator& Allocator,
            /* [in] */ std::uint32_t AllocationTag
@@ -6508,16 +6506,6 @@ class OverlayManager : public OverlayManagerBase
             return(_MemoryThrottleLimits.SharedLogThrottleLimit);
         }
         
-        ktl::StatusCode MapSharedLogDefaultSettings(
-            /* [in][out] */ KGuid& DiskId,
-            /* [in][out] */ KString::CSPtr& Path,
-            /* [in][out] */ KtlLogContainerId& LogId,
-            /* [in][out] */ std::int64_t& LogSize,
-            /* [in][out] */ std::uint32_t& MaxAllowedStreams,
-            /* [in][out] */ std::uint32_t& MaxRecordSize,
-            /* [in][out] */ std::uint32_t& Flags
-        );
-
 #if DBG
         inline void IncrementPinMemoryFailureCount()
         {
@@ -6613,7 +6601,6 @@ class OverlayManager : public OverlayManagerBase
 
         ThrottledKIoBufferAllocator::SPtr _ThrottledAllocator;
         KtlLogManager::MemoryThrottleLimits _MemoryThrottleLimits;
-        KtlLogManager::SharedLogContainerSettings _SharedLogContainerSettings;
         KtlLogManager::AcceleratedFlushLimits _AcceleratedFlushLimits;
         
         std::atomic<std::int64_t> _PinnedIoBufferUsage;

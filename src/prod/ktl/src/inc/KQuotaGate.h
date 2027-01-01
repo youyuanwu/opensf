@@ -224,6 +224,6 @@ protected:
         std::uint32_t                           _ThisVersion;   // Incremented on each Completion
         bool                            _IsActive;
         KNodeList<AcquireContext>       _Waiters;
-        __declspec(align(8))std::uint64_t   _FreeQuanta;
+        alignas(8) std::uint64_t        _FreeQuanta;
         std::uint32_t                           _ActivityCount;
 };

@@ -1,31 +1,10 @@
-/*++
-
-    (c) 2017 by Microsoft Corp. All Rights Reserved.
-
-    palerr.h
-
-    Description:
-        Platform abstraction layer for linux - error mapping
-
-    History:
-
---*/
-
+// Copyright (c) 2017 Microsoft Corporation. All rights reserved.
 #pragma once
 
-#include "KtlStatus.h"
+#include <cstdint>
 
-class LinuxError {
-
-  public:
-    static ktl::StatusCode LinuxErrorToNTStatus(int LinuxError);
-    static int NTStatusToLinuxError(ktl::StatusCode Status);
-    static std::uint32_t LinuxErrorToWinError(int error);
-};
-
-class WinError {
-
-  public:
+namespace WinError
+{
     // Windows error numbers are neither errno nor KTL status codes.
     enum : std::uint32_t
     {
@@ -74,6 +53,4 @@ class WinError {
         timeout = 1460,
         not_enough_quota = 1816,
     };
-
-    static std::uint32_t NTStatusToWinError(ktl::StatusCode Status);
-};
+}

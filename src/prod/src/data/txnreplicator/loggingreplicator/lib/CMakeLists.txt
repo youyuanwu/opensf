@@ -84,8 +84,7 @@ if(BUILD_SF_NATIVE)
         PROPERTY INCLUDE_DIRECTORIES
         "${CMAKE_SOURCE_DIR}/opensf/include"
         "${PROJECT_SOURCE_DIR}/src"
-        "${PROJECT_SOURCE_DIR}/ktl/src/inc"
-        "${PROJECT_SOURCE_DIR}/ktl/src/linuxinc")
+        "${PROJECT_SOURCE_DIR}/ktl/src/inc")
     target_link_libraries(objects_LoggingReplicatorLog PRIVATE SfFormatting)
 else()
     target_sources(objects_LoggingReplicator PRIVATE ${NATIVE_SOURCES} ${LOG_SOURCES} ${RECOVERY_SOURCES} ${BACKUP_SOURCES})

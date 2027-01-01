@@ -11,7 +11,7 @@ install(
     DESTINATION ${NUGET_CONTENT_INC_DIR}
 )
 install(
-    FILES ../../linuxinc/kstatus.h ../../linuxinc/KtlStatus.h ../../linuxinc/KtlStatus.def
+    FILES ../../inc/KtlStatus.def
     DESTINATION ${NUGET_CONTENT_INC_DIR}
 )
 install(
@@ -19,7 +19,7 @@ install(
     DESTINATION ${NUGET_CONTENT_INC_DIR}/
 )
 install(
-    FILES ../../linuxinc/experimental/resumable
+    FILES ../../legacy/experimental/resumable
     DESTINATION ${NUGET_CONTENT_INC_DIR}/linux-coroutine/experimental/
 )
 install(

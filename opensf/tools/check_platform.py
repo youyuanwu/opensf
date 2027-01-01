@@ -14,6 +14,19 @@ PLATFORM = re.compile(
     r"\b(?:PLATFORM_UNIX|_?WIN32|_?WIN64|_WINDOWS|WINDOWS|__linux__|__LINUX__|"
     r"__unix__|__APPLE__|__MACH__|__FreeBSD__|LINUX_DISTRIB_\w+)\b"
 )
+UNIX_INCLUDE = re.compile(
+    r'^\s*#\s*include\s*[<"]((?:sys|linux|arpa|netinet|net|liburing|lttng)/[^>"]+|'
+    r'(?:unistd|pthread|fcntl|dirent|dlfcn|semaphore|poll|syscall|liburing|execinfo|syslog|'
+    r'pwd|grp|sched|netdb|sysmacros|sysinfo|ucontext|utime|uuid/uuid)\.h)[>"]', re.MULTILINE)
+
+
+def check_ktl_platform(path):
+    text = path.read_text(encoding="utf-8-sig").replace("\\\n", "")
+    for header in sorted(set(UNIX_INCLUDE.findall(text))):
+        yield f"{path}: Unix header {header} in portable KTL; use opensf.os or a selected backend"
+    for line in DIRECTIVE.findall(text):
+        if match := PLATFORM.search(line.partition("//")[0]):
+            yield f"{path}: OS check {match[0]} in portable KTL; use opensf.os or a selected backend"
 
 
 def inventory(build):

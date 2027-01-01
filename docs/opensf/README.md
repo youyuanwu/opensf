@@ -1421,6 +1421,13 @@ After migrating a branch, compare `--snapshot` with
 [platform_checks.txt](../../opensf/tools/platform_checks.txt) and lower only
 the affected counts. This guard is separate from the PAL symbol audit.
 
+After a full build, `check_modules.py` also checks portable KTL, the in-process
+logger, worker pool and timer service against their actual Ninja header
+dependencies. Keep OS conditionals and direct Unix includes such as
+`<unistd.h>`, `<pthread.h>` and `<sys/...>` out of these sources and project
+headers. Use `opensf.os` or select a backend in CMake. System headers pulled
+in by the standard library are not checked.
+
 ### Native SDK and PAL header boundary
 
 The original SF PAL source tree has been removed. After a full build,
@@ -1735,7 +1742,7 @@ backends and checks native objects (including tests) for both references to
 and definitions of [retired symbols](../../opensf/tools/ktl_shims.txt).
 `--snapshot` should be empty. `check_modules.py` also rejects dependencies
 on the retired headers, including `ktlpal.h`, `KInterlocked.h` and `KtlRecords.h`.
-`ktl.h` includes [KtlAbi.h](../../src/prod/ktl/src/linuxinc/KtlAbi.h)
+`ktl.h` includes [KtlAbi.h](../../src/prod/ktl/src/inc/KtlAbi.h)
 for status codes, counted UTF-16 and `opensf::guid`. The native GUID
 retains the `_GUID` tag, 16-byte layout and comparison overloads, so
 `KGuid` and SDK callers share the same base record without conversion.
@@ -1752,19 +1759,25 @@ Use standard fixed-width limits instead of adding Windows limit macros.
 Use `void*` for opaque context pointers, typed pointers for buffers and
 `std::uintptr_t` for pointer-sized completion keys.
 
-Use [KtlStatus.h](../../src/prod/ktl/src/linuxinc/KtlStatus.h) for KTL
+Use [KtlStatus.h](../../src/prod/ktl/src/inc/KtlStatus.h) for KTL
 completion results. `ktl::StatusCode` is a signed 32-bit value with the
 same ABI as `Common::SfStatus`. `ktl::status::succeeded` includes pending
 and informational results. `ktl::status::is_error` checks the two severity
 bits: a warning such as `ktl::status::buffer_overflow` satisfies neither
 predicate. Do not substitute a Boolean `std::error_code` check for either.
 
-The [status table](../../src/prod/ktl/src/linuxinc/KtlStatus.def) supplies
+The [status table](../../src/prod/ktl/src/inc/KtlStatus.def) supplies
 native names and the unqualified C++ constants used by existing SF callers
 through `kstatus.h`. The [interop test](../../opensf/tests/ktl/KStatusInterop.cpp)
 checks the original SF encodings, severity classifications and counted-string
 layout independently. Neither production nor test code needs an OpenSF
 `ntstatus.h` or `ntdef.h` shim.
+
+The `ktl_headers` target exports the shared `inc` directory. The old
+`palerr.h` converters and experimental coroutine shim live under `legacy`
+and are not on the native include path. File status conversion uses
+[KtlWinError.h](../../src/prod/ktl/src/inc/KtlWinError.h) for Windows error numbers.
+
 The native build rejects `winsock2.h`, `strsafe.h` and `intsafe.h`. Check
 arithmetic at the destination width and use `std::in_range` before narrowing
 SDK lengths. For fixed UTF-16 fields, `Common::CopyToFixedBuffer`
@@ -3934,7 +3947,10 @@ regular user on a filesystem that supports direct I/O and sparse files (tested
 on ext4). The tests use their own CTest working directories under the build tree.
 
 The marshaled `KtlLoggerShimUDriver` and its test are retired; `CreateDriver`
-remains a compatibility stub. Path-based logs share one stream-open quota
+remains a compatibility stub. Unify validates `ConfigureSharedLogContainerSettings`
+for compatibility but does not store or apply driver-only overrides. It uses
+the caller's path and container ID even for the default application shared
+log. Path-based logs share one stream-open quota
 gate without enumerating host volumes. Explicit disk IDs retain their own gates. Unify
 tracks stream notifications directly without the driver or marshalling headers.
 Threshold completion, cancellation and stream close compete to remove the

@@ -48,8 +48,7 @@ if(BUILD_SF_NATIVE)
     set_property(TARGET objects_LogRecordLib PROPERTY INCLUDE_DIRECTORIES
         "${CMAKE_SOURCE_DIR}/opensf/include"
         "${PROJECT_SOURCE_DIR}/src"
-        "${PROJECT_SOURCE_DIR}/ktl/src/inc"
-        "${PROJECT_SOURCE_DIR}/ktl/src/linuxinc")
+        "${PROJECT_SOURCE_DIR}/ktl/src/inc")
     target_link_libraries(objects_LogRecordLib PRIVATE SfFormatting)
 else()
     add_precompiled_header(objects_LogRecordLib ../stdafx.h)

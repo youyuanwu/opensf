@@ -233,12 +233,12 @@ if(BUILD_SF_NATIVE)
     set(lib_CentralSecretService CentralSecretService)
 
     add_subdirectory(shared/serialization)
-    target_include_directories(objects_serialization PRIVATE ktl/src/inc ktl/src/linuxinc)
+    target_include_directories(objects_serialization PRIVATE ktl/src/inc)
 
     set(OPENSF_SDK_DIR "${CMAKE_SOURCE_DIR}/opensf/compat/sdk")
     include_directories(. src shared shared/serialization/inc
         shared/ktlwf/ktlwf/inc shared/ktlwf/com/inc
-        ktl/src/inc ktl/src/logger/inc ktl/src/linuxinc)
+        ktl/src/inc ktl/src/logger/inc)
 
     add_subdirectory(src/Common/lib)
     add_subdirectory(src/ServiceModel/lib)
@@ -713,7 +713,7 @@ include_directories("/usr/include/libxml2")
 # ktl libs
 include_directories("./ktl/src/inc")
 include_directories("./ktl/src/logger/inc")
-include_directories("./ktl/src/linuxinc")
+include_directories("./ktl/src/legacy")
 include_directories("./ktl/src/inc/linux-coroutine")
 
 # casablanca include directories

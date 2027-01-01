@@ -2,7 +2,7 @@
 #include <ktl.h>
 #include <ktrace.h>
 #include <KtlFileStatus.h>
-#include <palerr.h>
+#include <KtlWinError.h>
 
 import std;
 import opensf.os.error;

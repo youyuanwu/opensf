@@ -10,6 +10,8 @@ import shlex
 import subprocess
 import sys
 
+from check_platform import check_ktl_platform
+
 
 OPENSF_ROOT = Path(__file__).resolve().parents[1]
 PAL_ROOT = OPENSF_ROOT.parent / "src/prod/src/pal"
@@ -44,6 +46,8 @@ RAW_IDL_HEADERS = tuple("/prebuilt/" + directory + "/" + header
                         for directory in ("sdk", "internal") for header in PROVIDER_HEADERS.values())
 KTL_RUNTIME_TARGETS = {"objects_ktlnative", "objects_ktlcore", "objects_ktlfull", "objects_ktlfile",
                        "objects_ktltrace", "objects_KtlLoggerUser"}
+KTL_PORTABLE_TARGETS = (KTL_RUNTIME_TARGETS - {"objects_ktltrace"}) | {
+    "objects_KtlLoggerShimUnify", "OpenSFWorkerPool", "OpenSFTimerService", "opensf_utf16"}
 KTL_LIBRARY_TARGETS = {*KTL_RUNTIME_TARGETS, "opensf_utf16", "SfWideString",
                        "OpenSFWorkerPool", "OpenSFTimerService", "opensf_stdexec_module",
                        "opensf_asio_module", "opensf_os_module"}
@@ -194,6 +198,7 @@ FORBIDDEN = PCH_FILES + UMBRELLAS + (
     "/KtlRecords.h", "/kavltree.h", "/ksocket.h", "/kserial.h", "/dbghelp.h", "/winsock2.h", "/FileFlags.h",
     "/ktl/src/inc/kbitmap.h", "/ktl/src/inc/klookaside.h", "/ktl/src/inc/kdgrammeta.h", "/ktl/src/inc/KTextFile.h",
     "/ktl/src/inc/kcachedblockfile.h", "/ktl/src/inc/kreadcache.h", "/ktl/src/inc/krangelock.h",
+    "/ktl/src/legacy/palerr.h", "/ktl/src/legacy/experimental/resumable",
     "/ktlshim/KtlLogMarshal.h", "/ktlshim/DevIoUmKm.h", "/ktlshim/KtlLogShimUser.h",
     "/strsafe.h", "/intsafe.h", "/IntrusiveLinks.h", "/IoBuffers.Windows.h", "/compat/sdk/SdkMacros.h",
     "/compat/sdk/Overlapped.h", "/compat/sdk/GuidComparison.h", "/compat/sdk/ntstatus.h",
@@ -425,6 +430,7 @@ def check_dependencies(build, objects, pal_counts, native_values, serialization_
     pal_prefixes = (str(PAL_ROOT) + "/", os.path.relpath(PAL_ROOT, build) + "/")
     abi_prefixes = (str(SDK_ABI) + "/", os.path.relpath(SDK_ABI, build) + "/")
     native_files = set()
+    portable_ktl_files = set()
     # Bound both Ninja's command line and the dependency listing held in memory.
     names = list(objects)
     for start in range(0, len(names), 64):
@@ -439,11 +445,14 @@ def check_dependencies(build, objects, pal_counts, native_values, serialization_
                 yield f"{obj}: missing or stale Ninja dependencies"
             target, source, forbidden, sdk_include = objects[obj]
             native_files.add(source)
+            if target in KTL_PORTABLE_TARGETS and not source.endswith(("/IUnknown.Linux.cpp", "/wc16.c")):
+                portable_ktl_files.add(source)
+                portable_ktl_files.update(path.strip() for path in dependencies)
             if obj in serialization_importers and (
                     "/Common/FabricSerialization.h" not in record or target in (
                         "objects_Common", "OpenSF.SerializationFields.Test") or obj.endswith((
                             "/Uri.Test.cpp.o", "/NamingUri.Test.cpp.o", "/VersionRangeCollection.test.cpp.o"))):
-                forbidden += ("/ktl.h", "/linuxinc/kstatus.h")
+                forbidden += ("/ktl.h", "/ktl/src/inc/kstatus.h")
             raw = [Path(path.strip()).name for path in dependencies if "/sdk-imports/midl-" in path]
             midl = PROVIDER_HEADERS.get(target)
             expected = ["midl-" + midl] if midl else []
@@ -499,6 +508,11 @@ def check_dependencies(build, objects, pal_counts, native_values, serialization_
                 yield f"{obj}: unused SDK include directory in native compiler command"
         for obj in sorted(pending):
             yield f"{obj}: missing Ninja dependency record"
+
+    for name in sorted(portable_ktl_files):
+        path = (build / name).resolve()
+        if path.is_relative_to(OPENSF_ROOT) or path.is_relative_to(OPENSF_ROOT.parent / "src/prod"):
+            yield from check_ktl_platform(path)
 
     for name in sorted(native_files):
         path = (build / name).resolve()
@@ -688,7 +702,7 @@ def main():
         if target == "Lease.Test":
             forbidden += ("/Common/Endpoint.h",)
         if source.as_posix().endswith("/common/json.cppm"):
-            forbidden += ("/ktl.h", "/linuxinc/kstatus.h")
+            forbidden += ("/ktl.h", "/ktl/src/inc/kstatus.h")
         else:
             forbidden += ("/Common/JsonReaderHelper.h", "/Common/JsonReaderWriter.h", "/Common/EnumJsonSerializer.h")
             if source.name != "JsonBackend.cpp":

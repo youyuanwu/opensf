@@ -26,8 +26,7 @@ if(BUILD_SF_NATIVE)
         set_property(TARGET ${target} PROPERTY INCLUDE_DIRECTORIES
             "${CMAKE_SOURCE_DIR}/opensf/include"
             "${PROJECT_SOURCE_DIR}/src"
-            "${PROJECT_SOURCE_DIR}/ktl/src/inc"
-            "${PROJECT_SOURCE_DIR}/ktl/src/linuxinc")
+            "${PROJECT_SOURCE_DIR}/ktl/src/inc")
         target_link_libraries(${target} PRIVATE SfFormatting SfDataDiagnostics)
         target_compile_definitions(${target} PRIVATE OPENSF_STORAGE_CORE)
     endfunction()

@@ -23,12 +23,10 @@ OverlayManager::~OverlayManager()
 
 OverlayManager::OverlayManager(
     /* [in] */ KtlLogManager::MemoryThrottleLimits& MemoryThrottleLimits,
-    /* [in] */ KtlLogManager::SharedLogContainerSettings& SharedLogContainerSettings,
     /* [in] */ KtlLogManager::AcceleratedFlushLimits& AcceleratedFlushLimits
       ) :
    _MemoryThrottleLimits(MemoryThrottleLimits),
    _AcceleratedFlushLimits(AcceleratedFlushLimits),
-   _SharedLogContainerSettings(SharedLogContainerSettings),
    _ContainersTable(*this,
                     GetThisAllocator(),
                     GetThisAllocationTag()),
@@ -68,7 +66,6 @@ ktl::StatusCode
 OverlayManager::Create(
     /* [out] */ OverlayManager::SPtr& Context,
     /* [in] */ KtlLogManager::MemoryThrottleLimits& MemoryThrottleLimits,
-    /* [in] */ KtlLogManager::SharedLogContainerSettings& SharedLogContainerSettings,
     /* [in] */ KtlLogManager::AcceleratedFlushLimits& AcceleratedFlushLimits,
     /* [in] */ KAllocator& Allocator,
     /* [in] */ std::uint32_t AllocationTag
@@ -77,7 +74,7 @@ OverlayManager::Create(
     ktl::StatusCode status;
     OverlayManager::SPtr context;
 
-    context = _new(AllocationTag, Allocator) OverlayManager(MemoryThrottleLimits, SharedLogContainerSettings, AcceleratedFlushLimits);
+    context = _new(AllocationTag, Allocator) OverlayManager(MemoryThrottleLimits, AcceleratedFlushLimits);
     if (context == nullptr)
     {
         status = STATUS_INSUFFICIENT_RESOURCES;
@@ -136,92 +133,6 @@ ktl::StatusCode OverlayManager::CreateOpenWaitContext(
     return(status);
 }
 #endif      
-
-ktl::StatusCode OverlayManager::MapSharedLogDefaultSettings(
-    /* [in][out] */ KGuid& DiskId,
-    /* [in][out] */ KString::CSPtr& Path,
-    /* [in][out] */ KtlLogContainerId& LogId,
-    /* [in][out] */ std::int64_t& LogSize,
-    /* [in][out] */ std::uint32_t& MaxAllowedStreams,
-    /* [in][out] */ std::uint32_t& MaxRecordSize,
-    /* [in][out] */ std::uint32_t& Flags
-)
-{
-    ktl::StatusCode status = STATUS_SUCCESS;
-
-#ifdef UPASSTHROUGH
-    static_cast<void>(DiskId);
-    static_cast<void>(Path);
-    static_cast<void>(LogId);
-    static_cast<void>(LogSize);
-    static_cast<void>(MaxAllowedStreams);
-    static_cast<void>(MaxRecordSize);
-    static_cast<void>(Flags);
-#endif
-
-#if !defined(PLATFORM_UNIX)
-#if defined(KDRIVER) || defined(UDRIVER)
-    KGuid defaultGuid(0x3CA2CCDA,0xDD0F,0x49c8,0xA7,0x41,0x62,0xAA,0xC0,0xD4,0xEB,0x62);
-    KGuid nullGuid(0x00000000,0x0000,0x0000,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00);
-
-    if (LogId.Get() == defaultGuid)
-    {
-        if (_SharedLogContainerSettings.LogContainerId.Get() != nullGuid)
-        {
-            //
-            // We are mapping the default shared log to something else
-            //
-            if (*_SharedLogContainerSettings.Path != 0)
-            {
-                KString::SPtr path = KString::Create(_SharedLogContainerSettings.Path, GetThisAllocator());
-                Path = KString::CSPtr(path.RawPtr());
-                if (Path == nullptr)
-                {
-                    return(STATUS_INSUFFICIENT_RESOURCES);
-                }
-            } else {
-                Path = nullptr;
-            }
-
-            DiskId = _SharedLogContainerSettings.DiskId;
-            LogId = _SharedLogContainerSettings.LogContainerId;
-            LogSize = _SharedLogContainerSettings.LogSize;
-            MaxAllowedStreams = _SharedLogContainerSettings.MaximumNumberStreams;
-            MaxRecordSize = _SharedLogContainerSettings.MaximumRecordSize;
-            Flags = _SharedLogContainerSettings.Flags;
-            
-            KDbgCheckpointWDataInformational(0, "Map SharedLog", status,
-                                             (std::uint64_t)LogId.Get().Data1,
-                                             (std::uint64_t)LogSize,
-                                             (std::uint64_t)MaxAllowedStreams,
-                                             (std::uint64_t)(Flags * 100000000) + MaxRecordSize);
-            
-        } else {
-            //
-            // Map LogSize, MaxAllowedStreams, MaxRecordSize and Flags only
-            //
-            LogSize = _SharedLogContainerSettings.LogSize;
-            MaxAllowedStreams = _SharedLogContainerSettings.MaximumNumberStreams;
-            MaxRecordSize = _SharedLogContainerSettings.MaximumRecordSize;
-            Flags = _SharedLogContainerSettings.Flags;
-
-            KDbgCheckpointWDataInformational(0, "Map SharedLog", status,
-                                             (std::uint64_t)LogId.Get().Data1,
-                                             (std::uint64_t)LogSize,
-                                             (std::uint64_t)MaxAllowedStreams,
-                                             (std::uint64_t)(Flags * 100000000) + MaxRecordSize);
-        }
-    } else {
-        //
-        // No mapping when log container id is not the default
-        //
-    }   
-#endif    
-#endif
-    return(status);
-}
-
-
 
 void
 OverlayManager::OnServiceOpen(
@@ -2726,11 +2637,7 @@ OverlayManager::AsyncConfigureContextOverlay::FSMContinue(
             {
                 case KtlLogManager::ConfigureSharedLogContainerSettings:
                 {                                                                          
-                    //
-                    // Establish the new write throttle threshold
-                    //
-                    KtlLogManager::SharedLogContainerSettings* settings;
-
+                    // Validate the compatibility request, but Unify never remaps caller-supplied logs.
                     if (! _InBuffer || (_InBuffer->QuerySize() < sizeof(KtlLogManager::SharedLogContainerSettings)))
                     {
                         Status = STATUS_INVALID_PARAMETER;
@@ -2740,7 +2647,7 @@ OverlayManager::AsyncConfigureContextOverlay::FSMContinue(
                         return;
                     }
 
-                    settings = (KtlLogManager::SharedLogContainerSettings*)_InBuffer->GetBuffer();
+                    auto const* settings = static_cast<KtlLogManager::SharedLogContainerSettings const*>(_InBuffer->GetBuffer());
                     
                     //
                     // Validate settings
@@ -2846,9 +2753,6 @@ OverlayManager::AsyncConfigureContextOverlay::FSMContinue(
                         }
                     }
                     
-                    settings = (KtlLogManager::SharedLogContainerSettings*)_InBuffer->GetBuffer();
-                    _OM->_SharedLogContainerSettings = *settings;
-
                     Status = STATUS_SUCCESS;
                     break;
                 }
