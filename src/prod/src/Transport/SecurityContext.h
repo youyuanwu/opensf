@@ -28,6 +28,8 @@ namespace Transport
 
         virtual ~SecurityContext() = 0;
 
+        static bool UsesTls(SecurityProvider::Enum provider);
+
         static SecurityContextSPtr Create(
             IConnectionSPtr const & connection,
             TransportSecuritySPtr const & transportSecurity,
@@ -49,11 +51,18 @@ namespace Transport
         bool ConnectionAuthorizationSucceeded() const { return connectionAuthorizationState_ == SEC_E_OK; }
         bool ConnectionAuthorizationFailed() const { return connectionAuthorizationState_ < 0; }
 
+#ifdef PLATFORM_UNIX
+        // Protect one complete TCP or lease frame and return all of its owned ciphertext.
+        virtual Common::ErrorCode EncryptFrame(
+            Common::ByteBuffer2 const & plaintext,
+            Common::ByteBuffer2 & encrypted) = 0;
+#else
         virtual SecurityStatus EncodeMessage(/* [in][out] */ MessageUPtr & message) = 0;
         virtual SecurityStatus EncodeMessage(
             TcpFrameHeader const & frameHeader,
             Message & message,
             Common::ByteBuffer2 & encrypted) = 0;
+#endif
 
         virtual SecurityStatus DecodeMessage(/* [in][out] */ MessageUPtr & message) = 0;
         virtual SecurityStatus DecodeMessage(Common::bique<std::byte> & receiveQueue, Common::bique<std::byte> & decrypted) = 0;
@@ -134,11 +143,7 @@ namespace Transport
         bool remotePromisedToSendConnectionAuthStatus_;
         bool shouldCheckVerificationHeaders_ = true;
 
-#ifdef PLATFORM_UNIX
-        bool framingProtectionEnabled_ = true;
-#else
-        bool framingProtectionEnabled_ = Common::SecurityConfig::GetConfig().FramingProtectionEnabled;
-#endif
+        bool framingProtectionEnabled_;
 
         std::wstring const targetName_;
         std::uint32_t securityRequirements_;

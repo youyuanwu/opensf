@@ -10,7 +10,6 @@
 #include "Transport/ConnectionTypes.h"
 #include "Transport/SecurityContextDeclarations.h"
 #include "Transport/TransportSecurity.h"
-#include "Transport/SecurityContextSsl.h"
 #include "Transport/TcpSendBuffer.h"
 #include "Transport/PerfCounters.h"
 
@@ -105,10 +104,8 @@ ErrorCode TcpSendBuffer::Frame::EncryptIfNeeded(TcpSendBuffer & sendBuffer)
 
 #ifdef PLATFORM_UNIX
     auto securityContext = sendBuffer.connection_->securityContext_.get();
-    auto provider = securityContext->TransportSecurity().SecurityProvider;
-    Invariant(provider == SecurityProvider::Ssl || provider == SecurityProvider::Claims);
-    auto securityContextSsl = (SecurityContextSsl*)securityContext;
-    
+    Invariant(SecurityContext::UsesTls(securityContext->TransportSecurity().SecurityProvider));
+
     //LINUXTODO avoid data copying during encryption
     ByteBuffer2 buffer(header_.FrameLength());
     TcpConnection::WriteNoise(
@@ -128,10 +125,10 @@ ErrorCode TcpSendBuffer::Frame::EncryptIfNeeded(TcpSendBuffer & sendBuffer)
         buffer.append(chunk->cbegin(), chunk->size());
     }
 
-    auto error = securityContextSsl->Encrypt(buffer.data(), buffer.size());
+    Invariant(buffer.AppendCursor() == buffer.end());
+    auto error = securityContext->EncryptFrame(buffer, encrypted_);
     if (!error.IsSuccess()) return error;
 
-    encrypted_ = securityContextSsl->EncryptFinal();
     TcpConnection::WriteNoise(
         TraceType, sendBuffer.connection_->TraceId(),
         "Encrypt: ciphertext length = {0}",

@@ -9,7 +9,6 @@
 #include "Transport/ConnectionTypes.h"
 #include "Transport/SecurityContextDeclarations.h"
 #include "Transport/TransportSecurity.h"
-#include "Transport/SecurityContextSsl.h"
 #include "Transport/LTFrameHeader.h"
 #include "Transport/LTMessageHeader.h"
 #include "Transport/LTSendBuffer.h"
@@ -130,8 +129,7 @@ ErrorCode LTSendBuffer::Frame::EncryptIfNeeded(LTSendBuffer & sendBuffer)
 #ifdef PLATFORM_UNIX
     auto securityContext = sendBuffer.connection_->securityContext_.get();
     Invariant(securityContext->TransportSecurity().SecurityProvider == SecurityProvider::Ssl);
-    auto securityContextSsl = (SecurityContextSsl*)securityContext;
-    
+
     //LINUXTODO avoid data copying during encryption
     auto reserveSize = sizeof(header_) + message_->SerializedBodySize();
     ByteBuffer2 buffer(reserveSize);
@@ -147,13 +145,10 @@ ErrorCode LTSendBuffer::Frame::EncryptIfNeeded(LTSendBuffer & sendBuffer)
         buffer.append(chunk->cbegin(), chunk->size());
     }
 
-    Invariant(buffer.size() == reserveSize); 
-
-    auto error = securityContextSsl->Encrypt(buffer.data(), buffer.size());
+    Invariant(buffer.AppendCursor() == buffer.end());
+    auto error = securityContext->EncryptFrame(buffer, encrypted_);
     if (!error.IsSuccess()) return error;
 
-    encrypted_ = securityContextSsl->EncryptFinal();
-   
     // adjust for size change due to encryption
     auto bufferedBefore = sendBuffer.totalBufferedBytes_; 
     sendBuffer.totalBufferedBytes_ -= buffer.size(); 

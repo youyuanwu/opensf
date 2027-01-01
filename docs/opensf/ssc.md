@@ -262,7 +262,7 @@ implementation serves live traffic. Do not rewrite metadata extraction inside th
 | 4. Rotation and health (implemented) | Publish replacements for new connections; return status and diagnostics to the caller. | Test unchanged, replaced, failed, expired and withdrawn generations while an earlier generation remains in use. |
 | 5. TLS sessions (implemented) | Exchange handshake and record bytes entirely in memory. | Test server authentication and mutual TLS, rejected peers, fragmented input, pending output, application data and clean shutdown on both backends. |
 | 6. Certificate admission (initial subset implemented) | Apply explicit Fabric thumbprint rules in the SSC callback. | Reject wrong pins, missing certificates, incomplete checks and disallowed chain failures. Preserve observed errors for accepted peers. |
-| 7. Transport adapter (next) | Decouple frame encryption from concrete SSL downcasts, then adapt negotiation and record operations to one serialized session. | Preserve legacy TCP and lease framing, ownership, byte counts and final-token ordering. Test short reads, partial writes, backpressure, cancellation and disconnects. |
+| 7. Transport adapter (in progress) | Linux send buffers use the security context interface. Next adapt negotiation and record operations to one serialized SSC session. | Preserve legacy TCP and lease framing, ownership, byte counts and final-token ordering. Test short reads, partial writes, backpressure, cancellation and disconnects. |
 | 8. Gated activation | Opt in to Linux mutual X.509 with explicit pins and frame encryption. Use Transport's existing refresh and health scheduling. | Run the [live integration checks](#live-integration-checks) in both directions. Do not change socket I/O. |
 | 9. Coverage and retirement | Extend policy coverage and remove only migrated SSL paths. | Compare names paired with issuers, implicit peers, revocation, admin checks, claims and renewal. Prove upgrade and rollback compatibility. Windows Negotiate is out of scope. |
 
@@ -442,11 +442,19 @@ Do not use this callback when hostname matching is also required.
 
 ### Existing Transport adapter
 
-Remove the `SecurityContextSsl` casts in [TCP](../../src/prod/src/Transport/TcpSendBuffer.cpp)
-and [lease](../../src/prod/src/Transport/LTSendBuffer.cpp) send buffers behind
-the security context interface. Keep lease on its existing backend. Preserve
-the [receive queue](../../src/prod/src/Transport/TcpReceiveBuffer.cpp) and
-Fabric negotiation messages: these are not raw TLS sockets. Inspect the
+On Linux, [TCP](../../src/prod/src/Transport/TcpSendBuffer.cpp) assembles
+the frame header, Fabric headers and body. [Lease](../../src/prod/src/Transport/LTSendBuffer.cpp)
+assembles its own header and body only. Both call
+[`SecurityContext::EncryptFrame`](../../src/prod/src/Transport/SecurityContext.h)
+once per protected frame. Success requires nonempty, owned ciphertext for
+the complete frame, even across multiple TLS records. Only then does the
+sender replace the plaintext byte count and queue the encrypted buffer.
+The [legacy OpenSSL context](../../src/prod/src/Transport/SecurityContextSsl.cpp)
+still handles both paths. Keep lease on that backend during TCP activation.
+Windows continues to use the existing message encoders.
+
+Preserve the [receive queue](../../src/prod/src/Transport/TcpReceiveBuffer.cpp)
+and Fabric negotiation messages: these are not raw TLS sockets. Inspect the
 outer `ClientAuthHeader` before choosing inbound policy. Enqueue the final
 handshake token before enabling encryption. Certificate admission alone does
 not authorize dispatch, grant roles or satisfy claims.

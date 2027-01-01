@@ -32,6 +32,11 @@ namespace
     atomic_uint64 objCount(0);
 }
 
+bool SecurityContext::UsesTls(SecurityProvider::Enum provider)
+{
+    return provider == SecurityProvider::Ssl || provider == SecurityProvider::Claims;
+}
+
 SecurityContextSPtr SecurityContext::Create(
     IConnectionSPtr const & connection,
     TransportSecuritySPtr const & transportSecurity,
@@ -40,7 +45,7 @@ SecurityContextSPtr SecurityContext::Create(
 {
     SecurityContextSPtr result;
 
-    if (SecurityContextSsl::Supports(transportSecurity->SecurityProvider))
+    if (UsesTls(transportSecurity->SecurityProvider))
     {
         result = std::make_shared<SecurityContextSsl>(connection, transportSecurity, targetName, localListenInstance);
     }

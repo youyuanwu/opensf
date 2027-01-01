@@ -12,7 +12,6 @@
 #include "Transport/TcpSendTarget.h"
 #include "Transport/SecurityContextDeclarations.h"
 #include "Transport/TransportSecurity.h"
-#include "Transport/SecurityContextSsl.h"
 #include "Transport/ClaimsMessage.h"
 #include "Transport/FabricActivityHeader.h"
 #include "Transport/AcceptThrottle.h"
@@ -115,7 +114,7 @@ TcpConnection::TcpConnection(
     , targetAddress_(target->Address())
     , io_(std::make_unique<SocketIo>(target->owner_))
     , receiveChunkSize_(
-        SecurityContextSsl::Supports(target->Security()->SecurityProvider) ?
+        SecurityContext::UsesTls(target->Security()->SecurityProvider) ?
         TransportConfig::GetConfig().SslReceiveChunkSize :
         TransportConfig::GetConfig().DefaultReceiveChunkSize)
     , receiveMissingThreshold_(TransportConfig::GetConfig().ReceiveMissingThreshold)
