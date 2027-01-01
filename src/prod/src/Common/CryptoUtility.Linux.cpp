@@ -1721,7 +1721,7 @@ int LinuxCryptUtil::CertCheckEnhancedKeyUsage(std::wstring const & id, X509 *cer
 ErrorCode LinuxCryptUtil::VerifyCertificate(
     std::wstring const & id,
     X509_STORE_CTX *storeContext,
-    unsigned int x509CertChainFlags,
+    std::uint32_t x509CertChainFlags,
     bool shouldIgnoreCrlOffline,
     bool remoteAuthenticatedAsPeer,
     ThumbprintSet const & certThumbprintsToMatch,
@@ -1746,7 +1746,7 @@ ErrorCode LinuxCryptUtil::VerifyCertificate(
 ErrorCode LinuxCryptUtil::VerifyCertificate(
     std::wstring const & id,
     STACK_OF(X509)* chain,
-    unsigned int inputCertChainFlags,
+    std::uint32_t inputCertChainFlags,
     bool shouldIgnoreCrlOffline,
     bool remoteAuthenticatedAsPeer,
     ThumbprintSet const & certThumbprintsToMatch,
@@ -1818,7 +1818,7 @@ ErrorCode LinuxCryptUtil::VerifyCertificate(
     }
 
     int status = 1;
-    unsigned int x509Err = 0;
+    std::uint32_t x509Err = 0;
     if (certChainErrors) //cert chain already verified
     {
         for(auto const & cce : *certChainErrors)
@@ -2023,7 +2023,7 @@ ErrorCode LinuxCryptUtil::VerifyCertificate(
     return ErrorCodeValue::CertificateNotMatched;
 }
 
-void LinuxCryptUtil::ApplyCrlCheckingFlag(X509_VERIFY_PARAM* param, unsigned int crlCheckingFlag)
+void LinuxCryptUtil::ApplyCrlCheckingFlag(X509_VERIFY_PARAM* param, std::uint32_t crlCheckingFlag)
 {
     if (!CrlOfflineErrCache::CrlCheckingEnabled(crlCheckingFlag))
     {

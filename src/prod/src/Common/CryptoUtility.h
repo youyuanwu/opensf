@@ -6,6 +6,7 @@
 #pragma once
 
 #include <cstddef>
+#include <cstdint>
 #include <functional>
 #include <map>
 #include <memory>
@@ -27,7 +28,6 @@
 #include "Common/TimeSpan.h"
 #include "Common/TraceTaskCodes.h"
 #include "Common/Types.h"
-#include "Common/Win32Types.h"
 #include "Common/X509Default.h"
 #include "Common/X509FindValue.h"
 #include "Common/X509Identity.h"
@@ -49,7 +49,7 @@ namespace Common
         static ErrorCode GetCertificate(
             X509StoreLocation::Enum certificateStoreLocation,
             std::wstring const & certificateStoreName,
-            Win32ULong storeOpenFlag,
+            std::uint32_t storeOpenFlag,
             std::shared_ptr<X509FindValue> const & findValue,
             /* [out] */ CertContextUPtr & certContext);
 
@@ -62,7 +62,7 @@ namespace Common
         static ErrorCode GetCertificate(
             X509StoreLocation::Enum certificateStoreLocation,
             std::wstring const & certificateStoreName,
-            Win32ULong storeOpenFlag,
+            std::uint32_t storeOpenFlag,
             std::shared_ptr<X509FindValue> const & findValue,
             /* [out] */ CertContexts & certContexts);
 
@@ -304,7 +304,7 @@ namespace Common
         static ErrorCode GetAllCertificates(
             X509StoreLocation::Enum certificateStoreLocation,
             std::wstring const & certificateStoreName,
-            Win32ULong storeOpenFlag,
+            std::uint32_t storeOpenFlag,
             /* [out] */ std::vector<std::string> & certFiles);
 
         static bool IsMatch(
@@ -324,22 +324,22 @@ namespace Common
         static CrlOfflineErrCache & GetDefault();
         CrlOfflineErrCache();
 
-        static bool CrlCheckingEnabled(unsigned int certChainFlags);
+        static bool CrlCheckingEnabled(std::uint32_t certChainFlags);
 
-        unsigned int MaskX509CertChainFlags(Thumbprint const & cert, unsigned int flags, bool shouldIgnoreCrlOffline) const;
-        void AddError(Thumbprint const & cert, CertContext const* certContext, unsigned int certChainFlagsUsed);
-        void TryRemoveError(Thumbprint const & cert, unsigned int certChainFlagsUsed);
-        void Update(Thumbprint const & cert, CertContext const* certContext, unsigned int certChainFlagsUsed, bool onlyCrlOfflineEncountered, bool matched);
+        std::uint32_t MaskX509CertChainFlags(Thumbprint const & cert, std::uint32_t flags, bool shouldIgnoreCrlOffline) const;
+        void AddError(Thumbprint const & cert, CertContext const* certContext, std::uint32_t certChainFlagsUsed);
+        void TryRemoveError(Thumbprint const & cert, std::uint32_t certChainFlagsUsed);
+        void Update(Thumbprint const & cert, CertContext const* certContext, std::uint32_t certChainFlagsUsed, bool onlyCrlOfflineEncountered, bool matched);
 
         using HealthReportCallback = std::function<void(size_t errCount, std::wstring const & description)>;
         void SetHealthReportCallback(HealthReportCallback const & callback);
 
         struct ErrorRecord
         {
-            ErrorRecord(CertContext const * cert, unsigned int certChainFlagsUsed, StopwatchTime time);
+            ErrorRecord(CertContext const * cert, std::uint32_t certChainFlagsUsed, StopwatchTime time);
 
             std::shared_ptr<const CertContext> certContext_;
-            unsigned int certChainFlagsUsed_;
+            std::uint32_t certChainFlagsUsed_;
             StopwatchTime failureTime_;
         };
 
@@ -347,7 +347,7 @@ namespace Common
 
         CacheMap Test_GetCacheCopy() const;
         void Test_Reset();
-        void Test_CheckCrl(unsigned int certChainFlags, unsigned int & errorStatus);
+        void Test_CheckCrl(std::uint32_t certChainFlags, std::uint32_t & errorStatus);
 
     private:
         void PurgeExpired_LockHeld(StopwatchTime now);

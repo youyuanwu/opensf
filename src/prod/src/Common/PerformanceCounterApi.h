@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "Common/Win32Types.h"
+#include <cstdint>
 
 namespace ManagedPerformanceCounter
 {
@@ -13,7 +13,7 @@ namespace ManagedPerformanceCounter
     {
         unsigned int CounterId;
         unsigned int BaseCounterId;
-        Common::Win32ULong CounterType;
+        std::uint32_t CounterType;
         wchar_t const * CounterName;
         wchar_t const * CounterDescription;
     } FABRIC_COUNTER_INITIALIZER, *PFABRIC_COUNTER_INITIALIZER;
@@ -23,8 +23,8 @@ namespace ManagedPerformanceCounter
         wchar_t const * CounterSetId;
         wchar_t const * CounterSetName;
         wchar_t const * CounterSetDescription;
-        Common::Win32ULong CounterSetInstanceType;
-        Common::Win32ULong NumCountersInSet;
+        std::uint32_t CounterSetInstanceType;
+        std::uint32_t NumCountersInSet;
         PFABRIC_COUNTER_INITIALIZER Counters;
     } FABRIC_COUNTER_SET_INITIALIZER, *PFABRIC_COUNTER_SET_INITIALIZER;
 }

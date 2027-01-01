@@ -337,9 +337,9 @@ void VoteManager::OnGlobalLeaseLost()
 void VoteManager::WriteGlobalLeaseExpirationToLeaseAgentCallerHoldingLock()
 {
     LeaseAgent & leaseAgent = siteNode_.GetLeaseAgent();
-    Common::Win32Long ttlInMilliseconds;
+    std::int32_t ttlInMilliseconds;
     std::int64_t kernelCurrentTime;
-    if (!leaseAgent.GetLeasingApplicationExpirationTime(&ttlInMilliseconds, &kernelCurrentTime))
+    if (!leaseAgent.GetLeasingApplicationExpirationTime(ttlInMilliseconds, kernelCurrentTime))
     {
         WriteError(TraceGlobalTickets, "{0}: GetLeasingApplicationExpirationTime() failed with {1}", siteNode_.Id, opensf::os::last_error());
         return;

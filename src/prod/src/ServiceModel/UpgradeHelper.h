@@ -5,15 +5,17 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace ServiceModel
 {
     class UpgradeHelper 
     {
         public: // special-case TimeSpan::MaxValue handling for rollback
 
-            static Common::TimeSpan GetReplicaSetCheckTimeoutForInitialUpgrade(Common::Win32ULong wrapperTimeout);
+            static Common::TimeSpan GetReplicaSetCheckTimeoutForInitialUpgrade(std::uint32_t wrapperTimeout);
             static Common::TimeSpan GetReplicaSetCheckTimeoutForModify(Common::TimeSpan const);
-            static Common::Win32ULong ToPublicReplicaSetCheckTimeoutInSeconds(Common::TimeSpan const);
+            static std::uint32_t ToPublicReplicaSetCheckTimeoutInSeconds(Common::TimeSpan const);
 
         public: // building upgrade progress results
             

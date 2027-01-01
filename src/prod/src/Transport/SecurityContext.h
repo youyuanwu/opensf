@@ -6,6 +6,7 @@
 #pragma once
 
 #include <cstddef>
+#include <cstdint>
 #include "Transport/SecurityStatus.h"
 
 namespace Common { class ByteBuffer2; }
@@ -65,7 +66,7 @@ namespace Transport
         virtual void CompleteClaimsRetrieval(Common::ErrorCode const &, std::wstring const & localClaims) = 0;
         virtual void CompleteClientAuth(Common::ErrorCode const & error, SecuritySettings::RoleClaims const & clientClaims, Common::TimeSpan expiration) = 0;
 
-        virtual bool AccessCheck(AccessControl::FabricAcl const & acl, Common::Win32ULong desiredAccess) const = 0;
+        virtual bool AccessCheck(AccessControl::FabricAcl const & acl, std::uint32_t desiredAccess) const = 0;
 
         // Input "allowedRoles" is a bitmask, each bit represents a role,
         // return value is true iff one of the roles is enabled for this SecurityContext
@@ -85,14 +86,14 @@ namespace Transport
 
     protected:
         bool NegotiationStarted() const;
-        SecurityStatus QueryAttributes(Common::Win32ULong ulAttribute, /* [out] */ void* pBuffer);
+        SecurityStatus QueryAttributes(std::uint32_t ulAttribute, /* [out] */ void* pBuffer);
         wchar_t* TargetName() const;
 
         MessageUPtr CreateSecurityNegoMessage(/* [in] */ PSecBufferDesc pBuffers);
         static void FreeSecurityBuffers(std::vector<Common::const_buffer> const & buffers, void *);
         static void FreeEncryptedBuffer(std::vector<Common::const_buffer> const &, void * state);
         static void FreeByteBuffer(std::vector<Common::const_buffer> const &, void * state);
-        static std::vector<std::byte> GetMergedMessageBody(MessageUPtr const & inputMessage);
+        static SecurityStatus GetMergedMessageBody(MessageUPtr const & inputMessage, std::vector<std::byte> & merged);
 
         PCtxtHandle IscInputContext();
         PCtxtHandle AscInputContext();
@@ -140,13 +141,13 @@ namespace Transport
 #endif
 
         std::wstring const targetName_;
-        Common::Win32ULong securityRequirements_;
+        std::uint32_t securityRequirements_;
 
         CtxtHandle hSecurityContext_;
         std::vector<SecurityCredentialsSPtr> credentials_;
         SecurityStatus negotiationState_;
         SecurityStatus connectionAuthorizationState_;
-        Common::Win32ULong fContextAttrs_;
+        Common::Win32ULong fContextAttrs_; // Passed to SSPI as PULONG.
 
         RoleMask::Enum roleMask_;
 

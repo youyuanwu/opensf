@@ -5,7 +5,6 @@
 
 #include "Common/NamingUri.h"
 #include "Common/ScopedHeap.h"
-#include "Common/Win32Types.h"
 #include "ApplicationDescription.h"
 
 import std;
@@ -60,7 +59,7 @@ Common::ErrorCode ApplicationDescription::FromPublicApi(FABRIC_APPLICATION_DESCR
 
     if (publicDescription.ApplicationParameters != NULL)
     {
-        for (Common::Win32ULong ix = 0; ix < publicDescription.ApplicationParameters->Count; ++ix)
+        for (std::uint32_t ix = 0; ix < publicDescription.ApplicationParameters->Count; ++ix)
         {
             FABRIC_APPLICATION_PARAMETER parameter = publicDescription.ApplicationParameters->Items[ix];
 
@@ -81,7 +80,7 @@ void ApplicationDescription::ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /
     {
         auto parameterCollection = heap.AddItem<FABRIC_APPLICATION_PARAMETER_LIST>();
         publicDescription.ApplicationParameters = parameterCollection.GetRawPointer();
-        parameterCollection->Count = static_cast<Common::Win32ULong>(applicationParameters_.size());
+        parameterCollection->Count = static_cast<std::uint32_t>(applicationParameters_.size());
 
         auto parameters = heap.AddArray<FABRIC_APPLICATION_PARAMETER>(parameterCollection->Count);
         parameterCollection->Items = &parameters[0];

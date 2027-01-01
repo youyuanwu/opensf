@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 //
 // Macros that define the helper method for serializing/deserializing an object
 //
@@ -97,7 +99,7 @@
             }                                                                                                   \
             else                                                                                                \
             {                                                                                                   \
-                hr = Common::JsonWriterVisitor::Dispatch(*writer, Name, (Common::Win32Long&)(Member), conditional ? Conditional : conditional); \
+                hr = Common::JsonWriterVisitor::Dispatch(*writer, Name, static_cast<std::int32_t>(Member), conditional ? Conditional : conditional); \
             }                                                                                                   \
         }                                                                                                       \
         else                                                                                                    \
@@ -107,7 +109,7 @@
         if (hr < 0) return hr;
 
 #define SERIALIZABLE_PROPERTY_ENUMP(Name, Member)                                                               \
-        SERIALIZABLE_PROPERTY(Name, (std::shared_ptr<Common::Win32Long>&)Member)                                             \
+        SERIALIZABLE_PROPERTY(Name, (std::shared_ptr<std::int32_t>&)Member)                                              \
 
 #define END_JSON_SERIALIZABLE_PROPERTIES()                                                                      \
         if (!newObject) { return hr; }                                                                          \

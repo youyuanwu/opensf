@@ -412,6 +412,22 @@ namespace Common
         "ParseTests/Smoke6"_test = Smoke6;
         "ParseTests/Smoke7"_test = Smoke7;
         "ParseTests/TryFromWStringError"_test = TryFromWStringError;
+        "ParseTests/IntegralTextUsesDestinationSignedness"_test = []
+        {
+            std::int8_t small = 0;
+            expect(StringUtility::TryFromWString(L"-128", small) && small == -128);
+            expect(!StringUtility::TryFromWString(L"-129", small) && small == 0);
+            expect(!StringUtility::TryFromWString(L"128", small) && small == 0);
+
+            long long wide = 0;
+            expect(StringUtility::TryFromWString(L"-9223372036854775808", wide));
+            expect(wide == std::numeric_limits<long long>::min());
+
+            int prefix = 0;
+            expect(StringUtility::ParseIntegralString<int, false>::Try(L"24", prefix, 10) && prefix == 24);
+            expect(!StringUtility::ParseIntegralString<int, false>::Try(L"-1", prefix, 10) && prefix == 0);
+            expect(!StringUtility::ParseIntegralString<int, false>::Try(L"2147483648", prefix, 10) && prefix == 0);
+        };
         "ParseTests/Underflow_Int16"_test = Underflow_Int16;
         "ParseTests/Overflow_Int16"_test = Overflow_Int16;
         "ParseTests/Underflow_Int32"_test = Underflow_Int32;

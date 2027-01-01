@@ -467,7 +467,7 @@ namespace Management
 
             Common::ErrorCode FinishImageBuilderProcess(
                 Common::ErrorCode const & waitForProcessError,
-                Common::Win32ULong exitCode,
+                std::uint32_t exitCode,
                 std::wstring const & tempWorkingDirectory,
                 std::wstring const & errorDetailsFile,
                 Common::HandleUPtr & process,
@@ -476,7 +476,7 @@ namespace Management
             std::wstring GetImageBuilderTempWorkingDirectory();
 
             Common::ErrorCode GetImageBuilderError(
-                Common::Win32ULong exitCode,
+                std::uint32_t exitCode,
                 std::wstring const & errorDetailsFile);
 
             Common::ErrorCode ReadApplicationTypeInfo(

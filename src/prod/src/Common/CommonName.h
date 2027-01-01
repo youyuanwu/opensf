@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include <memory>
 #include <string>
 #if !defined(PLATFORM_UNIX)
@@ -34,7 +35,7 @@ namespace Common
 
         X509FindType::Enum Type() const override;
         void const * Value() const override;
-        Win32ULong Flag() const override;
+        std::uint32_t Flag() const override;
         bool PrimaryValueEqualsTo(CommonName const & other) const;
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;

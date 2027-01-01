@@ -220,7 +220,7 @@ void FirewallSecurityProvider::OnAbort()
 
 ErrorCode FirewallSecurityProvider::ConfigurePortFirewallPolicy(
     std::wstring const & policyName,
-    std::vector<Common::Win32Long> ports,
+    std::vector<std::int32_t> ports,
     std::uint64_t nodeInstanceId)
 {
 #ifdef PLATFORM_UNIX
@@ -244,7 +244,7 @@ ErrorCode FirewallSecurityProvider::ConfigurePortFirewallPolicy(
 //This method should perform synchronous operations and COM should be initialize before.
 ErrorCode FirewallSecurityProvider::ConfigurePortFirewallPolicyInternal(
     std::wstring const & policyName,
-    std::vector<Common::Win32Long> ports,
+    std::vector<std::int32_t> ports,
     std::uint64_t nodeInstanceId,
     bool isComInitialized)
 {
@@ -658,7 +658,7 @@ ErrorCode FirewallSecurityProvider::RemoveLocalNatFirewallRule()
 
 ErrorCode FirewallSecurityProvider::RemoveFirewallRule(
     std::wstring const & policyName,
-    std::vector<Common::Win32Long> const& ports,
+    std::vector<std::int32_t> const& ports,
     std::uint64_t nodeInstanceId)
 {
 #ifdef PLATFORM_UNIX
@@ -682,7 +682,7 @@ ErrorCode FirewallSecurityProvider::RemoveFirewallRule(
 //This method should perform synchronous operations and COM should be initialize before.
 ErrorCode FirewallSecurityProvider::RemoveFirewallRuleInternal(
     std::wstring const & policyName,
-    std::vector<Common::Win32Long> const& ports,
+    std::vector<std::int32_t> const& ports,
     std::uint64_t nodeInstanceId,
     bool isComInitialized)
 {
@@ -721,7 +721,7 @@ ErrorCode FirewallSecurityProvider::RemoveFirewallRuleInternal(
 }
 
 #if defined(PLATFORM_UNIX)
-ErrorCode FirewallSecurityProvider::CleanupRulesForAllProfiles(std::wstring const & policyName, std::vector<Common::Win32Long> const& ports, std::uint64_t nodeInstanceId)
+ErrorCode FirewallSecurityProvider::CleanupRulesForAllProfiles(std::wstring const & policyName, std::vector<std::int32_t> const& ports, std::uint64_t nodeInstanceId)
 {
     HRESULT hr = S_OK;
     HRESULT last_hr = S_OK;
@@ -761,7 +761,7 @@ ErrorCode FirewallSecurityProvider::CleanupRulesForAllProfiles(std::wstring cons
     return ErrorCode::FromHResult(last_hr);
 }
 #else
-ErrorCode FirewallSecurityProvider::CleanupRulesForAllProfiles(std::wstring const & policyName, ComPtr<INetFwRules> pFwRules, std::vector<Common::Win32Long> const& ports, std::uint64_t nodeInstanceId)
+ErrorCode FirewallSecurityProvider::CleanupRulesForAllProfiles(std::wstring const & policyName, ComPtr<INetFwRules> pFwRules, std::vector<std::int32_t> const& ports, std::uint64_t nodeInstanceId)
 {
     HRESULT hr = S_OK;
     HRESULT last_hr = S_OK;

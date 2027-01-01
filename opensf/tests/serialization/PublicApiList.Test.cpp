@@ -14,7 +14,7 @@ extern template class boost::ut::reporter_junit<boost::ut::printer>;
 
 namespace
 {
-    constexpr std::size_t maxCount = std::numeric_limits<Common::Win32ULong>::max();
+    constexpr std::size_t maxCount = std::numeric_limits<std::uint32_t>::max();
 
     struct OversizedStringMap : std::map<std::wstring, std::wstring>
     {
@@ -42,11 +42,11 @@ namespace
 
         "PublicApiList/SignedPartitionCountBounds"_test = []
         {
-            constexpr std::size_t limit = std::numeric_limits<Common::Win32Long>::max();
-            expect(CheckedPublicApiCount<Common::Win32Long>(limit) == limit);
+            constexpr std::size_t limit = std::numeric_limits<std::int32_t>::max();
+            expect(CheckedPublicApiCount<std::int32_t>(limit) == limit);
             try
             {
-                CheckedPublicApiCount<Common::Win32Long>(limit + 1);
+                CheckedPublicApiCount<std::int32_t>(limit + 1);
                 expect(false) << "oversized partition count accepted";
             }
             catch (std::system_error const & error)

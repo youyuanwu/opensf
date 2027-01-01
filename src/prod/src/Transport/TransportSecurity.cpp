@@ -438,7 +438,7 @@ TransportSecurity::ClaimsHandler TransportSecurity::ClaimsHandlerFunc() const
     return claimsHandler_;
 }
 
-Common::Win32ULong TransportSecurity::get_SecurityRequirements() const
+std::uint32_t TransportSecurity::get_SecurityRequirements() const
 {
     return securityRequirements_;
 }
@@ -644,10 +644,10 @@ std::wstring TransportSecurity::ToString() const
 
 _Use_decl_annotations_
 ErrorCode TransportSecurity::CreateSecurityDescriptorFromAllowedList(
-    HANDLE ownerToken,
+    NativeHandle ownerToken,
     bool allowOwner,
     SecuritySettings::IdentitySet const & allowedList,
-    DWORD allowedAccess,
+    std::uint32_t allowedAccess,
     SecurityDescriptorSPtr & securityDescriptor)
 {
     securityDescriptor = nullptr;

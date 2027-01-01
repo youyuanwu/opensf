@@ -44,8 +44,8 @@ namespace Transport
         __declspec (property(get=get_SecurityProvider)) SecurityProvider::Enum SecurityProvider;
         SecurityProvider::Enum get_SecurityProvider() const;
 
-        __declspec (property(get=get_SecurityRequirements)) Common::Win32ULong SecurityRequirements;
-        Common::Win32ULong get_SecurityRequirements() const;
+        __declspec (property(get=get_SecurityRequirements)) std::uint32_t SecurityRequirements;
+        std::uint32_t get_SecurityRequirements() const;
 
         __declspec (property(get=get_HeaderSecurity)) ProtectionLevel::Enum MessageHeaderProtectionLevel;
         ProtectionLevel::Enum get_HeaderSecurity() const;
@@ -82,7 +82,7 @@ namespace Transport
             Common::NativeHandle ownerToken,
             bool allowOwner,
             SecuritySettings::IdentitySet const & allowedList,
-            Common::Win32ULong allowedAccess,
+            std::uint32_t allowedAccess,
             /* [out] */ Common::SecurityDescriptorSPtr & securityDescriptor);
 
         static Common::ErrorCode GetMachineAccount(/* [out] */ std::wstring & machineAccount);
@@ -138,7 +138,7 @@ namespace Transport
         bool isClientOnly_;
         Transport::SecuritySettings securitySettings_;
 
-        Common::Win32ULong securityRequirements_;
+        std::uint32_t securityRequirements_;
         ProtectionLevel::Enum messageHeaderProtectionLevel_;
         ProtectionLevel::Enum messageBodyProtectionLevel_;
         std::unique_ptr<std::vector<std::byte>> authenticationData_;

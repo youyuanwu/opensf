@@ -7,6 +7,7 @@ import opensf.fabrictypes.internal;
 import opensf.common.error;
 import opensf.common.serialization;
 import opensf.servicemodel.security;
+import opensf.win32.security;
 
 extern template class boost::ut::reporter_junit<boost::ut::printer>;
 
@@ -21,7 +22,9 @@ namespace
         {
             FABRIC_SECURITY_X509_PRINCIPAL_IDENTIFIER name{L"worker", nullptr};
             FABRIC_SECURITY_PRINCIPAL_IDENTIFIER principal{FABRIC_SECURITY_PRINCIPAL_IDENTIFIER_KIND_X509, &name};
-            FABRIC_SECURITY_ACE entry{FABRIC_SECURITY_ACE_TYPE_ALLOWED, &principal, 0x80000001u, nullptr};
+            constexpr auto mask = opensf::win32::GenericRead | opensf::win32::FileReadData;
+            static_assert(~mask == 0x7ffffffeu);
+            FABRIC_SECURITY_ACE entry{FABRIC_SECURITY_ACE_TYPE_ALLOWED, &principal, mask, nullptr};
             FABRIC_SECURITY_ACL input{1, &entry, nullptr};
             FabricAcl acl;
             expect(FabricAcl::FromPublic(&input, acl).IsSuccess()) << fatal;
@@ -38,7 +41,7 @@ namespace
             FABRIC_SECURITY_ACL output{};
             restored.ToPublic(heap, output);
             expect(output.AceCount == 1u) << fatal;
-            expect(output.AceItems[0].AccessMask == entry.AccessMask);
+            expect(output.AceItems[0].AccessMask == 0x80000001u);
             expect(output.AceItems[0].Principal->Kind == principal.Kind);
         };
     };

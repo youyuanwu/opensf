@@ -40,7 +40,7 @@ namespace Api
 
         virtual Common::AsyncOperationSPtr BeginGetNodeList(
             std::wstring const &nodeNameFilter,
-            Common::Win32ULong nodeStatusFilter,
+            std::uint32_t nodeStatusFilter,
             bool excludeStoppedNodeInfo,
             std::wstring const &continuationToken,
             Common::TimeSpan const timeout,
@@ -144,7 +144,7 @@ namespace Api
        virtual Common::AsyncOperationSPtr BeginGetReplicaList(
             Common::Guid const &partitionId,
             std::int64_t replicaOrInstanceIdFilter,
-            Common::Win32ULong replicaStatusFilter,
+            std::uint32_t replicaStatusFilter,
             std::wstring const &continuationToken,
             Common::TimeSpan const timeout,
             Common::AsyncCallback const &callback,

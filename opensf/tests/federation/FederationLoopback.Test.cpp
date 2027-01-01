@@ -53,6 +53,12 @@ int main()
             expect(node->IsRouting) << fatal;
         }
 
+        auto const leaseHandle = peer->GetLeaseAgent().LeaseHandle;
+        std::int32_t ttl = 0;
+        std::int64_t kernelTime = 0;
+        expect(LeaseWrapper::LeaseAgent::GetLeasingApplicationExpirationTime(leaseHandle, ttl, kernelTime)) << fatal;
+        expect(ttl > 0 && kernelTime > 0) << fatal;
+
         StopwatchTime monitor, subject;
         expect(peer->GetLeaseAgent().GetRemoteLeaseExpirationTime(seed->Instance.ToString(), monitor, subject)) << fatal;
         expect(monitor > Stopwatch::Now()) << fatal;
@@ -134,5 +140,10 @@ int main()
             });
             expect(node->EndClose(close).IsSuccess()) << fatal;
         }
+
+        auto const previousTTL = ttl;
+        auto const previousTime = kernelTime;
+        expect(!LeaseWrapper::LeaseAgent::GetLeasingApplicationExpirationTime(leaseHandle, ttl, kernelTime));
+        expect(ttl == previousTTL && kernelTime == previousTime);
     };
 }

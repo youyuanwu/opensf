@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/ScopedHeap.h"
-#include "Common/Win32Types.h"
 
 import std;
 import opensf.common.error;
@@ -67,7 +66,7 @@ std::wstring DeployedServiceTypeQueryResult::ToString() const
         codePackageName_,
         serviceManifestName_,
         servicePackageActivationId_,
-        static_cast<Common::Win32Long>(registrationStatus_));
+        static_cast<std::int32_t>(registrationStatus_));
 }
 
 Common::ErrorCode DeployedServiceTypeQueryResult::FromPublicApi(/* [in] */ FABRIC_DEPLOYED_SERVICE_TYPE_QUERY_RESULT_ITEM const & publicDeployedServiceTypeQueryResult)

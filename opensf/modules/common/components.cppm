@@ -350,11 +350,12 @@ export namespace Common
     using ::Common::TraceNoise;
     using ::Common::TraceSession;
     using ::Common::TraceWarning;
+    using ::Common::TryReadBioMem;
+    using ::Common::TryWriteBioMem;
     using ::Common::UIntGreaterThan;
     using ::Common::UIntNoLessThan;
     using ::Common::WStringLiteral;
     using ::Common::WStringToEnumHelper;
-    using ::Common::Win32Long;
     using ::Common::WorkstationHandleUPtr;
     using ::Common::WriteToTextWriter;
     using ::Common::X509Default;

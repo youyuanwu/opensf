@@ -91,7 +91,7 @@ using std::unique_ptr;
 
     namespace TestFlags2
     {
-        enum Enum : Win32ULong
+        enum Enum : std::uint32_t
         {
             Test1 = 1,
             TestMax = 0xFFFFFFFF,
@@ -345,10 +345,10 @@ using std::unique_ptr;
         TEST_TYPE##CompatibilityTest( TEST_OBJV2, unsigned char, 'a', 'b', 'c') \
         TEST_TYPE##CompatibilityTest( TEST_OBJV2, std::int16_t, 11, 22, 33) \
         TEST_TYPE##CompatibilityTest( TEST_OBJV2, std::uint16_t, 11, 22, 33) \
-        TEST_TYPE##CompatibilityTest( TEST_OBJV2, int, 11, 22, 33) \
-        TEST_TYPE##CompatibilityTest( TEST_OBJV2, unsigned int, 11, 22, 33) \
-        TEST_TYPE##CompatibilityTest( TEST_OBJV2, Win32Long, 11, 22, 33) \
-        TEST_TYPE##CompatibilityTest( TEST_OBJV2, Win32ULong, 11, 22, 33) \
+        TEST_TYPE##CompatibilityTest( TEST_OBJV2, std::int32_t, 11, 22, 33) \
+        TEST_TYPE##CompatibilityTest( TEST_OBJV2, std::uint32_t, 11, 22, 33) \
+        TEST_TYPE##CompatibilityTest( TEST_OBJV2, Win32Long, INT32_MIN, -1, INT32_MAX) \
+        TEST_TYPE##CompatibilityTest( TEST_OBJV2, Win32ULong, UINT32_MAX, 0, 0x80000000u) \
         TEST_TYPE##CompatibilityTest( TEST_OBJV2, std::int64_t, 11, 22, 33) \
         TEST_TYPE##CompatibilityTest( TEST_OBJV2, std::uint64_t, 11, 22, 33) \
         TEST_TYPE##CompatibilityTest( TEST_OBJV2, GUID, Guid::NewGuid().AsGUID(), Guid::NewGuid().AsGUID(), Guid::NewGuid().AsGUID()) \
@@ -356,10 +356,10 @@ using std::unique_ptr;
         TEST_TYPE##CompatibilityTest( TEST_OBJV2, Test::Enum, Test::Enum::First, Test::Enum::Second, Test::Enum::Third) \
         TEST_TYPE##CompatibilityTest( TEST_OBJV2, wstring, L"first", L"second", L"third") \
         TEST_TYPE##CompatibilityTest( TEST_OBJV2, USER_TYPE_UINT64, USER_TYPE_UINT64(11), USER_TYPE_UINT64(22), USER_TYPE_UINT64(33)) \
-        TEST_TYPE##CompatibilityTest( TEST_OBJV2, vector<Win32Long>, \
-            MakeVector<Win32Long>( VAR_ARGS(11, 12)), \
-            MakeVector<Win32Long>( VAR_ARGS(22, 23)), \
-            MakeVector<Win32Long>( VAR_ARGS(33, 34))) \
+        TEST_TYPE##CompatibilityTest( TEST_OBJV2, vector<std::int32_t>, \
+            MakeVector<std::int32_t>( VAR_ARGS(11, 12)), \
+            MakeVector<std::int32_t>( VAR_ARGS(22, 23)), \
+            MakeVector<std::int32_t>( VAR_ARGS(33, 34))) \
         TEST_TYPE##CompatibilityTest( TEST_OBJV2, vector<std::byte>, \
             MakeVector<std::byte>(std::byte{11}, std::byte{12}), \
             MakeVector<std::byte>(std::byte{22}, std::byte{23}), \
@@ -676,7 +676,7 @@ using std::unique_ptr;
     //void TestFabricSerializationHelper::LargeMessageTest()
     void Cases::LargeMessageTest()
     {
-        for (Win32ULong k = 0; k < 1000; ++k)
+        for (std::uint32_t k = 0; k < 1000; ++k)
         {
             Random random;
 
@@ -792,6 +792,11 @@ using std::unique_ptr;
     static const boost::ut::suite<"FabricSerializationHelperSuite"> tests = []
     {
         using boost::ut::operator""_test;
+        "FabricSerializationHelperSuite/SdkLongsUse32BitFields"_test = []
+        {
+            expect(CheckPrimitiveEncoding(Win32Long{INT32_MIN}, std::int32_t{INT32_MIN}) == INT32_MIN);
+            expect(CheckPrimitiveEncoding(Win32ULong{UINT32_MAX}, std::uint32_t{UINT32_MAX}) == UINT32_MAX);
+        };
         "FabricSerializationHelperSuite/TimePrimitivesUseSignedTicks"_test = [] { Cases().TimePrimitivesUseSignedTicks(); };
         "FabricSerializationHelperSuite/GuidAndErrorCodeUsePrimitiveFields"_test = [] { Cases().GuidAndErrorCodeUsePrimitiveFields(); };
         "FabricSerializationHelperSuite/MapTest"_test = [] { Cases().MapTest(); };

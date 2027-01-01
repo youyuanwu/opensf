@@ -69,17 +69,17 @@ namespace Naming
 
         Common::ErrorCode CompareVersion(
             std::shared_ptr<ResolvedServicePartition> const & other,
-            /* [out] */ Common::Win32Long & compareResult) const;
+            /* [out] */ std::int32_t & compareResult) const;
 
         Common::ErrorCode CompareVersion(
             ResolvedServicePartition const &other,
-            /* [out] */ Common::Win32Long & compareResult) const;
+            /* [out] */ std::int32_t & compareResult) const;
 
         Common::ErrorCode CompareVersion(
             ResolvedServicePartitionMetadata const &metadata,
-            /* [out] */ Common::Win32Long & compareResult) const;
+            /* [out] */ std::int32_t & compareResult) const;
 
-        Common::Win32Long CompareVersionNoValidation(
+        std::int32_t CompareVersionNoValidation(
             ResolvedServicePartition const &other) const;
             
         void ToPublicApi(
@@ -106,7 +106,7 @@ namespace Naming
 
     private:
 
-        Common::Win32Long CompareVersionNoValidation(
+        std::int32_t CompareVersionNoValidation(
             Reliability::GenerationNumber const &generation,
             std::int64_t FMVersion) const;
 

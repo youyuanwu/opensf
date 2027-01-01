@@ -27,7 +27,7 @@ namespace Client
             /* [out] */ FABRIC_RESOLVED_SERVICE_PARTITION & resolvedServicePartition);
 
         Reliability::ServiceReplicaSet const& GetServiceReplicaSet();
-        Common::ErrorCode CompareVersion(Api::IResolvedServicePartitionResultPtr other, /* [in][out] */ Common::Win32Long *result);
+        Common::ErrorCode CompareVersion(Api::IResolvedServicePartitionResultPtr other, /* [in][out] */ std::int32_t *result);
         Common::ErrorCode GetFMVersion(/* [in][out] */ std::int64_t *value);
         Common::ErrorCode GetGeneration(/* [in][out] */ std::int64_t *value);
 

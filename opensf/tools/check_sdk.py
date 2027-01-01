@@ -1,4 +1,4 @@
-"""Check private Linux SDK names against the active ABI providers and generated IIDs."""
+"""Check SDK record layouts and private names used by ABI providers and generated IIDs."""
 
 import argparse
 from collections import Counter
@@ -54,11 +54,42 @@ def declarations(build, flags, headers):
                 yield decl["name"], Path(header).name
 
 
+def record_layouts(build, compiler, target, *flags):
+    # Clang's freestanding C headers supply the target types without a cross sysroot.
+    opensf = SDK.parents[1]
+    output = subprocess.check_output(
+        [compiler, "-target", target, "-std=c11", "-ffreestanding", "-fsyntax-only",
+         "-fms-extensions", "-Wno-ignored-attributes", *flags,
+         "-Xclang", "-fdump-record-layouts-complete", "-Xclang", "-fdump-record-layouts-simple",
+         f"-I{SDK}", f"-I{opensf / 'include'}", "-Iopensf/sdk-imports",
+         opensf / "tests/common/FabricAbi.c"], cwd=build, text=True)
+    layouts = {}
+    for record in output.split("*** Dumping AST Record Layout"):
+        match = re.search(r"^Type: (?:struct|union) (FABRIC_\w+)$", record, re.MULTILINE)
+        if not match:
+            continue
+        # The MS ABI omits DataSize. Compare the three common fields, in bits.
+        fields = dict(re.findall(r"^ *(Size|Alignment|FieldOffsets): *(.+)$", record, re.MULTILINE))
+        if len(fields) != 3:
+            raise ValueError(f"{target}: incomplete Clang layout for {match[1]}")
+        layouts[match[1]] = fields
+    if "FABRIC_EPOCH" not in layouts:
+        raise ValueError(f"{target}: missing Fabric record layouts")
+    return layouts
+
+
 def audit(build, scratch):
     inputs = list(commands(build))
     compiler = next((args for path, args in inputs if path.name == "scalars.cppm"), None)
-    if not compiler or not any(path.name.endswith("_i.c") for path, _ in inputs):
+    c_compiler = next((args[0] for path, args in inputs if path.name.endswith("_i.c")), None)
+    if not compiler or not c_compiler:
         raise ValueError("expected native SDK providers and IID definitions in compile_commands.json")
+    linux = record_layouts(build, c_compiler, "x86_64-unknown-linux-gnu", "-fshort-wchar")
+    windows = record_layouts(build, c_compiler, "x86_64-pc-windows-msvc")
+    for name in sorted(linux.keys() | windows.keys()):
+        if linux.get(name) != windows.get(name):
+            yield f"{name}: x64 layout mismatch: Linux {linux.get(name)}, Windows {windows.get(name)}"
+    print(f"Compared {len(linux)} Fabric record layouts on x64 Linux and Windows.")
 
     headers = sorted(SDK.glob("*.h"))
     names = dict(declarations(build, compiler, headers))

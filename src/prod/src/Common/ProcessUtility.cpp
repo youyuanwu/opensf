@@ -44,12 +44,12 @@ std::uint32_t ProcessUtility::CreationFlags_SuspendedProcessWithJobBreakawayNoWi
     CreateBreakawayFromJob;
 
 ErrorCode ProcessUtility::OpenProcess(
-    Win32ULong dwDesiredAccess,
+    std::uint32_t dwDesiredAccess,
     int bInheritHandle,
     std::uint32_t dwProcessId,
     /* [out] */ HandleUPtr & processHandle)
 {
-    Win32ULong osErrorCode = 0;
+    std::uint32_t osErrorCode = 0;
     return OpenProcess(
         dwDesiredAccess,
         bInheritHandle,

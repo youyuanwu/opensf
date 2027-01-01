@@ -91,7 +91,7 @@ namespace Common
         return Common::NtStatusInterop::ToErrorCode(FabricSerializer::InnerSerialize(serializable, bytes));
     }
 
-    ErrorCode FabricSerializer::Serialize(Serialization::IFabricSerializable const * serializable, Serialization::IFabricSerializableStreamUPtr & streamUPtr, Win32ULong maxGrowBy)
+    ErrorCode FabricSerializer::Serialize(Serialization::IFabricSerializable const * serializable, Serialization::IFabricSerializableStreamUPtr & streamUPtr, std::uint32_t maxGrowBy)
     {
         return Common::NtStatusInterop::ToErrorCode(FabricSerializer::InnerSerialize(serializable, streamUPtr, maxGrowBy));
     }
@@ -102,22 +102,22 @@ namespace Common
         return NtStatusInterop::ToErrorCode(InnerDeserialize(serializable, static_cast<std::uint32_t>(bytes.size()), bytes.data()));
     }
 
-    ErrorCode FabricSerializer::Deserialize(Serialization::IFabricSerializable & serializable, Win32ULong size, void * buffer)
+    ErrorCode FabricSerializer::Deserialize(Serialization::IFabricSerializable & serializable, std::uint32_t size, void * buffer)
     {
         return Common::NtStatusInterop::ToErrorCode(InnerDeserialize(serializable, size, buffer));
     }
 
-    ErrorCode FabricSerializer::Deserialize(Serialization::IFabricSerializable & serializable, Win32ULong size, std::vector<Serialization::FabricIOBuffer> const & buffers)
+    ErrorCode FabricSerializer::Deserialize(Serialization::IFabricSerializable & serializable, std::uint32_t size, std::vector<Serialization::FabricIOBuffer> const & buffers)
     {
         return Common::NtStatusInterop::ToErrorCode(InnerDeserialize(serializable, size, buffers));
     }
 
-    ErrorCode FabricSerializer::GetOperationBuffersFromSerializableStream(Serialization::IFabricSerializableStreamUPtr const & streamUPtr, std::vector<FABRIC_OPERATION_DATA_BUFFER> & buffers, Win32ULong & totalSize)
+    ErrorCode FabricSerializer::GetOperationBuffersFromSerializableStream(Serialization::IFabricSerializableStreamUPtr const & streamUPtr, std::vector<FABRIC_OPERATION_DATA_BUFFER> & buffers, std::uint32_t & totalSize)
     {
         return Common::NtStatusInterop::ToErrorCode(InnerGetOperationBuffersFromSerializableStream(streamUPtr, buffers, totalSize));
     }
 
-    SfStatus FabricSerializer::InnerGetOperationBuffersFromSerializableStream(Serialization::IFabricSerializableStreamUPtr const & streamUPtr, std::vector<FABRIC_OPERATION_DATA_BUFFER> & buffers, Win32ULong & totalSize)
+    SfStatus FabricSerializer::InnerGetOperationBuffersFromSerializableStream(Serialization::IFabricSerializableStreamUPtr const & streamUPtr, std::vector<FABRIC_OPERATION_DATA_BUFFER> & buffers, std::uint32_t & totalSize)
     {
         Serialization::FabricIOBuffer buffer;
         bool isExtensionBuffer;
@@ -158,7 +158,7 @@ namespace Common
         return ktl::status::success;
     }
 
-    SfStatus FabricSerializer::InnerSerialize(Serialization::IFabricSerializable const * serializable, Serialization::IFabricSerializableStreamUPtr & streamUPtr, Win32ULong maxGrowBy)
+    SfStatus FabricSerializer::InnerSerialize(Serialization::IFabricSerializable const * serializable, Serialization::IFabricSerializableStreamUPtr & streamUPtr, std::uint32_t maxGrowBy)
     {
         if(serializable == nullptr)
         {
@@ -347,7 +347,7 @@ namespace Common
         return ktl::status::success;
     }
 
-    SfStatus FabricSerializer::InnerDeserialize(Serialization::IFabricSerializable & serializable, Win32ULong size, void * buffer)
+    SfStatus FabricSerializer::InnerDeserialize(Serialization::IFabricSerializable & serializable, std::uint32_t size, void * buffer)
     {
         Serialization::FabricIOBuffer ioBuffer;
         ioBuffer.buffer = static_cast<std::byte*>(buffer);
@@ -359,7 +359,7 @@ namespace Common
         return InnerDeserialize(serializable, size, ioBuffers);
     }
 
-    SfStatus FabricSerializer::InnerDeserialize(Serialization::IFabricSerializable & serializable, Win32ULong size, std::vector<Serialization::FabricIOBuffer> const & buffers)
+    SfStatus FabricSerializer::InnerDeserialize(Serialization::IFabricSerializable & serializable, std::uint32_t size, std::vector<Serialization::FabricIOBuffer> const & buffers)
     {
         KMemChannel::UPtr memoryStream = KMemChannel::UPtr(_new (WF_SERIALIZATION_TAG, GetSFDefaultNonPagedKAllocator()) KMemChannel(GetSFDefaultNonPagedKAllocator(), size));
 

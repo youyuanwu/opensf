@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Api
 {
     class ITestManagementClient
@@ -68,8 +70,8 @@ namespace Api
 
 
         virtual Common::AsyncOperationSPtr BeginGetTestCommandStatusList(
-            Common::Win32ULong stateFilter,
-            Common::Win32ULong typeFilter,
+            std::uint32_t stateFilter,
+            std::uint32_t typeFilter,
             Common::TimeSpan const timeout,
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const &) = 0;

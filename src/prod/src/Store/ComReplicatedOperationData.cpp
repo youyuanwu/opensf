@@ -33,7 +33,7 @@ namespace Store
 
         if (streamUPtr_)
         {
-            Common::Win32ULong size = 0;
+            std::uint32_t size = 0;
             error = KtlFabricSerializer::GetOperationBuffersFromSerializableStream(
                 streamUPtr_,
                 buffers_,

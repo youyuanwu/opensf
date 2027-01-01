@@ -9,7 +9,6 @@
 #include "Common/StringLiteral.h"
 #include "Common/StringUtility.h"
 #include "Common/TracePointer.h"
-#include "Common/Win32Types.h"
 #include "ServiceModel/transport/ServicePrincipalName.h"
 
 import std;
@@ -1537,7 +1536,7 @@ SecurityConfig::X509NameMap const & SecuritySettings::AdminClientX509Names() con
     return adminClientX509Names_;
 }
 
-Common::Win32ULong SecuritySettings::X509CertChainFlags() const
+std::uint32_t SecuritySettings::X509CertChainFlags() const
 {
     return x509CertChainFlagCallback_ ? x509CertChainFlagCallback_() : SecurityConfig::GetConfig().CrlCheckingFlag;
 }

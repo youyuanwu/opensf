@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/ScopedHeap.h"
-#include "Common/Win32Types.h"
 
 import std;
 import opensf.common.error;
@@ -269,9 +268,9 @@ ErrorCode ServicePackageResourceGovernanceDescription::ToPublicApi(
     (void)heap;
     
     fabricSvcPkgResGovDesc.IsGoverned = this->IsGoverned;
-    fabricSvcPkgResGovDesc.MemoryInMB = static_cast<Common::Win32ULong>(this->MemoryInMB);
+    fabricSvcPkgResGovDesc.MemoryInMB = static_cast<std::uint32_t>(this->MemoryInMB);
     fabricSvcPkgResGovDesc.CpuCores = this->cpuCores_;
-    fabricSvcPkgResGovDesc.NotUsed = static_cast<Common::Win32ULong>(this->notUsed_);
+    fabricSvcPkgResGovDesc.NotUsed = static_cast<std::uint32_t>(this->notUsed_);
 
     fabricSvcPkgResGovDesc.Reserved = nullptr;
 

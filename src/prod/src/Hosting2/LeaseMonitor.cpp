@@ -164,7 +164,7 @@ bool LeaseMonitor::IsLeaseExpired_DirectRead()
 
     std::int32_t ttlInMilliseconds = 0;
     std::int64_t kernelNow = 0;
-    if (!LeaseAgent::GetLeasingApplicationExpirationTime(leaseHandle_, &ttlInMilliseconds, &kernelNow))
+    if (!LeaseAgent::GetLeasingApplicationExpirationTime(leaseHandle_, ttlInMilliseconds, kernelNow))
     {
         auto error = opensf::os::last_error();
         WriteWarning(

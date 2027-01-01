@@ -20,6 +20,7 @@
 import std;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.win32.errors;
 
 using namespace Transport;
 using namespace Common;
@@ -199,7 +200,9 @@ SecurityStatus SecurityContextSsl::OnNegotiateSecurityContext(
         return status;
     }
 
-    std::vector<std::byte> input = GetMergedMessageBody(inputMessage);
+    std::vector<std::byte> input;
+    status = GetMergedMessageBody(inputMessage, input);
+    if (FAILED(status)) return status;
 
     bool shouldAddClientAuthHeader = false;
     if (!inbound_)
@@ -210,14 +213,7 @@ SecurityStatus SecurityContextSsl::OnNegotiateSecurityContext(
     }
 
 #ifdef PLATFORM_UNIX
-    if (!input.empty())
-    {
-        //LINUXTODO consider avoid copying
-        //BUF_MEM bm = { .data = (char*)input.data(), .max = input.size(), .length = input.size() };
-        //BIO_set_mem_buf(inBio_, &bm, BIO_NOCLOSE);
-        auto retval = BIO_write(inBio_, input.data(), input.size());
-        Invariant(retval == input.size());
-    }
+    if (!TryWriteBioMem(inBio_, input)) return Common::HResultValues::OperationFailed;
 
     auto retval = SSL_do_handshake(ssl_.get());
     if (retval == 1)
@@ -236,18 +232,23 @@ SecurityStatus SecurityContextSsl::OnNegotiateSecurityContext(
         }
         else
         {
-            negotiationState_ = Common::HResultValues::OperationFailed;
+            return Common::HResultValues::OperationFailed;
         }
     }
 
-    char* data = nullptr;
-    SecBuffer& output = pOutput->pBuffers[0];
-    output.cbBuffer = BIO_ctrl_pending(outBio_);
-    if (output.cbBuffer > 0)
+    auto const pending = BIO_ctrl_pending(outBio_);
+    if (!std::in_range<std::uint32_t>(pending))
     {
-        output.pvBuffer = new std::byte[output.cbBuffer];
-        auto read = BIO_read(outBio_, output.pvBuffer, output.cbBuffer);//LINUXTODO avoid memory copy
-        Invariant(read == output.cbBuffer);
+        return opensf::win32::FromWin32(opensf::win32::ArithmeticOverflow);
+    }
+    if (pending > 0)
+    {
+        auto token = std::make_unique_for_overwrite<std::byte[]>(pending);
+        if (!TryReadBioMem(outBio_, {token.get(), pending})) return Common::HResultValues::OperationFailed;
+
+        SecBuffer & output = pOutput->pBuffers[0];
+        output.cbBuffer = static_cast<std::uint32_t>(pending);
+        output.pvBuffer = token.release();
     }
 
 #else
@@ -393,15 +394,15 @@ SecurityStatus SecurityContextSsl::ProcessClaimsMessage(MessageUPtr & message)
 
 ErrorCode SecurityContextSsl::Encrypt(void const* buffer, std::size_t len)
 {
-    auto retval = SSL_write(ssl_.get(), buffer, len);
-    ErrorCode error;
-    if (retval <= 0)
+    std::size_t written = 0;
+    if (SSL_write_ex(ssl_.get(), buffer, len, &written) != 1 || written != len)
     {
-        error = cryptUtil_.GetOpensslErr();
-        WriteWarning(TraceType, id_, "SSL_write failed: {0}", error);
+        auto error = cryptUtil_.GetOpensslErr();
+        WriteWarning(TraceType, id_, "SSL_write_ex failed after {0} of {1} bytes: {2}", written, len, error);
+        return error;
     }
 
-    return error;
+    return ErrorCodeValue::Success;
 }
 
 ByteBuffer2 SecurityContextSsl::EncryptFinal()
@@ -424,7 +425,7 @@ SecurityStatus SecurityContextSsl::DecodeMessage(bique<std::byte> & receiveQueue
     while (iter < endIter)
     {
         std::size_t chunkSize = (iter + iter.fragment_size() <= endIter)? iter.fragment_size() : (endIter - iter);
-        AddDataToDecrypt(&(*iter), chunkSize); 
+        if (!TryWriteBioMem(inBio_, {&(*iter), chunkSize})) return Common::HResultValues::OperationFailed;
         iter += chunkSize;
     }
 
@@ -450,29 +451,23 @@ SecurityStatus SecurityContextSsl::DecodeMessage(bique<std::byte> & receiveQueue
 
     for(;;)
     {
-        std::int64_t bufLen = decryptIter.fragment_end() - &(*decryptIter);
-        auto bufLenBefore = bufLen;
-        status = Decrypt(&(*decryptIter), bufLen);
+        auto const capacity = static_cast<std::size_t>(decryptIter.fragment_end() - &(*decryptIter));
+        std::size_t read = 0;
+        status = Decrypt(&(*decryptIter), capacity, read);
         WriteTrace(
             FAILED(status)? LogLevel::Info : LogLevel::Noise,
             TraceType, id_, 
-            "Decrypt: status = {0:x}, bufLenBefore = {1}, bufLenAfter = {2}, decryptedTotal = {3}",
+            "Decrypt: status = {0:x}, capacity = {1}, read = {2}, decryptedTotal = {3}",
             (unsigned int)status,
-            bufLenBefore,
-            bufLen,
+            capacity,
+            read,
             decryptedTotal);
 
-        if (status != SEC_E_OK) break;
+        if (status != SEC_E_OK || read == 0) break;
 
-        if (bufLen == 0)
-        {
-            WriteNoise(TraceType, id_, "Decrypt: bufLen == 0");
-            break;
-        }
-
-        decrypted.no_fill_advance_back(bufLen);
-        decryptIter += bufLen;
-        decryptedTotal += bufLen;
+        decrypted.no_fill_advance_back(read);
+        decryptIter += read;
+        decryptedTotal += read;
         Invariant(decryptIter < decryptLimit);
     }
 
@@ -481,35 +476,22 @@ SecurityStatus SecurityContextSsl::DecodeMessage(bique<std::byte> & receiveQueue
     return status;
 }
 
-void SecurityContextSsl::AddDataToDecrypt(void const* buffer, std::size_t len)
-{
-    //LINUXTODO do we need to clean up inBio_ or SSL_read will clean up?
-    auto written = BIO_write(inBio_, buffer, len);
-    ASSERT_IFNOT(
-        written == len,
-        "BIO_write returned {0}, input len = {1}, error = {2}",
-        written,
-        len,
-        cryptUtil_.GetOpensslErr().Message);
-
-    WriteNoise(TraceType, id_, "AddDataToDecrypt: written = {0}, BIO_ctrl_pending = {1}", written, BIO_ctrl_pending(inBio_));
-}
-
 constexpr std::size_t SecurityContextSsl::DecryptedPendingMax()
 {
     //LINUXTODO, can we avoid hardcoding this?
     return 16*1024; // TLS record size max 
 }
 
-SecurityStatus SecurityContextSsl::Decrypt(void* buffer, /* [in][out] */ std::int64_t& len)
+SecurityStatus SecurityContextSsl::Decrypt(void* buffer, std::size_t capacity, std::size_t & read)
 {
-    auto pending = BIO_ctrl_pending(inBio_);
-    auto bufferSize = len;
-    len = SSL_read(ssl_.get(), buffer, len);
-    if (len < 0)
+    ERR_clear_error();
+    auto const result = SSL_read_ex(ssl_.get(), buffer, capacity, &read);
+    if (result != 1)
     {
         auto err = errno;
-        auto sslError = SSL_get_error(ssl_.get(), len);
+        auto sslError = SSL_get_error(ssl_.get(), result);
+        read = 0;
+        if (sslError == SSL_ERROR_ZERO_RETURN) return SEC_E_OK;
         if (sslError == SSL_ERROR_WANT_READ)
         {
             WriteNoise(TraceType, id_, "Decrypt: SSL_ERROR_WANT_READ, BIO_ctrl_pending = {0}", BIO_ctrl_pending(inBio_));
@@ -523,7 +505,7 @@ SecurityStatus SecurityContextSsl::Decrypt(void* buffer, /* [in][out] */ std::in
         }
 
         auto ec = LinuxCryptUtil().GetOpensslErr();
-        WriteNoise(TraceType, id_, "Decrypt: bufferSize = {0}, SSL_get_error = {1}, errno = {2}, {3}", bufferSize, sslError, err, ec.Message);
+        WriteNoise(TraceType, id_, "Decrypt: capacity = {0}, SSL_get_error = {1}, errno = {2}, {3}", capacity, sslError, err, ec.Message);
         return Common::HResultValues::OperationFailed;
     }
 
@@ -771,7 +753,7 @@ SecurityStatus SecurityContextSsl::EncodeMessage(TcpFrameHeader const &, Message
     return Common::HResultValues::OperationFailed;
 }
 
-bool SecurityContextSsl::AccessCheck(AccessControl::FabricAcl const & acl, Common::Win32ULong desiredAccess) const
+bool SecurityContextSsl::AccessCheck(AccessControl::FabricAcl const & acl, std::uint32_t desiredAccess) const
 {
     //LINUXTODO
     return false;
@@ -1188,7 +1170,7 @@ SecurityStatus SecurityContextSsl::GetCertChainContext(
     std::wstring const & id,
     PCCERT_CONTEXT certContext,
     LPSTR usage,
-    DWORD certChainFlags,
+    std::uint32_t certChainFlags,
     CertChainContextUPtr & certChainContext,
     Common::X509Identity::SPtr* issuerPubKey,
     Common::X509Identity::SPtr* issuerCertThumbprint)
@@ -1295,7 +1277,7 @@ SecurityStatus SecurityContextSsl::TryMatchCertThumbprint(
     PCCERT_CONTEXT certContext,
     Thumbprint const & incoming,
     SecurityStatus certChainErrorStatus,
-    unsigned int certChainFlags,
+    std::uint32_t certChainFlags,
     bool onlyCrlOfflineEncountered,
     ThumbprintSet const & thumbprintSet)
 {
@@ -1328,7 +1310,7 @@ _Use_decl_annotations_ SecurityStatus SecurityContextSsl::VerifyAsServerAuthCert
     X509Identity::SPtr const & issuerPubKey,
     X509Identity::SPtr const & issuerCertThumbprint,
     SecurityConfig::X509NameMap const & x509NamesToMatch,
-    DWORD certChainFlags,
+    std::uint32_t certChainFlags,
     bool shouldIgnoreCrlOffline,
     bool onlyCrlOfflineEncountered,
     std::wstring * nameMatched)
@@ -1382,7 +1364,9 @@ _Use_decl_annotations_ SecurityStatus SecurityContextSsl::VerifyAsServerAuthCert
             continue;
         }
 
-        CrlOfflineErrCache::GetDefault().Test_CheckCrl(certChainFlags, (unsigned int&)(policyStatus.dwError));
+        std::uint32_t policyError = policyStatus.dwError;
+        CrlOfflineErrCache::GetDefault().Test_CheckCrl(certChainFlags, policyError);
+        policyStatus.dwError = policyError;
 
         if (policyStatus.dwError)
         {
@@ -1455,7 +1439,7 @@ _Use_decl_annotations_
 SecurityStatus SecurityContextSsl::VerifyCertificate(
     std::wstring const & id,
     const PCCERT_CONTEXT certContext,
-    DWORD inputCertChainFlags,
+    std::uint32_t inputCertChainFlags,
     bool shouldIgnoreCrlOffline,
     bool remoteAuthenticatedAsPeer,
     ThumbprintSet const & certThumbprintsToMatch,
@@ -1656,7 +1640,7 @@ SecurityStatus SecurityContextSsl::VerifySslCertChain(
     std::wstring const & id,
     PCCERT_CHAIN_CONTEXT certChainContext,
     DWORD authType,
-    DWORD certChainFlags,
+    std::uint32_t certChainFlags,
     bool shouldIgnoreCrlOffline,
     bool & onlyCrlOfflineEncountered)
 {
@@ -1700,7 +1684,9 @@ SecurityStatus SecurityContextSsl::VerifySslCertChain(
         return HRESULT_FROM_WIN32(lastError);
     }
 
-    CrlOfflineErrCache::GetDefault().Test_CheckCrl(certChainFlags, (unsigned int&)(policyStatus.dwError));
+    std::uint32_t policyError = policyStatus.dwError;
+    CrlOfflineErrCache::GetDefault().Test_CheckCrl(certChainFlags, policyError);
+    policyStatus.dwError = policyError;
 
     if (policyStatus.dwError)
     {
@@ -1815,7 +1801,7 @@ SecurityStatus SecurityContextSsl::OnNegotiationSucceeded(SecPkgContext_Negotiat
     return status;
 }
 
-bool SecurityContextSsl::AccessCheck(AccessControl::FabricAcl const & acl, DWORD desiredAccess) const
+bool SecurityContextSsl::AccessCheck(AccessControl::FabricAcl const & acl, std::uint32_t desiredAccess) const
 {
     if (AuthenticateRemoteByClaims())
     {
@@ -1828,7 +1814,7 @@ bool SecurityContextSsl::AccessCheck(AccessControl::FabricAcl const & acl, DWORD
     }
 
     // A certificate may have more than one common name, the one matched for connection authorization(remoteCommonName_) may not appear in ACL.
-    DWORD accessGranted = 0;
+    std::uint32_t accessGranted = 0;
     for (auto const & ace : acl.AceList())
     {
         if ((ace.Type() == FabricAceType::Allowed) && (ace.Principal().Type() == SecurityPrincipalType::X509))

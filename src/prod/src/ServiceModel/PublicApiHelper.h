@@ -13,7 +13,6 @@
 #include "Common/ScopedHeap.h"
 #include "Common/StringUtility.h"
 #include "Common/Throw.h"
-#include "Common/Win32Types.h"
 import opensf.fabrictypes.internal;
 
 namespace ServiceModel
@@ -27,11 +26,11 @@ namespace ServiceModel
             std::vector<TServiceModel> const & list,
             /* [in][out] */ TPublicApiList & publicList)
         {
-            if (!std::in_range<Common::Win32ULong>(list.size()))
+            if (!std::in_range<std::uint32_t>(list.size()))
             {
                 return Common::ErrorCode::FromWin32Error(Common::detail::ArithmeticOverflowError().value());
             }
-            auto const count = static_cast<Common::Win32ULong>(list.size());
+            auto const count = static_cast<std::uint32_t>(list.size());
             auto publicArray = heap.AddArray<TPublicApi>(count);
             for (std::size_t i = 0; i < count; ++i)
             {
@@ -95,11 +94,11 @@ namespace ServiceModel
             /* [in] */ TStringMap const& stringMap,
             /* [out] */ TPublicApiList & fabricStringPairList)
         {
-            if (!std::in_range<Common::Win32ULong>(stringMap.size()))
+            if (!std::in_range<std::uint32_t>(stringMap.size()))
             {
                 return Common::ErrorCode::FromWin32Error(Common::detail::ArithmeticOverflowError().value());
             }
-            auto const count = static_cast<Common::Win32ULong>(stringMap.size());
+            auto const count = static_cast<std::uint32_t>(stringMap.size());
 
             fabricStringPairList.Count = count;
             fabricStringPairList.Items = nullptr;

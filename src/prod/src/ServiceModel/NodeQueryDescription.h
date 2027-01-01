@@ -28,7 +28,7 @@ namespace ServiceModel
 
         __declspec(property(get = get_NodeStatus, put = set_NodeStatus)) std::uint32_t const & NodeStatusFilter;
         std::uint32_t const & get_NodeStatus() const { return nodeStatusFilter_; }
-        void set_NodeStatus(Common::Win32ULong & nodeStatus) { nodeStatusFilter_ = nodeStatus; }
+        void set_NodeStatus(std::uint32_t nodeStatus) { nodeStatusFilter_ = nodeStatus; }
 
         __declspec(property(get = get_QueryPagingDescription, put = set_QueryPagingDescription)) QueryPagingDescriptionUPtr const & PagingDescription;
         QueryPagingDescriptionUPtr const & get_QueryPagingDescription() const { return queryPagingDescription_; }

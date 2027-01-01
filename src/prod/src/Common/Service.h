@@ -5,12 +5,12 @@
 
 #pragma once
 
+#include <cstdint>
 #include <string>
 #if !defined(PLATFORM_UNIX)
 #include <windows.h>
 #include <winsvc.h>
 #endif
-#include "Common/Win32Types.h"
 #include "Common/macro.h"
 #include "Common/RwLock.h"
 #include "Common/StringCollection.h"
@@ -86,7 +86,7 @@ namespace Common
         DWORD GetControlCode();
 #endif
 
-        Win32ULong ServiceTimeout;
+        std::uint32_t ServiceTimeout;
 
 #if !defined(PLATFORM_UNIX)
         // Invoked by worker thread. This is where we truly process the SCM control codes.
@@ -114,13 +114,13 @@ namespace Common
 #endif
 
         std::wstring            serviceName_;
-        Win32ULong              checkPoint_;
+        std::uint32_t              checkPoint_;
 #if defined(PLATFORM_UNIX)
         void *                  handle_;
 #else
         ::SERVICE_STATUS_HANDLE handle_;
 #endif
-        Win32ULong              currentState_;
+        std::uint32_t              currentState_;
         bool                    serviceStopped_;
 
     private:
@@ -138,7 +138,7 @@ namespace Common
         void CreateHandlerThread();
 
         void *          controlCodeHandlerThread_;
-        Win32ULong      controlCode_;
+        std::uint32_t      controlCode_;
         RwLock          controlCodeLock_;
     };
 

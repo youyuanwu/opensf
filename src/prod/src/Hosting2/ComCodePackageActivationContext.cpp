@@ -173,7 +173,7 @@ SfResult ComCodePackageActivationContext::GetServiceEndpointResource(
 
     std::wstring endpointResourceNameString(serviceEndpointResourceName);
 
-    for (Win32ULong i = 0; i < codePackageActivationContextSPtr_->EndpointResourceList->Count; ++i)
+    for (std::uint32_t i = 0; i < codePackageActivationContextSPtr_->EndpointResourceList->Count; ++i)
     {
         if (StringUtility::AreEqualCaseInsensitive(endpointResourceNameString, std::wstring(codePackageActivationContextSPtr_->EndpointResourceList->Items[i].Name)))
         {

@@ -23,7 +23,7 @@ namespace Management
 
             StoreFolderInfo(
                 std::wstring const & storeRelativePath, 
-                unsigned long long const & fileCount);
+                std::uint64_t fileCount);
 
             StoreFolderInfo const & operator = (StoreFolderInfo const & other);
             StoreFolderInfo const & operator = (StoreFolderInfo && other);
@@ -34,7 +34,7 @@ namespace Management
             __declspec(property(get = get_StoreRelativePath)) std::wstring const & StoreRelativePath;
             std::wstring const & get_StoreRelativePath() const { return storeRelativePath_; }
 
-            __declspec(property(get = get_StoreFolderFileCount)) unsigned long long const & FileCount;
+            __declspec(property(get = get_StoreFolderFileCount)) std::uint64_t FileCount;
             std::uint64_t get_StoreFolderFileCount() const { return fileCount_; }
 
             void ToPublicApi(

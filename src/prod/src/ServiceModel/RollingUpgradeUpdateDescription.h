@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace ServiceModel
 {
     class RollingUpgradeUpdateDescription 
@@ -41,7 +43,7 @@ namespace ServiceModel
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
-        static bool HasRollingUpgradeUpdateDescriptionFlags(Common::Win32ULong flags);
+        static bool HasRollingUpgradeUpdateDescriptionFlags(std::uint32_t flags);
         bool IsValidForRollback();
 
         Common::ErrorCode FromPublicApi(

@@ -10,7 +10,6 @@
 #include "Common/ErrorCodeValue.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
-#include "Common/Win32Types.h"
 #include "Common/X509Identity.h"
 
 import std;
@@ -135,7 +134,7 @@ void SecurityConfig::IssuerStoreKeyValueMap::Add(std::wstring const & name, std:
     return;
 }
 
-void SecurityConfig::IssuerStoreKeyValueMap::AddIssuerEntries(PCFABRIC_X509_ISSUER_NAME x509Issuers, Win32ULong count)
+void SecurityConfig::IssuerStoreKeyValueMap::AddIssuerEntries(PCFABRIC_X509_ISSUER_NAME x509Issuers, std::uint32_t count)
 {
     for (std::uint32_t i = 0; i < count; ++i)
     {
@@ -156,7 +155,7 @@ void SecurityConfig::IssuerStoreKeyValueMap::AddIssuerEntries(PCFABRIC_X509_ISSU
 void SecurityConfig::IssuerStoreKeyValueMap::ToPublicApi(Common::ScopedHeap & heap, FABRIC_X509_CREDENTIALS_EX3 & x509Ex3) const
 {
     auto remoteCertIssuerArray = heap.AddArray<FABRIC_X509_ISSUER_NAME>(size());
-    x509Ex3.RemoteCertIssuerCount = static_cast<Win32ULong>(size());
+    x509Ex3.RemoteCertIssuerCount = static_cast<std::uint32_t>(size());
     int i =0, j = 0;
     for (auto const & entry : *this)
     {
@@ -167,7 +166,7 @@ void SecurityConfig::IssuerStoreKeyValueMap::ToPublicApi(Common::ScopedHeap & he
         {
             remoteCertIssuerStoresArray[j++] = heap.AddString(issuerStore);
         }
-        remoteCertIssuerArray[i].IssuerStoreCount = static_cast<Win32ULong>(entry.second.size());
+        remoteCertIssuerArray[i].IssuerStoreCount = static_cast<std::uint32_t>(entry.second.size());
         remoteCertIssuerArray[i].IssuerStores = remoteCertIssuerStoresArray.GetRawArray();
         i++;
     }
@@ -194,7 +193,7 @@ SecurityConfig::X509NameMap SecurityConfig::X509NameMap::Parse(StringMap const &
     return result;
 }
 
-ErrorCode SecurityConfig::X509NameMap::AddNames(PCFABRIC_X509_NAME x509Names, Win32ULong count)
+ErrorCode SecurityConfig::X509NameMap::AddNames(PCFABRIC_X509_NAME x509Names, std::uint32_t count)
 {
     for (std::uint32_t i = 0; i < count; ++i)
     {

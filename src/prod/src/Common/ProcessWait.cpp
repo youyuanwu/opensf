@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "stdafx.h"
+#include <cstdint>
 #include "Common/ThreadpoolCallbacks.Windows.h"
 
 using namespace std;
@@ -102,7 +103,7 @@ void ProcessWaitImpl::Callback(PTP_CALLBACK_INSTANCE pci, void* callbackParamete
     DisassociateCurrentThreadFromCallback(pci);
 
     auto error = GetWaitResult(waitResult);
-    DWORD processExitCode = 0;
+    std::uint32_t processExitCode = 0;
     if (error.IsSuccess())
     {
         error = ProcessUtility::GetProcessExitCode(thisSPtr->handle_, processExitCode);

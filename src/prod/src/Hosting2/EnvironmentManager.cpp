@@ -2163,7 +2163,7 @@ private:
     ServicePackageInstanceEnvironmentContextSPtr packageInstanceEnvironmentContext;
     bool setupContainerGroup_;
     std::vector<EndpointDescription> endpoints_;
-    std::vector<Common::Win32Long> firewallPortsToOpen_;
+    std::vector<std::int32_t> firewallPortsToOpen_;
     atomic_uint64 endpointsAclCount_;
     ErrorCode lastError_;
     std::vector<EndpointResourceSPtr> endpointsWithACL_;
@@ -2665,7 +2665,7 @@ private:
         else
         {
             // This is an optimization and needed because the firewall rule API's are slow.
-            packageInstanceEnvironmentContext->FirewallPorts = std::vector<Common::Win32Long>();
+            packageInstanceEnvironmentContext->FirewallPorts = std::vector<std::int32_t>();
         }
 
         CleanupContainerCertificates(operation->Parent);

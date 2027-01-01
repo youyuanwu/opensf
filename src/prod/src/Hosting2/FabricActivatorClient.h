@@ -6,7 +6,6 @@
 #pragma once
 
 #include <cstdint>
-#include "Common/Win32Types.h"
 
 namespace Hosting2
 {
@@ -221,7 +220,7 @@ namespace Hosting2
             std::vector<EndpointCertificateBinding> const & endpointCertBindings,
             bool cleanupEndpointCert,
             bool cleanupFirewallPolicy,
-            std::vector<Common::Win32Long> const & firewallPorts,
+            std::vector<std::int32_t> const & firewallPorts,
             Common::TimeSpan,
             Common::AsyncCallback const &,
             Common::AsyncOperationSPtr const &) override;
@@ -344,7 +343,7 @@ namespace Hosting2
             std::vector<EndpointCertificateBinding> const &,
             bool isCleanup,
             bool cleanupFirewallPolicy,
-            std::vector<Common::Win32Long> const & firewallPorts) override;
+            std::vector<std::int32_t> const & firewallPorts) override;
 
         Common::ErrorCode CleanupAssignedIPs(
             std::wstring const & servicePackageId) override;

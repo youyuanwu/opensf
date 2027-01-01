@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace Management
 {
     namespace ImageStore
@@ -44,7 +46,7 @@ namespace Management
             static Common::ErrorCode CheckAccess(                
                 std::wstring const & path,
                 Common::AccessTokenSPtr const & accessToken,
-                Common::Win32ULong const accessMask,
+                std::uint32_t const accessMask,
                 /* [out] */ bool & hasAccess);
 
         private:

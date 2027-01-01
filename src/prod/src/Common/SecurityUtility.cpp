@@ -4,19 +4,11 @@
 // ------------------------------------------------------------
 
 #include "Common/SecurityUtility.h"
-import opensf.win32.scalars;
-import opensf.win32.errors;
-#include "Common/CryptoUtility.Linux.h"
 #include <cerrno>
 #include <cstdlib>
 #include <cstring>
-#include <grp.h>
-#include <ktl.h>
 #include <limits.h>
-#include <pwd.h>
 #include <stddef.h>
-#include <sys/types.h>
-#include <unistd.h>
 #include "Common/AssertWF.h"
 #include "Common/CryptoUtility.h"
 #include "Common/Directory.h"
@@ -35,7 +27,15 @@ import opensf.win32.errors;
 #include "Common/X509FindType.h"
 #include "Common/X509StoreLocation.h"
 #if defined(PLATFORM_UNIX)
+#include "Common/CryptoUtility.Linux.h"
+#include <grp.h>
+#include <ktl.h>
 #include <libgen.h>
+#include <pwd.h>
+#include <unistd.h>
+import opensf.win32.security;
+#else
+import opensf.win32.errors;
 #endif
 
 import std;
@@ -84,7 +84,7 @@ ErrorCode SecurityUtility::EnsurePrivilege(std::wstring const & privilege)
 ErrorCode SecurityUtility::UpdateFileAcl(
     std::vector<SidSPtr> const & sids,
     std::wstring const & fileName,
-    DWORD const accessMask,
+    std::uint32_t const accessMask,
     TimeSpan const timeout)
 {
     return ErrorCode::Success();
@@ -92,7 +92,7 @@ ErrorCode SecurityUtility::UpdateFileAcl(
 ErrorCode SecurityUtility::UpdateFolderAcl(
     Common::SidSPtr const & sid,
     std::wstring const & folderName,
-    DWORD const accessMask,
+    std::uint32_t const accessMask,
     Common::TimeSpan const timeout)
 {
     return ErrorCode::Success();
@@ -100,7 +100,7 @@ ErrorCode SecurityUtility::UpdateFolderAcl(
 ErrorCode SecurityUtility::UpdateFolderAcl(
     std::vector<SidSPtr> const & sids,
     std::wstring const & folderName,
-    DWORD const accessMask,
+    std::uint32_t const accessMask,
     TimeSpan const timeout,
     bool removeInvalidSids)
 {
@@ -124,13 +124,13 @@ ErrorCode SecurityUtility::UpdateFolderAcl(
         PLSID psid = (PLSID)(*iter)->PSid;
         if(psid->SubAuthority[0] == opensf::win32::UserDomainId)
         {
-            ULONG id = psid->SubAuthority[1];
+            auto const id = psid->SubAuthority[1];
             modifier += "u:" + std::to_string(id) + ":" + access;
             modifier += ",d:u:" + std::to_string(id) + ":" + access;
         }
         else if(psid->SubAuthority[0] == opensf::win32::GroupDomainId)
         {
-            ULONG id = psid->SubAuthority[1];
+            auto const id = psid->SubAuthority[1];
             modifier += "g:" + std::to_string(id) + ":" + access;
             modifier += ",d:g:" + std::to_string(id) + ":" + access;
         }
@@ -150,7 +150,7 @@ ErrorCode SecurityUtility::UpdateFolderAcl(
         if (accessMask & opensf::win32::GenericAll)
             access = "rwx";
         PLSID psid = (PLSID) (*iter)->PSid;
-        ULONG id = psid->SubAuthority[1];
+        auto const id = psid->SubAuthority[1];
         bool isGroup = (psid->SubAuthority[0] == opensf::win32::GroupDomainId);
         TraceInfo(TraceTaskCodes::Common, TraceType_SecurityUtility,
                      "UpdateFolderAcl: {0} {1}: {2}, Folder {3}",
@@ -166,7 +166,7 @@ ErrorCode SecurityUtility::UpdateFolderAcl(
         // try to figure out user-owner/group-owner
         if (accessMask & opensf::win32::GenericAll) {
             PLSID psid = (PLSID) (*iter)->PSid;
-            ULONG id = psid->SubAuthority[1];
+            auto const id = psid->SubAuthority[1];
             cmd = std::string("chown -R ");
             if (psid->SubAuthority[0] == opensf::win32::GroupDomainId) {
                 cmd += ":";
@@ -183,7 +183,7 @@ ErrorCode SecurityUtility::UpdateFolderAcl(
 ErrorCode SecurityUtility::UpdateProcessAcl(
     ProcessHandle const & processHandle,
     Common::SidSPtr const & sid,
-    ACCESS_MASK accessMask)
+    std::uint32_t accessMask)
 {
     return ErrorCode::Success();
 }
@@ -195,7 +195,7 @@ ErrorCode SecurityUtility::IsCurrentUserAdmin(bool & isAdminUser)
 
 ErrorCode SecurityUtility::OverwriteFolderACL(
     std::wstring const & folderName,
-    std::vector<std::pair<SidSPtr, DWORD>> const & principalPermissions,
+    PrincipalPermissions const & principalPermissions,
     bool disableInheritence,
     bool ignoreInheritenceFlag,
     TimeSpan const & timeout)
@@ -229,11 +229,11 @@ ErrorCode SecurityUtility::OverwriteFolderACL(
 ErrorCode SecurityUtility::OverwriteFileAcl(
     std::vector<SidSPtr> const & sids,
     std::wstring const & fileName,
-    DWORD const accessMask,
+    std::uint32_t const accessMask,
     TimeSpan const timeout)
 {
     auto error = ErrorCode::Success();
-    std::vector<std::pair<SidSPtr, DWORD>> principalPermissions;
+    PrincipalPermissions principalPermissions;
     for (auto const & sid : sids)
     {
         principalPermissions.push_back(std::make_pair(sid, accessMask));
@@ -326,7 +326,7 @@ ErrorCode SecurityUtility::SetCertificateAcls(
     std::wstring const & x509StoreName,
     X509FindType::Enum findType,
     std::vector<SidSPtr> const & sids,
-    DWORD accessMask,
+    std::uint32_t accessMask,
     TimeSpan const & timeout)
 {
     std::vector<std::string> userNames;
@@ -339,7 +339,7 @@ Common::ErrorCode SecurityUtility::SetCertificateAcls(
     X509FindType::Enum findType,
     std::vector<std::string> const & userNames,
     std::vector<SidSPtr> const & sids,
-    DWORD accessMask,
+    std::uint32_t accessMask,
     Common::TimeSpan const & timeout)
 {
     CertContexts certContexts;
@@ -388,12 +388,12 @@ ErrorCode SecurityUtility::SetCertificateAcls(
     CertContextUPtr & certContextUPtr,
     std::vector<std::string> const & userNames,
     std::vector<SidSPtr> const & sids,
-    DWORD accessMask,
+    std::uint32_t accessMask,
     TimeSpan const & timeout)
 {
     auto error = ErrorCode::Success();
     std::vector<std::string> files;
-    std::map<std::string, DWORD> accessMap;
+    std::map<std::string, std::uint32_t> accessMap;
 
     std::string filePath = certContextUPtr.FilePath();
     LinuxCryptUtil().ReadPrivateKeyPaths(certContextUPtr, files);
@@ -432,7 +432,7 @@ ErrorCode SecurityUtility::SetCertificateAcls(
     bool errorsFound = false;
     for (auto it = accessMap.begin(); it != accessMap.end(); it++) {
         std::string path = it->first;
-        unsigned int mask = it->second;
+        auto const mask = it->second;
         std::string access;
         if (mask == opensf::win32::FileTraverse)
             access += "rx";
@@ -450,12 +450,12 @@ ErrorCode SecurityUtility::SetCertificateAcls(
             PLSID psid = (PLSID)(*iter)->PSid;
             if (psid->SubAuthority[0] == opensf::win32::UserDomainId)
             {
-                ULONG id = psid->SubAuthority[1];
+                auto const id = psid->SubAuthority[1];
                 modifier += "u:" + std::to_string(id);
             }
             else if (psid->SubAuthority[0] == opensf::win32::GroupDomainId)
             {
-                ULONG id = psid->SubAuthority[1];
+                auto const id = psid->SubAuthority[1];
                 modifier += "g:" + std::to_string(id);
             }
             if (!access.empty())
@@ -565,7 +565,7 @@ ErrorCode SecurityUtility::GetCertificatePrivateKeyFile(
 ErrorCode SecurityUtility::UpdateFileAcl(
     std::vector<SidSPtr> const & sids,
     std::wstring const & fileName,
-    DWORD const accessMask,
+    std::uint32_t const accessMask,
     TimeSpan const timeout)
 {
     if (!File::Exists(fileName))
@@ -578,7 +578,7 @@ ErrorCode SecurityUtility::UpdateFileAcl(
         return ErrorCode::FromHResult(Common::HResultValues::InvalidArgument);
     }
 
-    std::vector<std::pair<SidSPtr, DWORD>> principalPermissions;
+    PrincipalPermissions principalPermissions;
     for (auto it = sids.begin(); it != sids.end(); ++it)
     {
         principalPermissions.push_back(std::make_pair(*it, accessMask));
@@ -590,7 +590,7 @@ ErrorCode SecurityUtility::UpdateFileAcl(
 ErrorCode SecurityUtility::UpdateFolderAcl(
     Common::SidSPtr const & sid,
     std::wstring const & folderName,
-    DWORD const accessMask,
+    std::uint32_t const accessMask,
     Common::TimeSpan const timeout)
 {
     std::vector<SidSPtr> sids;
@@ -601,11 +601,11 @@ ErrorCode SecurityUtility::UpdateFolderAcl(
 ErrorCode SecurityUtility::UpdateFolderAcl(
     std::vector<SidSPtr> const & sids,
     std::wstring const & folderName,
-    DWORD const accessMask,
+    std::uint32_t const accessMask,
     TimeSpan const timeout,
     bool removeInvalidSids)
 {
-    std::vector<std::pair<SidSPtr, DWORD>> principalPermissions;
+    PrincipalPermissions principalPermissions;
     for (auto it = sids.begin(); it != sids.end(); ++it)
     {
         principalPermissions.push_back(std::make_pair(*it, accessMask));
@@ -616,7 +616,7 @@ ErrorCode SecurityUtility::UpdateFolderAcl(
 
 ErrorCode SecurityUtility::UpdateFolderAclWithStampFile(
     std::wstring const & folderName,
-    std::vector<std::pair<SidSPtr, DWORD>> const & principalPermissions,
+    PrincipalPermissions const & principalPermissions,
     bool removeInvalidSids,
     TimeSpan const timeout)
 {
@@ -657,7 +657,7 @@ ErrorCode SecurityUtility::UpdateFolderAclWithStampFile(
             return ErrorCode(ErrorCodeValue::Timeout);
         }
 
-        std::vector<std::pair<SidSPtr, DWORD>> nonExistentPrincipalPermissions;
+        PrincipalPermissions nonExistentPrincipalPermissions;
         error = SecurityUtility::CheckACE(folderName, principalPermissions, nonExistentPrincipalPermissions);
         if (!error.IsSuccess())
         {
@@ -698,17 +698,17 @@ ErrorCode SecurityUtility::UpdateFolderAclWithStampFile(
 ErrorCode SecurityUtility::UpdateRegistryKeyAcl(
     Common::SidSPtr const & sid,
     std::wstring const & registryKeyName,
-    DWORD const accessMask,
+    std::uint32_t const accessMask,
     Common::TimeSpan const timeout)
 {
-    std::vector<std::pair<SidSPtr, DWORD>> principalPermissions;
+    PrincipalPermissions principalPermissions;
     principalPermissions.push_back(std::make_pair(sid, accessMask));
     std::wstring lockFileName = wformatString("{0}.lock", Path::GetFileName(registryKeyName));
     TraceInfo(TraceTaskCodes::Common, TraceType_SecurityUtility, "lockFileName:{0}", lockFileName);
     return SecurityUtility::UpdateAcl(SE_REGISTRY_KEY, registryKeyName, principalPermissions, timeout, false, lockFileName);
 }
 Common::ErrorCode SecurityUtility::GetRegistryKeyAcl( Common::SidSPtr const & sid, std::wstring const & registryKeyName,
-	DWORD & accessMask)
+	std::uint32_t & accessMask)
 {
 	ErrorCode error(ErrorCodeValue::NotFound);
 	
@@ -776,10 +776,10 @@ Common::ErrorCode SecurityUtility::GetRegistryKeyAcl( Common::SidSPtr const & si
 ErrorCode SecurityUtility::UpdateServiceAcl(
     Common::SidSPtr const & sid,
     std::wstring const & serviceName,
-    DWORD const accessMask,
+    std::uint32_t const accessMask,
     Common::TimeSpan const timeout)
 {
-    std::vector<std::pair<SidSPtr, DWORD>> principalPermissions;
+    PrincipalPermissions principalPermissions;
     principalPermissions.push_back(std::make_pair(sid, accessMask));
 
     return SecurityUtility::UpdateAcl(SE_SERVICE, serviceName, principalPermissions, timeout);
@@ -788,7 +788,7 @@ ErrorCode SecurityUtility::UpdateServiceAcl(
 ErrorCode SecurityUtility::UpdateAcl(
     SE_OBJECT_TYPE const objectType, 
     std::wstring const & objectName,
-    std::vector<std::pair<SidSPtr, DWORD>> const & principalPermissions,
+    PrincipalPermissions const & principalPermissions,
     TimeSpan const timeout, 
     bool callerHoldsLock,
     std::wstring const & lockFile,
@@ -1277,7 +1277,7 @@ ErrorCode SecurityUtility::RemoveInvalidAcl(std::wstring const & resourceName)
 Common::ErrorCode SecurityUtility::UpdateProcessAcl(
     ProcessHandle const & processHandle,
     Common::SidSPtr const & sid,
-    ACCESS_MASK accessMask)
+    std::uint32_t accessMask)
 {
 	return SecurityUtility::UpdateProcessAcl(processHandle.Value, sid, accessMask);
 }
@@ -1285,7 +1285,7 @@ Common::ErrorCode SecurityUtility::UpdateProcessAcl(
 Common::ErrorCode SecurityUtility::UpdateProcessAcl(
 	HANDLE const & processHandle,
 	Common::SidSPtr const & sid,
-	ACCESS_MASK accessMask)
+	std::uint32_t accessMask)
 {
 	// get security descriptor from kernel security object
 	SecurityDescriptorSPtr securityDescriptor;
@@ -1462,7 +1462,7 @@ ErrorCode SecurityUtility::SetCertificateAcls(
     std::wstring const & x509StoreName,
     X509FindType::Enum findType,
     std::vector<SidSPtr> const & sids,
-    DWORD accessMask,
+    std::uint32_t accessMask,
     TimeSpan const & timeout)
 {
     TraceInfo(
@@ -1521,7 +1521,7 @@ ErrorCode SecurityUtility::SetCertificateAcls(
 ErrorCode SecurityUtility::SetPrivateKeyFileAcls(
     std::wstring const & privateKeyFile,
     std::vector<SidSPtr> const & sids,
-    DWORD accessMask,
+    std::uint32_t accessMask,
     TimeSpan const & timeout)
 {
     TraceInfo(
@@ -1585,7 +1585,7 @@ ErrorCode SecurityUtility::SetPrivateKeyFileAcls(
 
 ErrorCode SecurityUtility::OverwriteFolderACL(
     std::wstring const & folderName,
-    std::vector<std::pair<SidSPtr, DWORD>> const & principalPermissions,
+    PrincipalPermissions const & principalPermissions,
     bool disableInheritence,
     bool ignoreInheritenceFlag,
     TimeSpan const & timeout)
@@ -1701,7 +1701,7 @@ ErrorCode SecurityUtility::OverwriteFolderACL(
 ErrorCode SecurityUtility::OverwriteFileAcl(
     std::vector<SidSPtr> const & sids,
     std::wstring const & fileName,
-    DWORD const accessMask,
+    std::uint32_t const accessMask,
     TimeSpan const timeout)
 {
     if (!File::Exists(fileName))
@@ -1714,7 +1714,7 @@ ErrorCode SecurityUtility::OverwriteFileAcl(
         return ErrorCode::FromHResult(Common::HResultValues::InvalidArgument);
     }
 
-    std::vector<std::pair<SidSPtr, DWORD>> principalPermissions;
+    PrincipalPermissions principalPermissions;
     for (auto it = sids.begin(); it != sids.end(); ++it)
     {
         principalPermissions.push_back(std::make_pair(*it, accessMask));
@@ -1765,10 +1765,10 @@ Common::ErrorCode SecurityUtility::IsDACLProtected(std::wstring const & resource
         "IsDACLProtected:GetSecurityDescriptorControl");
 }
 
-ErrorCode SecurityUtility::ContainsACE(std::wstring const & folderName, SidSPtr const & sid, DWORD accessMask, bool & containsAce)
+ErrorCode SecurityUtility::ContainsACE(std::wstring const & folderName, SidSPtr const & sid, std::uint32_t accessMask, bool & containsAce)
 {
-    std::vector<std::pair<SidSPtr, DWORD>> principalPermissions;
-    std::vector<std::pair<SidSPtr, DWORD>> nonExistentPrincipalPermissions;
+    PrincipalPermissions principalPermissions;
+    PrincipalPermissions nonExistentPrincipalPermissions;
     principalPermissions.push_back(std::make_pair(sid, accessMask));
     containsAce = false;
     auto error = SecurityUtility::CheckACE(folderName, principalPermissions, nonExistentPrincipalPermissions);
@@ -1782,8 +1782,8 @@ ErrorCode SecurityUtility::ContainsACE(std::wstring const & folderName, SidSPtr 
 }
 
 ErrorCode  SecurityUtility::CheckACE(std::wstring const & folderName,
-    std::vector<std::pair<SidSPtr, DWORD>> const & principalPermissions,
-    std::vector<std::pair<SidSPtr, DWORD>> & nonExistentPrincipalPermissions)
+    PrincipalPermissions const & principalPermissions,
+    PrincipalPermissions & nonExistentPrincipalPermissions)
 {
     PACL pAcl = NULL;
     PSECURITY_DESCRIPTOR pSecurityDescriptor = NULL;

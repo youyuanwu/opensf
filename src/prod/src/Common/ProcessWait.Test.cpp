@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/ProcessWait.h"
-import opensf.win32.scalars;
 import opensf.win32.security;
 import opensf.win32.records;
 import opensf.win32.errors;
@@ -87,7 +86,7 @@ namespace Common
 
         auto done = std::make_shared<AutoResetEvent>(false);
         auto success = std::make_shared<bool>(false);
-        auto wait = ProcessWait::CreateAndStart(pid, [=](pid_t child, ErrorCode const & result, DWORD status)
+        auto wait = ProcessWait::CreateAndStart(pid, [=](pid_t child, ErrorCode const & result, std::uint32_t status)
         {
             *success = child == pid && result.IsSuccess() && WIFEXITED(status) && WEXITSTATUS(status) == 0;
             done->Set();
@@ -117,12 +116,12 @@ namespace Common
 
         auto childExit = std::make_shared<AutoResetEvent>(false);
         auto errorReported = std::make_shared<ErrorCode>();
-        auto exitCodeReported = std::make_shared<DWORD>(0);
+        auto exitCodeReported = std::make_shared<std::uint32_t>(0);
         auto pidReported = std::make_shared<pid_t>(0);
 
         auto pwait = ProcessWait::CreateAndStart(
             childPid,
-            [=] (pid_t pid, ErrorCode const & err, DWORD exitCode)
+            [=] (pid_t pid, ErrorCode const & err, std::uint32_t exitCode)
             {
                 Trace.WriteInfo(TraceType, "reported: process {0}, err = {1}, status = {2}", pid, err, exitCode);
                 *pidReported = pid;
@@ -194,7 +193,7 @@ namespace Common
         expect(ProcessUtility::OpenProcess(opensf::win32::Synchronize, false, peer, handle).IsSuccess()) << fatal;
         auto exited = std::make_shared<AutoResetEvent>();
         auto result = std::make_shared<ErrorCode>();
-        auto callback = [exited, result](pid_t, ErrorCode const & error, DWORD)
+        auto callback = [exited, result](pid_t, ErrorCode const & error, std::uint32_t)
         {
             *result = error;
             exited->Set();
@@ -226,12 +225,12 @@ namespace Common
 
         auto childExit = std::make_shared<AutoResetEvent>(false);
         auto errorReported = std::make_shared<ErrorCode>();
-        auto exitCodeReported = std::make_shared<DWORD>(0);
+        auto exitCodeReported = std::make_shared<std::uint32_t>(0);
         auto pidReported = std::make_shared<pid_t>(0);
 
         auto pwait = ProcessWait::CreateAndStart(
             childPid,
-            [=] (pid_t pid, ErrorCode const & err, DWORD exitCode)
+            [=] (pid_t pid, ErrorCode const & err, std::uint32_t exitCode)
             {
                 Trace.WriteInfo(TraceType, "reported: process {0}, err = {1}, status = {2}", pid, err, exitCode);
                 *pidReported = pid;
@@ -240,7 +239,7 @@ namespace Common
                 childExit->Set();
             });
 
-        auto handle = reinterpret_cast<HANDLE>(static_cast<std::uintptr_t>(childPid));
+        auto handle = reinterpret_cast<NativeHandle>(static_cast<std::uintptr_t>(childPid));
         expect(ProcessUtility::TryTerminateProcess(handle, 1).IsSuccess()) << fatal;
 
         expect(childExit->WaitOne(TimeSpan::FromSeconds(3))) << fatal;
@@ -271,12 +270,12 @@ namespace Common
 
         auto childExit = std::make_shared<AutoResetEvent>(false);
         auto errorReported = std::make_shared<ErrorCode>();
-        auto exitCodeReported = std::make_shared<DWORD>(0);
+        auto exitCodeReported = std::make_shared<std::uint32_t>(0);
         auto pidReported = std::make_shared<pid_t>(0);
 
         auto pwait = ProcessWait::CreateAndStart(
             childPid,
-            [=] (pid_t pid, ErrorCode const & err, DWORD exitCode)
+            [=] (pid_t pid, ErrorCode const & err, std::uint32_t exitCode)
             {
                 Trace.WriteInfo(TraceType, "reported: process {0}, err = {1}, status = {2}", pid, err, exitCode);
                 *pidReported = pid;
@@ -320,12 +319,12 @@ namespace Common
 
         auto childExit = std::make_shared<AutoResetEvent>(false);
         auto errorReported = std::make_shared<ErrorCode>();
-        auto exitCodeReported = std::make_shared<DWORD>(0);
+        auto exitCodeReported = std::make_shared<std::uint32_t>(0);
         auto pidReported = std::make_shared<pid_t>(0);
 
         auto pwait = ProcessWait::CreateAndStart(
             childPid,
-            [=] (pid_t pid, ErrorCode const & err, DWORD exitCode)
+            [=] (pid_t pid, ErrorCode const & err, std::uint32_t exitCode)
             {
                 Trace.WriteInfo(TraceType, "reported: process {0}, err = {1}, status = {2}", pid, err, exitCode);
                 *pidReported = pid;
@@ -361,7 +360,7 @@ namespace Common
         auto pwait = std::make_shared<ProcessWait>();
         pwait->StartWait(
             childPid,
-            [pwait, childExit, error] (pid_t, ErrorCode const & err, DWORD)
+            [pwait, childExit, error] (pid_t, ErrorCode const & err, std::uint32_t)
             {
                 *error = err;
                 childExit->Set();
@@ -383,7 +382,7 @@ namespace Common
         auto pwait = std::make_shared<ProcessWait>();
         pwait->StartWait(
             getpid(),
-            [=] (pid_t, ErrorCode const & err, DWORD)
+            [=] (pid_t, ErrorCode const & err, std::uint32_t)
             {
                 *error = err;
                 childExit->Set();
@@ -403,7 +402,7 @@ namespace Common
 
         auto pwait = ProcessWait::CreateAndStart(
             getpid(),
-            [=] (pid_t, ErrorCode const & err, DWORD)
+            [=] (pid_t, ErrorCode const & err, std::uint32_t)
             {
                 *error = err;
                 childExit->Set();
@@ -427,7 +426,7 @@ namespace Common
         {
             ProcessWait pwait(
                 getpid(),
-                [childExit, error] (pid_t, ErrorCode const & err, DWORD)
+                [childExit, error] (pid_t, ErrorCode const & err, std::uint32_t)
                 {
                     *error = err;
                     childExit->Set();
@@ -463,7 +462,7 @@ namespace Common
 
             auto pwait = ProcessWait::CreateAndStart(
                 childPid,
-                [childExit, error] (pid_t, ErrorCode const & err, DWORD)
+                [childExit, error] (pid_t, ErrorCode const & err, std::uint32_t)
                 {
                     *error = err;
                     childExit->Set();
@@ -509,7 +508,7 @@ namespace Common
                 auto error = std::make_shared<ErrorCode>();
                 auto pwait = ProcessWait::CreateAndStart(
                     childPid,
-                    [childExit, error] (pid_t, ErrorCode const & err, DWORD)
+                    [childExit, error] (pid_t, ErrorCode const & err, std::uint32_t)
                     {
                         *error = err;
                         childExit->Set();
@@ -557,7 +556,7 @@ namespace Common
 
             auto pwait = ProcessWait::CreateAndStart(
                 childPid,
-                [=] (pid_t, ErrorCode const & err, DWORD)
+                [=] (pid_t, ErrorCode const & err, std::uint32_t)
                 {
                     *error = err;
                     childExit->Set();
@@ -597,7 +596,7 @@ namespace Common
         auto start = [&] {
             auto done = std::make_shared<std::promise<bool>>();
             results.push_back(done->get_future());
-            waits.push_back(ProcessWait::CreateAndStart(child, [child, done](pid_t pid, ErrorCode const& error, DWORD status) {
+            waits.push_back(ProcessWait::CreateAndStart(child, [child, done](pid_t pid, ErrorCode const& error, std::uint32_t status) {
                 done->set_value(pid == child && error.IsSuccess() && WIFEXITED(status) && WEXITSTATUS(status) == 42);
             }));
         };
@@ -632,12 +631,12 @@ namespace Common
 
             auto childExit = std::make_shared<AutoResetEvent>(false);
             auto errorReported = std::make_shared<ErrorCode>();
-            auto exitCodeReported = std::make_shared<DWORD>(0);
+            auto exitCodeReported = std::make_shared<std::uint32_t>(0);
             auto pidReported = std::make_shared<pid_t>(0);
 
             auto pwait = ProcessWait::CreateAndStart(
                 childPid,
-                [=] (pid_t pid, ErrorCode const & err, DWORD exitCode)
+                [=] (pid_t pid, ErrorCode const & err, std::uint32_t exitCode)
                 {
                     *pidReported = pid;
                     *errorReported = err;
@@ -690,7 +689,7 @@ namespace Common
 
             auto pwait = ProcessWait::CreateAndStart(
                 childPid,
-                [=] (pid_t, ErrorCode const & err, DWORD)
+                [=] (pid_t, ErrorCode const & err, std::uint32_t)
                 {
                     *waitResult = err;
                     childExit->Set();
@@ -713,7 +712,7 @@ namespace Common
 
             auto pwait = ProcessWait::CreateAndStart(
                 childPid,
-                [=] (pid_t, ErrorCode const & err, DWORD)
+                [=] (pid_t, ErrorCode const & err, std::uint32_t)
                 {
                     Trace.WriteInfo(TraceType, "second round wait: {0}", err);
                     *waitResult = err;
@@ -762,7 +761,7 @@ namespace Common
             auto waitResult = std::make_shared<ErrorCode>();
             auto pwait = ProcessWait::CreateAndStart(
                 childPid,
-                [=] (pid_t, ErrorCode const & err, DWORD)
+                [=] (pid_t, ErrorCode const & err, std::uint32_t)
                 {
                     *waitResult = err;
                     childExit->Set();
@@ -786,7 +785,7 @@ namespace Common
             auto waitResult = std::make_shared<ErrorCode>();
             auto pwait = ProcessWait::CreateAndStart(
                 childPid,
-                [=] (pid_t, ErrorCode const & err, DWORD)
+                [=] (pid_t, ErrorCode const & err, std::uint32_t)
                 {
                     *waitResult = err;
                     childExit->Set();
@@ -827,6 +826,23 @@ namespace Common
     static const boost::ut::suite<"ProcessWaitTest"> tests = []
     {
         using boost::ut::operator""_test;
+        "ProcessWaitTest/OpenProcessRejectsInvalidIdsWithoutReplacingHandle"_test = []
+        {
+            HandleUPtr handle;
+            std::uint32_t osError = 0;
+            constexpr auto access = opensf::win32::Synchronize | opensf::win32::ProcessQueryLimitedInformation;
+            expect(ProcessUtility::OpenProcess(access, false, ::getpid(), handle, osError).IsSuccess()) << fatal;
+            auto original = handle.get();
+            expect(original != nullptr) << fatal;
+            for (auto pid : {0u, UINT32_MAX})
+            {
+                osError = 0;
+                auto error = ProcessUtility::OpenProcess(access, false, pid, handle, osError);
+                expect(error.IsError(ErrorCodeValue::OperationFailed));
+                expect(osError == opensf::win32::InvalidParameter);
+                expect(handle.get() == original);
+            }
+        };
         "ProcessWaitTest/Basic"_test = Basic;
         "ProcessWaitTest/SpawnAndWait"_test = SpawnAndWait;
         "ProcessWaitTest/NonChildHandle"_test = NonChildHandle;

@@ -26,11 +26,11 @@ import opensf.os.process;
 using namespace Common;
 
 ErrorCode ProcessUtility::OpenProcess(
-    Win32ULong dwDesiredAccess,
+    std::uint32_t dwDesiredAccess,
     int bInheritHandle,
     std::uint32_t dwProcessId,
     /* [out] */ Common::HandleUPtr & processHandle,
-    /* [out] */ Win32ULong & osErrorCode)
+    /* [out] */ std::uint32_t & osErrorCode)
 {
     if (dwProcessId == 0 || !std::in_range<pid_t>(dwProcessId))
     {
@@ -160,7 +160,7 @@ ErrorCode ProcessUtility::GetStatusOutput(std::string const & cmdline, std::vect
     return ErrorCode(ErrorCodeValue::Enum(status));
 }
 
-ErrorCode ProcessUtility::TryTerminateProcess(NativeHandle processHandle, unsigned int exitCode)
+ErrorCode ProcessUtility::TryTerminateProcess(NativeHandle processHandle, std::uint32_t exitCode)
 {
     auto pid = reinterpret_cast<std::uintptr_t>(processHandle);
     // A Linux process handle is a PID, never a descriptor or a process group.

@@ -48,7 +48,7 @@ namespace Naming
             TestInitData() {}
             TestInitData(std::wstring const & data) : data_(data) { }
 
-            static void Verify(TestInitData & expected, const unsigned char* actual, Common::Win32ULong actualSize)
+            static void Verify(TestInitData & expected, const unsigned char* actual, std::uint32_t actualSize)
             {
                 TestInitData other;
 

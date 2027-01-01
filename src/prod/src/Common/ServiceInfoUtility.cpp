@@ -5,8 +5,8 @@
 
 #include "Common/AssertWF.h"
 #include "Common/ServiceInfoUtility.h"
-#include "Common/Win32Types.h"
 
+import std;
 import opensf.common.formatting;
 
 using namespace Common;
@@ -30,6 +30,6 @@ FABRIC_PARTITION_ID ServiceInfoUtility::GetPartitionId(
             break;
 
         default:
-            Assert::CodingError("Unknown FABRIC_SERVICE_PARTITION_KIND {0}", static_cast<Win32Long>(servicePartitionInfo->Kind));
+            Assert::CodingError("Unknown FABRIC_SERVICE_PARTITION_KIND {0}", static_cast<std::int32_t>(servicePartitionInfo->Kind));
 	}
 }

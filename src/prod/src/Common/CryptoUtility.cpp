@@ -99,7 +99,7 @@ X509StoreLocation::Enum X509Default::StoreLocation()
     return X509StoreLocation::LocalMachine;
 }
 
-CrlOfflineErrCache::ErrorRecord::ErrorRecord(CertContext const * cert, unsigned int certChainFlagsUsed, StopwatchTime time)
+CrlOfflineErrCache::ErrorRecord::ErrorRecord(CertContext const * cert, std::uint32_t certChainFlagsUsed, StopwatchTime time)
     : certChainFlagsUsed_(certChainFlagsUsed)
     , failureTime_(time)
 #ifndef PLATFORM_UNIX
@@ -200,7 +200,7 @@ void CrlOfflineErrCache::GetHealthReport_LockHeld(std::size_t & cacheSize, std::
     sw.Write("Please ensure the reporting machine has access to 'CRL Distribution Point' at ALL levels in the certificate chain. 'CRL Distribution Point' is an extension in the certificate.");
 }
 
-void CrlOfflineErrCache::TryRemoveError(Thumbprint const & cert, unsigned int certChainFlagsUsed)
+void CrlOfflineErrCache::TryRemoveError(Thumbprint const & cert, std::uint32_t certChainFlagsUsed)
 {
     auto enabled = CrlCheckingEnabled(certChainFlagsUsed);
     Trace.WriteTrace(
@@ -219,7 +219,7 @@ void CrlOfflineErrCache::TryRemoveError(Thumbprint const & cert, unsigned int ce
     }
 }
 
-bool CrlOfflineErrCache::CrlCheckingEnabled(unsigned int certChainFlags)
+bool CrlOfflineErrCache::CrlCheckingEnabled(std::uint32_t certChainFlags)
 {
     //CERT_CHAIN_REVOCATION_CHECK_CACHE_ONLY is unrelated to CRL offline error
     return
@@ -228,7 +228,7 @@ bool CrlOfflineErrCache::CrlCheckingEnabled(unsigned int certChainFlags)
         (certChainFlags & opensf::win32::CheckChainExcludeRoot);
 }
 
-void CrlOfflineErrCache::Update(Thumbprint const & cert, CertContext const * certContext, unsigned int certChainFlagsUsed, bool onlyCrlOfflineEncountered, bool matched)
+void CrlOfflineErrCache::Update(Thumbprint const & cert, CertContext const * certContext, std::uint32_t certChainFlagsUsed, bool onlyCrlOfflineEncountered, bool matched)
 {
     if (onlyCrlOfflineEncountered)
     {
@@ -243,7 +243,7 @@ void CrlOfflineErrCache::Update(Thumbprint const & cert, CertContext const * cer
     CrlOfflineErrCache::GetDefault().TryRemoveError(cert, certChainFlagsUsed);
 }
 
-void CrlOfflineErrCache::AddError(Thumbprint const & cert, CertContext const* certContext, unsigned int certChainFlagsUsed)
+void CrlOfflineErrCache::AddError(Thumbprint const & cert, CertContext const* certContext, std::uint32_t certChainFlagsUsed)
 {
     auto enabled = CrlCheckingEnabled(certChainFlagsUsed);
     Trace.WriteInfo(
@@ -458,7 +458,7 @@ void CrlOfflineErrCache::RecheckCrl(Thumbprint const & thumbprint, ErrorRecord c
 #endif
 }
 
-unsigned int CrlOfflineErrCache::MaskX509CertChainFlags(Thumbprint const & cert, unsigned int flags, bool shouldIgnoreCrlOffline) const
+std::uint32_t CrlOfflineErrCache::MaskX509CertChainFlags(Thumbprint const & cert, std::uint32_t flags, bool shouldIgnoreCrlOffline) const
 {
     if (!shouldIgnoreCrlOffline)
     {
@@ -486,7 +486,7 @@ unsigned int CrlOfflineErrCache::MaskX509CertChainFlags(Thumbprint const & cert,
     return maskedFlags;
 }
 
-void CrlOfflineErrCache::Test_CheckCrl(unsigned int certChainFlags, unsigned int & errorStatus)
+void CrlOfflineErrCache::Test_CheckCrl(std::uint32_t certChainFlags, std::uint32_t & errorStatus)
 {
     if (errorStatus || !CrlCheckingEnabled(certChainFlags)) return;
 
@@ -507,7 +507,7 @@ void CrlOfflineErrCache::Test_CheckCrl(unsigned int certChainFlags, unsigned int
 #ifdef PLATFORM_UNIX
         errorStatus = X509_V_ERR_UNABLE_TO_GET_CRL;
 #else
-        errorStatus = (unsigned int)CRYPT_E_REVOCATION_OFFLINE;
+        errorStatus = static_cast<std::uint32_t>(CRYPT_E_REVOCATION_OFFLINE);
 #endif
     }
 }
@@ -1011,7 +1011,7 @@ ErrorCode CryptoUtility::GetCertificate(
 ErrorCode CryptoUtility::GetCertificate(
     X509StoreLocation::Enum certificateStoreLocation,
     std::wstring const & certificateStoreName,
-    DWORD storeOpenFlag,
+    std::uint32_t storeOpenFlag,
     std::shared_ptr<X509FindValue> const & findValue,
     CertContextUPtr & certContext)
 {
@@ -1033,7 +1033,7 @@ ErrorCode CryptoUtility::GetCertificate(
 ErrorCode CryptoUtility::GetCertificate(
     X509StoreLocation::Enum certificateStoreLocation,
     std::wstring const & certificateStoreName,
-    DWORD storeOpenFlag,
+    std::uint32_t storeOpenFlag,
     std::shared_ptr<X509FindValue> const & findValue,
     CertContexts & certContexts)
 {
@@ -1087,7 +1087,7 @@ ErrorCode CryptoUtility::GetCertificate(
 ErrorCode CryptoUtility::GetAllCertificates(
     X509StoreLocation::Enum certificateStoreLocation,
     std::wstring const & certStorePath,
-    DWORD storeOpenFlag,
+    std::uint32_t storeOpenFlag,
     std::vector<std::string> & certFiles)
 {
     if (StringUtility::AreEqualCaseInsensitive(certStorePath, L"My"))
@@ -1192,7 +1192,7 @@ bool CryptoUtility::IsMatch(
 _Use_decl_annotations_ ErrorCode CryptoUtility::GetCertificate(
     X509StoreLocation::Enum certificateStoreLocation,
     std::wstring const & certificateStoreName,
-    DWORD storeOpenFlag,
+    std::uint32_t storeOpenFlag,
     std::shared_ptr<X509FindValue> const & findValue,
     CertContexts & certContexts)
 {

@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/Win32Types.h"
 
 import std;
 import opensf.common.formatting;
@@ -30,7 +29,7 @@ ConfigureEndpointBindingAndFirewallPolicyRequest::ConfigureEndpointBindingAndFir
     std::vector<EndpointCertificateBinding> const & certBindings,
     bool cleanup,
     bool cleanupFirewallPolicy,
-    std::vector<Win32Long> const & firewallPorts,
+    std::vector<std::int32_t> const & firewallPorts,
     std::uint64_t nodeInstanceId)
     : nodeId_(nodeId),
     servicePackageId_(servicePackageId),

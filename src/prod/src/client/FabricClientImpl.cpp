@@ -5,7 +5,6 @@
 
 #include "ClientImplementationTypes.h"
 #include "Common/CryptoUtility.h"
-#include "Common/Win32Types.h"
 
 import std;
 import opensf.common.tracing;
@@ -1520,7 +1519,7 @@ namespace Client
 
     AsyncOperationSPtr FabricClientImpl::BeginGetNodeList(
         std::wstring const & nodeNameFilter,
-        Win32ULong nodeStatusFilter,
+        std::uint32_t nodeStatusFilter,
         bool excludeStoppedNodeInfo,
         std::wstring const & continuationToken,
         TimeSpan const timeout,
@@ -1726,7 +1725,7 @@ namespace Client
                 applicationTypeQueryDescription.ApplicationTypeVersionFilter);
         }
 
-        if (applicationTypeQueryDescription.ApplicationTypeDefinitionKindFilter != static_cast<Win32ULong>(FABRIC_APPLICATION_TYPE_DEFINITION_KIND_FILTER_DEFAULT))
+        if (applicationTypeQueryDescription.ApplicationTypeDefinitionKindFilter != static_cast<std::uint32_t>(FABRIC_APPLICATION_TYPE_DEFINITION_KIND_FILTER_DEFAULT))
         {
             argMap.Insert(
                 QueryResourceProperties::Deployment::ApplicationTypeDefinitionKindFilter,
@@ -2075,7 +2074,7 @@ namespace Client
     AsyncOperationSPtr FabricClientImpl::BeginGetReplicaList(
         Guid const &partitionId,
         std::int64_t replicaOrInstanceIdFilter,
-        Win32ULong replicaStatusFilter,
+        std::uint32_t replicaStatusFilter,
         std::wstring const &continuationToken,
         TimeSpan const timeout,
         AsyncCallback const &callback,
@@ -2094,11 +2093,11 @@ namespace Client
                 StringUtility::ToWString(replicaOrInstanceIdFilter));
         }
 
-        if (replicaStatusFilter != (Win32ULong)FABRIC_QUERY_SERVICE_REPLICA_STATUS_FILTER_DEFAULT)
+        if (replicaStatusFilter != (std::uint32_t)FABRIC_QUERY_SERVICE_REPLICA_STATUS_FILTER_DEFAULT)
         {
             argMap.Insert(
                 QueryResourceProperties::Replica::ReplicaStatusFilter,
-                StringUtility::ToWString<Win32ULong>(replicaStatusFilter));
+                StringUtility::ToWString<std::uint32_t>(replicaStatusFilter));
         }
 
         if (!continuationToken.empty())
@@ -2533,7 +2532,7 @@ namespace Client
         std::wstring const & nodeName,
         std::uint64_t instanceId,
         std::wstring const & ipAddressOrFQDN,
-        Win32ULong clusterConnectionPort,
+        std::uint32_t clusterConnectionPort,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -5217,8 +5216,8 @@ namespace Client
     }
 
     AsyncOperationSPtr FabricClientImpl::BeginGetTestCommandStatusList(
-        Win32ULong stateFilter,
-        Win32ULong typeFilter,
+        std::uint32_t stateFilter,
+        std::uint32_t typeFilter,
         TimeSpan const timeout,
         AsyncCallback const &callback,
         AsyncOperationSPtr const &parent)
@@ -5227,11 +5226,11 @@ namespace Client
 
         argMap.Insert(
             QueryResourceProperties::Action::StateFilter,
-            StringUtility::ToWString<Win32ULong>(stateFilter));
+            StringUtility::ToWString<std::uint32_t>(stateFilter));
 
         argMap.Insert(
             QueryResourceProperties::Action::TypeFilter,
-            StringUtility::ToWString<Win32ULong>(typeFilter));
+            StringUtility::ToWString<std::uint32_t>(typeFilter));
 
         return this->BeginInternalQuery(
             QueryNames::ToString(QueryNames::GetTestCommandList),
@@ -7760,7 +7759,7 @@ namespace Client
     AsyncOperationSPtr FabricClientImpl::BeginStopNodeInternal(
         std::wstring const & nodeName,
         std::wstring const & instanceId,
-        Win32ULong durationInSeconds,
+        std::uint32_t durationInSeconds,
         TimeSpan const timeout,
         AsyncCallback const &callback,
         AsyncOperationSPtr const &parent)
@@ -10409,7 +10408,7 @@ namespace Client
     // ITestClient methods.
     //
     ErrorCode FabricClientImpl::GetNthNamingPartitionId(
-        Win32ULong n,
+        std::uint32_t n,
         /* [in][out] */ Reliability::ConsistencyUnitId &partitionId)
     {
         auto error = EnsureOpened();
@@ -11154,7 +11153,7 @@ namespace Client
         }
     }
 
-    ErrorCode FabricClientImpl::SetKeepAlive(Win32ULong keepAliveIntervalInSeconds)
+    ErrorCode FabricClientImpl::SetKeepAlive(std::uint32_t keepAliveIntervalInSeconds)
     {
         AcquireWriteLock lock(stateLock_);
         // Check state under the lock

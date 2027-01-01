@@ -22,6 +22,7 @@ import std;
 import boost.ut;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.win32.errors;
 
 using boost::ut::expect;
 using boost::ut::fatal;
@@ -3077,6 +3078,28 @@ namespace Transport
     {
         using boost::ut::operator""_test;
         using boost::ut::operator/;
+        "SecSuite/NegotiationTokenChecksCombinedSize"_test = []
+        {
+            struct Context : SecurityContext { using SecurityContext::GetMergedMessageBody; };
+            auto message = [](std::vector<Common::const_buffer> const & buffers)
+            {
+                return std::make_unique<Message>(buffers, [](auto const &, void *) {}, nullptr);
+            };
+
+            ByteBuffer merged;
+            std::byte bytes[]{std::byte{1}, std::byte{2}, std::byte{3}};
+            auto input = message({{bytes, 1}, {bytes + 1, 2}});
+            expect(Context::GetMergedMessageBody(input, merged) == SEC_E_OK) << fatal;
+            expect(std::ranges::equal(merged, bytes));
+
+            // Reuse one block to describe 4 GiB without allocating the payload.
+            ByteBuffer block(1u << 16);
+            auto oversized = message(std::vector<Common::const_buffer>(1u << 16, {block.data(), block.size()}));
+            expect(Context::GetMergedMessageBody(oversized, merged) ==
+                opensf::win32::FromWin32(opensf::win32::ArithmeticOverflow));
+            expect(std::ranges::equal(merged, bytes));
+            expect(Context::GetMergedMessageBody(nullptr, merged) == SEC_E_OK && merged.empty());
+        };
         "SecSuite/X509Test_SelfSigned_Ipv4"_test = [] { Cases().X509Test_SelfSigned_Ipv4(); };
         "SecSuite/X509Test_SelfSigned_Ipv6"_test = [] { Cases().X509Test_SelfSigned_Ipv6(); };
         "SecSuite/X509Test_SelfSigned_ChainValidation1"_test = [] { Cases().X509Test_SelfSigned_ChainValidation1(); };

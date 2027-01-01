@@ -101,7 +101,7 @@ namespace Client
         //
         Common::ErrorCode SetSecurity(Transport::SecuritySettings && securitySettings);
 
-        Common::ErrorCode SetKeepAlive(Common::Win32ULong keepAliveIntervalInSeconds);
+        Common::ErrorCode SetKeepAlive(std::uint32_t keepAliveIntervalInSeconds);
 
         ServiceModel::FabricClientSettings GetSettings();
 
@@ -154,7 +154,7 @@ namespace Client
             std::wstring const & nodeName,
             std::uint64_t instanceId,
             std::wstring const & ipAddressOrFQDN,
-            Common::Win32ULong clusterConnectionPort,
+            std::uint32_t clusterConnectionPort,
             Common::TimeSpan const timeout,
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const &);
@@ -878,7 +878,7 @@ namespace Client
 
         Common::AsyncOperationSPtr BeginGetNodeList(
             std::wstring const &nodeNameFilter,
-            Common::Win32ULong nodeStatusFilter,
+            std::uint32_t nodeStatusFilter,
             bool excludeStoppedNodeInfo,
             std::wstring const &continuationToken,
             Common::TimeSpan const timeout,
@@ -991,7 +991,7 @@ namespace Client
         Common::AsyncOperationSPtr BeginGetReplicaList(
             Common::Guid const &partitionId,
             std::int64_t replicaOrInstanceIdFilter,
-            Common::Win32ULong replicaStatusFilter,
+            std::uint32_t replicaStatusFilter,
             std::wstring const &continuationToken,
             Common::TimeSpan const timeout,
             Common::AsyncCallback const &callback,
@@ -1825,7 +1825,7 @@ namespace Client
         Common::AsyncOperationSPtr BeginStopNodeInternal(
             std::wstring const & nodeName,
             std::wstring const & instanceId,
-            Common::Win32ULong durationInSeconds,
+            std::uint32_t durationInSeconds,
             Common::TimeSpan const timeout,
             Common::AsyncCallback const &callback,
             Common::AsyncOperationSPtr const &parent);
@@ -1919,8 +1919,8 @@ namespace Client
             /* [in][out] */ Api::IRestartPartitionProgressResultPtr &result);
 
         Common::AsyncOperationSPtr BeginGetTestCommandStatusList(
-            Common::Win32ULong stateFilter,
-            Common::Win32ULong typeFilter,
+            std::uint32_t stateFilter,
+            std::uint32_t typeFilter,
             Common::TimeSpan const timeout,
             Common::AsyncCallback const &callback,
             Common::AsyncOperationSPtr const &parent);
@@ -2305,7 +2305,7 @@ namespace Client
         // ITestClient methods.
         //
         Common::ErrorCode GetNthNamingPartitionId(
-            Common::Win32ULong n,
+            std::uint32_t n,
             /* [in][out] */ Reliability::ConsistencyUnitId &partitionId);
 
         Common::AsyncOperationSPtr BeginResolvePartition(

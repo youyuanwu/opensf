@@ -5,7 +5,6 @@
 
 #include "Common/AssertWF.h"
 #include "Common/Guid.h"
-#include "Common/Win32Types.h"
 
 import std;
 import opensf.common.error;
@@ -28,7 +27,7 @@ ErrorCode ComProxyStatelessServiceFactory::CreateInstance(
     auto hr = factory_->CreateInstance(
         serviceType.c_str(),
         serviceName.c_str(),
-        static_cast<Win32ULong>(initializationData.size()),
+        static_cast<std::uint32_t>(initializationData.size()),
         reinterpret_cast<unsigned char const *>(initializationData.data()),
         partitionId.AsGUID(),
         instanceId,

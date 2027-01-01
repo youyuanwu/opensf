@@ -7,7 +7,6 @@
 #include "Common/ServicePlacementPolicyHelper.h"
 #include "Common/StringLiteral.h"
 #include "Common/StringResource.h"
-#include "Common/Win32Types.h"
 #include "ServiceModel/PublicApiList.h"
 #include "ServiceModel/ServiceModelMacros.h"
 #include "inc/resourceids.h"
@@ -536,7 +535,7 @@ void PartitionedServiceDescWrapper::ToPublicApi(/* [in] */ ScopedHeap &heap, /* 
     auto const metricCount = CheckedPublicApiCount(metrics_.size());
     auto const policyCount = CheckedPublicApiCount(placementPolicies_.size());
     auto const scalingPolicyCount = CheckedPublicApiCount(scalingPolicies_.size());
-    auto const partitionCount = CheckedPublicApiCount<Common::Win32Long>(
+    auto const partitionCount = CheckedPublicApiCount<std::int32_t>(
         partitionDescription_.Scheme == PartitionSchemeDescription::Named
             ? partitionDescription_.PartitionNames.size()
             : partitionDescription_.PartitionCount);

@@ -23,7 +23,7 @@ import opensf.os.error;
 
 using namespace Common;
 
-const DWORD UninitializedTid = 0;
+constexpr std::uint32_t UninitializedTid = 0;
 
 StringLiteral const TraceComponent("ErrorCode");
 
@@ -150,7 +150,7 @@ bool ErrorCode::IsError(ErrorCodeValue::Enum value) const
     return ReadValue() == value;
 }
 
-bool ErrorCode::IsWin32Error(DWORD win32Error) const
+bool ErrorCode::IsWin32Error(std::uint32_t win32Error) const
 {
     return ReadValue() == static_cast<ErrorCodeValue::Enum>(opensf::win32::FromWin32(win32Error));
 }
@@ -302,7 +302,7 @@ ErrorCode ErrorCode::FromWin32Error()
     return FromWin32Error(opensf::os::last_error());
 }
 
-ErrorCode ErrorCode::FromWin32Error(DWORD win32Error)
+ErrorCode ErrorCode::FromWin32Error(std::uint32_t win32Error)
 {
     return FromHResult(opensf::win32::FromWin32(win32Error));
 }

@@ -6,7 +6,6 @@
 #include "Common/FormatHandler.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
-#include "Common/Win32Types.h"
 
 import std;
 import opensf.common.error;
@@ -132,7 +131,7 @@ namespace Naming
 
     ErrorCode ResolvedServicePartition::CompareVersion(
         ResolvedServicePartitionSPtr const & other,
-        /* [out] */ Common::Win32Long & compareResult) const
+        /* [out] */ std::int32_t & compareResult) const
     {
         if (!other)
         {
@@ -144,7 +143,7 @@ namespace Naming
 
     ErrorCode ResolvedServicePartition::CompareVersion(
         ResolvedServicePartition const & other,
-        /* [out] */ Common::Win32Long & compareResult) const
+        /* [out] */ std::int32_t & compareResult) const
     {
         if (isServiceGroup_ != other.isServiceGroup_ ||
             partitionData_ != other.partitionData_)
@@ -171,7 +170,7 @@ namespace Naming
 
     ErrorCode ResolvedServicePartition::CompareVersion(
         ResolvedServicePartitionMetadata const &metadata,
-        /* [out] */ Common::Win32Long & compareResult) const
+        /* [out] */ std::int32_t & compareResult) const
     {
         if (locations_.get_ConsistencyUnitId() != ConsistencyUnitId(metadata.PartitionId))
         {
@@ -185,7 +184,7 @@ namespace Naming
         return ErrorCodeValue::Success;
     }
 
-    Common::Win32Long ResolvedServicePartition::CompareVersionNoValidation(
+    std::int32_t ResolvedServicePartition::CompareVersionNoValidation(
         ResolvedServicePartition const & other) const
     {
         return CompareVersionNoValidation(
@@ -193,7 +192,7 @@ namespace Naming
             other.FMVersion);
     }
 
-    Common::Win32Long ResolvedServicePartition::CompareVersionNoValidation(
+    std::int32_t ResolvedServicePartition::CompareVersionNoValidation(
         GenerationNumber const &otherGeneration,
         std::int64_t otherFMVersion) const
     {

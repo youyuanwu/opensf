@@ -1908,7 +1908,7 @@ void ApplicationHostManager::SendStartRegisterApplicationHostReply(
 #ifdef PLATFORM_UNIX
         std::int32_t leaseTTL_InMilliseconds = 0;
         std::int64_t currentTime = 0;
-        if (!hosting_.LeaseAgentObj.GetLeasingApplicationExpirationTimeFromIPC(&leaseTTL_InMilliseconds, &currentTime))
+        if (!hosting_.LeaseAgentObj.GetLeasingApplicationExpirationTimeFromIPC(leaseTTL_InMilliseconds, currentTime))
         {
             auto err = opensf::os::last_error();
             WriteWarning(TraceType, "SendStartRegisterApplicationHostReply: GetLeasingApplicationExpirationTimeFromIPC failed: 0x{0:x}", err);

@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "Common/Win32Types.h"
 
 namespace Hosting2
@@ -62,7 +63,7 @@ namespace Hosting2
         std::map<std::wstring, int> etwGuidMap_;
         Common::RwLock etwGuidMapLock_;
         bool etwGuidMapIsClosed_;
-        static const Common::Win32ULong DefaultTraceSessionFlushIntervalInSeconds = 60;
+        static const std::uint32_t DefaultTraceSessionFlushIntervalInSeconds = 60;
         static const std::wstring TraceSessionNamePrefix;
         static const std::wstring TracesFolderName;
         static const std::wstring LogFileNamePrefix;

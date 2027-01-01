@@ -26,11 +26,11 @@ using namespace Common;
 extern StringLiteral TraceType_ProcessUtility;
 
 ErrorCode ProcessUtility::OpenProcess(
-    DWORD dwDesiredAccess,
+    std::uint32_t dwDesiredAccess,
     BOOL bInheritHandle,
     std::uint32_t dwProcessId,
     __out Common::HandleUPtr & processHandle,
-    __out DWORD & osErrorCode)
+    __out std::uint32_t & osErrorCode)
 {
     HANDLE result = ::OpenProcess(dwDesiredAccess, bInheritHandle, dwProcessId);
 
@@ -140,7 +140,7 @@ ErrorCode ProcessUtility::CreateProcess(
     return ErrorCodeValue::Success;
 }
 
-ErrorCode ProcessUtility::ExecuteCommandLine(wstring const & commandLine, DWORD timeoutInMilliseconds)
+ErrorCode ProcessUtility::ExecuteCommandLine(wstring const & commandLine, std::uint32_t timeoutInMilliseconds)
 {
     HandleUPtr procHandle;
     HandleUPtr threadHandle;
@@ -264,7 +264,7 @@ ErrorCode ProcessUtility::ResumeProcess(
     }
 }
 
-ErrorCode ProcessUtility::TryTerminateProcess(HANDLE processHandle, UINT exitCode)
+ErrorCode ProcessUtility::TryTerminateProcess(NativeHandle processHandle, std::uint32_t exitCode)
 {
     if (!::TerminateProcess(processHandle, exitCode)) return ErrorCode::FromWin32Error();
     return ErrorCodeValue::Success;
@@ -341,9 +341,10 @@ void ProcessUtility::CleanupCreateProcessHandles(
 
 ErrorCode ProcessUtility::GetProcessExitCode(
     Handle const & processHandle,
-    __out DWORD & exitCode)
+    __out std::uint32_t & exitCode)
 {
-    if (!::GetExitCodeProcess(processHandle.Value, &exitCode))
+    DWORD nativeExitCode;
+    if (!::GetExitCodeProcess(processHandle.Value, &nativeExitCode))
     {
         DWORD error = ::GetLastError();
 
@@ -376,10 +377,8 @@ ErrorCode ProcessUtility::GetProcessExitCode(
 
         return ErrorCode(ErrorCodeValue::OperationFailed);
     }
-    else
-    {
-        return ErrorCode(ErrorCodeValue::Success);
-    }
+    exitCode = nativeExitCode;
+    return ErrorCode(ErrorCodeValue::Success);
 }
 
 // enables synchronize access on the current process to all the users
@@ -462,7 +461,7 @@ ErrorCode ProcessUtility::GetProcessSidString(ProcessHandle const & processHandl
 }
 
 _Use_decl_annotations_
-ErrorCode ProcessUtility::GetProcessImageName(DWORD processId, wstring & imageName)
+ErrorCode ProcessUtility::GetProcessImageName(std::uint32_t processId, wstring & imageName)
 {
     imageName.clear();
 

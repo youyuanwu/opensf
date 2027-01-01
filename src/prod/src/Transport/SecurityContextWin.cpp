@@ -47,7 +47,9 @@ SecurityStatus SecurityContextWin::OnNegotiateSecurityContext(
     PSecBufferDesc pOutput,
     MessageUPtr & outputMessage)
 {
-    vector<std::byte> input = GetMergedMessageBody(inputMessage);
+    vector<std::byte> input;
+    auto const status = GetMergedMessageBody(inputMessage, input);
+    if (FAILED(status)) return status;
 
     SecBufferDesc inputBufferDesc;
     SecBuffer inputBuffers[1];
@@ -1216,7 +1218,7 @@ SecurityStatus SecurityContextWin::VerifySignature(MessageUPtr const & message, 
     return ::VerifySignature(&hSecurityContext_, buffers.GetBuffers(), 0, &fQOP);
 }
 
-bool SecurityContextWin::AccessCheck(AccessControl::FabricAcl const & acl, DWORD desiredAccess) const
+bool SecurityContextWin::AccessCheck(AccessControl::FabricAcl const & acl, std::uint32_t desiredAccess) const
 {
     return acl.AccessCheckWindows(remoteToken_, desiredAccess);
 }

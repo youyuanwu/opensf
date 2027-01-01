@@ -37,7 +37,7 @@ namespace Transport
         void CompleteClaimsRetrieval(Common::ErrorCode const &, std::wstring const & claimsToken) override;
         void CompleteClientAuth(Common::ErrorCode const &, SecuritySettings::RoleClaims const & clientClaims, Common::TimeSpan expiration) override;
 
-        virtual bool AccessCheck(AccessControl::FabricAcl const & acl, Common::Win32ULong desiredAccess) const override;
+        virtual bool AccessCheck(AccessControl::FabricAcl const & acl, std::uint32_t desiredAccess) const override;
 
 #ifndef PLATFORM_UNIX
         static void TraceCertificate(
@@ -48,7 +48,7 @@ namespace Transport
         static SecurityStatus VerifyCertificate(
             std::wstring const & traceId,
             PCCERT_CONTEXT certContext,
-            Common::Win32ULong certChainFlags,
+            std::uint32_t certChainFlags,
             bool shouldIgnoreCrlOffline,
             bool remoteAuthenticatedAsPeer,
             Common::ThumbprintSet const & certThumbprintsToMatch,
@@ -59,7 +59,7 @@ namespace Transport
         static SecurityStatus Test_VerifyCertificate(/* [in] */ PCCERT_CONTEXT certContext, std::wstring const & commonNameToMatch);
 
 #else
-        Common::ErrorCode Encrypt(void const* buffer, size_t len);
+        Common::ErrorCode Encrypt(void const* buffer, std::size_t len);
         Common::ByteBuffer2 EncryptFinal();
 #endif
 
@@ -94,7 +94,7 @@ namespace Transport
             PCCERT_CONTEXT certContext,
             Common::Thumbprint const & incoming,
             SecurityStatus certChainErrorStatus,
-            unsigned int certChainFlags,
+            std::uint32_t certChainFlags,
             bool onlyCrlOfflineEncountered,
             Common::ThumbprintSet const & thumbprintSet);
 
@@ -102,7 +102,7 @@ namespace Transport
             std::wstring const & traceId,
             _In_ PCCERT_CONTEXT certContext,
             _In_ LPSTR usage,
-            DWORD certChainFlags,
+            std::uint32_t certChainFlags,
             _Out_ Common::CertChainContextUPtr & certChainContext,
             _Out_opt_ Common::X509Identity::SPtr* issuerPubKey,
             _Out_opt_ Common::X509Identity::SPtr* issuerCertThumbprint);
@@ -111,7 +111,7 @@ namespace Transport
             std::wstring const & traceId,
             PCCERT_CHAIN_CONTEXT certChainContext,
             DWORD authType,
-            DWORD certChainFlags,
+            std::uint32_t certChainFlags,
             bool shouldIgnoreCrlOffline,
             bool & onlyCrlOfflineEncountered);
 
@@ -130,7 +130,7 @@ namespace Transport
             Common::X509Identity::SPtr const & issuerPubKey,
             Common::X509Identity::SPtr const & issuerCertThumbprint,
             Common::SecurityConfig::X509NameMap const & x509NamesToMatch,
-            DWORD certChainFlags,
+            std::uint32_t certChainFlags,
             bool shouldIgnoreCrlOffline,
             bool onlyCrlOfflineEncountered,
             _Out_opt_ std::wstring * nameMatched = nullptr);
@@ -148,9 +148,8 @@ namespace Transport
         static int CertVerifyCallbackStatic(int, X509_STORE_CTX*);
         int CertVerifyCallback(int, X509_STORE_CTX*);
 
-        void AddDataToDecrypt(void const* buffer, size_t len);
-        SecurityStatus Decrypt(void* buffer, /* [in][out] */ std::int64_t& len);
-        static constexpr size_t DecryptedPendingMax();
+        SecurityStatus Decrypt(void* buffer, std::size_t capacity, /* [out] */ std::size_t & read);
+        static constexpr std::size_t DecryptedPendingMax();
 
         Common::LinuxCryptUtil cryptUtil_;
         BIO* inBio_ = nullptr;
@@ -165,7 +164,7 @@ namespace Transport
             PCCERT_CHAIN_CONTEXT certChainContext,
             SecurityStatus certChainValidationStatus,
             Common::SfResult expectedChainValidationStatus,
-            DWORD nonFatalCertChainErrorMask)
+            std::uint32_t nonFatalCertChainErrorMask)
         {
             return (certChainValidationStatus == expectedChainValidationStatus)                                                 // act on specific validation errors
                 && nonFatalCertChainErrorMask                                                                                   // must be a trust error

@@ -5,7 +5,6 @@
 
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
-#include "Common/Win32Types.h"
 
 import std;
 import opensf.common.error;
@@ -207,17 +206,17 @@ void StartUpgradeDescription::ToPublicApi(/* [in] */ Common::ScopedHeap & heap, 
     }
 }
 
-Common::Win32ULong StartUpgradeDescription::ToPublicTimeInSeconds(TimeSpan const & time) const
+std::uint32_t StartUpgradeDescription::ToPublicTimeInSeconds(TimeSpan const & time) const
 {
     if (time == TimeSpan::MaxValue)
     {
         return FABRIC_INFINITE_DURATION;
     }
 
-    return static_cast<Common::Win32ULong>(time.TotalSeconds());
+    return static_cast<std::uint32_t>(time.TotalSeconds());
 }
 
-TimeSpan StartUpgradeDescription::FromPublicTimeInSeconds(Common::Win32ULong time)
+TimeSpan StartUpgradeDescription::FromPublicTimeInSeconds(std::uint32_t time)
 {
     if (time == FABRIC_INFINITE_DURATION)
     {

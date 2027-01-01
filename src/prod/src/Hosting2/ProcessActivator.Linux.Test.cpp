@@ -454,7 +454,7 @@ void Cases::ProcessActivationMessagesRoundTrip()
     expect(decodedEndpoint.Port == 65535u);
     expect(decodedEndpoint.IsHttps && !decodedEndpoint.IsSharedPort);
 
-    std::vector<Win32Long> ports{80, 443, 65535};
+    std::vector<std::int32_t> ports{80, 443, 65535};
     ConfigureEndpointBindingAndFirewallPolicyRequest policy(
         L"node", L"package", {}, false, true, ports, 0x100000001ULL);
     bytes.clear();

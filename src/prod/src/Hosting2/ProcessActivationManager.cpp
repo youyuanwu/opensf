@@ -4350,7 +4350,7 @@ void ProcessActivationManager::ProcessConfigureEndpointSecurityRequest(
 ErrorCode ProcessActivationManager::ConfigureFirewallPolicy(
     bool removeRule,
     std::wstring const & servicePackageId,
-    std::vector<Common::Win32Long> const & ports,
+    std::vector<std::int32_t> const & ports,
     std::uint64_t nodeInstanceId)
 {
     ErrorCode error(ErrorCodeValue::Success);
@@ -5498,7 +5498,7 @@ void ProcessActivationManager::ProcessConfigureSharedFolderRequest(
 
     ErrorCode error(ErrorCodeValue::Success);
 
-    std::vector<std::pair<SidSPtr, std::uint32_t>> principalPermissions;
+    SecurityUtility::PrincipalPermissions principalPermissions;
 
     SidSPtr winfabAdmin;
     error = BufferedSid::CreateSPtr(*FabricConstants::WindowsFabricAdministratorsGroupName, winfabAdmin);

@@ -5,11 +5,7 @@
 
 #include "Common/AccessToken.h"
 #include <cstdint>
-#include "Common/NtStatusInterop.h"
-#include <fcntl.h>
 #include <stddef.h>
-#include <sys/types.h>
-#include <unistd.h>
 #include "Common/AssertWF.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
@@ -25,6 +21,9 @@ using namespace Common;
 StringLiteral TraceType_AccessToken = "AccessToken";
 
 #if defined(PLATFORM_UNIX)
+#include <fcntl.h>
+#include <unistd.h>
+
 AccessToken::AccessToken() {}
 AccessToken::~AccessToken() {}
 
@@ -45,14 +44,14 @@ ErrorCode AccessToken::GetUserSid(/* [out] */ SidSPtr & sid)
     return error;
 }
 
-ErrorCode AccessToken::DuplicateToken(Win32ULong desiredAccess, /* [out] */ AccessTokenSPtr & accessToken)
+ErrorCode AccessToken::DuplicateToken(std::uint32_t desiredAccess, /* [out] */ AccessTokenSPtr & accessToken)
 {
     accessToken = std::make_shared<AccessToken>();
     accessToken->uid_ = this->uid_;
     return ErrorCode::Success();
 }
 
-ErrorCode AccessToken::CreateProcessToken(NativeHandle processHandle, Win32ULong desiredAccess, /* [out] */ AccessTokenSPtr & accessToken)
+ErrorCode AccessToken::CreateProcessToken(NativeHandle processHandle, std::uint32_t desiredAccess, /* [out] */ AccessTokenSPtr & accessToken)
 {
     uid_t uid = 0;
     auto processId = reinterpret_cast<std::uintptr_t>(processHandle);
@@ -123,8 +122,8 @@ ErrorCode AccessToken::CreateUserToken(
     std::wstring const & accountName,
     std::wstring const & domain,
     std::wstring const & password,
-    Win32ULong logonType,
-    Win32ULong logonProvider,
+    std::uint32_t logonType,
+    std::uint32_t logonProvider,
     bool loadProfile,
     SidPointer const & sid,
     /* [out] */ AccessTokenSPtr & accessToken)
@@ -139,6 +138,8 @@ ErrorCode AccessToken::CreateUserToken(
 
 #include <ntsecapi.h>
 #include <winbasep.h>
+#include "Common/NtStatusInterop.h"
+#include "Common/SecurityUtility.h"
 
 class AccessToken::TokenDacl : public Dacl
 {
@@ -252,7 +253,7 @@ AccessToken::~AccessToken()
 {
 }
 
-ErrorCode AccessToken::CreateProcessToken(HANDLE processHandle, DWORD desiredAccess, __out AccessTokenSPtr & accessToken)
+ErrorCode AccessToken::CreateProcessToken(NativeHandle processHandle, std::uint32_t desiredAccess, __out AccessTokenSPtr & accessToken)
 {
     ASSERT_IF(processHandle == NULL, "ProcessHandle must be valid.");
 
@@ -278,8 +279,8 @@ ErrorCode AccessToken::GetUserTokenAndProfileHandle(
     std::wstring const & accountName,
     std::wstring const & domain,
     std::wstring const & password,
-    DWORD logonType,
-    DWORD logonProvider,
+    std::uint32_t logonType,
+    std::uint32_t logonProvider,
     bool loadProfile,
     PSID const & sid,
     __out TokenHandleSPtr & tokenHandle,
@@ -346,8 +347,8 @@ ErrorCode AccessToken::CreateUserToken(
     std::wstring const & accountName,
     std::wstring const & domain,
     std::wstring const & password,
-    DWORD logonType,
-    DWORD logonProvider,
+    std::uint32_t logonType,
+    std::uint32_t logonProvider,
     bool loadProfile,
     PSID const & sid,
     __out AccessTokenSPtr & accessToken)
@@ -379,8 +380,8 @@ ErrorCode AccessToken::CreateUserToken(
     std::wstring const & accountName,
     std::wstring const & domain,
     std::wstring const & password,
-    DWORD logonType,
-    DWORD logonProvider,
+    std::uint32_t logonType,
+    std::uint32_t logonProvider,
     bool loadProfile,
     PSID const & sid,
     __out AccessTokenUPtr & accessToken)
@@ -411,8 +412,8 @@ ErrorCode AccessToken::CreateUserTokenWithSid(
     std::wstring const & accountName,
     std::wstring const & domain,
     std::wstring const & password,
-    DWORD logonType,
-    DWORD logonProvider,
+    std::uint32_t logonType,
+    std::uint32_t logonProvider,
     PSID const & sidToAdd,
     __out TokenHandleSPtr & tokenHandle)
 {
@@ -565,7 +566,7 @@ ErrorCode AccessToken::CreateDomainUserToken(
     PSID const & sid,
     __out AccessTokenSPtr & accessToken)
 {
-    DWORD logonType = interactiveLogon ? LOGON32_LOGON_INTERACTIVE : LOGON32_LOGON_NETWORK_CLEARTEXT;
+    std::uint32_t logonType = interactiveLogon ? LOGON32_LOGON_INTERACTIVE : LOGON32_LOGON_NETWORK_CLEARTEXT;
     return AccessToken::CreateUserToken(userName, domain, password.GetPlaintext(), logonType, LOGON32_PROVIDER_DEFAULT, loadProfile, sid, accessToken);
 }
 
@@ -636,7 +637,7 @@ ErrorCode AccessToken::CreateServiceAccountToken(std::wstring const & serviceAcc
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode AccessToken::DuplicateToken(DWORD desiredAccess, __out AccessTokenSPtr & accessToken)
+ErrorCode AccessToken::DuplicateToken(std::uint32_t desiredAccess, __out AccessTokenSPtr & accessToken)
 {
     HANDLE token;
     if (!::DuplicateTokenEx(tokenHandle_->Value,
@@ -1069,7 +1070,7 @@ ErrorCode AccessToken::SetDefaultDacl(__in DaclSPtr const & dacl)
     return ErrorCode(ErrorCode(ErrorCodeValue::Success));
 }
 
-ErrorCode AccessToken::CreateSecurityDescriptor(DWORD access, __out SecurityDescriptorSPtr & sd)
+ErrorCode AccessToken::CreateSecurityDescriptor(std::uint32_t access, __out SecurityDescriptorSPtr & sd)
 {
     static const BYTE inheritAceFlags = OBJECT_INHERIT_ACE | CONTAINER_INHERIT_ACE | INHERIT_ONLY_ACE;
 

@@ -594,7 +594,7 @@ void Message::SetSecurityContext(SecurityContext* context)
     securityContext_ = context->shared_from_this();
 }
 
-bool Message::AccessCheck(AccessControl::FabricAcl const & acl, Common::Win32ULong desiredAccess) const
+bool Message::AccessCheck(AccessControl::FabricAcl const & acl, std::uint32_t desiredAccess) const
 {
 #ifndef PLATFORM_UNIX
     if (securityContext_)

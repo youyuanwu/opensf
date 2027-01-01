@@ -7,7 +7,6 @@
 
 #include <cstddef>
 #include <cstdint>
-#include "Common/Win32Types.h"
 
 namespace Federation
 {
@@ -27,7 +26,7 @@ namespace Federation
         static Common::ErrorCode GenerateHashedNodeId(std::wstring const & string, NodeId & nodeId, std::wstring const & nodeIdGeneratorVersion);
 
         static Common::ErrorCode GenerateHash(std::wstring const & string, std::byte * hash, std::uint32_t dWHashLen, std::wstring const & nodeIdGeneratorVersion);
-        static Common::ErrorCode GenerateMD5Hash(std::wstring const & string, std::byte * hash, Common::Win32ULong dWHashLen);
+        static Common::ErrorCode GenerateMD5Hash(std::wstring const & string, std::byte * hash, std::uint32_t dWHashLen);
         static Common::ErrorCode GeneratePearsonHash(std::wstring const & string, std::byte * hash, std::uint32_t dWHashLen);
         static bool UseV1NodeIdGenerator(std::wstring const & roleName, std::wstring const & rolesForWhichToUseV1generator);
 

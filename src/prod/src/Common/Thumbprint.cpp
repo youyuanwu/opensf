@@ -257,7 +257,7 @@ ErrorCode Thumbprint::Initialize(std::wstring const & inputHashString)
 
 void Thumbprint::SetBlobValue()
 {
-    value_.cbData = static_cast<Win32ULong>(buffer_.size());
+    value_.cbData = static_cast<std::uint32_t>(buffer_.size());
     value_.pbData = reinterpret_cast<decltype(value_.pbData)>(buffer_.data());
 }
 

@@ -50,7 +50,7 @@ ErrorCode NodeRepairTargetDescription::FromPublicApi(FABRIC_REPAIR_TARGET_DESCRI
 
     std::vector<std::wstring> nodeList;
 
-    for (Common::Win32ULong ix = 0; ix < publicNodeList->Count; ++ix)
+    for (std::uint32_t ix = 0; ix < publicNodeList->Count; ++ix)
     {
         std::wstring targetName;
 

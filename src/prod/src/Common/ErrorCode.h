@@ -49,7 +49,7 @@ namespace Common
 
         bool IsSuccess() const;
         bool IsError(ErrorCodeValue::Enum value) const;
-        bool IsWin32Error(Win32ULong win32Error) const;
+        bool IsWin32Error(std::uint32_t win32Error) const;
         bool IsErrno(int error) const;
 
         void SetThreadErrorMessage() const;
@@ -68,7 +68,7 @@ namespace Common
         static ErrorCode FromHResult(SfResult, std::wstring && message);
         static ErrorCode FromHResult(SfResult hr, bool captureThreadErrorMessage);
         static ErrorCode FromWin32Error();
-        static ErrorCode FromWin32Error(Win32ULong win32Error);
+        static ErrorCode FromWin32Error(std::uint32_t win32Error);
         static ErrorCode FromErrno();
         static ErrorCode FromErrno(int error);
 

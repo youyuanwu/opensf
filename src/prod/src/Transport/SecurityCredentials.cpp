@@ -171,7 +171,7 @@ ErrorCode SecurityCredentials::AcquireWin(
 
 ErrorCode SecurityCredentials::AcquireSsl(
     CertContextUPtr const & certContext,
-    Common::Win32ULong credentialUse,
+    std::uint32_t credentialUse,
     SecurityCredentialsSPtr & credentials)
 {
     auto pCertContext = certContext.get();

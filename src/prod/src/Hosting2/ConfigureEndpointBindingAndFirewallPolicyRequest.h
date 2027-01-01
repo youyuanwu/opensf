@@ -6,7 +6,6 @@
 #pragma once
 
 #include <cstdint>
-#include "Common/Win32Types.h"
 
 namespace Hosting2
 {
@@ -20,7 +19,7 @@ namespace Hosting2
             std::vector<EndpointCertificateBinding> const & endpointCertBindings,
             bool cleanup,
             bool cleanupFirewallPolicy,
-            std::vector<Common::Win32Long> const & firewallPorts,
+            std::vector<std::int32_t> const & firewallPorts,
             std::uint64_t nodeInstanceId);
 
         __declspec(property(get = get_NodeId)) std::wstring const & NodeId;
@@ -38,8 +37,8 @@ namespace Hosting2
         __declspec(property(get = get_CleanupFirewallPolicy)) bool CleanupFirewallPolicy;
         bool get_CleanupFirewallPolicy() const { return cleanupFirewallPolicy_; }
 
-        __declspec(property(get = get_FirewallPorts)) std::vector<Common::Win32Long> FirewallPorts;
-        std::vector<Common::Win32Long> get_FirewallPorts() const { return firewallPorts_; }
+        __declspec(property(get = get_FirewallPorts)) std::vector<std::int32_t> FirewallPorts;
+        std::vector<std::int32_t> get_FirewallPorts() const { return firewallPorts_; }
 
         __declspec(property(get = get_NodeInstanceId)) std::uint64_t NodeInstanceId;
         std::uint64_t get_NodeInstanceId() const { return nodeInstanceId_; }
@@ -54,7 +53,7 @@ namespace Hosting2
         std::vector<EndpointCertificateBinding> endpointCertBindings_;
         bool cleanup_;
         bool cleanupFirewallPolicy_;
-        std::vector<Common::Win32Long> firewallPorts_;
+        std::vector<std::int32_t> firewallPorts_;
         std::uint64_t nodeInstanceId_;
     };
 }

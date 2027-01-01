@@ -319,7 +319,7 @@ SecurityStatus SecurityUtil::VerifyCertificate(
     ThumbprintSet const & certThumbprintsToMatch,
     SecurityConfig::X509NameMap const & x509NamesToMatch,
     bool traceCert,
-    DWORD certChainFlags,
+    std::uint32_t certChainFlags,
     bool shouldIgnoreCrlOffline)
 {
     return SecurityContextSsl::VerifyCertificate(

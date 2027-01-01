@@ -5,7 +5,6 @@
 
 import opensf.fabrictypes;
 import opensf.win32types;
-#include "Common/Win32Types.h"
 #include "Common/ComponentRoot.h"
 #include "api/definitions/IKeyValueStoreItemResult.h"
 #include "KeyValueStoreItemResult.h"
@@ -37,7 +36,7 @@ KeyValueStoreItemResult::KeyValueStoreItemResult(
     itemMetadata_.Key = key_.c_str();
     itemMetadata_.LastModifiedUtc = lastModifiedUtc;
     itemMetadata_.SequenceNumber = sequenceNumber;
-    itemMetadata_.ValueSizeInBytes = static_cast<Win32Long>(value_.size());
+    itemMetadata_.ValueSizeInBytes = static_cast<std::int32_t>(value_.size());
 
     // initialize item
     item_.Reserved = NULL;

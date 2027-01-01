@@ -6,6 +6,8 @@
 #pragma once
 
 #include <cstddef>
+#include <cstdint>
+
 namespace Store
 {
     class KeyValueStoreTransaction;
@@ -217,7 +219,7 @@ namespace Store
         Common::ErrorCode Add(
             Api::ITransactionBasePtr const & transaction,
             std::wstring const & key,
-            Common::Win32Long valueSizeInBytes,
+            std::int32_t valueSizeInBytes,
             const std::byte * value);
 
         Common::ErrorCode Remove(
@@ -228,7 +230,7 @@ namespace Store
         Common::ErrorCode Update(
             Api::ITransactionBasePtr const & transaction,
             std::wstring const & key,
-            Common::Win32Long valueSizeInBytes,
+            std::int32_t valueSizeInBytes,
             const std::byte * value,
             ::FABRIC_SEQUENCE_NUMBER checkSequenceNumber);
 
@@ -240,7 +242,7 @@ namespace Store
         Common::ErrorCode TryAdd(
             Api::ITransactionBasePtr const & transaction,
             std::wstring const & key,
-            Common::Win32Long valueSizeInBytes,
+            std::int32_t valueSizeInBytes,
             const std::byte * value,
             /* [out] */ bool & added);
 
@@ -253,7 +255,7 @@ namespace Store
         Common::ErrorCode TryUpdate(
             Api::ITransactionBasePtr const & transaction,
             std::wstring const & key,
-            Common::Win32Long valueSizeInBytes,
+            std::int32_t valueSizeInBytes,
             const std::byte * value,
             ::FABRIC_SEQUENCE_NUMBER checkSequenceNumber,
             /* [out] */ bool & exists);

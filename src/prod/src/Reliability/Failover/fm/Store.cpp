@@ -812,7 +812,7 @@ ErrorCode FailoverManagerStore::InternalGetData(
 
     if (error.IsSuccess())
     {
-        error = FabricSerializer::Deserialize(result, static_cast<Win32ULong>(buffer.size()), buffer.data());
+        error = FabricSerializer::Deserialize(result, static_cast<std::uint32_t>(buffer.size()), buffer.data());
 
         __if_exists(T::PostRead)
         {
@@ -923,7 +923,7 @@ ErrorCode FailoverManagerStore::ReadCurrentData(IStoreBase::EnumerationSPtr cons
         return error;
     }
 
-    error = FabricSerializer::Deserialize(result, static_cast<Win32ULong>(bytes.size()), bytes.data());
+    error = FabricSerializer::Deserialize(result, static_cast<std::uint32_t>(bytes.size()), bytes.data());
 
     __if_exists(T::PostRead)
     {

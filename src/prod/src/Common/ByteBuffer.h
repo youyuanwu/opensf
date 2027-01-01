@@ -9,6 +9,7 @@
 #include <cstdint>
 #include <cassert>
 #include <memory>
+#include <span>
 #include <string>
 #include <utility>
 #include <openssl/bio.h>
@@ -162,6 +163,8 @@ namespace Common
 
     typedef std::unique_ptr<BIO, BioDeleter> BioUPtr;
 
+    bool TryReadBioMem(BIO* bio, std::span<std::byte> output);
+    bool TryWriteBioMem(BIO* bio, std::span<std::byte const> input);
     BioUPtr CreateBioMemFromBufferAndSize(std::byte const* buffer, size_t size);
 
     ByteBuffer BioMemToByteBuffer(BIO* bio);

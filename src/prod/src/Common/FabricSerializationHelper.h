@@ -32,8 +32,8 @@ namespace Serialization
     using UChar = std::uint8_t;
     using Int16 = std::int16_t;
     using UInt16 = std::uint16_t;
-    using Int32 = Common::Win32Long;
-    using UInt32 = Common::Win32ULong;
+    using Int32 = std::int32_t;
+    using UInt32 = std::uint32_t;
     using Int64 = std::int64_t;
     using UInt64 = std::uint64_t;
 }
@@ -172,20 +172,6 @@ Serialization::IFabricSerializable * DefaultActivator(Serialization::FabricTypeI
 {
     return new T();
 }
-
-#define DEFINE_WRITE_READ(TYPE, FUNCTIONTYPE, FUNCTIONNAME)                                 \
-    Common::SfStatus Write(TYPE field) { return this->stream_->Write##FUNCTIONNAME  (field); }      \
-                                                                                            \
-    Common::SfStatus Read(TYPE & field)                                                             \
-    {                                                                                       \
-        FUNCTIONTYPE temp;                                                                  \
-                                                                                            \
-        Common::SfStatus _status =  this->stream_->Read##FUNCTIONNAME  (temp);                      \
-        CheckReadFieldSuccess(_status);                                                     \
-        field = temp;                                                                       \
-                                                                                            \
-        return _status;                                                                     \
-    }                                                                                       \
 
 struct FabricSerializationHelper
 {
@@ -440,11 +426,11 @@ public:
     template <class T>
     Common::SfStatus Write(std::shared_ptr<T> & object)
     {
-        __if_exists(T::GetTypeInformation)
+        if constexpr (std::is_base_of_v<Serialization::IFabricSerializable, T>)
         {
             return this->stream_->WritePointer(object.get());
         }
-        __if_not_exists(T::GetTypeInformation)
+        else
         {
             std::shared_ptr<PointerWrapper<T>> wrapper;
             if (object) 
@@ -456,28 +442,13 @@ public:
         }
     }
 
-//shared_ptr<bool> is needed for nullable bool
-#if defined(PLATFORM_UNIX)
-    template <>
-    Common::SfStatus Write(std::shared_ptr<bool> & object)
-    {
-        std::shared_ptr<PointerWrapper<bool>> wrapper;
-        if (object)
-        {
-            wrapper = std::make_shared<PointerWrapper<bool>>(*object);
-        }
-
-        return this->stream_->WritePointer(wrapper.get());
-    }
-#endif
-
     template <class T>
     Common::SfStatus Read(std::shared_ptr<T> & object,  /* [in] */ Serialization::FabricActivatorFunction activator = nullptr)
     {
         Serialization::IFabricSerializable * pointer = nullptr;
         Common::SfStatus _status = STATUS_SUCCESS;
 
-        __if_exists(T::GetTypeInformation)
+        if constexpr (std::is_base_of_v<Serialization::IFabricSerializable, T>)
         {
             if (activator == nullptr)
             {
@@ -498,7 +469,7 @@ public:
                 object = std::shared_ptr<T>(static_cast<T*>(pointer));
             }
         }
-        __if_not_exists(T::GetTypeInformation)
+        else
         {
             if (activator == nullptr)
             {
@@ -522,36 +493,6 @@ public:
 
         return _status;
     }
-#if defined(PLATFORM_UNIX)
-    template <>
-    Common::SfStatus Read<bool>(std::shared_ptr<bool> & object,  /* [in] */ Serialization::FabricActivatorFunction activator)
-    {
-        Serialization::IFabricSerializable * pointer = nullptr;
-        Common::SfStatus _status;
-        if (activator == nullptr)
-        {
-            activator = DefaultActivator < PointerWrapper<bool> >;
-        }
-        _status = this->stream_->ReadPointer(&pointer, activator);
-        if (ktl::status::succeeded(_status))
-        {
-            if (pointer != nullptr)
-            {
-                object = std::make_shared<bool>(static_cast<PointerWrapper<bool>*>(pointer)->GetValue());
-            }
-            else
-            {
-                object = std::shared_ptr<bool>();
-            }
-        }
-        return _status;
-    }
-
-    Common::SfStatus Read(std::shared_ptr<bool> & object)
-    {
-        return Read(object, nullptr);
-    }
-#endif
 
     template <class T>
     Common::SfStatus Write(std::vector<std::shared_ptr<T>> & field)
@@ -647,6 +588,7 @@ public:
         return _status;
     }
     template<class T>
+        requires (!Common::Int32Scalar<T>)
     Common::SfStatus Write(T & object)
     {
         __if_exists(T::GetTypeInformation)
@@ -914,9 +856,12 @@ public:
 
     Common::SfStatus Write(std::uint16_t field) { return this->stream_->WriteUShort(field); };
 
-    Common::SfStatus Write(Serialization::Int32 field) { return this->stream_->WriteInt32(field); };
-
-    Common::SfStatus Write(Serialization::UInt32 field) { return this->stream_->WriteUInt32(field); };
+    template<Common::Int32Scalar T>
+    Common::SfStatus Write(T field)
+    {
+        if constexpr (std::is_signed_v<T>) return stream_->WriteInt32(field);
+        else return stream_->WriteUInt32(field);
+    }
 
     Common::SfStatus Write(std::int64_t field) { return this->stream_->WriteInt64(field); };
 
@@ -952,11 +897,16 @@ public:
 
     Common::SfStatus Read(double & field) { return this->stream_->ReadDouble(field); };
 
-    // Other typedefs for things defined in Types.h
-#if !defined(PLATFORM_UNIX)
-    DEFINE_WRITE_READ(int, Serialization::Int32, Int32);
-    DEFINE_WRITE_READ(unsigned int, Serialization::UInt32, UInt32);
-#endif
+    // The non-template overloads handle exact stream types. Adapt distinct SDK longs by value.
+    template<Common::Int32Scalar T>
+    Common::SfStatus Read(T & field)
+    {
+        std::conditional_t<std::is_signed_v<T>, Serialization::Int32, Serialization::UInt32> value;
+        auto status = Read(value);
+        CheckReadFieldSuccess(status);
+        field = value;
+        return status;
+    }
 
 private:
 

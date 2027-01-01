@@ -254,7 +254,7 @@ namespace Api
             std::wstring const & nodeName,
             std::uint64_t instanceId,
             std::wstring const & ipAddressOrFQDN,
-            Common::Win32ULong clusterConnectionPort,
+            std::uint32_t clusterConnectionPort,
             Common::TimeSpan const timeout,
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const &) = 0;

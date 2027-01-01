@@ -266,7 +266,7 @@ ErrorCode ProcessListRequestAsyncOperation::ListMetadata()
     else
     {
         std::wstring folderPath;
-        std::uint16_t fileCounter = 0;
+        std::uint64_t fileCounter = 0;
 
         for (std::vector<FileMetadata>::size_type ix = startIndex; ix != metadataList.size(); ++ix)
         {

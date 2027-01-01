@@ -141,7 +141,7 @@ namespace ServiceModel
             SERIALIZABLE_PROPERTY(ServiceModel::Constants::CorrelationScheme, correlations_)
             SERIALIZABLE_PROPERTY(ServiceModel::Constants::ServiceLoadMetrics, metrics_)
             SERIALIZABLE_PROPERTY(ServiceModel::Constants::ServicePlacementPolicies, placementPolicies_)
-            SERIALIZABLE_PROPERTY_IF(ServiceModel::Constants::Flags, (Common::Win32Long&)flags_, serviceKind_ == FABRIC_SERVICE_KIND_STATEFUL)
+            SERIALIZABLE_PROPERTY_IF(ServiceModel::Constants::Flags, (std::int32_t&)flags_, serviceKind_ == FABRIC_SERVICE_KIND_STATEFUL)
             SERIALIZABLE_PROPERTY_IF(ServiceModel::Constants::ReplicaRestartWaitDurationSeconds, replicaRestartWaitDurationSeconds_, (serviceKind_ == FABRIC_SERVICE_KIND_STATEFUL && hasPersistedState_ && ((flags_ & FABRIC_STATEFUL_SERVICE_SETTINGS_REPLICA_RESTART_WAIT_DURATION) != 0)))
             SERIALIZABLE_PROPERTY_IF(ServiceModel::Constants::QuorumLossWaitDurationSeconds, quorumLossWaitDurationSeconds_, (serviceKind_ == FABRIC_SERVICE_KIND_STATEFUL && hasPersistedState_ && ((flags_ & FABRIC_STATEFUL_SERVICE_SETTINGS_QUORUM_LOSS_WAIT_DURATION) != 0)))
             SERIALIZABLE_PROPERTY_IF(ServiceModel::Constants::StandByReplicaKeepDurationSeconds, standByReplicaKeepDurationSeconds_, (serviceKind_ == FABRIC_SERVICE_KIND_STATEFUL && hasPersistedState_ && ((flags_ & FABRIC_STATEFUL_SERVICE_SETTINGS_STANDBY_REPLICA_KEEP_DURATION) != 0)))

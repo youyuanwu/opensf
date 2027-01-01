@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include <cstdint>
+
 namespace Api
 {
     class IFaultManagementClient
@@ -78,7 +80,7 @@ namespace Api
         virtual Common::AsyncOperationSPtr BeginStopNodeInternal(
             std::wstring const & nodeName,
             std::wstring const & instanceId,
-            Common::Win32ULong durationInSeconds,
+            std::uint32_t durationInSeconds,
             Common::TimeSpan const timeout,
             Common::AsyncCallback const &callback,
             Common::AsyncOperationSPtr const &parent) = 0;        

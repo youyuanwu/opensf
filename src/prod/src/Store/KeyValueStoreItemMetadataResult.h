@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "Common/Win32Types.h"
+#include <cstdint>
 
 namespace Store
 {
@@ -18,7 +18,7 @@ namespace Store
     public:
         KeyValueStoreItemMetadataResult(
             std::wstring const & key,
-            Common::Win32Long valueSizeInBytes,
+            std::int32_t valueSizeInBytes,
             FABRIC_SEQUENCE_NUMBER sequenceNumber,
             FILETIME lastModifiedUtc,
             FILETIME lastModifiedOnPrimaryUtc);

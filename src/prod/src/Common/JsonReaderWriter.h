@@ -12,6 +12,7 @@
 #include <span>
 #include <stdexcept>
 #include <string>
+#include <type_traits>
 #include <vector>
 #include <stddef.h>
 #include "Common/BoundedString.h"
@@ -41,11 +42,17 @@
 
 namespace Common
 {
+    template<class T>
+    concept JsonInteger = Int32Scalar<T> || std::is_same_v<T, std::uint8_t>;
+
+    template<class T>
+    concept JsonSerializable = requires { typename T::IsSerializable; };
+
     //
     // This is the mapping between the primitive types of the REST gateway and the Json serialized type.
     // bool  - true/false
     // short - Json Number
-    // Win32Long  - Json Number
+    // std::int32_t - Json Number
     // byte[] - Array of Json Number
     // all other types - Json string.
     //
@@ -115,37 +122,9 @@ namespace Common
             WRITE_PROPERTY_VALUE(IntValue, nValue);
         }
 
-#if !defined(PLATFORM_UNIX)
-        SfResult Visit(wchar_t const * pszName, Win32ULong nValue, bool condition = true)
-        {
-            EVALUATE_CONDITION()
-            WRITE_PROPERTY_NAME()
-            WRITE_PROPERTY_VALUE(IntValue, nValue);
-        }
-
-        SfResult Visit(wchar_t const * pszName, Win32Long nValue, bool condition = true)
-        {
-            EVALUATE_CONDITION()
-            WRITE_PROPERTY_NAME()
-            WRITE_PROPERTY_VALUE(IntValue, nValue);
-        }
-#endif
-
-        SfResult Visit(wchar_t const * pszName, unsigned int nValue, bool condition = true)
-        {
-            EVALUATE_CONDITION()
-            WRITE_PROPERTY_NAME()
-            WRITE_PROPERTY_VALUE(IntValue, nValue);
-        }
-
-        SfResult Visit(wchar_t const * pszName, int nValue, bool condition = true)
-        {
-            EVALUATE_CONDITION()
-            WRITE_PROPERTY_NAME()
-            WRITE_PROPERTY_VALUE(IntValue, nValue);
-        }
-
-        SfResult Visit(wchar_t const * pszName, std::uint8_t value, bool condition = true)
+        template<class T>
+            requires (JsonInteger<T> || std::is_enum_v<T>)
+        SfResult Visit(wchar_t const * pszName, T value, bool condition = true)
         {
             EVALUATE_CONDITION()
             WRITE_PROPERTY_NAME()
@@ -269,12 +248,12 @@ namespace Common
 
             for (size_t i = 0; i < objectArray.size(); i++)
             {
-                __if_exists(IMPLEMENTS(T, IsSerializable))
+                if constexpr (JsonSerializable<T>)
                 {
                     hr = objectArray[i].ToJson(*this, condition);
                     if (hr < 0) { return hr; }
                 }
-                __if_not_exists(IMPLEMENTS(T, IsSerializable))
+                else
                 {
                     hr = Visit(nullptr, objectArray[i], condition);
                     if (hr < 0) { return hr; }
@@ -351,7 +330,7 @@ namespace Common
 
             for (size_t i = 0; i < byteArray.size(); i++)
             {
-                Win32Long value = std::to_integer<Win32Long>(byteArray[i]);
+                std::int32_t value = std::to_integer<std::int32_t>(byteArray[i]);
                 hr = Visit(nullptr, value, condition);
                 if (hr < 0) { return hr; }
             }
@@ -362,78 +341,14 @@ namespace Common
         template<typename T>
         SfResult Visit(wchar_t const * pszName, std::shared_ptr<T> &objectSPtr, bool condition = true)
         {
-            EVALUATE_CONDITION()
-
-            if (objectSPtr)
-            {
-                __if_exists(IMPLEMENTS(T, IsSerializable))
-                {
-                    return DispatchNamedObject(pszName, *objectSPtr);
-                }
-                __if_not_exists(IMPLEMENTS(T, IsSerializable))
-                {
-                    return Visit(pszName, *objectSPtr);
-                }
-            }
-
-            return HResultValues::Success;
+            return VisitPointer(pszName, objectSPtr.get(), condition);
         }
-
-#if defined(PLATFORM_UNIX)
-#define EXPLICIT_INTRINSIC_VISIT(T) \
-        template<>\
-        SfResult Visit<T>(wchar_t const * pszName, std::shared_ptr<T> &objectSPtr, bool condition)\
-        {\
-            EVALUATE_CONDITION()\
-            if (objectSPtr)\
-            {\
-                return Visit(pszName, *objectSPtr);\
-            }\
-            return HResultValues::Success;\
-        }
-
-        EXPLICIT_INTRINSIC_VISIT(Win32Long)
-        EXPLICIT_INTRINSIC_VISIT(bool)
-#undef EXPLICIT_INTRINSIC_VISIT
-#endif
 
         template<typename T>
         SfResult Visit(wchar_t const * pszName, std::unique_ptr<T> &objectSPtr, bool condition = true)
         {
-            EVALUATE_CONDITION()
-
-            if (objectSPtr)
-            {
-                __if_exists(IMPLEMENTS(T, IsSerializable))
-                {
-                    return DispatchNamedObject(pszName, *objectSPtr);
-                }
-                __if_not_exists(IMPLEMENTS(T, IsSerializable))
-                {
-                    return Visit(pszName, *objectSPtr);
-                }
-            }
-
-            return HResultValues::Success;
+            return VisitPointer(pszName, objectSPtr.get(), condition);
         }
-
-#if defined(PLATFORM_UNIX)
-#define EXPLICIT_INTRINSIC_VISIT(T) \
-    template<>\
-    SfResult Visit<T>(wchar_t const * pszName, std::unique_ptr<T> &objectSPtr, bool condition)\
-        {\
-        EVALUATE_CONDITION()\
-        if (objectSPtr)\
-        {\
-        return Visit(pszName, *objectSPtr); \
-        }\
-        return HResultValues::Success; \
-        }
-
-        EXPLICIT_INTRINSIC_VISIT(Win32Long)
-            EXPLICIT_INTRINSIC_VISIT(bool)
-#undef EXPLICIT_INTRINSIC_VISIT
-#endif
 
         SfResult StartObject(wchar_t const * pszName, bool condition = true)
         {
@@ -462,12 +377,12 @@ namespace Common
         template<typename T>
         static SfResult Dispatch(JsonWriterVisitor& writer, Common::WStringLiteral pszName, T const &value, bool conditional = true)
         {
-            __if_exists(IMPLEMENTS(T, IsSerializable))
+            if constexpr (JsonSerializable<T>)
             {
                 return Dispatch(writer, pszName, (Common::IFabricJsonSerializable&)value, conditional);
             }
 
-            __if_not_exists(IMPLEMENTS(T, IsSerializable))
+            else
             {
                 return writer.Visit(pszName.begin(), value, conditional);
             }
@@ -476,12 +391,12 @@ namespace Common
         template<typename T>
         static SfResult Dispatch(JsonWriterVisitor& writer, Common::WStringLiteral pszName, T &value, bool conditional = true)
         {
-            __if_exists(IMPLEMENTS(T, IsSerializable))
+            if constexpr (JsonSerializable<T>)
             {
                 return Dispatch(writer, pszName, (Common::IFabricJsonSerializable&)value, conditional);
             }
 
-            __if_not_exists(IMPLEMENTS(T, IsSerializable))
+            else
             {
                 return writer.Visit(pszName.begin(), value, conditional);
             }
@@ -490,29 +405,8 @@ namespace Common
         template<typename T>
         static SfResult Dispatch_Int64AsNum(JsonWriterVisitor& writer, Common::WStringLiteral pszName, T &value, bool conditional = true)
         {
-            __if_not_exists(IMPLEMENTS(T, IsSerializable))
-            {
-                return writer.Visit_Int64AsNum(pszName.begin(), value, conditional);
-            }
+            return writer.Visit_Int64AsNum(pszName.begin(), value, conditional);
         }
-
-#if defined(PLATFORM_UNIX)
-#define INTRINSIC_SPECIALIZATION(type) \
-        template<> \
-        static SfResult Dispatch<type>(JsonWriterVisitor& writer, Common::WStringLiteral pszName, type &value, bool conditional) \
-        { \
-            return writer.Visit(pszName.begin(), value, conditional); \
-        }
-
-        INTRINSIC_SPECIALIZATION(unsigned char)
-        INTRINSIC_SPECIALIZATION(std::int64_t)
-        INTRINSIC_SPECIALIZATION(unsigned int)
-        INTRINSIC_SPECIALIZATION(bool)
-        INTRINSIC_SPECIALIZATION(std::uint64_t)
-        INTRINSIC_SPECIALIZATION(double)
-        INTRINSIC_SPECIALIZATION(int)
-#undef INTRINSIC_SPECIALIZATION
-#endif
 
         static inline SfResult Dispatch(JsonWriterVisitor& writer, Common::WStringLiteral pszName, IFabricJsonSerializable &value, bool conditional)
         {
@@ -526,6 +420,14 @@ namespace Common
         }
         
     private:
+        template<typename T>
+        SfResult VisitPointer(wchar_t const * name, T * value, bool condition)
+        {
+            if (!condition || !value) return HResultValues::Success;
+            if constexpr (JsonSerializable<T>) return DispatchNamedObject(name, *value);
+            else return Visit(name, *value);
+        }
+
         IJsonWriter* m_pWriter;
         JsonSerializerFlags m_pSerializerFlags;
     };

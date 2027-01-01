@@ -118,6 +118,10 @@ narrow and wide inputs. The entire field must be a finite number, allowing
 surrounding ASCII spaces and a leading `+`. Integer base detection accepts
 `0x` or `0X`; a leading zero alone does not select octal. Specify timeouts
 in seconds (`1.5`, not `1.5s`).
+`StringUtility::TryFromWString` selects the integer parser by destination
+signedness and checks the range before narrowing. `VariableArgument` formats
+native integer types numerically even when `long` or `long long` differs
+from the fixed-width aliases. Plain `char` and `wchar_t` remain characters.
 
 Keep `Config`, `ComponentConfig`, `ConfigStore`, the entry templates and
 their file monitoring code free of SDK headers on Linux. `FileChangeMonitor2`
@@ -290,6 +294,11 @@ The provider does not depend on KTL's legacy network serializer. It exports `Arr
 `OpenSF.SerializationFields.Test` compares the bytes from header-based and
 module-based records, including maps and records with missing trailing fields.
 
+Use `Common::Int32Scalar` when a serializer accepts both fixed-width 32-bit
+integers and SDK `LONG` or `ULONG`. Choose the stream field by signedness,
+not by OS. On Windows, read into the stream's exact integer type and copy
+to the SDK field only after checking for errors and end of scope.
+
 Use `import opensf.common.json;` for `opensf::serialize_json` and
 `opensf::deserialize_json` on `IFabricJsonSerializable` objects and UTF-16
 strings. These call the existing JSON serializer with the supplied flags. See the
@@ -311,7 +320,9 @@ JSON tests. The reader borrows the input bytes for the duration of parsing;
 the writer publishes bytes only after a complete document is available.
 Keep the visitors and serialization macros independent of Windows headers.
 Use `Common::SfResult` and `Common::HResultValues` for JSON results. A
-negative result means failure. The default `std::int64_t` and `std::uint64_t` properties
+negative result means failure. Bytes and 32-bit integers use JSON numbers;
+the reader checks the destination type's range before assignment.
+The default `std::int64_t` and `std::uint64_t` properties
 use decimal strings to preserve precision; `SERIALIZABLE_PROPERTY_INT64_AS_NUM_IF`
 opts a field into JSON numbers.
 
@@ -604,6 +615,14 @@ Keep the focused connection, buffer and
 security declarations separate; packet framing does not require the socket
 implementation or the full security context.
 
+Linux `SecBuffer` and `SecBufferDesc` mirror SSPI's two 32-bit fields and
+native pointer. Check the combined negotiation token length before merging
+message fragments. Use OpenSSL's `size_t` BIO calls and check the pending
+output length before narrowing it to the descriptor's 32-bit byte count.
+For TLS records, pass the return value of `SSL_read_ex` to `SSL_get_error`,
+not the byte count. A clean shutdown returns zero bytes; `SSL_ERROR_WANT_READ`
+means the receiver needs more input.
+
 Use [ClaimsHandlers.h](../../src/prod/src/Transport/ClaimsHandlers.h)
 for the datagram claims callbacks. `IDatagramTransport` only needs forward
 declarations of `TransportSecurity` and `SecuritySettings`. Include their
@@ -704,6 +723,9 @@ maps `TimeSpan::MaxValue` to the driver's infinite TTL and reports
 `InvalidParameter` if finite milliseconds do not fit. Multiply by
 `Common::TimeSpan::TicksPerMillisecond` to compute 100 ns ticks in 64 bits.
 Widening after multiplication overflows for grants longer than 214,748 ms.
+`LeaseAgent` reads expiration into the driver's native `LONG` and `LONGLONG`
+outputs. It publishes the 32-bit TTL and 64-bit kernel time together only
+on success. Use fixed-width types in the internal arbitration callbacks too.
 Lease list counts and byte lengths stay unsigned 32-bit values on the wire.
 
 Native `Federation`, `SfFederationRanges`, `Federation.Test` and
@@ -895,7 +917,7 @@ provision or delete system accounts.
 The private [endpoint module](../../opensf/modules/hosting/endpoints.cppm)
 provides endpoint reservations, service-package network assignments and port
 ACL and certificate callbacks. Ports and reference counts use `unsigned int`; the
-firewall port list retains `Common::Win32Long` to match the activation IPC
+firewall port list uses signed `std::int32_t` to match the activation IPC
 contract.
 
 Keep `ServiceModel/ServiceModel.h` out of converted
@@ -1457,8 +1479,13 @@ transitive headers for every compilation of each source.
 
 Run `python3 opensf/tools/check_sdk.py` after configuring `linux-dev`. The
 [SDK audit](../../opensf/tools/check_sdk.py) preprocesses the providers and
-IID definitions using their actual compiler flags. It checks macro expansions
-and conditional tests in temporary header copies, including empty SAL macros.
+IID definitions using their actual compiler flags. It also compiles the
+[SDK layout checks](../../opensf/tests/common/FabricAbi.c) against the generated
+Fabric types for x64 Linux (LP64) and Windows (LLP64), comparing sizes,
+alignments and field offsets of named `FABRIC_` records. These checks use
+Clang's freestanding C headers and do not require a Windows SDK or run
+Windows code. The audit checks macro expansions and conditional tests in
+temporary header copies, including empty SAL macros.
 For top-level types, functions and variables it looks for another occurrence
 of the name in a preprocessed translation unit. This is a cleanup signal,
 not an ABI check: keep record fields, enum values and COM method order intact
@@ -1466,7 +1493,9 @@ even when individual members have no callers. The compatibility headers are
 private to this build, not a standalone Windows SDK.
 
 [FabricAbi.h](../../opensf/compat/sdk/FabricAbi.h) defines SDK
-types, including `GUID`, `IID` and `CLSID` aliases for the native
+types. Use fixed-width integers for 64-bit IDs and sequence numbers, and
+`intptr_t` or `uintptr_t` for pointer-sized values. Native `long` is only
+32 bits on Windows x64. `GUID`, `IID` and `CLSID` are aliases for the native
 [GUID record](../../opensf/include/opensf/guid.h). These headers do not
 provide an OS runtime. `Unknwn.h` gets the COM method macros and `REFIID`
 from [ComMethods.h](../../opensf/compat/sdk/ComMethods.h) without `windows.h`.
@@ -1611,7 +1640,15 @@ through a shell API.
 Use `Common/SecurityFwd.h` for shared token and SID pointers. Include
 `Common/AccessToken.h` where token operations are called and `Common/Sid.h`
 where the SID records are needed. `opensf.win32.security` supplies SID
-records and access flags. Only its provider and the lease driver use `winnt.h`.
+records and `ACCESS_MASK` flags so bitwise operations stay unsigned and
+32-bit on LP64 and LLP64. Use `std::uint32_t` for internal access masks
+and token flags, and `SecurityUtility::PrincipalPermissions` for SID/mask
+pairs. Keep SDK types on native callbacks and OS-owned output parameters.
+For example, Transport uses `std::uint32_t` for access checks and certificate
+chain flags, but SSPI writes its context attributes through an `ULONG*`.
+Copy certificate policy errors by value rather than casting a `DWORD&`
+to `std::uint32_t&`.
+Only the security provider and the lease driver use `winnt.h`.
 `Common/ThreadpoolWork.h` declares
 the opaque work handles used by the Linux callback adapter. For bitwise
 operations on flags, declare `DECLARE_ENUM_FLAGS(Enum)` in the enum's
@@ -1657,8 +1694,13 @@ and their unsigned counterparts. Use `unsigned int` for the former `uint`.
 Keep transport retry counts signed (`std::int32_t`) and frame sizes,
 replication segment sizes, backup indexes and health counters unsigned
 (`std::uint32_t`). Use `std::size_t` for offsets into local buffers.
-Use the SDK type at the call boundary, for example `Common::Win32ULong`
-for a buffer count passed by pointer to `IFabricOperation::GetData`.
+Keep internal counts, flags and filters in fixed-width types even when the
+public API takes a Win32 scalar by value. Use the exact SDK type at pointer
+and reference boundaries, for example `Common::Win32ULong` for the count
+passed to `IFabricOperation::GetData`. When adapting an internal output,
+copy it to the SDK field only on success, as in
+`ComResolvedServicePartitionResult::CompareVersion`. Do not cast between
+`LONG*` and `std::int32_t*`: their pointee types differ on Windows.
 
 Check ServiceModel list sizes before allocating SDK arrays. For `void`
 exporters, use [PublicApiList.h](../../src/prod/src/ServiceModel/PublicApiList.h):
@@ -1695,6 +1737,9 @@ recursion flags.
 Use [ByteBufferTypes.h](../../src/prod/src/Common/ByteBufferTypes.h) for
 `Common::ByteBuffer` and its pointer aliases. Include `Common/ByteBuffer.h`
 for `ByteBuffer2` and OpenSSL BIO conversions. Neither needs Windows headers.
+`TryReadBioMem` and `TryWriteBioMem` transfer an entire byte span, advancing
+after short transfers. They return false on failure or no progress; a prefix
+may already have been transferred.
 
 `Common/Guid.h`, `Common/VariableArgument.h` and `Common/DateTimeInterop.h`
 use [opensf.win32types](../../opensf/modules/win32types.cppm)
@@ -2139,6 +2184,10 @@ Windows. `Handle`, `ProcessHandle`, `JobHandle`, `TokenHandle`, `ProcessWait`
 and `ProcessUtility` can be included without `windows.h` on Linux. The
 unsuffixed `CreateProcess` and `GetCommandLine` methods forward to the
 existing `W` entry points.
+
+Process access masks, OS error codes and exit codes use `std::uint32_t`
+in Common and its callers. The Windows adapter passes a `DWORD` to
+`GetExitCodeProcess` and copies it out only on success.
 
 On Linux, Common process handles carry positive PIDs, not file descriptors.
 `ProcessUtility::CreateProcess` passes the argument vector and environment
@@ -3392,7 +3441,9 @@ exports copy and staging metadata. `FileShareTypes.h` contains file access
 and SMB dependencies shared by the client and replica. Use `FileRecordTypes.h`
 for stored records, `NativeReplicaTypes.h` for request handling and
 `FileReplicaTypes.h` only for the COM factory and service host. File clients
-do not need the Store transaction templates.
+do not need the Store transaction templates. Use `std::uint64_t` for folder
+file counts from the nonrecursive listing loop through `StoreFolderInfo`;
+the public API returns the count as a decimal string.
 [`opensf.repair.records`](../../opensf/modules/repair/records.cppm) exports
 node impact, its text writer, and repair history with the task-state flag
 operators. [`opensf.dns.wire`](../../opensf/modules/dns/wire.cppm) exposes

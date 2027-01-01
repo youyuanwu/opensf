@@ -5,7 +5,6 @@
 
 #include "Common/StringLiteral.h"
 #include "Common/StringResource.h"
-#include "Common/Win32Types.h"
 #include "ServiceModel/ServiceModelMacros.h"
 #include "inc/resourceids.h"
 
@@ -84,7 +83,7 @@ void RollingUpgradeUpdateDescription::WriteTo(TextWriter & w, FormatOptions cons
     w << "]";
 }
 
-bool RollingUpgradeUpdateDescription::HasRollingUpgradeUpdateDescriptionFlags(Common::Win32ULong flags)
+bool RollingUpgradeUpdateDescription::HasRollingUpgradeUpdateDescriptionFlags(std::uint32_t flags)
 {
     return 
         (flags & FABRIC_ROLLING_UPGRADE_UPDATE_FLAGS_UPGRADE_MODE) ||

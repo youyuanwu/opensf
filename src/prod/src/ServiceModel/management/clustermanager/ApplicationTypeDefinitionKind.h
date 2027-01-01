@@ -5,7 +5,8 @@
 
 #pragma once
 
-#include "Common/Win32Types.h"
+#include <cstdint>
+
 import opensf.fabrictypes;
 
 namespace Common
@@ -33,7 +34,7 @@ namespace Management
 
             void WriteToTextWriter(Common::TextWriter & w, Enum const & e);
 
-            bool IsMatch(Common::Win32ULong const publicValue, Enum const & value);
+            bool IsMatch(std::uint32_t const publicValue, Enum const & value);
 
             FABRIC_APPLICATION_TYPE_DEFINITION_KIND ToPublicApi(Enum const & toConvert);
 

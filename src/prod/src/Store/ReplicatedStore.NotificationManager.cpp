@@ -75,7 +75,7 @@ public:
     {
         auto sPtr = std::make_shared<KeyValueStoreItemMetadataResult>(
             key_,
-            static_cast<Common::Win32Long>(valueSize_),
+            static_cast<std::int32_t>(valueSize_),
             lsn_,
             Common::DateTimeInterop::ToFileTime(fileTime_),
             Common::DateTimeInterop::ToFileTime(fileTimeOnPrimary_));

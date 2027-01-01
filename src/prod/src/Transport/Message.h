@@ -179,7 +179,7 @@ namespace Transport
         void SetSecurityContext(SecurityContext* context);
         SecurityContext const* SecurityContextPtr() const { return securityContext_.get(); }
         bool IsInRole(RoleMask::Enum roleMask);
-        bool AccessCheck(AccessControl::FabricAcl const & acl, Common::Win32ULong desiredAccess) const;
+        bool AccessCheck(AccessControl::FabricAcl const & acl, std::uint32_t desiredAccess) const;
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
         std::wstring ToString() const;

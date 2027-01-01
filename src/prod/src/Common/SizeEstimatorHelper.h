@@ -10,6 +10,7 @@
 #include <map>
 #include <memory>
 #include <string>
+#include <type_traits>
 #include <utility>
 #include <vector>
 #include <stddef.h>
@@ -68,10 +69,9 @@ namespace Common
     static size_t EvaluateDynamicSize(TYPE) { return 0; } \
 
 
-#define COMPRESSED_TYPE_EVALUATE_SIZE( TYPE ) \
-    static size_t EvaluateSize(TYPE) { return sizeof(TYPE) + 1; } \
-    static size_t EvaluateDynamicSize(TYPE value) { return (static_cast<int>(value) == 0) ? 0 : sizeof(TYPE); } \
-    
+    template<class T>
+    concept CompressedScalar = Int32Scalar<T> || std::is_same_v<T, std::int64_t> ||
+        std::is_same_v<T, std::uint64_t> || std::is_same_v<T, double>;
 
     class SizeEstimatorHelper
     {
@@ -79,12 +79,12 @@ namespace Common
         template <class T>
         static size_t EstimateDynamicSerializationSize(T const & value)
         {
-            __if_exists(IMPLEMENTS(T, EstimateDynamicSerializationSize))
+            if constexpr (requires { value.EstimateDynamicSerializationSize(); })
             {
                 return value.EstimateDynamicSerializationSize();
             }
 
-            __if_not_exists(IMPLEMENTS(T, EstimateDynamicSerializationSize))
+            else
             {
                 return EvaluateDynamicSize(value);
             }
@@ -93,12 +93,12 @@ namespace Common
         template <class T>
         static size_t EstimateSize(T const & value)
         {
-            __if_exists(T::EstimateSize)
+            if constexpr (requires { value.EstimateSize(); })
             {
                 return value.EstimateSize();
             }
 
-            __if_not_exists(T::EstimateSize)
+            else
             {
                 return EvaluateSize(value);
             }
@@ -107,17 +107,14 @@ namespace Common
         VALUE_TYPE_EVALUATE_SIZE(bool)
         VALUE_TYPE_EVALUATE_SIZE(unsigned char)
             
-        COMPRESSED_TYPE_EVALUATE_SIZE(double)
-        COMPRESSED_TYPE_EVALUATE_SIZE(std::int64_t)
-        COMPRESSED_TYPE_EVALUATE_SIZE(std::uint64_t)
+        template<CompressedScalar T>
+        static size_t EvaluateSize(T const &) { return sizeof(T) + 1; }
 
-#if !defined(PLATFORM_UNIX)
-        COMPRESSED_TYPE_EVALUATE_SIZE(Win32Long)
-        COMPRESSED_TYPE_EVALUATE_SIZE(Win32ULong)
-#endif
+        template<CompressedScalar T>
+        static size_t EvaluateDynamicSize(T value) { return value == 0 ? 0 : sizeof(T); }
 
-        COMPRESSED_TYPE_EVALUATE_SIZE(int)
-        COMPRESSED_TYPE_EVALUATE_SIZE(unsigned int)
+        template<class T> requires std::is_enum_v<T>
+        static size_t EvaluateDynamicSize(T value) { return EvaluateDynamicSize(+value); }
 
         static size_t EvaluateDynamicSize(Federation::NodeId const &)
         {
