@@ -287,72 +287,72 @@ std::vector<ReplicaDescription> PlacementAndLoadBalancingUnitTest::CreateReplica
         {
             std::wstring properties = replica.substr(replicaFields[0].length() + replicaFields[1].length() + 2);
 
-            if (StringUtility::Contains<std::wstring>(properties, L"B"))
+            if (properties.contains(L'B'))
             {
                 state = Reliability::ReplicaStates::InBuild;
             }
 
-            if (StringUtility::Contains<std::wstring>(properties, L"I"))
+            if (properties.contains(L'I'))
             {
                 flags = static_cast<Reliability::ReplicaFlags::Enum>(flags ^ Reliability::ReplicaFlags::PrimaryToBeSwappedOut);
             }
 
-            if (StringUtility::Contains<std::wstring>(properties, L"J"))
+            if (properties.contains(L'J'))
             {
                 flags = static_cast<Reliability::ReplicaFlags::Enum>(flags ^ Reliability::ReplicaFlags::PrimaryToBePlaced);
             }
 
-            if (StringUtility::Contains<std::wstring>(properties, L"K"))
+            if (properties.contains(L'K'))
             {
                 flags = static_cast<Reliability::ReplicaFlags::Enum>(flags ^ Reliability::ReplicaFlags::ReplicaToBePlaced);
             }
 
-            if (StringUtility::Contains<std::wstring>(properties, L"V"))
+            if (properties.contains(L'V'))
             {
                 flags = static_cast<Reliability::ReplicaFlags::Enum>(flags ^ Reliability::ReplicaFlags::MoveInProgress);
             }
 
-            if (StringUtility::Contains<std::wstring>(properties, L"D"))
+            if (properties.contains(L'D'))
             {
                 flags = static_cast<Reliability::ReplicaFlags::Enum>(flags ^ Reliability::ReplicaFlags::ToBeDroppedByFM);
             }
 
-            if (StringUtility::Contains<std::wstring>(properties, L"R"))
+            if (properties.contains(L'R'))
             {
                 flags = static_cast<Reliability::ReplicaFlags::Enum>(flags ^ Reliability::ReplicaFlags::ToBeDroppedByPLB);
             }
 
-            if (StringUtility::Contains<std::wstring>(properties, L"T"))
+            if (properties.contains(L'T'))
             {
                 flags = static_cast<Reliability::ReplicaFlags::Enum>(flags ^ Reliability::ReplicaFlags::ToBeDroppedForNodeDeactivation);
             }
 
-            if (StringUtility::Contains<std::wstring>(properties, L"P"))
+            if (properties.contains(L'P'))
             {
                 flags = static_cast<Reliability::ReplicaFlags::Enum>(flags ^ Reliability::ReplicaFlags::ToBePromoted);
             }
 
-            if (StringUtility::Contains<std::wstring>(properties, L"N"))
+            if (properties.contains(L'N'))
             {
                 flags = static_cast<Reliability::ReplicaFlags::Enum>(flags ^ Reliability::ReplicaFlags::PendingRemove);
             }
 
-            if (StringUtility::Contains<std::wstring>(properties, L"Z"))
+            if (properties.contains(L'Z'))
             {
                 flags = static_cast<Reliability::ReplicaFlags::Enum>(flags ^ Reliability::ReplicaFlags::Deleted);
             }
 
-            if (StringUtility::Contains<std::wstring>(properties, L"L"))
+            if (properties.contains(L'L'))
             {
                 flags = static_cast<Reliability::ReplicaFlags::Enum>(flags ^ Reliability::ReplicaFlags::PreferredPrimaryLocation);
             }
 
-            if (StringUtility::Contains<std::wstring>(properties, L"E"))
+            if (properties.contains(L'E'))
             {
                 flags = static_cast<Reliability::ReplicaFlags::Enum>(flags ^ Reliability::ReplicaFlags::EndpointAvailable);
             }
 
-            if (StringUtility::Contains<std::wstring>(properties, L"M"))
+            if (properties.contains(L'M'))
             {
                 flags = static_cast<Reliability::ReplicaFlags::Enum>(flags ^ Reliability::ReplicaFlags::PreferredReplicaLocation);
             }

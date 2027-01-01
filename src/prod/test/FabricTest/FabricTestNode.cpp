@@ -1030,7 +1030,7 @@ void FabricTestNode::VerifyImageCacheFiles(set<wstring> const & imageStoreFiles)
     for (auto const & imageStoreFile : imageStoreFiles)
     {
         // ApplicationManifest and ApplicationInstance files are not downloaded to the node
-        if (StringUtility::Contains<wstring>(imageStoreFile, L"ApplicationManifest") || StringUtility::Contains<wstring>(imageStoreFile, L"ApplicationInstance"))
+        if (imageStoreFile.contains(L"ApplicationManifest") || imageStoreFile.contains(L"ApplicationInstance"))
         {
             continue;
         }

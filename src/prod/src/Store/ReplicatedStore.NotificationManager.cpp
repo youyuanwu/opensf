@@ -7,7 +7,7 @@
 #include "ReplicatedStoreTypes.h"
 #include "Common/Global.h"
 #include "Common/ReaderQueue.h"
-#include "Common/StringUtility.h"
+#include "Common/StringLiteral.h"
 #include "api/definitions/IKeyValueStoreItemMetadataResult.h"
 #include "api/definitions/IKeyValueStoreItemResult.h"
 #include "api/definitions/ISecondaryEventHandler.h"
@@ -257,7 +257,7 @@ public:
             return error; 
         }
 
-        if (strictPrefix_ && !StringUtility::StartsWith(key, keyPrefix_))
+        if (strictPrefix_ && !key.starts_with(keyPrefix_))
         {
             metadata_.reset();
             return ErrorCodeValue::EnumerationCompleted;

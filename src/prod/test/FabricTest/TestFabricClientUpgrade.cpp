@@ -564,10 +564,9 @@ bool TestFabricClientUpgrade::CreateApplication(StringCollection const & params)
     for (auto iter = defaultServices.begin(); iter != defaultServices.end(); iter++)
     { 
         wstring appName = name.ToString();
-        wstring slash(L"/");
-        if(!Common::StringUtility::EndsWith(appName, slash))
+        if (!appName.ends_with(L'/'))
         {
-            appName.append(slash);
+            appName.push_back(L'/');
         }
 
         defaultServiceNames.push_back(appName.append(*iter));
@@ -2159,13 +2158,12 @@ void TestFabricClientUpgrade::CheckUpgradeAppComplete(
         ApplicationBuilder::GetDefaultServices(appTypeName, targetVersion, defaultServices);
 
         StringCollection defaultServiceNames;
-        wstring slash(L"/");
         for (auto iter = defaultServices.begin(); iter != defaultServices.end(); iter++)
         { 
             wstring applicationName = appName;
-            if(!Common::StringUtility::EndsWith(applicationName, slash))
+            if (!applicationName.ends_with(L'/'))
             {
-                applicationName.append(slash);
+                applicationName.push_back(L'/');
             }
 
             defaultServiceNames.push_back(applicationName.append(*iter));
@@ -2196,9 +2194,9 @@ void TestFabricClientUpgrade::CheckUpgradeAppComplete(
                 if (findIter == defaultServices.end())
                 {
                     wstring applicationName = appName;
-                    if(!Common::StringUtility::EndsWith(applicationName, slash))
+                    if (!applicationName.ends_with(L'/'))
                     {
-                        applicationName.append(slash);
+                        applicationName.push_back(L'/');
                     }
 
                     FABRICSESSION.FabricDispatcher.ServiceMap.MarkServiceAsDeleted(applicationName.append(*iter));
@@ -2582,10 +2580,9 @@ bool TestFabricClientUpgrade::CreateComposeDeployment(StringCollection const & p
             ApplicationBuilder::GetDefaultServices(appTypeName, appTypeVersion, defaultServices);
             StringCollection defaultServiceNames;
             wstring appNameWithSlash = applicationName;
-            wstring slash(L"/");
-            if (!Common::StringUtility::EndsWith(appNameWithSlash, slash))
+            if (!appNameWithSlash.ends_with(L'/'))
             {
-                appNameWithSlash.append(slash);
+                appNameWithSlash.push_back(L'/');
             }
 
             for (auto iter = defaultServices.begin(); iter != defaultServices.end(); iter++)
@@ -2631,10 +2628,9 @@ bool TestFabricClientUpgrade::CreateComposeDeployment(StringCollection const & p
                 ApplicationBuilder::GetDefaultServices(appTypeName, appTypeVersion, defaultServices);
                 StringCollection defaultServiceNames;
                 wstring appNameWithSlash = applicationName;
-                wstring slash(L"/");
-                if (!Common::StringUtility::EndsWith(appNameWithSlash, slash))
+                if (!appNameWithSlash.ends_with(L'/'))
                 {
-                    appNameWithSlash.append(slash);
+                    appNameWithSlash.push_back(L'/');
                 }
 
                 for (auto iter = defaultServices.begin(); iter != defaultServices.end(); iter++)

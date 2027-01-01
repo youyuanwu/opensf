@@ -1469,8 +1469,8 @@ bool FabricTestDispatcher::ExecuteCommand(wstring command)
     StringCollection paramCollection;
     StringUtility::Split<wstring>(command, paramCollection, FabricTestDispatcher::ParamDelimiter);
 
-    if (Common::StringUtility::StartsWith(command, FabricTestCommands::AddCommand) ||
-        Common::StringUtility::StartsWith(command, FabricTestCommands::RemoveCommand))
+    if (command.starts_with(FabricTestCommands::AddCommand) ||
+        command.starts_with(FabricTestCommands::RemoveCommand))
     {
         // extract "+" or "-"
         command = paramCollection.front().front();
@@ -6600,7 +6600,7 @@ FailoverUnitSnapshotUPtr FabricTestDispatcher::GetFMFailoverUnitFromParam(wstrin
         }
     }
     else if (serviceName == ServiceModel::SystemServiceApplicationNameHelper::InternalRepairManagerServiceName ||
-             StringUtility::StartsWith(serviceName, *ServiceModel::SystemServiceApplicationNameHelper::InternalInfrastructureServiceName))
+             serviceName.starts_with(*ServiceModel::SystemServiceApplicationNameHelper::InternalInfrastructureServiceName))
     {
         // TODO Talk to Anmol about if there's a better way to do this.
         // Or change RunCommand to take a public service name instead of a partition ID, and then
@@ -9817,7 +9817,7 @@ std::wstring FabricTestDispatcher::GetState(std::wstring const & param)
     StringUtility::Split<wstring>(param, params, StatePropertyDelimiter);
 
     // FM
-    if (params[0] == L"Primary" || StringUtility::StartsWith<wstring>(params[0], L"Secondary"))
+    if (params[0] == L"Primary" || params[0].starts_with(L"Secondary"))
     {
         return GetFailoverUnitLocationState(params);
     }

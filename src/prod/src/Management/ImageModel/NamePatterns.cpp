@@ -78,7 +78,7 @@ std::wstring FileNamePattern::GetChecksumFileName(
 bool FileNamePattern::IsArchiveFile(
     std::wstring const & fileName)
 {
-    return StringUtility::EndsWith(fileName, wformatString(".{0}", *ArchiveExtension));
+    return fileName.ends_with(wformatString(".{0}", *ArchiveExtension));
 }
 
 std::wstring FileNamePattern::GetSubPackageArchiveFileName(

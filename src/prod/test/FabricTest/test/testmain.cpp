@@ -66,7 +66,7 @@ wstring EnableEseSystemServicesArg = L"-ese";
 wstring ToggleNativeStoreOnDateArg = L"-togglestore";
 wstring EnableContainersArg = L"-enableContainers";
 
-#define ISARGKEYWORD(X,Y) (Common::StringUtility::AreEqualCaseInsensitive(X, Y) || Common::StringUtility::StartsWith(X, Y+L":"))
+#define ISARGKEYWORD(X,Y) (Common::StringUtility::AreEqualCaseInsensitive(X, Y) || (X).starts_with((Y) + L":"))
 
 bool ParseArguments(Common::StringCollection const& args)
 {
@@ -196,18 +196,18 @@ bool ParseArguments(Common::StringCollection const& args)
         {
             ToggleNativeStoreOnDate = true;
         }
-        else if (Common::StringUtility::StartsWith(arg, LogArg))
+        else if (arg.starts_with(LogArg))
         {
             if(index != wstring::npos)
             {
                 LogOption = args[i].substr(index + 1);
             }
         }
-        else if (Common::StringUtility::StartsWith(arg, NoTestDirArg))
+        else if (arg.starts_with(NoTestDirArg))
         {
             NoTestDir = true;
         }
-        else if (i == args.size() - 1 && LoadFile.size() == 0 && !Common::StringUtility::StartsWith(arg, CommandSign))
+        else if (i == args.size() - 1 && LoadFile.size() == 0 && !arg.starts_with(CommandSign))
         {
             LoadFile = args[i];
         }

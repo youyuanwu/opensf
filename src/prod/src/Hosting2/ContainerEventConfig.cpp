@@ -41,7 +41,7 @@ ContainerEventConfig::ContainerEventConfig() :
 
 bool ContainerEventConfig::IsHealthEvent() const
 {
-    return StringUtility::StartsWith(this->Action, HealthEventString);
+    return this->Action.starts_with(HealthEventString);
 }
 
 bool ContainerEventConfig::IsHealthStatusHealthy() const

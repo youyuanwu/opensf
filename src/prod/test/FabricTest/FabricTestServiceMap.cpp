@@ -229,8 +229,7 @@ void FabricTestServiceMap::GetAdhocStatefulServices(vector<wstring> & services)
 
 wstring RemoveTrailingSlash(wstring const& uri)
 {
-    wstring slash(L"/");
-    if(Common::StringUtility::EndsWith(uri, slash))
+    if (uri.ends_with(L'/'))
     {
         return uri.substr(0, uri.size() -1);
     }

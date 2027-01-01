@@ -93,7 +93,7 @@ void DataParser::Parse(wstring const& fileName)
             break;
         }
 
-        if (StringUtility::StartsWith(lineBuf, Utility::CommentInit))
+        if (lineBuf.starts_with(Utility::CommentInit))
         {
             continue;
         }
@@ -104,7 +104,7 @@ void DataParser::Parse(wstring const& fileName)
             continue;
         }
 
-        if (StringUtility::StartsWith(lineBuf, Utility::SectionStart))
+        if (lineBuf.starts_with(Utility::SectionStart))
         {
             ParseSections(lineBuf, fileTextW, pos);
         }
@@ -118,7 +118,7 @@ void DataParser::ParseNodeTypesSection(wstring const & fileTextW, size_t & pos)
     {
         oldPos = pos;
         wstring lineBuf = Utility::ReadLine(fileTextW, pos);
-        if (oldPos == pos || StringUtility::Contains(lineBuf, Utility::SectionEnd))
+        if (oldPos == pos || lineBuf.contains(Utility::SectionEnd))
         {
             return;
         }
@@ -161,7 +161,7 @@ void DataParser::ParseNodeSection(wstring const & fileTextW, size_t & pos)
     {
         oldPos = pos;
         wstring lineBuf = Utility::ReadLine(fileTextW, pos);
-        if (oldPos == pos || StringUtility::Contains(lineBuf, Utility::SectionEnd))
+        if (oldPos == pos || lineBuf.contains(Utility::SectionEnd))
         {
             return;
         }
@@ -213,7 +213,7 @@ void DataParser::ParseServiceSection(wstring const & fileTextW, size_t & pos, bo
     {
         oldPos = pos;
         wstring lineBuf = Utility::ReadLine(fileTextW, pos);
-        if (oldPos == pos || StringUtility::Contains(lineBuf, Utility::SectionEnd))
+        if (oldPos == pos || lineBuf.contains(Utility::SectionEnd))
         {
             return;
         }
@@ -371,7 +371,7 @@ void DataParser::ParseFailoverUnitSection(wstring const & fileTextW, size_t & po
     {
         oldPos = pos;
         wstring lineBuf = Utility::ReadLine(fileTextW, pos);
-        if (oldPos == pos || StringUtility::Contains(lineBuf, Utility::SectionEnd))
+        if (oldPos == pos || lineBuf.contains(Utility::SectionEnd))
         {
             return;
         }
@@ -444,7 +444,7 @@ void DataParser::ParsePlacementSection(wstring const & fileTextW, size_t & pos)
     {
         oldPos = pos;
         wstring lineBuf = Utility::ReadLine(fileTextW, pos);
-        if (oldPos == pos || StringUtility::Contains(lineBuf, Utility::SectionEnd))
+        if (oldPos == pos || lineBuf.contains(Utility::SectionEnd))
         {
             return;
         }
@@ -463,7 +463,7 @@ void DataParser::ParsePlacementSection(wstring const & fileTextW, size_t & pos)
             StringUtility::Split<wstring>(replicaStr, replicaEntry, Utility::KeyValueDelimiter);
             StringUtility::TrimSpaces(replicaEntry[0]);
             int failoverUnitIndex = _wtoi(replicaEntry[0].c_str());
-            if (failoverUnitIndex == 0 && !StringUtility::Contains(replicaEntry[0], StringUtility::ToWString(L"0")))
+            if (failoverUnitIndex == 0 && !replicaEntry[0].contains(L'0'))
             {
                 continue;
             }
@@ -514,37 +514,37 @@ void DataParser::ParsePlacementSection(wstring const & fileTextW, size_t & pos)
 void DataParser::ParseSections(wstring const & lineBuf, wstring const & fileTextW, size_t & pos)
 {
     fm_.ForcePLBUpdate();
-    if (StringUtility::Contains(lineBuf, Utility::SectionConfig))
+    if (lineBuf.contains(Utility::SectionConfig))
     {
         if (!ValidateTransition(Utility::SectionConfig)) { return; }
         Utility::ParseConfigSection(fileTextW, pos, config_);
     }
-    else if (StringUtility::Contains(lineBuf, SectionNodeTypes))
+    else if (lineBuf.contains(SectionNodeTypes))
     {
         if (!ValidateTransition(SectionNodeTypes)) { return; }
         ParseNodeTypesSection(fileTextW, pos);
     }
-    else if (StringUtility::Contains(lineBuf, SectionNode))
+    else if (lineBuf.contains(SectionNode))
     {
         if (!ValidateTransition(SectionNode)) { return; }
         ParseNodeSection(fileTextW, pos);
     }
-    else if (StringUtility::Contains(lineBuf, SectionService))
+    else if (lineBuf.contains(SectionService))
     {
         if (!ValidateTransition(SectionService))  { return; }
         ParseServiceSection(fileTextW, pos);
     }
-    else if (StringUtility::Contains(lineBuf, SectionServiceInsert))
+    else if (lineBuf.contains(SectionServiceInsert))
     {
         if (!ValidateTransition(SectionServiceInsert)) { return; }
         ParseServiceSection(fileTextW, pos, true);
     }
-    else if (StringUtility::Contains(lineBuf, SectionFailoverUnit))
+    else if (lineBuf.contains(SectionFailoverUnit))
     {
         if (!ValidateTransition(SectionFailoverUnit)) { return; }
         ParseFailoverUnitSection(fileTextW, pos);
     }
-    else if (StringUtility::Contains(lineBuf, SectionPlacement))
+    else if (lineBuf.contains(SectionPlacement))
     {
         if (!ValidateTransition(SectionPlacement)) { return; }
         ParsePlacementSection(fileTextW, pos);

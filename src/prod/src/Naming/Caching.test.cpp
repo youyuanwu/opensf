@@ -3201,7 +3201,7 @@ namespace Naming
 				expect(false) << "ServiceName doesn't exist" << fatal;
 			}
 
-			if (!StringUtility::Contains<std::wstring>(serviceName.ToString(), nameUriBase))
+			if (!serviceName.ToString().contains(nameUriBase))
 			{
 				expect(false) << Common::formatString("ServiceName {0} doesn't look right", serviceName.Name.c_str()) << fatal;
 			}

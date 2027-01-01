@@ -3717,7 +3717,7 @@ bool TestFabricClient::SubmitPropertyBatch(
             LONGLONG propSequence = 0;
             auto propSequenceString = splitItems[2];
 
-            if (StringUtility::StartsWith(propSequenceString, L"$"))
+            if (propSequenceString.starts_with(L'$'))
             {
                 propSequenceString = propSequenceString.substr(1);
 
@@ -5855,7 +5855,7 @@ bool TestFabricClient::CheckExpectedErrorMessage(
         if (!expectedErrorMessageFragment.empty())
         {
             // Check that error message matches
-            success = StringUtility::Contains<wstring>(errorDetails, expectedErrorMessageFragment);
+            success = errorDetails.contains(expectedErrorMessageFragment);
             if (!success)
             {
                 TestSession::WriteWarning(
@@ -6402,7 +6402,7 @@ void TestFabricClient::VerifyUnplacedReason(std::wstring serviceName, std::wstri
 
     for (auto iter = allReasons.begin(); iter != allReasons.end(); ++iter)
     {
-        if (StringUtility::Contains(*iter, reason))
+        if (iter->contains(reason))
         {
             reasonPresent = true;
         }

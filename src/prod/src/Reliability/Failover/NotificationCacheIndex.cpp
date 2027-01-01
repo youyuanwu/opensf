@@ -473,7 +473,7 @@ void NotificationCacheIndex::GetPrefixMatches(
 
             ++it;
         }
-        else if (StringUtility::StartsWith(entryUri.ToString(), prefixNameString))
+        else if (entryUri.ToString().starts_with(prefixNameString))
         {
             WriteNoise(
                 TraceComponent, 

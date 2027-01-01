@@ -433,7 +433,7 @@ void PerfTest::ParseCmdline(int argc, wchar_t* argv[])
         wstring arg(argv[i]);
         vector<wstring> tokens;
         StringUtility::Split<wstring>(arg, tokens, L":");
-        if ((tokens.size() != 2) || !StringUtility::StartsWith(tokens.front(), L"-"))
+        if ((tokens.size() != 2) || !tokens.front().starts_with(L'-'))
         {
             console.WriteLine("arg[{0}] = '{1}', token count = {2}, 2 expected", i, arg, tokens.size());
             if (!tokens.empty())
@@ -448,7 +448,7 @@ void PerfTest::ParseCmdline(int argc, wchar_t* argv[])
         {
             remotePath = tokens[1];
             console.WriteLine("remote path = {0}", remotePath);
-            if (!StringUtility::StartsWith(remotePath, L"\\\\"))
+            if (!remotePath.starts_with(L"\\\\"))
             {
                 console.WriteLine("Invalid UNC path: {0}", remotePath);
                 PrintUsageAndExit();

@@ -149,13 +149,13 @@ bool FederationTestDispatcher::ExecuteCommand(wstring command)
 	}
 
     StringCollection baseParamCollection;
-    if (Common::StringUtility::StartsWith(command, FederationTestDispatcher::AddCommand))
+    if (command.starts_with(FederationTestDispatcher::AddCommand))
     {
         wstring param = command.substr(FederationTestDispatcher::AddCommand.size());
         StringUtility::Split<wstring>(param, baseParamCollection, FederationTestDispatcher::ParamDelimiter);
         return AddNode(baseParamCollection);
     }
-    else if (Common::StringUtility::StartsWith(command, FederationTestDispatcher::RemoveCommand))
+    else if (command.starts_with(FederationTestDispatcher::RemoveCommand))
     {
         wstring param = command.substr(FederationTestDispatcher::RemoveCommand.size());
         return RemoveNode(param);
@@ -170,59 +170,59 @@ bool FederationTestDispatcher::ExecuteCommand(wstring command)
     baseParamCollection.erase(baseParamCollection.begin());
 	StringCollection paramCollection = CompactParameters(baseParamCollection);
 
-    if (Common::StringUtility::StartsWith(command, FederationTestDispatcher::ConsiderCommand))
+    if (command.starts_with(FederationTestDispatcher::ConsiderCommand))
     {
         return Consider(paramCollection);
     }
-    else if (Common::StringUtility::StartsWith(command, FederationTestDispatcher::ExtendHoodCommand))
+    else if (command.starts_with(FederationTestDispatcher::ExtendHoodCommand))
     {
         return ExtendHood(paramCollection);
     }
-    else if (Common::StringUtility::StartsWith(command, FederationTestDispatcher::ShowCommand))
+    else if (command.starts_with(FederationTestDispatcher::ShowCommand))
     {
         return Show(paramCollection);
     }
-    else if (Common::StringUtility::StartsWith(command, FederationTestDispatcher::SetPropertyCommand))
+    else if (command.starts_with(FederationTestDispatcher::SetPropertyCommand))
     {
         return SetProperty(paramCollection);
     }
-    else if (Common::StringUtility::StartsWith(command, FederationTestDispatcher::SendOneWayCommand))
+    else if (command.starts_with(FederationTestDispatcher::SendOneWayCommand))
     {
         return SendMessage(paramCollection, true);
     }
-    else if (Common::StringUtility::StartsWith(command, FederationTestDispatcher::SendRequestCommand))
+    else if (command.starts_with(FederationTestDispatcher::SendRequestCommand))
     {
         return SendMessage(paramCollection, false);
     }
-    else if (Common::StringUtility::StartsWith(command, FederationTestDispatcher::RouteOneWayCommand))
+    else if (command.starts_with(FederationTestDispatcher::RouteOneWayCommand))
     {
         return SendMessage(paramCollection, true, true);
     }
-    else if (Common::StringUtility::StartsWith(command, FederationTestDispatcher::RouteRequestCommand))
+    else if (command.starts_with(FederationTestDispatcher::RouteRequestCommand))
     {
         return SendMessage(paramCollection, false, true);
     }
-    else if (Common::StringUtility::StartsWith(command, FederationTestDispatcher::BroadcastOneWayCommand))
+    else if (command.starts_with(FederationTestDispatcher::BroadcastOneWayCommand))
     {
         return this->BroadcastMessage(paramCollection, false, false);
     }
-    else if (Common::StringUtility::StartsWith(command, FederationTestDispatcher::BroadcastOneWayReliableCommand))
+    else if (command.starts_with(FederationTestDispatcher::BroadcastOneWayReliableCommand))
     {
         return this->BroadcastMessage(paramCollection, false, true);
     }
-    else if (Common::StringUtility::StartsWith(command, FederationTestDispatcher::BroadcastRequestCommand))
+    else if (command.starts_with(FederationTestDispatcher::BroadcastRequestCommand))
     {
         return this->BroadcastMessage(paramCollection, true, true);
     }
-    else if (Common::StringUtility::StartsWith(command, FederationTestDispatcher::MulticastCommand))
+    else if (command.starts_with(FederationTestDispatcher::MulticastCommand))
     {
         return this->MulticastMessage(paramCollection);
     }
-    else if (Common::StringUtility::StartsWith(command, FederationTestDispatcher::VerifyCommand))
+    else if (command.starts_with(FederationTestDispatcher::VerifyCommand))
     {
         return VerifyAll(paramCollection);
     }
-    else if (Common::StringUtility::StartsWith(command, FederationTestDispatcher::AbortCommand))
+    else if (command.starts_with(FederationTestDispatcher::AbortCommand))
     {
         if (paramCollection.size() != 1)
         {
@@ -231,75 +231,75 @@ bool FederationTestDispatcher::ExecuteCommand(wstring command)
 
         return AbortNode(paramCollection[0]);
     }
-    else if (Common::StringUtility::StartsWith(command, FederationTestDispatcher::ListCommand))
+    else if (command.starts_with(FederationTestDispatcher::ListCommand))
     {
         return ListNodes();
     }
-    else if (Common::StringUtility::StartsWith(command, FederationTestDispatcher::LeaseCommand))
+    else if (command.starts_with(FederationTestDispatcher::LeaseCommand))
     {
         return ListLeases();
     }
-    else if (Common::StringUtility::StartsWith(command, FederationTestDispatcher::ClearTicketCommand))
+    else if (command.starts_with(FederationTestDispatcher::ClearTicketCommand))
     {
         return ClearTicket(paramCollection);
     }
-    else if (Common::StringUtility::StartsWith(command, FederationTestDispatcher::TicketStoreCommand))
+    else if (command.starts_with(FederationTestDispatcher::TicketStoreCommand))
     {
         return SetTicketStore(paramCollection);
     }
-    else if (Common::StringUtility::StartsWith(command, FederationTestDispatcher::FailLeaseAgentCommand))
+    else if (command.starts_with(FederationTestDispatcher::FailLeaseAgentCommand))
     {
         return FailLeaseAgent(paramCollection[0]);
     }
-    else if (Common::StringUtility::StartsWith(command, FederationTestDispatcher::BlockLeaseAgentCommand))
+    else if (command.starts_with(FederationTestDispatcher::BlockLeaseAgentCommand))
     {
         return BlockLeaseAgent(paramCollection[0]);
     }
-    else if (Common::StringUtility::StartsWith(command, FederationTestDispatcher::BlockLeaseConnectionCommand))
+    else if (command.starts_with(FederationTestDispatcher::BlockLeaseConnectionCommand))
     {
         return BlockLeaseConnection(paramCollection, true);
     }
-    else if (Common::StringUtility::StartsWith(command, FederationTestDispatcher::UnblockLeaseConnectionCommand))
+    else if (command.starts_with(FederationTestDispatcher::UnblockLeaseConnectionCommand))
     {
         return BlockLeaseConnection(paramCollection, false);
     }
-    else if (Common::StringUtility::StartsWith(command, FederationTestDispatcher::AddLeaseBehaviorCommand))
+    else if (command.starts_with(FederationTestDispatcher::AddLeaseBehaviorCommand))
     {
         return AddLeaseBehavior(paramCollection);
     }
-    else if (Common::StringUtility::StartsWith(command, FederationTestDispatcher::RemoveLeaseBehaviorCommand))
+    else if (command.starts_with(FederationTestDispatcher::RemoveLeaseBehaviorCommand))
     {
         return RemoveLeaseBehavior(paramCollection);
     }
-    else if (Common::StringUtility::StartsWith(command, FederationTestDispatcher::CompactCommand))
+    else if (command.starts_with(FederationTestDispatcher::CompactCommand))
     {
         return Compact(paramCollection);
     }
-    else if (Common::StringUtility::StartsWith(command, FederationTestDispatcher::ArbitratorCommand))
+    else if (command.starts_with(FederationTestDispatcher::ArbitratorCommand))
     {
         return DumpArbitrator(paramCollection);
     }
-    else if (Common::StringUtility::StartsWith(command, FederationTestDispatcher::RejectCommand))
+    else if (command.starts_with(FederationTestDispatcher::RejectCommand))
     {
         return SetMessageHandlerRejectError(paramCollection);
     }
-    else if (Common::StringUtility::StartsWith(command, FederationTestDispatcher::ChangeRingCommand))
+    else if (command.starts_with(FederationTestDispatcher::ChangeRingCommand))
     {
         return ChangeRing(paramCollection);
     }
-    else if (Common::StringUtility::StartsWith(command, FederationTestDispatcher::ReadVoterStoreCommand))
+    else if (command.starts_with(FederationTestDispatcher::ReadVoterStoreCommand))
     {
         return ReadVoterStore(paramCollection);
     }
-    else if (Common::StringUtility::StartsWith(command, FederationTestDispatcher::WriteVoterStoreCommand))
+    else if (command.starts_with(FederationTestDispatcher::WriteVoterStoreCommand))
     {
         return WriteVoterStore(paramCollection);
     }
-    else if (Common::StringUtility::StartsWith(command, FederationTestDispatcher::ArbitrationVerifierCommand))
+    else if (command.starts_with(FederationTestDispatcher::ArbitrationVerifierCommand))
     {
         return ArbitrationVerifier(paramCollection);
     }
-    else if (Common::StringUtility::StartsWith(command, L"VerifyOption"))
+    else if (command.starts_with(L"VerifyOption"))
     {
         ParseVerifyOption(paramCollection[0], DefaultVerifyVoterStore, DefaultVerifyGlobalTime);
         return true;
@@ -869,7 +869,7 @@ bool FederationTestDispatcher::SendMessage(StringCollection const & params, bool
         {
             useExactRouting = true;
         }
-        else if (StringUtility::StartsWith<wstring>(params[i], StringExpectPrefix))
+        else if (params[i].starts_with(StringExpectPrefix))
         {
             expectReceived = false;
             expectedErrorString = params[i].substr(StringExpectPrefix.size());
@@ -878,7 +878,7 @@ bool FederationTestDispatcher::SendMessage(StringCollection const & params, bool
         {
             useExactRouting = true;
         }
-        else if (StringUtility::StartsWith<wstring>(params[i], StringExpectPrefix))
+        else if (params[i].starts_with(StringExpectPrefix))
         {
             expectReceived = false;
             expectedErrorString = params[i].substr(StringExpectPrefix.size());
@@ -982,7 +982,7 @@ bool FederationTestDispatcher::BroadcastMessage(Common::StringCollection const &
     else
     {
         wstring temp = params[1];
-        if (StringUtility::StartsWith<wstring>(temp, L"*"))
+        if (temp.starts_with(L'*'))
         {
             toAllRings = true;
 
@@ -1769,7 +1769,7 @@ bool FederationTestDispatcher::AddLeaseBehavior(StringCollection const & params)
     // if true when implemented, the message is dropped at receiver end
     bool biDirection = false;
     wstring messageType = params[2];
-    if (StringUtility::EndsWith<wstring>(messageType, L"~"))
+    if (messageType.ends_with(L'~'))
     {
         biDirection = true;
         messageType = messageType.substr(0, messageType.size() - 1);

@@ -319,15 +319,6 @@ namespace Common
 
         static size_t GetHash(std::wstring const & str);
 
-        // -----------------------------------------------------
-        // Contains (case sensitive and insensitive)
-        // -----------------------------------------------------
-        template <typename StringType>
-        static bool Contains(StringType const & bigStr, StringType const & smallStr)
-        {
-            return bigStr.contains(smallStr);
-        }
-
         template <typename StringType>
         static bool ContainsCaseInsensitive(StringType const & bigStr, StringType const & smallStr)
         {
@@ -338,17 +329,6 @@ namespace Common
             return bigStrToLower.contains(smallStrToLower);
         }
 
-        // -----------------------------------------------------
-        // StartsWith (case sensitive and insensitive)
-        // -----------------------------------------------------
-        template <typename StringType>
-        static bool StartsWith(StringType const & bigStr, StringType const & smallStr)
-        {
-            return bigStr.starts_with(smallStr);
-        }
-
-        static bool StartsWith(std::wstring const & bigStr, WStringLiteral const & smallStr);
-
         template <typename StringType>
         static bool StartsWithCaseInsensitive(StringType const & bigStr, StringType const & smallStr)
         {
@@ -356,16 +336,7 @@ namespace Common
             StringType smallStrToLower(smallStr);
             ToLower(bigStrToLower);
             ToLower(smallStrToLower);
-            return (StartsWith(bigStrToLower, smallStrToLower));
-        }
-
-        // -----------------------------------------------------
-        // EndsWith (case sensitive and insensitive)
-        // -----------------------------------------------------
-        template <typename StringType>
-        static bool EndsWith(StringType const & bigStr, StringType const & smallStr)
-        {
-            return bigStr.ends_with(smallStr);
+            return bigStrToLower.starts_with(smallStrToLower);
         }
 
         template <typename StringType>
@@ -375,7 +346,7 @@ namespace Common
             StringType smallStrToLower(smallStr);
             ToLower(bigStrToLower);
             ToLower(smallStrToLower);
-            return (EndsWith(bigStrToLower, smallStrToLower));
+            return bigStrToLower.ends_with(smallStrToLower);
         }
 
         // -----------------------------------------------------

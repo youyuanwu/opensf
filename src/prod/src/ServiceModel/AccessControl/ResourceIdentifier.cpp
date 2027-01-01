@@ -6,13 +6,11 @@
 #include "Common/AssertWF.h"
 #include "Common/Global.h"
 #include "Common/ScopedHeap.h"
-#include "Common/StringUtility.h"
 #include "ServiceModel/AccessControl/IdentifierType.h"
 
 import std;
 import opensf.common.error;
 import opensf.common.serialization;
-import opensf.common.strings;
 import opensf.common.tracing;
 import opensf.fabrictypes.internal;
 import opensf.servicemodel.security;
@@ -120,7 +118,7 @@ IFabricSerializable * ResourceIdentifier::FabricSerializerActivator(FabricTypeIn
 
 std::wstring ResourceIdentifier::StripAclNamespace(std::wstring const & aclNamespace) const
 {
-    if (StringUtility::StartsWith(fabricUri_.Path, aclNamespace))
+    if (fabricUri_.Path.starts_with(aclNamespace))
     {
         return fabricUri_.Path.substr(aclNamespace.size(), fabricUri_.Path.size() - aclNamespace.size());
     }

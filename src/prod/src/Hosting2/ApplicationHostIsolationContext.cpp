@@ -107,11 +107,11 @@ void ApplicationHostIsolationContext::WriteTo(TextWriter & w, FormatOptions cons
 
 ApplicationHostIsolationContext::ProcessSharingLevel ApplicationHostIsolationContext::GetProcessSharingLevel() const
 {
-    if (StringUtility::StartsWith(processContext_, *(ApplicationHostIsolationContext::CodePackageSharing)))
+    if (processContext_.starts_with(*(ApplicationHostIsolationContext::CodePackageSharing)))
     {
         return ProcessSharingLevel::ProcessSharingLevel_CodePackage;
     } 
-    else if (StringUtility::StartsWith(processContext_, *(ApplicationHostIsolationContext::ApplicationSharing)))
+    else if (processContext_.starts_with(*(ApplicationHostIsolationContext::ApplicationSharing)))
     {
         return ProcessSharingLevel::ProcessSharingLevel_Application;
     }

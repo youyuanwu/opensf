@@ -446,7 +446,7 @@ wstring ContainerConfig::GetDnsSearchOptions(wstring const & appName)
     {
         wstring rootName = wformatString("{0}/", NamingUri::RootNamingUriString);
         searchOptions = appName;
-        if (StringUtility::StartsWith(appName, rootName))
+        if (appName.starts_with(rootName))
         {
             searchOptions.erase(0, rootName.size());
             vector<wstring> tokens;

@@ -3,6 +3,7 @@
 //-----------------------------------------------------------------------------
 
 #include "stdafx.h"
+#include <string_view>
 
 using namespace std;
 using namespace Common;
@@ -1268,11 +1269,11 @@ ErrorCode KeyValueStoreMigrator::BackupSourceStore()
 
     auto const & connectionString = secureConnectionString.GetPlaintext();
 
-    if (StringUtility::StartsWith(connectionString, FilePrefix))
+    if (connectionString.starts_with(std::wstring_view(FilePrefix)))
     {
         return this->BackupToFileShare(connectionString);
     }
-    else if (StringUtility::StartsWith(connectionString, XStorePrefix))
+    else if (connectionString.starts_with(std::wstring_view(XStorePrefix)))
     {
         return this->BackupToAzureStorage(connectionString);
     }
@@ -1306,7 +1307,7 @@ ErrorCode KeyValueStoreMigrator::BackupToFileShare(wstring const & connectionStr
         return TraceAndGetError(wformatString("local backup to '{0}' failed", backupDest), error);
     }
 
-    if (!StringUtility::StartsWith(connectionString, FilePrefix))
+    if (!connectionString.starts_with(std::wstring_view(FilePrefix)))
     {
         return TraceAndGetError(wformatString(L"StoreConnectionString '{0}' is not a file share", connectionString), ErrorCodeValue::InvalidArgument);
     }
@@ -1425,11 +1426,11 @@ ErrorCode KeyValueStoreMigrator::RestoreSourceStore()
 
     auto const & connectionString = secureConnectionString.GetPlaintext();
 
-    if (StringUtility::StartsWith(connectionString, FilePrefix))
+    if (connectionString.starts_with(std::wstring_view(FilePrefix)))
     {
         return this->RestoreFromFileShare(connectionString);
     }
-    else if (StringUtility::StartsWith(connectionString, XStorePrefix))
+    else if (connectionString.starts_with(std::wstring_view(XStorePrefix)))
     {
         return this->RestoreFromAzureStorage(connectionString);
     }
@@ -1644,7 +1645,7 @@ ErrorCode KeyValueStoreMigrator::GetFileShareBackupPaths(
     auto backupDirectoryName = Path::Combine(this->GetBackupRootDirectory(), this->PartitionId.ToString());
     backupDest = Path::Combine(tstoreSettings_->WorkingDirectory, backupDirectoryName);
 
-    if (!StringUtility::StartsWith(connectionString, FilePrefix))
+    if (!connectionString.starts_with(std::wstring_view(FilePrefix)))
     {
         return TraceAndGetError(wformatString(L"GetFileShareBackupPaths: connection string must start with '{0}'", FilePrefix), ErrorCodeValue::NotImplemented);
     }

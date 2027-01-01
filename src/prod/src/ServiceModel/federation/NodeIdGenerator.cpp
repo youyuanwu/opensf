@@ -61,7 +61,7 @@ ErrorCode NodeIdGenerator::GenerateFromString(std::wstring const & input, NodeId
 
 ErrorCode NodeIdGenerator::GenerateFromString(std::wstring const & input, NodeId & nodeId, std::wstring const & rolesForWhichToUseV1generator, bool useV2NodeIdGenerator, std::wstring const & nodeIdGeneratorVersion)
 {
-    if (StringUtility::StartsWith<std::wstring>(input, *NodeIdNamePrefix))
+    if (input.starts_with(*NodeIdNamePrefix))
     {
         std::wstring nodeIdString = input.substr(NodeIdNamePrefix->size());
         bool parseResult = NodeId::TryParse(nodeIdString, nodeId);

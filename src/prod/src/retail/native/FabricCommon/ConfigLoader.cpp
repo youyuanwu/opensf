@@ -293,7 +293,7 @@ ErrorCode ConfigLoader::GenerateNodeIds(ConfigSettings & configSettings)
         {
 
             ConfigParameter vote;
-            if (StringUtility::Contains<std::wstring>(voteIter->second.Name, Federation::Constants::SqlServerVoteType))
+            if (voteIter->second.Name.contains(*Federation::Constants::SqlServerVoteType))
             {
                 vote.Name = voteIter->second.Name;
             }

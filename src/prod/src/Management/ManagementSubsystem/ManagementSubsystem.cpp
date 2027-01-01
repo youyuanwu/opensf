@@ -1254,7 +1254,7 @@ namespace Management
     bool ManagementSubsystem::Impl::get_IsImageStoreServiceEnabled() const
     {
         return (this->IsCMEnabled
-            && (StringUtility::StartsWith<std::wstring>(ManagementConfig::GetConfig().ImageStoreConnectionString.GetPlaintext(), *Management::ImageStore::Constants::NativeImageStoreSchemaTag)
+            && (ManagementConfig::GetConfig().ImageStoreConnectionString.GetPlaintext().starts_with(*Management::ImageStore::Constants::NativeImageStoreSchemaTag)
                 || Management::ImageStore::ImageStoreServiceConfig::GetConfig().Enabled)
             && ImageStoreServiceConfig::GetConfig().TargetReplicaSetSize > 0);
     }

@@ -765,10 +765,10 @@ bool TestFabricClientQuery::VerifyQueryResult(wstring const & queryName, VerifyR
 
             wstring const & actualValue = actualRowIt->second;
 
-            if(StringUtility::StartsWith<wstring>(expectRowIt->second, L"~"))
+            if(expectRowIt->second.starts_with(L'~'))
             {
                 wstring expectedValue = expectRowIt->second.substr(1);
-                if (!StringUtility::Contains<wstring>(actualValue, expectedValue))
+                if (!actualValue.contains(expectedValue))
                 {
                     TestSession::WriteInfo(
                         TraceSource,

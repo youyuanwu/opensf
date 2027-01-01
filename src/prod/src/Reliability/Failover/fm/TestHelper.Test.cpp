@@ -50,7 +50,7 @@ void TestHelper::VerifyStringContainsCaseInsensitive(std::wstring const & bigStr
 
 void TestHelper::VerifyStringContains(std::wstring const & bigStr, std::wstring const & smallStr)
 {
-    expect(Common::StringUtility::Contains(bigStr, smallStr)) << fatal;
+    expect(bigStr.contains(smallStr)) << fatal;
 }
 
 void TestHelper::TrimExtraSpaces(std::wstring & s)

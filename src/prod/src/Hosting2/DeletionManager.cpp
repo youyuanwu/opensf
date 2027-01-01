@@ -177,7 +177,7 @@ private:
                 bool skip = false;
                 for (auto iter = owner_.containerImagesToSkip_.begin(); iter != owner_.containerImagesToSkip_.end(); ++iter)
                 {
-                    if (StringUtility::Contains(it->first, *iter))
+                    if (it->first.contains(*iter))
                     {
                         skip = true;
                         break;
@@ -821,8 +821,8 @@ private:
                 StringUtility::AreEqualCaseInsensitive(packageFolder, L"temp") ||
                 StringUtility::AreEqualCaseInsensitive(packageFolder, L"log") ||
 				StringUtility::AreEqualCaseInsensitive(packageFolder, L"settings") ||
-                StringUtility::EndsWith<std::wstring>(packageFolder, L".new") ||
-                StringUtility::EndsWith<std::wstring>(packageFolder, L".isstmp")) {
+                packageFolder.ends_with(L".new") ||
+                packageFolder.ends_with(L".isstmp")) {
                 continue;
             }
             contents.insert(Path::Combine(folder, packageFolder));

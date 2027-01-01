@@ -63,8 +63,7 @@ NativeImageStoreExecutor::~NativeImageStoreExecutor()
 
 bool NativeImageStoreExecutor::IsNativeImageStoreClientCommand(std::wstring const & command)
 {
-    wstring iss(L"iss.");
-    return StringUtility::StartsWith(command, iss) ? true : false;
+    return command.starts_with(L"iss.");
 }
 
 bool NativeImageStoreExecutor::ExecuteCommand(std::wstring const & command, StringCollection const & params)

@@ -45,7 +45,7 @@ Common::ErrorCode ImageStoreUtility::GenerateSfpkg(
     StringUtility::ToLower(sourcePathLower);
     StringUtility::ToLower(destPathLower);
     if (sourcePathLower == destPathLower ||
-        StringUtility::StartsWith(destPathLower, sourcePathLower + Path::GetPathSeparatorWstr()))
+        destPathLower.starts_with(sourcePathLower + Path::GetPathSeparatorWstr()))
     {
         ErrorCode error(
             ErrorCodeValue::InvalidArgument,

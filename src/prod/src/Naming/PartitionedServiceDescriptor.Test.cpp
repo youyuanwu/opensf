@@ -468,19 +468,19 @@ namespace Naming
         metrics.push_back(Reliability::ServiceLoadMetricDescription());
         description.Metrics = std::move(metrics);
         VERIFY((error = PartitionedServiceDescriptor::Create(description, 0, 0, psd)).IsError(ErrorCodeValue::InvalidArgument), "{0}", psd);
-        VERIFY(StringUtility::StartsWith(error.Message, GET_RC( Invalid_Metric )), "{0}", error.Message);
+        VERIFY(error.Message.starts_with(GET_RC( Invalid_Metric )), "{0}", error.Message);
 
         metrics.clear();
         metrics.push_back(Reliability::ServiceLoadMetricDescription(L"MyMetric", static_cast<FABRIC_SERVICE_LOAD_METRIC_WEIGHT>(FABRIC_SERVICE_LOAD_METRIC_WEIGHT_HIGH + 1), 0u, 0u));
         description.Metrics = std::move(metrics);
         VERIFY((error = PartitionedServiceDescriptor::Create(description, 0, 0, psd)).IsError(ErrorCodeValue::InvalidArgument), "{0}", psd);
-        VERIFY(StringUtility::StartsWith(error.Message, GET_RC( Invalid_Metric_Range )), "{0}", error.Message);
+        VERIFY(error.Message.starts_with(GET_RC( Invalid_Metric_Range )), "{0}", error.Message);
 
         metrics.clear();
         metrics.push_back(Reliability::ServiceLoadMetricDescription(L"MyMetric", static_cast<FABRIC_SERVICE_LOAD_METRIC_WEIGHT>(FABRIC_SERVICE_LOAD_METRIC_WEIGHT_HIGH), 0u, 1u));
         description.Metrics = std::move(metrics);
         VERIFY((error = PartitionedServiceDescriptor::Create(description, 0, 0, psd)).IsError(ErrorCodeValue::InvalidArgument), "{0}", psd);
-        VERIFY(StringUtility::StartsWith(error.Message, GET_RC( Invalid_Metric_Load )), "{0}", error.Message);
+        VERIFY(error.Message.starts_with(GET_RC( Invalid_Metric_Load )), "{0}", error.Message);
 
         description.Metrics = std::vector<Reliability::ServiceLoadMetricDescription>();
 
@@ -488,23 +488,23 @@ namespace Naming
         correlations.resize(2);
         description.Correlations = std::move(correlations);
         VERIFY((error = PartitionedServiceDescriptor::Create(description, 0, 0, psd)).IsError(ErrorCodeValue::InvalidArgument), "{0}", psd);
-        VERIFY(StringUtility::StartsWith(error.Message, GET_RC( Invalid_Affinity_Count )), "{0}", error.Message);
+        VERIFY(error.Message.starts_with(GET_RC( Invalid_Affinity_Count )), "{0}", error.Message);
 
         correlations.push_back(Reliability::ServiceCorrelationDescription(L"fabric:/OtherService", static_cast<FABRIC_SERVICE_CORRELATION_SCHEME>(FABRIC_SERVICE_CORRELATION_SCHEME_NONALIGNED_AFFINITY + 1)));
         description.Correlations = std::move(correlations);
         VERIFY((error = PartitionedServiceDescriptor::Create(description, 0, 0, psd)).IsError(ErrorCodeValue::InvalidArgument), "{0}", psd);
-        VERIFY(StringUtility::StartsWith(error.Message, GET_RC( Invalid_Correlation_Scheme )), "{0}", error.Message);
+        VERIFY(error.Message.starts_with(GET_RC( Invalid_Correlation_Scheme )), "{0}", error.Message);
 
         correlations.resize(1);
         description.Correlations = std::move(correlations);
         VERIFY((error = PartitionedServiceDescriptor::Create(description, 0, 0, psd)).IsError(ErrorCodeValue::InvalidArgument), "{0}", psd);
-        VERIFY(StringUtility::StartsWith(error.Message, GET_RC( Invalid_Correlation_Service )), "{0}", error.Message);
+        VERIFY(error.Message.starts_with(GET_RC( Invalid_Correlation_Service )), "{0}", error.Message);
 
         correlations.push_back(Reliability::ServiceCorrelationDescription(L"fabric:/OtherService", FABRIC_SERVICE_CORRELATION_SCHEME_AFFINITY));
         description.Correlations = std::move(correlations);
         description.TargetReplicaSetSize = -1;
         VERIFY((error = PartitionedServiceDescriptor::Create(description, 0, 0, psd)).IsError(ErrorCodeValue::InvalidArgument), "{0}", psd);
-        VERIFY(StringUtility::StartsWith(error.Message, GET_RC( Invalid_Correlation )), "{0}", error.Message);
+        VERIFY(error.Message.starts_with(GET_RC( Invalid_Correlation )), "{0}", error.Message);
 
         description.Correlations = std::vector<Reliability::ServiceCorrelationDescription>();
         description.TargetReplicaSetSize = 1;
@@ -516,26 +516,26 @@ namespace Naming
         description.ApplicationName = L"";
         description.Type = ServiceTypeIdentifier(ServicePackageIdentifier(ApplicationIdentifier(L"AppType", 0), L"Package"), L"Type");
         VERIFY((error = PartitionedServiceDescriptor::Create(description, 0, 0, psd)).IsError(ErrorCodeValue::InvalidArgument), "{0}", psd);
-        VERIFY(StringUtility::StartsWith(error.Message, GET_RC( Missing_Application_Name )), "{0}", error.Message);
+        VERIFY(error.Message.starts_with(GET_RC( Missing_Application_Name )), "{0}", error.Message);
 
         description.ApplicationName = L"";
         description.Type = ServiceTypeIdentifier(ServicePackageIdentifier(), L"Type");
 
         description.PlacementConstraints = L"&&||asdf";
         VERIFY((error = PartitionedServiceDescriptor::Create(description, 0, 0, psd)).IsError(ErrorCodeValue::InvalidArgument), "{0}", psd);
-        VERIFY(StringUtility::StartsWith(error.Message, GET_RC( Invalid_Placement )), "{0}", error.Message);
+        VERIFY(error.Message.starts_with(GET_RC( Invalid_Placement )), "{0}", error.Message);
 
         description.PlacementConstraints = L"";
 
         description.PartitionCount = 0;
         VERIFY((error = PartitionedServiceDescriptor::Create(description, 0, 0, psd)).IsError(ErrorCodeValue::InvalidArgument), "{0}", psd);
-        VERIFY(StringUtility::StartsWith(error.Message, GET_RC( Invalid_Partition_Count )), "{0}", error.Message);
+        VERIFY(error.Message.starts_with(GET_RC( Invalid_Partition_Count )), "{0}", error.Message);
 
         description.PartitionCount = 1;
 
         description.TargetReplicaSetSize = 0;
         VERIFY((error = PartitionedServiceDescriptor::Create(description, 0, 0, psd)).IsError(ErrorCodeValue::InvalidArgument), "{0}", psd);
-        VERIFY(StringUtility::StartsWith(error.Message, GET_RC( Invalid_Target_Replicas )), "{0}", error.Message);
+        VERIFY(error.Message.starts_with(GET_RC( Invalid_Target_Replicas )), "{0}", error.Message);
 
 
         description.PartitionCount = 1;
@@ -545,25 +545,25 @@ namespace Naming
         psd.Test_SetPartitionScheme(FABRIC_PARTITION_SCHEME_SINGLETON);
         psd.MutableService.PartitionCount = 2;
         VERIFY((error = psd.ValidateSkipName()).IsError(ErrorCodeValue::InvalidArgument), "{0}", psd);
-        VERIFY(StringUtility::StartsWith(error.Message, GET_RC( Invalid_Singleton )), "{0}", error.Message);
+        VERIFY(error.Message.starts_with(GET_RC( Invalid_Singleton )), "{0}", error.Message);
 
         psd.Test_SetPartitionScheme(FABRIC_PARTITION_SCHEME_UNIFORM_INT64_RANGE);
         psd.Test_SetLowRange(1);
         psd.Test_SetHighRange(0);
         VERIFY((error = psd.ValidateSkipName()).IsError(ErrorCodeValue::InvalidArgument), "{0}", psd);
-        VERIFY(StringUtility::StartsWith(error.Message, GET_RC( Invalid_Range )), "{0}", error.Message);
+        VERIFY(error.Message.starts_with(GET_RC( Invalid_Range )), "{0}", error.Message);
 
         psd.MutableService.PartitionCount = 3;
         psd.Test_SetLowRange(0);
         psd.Test_SetHighRange(1);
         VERIFY((error = psd.ValidateSkipName()).IsError(ErrorCodeValue::InvalidArgument), "{0}", psd);
-        VERIFY(StringUtility::StartsWith(error.Message, GET_RC( Invalid_Range_Count )), "{0}", error.Message);
+        VERIFY(error.Message.starts_with(GET_RC( Invalid_Range_Count )), "{0}", error.Message);
 
         psd.Test_SetPartitionScheme(FABRIC_PARTITION_SCHEME_NAMED);
         psd.MutableService.PartitionCount = 1;
         psd.Test_SetNames(std::vector<std::wstring>());
         VERIFY((error = psd.ValidateSkipName()).IsError(ErrorCodeValue::InvalidArgument), "{0}", psd);
-        VERIFY(StringUtility::StartsWith(error.Message, GET_RC( Invalid_Names_Count )), "{0}", error.Message);
+        VERIFY(error.Message.starts_with(GET_RC( Invalid_Names_Count )), "{0}", error.Message);
 
         std::vector<std::wstring> partitionNames;
         partitionNames.push_back(L"");
@@ -588,12 +588,12 @@ namespace Naming
         psd.MutableService.IsStateful = true;
         psd.MutableService.MinReplicaSetSize = 0;
         VERIFY((error = psd.ValidateSkipName()).IsError(ErrorCodeValue::InvalidArgument), "{0}", psd);
-        VERIFY(StringUtility::StartsWith(error.Message, GET_RC( Invalid_Minimum_Replicas )), "{0}", error.Message);
+        VERIFY(error.Message.starts_with(GET_RC( Invalid_Minimum_Replicas )), "{0}", error.Message);
 
         psd.MutableService.TargetReplicaSetSize = 3;
         psd.MutableService.MinReplicaSetSize = 4;
         VERIFY((error = psd.ValidateSkipName()).IsError(ErrorCodeValue::InvalidArgument), "{0}", psd);
-        VERIFY(StringUtility::StartsWith(error.Message, GET_RC( Invalid_Minimum_Target )), "{0}", error.Message);
+        VERIFY(error.Message.starts_with(GET_RC( Invalid_Minimum_Target )), "{0}", error.Message);
     }
 
     void Cases::TestGetAndRangeInLoop()

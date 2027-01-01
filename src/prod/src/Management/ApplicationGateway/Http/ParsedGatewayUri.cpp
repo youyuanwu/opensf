@@ -62,7 +62,7 @@ bool ParsedGatewayUri::GetUriForForwarding(
 
     wstring originalSuffix = urlSuffix_;
     // Remove the URI portion after the service name in the incoming uri suffix.
-    if (StringUtility::StartsWith(originalSuffix, escapedServiceName))
+    if (originalSuffix.starts_with(escapedServiceName))
     {
         originalSuffix.erase(0, escapedServiceName.size());
     }
@@ -73,7 +73,7 @@ bool ParsedGatewayUri::GetUriForForwarding(
     StringUtility::TrimTrailing<wstring>(trimmedServiceListenAddress, L"/");
 
     StringWriter writer(uriBuffer);
-    if (StringUtility::StartsWith(originalSuffix, L"/"))
+    if (originalSuffix.starts_with(L'/'))
     {
         writer.Write("{0}{1}", trimmedServiceListenAddress, originalSuffix);
     }

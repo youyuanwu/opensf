@@ -177,7 +177,7 @@ ErrorCode FirewallSecurityProviderHelper::GetOrRemoveFirewallRulesInternal(
                 hr = pFwRule->get_Name(&bstrName);
                 if (SUCCEEDED(hr))
                 {
-                    if (nodePrefix!=0 && StringUtility::StartsWith(((wstring)bstrName), wformatString(nodePrefix)))
+                    if (nodePrefix!=0 && ((wstring)bstrName).starts_with(wformatString(nodePrefix)))
                     {
                         rules.push_back(bstrName);
                         TraceInfo(

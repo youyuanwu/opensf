@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "TSStoreTypes.h"
-#include "Common/StringUtility.h"
 
 import std;
 import opensf.common.tracing;
@@ -92,7 +91,7 @@ ErrorCode TSEnumerationBase::InnerMoveNext()
             break;
         }
 
-        if (!strictPrefix_ || StringUtility::StartsWith(currentKey_, targetKeyPrefix_))
+        if (!strictPrefix_ || currentKey_.starts_with(targetKeyPrefix_))
         {
             return ErrorCodeValue::Success;
         }

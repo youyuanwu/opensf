@@ -115,7 +115,7 @@ namespace Naming
                 std::wstring currentKey;
                 error = propertyEnumSPtr->CurrentKey(currentKey);
 
-                if (error.IsSuccess() && StringUtility::StartsWith(currentKey, storePropertyKeyPrefix))
+                if (error.IsSuccess() && currentKey.starts_with(storePropertyKeyPrefix))
                 {
                     WriteInfo(
                         TraceComponent,

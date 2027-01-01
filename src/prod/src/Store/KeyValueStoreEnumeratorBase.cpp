@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "EnumerationTypes.h"
-#include "Common/StringUtility.h"
 
 import std;
 import opensf.common.formatting;
@@ -45,7 +44,7 @@ ErrorCode KeyValueStoreEnumeratorBase::OnMoveNextBase()
     error = replicatedStoreEnumeration_->CurrentKey(currentKey);
     if (!error.IsSuccess()) { return error; }
 
-    if (strictPrefix_ && (!keyPrefix_.empty()) && (!StringUtility::StartsWith(currentKey, keyPrefix_)))
+    if (strictPrefix_ && !currentKey.starts_with(keyPrefix_))
     {
         return ErrorCode(ErrorCodeValue::EnumerationCompleted);
     }

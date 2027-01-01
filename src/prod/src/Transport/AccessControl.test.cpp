@@ -229,7 +229,7 @@ namespace TransportUnitTest
             ResourceIdentifier::SPtr impl;
             auto error = ResourceIdentifier::FromPublic(&ri, impl);
             VERIFY_IS_TRUE(error.IsSuccess());
-            VERIFY_IS_TRUE(StringUtility::EndsWith<wstring>(impl->FabricUri().Name, path.Path));
+            VERIFY_IS_TRUE(impl->FabricUri().Name.ends_with(path.Path));
 
             ScopedHeap heap;
             FABRIC_SECURITY_RESOURCE_IDENTIFIER output;
@@ -250,7 +250,7 @@ namespace TransportUnitTest
             ResourceIdentifier::SPtr impl;
             auto error = ResourceIdentifier::FromPublic(&ri, impl);
             VERIFY_IS_TRUE(error.IsSuccess());
-            VERIFY_IS_TRUE(StringUtility::EndsWith<wstring>(impl->FabricUri().Name, applicationType.ApplicationTypeName));
+            VERIFY_IS_TRUE(impl->FabricUri().Name.ends_with(applicationType.ApplicationTypeName));
 
             ScopedHeap heap;
             FABRIC_SECURITY_RESOURCE_IDENTIFIER output;
@@ -271,7 +271,7 @@ namespace TransportUnitTest
             ResourceIdentifier::SPtr impl;
             auto error = ResourceIdentifier::FromPublic(&ri, impl);
             VERIFY_IS_TRUE(error.IsSuccess());
-            VERIFY_IS_TRUE(StringUtility::EndsWith<wstring>(impl->FabricUri().Name, application.ApplicationName));
+            VERIFY_IS_TRUE(impl->FabricUri().Name.ends_with(application.ApplicationName));
 
             ScopedHeap heap;
             FABRIC_SECURITY_RESOURCE_IDENTIFIER output;
@@ -292,7 +292,7 @@ namespace TransportUnitTest
             ResourceIdentifier::SPtr impl;
             auto error = ResourceIdentifier::FromPublic(&ri, impl);
             VERIFY_IS_TRUE(error.IsSuccess());
-            VERIFY_IS_TRUE(StringUtility::EndsWith<wstring>(impl->FabricUri().Name, service.ServiceName));
+            VERIFY_IS_TRUE(impl->FabricUri().Name.ends_with(service.ServiceName));
 
             ScopedHeap heap;
             FABRIC_SECURITY_RESOURCE_IDENTIFIER output;

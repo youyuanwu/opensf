@@ -132,7 +132,7 @@ ErrorCode TSComponent::CreateKey(
     /* [in] */ KAllocator & allocator,
     /* [out] */ KString::SPtr & result)
 {
-    if (StringUtility::Contains(type, *TypeKeyDelimiter))
+    if (type.contains(*TypeKeyDelimiter))
     {
         return ErrorCode(
             ErrorCodeValue::InvalidArgument,
