@@ -193,7 +193,7 @@ src/prod/src/Transport/TcpDatagramTransport.cpp 3
 src/prod/src/Transport/TcpSendBuffer.cpp 2
 src/prod/src/Transport/TcpTransportUtility.cpp 4
 src/prod/src/Transport/TestCommon.cpp 3
-src/prod/src/Transport/Throttle.cpp 3
+src/prod/src/Transport/Throttle.cpp 1
 src/prod/src/Transport/TransportSecurity.cpp 3
 src/prod/src/Transport/UnreliableTransport.Test.cpp 2
 src/prod/src/Transport/UnreliableTransport.cpp 1

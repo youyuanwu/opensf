@@ -54,7 +54,6 @@ namespace Transport
         void EnableInternal();
         void TimerCallback();
         void QueryPerfData();
-        void GetMemorySize();
         void IncreaseMemoryThrottle(std::int64_t baseValue, std::int64_t upperLimit);
 
         bool IsThreadThresholdExceeded(std::int32_t count);
@@ -66,9 +65,7 @@ namespace Transport
         void ReloadMonitorInterval();
         void ReloadMonitorTraceRatio();
 
-#ifdef PLATFORM_UNIX
         Common::ProcessInfo& processInfo_;
-#endif
 
         std::int32_t threadThrottle_;
         Common::StopwatchTime threadThrottleStartedTime_;

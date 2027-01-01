@@ -26,6 +26,8 @@ namespace Common
         void RefreshAll();
 
         size_t RefreshDataSize();
+        // Keep the caller's last sample on a failed Windows counter query, not on a Linux read error.
+        size_t RefreshDataSize(size_t lastSample);
         size_t DataSize() const;
         size_t GetDataSizeAndSummary(std::string & summary);
 

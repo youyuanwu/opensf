@@ -1429,6 +1429,11 @@ counter without collecting peaks or thread counts:
   respective peaks, commit charge and live thread count. Reserving address
   space alone does not count as committed memory.
 
+`Transport::Throttle` passes its previous sample to `ProcessInfo::RefreshDataSize`.
+If the Windows counter query fails, the throttle retains that sample, even
+if a diagnostic snapshot has since updated `ProcessInfo`. Linux read errors
+remain fatal.
+
 `async_file_service::open` opens an existing file with Asio's
 `random_access_file`. Linux uses io_uring and Windows uses overlapped
 I/O with IOCP. `bind(file const&)` leaves the caller's file open and binds

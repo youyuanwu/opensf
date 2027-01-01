@@ -86,7 +86,7 @@ namespace Common
         "ProcessInfoTest/DataOnlyRefreshLeavesOtherCountersAlone"_test = []
         {
             ProcessInfo info;
-            auto data = info.RefreshDataSize();
+            auto data = info.RefreshDataSize(0);
             expect(data > 0 && info.DataSize() == data);
             expect(info.VmSize() == 0 && info.Rss() == 0);
 

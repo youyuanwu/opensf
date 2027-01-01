@@ -9,6 +9,7 @@
 
 import std;
 import opensf.common.formatting;
+import opensf.os.error;
 import opensf.os.process;
 import opensf.os.process_metrics;
 
@@ -18,6 +19,19 @@ struct ProcessInfo::State
 {
     opensf::os::process_metrics_reader reader;
     opensf::os::process_metrics metrics{};
+
+    std::size_t RefreshDataSize(std::optional<std::size_t> lastSample)
+    {
+        auto size = reader.data_size();
+        if (!size)
+        {
+            if (lastSample && size.error().category() == opensf::os::windows_error_code(0).category())
+                return *lastSample;
+            Assert::CodingError("Failed to read process data size: {0}", size.error().value());
+        }
+        metrics.data_size = *size;
+        return *size;
+    }
 };
 
 std::uint32_t ProcessInfo::CurrentProcessId() noexcept
@@ -50,10 +64,12 @@ std::size_t ProcessInfo::VmSize() const { return state_->metrics.virtual_size; }
 
 std::size_t ProcessInfo::RefreshDataSize()
 {
-    auto size = state_->reader.data_size();
-    if (!size) { Assert::CodingError("Failed to read process data size: {0}", size.error().value()); }
-    state_->metrics.data_size = *size;
-    return *size;
+    return state_->RefreshDataSize(std::nullopt);
+}
+
+std::size_t ProcessInfo::RefreshDataSize(std::size_t lastSample)
+{
+    return state_->RefreshDataSize(lastSample);
 }
 
 void ProcessInfo::RefreshAll()
