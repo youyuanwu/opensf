@@ -4,6 +4,7 @@ export module opensf.os;
 export import opensf.os.async_file;
 export import opensf.os.child_process;
 export import opensf.os.ipc_event;
+export import opensf.os.process_metrics;
 #endif
 #if defined(OPENSF_HAS_DESCRIPTOR_LOOP)
 export import opensf.os.descriptor_loop;
@@ -11,8 +12,7 @@ export import opensf.os.descriptor_loop;
 #if defined(OPENSF_HAS_IPC_SOCKET)
 export import opensf.os.ipc_socket;
 #endif
-#if defined(OPENSF_HAS_PROCESS_MONITORING)
-export import opensf.os.process_metrics;
+#if defined(OPENSF_HAS_PROCESS_WAIT)
 export import opensf.os.process_wait;
 #endif
 export import opensf.os.block_file;

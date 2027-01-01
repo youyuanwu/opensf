@@ -18,6 +18,36 @@ int main(int argc, char ** argv)
     using namespace boost::ut;
     using opensf::tests::file_fixture;
 
+    "ProcessMetricsDistinguishCommitFromReservedAddressSpace"_test = []
+    {
+        os::process_metrics_reader reader;
+        auto unopened = reader.data_size();
+        expect(!unopened && unopened.error() == std::errc::bad_file_descriptor);
+        expect(!reader.open()) << fatal;
+        auto before = reader.read().value();
+
+        constexpr std::size_t reserved = 32 * 1024 * 1024;
+        constexpr std::size_t committed = 4 * 1024 * 1024;
+        auto release = [](void * address) { ::VirtualFree(address, 0, MEM_RELEASE); };
+        std::unique_ptr<void, decltype(release)> region(::VirtualAlloc(nullptr, reserved, MEM_RESERVE, PAGE_READWRITE));
+        expect(region.get() != nullptr) << fatal;
+        auto data = reader.data_size().value();
+        expect(::VirtualAlloc(region.get(), committed, MEM_COMMIT, PAGE_READWRITE) == region.get()) << fatal;
+        expect(reader.data_size().value() >= data + committed);
+
+        std::latch done(1);
+        std::thread worker([&] { done.wait(); });
+        auto active = reader.read();
+        done.count_down();
+        worker.join();
+        expect(active.has_value()) << fatal;
+        expect(active->thread_count >= 2u);
+        expect(active->virtual_size >= before.virtual_size + reserved);
+        expect(active->data_size >= data + committed && active->data_size < data + reserved);
+        expect(active->peak_virtual_size >= active->virtual_size);
+        expect(active->resident_size > 0 && active->peak_resident_size >= active->resident_size);
+    };
+
     "SuspendedChildKeepsProcessAndThreadHandles"_test = []
     {
         auto command = L"\"" + os::executable_path().value().wstring() + L"\" --child";

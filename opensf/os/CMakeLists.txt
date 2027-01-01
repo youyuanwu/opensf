@@ -73,7 +73,7 @@ if(WIN32)
         PATH_SUFFIXES llfio/ntkernel-error-category/include REQUIRED)
     target_include_directories(opensf_os_module PRIVATE "${NTKERNEL_INCLUDE_DIR}")
     target_link_libraries(opensf_os_module PRIVATE llfio::ntkernel-error-category_hl
-        advapi32 iphlpapi netapi32 shell32 shlwapi ole32 uuid ws2_32)
+        advapi32 iphlpapi netapi32 psapi shell32 shlwapi ole32 uuid ws2_32)
 else()
     target_link_libraries(opensf_os_module PRIVATE resolv)
 endif()
@@ -81,7 +81,9 @@ set_source_files_properties(File.cpp PROPERTIES INCLUDE_DIRECTORIES "${CMAKE_CUR
 if(WIN32 OR CMAKE_SYSTEM_NAME STREQUAL "Linux")
     target_sources(opensf_os_module PUBLIC FILE_SET CXX_MODULES FILES
         "${modules}/os/async_file.cppm" "${modules}/os/child_process.cppm" "${modules}/os/ipc_event.cppm"
-        PRIVATE AsyncFile.cpp ${backend}/AsyncFile.cpp ${backend}/ChildProcess.cpp IpcEvent.cpp)
+        "${modules}/os/process_metrics.cppm"
+        PRIVATE AsyncFile.cpp ${backend}/AsyncFile.cpp ${backend}/ChildProcess.cpp IpcEvent.cpp
+            ${backend}/ProcessMetrics.cpp)
     set_source_files_properties(IpcEvent.cpp PROPERTIES INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR}/${backend}")
     set_source_files_properties("${modules}/os.cppm" PROPERTIES COMPILE_DEFINITIONS OPENSF_HAS_NATIVE_SERVICES)
 endif()
@@ -95,11 +97,10 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     set_source_files_properties("${modules}/os/child_process.cppm" PROPERTIES COMPILE_DEFINITIONS OPENSF_HAS_POSIX_SPAWN)
     target_sources(opensf_os_module PUBLIC FILE_SET CXX_MODULES FILES
         "${modules}/os/descriptor_loop.cppm"
-        "${modules}/os/ipc_socket.cppm" "${modules}/os/process_metrics.cppm" "${modules}/os/process_wait.cppm"
-        PRIVATE posix/BlockFile.cpp posix/DescriptorLoop.cpp posix/IpcSocket.cpp
-            posix/ProcessMetrics.cpp posix/ProcessWait.cpp)
+        "${modules}/os/ipc_socket.cppm" "${modules}/os/process_wait.cppm"
+        PRIVATE posix/BlockFile.cpp posix/DescriptorLoop.cpp posix/IpcSocket.cpp posix/ProcessWait.cpp)
     set_property(SOURCE "${modules}/os.cppm" APPEND PROPERTY COMPILE_DEFINITIONS
-        OPENSF_HAS_DESCRIPTOR_LOOP OPENSF_HAS_IPC_SOCKET OPENSF_HAS_PROCESS_MONITORING)
+        OPENSF_HAS_DESCRIPTOR_LOOP OPENSF_HAS_IPC_SOCKET OPENSF_HAS_PROCESS_WAIT)
     # FabricCommon is loaded with dlopen. Initial-exec TLS in LLFIO's signal
     # guard would require static TLS space for the entire shared library.
     set_property(SOURCE File.cpp APPEND PROPERTY COMPILE_DEFINITIONS WG14_SIGNALS_HAVE_ASYNC_SAFE_THREAD_LOCAL=0)

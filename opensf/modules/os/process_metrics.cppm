@@ -3,7 +3,8 @@ import std;
 
 export namespace opensf::os
 {
-    // Memory sizes are in bytes. Data includes the stack, not just resident pages.
+    // Memory sizes are in bytes. Data is the native throttle counter:
+    // data and stack on Linux, process commit charge on Windows.
     struct process_metrics
     {
         std::size_t virtual_size;
@@ -17,7 +18,7 @@ export namespace opensf::os
     class process_metrics_reader
     {
     public:
-        process_metrics_reader() = default;
+        process_metrics_reader() noexcept;
         ~process_metrics_reader();
         process_metrics_reader(process_metrics_reader const &) = delete;
         process_metrics_reader & operator=(process_metrics_reader const &) = delete;
@@ -28,7 +29,6 @@ export namespace opensf::os
         std::expected<process_metrics, std::error_code> read() const;
 
     private:
-        int descriptor_ = -1;
-        std::size_t page_size_ = 0;
+        std::intptr_t handle_;
     };
 }

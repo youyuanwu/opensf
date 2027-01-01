@@ -23,7 +23,7 @@ namespace opensf::os
             return true;
         }
 
-        std::expected<process_metrics, std::error_code> read_memory(int fd, std::size_t page) noexcept
+        std::expected<process_metrics, std::error_code> read_memory(int fd) noexcept
         {
             char buffer[256];
             ssize_t count;
@@ -36,34 +36,36 @@ namespace opensf::os
             {
                 if (!read_number(fields, value)) { return std::unexpected(std::make_error_code(std::errc::io_error)); }
             }
+            static auto const page = page_size();
             return process_metrics{pages[0] * page, pages[1] * page, pages[5] * page, 0, 0, 0};
         }
     }
 
+    process_metrics_reader::process_metrics_reader() noexcept : handle_(-1) {}
+
     std::error_code process_metrics_reader::open() noexcept
     {
-        if (descriptor_ >= 0) { return {}; }
-        do { descriptor_ = ::open("/proc/self/statm", O_RDONLY | O_CLOEXEC); } while (descriptor_ < 0 && errno == EINTR);
-        if (descriptor_ < 0) { return errno_code(); }
-        page_size_ = page_size();
+        if (handle_ >= 0) { return {}; }
+        do { handle_ = ::open("/proc/self/statm", O_RDONLY | O_CLOEXEC); } while (handle_ < 0 && errno == EINTR);
+        if (handle_ < 0) { return errno_code(); }
         return {};
     }
 
     process_metrics_reader::~process_metrics_reader()
     {
-        if (descriptor_ >= 0) { ::close(descriptor_); }
+        if (handle_ >= 0) { ::close(static_cast<int>(handle_)); }
     }
 
     std::expected<std::size_t, std::error_code> process_metrics_reader::data_size() const noexcept
     {
-        auto memory = read_memory(descriptor_, page_size_);
+        auto memory = read_memory(static_cast<int>(handle_));
         if (!memory) { return std::unexpected(memory.error()); }
         return memory->data_size;
     }
 
     std::expected<process_metrics, std::error_code> process_metrics_reader::read() const
     {
-        auto metrics = read_memory(descriptor_, page_size_);
+        auto metrics = read_memory(static_cast<int>(handle_));
         if (!metrics) { return metrics; }
         std::ifstream status("/proc/self/status");
         if (!status) { return std::unexpected(errno_code()); }
