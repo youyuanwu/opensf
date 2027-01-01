@@ -172,19 +172,15 @@ namespace Common
 
     Endpoint::Endpoint(Socket const & socket)
     {
-        socklen_t size = static_cast<socklen_t>(sizeof(address));
-        CHK_WSA(::getsockname(socket.GetHandle(), as_sockaddr(), &size));
+        auto result = socket.Native().local_address(*as_sockaddr(), sizeof(address));
+        if (!result) { THROW_WINDOWS_ERROR(result.error().value(), "getsockname"); }
     }
 
     ErrorCode Endpoint::GetSockName(Socket const & socket, Endpoint & localEndpoint)
     {
-        socklen_t size = static_cast<socklen_t>(sizeof(localEndpoint.address));
-        if (::getsockname(socket.GetHandle(), localEndpoint.as_sockaddr(), &size) != 0)
-        {
-            return ErrorCode::FromWin32Error();
-        }
-
-        return ErrorCode();
+        auto result = socket.Native().local_address(*localEndpoint.as_sockaddr(), sizeof(localEndpoint.address));
+        if (!result) return ErrorCode::FromWin32Error(result.error().value());
+        return ErrorCode::Success();
     }
 
     bool Endpoint::IsLoopback() const

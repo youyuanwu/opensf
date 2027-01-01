@@ -25,7 +25,6 @@
 #include <Ws2tcpip.h>
 #include <Dsrole.h>
 #include <unordered_map>
-#include "Transport/TcpOverlappedIo.h"
 #endif
 
 #include "Transport/IdempotentHeader.h"

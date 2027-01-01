@@ -3,17 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <ifaddrs.h>
-#include <netdb.h>
-#include <unistd.h>
 #include "Transport/ComponentImports.h"
 #include "Transport/DatagramDeclarations.h"
 #include "Transport/Constants.h"
 #include "Transport/TransportConfig.h"
 
 import std;
+import opensf.asio;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.os.network;
 import opensf.transport.endpoints;
 
 using namespace Transport;
@@ -23,7 +22,7 @@ namespace Transport
 {
     namespace ResolveOptions
     {
-            bool TryParse(std::wstring const & input, Enum & result)
+        bool TryParse(std::wstring const & input, Enum & result)
         {
             if (StringUtility::AreEqualCaseInsensitive(input, L"unspecified"))
             {
@@ -58,48 +57,49 @@ namespace Transport
             w << "ResolveOptions(" << static_cast<int>(e) << ')';
         }
     }
+}
 
-#ifdef PLATFORM_UNIX
-    using AddressInfo = addrinfo;
-    constexpr auto FreeAddresses = &::freeaddrinfo;
-#else
-    using AddressInfo = ADDRINFOW;
-    constexpr auto FreeAddresses = &::FreeAddrInfoW;
-#endif
+namespace
+{
+    using opensf::os::ip_family;
 
-    struct AddrInfoDeleter
+    std::optional<ip_family> AddressFamilyFilter(ResolveOptions::Enum options)
     {
-        void operator()(AddressInfo * ptr) const
+        switch (options)
         {
-            FreeAddresses(ptr);
+        case ResolveOptions::Unspecified: return ip_family::any;
+        case ResolveOptions::IPv4: return ip_family::ipv4;
+        case ResolveOptions::IPv6: return ip_family::ipv6;
+        default: return std::nullopt;
         }
-    };
+    }
 
-    using AddressList = std::unique_ptr<AddressInfo, AddrInfoDeleter>;
-
-    static ErrorCode ResolveHost(std::wstring const & host, AddressInfo const & hints, AddressList & addresses)
+    Endpoint ToEndpoint(opensf::os::ip_address const & address)
     {
-        AddressInfo * result = nullptr;
-#ifdef PLATFORM_UNIX
-        // An empty SF host denotes this machine, not the loopback or wildcard address.
-        char localHost[NI_MAXHOST];
-        if (host.empty() && ::gethostname(localHost, sizeof(localHost)) != 0)
+        if (address.family == ip_family::ipv4)
         {
-            return ErrorCode::FromErrno();
+            asio::ip::address_v4::bytes_type bytes;
+            std::copy_n(address.bytes.begin(), bytes.size(), bytes.begin());
+            return Endpoint(*asio::ip::tcp::endpoint(asio::ip::address_v4(bytes), 0).data());
         }
-        auto name = host.empty() ? std::string(localHost) : StringUtility::Utf16ToUtf8(host);
-        int error = ::getaddrinfo(name.c_str(), nullptr, &hints, &result);
-        if (error == EAI_SYSTEM) return ErrorCode::FromErrno();
-#else
-        int error = ::GetAddrInfoW(host.c_str(), nullptr, &hints, &result);
-#endif
-        if (error != 0)
-        {
-            TcpTransportUtility::WriteError(Constants::TcpTrace, "Address lookup for '{0}' failed: {1}", host, error);
-            return ErrorCode::FromWin32Error(error);
-        }
+        auto ip = asio::ip::address_v6(address.bytes, address.scope_id);
+        return Endpoint(*asio::ip::tcp::endpoint(ip, 0).data());
+    }
 
-        addresses.reset(result);
+    ErrorCode ToEndpoints(opensf::os::tcp_addresses const & resolved, std::uint16_t port,
+        std::vector<Endpoint> & endpoints)
+    {
+        if (!resolved) return ErrorCode::FromWin32Error(resolved.error().value());
+        if (resolved->empty()) return ErrorCodeValue::OperationFailed;
+
+        endpoints.reserve(resolved->size());
+        for (auto const & address : *resolved)
+        {
+            auto endpoint = ToEndpoint(address);
+            endpoint.Port = port;
+            if (std::find(endpoints.cbegin(), endpoints.cend(), endpoint) == endpoints.cend())
+                endpoints.push_back(endpoint);
+        }
         return ErrorCode::Success();
     }
 }
@@ -118,28 +118,14 @@ bool TcpTransportUtility::IsLoopbackAddress(std::wstring const & address)
 
 ErrorCode TcpTransportUtility::GetLocalFqdn(std::wstring & hostname)
 {
-    AddressInfo hint = {};
-    hint.ai_flags = AI_CANONNAME;
-
-    AddressList results;
-    auto error = ResolveHost(L"", hint, results);
-    if (!error.IsSuccess()) return error;
-
-    for (auto ptr = results.get(); ptr; ptr = ptr->ai_next)
+    auto name = opensf::os::canonical_hostname();
+    if (!name)
     {
-        if (ptr->ai_canonname)
-        {
-#ifdef PLATFORM_UNIX
-            StringUtility::Utf8ToUtf16(ptr->ai_canonname, hostname);
-#else
-            hostname = std::wstring(ptr->ai_canonname);
-#endif
-            return ErrorCodeValue::Success;
-        }
+        WriteError(Constants::TcpTrace, "Canonical hostname lookup failed: {0}", name.error());
+        return ErrorCode::FromWin32Error(name.error().value());
     }
-
-    hostname.clear();
-    return ErrorCodeValue::OperationFailed;
+    StringUtility::Utf8ToUtf16(*name, hostname);
+    return hostname.empty() ? ErrorCodeValue::OperationFailed : ErrorCodeValue::Success;
 }
 
 bool TcpTransportUtility::TryParseHostNameAddress(
@@ -201,6 +187,29 @@ ErrorCode TcpTransportUtility::TryResolveHostNameAddress(
     return ErrorCode();
 }
 
+ErrorCode TcpTransportUtility::AsyncResolveHostNameAddress(
+    std::wstring const & hostnameAddress,
+    ResolveOptions::Enum addressType,
+    std::function<void(ErrorCode, std::vector<Endpoint>)> done,
+    std::stop_token stop)
+{
+    std::wstring host;
+    std::uint16_t port;
+    if (!TryParseHostNameAddress(hostnameAddress, host, port)) return ErrorCodeValue::InvalidAddress;
+    auto family = AddressFamilyFilter(addressType);
+    if (!family || !done) return ErrorCodeValue::InvalidArgument;
+
+    static auto resolver = make_global<opensf::os::tcp_resolver>();
+    auto error = resolver->async_resolve(StringUtility::Utf16ToUtf8(host), *family,
+        [port, done = std::move(done)](opensf::os::tcp_addresses resolved)
+        {
+            std::vector<Endpoint> endpoints;
+            auto result = ToEndpoints(resolved, port, endpoints);
+            done(result, std::move(endpoints));
+        }, stop);
+    return ErrorCode::FromWin32Error(error.value());
+}
+
 bool TcpTransportUtility::IsLocalEndpoint(Common::Endpoint const & endpoint)
 {
     if (endpoint.IsLoopback())
@@ -231,144 +240,47 @@ ErrorCode TcpTransportUtility::ResolveToAddresses(std::wstring const & hostName,
 {
     addresses.clear();
 
-    AddressInfo addressInfoHints = {};
-    addressInfoHints.ai_family = options;
-    addressInfoHints.ai_socktype = SOCK_STREAM;
-    addressInfoHints.ai_protocol = IPPROTO_TCP;
-
-    AddressList addressInfoList;
-    auto error = ResolveHost(hostName, addressInfoHints, addressInfoList);
-    if (!error.IsSuccess()) return error;
-
-    for (auto ptr = addressInfoList.get(); ptr; ptr = ptr->ai_next)
+    auto family = AddressFamilyFilter(options);
+    if (!family) return ErrorCodeValue::InvalidArgument;
+    auto resolved = opensf::os::resolve_tcp_addresses(StringUtility::Utf16ToUtf8(hostName), *family);
+    if (!resolved)
     {
-        Common::Endpoint endpoint(*ptr);
-        auto duplicate = std::find(addresses.cbegin(), addresses.cend(), endpoint);
-        if (duplicate == addresses.cend())
-        {
-            addresses.push_back(endpoint);
-        }
+        WriteError(Constants::TcpTrace, "Address lookup for '{0}' failed: {1}", hostName, resolved.error());
+        return ErrorCode::FromWin32Error(resolved.error().value());
     }
 
-    if (addresses.empty())
-    {
-        WriteError(
-            Constants::TcpTrace,
-            "ResolveToAddresses: GetAddrInfo returned success but no address was resolved from '{0}'",
-            hostName);
-
-        return ErrorCodeValue::OperationFailed;
-    }
-
-    return ErrorCode();
+    return ToEndpoints(resolved, 0, addresses);
 }
 
 ErrorCode TcpTransportUtility::GetLocalAddresses(std::vector<Endpoint> & result, ResolveOptions::Enum options)
 {
     WriteNoise(Constants::TcpTrace, "GetLocalAddresses({0})", options);
     result.clear();
-    ErrorCode error;
-    using Scope = decltype(std::declval<Endpoint>().IpScopeLevel());
-    std::multimap<Scope, Endpoint, std::greater<>> addrMap; // sort addresses by visibility
-
-#ifdef PLATFORM_UNIX
-    struct ifaddrs* addrStruct = NULL;
-    if (getifaddrs(&addrStruct) < 0)
+    auto family = AddressFamilyFilter(options);
+    if (!family) return ErrorCodeValue::InvalidArgument;
+    auto addresses = opensf::os::local_addresses(*family);
+    if (!addresses)
     {
-        error = ErrorCode::FromErrno();
-        WriteError(
-            Constants::TcpTrace,
-            "GetLocalAddresses: getifaddrs failed: {0}",
-            error);
-
-        return error;
+        WriteError(Constants::TcpTrace, "GetLocalAddresses failed: {0}", addresses.error());
+        return ErrorCode::FromWin32Error(addresses.error().value());
     }
 
-    auto freeAddresses = Common::OnScopeExit([addrStruct] { freeifaddrs(addrStruct); });
-
-    for(ifaddrs* iter = addrStruct; iter != NULL; iter = iter->ifa_next)
+    // Global, site, link, then loopback. Preserve interface order within each scope.
+    std::multimap<Endpoint::ScopeLevel, Endpoint, std::greater<>> addrMap;
+    for (auto const & address : *addresses)
     {
-        if (iter->ifa_addr == NULL) continue; 
-        if ((iter->ifa_addr->sa_family != AF_INET) && (iter->ifa_addr->sa_family != AF_INET6)) continue;
-
-        Endpoint ep(*(iter->ifa_addr));
-        if (ep.IsIPv4() && (options != ResolveOptions::IPv6))
-        {
-            addrMap.emplace(std::make_pair(ep.IpScopeLevel(), ep));
-            continue;
-        }
-
-        if (ep.IsIPv6() && (options != ResolveOptions::IPv4))
-        {
-            addrMap.emplace(std::make_pair(ep.IpScopeLevel(), ep));
-            continue;
-        }
-    }
-#else
-    PMIB_UNICASTIPADDRESS_TABLE addressTable;
-    NETIO_STATUS retval = GetUnicastIpAddressTable((ADDRESS_FAMILY)options, &addressTable);
-    if (retval != NO_ERROR)
-    {
-        error = ErrorCode::FromWin32Error(retval);
-        WriteError(
-            Constants::TcpTrace,
-            "GetLocalAddresses: GetUnicastIpAddressTable failed: {0}",
-            error);
-
-        return ErrorCode::FromWin32Error(retval);
+        auto endpoint = ToEndpoint(address);
+        addrMap.emplace(endpoint.IpScopeLevel(), endpoint);
     }
 
-    KFinally([=] { FreeMibTable(addressTable); });
-
-    for (ULONG i = 0; i < addressTable->NumEntries; ++i)
-    {
-        switch (options)
-        {
-        case ResolveOptions::Unspecified:
-            if (addressTable->Table[i].Address.si_family == AF_INET)
-            {
-                Endpoint ep((sockaddr const &)addressTable->Table[i].Address.Ipv4);
-                addrMap.emplace(std::make_pair(ep.IpScopeLevel(), ep));
-            }
-            else
-            {
-                KInvariant(addressTable->Table[i].Address.si_family == AF_INET6);
-                Endpoint ep((sockaddr const &)addressTable->Table[i].Address.Ipv6);
-                addrMap.emplace(std::make_pair(ep.IpScopeLevel(), ep));
-            }
-            break;
-
-        case ResolveOptions::IPv4:
-            if (addressTable->Table[i].Address.si_family == AF_INET)
-            {
-                Endpoint ep((sockaddr const &)addressTable->Table[i].Address.Ipv4);
-                addrMap.emplace(std::make_pair(ep.IpScopeLevel(), ep));
-            }
-            break;
-
-        case ResolveOptions::IPv6:
-            if (addressTable->Table[i].Address.si_family == AF_INET6)
-            {
-                Endpoint ep((sockaddr const &)addressTable->Table[i].Address.Ipv6);
-                addrMap.emplace(std::make_pair(ep.IpScopeLevel(), ep));
-            }
-            break;
-
-        default:
-            return ErrorCodeValue::InvalidArgument;
-        }
-    }
-#endif
-
-    // Addresses is sorted in the following order:
-    // global -> site local -> link local -> loopback
+    result.reserve(addrMap.size());
     for (auto & addrEntry : addrMap)
     {
         WriteNoise(Constants::TcpTrace, "GetLocalAddresses: {0}, scopeLevel={1}", addrEntry.second, (unsigned int)addrEntry.first);
         result.emplace_back(std::move(addrEntry.second));
     }
 
-    return error;
+    return ErrorCode::Success();
 }
 
 ErrorCode TcpTransportUtility::GetFirstLocalAddress(Endpoint & localAddress, ResolveOptions::Enum options)
@@ -523,6 +435,7 @@ void TcpTransportUtility::EnableTcpFastLoopbackIfNeeded(
     }
 
     auto error = socket.EnableFastLoopback();
+    if (error.IsError(ErrorCodeValue::NotImplemented)) return;
     WriteInfo(Constants::TcpTrace, traceId, "enable TCP fast loopback: {0}", error);
 }
 

@@ -43,6 +43,61 @@ int main(int argc, char ** argv)
 
     using namespace boost::ut;
 
+    "TcpResolutionFiltersFamiliesAndKeepsNetworkByteOrder"_test = []
+    {
+        auto local = os::resolve_tcp_addresses("localhost", os::ip_family::ipv4).value();
+        expect(std::ranges::any_of(local, [](auto const & address) {
+            return address.family == os::ip_family::ipv4 && address.bytes[0] == 127;
+        }));
+        auto v4 = os::resolve_tcp_addresses("192.0.2.17", os::ip_family::ipv4).value();
+        expect(v4.size() == 1u && v4.front().family == os::ip_family::ipv4) << fatal;
+        std::array<std::uint8_t, 4> const bytes{192, 0, 2, 17};
+        expect(std::ranges::equal(bytes, std::span(v4.front().bytes).first<4>()));
+        auto v6 = os::resolve_tcp_addresses("2001:db8::17", os::ip_family::ipv6).value();
+        expect(v6.size() == 1u && v6.front().family == os::ip_family::ipv6) << fatal;
+        expect(v6.front().bytes.front() == 0x20 && v6.front().bytes.back() == 0x17);
+        expect(!os::resolve_tcp_addresses("::1", os::ip_family::ipv4));
+        expect(!os::resolve_tcp_addresses("127.0.0.1", os::ip_family::ipv6));
+    };
+
+    "AsyncTcpResolutionPreservesOrderAndFamily"_test = []
+    {
+        using namespace std::chrono_literals;
+        os::tcp_resolver resolver;
+        for (auto family : {os::ip_family::any, os::ip_family::ipv4, os::ip_family::ipv6})
+        {
+            auto host = family == os::ip_family::ipv6 ? "::1" : "localhost";
+            auto expected = os::resolve_tcp_addresses(host, family).value();
+            auto done = std::make_shared<std::promise<os::tcp_addresses>>();
+            auto ready = done->get_future();
+            expect(!resolver.async_resolve(host, family, [done](auto result) {
+                done->set_value(std::move(result));
+            })) << fatal;
+            expect(ready.wait_for(3s) == std::future_status::ready) << fatal;
+            auto actual = ready.get().value();
+            expect(std::ranges::equal(actual, expected, [](auto const & a, auto const & b) {
+                return a.family == b.family && a.bytes == b.bytes && a.scope_id == b.scope_id;
+            }));
+        }
+        std::stop_source stop;
+        stop.request_stop();
+        expect(resolver.async_resolve("localhost", os::ip_family::any, [](auto) {}, stop.get_token())
+            == std::errc::operation_canceled);
+    };
+
+    "LocalAddressEnumerationKeepsLoopbackAndFiltersFamilies"_test = []
+    {
+        auto all = os::local_addresses().value();
+        expect(std::ranges::any_of(all, [](auto const & address) {
+            return address.family == os::ip_family::ipv4 && address.bytes[0] == 127;
+        }));
+        for (auto family : {os::ip_family::ipv4, os::ip_family::ipv6})
+        {
+            auto filtered = os::local_addresses(family).value();
+            expect(std::ranges::all_of(filtered, [family](auto const & address) { return address.family == family; }));
+        }
+    };
+
     "AdapterPrefixesKeepIPv4NetworkByteOrder"_test = []
     {
         for (bool friendly : {false, true})

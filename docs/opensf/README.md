@@ -667,9 +667,9 @@ can forward-declare `MessageId` and parse eagerly without KTL.
 The native Linux build must not define `_WIN64`: it makes OpenSSL select
 Windows headers and pulls Winsock into `Common/Types.h`. Use pointer width
 for ABI decisions, not an OS macro. `Transport/OpenSsl.h` still hides the
-define for the legacy PAL build. Address resolution uses `addrinfo` and
-UTF-8 on Linux. Keep the socket error values returned by Common distinct
-from POSIX `errno`.
+define for the legacy PAL build. Transport uses `opensf.os.network` for
+hostname resolution and local address discovery. Keep resolver errors
+distinct from POSIX `errno`.
 
 Native `TcpServiceCommunication`, `SfTcpProtocol` and
 `TcpServiceCommunication.Test` have zero PAL-header limits.
@@ -1142,10 +1142,10 @@ uses Visual Studio 2026's `clang-cl` to build KTL, the in-process logger and shi
 Serialization and the portable OpenSF modules. It runs the
 [KTL tests](#ktl-library-targets), `SerializationRoundTrip`, the shared and
 Windows-specific OS tests, and the UTF-16, synchronization, networking and
-certificate selection tests. `OpenSF.Net.Test` exercises the socket handoff
-used by Linux Transport: it moves accepted and connected sockets through
-`opensf::os::socket_handle` to another Asio context and transfers data. The
-`windows-ktl` preset does not build SF Transport or run `Transport.Test`.
+certificate selection tests. `OpenSF.Net.Test` exercises the same `opensf.net.tcp`
+backend as Transport, including socket handoff between Asio contexts, fragmented
+writes, half-close and cancellation. The `windows-ktl` preset does not build SF
+Transport or run `Transport.Test`.
 
 The Linux job builds the full `linux-dev` preset once on Ubuntu 26.04 with
 Clang 21, using Ninja and LLD defaults. It checks platform conditionals and
@@ -1301,10 +1301,10 @@ and SF's UTF-16 strings at the Common boundary.
 | `opensf.os.async_file` | Native Asio positional scatter/gather transfers and asynchronous flushes on Linux and Windows |
 | `opensf.os.block_file` | Preallocation without changing EOF, sparse growth, hole punching and batched extent queries on Linux and Windows. Other backends return `std::errc::operation_not_supported` |
 | `opensf.os.identity` | Effective user's name and home directory, group members, user memberships and user comments |
-| `opensf.os.network` | IPv4 adapter addresses and prefix lengths, resolver addresses, and Windows per-adapter DNS servers and gateways |
+| `opensf.os.network` | TCP hostname resolution, canonical hostname, local IPv4/IPv6 addresses, IPv4 adapter prefixes, DNS servers and Windows per-adapter gateways |
 | `opensf.os.ipc_event` | Cross-process event signaling and cancellable Asio waits on Linux and Windows |
 | `opensf.os.ipc_socket` | Linux abstract Unix sequenced-packet sockets, cancellable Asio accept, connect, send and receive, and descriptor passing |
-| `opensf.os.socket` | Move-only native TCP/UDP socket ownership, nonblocking mode, shutdown and close |
+| `opensf.os.socket` | Move-only TCP/UDP sockets, family probes, bind and listen, local addresses, buffer sizes, TCP options, nonblocking mode, shutdown and close |
 | `opensf.os.descriptor_loop` | Linux one-shot descriptor readiness, worker scheduling and shutdown |
 | `opensf.os.process` | Native process and thread IDs, synchronous `run_process`, `run_command` and `capture_process` (reproc++) |
 | `opensf.os.child_process` | Native process handles, asynchronous launch and termination on Linux and Windows |
@@ -1760,23 +1760,52 @@ for `IPv4:port` or `[IPv6]:port`. Set IPv6 scope IDs through `ScopeId` or a
 native socket address, not a `%zone` suffix. `Common::Socket` uses
 `opensf::os::socket_handle` for ownership. Linux creates descriptors with
 `SOCK_CLOEXEC` and Windows opens overlapped Winsock sockets. A failed open
-leaves the previous socket intact. `GetHandle()` borrows the handle and
-`DetachHandle()` transfers ownership. On Linux, Transport hands the bound
+leaves the previous socket intact. `Native()` borrows the typed owner for
+socket options and local-address queries. `TakeHandle()` moves the owner
+into Asio and leaves the adapter closed. Legacy callers can still borrow
+or detach the raw handle with `GetHandle()` or `DetachHandle()`.
+Transport hands the bound
 listener to an Asio TCP acceptor. Each `SubmitAccept` accepts one peer and
 transfers its nonblocking socket back to `Common::Socket`. Transport controls
 when to accept again for throttling and retries. Closing the listener cancels
 the pending accept without scheduling a retry.
 
-Outbound Linux connections use `async_connect` on the same Asio context as
+`opensf.os.network` uses Asio's `tcp::resolver` for TCP lookups. Listener
+startup uses synchronous resolution. Outbound hostname connections use
+`tcp_resolver::async_resolve` with a per-connection stop token, without
+blocking Common thread-pool or TCP I/O workers. Closing or timing out a
+connection requests cancellation and discards late results. A native lookup
+already in progress may still run to completion without retaining the connection.
+Numeric endpoints bypass the resolver.
+
+An empty host means this machine, not Asio's default loopback address.
+Windows uses `GetAddrInfoW` for empty and non-ASCII names, on the resolver
+service pool for asynchronous requests. Canonical-name
+queries use the native resolver because Transport needs to detect a missing
+canonical name rather than fall back to the input. Native interface enumeration
+is separate from DNS. Both APIs return network-order bytes and IPv6 scope IDs.
+Transport keeps the first matching endpoint in resolver order for connection
+fallback, but orders local interfaces by visibility, with loopback last.
+
+`opensf.os.socket` distinguishes ordinary `bind` from `bind_listener`.
+Listener binds enable `SO_REUSEADDR` on POSIX, but not on Windows where it
+would allow port sharing. A conflict returns `std::errc::address_in_use`
+on either platform. Transport chooses whether to enable `TCP_NODELAY` and
+keepalive, and only grows send and receive buffers below its configured
+minimum. The OS backend applies keepalive idle time in whole seconds on Linux
+and milliseconds on Windows, with a one-second retry interval on both.
+
+Outbound connections use `async_connect` on the same Asio context as
 the listeners. Each attempt owns its bound socket until it succeeds, fails,
 or is canceled by close or the connection open timer. Transport retains its
 address fallback order.
 
-After socket setup, Linux TCP connections use Asio `async_read_some` and
-`async_write_some` on a separate data I/O service. Lease traffic uses its own
+After socket setup, Transport uses `opensf.net.tcp` for `async_read_some` and
+`async_write` on a separate data I/O service. Lease traffic uses its own
 service. Reads and writes can overlap, but each direction has only one transfer
 in flight. The buffer sequences reference the receive queue and prepared send
-frames without copying payloads. Partial writes advance only the unsent views.
+frames without copying payloads. Asio advances the views after partial writes
+and reports success only when the entire batch has been sent.
 An orderly EOF drains the connection; abort cancels the socket and defers
 buffer cleanup until the outstanding callbacks finish. `WSABUF` is Windows-only.
 
@@ -2622,7 +2651,8 @@ import opensf.net;
 | `opensf::async_module` | `opensf.async` | COM Begin/End adapters, re-exporting COM and stdexec |
 | `opensf::client_module` | `opensf.client` | Fabric client and node lists, re-exporting async |
 | `opensf::runtime_module` | `opensf.runtime` | Runtime, service adapters and key-value store, re-exporting async |
-| `opensf::net_module` | `opensf.net` | Asio thread pool and `use_sender`, re-exporting Asio and stdexec |
+| `opensf::net_tcp_module` | `opensf.net.tcp` | TCP listener and socket ownership, asynchronous accept, connect, scatter/gather I/O and half-close |
+| `opensf::net_module` | `opensf.net` | Asio thread pool and `use_sender`, re-exporting the TCP backend, Asio and stdexec |
 
 [`opensf.asio`](../../opensf/modules/asio.cppm) and
 [`opensf.stdexec`](../../opensf/modules/stdexec.cppm) expose the parts of
@@ -2877,10 +2907,18 @@ exec::task<void> reply(asio::ip::tcp::socket socket, std::string message)
 
 Keep the buffer alive until the operation completes.
 
-`opensf.net` re-exports `opensf.asio`, `opensf.stdexec` and
+`opensf.net` re-exports `opensf.net.tcp`, `opensf.asio`, `opensf.stdexec` and
 [the Asio adapters](../../opensf/modules/net/adapters.cppm). Keep the adapter
 headers in their own module: Clang 22 on Windows can crash while writing the
 module if it both includes those headers and imports the same stdexec templates.
+
+For callback-based TCP without stdexec, link `opensf::net_tcp_module` and
+`import opensf.net.tcp;`. `opensf::net::tcp_listener` and `tcp_socket` take
+ownership of a move-only `opensf::os::socket_handle` on `assign`, even on
+failure. Release a connected socket only after connect completes and before
+starting data I/O. Keep the Asio context, buffer descriptors and payloads alive
+through completion. A successful zero-byte read with nonempty buffers means
+orderly EOF. Closing cancels pending transfers with `std::errc::operation_canceled`.
 
 EchoService, CounterService
 and the network test link `OpenSFTcpServer` and `import opensf.samples.tcpserver;`.

@@ -3,103 +3,34 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
+#include "Transport/ComponentImports.h"
+#include "Transport/EventTypes.h"
+#include "Transport/TcpIoContext.h"
+#include "Transport/TransportConfig.h"
+
+import std;
+import opensf.common.tracing;
+import opensf.net.tcp;
+import opensf.transport.endpoints;
 
 using namespace Transport;
 using namespace Common;
-using namespace std;
+using asio::ip::tcp;
 
 static const StringLiteral TraceType("ListenSocket");
+
+struct ListenSocket::AcceptState
+{
+    opensf::net::tcp_listener acceptor{TcpIoContext()};
+    std::recursive_mutex dispatch;
+};
 
 ListenSocket::ListenSocket(
     Endpoint const & endpoint,
     AcceptCompleteCallback && acceptCompleteCallback,
-    wstring const & traceId)
-    : IListenSocket(endpoint, move(acceptCompleteCallback), traceId)
+    std::wstring const & traceId)
+    : IListenSocket(endpoint, std::move(acceptCompleteCallback), traceId)
 {
-}
-
-ErrorCode ListenSocket::SubmitAccept()
-{
-    auto error = acceptedSocket_.Open(SocketType::Tcp, listenEndpoint_.AddressFamily);
-    if (!error.IsSuccess())
-    {
-        WriteError(
-            TraceType, traceId_,
-            "{0}: failed to open socket to accept: {1}",
-            listenEndpoint_.ToString(), error);
-        Complete(error, 0);
-        return error;
-    }
-
-    io_.StartIo();
-
-    DWORD bytesTransferred = 0;
-    error = listenSocket_.AcceptEx(
-        acceptedSocket_,
-        connectData_,
-        sizeof(connectData_),
-        &bytesTransferred,
-        OverlappedPtr());
-
-    if (error.IsSuccess() || error.IsWin32Error(WSA_IO_PENDING))
-    {
-        if (suspended_)
-        {
-            suspended_ = false;
-            trace.AcceptResumed(traceId_, listenEndpoint_.ToString());
-        }
-
-        return ErrorCode();
-    }
-
-    io_.CancelIo();
-
-    Complete(error, 0);
-    return error;
-}
-
-void ListenSocket::OnComplete(PTP_CALLBACK_INSTANCE, ErrorCode const & result, ULONG_PTR)
-{
-    auto error = result;
-    if (error.IsSuccess())
-    {
-        SOCKET rawSocketHandle = acceptedSocket_.GetHandle();
-        error = acceptedSocket_.SetSocketOption(SOL_SOCKET, SO_UPDATE_ACCEPT_CONTEXT, (const char*)&rawSocketHandle, sizeof(rawSocketHandle));
-        if (!error.IsSuccess())
-        {
-            WriteError(
-                TraceType, traceId_,
-                "{0}: failed to set SO_UPDATE_ACCEPT_CONTEXT on accepted socket: {1}, shutdown(SD_SEND) will fail",
-                listenEndpoint_.ToString(), error);
-        }
-
-        SOCKET_ADDRESS localAddress;
-        SOCKET_ADDRESS remoteAddress;
-
-        listenSocket_.GetAcceptExSockaddrs(connectData_, sizeof(connectData_), localAddress, remoteAddress);
-
-        // Need to work around an ISA firewall client bug, where remote address retrieval
-        // may fail silently with ISA firewall client installed on the machine
-        if (!remoteAddress.lpSockaddr || (remoteAddress.iSockaddrLength <= 0))
-        {
-            WriteError(
-                TraceType, traceId_,
-                "{0}: accept completed, but failed to retrieve remote address",
-                listenEndpoint_.ToString());
-
-            error = ErrorCodeValue::OperationFailed;
-        }
-
-        acceptedRemoteEndpoint_ = Endpoint(remoteAddress);
-    }
-
-    if (!error.IsSuccess())
-    {
-        acceptedSocket_.Close(SocketShutdown::None);
-    }
-
-    acceptCompleteCallback_(*this, error);
 }
 
 ErrorCode ListenSocket::OnOpen()
@@ -110,99 +41,111 @@ ErrorCode ListenSocket::OnOpen()
         return ErrorCodeValue::InvalidAddress;
     }
 
-    ErrorCode errorCode = listenSocket_.Open(SocketType::Tcp, listenEndpoint_.AddressFamily);
-    if (!errorCode.IsSuccess())
+    ErrorCode error = listenSocket_.Open(SocketType::Tcp, listenEndpoint_.get_AddressFamily());
+    if (!error.IsSuccess())
     {
-        return errorCode;
+        return error;
     }
 
-    errorCode = Bind();
-    if (!errorCode.IsSuccess())
+    error = Bind();
+    if (!error.IsSuccess())
     {
-        wstring ownerInfo;
-        bool ownerInfoRetrieved =
-            listenEndpoint_.IsIPv4() ?
-            TestPortHelper::GetTcpPortOwnerInfo(listenEndpoint_.Port, ownerInfo).IsSuccess() :
-            TestPortHelper::GetTcp6PortOwnerInfo(listenEndpoint_.Port, ownerInfo).IsSuccess();
-
-        if (ownerInfoRetrieved)
+        if (error.IsError(ErrorCodeValue::AddressAlreadyInUse))
         {
             WriteWarning(
-                TraceType, traceId_,
-                "failed to bind on {0}, error = {1}, port {2} already held by {3}",
-                listenEndpoint_.ToString(),
-                errorCode,
-                listenEndpoint_.Port,
-                ownerInfo);
-        }
-        else
-        {
-            WriteWarning(
-                TraceType, traceId_,
-                "failed to bind on {0} with error: {1}, port owner info not found",
-                listenEndpoint_.ToString(),
-                errorCode);
+                    TraceType, traceId_,
+                    "failed to bind on {0}, already in use by {1}",
+                    listenEndpoint_.ToString(),
+                    TestPortHelper::GetTcpPortOwnerInfo(listenEndpoint_.get_Port()));
+
+            return error;
         }
 
-        if (errorCode.IsWin32Error(WSAEADDRINUSE) || errorCode.IsWin32Error(WSAEACCES))
-        {
-            // port conflict
-            errorCode = ErrorCodeValue::AddressAlreadyInUse;
-        }
+        WriteWarning(
+            TraceType, traceId_,
+            "failed to bind on {0} with error: {1}",
+            listenEndpoint_.ToString(),
+            error);
 
-        return errorCode;
+        return error;
     }
 
-    if (listenEndpoint_.Port == 0)
+    if (listenEndpoint_.get_Port() == 0)
     {
-        errorCode = AdjustSockName();
-        if (!errorCode.IsSuccess())
+        error = AdjustSockName();
+        if (!error.IsSuccess())
         {
             WriteError(
                 TraceType, traceId_,
                 "failed to get local name of listening socket: {0}",
-                errorCode);
+                error);
 
-            return errorCode;
+            return error;
         }
     }
 
     auto listenBacklog = (TransportConfig::GetConfig().TcpListenBacklog > 0) ? TransportConfig::GetConfig().TcpListenBacklog : SOMAXCONN;
-    errorCode = listenSocket_.Listen(listenBacklog);
+    error = listenSocket_.Listen(listenBacklog);
     WriteTrace(
-        errorCode.IsSuccess() ? LogLevel::Info : LogLevel::Error,
+        error.IsSuccess() ? LogLevel::Info : LogLevel::Error,
         TraceType, traceId_,
         "starts listening on {0} with backlog = 0x{1:x} : {2}",
         listenEndpoint_.ToString(),
         listenBacklog,
-        errorCode);
+        error);
 
-    if (!errorCode.IsSuccess())
+    if (!error.IsSuccess())
     {
-        WriteError(TraceType, traceId_, "failed to listen: {0}", errorCode);
-        return errorCode;
-    }
-
-    errorCode = io_.Open((HANDLE)listenSocket_.GetHandle());
-    if (!errorCode.IsSuccess())
-    {
-        WriteError(TraceType, traceId_, "failed to create threadpool IO: {0}", errorCode);
-        return errorCode;
+        WriteError(TraceType, traceId_, "failed to listen: {0}", error);
+        return error;
     }
 
     TcpTransportUtility::EnableTcpFastLoopbackIfNeeded(listenSocket_, traceId_);
-
-    return ErrorCodeValue::Success;
+    accept_ = std::make_shared<AcceptState>();
+    auto ec = accept_->acceptor.assign(listenEndpoint_.IsIPv6() ? tcp::v6() : tcp::v4(), listenSocket_.TakeHandle());
+    return ErrorCode::FromWin32Error(ec.value());
 }
 
 ErrorCode ListenSocket::OnClose()
 {
-    io_.Close();
-    listenSocket_.Close(SocketShutdown::None);
-    return ErrorCodeValue::Success;
+    if (!listenSocket_.closed()) { return listenSocket_.Close(SocketShutdown::None); }
+    if (!accept_) { return ErrorCode::Success(); }
+
+    // Drain a running callback, including when Stop is called by the callback itself.
+    std::lock_guard guard(accept_->dispatch);
+    return ErrorCode::FromWin32Error(accept_->acceptor.close().value());
 }
 
 void ListenSocket::OnAbort()
 {
     OnClose();
+}
+
+ErrorCode ListenSocket::SubmitAccept()
+{
+    if (suspended_)
+    {
+        suspended_ = false;
+        trace.AcceptResumed(traceId_, listenEndpoint_.ToString());
+    }
+
+    // Transport serializes submissions with Stop and rearms only after completion.
+    accept_->acceptor.async_accept(
+        [this, weak = weak_from_this(), state = accept_](std::error_code ec,
+            opensf::os::socket_handle peer, tcp::endpoint const & remote)
+        {
+            auto self = weak.lock();
+            if (!self) { return; }
+            std::lock_guard guard(state->dispatch);
+            // A successful accept can already be queued when close cancels the listener.
+            if (!state->acceptor.is_open()) { return; }
+
+            if (!ec)
+            {
+                acceptedSocket_ = Socket(std::move(peer));
+                acceptedRemoteEndpoint_ = Endpoint(*remote.data());
+            }
+            acceptCompleteCallback_(*this, ErrorCode::FromWin32Error(ec.value()));
+        });
+    return ErrorCode::Success();
 }

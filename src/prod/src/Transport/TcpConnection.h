@@ -20,9 +20,6 @@ namespace Transport
         friend class TcpReceiveBuffer;
         friend class LTSendBuffer;
         friend class LTReceiveBuffer;
-        friend class TcpConnectOverlapped;
-        friend class TcpSendOverlapped;
-        friend class TcpReceiveOverlapped;
         friend class TcpSendTarget;
         friend class TcpDatagramTransport;
         friend class TcpTransportTests;
@@ -118,8 +115,6 @@ namespace Transport
         Common::Endpoint const & GroupId() const;
         void SetGroupId(Common::Endpoint const & groupId);
 
-        Common::ErrorCode EnableKeepAliveIfNeeded(Common::Socket const & socket, Common::TimeSpan keepAliveTimeout);
-
         static std::uint64_t GetObjCount();
         static std::uint64_t OutgoingConnectionCount();
 
@@ -148,7 +143,7 @@ namespace Transport
         bool PrepareConnect_CallerHoldingLock(Common::Endpoint & sockName, Common::ErrorCode & error);
         void ConnectComplete(Common::ErrorCode error);
         void CancelOpenTimer();
-        void ResolveTargetHostName();
+        void ResolveComplete(Common::ErrorCode const & error, std::vector<Common::Endpoint> && endpoints);
         bool ValidateInstanceChl(std::uint64_t instanceLowerBound) const;
         bool IsIdleTooLongChl(Common::StopwatchTime now) const;
         bool IsSendStuck(Common::StopwatchTime now) const;
@@ -267,18 +262,9 @@ namespace Transport
 
         Common::atomic_long pendingSend_{0};
 
-#ifdef PLATFORM_UNIX
         struct SocketIo;
         std::unique_ptr<SocketIo> io_;
         void FinishIo();
-        void WriteSome_CallerHoldingLock();
-        void OnWrite(Common::ErrorCode const & error, size_t bytesTransferred);
-#else
-        Common::ThreadpoolIo threadpoolIo_;
-        TcpConnectOverlapped connectOverlapped_;
-        TcpSendOverlapped sendOverlapped_;
-        TcpReceiveOverlapped receiveOverlapped_;
-#endif
 
         std::wstring localAddress_;
         std::wstring targetAddress_;

@@ -283,10 +283,32 @@ static void SocketOwnership()
     Socket adopted(owner.DetachHandle());
     expect(owner.closed()) << fatal;
     expect(adopted.GetLocalEP() == bound) << fatal;
-    expect(!adopted.Open(SocketType::Tcp, AddressFamily::Unknown).IsSuccess()) << fatal;
-    expect(adopted.GetLocalEP() == bound) << fatal;
-    expect(adopted.Open(SocketType::Udp).IsSuccess()) << fatal;
-    expect(adopted.Bind(bound).IsSuccess()) << fatal;
+    auto handle = adopted.TakeHandle();
+    expect(adopted.closed()) << fatal;
+    owner = Socket(std::move(handle));
+    expect(handle.get() == Socket::InvalidHandle) << fatal;
+    expect(!owner.Open(SocketType::Tcp, AddressFamily::Unknown).IsSuccess()) << fatal;
+    expect(owner.GetLocalEP() == bound) << fatal;
+    expect(owner.Open(SocketType::Udp).IsSuccess()) << fatal;
+    expect(owner.Bind(bound).IsSuccess()) << fatal;
+}
+
+static void ClosedSocketAddress()
+{
+    Socket socket;
+    Endpoint endpoint;
+    auto failure = Endpoint::GetSockName(socket, endpoint);
+    expect(!failure.IsSuccess()) << fatal;
+    try
+    {
+        socket.GetLocalEP();
+        expect(false) << "GetLocalEP should throw for a closed socket";
+    }
+    catch (std::system_error const & error)
+    {
+        expect(failure.IsWin32Error(error.code().value()));
+        expect(error.code() == opensf::os::windows_error_code(error.code().value()));
+    }
 }
 
 static void SocketShutdownFailure()
@@ -393,6 +415,7 @@ static const boost::ut::suite<"EndpointTests"> tests = []
     "EndpointTests/BareAddressText"_test = BareAddressText;
     "EndpointTests/TunnelPrefixes"_test = TunnelPrefixes;
     "EndpointTests/SocketOwnership"_test = SocketOwnership;
+    "EndpointTests/ClosedSocketAddress"_test = ClosedSocketAddress;
     "EndpointTests/SocketShutdownFailure"_test = SocketShutdownFailure;
     "EndpointTests/SmokeTest"_test = SmokeTest;
     "EndpointTests/SockaddrConstructor"_test = SockaddrConstructor;

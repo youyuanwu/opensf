@@ -69,7 +69,9 @@ target_link_libraries(OpenSFWorkerPool PRIVATE opensf::stdexec_module Threads::T
 target_link_libraries(OpenSFTimerService PRIVATE opensf::asio_module Threads::Threads)
 add_subdirectory(os)
 
-opensf_module(net opensf::asio_module opensf::stdexec_module STDEXEC::asioexec Threads::Threads)
+opensf_module(net.tcp opensf::asio_module opensf::os_module Threads::Threads)
+set_target_properties(opensf_net_tcp_module PROPERTIES CXX_SCAN_FOR_MODULES ON INCLUDE_DIRECTORIES "")
+opensf_module(net opensf::net_tcp_module opensf::stdexec_module STDEXEC::asioexec Threads::Threads)
 # Keep the adapter headers separate from imports of the same Asio and stdexec declarations.
 target_sources(opensf_net_module PUBLIC FILE_SET CXX_MODULES FILES modules/net/adapters.cppm)
 add_library(OpenSFTcpServer STATIC samples/TcpServer.cpp)

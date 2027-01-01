@@ -102,11 +102,9 @@ namespace Transport
 
         void DisableAllPerMessageTraces() override;
 
-#ifdef PLATFORM_UNIX
         void SetIoService(TcpIoService &) override {}
         void SetReadDispatchAsync(bool) override {}
         void SetWriteDispatchAsync(bool) override {}
-#endif
 
     private:
         // Returns an empty pointer if the remote address does not already exists

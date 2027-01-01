@@ -5,14 +5,9 @@
 
 #pragma once
 
-#include <cstddef>
 namespace Transport
 {
-    class ListenSocket
-        : public IListenSocket
-#ifndef PLATFORM_UNIX
-        , public Common::OverlappedIo
-#endif
+    class ListenSocket : public IListenSocket
     {
     public:
         ListenSocket(
@@ -30,14 +25,7 @@ namespace Transport
         void OnAbort() override;
 
     private:
-#ifdef PLATFORM_UNIX
         struct AcceptState;
         std::shared_ptr<AcceptState> accept_;
-#else
-        virtual void OnComplete(PTP_CALLBACK_INSTANCE, Common::ErrorCode const & error, ULONG_PTR) override;
-
-        Common::ThreadpoolIo io_;
-        std::byte connectData_[Common::Socket::MIN_ACCEPTEX_BUFFER_SIZE];
-#endif
     };
 }

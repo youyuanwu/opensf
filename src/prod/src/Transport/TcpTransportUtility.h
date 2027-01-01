@@ -6,6 +6,9 @@
 #pragma once
 
 #include <cstdint>
+#include <functional>
+#include <stop_token>
+#include <vector>
 
 namespace Transport
 {
@@ -15,9 +18,9 @@ namespace Transport
         enum Enum
         {
             Invalid = -1,
-            Unspecified = AF_UNSPEC,
-            IPv4 = AF_INET,
-            IPv6 = AF_INET6
+            Unspecified = Common::AddressFamily::Unspecified,
+            IPv4 = Common::AddressFamily::InterNetwork,
+            IPv6 = Common::AddressFamily::InterNetworkV6
         };
 
         /* [success(return)] */ bool TryParse(std::wstring const & input, /* [out] */ Enum & output);
@@ -70,6 +73,12 @@ namespace Transport
             std::wstring const & hostnameAddress,
             ResolveOptions::Enum addressType,
             /* [out] */ std::vector<Common::Endpoint> & endpoints);
+
+        static Common::ErrorCode AsyncResolveHostNameAddress(
+            std::wstring const & hostnameAddress,
+            ResolveOptions::Enum addressType,
+            std::function<void(Common::ErrorCode, std::vector<Common::Endpoint>)> done,
+            std::stop_token stop);
 
         static void EnableTcpFastLoopbackIfNeeded(
             Common::Socket & socket,

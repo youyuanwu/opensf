@@ -6,7 +6,6 @@
 #pragma once
 
 #include <cstddef>
-#include <vector>
 #include <stddef.h>
 #include <windows.h>
 #include <ws2def.h>
@@ -77,67 +76,5 @@ namespace Common
     }
 
     inline size_t buffer_size(const_buffer const & b) { return b.size(); }
-
-    // TODO: cleanup reinterpret_cast mess
-
-    struct ConstBufferSequence_t
-    {
-        ConstBufferSequence_t (std::byte const * buf, DWORD len)
-            : bufCount_(1)
-        {
-            wsaBuf_.buf = reinterpret_cast<char*>( const_cast<std::byte*>(buf) );
-            wsaBuf_.len = len;
-        }
-        ConstBufferSequence_t (std::vector<const_buffer> const & buf)
-            : bufCount_(static_cast<DWORD>(buf.size()) )
-        {
-            if (bufCount_ == 1)
-            {
-                wsaBuf_ = buf[0];
-            }
-            else
-            {
-                bufPtr_ = const_cast<const_buffer*>(buf.data());
-            }
-        }
-        ConstBufferSequence_t (std::vector<WSABUF> const & buf)
-            : bufCount_(static_cast<DWORD>(buf.size()) )
-        {
-            if (bufCount_ == 1)
-            {
-                wsaBuf_ = buf[0];
-            }
-            else
-            {
-                bufPtr_ = const_cast<WSABUF*>(buf.data());
-            }
-        }
-        DWORD GetBufCount() const { return bufCount_; }
-        WSABUF* GetWSABUFs() const { return bufCount_ == 1? &wsaBuf_ : bufPtr_; }
-    private:
-        DWORD bufCount_;
-        union {
-            mutable WSABUF *bufPtr_;
-            mutable WSABUF wsaBuf_;
-        } ;
-    };
-
-    struct BufferSequence_t : public ConstBufferSequence_t
-    {
-        BufferSequence_t (std::byte* buf, DWORD len)
-            : ConstBufferSequence_t(buf, len)
-        {}
-
-        BufferSequence_t (std::vector<WSABUF> & buf)
-            : ConstBufferSequence_t(buf)
-        {}
-
-        BufferSequence_t (std::vector<mutable_buffer> const & buf)
-            : ConstBufferSequence_t(reinterpret_cast<std::vector<WSABUF> const&>(buf))
-        {}
-    };
-
-    inline ConstBufferSequence_t BufferSequence(std::byte const * buf, DWORD len) { return ConstBufferSequence_t(buf, len); }
-    inline BufferSequence_t BufferSequence(std::byte * buf, DWORD len) { return BufferSequence_t(buf, len); }
 
 }

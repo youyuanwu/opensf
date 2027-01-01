@@ -5,15 +5,7 @@
 
 #pragma once
 
-#if defined(PLATFORM_UNIX)
-#include <sys/socket.h>
-#else
-#include <sal.h>
-#include <winsock2.h>
-#include <mswsock.h>
-#include <ws2def.h>
-#include "Common/IoBuffers.h"
-#endif
+#include <utility>
 #include "Common/Endpoint.h"
 #include "Common/ErrorCode.h"
 #include "Common/macro.h"
@@ -38,15 +30,15 @@ namespace Common
         DENY_COPY(Socket)
 
     public:
-        using Handle = opensf::os::socket_handle::handle;
-        static constexpr Handle InvalidHandle = opensf::os::socket_handle::invalid;
-        enum { ADDRESS_LENGTH = sizeof(sockaddr_storage) + 16 };
-        enum { MIN_ACCEPTEX_BUFFER_SIZE = 2 * ADDRESS_LENGTH };
+        using Owner = opensf::os::socket_handle;
+        using Handle = Owner::handle;
+        static constexpr Handle InvalidHandle = Owner::invalid;
 
         Socket() = default;
-        explicit Socket(Handle handle);
-        Socket ( Socket && r );
-        ~Socket() ;
+        explicit Socket(Handle handle) : Socket(Owner(handle)) {}
+        explicit Socket(Owner owner);
+        Socket(Socket &&) noexcept = default;
+        Socket & operator=(Socket &&) noexcept = default;
 
         ErrorCode Open(
             SocketType::Enum const & socketType,
@@ -54,66 +46,29 @@ namespace Common
 
         ErrorCode Shutdown(SocketShutdown::Enum how);
         ErrorCode Close(SocketShutdown::Enum how);
-        bool closed() const;
+        bool closed() const noexcept { return GetHandle() == InvalidHandle; }
 
         ErrorCode Bind(const Endpoint& localEP);
+        ErrorCode BindListener(Endpoint const & localEP);
         ErrorCode Listen(int backlog = SOMAXCONN);
 
         Endpoint GetLocalEP() const;
 
-        ErrorCode GetSocketOption(int level, int name, int& value);
-        ErrorCode SetSocketOption(int level, int name, int value);
-        ErrorCode SetSocketOption(int level, int name, const char * optVal, int optLen);
-
         ErrorCode SetNonBlocking();
         ErrorCode EnableFastLoopback();
 
-        void swap(Socket && r);
-        void swap(Socket & r);
+        void swap(Socket && r) noexcept { *this = std::move(r); }
+        void swap(Socket & r) noexcept { handle_.swap(r.handle_); }
 
-        Handle GetHandle() const;
-        Handle DetachHandle();
+        Owner const & Native() const noexcept { return handle_; }
+        Owner TakeHandle() noexcept { return std::move(handle_); }
+        Handle GetHandle() const noexcept { return handle_.get(); }
+        Handle DetachHandle() noexcept { return handle_.release(); }
 
         void WriteTo(TextWriter & w, FormatOptions const &) const;
 
     private:
-        opensf::os::socket_handle handle_;
-
-#ifndef PLATFORM_UNIX
-    public:
-        ErrorCode AcceptEx(
-            Socket const & acceptSocket,
-            PVOID lpOutputBuffer,
-            DWORD dwReceiveDataLength,
-            __in   LPDWORD lpdwBytesReceived,
-            __in   LPOVERLAPPED lpOverlapped
-            );
-
-        void GetAcceptExSockaddrs(
-            PVOID lpOutputBuffer,
-            DWORD dwReceiveDataLength,
-            SOCKET_ADDRESS & local,
-            SOCKET_ADDRESS & remote);
-
-        ErrorCode ConnectEx(
-            Endpoint remoteEP,
-            __in_opt  PVOID lpSendBuffer,
-            __in      DWORD dwSendDataLength,
-            __out     LPDWORD lpdwBytesSent,
-            __in      LPOVERLAPPED lpOverlapped);
-
-        ErrorCode DisconnectEx(__in LPOVERLAPPED lpOverlapped);
-        ErrorCode AsyncReceive(BufferSequence_t const & b, __in LPWSAOVERLAPPED lpOverlapped);
-        ErrorCode AsyncSend(ConstBufferSequence_t const & b, __in LPWSAOVERLAPPED lpOverlapped);
-
-        void InitExtensionFunctions();
-
-    private:
-        LPFN_ACCEPTEX AcceptEx_ = nullptr;
-        LPFN_GETACCEPTEXSOCKADDRS GetAcceptExSockaddrs_ = nullptr;
-        LPFN_CONNECTEX ConnectEx_ = nullptr;
-        LPFN_DISCONNECTEX DisconnectEx_ = nullptr;
-#endif
+        Owner handle_;
     }; //Socket
 
     inline void swap(Socket & a, Socket & b) { a.swap(b); }

@@ -65,7 +65,7 @@ target_sources(opensf_os_module
         "${modules}/os/network.cppm"
         "${modules}/os/process.cppm"
         "${modules}/os/socket.cppm"
-    PRIVATE Environment.cpp File.cpp RunProcess.cpp ${backend}/Socket.cpp)
+    PRIVATE Environment.cpp File.cpp Network.cpp RunProcess.cpp ${backend}/Socket.cpp)
 # Compile LLFIO with the consumer's wchar_t ABI, including the standalone OS build.
 # RunProcess reads REPROC_ETIMEDOUT from the C library, a private dependency of reproc++.
 target_link_libraries(opensf_os_module PUBLIC opensf::os_system_module PRIVATE asio::asio llfio::hl reproc++ reproc)

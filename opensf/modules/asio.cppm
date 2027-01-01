@@ -35,6 +35,7 @@ export namespace asio
         using ::asio::error::connection_reset;
         using ::asio::error::eof;
         using ::asio::error::make_error_code;
+        using ::asio::error::operation_aborted;
     }
 
     namespace experimental
