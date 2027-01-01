@@ -11,13 +11,11 @@ Abstract:
     This file contains test case implementations.
 
 --*/
-#include <string.h>
-#include <stdio.h>
-#include <stdlib.h>
 #include <ktl.h>
 #include <ktrace.h>
 #include "KChecksumTests.h"
 
+import std;
 import boost.ut;
 
 using boost::ut::expect;
@@ -31,7 +29,7 @@ SlowCrc32(
     )
 {
     NTSTATUS status = STATUS_SUCCESS;
-    ULONG* crcTable = NULL;
+    ULONG* crcTable = nullptr;
     ULONG polynomial;
     ULONG i;
     ULONG crc;
@@ -82,7 +80,7 @@ SlowCrc64(
     )
 {
     NTSTATUS status = STATUS_SUCCESS;
-    ULONGLONG* crcTable = NULL;
+    ULONGLONG* crcTable = nullptr;
     ULONGLONG polynomial;
     ULONG i;
     ULONGLONG crc;

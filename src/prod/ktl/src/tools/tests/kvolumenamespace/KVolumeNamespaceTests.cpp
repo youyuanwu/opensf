@@ -11,15 +11,13 @@ Abstract:
     This file contains test case implementations.
 
 --*/
-#include <filesystem>
+#include <cstddef>
 #include "KtlTestDirectory.h"
-#include <string.h>
-#include <stdio.h>
-#include <stdlib.h>
 #include <ktl.h>
 #include <ktrace.h>
 #include "KVolumeNamespaceTests.h"
 
+import std;
 import boost.ut;
 
 using boost::ut::expect;
@@ -1141,7 +1139,7 @@ LongPathnameTestAsync(
             if (! ktl::status::succeeded(status))
             {
                 std::string fmtA = Utf16To8((LPCWSTR)dirName);
-                printf("\nStatus %x %s %llx \n", static_cast<unsigned>(status), fmtA.c_str(), (ULONGLONG)((LPCWSTR)dirName));
+                std::printf("\nStatus %x %s %llx \n", static_cast<unsigned>(status), fmtA.c_str(), (ULONGLONG)((LPCWSTR)dirName));
             }
             
             KInvariant(ktl::status::succeeded(status));

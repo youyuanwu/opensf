@@ -1181,9 +1181,9 @@ inputs, not logs or node data left by earlier runs.
 
 OpenSF unit and integration tests and the inherited native suites use
 [bext-ut](https://github.com/boost-ext/ut). The native build does not need
-system Boost headers or libraries. Use `import boost.ut;`
-after any headers. The module re-exports `std`, so no separate standard
-library import is needed. Register standalone SDK tests in `common/Name.Test.cpp` with
+system Boost headers or libraries. Use `import boost.ut;` after any headers.
+Tests that use `std::` names must also `import std;` directly, even though
+`boost.ut` re-exports it. Register standalone SDK tests in `common/Name.Test.cpp` with
 `add_opensf_test(Name timeout_seconds dependencies...)` in
 [opensf/tests/CMakeLists.txt](../../opensf/tests/CMakeLists.txt). The test
 targets share one compilation of `boost.ut` without linking Common itself.

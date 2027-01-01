@@ -11,15 +11,12 @@ Abstract:
     This file contains test case implementations.
 
 --*/
-#include <cinttypes>
-#include <string.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <vector>
+#include <cstdint>
 #include <ktl.h>
 #include <ktrace.h>
 #include "KStringViewTests.h"
 
+import std;
 import boost.ut;
 
 using boost::ut::expect;

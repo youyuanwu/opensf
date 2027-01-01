@@ -12,14 +12,11 @@ Abstract:
 
 --*/
 
-#include <cinttypes>
-#include <string.h>
-#include <stdio.h>
-#include <stdlib.h>
 #include <ktl.h>
 #include <ktrace.h>
 #include "KHashTableTests.h"
 
+import std;
 import boost.ut;
 
 using boost::ut::expect;

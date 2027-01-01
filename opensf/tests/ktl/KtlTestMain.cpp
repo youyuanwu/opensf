@@ -1,8 +1,10 @@
+#include <cstdio>
 #include <ktl.h>
 #ifdef OPENSF_KTL_TEST_TRACE
 #include <CommandLineParser.h>
 #endif
 
+import std;
 import boost.ut;
 
 std::span<char const* const> KtlTestArguments;

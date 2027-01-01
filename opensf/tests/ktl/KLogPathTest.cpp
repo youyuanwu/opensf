@@ -1,7 +1,10 @@
+#include <cstddef>
+#include <cstdint>
 #include <KtlPhysicalLog.h>
 #include <InternalKtlLogger.h>
 #include "KtlTestDirectory.h"
 
+import std;
 import boost.ut;
 
 using boost::ut::expect;

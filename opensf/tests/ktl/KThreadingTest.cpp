@@ -1,4 +1,3 @@
-#include <latch>
 #ifdef OPENSF_TEST_SCHED_AFFINITY
 #include <cerrno>
 #include <sched.h>
@@ -6,6 +5,7 @@
 #include <ktl.h>
 #include <KtlTrackedMutex.h>
 
+import std;
 import boost.ut;
 
 using boost::ut::expect;

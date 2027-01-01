@@ -1,5 +1,5 @@
+#include <cstddef>
 #include <cstdint>
-#include <cstring>
 #include <type_traits>
 #include <KtlAbi.h>
 #ifdef __IID_DEFINED__
@@ -22,6 +22,7 @@ extern "C" const IID IID_IUnknown;
 #include <ktrace.h>
 #include <kPriorityQueue.h>
 
+import std;
 import opensf.os.system;
 import boost.ut;
 
