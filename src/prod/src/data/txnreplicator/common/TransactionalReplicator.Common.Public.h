@@ -7,7 +7,7 @@
 
 #include <sal.h>
 #include <ktl.h>
-#include <KTpl.h> 
+import opensf.ktl.tasks;
 
 #include "TransactionTypes.h"
 

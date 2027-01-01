@@ -10,7 +10,7 @@
 #endif
 #include "Common/Common.h"
 #include <ktl.h>
-#include <KTpl.h>
+import opensf.ktl.tasks;
 
 // External dependencies
 #include "../data.public.h"

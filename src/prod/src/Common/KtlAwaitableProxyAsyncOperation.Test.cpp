@@ -9,7 +9,7 @@
 #include "Common/boost-taef.h"
 #include "Common/AssertWF.h"
 
-#include <KTpl.h>
+import opensf.ktl.tasks;
 
 using namespace std;
 

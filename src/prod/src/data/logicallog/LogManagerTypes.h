@@ -1,7 +1,7 @@
 #pragma once
 
 #include <ktl.h>
-#include <KTpl.h>
+import opensf.ktl.tasks;
 #include "Common/AsyncOperation.h"
 #include "Common/TextTraceComponent.h"
 #include "ktllogger/KtlLoggerPointers.h"

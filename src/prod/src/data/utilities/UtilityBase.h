@@ -1,7 +1,7 @@
 #pragma once
 
 #include <ktl.h>
-#include <KTpl.h>
+import opensf.ktl.tasks;
 #include "Common/AssertWF.h"
 #include "data/data.public.h"
 

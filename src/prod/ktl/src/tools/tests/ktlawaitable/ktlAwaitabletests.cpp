@@ -26,7 +26,7 @@ Abstract:
 #include "KtlAwaitableTests.h"
 #include <CommandLineParser.h>
 #include <ktlevents.um.h>
-#include <KTpl.h>
+import opensf.ktl.tasks;
 #include <functional>
 
 #if defined(PLATFORM_UNIX)

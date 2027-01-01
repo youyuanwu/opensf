@@ -6,7 +6,7 @@
 #pragma once
 
 #include <ktl.h>
-#include <KTpl.h> 
+import opensf.ktl.tasks;
 
 namespace Data
 {

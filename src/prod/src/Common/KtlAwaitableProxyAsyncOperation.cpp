@@ -5,11 +5,10 @@
 
 #include "Common/KtlAwaitableProxyAsyncOperation.h"
 #include "Common/NtStatusInterop.h"
-#include <ktl.h>
 #include "Common/AsyncOperationFwd.h"
 #include "Common/ErrorCode.h"
 
-#include <KTpl.h>
+import opensf.ktl.tasks;
 
 namespace Common
 {

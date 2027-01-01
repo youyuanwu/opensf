@@ -1,7 +1,7 @@
 #pragma once
 
 #include <ktl.h>
-#include <KTpl.h>
+import opensf.ktl.tasks;
 #include <ktrace.h>
 #include "Common/Random.h"
 #include "Common/Stopwatch.h"

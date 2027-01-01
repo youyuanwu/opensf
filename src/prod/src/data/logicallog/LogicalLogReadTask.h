@@ -6,7 +6,7 @@
 #pragma once
 
 #include "LogicalLogOperationResults.h"
-#include <KTpl.h>
+import opensf.ktl.tasks;
 
 namespace Data
 {

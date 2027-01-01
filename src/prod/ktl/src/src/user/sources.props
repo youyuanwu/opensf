@@ -42,7 +42,6 @@
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\krangelock.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\kreadcache.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\kresourcelock.h"/>
-    <ClInclude Include="..\..\..\inc\krtt.h"/>
     <ClInclude Include="..\..\..\inc\ksemaphore.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\kserial.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\ksocket.h"/>
@@ -59,7 +58,6 @@
     <ClInclude Include="..\..\..\inc\ktlcommon.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\ktlevents.um.h"/>
     <ClInclude Include="..\..\..\inc\KtlSystem.h"/>
-    <ClInclude Include="..\..\..\inc\KTpl.h"/>
     <ClInclude Include="..\..\..\inc\ktrace.h"/>
     <ClInclude Include="..\..\..\inc\kvolumenamespace.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\kwebsocket.h"/>

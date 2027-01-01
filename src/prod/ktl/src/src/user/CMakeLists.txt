@@ -97,7 +97,7 @@ target_sources(objects_ktlfull PUBLIC FILE_SET CXX_MODULES
     FILES "${ktl_modules}/ktl/threadpool.cppm" "${ktl_modules}/ktl/async.cppm"
           "${ktl_modules}/ktl/coroutines.cppm"
           "${ktl_modules}/ktl/events.cppm" "${ktl_modules}/ktl/service.cppm"
-          "${ktl_modules}/ktl/timer.cppm"
+          "${ktl_modules}/ktl/timer.cppm" "${ktl_modules}/ktl/tasks.cppm"
           "${ktl_modules}/ktl/deferred.cppm" "${ktl_modules}/ktl/queues.cppm"
           "${ktl_modules}/ktl/quota.cppm"
           "${ktl_modules}/ktl/system.cppm" "${ktl_modules}/ktl/buffers.cppm"

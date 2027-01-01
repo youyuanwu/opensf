@@ -1974,6 +1974,12 @@ only imports. `ktlcore` links `KtlFoundation` publicly. `ktl_headers`
 exposes the module interfaces and include paths for consumers still using
 `ktl.h`; link `ktlfull` for the Full runtime implementations.
 
+For runtime type checks, `import opensf.ktl.rtti;` from `KtlFoundation`.
+The [RTTI interface](../../opensf/modules/ktl/rtti.cppm) provides `KRTT`
+and `is_type<T>` for raw and shared pointers. The checks use C++ RTTI, so
+new derived types need no macro. `ktl.h` retains `K_RUNTIME_TYPED` for
+legacy classes that implement the virtual `IsType` contract.
+
 For allocator and ownership code, `import opensf.ktl.memory;` from
 `KtlFoundation`. The [memory interface](../../opensf/modules/ktl/memory.cppm)
 re-exports the status and type modules. It provides `KAllocator`, tagged
@@ -2108,6 +2114,16 @@ failure flags. The [import-only test](../../opensf/tests/ktl/KCoroutineModule.Te
 checks that allocation failures affect both importer and runtime coroutines
 on the requesting thread, but not a worker. Importer macros cannot configure
 an already compiled promise type.
+
+For task completion, cancellation and exceptions, link `ktlfull` and
+`import opensf.ktl.tasks;`. The [task interface](../../opensf/modules/ktl/tasks.cppm)
+re-exports events, text and RTTI. A `ktl::AwaitableCompletionSource<T>`
+publishes one result to all waiters, including those arriving after completion.
+Use `TrySetResult` (`TrySet` for `void`), `TrySetException` or `TrySetCanceled`
+when multiple writers may compete. The first call to
+`ktl::CancellationTokenSource::Cancel` sets the reason observed by all copies
+of the token. `ThrowIfCancellationRequested()` throws a `ktl::Exception`
+carrying that status.
 
 Use [opensf.ktl.events](../../opensf/modules/ktl/events.cppm) for `KAsyncEvent`
 and its reusable callback and coroutine wait contexts. The event must outlive
@@ -2481,7 +2497,8 @@ process ID once on first use and return a symbol, optional file and line
 from `Resolve`. A null symbol skips the frame. The strings must remain
 valid until the next lookup. KTL serializes callbacks; clear the provider
 before destroying or replacing it.
-`KTimerAwaitable` checks allocation failure, preservation of nested exception
+The [import-only timer and task suite](../../opensf/tests/ktl/KTimerAwaitableTest.cpp)
+checks shared completion, cancellation reasons, preservation of nested exception
 stacks across copies and moves, reset and cancellation races, and independent
 timer expiration while another hook is blocked.
 

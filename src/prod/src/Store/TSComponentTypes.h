@@ -10,7 +10,7 @@
 #include "Common/TracePointer.h"
 #include "Common/Win32Types.h"
 import opensf.fabrictypes;
-#include <KTpl.h>
+import opensf.ktl.tasks;
 
 namespace Store
 {

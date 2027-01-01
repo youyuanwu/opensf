@@ -9,7 +9,7 @@
 #include <stdlib.h>
 #include <ktl.h>
 #include <ktrace.h>
-#include <KTpl.h>
+import opensf.ktl.tasks;
 
 #include <windows.h>
 

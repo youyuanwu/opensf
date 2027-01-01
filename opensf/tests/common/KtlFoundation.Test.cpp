@@ -7,6 +7,7 @@ import opensf.ktl.status;
 import opensf.ktl.types;
 import opensf.ktl.memory;
 import opensf.ktl.collections;
+import opensf.ktl.rtti;
 
 namespace
 {
@@ -43,6 +44,19 @@ int main()
         expect(copy == original && copy.Get() == raw);
         copy.GetReference().SetToNull();
         expect(copy != original && original.Get() == raw);
+    };
+
+    "RuntimeTypesAcrossInheritance"_test = []
+    {
+        struct Base : KRTT, KSharedBase { void OnDelete() override {} };
+        struct Derived : Base {};
+        struct Leaf final : Derived {} value;
+        struct Other final : Base {};
+        KSharedPtr<Base> pointer(&value);
+        expect(is_type<Base>(pointer) && is_type<Derived>(pointer));
+        expect(is_type<Leaf>(pointer.RawPtr()) && !is_type<Other>(pointer));
+        pointer.Reset();
+        expect(!is_type<Leaf>(pointer));
     };
 
     "SharedPointerTransfersAnExistingReference"_test = []

@@ -90,6 +90,7 @@ import opensf.ktl.dom;
 import opensf.ktl.deferred;
 import opensf.ktl.queues;
 import opensf.ktl.quota;
+import opensf.ktl.rtti;
 import opensf.ktl.service;
 import opensf.ktl.timer;
 
@@ -101,7 +102,14 @@ using std::suspend_always;
 using std::suspend_never;
 
 #include <kpointer.h>
-#include <krtt.h>
+
+#define K_RUNTIME_TYPED(Class) \
+    public: \
+    const char* _TypeInquiry_() { return __FUNCTION__; } \
+    bool IsType(KRTT::TypeAddr candidate) override \
+    { \
+        return candidate == static_cast<KRTT::TypeAddr>(&Class::_TypeInquiry_) || __super::IsType(candidate); \
+    }
 
 #include <kfinally.h>
 
