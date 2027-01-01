@@ -7,6 +7,7 @@
       "binaryDir": "${sourceDir}/out/build/${presetName}",
       "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" },
       "cacheVariables": {
+        "BUILD_TESTING": "ON",
         "CMAKE_BUILD_TYPE": "Release",
         "CMAKE_C_COMPILER": "clang-cl",
         "CMAKE_CXX_COMPILER": "clang-cl"
@@ -41,8 +42,7 @@
   "buildPresets": [
     {
       "name": "windows-ktl",
-      "configurePreset": "windows-ktl",
-      "targets": ["ktlcore", "ktlfull"]
+      "configurePreset": "windows-ktl"
     },
     {
       "name": "linux-release",
@@ -60,6 +60,12 @@
     }
   ],
   "testPresets": [
+    {
+      "name": "windows-ktl",
+      "configurePreset": "windows-ktl",
+      "output": { "outputOnFailure": true },
+      "execution": { "noTestsAction": "error" }
+    },
     {
       "name": "linux-release",
       "configurePreset": "linux-release",

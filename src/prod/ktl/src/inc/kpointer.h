@@ -397,7 +397,7 @@ KSharedPtr<T>::~KSharedPtr()
 }
 
 template <class T> inline
-KSharedPtr<typename T>& KSharedPtr<T>::operator=(
+KSharedPtr<T>& KSharedPtr<T>::operator=(
     /* [in] */ KSharedPtr const & Src
     )
 {
@@ -418,7 +418,7 @@ KSharedPtr<typename T>& KSharedPtr<T>::operator=(
 }
 
 template <class T> inline
-KSharedPtr<typename T>& KSharedPtr<T>::operator=(
+KSharedPtr<T>& KSharedPtr<T>::operator=(
     /* [in][optional] */ T* Src
     )
 {
@@ -440,7 +440,7 @@ KSharedPtr<typename T>& KSharedPtr<T>::operator=(
 
 // Move assignment
 template <class T> inline
-KSharedPtr<typename T>& KSharedPtr<T>::operator=(
+KSharedPtr<T>& KSharedPtr<T>::operator=(
     /* [in] */ KSharedPtr&& Src
     )
 {

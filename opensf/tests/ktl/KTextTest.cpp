@@ -69,7 +69,11 @@ static void CheckEnvironment(char const* executable)
     KInvariant(expanded && Utf8To16(*expanded) == L"[A\U0001f30d]");
     KInvariant(!os::unsetenv("OPENSF_KTL_TEXT"));
     auto missing = os::expand_environment("x%OPENSF_KTL_TEXT%y%z");
+#ifdef OPENSF_TEST_PRESERVE_MISSING_VARIABLES
+    KInvariant(missing && *missing == "x%OPENSF_KTL_TEXT%y%z");
+#else
     KInvariant(missing && *missing == "xyz");
+#endif
 
     auto path = os::executable_path();
     KInvariant(path && path->is_absolute() && std::filesystem::equivalent(*path, executable));

@@ -18,8 +18,7 @@ import std;
 
 //** KQuotaGate implementation
 KQuotaGate::KQuotaGate()
-    :   _Waiters(FIELD_OFFSET(AcquireContext, _Links)),
-        _FreeQuanta(0),
+    :   _FreeQuanta(0),
         _IsActive(false),
         _ThisVersion(1),
         _ActivityCount(0)
@@ -188,7 +187,7 @@ KQuotaGate::StartWait(AcquireContext& Waiter)
             else
             {
                 // Not enough remaining quota or others waiting - put item on the end of the wait list
-                _Waiters.AppendTail(&Waiter);
+                _Waiters.AppendTail(&Waiter, &AcquireContext::_Links);
                 UnsafeAcquireActivity();
             }
         }

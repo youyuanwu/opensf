@@ -10,8 +10,8 @@ function(opensf_module name)
     target_compile_features(${target} PUBLIC cxx_std_23)
     set_property(TARGET ${target} PROPERTY CXX_COMPILER_LAUNCHER "")
     set_property(TARGET ${target} PROPERTY OPENSF_EAGER_TEMPLATES ON)
-    # Match stdexec's workaround for Clang module codegen (llvm/llvm-project#214780).
-    if(CMAKE_CXX_COMPILER_VERSION VERSION_LESS 24 AND NOT name MATCHES "^(com|asio)$")
+    # The full Linux SDK needs stdexec's pack-indexing workaround (llvm/llvm-project#214780).
+    if(LINUX AND CMAKE_CXX_COMPILER_VERSION VERSION_LESS 24 AND NOT name MATCHES "^(com|asio)$")
         target_compile_options(${target} PRIVATE -Wno-builtin-macro-redefined -U__cpp_pack_indexing)
     endif()
     target_sources(${target} PUBLIC FILE_SET CXX_MODULES
@@ -36,6 +36,17 @@ target_link_libraries(OpenSFWorkerPool PRIVATE opensf::stdexec_module Threads::T
 target_link_libraries(OpenSFTimerService PRIVATE opensf::asio_module Threads::Threads)
 add_subdirectory(os)
 if(WIN32)
+    if(BUILD_TESTING)
+        # Only expose the KTL test ABI. The full compatibility SDK shadows the CRT's sal.h.
+        set(OPENSF_SDK_DIR "${CMAKE_CURRENT_BINARY_DIR}/ktl-sdk")
+        foreach(header IN ITEMS FabricAbi.h HandleValues.h winerror.h)
+            configure_file("compat/sdk/${header}" "${OPENSF_SDK_DIR}/${header}" COPYONLY)
+        endforeach()
+        opensf_sdk_module(win32.scalars)
+        opensf_sdk_module(win32.errors)
+        target_include_directories(opensf_win32_scalars_module PRIVATE include)
+        target_include_directories(opensf_win32_errors_module PRIVATE include)
+    endif()
     return()
 endif()
 opensf_sdk_module(com)

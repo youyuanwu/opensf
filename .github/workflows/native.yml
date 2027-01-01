@@ -46,7 +46,7 @@ jobs:
           cmakeVersion: ${{ env.CMAKE_VERSION }}
           ninjaVersion: ${{ env.NINJA_VERSION }}
 
-      - name: Build and test KTL with Visual Studio's Clang
+      - name: Build KTL with Visual Studio's Clang
         shell: pwsh
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
@@ -62,9 +62,11 @@ jobs:
           ninja --version
           clang-cl --version
           clang-scan-deps --version
-          cmake --preset windows-ktl -DBUILD_TESTING=ON
-          cmake --build --preset windows-ktl --target ktlcore ktlfull KThreadingTest KTimerAwaitableTest
-          ctest --test-dir out\build\windows-ktl --output-on-failure --no-tests=error
+          cmake --preset windows-ktl
+          cmake --build --preset windows-ktl
+
+      - name: Run KTL tests
+        run: ctest --preset windows-ktl
 
   build:
     runs-on: ubuntu-26.04
@@ -161,13 +163,15 @@ jobs:
       - name: Check platform conditionals
         run: python3 opensf/tools/check_platform.py
 
-      - name: Build and test opensf.os without SF or PAL
+      - name: Build opensf.os without SF or PAL
         run: |
           cmake -S opensf/os -B out/build/os-dev -G Ninja -DCMAKE_CXX_COMPILER=clang++ \
             -DCMAKE_BUILD_TYPE=Debug \
             -DCMAKE_PREFIX_PATH="$PWD/out/build/linux-dev/vcpkg_installed/x64-linux-opensf"
           cmake --build out/build/os-dev
-          ctest --test-dir out/build/os-dev --output-on-failure --no-tests=error
+
+      - name: Test opensf.os without SF or PAL
+        run: ctest --test-dir out/build/os-dev --output-on-failure --no-tests=error
 
       - name: Package native tests
         run: cmake --build --preset linux-dev --target package-tests

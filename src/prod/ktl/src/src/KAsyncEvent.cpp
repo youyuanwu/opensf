@@ -19,8 +19,7 @@ import std;
 //** KAsyncEvent implementation
 KAsyncEvent::KAsyncEvent(/* [in] */ bool IsManualReset, /* [in] */ bool InitialState)
     :   _IsManualReset(IsManualReset),
-        _IsSignaled(InitialState),
-        _Waiters(FIELD_OFFSET(WaitContext, _Links))
+        _IsSignaled(InitialState)
 {
 }
 
@@ -116,7 +115,7 @@ KAsyncEvent::Wait(WaitContext* const NewWaiter)
         else
         {
             // Must suspend NewWaiter
-            _Waiters.AppendTail(NewWaiter);
+            _Waiters.AppendTail(NewWaiter, &WaitContext::_Links);
         }
     }
 

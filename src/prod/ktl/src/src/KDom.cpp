@@ -256,19 +256,19 @@ public:     // KIMutableDomNode and KIDomNode override
     AddChildDom(/* [in] */ KIMutableDomNode& DomToAdd, /* [in] */ std::int32_t Index = -1) override;
 
     ktl::StatusCode
-    GetValue(/* [in] */ const KDomPath& Path, /* [out] */ KVariant& Value);
+    GetValue(/* [in] */ const KDomPath& Path, /* [out] */ KVariant& Value) override;
 
     ktl::StatusCode
-    GetNode(/* [in] */ const KDomPath& Path, /* [out] */ KIDomNode::SPtr& Value);
+    GetNode(/* [in] */ const KDomPath& Path, /* [out] */ KIDomNode::SPtr& Value) override;
 
     ktl::StatusCode
-    GetNodes(/* [in] */ const KDomPath& Path, /* [out] */ KArray<KIDomNode::SPtr>& ResultSet);
+    GetNodes(/* [in] */ const KDomPath& Path, /* [out] */ KArray<KIDomNode::SPtr>& ResultSet) override;
 
     ktl::StatusCode
-    GetCount(/* [in] */ const KDomPath& Path, /* [out] */ std::uint32_t& Count);
+    GetCount(/* [in] */ const KDomPath& Path, /* [out] */ std::uint32_t& Count) override;
 
     ktl::StatusCode
-    GetPath(/* [out] */ KString::SPtr& PathToThis);
+    GetPath(/* [out] */ KString::SPtr& PathToThis) override;
 
 public:
     ktl::StatusCode
@@ -383,13 +383,8 @@ class DomElementAttribute : public KShared<DomElementAttribute>, public NamedDom
 public:
     DomElementAttribute(FQN& Fqn, const KVariant& Value);
 
-    __inline std::int32_t
-    static GetSiblingListOffset()
-    {
-        return FIELD_OFFSET(DomElementAttribute, _SiblingListEntry);
-    }
-
 private:
+    friend class DomNode;
     KListEntry      _SiblingListEntry;
 };
 
@@ -872,7 +867,6 @@ DomNode::DomNode()
     :    NamedDomValue(),
         _IsMutable(false),
         _Parent(nullptr),
-        _Attributes(DomElementAttribute::GetSiblingListOffset()),
         _IsValueDefaulted(false)
 {
     KFatal(false);      // Never called
@@ -882,7 +876,6 @@ DomNode::DomNode(bool IsMutable)
     :   NamedDomValue(),
         _IsMutable(IsMutable),
         _Parent(nullptr),
-        _Attributes(DomElementAttribute::GetSiblingListOffset()),
         _IsValueDefaulted(false)
 {
 }
@@ -891,7 +884,6 @@ DomNode::DomNode(bool IsMutable, FQN& Fqn, DomNode::SPtr Parent)
     :   NamedDomValue(Fqn, KVariant()),
         _IsMutable(IsMutable),
         _Parent(Parent.RawPtr()),
-        _Attributes(DomElementAttribute::GetSiblingListOffset()),
         _IsValueDefaulted(false)
 {
 }
@@ -1009,22 +1001,8 @@ DomNode::WalkGraph(GraphWalker Walker)
         }
 
     private:
-        StackFrame()                                
-            :   _Node(*((DomNode*)nullptr))
-        { 
-            KInvariant(false);
-        }
-
-        StackFrame(StackFrame const&)               
-            :   _Node(*((DomNode*)nullptr))
-        { 
-            KInvariant(false);
-        }
-        
-        StackFrame& operator = (StackFrame const& Other)    
-        { 
-            KInvariant(false); return const_cast<StackFrame&>(Other);
-        }
+        StackFrame(StackFrame const&) = delete;
+        StackFrame& operator=(StackFrame const&) = delete;
     };
 
     // Allocate local stack
@@ -1243,17 +1221,8 @@ DomNode::CloneAs(/* [in] */ bool Mutable, /* [out] */ DomNode::SPtr& Result)
     class Local
     {
     private:
-        Local(Local const&)
-            :   _Allocator(*(KAllocator*)nullptr)
-        {
-            KInvariant(false);
-        }
-
-        Local const& operator = (Local const& Other)
-        {
-            KInvariant(false);
-            return const_cast<Local const&>(Other);
-        }
+        Local(Local const&) = delete;
+        Local& operator=(Local const&) = delete;
 
     public:
         KAllocator&         _Allocator;
@@ -1795,7 +1764,7 @@ DomNode::GetOrCreateQName(/* [in] */ const KIDomNode::QName& QName, /* [out] */ 
 ktl::StatusCode
 DomNode::AddAttribute(DomElementAttribute::SPtr NewAttr)
 {
-    _Attributes.AppendTail(NewAttr.RawPtr());
+    _Attributes.AppendTail(NewAttr.RawPtr(), &DomElementAttribute::_SiblingListEntry);
     NewAttr->AddRef();                              // #1: Reversed in RemoveAttribute() and ctor()
     return ktl::status::success;
 }

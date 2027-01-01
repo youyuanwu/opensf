@@ -530,7 +530,7 @@ class KBlockFileStandard final : public KBlockFile {
         };
 
         struct RequestQueue {
-            KNodeList<TransferStandard> Queue{FIELD_OFFSET(TransferStandard, ListEntry)};
+            KNodeList<TransferStandard> Queue;
             TransferStandard* Current = nullptr;
             std::uint32_t Offset = 0;
             std::span<std::byte> Remaining;
@@ -1357,7 +1357,7 @@ ktl::StatusCode KBlockFileStandard::Open(std::wstring&& name, const OpenParamete
 void
 KBlockFileStandard::DispatchIoPackets(std::unique_lock<std::mutex> lock, IoPacket* completed, ktl::StatusCode status)
 {
-    KNodeList<TransferStandard> ready(_Foreground.Queue.GetLinkOffset());
+    KNodeList<TransferStandard> ready;
     for (;;)
     {
         if (completed) { RetireIoPacket(completed, status, ready); }
@@ -1380,7 +1380,7 @@ KBlockFileStandard::DispatchIoPackets(std::unique_lock<std::mutex> lock, IoPacke
             {
                 transfer->_InQueue = false;
                 transfer->_Status = ktl::status::no_such_device;
-                ready.AppendTail(transfer);
+                ready.AppendTail(transfer, &TransferStandard::ListEntry);
             }
         }
     }
@@ -1526,7 +1526,7 @@ KBlockFileStandard::RetireIoPacket(IoPacket* packet, ktl::StatusCode status, KNo
     {
         if (!ktl::status::succeeded(status)) { transfer->_Status = status; }
         KInvariant(transfer->_RefCount);
-        if (!--transfer->_RefCount) { ready.AppendTail(transfer); }
+        if (!--transfer->_RefCount) { ready.AppendTail(transfer, &TransferStandard::ListEntry); }
     }
 
     auto& outstanding = packet->Priority == eForeground
@@ -1601,7 +1601,7 @@ void KBlockFileStandard::TransferStandard::OnStart()
     _InstrumentedOperation.BeginOperation();
     std::unique_lock lock(_File->_QueueLock);
     auto& queue = _Priority == eBackground ? _File->_Background : _File->_Foreground;
-    queue.Queue.AppendTail(this);
+    queue.Queue.AppendTail(this, &TransferStandard::ListEntry);
     _InQueue = true;
     _File->DispatchIoPackets(std::move(lock));
 }

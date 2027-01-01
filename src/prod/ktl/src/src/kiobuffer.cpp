@@ -39,16 +39,16 @@ class KIoBufferStandard : public KIoBuffer {
         void
         AddIoBufferElement(
             /* [in] */ KIoBufferElement& IoBufferElement
-            );
+            ) override;
 
         bool
         RemoveIoBufferElement(
             /* [out] */ KIoBufferElement::SPtr& IoBufferElement
-            );
+            ) override;
 
         std::uint32_t
         QueryNumberOfIoBufferElements(
-            );
+            ) override;
 
         std::uint32_t
         QuerySize(
@@ -56,16 +56,16 @@ class KIoBufferStandard : public KIoBuffer {
 
         KIoBufferElement*
         First(
-            );
+            ) override;
 
         KIoBufferElement*
         Next(
             /* [in] */ KIoBufferElement& IoBufferElement
-            );
+            ) override;
 
         void
         Clear(
-            );
+            ) override;
 
     private:
 

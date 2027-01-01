@@ -399,7 +399,7 @@ private:
     UnsafeEnqueueOrGetWaiter(IType& ItemToQueue, std::uint32_t Priority);
 
 protected:
-    class NodeList : public KNodeList<typename IType>
+    class NodeList : public KNodeList<IType>
     {
     public:
         void
@@ -430,7 +430,6 @@ template<class IType, std::uint32_t NPriorities>
 KAsyncQueue<IType, NPriorities>::KAsyncQueue(/* [in] */ std::uint32_t const AllocationTag, /* [in] */ std::uint32_t const ITypeLinkOffset)
     :   _AllocationTag(AllocationTag),
         _IsActive(false),
-        _Waiters(FIELD_OFFSET(DequeueOperation, _Links)),
         _ActivityCount(0),
         _ThisVersion(1),
         _IsDequeuePaused(false)
@@ -841,7 +840,7 @@ KAsyncQueue<IType, NPriorities>::UnsafePostWait(DequeueOperation& Waiter)
             if (_IsActive)
             {
                 // Still active just suspend Waiter
-                _Waiters.AppendTail(&Waiter);
+                _Waiters.AppendTail(&Waiter, &DequeueOperation::_Links);
             }
         }
         else

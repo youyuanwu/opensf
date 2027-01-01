@@ -65,6 +65,8 @@ if(WIN32)
     if(NOT CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC" OR NOT CMAKE_GENERATOR MATCHES "^Ninja")
         message(FATAL_ERROR "Windows KTL requires clang-cl and Ninja. Use the windows-ktl preset in an x64 developer prompt.")
     endif()
+    # CMake adds -TP even for .cppm inputs, where the module map supplies -x c++-module.
+    string(REPLACE " -TP " " " CMAKE_CXX_COMPILE_OBJECT "${CMAKE_CXX_COMPILE_OBJECT}")
     add_subdirectory(opensf)
     add_subdirectory(src/prod/ktl)
     return()

@@ -818,6 +818,14 @@ KAsyncContextBase::OperatingStateDispatcher(/* [in] */ bool Continued)
 
         switch (currentEvent)
         {
+            case NoEvent:
+                break;
+
+            case StartEvent:
+            case CompletionDoneEvent:
+                FailFast();
+                break;
+
             case CancelEvent:
                 //** Dispatch OnCancel()
                 _CurrentDispatchThreadId = std::this_thread::get_id();
@@ -1003,6 +1011,17 @@ KAsyncContextBase::CompletingStateDispatcher(/* [in] */ bool Continued)
 
         switch (currentEvent)
         {
+            case NoEvent:
+                break;
+
+            case StartEvent:
+            case CompleteEvent:
+            case CancelEvent:
+            case WaitAlertEvent:
+            case CompletionDoneEvent:
+                FailFast();
+                break;
+
             case WaitCompleteEvent:
                 if (acquiredLockCallback)
                 {
@@ -1325,10 +1344,8 @@ KAsyncContextBase::CallbackAsyncContext(
 void
 KAsyncContextBase::FailFast()
 {
-    // BUG, richhas, xxxxxx, use real FailFast primitive
     KInvariant(false);
-    std::uint8_t f = *((std::uint8_t*)0);
-    f++;
+    std::abort();
 }
 
 

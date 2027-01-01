@@ -1474,8 +1474,6 @@ static UInt64 CsCrc64Map32[2048] =
 #pragma warning (disable: 4293) // '>>' : shift count negative or too big, undefined behavior (this code will never execute)
 #pragma warning (disable: 4307) // '*' : integral constant overflow (this code will never execute)
 
-#pragma optimize ("t", on)
-
 struct CsCrc64
 {
     UInt64 *m_uX2N;  // used to concatenate CRCs
