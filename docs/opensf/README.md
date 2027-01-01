@@ -21,6 +21,7 @@ It does not require Docker, the managed build, or the legacy
 Service Fabric binary packages. The full Service Fabric runtime is not yet built.
 Filesystem-backed KTL I/O requires a Linux kernel and host policy that allow
 `io_uring`. The native vcpkg manifest supplies liburing.
+To build just KTL and the in-process logger, see [KTL library targets](#ktl-library-targets).
 
 On Ubuntu 26.04 x86-64, put [CMake 4.5](https://cmake.org/download/) or newer
 on `PATH` ahead of the distribution version. CI uses 4.5.2. Install the other
@@ -2134,7 +2135,19 @@ factory signaling its failure event wakes the same wait and returns 2.
 File APIs still store translated SF error numbers in
 `errno`; do not translate those a second time.
 
-## Native worker pools
+## KTL library targets
+
+Use the normal OpenSF configuration and select the libraries by target name.
+This configures the full dependency graph but only builds the requested
+libraries and their dependencies.
+
+```sh
+cmake --preset linux-dev
+cmake --build --preset linux-dev --target ktlcore ktlfull KtlLoggerUser KtlLoggerShimUnify
+```
+
+Linux CI builds these targets first. A subsequent `cmake --build --preset linux-dev`
+reuses their objects without reconfiguring or switching trace providers.
 
 The `ktlcore`, `ktlfull` and `KtlLoggerUser` targets build without Common
 or the SF logger shims. `KtlLoggerUser` links `ktlfull`, which uses
@@ -2151,9 +2164,7 @@ filenames. `KBlockFileLinux` injects `io_uring`, binding and flush failures
 and checks for blocking writes. Run both Linux suites alongside the portable
 tests when changing the file backend.
 
-```sh
-cmake --build --preset linux-dev --target ktlcore ktlfull KtlLoggerUser
-```
+## Native worker pools
 
 `Common::Threadpool` and KTL system work use separate process-lifetime
 [stdexec worker pools](../../opensf/threadpool/WorkerPool.cpp). `Post` and

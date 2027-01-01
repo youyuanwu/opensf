@@ -9,7 +9,9 @@ endif()
 # build ktl first as it has its own "toplevel" CMakeLists.txt
 add_subdirectory (ktl)
 
-if(NOT (BUILD_KTL_ONLY STREQUAL "ON"))
+if(NOT BUILD_SF_NATIVE AND BUILD_KTL_ONLY)
+    return()
+endif()
 
 # now build ServiceFabric
 project (ServiceFabric)
@@ -1110,5 +1112,3 @@ add_subdirectory (shared)
 add_subdirectory (test)
 add_subdirectory (tools)
 add_subdirectory (linuxsetup)
-
-endif()

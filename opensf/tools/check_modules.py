@@ -561,7 +561,8 @@ def main():
         if target in KTL_LIBRARY_TARGETS or target == "objects_KtlLoggerShimUnify":
             if "-fdelayed-template-parsing" in command:
                 errors.append(f"{obj}: KTL and logger libraries must parse templates eagerly")
-        if target in KTL_RUNTIME_TARGETS or target == "objects_KtlLoggerShimUnify" or "/ktl/src/tools/" in obj:
+        if (target in KTL_RUNTIME_TARGETS or target in ("objects_KtlLoggerShimUnify", "KtlLoggerShimUnifyTest")
+                or "/ktl/src/tools/" in obj):
             if any(flag in command for flag in ("-DCLANG_5_0_1_PLUS", "-DPLATFORM_UNIX", "-D__LINUX__")):
                 errors.append(f"{obj}: KTL, its tests and Unify must build without legacy compiler and SF platform defines")
         if ("/sdk-imports" in command) != (target in PROVIDER_HEADERS):

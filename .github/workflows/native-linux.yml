@@ -71,11 +71,18 @@ jobs:
           ninja --version
           cmake --preset linux-dev -DOPENSF_USE_SCCACHE=ON
 
-      - name: Build
+      - name: Build KTL and in-process logger libraries
+        shell: bash
+        run: |
+          cmake --build --preset linux-dev --target ktlcore ktlfull KtlLoggerUser KtlLoggerShimUnify 2>&1 |
+            tee "$RUNNER_TEMP/build.log" |
+            awk '/^\[|^FAILED:|: (fatal )?error:|^ld.lld:|^ninja:/ { print; fflush() }'
+
+      - name: Build OpenSF
         shell: bash
         run: |
           cmake --build --preset linux-dev 2>&1 |
-            tee "$RUNNER_TEMP/build.log" |
+            tee -a "$RUNNER_TEMP/build.log" |
             awk '/^\[|^FAILED:|: (fatal )?error:|^ld.lld:|^ninja:/ { print; fflush() }'
 
       - name: Check native module boundaries and PAL header dependencies
