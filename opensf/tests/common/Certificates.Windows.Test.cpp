@@ -1,5 +1,6 @@
 #include "CertificateFixture.h"
 
+import std;
 import opensf.common.certificates;
 
 namespace certs = opensf::common::certificates;

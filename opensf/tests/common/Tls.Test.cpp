@@ -1,5 +1,6 @@
 #include "CertificateFixture.h"
 
+import std;
 import ssc.tls;
 import opensf.transport.credentials;
 import opensf.transport.tls;

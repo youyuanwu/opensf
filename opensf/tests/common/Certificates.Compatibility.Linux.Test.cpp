@@ -5,6 +5,7 @@
 #include <openssl/x509.h>
 #include "CertificateFixture.h"
 
+import std;
 import opensf.common.certificates;
 import opensf.common.strings;
 
@@ -28,10 +29,10 @@ namespace
         expect(legacy.get() != nullptr) << fatal;
         int size = i2d_X509(legacy.get(), nullptr);
         expect(size > 0) << fatal;
-        std::vector<unsigned char> der(size);
-        auto cursor = der.data();
+        std::vector<std::byte> der(size);
+        auto cursor = reinterpret_cast<unsigned char *>(der.data());
         expect(i2d_X509(legacy.get(), &cursor) == size) << fatal;
-        expect(std::ranges::equal(std::as_bytes(std::span(der)), selected.raw_data()));
+        expect(std::ranges::equal(der, selected.raw_data()));
 
         Common::Thumbprint thumbprint;
         expect(thumbprint.Initialize(legacy.get()).IsSuccess()) << fatal;
