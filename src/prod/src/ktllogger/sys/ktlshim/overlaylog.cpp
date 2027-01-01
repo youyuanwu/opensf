@@ -87,10 +87,8 @@ OverlayLog::OverlayLog(
         _DiskId(DiskId),
         _Path(Path),
         _ContainerId(ContainerId),
-        _ContainerUsers(KtlLogContainerKernel::OverlayLinkageOffset),
         _TotalDedicatedSpace(0),
-        _ThrottledAllocator(&ThrottledAllocator),
-        _ThrottledWritesList(OverlayStream::_ThrottleLinkageOffset)
+        _ThrottledAllocator(&ThrottledAllocator)
 {
     ktl::StatusCode status;
     
@@ -119,10 +117,8 @@ OverlayLog::OverlayLog(
         _DiskId(DiskId),
         _Path(Path),
         _ContainerId(ContainerId),
-        _ContainerUsers(KtlLogContainerKernel::OverlayLinkageOffset),
         _TotalDedicatedSpace(0),
-        _ThrottledAllocator(&ThrottledAllocator),
-        _ThrottledWritesList(OverlayStream::_ThrottleLinkageOffset)
+        _ThrottledAllocator(&ThrottledAllocator)
 {
     ktl::StatusCode status;
 
@@ -1451,7 +1447,7 @@ OverlayLog::ShouldThrottleSharedLog(
     {        
         K_LOCK_BLOCK(_ThrottleWriteLock)
         {
-            _ThrottledWritesList.AppendTail(&DestagingWriteContext);
+            _ThrottledWritesList.AppendTail(&DestagingWriteContext, &OverlayStream::AsyncDestagingWriteContextOverlay::_ThrottleListEntry);
         }
         
         return(true);

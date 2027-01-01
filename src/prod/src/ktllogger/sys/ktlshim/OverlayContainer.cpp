@@ -151,7 +151,7 @@ OverlayLogFreeService::AsyncInitializeContainerContext::FSMContinue(
                 //
                 // Delete any old temporary log container files
                 //
-                _State = DeleteTempContainer;
+                _State = KTL_LOG_METADATA_IS_STREAM ? DeleteTempMBInfo : DeleteTempContainer;
                 Status = KVolumeNamespace::DeleteFileOrDirectory(_PathTemp, GetThisAllocator(), completion);
                 if (! ktl::status::succeeded(Status))
                 {
@@ -278,8 +278,12 @@ DeleteTempMBInfo:
         //
         case WaitForContainerClose:
         {
-            if (!_PathTemp.empty())
-            {                
+            if (_PathTemp.empty())
+            {
+                goto MarkContainerReady;
+            }
+            if constexpr (!KTL_LOG_METADATA_IS_STREAM)
+            {
                 _State = MarkContainerReadyMetadata;
 
                 //
@@ -314,10 +318,8 @@ DeleteTempMBInfo:
 
 
                 break;
-            } else {
-                _State = MarkContainerReady;
-                goto MarkContainerReady;
             }
+            [[fallthrough]];
         }
 
         case MarkContainerReadyMetadata:
@@ -876,13 +878,14 @@ OverlayLogFreeService::AsyncDeleteContainerContext::FSMContinue(
 
             case DeleteBaseContainer:
             {
-                //
-                // As a last step, delete the shared metadata
-                _State = DeleteLCMBInfo;
-                _LCMBInfo->Reuse();
-                _LCMBInfo->StartCleanupMetadataBlock(this,
-                                                     completion);
-                return;                
+                if constexpr (!KTL_LOG_METADATA_IS_STREAM)
+                {
+                    _State = DeleteLCMBInfo;
+                    _LCMBInfo->Reuse();
+                    _LCMBInfo->StartCleanupMetadataBlock(this, completion);
+                    return;
+                }
+                [[fallthrough]];
             }
             
             case DeleteLCMBInfo:

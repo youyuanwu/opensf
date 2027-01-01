@@ -17,7 +17,6 @@ import std;
 //
 //************************************************************************************
 
-const std::uint32_t KtlLogContainerKernel::OverlayLinkageOffset = FIELD_OFFSET(KtlLogContainerKernel, _OverlayContainerEntry);
 
 KtlLogContainerKernel::KtlLogContainerKernel(
     /* [in] */ KtlLogContainerId LogContainerId,

@@ -423,7 +423,7 @@ class KtlLogStreamKernel : public KtlLogStream
             return(_BaseLogStream.RawPtr());
         }
         
-        static const std::uint32_t OverlayLinkageOffset;
+        friend OverlayStream;
 
     public:
         bool IsFunctional() override ;
@@ -569,7 +569,7 @@ class KtlLogStreamKernel : public KtlLogStream
         CreateAsyncReservationContext(/* [out] */ AsyncReservationContext::SPtr& Context) override ;
 
         std::uint64_t
-        QueryReservationSpace();
+        QueryReservationSpace() override;
         
         class AsyncWriteContextKernel : public AsyncWriteContext
         {
@@ -880,7 +880,7 @@ class KtlLogStreamKernel : public KtlLogStream
         friend KtlLogStreamKernel::AsyncMultiRecordReadContextKernel;
 
         ktl::StatusCode
-        CreateAsyncMultiRecordReadContext(/* [out] */ KtlLogStream::AsyncMultiRecordReadContext::SPtr& Context);
+        CreateAsyncMultiRecordReadContext(/* [out] */ KtlLogStream::AsyncMultiRecordReadContext::SPtr& Context) override;
         
         class AsyncQueryRecordContextKernel : public AsyncQueryRecordContext
         {
@@ -971,7 +971,7 @@ class KtlLogStreamKernel : public KtlLogStream
                 /* [in] */ KArray<RecordMetadata>& ResultsArray,
 #endif
                 /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
-                /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr);
+                /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override;
 
 
             protected:
@@ -1082,7 +1082,7 @@ class KtlLogStreamKernel : public KtlLogStream
         friend KtlLogStreamKernel::AsyncTruncateContextKernel;
         
         ktl::StatusCode
-        CreateAsyncTruncateContext(/* [out] */ AsyncTruncateContext::SPtr& Context);
+        CreateAsyncTruncateContext(/* [out] */ AsyncTruncateContext::SPtr& Context) override;
 
         
         class AsyncWriteMetadataContextKernel : public AsyncWriteMetadataContext
@@ -1390,7 +1390,7 @@ class KtlLogStreamKernel : public KtlLogStream
         ktl::StatusCode StartClose(
             /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
             /* [in][optional] */ CloseCompletionCallback CloseCallbackPtr
-        );
+        ) override;
         
 #if defined(K_UseResumable)
         // Only included here to satisfy the compiler when compiling UDRIVER project.  Should never be called today.
@@ -1417,7 +1417,7 @@ class KtlLogStreamKernel : public KtlLogStream
                     /* [in] */ ThresholdTypeEnum ThresholdType,
                     /* [in] */ std::uint64_t ThresholdValue,
                     /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
-                    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr);
+                    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override;
 
             protected:
                 void
@@ -1457,7 +1457,7 @@ class KtlLogStreamKernel : public KtlLogStream
         friend KtlLogStreamKernel::AsyncStreamNotificationContextKernel;
         
         ktl::StatusCode
-        CreateAsyncStreamNotificationContext(/* [out] */ AsyncStreamNotificationContext::SPtr& Context);
+        CreateAsyncStreamNotificationContext(/* [out] */ AsyncStreamNotificationContext::SPtr& Context) override;
 
         
     private:
@@ -1603,8 +1603,6 @@ class KtlLogContainerKernel : public KtlLogContainer
             return(_ObjectId);
         }
 #endif
-        
-        static const std::uint32_t OverlayLinkageOffset;
         
     public:     
         bool IsFunctional() override;
@@ -2215,7 +2213,7 @@ class KtlLogContainerKernel : public KtlLogContainer
 
 #ifdef UPASSTHROUGH
                 void
-                AsyncCloseContextKernel::StartClose(
+                StartClose(
                     /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
                     /* [in][optional] */ CloseCompletionCallback CloseCallbackPtr
                     );
@@ -2283,7 +2281,7 @@ class KtlLogContainerKernel : public KtlLogContainer
         ktl::StatusCode StartClose(
             /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
             /* [in][optional] */ CloseCompletionCallback CloseCallbackPtr
-        );
+        ) override;
 
 #if defined(K_UseResumable)
         ktl::Awaitable<ktl::StatusCode>
@@ -2327,8 +2325,6 @@ class KtlLogContainerKernel : public KtlLogContainer
         std::uint64_t _ObjectId;
 #endif
 
-        KListEntry _OverlayContainerEntry;
-        
         std::mutex _ThisLock;
         bool _IsClosed;
         ActiveListNoSpinlock<ActiveContext, std::uint64_t> _ContextList;

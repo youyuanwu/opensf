@@ -28,7 +28,19 @@ target_link_libraries(OpenSF.Win32Abi.Test PRIVATE opensf::win32_scalars_module)
 set_target_properties(OpenSF.Synchronization.Test OpenSF.Win32Abi.Test PROPERTIES
     CXX_SCAN_FOR_MODULES ON INCLUDE_DIRECTORIES "${CMAKE_SOURCE_DIR}/src/prod/src")
 
+add_executable(SerializationRoundTrip serialization/SerializationRoundTrip.cpp)
+set_property(TARGET SerializationRoundTrip PROPERTY OPENSF_SDK_FREE TRUE)
+set_property(TARGET SerializationRoundTrip PROPERTY INCLUDE_DIRECTORIES
+    "$<TARGET_PROPERTY:objects_serialization,INCLUDE_DIRECTORIES>")
+target_compile_definitions(SerializationRoundTrip PRIVATE KTL_CORE_LIB)
+target_link_libraries(SerializationRoundTrip PRIVATE ${lib_Serialization} OpenSFTestModules)
+set_target_properties(SerializationRoundTrip PROPERTIES
+    CXX_SCAN_FOR_MODULES ON RUNTIME_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}")
+set_property(GLOBAL APPEND PROPERTY SF_TEST_TARGETS SerializationRoundTrip)
+add_test(NAME SerializationRoundTrip COMMAND SerializationRoundTrip WORKING_DIRECTORY "${PROJECT_BINARY_DIR}")
+
 if(WIN32)
+    set_property(TARGET SerializationRoundTrip PROPERTY RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/test")
     return()
 endif()
 
@@ -80,17 +92,6 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
         CONFIG "${PROJECT_SOURCE_DIR}/src/Common/test/Common.Test.exe.cfg")
     target_link_libraries(OpenSF.ServiceHost.Test PRIVATE SfServiceHost)
 endif()
-
-add_executable(SerializationRoundTrip serialization/SerializationRoundTrip.cpp)
-set_property(TARGET SerializationRoundTrip PROPERTY OPENSF_SDK_FREE TRUE)
-set_property(TARGET SerializationRoundTrip PROPERTY INCLUDE_DIRECTORIES
-    "$<TARGET_PROPERTY:objects_serialization,INCLUDE_DIRECTORIES>")
-target_compile_definitions(SerializationRoundTrip PRIVATE KTL_CORE_LIB)
-target_link_libraries(SerializationRoundTrip PRIVATE ${lib_Serialization})
-set_target_properties(SerializationRoundTrip PROPERTIES
-    CXX_SCAN_FOR_MODULES ON RUNTIME_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}")
-set_property(GLOBAL APPEND PROPERTY SF_TEST_TARGETS SerializationRoundTrip)
-add_test(NAME SerializationRoundTrip COMMAND SerializationRoundTrip WORKING_DIRECTORY "${PROJECT_BINARY_DIR}")
 
 add_sf_test(OpenSF.LogicalLog.Test CUSTOM_MAIN ktl/LogicalLog.Test.cpp
     CONFIG "${PROJECT_SOURCE_DIR}/src/Common/test/Common.Test.exe.cfg" RESCAN LogicalLog KtlLoggerNode data.utilities)

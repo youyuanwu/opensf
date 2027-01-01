@@ -274,7 +274,7 @@ void LLRecordObject::InitializeHeadersForNewRecord(
     metadataBlockHeader->Flags = Flags;
 
     streamBlockHeader = (KLogicalLogInformation::StreamBlockHeader*)(_MetadataBuffer + offsetToStreamBlockHeader);
-    std::memset(streamBlockHeader, 0, sizeof(KLogicalLogInformation::StreamBlockHeader));
+    std::construct_at(streamBlockHeader);
 
     streamBlockHeader->Signature = KLogicalLogInformation::StreamBlockHeader::Sig;
     streamBlockHeader->StreamId = StreamId;

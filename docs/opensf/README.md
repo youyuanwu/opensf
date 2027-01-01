@@ -1138,10 +1138,11 @@ the following argument to the `clang-tidy-21` command:
 
 The [Native CI workflow](../../.github/workflows/native.yml) runs on pull
 requests, pushes to `main` and manual dispatch. The independent Windows job
-uses Visual Studio 2026's `clang-cl` to build KTL, the in-process logger and
-the portable OpenSF modules. It runs the [KTL tests](#ktl-library-targets),
-the shared and Windows-specific OS tests, and the UTF-16, synchronization
-networking and certificate selection tests.
+uses Visual Studio 2026's `clang-cl` to build KTL, the in-process logger and shim,
+Serialization and the portable OpenSF modules. It runs the
+[KTL tests](#ktl-library-targets), `SerializationRoundTrip`, the shared and
+Windows-specific OS tests, and the UTF-16, synchronization, networking and
+certificate selection tests.
 
 The Linux job builds the full `linux-dev` preset once on Ubuntu 26.04 with
 Clang 21, using Ninja and LLD defaults. It checks platform conditionals and
@@ -2025,7 +2026,11 @@ executable's link inputs for full runtime dependencies.
 
 Keep serialization interfaces in terms of `ktl::StatusCode`, fixed-width integers,
 `opensf::guid` and `opensf::utf16::code_unit`. The stream writes the
-object representation of GUIDs and UTF-16 arrays directly.
+object representation of GUIDs and UTF-16 arrays directly. The Windows and
+Linux `Serialization/WireFormat` case compares the encoded bytes against
+the same fixture before reading them back. It covers a compressed negative
+integer, empty and nonempty GUIDs, and UTF-16 with an embedded null and a
+surrogate pair.
 
 Use `std::chrono::steady_clock` for elapsed time and deadlines. All allocator
 drains during shutdown share a single deadline. `KDateTime::Now()` uses
@@ -2337,10 +2342,13 @@ For a standalone CMake installation in its default location, run:
 "%ProgramFiles%\CMake\bin\ctest.exe" --preset windows-ktl
 ```
 
-This builds `ktlcore.lib`, `ktlfull.lib` and `KtlLoggerUser.lib` in
-`out\build\windows-ktl\lib` and runs 18 portable KTL suites, four shared
+This builds `ktlcore.lib`, `ktlfull.lib`, `KtlLoggerUser.lib`,
+`KtlLoggerShimUnify.lib` and `Serialization.lib` in `out\build\windows-ktl\lib`.
+CTest runs 18 portable KTL suites, `KtlLoggerShimUnify`, four shared
 `opensf.os` suites, `OpenSF.Os.Windows.Test`, `OpenSF.Utf16.Test`,
-`OpenSF.Certificates.Test`, `OpenSF.Synchronization.Test` and `OpenSF.Net.Test`. Run just the OpenSF suites
+`OpenSF.Certificates.Test`, `OpenSF.Synchronization.Test`, `OpenSF.Net.Test`
+and `SerializationRoundTrip`. Run the serializer alone with
+`ctest --preset windows-ktl -R "^SerializationRoundTrip$"`, the OpenSF suites
 with `ctest --preset windows-ktl -R "^OpenSF\."` or just the OS suites with
 `ctest --preset windows-ktl -R "^OpenSF\.Os\."`. The `KBlockFileLinux` and
 `KVolumeNamespaceLinux` suites require Linux. To build the libraries without tests,
@@ -2353,6 +2361,8 @@ filter its `Suite/Case` names, for example:
 out\build\windows-ktl\test\KCoreTest.exe --list-tests
 out\build\windows-ktl\test\KCoreTest.exe KCore/Queues
 out\build\windows-ktl\test\KStringViewUserTests.exe KStringView/Conversions
+out\build\windows-ktl\test\KtlLoggerShimUnifyTest.exe KtlLoggerShimUnify/ContainerLifecycle
+out\build\windows-ktl\test\SerializationRoundTrip.exe Serialization/WireFormat
 ```
 
 Use `expect` on the test thread. Return results from asynchronous operations
@@ -2390,8 +2400,10 @@ or the SF logger shims. `ktlfull` links `ktlcore` rather than archiving
 the same objects twice. `KtlLoggerUser` links `ktlfull`, which uses
 `OpenSFWorkerPool`, `OpenSFTimerService` and the OS modules. Link these
 targets to get their public headers rather than copying include paths.
-`KtlLoggerShimUnify` builds before SF adds its platform defines and links
-`KtlLoggerUser`. The full Service Fabric build still requires Linux and Clang.
+`KtlLoggerShimUnify` links `KtlLoggerUser` and builds without SF platform
+defines on both Windows and Linux. Use a Windows volume with sparse file and
+alternate data stream support (tested on NTFS). The full Service Fabric build
+still requires Linux and Clang.
 
 `KVolumeNamespace` and `KBlockFile` run without Linux syscall wrappers.
 Their [shared fixture](../../opensf/tests/ktl/KtlTestDirectory.h) converts
@@ -2845,7 +2857,14 @@ exec::task<void> reply(asio::ip::tcp::socket socket, std::string message)
 }
 ```
 
-Keep the buffer alive until the operation completes. EchoService, CounterService
+Keep the buffer alive until the operation completes.
+
+`opensf.net` re-exports `opensf.asio`, `opensf.stdexec` and
+[the Asio adapters](../../opensf/modules/net/adapters.cppm). Keep the adapter
+headers in their own module: Clang 22 on Windows can crash while writing the
+module if it both includes those headers and imports the same stdexec templates.
+
+EchoService, CounterService
 and the network test link `OpenSFTcpServer` and `import opensf.samples.tcpserver;`.
 The [module interface](../../opensf/modules/samples/tcpserver.cppm) exposes
 `OpenSF::TcpServer`. Its [implementation](../../opensf/samples/TcpServer.cpp)
@@ -4199,7 +4218,7 @@ registry wrapper or publishes Windows performance counters. The logger keeps
 its own atomic byte totals for `QueryTelemetryStatistics` and tracks memory
 limits and outstanding writes independently of any external provider.
 
-The native build includes `KtlLoggerUser`, `KtlLoggerShimUnify`,
+The full Linux build includes `KtlLoggerUser`, `KtlLoggerShimUnify`,
 `KtlLoggerNode`, `LogicalLog`, `LogRecordLib`, `LoggingReplicator`,
 `statemanager`, `TransactionalReplicator` and `TStore`. The in-process logger
 uses KTL's user-space I/O path regardless of `/dev/sfkxm`. Run the tests as a
@@ -4215,8 +4234,12 @@ gate without enumerating host volumes. Explicit disk IDs retain their own gates.
 tracks stream notifications directly without the driver or marshalling headers.
 Threshold completion, cancellation and stream close compete to remove the
 wait from the active list. Only the caller that removes it completes it.
-`KtlLoggerShimUnify` tests this on a sparse log, including reuse after cancellation,
-and checks the in-process manager query and payload layout. Use `bool` for internal
+On Windows, `:MBInfo` is a named stream that moves and disappears with its
+container. On Linux it is a separate file that must be renamed before the
+container is published and removed after the container is deleted.
+`KtlLoggerShimUnify` tests notification reuse after cancellation, checks the
+in-process manager query and payload layout, and verifies record data and
+metadata after closing and reopening a sparse log. Use `bool` for internal
 flags, but keep the build, flush-mode and memory-pressure flags in query
 records as `std::uint8_t`. The logical log and the overlay share the
 product build in `KLogicalLogInformation::CurrentBuildInformation`.

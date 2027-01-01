@@ -16,7 +16,6 @@ import std;
 // KtlLogStream Implementation
 //
 //************************************************************************************
-const std::uint32_t KtlLogStreamKernel::OverlayLinkageOffset = FIELD_OFFSET(KtlLogStreamKernel, _OverlayStreamEntry);
 
 KtlLogStreamKernel::KtlLogStreamKernel(
     /* [in] */ KtlLogContainerKernel& LogContainer,

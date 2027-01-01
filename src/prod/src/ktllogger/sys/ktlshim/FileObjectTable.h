@@ -77,7 +77,7 @@ class FileObjectTable : public KObject<FileObjectTable>, public KShared<FileObje
             /* [out] */ OverlayManager::SPtr &OM
         );
         
-        static void FileObjectTable::LookupOverlayManager(
+        static void LookupOverlayManager(
             /* [in] */ KAllocator& Allocator,
             /* [out] */ OverlayManager::SPtr& GlobalOverlayManager
         );

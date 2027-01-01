@@ -57,9 +57,6 @@ ktl::StatusCode OverlayGlobalContext::Create(
 }
 
 
-const std::uint32_t OverlayStream::_ThrottleLinkageOffset = FIELD_OFFSET(OverlayStream::AsyncDestagingWriteContextOverlay,
-                                                                 _ThrottleListEntry);
-
 OverlayStream::OverlayStream(
     /* [in] */ OverlayLog& OverlayLog,
     /* [in] */ RvdLogManager& BaseLogManager,
@@ -72,12 +69,6 @@ OverlayStream::OverlayStream(
     /* [in] */ std::uint32_t StreamMetadataSize,
     /* [in] */ ThrottledKIoBufferAllocator &ThrottledAllocator
     ) :
-       _OutstandingDedicatedWriteTable(OverlayStream::AsyncDestagingWriteContextOverlay::GetDedicatedLinksOffset(),
-                                       KNodeTable<AsyncDestagingWriteContextOverlay>::CompareFunction(
-                                                      &OverlayStream::AsyncDestagingWriteContextOverlay::Comparator)),   
-       _OutstandingSharedWriteTable(OverlayStream::AsyncDestagingWriteContextOverlay::GetSharedLinksOffset(),
-                                       KNodeTable<AsyncDestagingWriteContextOverlay>::CompareFunction(
-                                                      &OverlayStream::AsyncDestagingWriteContextOverlay::Comparator)),   
        _OverlayLog(&OverlayLog),
        _BaseLogManager(&BaseLogManager),
        _BaseSharedLog(&BaseSharedLog),
@@ -89,12 +80,10 @@ OverlayStream::OverlayStream(
        _StreamSize(StreamSize),
        _SharedLogQuota(StreamSize),
        _StreamMetadataSize(StreamMetadataSize),
-       _StreamUsers(KtlLogStreamKernel::OverlayLinkageOffset),
        _WriteOnlyToDedicated(false),
        _IsStreamForLogicalLog(false),
        _DedicatedWriteBytesOutstanding(0),
        _DedicatedWriteBytesOutstandingThreshold(KLogicalLogInformation::WriteThrottleThresholdNoLimit),
-       _ThrottledWritesList(_ThrottleLinkageOffset),
        _ThrottledAllocator(&ThrottledAllocator),
        _DisableCoalescing(false),
        _PeriodicFlushTimeInSec(KtlLogManager::MemoryThrottleLimits::_DefaultPeriodicFlushTimeInSec),
@@ -164,13 +153,12 @@ OverlayStream::OverlayStream(
         _OpenGateContext = nullptr;
     }
         
-    std::memset(&_RecoveredLogicalLogHeader, 0, sizeof(_RecoveredLogicalLogHeader));
 }
 
 OverlayStream::~OverlayStream()
 {
-    KInvariant(_OutstandingSharedWriteTable.Count() == 0);
-    KInvariant(_OutstandingDedicatedWriteTable.Count() == 0);
+    KInvariant(!_OutstandingSharedWriteTable || _OutstandingSharedWriteTable->Count() == 0);
+    KInvariant(!_OutstandingDedicatedWriteTable || _OutstandingDedicatedWriteTable->Count() == 0);
 }
 
 //
@@ -302,7 +290,7 @@ ktl::StatusCode OverlayStream::DetermineStreamTailAsn(
     
     for (std::uint32_t i = 0; i < dedicatedRecords.Count(); i++)
     {
-        if (dedicatedRecords[i].Disposition == eDispositionPersisted)
+        if (dedicatedRecords[i].Disposition == RvdLogStream::eDispositionPersisted)
         {
             if (dedicatedRecords[i].Version > highestVersion)
             {
@@ -508,6 +496,12 @@ StateMachine:
                 return;
             }
             
+            // The lookup key is the first live write context available to bind the two hooks.
+            using Write = AsyncDestagingWriteContextOverlay;
+            KNodeTable<Write>::CompareFunction compare(&Write::Comparator);
+            _OutstandingDedicatedWriteTable.emplace(ktl::LinkOffset(_WriteTableLookupKey.RawPtr(), &Write::_DedicatedTableEntry), compare);
+            _OutstandingSharedWriteTable.emplace(ktl::LinkOffset(_WriteTableLookupKey.RawPtr(), &Write::_SharedTableEntry), compare);
+
             Status = _BaseLogManager->CreateAsyncOpenLogContext(_OpenDedicatedLog);
             if (! ktl::status::succeeded(Status))
             {
@@ -1446,7 +1440,7 @@ void OverlayStream::AddKtlLogStream(
 {        
     K_LOCK_BLOCK(_StreamUsersLock)
     {
-        _StreamUsers.AppendTail(&KtlLogStream);
+        _StreamUsers.AppendTail(&KtlLogStream, &KtlLogStreamKernel::_OverlayStreamEntry);
     }
 }
 
@@ -1522,7 +1516,7 @@ bool OverlayStream::ThrottleWriteIfNeeded(
         
         K_LOCK_BLOCK(_ThrottleWriteLock)
         {
-            _ThrottledWritesList.AppendTail(&DestagingWriteContext);
+            _ThrottledWritesList.AppendTail(&DestagingWriteContext, &AsyncDestagingWriteContextOverlay::_ThrottleListEntry);
         }
         
         return(false);
@@ -2309,7 +2303,7 @@ finish:
         // Both shared and dedicated have completed, so remove the write from the 
         // outstanding write table and then try to truncate the shared log
         //
-        Status = _OverlayStream->RemoveDestagingWrite(&_OverlayStream->_OutstandingDedicatedWriteTable, *this);
+        Status = _OverlayStream->RemoveDestagingWrite(_OverlayStream->GetOutstandingDedicatedWriteTable(), *this);
         if (!ktl::status::succeeded(Status))
         {
             KTraceFailedAsyncRequest(Status, this, 0, 0);
@@ -2503,7 +2497,7 @@ OverlayStream::AsyncDestagingWriteContextOverlay::SharedWriteCompletionAfterEven
                         (std::uint64_t)this, _DataSize, _Version, _RecordAsn.Get());
 #endif
     
-    _OverlayStream->RemoveDestagingWrite(&_OverlayStream->_OutstandingSharedWriteTable, *this);
+    _OverlayStream->RemoveDestagingWrite(_OverlayStream->GetOutstandingSharedWriteTable(), *this);
 
     if (!ktl::status::succeeded(status))
     {
@@ -5385,10 +5379,10 @@ OverlayStream::QueryRecordAndVerifyCompleted(
     if (ForSharedLog)
     {
         logStream = _SharedLogStream;
-        writeTable = &_OutstandingSharedWriteTable;
+        writeTable = GetOutstandingSharedWriteTable();
     } else {
         logStream = _DedicatedLogStream;
-        writeTable = &_OutstandingDedicatedWriteTable;
+        writeTable = GetOutstandingDedicatedWriteTable();
     }
     
     status = logStream->QueryRecord(RecordAsn,
@@ -5757,7 +5751,7 @@ OverlayStream::QueryRecords(
             //
             if (sharedResultsArray[sharedIndex].Version == dedicatedResultsArray[dedicatedIndex].Version)
             {
-                if ((sharedResultsArray[sharedIndex].Disposition == RvdLogStream::eDispositionPersisted))
+                if (sharedResultsArray[sharedIndex].Disposition == RvdLogStream::eDispositionPersisted)
                 {
 #ifdef UDRIVER
                     KDbgCheckpointWData(GetActivityId(), "Append Shared 3", STATUS_SUCCESS,
@@ -5858,7 +5852,7 @@ OverlayStream::TruncateSharedStreamIfPossible(
     // logger will assert. By limiting our truncations to completed
     // ASNs we avoid this
     //
-    RvdLogAsn mustTruncationBelowAsn = GetLowestDestagingWriteAsn(_OutstandingDedicatedWriteTable);
+    RvdLogAsn mustTruncationBelowAsn = GetLowestDestagingWriteAsn(*GetOutstandingDedicatedWriteTable());
     RvdLogAsn truncationAsn = RvdLogAsn::Null();
 
     if (DesiredTruncationPoint < mustTruncationBelowAsn)
@@ -5974,7 +5968,7 @@ OverlayStream::Truncate(/* [in] */ RvdLogAsn TruncationPoint, /* [in] */ RvdLogA
                                                &disposition,
                                                &ioBufferSize,
                                                &debugInfo);
-        if ((! ktl::status::succeeded(status)) || (disposition == eDispositionNone))
+        if ((! ktl::status::succeeded(status)) || (disposition == RvdLogStream::eDispositionNone))
         {
             KTraceFailedAsyncRequest(STATUS_INVALID_PARAMETER,
                                      this, TruncationPoint.Get(), _LogicalLogTailOffset.Get());
@@ -5988,7 +5982,7 @@ OverlayStream::Truncate(/* [in] */ RvdLogAsn TruncationPoint, /* [in] */ RvdLogA
             //
 
             RvdLogAsn setInList;
-            setInList = SetTruncationPending(_OutstandingDedicatedWriteTable, TruncationPoint);
+            setInList = SetTruncationPending(*GetOutstandingDedicatedWriteTable(), TruncationPoint);
             if (setInList != 0)
             {
                 KDbgCheckpointWDataInformational(GetActivityId(), "Pend Truncate", STATUS_SUCCESS,
@@ -6007,7 +6001,7 @@ OverlayStream::Truncate(/* [in] */ RvdLogAsn TruncationPoint, /* [in] */ RvdLogA
                                                    &disposition,
                                                    &ioBufferSize,
                                                    &debugInfo);
-            if ((! ktl::status::succeeded(status)) || (disposition == eDispositionNone))
+            if ((! ktl::status::succeeded(status)) || (disposition == RvdLogStream::eDispositionNone))
             {
                 KTraceFailedAsyncRequest(STATUS_INVALID_PARAMETER,
                                          this, TruncationPoint.Get(), containingVersion);
@@ -6025,7 +6019,7 @@ OverlayStream::Truncate(/* [in] */ RvdLogAsn TruncationPoint, /* [in] */ RvdLogA
     // truncate. In this case the dedicated record is DispositionPending and thus will
     // assert.
     //
-    RvdLogAsn mustTruncationBelowAsn = GetLowestDestagingWriteAsn(_OutstandingDedicatedWriteTable);
+    RvdLogAsn mustTruncationBelowAsn = GetLowestDestagingWriteAsn(*GetOutstandingDedicatedWriteTable());
 
     if (TruncationPoint.Get() >= mustTruncationBelowAsn.Get())
     {

@@ -235,7 +235,6 @@ if(BUILD_SF_NATIVE)
     set(lib_CentralSecretService CentralSecretService)
 
     add_subdirectory(shared/serialization)
-    target_include_directories(objects_serialization PRIVATE ktl/src/inc)
 
     set(OPENSF_SDK_DIR "${CMAKE_SOURCE_DIR}/opensf/compat/sdk")
     include_directories(. src shared shared/serialization/inc

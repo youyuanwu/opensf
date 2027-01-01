@@ -14,8 +14,6 @@
 
 import std;
 
-const std::uint32_t ServiceWrapper::Operation::ListEntryOffset = FIELD_OFFSET(Operation, _ListEntry);
-
 WrappedServiceBase::~WrappedServiceBase()
 {
 }
@@ -40,10 +38,10 @@ ServiceWrapper::ServiceWrapper(
 {
     ktl::StatusCode status;
 
-    status = KAsyncQueue<Operation>::Create(GetThisAllocationTag(),
-                                            GetThisAllocator(),
-                                            Operation::ListEntryOffset,
-                                            _OperationQueue);
+    status = OperationQueue::Create(GetThisAllocationTag(),
+                                    GetThisAllocator(),
+                                    offsetof(Operation::QueueEntry, link),
+                                    _OperationQueue);
     if (! ktl::status::succeeded(status))
     {
         SetConstructorStatus(status);
@@ -75,15 +73,15 @@ ServiceWrapper::WaitForQueueToDeactiveContext::~WaitForQueueToDeactiveContext()
 
 void
 ServiceWrapper::DroppedItemCallback(
-    /* [in] */ KAsyncQueue<Operation>& DeactivatingQueue,
-    /* [in] */ Operation& DroppedItem
+    /* [in] */ OperationQueue& DeactivatingQueue,
+    /* [in] */ Operation::QueueEntry& DroppedItem
     )
 {
     static_cast<void>(DeactivatingQueue);
 
     ktl::StatusCode status = K_STATUS_SHUTDOWN_PENDING;
-    KTraceFailedAsyncRequest(status, &DroppedItem, DroppedItem.GetOperationType(), 0);
-    DroppedItem.Complete(status);
+    KTraceFailedAsyncRequest(status, DroppedItem.owner, DroppedItem.owner->GetOperationType(), 0);
+    DroppedItem.owner->Complete(status);
 }
 
 void
@@ -114,7 +112,7 @@ ServiceWrapper::DeactivateQueue(
 {
     _WaitForDeactivate->_DeactivateQueueCallback = Callback;
 
-    KAsyncQueue<Operation>::DroppedItemCallback droppedItemCallback(this, &ServiceWrapper::DroppedItemCallback);
+    OperationQueue::DroppedItemCallback droppedItemCallback(this, &ServiceWrapper::DroppedItemCallback);
 
     _OperationQueue->Deactivate(droppedItemCallback);
 }
@@ -186,7 +184,7 @@ ServiceWrapper::DequeueCompletion(
     static_cast<void>(ParentAsync);
     
     ktl::StatusCode status;
-    KAsyncQueue<Operation>::DequeueOperation::SPtr dequeueItem;
+    OperationQueue::DequeueOperation::SPtr dequeueItem;
     
     status = Async.Status();
     if (! ktl::status::succeeded(status))
@@ -196,9 +194,9 @@ ServiceWrapper::DequeueCompletion(
         return;
     }
 
-    dequeueItem = static_cast<KAsyncQueue<Operation>::DequeueOperation*>(&Async);
+    dequeueItem = static_cast<OperationQueue::DequeueOperation*>(&Async);
                  
-    Operation& operation = dequeueItem->GetDequeuedItem();
+    Operation& operation = *dequeueItem->GetDequeuedItem().owner;
 
     KDbgCheckpointWDataInformational(
         operation.GetActivityId(),
@@ -863,7 +861,7 @@ ServiceWrapper::Operation::StartAndQueueOperation(
         _Type);
     
     Start(ParentAsyncContext, CallbackPtr);
-    status = _Service->_OperationQueue->Enqueue(*this);
+    status = _Service->_OperationQueue->Enqueue(_QueueEntry);
     if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, (std::uint64_t)ParentAsyncContext, 0);

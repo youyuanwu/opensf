@@ -24,6 +24,7 @@ add_library(${lib_Serialization} STATIC $<TARGET_OBJECTS:objects_serialization>)
 
 if(BUILD_SF_NATIVE)
     set_property(TARGET objects_serialization PROPERTY CXX_SCAN_FOR_MODULES ON)
+    target_link_libraries(objects_serialization PRIVATE ktl_headers)
 endif()
 target_link_libraries(${lib_Serialization} ${Ktlcore})
 set_target_properties(${lib_Serialization} PROPERTIES

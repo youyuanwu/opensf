@@ -423,8 +423,8 @@ static void CheckNodeLists(KAllocator& allocator)
 {
     struct Node { KListEntry first, second; } a, b, c;
     KNodeList<Node> queue(offsetof(Node, second)), tail(offsetof(Node, second));
-    KNodeList<Node> other(offsetof(Node, first));
-    other.InsertHead(&a);
+    KNodeList<Node> other;
+    other.InsertHead(&a, &Node::first);
     queue.AppendTail(&a);
     tail.AppendTail(&c);
     tail.InsertBefore(&b, &c);
@@ -445,10 +445,10 @@ static void CheckNodeLists(KAllocator& allocator)
     KSharedPtr<SharedNode> node = _new(KTL_TAG_TEST, allocator) SharedNode();
     expect(node != nullptr) << fatal;
     auto const offset = ktl::LinkOffset(node.RawPtr(), &SharedNode::link);
-    KNodeListShared<SharedNode> first(offset);
+    KNodeListShared<SharedNode> first;
     {
         KNodeListShared<SharedNode> second(offset);
-        first.InsertHead(node);
+        first.AppendTail(node, &SharedNode::link);
         second.AppendTail(first);
         expect(first.IsEmpty() && second.PeekHead() == node.RawPtr() && node->GetRefCount() == 2) << fatal;
         auto taken = second.RemoveTail();
