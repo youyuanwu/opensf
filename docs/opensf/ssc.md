@@ -10,8 +10,9 @@ supports read-only discovery, in-memory selection and explicit identity
 loading on Windows and Linux.
 Linux compatibility tests compare these reads with legacy Common. The
 [credential module](../../opensf/modules/transport/credentials.cppm) prepares
-and rotates native bindings independently of Transport. Production certificate
-handling and TLS still use the legacy paths. TLS sessions are next.
+and rotates native bindings. [TLS sessions](../../opensf/modules/transport/tls.cppm)
+exchange records in memory on both platforms. Production certificate handling
+and TLS still use the legacy paths. Gated Transport integration is next.
 
 ## Decision: separate certificate policy, credentials, TLS and sockets
 
@@ -124,12 +125,14 @@ or `SSC_ENABLE_TLS_SCHANNEL` on Windows. Neither changes the live TCP path.
 `SSC_BUILD_TESTS` is independent of OpenSF's `BUILD_TESTING`.
 
 Link `opensf::transport_credentials_module` and import
-`opensf.transport.credentials`. [CMake](../../opensf/CMakeLists.txt) selects
-a private `:binding` partition for [OpenSSL](../../opensf/transport/posix/Binding.cppm)
-or [Schannel](../../opensf/transport/windows/Binding.cppm). The
-[shared acquisition code](../../opensf/transport/Credentials.cpp) needs no
-Fabric SDK headers or sockets. Keep the future TLS session module separate
-and do not expose `SSL_CTX` or SSPI handles in the public contract.
+`opensf.transport.credentials`. Session consumers link
+`opensf::transport_tls_module` and import `opensf.transport.tls`.
+[CMake](../../opensf/CMakeLists.txt) selects the native adapter for the
+[internal binding module](../../opensf/modules/transport/binding.cppm) and a
+private `:records` partition for [OpenSSL](../../opensf/transport/posix/Records.cppm)
+or [Schannel](../../opensf/transport/windows/Records.cppm). Neither the
+[credential](../../opensf/transport/Credentials.cpp) nor the
+[session](../../opensf/transport/Tls.cpp) API exposes `SSL_CTX` or SSPI handles.
 
 In the [Common build](../../src/prod/src/Common/lib/CMakeLists.txt),
 the object target compiles the importer, but the static library is assembled
@@ -252,8 +255,8 @@ serves live traffic. Do not first rewrite metadata extraction inside the old
 | 2. Identity loading (implemented) | Resolve a selected public certificate to a key-bearing SSC identity without changing discovery. | Correct key succeeds; missing, inaccessible, mismatched or replaced material fails. No implicit persistence, key export or trust changes. |
 | 3. Credentials (implemented) | Prepare role-specific bindings and select primary and secondary credentials. | Test both roles, validity boundaries, equal expiries, unusable renewals and fallback with a fixed clock. No socket required. |
 | 4. Rotation and health (implemented) | Publish replacements for new connections; return status and diagnostics to the caller. | Test unchanged, replaced, failed, expired and withdrawn generations while an earlier generation remains in use. |
-| 5. TLS sessions (next) | Exchange handshake and record bytes entirely in memory. | Test server authentication and mutual TLS, rejected peers, fragmented input, pending output, application data and clean shutdown on both backends. |
-| 6. Existing Transport | Adapt a supported X.509 configuration to the new credentials and session behind the existing TCP listener and client. | Run the [live integration checks](#live-integration-checks) in both modes. Do not change framing or socket I/O in this phase. |
+| 5. TLS sessions (implemented) | Exchange handshake and record bytes entirely in memory. | Test server authentication and mutual TLS, rejected peers, fragmented input, pending output, application data and clean shutdown on both backends. |
+| 6. Existing Transport (next) | Adapt a supported X.509 configuration to the new credentials and session behind the existing TCP listener and client. | Run the [live integration checks](#live-integration-checks) in both modes. Do not change framing or socket I/O in this phase. |
 | 7. Socket integration | Drive the same session through the new socket I/O adapter. | Repeat the same exchanges under short reads, partial writes, backpressure, cancellation and disconnects. |
 | 8. Retirement | Remove migrated SSL paths once no caller or supported configuration requires them. | Inventory remaining dependencies and prove upgrade and rollback compatibility. Windows Negotiate is not part of this replacement. |
 
@@ -367,29 +370,49 @@ a configured rule with no matching issuers must not become unrestricted.
 
 ### TLS session and socket boundary
 
-The caller captures peer policy and authentication mode before processing
-TLS bytes. For inbound claims authentication, inspect the outer Fabric
-`ClientAuthHeader` first, as [SecurityContextSsl](../../src/prod/src/Transport/SecurityContextSsl.cpp)
-does today. Create one [SSC verification context](../../third_party/ssc/docs/design/native-interop.md)
-with `begin_verification` per connection and retain its credential generation
-until the context is destroyed.
+Call `session::create(rotation, options)` once per connection. Pass SSC
+client options with a target host, or server options indicating whether to
+request a client certificate. Both endpoints require a local credential;
+one-way authentication does not select anonymous client credentials.
+The move-only session takes `current(role)`, creates its own
+[SSC verification context](../../third_party/ssc/docs/design/native-interop.md)
+and retains that generation until after context teardown. Serialize calls
+on each session. The client starts with a pending handshake token.
 
-- Feed encrypted input to the session and drain encrypted output. Report
-  bytes consumed, whether more input or output progress is needed, completion,
-  closure and errors. Keep unconsumed input and pending output across calls.
-  OpenSSL uses memory BIOs on the context's borrowed `SSL*`; Schannel uses
-  the context's SSPI handles. Forward the final output token even on success.
-- Require both handshake success and a successful
-  `verify_remote_certificate()` result with `accepted == true` before
-  exposing application data. A certificate decision does not grant claims
-  or Fabric roles. Retain stage results and errors even when policy accepts
-  an exception.
-- First connect this byte-oriented interface to the existing Transport
-  queues. Later replace only the I/O adapter. Today
-  [opensf.os.socket](../../opensf/modules/os/socket.cppm) exposes
-  [socket ownership and controls](../../opensf/include/opensf/socket_handle.h),
-  not a complete asynchronous transport. Keep readiness, partial sends,
-  timeouts and socket close in the adapter, never in the credential provider.
+1. Drain `pending_output()` before supplying more bytes. Keep the borrowed
+   view only until the next mutation. After a partial write, acknowledge
+   exactly the written prefix with `consume_output(count)`. Drain the final
+   handshake or shutdown token even when `status()` is `open` or `closed`.
+2. `receive(encrypted)` buffers fragments of one TLS record (five-byte
+   header and at most 18,432 payload bytes). Advance only by `consumed`;
+   retry any following records. Empty `plaintext` can mean a partial record,
+   handshake progress or a TLS 1.3 ticket. Until output drains, both
+   `receive` and `send` report zero consumption. Otherwise a handshaking
+   session with no output needs more input.
+3. Only `open` permits `send(plaintext)`. Advance by the returned byte
+   count, at most 16 KiB, and drain the encrypted record. Opening requires
+   **both** native handshake success and an accepted SSC decision. `peer()`
+   retains the certificate, chain, stage outcomes, observed errors and all
+   matched target indices, including exceptions accepted by a callback.
+   Negotiation or record failure is terminal. A rejected peer can still
+   have validation evidence; do not deliver data or retry the session.
+4. After draining application output, `shutdown()` initiates `close_notify`.
+   Keep receiving while `closing`. Receiving the peer alert closes the
+   session and queues a reply if needed. A bare socket EOF is not a TLS
+   close notification.
+
+The [in-memory tests](../../opensf/tests/common/Tls.Test.cpp) run in
+`OpenSF.Credentials.Test` (use `--windows-keys` on Windows). They exercise
+distinct client and server leaves, one-way and mutual authentication,
+fragmentation, coalesced records, withdrawal during a connection, rejected
+names, callback evidence, damaged records and clean shutdown.
+
+At integration, inspect the outer Fabric `ClientAuthHeader` before choosing
+inbound policy, as [SecurityContextSsl](../../src/prod/src/Transport/SecurityContextSsl.cpp)
+does today. Certificate admission does not grant claims or Fabric roles.
+Keep queues, timeouts, partial socket writes and socket close in Transport.
+Later replace only the I/O adapter; [opensf.os.socket](../../opensf/modules/os/socket.cppm)
+currently provides ownership and controls, not a complete asynchronous transport.
 
 ### Live integration checks
 

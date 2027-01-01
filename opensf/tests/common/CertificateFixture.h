@@ -9,6 +9,7 @@ namespace opensf::tests
     void run_store_tests();
     int run_credential_tests(int argc, char ** argv);
     void check_bindings(ssc::provider_context const & provider, ssc::crypto::private_key const & key);
+    void check_sessions(ssc::provider_context const & provider, ssc::crypto::private_key const & key);
 
     namespace fs = std::filesystem;
     namespace x509 = ssc::x509;

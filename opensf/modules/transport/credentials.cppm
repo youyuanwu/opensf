@@ -2,6 +2,7 @@ export module opensf.transport.credentials;
 import std;
 import ssc.tls;
 import opensf.common.certificates;
+import opensf.transport.binding;
 
 namespace opensf::transport::credentials
 {
@@ -32,8 +33,6 @@ namespace opensf::transport::credentials
         origin from;
         std::size_t index;
     };
-
-    struct binding;
 
     export struct credential
     {

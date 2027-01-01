@@ -20,8 +20,8 @@ add_opensf_test(Certificates 15 opensf::common_certificates_module)
 target_sources(OpenSF.Certificates.Test PRIVATE "common/Certificates.${CMAKE_SYSTEM_NAME}.Test.cpp")
 set_target_properties(OpenSF.Certificates.Test PROPERTIES
     INCLUDE_DIRECTORIES "" OPENSF_SDK_FREE TRUE OPENSF_EAGER_TEMPLATES ON)
-add_opensf_test(Credentials 30 opensf::transport_credentials_module)
-target_sources(OpenSF.Credentials.Test PRIVATE "common/Credentials.${CMAKE_SYSTEM_NAME}.Test.cpp")
+add_opensf_test(Credentials 30 opensf::transport_tls_module)
+target_sources(OpenSF.Credentials.Test PRIVATE common/Tls.Test.cpp "common/Credentials.${CMAKE_SYSTEM_NAME}.Test.cpp")
 set_target_properties(OpenSF.Credentials.Test PROPERTIES
     INCLUDE_DIRECTORIES "" OPENSF_SDK_FREE TRUE OPENSF_EAGER_TEMPLATES ON)
 add_opensf_test(Synchronization 30 Threads::Threads)

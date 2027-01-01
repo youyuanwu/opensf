@@ -19,6 +19,13 @@ int opensf::tests::run_credential_tests(int argc, char **)
         check_bindings(provider, key);
     };
 
+    "OpenSslSessionsExchangeRecordsInMemory"_test = []
+    {
+        auto provider = ssc::provider_context::create().value();
+        auto key = ssc::crypto::private_key::generate_ec(provider, ssc::crypto::ec_curve::nist_p256).value();
+        check_sessions(provider, key);
+    };
+
     "ReadersKeepThePreviousGenerationDuringPreparation"_test = []
     {
         auto provider = ssc::provider_context::create().value();

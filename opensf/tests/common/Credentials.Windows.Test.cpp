@@ -51,6 +51,7 @@ int opensf::tests::run_credential_tests(int argc, char ** argv)
         {
             disposable_key fixture{private_key::create_persisted_ec(provider, location, name, ec_curve::nist_p256).value()};
             check_bindings(provider, fixture.key);
+            check_sessions(provider, fixture.key);
         }
         auto removed = private_key::open_persisted(provider, location, name);
         expect(!removed && removed.error().code == key_errc::key_not_found);

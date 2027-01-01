@@ -1,16 +1,11 @@
 module opensf.transport.credentials;
-import :binding;
+import opensf.transport.binding;
 import std;
 import ssc.tls;
 import opensf.common.certificates;
 
 namespace opensf::transport::credentials
 {
-    struct binding
-    {
-        native_binding value;
-    };
-
     static ssc::result<void> select(
         x509::certificate_collection const & identities, origin from, std::span<std::size_t const> indices,
         ssc::tls::selection_policy const & policy, acquisition & output)

@@ -1,7 +1,7 @@
-module opensf.transport.credentials:binding;
+export module opensf.transport.binding:backend;
 import ssc.tls.schannel;
 
 namespace opensf::transport::credentials
 {
-    using native_binding = ssc::tls::schannel::binding;
+    export using native_binding = ssc::tls::schannel::binding;
 }
