@@ -10,6 +10,9 @@
 *.bat eol=crlf
 *.sh eol=lf
 
+# vcpkg applies patches to LF source archives, including on Windows.
+opensf/vcpkg/**/*.patch text eol=lf
+
 # Denote all files that are truly binary and should not be modified.
 *.exe binary
 *.dll binary
