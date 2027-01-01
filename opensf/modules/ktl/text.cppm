@@ -1,4 +1,3 @@
-
 /*++
 
     (c) 2010 by Microsoft Corp. All Rights Reserved.
@@ -14,71 +13,63 @@
       raymcc          16-Aug-2010         Initial version.
 
 --*/
-#pragma once
+export module opensf.ktl.text;
+import std;
+export import opensf.ktl.buffers;
+export import opensf.ktl.utf;
+export import :strings;
 
-#include <memory>
-#include <string_view>
-
+// Serialization forward-declares KWString without importing Full.
+export extern "C++" {
 class KWString : public KObject<KWString> {
     public:
         KWString() { Zero(); }
 
-        NOFAIL
         KWString(
             /* [in] */ KAllocator& Allocator
             );
 
-        FAILABLE
         KWString(
             /* [in] */ const KWString& Source
             );
 
-        FAILABLE
         KWString(/* [in] */ KWString&& source) noexcept;
 
-        FAILABLE
         KWString(
             /* [in] */ KAllocator& Allocator,
             /* [in] */ const opensf::utf16::counted_string& Source
             );
 
-        FAILABLE
         KWString(
             /* [in] */ KAllocator& Allocator,
             /* [in][string] */ const wchar_t* Source
             );
 
-        FAILABLE
         KWString(
             /* [in] */ KAllocator& Allocator,
             /* [in] */ const opensf::guid& Guid
             );
 
-        FAILABLE
         KWString(
             /* [in] */ KAllocator& Allocator,
             /* [in] */ std::uint64_t Value,
             /* [in] */ std::uint32_t Base
             );
 
-        FAILABLE
         KWString&
         operator=(
             /* [in] */ const KWString& Source
             );
 
-        NOFAIL
         KWString&
         operator=(/* [in] */ KWString&& source) noexcept;
 
-        FAILABLE
         KWString&
         operator=(
             /* [in] */ const opensf::utf16::counted_string& Source
             );
 
 
-        FAILABLE
         KWString&
         operator=(
             /* [in] */ opensf::utf16::counted_string* Source
@@ -88,7 +79,6 @@ class KWString : public KObject<KWString> {
             return *this;
         }
 
-        FAILABLE
         KWString&
         operator=(
             /* [in][string] */ const wchar_t* Source
@@ -106,37 +96,31 @@ class KWString : public KObject<KWString> {
             return *this;
         }
 
-        FAILABLE
         KWString&
         operator=(
             /* [in] */ const opensf::guid& Guid
             );
 
-        FAILABLE
         KWString&
         operator+=(
             /* [in] */ const KWString& Addend
             );
 
-        FAILABLE
         KWString&
         operator+=(
             /* [in] */ const opensf::utf16::counted_string& Addend
             );
 
-        FAILABLE
         KWString&
         operator +=(
             /* [in] */ wchar_t c
             );
 
-        FAILABLE
         KWString&
         operator+=(
             /* [in][string] */ const wchar_t* Addend
             );
 
-        FAILABLE
         KWString&
         operator+=(
             /* [in] */ const opensf::guid& Guid
@@ -291,4 +275,29 @@ class KWString : public KObject<KWString> {
         opensf::utf16::counted_string _String;
         Storage _storage{nullptr, Free};
 };
+}
 
+export inline std::uint32_t K_DefaultHashFunction(KWString const& text)
+{
+    return KChecksum::Crc32(text.Buffer(), text.Length());
+}
+
+export inline std::uint32_t K_DefaultHashFunction(KStringView const& text)
+{
+    return KChecksum::Crc32(text.AsView().data(), text.LengthInBytes());
+}
+
+export inline std::uint32_t K_DefaultHashFunction(KStringView& text)
+{
+    return K_DefaultHashFunction(std::as_const(text));
+}
+
+export inline std::uint32_t K_DefaultHashFunction(KString::SPtr const& text)
+{
+    return K_DefaultHashFunction(*text);
+}
+
+export inline std::uint32_t K_DefaultHashFunction(KString::CSPtr const& text)
+{
+    return K_DefaultHashFunction(*text);
+}

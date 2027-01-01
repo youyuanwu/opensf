@@ -28,6 +28,11 @@ export import opensf.ktl.system;
 export import :checksum;
 export import :io;
 
+export inline std::uint32_t K_DefaultHashFunction(KMemRef const& memory)
+{
+    return KChecksum::Crc32(memory._Address, memory._Size);
+}
+
 // Common and Store forward-declare KBuffer without importing Full.
 export extern "C++" {
 class KBuffer : public KObject<KBuffer>, public KShared<KBuffer>

@@ -208,6 +208,8 @@ FORBIDDEN = PCH_FILES + UMBRELLAS + (
     "/ktl/src/inc/kevent.h", "/ktl/src/inc/kmemchannel.h",
     "/ktl/src/inc/KtlCoreAllocator.h", "/ktl/src/inc/KtlSystemCoreImp.h",
     "/ktl/src/inc/kbuffer.h", "/ktl/src/inc/kiobuffer.h", "/ktl/src/inc/kchecksum.h",
+    "/ktl/src/inc/KtlUtf.h", "/ktl/src/inc/kstringview.h", "/ktl/src/inc/kstringview.proto.h",
+    "/ktl/src/inc/kwstring.h", "/ktl/src/src/kstringview.proto.cpp",
     "/ktl/src/inc/kbitmap.h", "/ktl/src/inc/klookaside.h", "/ktl/src/inc/kdgrammeta.h", "/ktl/src/inc/KTextFile.h",
     "/ktl/src/inc/kcachedblockfile.h", "/ktl/src/inc/kreadcache.h", "/ktl/src/inc/krangelock.h",
     "/ktlshim/KtlLogMarshal.h", "/ktlshim/DevIoUmKm.h", "/ktlshim/KtlLogShimUser.h",
@@ -577,8 +579,8 @@ def main():
         if target in KTL_LIBRARY_TARGETS:
             forbidden += ("/ktl/src/inc/itransport.h", "/ktl/src/inc/kmessageport.h")
         if (target in ("ktlcore", "OpenSF.KtlCore.Test", "KBufferUserTests.exe", "KChecksumUserTests.exe")
-                or target == "objects_ktlfull" and obj.endswith((".cppm.o", "/kbuffer.cpp.o",
-                                                               "/kiobuffer.cpp.o", "/kchecksum.cpp.o"))):
+                or target == "objects_ktlfull" and obj.endswith((".cppm.o", "/kbuffer.cpp.o", "/kiobuffer.cpp.o",
+                                                               "/kchecksum.cpp.o", "/kstringview.cpp.o", "/kwstring.cpp.o"))):
             forbidden += ("/ktl.h",)
         if target in KTL_LIBRARY_TARGETS or target == "objects_KtlLoggerShimUnify":
             if "-fdelayed-template-parsing" in command:

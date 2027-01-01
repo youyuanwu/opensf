@@ -64,8 +64,6 @@
     <ClInclude Include="..\..\..\inc\kstatus.h"/>
     <ClInclude Include="..\..\..\inc\kstream.h"/>
     <ClInclude Include="..\..\..\inc\KStreams.h"/>
-    <ClInclude Include="..\..\..\inc\kstringview.h"/>
-    <ClInclude Include="..\..\..\inc\kstringview.proto.h"/>
     <ClInclude Include="..\..\..\inc\ksynchronizer.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\ktask.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\KTextFile.h"/>
@@ -82,7 +80,6 @@
     <ClInclude Include="..\..\..\inc\kvariant.h"/>
     <ClInclude Include="..\..\..\inc\kvolumenamespace.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\kwebsocket.h"/>
-    <ClInclude Include="..\..\..\inc\kwstring.h"/>
     <ClInclude Include="..\..\..\inc\KXmlParser.h"/>
   </ItemGroup>
   <ItemGroup>

@@ -20,6 +20,14 @@
 
 KtlTraceCallback g_KtlTraceCallback;
 
+namespace ktl::detail
+{
+    void trace_out_of_memory(StatusCode status, const char* function, int line, const char* file)
+    {
+        __KTraceOutOfMemory(0, status, nullptr, 0, 0, function, line, file);
+    }
+}
+
 void RegisterKtlTraceCallback(
     /* [in] */ KtlTraceCallback Callback
     )

@@ -3,52 +3,7 @@
 
 #pragma once
 
-// Only the hash overloads that depend on full KTL text and checksum types remain here.
-inline std::uint32_t
-K_DefaultHashFunction(/* [in] */ const KMemRef& Mem)
-{
-    return KChecksum::Crc32(Mem._Address, Mem._Size, 0);
-}
-
-inline std::uint32_t
-K_DefaultHashFunction(/* [in] */ const KWString& Str)
-{
-    KMemRef Mem;
-    Mem._Address = static_cast<wchar_t*>(Str);
-    Mem._Size = Str.Length();
-    return K_DefaultHashFunction(Mem);
-}
-
-inline std::uint32_t
-K_DefaultHashFunction(/* [in] */ KStringView& StrView)
-{
-    KMemRef Mem;
-    Mem._Address = static_cast<wchar_t*>(StrView);
-    Mem._Size = StrView.Length() * 2;
-    return K_DefaultHashFunction(Mem);
-}
-
-inline std::uint32_t
-K_DefaultHashFunction(/* [in] */ const KStringView& StrView)
-{
-    KMemRef Mem;
-    Mem._Address = static_cast<wchar_t*>(StrView);
-    Mem._Size = StrView.Length() * 2;
-    return K_DefaultHashFunction(Mem);
-}
-
-inline std::uint32_t
-K_DefaultHashFunction(/* [in] */ KString::SPtr const & StrSPtr)
-{
-    return K_DefaultHashFunction(*StrSPtr);
-}
-
-inline std::uint32_t
-K_DefaultHashFunction(/* [in] */ KString::CSPtr const & StrCSPtr)
-{
-    return K_DefaultHashFunction(*StrCSPtr);
-}
-
+// Only the URI overloads still need the legacy declarations.
 inline std::uint32_t
 K_DefaultHashFunction(/* [in] */ KUriView& UriView)
 {

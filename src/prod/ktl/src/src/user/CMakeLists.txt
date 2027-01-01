@@ -79,7 +79,8 @@ endif()
 add_library(${lib_ktlcore} STATIC ${CORE_SOURCES})
 target_sources(${lib_ktlcore} PUBLIC FILE_SET CXX_MODULES
     BASE_DIRS "${ktl_modules}"
-    FILES "${ktl_modules}/ktl/core.cppm" "${ktl_modules}/ktl/core/channel.cppm")
+    FILES "${ktl_modules}/ktl/core.cppm" "${ktl_modules}/ktl/core/channel.cppm"
+          "${ktl_modules}/ktl/utf.cppm")
 target_include_directories(${lib_ktlcore} PRIVATE ../../inc)
 target_link_libraries(${lib_ktlcore} PUBLIC KtlFoundation PRIVATE opensf::utf16 opensf::os_system_module)
 set_target_properties(${lib_ktlcore} PROPERTIES
@@ -93,7 +94,8 @@ add_library(objects_ktlfull OBJECT ${FULL_SOURCES})
 target_sources(objects_ktlfull PUBLIC FILE_SET CXX_MODULES
     BASE_DIRS "${ktl_modules}"
     FILES "${ktl_modules}/ktl/system.cppm" "${ktl_modules}/ktl/buffers.cppm"
-          "${ktl_modules}/ktl/buffers/checksum.cppm" "${ktl_modules}/ktl/buffers/io.cppm")
+          "${ktl_modules}/ktl/buffers/checksum.cppm" "${ktl_modules}/ktl/buffers/io.cppm"
+          "${ktl_modules}/ktl/text.cppm" "${ktl_modules}/ktl/text/strings.cppm")
 set_property(TARGET objects_ktlfull PROPERTY CXX_COMPILER_LAUNCHER "")
 target_include_directories(objects_ktlfull PRIVATE ../../inc)
 target_compile_definitions(objects_ktlfull PRIVATE KTL_FULL_LIB)

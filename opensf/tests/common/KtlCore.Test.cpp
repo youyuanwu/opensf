@@ -1,6 +1,7 @@
 import std;
 import boost.ut;
 import opensf.ktl.core;
+import opensf.ktl.utf;
 
 int main()
 {
@@ -25,6 +26,14 @@ int main()
             expect(tail._Size == 4 && tail._Param == 2 && std::memcmp(tail._Address, "ef", 2) == 0);
         }
         expect(paged.GetAllocsRemaining() == before);
+    };
+
+    "CoreUtfPreservesEmbeddedNullsAndSurrogatePairs"_test = []
+    {
+        constexpr std::string_view bytes("A\0\xf0\x9f\x8c\x8d", 6);
+        auto wide = Utf8To16(bytes);
+        expect(wide == std::wstring_view(L"A\0\U0001f30d", 4));
+        expect(Utf16To8(wide) == bytes);
     };
 
     "ManualAndAutoResetEventsConsumeSignalsDifferently"_test = []

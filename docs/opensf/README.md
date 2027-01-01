@@ -2156,7 +2156,9 @@ the memory and raw link modules plus [interface partitions](../../opensf/modules
 for arrays, queues, delegates, lists, node tables and hash tables. Import
 the primary module, not individual partitions. The node table implementation
 is part of `KtlFoundation`, so it needs neither `ktlfull` nor runtime startup.
-Hash overloads for `KMemRef`, strings and URIs still require `ktl.h`.
+The default hashes for `KMemRef` and UTF-16 strings come from
+`opensf.ktl.buffers` and `opensf.ktl.text` respectively. Only the URI
+overloads still require `ktl.h`.
 
 `KArray` remains for fixed
 capacities, status returns and existing interface contracts. It uses ordinary
@@ -2245,6 +2247,13 @@ needed by null-terminated QName APIs. Do not retain views across mutation
 or destruction of their owner. Integer conversions use `charconv`; dates
 and durations use `std::format_to` on bounded ASCII storage.
 
+Link `ktlfull` and `import opensf.ktl.text;` for KTL strings. The
+[text module](../../opensf/modules/ktl/text.cppm) re-exports buffers and UTF
+conversion. Its [string templates](../../opensf/modules/ktl/text/strings.cppm)
+provide the original narrow (`A`) and UTF-16 names for borrowed views,
+fixed and growable storage, shared strings and buffer-backed strings.
+Only the UTF-16 specializations accept counted descriptors.
+
 `KString` and `KStringA` retain shared KTL lifetimes but use `std::basic_string`
 for writable storage. The writable extent can be larger than the logical
 text; borrow the latter with `AsView()`. `KWString` remains for code that
@@ -2262,8 +2271,9 @@ for SDK-free SF text. `opensf::utf16::code_unit`, `string` and `view` retain
 the 16-bit `wchar_t` ABI. `from_utf8` and `to_utf8` preserve embedded nulls
 and return `std::expected` with `std::errc::illegal_byte_sequence` for
 malformed input. Bounded `decode` reports `std::errc::no_buffer_space`
-without writing half a surrogate pair. The [KTL adapters](../../src/prod/ktl/src/src/KtlUtf.cpp)
-retain their throwing string conversions.
+without writing half a surrogate pair. For the [KTL adapters](../../src/prod/ktl/src/src/KtlUtf.cpp),
+link `ktlcore` and `import opensf.ktl.utf;`. `Utf8To16` and `Utf16To8`
+retain their throwing string conversions without requiring Full.
 
 [Native file operations](../../src/prod/ktl/src/src/KtlNativeFile.cpp) use
 `std::error_code` for filesystem failures and `std::expected` for fallible

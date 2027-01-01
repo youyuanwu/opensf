@@ -29,7 +29,6 @@
 #include <string>
 #include <type_traits>
 #include <utility>
-#include <KtlUtf.h>
 #include <KtlAbi.h>
 #include <wchar.h>
 #include <new>
@@ -85,7 +84,7 @@ namespace KtlIfExistsUtil
 #include <ktlcommon.h>
 #include <kstatus.h>
 
-import opensf.ktl.buffers;
+import opensf.ktl.text;
 
 #include <kpointer.h>
 #include <krtt.h>
@@ -108,11 +107,9 @@ import opensf.ktl.buffers;
 #include <KAsyncLock.h>
 #include <KAsyncEvent.h>
 
-#include <kstringview.h>
 #include <kuri.h>
 #include <kdatetime.h>
 
-#include <kwstring.h>
 #include <KStreams.h>
 
 #include <khashtable.h>

@@ -1,5 +1,5 @@
 #pragma once
-#include <KtlUtf.h>
+import opensf.ktl.utf;
 #include <pdhmsg.h>
 #include <regex>
 
