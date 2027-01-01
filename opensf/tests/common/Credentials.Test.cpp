@@ -2,6 +2,7 @@
 
 import std;
 import ssc.tls;
+import opensf.transport.authorization;
 import opensf.transport.credentials;
 
 namespace creds = opensf::transport::credentials;
@@ -157,6 +158,58 @@ int main(int argc, char ** argv)
         expect(!rotation.current(role::client));
         auto negative = rotation.health(role::client, seconds{-1});
         expect(!negative && negative.error().code == ssc::errc::invalid_argument);
+    };
+
+    "FabricPinsRequireAnUnambiguousLeafPolicy"_test = []
+    {
+        using opensf::transport::authorization::pin_thumbprints;
+        auto provider = ssc::provider_context::create().value();
+        auto leaf = issue(provider, 2040);
+        auto digest = leaf.legacy_sha1_thumbprint().value();
+        expect(!pin_thumbprints({}));
+        expect(!pin_thumbprints({{digest, false}, {digest, true}}));
+        digest.pop_back();
+        auto malformed = pin_thumbprints({{leaf.legacy_sha1_thumbprint().value()}, {digest}});
+        expect(!malformed && malformed.error().code == ssc::errc::invalid_argument);
+    };
+
+    "FabricPinsNeverOverrideOtherCertificateFailures"_test = []
+    {
+        using opensf::transport::authorization::pin_thumbprints;
+        using errors = ssc::tls::ssl_policy_errors;
+        using flags = x509::chain_status_flags;
+        using enum ssc::tls::validation_stage_status;
+        auto provider = ssc::provider_context::create().value();
+        auto leaf = issue(provider, 2040);
+        auto digest = leaf.legacy_sha1_thumbprint().value();
+        auto allow = pin_thumbprints({{digest, false}}).value();
+        expect(!allow({nullptr, nullptr, errors::remote_certificate_not_available, {}, {}}).value());
+
+        x509::chain_result chain;
+        chain.elements.push_back({leaf});
+        chain.status = flags::untrusted_root;
+        ssc::tls::peer_validation_context peer{&leaf, &chain, errors::remote_certificate_chain_errors,
+            {failed, passed}, {}};
+        expect(allow(peer).value());
+        for (auto extra : {flags::not_time_valid, flags::not_signature_valid, flags::revoked, flags::explicit_distrust})
+        {
+            chain.status = flags::untrusted_root | extra;
+            expect(!allow(peer).value());
+        }
+        chain.status = flags::partial_chain;
+        expect(!allow(peer).value());
+        chain.status = flags::untrusted_root;
+        for (auto stage : {&peer.stages.path, &peer.stages.purpose, &peer.stages.name, &peer.stages.revocation})
+        {
+            auto original = std::exchange(*stage, incomplete);
+            expect(!allow(peer).value());
+            *stage = original;
+        }
+        peer.stages.purpose = failed;
+        expect(!allow(peer).value());
+        peer.stages.purpose = passed;
+        peer.stages.revocation = failed;
+        expect(!allow(peer).value());
     };
 
     return run_credential_tests(argc, argv);

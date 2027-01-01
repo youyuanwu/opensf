@@ -3423,7 +3423,9 @@ SSC's own tests remain opt-in. See the
 [SSC guide](ssc.md) for read-only discovery, selection and
 [explicit identity loading](ssc.md#identity-loading).
 The [transport implementation plan](ssc.md#transport-implementation-plan)
-separates reusable credentials from per-connection TLS sessions and socket I/O.
+keeps Asio TCP and Fabric framing. Reusable credentials, per-connection TLS
+and [Fabric thumbprint admission](ssc.md#fabric-thumbprint-admission) are
+independent modules; live TCP still uses legacy TLS.
 
 `linux-dev` and `linux-release` use the pinned `third_party/vcpkg` submodule
 by default. CMake initializes it if missing, bootstraps vcpkg and installs

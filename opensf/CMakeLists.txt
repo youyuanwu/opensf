@@ -35,6 +35,7 @@ endif()
 set_target_properties(opensf_common_certificates_module PROPERTIES
     CXX_SCAN_FOR_MODULES ON INCLUDE_DIRECTORIES "")
 
+opensf_module(transport.authorization ssc::tls_modules)
 opensf_module(transport.binding ssc::tls_modules)
 opensf_module(transport.credentials opensf::common_certificates_module opensf::transport_binding_module)
 target_sources(opensf_transport_credentials_module PRIVATE transport/Credentials.cpp)
@@ -52,7 +53,7 @@ target_sources(opensf_transport_binding_module PUBLIC FILE_SET backend TYPE CXX_
 target_sources(opensf_transport_tls_module PRIVATE FILE_SET backend TYPE CXX_MODULES
     BASE_DIRS transport FILES transport/${tls_platform}/Records.cppm)
 target_link_libraries(opensf_transport_binding_module PUBLIC ${tls_adapter})
-set_target_properties(opensf_transport_binding_module opensf_transport_credentials_module
+set_target_properties(opensf_transport_authorization_module opensf_transport_binding_module opensf_transport_credentials_module
     opensf_transport_tls_module PROPERTIES CXX_SCAN_FOR_MODULES ON INCLUDE_DIRECTORIES "")
 
 opensf_module(guid)

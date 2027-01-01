@@ -2,6 +2,7 @@
 
 import std;
 import ssc.tls;
+import opensf.transport.authorization;
 import opensf.transport.credentials;
 import opensf.transport.tls;
 
@@ -137,14 +138,50 @@ void opensf::tests::check_sessions(ssc::provider_context const & provider, ssc::
     expect(wrong.peer() && !wrong.peer()->accepted &&
         wrong.peer()->errors == ssc::tls::ssl_policy_errors::remote_certificate_name_mismatch);
 
+    using opensf::transport::authorization::pin_thumbprints;
+    using errors = ssc::tls::ssl_policy_errors;
+    auto server_pin = checked(leaf.legacy_sha1_thumbprint());
+    auto client_pin = checked(outbound.legacy_sha1_thumbprint());
+    auto strict = checked(pin_thumbprints({{client_pin, false}, {server_pin, true}}));
+    auto untrusted = checked(tls::session::create(source, client_options{"api.example.test", {}, strict}));
+    auto responder = checked(tls::session::create(source, server_options{}));
+    expect(!handshake(untrusted, responder)) << fatal;
+    expect(untrusted.peer() && untrusted.peer()->errors == errors::remote_certificate_chain_errors &&
+        untrusted.peer()->stages.callback == ssc::tls::validation_stage_status::failed);
+
+    auto client_only = checked(pin_thumbprints({{client_pin, false}}));
+    auto denied = checked(tls::session::create(source, client_options{"api.example.test", trust(leaf), client_only}));
+    auto trusted = checked(tls::session::create(source, server_options{}));
+    expect(!handshake(denied, trusted)) << fatal;
+    expect(denied.peer() && denied.peer()->errors == errors::none && !denied.peer()->accepted && !denied.send(message));
+
+    auto server_only = checked(pin_thumbprints({{server_pin, false}}));
+    x509::chain_policy future(provider);
+    future.verification_time = checked(leaf.not_after()) + std::chrono::days{1};
+    auto expired = checked(tls::session::create(source, client_options{"api.example.test", future, server_only}));
+    auto current = checked(tls::session::create(source, server_options{}));
+    expect(!handshake(expired, current)) << fatal;
+    using flags = x509::chain_status_flags;
+    expect(expired.peer() && expired.peer()->chain &&
+        (expired.peer()->chain->status & flags::not_time_valid) != flags::none);
+
+    {
+        auto client = checked(tls::session::create(source, client_options{"127.0.0.1", {}, server_only}));
+        auto listener = checked(tls::session::create(source, server_options{true, {}, client_only}));
+        expect(handshake(client, listener)) << fatal;
+        expect(client.peer()->errors == (errors::remote_certificate_chain_errors | errors::remote_certificate_name_mismatch));
+        expect(listener.peer()->errors == errors::remote_certificate_chain_errors);
+        expect(!client.peer()->chain->trusted && !listener.peer()->chain->trusted);
+        checked(client.send(ssc::byte_view(message).first(32)));
+        expect(std::ranges::equal(checked(listener.receive(drain(client))).plaintext, ssc::byte_view(message).first(32)));
+    }
+
     int calls = 0;
     client_options exception{"wrong.example.test", trust(leaf)};
     exception.remote_certificate_validation_callback = [&](ssc::tls::peer_validation_context const & peer)
     {
         ++calls;
-        return peer.errors == ssc::tls::ssl_policy_errors::remote_certificate_name_mismatch &&
-            peer.chain && peer.chain->trusted && peer.certificate &&
-            std::ranges::equal(peer.certificate->raw_data(), leaf.raw_data());
+        return strict(peer);
     };
     auto pinned = checked(tls::session::create(source, std::move(exception)));
     auto accepted = checked(tls::session::create(source, server_options{}));
