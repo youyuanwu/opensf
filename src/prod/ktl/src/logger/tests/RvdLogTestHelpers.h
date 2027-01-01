@@ -296,9 +296,6 @@ public:
     VOID
     QueryDeviceAttributes(__out DeviceAttributes& Attributes);
 
-    VOID
-    QueryDeviceHandle(__out HANDLE& Handle);
-
     NTSTATUS
     AllocateReadContext(
         __out KAsyncContextBase::SPtr& Async,

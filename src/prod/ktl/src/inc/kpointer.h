@@ -317,7 +317,7 @@ private:
 
     #define ADD_REF() \
         AddRef(),\
-        _AllocationAddress = __builtin_return_address(0), \
+        _AllocationAddress = KTL_RETURN_ADDRESS(), \
         AddTrackedSPtr(&_Linkage)
 
     #define RELEASE() \
@@ -496,7 +496,7 @@ void KSharedPtr<T>::Attach(
 #if DBG
     if (_Proxy)
     {
-        _AllocationAddress = __builtin_return_address(0);
+        _AllocationAddress = KTL_RETURN_ADDRESS();
         AddTrackedSPtr(&_Linkage);
     }
 #endif
@@ -950,67 +950,6 @@ private:
         outputArgName = std::move(output); \
         return ktl::status::success; \
     }
-
-
-class KSPtrBrokerBase
-{
-protected:
-    void Store(KSharedBase* object, std::int32_t blockSize, bool transfer);
-    KSharedBase* Take(std::int32_t blockSize);
-
-private:
-    struct Batch
-    {
-        std::uint64_t ownedRefs;
-        KSharedBase* object;
-    };
-    static_assert(sizeof(Batch) == 16);
-    std::atomic<Batch> _Current{};
-};
-
-// Publish the pointer and its batch of owned references as one atomic value.
-template<typename TShared>
-class KSPtrBroker : private KSPtrBrokerBase
-{
-    K_DENY_COPY(KSPtrBroker);
-
-    // no move support at this time
-    KSPtrBroker(KSPtrBroker&&) = delete;
-    KSPtrBroker& operator=(KSPtrBroker&&) = delete;
-
-public:
-    KSPtrBroker() {}
-
-    ~KSPtrBroker()
-    {
-        Put(nullptr);
-    }
-
-    // Publish a batch of at least two references, or clear the broker with nullptr.
-    void Put(/* [in][optional] */ TShared* const NewCurrent, /* [in][optional] */ std::int32_t AllocBlkSize = 100)
-    {
-        Store(NewCurrent, AllocBlkSize, false);
-    }
-
-    void Put(/* [in] */ KSharedPtr<TShared>& NewCurrent, /* [in][optional] */ std::int32_t AllocBlkSize = 100)
-    {
-        Put(NewCurrent.RawPtr(), AllocBlkSize);
-    }
-
-    void Put(/* [in] */ KSharedPtr<TShared>&& NewCurrent, /* [in][optional] */ std::int32_t AllocBlkSize = 100)
-    {
-        Store(NewCurrent.Detach(), AllocBlkSize, true);
-    }
-
-    // Return a snapshot that stays alive across racing Put calls. AllocBlkSize
-    // controls the number of new references to acquire when the batch runs low.
-    KSharedPtr<TShared> Get(/* [in][optional] */ std::int32_t AllocBlkSize = 100)
-    {
-        KSharedPtr<TShared> result;
-        result.Attach(static_cast<TShared*>(Take(AllocBlkSize)));
-        return result;
-    }
-};
 
 //
 // This template converts a class T that is not derived from KShared<T>

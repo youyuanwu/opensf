@@ -1,2 +1,12 @@
+if(OPENSF_KTL_LTTNG)
+    add_subdirectory(lttng)
+else()
+    add_library(objects_ktltrace OBJECT KTrace.Disabled.cpp)
+endif()
+set_target_properties(objects_ktltrace PROPERTIES CXX_SCAN_FOR_MODULES ON)
+target_link_libraries(objects_ktltrace PRIVATE ktl_headers)
+add_library(ktltrace STATIC)
+target_link_libraries(ktltrace PRIVATE objects_ktltrace)
+set_target_properties(ktltrace PROPERTIES ARCHIVE_OUTPUT_DIRECTORY "${LIBRARY_OUTPUT_DIR}")
+
 add_subdirectory(user)
-add_subdirectory(lttng)

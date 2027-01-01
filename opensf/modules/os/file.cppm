@@ -1,6 +1,7 @@
 module;
 
 #include "../../os/File.h"
+#include "../../os/Path.h"
 
 export module opensf.os.file;
 
@@ -17,6 +18,9 @@ export namespace opensf::os
     using ::opensf::os::flush_volume;
     using ::opensf::os::metadata;
     using ::opensf::os::storage_info;
+    using ::opensf::os::path_format;
+    using ::opensf::os::path_syntax;
+    using ::opensf::os::native_path_syntax;
     using ::opensf::os::native_path;
     using ::opensf::os::qualify_path;
     using ::opensf::os::temporary_directory;

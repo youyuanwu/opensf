@@ -24,16 +24,11 @@ Revision History:
 --*/
 
 #include "WorkerPool.h"
-#include "Common/Global.h"
-#include <cerrno>
-#include <climits>
 #include <ktl.h>
 #include <ktrace.h>
 
-#include <sched.h>
-#include <KxmCompletionQueue.h>
-
 import std;
+import opensf.os.system;
 
 #pragma region ** KThreadPool common and default implementation
 KThreadPool::KThreadPool()
@@ -48,7 +43,8 @@ bool KThreadPool::TrySubmit(void (*callback)(void*), void* context)
 {
     try
     {
-        static auto pool = Common::make_global<opensf::worker_pool>(400);
+        // Shutdown callbacks can submit work after static destruction starts.
+        static auto* const pool = new opensf::worker_pool(400);
         pool->post([callback, context] { callback(context); });
         return true;
     }
@@ -226,42 +222,6 @@ Return Value:
 
 
 #pragma region ** Standard KTL ThreadPool implementation - Used by KAsyncContextBase
-namespace
-{
-    class WorkerAffinity
-    {
-    public:
-        std::uint32_t Capacity = CPU_SETSIZE;
-
-        ktl::StatusCode Load()
-        {
-            // The kernel requires space for its entire CPU mask, even for a small cpuset.
-            for (;;)
-            {
-                mask.reset(CPU_ALLOC(Capacity));
-                if (!mask) { return ktl::status::insufficient_resources; }
-                maskSize = CPU_ALLOC_SIZE(Capacity);
-                if (sched_getaffinity(0, maskSize, mask.get()) == 0) { return ktl::status::success; }
-                if (errno != EINVAL || Capacity > INT_MAX / 2) { return ktl::status::unsuccessful; }
-                Capacity *= 2;
-            }
-        }
-
-        bool Allows(std::uint32_t cpu) const { return CPU_ISSET_S(cpu, maskSize, mask.get()); }
-
-        bool Pin(std::uint32_t cpu)
-        {
-            CPU_ZERO_S(maskSize, mask.get());
-            CPU_SET_S(cpu, maskSize, mask.get());
-            return sched_setaffinity(0, maskSize, mask.get()) == 0;
-        }
-
-    private:
-        std::unique_ptr<cpu_set_t, decltype([](cpu_set_t* p) { CPU_FREE(p); })> mask;
-        size_t maskSize = 0;
-    };
-}
-
 class KThreadPoolStandard : public KThreadPool
 {
     K_FORCE_SHARED(KThreadPoolStandard);
@@ -272,17 +232,6 @@ public:
 
     void
     Wait() override;
-
-        ktl::StatusCode
-        RegisterIoCompletionCallback(
-            /* [in] */ void* Handle,
-            /* [in] */ IoCompletionCallback CompletionCallback,
-            /* [in][optional] */ void* Context,
-            /* [out] */ void** RegistrationContext
-            ) override;
-
-        void
-        UnregisterIoCompletionCallback(/* [in][out] */ void* RegistrationContext) override;
 
     bool
     IsCurrentThreadOwnedSupported() override    { return true; }
@@ -303,12 +252,6 @@ private:
     FAILABLE
     explicit KThreadPoolStandard(std::uint32_t MaximumNumberOfThreads);
 
-    void
-    Zero();
-
-    void
-    Cleanup();
-
     ktl::StatusCode
     Initialize(std::uint32_t MaximumNumberOfThreads);
 
@@ -328,8 +271,7 @@ private:
     {
         KThreadPoolStandard*    ThreadPool;
         std::binary_semaphore&  ReadyEvent;
-        WorkerAffinity&         Affinity;
-        std::uint32_t                   Processor;
+        opensf::os::processor_id Processor;
         bool                    Ready = false;
     };
 
@@ -337,22 +279,14 @@ private:
 
     friend KThreadPool;
 
-    std::uint32_t               _NumberOfThreads;
+    std::uint32_t _NumberOfThreads = 0;
     std::array<std::jthread, WorkerLimit> _Threads;
     std::once_flag _joined;
-    std::mutex           _SpinLock;
-    std::atomic<std::uint64_t> _WorkItemExecutionTimeBoundInMilliseconds;
-    std::atomic<std::int64_t>  _WorkItemExecutionTooLongCount;
-
-    struct HandleRegistrationContext
-    {
-        KListEntry           ListEntry;
-        IoCompletionCallback Callback;
-        void*                Context;
-    };
-
-    ktl::CompletionQueue _Completions;
-    KNodeList<HandleRegistrationContext> _HandleRegistrationList;
+    std::mutex _QueueLock;
+    WorkQueue _Queue;
+    std::counting_semaphore<> _Ready{0};
+    std::atomic<std::uint64_t> _WorkItemExecutionTimeBoundInMilliseconds{0};
+    std::atomic<std::int64_t> _WorkItemExecutionTooLongCount{0};
 };
 
 ktl::StatusCode
@@ -408,52 +342,13 @@ Return Value:
 }
  
 KThreadPoolStandard::KThreadPoolStandard(std::uint32_t MaximumNumberOfThreads)
-        :   _HandleRegistrationList(FIELD_OFFSET(HandleRegistrationContext, ListEntry))
 {
-    Zero();
     SetConstructorStatus(Initialize(MaximumNumberOfThreads));
 }
  
 KThreadPoolStandard::~KThreadPoolStandard()
 {
-    Cleanup();
-}
- 
-void
-KThreadPoolStandard::Zero()
-{
-    _NumberOfThreads = 0;
-    _WorkItemExecutionTimeBoundInMilliseconds = 0;
-    _WorkItemExecutionTooLongCount = 0;
-}
- 
-void
-KThreadPoolStandard::Cleanup()
-
-/*++
-
-Routine Description:
-
-    This routine cleans up the thread pool.
-
-Arguments:
-
-    None.
-
-Return Value:
-
-    None.
-
---*/
-
-{
     Wait();
-
-    while (_HandleRegistrationList.Count())
-    {
-        HandleRegistrationContext* registrationContext = _HandleRegistrationList.RemoveHead();
-        _delete(registrationContext);
-    }
 }
 
 ktl::StatusCode
@@ -476,33 +371,24 @@ Return Value:
 --*/
 
 {
-    WorkerAffinity affinity;
-    auto status = affinity.Load();
-    if (!ktl::status::succeeded(status)) { return status; }
-
-    std::array<std::uint32_t, WorkerLimit> processors;
-    for (std::uint32_t i = 0; i < affinity.Capacity && _NumberOfThreads < WorkerLimit; ++i)
+    std::array<opensf::os::processor_id, WorkerLimit> processors;
+    auto limit = MaximumNumberOfThreads ? std::min(MaximumNumberOfThreads, WorkerLimit) : WorkerLimit;
+    auto count = opensf::os::allowed_processors(std::span(processors).first(limit));
+    if (!count)
     {
-        if (!affinity.Allows(i)) { continue; }
-
-        processors[_NumberOfThreads++] = i;
-        if (MaximumNumberOfThreads && _NumberOfThreads == MaximumNumberOfThreads)
-        {
-            break;
-        }
+        return count.error() == std::errc::not_enough_memory
+            ? ktl::status::insufficient_resources : ktl::status::unsuccessful;
     }
-
+    _NumberOfThreads = static_cast<std::uint32_t>(*count);
     if (!_NumberOfThreads) { return ktl::status::unsuccessful; }
-    if (!_Completions.Open(_NumberOfThreads)) { return ktl::status::insufficient_resources; }
 
     std::binary_semaphore threadReadySignal{0};
     for (std::uint32_t i = 0; i < _NumberOfThreads; ++i)
     {
-        WorkerThreadStartupInfo startupInfo{this, threadReadySignal, affinity, processors[i]};
+        WorkerThreadStartupInfo startupInfo{this, threadReadySignal, processors[i]};
         try
         {
             std::jthread thread(Worker, std::ref(startupInfo));
-            // The worker must finish using the shared mask before it can be reused.
             threadReadySignal.acquire();
             if (!startupInfo.Ready) { return ktl::status::unsuccessful; }
             _Threads[i] = std::move(thread);
@@ -518,15 +404,18 @@ void
 KThreadPoolStandard::QueueWorkItem(/* [in][out] */ KThreadPool::WorkItem& WorkItem, /* [in] */ bool UseCurrentThreadQueue)
 
 {
-    WorkItem._EnqueuerCallerAddress = __builtin_return_address(0);         // Capture caller's return address - cleared automatically by
-                                                                // WorkItem::Dispatch() but captured on it's stack in case of dispatch fault
+    WorkItem._EnqueuerCallerAddress = KTL_RETURN_ADDRESS();
 
     if (UseCurrentThreadQueue && IsCurrentThreadOwned())
     {
         currentWorker->PerThreadQueue.Insert(WorkItem);
         return;
     }
-    KInvariant(_Completions.Post(WorkItem));
+    {
+        std::lock_guard guard(_QueueLock);
+        _Queue.Insert(WorkItem);
+    }
+    _Ready.release();
 }
 
 void
@@ -550,11 +439,11 @@ Return Value:
 
 {
     std::call_once(_joined, [this] {
-        // Only registered workers consume stop messages, including on partial startup.
+        // One extra permit per started worker lets it exit once the FIFO is empty.
         for (auto& thread : _Threads)
         {
             if (!thread.joinable()) { break; }
-            KInvariant(_Completions.StopWorker());
+            _Ready.release();
         }
         for (auto& thread : _Threads)
         {
@@ -564,75 +453,6 @@ Return Value:
     });
 }
  
-ktl::StatusCode
-KThreadPoolStandard::RegisterIoCompletionCallback(
-    /* [in] */ void* Handle,
-    /* [in] */ IoCompletionCallback CompletionCallback,
-    /* [in][optional] */ void* Context,
-    /* [out] */ void** RegistrationContext
-    )
-
-/*++
-
-Routine Description:
-
-    This routine will register the given handle with this thread pool's completion port.  For every completed IO, the given
-    completion callback will be called with the given context.
-
-Arguments:
-
-    Handle              - Supplies the handle to bind with this thread pool's completion port.
-
-    CompletionCallback  - Supplies the completion callback.
-
-    Context             - Supplies the completion callback context.
-
-Return Value:
-
-    NTSTATUS
-
---*/
-
-{
-    HandleRegistrationContext* registrationContext = _new(KTL_TAG_THREAD_POOL, GetThisAllocator()) HandleRegistrationContext;
-    if (!registrationContext)
-    {
-        return ktl::status::insufficient_resources;
-    }
-
-    registrationContext->Callback = CompletionCallback;
-    registrationContext->Context = Context;
-
-    if (!_Completions.Bind(Handle, registrationContext))
-    {
-        _delete(registrationContext);
-        return ktl::status::insufficient_resources;
-    }
-
-    {
-        std::lock_guard guard(_SpinLock);
-        _HandleRegistrationList.AppendTail(registrationContext);
-    }
-
-    *RegistrationContext = registrationContext;
-    return ktl::status::success;
-}
-
-void
-KThreadPoolStandard::UnregisterIoCompletionCallback(
-    /* [in][out] */ void* RegistrationContext
-    )
-{
-    HandleRegistrationContext* registrationContext = (HandleRegistrationContext*) RegistrationContext;
-
-    {
-        std::lock_guard guard(_SpinLock);
-        _HandleRegistrationList.Remove(registrationContext);
-    }
-
-    _delete(registrationContext);
-}
-
 void
 KThreadPoolStandard::ExecuteWorkItem(/* [in] */ WorkItem& Work)
 {
@@ -659,12 +479,10 @@ KThreadPoolStandard::ExecuteWorkItem(/* [in] */ WorkItem& Work)
 void KThreadPoolStandard::Worker(/* [in][out] */ WorkerThreadStartupInfo& startup)
 {
     auto threadPool = startup.ThreadPool;
-    auto& queue = threadPool->_Completions;
-    bool ready = startup.Affinity.Pin(startup.Processor) && queue.RegisterWorker();
+    bool ready = !opensf::os::pin_current_thread(startup.Processor);
     startup.Ready = ready;
     startup.ReadyEvent.release();
     if (!ready) { return; }
-    KFinally([&] { queue.UnregisterWorker(); });
 
     KPerWorkerThreadState state{threadPool, {}};
     currentWorker = &state;
@@ -672,17 +490,14 @@ void KThreadPoolStandard::Worker(/* [in][out] */ WorkerThreadStartupInfo& startu
     //** Main thread loop.
     for (;;)
     {
-        auto message = queue.Take();
-        if (auto work = std::get_if<WorkItem*>(&message))
+        threadPool->_Ready.acquire();
+        WorkItem* work;
         {
-            threadPool->ExecuteWorkItem(**work);
+            std::lock_guard guard(threadPool->_QueueLock);
+            work = threadPool->_Queue.Remove();
         }
-        else if (auto io = std::get_if<ktl::IoCompletion>(&message))
-        {
-            auto registration = reinterpret_cast<HandleRegistrationContext*>(io->Key);
-            registration->Callback(registration->Context, io->Request, io->Error, io->Bytes);
-        }
-        else { break; }
+        if (!work) { break; }
+        threadPool->ExecuteWorkItem(*work);
 
         // Drain nested work before taking another global message.
         while (auto workItem = state.PerThreadQueue.Remove())
@@ -1018,8 +833,7 @@ Return Value:
 --*/
 
 {
-    WorkItem._EnqueuerCallerAddress = __builtin_return_address(0);         // Capture caller's return address - cleared automatically by
-                                                                // WorkItem::Dispatch() but captured on it's stack in case of dispatch fault
+    WorkItem._EnqueuerCallerAddress = KTL_RETURN_ADDRESS();
 
     if (UseCurrentThreadQueue && IsCurrentThreadOwned())
     {

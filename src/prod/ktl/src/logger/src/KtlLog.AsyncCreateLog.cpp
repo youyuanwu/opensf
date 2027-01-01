@@ -18,6 +18,7 @@
 #include <cstdlib>
 
 import std;
+import opensf.os.file;
 
 //** CreateLog Implementation
 ktl::StatusCode
@@ -156,13 +157,13 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::GateAcquireComplete(
     if (_HasCustomPath)
     {
         std::wstring_view path = _Owner->_FullyQualifiedLogName;
-        auto separator = path.rfind(L'/');
+        auto separator = opensf::os::native_path_syntax.last_separator(path);
         if (separator == path.npos)
         {
             DoComplete(ktl::status::invalid_parameter);
             return;
         }
-        if (separator == 0)
+        if (separator == opensf::os::native_path_syntax.volume_length(path))
         {
             OnLogDirCreateComplete();
             return;
@@ -245,10 +246,7 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::OnLogDirCreateComplete(
         this,
         GetThisAllocator(),
         KTL_TAG_LOGGER,
-        NULL,
-        false,
         useSparseFile,
-        RvdLogManagerImp::RvdOnDiskLog::ReadAheadSize,
         static_cast<KBlockFile::CreateOptions>(createOptions));
 
     if (!K_ASYNC_SUCCESS(status))

@@ -467,12 +467,6 @@ KInjectorBlockDevice::QueryDeviceAttributes(__out DeviceAttributes& Attributes)
 }
 
 VOID
-KInjectorBlockDevice::QueryDeviceHandle(__out HANDLE& Handle)
-{
-    _UnderlyingDevice->QueryDeviceHandle(Handle);
-}
-
-VOID
 KInjectorBlockDevice::Close()
 {
     _UnderlyingDevice->Close();

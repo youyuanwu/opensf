@@ -28,6 +28,7 @@ Abstract:
 #include "KxmDevice.h"
 #include "KxmCompletionQueue.h"
 #include "KXMUKApi.h"
+#include "../../KtlAsyncFile.h"
 
 import std;
 import opensf.os.error;
@@ -162,7 +163,7 @@ std::expected<ktl::IoCompletion, std::error_code> ktl::kxm::Take(KXMHandle devic
     if (device == KXM_USER_EMULATION_FD)
     {
         auto& queue = *static_cast<UserCompletionQueue*>(port);
-        return std::get<IoCompletion>(queue.Take());
+        return queue.Take();
     }
     auto event = GetQueuedCompletionStatusK(device, port, timeout);
     if (!event) { return std::unexpected(event.error()); }
@@ -242,22 +243,18 @@ KXMFileHandle::KXMFileHandle()
     _MaxConcurrentThreads = 0;
 }
 
-KXMFileHandle::~KXMFileHandle()
-{
-    if (_OwnedPortDevice && _CompletionPort)
-    {
-        KInvariant(KXMCloseIoCompletionPort(_OwnedPortDevice->Get(), _CompletionPort));
-    }
-}
+KXMFileHandle::~KXMFileHandle() = default;
 
-bool KXMFileHandle::CreateCompletionPort(std::uint32_t workers)
+std::error_code KXMFileHandle::BindFile(int fd)
+try
 {
-    // The borrowed block-file token owns its port. Pending requests retain
-    // both through their reference to the handle, even after the file closes.
-    _OwnedPortDevice.emplace();
-    return KXMCreateIoCompletionPort(_OwnedPortDevice->Get(), this, nullptr,
-        reinterpret_cast<std::uintptr_t>(this), workers) != nullptr;
+    auto bound = ktl::GetAsyncFileService().bind(opensf::os::file::borrow(fd));
+    if (!bound) { return bound.error(); }
+    _File = std::move(*bound);
+    return {};
 }
+catch (std::bad_alloc const&) { return std::make_error_code(std::errc::not_enough_memory); }
+catch (std::system_error const& error) { return error.code(); }
 
 KXMFileHandle::SPtr KXMFileHandle::Create()
 {
@@ -348,14 +345,12 @@ KXMHandle KXMCreateFile(
             opensf::os::set_last_error(WinError::invalid_parameter);
             return KXM_INVALID_HANDLE_VALUE;
         }
-        auto bound = ktl::AsyncFileBinding::Bind(FileFD);
-        if (!bound)
+        if (auto error = handle->BindFile(FileFD))
         {
-            if (bound.error() == std::errc::not_supported) { opensf::os::set_last_error(WinError::not_supported); }
-            else { Report(bound.error()); }
+            if (error == std::errc::not_supported) { opensf::os::set_last_error(WinError::not_supported); }
+            else { Report(error); }
             return KXM_INVALID_HANDLE_VALUE;
         }
-        handle->SetFile(*bound);
         Flags |= KXMFLAG_USE_FILESYSTEM_ONLY;
     }
     handle->SetOpen();

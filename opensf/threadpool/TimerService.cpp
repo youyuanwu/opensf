@@ -1,5 +1,4 @@
 #include "TimerService.h"
-#include "Common/Global.h"
 
 import std;
 import opensf.asio;
@@ -20,7 +19,7 @@ namespace opensf::timer_service
         asio::io_context & context()
         {
             // KTL and Common can both schedule work during process teardown.
-            static auto instance = Common::make_global<service>();
+            static auto * const instance = new service();
             return instance->context;
         }
 

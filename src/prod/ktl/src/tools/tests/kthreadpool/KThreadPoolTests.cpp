@@ -18,7 +18,6 @@ Abstract:
 
 --*/
 #include <cinttypes>
-#include <unistd.h>
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -27,6 +26,7 @@ Abstract:
 #include "KThreadPoolTests.h"
 
 import std;
+import opensf.os.process;
 
 class TestWorkItem : public KThreadPool::WorkItem {
 
@@ -417,14 +417,15 @@ void TestCoreLoading()
         {
             if (tls_TestCoreLoadingCount == 0)
             {
-                KTestPrintf("TestCoreLoading: Thread Start: %d\n", gettid());
+                KTestPrintf("TestCoreLoading: Thread Start: %" PRIu64 "\n", opensf::os::thread_id());
             }
             tls_TestCoreLoadingCount++;
             ++TotalTestCoreLoadingThreadCount;
 
             if (TestCoreLoadingDone)
             {
-                KTestPrintf("TestCoreLoading: Thread Stop: %d; Count: %" PRIu64 "\n", gettid(), tls_TestCoreLoadingCount);
+                KTestPrintf("TestCoreLoading: Thread Stop: %" PRIu64 "; Count: %" PRIu64 "\n",
+                            opensf::os::thread_id(), tls_TestCoreLoadingCount);
             }
             else
             {

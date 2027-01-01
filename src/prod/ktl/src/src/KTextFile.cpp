@@ -29,7 +29,7 @@ ktl::StatusCode KTextFile::OpenSynchronous(/* [in] */ std::wstring_view name, /*
         {
             if (buffer.error() == std::errc::file_too_large) { return ktl::status::file_too_large; }
             if (buffer.error() == std::errc::bad_message) { return ktl::status::file_invalid; }
-            return LinuxError::LinuxErrorToNTStatus(buffer.error().value());
+            return ktl::file::to_status(buffer.error());
         }
         file = _new(allocationTag, *allocator) KTextFile(std::move(*buffer), maxLineLength);
         return file ? ktl::status::success : ktl::status::insufficient_resources;

@@ -345,86 +345,30 @@ class ActiveList : public ActiveListNoSpinlock<T, KeyType>
 //
 class RequestMarshallerKernel;
 
-class ActiveContext : public KObject<ActiveContext>
+class ActiveContext
 {
-    public:        
-        ActiveContext(
-            );
-        
-        ~ActiveContext(
-            );
-    
-        void
-        SetMarshaller(/* [in] */ RequestMarshallerKernel& Marshaller
-            )
-        {
-            _Marshaller = &Marshaller;
-        }
+public:
+    ActiveContext() = default;
+    explicit ActiveContext(KtlLogStream::AsyncStreamNotificationContext& notification)
+        : _Notification(&notification) {}
+
+    static const std::uint32_t _LinkOffset;
+    KtlLogStream::AsyncStreamNotificationContext* Notification() const { return _Notification; }
 
 #if defined(UDRIVER) || defined(KDRIVER)
-        RequestMarshallerKernel* GetMarshaller()
-        {
-            return(_Marshaller);
-        }
-#endif
-#ifdef UPASSTHROUGH
-        class DummyMarshaller
-        {
-            public:
-                DummyMarshaller() { _ObjectMethod = RequestMarshaller::OBJECT_METHOD::ObjectMethodNone; };
-                ~DummyMarshaller() {};
-            
-                std::uint64_t GetRequestId() { return(0); };
-                
-                RequestMarshaller::OBJECT_METHOD GetObjectMethod()
-                {
-                    return(_ObjectMethod);
-                }
-
-                void SetObjectMethod(/* [in] */ RequestMarshaller::OBJECT_METHOD ObjectMethod) { _ObjectMethod = ObjectMethod; };
-            private:
-                RequestMarshaller::OBJECT_METHOD _ObjectMethod;
-                
-        };
-
-        DummyMarshaller _DummyMarshaller;
-        DummyMarshaller* GetMarshaller()
-        {
-            return(&_DummyMarshaller);
-        }
+    void SetMarshaller(RequestMarshallerKernel& marshaller) { _Marshaller = &marshaller; }
+    std::uint64_t GetRequestId() const;
+#else
+    constexpr std::uint64_t GetRequestId() const { return 0; }
 #endif
         
-        void SetParent(
-            void* Parent
-        )
-        {
-            _Parent = Parent;
-        }
-
-        void*& GetParent()
-        {
-            return(_Parent);
-        }
-
-        bool IsCancelled()
-        {
-            return(_IsCancelled);
-        }
-        
-        void SetCancelFlag()
-        {
-            _IsCancelled = true;
-        }
-        
-    public:
-        static const std::uint32_t _LinkOffset;
-        
-    private:
-        KListEntry _ListEntry;
-        bool _IsCancelled;
-        bool _IsStarted;
-        RequestMarshallerKernel* _Marshaller;
-        void* _Parent;
+private:
+    KListEntry _ListEntry;
+    // Only notification waits point back to their enclosing operation.
+    KtlLogStream::AsyncStreamNotificationContext* const _Notification = nullptr;
+#if defined(UDRIVER) || defined(KDRIVER)
+    RequestMarshallerKernel* _Marshaller = nullptr;
+#endif
 };
 
 //************************************************************************************
@@ -1497,8 +1441,8 @@ class KtlLogStreamKernel : public KtlLogStream
                 // General members
                 //                
                 KtlLogStreamKernel::SPtr _LogStream;
-                ActiveContext _ActiveContext;
-                
+                ActiveContext _ActiveContext{*this};
+
                 //
                 // Parameters to api
                 //
@@ -1557,8 +1501,7 @@ class KtlLogStreamKernel : public KtlLogStream
         //
         // General routine for including an async as one running under
         // this stream. This should be called within the context's
-        // Start(). It checks if the stream is still open and also
-        // checks if the request had been previously cancelled.
+        // Start(). It checks if the stream is still open.
         //
         ktl::StatusCode AddActiveContext(
             /* [in] */ ActiveContext& Context
@@ -1574,19 +1517,6 @@ class KtlLogStreamKernel : public KtlLogStream
             /* [in] */ ActiveContext& Context
         );
 
-        bool RemoveActiveContextNoSpinLock(
-            /* [in] */ ActiveContext& Context
-        );
-
-        //
-        // This sets the cancel flag associated with the active
-        // context. If the context has not been added to the list then
-        // AddActiveContext will see the flag and cancel the context.
-        //
-        void SetCancelFlag(
-            /* [in] */ ActiveContext& Context
-        );                         
-        
         //
         // This will cancel all threshold contexts that are outstanding
         // with STATUS_CANCELLED
@@ -2368,8 +2298,7 @@ class KtlLogContainerKernel : public KtlLogContainer
         //
         // General routine for including an async as one running under
         // this container. This should be called within the context's
-        // Start(). It checks if the container is still open and also
-        // checks if the request had been previously cancelled.
+        // Start(). It checks if the container is still open.
         //
         // This is also used by streams that are created under this
         // container. If the container is closed then this will fail
@@ -2390,19 +2319,6 @@ class KtlLogContainerKernel : public KtlLogContainer
             /* [in] */ ActiveContext& Context
         );
 
-        bool RemoveActiveContextNoSpinLock(
-            /* [in] */ ActiveContext& Context
-        );
-
-        //
-        // This sets the cancel flag associated with the active
-        // context. If the context has not been added to the list then
-        // AddActiveContext will see the flag and cancel the context.
-        //
-        void SetCancelFlag(
-            /* [in] */ ActiveContext& Context
-        );                         
-                
     private:
         KtlLogContainerId _LogContainerId;
         KGuid _DiskId;         // Disk Id on which the container lies

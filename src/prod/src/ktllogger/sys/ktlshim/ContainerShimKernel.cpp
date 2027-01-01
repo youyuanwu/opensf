@@ -61,61 +61,15 @@ KtlLogContainerKernel::AddActiveContext(
     /* [in] */ ActiveContext& Context
 )
 {
-    ktl::StatusCode status = STATUS_SUCCESS;
-    
-    K_LOCK_BLOCK(_ThisLock)
+    std::lock_guard guard(_ThisLock);
+    KInvariant(!_ContextList.IsOnList(&Context));
+    if (_IsClosed)
     {
-        KInvariant(! _ContextList.IsOnList(&Context));
-        
-        //
-        // Container is already closed, we don't want to move forward here
-        //
-        if (_IsClosed)
-        {
-            status = STATUS_OBJECT_NO_LONGER_EXISTS;
-            KDbgCheckpointWData(0, "Container Already Closed", status,
-                                (std::uint64_t)Context.GetMarshaller()->GetRequestId(),
-                                (std::uint64_t)this,
-                                (std::uint64_t)&Context,
-                                (std::uint64_t)Context.GetMarshaller());
-            return(status);
-        }
-
-        if (Context.IsCancelled())
-        {
-            status = STATUS_CANCELLED;
-            KDbgCheckpointWData(0, "Context Already Cancelled", status,
-                                (std::uint64_t)Context.GetMarshaller()->GetRequestId(),
-                                (std::uint64_t)this,
-                                (std::uint64_t)&Context,
-                                (std::uint64_t)Context.GetMarshaller());
-            return(status);
-        }
-        
-        //
-        // Put the request on the list
-        //
-        _ContextList.Add(&Context);
-        status = STATUS_SUCCESS;
+        KDbgCheckpointWData(0, "Container Already Closed", STATUS_OBJECT_NO_LONGER_EXISTS,
+                            Context.GetRequestId(), (std::uint64_t)this, (std::uint64_t)&Context, 0);
+        return STATUS_OBJECT_NO_LONGER_EXISTS;
     }
-    
-    return(status);
-}
-
-bool
-KtlLogContainerKernel::RemoveActiveContextNoSpinLock(
-    /* [in] */ ActiveContext& Context
-)
-{
-    bool b;
-
-    //
-    // NOTE: This routine assumes that the caller holds the spinlock
-    //
-    
-    b = _ContextList.Remove(&Context);
-    
-    return(b);
+    return _ContextList.Add(&Context);
 }
 
 bool
@@ -123,25 +77,8 @@ KtlLogContainerKernel::RemoveActiveContext(
     /* [in] */ ActiveContext& Context
 )
 {
-    bool b = false;
-
-    K_LOCK_BLOCK(_ThisLock)
-    {
-        b = _ContextList.Remove(&Context);
-    }
-    
-    return(b);
-}
-
-void
-KtlLogContainerKernel::SetCancelFlag(
-    /* [in] */ ActiveContext& Context
-)
-{
-    K_LOCK_BLOCK(_ThisLock)
-    {
-        Context.SetCancelFlag();
-    }   
+    std::lock_guard guard(_ThisLock);
+    return _ContextList.Remove(&Context);
 }
 
 //
@@ -245,24 +182,7 @@ KtlLogContainerKernel::AsyncCreateLogStreamContextKernel::LogStreamCreateFSM(
                 return;
             }
 
-            //
-            // If path specified then extract its disk id
-            //
-            KGuid diskId;
-            
-            if (_Path)
-            {
-                Status = _LogContainer->_BaseLogContainer->GetOverlayManager()->MapPathToDiskId(*_Path,
-                                                                                                diskId);
-                if (! ktl::status::succeeded(Status))
-                {
-                    KTraceFailedAsyncRequest(Status, this, _State, 0);
-                    Complete(Status);               
-                    return;
-                }
-            } else {
-                diskId = _LogContainer->_DiskId;
-            }
+            KGuid diskId = _Path ? KGuid(OverlayManager::PathGateId) : _LogContainer->_DiskId;
             
             _BaseAsyncCreateLogStream = down_cast<OverlayLog::AsyncCreateLogStreamContextOverlay>(asyncCreateLogStreamContext);            
             _BaseAsyncCreateLogStream->StartCreateLogStream(_LogStreamId,
@@ -525,7 +445,7 @@ void
 KtlLogContainerKernel::AsyncCreateLogStreamContextKernel::OnCancel(
     )
 {
-    KTraceCancelCalled(this, false, false, _ActiveContext.GetMarshaller()->GetRequestId());
+    KTraceCancelCalled(this, false, false, _ActiveContext.GetRequestId());
     _BaseAsyncCreateLogStream->Cancel();
 }
 
@@ -693,7 +613,7 @@ void
 KtlLogContainerKernel::AsyncDeleteLogStreamContextKernel::OnCancel(
     )
 {
-    KTraceCancelCalled(this, false, false, _ActiveContext.GetMarshaller()->GetRequestId());
+    KTraceCancelCalled(this, false, false, _ActiveContext.GetRequestId());
     _BaseAsyncDeleteLogStream->Cancel();
 }
 
@@ -905,7 +825,7 @@ void
 KtlLogContainerKernel::AsyncOpenLogStreamContextKernel::OnCancel(
     )
 {
-    KTraceCancelCalled(this, false, false, _ActiveContext.GetMarshaller()->GetRequestId());
+    KTraceCancelCalled(this, false, false, _ActiveContext.GetRequestId());
     _BaseAsyncOpenLogStream->Cancel();
 }
 
@@ -1396,7 +1316,7 @@ KtlLogContainerKernel::AsyncAssignAliasContextKernel::OnCancel(
     // AssignAlias is invoked as a subop from CreateLogStream. In that
     // case the marshaller is not set
     //
-    KTraceCancelCalled(this, false, false, _ActiveContext.GetMarshaller() ? _ActiveContext.GetMarshaller()->GetRequestId() : 0);
+    KTraceCancelCalled(this, false, false, _ActiveContext.GetRequestId());
     _AsyncAliasOperation->Cancel();
 }
 
@@ -1556,7 +1476,7 @@ void
 KtlLogContainerKernel::AsyncRemoveAliasContextKernel::OnCancel(
     )
 {
-    KTraceCancelCalled(this, false, false, _ActiveContext.GetMarshaller()->GetRequestId());
+    KTraceCancelCalled(this, false, false, _ActiveContext.GetRequestId());
     _AsyncAliasOperation->Cancel();
 }
 
@@ -1707,7 +1627,7 @@ void
 KtlLogContainerKernel::AsyncResolveAliasContextKernel::OnCancel(
     )
 {
-    KTraceCancelCalled(this, false, false, _ActiveContext.GetMarshaller()->GetRequestId());
+    KTraceCancelCalled(this, false, false, _ActiveContext.GetRequestId());
 }
 
 KtlLogContainerKernel::AsyncResolveAliasContextKernel::AsyncResolveAliasContextKernel()
@@ -1864,7 +1784,7 @@ void
 KtlLogContainerKernel::AsyncEnumerateStreamsContextKernel::OnCancel(
     )
 {
-    KTraceCancelCalled(this, false, false, _ActiveContext.GetMarshaller()->GetRequestId());
+    KTraceCancelCalled(this, false, false, _ActiveContext.GetRequestId());
 }
 
 KtlLogContainerKernel::AsyncEnumerateStreamsContextKernel::AsyncEnumerateStreamsContextKernel()

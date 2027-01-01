@@ -25,10 +25,6 @@
 #pragma warning(disable:4481)   // C4481: nonstandard extension used: override specifier 'override'
 #pragma warning(disable:4239)   // C4239: nonstandard extension used : 'token' : conversion from 'type' to 'type'
 
-#include <unistd.h>
-// At this point NULL is defined to be __null, but this gets set to nothing by our PAL headers (__null is used by SAL)
-// Let's define it to 0, which is "normal" for C++
-#define NULL 0
 #include <cstddef>
 #include <string>
 #include <type_traits>
@@ -474,12 +470,10 @@ struct KMemRef : public _KMemRef
 #include <kfinally.h>
 #include <kqueue.h>
 #include <karray.h>
-#include <klookaside.h>
 #include <kchecksum.h>
 #include <knodelist.h>
 #include <kiobuffer.h>
 #include <knodetable.h>
-#include <kbitmap.h>
 
 #include <KGuid.h>
 #include <kevent.h>
@@ -494,16 +488,13 @@ struct KMemRef : public _KMemRef
 #include <kfinally.h>
 #include <kqueue.h>
 #include <karray.h>
-#include <klookaside.h>
 #include <kchecksum.h>
 #include <knodelist.h>
 #include <kiobuffer.h>
 #include <knodetable.h>
-#include <kbitmap.h>
 #include <kthreadpool.h>
 #include <KAsyncContext.h>
 #include <kdeferredcall.h>
-#include <kresourcelock.h>
 #include <KAsyncLock.h>
 #include <KAsyncEvent.h>
 
@@ -521,28 +512,12 @@ struct KMemRef : public _KMemRef
 #include <kblockfile.h>
 #include <KTimer.h>
 #include <kvolumenamespace.h>
-#include <krangelock.h>
-#include <kreadcache.h>
-#include <kcachedblockfile.h>
 #include <KBlockDevice.h>
 #include <KAsyncQueue.h>
 #include <kvariant.h>
 
 #include <kmemchannel.h>
 
-#include <kdgrammeta.h>
-
-#include <itransport.h>
-
-#include <knetworkendpoint.h>
-
-#ifndef OPENSF_KTL_NO_LEGACY_NETWORK
-#include <kserial.h>
-#endif
-#include <kmessageport.h>
-
-
-#include <KTextFile.h>
 #include <KQuotaGate.h>
 #include <KtlCoreAllocator.h>
 #include <KtlSystem.h>
@@ -553,8 +528,6 @@ struct KMemRef : public _KMemRef
 #include <kdompath.h>
 #include <KDom.h>
 
-
-#include <ktask.h>
 #include <KAsyncService.h>
 
 #include <kstream.h>

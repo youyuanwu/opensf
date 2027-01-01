@@ -18,6 +18,10 @@ endif()
 # CMake 4.5 propagates target compile options to imported modules. Apply
 # delayed parsing only to legacy sources so all targets share the same BMIs.
 function(opensf_configure_legacy_templates dir)
+    get_property(eager DIRECTORY "${dir}" PROPERTY OPENSF_EAGER_TEMPLATES)
+    if(eager)
+        return()
+    endif()
     get_property(targets DIRECTORY "${dir}" PROPERTY BUILDSYSTEM_TARGETS)
     foreach(target IN LISTS targets)
         get_target_property(eager ${target} OPENSF_EAGER_TEMPLATES)

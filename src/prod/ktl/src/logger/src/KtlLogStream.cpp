@@ -117,7 +117,7 @@ RvdLogStreamImp::QueryRecordRange(
     }
     if (LogTruncationAsn != nullptr)
     {
-        *LogTruncationAsn = _LogStreamDescriptor.TruncationPoint;
+        *LogTruncationAsn = _LogStreamDescriptor.TruncationPoint.Get();
     }
 
     return ktl::status::success;
@@ -282,7 +282,7 @@ RvdLogStreamImp::InitiateTruncationWrite(
         ++_Log->_CountOfOutstandingWrites;
         _LogStreamDescriptor.StreamTruncateWriteOp->StartTruncation(
             false,                         // Truncation may be skipped if not freeing any space
-            _LogStreamDescriptor.LsnTruncationPointForStream,
+            _LogStreamDescriptor.LsnTruncationPointForStream.Get(),
             _Log,
             nullptr,
             _TruncationCompletion);
@@ -393,7 +393,7 @@ RvdLogStreamImp::OnTruncationComplete(
         // Start next truncation op on this stream
         _LogStreamDescriptor.StreamTruncateWriteOp->StartTruncation(
             false,                         // Truncation may be skipped if not freeing any space
-            _LogStreamDescriptor.LsnTruncationPointForStream,
+            _LogStreamDescriptor.LsnTruncationPointForStream.Get(),
             _Log, 
             nullptr,
             _TruncationCompletion);

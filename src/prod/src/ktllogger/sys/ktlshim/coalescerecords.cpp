@@ -1948,13 +1948,13 @@ ktl::StatusCode OverlayStream::CoalesceRecords::Initialize(
 
     std::uint32_t coreLoggerOffset = _DedicatedLogContainer->QueryUserRecordSystemMetadataOverhead();
 
-    std::uint32_t result;
-    if (__builtin_sub_overflow(_MetadataBufferSize, coreLoggerOffset, &result))
+    if (_MetadataBufferSize < coreLoggerOffset)
     {
         KInvariant(false);
         return STATUS_INTEGER_OVERFLOW;
     }
-    status = KBuffer::Create(result, metadataBuffer, GetThisAllocator(), GetThisAllocationTag());
+    status = KBuffer::Create(_MetadataBufferSize - coreLoggerOffset, metadataBuffer,
+                             GetThisAllocator(), GetThisAllocationTag());
     if (! ktl::status::succeeded(status))
     {
         KTraceOutOfMemory(_OverlayStream->GetActivityId(), status, this, _MetadataBufferSize, 0);

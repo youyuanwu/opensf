@@ -14,6 +14,7 @@
 #include "Management/DnsService/config/DnsValidateName.h"
 #ifdef SF_NATIVE_IMAGE_BUILDER
 #include "NativeImageBuilder.h"
+#include <unistd.h>
 #endif
 
 import std;

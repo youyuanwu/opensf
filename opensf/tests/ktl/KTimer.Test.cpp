@@ -3,7 +3,7 @@
 // KmUnitUser expects the console executable to provide its test table.
 const KU_TEST_ENTRY gs_KuTestCases[] =
 {
-    {L"KTimerTest", KTimerTest, L"BVT", L"KTL basic and adaptive timers"}
+    {L"KTimerTest", KTimerTest, L"BVT", L"KTL basic timers"}
 };
 const ULONG gs_KuTestCasesSize = ARRAYSIZE(gs_KuTestCases);
 

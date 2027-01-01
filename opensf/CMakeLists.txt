@@ -36,6 +36,8 @@ add_library(OpenSFTimerService STATIC threadpool/TimerService.cpp)
 set_property(TARGET OpenSFTimerService PROPERTY CXX_SCAN_FOR_MODULES ON)
 set_property(TARGET OpenSFTimerService PROPERTY OPENSF_EAGER_TEMPLATES ON)
 target_link_libraries(OpenSFTimerService PRIVATE opensf::asio_module Threads::Threads)
+set_property(TARGET OpenSFWorkerPool OpenSFTimerService opensf_stdexec_module opensf_asio_module
+    PROPERTY INCLUDE_DIRECTORIES "")
 add_subdirectory(os)
 opensf_sdk_module(com)
 target_include_directories(opensf_com_module INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/include")
@@ -63,8 +65,6 @@ target_sources(SfComponentModules PUBLIC FILE_SET CXX_MODULES
     FILES modules/common/components.cppm modules/fabricruntime/contracts.cppm
         modules/servicemodel/deployment.cppm modules/node/services.cppm)
 set_property(TARGET SfComponentModules PROPERTY OPENSF_EAGER_TEMPLATES ON)
-# The legacy network serializer and DDK AVL wrapper require MSVC delayed parsing.
-target_compile_definitions(SfComponentModules PRIVATE OPENSF_KTL_NO_LEGACY_NETWORK)
 # Import Common's modules without archiving their object files a second time.
 add_library(SfFormattingImports INTERFACE)
 target_link_libraries(SfFormattingImports INTERFACE SfFormatting)

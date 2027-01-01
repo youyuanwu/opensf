@@ -18,7 +18,7 @@
 #include <fcntl.h>
 #include <sys/syscall.h>
 #include <errno.h>
-#include <linux/unistd.h>
+#include <unistd.h>
 #include <sys/ioctl.h>
 #endif
 

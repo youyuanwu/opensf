@@ -28,10 +28,12 @@ namespace opensf::os
 
     static std::error_code file_error() { return {static_cast<int>(::GetLastError()), std::system_category()}; }
 
-    fs::path native_path(fs::path path)
+    fs::path native_path(fs::path path, path_format format)
     {
         path.make_preferred();
         auto const & name = path.native();
+        // Convert the NT DOS devices prefix to its Win32 extended path spelling.
+        if (format == path_format::native && name.starts_with(L"\\??\\")) { return L"\\\\?\\" + name.substr(4); }
         if (!path.is_absolute() || !path.has_relative_path() || name.starts_with(L"\\\\?\\") || name.starts_with(L"\\\\.\\"))
         {
             return path;

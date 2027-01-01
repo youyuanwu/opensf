@@ -16,6 +16,7 @@
       "name": "stdexec",
       "features": ["standalone-asio"]
     },
+    "stduuid",
     "whereami"
   ],
   "features": {

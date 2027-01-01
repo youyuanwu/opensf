@@ -11,8 +11,8 @@ include_directories(${KXM_COMMON_HEADERS})
 include_directories(".")
 
 add_executable(${exe_KXMDescTest} ${SOURCES})
-#target_link_libraries(${exe_KXMDescTest} ${lib_KxmUser})
 target_link_libraries(${exe_KXMDescTest}
+  ${lib_KxmUser}
   ${lib_ktlfull}
   ${lib_KtlLttng}
   ${Cxx}

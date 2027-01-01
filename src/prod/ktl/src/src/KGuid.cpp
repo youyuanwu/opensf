@@ -1,11 +1,13 @@
-#include <ktl.h>
-#include <uuid/uuid.h>
+#include <KGuid.h>
+#include <stduuid/uuid.h>
 
-// Preserve the SDK's weak C symbol without importing the COM interface.
-extern "C" __attribute__((weak)) const opensf::guid IID_IUnknown = {0, 0, 0, {0xC0, 0, 0, 0, 0, 0, 0, 0x46}};
+import std;
 
 void KGuid::CreateNew()
 {
-    static_assert(sizeof(KGuid) == sizeof(uuid_t));
-    uuid_generate(reinterpret_cast<unsigned char*>(this));
+    thread_local std::random_device random;
+    thread_local uuids::basic_uuid_random_generator generator{random};
+    auto id = generator();
+    // Preserve the raw uuid_generate byte order, not GUID field order.
+    std::memcpy(static_cast<opensf::guid*>(this), id.as_bytes().data(), sizeof(opensf::guid));
 }

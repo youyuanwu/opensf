@@ -692,10 +692,7 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncMountLog::GateAcquireComplete(
         this,
         GetThisAllocator(),
         KTL_TAG_LOGGER,
-        NULL,
         false,
-        false,
-        RvdLogManagerImp::RvdOnDiskLog::ReadAheadSize,
         KBlockFile::CreateOptions::eShareRead);
 
     if (!K_ASYNC_SUCCESS(status))
@@ -728,7 +725,6 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncMountLog::LogFileCheckCreationFlags(
     status = _Owner->_BlockDevice->Read(
         0,
         RvdDiskLogConstants::MasterBlockSize,
-        true,                   // contiguous buffer
         _IoBuffer,
         KAsyncContextBase::CompletionCallback(this, &RvdLogManagerImp::RvdOnDiskLog::AsyncMountLog::LogFileReadMasterBlock),
         nullptr,
@@ -794,11 +790,8 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncMountLog::LogFileReadMasterBlock(
             this,
             GetThisAllocator(),
             KTL_TAG_LOGGER,
-            NULL,
-            false,
             true,
-            RvdLogManagerImp::RvdOnDiskLog::ReadAheadSize,
-            static_cast<KBlockFile::CreateOptions>(createOptions));            
+            static_cast<KBlockFile::CreateOptions>(createOptions));
 
         if (!K_ASYNC_SUCCESS(status))
         {

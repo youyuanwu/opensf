@@ -1,6 +1,5 @@
 #include <cstdio>
 #include <latch>
-#include <unistd.h>
 
 #define KCo$ForceTaskFrameAllocationFailure
 #define KCo$ForceAwaitableTFrameAllocationFailure
@@ -11,6 +10,7 @@ static thread_local bool _g_ForceAwaitableTFrameAllocationFailure = false;
 #include <KTpl.h>
 
 import std;
+import opensf.os.process;
 
 static ktl::Awaitable<int> StartAwaitable()
 {
@@ -21,6 +21,25 @@ static ktl::Task StartTask()
 {
     // An immediately returning Task can have its entire frame elided.
     co_await StartAwaitable();
+}
+
+static ktl::Awaitable<int> ThrowAfterResume()
+{
+    co_await ktl::CorHelper::ThreadPoolThread(KtlSystem::GetDefaultKtlSystem().DefaultThreadPool());
+    throw ktl::Exception(STATUS_CANCELLED);
+}
+
+static void CheckAwaitableException()
+{
+    try
+    {
+        ktl::SyncAwait(ThrowAfterResume());
+        KInvariant(false);
+    }
+    catch (ktl::Exception const& error)
+    {
+        KInvariant(error.GetStatus() == STATUS_CANCELLED);
+    }
 }
 
 static bool CheckFrameAllocationFailure()
@@ -55,7 +74,7 @@ struct FrameRecorder final : ktl::ExceptionDebugInfoProvider
     }
     Frame Resolve(void* address) noexcept override
     {
-        KInvariant(process == static_cast<std::uint32_t>(getpid()));
+        KInvariant(process == opensf::os::process_id());
         frames.push_back(address);
         return {};
     }
@@ -257,6 +276,7 @@ int main()
     bool independent = CheckIndependentExpirations();
     bool completed = CheckCompletionSource();
     bool frames = CheckFrameAllocationFailure();
+    CheckAwaitableException();
     bool exceptions = CheckExceptionCopy();
     CheckExceptionFormatting();
     KtlSystem::Shutdown();

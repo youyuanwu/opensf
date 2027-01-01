@@ -1,12 +1,49 @@
-#include <cerrno>
 #include <latch>
+#ifdef OPENSF_TEST_SCHED_AFFINITY
+#include <cerrno>
 #include <sched.h>
-#include <unistd.h>
+#endif
 #include <ktl.h>
-#include <kawipc.h>
 #include <KtlTrackedMutex.h>
 
 import std;
+
+#ifdef OPENSF_TEST_SCHED_AFFINITY
+static std::atomic<unsigned> failPin{0};
+static std::atomic<bool> largeMask{false};
+static constexpr unsigned highCpu = CPU_SETSIZE + 7;
+
+extern "C" int __real_sched_getaffinity(pid_t, std::size_t, cpu_set_t*);
+extern "C" int __wrap_sched_getaffinity(pid_t pid, std::size_t size, cpu_set_t* mask)
+{
+    if (!largeMask) { return __real_sched_getaffinity(pid, size, mask); }
+    if (size < CPU_ALLOC_SIZE(highCpu + 1))
+    {
+        errno = EINVAL;
+        return -1;
+    }
+    CPU_ZERO_S(size, mask);
+    CPU_SET_S(highCpu, size, mask);
+    return 0;
+}
+
+extern "C" int __real_sched_setaffinity(pid_t, std::size_t, const cpu_set_t*);
+extern "C" int __wrap_sched_setaffinity(pid_t pid, std::size_t size, const cpu_set_t* mask)
+{
+    if (largeMask)
+    {
+        KInvariant(CPU_ISSET_S(highCpu, size, mask) && CPU_COUNT_S(size, mask) == 1);
+        largeMask = false;
+        return 0;
+    }
+    if (failPin && --failPin == 0)
+    {
+        errno = EINVAL;
+        return -1;
+    }
+    return __real_sched_setaffinity(pid, size, mask);
+}
+#endif
 
 static void CheckLocks()
 {
@@ -63,19 +100,7 @@ static void CheckEvents()
     KInvariant(async.IsSignaled());
 }
 
-static void CheckIpcWorkerShutdown()
-{
-    // Rebinding the same abstract socket requires the previous worker to have exited.
-    auto const address = (std::uint64_t{0x4b544c} << 32) | static_cast<unsigned>(getpid());
-    for (int i = 0; i < 2; ++i)
-    {
-        KAWIpcServer::SPtr server;
-        KInvariant(ktl::status::succeeded(KAWIpcServer::Create(KtlSystem::GlobalNonPagedAllocator(), KTL_TAG_TEST, server)));
-        KInvariant(ktl::status::succeeded(ktl::SyncAwait(server->OpenAsync(address))));
-        KInvariant(ktl::status::succeeded(ktl::SyncAwait(server->CloseAsync())));
-    }
-}
-
+#ifdef OPENSF_TEST_SCHED_AFFINITY
 static void CheckWorkerAffinity()
 {
     std::vector<cpu_set_t> mask(1);
@@ -120,6 +145,19 @@ static void CheckWorkerAffinity()
     };
 
     auto& allocator = KtlSystem::GlobalNonPagedAllocator();
+    // Fail the second worker when possible. Creation must join any worker already waiting for work.
+    KThreadPool::SPtr failed;
+    failPin = first == last ? 1 : 2;
+    KInvariant(KThreadPool::Create(failed, allocator, KTL_TAG_TEST, 2) == ktl::status::unsuccessful);
+    KInvariant(!failed && failPin == 0);
+
+    // A single allowed CPU can be beyond the end of a fixed-size cpu_set_t.
+    largeMask = true;
+    KThreadPool::SPtr sparse;
+    KInvariant(ktl::status::succeeded(KThreadPool::Create(sparse, allocator, KTL_TAG_TEST, 1)));
+    KInvariant(!largeMask && sparse->GetThreadCount() == 1);
+    sparse->Wait();
+
     for (std::uint32_t limit : {0u, 1u})
     {
         KThreadPool::SPtr pool;
@@ -145,10 +183,16 @@ static void CheckWorkerAffinity()
     }
 }
 
+#endif
+
 static void CheckQueueDrain()
 {
     KThreadPool::SPtr pool;
     KInvariant(ktl::status::succeeded(KThreadPool::Create(pool, KtlSystem::GlobalNonPagedAllocator(), KTL_TAG_TEST, 1)));
+    void* registration = nullptr;
+    auto callback = [](void*, ktl::IoRequest*, std::uint32_t, std::uint32_t) { KInvariant(false); };
+    KInvariant(pool->RegisterIoCompletionCallback(nullptr, callback, nullptr, &registration) == ktl::status::not_supported);
+    KInvariant(!registration);
 
     struct Batch : KThreadPool::WorkItem
     {
@@ -245,10 +289,11 @@ int main()
     if (!ktl::status::succeeded(KtlSystem::Initialize())) { return 1; }
     CheckLocks();
     CheckEvents();
+#ifdef OPENSF_TEST_SCHED_AFFINITY
     // Change only the affinity of a temporary pool creator.
     std::thread(CheckWorkerAffinity).join();
+#endif
     CheckQueueDrain();
-    CheckIpcWorkerShutdown();
     CheckDeferredClose(STATUS_SUCCESS);
     CheckDeferredClose(STATUS_IO_TIMEOUT);
     auto& system = KtlSystem::GetDefaultKtlSystem();

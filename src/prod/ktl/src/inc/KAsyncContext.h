@@ -398,10 +398,8 @@ private:
     //** Friend Derivation Class Extension API
     //   Only these special friend classes should override these private virtual methods.
     //   They are not for general use!!!
-    friend class KAsyncLockHandleImp;
     friend class KAsyncLockContext;
     friend class KAsyncContextTestDerivation;
-    friend class KAsyncContextInterceptor;
 
     virtual void
     FailFast();
@@ -853,123 +851,6 @@ KAsyncContextBase::FreeWorkItemEntry()
     WorkItemEntry().~WorkItem();
 }
 
-
-//** Test Support base class that intercept usage of other KAsyncContext instances
-//
-//   This class is used by test arrangments that need to intercept KAsync instances
-//   that already exist in a transparent fashion. In its raw fashion (without a derivation),
-//   instances of this class injects itself between an application and an existing KAsync
-//   derivation. It does this by re-directing the v-table of the intercepted instance such
-//   when the On*() methods are dispatched by the KAsyncContextBase control is trapped into
-//   this class's implementation. This disables all derivation code of the intercepted instance.
-//   This interception is initiated via EnableIntercept() and disabled via DisableIntercept().
-//   DisableIntercept() restores the intercepted instance's v-table to its original state.
-//
-//   While intercepted, the intercepted instance's On*() methods are redirected to this class's
-//   corresponding On*Intercepted() methods which may be overridden by KAsyncContextInterceptor
-//   derivations - by default these methods do nothing.
-//
-//   NOTE: While KAsyncContextInterceptor is a derivation of KAsyncContextBase, it it not intended
-//         to be a functional KAsync instance in its own right - this may be changed in the future.
-//
-class KAsyncContextInterceptor : public KAsyncContextBase
-{
-    K_FORCE_SHARED_WITH_INHERITANCE(KAsyncContextInterceptor);
-
-public:
-    //* KAsyncContextInterceptor factory
-    static ktl::StatusCode
-    Create(
-        /* [in] */ std::uint32_t AllocationTag,
-        /* [in] */ KAllocator& Allocator,
-        /* [out] */ KSharedPtr<KAsyncContextInterceptor>& Context);
-
-    //* Start interception of a subject KAsyncContextBase instance derivation behavior.
-    //
-    //  Parameters: OnAsync - the KAsync instance to be intercepted. This instance must be in
-    //                        an initialized state in order to intercept. All other state will
-    //                        cause a fail fast.
-    //
-    //  On return the v-table for the intercepted instance is redirected to this instance. NOTE:
-    //  calling any virtual methods on the intercepted instance directly while it is intercepted
-    //  is not supported and will cause bad things to happen.
-    //
-    void EnableIntercept(KAsyncContextBase& OnAsync);
-
-    //* Disable interception of KAsyncContextBase instance derivation behavior.
-    //
-    //  NOTE: the intercepted instance can't be in a STATUS_PENDING state or a fail fast will occur.
-    //
-    void DisableIntercept();
-
-    //* Return a reference to the current intercepted instance
-    inline KAsyncContextBase&
-    GetIntercepted()
-    {
-        KAsyncContextBase*  result = _InterceptedAsync.RawPtr();
-        KFatal(result != nullptr);
-        return *result;
-    }
-
-    void ForwardOnStart();
-    void ForwardOnCancel();
-    void ForwardOnReuse();
-    void ForwardOnCompleted();
-
-protected:
-    virtual void OnStartIntercepted() {}
-    virtual void OnCancelIntercepted() {}
-    virtual void OnCompletedIntercepted() {}
-    virtual void OnReuseIntercepted() {}
-
-    static const std::uint32_t OnStartVtableOffset = 3;
-    typedef void(*OnStartCallback)(void*);
-    OnStartCallback _OnStartCallback;
-
-    static const std::uint32_t OnCancelVtableOffset = 4;
-    typedef void(*OnCancelCallback)(void*);
-    OnCancelCallback _OnCancelCallback;
-
-    static const std::uint32_t OnReuseVtableOffset = 5;
-    typedef void(*OnReuseCallback)(void*);
-    OnReuseCallback _OnReuseCallback;
-
-    static const std::uint32_t OnCompletedVtableOffset = 6;
-    typedef void(*OnCompletedCallback)(void*);
-    OnCompletedCallback _OnCompletedCallback;
-
-private:
-    using KAsyncContextBase::Start;
-    using KAsyncContextBase::Cancel;
-    using KAsyncContextBase::Complete;
-    using KAsyncContextBase::OnStart;
-    using KAsyncContextBase::OnCancel;
-    using KAsyncContextBase::OnCompleted;
-    using KAsyncContextBase::OnReuse;
-
-    void OnStart();
-    void OnCancel();
-    void OnCompleted();
-    void OnReuse();
-    void HandleOutstandingLocksHeldAtComplete();
-    void PrivateOnFinalize();
-
-private:
-
-    static ktl::TrackedMutex      gs_GlobalLock;
-
-    static KNodeList<KAsyncContextInterceptor>*
-    UnsafeGetKAsyncContextInterceptors();
-
-    static KAsyncContextInterceptor*
-    FindInterceptor(KAsyncContextBase& ForIntercepted);
-
-private:
-    KListEntry              _InterceptorsListEntry;
-    KAsyncContextBase::SPtr _InterceptedAsync;
-    void*                   _SavedInterceptedVTablePtr;
-};
-
 //
 // Use K_ASYNC_SUCCESS() macro to test if invoking an async operation is successful.
 // It is logically identical to the NT_SUCCESS() macro but adds extra check.
@@ -1116,11 +997,7 @@ namespace ktl
             void return_void() {}
             auto initial_suspend() { return suspend_never{}; }
             auto final_suspend() noexcept { return suspend_never{}; }
-#if defined(CLANG_5_0_1_PLUS)
             void unhandled_exception() noexcept
-#else
-            void set_exception(/* [in] */ std::exception_ptr)
-#endif
             {
                 KInvariant(false);
             }
@@ -1346,15 +1223,9 @@ namespace ktl
         // Guarentee co_routines execute sync until first co_await is called
         auto initial_suspend() noexcept { return suspend_never{}; }
 
-#if defined(CLANG_5_0_1_PLUS)
         void unhandled_exception() noexcept
         {
             _exception = std::current_exception();
-#else
-        void set_exception(/* [in] */ std::exception_ptr Exception)
-        {
-            _exception = Exception;
-#endif
             std::atomic_thread_fence(std::memory_order_seq_cst);
 
             // Safely mark as return value ready
@@ -1602,7 +1473,7 @@ namespace ktl
             _myHandle.promise()._awaiterHandle = Handle;    // to be undone if not suspended
 #if defined(K_UseResumableDbgExt)
                                                             // Record our suspension address and track this awaiting promise - to be undone if not suspended
-            _myHandle.promise()._ReturnAddress = __builtin_return_address(0);
+            _myHandle.promise()._ReturnAddress = KTL_RETURN_ADDRESS();
             K_LOCK_BLOCK(PromiseCommon::gs_GlobalLock)
             {
                 PromiseCommon::gs_List.InsertTop(_myHandle.promise()._ListEntry);

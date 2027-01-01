@@ -18,6 +18,7 @@
 #include <cstdint>
 #include <atomic>
 #include <mutex>
+#include <KtlCompiler.h>
 
 //
 // Use /W3 for Windows headers to avoid noisy build error under /W4. 
@@ -43,7 +44,6 @@ extern "C" {
 
 #include <security.h>
 #include <winerror.h>
-#include <intrin.h>
 }
 #endif
 
@@ -82,7 +82,7 @@ extern "C" {
 
 // A debug target KTL Assert() that will failfast the runtime environment
 #if DBG
-#define KAssert(expr) ((expr) ? true : (__builtin_debugtrap(), false))
+#define KAssert(expr) ((expr) ? true : (KTL_DEBUG_BREAK(), false))
 #else
 #define KAssert(expr) ((void)0)
 #endif
@@ -147,7 +147,7 @@ KInvariantCalloutType SetKInvariantCallout(
 extern std::atomic<KInvariantCalloutType> KInvariantCallout;
 
 #define KFatal(_exp) ((!(_exp) && KInvariantCallout.load()(#_exp, __FILE__, __LINE__)) ? \
-                      (__builtin_debugtrap(), false) : true)
+                      (KTL_DEBUG_BREAK(), false) : true)
 
 // Invariant assert for both debug and release build
 #define KInvariant(_exp) KFatal(_exp)

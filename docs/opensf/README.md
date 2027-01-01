@@ -164,7 +164,7 @@ and tracing interfaces use eager template parsing. CMake propagates target
 compile options to the modules a target consumes. To share one compiled
 interface across targets, [ImportStd.cmake](../../opensf/cmake/ImportStd.cmake)
 applies legacy delayed parsing per source. Set `OPENSF_EAGER_TEMPLATES ON`
-for an entire native target, or use the source `COMPILE_OPTIONS` property
+for a native target or directory subtree, or use the source `COMPILE_OPTIONS` property
 for individual exceptions. Targets providing module interfaces
 bypass the compiler launcher so Clang always
 produces the compiled module interface (`.pcm`) alongside each object.
@@ -284,8 +284,7 @@ check and KTL scope-end value so an absent trailing field keeps its default.
 raw implementation headers outside that boundary and keeps direct importers
 and Common value types free of KTL headers.
 
-The provider excludes KTL's legacy network serializer (`kserial.h`) so Clang
-can parse the field helpers eagerly. It exports `ArrayPair` for
+The provider does not depend on KTL's legacy network serializer. It exports `ArrayPair` for
 `DEFINE_USER_MAP_UTILITY` without instantiating each key/value combination.
 `OpenSF.SerializationFields.Test` compares the bytes from header-based and
 module-based records, including maps and records with missing trailing fields.
@@ -754,9 +753,7 @@ Include `Common/ComponentImports.h`, `Hosting2/DeploymentTypes.h` or
 They import the upstream definitions and retain the textual macros that
 generate local class members. For shared Hosting bundles, use `*Declarations.h`
 after the imports or `*Types.h` for the same declarations with their textual
-prerequisites. The shared interfaces and Hosting
-providers parse templates eagerly; the shared interfaces omit the unused
-KTL legacy network serializer.
+prerequisites. The shared interfaces and Hosting providers parse templates eagerly.
 
 The private
 [process module](../../opensf/modules/hosting/process.cppm) owns the Linux
@@ -1209,11 +1206,13 @@ with managed initializers, including the `QueueLengthObjectTime` alias.
 Keep SDK declarations in the managed `PerformanceCounterApi` adapter, not
 the native provider or counter definitions.
 
-For a lazy singleton that must remain alive through process shutdown, use
+For a lazy SF singleton that must remain alive through process shutdown, use
 `static auto instance = Common::make_global<T>(args...);` inside the getter.
 Return `*instance` for a reference or `instance.get()` for a borrowed pointer.
 The [Global wrapper](../../src/prod/src/Common/Global.h) never deletes its
-pointee. Use ordinary objects or smart pointers when destruction is required.
+pointee. KTL and the shared timer service use function-local
+static pointers for the same lifetime without depending on Common headers.
+Use ordinary objects or smart pointers when destruction is required.
 Resettable configuration and resource singletons use `std::call_once` for initialization.
 Rebuild consumers together after changing these internal class layouts.
 
@@ -1237,15 +1236,17 @@ and SF's UTF-16 strings at the Common boundary.
 
 | Module | Operations |
 | --- | --- |
-| `opensf.os.system` | Hostname (Asio), canonical hostname, executable and module paths (whereami), physical memory and page size in bytes, uptime, processor count and secure buffer erasure |
+| `opensf.os.system` | Hostname (Asio), canonical hostname, executable and module paths (whereami), physical memory and page size in bytes, uptime, processor count, thread affinity and secure buffer erasure |
 | `opensf.os.environment` | Read, set, unset, expand and snapshot the process environment; PATH list separator |
 | `opensf.os.error` | Read and write SF last-error values and capture C runtime errors |
 | `opensf.os.file` | Move-only files, byte-span transfers, positional reads and writes, direct and write-through I/O, metadata, sharing, locks, durable flushes, temporary files, copying and atomic path operations |
 | `opensf.os.async_file` | Native Asio positional scatter/gather transfers and asynchronous flushes on Linux and Windows |
-| `opensf.os.block_file` | Preallocation without changing EOF, hole punching and batched extent queries on Linux. Other backends return `std::errc::operation_not_supported` |
+| `opensf.os.block_file` | Preallocation without changing EOF, sparse growth, hole punching and batched extent queries on Linux and Windows. Other backends return `std::errc::operation_not_supported` |
 | `opensf.os.identity` | Effective user's name and home directory, group members, user memberships and user comments |
+| `opensf.os.ipc_event` | Cross-process event signaling and cancellable Asio waits on Linux and Windows |
+| `opensf.os.ipc_socket` | Linux abstract Unix sequenced-packet sockets, cancellable Asio accept, connect, send and receive, and descriptor passing |
 | `opensf.os.process` | Native process and thread IDs, synchronous `run_process` (reproc++) |
-| `opensf.os.diagnostics` | Stack capture and file access diagnostics (filesystem identity, groups and available ACLs on Linux) |
+| `opensf.os.diagnostics` | Stack capture, frame names and file access diagnostics (filesystem identity, groups and available ACLs on Linux) |
 
 Use `std::filesystem` for ordinary path operations. Use `opensf::os::file`
 when an operation needs an open file, sharing protection or durability:
@@ -1285,6 +1286,9 @@ and resolve them in `StackTrace.Linux.cpp`, not in callers.
 After a failed SF file or Lease call, use `opensf::os::last_error()` for
 the 32-bit value or `last_error_code()` for a `std::error_code` in SF's
 `windows_error` category. `windows_error_code(value)` wraps a saved value.
+`native_error_code(value)` tags an OS number as generic errno on POSIX or
+`windows_error` on Windows without changing the number. The async file
+service uses it for Asio's separate `asio.system` category.
 Capture the error before logging or cleanup. `set_last_error(value)` writes
 the same thread-local slot: `SetLastError` on Windows, `errno` on POSIX.
 For a failed C runtime call use `errno_code()` instead: it captures `errno`
@@ -1324,7 +1328,12 @@ user and cgroup setup keep their own process lifecycle.
 
 `async_file_service::open` opens an existing file with Asio's
 `random_access_file`. Linux uses io_uring and Windows uses overlapped
-I/O with IOCP. `adopt` takes ownership of an existing handle on success;
+I/O with IOCP. `bind(file const&)` leaves the caller's file open and binds
+the same file without looking up its path. Linux duplicates the descriptor
+and rejects raw block devices. Windows uses `ReOpenFile` for a separate
+overlapped handle, preserving access, direct I/O and write-through flags.
+The original file's sharing mode must permit reopening.
+`adopt` takes ownership of an existing handle on success;
 on Windows it must be an overlapped handle not yet associated with a
 completion port. Native setup failures propagate to the caller. A dedicated
 Asio pool runs blocking `file::flush` calls without holding the file's
@@ -1343,6 +1352,28 @@ Callbacks run on service threads and must not throw. Release the files
 before destroying the service outside its threads. Shutdown drains both
 pools, including transfers started by a flush callback.
 
+`opensf::os::ipc_event::create` returns a caller-owned handle. Linux peers
+share an `eventfd` by passing its descriptor; Windows peers can open the
+same named auto-reset event. Multiple signals before a wait coalesce into
+one wakeup. Use `signal` to wake a waiter and `close` to release the handle.
+`ipc_event::service::async_wait` duplicates the handle before returning.
+Setup failures return an error without a callback. An accepted wait completes
+once on the service thread; requesting stop cancels only that wait. Callbacks
+must not throw or block. Destroy the service outside its thread to cancel
+and drain outstanding waits.
+
+`ipc_socket::service` uses nonblocking `SOCK_SEQPACKET` sockets and Asio
+readiness waits. The abstract address includes the entire zero-padded
+`sockaddr_un`, with the native 64-bit identifier after the leading zero.
+One operation transfers one packet. Sending `SCM_RIGHTS` without a
+payload reports zero bytes on success. For peers that attach a
+payload, receive reports the byte count capped at the descriptor buffer
+size, discards the payload and returns only descriptors in the buffer. Keep the
+buffer and outgoing descriptors alive until completion. The receiver owns
+the new close-on-exec descriptors; the backend closes them if the packet
+does not match the requested count. Cancel an operation via its stop token,
+not by closing the original socket. Destroy the service outside its worker.
+
 ### Selecting and testing platform backends
 
 Use the standard library first. If an operation needs native APIs, expose
@@ -1356,7 +1387,10 @@ not in portable process code. The native SF graph itself still targets Linux.
 Keep shared SF behavior in `File.test.cpp`, `Directory.test.cpp` and
 `Path.Test.cpp` without platform conditionals. Linux-specific SF checks
 such as the directory creation mask belong in `Directory.Linux.Test.cpp`.
-The shared `OpenSF.Os.Test` and `OpenSF.Os.AsyncFile.Test` exercise the OS contracts. CMake adds
+The shared `OpenSF.Os.Test`, `OpenSF.Os.AsyncFile.Test`, `OpenSF.Os.IpcEvent.Test`
+and `OpenSF.Os.BlockFile.Test`
+exercise the OS contracts. Run the block-file tests on a filesystem that supports
+sparse files and allocation queries, not tmpfs. CMake adds
 `OpenSF.Os.Linux.Test` for descriptor flags, permissions, direct I/O and
 access diagnostics, or `OpenSF.Os.Windows.Test` for extended paths, native
 handle duplication, sharing and volume flushing.
@@ -1453,8 +1487,11 @@ installer calls `opensf::os::flush_volume` to flush a drive after extraction.
 helpers `Common::File`, `Common::Directory` and `Common::Path` share to
 convert UTF-16 paths and error codes, read metadata and apply SF rename
 rules. `PathFromUtf16` converts text without changing path components.
-`NativePath` also applies native separators and Windows extended path
-prefixes for filesystem access.
+`NativePath` uses the default `opensf::os::native_path` behavior: accept both
+separators and apply Windows extended path prefixes for filesystem access.
+Pass `opensf::os::path_format::native` for native input instead. This preserves
+literal backslashes on POSIX and translates the NT `\??\` prefix to `\\?\`
+on Windows.
 Linux remote copies use `ScpFileTransfer::Copy`
 separately from local `File::Copy`.
 
@@ -1682,16 +1719,15 @@ ctest --preset linux-dev -R '^OpenSF\.(ServiceHost|StructuredTrace)\.Test$'
 `check_pal.py --snapshot` prints unexpected direct references and should be empty.
 Replace PAL calls at their use sites. Do not move Windows API
 wrappers into another library. KTL is user-mode only. The build still defines `KTL_USER_MODE=1`
-for SF consumers outside KTL, including Common and serialization. The optional
-`/dev/sfkxm` client is user-space code, not a kernel-mode build of KTL.
+for SF consumers outside KTL, including Common and serialization.
 Keep the 16-bit `WCHAR`
 wire format and the SDK's COM types and calling conventions intact.
 
 ### KTL Windows API cleanup
 
 **Complete for native Linux.** KTL no longer emulates the Windows API at
-runtime or includes SDK headers. Native types, status conversions and
-driver records preserve SF and KXM contracts.
+runtime or includes SDK headers. Native types and status conversions
+preserve SF contracts.
 
 After the full native build, run `python3 opensf/tools/check_ktl_shims.py`.
 This separate check rejects the retired `ktlpal.cpp` and `KtlEnvironment.cpp`
@@ -1708,14 +1744,13 @@ macros. Document non-obvious buffer sizes in bytes or elements. Use `bool` for n
 flags and completion outputs. `WaitForCompletion` sets its optional `bool*`
 to true when the operation completes, even if the operation itself returns
 `STATUS_IO_TIMEOUT`. Keep `std::uint8_t` for bytes, packed fields and
-byte-based callback or wire contracts. `KGuid.cpp` still provides
-the weak `IID_IUnknown` symbol.
+byte-based callback or wire contracts. [IUnknown.Linux.cpp](../../src/prod/ktl/src/src/IUnknown.Linux.cpp)
+provides the weak `IID_IUnknown` symbol on Linux.
 `KVolumeNamespace::CreateDirectory` forwards to the original `CreateDirectoryW`
 symbol without relying on the SDK's Unicode macro.
 Use standard fixed-width limits instead of adding Windows limit macros.
 Use `void*` for opaque context pointers, typed pointers for buffers and
-`std::uintptr_t` for pointer-sized completion keys. Preserve the layout of
-the shared KXM records and the ioctl numbers when updating user-side APIs.
+`std::uintptr_t` for pointer-sized completion keys.
 
 Use [KtlStatus.h](../../src/prod/ktl/src/linuxinc/KtlStatus.h) for KTL
 completion results. `ktl::StatusCode` is a signed 32-bit value with the
@@ -1736,44 +1771,61 @@ SDK lengths. For fixed UTF-16 fields, `Common::CopyToFixedBuffer`
 deduces the array capacity, keeps a terminated prefix on truncation and
 returns `false`. Map failures to the caller's error domain at the boundary.
 
-Keep `KXMApi.h` and `KUShared.h` inside the KXM adapter and its driver
-tests. `KXMHandle` retains the `void*` ABI. The invalid handle and user
-emulation tokens remain `-1` and `-2`, respectively. `KThreadPool` uses
-`ktl::CompletionQueue` for work, stop messages and legacy I/O. Its legacy
-callback takes an opaque `ktl::IoRequest*` with the original C++ type
-identity. Keep the [request layout](../../src/prod/ktl/src/src/kxm/common/KxmRequest.h)
-inside the KXM adapter and its tests. `KBlockFile` packets contain neither
-driver requests nor KTL work items.
+OpenSF does not build or maintain KXM, KAWIpc, `kserial`, `KResourceLock`, `KDomPipe`,
+the legacy task manager and its in-memory database, `KNetworkEndpoint`,
+`KLookaside`, `KBitmap`, `KAllocationBitmap`, `KDatagramMetadata` or `KTextFile`.
+Their standalone sources remain for reference only. The DOM owns its UTF-16
+byte-order marker: XML streams include it, while `KDom::ToString` omits it.
+
+The native libraries also omit `KDeferredCall`, `KCoQuotaGate`, `KSharedAsyncLock`,
+`KAsyncContextInterceptor`, `KSPtrBroker` and `KAdaptiveTimerRoot`. `KDeferredJump`,
+`KQuotaGate`, `KAsyncLock`, `KTimer`, the XML parser and coroutine support remain
+in `ktlfull`.
+Keep the legacy transport and message port interfaces out of `ktl.h`.
+Socket consumers include their platform headers directly.
+KTL and the logger parse templates eagerly. Their coroutine promises use
+the standard `unhandled_exception()` hook without a Clang version macro.
+`KMemChannel` remains in
+`ktlcore` for direct buffer operations. Neither it nor the SF serializer
+depends on the legacy network serializer.
+
+[KtlCompiler.h](../../src/prod/ktl/src/inc/KtlCompiler.h) isolates return
+address capture, debugger breaks and checksum prefetch hints. Capture the
+return address at the call site so allocation and queue diagnostics still
+identify the caller in unoptimized builds.
+
+`KThreadPool` retains the legacy callback signature with an opaque
+`ktl::IoRequest*`, but registration returns `STATUS_NOT_SUPPORTED` and
+unregistration is a no-op. `KBlockFile` packets contain neither driver
+requests nor KTL work items.
 
 Use `std::atomic` for owned counters and `std::atomic_ref` for existing
 shared-memory slots. Keep KTL's sequentially consistent ordering unless a
-weaker ordering has been justified for the whole protocol. Log ASN and LSN
-types retain volatile scalar storage for compatibility; their conditional
-updates use Clang atomics because libc++ cannot compare-exchange through
-`atomic_ref<volatile T>`. `KSPtrBroker` publishes the pointer and its owned
-reference count in one lock-free 16-byte `std::atomic`. On x86-64 only
-`KPointer.cpp` needs `-mcx16`; keep the atomic operations in that file.
+weaker ordering has been justified for the whole protocol. Log ASNs and LSNs
+remain trivially copyable, aligned 64-bit scalars in records. Use `Get()` to
+snapshot a live cursor instead of copying it while another thread updates it.
+`SetIfLarger` uses `std::atomic_ref` and advances only for a strictly larger
+value.
 
-KXM uses `std::expected` and `std::error_code` for driver and completion
-results. A failed syscall returns `opensf::os::errno_code()`; a failed driver
-command uses the SF `windows_error` category. A failed I/O still delivers
-an event with its request and `ktl::StatusCode`. Only the legacy KXM handle and
-Boolean APIs publish translated errors via `opensf::os::set_last_error()`.
-Read those with `opensf::os::last_error()`, not as POSIX errors.
-
-KTL sends Linux events directly to LTTng using the original event groups.
-The registered trace callback is independent of that filter. Truncated
+KTL selects its event provider at build time. Linux defaults to LTTng with
+the original event groups and UTF-16 payloads. Configure with
+`-DOPENSF_KTL_LTTNG=OFF` to build KTL without LTTng. Disabled event macros
+skip argument evaluation; registered trace callbacks and console mirroring
+still work. This option does not disable FabricCommon's own LTTng probes or
+remove the dependency from a full SF build. Truncated
 printf traces deliver the terminated prefix and return the original
 insufficient-buffer HRESULT (`0x8007007a`), not a KTL buffer status. Console
 mirroring requires both `DEBUGOUT_TO_CONSOLE` and `KDbgMirrorToDebugger`.
 
 `check_modules.py` rejects SDK include paths, headers and module mappings
-in `ktlcore`, `ktlfull` (including KXM), `KtlLoggerUser`, both SF logger
-shims and their tests, `opensf_utf16`, `SfWideString` and the LTTng provider. It also
+in `ktlcore`, `ktlfull`, `KtlLoggerUser`, `KtlLoggerShimUnify` and its test,
+`opensf_utf16`, `SfWideString` and the selected KTL trace provider. It also
 guards the standalone UTF-16, timer awaitable, threading, volume namespace,
 block file and log path tests. The KTL test harness and SDK interop tests
 import `opensf.win32.scalars`, `opensf.win32.errors` or `opensf.win32.records`
-as needed, without adding the SDK include directory.
+as needed, without adding the SDK include directory. The console harness
+uses `opensf.os.process` for trace IDs. Console tests sharing `ktl.trace`
+use the `ktl_trace` CTest resource lock. `KText` checks a private trace file.
 `KCoreTest` checks GUID compatibility before poisoning SDK integer and pointer
 aliases, so the native KTL headers must compile without those names.
 
@@ -1795,7 +1847,11 @@ and `std::binary_semaphore` for single-permit handoffs.
 Paged and nonpaged allocators share the same C++ implementation but track
 their allocations separately. Each KTL system owns its bootstrap allocator;
 `KAllocatorSupport` retains the tag, size and owning allocator for `_new`.
-Raw I/O allocations are page-aligned and zero-filled.
+Raw I/O allocations use `opensf.os.system` for zero-filled, page-aligned
+storage and page protection. The POSIX allocator reserves the entire last
+page so `mprotect` cannot affect another allocation. Windows uses
+`VirtualAlloc` and `VirtualProtect`. Only owning `KIoBufferElement` instances
+can change access, and they restore write access before releasing the pages.
 
 Use standard containers directly for new code. `KArray` remains for fixed
 capacities, status returns and existing interface contracts. It uses ordinary
@@ -1866,7 +1922,9 @@ writes the explicit `KVariantType` tag, not the `std::variant` index.
 Callbacks bind typed member functions without casting their representation.
 Deferred jumps own their queued arguments, not the callback target.
 
-Common and KTL share an [allocation-free GUID codec](../../opensf/include/opensf/detail/guid_text.h).
+`KGuid::CreateNew` uses the pinned `stduuid` generator and copies the
+16 UUID bytes without swapping fields, matching the former `uuid_generate`
+layout. Common and KTL share an [allocation-free GUID codec](../../opensf/include/opensf/detail/guid_text.h).
 It converts numeric fields with `std::from_chars` and `std::to_chars`, not
 the raw byte order of a UUID. Common parses dashed GUIDs and also emits
 compact text. KTL requires braces, writes lowercase UTF-16 and accepts
@@ -1901,18 +1959,22 @@ retain their throwing string conversions.
 
 [Native file operations](../../src/prod/ktl/src/src/KtlNativeFile.cpp) use
 `std::error_code` for filesystem failures and `std::expected` for fallible
-values. Translate to `ktl::StatusCode` at the KTL interface, not in the native
-helpers. Nonzero KTL statuses such as `ktl::status::pending` are not necessarily
-failures. `KTextFile` opens and sizes the file through `opensf::os::file`,
-decodes UTF-8 once or reads BOM-tagged
-UTF-16 directly into `std::wstring`, and scans lines with `std::wstring_view`.
-Malformed UTF-8 returns `STATUS_FILE_INVALID`. Binary reads return
-`std::vector<std::byte>`. `ReadRawBinary` copies all
-decoded code units, including a BOM; `ReadBinary` consumes only unread units.
+values. At the KTL boundary, pass the entire error code to
+[`ktl::file::to_status`](../../src/prod/ktl/src/src/KtlFileStatus.cpp).
+Generic errors use `std::errc`; the old `palerr.cpp` converters are not built.
+The category distinguishes Windows errors from errno values with the same
+number. Preserve the original errno for quota errors; `normalize_system_error`
+folds `EDQUOT` into `ENOSPC` for callers that want disk-full semantics.
+Nonzero KTL statuses such as `ktl::status::pending` are not necessarily
+failures.
 
 `KVolumeNamespace` accepts UTF-16 views and copies each path into an owned
-UTF-8 `std::filesystem::path` before queuing work. Both callback and coroutine
-entry points use the same Linux implementation. Directory enumeration returns
+`std::filesystem::path` before queuing work. KTL passes UTF-8 on POSIX and
+UTF-16 on Windows to `opensf::os::native_path` with `path_format::native`.
+The [OS path rules](../../opensf/os/Path.h) recognize drive and UNC volumes
+and both Windows separators without rewriting the caller's log path.
+Callback and coroutine entry points share the same implementation.
+Directory enumeration returns
 `std::vector<std::wstring>` names of regular files or directories, without
 following symlinks. `QueryFullFileAttributes` and its coroutine counterpart
 follow symlinks using `opensf::os::storage_info` and leave the result unchanged on failure.
@@ -1927,14 +1989,27 @@ so the no-overwrite decision remains atomic.
 The logger keeps the existing UTF-16 master-block fields, including the
 15-character log type plus terminator. Allocation ranges and stream metadata
 use vectors; direct I/O still needs page-aligned `KIoBuffer` storage.
-`KBlockFile` owns a [Linux block-file backend](../../src/prod/ktl/src/src/LinuxBlockFile.cpp).
+
+`KBlockDevice` passes transfers directly to `KBlockFile`. `Read` returns a
+single buffer element; recovery uses `ReadNonContiguous` to split a large
+request into smaller transfers and combine the results in offset order.
+OpenSF does not build `KCachedBlockFile`, `KReadCache` or `KRangeLock`.
+The block-device API no longer takes cache or read-ahead options. The physical
+logger retains its existing `RvdLog` interface: `QueryCacheSize` reports zero
+and `SetCacheSize` has no effect.
+
+`KBlockFile` owns a [platform-neutral block-file backend](../../src/prod/ktl/src/src/BlockFileBackend.cpp).
 `opensf::os::file` opens the file with direct I/O, optional write-through
-and mode `0700` before umask. The backend binds a duplicate descriptor to
-`opensf::os::async_file` directly, without opening a KXM device or token.
+and mode `0700` before umask. The backend passes the open file to
+`async_file_service::bind` without opening a KXM device or token.
 Accepted operations retain this binding even if the original file closes.
 The [block-file module](../../opensf/modules/os/block_file.cppm)
-keeps `fallocate` and FIEMAP out of KTL. FIEMAP is used only for allocation
-queries, which combine adjacent logical ranges. Non-sparse growth reserves
+uses `fallocate` and FIEMAP on Linux. Windows uses `FileAllocationInfo`,
+`FSCTL_SET_SPARSE`, `FSCTL_SET_ZERO_DATA` and `FSCTL_QUERY_ALLOCATED_RANGES`.
+Windows reports logical ranges only, with `mapped` false. KTL disables
+LLFIO's automatic sparse creation and explicitly enables sparse storage on
+writable sparse files before growth. Allocation queries combine adjacent
+logical ranges. Non-sparse growth reserves
 space, writes zeroes from the previous rounded block-file size, flushes,
 then sets EOF. Explicit writes also initialize extents for older direct-device
 readers. Sparse growth only sets EOF.
@@ -1942,10 +2017,8 @@ readers. Sparse growth only sets EOF.
 All block transfers use filesystem offsets, even when `/dev/sfkxm`
 is present. `O_DIRECT` bypasses the page cache, not the filesystem.
 Sparse creation and `eAlwaysUseFileSystem` take precedence over
-`eAvoidUseFileSystem`. KXM likewise honors `KXMFLAG_USE_FILESYSTEM_ONLY`
-first. A raw-device-only request returns `STATUS_NOT_SUPPORTED` before
-opening the file. The optional driver still supports event files and
-completion ports.
+`eAvoidUseFileSystem`. A raw-device-only request returns `STATUS_NOT_SUPPORTED`
+before opening the file.
 
 `KBlockFile` submits byte spans and flushes directly to `async_file` without
 registering a KXM completion callback. Each priority queue tracks the next
@@ -1974,19 +2047,15 @@ transfers by bytes. The backend maps errors to `ktl::StatusCode` and treats
 EOF before any data as `STATUS_INTERNAL_ERROR`. Asio callbacks submit the
 write half of a copy and recycle packets directly. Once all packets for a
 transfer finish, its KTL async context dispatches the caller's callback
-on the configured KTL pool. Only an explicit `QueryFileHandle` creates a borrowed
-[KXM token](../../src/prod/ktl/src/src/kxm/user/KxmFile.cpp), not a POSIX
-descriptor. It shares the existing Asio binding and remains stable until
-close. The token owns a pre-associated completion port for legacy requests;
-use `KXMGetCompletionPortInfo` to retrieve it and drain requests before
-closing the block file. Standalone `KXMCreateFile` callers still bind their
-own ports. Use a filesystem supporting direct I/O, sparse files
+on the configured KTL pool. Block files and block devices do not expose
+native handles or KXM tokens.
+Use a filesystem supporting direct I/O, sparse files
 and FIEMAP for the block-file tests.
 
 Fixed KTL trace messages use `std::format_to_n`; callers passing a `va_list`
 keep printf syntax through `std::vsnprintf`. KTL's environment and executable
 path adapters delegate to `opensf.os.environment` and `opensf.os.system`.
-Run `KText` for conversion, file, trace, argument and buffer-size regressions.
+Run `KText` for conversion, file error mapping, trace, argument and buffer-size regressions.
 
 KTL lists do not depend on SDK list records or `IntrusiveLinks.h`. Use
 `KListEntry` for embedded links; both pointers must be null on destruction.
@@ -1999,8 +2068,8 @@ allocation list and the release counters, respectively:
 
 ```sh
 cmake --build --preset linux-dev --target KCoreTest KMemChannelUserTests.exe KTextTest KStringViewUserTests.exe KUriUserTests.exe \
-    KVolumeNamespaceTest KVolumeNamespaceUserTests.exe KBlockFileTest KLogPathTest
-ctest --preset linux-dev -R '^K(Core|MemChannel|Text|StringView|Uri|VolumeNamespace(Integration)?|BlockFile|LogPath)$'
+    KVolumeNamespaceTest KVolumeNamespaceLinuxTest KVolumeNamespaceUserTests.exe KBlockFileTest KBlockFileLinuxTest KLogPathTest
+ctest --preset linux-dev -R '^K(Core|MemChannel|Text|StringView|Uri|VolumeNamespace(Integration|Linux)?|BlockFile(Linux)?|LogPath)$'
 ```
 
 The FabricCommon and FabricRuntime loader callbacks are Windows-only. Native
@@ -2016,8 +2085,10 @@ larger events are dropped. Windows passes the descriptors directly to ETW.
 KTL coroutine frames use nonthrowing C++ allocation so allocation failure
 still produces an unstarted `Task` or an unbound `Awaitable`. Only
 [`KTpl.cpp`](../../src/prod/ktl/src/src/KTpl.cpp) imports
-`opensf.os.diagnostics` for KTL exception capture. `Exception::ToString`
-resolves each saved stack with one `backtrace_symbols` call on Linux.
+`opensf.os.diagnostics` for KTL exception capture and formatting. Without a
+custom provider, `Exception::ToString` uses `opensf::os::stack_symbols` to
+resolve each saved stack with one `backtrace_symbols` call on Linux or
+format frame addresses on Windows without initializing DbgHelp.
 Custom `ExceptionDebugInfoProvider` implementations receive the numeric
 process ID once on first use and return a symbol, optional file and line
 from `Resolve`. A null symbol skips the frame. The strings must remain
@@ -2052,9 +2123,24 @@ File APIs still store translated SF error numbers in
 
 ## Native worker pools
 
-Build KTL and Common from the repository root using `linux-dev` or
-`linux-release`. Both require `OpenSFWorkerPool`; there is no standalone
-thread pool fallback.
+The `ktlcore`, `ktlfull` and `KtlLoggerUser` targets build without Common
+or the SF logger shims. `KtlLoggerUser` links `ktlfull`, which uses
+`OpenSFWorkerPool`, `OpenSFTimerService` and the OS modules. Link these
+targets to get their public headers rather than copying include paths.
+`KtlLoggerShimUnify` builds before SF adds its platform defines and links
+`KtlLoggerUser`. The root build still requires Linux and Clang.
+
+`KVolumeNamespace` and `KBlockFile` run without Linux syscall wrappers.
+Their [shared fixture](../../opensf/tests/ktl/KtlTestDirectory.h) converts
+native paths to UTF-16 and keeps files in the test working directory.
+`KVolumeNamespaceLinux` checks `stat` timestamps, symlinks and invalid UTF-8
+filenames. `KBlockFileLinux` injects `io_uring`, binding and flush failures
+and checks for blocking writes. Run both Linux suites alongside the portable
+tests when changing the file backend.
+
+```sh
+cmake --build --preset linux-dev --target ktlcore ktlfull KtlLoggerUser
+```
 
 `Common::Threadpool` and KTL system work use separate process-lifetime
 [stdexec worker pools](../../opensf/threadpool/WorkerPool.cpp). `Post` and
@@ -2065,7 +2151,7 @@ Windows wait and I/O registrations use the
 [Windows callback adapter](../../src/prod/src/Common/ThreadpoolCallbacks.Windows.h).
 The [work adapter](../../opensf/threadpool/Work.cpp) supports Common callers
 that need reusable work handles. KTL posts directly to its own pool without
-Win32 work handles. Its system and dedicated I/O workers use `thread_local`
+Win32 work handles. Its system and dedicated workers use `thread_local`
 state for nested work. Detaching a system worker requeues pending local work
 before the caller can block.
 
@@ -2076,23 +2162,24 @@ Keep `JobQueue`, `BatchJobQueue` and `AsyncWorkJobQueue` independent of
 is zero and `opensf.os.process` for the thread ID in queue traces. The
 processor count is not the worker pool size.
 
-Each dedicated KTL pool owns a queue of work items, I/O completions and
-worker-stop messages. Workers drain nested work before taking the next
-global message. Without `/dev/sfkxm`, the queue is an in-process FIFO.
-With the driver, files and pools share the same open device. Workers
-register before reporting ready and unregister before the pool closes
-the driver queue. `KCompletionQueue` exercises the ioctl path with a
-simulated device, including registration failure and I/O errors.
+Each dedicated KTL pool uses an intrusive FIFO protected by a mutex and a
+counting semaphore. Workers drain nested work before taking the next global
+item. `KBlockFileTest` checks packet reuse and completion dispatch on the
+KTL system pool.
 
-On Linux, the dedicated KTL pool pins one worker per CPU in the creating
-thread's affinity mask, up to 32 workers or a lower caller-supplied limit.
-The limit counts workers, not CPU IDs. Pool creation fails if the mask cannot
-be read or a worker cannot be pinned.
+The dedicated KTL pool uses `opensf.os.system` to enumerate the creating
+thread's `allowed_processors` and `pin_current_thread` on each worker.
+The limit of 32 or a lower caller-supplied value counts workers, not CPU IDs.
+Linux reads the full affinity mask even for sparse CPU sets. Windows uses
+the calling thread's primary processor group and preserves the group when
+pinning. Other backends report `std::errc::operation_not_supported`.
+Pool creation fails if the mask cannot be read or a worker cannot be pinned.
 
-The dedicated pool owns `std::jthread` workers. Only successfully registered
-workers receive stop messages. `Wait()` posts all stops before joining and
-uses `std::call_once` so concurrent callers wait for the same shutdown.
-The IPC and DNS event loops join before releasing their descriptors.
+The dedicated pool owns `std::jthread` workers. `Wait()` releases one extra
+permit per started worker so each exits on an empty queue, including after
+partial startup. `std::call_once` makes concurrent callers wait for the same shutdown.
+DNS joins its event loop before
+releasing its descriptors.
 Block-file creation already runs on the blocking system pool and needs no
 extra thread. Dispatch ownership uses `std::thread::id`, not a numeric OS ID.
 
@@ -2100,11 +2187,11 @@ Use `std::mutex` or `std::shared_mutex` with scoped guards. Only code that
 asserts ownership needs the SDK-free [TrackedMutex](../../src/prod/ktl/src/inc/KtlTrackedMutex.h).
 Existing `K_LOCK_BLOCK` scopes use `std::unique_lock` and retain their
 single-iteration semantics for `break` and `continue`. `KThreadingTest`
-exercises ownership, queue draining, IPC shutdown and coroutine handoff.
+exercises ownership, queue draining and coroutine handoff.
 
 ```sh
-cmake --build --preset linux-dev --target KThreadPoolTest KThreadingTest KCompletionQueueTest
-ctest --preset linux-dev -R '^(KThreadPool|KThreading|KCompletionQueue)$'
+cmake --build --preset linux-dev --target KThreadPoolTest KThreadingTest KBlockFileTest
+ctest --preset linux-dev -R '^(KThreadPool|KThreading|KBlockFile)$'
 ```
 
 Delayed posts use a one-shot SF timer. Only nonpositive delays can run inline
@@ -2148,10 +2235,9 @@ nonconcurrent callback unless that callback is cancelling itself.
 queue an embedded work item on the KTL system pool so a blocking expiry hook
 cannot stall the deadline thread. A zero delay still fires inline in `OnStart()`.
 
-The native `KTimer` test runs the original [basic and adaptive timer cases](../../src/prod/ktl/src/tools/tests/kasyncqueue/KTimerTests.cpp),
-including elapsed-time bounds, repeated resets, derived callbacks and capped
-retry backoff. It uses 200 ms real-time delays for the basic cases and checks
-two consecutive retries at the adaptive timeout cap. Run both KTL suites with:
+The native `KTimer` test runs the [basic timer cases](../../src/prod/ktl/src/tools/tests/kasyncqueue/KTimerTests.cpp),
+including elapsed-time bounds, repeated resets, cancellation and derived
+callbacks. Run both KTL timer suites with:
 
 ```sh
 cmake --build --preset linux-dev --target KTimerTest KTimerAwaitableTest
@@ -2970,7 +3056,8 @@ package and backports the [standalone error-code fix](https://github.com/NVIDIA/
 The `tests` feature adds `bext-ut` and CLI11 for
 the test executables; configure with `-DBUILD_TESTING=OFF` to omit both.
 
-UUID, OpenSSL, zlib, libssh2, libxml2, ICU and LTTng come from the
+KTL uses the header-only `stduuid` port. Common still uses system
+libuuid. OpenSSL, zlib, libssh2, libxml2, ICU and LTTng come from the
 system packages listed above. The manifest builds libzip without its optional
 compression and encryption backends. Empty overlays for
 [OpenSSL](../../opensf/vcpkg/ports/openssl) and [zlib](../../opensf/vcpkg/linux-ports/zlib)
@@ -3481,8 +3568,7 @@ index. Use `SubsystemTypes.h` for subsystem wiring rather than
 Native `objects_FailoverCommon` scans all implementations for modules and
 uses no PCH. [opensf.failover.requests](../../opensf/modules/failover/requests.cppm)
 shares FM identity, node-up package selection and retry declarations with
-RA tests. It forward declares serialized values to avoid a dependency on
-KTL's delayed parsing. Include
+RA tests. It forward declares serialized values. Include
 [FailoverUnitIdTypes.h](../../src/prod/src/ServiceModel/reliability/failover/FailoverUnitIdTypes.h)
 when a test needs the complete partition identifier.
 
@@ -3840,15 +3926,21 @@ registry wrapper or publishes Windows performance counters. The logger keeps
 its own atomic byte totals for `QueryTelemetryStatistics` and tracks memory
 limits and outstanding writes independently of any external provider.
 
-The native build includes `KtlLoggerUser`, both Linux logger shims,
+The native build includes `KtlLoggerUser`, `KtlLoggerShimUnify`,
 `KtlLoggerNode`, `LogicalLog`, `LogRecordLib`, `LoggingReplicator`,
 `statemanager`, `TransactionalReplicator` and `TStore`. The in-process logger
-uses KTL's user-space I/O path when `/dev/sfkxm` is absent. Run the tests as a
+uses KTL's user-space I/O path regardless of `/dev/sfkxm`. Run the tests as a
 regular user on a filesystem that supports direct I/O and sparse files (tested
 on ext4). The tests use their own CTest working directories under the build tree.
 
-`KtlLoggerShimUnify` and `KtlLoggerShimUDriver` exercise the same manager
-query through the direct and marshaled paths. Use `bool` for internal
+The marshaled `KtlLoggerShimUDriver` and its test are retired; `CreateDriver`
+remains a compatibility stub. Path-based logs share one stream-open quota
+gate without enumerating host volumes. Explicit disk IDs retain their own gates. Unify
+tracks stream notifications directly without the driver or marshalling headers.
+Threshold completion, cancellation and stream close compete to remove the
+wait from the active list. Only the caller that removes it completes it.
+`KtlLoggerShimUnify` tests this on a sparse log, including reuse after cancellation,
+and checks the in-process manager query and payload layout. Use `bool` for internal
 flags, but keep the build, flush-mode and memory-pressure flags in query
 records as `std::uint8_t`. The logical log and the overlay share the
 product build in `KLogicalLogInformation::CurrentBuildInformation`.

@@ -12,11 +12,10 @@
 --*/
 
 #include <cstdlib>
-#include <cstring>
-#include <unistd.h>
 #include <ktl.h>
 
 import std;
+import opensf.os.system;
 
 //** KtlCoreAllocator implementation
 KtlCoreAllocator::KtlCoreAllocator(KtlSystemBase* const System)
@@ -167,7 +166,7 @@ KtlCorePageAlignedAllocator::~KtlCorePageAlignedAllocator()
 void*
 KtlCorePageAlignedAllocator::AllocWithTag(/* [in] */ size_t Size, /* [in] */ std::uint32_t)
 {
-    auto result = ::operator new(Size, static_cast<std::align_val_t>(::getpagesize()), std::nothrow);
+    auto result = opensf::os::allocate_pages(Size);
     if (!result) { return nullptr; }
     ++_AllocationCount;
     if (_IsLocked)
@@ -175,7 +174,6 @@ KtlCorePageAlignedAllocator::AllocWithTag(/* [in] */ size_t Size, /* [in] */ std
         Free(result);
         return nullptr;
     }
-    std::memset(result, 0, Size);
 #if defined(TRACK_ALLOCATIONS)
     _TotalAllocations += Size;
 #endif
@@ -188,7 +186,7 @@ KtlCorePageAlignedAllocator::Free(/* [in] */ void* Mem)
     if (Mem != nullptr)
     {
         KInvariant(_AllocationCount > 0);
-        ::operator delete(Mem, static_cast<std::align_val_t>(::getpagesize()));
+        opensf::os::free_pages(Mem);
         if (--_AllocationCount == 0)
         {
             // Report possible empty heap

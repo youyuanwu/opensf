@@ -34,6 +34,8 @@
 
 import std;
 
+static constexpr wchar_t UnicodeBom = L'\ufeff';
+
 //** Forward type definitions
 class DomNode;
 class DomRoot;
@@ -970,7 +972,7 @@ DomNode::CreateFromBuffer(/* [in] */ KBuffer::SPtr& Source, /* [in] */ DomNode::
          return ktl::status::buffer_too_small;
      }
 
-     if (*(wchar_t*)(Source->GetBuffer()) != KTextFile::UnicodeBom)
+     if (*static_cast<const wchar_t*>(Source->GetBuffer()) != UnicodeBom)
      {
          // Not flagged as a UNICODE stream
          return ktl::status::object_type_mismatch;
@@ -3252,7 +3254,7 @@ UnicodeOutputStreamImp::UnicodeOutputStreamImp(std::uint32_t InitialSize)
         return;
     }
 
-    status = Put(KTextFile::UnicodeBom);
+    status = Put(UnicodeBom);
     if (!ktl::status::succeeded(status))
     {
         SetConstructorStatus(status);
@@ -3712,13 +3714,13 @@ KDom::FromString(
     KBuffer::SPtr buf;
 
     auto const capacity = 2ULL * Src.Length() + 2; // Include the BOM and terminator.
-    std::uint32_t allocLength;
-    if (__builtin_mul_overflow(capacity, sizeof(wchar_t), &allocLength))
+    if (capacity > std::numeric_limits<std::uint32_t>::max() / sizeof(wchar_t))
     {
         KInvariant(false);
         return ktl::status::integer_overflow;
     }
 
+    auto const allocLength = static_cast<std::uint32_t>(capacity * sizeof(wchar_t));
     status = KBuffer::Create(allocLength, buf, Allocator);
     if (!ktl::status::succeeded(status))
     {

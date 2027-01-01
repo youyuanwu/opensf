@@ -42,16 +42,18 @@ SDK_MODULE_SOURCES = {
 MIDL_HEADERS = tuple("/" + header for header in PROVIDER_HEADERS.values())
 RAW_IDL_HEADERS = tuple("/prebuilt/" + directory + "/" + header
                         for directory in ("sdk", "internal") for header in PROVIDER_HEADERS.values())
-SDK_FREE_TARGETS = {"opensf_utf16", "OpenSF.Utf16.Test", "objects_ktlnative",
-                    "objects_ktlcore", "objects_ktlfull", "objects_KtlLoggerUser", "objects_KtlLoggerInit",
-                    "objects_KtlLoggerShimUDriver", "objects_KtlLoggerShimUnify",
-                    "KtlLoggerShimUDriverTest", "KtlLoggerShimUnifyTest",
+KTL_RUNTIME_TARGETS = {"objects_ktlnative", "objects_ktlcore", "objects_ktlfull", "objects_ktlfile",
+                       "objects_ktltrace", "objects_KtlLoggerUser"}
+KTL_LIBRARY_TARGETS = {*KTL_RUNTIME_TARGETS, "opensf_utf16", "SfWideString",
+                       "OpenSFWorkerPool", "OpenSFTimerService", "opensf_stdexec_module",
+                       "opensf_asio_module", "opensf_os_module"}
+SDK_FREE_TARGETS = {*KTL_LIBRARY_TARGETS, "OpenSF.Utf16.Test", "objects_KtlLoggerInit",
+                    "objects_KtlLoggerShimUnify", "KtlLoggerShimUnifyTest",
                     "objects_LogicalLogNative", "OpenSF.LogicalLog.Test",
                     "objects_data_utilities_native", "objects_txnreplicator_common_native",
                     "objects_statemanager_native", "objects_LoggingReplicatorNative",
-                    "objects_ktlfile", "objects_ktllttng", "SfWideString",
                     "KTimerAwaitableTest", "KThreadingTest", "KVolumeNamespaceTest",
-                    "KBlockFileTest", "KLogPathTest",
+                    "KBlockFileTest", "KLogPathTest", "KVolumeNamespaceLinuxTest", "KBlockFileLinuxTest",
                     "objects_serialization", "SerializationRoundTrip"}
 SDK_MODULES_ONLY_TARGETS = {"objects_LogicalLog", "objects_data_utilities_formatting", "objects_LogRecordLib",
                            "objects_txnreplicator_common_transactions", "objects_statemanager_metadata",
@@ -189,11 +191,16 @@ FORBIDDEN = PCH_FILES + UMBRELLAS + (
     "/compat/sdk/bldver.h", "/compat/sdk/Shlwapi.h", "/compat/sdk/synchapi.h",
     "/compat/sdk/winbase.h", "/compat/sdk/wincon.h", "/compat/sdk/winsvc.h",
     "/ktlevents.um.h", "/ktlpal.h", "/paldef.h", "/palundef.h", "/palhandle.h", "/KInterlocked.h",
-    "/KtlRecords.h", "/kavltree.h", "/ksocket.h", "/dbghelp.h", "/winsock2.h", "/FileFlags.h",
+    "/KtlRecords.h", "/kavltree.h", "/ksocket.h", "/kserial.h", "/dbghelp.h", "/winsock2.h", "/FileFlags.h",
+    "/ktl/src/inc/kbitmap.h", "/ktl/src/inc/klookaside.h", "/ktl/src/inc/kdgrammeta.h", "/ktl/src/inc/KTextFile.h",
+    "/ktl/src/inc/kcachedblockfile.h", "/ktl/src/inc/kreadcache.h", "/ktl/src/inc/krangelock.h",
+    "/ktlshim/KtlLogMarshal.h", "/ktlshim/DevIoUmKm.h", "/ktlshim/KtlLogShimUser.h",
     "/strsafe.h", "/intsafe.h", "/IntrusiveLinks.h", "/IoBuffers.Windows.h", "/compat/sdk/SdkMacros.h",
     "/compat/sdk/Overlapped.h", "/compat/sdk/GuidComparison.h", "/compat/sdk/ntstatus.h",
     "/compat/sdk/ntdef.h", "/Common/ntincludes.h",
     "/ktl/src/inc/knt.h", "/ktl/src/inc/ksemaphore.h", "/ktl/src/inc/kthread.h", "/ktl/src/inc/kspinlock.h",
+    "/kxm/user/inc/KXMApi.h", "/kxm/user/inc/KxmDevice.h", "/kxm/user/inc/KxmCompletionQueue.h",
+    "/kxm/common/KUShared.h", "/kxm/common/KxmRequest.h", "/kawipc.h", "/KtlIpcSocket.h",
 )
 SDK_IMPORTS = {
     **{name: ("/sdk-imports/" + header,) for name, header in IDL_HEADERS.items()},
@@ -470,6 +477,8 @@ def check_dependencies(build, objects, pal_counts, native_values, serialization_
             for path in dependencies:
                 if path.endswith((".h", ".hpp", ".inl")):
                     native_files.add(path.strip())
+                if target in KTL_LIBRARY_TARGETS and ("/src/prod/src/" in path or "/src/prod/shared/" in path):
+                    yield f"{obj}: KTL library depends on Service Fabric: {path.strip()}"
                 if target == "SfComponentModules" and "/Hosting2/" in path:
                     yield f"{obj}: shared component interface depends on Hosting2: {path.strip()}"
                 if transport_provider and "/Transport/" in path:
@@ -533,6 +542,14 @@ def main():
             continue
         target = match[1].partition("@synth_")[0]
         seen.add(target)
+        if target in KTL_LIBRARY_TARGETS:
+            forbidden += ("/ktl/src/inc/itransport.h", "/ktl/src/inc/kmessageport.h")
+        if target in KTL_LIBRARY_TARGETS or target == "objects_KtlLoggerShimUnify":
+            if "-fdelayed-template-parsing" in command:
+                errors.append(f"{obj}: KTL and logger libraries must parse templates eagerly")
+        if target in KTL_RUNTIME_TARGETS or target == "objects_KtlLoggerShimUnify" or "/ktl/src/tools/" in obj:
+            if any(flag in command for flag in ("-DCLANG_5_0_1_PLUS", "-DPLATFORM_UNIX", "-D__LINUX__")):
+                errors.append(f"{obj}: KTL, its tests and Unify must build without legacy compiler and SF platform defines")
         if ("/sdk-imports" in command) != (target in PROVIDER_HEADERS):
             errors.append(f"{obj}: SDK overlay must be private to IDL providers")
         if any(arg.rstrip("/").endswith(("/prebuilt/sdk", "/prebuilt/internal")) for arg in shlex.split(command)):
@@ -554,8 +571,6 @@ def main():
         if not obj.endswith(("/common/serialization.cppm.o", "/FabricSerializer.cpp.o",
                              "/FabricSerializationHelper.test.cpp.o", "/serialization/HeaderFields.cpp.o")):
             forbidden += ("/Common/FabricSerializationHelper.h", "/Common/FabricSerializerImpl.h")
-        if obj.endswith("/common/serialization.cppm.o"):
-            forbidden += ("/kserial.h",)
         source = Path(entry["directory"]) / entry["file"]
         forbidden += RAW_IDL_HEADERS if target in PROVIDER_HEADERS else MIDL_HEADERS
         if source.suffix == ".cpp" and TYPE_INCLUDE.search(source.read_text(encoding="utf-8-sig", errors="replace")):
@@ -722,8 +737,6 @@ def main():
         if target == "objects_ReliableCollectionRuntimeImpl" and source.name in (
                 "ReliableCollectionRuntimeImpl.cpp", "ReliableCollectionRuntimeMock.cpp"):
             forbidden += ("/ktl.h", "/ReliableCollectionRuntimeImpl/RuntimeTypes.h")
-        if "/kxm/user/" not in source.as_posix() and target != "KCompletionQueueTest":
-            forbidden += ("/kxm/user/inc/KXMApi.h", "/kxm/common/KUShared.h", "/kxm/common/KxmRequest.h")
         if target == "objects_LogicalLog":
             forbidden += ("/ktllogger/SharedLogSettingsTypes.h", "/data/utilities/FileTypes.h")
         if target in LOGGING_CORE_TARGETS:

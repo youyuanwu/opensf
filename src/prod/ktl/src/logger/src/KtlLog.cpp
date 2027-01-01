@@ -1318,7 +1318,7 @@ RvdLogManagerImp::RvdOnDiskLog::UnsafeSnapLogState(
             bool isCheckpointStream = false;
 
             dDesc._Info = sDesc.Info;
-            dDesc._TruncationPoint = sDesc.TruncationPoint;
+            dDesc._TruncationPoint = sDesc.TruncationPoint.Get();
             if (sDesc.Info.LogStreamId == RvdDiskLogConstants::CheckpointStreamId())
             {
                 result->_HighestCheckpointLsn = sDesc.Info.HighestLsn;

@@ -12,7 +12,7 @@ REQUIRED_ARCHIVES = {
     "Common", "opensf_os_module", "Hosting2", "SfComponentModules",
     "LogRecordLib", "LogicalLog", "ReliableCollectionRuntimeImpl",
     "ClusterManager", "StoreService", "EntreeService", "FabricNode", "Failover", "Testability",
-    "KtlLoggerShimUDriver", "KtlLoggerShimUnify", "ReliableConcurrentQueue",
+    "KtlLoggerShimUnify", "ReliableConcurrentQueue",
     "KComAdapter", "LoggingReplicator", "TStore", "statemanager", "txnreplicator.testcommon",
     "ApiWrappers", "Replication", "ServiceGroup", "data.utilities", "DnsService", "DnsServiceConfig",
     "CentralSecretService", "ImageStore", "NetworkInventoryManager", "TestHooks", "Lease", "LeaseAgent",

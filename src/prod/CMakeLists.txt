@@ -2,6 +2,8 @@ if(NOT BUILD_SF_NATIVE)
     cmake_minimum_required (VERSION 2.6...3.10)
 else()
     include_directories("${CMAKE_SOURCE_DIR}/opensf/include")
+    # FabricCommon owns SF probes even when the standalone KTL provider is disabled.
+    pkg_check_modules(LTTNG_UST QUIET IMPORTED_TARGET lttng-ust)
 endif()
 
 # build ktl first as it has its own "toplevel" CMakeLists.txt
@@ -12,13 +14,16 @@ if(NOT (BUILD_KTL_ONLY STREQUAL "ON"))
 # now build ServiceFabric
 project (ServiceFabric)
 
+if(BUILD_SF_NATIVE)
+    # Build the in-process shim before adding Service Fabric's platform and SDK settings.
+    set(lib_KtlLoggerShimUnify KtlLoggerShimUnify)
+    add_subdirectory(src/ktllogger/sys/ktlshim)
+endif()
+
 set(WARNINGS)
 set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_SOURCE_DIR}/cmake/Modules/")
 
 include(CMakeParseArguments)
-
-EXECUTE_PROCESS( COMMAND ${CMAKE_CXX_COMPILER} --version OUTPUT_VARIABLE clang_ver_str )
-string (REGEX REPLACE ".*clang version ([0-9]+\\.[0-9]+).*" "\\1" CLANG_VERSION_STRING ${clang_ver_str})
 
 if(EXISTS "/etc/debian_version")
   set(LINUX_DISTRIBUTION DEBIAN)
@@ -38,18 +43,20 @@ endif()
 
 set (CXX_STD "-std=c++14")
 
-EXECUTE_PROCESS( COMMAND ${CMAKE_CXX_COMPILER} --version OUTPUT_VARIABLE clang_ver_str )
-string (REGEX REPLACE ".*clang version ([0-9]+\\.[0-9]+\\.[0-9]).*" "\\1" CLANG_VERSION_STRING ${clang_ver_str})
-
 set(sf_compile_flags "")
 MACRO(SF_ADD_COMPILE_OPTIONS _flag)
   add_compile_options(${_flag})
   set(sf_compile_flags "${sf_compile_flags} ${_flag}")
 ENDMACRO(SF_ADD_COMPILE_OPTIONS)
 
-if (CLANG_VERSION_STRING VERSION_GREATER 5.0.0)
-  sf_add_compile_options(-fdeclspec)
-  add_definitions(-DCLANG_5_0_1_PLUS)
+# Native targets share the root's -fms-extensions and must agree on the std BMI.
+if(NOT BUILD_SF_NATIVE)
+  EXECUTE_PROCESS( COMMAND ${CMAKE_CXX_COMPILER} --version OUTPUT_VARIABLE clang_ver_str )
+  string (REGEX REPLACE ".*clang version ([0-9]+\\.[0-9]+\\.[0-9]).*" "\\1" CLANG_VERSION_STRING ${clang_ver_str})
+  if (CLANG_VERSION_STRING VERSION_GREATER 5.0.0)
+    sf_add_compile_options(-fdeclspec)
+    add_definitions(-DCLANG_5_0_1_PLUS)
+  endif()
 endif()
 
 MACRO(ADD_PRECOMPILED_HEADER _targetName _inputhdr)
@@ -216,8 +223,6 @@ if(BUILD_SF_NATIVE)
     set(lib_KComAdapter KComAdapter)
     set(lib_TestHooks TestHooks)
     set(lib_KtlLoggerNode KtlLoggerNode)
-    set(lib_KtlLoggerShimUnify KtlLoggerShimUnify)
-    set(lib_KtlLoggerShimUDriver KtlLoggerShimUDriver)
     set(lib_ResourceMonitorConfig ResourceMonitorConfig)
     set(lib_ManagementRepairManager ManagementRepairManager)
     set(lib_FaultAnalysisService FaultAnalysisService)
@@ -513,8 +518,7 @@ if(BUILD_SF_NATIVE)
             target_link_libraries(${target} PRIVATE SfStoreRuntime)
         endforeach()
     endif()
-    # Consumers of shared serializable records parse their field templates at
-    # the declaration, without KTL's unrelated legacy network serializer.
+    # Consumers of shared serializable records parse their field templates at the declaration.
     set(value_targets
         objects_DnsService objects_kcomadapter objects_TransactionalReplicator
         objects_LoggingReplicator objects_data_utilities objects_txnreplicator_common
@@ -525,7 +529,7 @@ if(BUILD_SF_NATIVE)
         objects_FailoverRA objects_Failover objects_FailoverCommon objects_NamingCommon
         objects_EntreeService objects_HealthManager objects_StoreService objects_FaultAnalysisService
         objects_ClusterManager objects_ResourceManager objects_CentralSecretService
-        objects_ServiceGroup objects_Testability objects_KtlLoggerNode
+        objects_ServiceGroup objects_Testability
         objects_ManagementCommon objects_FabricRuntime objects_ImageModel
         objects_FabricGateway objects_UpgradeOrchestrationService objects_Communication
         objects_ManagementSubsystem objects_InfrastructureService objects_TokenValidationService
@@ -539,10 +543,7 @@ if(BUILD_SF_NATIVE)
             Replication.Test Client.Test ServiceGroup.Test ImageStore.Test ClusterManager.SingleNode.Test
             FabricNode.Test FabricNode.TestHost Lease.Test Testability.Test FabricGateway.Test OpenSF.ManagementSubsystem.Test)
     endif()
-    foreach(target IN LISTS value_targets)
-        set_property(TARGET ${target} PROPERTY OPENSF_EAGER_TEMPLATES ON)
-        target_compile_definitions(${target} PRIVATE OPENSF_KTL_NO_LEGACY_NETWORK)
-    endforeach()
+    set_property(TARGET ${value_targets} PROPERTY OPENSF_EAGER_TEMPLATES ON)
     set(sf_sources "${CMAKE_CURRENT_SOURCE_DIR}/src")
     get_property(subdirs DIRECTORY PROPERTY SUBDIRECTORIES)
     foreach(dir IN LISTS subdirs)

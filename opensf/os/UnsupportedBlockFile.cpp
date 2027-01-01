@@ -3,6 +3,11 @@ import std;
 
 namespace opensf::os
 {
+    std::error_code enable_sparse(file &)
+    {
+        return std::make_error_code(std::errc::operation_not_supported);
+    }
+
     std::error_code preallocate(file &, std::uint64_t)
     {
         return std::make_error_code(std::errc::operation_not_supported);

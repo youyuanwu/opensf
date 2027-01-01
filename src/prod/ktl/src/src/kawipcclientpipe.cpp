@@ -28,11 +28,7 @@ Revision History:
 #include <KAsyncService.h>
 #include <kawipc.h>
 
-#include <sys/types.h>          /* See NOTES */
-#include <sys/socket.h>
-#include <sys/un.h>
-#include <poll.h>
-#include <unistd.h>
+#include "KtlIpcSocket.h"
 
 import std;
 
@@ -174,7 +170,6 @@ KAWIpcClientPipe::AsyncConnectToServer::AsyncConnectToServer()
 
 KAWIpcClientPipe::AsyncConnectToServer::AsyncConnectToServer(/* [in] */ KAWIpcClientPipe& Pipe)
 {
-    _Cancelled = false;
     _Pipe = &Pipe;
 }
 
@@ -225,7 +220,7 @@ ktl::Awaitable<ktl::StatusCode> KAWIpcClientPipe::ConnectToServerAsync(
     }   
     
     context->_SocketAddress = SocketAddress;
-    context->_SocketHandleFd = &SocketHandleFd;;
+    context->_SocketHandleFd = &SocketHandleFd;
 
     StartAwaiter::SPtr awaiter;
 
@@ -246,141 +241,14 @@ ktl::Awaitable<ktl::StatusCode> KAWIpcClientPipe::ConnectToServerAsync(
     co_return status;       
 }
 
-
-void KAWIpcClientPipe::AsyncConnectToServer::Execute(
-    )
+void KAWIpcClientPipe::AsyncConnectToServer::OnStart()
 {
-    ktl::StatusCode status = ktl::status::success;
-    
-    //
-    // For safety, keep a ref on this for the lifetime of the whole
-    // routine.
-    //
-    KAWIpcClientPipe::AsyncConnectToServer::SPtr thisPtr = this;
-    
-    struct sockaddr_un serverAddress;
-    int error;
-    int sx;
-    
-    sx = socket(AF_UNIX, SOCK_SEQPACKET | SOCK_NONBLOCK | SOCK_CLOEXEC, 0);
-    if (sx == -1)
-    {
-        error = errno;
-        status = LinuxError::LinuxErrorToNTStatus(error);
-        KTraceFailedAsyncRequest(status, this, _SocketAddress, error);
-        goto done;
-    }
-    
-    memset(&serverAddress, 0, sizeof(struct sockaddr_un));
-    serverAddress.sun_family = AF_UNIX;
-    *serverAddress.sun_path = 0;
-    *((unsigned long long*)&serverAddress.sun_path[1]) = _SocketAddress;
-
-    error = connect (sx, (const struct sockaddr *) &serverAddress, sizeof(struct sockaddr_un));
-    if (error == 0)
-    {
-        //
-        // Instant connect
-        //
-        status = ktl::status::success;
-        goto done;
-    } else {
-        KInvariant(error == -1);
-        
-        error = errno;
-        if (error != EINPROGRESS)
-        {
-            //
-            // An error occured
-            //
-            status = LinuxError::LinuxErrorToNTStatus(error);
-            KTraceFailedAsyncRequest(status, this, _SocketAddress, error);
-            goto done;
-        }
-
-        //
-        // Wait for socket to be ready
-        //
-        while (! _Cancelled)
-        {
-            struct pollfd p;
-            p.fd = sx;
-            p.events = POLLOUT;
-            p.revents = 0;
-
-            error = poll(&p, 1, 1000);
-            if (error == 1)
-            {
-                //
-                // connect completed, harvest the error code
-                //
-                int error2;
-                socklen_t len = sizeof(error);
-                error2 = getsockopt(sx, SOL_SOCKET, SO_ERROR, (void *)&error, &len);
-                if (error2 == -1)                   
-                {
-                    error = errno;
-                    status = LinuxError::LinuxErrorToNTStatus(error);
-                    KTraceFailedAsyncRequest(status, this, _SocketAddress, error);
-                    goto done;
-                }
-
-                if (error == 0)
-                {
-                    status = ktl::status::success;
-                    goto done;
-                } else {
-                    status = LinuxError::LinuxErrorToNTStatus(error);
-                    KTraceFailedAsyncRequest(status, this, _SocketAddress, error);
-                    goto done;
-                }                                   
-            } else if (error == 0) {
-                //
-                // Timeout
-                //
-                status = ktl::status::io_timeout;
-                KTraceFailedAsyncRequest(status, this, _SocketAddress, error);
-                goto done;
-            } else {
-                //
-                // poll error
-                //
-                error = errno;
-
-                if (error == EINTR)
-                {
-                    //
-                    // Signal happened, let's retry
-                    //
-                    continue;
-                }
-                
-                status = LinuxError::LinuxErrorToNTStatus(error);
-                KTraceFailedAsyncRequest(status, this, _SocketAddress, error);
-                goto done;
-            }
-        }
-    }
-
-done:
-    if (ktl::status::succeeded(status))
-    {
-        *_SocketHandleFd = sx;
-    } else {
-        close(sx);
-    }   
-    Complete(status);
-}
-
-
-void KAWIpcClientPipe::AsyncConnectToServer::OnReuse(
-    )
-{
-    _Cancelled = false;
-}
-
-void KAWIpcClientPipe::AsyncConnectToServer::OnCancel(
-    )
-{
-    _Cancelled = true;
+    auto status = ktl::ipc::submit([this](auto& service) {
+        _Stop = std::stop_source{};
+        return service.async_connect(_SocketAddress, [this](auto result) {
+            if (result) { *_SocketHandleFd = *result; }
+            Complete(result ? ktl::status::success : ktl::ipc::to_status(result.error()));
+        }, _Stop.get_token());
+    });
+    if (!ktl::status::succeeded(status)) { Complete(status); }
 }

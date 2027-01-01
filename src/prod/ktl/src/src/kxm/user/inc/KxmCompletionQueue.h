@@ -4,16 +4,11 @@
 #include <deque>
 #include <expected>
 #include <mutex>
-#include <optional>
 #include <system_error>
-#include <variant>
 #include <ktl.h>
-#include "KxmDevice.h"
 
 namespace ktl
 {
-    struct StopWorker {};
-
     struct IoCompletion
     {
         std::uintptr_t Key;
@@ -21,8 +16,6 @@ namespace ktl
         std::uint32_t Bytes;
         std::uint32_t Error = 0;
     };
-
-    using Completion = std::variant<KThreadPool::WorkItem*, IoCompletion, StopWorker>;
 
     namespace kxm
     {
@@ -34,7 +27,7 @@ namespace ktl
     class UserCompletionQueue final
     {
     public:
-        bool Post(Completion message)
+        bool Post(IoCompletion message)
         {
             try
             {
@@ -46,7 +39,7 @@ namespace ktl
             return true;
         }
 
-        Completion Take()
+        IoCompletion Take()
         {
             std::unique_lock lock(mutex_);
             ready_.wait(lock, [this] { return !messages_.empty(); });
@@ -58,25 +51,6 @@ namespace ktl
     private:
         std::condition_variable ready_;
         std::mutex mutex_;
-        std::deque<Completion> messages_;
-    };
-
-    class CompletionQueue final
-    {
-    public:
-        bool Open(std::uint32_t workers);
-        ~CompletionQueue();
-        bool Bind(void* file, void* registration);
-        bool RegisterWorker();
-        void UnregisterWorker();
-        bool Post(KThreadPool::WorkItem& work);
-        bool StopWorker();
-        Completion Take();
-
-    private:
-        KxmDevice device_;
-        std::optional<UserCompletionQueue> local_;
-        void* driver_ = nullptr;
-        std::uint32_t workers_ = 0;
+        std::deque<IoCompletion> messages_;
     };
 }

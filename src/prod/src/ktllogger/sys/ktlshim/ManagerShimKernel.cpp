@@ -125,7 +125,7 @@ KtlLogManagerKernel::OnServiceClose(
 #ifdef UPASSTHROUGH
 KtlLogManagerKernel::KtlLogManagerKernel() = default;
 
-#if defined(PLATFORM_UNIX)
+#ifdef UNIFY
 ktl::StatusCode
 KtlLogManager::CreateDriver(
     /* [in] */ std::uint32_t AllocationTag,
@@ -413,21 +413,10 @@ KtlLogManagerKernel::AsyncCreateLogContainerKernel::OnStart(
         return;
     }
     
-    //
-    // If DiskId not specified then map path to it
-    //
-    opensf::guid nullGuid = { 0 };
-    if ((_Path) && (_DiskId == nullGuid))
+    if (_Path && _DiskId.IsNull())
     {
-        status = _LogManager->_OverlayManager->MapPathToDiskId(*_Path,
-                                                               _DiskId);
-        if (! ktl::status::succeeded(status))
-        {
-            KTraceFailedAsyncRequest(status, this, 0, 0);
-            Complete(status);
-            return;
-        }
-    }           
+        _DiskId = OverlayManager::PathGateId;
+    }
     
     if (!_LogManager->TryAcquireActivities())
     {
@@ -827,21 +816,10 @@ KtlLogManagerKernel::AsyncOpenLogContainerKernel::OpenLogContainerFSM(
                 return;
             }
 
-            //
-            // If DiskId not specified then map path to it
-            //
-            opensf::guid nullGuid = { 0 };
-            if ((_Path) && (_DiskId == nullGuid))
+            if (_Path && _DiskId.IsNull())
             {
-                Status = _LogManager->_OverlayManager->MapPathToDiskId(*_Path,
-                                                                       _DiskId);
-                if (! ktl::status::succeeded(Status))
-                {
-                    KTraceFailedAsyncRequest(Status, this, _State, 0);
-                    DoComplete(Status);
-                    return;
-                }
-            }           
+                _DiskId = OverlayManager::PathGateId;
+            }
             
             _BaseAsyncOpenLogContainer->StartOpenLog(_DiskId,
                                                      _Path.RawPtr(),

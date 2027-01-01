@@ -1042,12 +1042,12 @@ class OverlayStream : public OverlayStreamBase
 
         inline void SetLogicalLogTailOffset(/* [in] */ KtlLogAsn TailOffset)
         {
-            _LogicalLogTailOffset = TailOffset;
+            _LogicalLogTailOffset.Set(TailOffset.Get());
         }
 
         inline KtlLogAsn GetLogicalLogTailOffset()
         {
-            return(_LogicalLogTailOffset);
+            return _LogicalLogTailOffset.Get();
         }
 
         inline void SetIfLargerLogicalLogTailOffset(/* [in] */ KtlLogAsn TailOffset)
@@ -1096,12 +1096,12 @@ class OverlayStream : public OverlayStreamBase
 
         inline KtlLogAsn GetSharedTruncationAsn()
         {
-            return(_SharedTruncationAsn);
+            return _SharedTruncationAsn.Get();
         }
 
         inline void SetSharedTruncationAsn(/* [in] */ KtlLogAsn TruncationAsn)
         {
-            _SharedTruncationAsn = TruncationAsn;
+            _SharedTruncationAsn.Set(TruncationAsn.Get());
         }
 
         inline void SetIfLargerSharedTruncationAsn(/* [in] */ KtlLogAsn TruncationAsn)
@@ -5631,10 +5631,6 @@ class OverlayManager : public OverlayManagerBase
                 KQuotaGate::SPtr Gate;
         };
 
-#if !defined(PLATFORM_UNIX)
-        KVolumeNamespace::VolumeInformationArray _VolumeList;
-#endif
-
         std::mutex _GateTableSpinLock;
         KNodeList<GateTableEntry> _GateList;  // TODO: move these
         std::uint32_t _GateCount;
@@ -5655,13 +5651,10 @@ class OverlayManager : public OverlayManagerBase
             /* [out] */ LogStreamOpenGateContext::SPtr& Context
         );
 
-        ktl::StatusCode MapPathToDiskId(
-            /* [in] */ KString const & Path,
-            /* [out] */ KGuid& DiskId
-            );
+        // Path-based logs share one stream-open quota gate, independent of the host volume.
+        static constexpr opensf::guid PathGateId =
+            { 0x3c391cbc, 0x4ac5, 0x4a8b, { 0xb3, 0x8b, 0x41, 0x3d, 0x17, 0xe1, 0xdb, 0x46 } };
 
-
-        
     //
     // Service mangement definitions
     //
@@ -5698,11 +5691,6 @@ class OverlayManager : public OverlayManagerBase
             );
 
         void CloseServiceCompletion(
-            /* [in][optional] */ KAsyncContextBase* const ParentAsync,
-            /* [in] */ KAsyncContextBase& Async
-            );
-
-        void QueryVolumeListCompletion(
             /* [in][optional] */ KAsyncContextBase* const ParentAsync,
             /* [in] */ KAsyncContextBase& Async
             );

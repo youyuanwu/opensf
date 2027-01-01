@@ -14,7 +14,10 @@ namespace opensf::os
 {
     using file_timestamp = std::chrono::sys_time<std::filesystem::file_time_type::duration>;
 
+    // Portable input accepts both separators. Native input retains literal POSIX backslashes.
+    enum class path_format { portable, native };
     std::filesystem::path native_path(std::filesystem::path path);
+    std::filesystem::path native_path(std::filesystem::path path, path_format format);
     std::expected<std::filesystem::path, std::error_code> qualify_path(std::filesystem::path const & path);
     std::expected<std::filesystem::path, std::error_code> temporary_directory();
     std::error_code create_directory(std::filesystem::path const & path, std::filesystem::perms permissions);
@@ -77,6 +80,7 @@ namespace opensf::os
         std::filesystem::perms permissions = std::filesystem::perms::unknown;
         std::uint32_t extra_attributes = 0;
         bool write_through = false;
+        bool allow_sparse_creation = true;
     };
 
     class file

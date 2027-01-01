@@ -5,6 +5,8 @@
 
 #pragma once
 #include <ktl.h>
+#include <atomic>
+#include <compare>
 #include <limits.h>
 
 class RvdLogManager;
@@ -94,12 +96,48 @@ public:
     ~RvdLogId() {}
 };
 
-class RvdLogAsn : public KStrongType<RvdLogAsn, std::uint64_t volatile>
+namespace ktl::log
 {
-    K_STRONG_TYPE(RvdLogAsn, std::uint64_t volatile);
+    // Records are copied as bytes. Keep the scalar representation and use Get()
+    // rather than a plain record copy when taking a snapshot of a live cursor.
+    template<class Derived, class Value>
+    class sequence_number
+    {
+        static_assert(std::atomic_ref<Value>::required_alignment <= alignof(Value));
+        mutable Value value_;
 
+    protected:
+        std::atomic_ref<Value> atomic_value() const noexcept { return std::atomic_ref(value_); }
+
+    public:
+        sequence_number(Value value) noexcept : value_(value) {}
+        Value Get() const noexcept { return atomic_value().load(); }
+        void Set(Value value) noexcept { atomic_value().store(value); }
+        volatile Value& GetReference() noexcept { return value_; }
+
+        friend bool operator==(Derived const& left, Derived const& right) noexcept { return left.Get() == right.Get(); }
+        friend auto operator<=>(Derived const& left, Derived const& right) noexcept { return left.Get() <=> right.Get(); }
+
+        bool SetIfLarger(Value candidate) noexcept
+        {
+            auto value = atomic_value();
+            auto current = value.load();
+            while (candidate > current)
+            {
+                if (value.compare_exchange_strong(current, candidate)) { return true; }
+            }
+            return false;
+        }
+
+        bool SetIfLarger(Derived& candidate) noexcept { return SetIfLarger(candidate.Get()); }
+    };
+}
+
+class RvdLogAsn : public ktl::log::sequence_number<RvdLogAsn, std::uint64_t>
+{
 public:
-    RvdLogAsn() : KStrongType<RvdLogAsn, std::uint64_t volatile>(RvdLogAsn::Null()) {}
+    using sequence_number::sequence_number;
+    RvdLogAsn() : sequence_number(0) {}
 
     // All valid log ASNs must be between Null and Max, exclusively.
     static RvdLogAsn const&
@@ -128,28 +166,8 @@ public:
     {
         return (*this) == Null();
     }
-
-    __inline bool
-    SetIfLarger(std::uint64_t newValue)
-    {
-        auto oldValue = __atomic_load_n(&_Value, __ATOMIC_SEQ_CST);
-        while (newValue > oldValue)
-        {
-            if (__atomic_compare_exchange_n(&_Value, &oldValue, newValue, false, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    __inline bool
-    SetIfLarger(RvdLogAsn& NewSuggestedAsn)
-    {
-        return SetIfLarger(NewSuggestedAsn.Get());
-    }
 };
+static_assert(sizeof(RvdLogAsn) == 8 && alignof(RvdLogAsn) == 8 && std::is_trivially_copyable_v<RvdLogAsn>);
 
 struct RvdLogStream::RecordMetadata
 {

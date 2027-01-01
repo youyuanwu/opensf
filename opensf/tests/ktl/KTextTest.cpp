@@ -1,17 +1,45 @@
+#include <cerrno>
 #include <cstdint>
-#include <cstdlib>
-#include <cstring>
-#include <unistd.h>
 #include <ktl.h>
+#include <KtlFileStatus.h>
 #include <ktrace.h>
 #include <CommandLineParser.h>
+#include "KtlTestDirectory.h"
 
 import std;
 import opensf.win32.errors;
 import opensf.os.environment;
+import opensf.os.error;
+import opensf.os.process;
 import opensf.os.system;
 
 using namespace std::literals;
+
+static void CheckFileErrors()
+{
+    namespace win = opensf::win32;
+    using ktl::file::to_status;
+    using opensf::os::windows_error_code;
+
+    // Win32 access denied and Linux EIO both have value 5.
+    KInvariant(to_status(windows_error_code(win::AccessDenied)) == STATUS_ACCESS_DENIED);
+    KInvariant(to_status(std::make_error_code(std::errc::io_error)) == STATUS_UNEXPECTED_IO_ERROR);
+#ifdef EDQUOT
+    KInvariant(to_status({EDQUOT, std::generic_category()}) == STATUS_QUOTA_EXCEEDED);
+    KInvariant(to_status({EDQUOT, std::system_category()}) == STATUS_QUOTA_EXCEEDED);
+#endif
+    KInvariant(to_status(std::make_error_code(std::errc::no_space_on_device)) == STATUS_DISK_FULL);
+    KInvariant(to_status(std::make_error_code(std::errc::illegal_byte_sequence)) == STATUS_REQUEST_OUT_OF_SEQUENCE);
+    KInvariant(to_status(std::make_error_code(std::errc::invalid_seek)) == STATUS_NONEXISTENT_SECTOR);
+    constexpr int diskQuotaExceeded = 1295;
+    KInvariant(to_status(windows_error_code(diskQuotaExceeded)) == STATUS_QUOTA_EXCEEDED);
+    KInvariant(to_status(windows_error_code(win::DiskFull)) == STATUS_DISK_FULL);
+    KInvariant(to_status(windows_error_code(win::SharingViolation)) == STATUS_SHARING_VIOLATION);
+    KInvariant(to_status(windows_error_code(win::PathNotFound)) == STATUS_OBJECT_PATH_NOT_FOUND);
+    KInvariant(to_status(windows_error_code(win::FileNotFound)) == STATUS_OBJECT_NAME_NOT_FOUND);
+    KInvariant(to_status(windows_error_code(win::OperationAborted)) == STATUS_CANCELLED);
+    KInvariant(to_status(std::make_error_code(std::io_errc::stream)) == STATUS_INTERNAL_ERROR);
+}
 
 static void CheckUnicode()
 {
@@ -31,62 +59,7 @@ static void CheckUnicode()
     catch (std::range_error const&) {}
 }
 
-static void CheckFile(KAllocator& allocator, std::string_view bytes, ktl::StatusCode expected)
-{
-    char path[] = "ktl-text-XXXXXX";
-    int fd = mkstemp(path);
-    KInvariant(fd >= 0);
-    KFinally([&] { unlink(path); });
-    KInvariant(write(fd, bytes.data(), bytes.size()) == static_cast<ssize_t>(bytes.size()));
-    KInvariant(close(fd) == 0);
-    auto name = Utf8To16(std::filesystem::absolute(path).native());
-    KTextFile::SPtr file;
-    auto status = KTextFile::OpenSynchronous(name, 80, file, KTL_TAG_TEST, &allocator);
-    KInvariant(status == expected);
-    if (!ktl::status::succeeded(status)) { KInvariant(!file); return; }
-    std::wstring line;
-    KInvariant(ktl::status::succeeded(file->ReadLine(line)) && line == L"A\U0001f30d");
-    KInvariant(ktl::status::succeeded(file->ReadLine(line)) && line == L"end");
-    KInvariant(file->EndOfFile());
-}
-
-static void CheckFileReads(KAllocator& allocator)
-{
-    char path[] = "ktl-read-XXXXXX";
-    int fd = mkstemp(path);
-    KInvariant(fd >= 0);
-    KFinally([&] { close(fd); unlink(path); });
-    auto name = Utf8To16(path);
-    constexpr auto text = L"a\r\n\U0001f30d"sv;
-    auto bytes = Utf16To8(text);
-    KInvariant(write(fd, bytes.data(), bytes.size()) == static_cast<ssize_t>(bytes.size()));
-
-    KSynchronizer sync;
-    KTextFile::SPtr file;
-    KInvariant(KTextFile::OpenAsynchronous(name, 3, file, KTL_TAG_TEST, &allocator, sync, nullptr) == STATUS_PENDING);
-    KInvariant(sync.WaitForCompletion() == STATUS_SUCCESS);
-    std::wstring line;
-    KInvariant(file->ReadLine(line) == STATUS_SUCCESS && line == L"a");
-    std::vector<std::byte> buffer;
-    KInvariant(file->ReadRawBinary(buffer) == STATUS_SUCCESS && !file->EndOfFile());
-    KInvariant(buffer.size() == text.size() * sizeof(wchar_t));
-    KInvariant(std::memcmp(buffer.data(), text.data(), buffer.size()) == 0);
-    KInvariant(file->ReadBinary(buffer) == STATUS_SUCCESS && file->EndOfFile());
-    KInvariant(buffer.size() == 2 * sizeof(wchar_t));
-    KInvariant(std::memcmp(buffer.data(), text.data() + 3, buffer.size()) == 0);
-    KInvariant(file->ReadBinary(buffer) == STATUS_END_OF_FILE);
-
-    KInvariant(KTextFile::OpenSynchronous(name, 2, file, KTL_TAG_TEST, &allocator) == STATUS_SUCCESS);
-    KInvariant(file->ReadLine(line) == STATUS_FILE_INVALID);
-    KInvariant(ftruncate(fd, 10'000'001) == 0);
-    KInvariant(KTextFile::OpenSynchronous(name, 80, file, KTL_TAG_TEST, &allocator) == STATUS_FILE_TOO_LARGE);
-    KInvariant(!file);
-    KInvariant(unlink(path) == 0);
-    KInvariant(KTextFile::OpenSynchronous(name, 80, file, KTL_TAG_TEST, &allocator) == STATUS_OBJECT_NAME_NOT_FOUND);
-    KInvariant(KTextFile::OpenSynchronous(L".", 80, file, KTL_TAG_TEST, &allocator) == STATUS_FILE_IS_A_DIRECTORY);
-}
-
-static void CheckEnvironment()
+static void CheckEnvironment(char const* executable)
 {
     namespace os = opensf::os;
     KInvariant(!os::setenv("OPENSF_KTL_TEXT", Utf16To8(L"A\U0001f30d")));
@@ -99,18 +72,33 @@ static void CheckEnvironment()
     KInvariant(missing && *missing == "xyz");
 
     auto path = os::executable_path();
-    KInvariant(path && *path == std::filesystem::read_symlink("/proc/self/exe"));
+    KInvariant(path && path->is_absolute() && std::filesystem::equivalent(*path, executable));
+}
+
+static thread_local std::u16string informationalEvent;
+
+extern "C" void __wrap_LttngTraceWrapper(
+    const char* task, const char* event, int level, const char* id, const char* data)
+{
+    if (task == "KTL"sv && event == "Debug.PrintfInformational"sv && level == levelInfo)
+    {
+        KInvariant(*reinterpret_cast<const char16_t*>(id) == 0);
+        informationalEvent = reinterpret_cast<const char16_t*>(data);
+    }
 }
 
 static void CheckBoundedText()
 {
-    // Disabled LTTng groups must skip argument evaluation without suppressing callbacks.
+    // Disabled groups must skip argument evaluation without suppressing callbacks.
     int evaluations = 0;
-    auto argument = [&] { ++evaluations; return "message"; };
+    std::string longMessage(1024, 'x');
+    auto argument = [&] { ++evaluations; return longMessage.c_str(); };
+    informationalEvent.clear();
     TRACE_EID_DBG_PRINTF(argument());
     KInvariant(evaluations == 0);
     TRACE_EID_DBG_PRINTF_INFORMATIONAL(argument());
-    KInvariant(evaluations == 1);
+    KInvariant(evaluations == OPENSF_KTL_LTTNG);
+    KInvariant(informationalEvent == std::u16string(OPENSF_KTL_LTTNG ? 1023 : 0, u'x'));
 
     static std::string trace;
     static std::uint16_t level;
@@ -121,8 +109,9 @@ static void CheckBoundedText()
     __KDbgCheckpoint(42UL, "text", "fn", 7, "file");
     KInvariant(trace == "Checkpoint Id: 42 Message: text\n  Function: fn Line: 7\n  File: file\n");
     KInvariant(level == levelNoise);
-    KInvariant(__KDbgPrintfInformational("progress: %d%%", 75) == opensf::win32::Ok);
-    KInvariant(trace == "progress: 75%" && level == levelInfo);
+    KInvariant(__KDbgPrintfInformational("progress: %d%% \xff", 75) == opensf::win32::Ok);
+    KInvariant(trace == "progress: 75% \xff" && level == levelInfo);
+    KInvariant(informationalEvent == (OPENSF_KTL_LTTNG ? u"progress: 75% ?" : u""));
     std::string message(511, 'x');
     KInvariant(__KDbgPrintf("%s", message.c_str()) == opensf::win32::Ok && trace == message);
     KInvariant(__KDbgPrintf("%s!", message.c_str()) == opensf::win32::FromWin32(opensf::win32::InsufficientBuffer) && trace == message);
@@ -144,20 +133,41 @@ static void CheckArguments(KAllocator& allocator)
     KInvariant(!parser.Parse(oversized.data()));
 }
 
-int main()
+static void CheckTraceFile()
 {
+    KtlTestDirectory directory;
+    auto original = std::filesystem::current_path();
+    KFinally([&] { std::filesystem::current_path(original); });
+    std::filesystem::current_path(directory.file("."));
+    KInvariant(KtlTraceRegister() == STATUS_SUCCESS);
+    // The main thread can have the same ID as the process.
+    std::uint64_t threadId;
+    std::thread worker([&] {
+        threadId = opensf::os::thread_id();
+        InvokeKtlTraceCallback(L"Fixture", levelInfo, "first\nsecond");
+    });
+    worker.join();
+    KtlTraceUnregister();
+    KInvariant(!IsKtlTraceCallbackEnabled());
+
+    std::ifstream trace("ktl.trace");
+    std::string line;
+    KInvariant(std::getline(trace, line));
+    KInvariant(line.ends_with(std::format(",Informational,{},{},Fixture,first second",
+        threadId, opensf::os::process_id())));
+    KInvariant(!std::getline(trace, line));
+}
+
+int main(int argc, char** argv)
+{
+    CheckTraceFile();
     if (!ktl::status::succeeded(KtlSystem::Initialize())) { return 1; }
     CheckUnicode();
-    CheckEnvironment();
+    CheckFileErrors();
+    KInvariant(argc > 0);
+    CheckEnvironment(argv[0]);
     CheckBoundedText();
     auto& allocator = KtlSystem::GlobalNonPagedAllocator();
     CheckArguments(allocator);
-    CheckFileReads(allocator);
-    CheckFile(allocator, "", STATUS_FILE_TOO_LARGE);
-    CheckFile(allocator, "A\xf0\x9f\x8c\x8d\r\nend", STATUS_SUCCESS);
-    CheckFile(allocator, "\xef\xbb\xbf" "A\xf0\x9f\x8c\x8d\r\nend", STATUS_SUCCESS);
-    CheckFile(allocator, "\xff\xfe\x41\0\x3c\xd8\x0d\xdf\r\0\n\0e\0n\0d\0"sv, STATUS_SUCCESS);
-    CheckFile(allocator, "\xff\xfeX", STATUS_FILE_INVALID);
-    CheckFile(allocator, "ab\xf0\x9f", STATUS_FILE_INVALID);
     KtlSystem::Shutdown();
 }

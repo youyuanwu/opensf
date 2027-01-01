@@ -33,9 +33,6 @@ OverlayManager::OverlayManager(
                     GetThisAllocator(),
                     GetThisAllocationTag()),
    _GateList(FIELD_OFFSET(GateTableEntry, Link)),
-#if !defined(PLATFORM_UNIX)
-   _VolumeList(GetThisAllocator()),
-#endif
    _ActiveCount(0),
    _PinnedIoBufferUsage(0),
 #if DBG
@@ -125,30 +122,6 @@ OverlayManager::StartServiceClose(
 
     return(status);
 }        
-
-void
-OverlayManager::QueryVolumeListCompletion(
-    /* [in][optional] */ KAsyncContextBase* const,
-    /* [in] */ KAsyncContextBase& Async
-    )
-{
-    ktl::StatusCode status = Async.Status();
-
-    if (! ktl::status::succeeded(status))
-    {
-        KTraceFailedAsyncRequest(status, this, 0, 0);
-        //
-        // Note that even if getting the volume list fails, we do not
-        // fail the service open but proceed with an empty volume list.
-        // Although this will cause every log stream to use the same
-        // gate and perhaps throttle too much, the logger will still
-        // run
-        //
-    }
-    
-    _ObjectState = Opened;
-    CompleteOpen(STATUS_SUCCESS);   
-}
 
 #if defined(UPASSTHROUGH)
 ktl::StatusCode OverlayManager::CreateOpenWaitContext(
@@ -313,32 +286,6 @@ OverlayManager::OnServiceOpen(
         return;
     }
 
-#if !defined(PLATFORM_UNIX) 
-    //
-    // Last step is to query the volume list for Windows so log files can be mapped to diskid.
-    // This is not needed on Linux.
-    //
-    KAsyncContextBase::CompletionCallback queryVolumeListCompletion(this, &OverlayManager::QueryVolumeListCompletion);
-    status = KVolumeNamespace::QueryVolumeListEx(_VolumeList,
-                                               GetThisAllocator(),
-                                               queryVolumeListCompletion,
-                                               this);
-
-    if (! ktl::status::succeeded(status))
-    {
-        KTraceFailedAsyncRequest(status, this, 0, 0);
-        //
-        // Note that even if getting the volume list fails, we do not
-        // fail the service open but proceed with an empty volume list.
-        // Although this will cause every log stream to use the same
-        // gate and perhaps throttle too much, the logger will still
-        // run
-        //
-        _ObjectState = Opened;
-        CompleteOpen(STATUS_SUCCESS);   
-    }
-#endif
-    
     _ObjectState = Opened;
     CompleteOpen(STATUS_SUCCESS);
 
@@ -913,106 +860,6 @@ OverlayManager::FindLogStreamGate(
 
     return(status);
 }
-
-ktl::StatusCode
-OverlayManager::MapPathToDiskId(
-    /* [in] */ KString const & Path,
-    /* [out] */ KGuid& DiskId
-    )
-{
-    //
-    // On windows, determine the diskId associated with the drive on which the path is located. For Linux
-    // we hardcode the diskId to a specific guid as there are other dependencies in the code for a diskId,
-    // specifically a gate that limits the number of streams open on a drive at one time. CONSIDER: adding
-    // functionality in Linux KTL to determine the physical drives behind the different pathnames and map
-    // them to different guids so different drives can have different gates.
-    //
-
-    //
-    // For windows, use this random guid as the default in case we are
-    // not able to map the path. In this way any paths that aren't
-    // mapped will still have some kind of disk id
-    //
-    
-    // {3C391CBC-4AC5-4a8b-B38B-413D17E1DB46}
-    static const opensf::guid aGuid =
-        { 0x3c391cbc, 0x4ac5, 0x4a8b, { 0xb3, 0x8b, 0x41, 0x3d, 0x17, 0xe1, 0xdb, 0x46 } };
-    KGuid diskId = aGuid;
-    
-#if !defined(PLATFORM_UNIX)
-    std::uint32_t l;
-    bool b = false;
-    std::uint8_t driveLetter;
-    opensf::utf16::code_unit* p;
-    std::uint32_t len;
-
-    DiskId = diskId;
-    
-    //
-    // Expecting a path of the forms:
-    //  Set A:
-    //   "\\??\\Volume{<guid?}\..."
-    //   "\\Global??\\Volume{<guid?}\..."
-    //
-    //  Set B:
-    //   "\\Global??\\c:\\..."
-    //   "\\??\\c:\\..."
-    //
-    p = static_cast<opensf::utf16::code_unit*>(Path);
-    len = Path.Length();
-
-    //
-    // See if the path contains the guid itself (set A)
-    //
-    Path.CompareNoCase(KStringView(L"\\??\\Volume"), l);
-    if (l != (strlen("\\??\\Volume")))
-    {
-        Path.CompareNoCase(KStringView(L"\\Global??\\Volume"), l);
-    }
-    
-    if ((l == (strlen("\\??\\Volume"))) || (l == (strlen("\\Global??\\Volume"))))
-    {
-        if (len >= l+(std::uint32_t)strlen("{78572cc3-1981-11e2-be6c-806e6f6e6963}"))
-        {
-            KStringView guidString(p+l,
-                                   (std::uint32_t)strlen("{78572cc3-1981-11e2-be6c-806e6f6e6963}"),
-                                   (std::uint32_t)strlen("{78572cc3-1981-11e2-be6c-806e6f6e6963}"));
-            b = guidString.ToGUID(DiskId);
-        }
-        return(STATUS_SUCCESS);
-    }
-
-    //
-    // Otherwise see if the drive letter is there
-    //
-    Path.CompareNoCase(KStringView(L"\\??\\"), l);
-    if (l != (strlen("\\??\\")))
-    {
-        Path.CompareNoCase(KStringView(L"\\Global??\\"), l);        
-    }
-
-    if ((l == (strlen("\\??\\"))) || (l == (strlen("\\Global??\\"))))
-    {
-        if ((len >= (l+2)) && (p[l+1] == L':'))
-        {
-            driveLetter = (std::uint8_t)KStringView::CharToUpper(p[l]);
-            b = KVolumeNamespace::QueryVolumeIdFromDriveLetter(_VolumeList,
-                                             driveLetter,
-                                             DiskId);
-            return(STATUS_SUCCESS);
-        }
-    }
-
-    //
-    // Otherwise we think it is a bad path
-    //
-    return(STATUS_OBJECT_PATH_INVALID);
-#else
-    DiskId = diskId;    
-    return(STATUS_SUCCESS);
-#endif
-}
-
 
 //
 // Enum Logs
@@ -2971,8 +2818,6 @@ OverlayManager::AsyncConfigureContextOverlay::FSMContinue(
                     if (*settings->Path != 0)
                     {
                         KString::SPtr path;
-                        KGuid diskId;
-
                         path = KString::Create(settings->Path,
                                                GetThisAllocator());
                         if (path == nullptr)
@@ -2989,12 +2834,8 @@ OverlayManager::AsyncConfigureContextOverlay::FSMContinue(
                         //
                         // Validate format of the path passed in
                         //
-#if !defined(PLATFORM_UNIX)                     
-                        Status = _OM->MapPathToDiskId(*path, diskId);
-#else
                         std::wstring objectRoot, rootRelative;
                         Status = KVolumeNamespace::SplitAndNormalizeObjectPath(path->AsView(), objectRoot, rootRelative);
-#endif
                         if (! ktl::status::succeeded(Status))
                         {
                             KTraceFailedAsyncRequest(Status, this,

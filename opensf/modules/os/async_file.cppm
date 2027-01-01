@@ -21,6 +21,7 @@ export namespace opensf::os
         {
             async_write_at(offset, const_buffers(buffers), std::move(done), stop);
         }
+        std::expected<void, std::error_code> flush() const;
         void async_flush(completion, std::stop_token = {});
 
     private:
@@ -37,6 +38,8 @@ export namespace opensf::os
         explicit async_file_service(unsigned threads = 2);
         ~async_file_service();
         std::expected<async_file, std::error_code> open(std::filesystem::path const &, file_access);
+        // Bind the open file, not its path. The caller retains ownership of the source.
+        std::expected<async_file, std::error_code> bind(file const & source);
         // Transfers ownership on success. Windows requires an unbound OVERLAPPED handle.
         std::expected<async_file, std::error_code> adopt(std::intptr_t handle);
 

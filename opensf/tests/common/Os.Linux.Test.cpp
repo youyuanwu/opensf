@@ -1,5 +1,9 @@
+#include <cerrno>
 #include <fcntl.h>
+#include <sys/socket.h>
 #include <sys/stat.h>
+#include <sys/un.h>
+#include <sys/wait.h>
 #include <unistd.h>
 #include "OsFileFixture.h"
 
@@ -8,12 +12,157 @@ import boost.ut;
 import opensf.os;
 
 namespace os = opensf::os;
+namespace ipc = opensf::os::ipc_socket;
 namespace fs = std::filesystem;
+
+static std::future<ipc::result> submit(auto start)
+{
+    using namespace boost::ut;
+    auto promise = std::make_shared<std::promise<ipc::result>>();
+    auto ready = promise->get_future();
+    expect(!start([promise](ipc::result result) { promise->set_value(result); })) << fatal;
+    return ready;
+}
 
 int main()
 {
     using namespace boost::ut;
     using opensf::tests::file_fixture;
+
+    "ChildProcessCanSignalAnInheritedEventDescriptor"_test = []
+    {
+        auto event = os::ipc_event::create().value();
+        expect((::fcntl(event, F_GETFD) & FD_CLOEXEC) != 0);
+        auto child = ::fork();
+        if (child == 0) ::_exit(os::ipc_event::signal(event) ? 1 : 0);
+        expect(child > 0) << fatal;
+        int status{};
+        expect(::waitpid(child, &status, 0) == child && WIFEXITED(status) && WEXITSTATUS(status) == 0) << fatal;
+        std::promise<std::error_code> result;
+        os::ipc_event::service service;
+        expect(!service.async_wait(event, [&](auto error) { result.set_value(error); })) << fatal;
+        expect(!os::ipc_event::close(event));
+        expect(!result.get_future().get());
+    };
+
+    "IpcSocketPreservesAbstractAddressAndPacketBoundaries"_test = []
+    {
+        auto address = (std::uint64_t{0x5346} << 32) | os::process_id();
+        int listener = ipc::listen(address).value();
+        ipc::service service;
+        auto accepted = submit([&](auto done) { return service.async_accept(listener, done); });
+        int peer = ::socket(AF_UNIX, SOCK_SEQPACKET | SOCK_CLOEXEC, 0);
+        expect(peer >= 0) << fatal;
+        sockaddr_un endpoint{};
+        endpoint.sun_family = AF_UNIX;
+        std::memcpy(endpoint.sun_path + 1, &address, sizeof(address));
+        expect(::connect(peer, reinterpret_cast<sockaddr *>(&endpoint), sizeof(endpoint)) == 0) << fatal;
+        int socket = accepted.get().value();
+        ipc::close(listener);
+        expect((::fcntl(socket, F_GETFD) & FD_CLOEXEC) != 0);
+        expect(::send(peer, "abc", 3, 0) == 3 && ::send(peer, "d", 1, 0) == 1) << fatal;
+        std::array<std::byte, 8> buffer{};
+        auto receive = [&](auto done) { return service.async_receive(socket, buffer, false, done); };
+        expect(submit(receive).get() == 3 && buffer[2] == std::byte{'c'});
+        expect(submit(receive).get() == 1 && buffer[0] == std::byte{'d'});
+        ipc::close(peer);
+        auto closed = submit(receive).get();
+        expect(!closed && closed.error() == std::errc::broken_pipe);
+        ipc::close(socket);
+        auto refused = submit([&](auto done) { return service.async_connect(address, done); }).get();
+        expect(!refused && refused.error() == std::errc::connection_refused);
+    };
+
+    "RightsPacketsReportPayloadBytesAndDeliverDescriptors"_test = []
+    {
+        int pair[2];
+        expect(::socketpair(AF_UNIX, SOCK_SEQPACKET | SOCK_CLOEXEC, 0, pair) == 0) << fatal;
+        ipc::service service;
+        auto event = os::ipc_event::create().value();
+        for (std::size_t size : {1u, 4u, 8u})
+        {
+            alignas(cmsghdr) std::byte control[CMSG_SPACE(sizeof(int))]{};
+            std::byte payload[8]{};
+            iovec data{payload, size};
+            msghdr message{};
+            message.msg_iov = &data;
+            message.msg_iovlen = 1;
+            message.msg_control = control;
+            message.msg_controllen = sizeof(control);
+            auto header = CMSG_FIRSTHDR(&message);
+            header->cmsg_level = SOL_SOCKET;
+            header->cmsg_type = SCM_RIGHTS;
+            header->cmsg_len = CMSG_LEN(sizeof(int));
+            std::memcpy(CMSG_DATA(header), &event, sizeof(event));
+            expect(::sendmsg(pair[0], &message, 0) == static_cast<ssize_t>(size)) << fatal;
+
+            int received = -1;
+            auto result = submit([&](auto done) {
+                return service.async_receive(pair[1], std::as_writable_bytes(std::span(&received, 1)), true, done);
+            }).get();
+            expect(result == static_cast<int>(std::min(size, sizeof(int)))) << fatal;
+            expect(received >= 0 && received != event && (::fcntl(received, F_GETFD) & FD_CLOEXEC)) << fatal;
+            expect(!os::ipc_event::signal(received)) << fatal;
+            std::uint64_t counter{};
+            expect(::read(event, &counter, sizeof(counter)) == sizeof(counter) && counter == 1);
+            expect(!os::ipc_event::close(received));
+        }
+        expect(!os::ipc_event::close(event));
+        ipc::close(pair[0]);
+        ipc::close(pair[1]);
+    };
+
+    "MismatchedRightsPacketReleasesReceivedDescriptors"_test = []
+    {
+        int pair[2], pipe[2];
+        expect(::socketpair(AF_UNIX, SOCK_SEQPACKET | SOCK_CLOEXEC, 0, pair) == 0) << fatal;
+        expect(::pipe2(pipe, O_CLOEXEC | O_NONBLOCK) == 0) << fatal;
+        ipc::service service;
+        int writers[] = {pipe[1], pipe[1]};
+        auto sent = submit([&](auto done) {
+            return service.async_send(pair[0], std::as_bytes(std::span(writers)), true, done);
+        });
+        expect(sent.get() == 0) << fatal;
+        ::close(pipe[1]);
+        std::array<std::byte, sizeof(int)> one{};
+        auto received = submit([&](auto done) { return service.async_receive(pair[1], one, true, done); }).get();
+        expect(!received && received.error() == std::errc::invalid_argument);
+        // EOF rather than EAGAIN proves no duplicate of the write end is still open.
+        expect(::read(pipe[0], one.data(), 1) == 0);
+        ::close(pipe[0]);
+        ipc::close(pair[0]);
+        ipc::close(pair[1]);
+    };
+
+    "BlockedSendCanBeCancelledWithoutStoppingReceives"_test = []
+    {
+        int pair[2];
+        expect(::socketpair(AF_UNIX, SOCK_SEQPACKET | SOCK_NONBLOCK | SOCK_CLOEXEC, 0, pair) == 0) << fatal;
+        std::array<std::byte, 4096> packet{};
+        while (::send(pair[0], packet.data(), packet.size(), 0) > 0) {}
+        expect(errno == EAGAIN) << fatal;
+        ipc::service service;
+        std::stop_source stop;
+        auto blocked = submit([&](auto done) {
+            return service.async_send(pair[0], packet, false, done, stop.get_token());
+        });
+        std::array<std::byte, 4> reply{};
+        auto incoming = submit([&](auto done) { return service.async_receive(pair[0], reply, false, done); });
+        expect(::send(pair[1], "ok", 2, 0) == 2) << fatal;
+        expect(incoming.get() == 2 && reply[0] == std::byte{'o'});
+        stop.request_stop();
+        auto cancelled = blocked.get();
+        expect(!cancelled && cancelled.error() == std::errc::operation_canceled);
+        ipc::close(pair[0]);
+        ipc::close(pair[1]);
+    };
+
+    "NativePathsPreserveBackslashesWithoutChangingPortableDefaults"_test = []
+    {
+        fs::path name = R"(dir/file\name)";
+        expect(os::native_path(name) == "dir/file/name");
+        expect(os::native_path(name, os::path_format::native) == name);
+    };
 
     "DriveLetterVolumeFlushIsUnsupported"_test = []
     {
@@ -109,7 +258,7 @@ int main()
         expect(!file->is_open() && file->close().has_value());
     };
 
-    "BlockAllocationPreservesLogicalSize"_test = []
+    "WriteThroughFilesUseSyncAndCloseOnExec"_test = []
     {
         file_fixture test;
         auto file = os::file::open(test.path, {.access = os::file_access::read_write,
@@ -118,21 +267,6 @@ int main()
         auto fd = static_cast<int>(file->native_handle());
         expect((::fcntl(fd, F_GETFL) & O_SYNC) == O_SYNC);
         expect(::fcntl(fd, F_GETFD) == FD_CLOEXEC);
-        auto invalid = os::query_extents(*file, std::numeric_limits<std::int64_t>::max(), 1);
-        expect(!invalid && invalid.error() == std::errc::invalid_argument);
-        expect(os::punch_hole(*file, 0, 0) == std::errc::invalid_argument);
-
-        auto page = os::page_size();
-        auto error = os::preallocate(*file, 2 * page);
-        if (error == std::errc::operation_not_supported) { return; }
-        expect(!error && file->size() == 0u) << fatal;
-        std::vector<std::byte> data(2 * page, std::byte{42});
-        expect(file->write_all(data).has_value()) << fatal;
-        error = os::punch_hole(*file, 0, page);
-        if (error == std::errc::operation_not_supported) { return; }
-        expect(!error && file->size() == data.size()) << fatal;
-        expect(file->seek(0, std::ios::beg) == 0u && file->read_exact(data).has_value()) << fatal;
-        expect(data.front() == std::byte{} && data[page - 1] == std::byte{} && data[page] == std::byte{42});
     };
 
     "DirectFileTransfers"_test = []

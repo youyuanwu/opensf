@@ -323,34 +323,3 @@ KQuotaGate::AcquireContext::OnCancel()
 {
     _OwningQuotaGate->CancelWait(*this);
 }
-
-#if defined(K_UseResumable)
-
-ktl::StatusCode
-KCoQuotaGate::Create(
-    /* [in] */ std::uint32_t AllocationTag,
-    /* [in] */ KAllocator& Allocator,
-    /* [out] */ KSharedPtr<KCoQuotaGate>& Context)
-{
-    Context = _new(AllocationTag, Allocator) KCoQuotaGate();
-    if (!Context)
-    {
-        return ktl::status::insufficient_resources;
-    }
-
-    ktl::StatusCode status = Context->Status();
-    if (!ktl::status::succeeded(status))
-    {
-        Context.Reset();
-    }
-    return status;
-}
-
-NOFAIL KCoQuotaGate::KCoQuotaGate()
-{
-}
-
-KCoQuotaGate::~KCoQuotaGate()
-{
-}
-#endif

@@ -190,12 +190,6 @@ class KBlockFile : public KObject<KBlockFile>, public KShared<KBlockFile> {
             ) = 0;
 
         virtual
-        void
-        QueryFileHandle(
-            /* [out] */ void*& Handle
-            ) = 0;
-
-        virtual
         bool
         IsWriteThrough(
             ) = 0;

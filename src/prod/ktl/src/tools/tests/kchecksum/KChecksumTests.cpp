@@ -26,10 +26,6 @@ Abstract:
 #include "KChecksumTests.h"
 #include <CommandLineParser.h>
 
-#if !defined(PLATFORM_UNIX)
-#include <ktlevents.um.h>
-#endif
-
 import std;
 
 NTSTATUS
@@ -260,16 +256,12 @@ KChecksumTest(
 {
     NTSTATUS status;
     
-#if defined(PLATFORM_UNIX)
     status = KtlTraceRegister();
     if (! ktl::status::succeeded(status))
     {
         KTestPrintf("Failed to KtlTraceRegister\n");
         return(status);
     }
-#else
-    EventRegisterMicrosoft_Windows_KTL();
-#endif
     
     KTestPrintf("KChecksumTest: STARTED\n");
 
@@ -282,11 +274,7 @@ KChecksumTest(
         KTestPrintf("KChecksumTest: COMPLETED\n");
     }
 
-#if defined(PLATFORM_UNIX)
     KtlTraceUnregister();
-#else
-    EventUnregisterMicrosoft_Windows_KTL();
-#endif
     
     return status;
 }

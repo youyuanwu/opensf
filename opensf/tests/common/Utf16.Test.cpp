@@ -17,6 +17,7 @@ int main()
         expect(text.has_value() && *text == L"A\0\U0001f30d"sv);
         if (text)
         {
+            expect(utf16::is_valid(*text));
             auto encoded = utf16::to_utf8(*text);
             expect(encoded.has_value() && *encoded == bytes);
         }
@@ -38,5 +39,6 @@ int main()
         expect(!truncated.has_value() && truncated.error() == std::errc::illegal_byte_sequence);
         auto surrogate = utf16::to_utf8(L"\xdc00");
         expect(!surrogate.has_value() && surrogate.error() == std::errc::illegal_byte_sequence);
+        expect(!utf16::is_valid(L"\xdc00") && !utf16::is_valid(L"file\xd800") && !utf16::is_valid(L"\xd800/"));
     };
 }

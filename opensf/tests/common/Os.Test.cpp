@@ -29,6 +29,21 @@ int main(int argc, char ** argv)
 
     using namespace boost::ut;
 
+    "PathSyntaxKeepsVolumePrefixesAndLiteralBackslashes"_test = []
+    {
+        using namespace std::literals;
+        constexpr os::path_syntax windows{L'\\'}, posix{L'/'};
+        for (auto path : {LR"(C:\dir/file)"sv, LR"(\\server\share\dir/file)"sv, LR"(\\?\C:\dir/file)"sv,
+                          LR"(\??\C:\dir/file)"sv, LR"(\\?\UNC\server\share\dir/file)"sv, LR"(\\?\Volume{1234}\dir/file)"sv})
+        {
+            expect(windows.first_separator(path) == path.size() - LR"(\dir/file)"sv.size());
+            expect(windows.last_separator(path) == path.size() - L"/file"sv.size());
+        }
+        expect(windows.last_separator(LR"(\\server\share)"sv) == std::wstring_view::npos);
+        expect(windows.last_separator(LR"(C:/dir\file)"sv) == 6u);
+        expect(posix.last_separator(LR"(C:/dir\file)"sv) == 2u);
+    };
+
     "FileTransfersKeepPositionAcrossResizeAndMove"_test = []
     {
         file_fixture test;
@@ -222,6 +237,24 @@ int main(int argc, char ** argv)
         expect(inner == EINTR && restored);
     };
 
+    "PageProtectionPreservesDataAcrossPartialPages"_test = []
+    {
+        auto page = os::page_size();
+        auto size = page + 1;
+        auto bytes = static_cast<std::byte *>(os::allocate_pages(size));
+        expect(bytes != nullptr) << fatal;
+        expect(reinterpret_cast<std::uintptr_t>(bytes) % page == 0u);
+        expect(bytes[0] == std::byte{} && bytes[page] == std::byte{});
+        bytes[page] = std::byte{42};
+        expect(!os::protect_pages(bytes + page, 1, os::page_access::none)) << fatal;
+        bytes[0] = std::byte{7};
+        expect(!os::protect_pages(bytes, size, os::page_access::read)) << fatal;
+        expect(bytes[0] == std::byte{7} && bytes[page] == std::byte{42});
+        expect(!os::protect_pages(bytes, size, os::page_access::read_write)) << fatal;
+        bytes[page] = std::byte{};
+        os::free_pages(bytes);
+    };
+
     "SecureEraseClearsOnlyTheRequestedBytes"_test = []
     {
         std::array<char16_t, 5> text{u'a', u'b', u'\0', u'\uffff', u'z'};
@@ -259,6 +292,27 @@ int main(int argc, char ** argv)
         expect(elapsed && elapsed->count() > 0);
         auto user = os::current_user();
         expect(user && !user->name.empty() && !user->home_directory.empty());
+    };
+
+    "PinningChangesOnlyTheCallingThreadsAllowedProcessors"_test = []
+    {
+        std::array<os::processor_id, 2> original{};
+        auto count = os::allowed_processors(original);
+        if (!count && count.error() == std::errc::operation_not_supported) return;
+        expect(count && *count > 0 && *count <= original.size()) << fatal;
+        auto target = original[*count - 1];
+        bool pinned = false;
+        std::thread worker([&] {
+            if (os::pin_current_thread(target)) return;
+            std::array<os::processor_id, 2> current{};
+            pinned = os::allowed_processors(current) == 1u && current.front() == target;
+        });
+        worker.join();
+        expect(pinned);
+        std::array<os::processor_id, 2> after{};
+        expect(os::allowed_processors(after) == count);
+        expect(std::ranges::equal(after, original));
+        expect(os::pin_current_thread({std::numeric_limits<unsigned>::max()}) == std::errc::invalid_argument);
     };
 
     "AccountQueriesDistinguishMissingAndInvalidNames"_test = []
@@ -336,5 +390,22 @@ int main(int argc, char ** argv)
         expect(!frames.empty() && frames.data() == buffer + 1 && frames.front() != nullptr);
         expect(os::capture_stack(buffer, std::size(buffer)).empty());
         expect(os::capture_stack({}).empty());
+    };
+
+    "StackSymbolsOutliveTheCaptureBuffer"_test = []
+    {
+        auto capture = [] {
+            void * buffer[8]{};
+            auto frames = os::capture_stack(buffer);
+            return std::pair{os::stack_symbols(frames), frames.size()};
+        };
+        auto [names, count] = capture();
+        expect(count > 0) << fatal;
+        for (std::size_t i = 0; i < count; ++i)
+        {
+            expect(names[i] != nullptr && *names[i] != '\0');
+        }
+        expect(names[count] == nullptr);
+        expect(os::stack_symbols(std::span<void * const>{})[0] == nullptr);
     };
 }

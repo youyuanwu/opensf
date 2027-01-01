@@ -14,7 +14,6 @@
 #include "KtlPhysicalLog.h"
 #include "../inc/ktllogger.h"
 #include "../inc/KLogicalLog.h"
-#include "KtlLogMarshal.h"
 
 import std;
 

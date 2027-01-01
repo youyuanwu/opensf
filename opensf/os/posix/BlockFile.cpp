@@ -13,6 +13,12 @@ namespace opensf::os
 {
     constexpr auto max_offset = std::numeric_limits<off_t>::max();
 
+    std::error_code enable_sparse(file & target)
+    {
+        // Linux files already support sparse growth without an attribute change.
+        return target.is_open() ? std::error_code{} : std::make_error_code(std::errc::bad_file_descriptor);
+    }
+
     std::error_code preallocate(file & target, std::uint64_t size)
     {
         if (!size || size > max_offset) { return std::make_error_code(std::errc::invalid_argument); }

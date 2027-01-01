@@ -15,8 +15,6 @@
 #include "ktl.h"
 #include "KTpl.h"
 #include <cstdio>
-#include <cstdlib>
-#include <execinfo.h>
 
 import std;
 import opensf.os.diagnostics;
@@ -92,17 +90,13 @@ bool Exception::ToString(/* [out] */ KDynStringA& Result, /* [in][string] */ con
             return false;
         }
 
-        // backtrace_symbols returns one allocation for the entire stack, without source locations.
-        std::unique_ptr<char*, decltype(&std::free)> names(nullptr, &std::free);
-        if (!provider && current->_stackSize)
-        {
-            names.reset(::backtrace_symbols(current->_stack.get(), current->_stackSize));
-        }
+        auto names = provider ? opensf::os::stack_symbols{} :
+            opensf::os::stack_symbols({current->_stack.get(), current->_stackSize});
         for (std::uint16_t i = 0; i < current->_stackSize; ++i)
         {
             ExceptionDebugInfoProvider::Frame frame;
             if (provider) { frame = provider->Resolve(current->_stack[i]); }
-            else if (names) { frame.symbol = names.get()[i]; }
+            else { frame.symbol = names[i]; }
             if (!frame.symbol || std::string_view(frame.symbol).starts_with("ktl::Exception::Exception"))
             {
                 continue;

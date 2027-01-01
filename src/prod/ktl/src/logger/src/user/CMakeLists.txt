@@ -20,15 +20,14 @@ set( SOURCES
   ../KtlLogStreamRecovery.cpp
 )
 
-include_directories("../../inc")
-
 add_library(objects_KtlLoggerUser OBJECT ${SOURCES})
+target_include_directories(objects_KtlLoggerUser PRIVATE ../../inc)
 if(BUILD_SF_NATIVE)
     set_property(TARGET objects_KtlLoggerUser PROPERTY CXX_SCAN_FOR_MODULES ON)
+    target_link_libraries(objects_KtlLoggerUser PRIVATE ktl_headers opensf::os_module)
 endif()
-set_source_files_properties(../InternalKtlLogger.cpp PROPERTIES
-    INCLUDE_DIRECTORIES "${CMAKE_SOURCE_DIR}/opensf/include")
 add_library(${lib_KtlLoggerUser} STATIC $<TARGET_OBJECTS:objects_KtlLoggerUser>)
+target_include_directories(${lib_KtlLoggerUser} INTERFACE ../../inc)
 
 set_target_properties(${lib_KtlLoggerUser} PROPERTIES
     ARCHIVE_OUTPUT_DIRECTORY ${LIBRARY_OUTPUT_DIR})
