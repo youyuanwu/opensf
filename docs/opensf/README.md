@@ -2056,8 +2056,18 @@ drivers, marshalling code, destager and Linux log validator live under
 out of native targets and include paths. `check_ktl_shims.py` checks compiled
 sources and `check_modules.py` checks compiler commands and Ninja dependencies.
 
-The DOM owns its UTF-16 byte-order marker: XML streams include it, while
-`KDom::ToString` omits it.
+Link `ktlfull` and `import opensf.ktl.dom;` for `KDom`, its node interfaces,
+`KDomPath`, `KIOutputStream` and `KVariant`. The [DOM module](../../opensf/modules/ktl/dom.cppm)
+keeps [nodes and variants](../../opensf/modules/ktl/dom) in the same module:
+node values are variants, and a variant can own a mutable node. The DOM owns
+its UTF-16 byte-order marker: XML streams include it, while `KDom::ToString`
+omits it. The [import-only tests](../../opensf/tests/ktl/KDomModule.Test.cpp)
+cover this distinction, typed path lookup and independent cloned graphs.
+
+For parser hooks without the DOM, `import opensf.ktl.xml;` directly.
+The [parser](../../opensf/modules/ktl/xml.cppm) needs only the memory module
+and a caller-supplied allocator. The retired async DOM pipe is not part of
+either interface.
 
 The native libraries also omit `KDeferredCall`, `KCoQuotaGate`, `KSharedAsyncLock`,
 `KAsyncContextInterceptor`, `KSPtrBroker` and `KAdaptiveTimerRoot`. `KDeferredJump`,

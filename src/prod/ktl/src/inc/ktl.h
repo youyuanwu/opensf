@@ -85,7 +85,7 @@ namespace KtlIfExistsUtil
 #include <ktlcommon.h>
 #include <kstatus.h>
 
-import opensf.ktl.uri;
+import opensf.ktl.dom;
 
 #include <kpointer.h>
 #include <krtt.h>
@@ -108,23 +108,16 @@ import opensf.ktl.uri;
 #include <KAsyncLock.h>
 #include <KAsyncEvent.h>
 
-#include <KStreams.h>
-
 #include <ksynchronizer.h>
 #include <kblockfile.h>
 #include <KTimer.h>
 #include <kvolumenamespace.h>
 #include <KBlockDevice.h>
 #include <KAsyncQueue.h>
-#include <kvariant.h>
 
 #include <KQuotaGate.h>
 #include <ktrace.h>
 #include <KtlSystem.h>
-
-#include <KXmlParser.h>
-#include <kdompath.h>
-#include <KDom.h>
 
 #include <KAsyncService.h>
 

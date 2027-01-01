@@ -32,6 +32,8 @@ void CheckModuleOwnership(KAllocator& allocator);
 void CheckModuleText(KAllocator& allocator);
 void CheckClocks();
 void CheckParsedUri(KAllocator& allocator);
+void CheckDom(KAllocator& allocator);
+void CheckDomVariant(KAllocator& allocator);
 
 #if defined(STATUS_SUCCESS) || defined(STATUS_PENDING) || defined(K_STATUS_NOT_STARTED)
 #error Native KTL must not export status macros
@@ -360,31 +362,6 @@ static void CheckChannelBlocks(KAllocator& allocator)
     expect(ktl::status::succeeded(target.Write(1, tail)) && borrowed[1] == std::byte{9}) << fatal;
 }
 
-static void CheckDom(KAllocator& allocator)
-{
-    KIMutableDomNode::SPtr root, first, second;
-    expect(ktl::status::succeeded(KDom::CreateEmpty(root, allocator, KTL_TAG_TEST))) << fatal;
-    expect(ktl::status::succeeded(root->SetName(L"root"))) << fatal;
-    expect(ktl::status::succeeded(root->SetValue(KVariant(false)))) << fatal;
-    KDom::UnicodeOutputStream::SPtr stream;
-    expect(ktl::status::succeeded(KDom::CreateOutputStream(stream, allocator, KTL_TAG_TEST))) << fatal;
-    expect(ktl::status::succeeded(KDom::ToStream(root, *stream))) << fatal;
-    expect(*static_cast<const wchar_t*>(stream->GetBuffer()->GetBuffer()) == L'\ufeff') << fatal;
-    KString::SPtr xml;
-    expect(ktl::status::succeeded(KDom::ToString(root, allocator, xml))) << fatal;
-    expect(!xml->HasBOM()) << fatal;
-    expect(xml->AsView().contains(L"ktl:BOOLEAN") && xml->AsView().contains(L"FALSE")) << fatal;
-    KIDomNode::SPtr decoded;
-    expect(ktl::status::succeeded(KDom::FromString(*xml, allocator, decoded))) << fatal;
-    expect(decoded->GetValue().Type() == KVariant::Type_BOOLEAN && !static_cast<bool>(decoded->GetValue())) << fatal;
-    WCHAR name[] = L"item";
-    expect(ktl::status::succeeded(root->AddChild({L"ns", name}, first))) << fatal;
-    name[0] = L'X';
-    expect(ktl::status::succeeded(root->AddChild({L"ns", L"item"}, second))) << fatal;
-    expect(std::wstring_view(first->GetName().Name) == L"item") << fatal;
-    expect(first->GetName().Name == second->GetName().Name) << fatal;
-}
-
 static void CheckNodeLists(KAllocator& allocator)
 {
     struct Node { KListEntry first, second; } a, b, c;
@@ -587,6 +564,7 @@ namespace
         "KCore/ChannelBlocks"_test = [] { CheckChannelBlocks(KtlSystem::GlobalNonPagedAllocator()); };
         "KCore/ArrayAndStringSizes"_test = [] { CheckArrayAndStringSizes(KtlSystem::GlobalNonPagedAllocator()); };
         "KCore/Dom"_test = [] { CheckDom(KtlSystem::GlobalNonPagedAllocator()); };
+        "KCore/DomVariant"_test = [] { CheckDomVariant(KtlSystem::GlobalNonPagedAllocator()); };
         "KCore/NodeLists"_test = [] { CheckNodeLists(KtlSystem::GlobalNonPagedAllocator()); };
         "KCore/Queues"_test = [] { CheckQueues(); };
         "KCore/Allocators"_test = [] { CheckAllocators(KtlSystem::GetDefaultKtlSystem()); };

@@ -13,15 +13,17 @@
 
 --*/
 
-#include <ktl.h>
-#include <ktrace.h>
+module;
+#include <KtlAbi.h>
+#include <ktlcommon.h>
 
+module opensf.ktl.xml;
 import std;
 
 ktl::StatusCode
 KXmlParser::Create(/* [out] */ KXmlParser::SPtr& Result, /* [in] */ KAllocator& Allocator, /* [in] */ std::uint32_t AllocationTag)
 {
-    Result = _new(AllocationTag, Allocator) KXmlParser();
+    Result = new (AllocationTag, Allocator) KXmlParser();
     if (Result == nullptr)
     {
         return ktl::status::insufficient_resources;
@@ -373,8 +375,8 @@ KXmlParser::RecognizeElement()
     // Allocate local stack
     constexpr auto size = sizeof(StackFrame) * MaxNestedElements;
     static_assert(size <= UINT32_MAX);
-    StackFrame *const stack = (StackFrame *)_new(KTL_TAG_XMLPARSER, GetThisAllocator()) std::byte[size];
-    KFinally([stack]() { _delete(stack); });
+    KUniquePtr<std::byte> storage(new (KTL_TAG_XMLPARSER, GetThisAllocator()) std::byte[size]);
+    auto* const stack = reinterpret_cast<StackFrame*>(storage.get());
 
     if (stack == nullptr)
     {
@@ -573,9 +575,9 @@ PushStack:
         }
 
         if ((endeltokLength != eltokLength) ||
-            (StrNCmp(endeltok, eltok, __min(endeltokLength, eltokLength)) != 0) ||
+            (StrNCmp(endeltok, eltok, std::min(endeltokLength, eltokLength)) != 0) ||
             (endelnstokLength != elnstokLength) ||
-            (StrNCmp(endelnstok, elnstok, __min(endelnstokLength, elnstokLength)) != 0))
+            (StrNCmp(endelnstok, elnstok, std::min(endelnstokLength, elnstokLength)) != 0))
         {
             $return(K_STATUS_XML_MISMATCHED_ELEMENT);
         }
@@ -693,9 +695,9 @@ KXmlParser::RecognizeXmlHeader()
         return status;
     }
 
-    wchar_t*      xmlIdent = NULL;
+    wchar_t*      xmlIdent = nullptr;
     std::uint32_t       xmlIdentLen = 0;
-    wchar_t*      ns = NULL;
+    wchar_t*      ns = nullptr;
     std::uint32_t       nsLen = 0;
 
     status = RecognizeIdent2(xmlIdent, xmlIdentLen, ns, nsLen);

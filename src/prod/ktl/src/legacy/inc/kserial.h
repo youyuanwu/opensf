@@ -296,8 +296,6 @@ KOutChannel& operator<<(
 // Implementation in .cpp file
 //
 
-class KIDomNode;
-class KIMutableDomNode;
 
 KOutChannel& operator<<(
     /* [in] */ KOutChannel& Out,

@@ -1,15 +1,17 @@
 // Copyright (c) Microsoft Corporation. All rights reserved.
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 
-#pragma once
+module;
+#define OPENSF_KTL_ABI
+#include <ktlcommon.h>
 
-#include <concepts>
-#include <type_traits>
-#include <variant>
+export module opensf.ktl.dom:variant;
+import std;
+import opensf.ktl.uri;
+import :nodes;
+import :output;
 
-class KIMutableDomNode;
-
-class KVariant
+export class KVariant
 {
     struct Error { ktl::StatusCode status; };
     using Dom = KSharedPtr<KIMutableDomNode>;

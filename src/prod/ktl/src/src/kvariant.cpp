@@ -1,8 +1,11 @@
 // Copyright (c) Microsoft Corporation. All rights reserved.
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 
-#include <ktl.h>
+module;
+#include <KtlAbi.h>
+#include <ktlcommon.h>
 
+module opensf.ktl.dom;
 import std;
 
 namespace
@@ -56,7 +59,7 @@ KVariant::operator opensf::utf16::counted_string() const
     opensf::utf16::counted_string result{};
     result.Buffer = static_cast<wchar_t*>(text);
     result.Length = static_cast<std::uint16_t>(text.Length() * sizeof(wchar_t));
-    result.MaximumLength = static_cast<std::uint16_t>(std::min<size_t>(opensf::utf16::max_counted_units,
+    result.MaximumLength = static_cast<std::uint16_t>(std::min<std::size_t>(opensf::utf16::max_counted_units,
                                                                text.BufferSizeInChars()) * sizeof(wchar_t));
     return result;
 }

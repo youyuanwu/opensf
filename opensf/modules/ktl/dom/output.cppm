@@ -1,9 +1,8 @@
-
 /*++
 
     (c) 2012 by Microsoft Corp. All Rights Reserved.
 
-    KStreams.h
+    opensf.ktl.dom:output
 
     Description:
       KTL interface definitions stream abstractions.
@@ -13,13 +12,13 @@
 
 --*/
 
-#pragma once
-
-#include <ktl.h>
+export module opensf.ktl.dom:output;
+import std;
+import opensf.ktl.uri;
 
 
 //* Interface abstraction for outputing wellknown types into an information stream
-class KIOutputStream
+export class KIOutputStream
 {
 public:
     virtual
@@ -58,5 +57,3 @@ public:
     virtual
     ktl::StatusCode Put(/* [in] */ bool Value) = 0;
 };
-
-

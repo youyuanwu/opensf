@@ -1,6 +1,5 @@
 // Copyright (c) 2012 Microsoft Corporation
-#include <ktl.h>
-
+module opensf.ktl.dom;
 import std;
 import opensf.ktl.numbers;
 

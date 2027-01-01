@@ -12,7 +12,7 @@
 
 --*/
 
-#include <ktl.h>
+#include <KDomPipe.h>
 
 import std;
 

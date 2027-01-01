@@ -26,8 +26,7 @@
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\kcachedblockfile.h"/>
     <ClInclude Include="..\..\..\inc\kdeferredcall.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\kdgrammeta.h"/>
-    <ClInclude Include="..\..\..\inc\KDom.h"/>
-    <ClInclude Include="..\..\..\inc\kdompath.h"/>
+    <ClInclude Include="$(KtlSrcRoot)\legacy\inc\KDomPipe.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\kdomutil.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\ketw.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\keventlog.h"/>
@@ -61,7 +60,6 @@
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\ksspi.h"/>
     <ClInclude Include="..\..\..\inc\kstatus.h"/>
     <ClInclude Include="..\..\..\inc\kstream.h"/>
-    <ClInclude Include="..\..\..\inc\KStreams.h"/>
     <ClInclude Include="..\..\..\inc\ksynchronizer.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\ktask.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\KTextFile.h"/>
@@ -74,10 +72,8 @@
     <ClInclude Include="..\..\..\inc\KtlSystem.h"/>
     <ClInclude Include="..\..\..\inc\KTpl.h"/>
     <ClInclude Include="..\..\..\inc\ktrace.h"/>
-    <ClInclude Include="..\..\..\inc\kvariant.h"/>
     <ClInclude Include="..\..\..\inc\kvolumenamespace.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\kwebsocket.h"/>
-    <ClInclude Include="..\..\..\inc\KXmlParser.h"/>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\..\KtlCoreAllocator.cpp" />

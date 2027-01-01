@@ -70,7 +70,8 @@ if (BUILD_SF_NATIVE)
             "LINKER:--wrap=io_uring_queue_init_params")
     endif()
     target_sources(KCoreTest PRIVATE "${OPENSF_TEST_DIR}/ktl/KStatusInterop.cpp"
-        "${OPENSF_TEST_DIR}/ktl/KMemory.Test.cpp" "${OPENSF_TEST_DIR}/ktl/KTextModule.Test.cpp")
+        "${OPENSF_TEST_DIR}/ktl/KMemory.Test.cpp" "${OPENSF_TEST_DIR}/ktl/KTextModule.Test.cpp"
+        "${OPENSF_TEST_DIR}/ktl/KDomModule.Test.cpp")
     target_link_libraries(KTextTest PRIVATE ${lib_KmUnitUser} opensf::os_module)
     target_compile_definitions(KTextTest PRIVATE OPENSF_KTL_LTTNG=$<BOOL:${OPENSF_KTL_LTTNG}>)
     if(OPENSF_KTL_LTTNG)

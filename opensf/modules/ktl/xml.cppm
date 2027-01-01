@@ -2,7 +2,7 @@
 
     (c) 2012 by Microsoft Corp. All Rights Reserved.
 
-    KXmlParser.h
+    opensf.ktl.xml
 
     Description:
       Kernel Tempate Library (KTL) XML Parser base class defintions
@@ -14,15 +14,24 @@
 --*/
 
 
-#pragma once
+export module opensf.ktl.xml;
+import std;
+export import opensf.ktl.memory;
 
-#include <string_view>
-
-class KXmlParser : public KObject<KXmlParser>, public KShared<KXmlParser>
+export class KXmlParser : public KObject<KXmlParser>, public KShared<KXmlParser>
 {
-    K_FORCE_SHARED(KXmlParser);
+    friend class KShared<KXmlParser>;
+    friend void ::_delete<KXmlParser>(KXmlParser*);
+    KXmlParser();
+    KXmlParser(KXmlParser const&) = delete;
+    KXmlParser& operator=(KXmlParser const&) = delete;
+    ~KXmlParser();
 
 public:
+    static constexpr bool KIsSharedClassImp = true;
+    using SPtr = KSharedPtr<KXmlParser>;
+    using CSPtr = KSharedPtr<KXmlParser const>;
+
     typedef enum  {
         XSDTYPE_string,                  // strVal
         XSDTYPE_token,                   // strVal
@@ -92,9 +101,9 @@ public:
         // Called for the current element to discovery the whitespace preservation rule for that element
         virtual bool ElementWhitespacePreserved() = 0;
     };
-    
+
     //** Public interface
-    static const std::uint32_t      MaxNestedElements = 64;     // NOTE: Does not us recursion - KM friendly
+    static constexpr std::uint32_t MaxNestedElements = 64;
 
     // Factory
     static ktl::StatusCode
@@ -106,7 +115,7 @@ public:
     Parse(/* [in][size_is(SizeOfSrc)] */ wchar_t* Src, /* [in] */ std::uint32_t SizeOfSrc, /* [in] */ IHook& HookToUse);
 
     // Allow reuse of the instance.
-    void 
+    void
     Reset();
 
     // Failed line and position properties
@@ -128,7 +137,7 @@ private:
 
     inline bool IsSpace(wchar_t Char)
     {
-        return ((Char == 0x0009) ||     // HT  
+        return ((Char == 0x0009) ||     // HT
                 (Char == 0x000A) ||     // LF
                 (Char == 0x000B) ||     // VT
                 (Char == 0x000C) ||     // FF
@@ -148,7 +157,7 @@ private:
         {
             return K_STATUS_XML_END_OF_INPUT;
         }
-        
+
         Result = _CurrentPos[Offset];
         return ktl::status::success;
     }
@@ -211,7 +220,7 @@ private:
     }
 
     inline ktl::StatusCode
-    StripWs() 
+    StripWs()
     {
         #pragma warning(disable:4127)   // C4127: conditional expression is constant
         while(true)
@@ -346,4 +355,3 @@ private:
     static const wchar_t* CDATA_BEGIN_TAG;
     static const wchar_t* CDATA_END_TAG;
 };
-

@@ -19,7 +19,7 @@
     [2] Add the required type to KVariant
         -- Ensure there is a "ToString" and "FromString" technique for that type.
 
-    [3] Add the required type to KIOutputStream (KStreams.h)
+    [3] Add the required type to KIOutputStream (opensf.ktl.dom:output)
         -- Add the implemention to the KVariant::ToStream implementation
         -- Add in UnicodeOutputStreamImp for that type
 
@@ -30,8 +30,11 @@
 
 --*/
 
-#include <ktl.h>
+module;
+#include <KtlAbi.h>
+#include <ktlcommon.h>
 
+module opensf.ktl.dom;
 import std;
 
 static constexpr wchar_t UnicodeBom = L'\ufeff';
@@ -105,7 +108,8 @@ class DomRoot;
 //*** Unicode in-memory output stream class
 class UnicodeOutputStreamImp : public KDom::UnicodeOutputStream
 {
-    K_FORCE_SHARED(UnicodeOutputStreamImp);
+    UnicodeOutputStreamImp();
+    ~UnicodeOutputStreamImp() override;
 
 public:
     ktl::StatusCode
@@ -180,9 +184,11 @@ private:
 //*** DOM API Wrapper class
 class DomNodeApi : public KIMutableDomNode, public KWeakRefType<DomNodeApi>
 {
-    K_FORCE_SHARED(DomNodeApi);
+    ~DomNodeApi() override;
 
 public:     // KIMutableDomNode and KIDomNode override
+    using SPtr = KSharedPtr<DomNodeApi>;
+
     bool
     IsMutable() override;
 
@@ -378,9 +384,15 @@ private:
 //*** Dom node attribute class
 class DomElementAttribute : public KShared<DomElementAttribute>, public NamedDomValue
 {
-    K_FORCE_SHARED(DomElementAttribute);
+    friend void ::_delete<DomElementAttribute>(DomElementAttribute*);
+    DomElementAttribute(DomElementAttribute const&) = delete;
+    DomElementAttribute& operator=(DomElementAttribute const&) = delete;
+    ~DomElementAttribute();
 
 public:
+    static constexpr bool KIsSharedClassImp = true;
+    using SPtr = KSharedPtr<DomElementAttribute>;
+
     DomElementAttribute(FQN& Fqn, const KVariant& Value);
 
 private:
@@ -394,11 +406,19 @@ class DomNode : public KObject<DomNode>, public KShared<DomNode>, public NamedDo
 {
     friend class DomRoot;
     friend class DomNodeApi;
-    K_FORCE_SHARED_WITH_INHERITANCE(DomNode);
+    friend void ::_delete<DomNode>(DomNode*);
+
+public:
+    static constexpr bool KIsSharedClassImp = true;
+    using SPtr = KSharedPtr<DomNode>;
 
 protected:
     class ParserHookBase;
 
+    DomNode();
+    DomNode(DomNode const&) = delete;
+    DomNode& operator=(DomNode const&) = delete;
+    virtual ~DomNode();
     DomNode(bool IsMutable);
     DomNode(bool IsMutable, FQN& Fqn, DomNode::SPtr Parent);
     DomNode(DomNode&& From, DomNode& Parent);
@@ -606,9 +626,11 @@ protected:
 //*** Graph root node class
 class DomRoot : public DomNode
 {
-    K_FORCE_SHARED(DomRoot);
+    ~DomRoot() override;
 
 public:
+    using SPtr = KSharedPtr<DomRoot>;
+
     ktl::StatusCode
     static Create(/* [in] */ bool IsMutable, /* [out] */ DomRoot::SPtr& Result, /* [in] */ KAllocator& Allocator, /* [in] */ std::uint32_t Tag);
 
@@ -624,10 +646,10 @@ public:
         /* [out] */ NamedDomValue::FQN& Fqn);
 
     ktl::StatusCode
-    GetOrCreateQName(/* [in] */ const KIDomNode::QName& QName, /* [out] */ NamedDomValue::FQN& Fqn);
+    GetOrCreateQName(/* [in] */ const KIDomNode::QName& QName, /* [out] */ NamedDomValue::FQN& Fqn) override;
 
     bool
-    IsDomRoot()
+    IsDomRoot() override
     {
         return true;
     }
@@ -653,7 +675,8 @@ private:
 //*** KXmlParser extension class - generates KDom* components as parsing progresses
 class DomNode::ParserHookBase : public KXmlParser::IHook
 {
-    K_DENY_COPY(ParserHookBase);
+    ParserHookBase(ParserHookBase const&) = delete;
+    ParserHookBase& operator=(ParserHookBase const&) = delete;
 
 public:
     typedef KDelegate<DomNode::SPtr(
@@ -812,7 +835,7 @@ DomRoot::GetOrCreateQName(
 ktl::StatusCode
 DomRoot::Create(/* [in] */ bool IsMutable, /* [out] */ DomRoot::SPtr& Result, /* [in] */ KAllocator& Allocator, /* [in] */ std::uint32_t Tag)
 {
-    Result = _new(Tag, Allocator) DomRoot(IsMutable);
+    Result = new (Tag, Allocator) DomRoot(IsMutable);
     if (Result == nullptr)
     {
         return ktl::status::insufficient_resources;
@@ -857,7 +880,7 @@ DomRoot::CreateFromBuffer(/* [in] */ KBuffer::SPtr& Source)
 
     ParserHookBase  parserHook(GetThisAllocator(), *this, Local::ElementFactory);
 
-    return __super::CreateFromBuffer(Source, parserHook);
+    return DomNode::CreateFromBuffer(Source, parserHook);
 }
 
 
@@ -940,7 +963,7 @@ DomNode::~DomNode()
 ktl::StatusCode
 DomNode::Create(/* [in] */ bool IsMutable, /* [in] */ FQN& Fqn, /* [in] */ DomNode& Parent, /* [out] */ DomNode::SPtr& Result, /* [in] */ KAllocator& Allocator)
 {
-    Result = _new(KTL_TAG_DOM, Allocator) DomNode(IsMutable, Fqn, &Parent);
+    Result = new (KTL_TAG_DOM, Allocator) DomNode(IsMutable, Fqn, &Parent);
     if (Result == nullptr)
     {
         return ktl::status::insufficient_resources;
@@ -1005,11 +1028,10 @@ DomNode::WalkGraph(GraphWalker Walker)
         StackFrame& operator=(StackFrame const&) = delete;
     };
 
-    // Allocate local stack
-    // BUG: RLH: possible overflow
-    StackFrame *const   stack = (StackFrame*)_new(KTL_TAG_DOM, GetThisAllocator())
-                                                 std::byte[sizeof(StackFrame) * KXmlParser::MaxNestedElements];
-                        KFinally([stack]() {_delete(stack); });
+    constexpr auto size = sizeof(StackFrame) * KXmlParser::MaxNestedElements;
+    static_assert(size <= UINT32_MAX);
+    KUniquePtr<std::byte> storage(new (KTL_TAG_DOM, GetThisAllocator()) std::byte[size]);
+    auto* const stack = reinterpret_cast<StackFrame*>(storage.get());
 
     if (stack == nullptr)
     {
@@ -1285,7 +1307,7 @@ DomNode::CloneAs(/* [in] */ bool Mutable, /* [out] */ DomNode::SPtr& Result)
                         }
                     }
 
-                    newNode = _new(KTL_TAG_DOM, _Allocator) DomNode(_IsMutable, Node.NamedDomValue::GetName(), _Parent);
+                    newNode = new (KTL_TAG_DOM, _Allocator) DomNode(_IsMutable, Node.NamedDomValue::GetName(), _Parent);
                     if (newNode == nullptr)
                     {
                         return ktl::status::insufficient_resources;
@@ -1308,7 +1330,7 @@ DomNode::CloneAs(/* [in] */ bool Mutable, /* [out] */ DomNode::SPtr& Result)
                 {
                     DomElementAttribute::SPtr   newAttr;
 
-                    newAttr = _new(KTL_TAG_DOM, _Allocator) DomElementAttribute(currAttr->GetName(), currAttr->GetValue());
+                    newAttr = new (KTL_TAG_DOM, _Allocator) DomElementAttribute(currAttr->GetName(), currAttr->GetValue());
                     if (newAttr == nullptr)
                     {
                         return ktl::status::insufficient_resources;
@@ -1788,7 +1810,7 @@ DomNode::InternalSetAttribute(/* [in] */ const KIDomNode::QName& AttributeName, 
     }
 
     // Create new Attribute instance and add to the collection
-    da = _new(KTL_TAG_DOM, GetThisAllocator()) DomElementAttribute(fqn, Value);
+    da = new (KTL_TAG_DOM, GetThisAllocator()) DomElementAttribute(fqn, Value);
     if (da == nullptr)
     {
         return ktl::status::insufficient_resources;
@@ -1833,13 +1855,10 @@ DomNode::GetApiObject(DomNodeApi::SPtr& Result)
             return status;
         }
 
-        std::mutex&  rootLock = GetRoot().GetGraphLock();
-        K_LOCK_BLOCK(rootLock)
+        std::lock_guard guard(GetRoot().GetGraphLock());
+        if (_ApiObj == nullptr)
         {
-            if (_ApiObj == nullptr)
-            {
-                _ApiObj = apiObj->GetWeakRef();
-            }
+            _ApiObj = apiObj->GetWeakRef();
         }
     }
 
@@ -2010,7 +2029,7 @@ DomNode::AddChildDom(/* [in] */ DomNode& DomToAdd, /* [in] */ std::int32_t Index
         ktl::StatusCode
         static CreateAndMove(DomNode& From, DomNode& Parent, DomNode::SPtr& Result)
         {
-            Result = _new(KTL_TAG_DOM, From.GetThisAllocator()) DomNode((DomNode&&)From, Parent);
+            Result = new (KTL_TAG_DOM, From.GetThisAllocator()) DomNode(std::move(From), Parent);
             if (Result == nullptr)
             {
                 return ktl::status::insufficient_resources;
@@ -2527,7 +2546,7 @@ ktl::StatusCode
 DomNodeApi::Create(/* [in] */ DomNode& GraphRoot, /* [in] */ DomNode& BackingNode, /* [out] */ DomNodeApi::SPtr& Result, /* [in] */ KAllocator& Allocator)
 {
     // Create a API wrapper object
-    Result = _new(KTL_TAG_DOM, Allocator) DomNodeApi(GraphRoot, BackingNode);
+    Result = new (KTL_TAG_DOM, Allocator) DomNodeApi(GraphRoot, BackingNode);
     if (Result == nullptr)
     {
         return ktl::status::insufficient_resources;
@@ -3250,7 +3269,7 @@ UnicodeOutputStreamImp::Create(
     /* [in] */ std::uint32_t Tag,
     /* [in] */ std::uint32_t InitialSize)
 {
-    Result = _new(Tag, Allocator) UnicodeOutputStreamImp(InitialSize);
+    Result = new (Tag, Allocator) UnicodeOutputStreamImp(InitialSize);
     if (Result == nullptr)
     {
         return ktl::status::insufficient_resources;
@@ -3272,7 +3291,7 @@ UnicodeOutputStreamImp::GuaranteeSpace(std::uint32_t WCSizeNeeded)
 
     if (sizeNeeded > _Buffer->QuerySize())
     {
-        ktl::StatusCode    status = _Buffer->SetSize(__max(sizeNeeded, (_Buffer->QuerySize() * 2)), true);
+        ktl::StatusCode    status = _Buffer->SetSize(std::max(sizeNeeded, _Buffer->QuerySize() * 2), true);
         if (!ktl::status::succeeded(status))
         {
             return status;

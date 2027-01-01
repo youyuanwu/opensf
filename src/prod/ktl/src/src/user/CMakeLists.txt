@@ -97,6 +97,9 @@ target_sources(objects_ktlfull PUBLIC FILE_SET CXX_MODULES
           "${ktl_modules}/ktl/buffers/checksum.cppm" "${ktl_modules}/ktl/buffers/io.cppm"
           "${ktl_modules}/ktl/text.cppm" "${ktl_modules}/ktl/text/strings.cppm"
           "${ktl_modules}/ktl/text/datetime.cppm" "${ktl_modules}/ktl/uri.cppm"
+          "${ktl_modules}/ktl/xml.cppm" "${ktl_modules}/ktl/dom.cppm"
+          "${ktl_modules}/ktl/dom/path.cppm" "${ktl_modules}/ktl/dom/output.cppm"
+          "${ktl_modules}/ktl/dom/nodes.cppm" "${ktl_modules}/ktl/dom/variant.cppm"
     PRIVATE FILE_SET ktl_internal TYPE CXX_MODULES
     BASE_DIRS "${ktl_modules}"
     FILES "${ktl_modules}/ktl/numbers.cppm")

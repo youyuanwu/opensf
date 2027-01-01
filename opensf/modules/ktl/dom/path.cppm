@@ -1,9 +1,8 @@
-
 /*++
 
     (c) 2012 by Microsoft Corp. All Rights Reserved.
 
-    kdompath.h
+    opensf.ktl.dom:path
 
     Description:
       Kernel Tempate Library (KTL): KDomPath
@@ -15,17 +14,19 @@
 
 --*/
 
-#pragma once
-#include <string>
-#include <vector>
+export module opensf.ktl.dom:path;
+import std;
+import opensf.ktl.status;
 
-class KDomPath
+export class KDomPath
 {
-    K_NO_DYNAMIC_ALLOCATE();
-    K_DENY_COPY(KDomPath);
+    void* operator new(std::size_t) = delete;
+    void operator delete(void*) = delete;
+    KDomPath(KDomPath const&) = delete;
+    KDomPath& operator=(KDomPath const&) = delete;
 
 public:
-    static const std::uint32_t MaxIndices = 3;
+    static constexpr std::uint32_t MaxIndices = 3;
 
     // KDomPath constructor
     //
@@ -53,8 +54,7 @@ public:
         _Indices[2] = Index3;
     }
 
-   ~KDomPath(){}
-
+    ~KDomPath() {}
 
     // The content below this is only used by code that needs to invoke the parser (DOM etc.), not end-user callers.
     //
@@ -73,8 +73,4 @@ public:
 
     const wchar_t* _RawPath;
     std::int32_t    _Indices[MaxIndices];
-
-private:
-    KDomPath(){} // No access
 };
-
