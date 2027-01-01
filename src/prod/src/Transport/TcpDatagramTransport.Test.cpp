@@ -1801,10 +1801,6 @@ namespace Transport
     {
         Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
-        auto saved = TransportConfig::GetConfig().EventLoopCleanupDelay;
-        TransportConfig::GetConfig().EventLoopCleanupDelay = TimeSpan::FromSeconds(3);
-        auto restore = Common::OnScopeExit([=] { TransportConfig::GetConfig().EventLoopCleanupDelay = saved; });
-
         auto sender = TcpDatagramTransport::CreateClient();
         expect(sender->Start().IsSuccess()) << fatal;
 

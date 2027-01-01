@@ -21,6 +21,15 @@
 #include "Common/ProcessInfo.h"
 #include "Transport/Throttle.h"
 
+#ifdef PLATFORM_UNIX
+#include "Transport/TcpIoContext.h"
+
+struct Transport::TcpConnection::ConnectOperation
+{
+    asio::ip::tcp::socket socket{TcpIoContext()};
+};
+#endif
+
 import std;
 import opensf.common.tracing;
 import opensf.win32.errors;
@@ -998,6 +1007,9 @@ void TcpConnection::ScheduleCleanup_CallerHoldingLock()
     static auto pool = Threadpool::CreateCustomPool(0, TransportConfig::GetConfig().ConnectionCleanupThreadMax);
     auto & cleanup = *pool;
 #else
+    // Destroying the pending socket cancels the operation, even if the Asio
+    // worker has not yet dispatched a successful kernel completion.
+    connect_.reset();
     static Threadpool const cleanup;
 #endif
 
@@ -1013,6 +1025,11 @@ void TcpConnection::ScheduleCleanup_CallerHoldingLock()
             }
 
 #ifdef PLATFORM_UNIX
+            if (!tcpConnectionSPtr->inbound_)
+            {
+                // Connect completion is no longer drained by UnregisterEvtLoopOut.
+                std::lock_guard drain(tcpConnectionSPtr->connectDispatch_);
+            }
             tcpConnectionSPtr->UnregisterEvtLoopOut(true);
             tcpConnectionSPtr->UnregisterEvtLoopIn(true);
 #else
@@ -1548,7 +1565,7 @@ void TcpConnection::ReceiveComplete(ErrorCode const & error, std::size_t bytesTr
     ProcessReceivedBytes();
 }
 
-void TcpConnection::ConnectComplete(ErrorCode const & error)
+void TcpConnection::ConnectComplete(ErrorCode error)
 {
     bool triedAllAddresses = false;
     {
@@ -1557,18 +1574,22 @@ void TcpConnection::ConnectComplete(ErrorCode const & error)
         if (state_ != TcpConnectionState::Connecting) return;
 
 #ifdef PLATFORM_UNIX
-        if (!connectActive_)
-        {
-            WriteWarning(TraceType, traceId_, "ignore extra connect completion");
-            return;
-        } 
-
-        connectActive_ = false;
-
         if (error.IsSuccess())
         {
-            RegisterEvtLoopIn();
+            std::error_code ec;
+            auto handle = connect_->socket.release(ec);
+            if (ec)
+            {
+                error = ErrorCodeValue::CannotConnect;
+            }
+            else
+            {
+                socket_.swap(Socket(handle));
+                RegisterEvtLoopIn();
+                RegisterEvtLoopOut();
+            }
         }
+        connect_.reset();
 #endif
 
         targetEndpoints_.pop_back();
@@ -2263,14 +2284,6 @@ bool TcpConnection::PrepareConnect_CallerHoldingLock(Endpoint & sockName, ErrorC
 
     if (!socket_.closed())
     {
-#ifdef PLATFORM_UNIX
-        UnregisterEvtLoopOut(false);
-
-        // Ensure this connection object be kept alive for a while as we cannot wait for
-        // callback to complete in UnregisterEvtLoopOut call above due to possible deadlock
-        auto thisSPtr=shared_from_this();
-        Threadpool::Post([thisSPtr] {}, TransportConfig::GetConfig().EventLoopCleanupDelay);
-#endif
         socket_.Close(SocketShutdown::None); // this is not the first connect attempt
     }
 
@@ -2478,13 +2491,6 @@ bool TcpConnection::SocketErrorReported(int sd, unsigned int events)
         return true;
     }
 
-    auto error = sockError? ErrorCode::FromErrno(sockError) : ErrorCodeValue::OperationCanceled;
-    if (state_ == TcpConnectionState::Connecting)
-    {
-        ConnectComplete(ErrorCodeValue::CannotConnect);
-        return true;
-    }
-
     AbortWithRetryableError();
     return true;
 }
@@ -2494,72 +2500,45 @@ void TcpConnection::WriteEvtCallback(int sd, unsigned int events)
     WriteNoise(TraceType, traceId_, "WriteEvtCallback: sd = {0:x}, events = {1:x}", sd, events);
     if(SocketErrorReported(sd, events)) return;
 
-    if (state_ == TcpConnectionState::Connecting)
-    {
-        ErrorCode err;
-        if (events & EventLoop::Hangup)
-        {
-            err = ErrorCodeValue::CannotConnect;
-        }
-
-        ConnectComplete(err);
-        return;
-    }
-
     OnSocketWriteEvt();
 }
 
 void TcpConnection::SubmitConnect()
 {
     ErrorCode error;
-    for(;;)
     {
         AcquireWriteLock grab(lock_);
-
-        Invariant(!connectActive_);
-        connectActive_ = true;
+        if (state_ != TcpConnectionState::Connecting) return;
+        Invariant(!connect_);
 
         Endpoint sockName;
-        if (!PrepareConnect_CallerHoldingLock(sockName, error)) break;
-         
-        trace.ConnectionBoundLocally(traceId_, sockName.ToString());
-
-        error = socket_.SetNonBlocking();
-        if (!error.IsSuccess())
+        if (PrepareConnect_CallerHoldingLock(sockName, error))
         {
-            WriteError(
-                TraceType, traceId_,
-                "{0}-{1} : failed to make connecting socket nonblocking: {2}",
-                localAddress_, targetAddress_, error);
-            break;
-        }
+            trace.ConnectionBoundLocally(traceId_, sockName.ToString());
 
-        auto retval = connect(socket_.GetHandle(), remoteEndpoint_.as_sockaddr(), remoteEndpoint_.AddressLength);
-        RegisterEvtLoopOut();
-        if (retval < 0)
-        {
-            if (errno == EINPROGRESS)
+            asio::ip::tcp::endpoint remote;
+            std::memcpy(remote.data(), remoteEndpoint_.get_AsSockAddr(), remoteEndpoint_.AddressLength);
+            remote.resize(remoteEndpoint_.AddressLength);
+
+            connect_ = std::make_unique<ConnectOperation>();
+            std::error_code ec;
+            connect_->socket.assign(remote.protocol(), socket_.GetHandle(), ec);
+            if (!ec)
             {
-                WriteInfo(TraceType, traceId_, "connect in progress");
-                error = evtLoopOut_->Activate(fdCtxOut_);
-                if (error.IsSuccess()) return; // connect will complete asynchronously
-
-                error = ErrorCodeValue::CannotConnect;
-                break;
+                socket_.DetachHandle();
+                connect_->socket.non_blocking(true, ec);
             }
-
-            error = ErrorCode::FromErrno();
-            WriteError(
-                TraceType, traceId_,
-                "{0}-{1} : connect() failed: {2}",
-                localAddress_, targetAddress_, error);
-
-            error = ErrorCodeValue::CannotConnect;
-            break;
+            if (!ec)
+            {
+                connect_->socket.async_connect(remote, [self = shared_from_this()](std::error_code result)
+                {
+                    std::lock_guard dispatch(self->connectDispatch_);
+                    self->ConnectComplete(result ? ErrorCodeValue::CannotConnect : ErrorCodeValue::Success);
+                });
+                return;
+            }
+            error = ErrorCode::FromErrno(ec.value());
         }
-
-        WriteInfo(TraceType, traceId_, "connected synchronously");
-        break;
     }
 
     ConnectComplete(error);

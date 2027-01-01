@@ -54,7 +54,7 @@ target_sources(ServiceModel.Test PRIVATE serialization/ModelV2RoundTrip.cpp seri
     serialization/PublicApiList.Test.cpp)
 target_sources(FM.Test PRIVATE failover/NetworkAllocationPool.Test.cpp failover/FaultInjector.Test.cpp)
 target_sources(Replication.Test PRIVATE replication/NativeQueueTransport.Test.cpp)
-target_sources(Transport.Test PRIVATE transport/ListenSocket.Test.cpp)
+target_sources(Transport.Test PRIVATE transport/ListenSocket.Test.cpp transport/TcpConnect.Test.cpp)
 target_sources(TcpServiceCommunication.Test PRIVATE transport/MessageBuffers.Test.cpp)
 target_sources(ClusterManager.SingleNode.Test PRIVATE store/NativeSettings.Test.cpp)
 target_sources(Federation.Test PRIVATE lease/LeaseEndpoint.Test.cpp)

@@ -6,6 +6,7 @@
 #pragma once
 
 #include <cstdint>
+#include <mutex>
 
 namespace Transport
 {
@@ -146,7 +147,7 @@ namespace Transport
         void Connect();
         void SubmitConnect();
         bool PrepareConnect_CallerHoldingLock(Common::Endpoint & sockName, Common::ErrorCode & error);
-        void ConnectComplete(Common::ErrorCode const & error);
+        void ConnectComplete(Common::ErrorCode error);
         void CancelOpenTimer();
         void ResolveTargetHostName();
         bool ValidateInstanceChl(std::uint64_t instanceLowerBound) const;
@@ -222,7 +223,6 @@ namespace Transport
         bool const inbound_;
         volatile bool receivePending_ = false;
         bool sendActive_ = false;
-        bool connectActive_ = false;
         bool instanceConfirmed_ = false;
         bool shouldReportFault_ = true;
         bool shouldSuspendReceive_ = false;
@@ -272,6 +272,10 @@ namespace Transport
         Common::atomic_long pendingSend_{0};
 
 #ifdef PLATFORM_UNIX
+        struct ConnectOperation;
+        std::unique_ptr<ConnectOperation> connect_;
+        std::mutex connectDispatch_;
+
         void RegisterEvtLoopIn();
         void RegisterEvtLoopOut();
         void UnregisterEvtLoopIn(bool waitForCallback);

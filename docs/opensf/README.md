@@ -1762,8 +1762,13 @@ leaves the previous socket intact. `GetHandle()` borrows the handle and
 listener to an Asio TCP acceptor. Each `SubmitAccept` accepts one peer and
 transfers its nonblocking socket back to `Common::Socket`. Transport controls
 when to accept again for throttling and retries. Closing the listener cancels
-the pending accept without scheduling a retry. `TcpConnection` still uses
-`Common::EventLoop` for connect, send and receive.
+the pending accept without scheduling a retry.
+
+Outbound Linux connections use `async_connect` on the same Asio context as
+the listeners. Each attempt owns its bound socket until it succeeds, fails,
+or is canceled by close or the connection open timer. Transport retains its
+address fallback order and hands the connected nonblocking socket to
+`Common::EventLoop` for send and receive only.
 
 Common's native I/O views use `opensf.asio` buffers with `size_t` lengths. TCP prepares `iovec`
 descriptors for `readv` and `writev` without copying payloads. A partial
