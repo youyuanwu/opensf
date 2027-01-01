@@ -19,7 +19,7 @@ if (BUILD_SF_NATIVE)
     target_link_libraries(KTimerAwaitableTest PRIVATE opensf::os_module)
     target_sources(KTimerAwaitableTest PRIVATE "${OPENSF_TEST_DIR}/ktl/KCoroutineModule.Test.cpp")
     target_sources(KThreadingTest PRIVATE "${OPENSF_TEST_DIR}/ktl/KAsyncModule.Test.cpp"
-        "${OPENSF_TEST_DIR}/ktl/KServiceModule.Test.cpp")
+        "${OPENSF_TEST_DIR}/ktl/KServiceModule.Test.cpp" "${OPENSF_TEST_DIR}/ktl/KQueueModule.Test.cpp")
     # Compare native behavior with SDK types and HRESULTs.
     target_link_libraries(KCoreTest PRIVATE opensf::win32_scalars_module opensf::os_module)
     target_link_libraries(KTextTest PRIVATE opensf::win32_scalars_module opensf::win32_errors_module)

@@ -1,11 +1,12 @@
 // Copyright (c) Microsoft Corporation. All rights reserved.
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 
-#pragma once
+export module opensf.ktl.deferred;
 
-#include <tuple>
+import std;
+export import opensf.ktl.system;
 
-template<class Signature>
+export template<class Signature>
 class KDeferredJump;
 
 template<class R, class... Args>

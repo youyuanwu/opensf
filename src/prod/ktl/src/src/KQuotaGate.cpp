@@ -12,15 +12,19 @@
 
 --*/
 
-#include "ktl.h"
+module;
+#define OPENSF_KTL_ABI
+#include <cstring>
+#include <ktlcommon.h>
 
+module opensf.ktl.quota;
 import std;
 
 //** KQuotaGate implementation
 KQuotaGate::KQuotaGate()
-    :   _FreeQuanta(0),
+    :   _ThisVersion(1),
         _IsActive(false),
-        _ThisVersion(1),
+        _FreeQuanta(0),
         _ActivityCount(0)
 {
 }
@@ -37,7 +41,7 @@ KQuotaGate::Create(
     /* [in] */ KAllocator& Allocator,
     /* [out] */ KSharedPtr<KQuotaGate>& Context)
 {
-    Context = _new(AllocationTag, Allocator) KQuotaGate();
+    Context = new (AllocationTag, Allocator) KQuotaGate();
     if (!Context)
     {
         return ktl::status::insufficient_resources;
@@ -81,8 +85,7 @@ KQuotaGate::UnsafeReleaseActivity(std::uint32_t ByCountOf)
         bool completing = Complete(ktl::status::success);
         KFatal(completing);
 
-        _ThisVersion++;             // Invalidate the current version of this instance as viewed by 
-                                    // existing DequeueOperation instances produced by this Queue.
+        _ThisVersion++;             // Invalidate acquire contexts from this activation.
     }
 }
 
@@ -235,6 +238,13 @@ KQuotaGate::CancelWait(AcquireContext& Waiter)
     }
 }
 
+std::uint64_t KQuotaGate::GetFreeQuanta()
+{
+    std::unique_lock guard(_ThisLock, std::defer_lock);
+    if (!_ThisLock.owned_by_current_thread()) { guard.lock(); }
+    return _FreeQuanta;
+}
+
 void
 KQuotaGate::ReleaseQuanta(std::uint64_t QuantaToRelease)
 {
@@ -265,30 +275,43 @@ KQuotaGate::ReleaseQuanta(std::uint64_t QuantaToRelease)
 ktl::StatusCode
 KQuotaGate::CreateAcquireContext(AcquireContext::SPtr& Context)
 {
-    ktl::StatusCode status = ktl::status::success;
+    std::uint32_t version;
 
-    K_LOCK_BLOCK(_ThisLock)
     {
+        std::lock_guard guard(_ThisLock);
         if (!_IsActive)
         {
             Context.Reset();
             return K_STATUS_SHUTDOWN_PENDING;
         }
+        version = _ThisVersion;
     }
 
-    Context = _new(GetThisAllocationTag(), GetThisAllocator()) AcquireContext(*this, _ThisVersion);
+    Context = new (GetThisAllocationTag(), GetThisAllocator()) AcquireContext(*this, version);
     if (!Context)
     {
         return ktl::status::insufficient_resources;
     }
 
-    status = Context->Status();
+    auto status = Context->Status();
     if (!ktl::status::succeeded(status))
     {
         Context.Reset();
     }
 
     return status;
+}
+
+ktl::Awaitable<ktl::StatusCode> KQuotaGate::StartAcquireAsync(
+    std::uint64_t DesiredQuanta, KAsyncContextBase* const Parent) noexcept
+{
+    AcquireContext::SPtr context;
+    auto status = CreateAcquireContext(context);
+    if (!ktl::status::succeeded(status))
+    {
+        co_return status;
+    }
+    co_return co_await context->StartAcquireAsync(DesiredQuanta, Parent);
 }
 
 KQuotaGate::AcquireContext::AcquireContext(KQuotaGate& Owner, std::uint32_t OwnerVersion)
@@ -315,6 +338,13 @@ void
 KQuotaGate::AcquireContext::OnStart()
 {
     _OwningQuotaGate->StartWait(*this);
+}
+
+ktl::Awaitable<ktl::StatusCode> KQuotaGate::AcquireContext::StartAcquireAsync(
+    std::uint64_t DesiredQuanta, KAsyncContextBase* const Parent) noexcept
+{
+    _DesiredQuanta = DesiredQuanta;
+    co_return co_await ktl::kasync::InplaceStartAwaiter(*this, Parent, nullptr);
 }
 
 void

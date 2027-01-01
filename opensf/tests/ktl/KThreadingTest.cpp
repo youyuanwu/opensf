@@ -15,6 +15,11 @@ using boost::ut::fatal;
 void CheckAsyncContextLock();
 void CheckAsyncEventWait();
 void CheckCloseDuringOpen(ktl::StatusCode openStatus);
+void CheckAsyncQueue();
+void CheckQueueHandoff();
+void CheckOrderedGate();
+void CheckQuotaGate();
+void CheckDeferredJump();
 
 #ifdef OPENSF_TEST_SCHED_AFFINITY
 static std::atomic<unsigned> failPin{0};
@@ -326,6 +331,11 @@ namespace
         "KThreading/WorkerAffinity"_test = [] { std::thread(CheckWorkerAffinity).join(); };
 #endif
         "KThreading/QueueDrain"_test = [] { CheckQueueDrain(); };
+        "KThreading/AsyncQueue"_test = [] { CheckAsyncQueue(); };
+        "KThreading/QueueHandoff"_test = [] { CheckQueueHandoff(); };
+        "KThreading/OrderedGate"_test = [] { CheckOrderedGate(); };
+        "KThreading/QuotaGate"_test = [] { CheckQuotaGate(); };
+        "KThreading/DeferredJump"_test = [] { CheckDeferredJump(); };
         "KThreading/DeferredClose"_test = [] { CheckDeferredClose(ktl::status::success); };
         "KThreading/DeferredCloseTimeout"_test = [] { CheckDeferredClose(ktl::status::io_timeout); };
         "KThreading/CloseDuringOpen"_test = [] { CheckCloseDuringOpen(ktl::status::success); };

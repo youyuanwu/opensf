@@ -218,6 +218,7 @@ FORBIDDEN = PCH_FILES + UMBRELLAS + (
     "/ktl/src/inc/KAsyncContext.h", "/ktl/src/inc/KAsyncLock.h", "/ktl/src/inc/KResumable.h",
     "/ktl/src/inc/KAsyncEvent.h", "/ktl/src/inc/ksynchronizer.h",
     "/ktl/src/inc/KTimer.h", "/ktl/src/inc/KAsyncService.h",
+    "/ktl/src/inc/KAsyncQueue.h", "/ktl/src/inc/KQuotaGate.h", "/ktl/src/inc/kdeferredcall.h",
     "/ktl/src/inc/kbitmap.h", "/ktl/src/inc/klookaside.h", "/ktl/src/inc/kdgrammeta.h", "/ktl/src/inc/KTextFile.h",
     "/ktl/src/inc/kcachedblockfile.h", "/ktl/src/inc/kreadcache.h", "/ktl/src/inc/krangelock.h",
     "/ktlshim/KtlLogMarshal.h", "/ktlshim/DevIoUmKm.h", "/ktlshim/KtlLogShimUser.h",
@@ -596,7 +597,8 @@ def main():
                                                                "/kvariant.cpp.o", "/KXmlParser.cpp.o", "/kthreadpool.cpp.o",
                                                                "/KAsyncContext.cpp.o", "/KResumable.cpp.o",
                                                                "/KAsyncEvent.cpp.o", "/ksynchronizer.cpp.o",
-                                                               "/KTimer.cpp.o", "/KAsyncService.cpp.o"))):
+                                                               "/KTimer.cpp.o", "/KAsyncService.cpp.o",
+                                                               "/KQuotaGate.cpp.o"))):
             forbidden += ("/ktl.h",)
         if target in KTL_LIBRARY_TARGETS or target == "objects_KtlLoggerShimUnify":
             if "-fdelayed-template-parsing" in command:

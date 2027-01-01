@@ -354,6 +354,21 @@ protected:
     bool
     ReleaseActivities(std::uint32_t NumberToRelease = 1);
 
+    // Keep completion pending across a synchronous operation, including early returns.
+    class ScopedActivity
+    {
+    public:
+        explicit ScopedActivity(KAsyncContextBase& owner)
+            : _Owner(owner.TryAcquireActivities() ? &owner : nullptr) {}
+        ScopedActivity(ScopedActivity const&) = delete;
+        ScopedActivity& operator=(ScopedActivity const&) = delete;
+        ~ScopedActivity() { if (_Owner) { _Owner->ReleaseActivities(); } }
+        explicit operator bool() const { return _Owner != nullptr; }
+
+    private:
+        KAsyncContextBase* _Owner;
+    };
+
     // Return the current value of the outstanding Activity Count for the instance
     std::uint32_t
     QueryActivityCount();

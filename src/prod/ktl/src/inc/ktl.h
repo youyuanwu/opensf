@@ -87,6 +87,9 @@ namespace KtlIfExistsUtil
 #include <kstatus.h>
 
 import opensf.ktl.dom;
+import opensf.ktl.deferred;
+import opensf.ktl.queues;
+import opensf.ktl.quota;
 import opensf.ktl.service;
 import opensf.ktl.timer;
 
@@ -127,13 +130,9 @@ using std::suspend_never;
 #define KCoService$TaskEntry(Deferred) __KService$VoidEntry(Deferred);
 #define KCoService$ApiEntry(Deferred) __KService$ApiEntry(co_return {(ktl::StatusCode)K_STATUS_API_CLOSED}, Deferred);
 
-#include <kdeferredcall.h>
 #include <kblockfile.h>
 #include <kvolumenamespace.h>
 #include <KBlockDevice.h>
-#include <KAsyncQueue.h>
-
-#include <KQuotaGate.h>
 #include <ktrace.h>
 #include <KtlSystem.h>
 

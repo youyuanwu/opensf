@@ -17,7 +17,6 @@ module;
 #define OPENSF_KTL_ABI
 #include <cstring>
 #include <ktlcommon.h>
-#include <kfinally.h>
 
 module opensf.ktl.timer;
 import std;
@@ -74,10 +73,8 @@ KTimer::StartTimer(
 bool
 KTimer::ResetTimer(std::uint32_t MSecsToWait)
 {
-    if (TryAcquireActivities())
+    if (ScopedActivity activity{*this})
     {
-        KFinally([&]() { ReleaseActivities(); });
-
         // Start() makes the operation pending before dispatching OnStart().
         {
             std::lock_guard guard(_StartLock);

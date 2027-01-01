@@ -2118,6 +2118,23 @@ and the `ktl::kservice` open and close awaiters. The
 event reset and cancellation, synchronous close rejection and close requests
 queued during a successful or failed open.
 
+For `KAsyncQueue<T, N>` and `KAsyncOrderedGate<T, Key>`, link `ktlfull`
+and `import opensf.ktl.queues;`. Pass the offset of the item's intrusive
+`KListEntry` to `Create`, using `ktl::LinkOffset(&item, &T::link)` on a
+live item. Keep each item alive until it is dequeued, cancelled or dropped.
+Priority zero is highest; items at the same priority are FIFO. Resuming an
+ordered gate waits for the next key, even if later keys are already queued.
+
+[opensf.ktl.quota](../../opensf/modules/ktl/quota.cppm) provides `KQuotaGate`.
+Cancelling the first request lets the next one use any available quota.
+Queue and quota contexts belong to one activation: after shutdown and reuse,
+create new contexts rather than reusing the old ones. Both modules re-export
+coroutine support. [opensf.ktl.deferred](../../opensf/modules/ktl/deferred.cppm)
+needs only the system interface. `KDeferredJump` copies its arguments for
+dispatch; callers still own the target object and any pointees.
+The [import-only tests](../../opensf/tests/ktl/KQueueModule.Test.cpp)
+exercise these contracts.
+
 Use `import opensf.ktl.threadpool;` for pool and work-item contracts alone.
 `KThreadPool` retains the legacy callback signature with an opaque
 `ktl::IoRequest*`, but registration returns `STATUS_NOT_SUPPORTED` and

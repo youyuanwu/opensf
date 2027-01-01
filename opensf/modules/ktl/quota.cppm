@@ -2,7 +2,7 @@
 
     (c) 2011 by Microsoft Corp. All Rights Reserved.
 
-    KQuotaGate.h
+    opensf.ktl.quota
 
     Description:
       Kernel Template Library (KTL): Async QuotaGate/Semaphore Support Definitions
@@ -12,7 +12,9 @@
 
 --*/
 
-#pragma once
+export module opensf.ktl.quota;
+import std;
+export import opensf.ktl.coroutines;
 
 //** KQuotaGate class
 //
@@ -42,11 +44,22 @@
 //      same KQuotaGate version that it was created under - else all attempts to StartAcquire() will result in
 //      a completion status of K_STATUS_SHUTDOWN_PENDING.
 //
-class KQuotaGate : public KAsyncContextBase
+export class KQuotaGate : public KAsyncContextBase
 {
-    K_FORCE_SHARED_WITH_INHERITANCE(KQuotaGate);
+    friend class KShared<KQuotaGate>;
+    friend void ::_delete<KQuotaGate>(KQuotaGate*);
+
+protected:
+    KQuotaGate();
+    KQuotaGate(KQuotaGate const&) = delete;
+    KQuotaGate& operator=(KQuotaGate const&) = delete;
+    ~KQuotaGate() override;
 
 public:
+    static constexpr bool KIsSharedClassImp = true;
+    using SPtr = KSharedPtr<KQuotaGate>;
+    using CSPtr = KSharedPtr<KQuotaGate const>;
+
     //* Factory for creation of KQuotaGate Service instances.
     //
     //  Parameters:
@@ -100,50 +113,36 @@ public:
 
     //* Current Quanta value accessor
     std::uint64_t
-    GetFreeQuanta()
-    {
-        return _FreeQuanta;
-    }
+    GetFreeQuanta();
 
     class AcquireContext : public KAsyncContextBase
     {
-        K_FORCE_SHARED_WITH_INHERITANCE(AcquireContext);
+        friend class KShared<AcquireContext>;
+        friend void ::_delete<AcquireContext>(AcquireContext*);
+
+    protected:
+        AcquireContext() = delete;
+        AcquireContext(AcquireContext const&) = delete;
+        AcquireContext& operator=(AcquireContext const&) = delete;
+        ~AcquireContext() override;
 
     public:
+        static constexpr bool KIsSharedClassImp = true;
+        using SPtr = KSharedPtr<AcquireContext>;
+        using CSPtr = KSharedPtr<AcquireContext const>;
 
-        // Schedule an async wait callback.
-        //
-        // This method will result in *CallbackPtr being invoked when either the
-        // related KAsyncEvent is in a signaled state or Cancel() is called. If
-        // Cancel() is called, a value of STATUS_CANCELLED will be returned from
-        // Status() to indicate the completion is a result of that cancel. If the
-        // parent KQuotaGate is dtor'd, K_STATUS_SHUTDOWN_PENDING will be returned.
-        // Otherwise STATUS_SUCCESS is always returned.
+        // Wait for the requested quanta, cancellation or gate shutdown.
         void
         StartAcquire(
             /* [in] */ std::uint64_t DesiredQuanta,
             /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
             /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr);
 
-        #if defined(K_UseResumable)
-        // Start an awaitable AcquireContext operation
-        //
-        // Parameters:
-        //      Parent      - Parent KAsyncContext's appt to complete the Callback - optional
-        //
-        //	Usage: 
-        //			NTSTATUS status = co_await myAcquireCtx->StartAcquireAsync(qToAcquire, nullptr)
-        //
         ktl::Awaitable<ktl::StatusCode> StartAcquireAsync(
             /* [in] */ std::uint64_t DesiredQuanta,
-            /* [in][optional] */ KAsyncContextBase* const Parent) noexcept
-        {
-            _DesiredQuanta = DesiredQuanta;
-            co_return co_await ktl::kasync::InplaceStartAwaiter(*this, Parent, nullptr);
-        }
-        #endif
+            /* [in][optional] */ KAsyncContextBase* const Parent) noexcept;
 
-        __inline std::uint64_t
+        std::uint64_t
         GetDesiredQuanta()
         {
             return _DesiredQuanta;
@@ -154,10 +153,10 @@ public:
         AcquireContext(KQuotaGate& Owner, std::uint32_t const OwnerVersion);
 
         void
-        OnStart();
+        OnStart() override;
 
         void
-        OnCancel();
+        OnCancel() override;
 
     protected:
         KListEntry          _Links;
@@ -170,28 +169,9 @@ public:
     virtual ktl::StatusCode
     CreateAcquireContext(/* [out] */ AcquireContext::SPtr& Context);
 
-    #if defined(K_UseResumable)
-    // Start an awaitable AcquireContext operation
-    //
-    // Parameters:
-    //      Parent      - Parent KAsyncContext's appt to complete the Callback - optional
-    //
-    //	Usage: 
-    //			NTSTATUS status = co_await myGate->StartAcquireAsync(nullptr)
-    //
     ktl::Awaitable<ktl::StatusCode> StartAcquireAsync(
         /* [in] */ std::uint64_t DesiredQuanta,
-        /* [in][optional] */ KAsyncContextBase* const Parent) noexcept
-    {
-        AcquireContext::SPtr    ctx;
-        ktl::StatusCode    status = CreateAcquireContext(ctx);
-        if (!ktl::status::succeeded(status))
-        {
-            co_return status;
-        }
-        co_return co_await ctx->StartAcquireAsync(DesiredQuanta, Parent);
-    }
-    #endif
+        /* [in][optional] */ KAsyncContextBase* const Parent) noexcept;
 
 protected:
     friend class AcquireContext;
