@@ -283,8 +283,21 @@ static void SocketOwnership()
     Socket adopted(owner.DetachHandle());
     expect(owner.closed()) << fatal;
     expect(adopted.GetLocalEP() == bound) << fatal;
+    expect(!adopted.Open(SocketType::Tcp, AddressFamily::Unknown).IsSuccess()) << fatal;
+    expect(adopted.GetLocalEP() == bound) << fatal;
     expect(adopted.Open(SocketType::Udp).IsSuccess()) << fatal;
     expect(adopted.Bind(bound).IsSuccess()) << fatal;
+}
+
+static void SocketShutdownFailure()
+{
+    Socket socket;
+    expect(socket.Open(SocketType::Tcp).IsSuccess()) << fatal;
+    auto handle = socket.GetHandle();
+    expect(!socket.Close(SocketShutdown::Both).IsSuccess()) << fatal;
+    expect(socket.GetHandle() == handle && socket.SetNonBlocking().IsSuccess()) << fatal;
+    expect(socket.Close(SocketShutdown::None).IsSuccess() && socket.closed()) << fatal;
+    expect(socket.Close(SocketShutdown::Both).IsSuccess()) << fatal;
 }
 
 static void SmokeTest()
@@ -380,6 +393,7 @@ static const boost::ut::suite<"EndpointTests"> tests = []
     "EndpointTests/BareAddressText"_test = BareAddressText;
     "EndpointTests/TunnelPrefixes"_test = TunnelPrefixes;
     "EndpointTests/SocketOwnership"_test = SocketOwnership;
+    "EndpointTests/SocketShutdownFailure"_test = SocketShutdownFailure;
     "EndpointTests/SmokeTest"_test = SmokeTest;
     "EndpointTests/SockaddrConstructor"_test = SockaddrConstructor;
 };

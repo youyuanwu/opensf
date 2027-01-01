@@ -5,10 +5,6 @@
 
 #include "Common/Socket.h"
 #include <cerrno>
-#include <fcntl.h>
-#include <stddef.h>
-#include <sys/socket.h>
-#include <unistd.h>
 #include "Common/AssertWF.h"
 #include "Common/Endpoint.h"
 #include "Common/ErrorCode.h"
@@ -17,9 +13,16 @@
 
 import std;
 import opensf.common.formatting;
+import opensf.os.socket;
 
 using namespace Common;
-using std::swap;
+
+bool Sockets::Startup()
+{
+    auto error = opensf::os::socket_handle::startup();
+    ASSERT_IF(error, "Socket startup failed: {0}", error.value());
+    return !error;
+}
 
 bool Sockets::IsAFSupported (AddressFamily::Enum af)
 {
@@ -65,16 +68,7 @@ Socket::Socket(Handle handle)
 #endif
 }
 
-Socket::Socket(Socket && r)
-    : handle_(r.DetachHandle())
-#ifndef PLATFORM_UNIX
-    , AcceptEx_(r.AcceptEx_)
-    , GetAcceptExSockaddrs_(r.GetAcceptExSockaddrs_)
-    , ConnectEx_(r.ConnectEx_)
-    , DisconnectEx_(r.DisconnectEx_)
-#endif
-{
-}
+Socket::Socket(Socket && r) = default;
 
 void Socket::swap(Socket && r)
 {
@@ -84,7 +78,7 @@ void Socket::swap(Socket && r)
 
 void Socket::swap(Socket & r)
 {
-    std::swap(handle_, r.handle_);
+    handle_.swap(r.handle_);
 #ifndef PLATFORM_UNIX
     std::swap(AcceptEx_, r.AcceptEx_);
     std::swap(GetAcceptExSockaddrs_, r.GetAcceptExSockaddrs_);
@@ -93,24 +87,21 @@ void Socket::swap(Socket & r)
 #endif
 }
 
-Socket::~Socket()
-{
-    Close(SocketShutdown::None);
-}
+Socket::~Socket() = default;
 
 bool Socket::closed() const
 {
-    return InvalidHandle == handle_;
+    return InvalidHandle == GetHandle();
 }
 
 Socket::Handle Socket::GetHandle() const
 {
-    return handle_;
+    return handle_.get();
 }
 
 Socket::Handle Socket::DetachHandle()
-{ 
-    return std::exchange(handle_, InvalidHandle);
+{
+    return handle_.release();
 }
 
 Endpoint Socket::GetLocalEP() const
@@ -120,55 +111,51 @@ Endpoint Socket::GetLocalEP() const
 
 void Socket::WriteTo(TextWriter & w, FormatOptions const &) const
 {
-    w.Write("<socket handle='{0:x}'/>", handle_);
+    w.Write("<socket handle='{0:x}'/>", GetHandle());
 }
 
-ErrorCode Socket::Shutdown(SocketShutdown::Enum how)
+ErrorCode Socket::Open(
+    SocketType::Enum const & socketType,
+    AddressFamily::Enum const & addressFamily)
 {
-    if (closed())
-        return ErrorCode::Success();
+    using opensf::os::socket_protocol;
+    auto protocol = socketType == SocketType::Tcp ? socket_protocol::tcp : socket_protocol::udp;
+    if (auto error = handle_.open(protocol, addressFamily)) { return ErrorCode::FromWin32Error(error.value()); }
 
-    if (how != SocketShutdown::None)
-    {
-        if (::shutdown(handle_, how) != 0)
-        {
-            return ErrorCode::FromWin32Error();
-        }
-    }
-
-    return ErrorCode::Success();
-}
-
-ErrorCode Socket::Close(SocketShutdown::Enum how)
-{
-    if (closed())
-        return ErrorCode::Success();
-
-    auto error = Shutdown(how);
-    if (!error.IsSuccess())
-    {
-        return error;
-    }
-
-#ifdef PLATFORM_UNIX
-    if (::close(DetachHandle()) != 0)
-    {
-        return ErrorCode::FromErrno();
-    }
-#else
-    if (::closesocket(handle_) != 0)
-    {
-        return ErrorCode::FromWin32Error();
-    }
-
-    handle_ = INVALID_SOCKET;
+#ifndef PLATFORM_UNIX
+    InitExtensionFunctions();
 #endif
     return ErrorCode::Success();
 }
 
+ErrorCode Socket::Shutdown(SocketShutdown::Enum how)
+{
+    if (how == SocketShutdown::None) { return ErrorCode::Success(); }
+    return ErrorCode::FromWin32Error(handle_.shutdown(how).value());
+}
+
+ErrorCode Socket::Close(SocketShutdown::Enum how)
+{
+    auto error = Shutdown(how);
+    if (!error.IsSuccess()) { return error; }
+    return ErrorCode::FromWin32Error(handle_.close().value());
+}
+
+ErrorCode Socket::SetNonBlocking()
+{
+    return ErrorCode::FromWin32Error(handle_.set_non_blocking().value());
+}
+
+ErrorCode Socket::EnableFastLoopback()
+{
+    auto error = handle_.enable_fast_loopback();
+    if (error == std::errc::operation_not_supported) { return ErrorCodeValue::NotImplemented; }
+    return ErrorCode::FromWin32Error(error.value());
+}
+
 ErrorCode Socket::Bind(const Endpoint& localEP)
 {
-    if (::bind(handle_, localEP, localEP.AddressLength) != 0)
+    if (::bind(GetHandle(), localEP, localEP.AddressLength) != 0)
     {
         return ErrorCode::FromWin32Error();
     }
@@ -178,7 +165,7 @@ ErrorCode Socket::Bind(const Endpoint& localEP)
 
 ErrorCode Socket::Listen(int backlog)
 {
-    if (::listen(handle_, backlog) != 0)
+    if (::listen(GetHandle(), backlog) != 0)
     {
         return ErrorCode::FromWin32Error();
     }
@@ -189,7 +176,7 @@ ErrorCode Socket::Listen(int backlog)
 ErrorCode Socket::GetSocketOption(int level, int name, int& value)
 {
     socklen_t optlen = sizeof(value);
-    if (getsockopt(handle_, level, name, (char*)(&value), &optlen) != 0)
+    if (getsockopt(GetHandle(), level, name, (char*)(&value), &optlen) != 0)
     {
         return ErrorCode::FromWin32Error();
     }
@@ -199,7 +186,7 @@ ErrorCode Socket::GetSocketOption(int level, int name, int& value)
 
 ErrorCode Socket::SetSocketOption(int level, int name, const char * optVal, int optLen)
 {
-    if (::setsockopt(handle_, level, name, optVal, optLen) != 0)
+    if (::setsockopt(GetHandle(), level, name, optVal, optLen) != 0)
     {
         return ErrorCode::FromWin32Error();
     }
@@ -212,83 +199,16 @@ ErrorCode Socket::SetSocketOption(int level, int name, int value)
     return SetSocketOption(level, name, reinterpret_cast<const char*>(&value), sizeof(value));
 }
 
-#ifdef PLATFORM_UNIX
+#ifndef PLATFORM_UNIX
 
-bool Sockets::Startup()
-{
-    return true;
-}
-
-ErrorCode Socket::Open(
-    SocketType::Enum const & socketType,
-    AddressFamily::Enum const & addressFamily)
-{
-    int type    = (SocketType::Tcp == socketType) ? SOCK_STREAM : SOCK_DGRAM;
-    int proto    = (SocketType::Tcp == socketType) ? IPPROTO_TCP : IPPROTO_UDP;
-
-    auto handle = ::socket(static_cast<int>(addressFamily), type | SOCK_CLOEXEC, proto);
-    if (handle == InvalidHandle)
-    {
-        return ErrorCode::FromErrno();
-    }
-
-    Socket replacement(handle);
-    swap(replacement);
-    return ErrorCode::Success();
-}
-
-ErrorCode Socket::SetNonBlocking()
-{
-    auto flags = fcntl(handle_, F_GETFL, NULL);
-    if (flags < 0)
-    {
-        return ErrorCode::FromErrno();
-    }
-
-    if (fcntl(handle_, F_SETFL, flags|O_NONBLOCK) < 0)
-    {
-        return ErrorCode::FromErrno();
-    }
-
-    return ErrorCode();
-}
-
-ErrorCode Socket::EnableFastLoopback()
-{
-    return ErrorCodeValue::NotImplemented;
-}
-
-#else
-
-ErrorCode Socket::Open(
-    SocketType::Enum const & socketType,
-    AddressFamily::Enum const & addressFamily)
-{
-    int type    = (SocketType::Tcp == socketType) ? SOCK_STREAM : SOCK_DGRAM;
-    int proto    = (SocketType::Tcp == socketType) ? IPPROTO_TCP : IPPROTO_UDP;
-
-    handle_ = ::WSASocket( static_cast<int>( addressFamily ),
-        type,
-        proto,
-        nullptr,0,
-        WSA_FLAG_OVERLAPPED);
-
-    if (handle_ == INVALID_SOCKET)
-    {
-        return ErrorCode::FromWin32Error(::WSAGetLastError());
-    }
-
-    InitExtensionFunctions();
-
-    return ErrorCode::Success();
-}
+static bool wsockStarted = Sockets::Startup();
 
 ErrorCode Socket::AsyncReceive(BufferSequence_t const & b, __in LPWSAOVERLAPPED lpOverlapped)
 {
     DWORD flags = 0;
     DWORD bytesTransferred = 0;
 
-    int result = WSARecv(handle_, b.GetWSABUFs(), b.GetBufCount(),
+    int result = WSARecv(GetHandle(), b.GetWSABUFs(), b.GetBufCount(),
         &bytesTransferred,
         &flags,
         lpOverlapped,
@@ -304,7 +224,7 @@ ErrorCode Socket::AsyncSend(ConstBufferSequence_t const & b, __in LPWSAOVERLAPPE
 {
     DWORD bytesTransferred = 0;
 
-    int result = WSASend(handle_, b.GetWSABUFs(), b.GetBufCount(),
+    int result = WSASend(GetHandle(), b.GetWSABUFs(), b.GetBufCount(),
         &bytesTransferred,
         0, // flags
         lpOverlapped,
@@ -335,10 +255,10 @@ static GUID WSAGUID_DISCONNECTEX = WSAID_DISCONNECTEX;
 
 void Socket::InitExtensionFunctions()
 {
-    InitExtensionFunction(handle_, &AcceptEx_, WSAGUID_ACCEPTEX);
-    InitExtensionFunction(handle_, &GetAcceptExSockaddrs_, WSAGUID_GETACCEPTEXSOCKADDRS);
-    InitExtensionFunction(handle_, &ConnectEx_, WSAGUID_CONNECTEX);
-    InitExtensionFunction(handle_, &DisconnectEx_, WSAGUID_DISCONNECTEX);
+    InitExtensionFunction(GetHandle(), &AcceptEx_, WSAGUID_ACCEPTEX);
+    InitExtensionFunction(GetHandle(), &GetAcceptExSockaddrs_, WSAGUID_GETACCEPTEXSOCKADDRS);
+    InitExtensionFunction(GetHandle(), &ConnectEx_, WSAGUID_CONNECTEX);
+    InitExtensionFunction(GetHandle(), &DisconnectEx_, WSAGUID_DISCONNECTEX);
 }
 
 ErrorCode Socket::AcceptEx(
@@ -352,7 +272,7 @@ ErrorCode Socket::AcceptEx(
     ASSERT_IF(dwReceiveDataLength < MIN_ACCEPTEX_BUFFER_SIZE, "see AcceptEx in msdn");
     ASSERT_IF(AcceptEx_ == nullptr, "AcceptEx extension is not available");
 
-    if (AcceptEx_(handle_, acceptSocket.GetHandle(),
+    if (AcceptEx_(GetHandle(), acceptSocket.GetHandle(),
         lpOutputBuffer, dwReceiveDataLength - MIN_ACCEPTEX_BUFFER_SIZE,
         ADDRESS_LENGTH, ADDRESS_LENGTH,
         lpdwBytesReceived,
@@ -393,7 +313,7 @@ ErrorCode Socket::ConnectEx(
     ASSERT_IF(ConnectEx_ == nullptr , "ConnextEx is not available");
 
     if(ConnectEx_(
-        handle_,
+        GetHandle(),
         remoteEP.get_AsSockAddr(),
         remoteEP.get_AddressLength(),
         lpSendBuffer,
@@ -409,62 +329,12 @@ ErrorCode Socket::ConnectEx(
 
 ErrorCode Socket::DisconnectEx(__in LPOVERLAPPED lpOverlapped)
 {
-    if (this->DisconnectEx_(handle_, lpOverlapped, 0, 0))
+    if (this->DisconnectEx_(GetHandle(), lpOverlapped, 0, 0))
     {
         return ErrorCode::Success();
     }
 
     return ErrorCode::FromWin32Error(::WSAGetLastError());
-}
-
-ErrorCode Socket::EnableFastLoopback()
-{
-    BOOL enable = TRUE;
-    DWORD bytesReturned = 0;
-
-    if (WSAIoctl(
-        handle_,
-        SIO_LOOPBACK_FAST_PATH,
-        &enable,
-        sizeof(enable),
-        nullptr,
-        0,
-        &bytesReturned,
-        0,
-        0) == 0)
-    {
-        return ErrorCodeValue::Success;
-    }
-
-    return ErrorCode::FromWin32Error(::WSAGetLastError());
-}
-
-static INIT_ONCE initSocketOnce_ = INIT_ONCE_STATIC_INIT;
-static ::WSADATA wsaData = {};
-static bool wsockStarted = Sockets::Startup();
-
-static BOOL SocketsStartupImpl(
-    PINIT_ONCE InitOnce,
-    PVOID Parameter, 
-    PVOID *lpContext)
-{
-    UNREFERENCED_PARAMETER(InitOnce);
-    UNREFERENCED_PARAMETER(Parameter);
-    UNREFERENCED_PARAMETER(lpContext);
-    int status = WSAStartup( 0x0202, &wsaData );
-    ASSERT_IFNOT(status == 0, "WSAStartup failed: {0}", ::WSAGetLastError());
-
-    return (status==0)?TRUE:FALSE;
-}
-
-bool Sockets::Startup()
-{
-    PVOID context = NULL;
-    return ::InitOnceExecuteOnce(
-        &initSocketOnce_,
-        SocketsStartupImpl,
-        NULL,
-        &context) != 0 ;        
 }
 
 #endif

@@ -16,4 +16,5 @@ export import opensf.os.error;
 export import opensf.os.file;
 export import opensf.os.identity;
 export import opensf.os.process;
+export import opensf.os.socket;
 export import opensf.os.system;

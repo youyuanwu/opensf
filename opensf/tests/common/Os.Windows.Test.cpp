@@ -1,5 +1,6 @@
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
+#include <winsock2.h>
 #include <windows.h>
 #include <shlobj.h>
 #include "OsFileFixture.h"
@@ -14,6 +15,20 @@ int main()
 {
     using namespace boost::ut;
     using opensf::tests::file_fixture;
+
+    "SocketOwnerPreservesWinsockHandlesAndErrors"_test = []
+    {
+        os::socket_handle socket;
+        expect(!socket.open(os::socket_protocol::tcp, AF_INET)) << fatal;
+        SOCKET handle = socket.get();
+        expect(!socket.set_non_blocking());
+        expect(socket.shutdown(SD_BOTH).value() == WSAENOTCONN);
+        expect(socket.get() == handle);
+        os::socket_handle adopted(socket.release());
+        expect(socket.get() == INVALID_SOCKET && adopted.get() == handle);
+        expect(!adopted.close() && !adopted.close());
+        expect(adopted.set_non_blocking().value() == WSAENOTSOCK);
+    };
 
     "NamedEventCanBeSignaledThroughASeparateHandle"_test = []
     {

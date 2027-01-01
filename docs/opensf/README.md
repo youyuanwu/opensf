@@ -1292,6 +1292,7 @@ and SF's UTF-16 strings at the Common boundary.
 | `opensf.os.identity` | Effective user's name and home directory, group members, user memberships and user comments |
 | `opensf.os.ipc_event` | Cross-process event signaling and cancellable Asio waits on Linux and Windows |
 | `opensf.os.ipc_socket` | Linux abstract Unix sequenced-packet sockets, cancellable Asio accept, connect, send and receive, and descriptor passing |
+| `opensf.os.socket` | Move-only native TCP/UDP socket ownership, nonblocking mode, shutdown and close |
 | `opensf.os.process` | Native process and thread IDs, synchronous `run_process` (reproc++) |
 | `opensf.os.diagnostics` | Stack capture, frame names and file access diagnostics (filesystem identity, groups and available ACLs on Linux) |
 
@@ -1674,9 +1675,12 @@ Asio parser and formatter on both platforms but retains `sockaddr_storage`
 for SF's native APIs. `TryParse` accepts only bare IPv4 or IPv6 literals.
 Pass ports separately or use `TcpTransportUtility::TryParseEndpointString`
 for `IPv4:port` or `[IPv6]:port`. Set IPv6 scope IDs through `ScopeId` or a
-native socket address, not a `%zone` suffix. `Common::Socket` owns
-the Linux descriptor used by SF's epoll transport; `GetHandle()` borrows
-it and `DetachHandle()` transfers ownership. Common's native I/O views
+native socket address, not a `%zone` suffix. `Common::Socket` uses
+`opensf::os::socket_handle` for ownership. Linux creates descriptors with
+`SOCK_CLOEXEC` and Windows opens overlapped Winsock sockets. A failed open
+leaves the previous socket intact. `GetHandle()` borrows the handle and
+`DetachHandle()` transfers ownership. Transport still manages epoll and
+asynchronous TCP I/O. Common's native I/O views
 use `opensf.asio` buffers with `size_t` lengths. TCP prepares `iovec`
 descriptors for `readv` and `writev` without copying payloads. A partial
 write advances only the unsent descriptors. `WSABUF` is Windows-only.

@@ -38,6 +38,41 @@ int main()
         expect(os::timestamp_to_ticks(-199) == -1);
     };
 
+    "SocketOwnerPreservesFlagsAndTransfersTheDescriptor"_test = []
+    {
+        os::socket_handle socket;
+        expect(!socket.open(os::socket_protocol::tcp, AF_INET)) << fatal;
+        int fd = socket.get();
+        expect(::fcntl(fd, F_GETFD) == FD_CLOEXEC);
+        int flags = ::fcntl(fd, F_GETFL);
+        expect(flags >= 0 && !(flags & O_NONBLOCK)) << fatal;
+        expect(!socket.set_non_blocking() && ::fcntl(fd, F_GETFL) == (flags | O_NONBLOCK));
+        expect(socket.open(os::socket_protocol::udp, -1) == std::errc::address_family_not_supported);
+        expect(socket.get() == fd && socket.shutdown(SHUT_RDWR) == std::errc::not_connected);
+
+        os::socket_handle moved(std::move(socket));
+        expect(socket.get() == os::socket_handle::invalid && !socket.close());
+        {
+            os::socket_handle adopted(moved.release());
+            expect(moved.get() == os::socket_handle::invalid && adopted.get() == fd);
+            expect(::fcntl(fd, F_GETFD) == FD_CLOEXEC);
+        }
+        expect(::fcntl(fd, F_GETFD) == -1 && errno == EBADF);
+    };
+
+    "SocketShutdownLeavesTheReadSideOpen"_test = []
+    {
+        int pair[2];
+        expect(::socketpair(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0, pair) == 0) << fatal;
+        os::socket_handle local(pair[0]), remote(pair[1]);
+        expect(!local.shutdown(SHUT_WR)) << fatal;
+        char byte{};
+        expect(::recv(remote.get(), &byte, 1, MSG_DONTWAIT) == 0);
+        expect(::send(remote.get(), "x", 1, MSG_NOSIGNAL) == 1);
+        expect(::recv(local.get(), &byte, 1, MSG_DONTWAIT) == 1 && byte == 'x');
+        expect(!local.close() && !local.close() && !local.shutdown(SHUT_RDWR));
+    };
+
     "ChildProcessCanSignalAnInheritedEventDescriptor"_test = []
     {
         auto event = os::ipc_event::create().value();

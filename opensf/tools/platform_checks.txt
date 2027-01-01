@@ -37,7 +37,7 @@ src/prod/src/Common/PerformanceCounterSetInstance.cpp 4
 src/prod/src/Common/PerformanceProvider.cpp 2
 src/prod/src/Common/ProcessHandle.cpp 1
 src/prod/src/Common/SecurityUtility.cpp 2
-src/prod/src/Common/Socket.cpp 6
+src/prod/src/Common/Socket.cpp 5
 src/prod/src/Common/StackTrace.Test.cpp 2
 src/prod/src/Common/StringUtility.cpp 3
 src/prod/src/Common/SubjectName.cpp 2
