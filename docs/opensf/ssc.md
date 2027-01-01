@@ -262,7 +262,7 @@ implementation serves live traffic. Do not rewrite metadata extraction inside th
 | 4. Rotation and health (implemented) | Publish replacements for new connections; return status and diagnostics to the caller. | Test unchanged, replaced, failed, expired and withdrawn generations while an earlier generation remains in use. |
 | 5. TLS sessions (implemented) | Exchange handshake and record bytes entirely in memory. | Test server authentication and mutual TLS, rejected peers, fragmented input, pending output, application data and clean shutdown on both backends. |
 | 6. Certificate admission (initial subset implemented) | Apply explicit Fabric thumbprint rules in the SSC callback. | Reject wrong pins, missing certificates, incomplete checks and disallowed chain failures. Preserve observed errors for accepted peers. |
-| 7. Transport adapter (in progress) | Linux send buffers use the security context interface. Next adapt negotiation and record operations to one serialized SSC session. | Preserve legacy TCP and lease framing, ownership, byte counts and final-token ordering. Test short reads, partial writes, backpressure, cancellation and disconnects. |
+| 7. Transport adapter (in progress) | Linux send buffers use the security context interface. The SSC frame adapter is tested in memory; next bridge Fabric messages and byte queues to it. | Preserve legacy TCP and lease framing, ownership, byte counts and final-token ordering. Test short reads, partial writes, backpressure, cancellation and disconnects. |
 | 8. Gated activation | Opt in to Linux mutual X.509 with explicit pins and frame encryption. Use Transport's existing refresh and health scheduling. | Run the [live integration checks](#live-integration-checks) in both directions. Do not change socket I/O. |
 | 9. Coverage and retirement | Extend policy coverage and remove only migrated SSL paths. | Compare names paired with issuers, implicit peers, revocation, admin checks, claims and renewal. Prove upgrade and rollback compatibility. Windows Negotiate is out of scope. |
 
@@ -459,11 +459,35 @@ outer `ClientAuthHeader` before choosing inbound policy. Enqueue the final
 handshake token before enabling encryption. Certificate admission alone does
 not authorize dispatch, grant roles or satisfy claims.
 
-Asio reads and writes can progress independently. Serialize session operations
-and drain output from either direction, including post-handshake control
-records. Copy borrowed bytes into ordered, Transport-owned buffers before
-acknowledging consumption. Release session locks before calling back into
-Transport. Leave partial socket writes, timeouts and close with Transport.
+The [frame adapter](../../opensf/transport/FrameAdapter.cpp) owns a fresh
+`tls::session` per connection. Its mutex serializes Asio's independent read
+and write paths. All results own their bytes; `peer()` returns a snapshot.
+The SSC admission callback runs during negotiation and must not reenter the
+adapter or Transport. Schedule sends and dispatch messages **after** the
+adapter call returns.
+
+1. Call `negotiate({})` for the initial client token. Pass incoming Fabric
+   negotiation bodies to `negotiate(token)`. It accepts fragments and
+   coalesced handshake records. Queue each nonempty result as a Fabric
+   negotiation body, including a final token returned with `complete = true`.
+   Extra bytes after handshake completion inside that body are an error.
+2. `encrypt_frame` accepts a complete nonempty serialized frame and returns
+   its ordered ciphertext across as many TLS records as necessary. A failed
+   operation never publishes a partial frame.
+3. Feed raw encrypted input to `decrypt` after negotiation. Advance by
+   `consumed`, append `plaintext` to the framing queue, and retain any suffix.
+   An incomplete record or TLS 1.3 ticket need not produce plaintext.
+4. On `control_pending`, schedule `take_control()` under the same send-queue
+   ordering as `encrypt_frame` and `shutdown`, then resume unconsumed input.
+   A concurrent send may already have prepended the control bytes, in which
+   case `take_control()` returns empty. Send control output as raw TLS, never
+   as another Fabric message. Drain the reply even when `closed` is true.
+   Transport still handles partial socket writes, timeouts and close.
+
+The [adapter tests](../../opensf/tests/common/Tls.Test.cpp) exercise mutual
+TLS with Fabric pins, concurrent reads and writes, multi-record frames,
+rejection, damaged ciphertext and shutdown. They do not select an SSC backend
+in the live listener.
 
 ### Live integration checks
 
