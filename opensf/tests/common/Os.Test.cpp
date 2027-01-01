@@ -12,6 +12,20 @@ using opensf::tests::file_fixture;
 
 int main(int argc, char ** argv)
 {
+    if (argc == 3 && std::string_view(argv[1]) == "--helper")
+    {
+        if (std::string_view(argv[2]) == "wait")
+        {
+            std::this_thread::sleep_for(std::chrono::seconds(3));
+            return 0;
+        }
+        if (std::string_view(argv[2]) != "literal $HOME ; *" || os::getenv("OPENSF_HELPER") != "inherited")
+            return 1;
+        std::cout << std::string(131072, 'o') << "last" << std::flush;
+        std::cerr << std::string(131072, 'e') << std::flush;
+        std::_Exit(7); // Do not append the test runner's shutdown report to stdout.
+    }
+
     if (argc == 3 && std::string_view(argv[1]) == "--child")
     {
         if (os::getenv("OPENSF_PARENT_ONLY")) return 1;
@@ -378,6 +392,35 @@ int main(int argc, char ** argv)
         auto user = os::current_user();
         expect(user.has_value()) << fatal;
         check(user->name + '\0' + "suffix", std::errc::invalid_argument);
+    };
+
+    "HelperCommandsCaptureSeparateStreamsAndKeepNonzeroStatus"_test = []
+    {
+        std::vector<std::string> args{os::executable_path().value().string(), "--helper", "literal $HOME ; *"};
+        expect(!os::setenv("OPENSF_HELPER", "inherited")) << fatal;
+        auto captured = os::capture_process(args);
+        auto quiet = os::run_command(args, os::command_output::discard);
+        expect(!os::unsetenv("OPENSF_HELPER"));
+        expect(captured && captured->status == 7) << fatal;
+        expect(captured->out == std::string(131072, 'o') + "last");
+        expect(captured->err == std::string(131072, 'e'));
+        expect(quiet == 7);
+        args.front() = (os::executable_path().value() / "missing").string();
+        expect(!os::capture_process(args));
+    };
+
+    "HelperCommandDeadlinesCoverCaptureAndWait"_test = []
+    {
+        using namespace std::chrono_literals;
+        std::vector<std::string> args{os::executable_path().value().string(), "--helper", "wait"};
+        auto started = std::chrono::steady_clock::now();
+        auto captured = os::capture_process(args, 100ms);
+        auto quiet = os::run_command(args, os::command_output::discard, 100ms);
+        expect(!captured && captured.error() == std::errc::timed_out);
+        expect(!quiet && quiet.error() == std::errc::timed_out);
+        expect(std::chrono::steady_clock::now() - started < 2s);
+        auto invalid = os::capture_process(args, 0ms);
+        expect(!invalid && invalid.error() == std::errc::invalid_argument);
     };
 
     "ChildReceivesOnlyExplicitArgumentsEnvironmentAndDirectory"_test = []

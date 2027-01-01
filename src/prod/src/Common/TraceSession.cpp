@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/TraceSession.h"
-#include <cstdlib>
 #include <stddef.h>
 #include "Common/ContainerEnvironment.h"
 #include "Common/DiagnosticsConfig.h"
@@ -22,6 +21,7 @@
 import std;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.os.process;
 
 namespace Common
 {
@@ -298,8 +298,7 @@ namespace Common
             }
         }
 #else
-        std::string stopTraceSessionCmd = "lttng stop";
-        if (0 != system(stopTraceSessionCmd.c_str()))
+        if (opensf::os::run_command(std::vector<std::string>{"lttng", "stop"}) != 0)
         {
             WriteError(TraceType, "Unable to stop trace sessions: ErrorCode={0}", ErrorCode::FromHResult(hr));
         }
@@ -661,9 +660,11 @@ namespace Common
         StringWriter(fabricVersion).Write(*text);
 
         std::wstring lttngHandlerPath = Path::Combine(fabricCodePathW, L"lttng_handler.sh");
-        std::string startTraceSessionCmd = StringUtility::Utf16ToUtf8(wformatString("{0} {1} {2} {3}", lttngHandlerPath, fabricVersion, linuxTraceDiskBufferSizeInMB, keepExistingSFSession ? 1 : 0));
-        
-        if (0 != system(startTraceSessionCmd.c_str()))
+        StringUtility::TrimWhitespaces(fabricVersion);
+        std::vector<std::string> args{StringUtility::Utf16ToUtf8(lttngHandlerPath),
+            StringUtility::Utf16ToUtf8(fabricVersion), std::to_string(linuxTraceDiskBufferSizeInMB),
+            keepExistingSFSession ? "1" : "0"};
+        if (opensf::os::run_command(args) != 0)
         {
             WriteError(TraceType, "Unable to start trace sessions: ErrorCode={0}", ErrorCode::FromHResult(HResultValues::OperationFailed));
             return HResultValues::OperationFailed;

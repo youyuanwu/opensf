@@ -63,6 +63,8 @@ namespace Common
 
         ProcessWaitImplSPtr impl_;
 #else
+        static void Setup() {}
+
     private:
         ProcessWaitImplSPtr impl_;
 #endif

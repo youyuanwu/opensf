@@ -11,10 +11,34 @@ import opensf.os;
 
 namespace os = opensf::os;
 
-int main()
+int main(int argc, char ** argv)
 {
+    if (argc == 2 && std::string_view(argv[1]) == "--child") { return 1; }
+
     using namespace boost::ut;
     using opensf::tests::file_fixture;
+
+    "SuspendedChildKeepsProcessAndThreadHandles"_test = []
+    {
+        auto command = L"\"" + os::executable_path().value().wstring() + L"\" --child";
+        wchar_t malformed[] = L"ONLY_ONE_TERMINATOR=1";
+        auto invalid = os::create_process(command, L"", malformed, CREATE_UNICODE_ENVIRONMENT);
+        expect(!invalid && invalid.error() == std::errc::invalid_argument);
+        wchar_t empty[] = L"";
+        auto child = os::create_process(command, L"", empty,
+            CREATE_UNICODE_ENVIRONMENT | CREATE_SUSPENDED | CREATE_NO_WINDOW);
+        expect(child.has_value()) << fatal;
+        expect(::GetProcessId(child->process.get()) == child->id);
+        expect(::GetThreadId(child->thread.get()) == child->thread_id);
+        auto peer = os::open_process(SYNCHRONIZE | PROCESS_QUERY_LIMITED_INFORMATION, false, child->id);
+        expect(::WaitForSingleObject(child->process.get(), 0) == WAIT_TIMEOUT);
+        expect(!os::terminate_process(child->process.get(), 37)) << fatal;
+        child->process.reset();
+        expect(peer.has_value()) << fatal;
+        expect(::WaitForSingleObject(peer->get(), 5000) == WAIT_OBJECT_0);
+        DWORD status{};
+        expect(::GetExitCodeProcess(peer->get(), &status) && status == 37);
+    };
 
     "SocketOwnerPreservesWinsockHandlesAndErrors"_test = []
     {

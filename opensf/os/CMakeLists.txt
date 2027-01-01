@@ -80,11 +80,10 @@ endif()
 set_source_files_properties(File.cpp PROPERTIES INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR}/${backend}")
 if(WIN32 OR CMAKE_SYSTEM_NAME STREQUAL "Linux")
     target_sources(opensf_os_module PUBLIC FILE_SET CXX_MODULES FILES
-        "${modules}/os/async_file.cppm" "${modules}/os/ipc_event.cppm"
-        PRIVATE AsyncFile.cpp ${backend}/AsyncFile.cpp IpcEvent.cpp)
+        "${modules}/os/async_file.cppm" "${modules}/os/child_process.cppm" "${modules}/os/ipc_event.cppm"
+        PRIVATE AsyncFile.cpp ${backend}/AsyncFile.cpp ${backend}/ChildProcess.cpp IpcEvent.cpp)
     set_source_files_properties(IpcEvent.cpp PROPERTIES INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR}/${backend}")
-    set_source_files_properties("${modules}/os.cppm" PROPERTIES
-        COMPILE_DEFINITIONS "OPENSF_HAS_ASYNC_FILE;OPENSF_HAS_IPC_EVENT")
+    set_source_files_properties("${modules}/os.cppm" PROPERTIES COMPILE_DEFINITIONS OPENSF_HAS_NATIVE_SERVICES)
 endif()
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     find_path(URING_INCLUDE_DIR liburing.h REQUIRED)
@@ -93,10 +92,11 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     set_source_files_properties(AsyncFile.cpp PROPERTIES INCLUDE_DIRECTORIES "${URING_INCLUDE_DIR}"
         COMPILE_DEFINITIONS "ASIO_ENABLE_VERSION_NAMESPACE;ASIO_HAS_IO_URING")
     target_link_libraries(opensf_os_module PRIVATE "${URING_LIBRARY}")
+    set_source_files_properties("${modules}/os/child_process.cppm" PROPERTIES COMPILE_DEFINITIONS OPENSF_HAS_POSIX_SPAWN)
     target_sources(opensf_os_module PUBLIC FILE_SET CXX_MODULES FILES
-        "${modules}/os/child_process.cppm" "${modules}/os/descriptor_loop.cppm"
+        "${modules}/os/descriptor_loop.cppm"
         "${modules}/os/ipc_socket.cppm" "${modules}/os/process_wait.cppm"
-        PRIVATE posix/BlockFile.cpp posix/ChildProcess.cpp posix/DescriptorLoop.cpp posix/IpcSocket.cpp posix/ProcessWait.cpp)
+        PRIVATE posix/BlockFile.cpp posix/DescriptorLoop.cpp posix/IpcSocket.cpp posix/ProcessWait.cpp)
     set_property(SOURCE "${modules}/os.cppm" APPEND PROPERTY COMPILE_DEFINITIONS
         OPENSF_HAS_DESCRIPTOR_LOOP OPENSF_HAS_IPC_SOCKET OPENSF_HAS_PROCESS_WAIT)
     # FabricCommon is loaded with dlopen. Initial-exec TLS in LLFIO's signal

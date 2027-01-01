@@ -86,12 +86,38 @@ int main()
         expect(::waitpid(*child, &status, 0) == *child && WIFSIGNALED(status) && WTERMSIG(status) == SIGKILL);
     };
 
-    "ShellCaptureRetainsLinesAndRawExitStatus"_test = []
+    "NativeCommandHandlesDoNotReapOrKillOnClose"_test = []
     {
-        auto output = os::capture_shell_output("printf '%05000d\\n\\nlast' 0; exit 7");
-        expect(output && output->lines.size() == 3u) << fatal;
-        expect(output->lines[0] == std::string(5000, '0') && output->lines[1].empty() && output->lines[2] == "last");
-        expect(WIFEXITED(output->status) && WEXITSTATUS(output->status) == 7);
+        char environment[] = "FIRST=one\0SECOND=two words\0";
+        auto child = os::create_process(
+            R"("\bin\sh" -c "test \"$FIRST\" = one && test \"$SECOND\" = \"two words\" && test -z \"$1\" && exit 37" sh "")",
+            "/tmp", environment, 0);
+        expect(child && child->process && !child->thread) << fatal;
+        auto pid = static_cast<pid_t>(child->id);
+        auto peer = os::open_process(0, false, child->id);
+        expect(peer && peer->get() == child->process.get()) << fatal;
+        child->process.reset();
+        peer->reset();
+        int status{};
+        expect(::waitpid(pid, &status, 0) == pid && WIFEXITED(status) && WEXITSTATUS(status) == 37);
+    };
+
+    "NativeCommandRejectsMalformedInput"_test = []
+    {
+        auto quoted = os::create_process("\"unterminated", "", {}, 0);
+        expect(!quoted && quoted.error() == std::errc::invalid_argument);
+        std::string malformed = "NO_TERMINATOR=1";
+        auto block = os::create_process("/bin/true", "", malformed, 0);
+        expect(!block && block.error() == std::errc::invalid_argument);
+    };
+
+    "CommandTimeoutDoesNotWaitForInheritedExitPipe"_test = []
+    {
+        using namespace std::chrono_literals;
+        auto start = std::chrono::steady_clock::now();
+        auto output = os::capture_process(std::vector<std::string>{"/bin/sh", "-c", "/bin/sleep 1; exit 0"}, 100ms);
+        expect(!output && output.error() == std::errc::timed_out);
+        expect(std::chrono::steady_clock::now() - start < 800ms);
     };
 
     "ProcessObservationDoesNotReapTheChild"_test = []

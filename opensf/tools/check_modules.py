@@ -703,7 +703,7 @@ def main():
                                        "/Common/CryptoUtility.cpp", "/ImageStore/IImageStore.cpp", "/ImageStore/FileImageStore.Test.cpp",
                                        "/Common/RegistryKeyLinux.cpp",
                                        "/Common/Throw.cpp", "/retail/native/FabricGateway/Main.cpp",
-                                       "/Common/ProcessUtility.Linux.cpp", "/DnsService/src/Utility.cpp")):
+                                       "/Common/ProcessUtility.cpp", "/DnsService/src/Utility.cpp")):
             forbidden += ("/compat/sdk/windows.h", "/compat/sdk/sal.h")
         if target == "Lease.Test":
             forbidden += ("/Common/Endpoint.h",)

@@ -12,6 +12,7 @@ import opensf.win32.errors;
 #include "Common/ByteBuffer.h"
 #include "Common/Environment.h"
 #include "Common/ErrorCode.h"
+#include "Common/ErrorCodeValue.h"
 #include "Common/Global.h"
 #include "Common/OperationFlags.h"
 #include "Common/Parse.h"
@@ -23,6 +24,7 @@ import opensf.win32.errors;
 import std;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.os.process;
 
 using namespace Common;
 
@@ -395,9 +397,8 @@ ULONG GetTcp6Table2(/* [out] */ PMIB_TCP6TABLE2 TcpTable, /* [in][out] */ PULONG
 
 std::string TestPortHelper::GetNetStatTcp()
 {
-    std::string output;
-    ProcessUtility::GetStatusOutput("netstat -a -t -p", output);
-    return output;
+    auto output = opensf::os::capture_process(std::vector<std::string>{"netstat", "-a", "-t", "-p"});
+    return output ? std::move(output->out) : std::string{};
 }
 
 std::string TestPortHelper::GetTcpPortOwnerInfo(std::uint16_t port)
@@ -411,23 +412,20 @@ ErrorCode TestPortHelper::GetTcpPortOwnerInfo(std::uint16_t port, std::string & 
 {
     ownerInfo.clear();
 
-    std::vector<std::string> lines;
-    std::string cmd = formatString("netstat -t -l -p | grep :{0}", port);
-    auto error = ProcessUtility::GetStatusOutput(cmd, lines);
-
-    for(auto const & line : lines)
+    auto output = opensf::os::capture_process(std::vector<std::string>{"netstat", "-t", "-l", "-n", "-p"});
+    if (!output) { return ErrorCode::FromErrno(output.error().value()); }
+    if (output->status != 0) { return ErrorCodeValue::OperationFailed; }
+    auto suffix = ":" + std::to_string(port);
+    std::istringstream lines(std::move(output->out));
+    for (std::string line; std::getline(lines, line);)
     {
-        std::vector<std::string> tokens;
-        StringUtility::Split<std::string>(line, tokens, " \n");
-
-        if (tokens.size() <= 2) continue;
-        if (!StringUtility::AreEqualCaseInsensitive(tokens[tokens.size() - 2], "LISTEN")) continue;
-
-        ownerInfo = tokens[tokens.size() - 1];
-        break;
+        std::istringstream fields(line);
+        std::string protocol, rx, tx, local, remote, state;
+        if (fields >> protocol >> rx >> tx >> local >> remote >> state &&
+            local.ends_with(suffix) && state == "LISTEN" && fields >> ownerInfo)
+            return ErrorCode::Success();
     }
-
-    return error;
+    return ErrorCodeValue::NotFound;
 }
 
 #else

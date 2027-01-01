@@ -110,7 +110,6 @@ src/prod/src/Management/DnsService/src/DnsHealthMonitor.cpp 1
 src/prod/src/Management/DnsService/src/DnsNodeCacheMonitor.cpp 6
 src/prod/src/Management/DnsService/src/DnsParser/DnsText.cpp 1
 src/prod/src/Management/DnsService/src/DnsParser/IDNConversionUtility.cpp 1
-src/prod/src/Management/DnsService/src/DnsService.cpp 1
 src/prod/src/Management/DnsService/src/NetworkParams.cpp 2
 src/prod/src/Management/DnsService/src/Transport/NetIoManager.cpp 4
 src/prod/src/Management/DnsService/src/Transport/UdpListener.cpp 4

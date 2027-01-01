@@ -1295,8 +1295,8 @@ and SF's UTF-16 strings at the Common boundary.
 | `opensf.os.ipc_socket` | Linux abstract Unix sequenced-packet sockets, cancellable Asio accept, connect, send and receive, and descriptor passing |
 | `opensf.os.socket` | Move-only native TCP/UDP socket ownership, nonblocking mode, shutdown and close |
 | `opensf.os.descriptor_loop` | Linux one-shot descriptor readiness, worker scheduling and shutdown |
-| `opensf.os.process` | Native process and thread IDs, synchronous `run_process` (reproc++) |
-| `opensf.os.child_process` | Linux child launch, termination and shell output capture |
+| `opensf.os.process` | Native process and thread IDs, synchronous `run_process`, `run_command` and `capture_process` (reproc++) |
+| `opensf.os.child_process` | Native process handles, asynchronous launch and termination on Linux and Windows |
 | `opensf.os.process_wait` | Linux child-exit notifications, nonblocking child reaping and cancellable pidfd observation |
 | `opensf.os.diagnostics` | Stack capture, frame names and file access diagnostics (filesystem identity, groups and available ACLs on Linux) |
 
@@ -1378,13 +1378,34 @@ nonzero exit status is a result, not a launch error. Do not register this
 child with `ProcessWait`. Asynchronous SF activation and Hosting's privileged
 user and cgroup setup keep their own process lifecycle.
 
-On Linux, `opensf.os.child_process` provides `spawn_process`, which launches
+For synchronous helper programs, `run_command` and `capture_process` take
+an argument vector, inherit the environment and provide no stdin. They
+do not invoke a shell. `run_command` inherits stdout and stderr unless
+given `command_output::discard`. `capture_process` drains both streams
+separately into `out` and `err`, including on nonzero exit. Both default
+to a 30-second deadline. On timeout the direct child is stopped and the
+call returns `std::errc::timed_out`; descendants are not managed.
+
+These helpers return normalized exit codes, not raw `waitpid` statuses.
+On POSIX, signal termination is reported as `128 + signal`. The legacy
+Linux `ProcessUtility::GetStatusOutput` still accepts shell syntax via
+`/bin/sh -c` but now returns this normalized status. Use direct arguments
+for new callers.
+
+For asynchronous launches, `opensf.os.child_process` provides `open_process`,
+`create_process` and `terminate_process`. `create_process` accepts a native
+command line, working directory and NUL-separated environment block. Windows
+passes the UTF-16 buffers and creation flags to `CreateProcessW` and returns
+owning process and thread handles. Linux parses the UTF-8 command line without
+a shell and returns a PID-backed process handle and an empty thread handle.
+Closing a handle neither terminates the child nor collects its exit status.
+
+On Linux, the lower-level `spawn_process` launches
 `argv[0]` without a shell or PATH lookup.
 It returns a PID and leaves reaping to the caller. The environment is an
 ordered list of `NAME=value` strings; an empty list means no inherited
 environment. `terminate_process` sends `SIGKILL` to a positive PID without
-waiting. `capture_shell_output` instead runs a shell command synchronously,
-collects stdout lines, and returns the raw wait status, even on nonzero exit.
+waiting.
 
 On Linux, `Common::ProcessWait` shares one `opensf.os.process_wait` Asio
 service. `SIGCHLD` notifications can coalesce, so Common checks each
@@ -1458,9 +1479,10 @@ Use the standard library first. If an operation needs native APIs, expose
 the operation in an `opensf.os` interface and select its implementation in
 [CMake](../../opensf/os/CMakeLists.txt). Keep OS types out of the interfaces.
 `opensf/os/posix` and `opensf/os/windows` implement the same contracts.
-SF-specific bridges such as PID-backed `Handle` and Windows jobs belong in
-Common's selected `ProcessUtility.Linux.cpp` and `ProcessUtility.Windows.cpp`,
-not in portable process code. The native SF graph itself still targets Linux.
+Common's `ProcessUtility.cpp` adapts SF handles, errors and environment blocks
+to the selected backend. Keep Windows-only operations such as jobs and
+security in `ProcessUtility.Windows.cpp`. The native SF graph itself still
+targets Linux.
 
 Keep shared SF behavior in `File.test.cpp`, `Directory.test.cpp` and
 `Path.Test.cpp` without platform conditionals. Linux-specific SF checks
@@ -2265,7 +2287,7 @@ in Common and its callers. The Windows adapter passes a `DWORD` to
 
 On Linux, Common process handles carry positive PIDs, not file descriptors.
 `ProcessUtility::CreateProcess` converts the SF command line and environment
-block for `opensf::os::spawn_process`. `ProcessWait` handles child exits. Use
+block for `opensf::os::create_process`. `ProcessWait` handles child exits. Use
 `ProcessTerminationService::ExitWithCode` for a requested process exit so
 concurrent callers do not run exit handlers twice. For identity alone, use
 `ProcessInfo::CurrentProcessId()` and `ProcessInfo::CurrentThreadId()` from

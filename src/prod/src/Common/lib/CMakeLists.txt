@@ -226,7 +226,7 @@ if(WIN32)
     set(common_os_sources ../Environment.Windows.cpp ../ProcessUtility.Windows.cpp
         ../SecurityPrincipalHelper.Windows.cpp ../StructuredTrace.Windows.cpp)
 else()
-    set(common_os_sources ../Environment.Linux.cpp ../ScpFileTransfer.cpp ../ProcessUtility.Linux.cpp
+    set(common_os_sources ../Environment.Linux.cpp ../ScpFileTransfer.cpp
         ../SecurityPrincipalHelper.Linux.cpp ../LinuxAccounts.cpp ../StructuredTrace.Linux.cpp)
     set(common_os_libraries PkgConfig::LIBSSH2)
 endif()

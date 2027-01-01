@@ -41,6 +41,7 @@ import opensf.win32.errors;
 import std;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.os.process;
 
 using namespace Common;
 
@@ -104,12 +105,12 @@ ErrorCode SecurityUtility::UpdateFolderAcl(
     TimeSpan const timeout,
     bool removeInvalidSids)
 {
-    std::string cmd, dirname;
+    std::string dirname;
     StringUtility::Utf16ToUtf8(folderName, dirname);
     std::replace(dirname.begin(), dirname.end(), '\\', '/');
 
 #if defined(LINUX_ACL_ENABLED)
-    cmd = std::string("setfacl -R ");
+    std::vector<std::string> args{"setfacl", "-R"};
     for(auto iter = sids.begin(); iter != sids.end(); ++iter)
     {
         std::string access;
@@ -120,7 +121,7 @@ ErrorCode SecurityUtility::UpdateFolderAcl(
         if (accessMask & opensf::win32::GenericAll)
             access = "rwx";
 
-        std::string modifier(" -m \"");
+        std::string modifier;
         PLSID psid = (PLSID)(*iter)->PSid;
         if(psid->SubAuthority[0] == opensf::win32::UserDomainId)
         {
@@ -134,11 +135,12 @@ ErrorCode SecurityUtility::UpdateFolderAcl(
             modifier += "g:" + std::to_string(id) + ":" + access;
             modifier += ",d:g:" + std::to_string(id) + ":" + access;
         }
-        modifier += "\"";
-        cmd += modifier + " ";
+        args.emplace_back("-m");
+        args.push_back(std::move(modifier));
     }
-    cmd += " " + dirname + " > /dev/null 2>&1";
-    system(cmd.c_str());
+    args.emplace_back("--");
+    args.push_back(dirname);
+    (void)opensf::os::run_command(args, opensf::os::command_output::discard);
 #else
     for(auto iter = sids.begin(); iter != sids.end(); ++iter)
     {
@@ -165,16 +167,11 @@ ErrorCode SecurityUtility::UpdateFolderAcl(
         }
         // try to figure out user-owner/group-owner
         if (accessMask & opensf::win32::GenericAll) {
-            PLSID psid = (PLSID) (*iter)->PSid;
-            auto const id = psid->SubAuthority[1];
-            cmd = std::string("chown -R ");
-            if (psid->SubAuthority[0] == opensf::win32::GroupDomainId) {
-                cmd += ":";
-            }
-            cmd += std::to_string(id) + " " + dirname + " > /dev/null 2>&1";
-            system(cmd.c_str());
-            cmd = std::string("chmod -R g+rwx ") + dirname + " > /dev/null 2>&1";
-            system(cmd.c_str());
+            auto owner = (isGroup ? ":" : "") + std::to_string(id);
+            (void)opensf::os::run_command(std::vector<std::string>{"chown", "-R", owner, "--", dirname},
+                opensf::os::command_output::discard);
+            (void)opensf::os::run_command(std::vector<std::string>{"chmod", "-R", "g+rwx", "--", dirname},
+                opensf::os::command_output::discard);
         }
     }
 #endif
@@ -443,9 +440,7 @@ ErrorCode SecurityUtility::SetCertificateAcls(
 
         for (auto iter = sids.begin(); iter != sids.end(); ++iter)
         {
-            std::string cmd = std::string("setfacl ");
             std::string modifier;
-            modifier = access.empty() ? " -x \"" : " -m \"";
 
             PLSID psid = (PLSID)(*iter)->PSid;
             if (psid->SubAuthority[0] == opensf::win32::UserDomainId)
@@ -462,17 +457,14 @@ ErrorCode SecurityUtility::SetCertificateAcls(
             {
                 modifier += ":" + access;
             }
-            modifier += "\"";
-            cmd += modifier + " ";
-
-            cmd += " " + path + " > /dev/null 2>&1";
-            if (0 != system(cmd.c_str()))
+            std::vector<std::string> args{"setfacl", access.empty() ? "-x" : "-m", modifier, "--", path};
+            if (opensf::os::run_command(args, opensf::os::command_output::discard) != 0)
             {
                 TraceWarning(
                     TraceTaskCodes::Common,
                     TraceType_SecurityUtility,
-                    "SetCertificateAcls: command failed: {0}",
-                    cmd);
+                    "SetCertificateAcls: setfacl failed for {0}",
+                    path);
 
                 errorsFound = true;
                 break;
@@ -482,8 +474,8 @@ ErrorCode SecurityUtility::SetCertificateAcls(
                 TraceInfo(
                     TraceTaskCodes::Common,
                     TraceType_SecurityUtility,
-                    "SetCertificateAcls: command succeed: {0}",
-                    cmd);
+                    "SetCertificateAcls: setfacl succeeded for {0}",
+                    path);
             }
         }
     }

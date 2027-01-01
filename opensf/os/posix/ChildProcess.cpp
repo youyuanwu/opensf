@@ -2,7 +2,7 @@ module;
 
 #include <signal.h>
 #include <spawn.h>
-#include <stdio.h>
+#include <unistd.h>
 
 module opensf.os.child_process;
 import std;
@@ -12,6 +12,35 @@ namespace opensf::os
 {
     namespace
     {
+        void * pid_handle(pid_t pid) noexcept
+        {
+            return reinterpret_cast<void *>(static_cast<std::uintptr_t>(pid));
+        }
+
+        std::vector<std::string> split_command(std::string const & line)
+        {
+            std::vector<std::string> arguments;
+            for (std::size_t i = 0; i < line.size();)
+            {
+                i = line.find_first_not_of(" \t\r\n\f\v", i);
+                if (i == std::string::npos) { break; }
+
+                auto & argument = arguments.emplace_back();
+                bool quoted = false;
+                for (; i < line.size(); ++i)
+                {
+                    char c = line[i];
+                    if (!quoted && std::isspace(static_cast<unsigned char>(c))) { break; }
+                    if (c == '"') { quoted = !quoted; }
+                    else if (c == '\\' && line[i + 1] == '"') { argument += line[++i]; }
+                    else { argument += c; }
+                }
+                if (quoted) { return {}; }
+            }
+            if (!arguments.empty()) { std::ranges::replace(arguments.front(), '\\', '/'); }
+            return arguments;
+        }
+
         std::vector<char *> pointers(std::span<std::string const> values)
         {
             std::vector<char *> result;
@@ -21,6 +50,47 @@ namespace opensf::os
             result.push_back(nullptr);
             return result;
         }
+    }
+
+    // PID-backed handles do not own descriptors or the child's wait status.
+    void close_process_handle::operator()(void *) const noexcept {}
+
+    std::expected<process_handle, std::error_code> open_process(
+        std::uint32_t, bool, std::uint32_t pid) noexcept
+    {
+        if (!pid || !std::in_range<pid_t>(pid))
+            return std::unexpected(std::make_error_code(std::errc::invalid_argument));
+        return process_handle(pid_handle(static_cast<pid_t>(pid)));
+    }
+
+    std::expected<child_process, std::error_code> create_process(
+        std::string const & command, std::string const & directory,
+        std::span<char> environment, std::uint32_t)
+    {
+        auto arguments = split_command(command);
+        std::vector<std::string> entries;
+        while (!environment.empty() && environment.front())
+        {
+            auto end = std::ranges::find(environment, '\0');
+            if (end == environment.end()) { return std::unexpected(std::make_error_code(std::errc::invalid_argument)); }
+            entries.emplace_back(environment.begin(), end);
+            environment = environment.subspan(entries.back().size() + 1);
+        }
+        auto child = spawn_process(arguments, entries, directory);
+        if (!child) { return std::unexpected(child.error()); }
+        return child_process{process_handle(pid_handle(*child)), {}, static_cast<std::uint32_t>(*child), 0};
+    }
+
+    bool requires_self_exit(void * handle) noexcept
+    {
+        return handle == pid_handle(::getpid());
+    }
+
+    std::error_code terminate_process(void * handle, std::uint32_t) noexcept
+    {
+        auto pid = reinterpret_cast<std::uintptr_t>(handle);
+        if (!pid || !std::in_range<pid_t>(pid)) { return std::make_error_code(std::errc::bad_file_descriptor); }
+        return terminate_process(static_cast<pid_t>(pid));
     }
 
     std::expected<std::int32_t, std::error_code> spawn_process(
@@ -52,27 +122,5 @@ namespace opensf::os
         if (pid <= 0) { return std::make_error_code(std::errc::invalid_argument); }
         if (::kill(pid, SIGKILL) != 0) { return errno_code(); }
         return {};
-    }
-
-    std::expected<shell_output, std::error_code> capture_shell_output(std::string const & command)
-    {
-        if (command.contains('\0')) { return std::unexpected(std::make_error_code(std::errc::invalid_argument)); }
-        std::unique_ptr<FILE, decltype(&::pclose)> file(::popen(command.c_str(), "re"), &::pclose);
-        if (!file) { return std::unexpected(errno_code()); }
-
-        shell_output output{};
-        char buffer[4096];
-        std::string line;
-        while (::fgets(buffer, sizeof(buffer), file.get()))
-        {
-            line += buffer;
-            if (!line.ends_with('\n')) { continue; }
-            line.pop_back();
-            output.lines.push_back(std::move(line));
-            line.clear();
-        }
-        if (!line.empty()) { output.lines.push_back(std::move(line)); }
-        output.status = ::pclose(file.release());
-        return output;
     }
 }

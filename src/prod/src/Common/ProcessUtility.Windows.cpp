@@ -25,121 +25,6 @@ using namespace Common;
 
 extern StringLiteral TraceType_ProcessUtility;
 
-ErrorCode ProcessUtility::OpenProcess(
-    std::uint32_t dwDesiredAccess,
-    BOOL bInheritHandle,
-    std::uint32_t dwProcessId,
-    __out Common::HandleUPtr & processHandle,
-    __out std::uint32_t & osErrorCode)
-{
-    HANDLE result = ::OpenProcess(dwDesiredAccess, bInheritHandle, dwProcessId);
-
-    if (result == NULL)
-    {
-        osErrorCode = ::GetLastError();
-        WriteWarning(
-            TraceType_ProcessUtility,
-            "OpenProcess failed with {0}: DesiredAccess:{1}, InheritHandle={2}, ProcessId={3}",
-            osErrorCode,
-            dwDesiredAccess,
-            bInheritHandle,
-            dwProcessId);
-        return ErrorCode(ErrorCodeValue::OperationFailed);
-    }
-
-    try
-    {
-        processHandle = make_unique<Handle>(result);
-    }
-    catch (...)
-    {
-        ::CloseHandle(result);
-        throw;
-    }
-
-    return ErrorCode(ErrorCodeValue::Success);
-}
-
-ErrorCode ProcessUtility::CreateProcess(
-    wstring const & commandLine,
-    wstring const & workingDirectory,
-    vector<wchar_t> & environmentBlock,
-    std::uint32_t dwCreationFlags,
-    __out HandleUPtr & processHandle,
-    __out HandleUPtr & threadHandle,
-    pid_t & processId)
-{
-    processId = 0;
-    processHandle.reset();
-    threadHandle.reset();
-    // prepare parameters for CreateProcess
-    LPCTSTR lpApplicationName = NULL;
-    auto mutableCommandLine = commandLine;
-    LPTSTR lpCommandLine = mutableCommandLine.data();
-    LPSECURITY_ATTRIBUTES lpProcessAttributes = NULL;
-    LPSECURITY_ATTRIBUTES lpThreadAttributes = NULL;
-    BOOL bInheritHandles = false;
-
-    LPVOID lpEnvironment = NULL;
-    if (environmentBlock.size() != 0)
-    {
-        lpEnvironment = &(environmentBlock.front());
-    }
-
-    LPCTSTR lpCurrentDirectory = NULL;
-    if (workingDirectory.length() != 0)
-    {
-        lpCurrentDirectory = workingDirectory.c_str();
-    }
-
-    STARTUPINFO startupInfo{};
-    startupInfo.cb = sizeof(startupInfo);
-
-    PROCESS_INFORMATION processInfo{};
-
-    BOOL success = ::CreateProcessW(
-        lpApplicationName,
-        lpCommandLine,
-        lpProcessAttributes,
-        lpThreadAttributes,
-        bInheritHandles,
-        dwCreationFlags,
-        lpEnvironment,
-        lpCurrentDirectory,
-        &startupInfo,
-        &processInfo);
-
-    DWORD error = success ? ERROR_SUCCESS : ::GetLastError();
-    SecureZeroMemory(mutableCommandLine.data(), mutableCommandLine.size() * sizeof(wchar_t));
-    if (!success)
-    {
-        WriteError(TraceType_ProcessUtility, "CreateProcess failed with {0}", error);
-        return ErrorCode::FromWin32Error(error);
-    }
-
-    try
-    {
-        processHandle = make_unique<Handle>(processInfo.hProcess);
-        threadHandle = make_unique<Handle>(processInfo.hThread);
-
-        WriteInfo(
-            TraceType_ProcessUtility,
-            "CreateProcess successful. ProcessId:{0} MainThreadId:{1} ProcessHandle:{2}",
-            processInfo.dwProcessId,
-            processInfo.dwThreadId,
-            processInfo.hProcess);
-        processId = processInfo.dwProcessId;
-    }
-    catch(...)
-    {
-        CleanupProcess(processHandle, &processInfo);
-        CleanupCreateProcessHandles(processHandle, threadHandle, &processInfo);
-        throw;
-    }
-
-    return ErrorCodeValue::Success;
-}
-
 ErrorCode ProcessUtility::ExecuteCommandLine(wstring const & commandLine, std::uint32_t timeoutInMilliseconds)
 {
     HandleUPtr procHandle;
@@ -264,29 +149,6 @@ ErrorCode ProcessUtility::ResumeProcess(
     }
 }
 
-ErrorCode ProcessUtility::TryTerminateProcess(NativeHandle processHandle, std::uint32_t exitCode)
-{
-    if (!::TerminateProcess(processHandle, exitCode)) return ErrorCode::FromWin32Error();
-    return ErrorCodeValue::Success;
-}
-
-void ProcessUtility::CleanupProcess(
-    HandleUPtr const & processHandle,
-    LPPROCESS_INFORMATION lpProcessInformation)
-{
-    if (processHandle)
-    {
-        TerminateProcess(processHandle->Value);
-    }
-    else
-    {
-        if (lpProcessInformation->hProcess)
-        {
-            TerminateProcess(lpProcessInformation->hProcess);
-        }
-    }
-}
-
 ErrorCode ProcessUtility::AssociateProcessToJob(
     HandleUPtr const & jobHandle,
     HandleUPtr const & processHandle)
@@ -306,36 +168,6 @@ ErrorCode ProcessUtility::AssociateProcessToJob(
     else
     {
         return ErrorCode(ErrorCodeValue::Success);
-    }
-}
-
-void ProcessUtility::CleanupCreateProcessHandles(
-    HandleUPtr & processHandle,
-    HandleUPtr & threadHandle,
-    LPPROCESS_INFORMATION lpProcessInformation)
-{
-    if (processHandle)
-    {
-        processHandle.reset();
-    }
-    else
-    {
-        if (lpProcessInformation && lpProcessInformation->hProcess)
-        {
-            ::CloseHandle(lpProcessInformation->hProcess);
-        }
-    }
-
-    if (threadHandle)
-    {
-        threadHandle.reset();
-    }
-    else
-    {
-        if (lpProcessInformation && lpProcessInformation->hThread)
-        {
-            ::CloseHandle(lpProcessInformation->hThread);
-        }
     }
 }
 
