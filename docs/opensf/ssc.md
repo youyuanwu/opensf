@@ -6,8 +6,8 @@ adds the pinned [SSC submodule](../../third_party/ssc) on both platforms.
 `ssc.crypto` for `ComputeHash` and `ComputeHmac` with the OpenSSL provider.
 The [OpenSsl tests](../../opensf/tests/common/OpenSsl.Test.cpp) check both
 against known answers. The [certificate policy module](../../opensf/modules/common/certificates.cppm)
-supports in-memory selection on Windows and Linux. Production certificate
-handling and TLS still use the legacy paths.
+supports read-only discovery and in-memory selection on Windows and Linux.
+Production certificate handling and TLS still use the legacy paths.
 
 ## Decision: build a Fabric certificate policy module
 
@@ -87,11 +87,12 @@ Transport or the Fabric SDK. It is distinct from
 [opensf.win32.certificates](../../opensf/modules/win32/certificates.cppm),
 which describes SDK records and constants.
 
-```cmake
-opensf_module(common.certificates ssc::x509_modules)
-set_target_properties(opensf_common_certificates_module PROPERTIES
-    CXX_SCAN_FOR_MODULES ON INCLUDE_DIRECTORIES "")
-```
+The [shared discovery code](../../opensf/common/CertificateDiscovery.cpp)
+handles explicit files, store-name comparisons and filesystem errors.
+As in [opensf.os](../../opensf/os/CMakeLists.txt), CMake selects one backend.
+The [Windows backend](../../opensf/common/windows/CertificateDiscovery.cpp)
+uses SSC stores. The [POSIX backend](../../opensf/common/posix/CertificateDiscovery.cpp)
+privately imports `opensf.os.file` for bounded reads on Linux.
 
 Link policy consumers to `opensf::common_certificates_module`. For direct
 provider operations, import only the SSC component needed by that caller:
@@ -123,6 +124,36 @@ Use the same toolchain, C++ runtime and `wchar_t` width as the caller.
 Do not reuse standalone SSC module binaries. Follow the same object/library
 split in [Transport](../../src/prod/src/Transport/lib/CMakeLists.txt).
 
+## Read-only discovery
+
+`discover_store(provider, name, options)` and `discover_path(provider, path)`
+return `ssc::result<ssc::x509::certificate_collection>`. Each call reads a
+fresh snapshot. Pass that collection to the in-memory selector. No source
+is created, no private key is acquired and no trust settings are changed.
+
+| Source | Windows (CNG) | Linux (OpenSSL) |
+| --- | --- | --- |
+| Named store | `My`, `Root` and `CA` open existing SSC system stores read-only. `store_options::location` selects `local_machine` (default) or `current_user`. | `My` requires `local_machine` and an explicit `store_options::x509_folder` from the caller. Other store names are unsupported. |
+| Explicit file | One PEM or DER certificate via SSC, regardless of suffix. | Same. |
+| Explicit directory | [SSC directory rules](../../third_party/ssc/docs/design/stores.md#directory-stores): direct children only, all certificates in a PEM bundle, duplicate DER removed. | The same recursive scan as `My`, with the default `.crt` and `.pem` suffixes. |
+
+Named store names are ASCII case-insensitive; the empty name means `My`.
+Pass paths to `discover_path`, not as store names. On Linux the `My` scan
+reads files with `store_options::certificate_extension` (default `.crt`)
+first, then `.pem`, in lexical path order within each group. It does not
+descend through directory symlinks. Use directories and file links controlled
+by trusted writers. Each candidate contributes one DER certificate or the
+first PEM certificate, preserving duplicate entries across files. File
+contents are read into a bounded secure buffer; trailing chain and key blocks
+are not imported. Linux directory results loaded from memory do not retain
+`source_path()`. Do not use them to infer a key location.
+
+**Discovery is strict.** A missing store, permission failure, exceeded limit
+or malformed candidate fails the snapshot, even after valid matches. An
+empty readable directory succeeds with an empty collection. This differs
+from the legacy Linux loader, which can silently skip a bad neighbor. It
+does not change the per-filter handling of already loaded certificates.
+
 ## In-memory selection
 
 ```cpp
@@ -151,7 +182,8 @@ Use `ssc::x509::by_subject` for the exact encoded distinguished name,
 octets. Keep the Fabric `?true` chain-verification setting outside the selector.
 
 The [portable suite](../../opensf/tests/common/Certificates.Test.cpp) creates
-disposable PEM and DER fixtures in memory. Run it with `linux-dev` (OpenSSL)
+disposable PEM and DER fixtures in memory and isolated temporary directories.
+Run it with `linux-dev` (OpenSSL)
 or substitute `windows-ktl` (CNG):
 
 ```sh
@@ -162,15 +194,13 @@ ctest --preset linux-dev -R '^OpenSF\.Certificates\.Test$'
 
 ## Next steps
 
-1. **Add store discovery.** Test missing and inaccessible sources separately
-   from successful empty reads. Keep the in-memory selector independent of I/O.
-2. **Compare against legacy behavior separately.** In the Linux
+1. **Compare against legacy behavior separately.** In the Linux
    [Common tests](../../opensf/tests/CMakeLists.txt), use the same fixtures
    with [CryptoUtility](../../src/prod/src/Common/CryptoUtility.cpp).
    Compare result order, selected DER, UTC expiration,
    [thumbprints](../../src/prod/src/Common/Thumbprint.cpp) and translated
    errors. The portable suite must not depend on the legacy implementation.
-3. **Migrate one caller that needs no native handle.** Keep existing
+2. **Migrate one caller that needs no native handle.** Keep existing
    `PCCertContext` consumers on their owning implementation until migrated.
    Never cast a native handle to an SSC value or reconstruct a private-key
    association from public DER.

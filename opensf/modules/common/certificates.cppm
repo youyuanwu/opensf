@@ -6,6 +6,28 @@ namespace opensf::common::certificates
 {
     namespace x509 = ssc::x509;
 
+    export struct store_options
+    {
+        x509::store_location location = x509::store_location::local_machine;
+        std::filesystem::path x509_folder;
+        std::string certificate_extension = ".crt";
+    };
+
+    export [[nodiscard]] ssc::result<x509::certificate_collection> discover_store(
+        ssc::provider_context const & provider, std::string_view name, store_options const & options = {});
+
+    export [[nodiscard]] ssc::result<x509::certificate_collection> discover_path(
+        ssc::provider_context const & provider, std::filesystem::path const & path);
+
+    namespace detail
+    {
+        extern ssc::error_source const file_error_source;
+        std::unexpected<ssc::error> file_error(std::string_view operation, std::error_code ec);
+        bool store_name_is(std::string_view name, std::string_view lower);
+        ssc::result<x509::certificate_collection> discover_directory(
+            ssc::provider_context const & provider, std::filesystem::path const & path);
+    }
+
     export struct by_legacy_sha1_thumbprint
     {
         std::string hex;
