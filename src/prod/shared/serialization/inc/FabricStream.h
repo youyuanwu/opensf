@@ -18,38 +18,38 @@ namespace Serialization
 
         static ktl::StatusCode Create(/* [out] */ IFabricStream ** outPtr, /* [in] */ KMemChannel::UPtr && byteStream, /* [in] */ std::vector<FabricIOBuffer> extensionBuffers = {});
 
-        virtual ktl::StatusCode QueryInterface(
+        ktl::StatusCode QueryInterface(
              /* [in] */ opensf::guid&  InterfaceId,
             /* [out] */ void **Interface
-            );
+            ) override;
 
-        virtual std::int32_t AddRef();
+        std::int32_t AddRef() override;
 
-        virtual std::int32_t Release();
+        std::int32_t Release() override;
 
-        virtual ktl::StatusCode WriteBytes(/* [in] */ std::uint32_t size, /* [in] */ void const * source);
+        ktl::StatusCode WriteBytes(/* [in] */ std::uint32_t size, /* [in] */ void const * source) override;
 
-        virtual ktl::StatusCode WriteBytesNoCopy(/* [in] */ std::uint32_t size, /* [in] */ void const * source);
+        ktl::StatusCode WriteBytesNoCopy(/* [in] */ std::uint32_t size, /* [in] */ void const * source) override;
 
-        virtual ktl::StatusCode ReadBytes(/* [in] */ std::uint32_t size, /* [out] */ void * destination);
+        ktl::StatusCode ReadBytes(/* [in] */ std::uint32_t size, /* [out] */ void * destination) override;
 
-        virtual ktl::StatusCode ReadBytesNoCopy(/* [in] */ std::uint32_t index, /* [out] */ FabricIOBuffer & buffer);
+        ktl::StatusCode ReadBytesNoCopy(/* [in] */ std::uint32_t index, /* [out] */ FabricIOBuffer & buffer) override;
 
         ktl::StatusCode GetNextBuffer(/* [out] */ FabricIOBuffer & buffer, /* [out] */ bool & isExtensionData) override;
 
         ktl::StatusCode GetAllBuffers(/* [out] */ FabricIOBuffer* bufferArray, /* [in][out] */ size_t & count) const override;
 
-        virtual ktl::StatusCode Seek(/* [in] */ std::uint32_t position);
+        ktl::StatusCode Seek(/* [in] */ std::uint32_t position) override;
 
-        virtual ktl::StatusCode SeekToEnd();
+        ktl::StatusCode SeekToEnd() override;
 
-        virtual std::uint32_t get_Position() const;
+        std::uint32_t get_Position() const override;
 
         std::uint32_t Size() const override;
 
-        virtual ktl::StatusCode AddCompletionCallback(/* [in] */ FabricCompletionCallback completionCallback, /* [in] */ void * state);
+        ktl::StatusCode AddCompletionCallback(/* [in] */ FabricCompletionCallback completionCallback, /* [in] */ void * state) override;
 
-        virtual ktl::StatusCode InvokeCompletionCallbacks();
+        ktl::StatusCode InvokeCompletionCallbacks() override;
 
         ~FabricStream();
 

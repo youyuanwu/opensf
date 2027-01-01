@@ -1386,13 +1386,7 @@ ktl::StatusCode FabricSerializableStream::WriteByteArrayNoCopy(/* [in] */ Fabric
 
     for (std::uint32_t i = 0; i < count; ++i)
     {
-        // TODO: increment index, do we need interlocked or is volatile good enough since this should be single threaded?
-        //LONG index = InterLockedIncrement(&this->_noCopyIndex);
-
-        std::int32_t index = this->_noCopyIndex;
-        ++this->_noCopyIndex;
-
-        status = this->WriteUInt32WithNoMetaData(index);
+        status = this->WriteUInt32WithNoMetaData(this->_noCopyIndex++);
 
         if (ktl::status::is_error(status))
         {
@@ -2144,7 +2138,7 @@ ktl::StatusCode FabricSerializableStream::ReadCompressableValue(T & field)
         return STATUS_SUCCESS;
     }
 
-    return Compressor::ReadAndUncompress<T>(this, field);   
+    return Compressor::template ReadAndUncompress<T>(this, field);
 }
 
 template <class T, FabricSerializationTypes::Enum ST, class Compressor>
@@ -2297,7 +2291,7 @@ ktl::StatusCode FabricSerializableStream::ReadCompressableArray(T * field, std::
         }
         else
         {
-            status = Compressor::ReadAndUncompress<T>(this, field[i]);
+            status = Compressor::template ReadAndUncompress<T>(this, field[i]);
         }
         
         if (ktl::status::is_error(status))

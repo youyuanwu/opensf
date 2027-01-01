@@ -15,151 +15,151 @@ namespace Serialization
     public:
         typedef KUniquePtr<IFabricSerializableStream, IKBaseDeleter<IFabricSerializableStream>> UPtr;
 
-        static ktl::StatusCode FabricSerializableStream::Create(/* [out] */ IFabricSerializableStream ** outPtr, /* [in][optional] */ IFabricStreamUPtr && stream = IFabricStreamUPtr());
+        static ktl::StatusCode Create(/* [out] */ IFabricSerializableStream ** outPtr, /* [in][optional] */ IFabricStreamUPtr && stream = IFabricStreamUPtr());
 
-        virtual ktl::StatusCode QueryInterface(
+        ktl::StatusCode QueryInterface(
              /* [in] */ opensf::guid&  InterfaceId,
             /* [out] */ void **Interface
-            );
+            ) override;
 
-        virtual std::int32_t AddRef();
-        virtual std::int32_t Release();
+        std::int32_t AddRef() override;
+        std::int32_t Release() override;
 
         std::uint32_t Size() const override;
 
-        virtual ktl::StatusCode WriteStartType();
+        ktl::StatusCode WriteStartType() override;
 
-        virtual ktl::StatusCode ReadStartType();
+        ktl::StatusCode ReadStartType() override;
 
-        virtual ktl::StatusCode WriteEndType(/* [in][optional] */ FabricCompletionCallback completionCallback = nullptr, /* [in][optional] */ void * state = nullptr);
+        ktl::StatusCode WriteEndType(/* [in][optional] */ FabricCompletionCallback completionCallback = nullptr, /* [in][optional] */ void * state = nullptr) override;
 
-        virtual ktl::StatusCode ReadEndType();
+        ktl::StatusCode ReadEndType() override;
 
-        virtual ktl::StatusCode WriteSerializable(/* [in] */ IFabricSerializable * object);
+        ktl::StatusCode WriteSerializable(/* [in] */ IFabricSerializable * object) override;
 
-        virtual ktl::StatusCode ReadSerializable(/* [in] */ IFabricSerializable * object);
+        ktl::StatusCode ReadSerializable(/* [in] */ IFabricSerializable * object) override;
 
-        virtual ktl::StatusCode WriteSerializableArray(/* [in][size_is(count)] */ IFabricSerializable ** field, /* [in] */ std::uint32_t count);
+        ktl::StatusCode WriteSerializableArray(/* [in][size_is(count)] */ IFabricSerializable ** field, /* [in] */ std::uint32_t count) override;
 
-        virtual ktl::StatusCode ReadSerializableArray(/* [out][size_is(count)] */ IFabricSerializable ** field, /* [in][out] */ std::uint32_t & count);
+        ktl::StatusCode ReadSerializableArray(/* [out][size_is(count)] */ IFabricSerializable ** field, /* [in][out] */ std::uint32_t & count) override;
 
-        virtual ktl::StatusCode ReadSerializableAsPointer(/* [out] */ IFabricSerializable ** pointer, /* [in] */ FabricActivatorFunction activator);
+        ktl::StatusCode ReadSerializableAsPointer(/* [out] */ IFabricSerializable ** pointer, /* [in] */ FabricActivatorFunction activator) override;
 
-        virtual ktl::StatusCode ReadRawBytes(/* [in] */ std::uint32_t size, /* [out][size_is(size)] */ void * destination);
+        ktl::StatusCode ReadRawBytes(/* [in] */ std::uint32_t size, /* [out][size_is(size)] */ void * destination) override;
         ktl::StatusCode WriteRawBytes(std::uint32_t size, void const* source) override;
 
-        virtual ktl::StatusCode WriteBool(/* [in] */ bool field);
+        ktl::StatusCode WriteBool(/* [in] */ bool field) override;
 
-        virtual ktl::StatusCode ReadBool(/* [out] */ bool & field);
+        ktl::StatusCode ReadBool(/* [out] */ bool & field) override;
 
-        virtual ktl::StatusCode WriteBoolArray(/* [in][size_is(count)] */ bool * field, /* [in] */ std::uint32_t count);
+        ktl::StatusCode WriteBoolArray(/* [in][size_is(count)] */ bool * field, /* [in] */ std::uint32_t count) override;
 
-        virtual ktl::StatusCode ReadBoolArray(/* [out][size_is(count)] */ bool * field, /* [in][out] */ std::uint32_t & count);
+        ktl::StatusCode ReadBoolArray(/* [out][size_is(count)] */ bool * field, /* [in][out] */ std::uint32_t & count) override;
 
-        virtual ktl::StatusCode WriteChar(/* [in] */ char field);
+        ktl::StatusCode WriteChar(/* [in] */ char field) override;
 
-        virtual ktl::StatusCode ReadChar(/* [out] */ char & field);
+        ktl::StatusCode ReadChar(/* [out] */ char & field) override;
 
-        virtual ktl::StatusCode WriteCharArray(/* [in][size_is(count)] */ char * field, /* [in] */ std::uint32_t count);
+        ktl::StatusCode WriteCharArray(/* [in][size_is(count)] */ char * field, /* [in] */ std::uint32_t count) override;
 
-        virtual ktl::StatusCode ReadCharArray(/* [out][size_is(count)] */ char * field, /* [in][out] */ std::uint32_t & count);
+        ktl::StatusCode ReadCharArray(/* [out][size_is(count)] */ char * field, /* [in][out] */ std::uint32_t & count) override;
 
-        virtual ktl::StatusCode WriteUChar(/* [in] */ std::uint8_t field);
+        ktl::StatusCode WriteUChar(/* [in] */ std::uint8_t field) override;
 
-        virtual ktl::StatusCode ReadUChar(/* [out] */ std::uint8_t & field);
+        ktl::StatusCode ReadUChar(/* [out] */ std::uint8_t & field) override;
 
-        virtual ktl::StatusCode WriteUCharArray(/* [in][size_is(count)] */ std::byte * field, /* [in] */ std::uint32_t count);
+        ktl::StatusCode WriteUCharArray(/* [in][size_is(count)] */ std::byte * field, /* [in] */ std::uint32_t count) override;
 
-        virtual ktl::StatusCode ReadUCharArray(/* [out][optional][size_is(count)] */ std::byte * field, /* [in][out] */ std::uint32_t & count);
+        ktl::StatusCode ReadUCharArray(/* [out][optional][size_is(count)] */ std::byte * field, /* [in][out] */ std::uint32_t & count) override;
 
-        virtual ktl::StatusCode WriteShort(/* [in] */ std::int16_t field);
+        ktl::StatusCode WriteShort(/* [in] */ std::int16_t field) override;
 
-        virtual ktl::StatusCode ReadShort(/* [out] */ std::int16_t & field);
+        ktl::StatusCode ReadShort(/* [out] */ std::int16_t & field) override;
 
-        virtual ktl::StatusCode WriteShortArray(/* [in][size_is(count)] */ std::int16_t * field, /* [in] */ std::uint32_t count);
+        ktl::StatusCode WriteShortArray(/* [in][size_is(count)] */ std::int16_t * field, /* [in] */ std::uint32_t count) override;
 
-        virtual ktl::StatusCode ReadShortArray(/* [out][size_is(count)] */ std::int16_t * field, /* [in][out] */ std::uint32_t & count);
+        ktl::StatusCode ReadShortArray(/* [out][size_is(count)] */ std::int16_t * field, /* [in][out] */ std::uint32_t & count) override;
 
-        virtual ktl::StatusCode WriteUShort(/* [in] */ std::uint16_t field);
+        ktl::StatusCode WriteUShort(/* [in] */ std::uint16_t field) override;
 
-        virtual ktl::StatusCode ReadUShort(/* [out] */ std::uint16_t & field);
+        ktl::StatusCode ReadUShort(/* [out] */ std::uint16_t & field) override;
 
-        virtual ktl::StatusCode WriteUShortArray(/* [in][size_is(count)] */ std::uint16_t * field, /* [in] */ std::uint32_t count);
+        ktl::StatusCode WriteUShortArray(/* [in][size_is(count)] */ std::uint16_t * field, /* [in] */ std::uint32_t count) override;
 
-        virtual ktl::StatusCode ReadUShortArray(/* [out][size_is(count)] */ std::uint16_t * field, /* [in][out] */ std::uint32_t & count);
+        ktl::StatusCode ReadUShortArray(/* [out][size_is(count)] */ std::uint16_t * field, /* [in][out] */ std::uint32_t & count) override;
 
-        virtual ktl::StatusCode WriteInt32(/* [in] */ std::int32_t field);
+        ktl::StatusCode WriteInt32(/* [in] */ std::int32_t field) override;
 
-        virtual ktl::StatusCode ReadInt32(/* [out] */ std::int32_t & field);
+        ktl::StatusCode ReadInt32(/* [out] */ std::int32_t & field) override;
 
-        virtual ktl::StatusCode WriteInt32Array(/* [in][size_is(count)] */ std::int32_t * field, /* [in] */ std::uint32_t count);
+        ktl::StatusCode WriteInt32Array(/* [in][size_is(count)] */ std::int32_t * field, /* [in] */ std::uint32_t count) override;
 
-        virtual ktl::StatusCode ReadInt32Array(/* [out][size_is(count)] */ std::int32_t * field, /* [in][out] */ std::uint32_t & count);
+        ktl::StatusCode ReadInt32Array(/* [out][size_is(count)] */ std::int32_t * field, /* [in][out] */ std::uint32_t & count) override;
 
-        virtual ktl::StatusCode WriteUInt32(/* [in] */ std::uint32_t field);
+        ktl::StatusCode WriteUInt32(/* [in] */ std::uint32_t field) override;
 
-        virtual ktl::StatusCode ReadUInt32(/* [out] */ std::uint32_t & field);
+        ktl::StatusCode ReadUInt32(/* [out] */ std::uint32_t & field) override;
 
-        virtual ktl::StatusCode WriteUInt32Array(/* [in][size_is(count)] */ std::uint32_t * field, /* [in] */ std::uint32_t count);
+        ktl::StatusCode WriteUInt32Array(/* [in][size_is(count)] */ std::uint32_t * field, /* [in] */ std::uint32_t count) override;
 
-        virtual ktl::StatusCode ReadUInt32Array(/* [out][size_is(count)] */ std::uint32_t * field, /* [in][out] */ std::uint32_t & count);
+        ktl::StatusCode ReadUInt32Array(/* [out][size_is(count)] */ std::uint32_t * field, /* [in][out] */ std::uint32_t & count) override;
 
-        virtual ktl::StatusCode WriteInt64(/* [in] */ std::int64_t field);
+        ktl::StatusCode WriteInt64(/* [in] */ std::int64_t field) override;
 
-        virtual ktl::StatusCode ReadInt64(/* [out] */ std::int64_t & field);
+        ktl::StatusCode ReadInt64(/* [out] */ std::int64_t & field) override;
 
-        virtual ktl::StatusCode WriteInt64Array(/* [in][size_is(count)] */ std::int64_t * field, /* [in] */ std::uint32_t count);
+        ktl::StatusCode WriteInt64Array(/* [in][size_is(count)] */ std::int64_t * field, /* [in] */ std::uint32_t count) override;
 
-        virtual ktl::StatusCode ReadInt64Array(/* [out][size_is(count)] */ std::int64_t * field, /* [in][out] */ std::uint32_t & count);
+        ktl::StatusCode ReadInt64Array(/* [out][size_is(count)] */ std::int64_t * field, /* [in][out] */ std::uint32_t & count) override;
 
-        virtual ktl::StatusCode WriteUInt64(/* [in] */ std::uint64_t field);
+        ktl::StatusCode WriteUInt64(/* [in] */ std::uint64_t field) override;
 
-        virtual ktl::StatusCode ReadUInt64(/* [out] */ std::uint64_t & field);
+        ktl::StatusCode ReadUInt64(/* [out] */ std::uint64_t & field) override;
 
-        virtual ktl::StatusCode WriteUInt64Array(/* [in][size_is(count)] */ std::uint64_t * field, /* [in] */ std::uint32_t count);
+        ktl::StatusCode WriteUInt64Array(/* [in][size_is(count)] */ std::uint64_t * field, /* [in] */ std::uint32_t count) override;
 
-        virtual ktl::StatusCode ReadUInt64Array(/* [out][size_is(count)] */ std::uint64_t * field, /* [in][out] */ std::uint32_t & count);
+        ktl::StatusCode ReadUInt64Array(/* [out][size_is(count)] */ std::uint64_t * field, /* [in][out] */ std::uint32_t & count) override;
 
-        virtual ktl::StatusCode WriteGuid(/* [in] */ opensf::guid field);
+        ktl::StatusCode WriteGuid(/* [in] */ opensf::guid field) override;
 
-        virtual ktl::StatusCode ReadGuid(/* [out] */ opensf::guid & field);
+        ktl::StatusCode ReadGuid(/* [out] */ opensf::guid & field) override;
 
-        virtual ktl::StatusCode WriteGuidArray(/* [in][size_is(count)] */ opensf::guid * field, /* [in] */ std::uint32_t count);
+        ktl::StatusCode WriteGuidArray(/* [in][size_is(count)] */ opensf::guid * field, /* [in] */ std::uint32_t count) override;
 
-        virtual ktl::StatusCode ReadGuidArray(/* [out][size_is(count)] */ opensf::guid * field, /* [in][out] */ std::uint32_t & count);
+        ktl::StatusCode ReadGuidArray(/* [out][size_is(count)] */ opensf::guid * field, /* [in][out] */ std::uint32_t & count) override;
 
-        virtual ktl::StatusCode WriteDouble(/* [in] */ double field);
+        ktl::StatusCode WriteDouble(/* [in] */ double field) override;
 
-        virtual ktl::StatusCode ReadDouble(/* [out] */ double & field);
+        ktl::StatusCode ReadDouble(/* [out] */ double & field) override;
 
-        virtual ktl::StatusCode WriteDoubleArray(/* [in] */ double * field, /* [in] */ std::uint32_t count);
+        ktl::StatusCode WriteDoubleArray(/* [in] */ double * field, /* [in] */ std::uint32_t count) override;
 
-        virtual ktl::StatusCode ReadDoubleArray(/* [out][optional][size_is(count)] */ double * field, /* [in][out] */ std::uint32_t & count);
+        ktl::StatusCode ReadDoubleArray(/* [out][optional][size_is(count)] */ double * field, /* [in][out] */ std::uint32_t & count) override;
 
-        virtual ktl::StatusCode WritePointer(/* [in] */ IFabricSerializable * field);
+        ktl::StatusCode WritePointer(/* [in] */ IFabricSerializable * field) override;
 
-        virtual ktl::StatusCode ReadPointer(IFabricSerializable ** field, /* [in] */ FabricActivatorFunction activator);
+        ktl::StatusCode ReadPointer(IFabricSerializable ** field, /* [in] */ FabricActivatorFunction activator) override;
 
-        virtual ktl::StatusCode WritePointerArray(/* [in][size_is(count)] */ IFabricSerializable ** field, /* [in] */ std::uint32_t count);
+        ktl::StatusCode WritePointerArray(/* [in][size_is(count)] */ IFabricSerializable ** field, /* [in] */ std::uint32_t count) override;
 
-        virtual ktl::StatusCode ReadPointerArray(/* [out][size_is(count)] */ IFabricSerializable ** field, /* [in] */ FabricActivatorFunction activator, /* [in][out] */ std::uint32_t & count);
+        ktl::StatusCode ReadPointerArray(/* [out][size_is(count)] */ IFabricSerializable ** field, /* [in] */ FabricActivatorFunction activator, /* [in][out] */ std::uint32_t & count) override;
     
-        virtual ktl::StatusCode WriteString(/* [in] */ opensf::utf16::code_unit * field, /* [in] */ std::uint32_t count);
+        ktl::StatusCode WriteString(/* [in] */ opensf::utf16::code_unit * field, /* [in] */ std::uint32_t count) override;
 
-        virtual ktl::StatusCode ReadString(/* [out][optional][size_is(count)] */ opensf::utf16::code_unit * field, /* [in][out] */ std::uint32_t & count);
+        ktl::StatusCode ReadString(/* [out][optional][size_is(count)] */ opensf::utf16::code_unit * field, /* [in][out] */ std::uint32_t & count) override;
 
         //virtual NTSTATUS WriteStringArray(__in WCHAR * field, __in ULONG count);
 
         //virtual NTSTATUS ReadStringArray(__out WCHAR * field, __inout ULONG & count);
 
-        virtual ktl::StatusCode WriteByteArrayNoCopy(/* [in] */ FabricIOBuffer const * buffers, /* [in] */ std::uint32_t count, /* [in] */ std::uint32_t flags);
+        ktl::StatusCode WriteByteArrayNoCopy(/* [in] */ FabricIOBuffer const * buffers, /* [in] */ std::uint32_t count, /* [in] */ std::uint32_t flags) override;
 
-        virtual ktl::StatusCode ReadByteArrayNoCopy(/* [in][out][size_is(count)] */ FabricIOBuffer * bytes, /* [in][out] */ std::uint32_t & count);
+        ktl::StatusCode ReadByteArrayNoCopy(/* [in][out][size_is(count)] */ FabricIOBuffer * bytes, /* [in][out] */ std::uint32_t & count) override;
 
 
-        virtual ktl::StatusCode SeekToBegin();
+        ktl::StatusCode SeekToBegin() override;
 
-        virtual ktl::StatusCode SeekToEnd();
+        ktl::StatusCode SeekToEnd() override;
 
         ktl::StatusCode Seek(std::uint32_t offset) override;
         std::uint32_t Position() const override;
@@ -168,7 +168,7 @@ namespace Serialization
 
         ktl::StatusCode GetAllBuffers(/* [out] */ FabricIOBuffer* bufferArray, /* [in][out] */ size_t & count) const override;
 
-        virtual ktl::StatusCode InvokeCallbacks();
+        ktl::StatusCode InvokeCallbacks() override;
 
         ~FabricSerializableStream();
 
@@ -290,7 +290,7 @@ namespace Serialization
         IFabricStreamUPtr _stream;
         std::uint32_t _lastMetadataPosition;
         std::vector<ObjectContext> _objectStack;
-        volatile std::int32_t _noCopyIndex;
+        std::uint32_t _noCopyIndex;
         std::atomic<std::int32_t> _RefCount;
     };
 }

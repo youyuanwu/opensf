@@ -1,11 +1,14 @@
-#include <cstdio>
 #include <Serialization.h>
 #include <KSerializationHelper.h>
 
 import std;
+import boost.ut;
 
 namespace
 {
+    using namespace boost::ut;
+    using ktl::status::succeeded;
+
     struct VersionedRecord : Serialization::FabricSerializable
     {
         bool extended = false;
@@ -15,137 +18,173 @@ namespace
         ktl::StatusCode Write(Serialization::IFabricSerializableStream* stream) override
         {
             auto status = stream->WriteStartType();
-            if (ktl::status::succeeded(status)) { status = stream->WriteInt32(known); }
-            if (extended && ktl::status::succeeded(status)) { status = stream->WriteInt32(extra); }
-            return ktl::status::succeeded(status) ? stream->WriteEndType() : status;
+            if (succeeded(status)) { status = stream->WriteInt32(known); }
+            if (extended && succeeded(status)) { status = stream->WriteInt32(extra); }
+            return succeeded(status) ? stream->WriteEndType() : status;
         }
 
         ktl::StatusCode Read(Serialization::IFabricSerializableStream* stream) override
         {
             auto status = stream->ReadStartType();
-            if (ktl::status::succeeded(status)) { status = stream->ReadInt32(known); }
-            if (extended && ktl::status::succeeded(status)) { status = stream->ReadInt32(extra); }
-            return ktl::status::succeeded(status) ? stream->ReadEndType() : status;
+            if (succeeded(status)) { status = stream->ReadInt32(known); }
+            if (extended && succeeded(status)) { status = stream->ReadInt32(extra); }
+            return succeeded(status) ? stream->ReadEndType() : status;
         }
     };
 
-    bool Transfer(VersionedRecord& from, VersionedRecord& to)
+    Serialization::IFabricSerializableStreamUPtr CreateStream()
     {
         Serialization::IFabricSerializableStream* raw = nullptr;
-        if (!ktl::status::succeeded(Serialization::FabricSerializableStream::Create(&raw))) { return false; }
-        Serialization::IFabricSerializableStreamUPtr stream(raw);
-        return ktl::status::succeeded(stream->WriteSerializable(&from)) && ktl::status::succeeded(stream->SeekToBegin()) &&
-               ktl::status::succeeded(stream->ReadSerializable(&to));
+        expect(succeeded(Serialization::FabricSerializableStream::Create(&raw))) << fatal;
+        return Serialization::IFabricSerializableStreamUPtr(raw);
     }
 
-    bool CheckStreamBuffers()
+    void Transfer(Serialization::IFabricSerializable& from, Serialization::IFabricSerializable& to)
     {
-        Serialization::IFabricStream* raw = nullptr;
-        if (!ktl::status::succeeded(Serialization::FabricStream::Create(&raw))) { return false; }
-        Serialization::IFabricStreamUPtr stream(raw);
+        auto stream = CreateStream();
+        expect(succeeded(stream->WriteSerializable(&from))) << fatal;
+        expect(succeeded(stream->SeekToBegin())) << fatal;
+        expect(succeeded(stream->ReadSerializable(&to))) << fatal;
+    }
+
+    void CheckWireFormat()
+    {
+        auto stream = CreateStream();
+        constexpr opensf::guid nonempty{0x0123abcd, 0x45ef, 0x6789, {0x80, 9, 0xab, 0xcd, 0xef, 1, 0x23, 0x45}};
+        opensf::utf16::code_unit text[] = L"SF\0\U0001F30D";
+        static_assert(sizeof(opensf::utf16::code_unit) == 2);
+        expect(succeeded(stream->WriteInt32(-12345))) << fatal;
+        expect(succeeded(stream->WriteGuid({}))) << fatal;
+        expect(succeeded(stream->WriteGuid(nonempty))) << fatal;
+        expect(succeeded(stream->WriteString(text, std::size(text) - 1))) << fatal;
+
+        constexpr std::uint8_t expected[] = {
+            0x07, 0xff, 0x9f, 0x47, // Signed, compressed Int32.
+            0x4c,                   // Empty GUID.
+            0x0c, 0xcd, 0xab, 0x23, 0x01, 0xef, 0x45, 0x89, 0x67,
+            0x80, 0x09, 0xab, 0xcd, 0xef, 0x01, 0x23, 0x45,
+            0x8d, 0x05, 0x53, 0, 0x46, 0, 0, 0, 0x3c, 0xd8, 0x0d, 0xdf};
+        Serialization::FabricIOBuffer buffer;
+        std::size_t buffers = 1;
+        expect(succeeded(stream->GetAllBuffers(&buffer, buffers))) << fatal;
+        expect(buffers == 1 && buffer.length == sizeof(expected)) << fatal;
+        expect(std::memcmp(buffer.buffer, expected, sizeof(expected)) == 0);
+
+        expect(succeeded(stream->SeekToBegin())) << fatal;
+        std::int32_t value = 0;
+        opensf::guid guid = nonempty;
+        opensf::utf16::code_unit result[std::size(text)]{};
+        std::uint32_t count = std::size(result);
+        expect(succeeded(stream->ReadInt32(value)) && value == -12345);
+        expect(succeeded(stream->ReadGuid(guid)) && guid == opensf::guid{});
+        expect(succeeded(stream->ReadGuid(guid)) && guid == nonempty);
+        expect(succeeded(stream->ReadString(result, count))) << fatal;
+        expect(count == std::size(text) - 1 && std::memcmp(text, result, sizeof(text)) == 0);
+    }
+
+    void CheckStreamBuffers()
+    {
         std::byte data[129]{};
-        if (!ktl::status::succeeded(stream->WriteBytes(sizeof(data), data))) { return false; }
         unsigned callbacks = 0;
+        Serialization::IFabricStream* raw = nullptr;
+        expect(succeeded(Serialization::FabricStream::Create(&raw))) << fatal;
+        Serialization::IFabricStreamUPtr stream(raw);
+        expect(succeeded(stream->WriteBytes(sizeof(data), data))) << fatal;
         for (unsigned i = 0; i < 20; ++i)
         {
-            if (!ktl::status::succeeded(stream->WriteBytesNoCopy(1, data + i)) ||
-                !ktl::status::succeeded(stream->AddCompletionCallback([](void* state) {
-                    ++*static_cast<unsigned*>(state);
-                }, &callbacks))) { return false; }
+            expect(succeeded(stream->WriteBytesNoCopy(1, data + i))) << fatal;
+            expect(succeeded(stream->AddCompletionCallback([](void* state) {
+                ++*static_cast<unsigned*>(state);
+            }, &callbacks))) << fatal;
         }
-        size_t count = 0;
-        if (stream->GetAllBuffers(nullptr, count) != K_STATUS_BUFFER_TOO_SMALL || count != 22) { return false; }
+        std::size_t count = 0;
+        expect(stream->GetAllBuffers(nullptr, count) == K_STATUS_BUFFER_TOO_SMALL && count == 22) << fatal;
         std::vector<Serialization::FabricIOBuffer> buffers(count);
-        if (!ktl::status::succeeded(stream->GetAllBuffers(buffers.data(), count)) ||
-            buffers[0].length != 128 || buffers[1].length != 1) { return false; }
+        expect(succeeded(stream->GetAllBuffers(buffers.data(), count)) && count == 22) << fatal;
+        expect(buffers[0].length == 128 && buffers[1].length == 1);
         for (unsigned i = 0; i < 20; ++i)
         {
             Serialization::FabricIOBuffer buffer;
-            if (!ktl::status::succeeded(stream->ReadBytesNoCopy(i, buffer)) || buffer.buffer != data + i ||
-                buffers[2 + i].buffer != buffer.buffer || buffer.length != 1) { return false; }
+            expect(succeeded(stream->ReadBytesNoCopy(i, buffer))) << fatal;
+            expect(buffer.buffer == data + i && buffers[2 + i].buffer == buffer.buffer && buffer.length == 1);
         }
-        return ktl::status::succeeded(stream->InvokeCompletionCallbacks()) && callbacks == 20;
+        expect(succeeded(stream->InvokeCompletionCallbacks()) && callbacks == 20);
     }
 
-    bool CheckPointerArray()
+    void CheckPointerArray()
     {
-        Serialization::IFabricSerializableStream* raw = nullptr;
-        if (!ktl::status::succeeded(Serialization::FabricSerializableStream::Create(&raw))) { return false; }
-        Serialization::IFabricSerializableStreamUPtr stream(raw);
+        auto stream = CreateStream();
         Serialization::KSerializationHelper helper(stream.get());
         auto& allocator = Serialization::FabricSerializationCommon::GetNonPagedKtlAllocator();
         KArray<KUniquePtr<VersionedRecord>> records(allocator, 2, 2, 100);
-        if (!ktl::status::succeeded(records.Status())) { return false; }
+        expect(succeeded(records.Status())) << fatal;
         records[0].reset(_new(WF_SERIALIZATION_TAG, allocator) VersionedRecord());
-        if (!records[0]) { return false; }
+        expect(records[0].get() != nullptr) << fatal;
         records[0]->known = 456;
-        if (!ktl::status::succeeded(helper.Write(records)) || !ktl::status::succeeded(stream->SeekToBegin())) { return false; }
+        expect(succeeded(helper.Write(records))) << fatal;
+        expect(succeeded(stream->SeekToBegin())) << fatal;
         KArray<KUniquePtr<VersionedRecord>> decoded(allocator, 0);
-        return ktl::status::succeeded(helper.Read(decoded)) && decoded.Count() == 2 &&
-               decoded[0] && decoded[0]->known == 456 && !decoded[1];
+        expect(succeeded(helper.Read(decoded)) && decoded.Count() == 2) << fatal;
+        expect(decoded[0] && decoded[0]->known == 456 && !decoded[1]);
     }
 }
 
-int main()
+int main(int argc, char const** argv)
 {
-    Serialization::IFabricSerializableStream* rawStream = nullptr;
-    ktl::StatusCode status = Serialization::FabricSerializableStream::Create(&rawStream);
-    if (!ktl::status::succeeded(status))
+    using namespace boost::ut;
+    // Register after the module's runner has initialized on Windows.
+    const suite<"Serialization"> tests = []
     {
-        std::fprintf(stderr, "Unable to create serialization stream: %#x\n", static_cast<unsigned>(status));
-        return 1;
-    }
+        "Serialization/WireFormat"_test = [] { CheckWireFormat(); };
+        "Serialization/StreamBuffers"_test = [] { CheckStreamBuffers(); };
+        "Serialization/PointerArray"_test = [] { CheckPointerArray(); };
 
-    Serialization::IFabricSerializableStreamUPtr stream(rawStream);
-    opensf::guid empty{};
-    constexpr opensf::guid nonempty{0x0123abcd, 0x45ef, 0x6789, {0x80, 9, 0xab, 0xcd, 0xef, 1, 0x23, 0x45}};
-    opensf::utf16::code_unit text[] = L"SF\U0001F30D";
-    static_assert(sizeof(opensf::utf16::code_unit) == 2);
-    if (!ktl::status::succeeded(stream->WriteInt32(-12345)) ||
-        !ktl::status::succeeded(stream->WriteGuid(empty)) ||
-        !ktl::status::succeeded(stream->WriteGuid(nonempty)) ||
-        !ktl::status::succeeded(stream->WriteString(text, std::size(text) - 1)) ||
-        !ktl::status::succeeded(stream->SeekToBegin()))
-    {
-        std::fprintf(stderr, "Failed to write or rewind serialization stream\n");
-        return 1;
-    }
+        "Serialization/ForwardUnknownFields"_test = []
+        {
+            VersionedRecord newer, older, restored;
+            newer.extended = restored.extended = true;
+            newer.known = 17;
+            newer.extra = -73;
+            Transfer(newer, older);
+            expect(older.known == 17);
+            auto copy = older;
+            older.ClearUnknownData();
+            copy.known = 42;
+            Transfer(copy, restored);
+            expect(restored.known == 42 && restored.extra == -73);
+        };
 
-    std::int32_t value = 0;
-    opensf::guid guid{1, 2, 3, {4}};
-    opensf::utf16::code_unit result[std::size(text)] = {};
-    std::uint32_t count = std::size(result);
-    if (!ktl::status::succeeded(stream->ReadInt32(value)) || value != -12345 ||
-        !ktl::status::succeeded(stream->ReadGuid(guid)) || guid != empty ||
-        !ktl::status::succeeded(stream->ReadGuid(guid)) || guid != nonempty ||
-        !ktl::status::succeeded(stream->ReadString(result, count)) || count != std::size(text) - 1 ||
-        memcmp(text, result, sizeof(text)) != 0)
-    {
-        std::fprintf(stderr, "Integer, GUID or UTF-16 string did not round trip\n");
-        return 1;
-    }
-    VersionedRecord newer, older, restored;
-    newer.extended = restored.extended = true;
-    newer.known = 17;
-    newer.extra = -73;
-    if (!Transfer(newer, older) || older.known != 17) { return 1; }
-    auto copy = older;
-    older.ClearUnknownData();
-    copy.known = 42;
-    if (!Transfer(copy, restored) || restored.known != 42 || restored.extra != -73)
-    {
-        std::fprintf(stderr, "An older reader lost a trailing field while copying and forwarding a record\n");
-        return 1;
-    }
-    if (!CheckStreamBuffers())
-    {
-        std::fprintf(stderr, "Stream lost block lengths, borrowed extensions or callbacks\n");
-        return 1;
-    }
-    if (!CheckPointerArray())
-    {
-        std::fprintf(stderr, "Owning pointer array did not preserve its record and null entry\n");
-        return 1;
-    }
-    return 0;
+        "Serialization/NoCopyIndices"_test = []
+        {
+            struct Record : Serialization::FabricSerializable
+            {
+                Serialization::FabricIOBuffer buffers[2];
+
+                ktl::StatusCode Write(Serialization::IFabricSerializableStream* stream) override
+                {
+                    auto status = stream->WriteStartType();
+                    if (succeeded(status)) { status = stream->WriteByteArrayNoCopy(buffers, 2, 0); }
+                    return succeeded(status) ? stream->WriteEndType() : status;
+                }
+
+                ktl::StatusCode Read(Serialization::IFabricSerializableStream* stream) override
+                {
+                    std::uint32_t count = 2;
+                    auto status = stream->ReadStartType();
+                    if (succeeded(status)) { status = stream->ReadByteArrayNoCopy(buffers, count); }
+                    return succeeded(status) ? stream->ReadEndType() : status;
+                }
+            };
+
+            std::byte data[3]{};
+            Record source, decoded;
+            source.buffers[0] = {data, 1};
+            source.buffers[1] = {data + 1, 2};
+            Transfer(source, decoded);
+            expect(decoded.buffers[0].buffer == data && decoded.buffers[0].length == 1);
+            expect(decoded.buffers[1].buffer == data + 1 && decoded.buffers[1].length == 2);
+        };
+    };
+
+    return boost::ut::cfg<boost::ut::override>.run({.argc = argc, .argv = argv});
 }
