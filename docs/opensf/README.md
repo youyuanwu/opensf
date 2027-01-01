@@ -619,6 +619,9 @@ Linux `SecBuffer` and `SecBufferDesc` mirror SSPI's two 32-bit fields and
 native pointer. Check the combined negotiation token length before merging
 message fragments. Use OpenSSL's `size_t` BIO calls and check the pending
 output length before narrowing it to the descriptor's 32-bit byte count.
+For TLS records, pass the return value of `SSL_read_ex` to `SSL_get_error`,
+not the byte count. A clean shutdown returns zero bytes; `SSL_ERROR_WANT_READ`
+means the receiver needs more input.
 
 Use [ClaimsHandlers.h](../../src/prod/src/Transport/ClaimsHandlers.h)
 for the datagram claims callbacks. `IDatagramTransport` only needs forward
@@ -1734,6 +1737,9 @@ recursion flags.
 Use [ByteBufferTypes.h](../../src/prod/src/Common/ByteBufferTypes.h) for
 `Common::ByteBuffer` and its pointer aliases. Include `Common/ByteBuffer.h`
 for `ByteBuffer2` and OpenSSL BIO conversions. Neither needs Windows headers.
+`TryReadBioMem` and `TryWriteBioMem` transfer an entire byte span, advancing
+after short transfers. They return false on failure or no progress; a prefix
+may already have been transferred.
 
 `Common/Guid.h`, `Common/VariableArgument.h` and `Common/DateTimeInterop.h`
 use [opensf.win32types](../../opensf/modules/win32types.cppm)

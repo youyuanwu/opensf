@@ -350,6 +350,8 @@ export namespace Common
     using ::Common::TraceNoise;
     using ::Common::TraceSession;
     using ::Common::TraceWarning;
+    using ::Common::TryReadBioMem;
+    using ::Common::TryWriteBioMem;
     using ::Common::UIntGreaterThan;
     using ::Common::UIntNoLessThan;
     using ::Common::WStringLiteral;

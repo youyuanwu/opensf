@@ -128,35 +128,34 @@ namespace Common
 
 #ifdef PLATFORM_UNIX
 
-    template <typename TBuf>
-    TBuf BioMemToTBuf(BIO* bio)
+    bool TryReadBioMem(BIO* bio, std::span<std::byte> output)
     {
-        char* data = NULL;
-        auto len = BIO_ctrl_pending(bio);
-        Invariant(len >= 0);
+        while (!output.empty())
+        {
+            std::size_t read = 0;
+            if (BIO_read_ex(bio, output.data(), output.size(), &read) != 1 || read == 0) return false;
+            output = output.subspan(read);
+        }
+        return true;
+    }
 
-        TBuf buf(len);
-        auto read = BIO_read(bio, buf.data(), buf.size());
-        Invariant(read == len);
-        return buf; 
+    bool TryWriteBioMem(BIO* bio, std::span<std::byte const> input)
+    {
+        while (!input.empty())
+        {
+            std::size_t written = 0;
+            if (BIO_write_ex(bio, input.data(), input.size(), &written) != 1 || written == 0) return false;
+            input = input.subspan(written);
+        }
+        return true;
     }
 
     template <typename TBuf>
-    BioUPtr TBufToBioMem(TBuf const & buffer)
+    TBuf BioMemToTBuf(BIO* bio)
     {
-        BioUPtr bio(BIO_new(BIO_s_mem()));
-        if (!bio)
-        {
-            auto error = LinuxCryptUtil().GetOpensslErr();
-            Assert::CodingError(
-                "ByteBufferToBioMem: BIO_new failed: {0}:{1}",
-                error,
-                error.Message);
-        }
-
-        BIO_write(bio.get(), buffer.data(), buffer.size());
-        BIO_flush(bio.get());
-        return bio; 
+        TBuf buf(BIO_ctrl_pending(bio));
+        Invariant(TryReadBioMem(bio, {buf.data(), buf.size()}));
+        return buf;
     }
 
     BioUPtr CreateBioMemFromBufferAndSize(std::byte const* buffer, std::size_t size)
@@ -171,8 +170,8 @@ namespace Common
                 error.Message);
         }
 
-        BIO_write(bio.get(), buffer, size);
-        BIO_flush(bio.get());
+        Invariant(TryWriteBioMem(bio.get(), {buffer, size}));
+        Invariant(BIO_flush(bio.get()) == 1);
         return bio; 
     }
 
@@ -183,7 +182,7 @@ namespace Common
 
     BioUPtr ByteBufferToBioMem(ByteBuffer const & buffer)
     {
-        return TBufToBioMem(buffer);
+        return CreateBioMemFromBufferAndSize(buffer.data(), buffer.size());
     }
 
     ByteBuffer2 BioMemToByteBuffer2(BIO* bio)
@@ -193,7 +192,7 @@ namespace Common
 
     BioUPtr ByteBuffer2ToBioMem(ByteBuffer2 const & buffer)
     {
-        return TBufToBioMem(buffer);
+        return CreateBioMemFromBufferAndSize(buffer.data(), buffer.size());
     }
 
     namespace

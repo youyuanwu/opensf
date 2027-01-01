@@ -59,7 +59,7 @@ namespace Transport
         static SecurityStatus Test_VerifyCertificate(/* [in] */ PCCERT_CONTEXT certContext, std::wstring const & commonNameToMatch);
 
 #else
-        Common::ErrorCode Encrypt(void const* buffer, size_t len);
+        Common::ErrorCode Encrypt(void const* buffer, std::size_t len);
         Common::ByteBuffer2 EncryptFinal();
 #endif
 
@@ -148,9 +148,8 @@ namespace Transport
         static int CertVerifyCallbackStatic(int, X509_STORE_CTX*);
         int CertVerifyCallback(int, X509_STORE_CTX*);
 
-        void AddDataToDecrypt(void const* buffer, size_t len);
-        SecurityStatus Decrypt(void* buffer, /* [in][out] */ std::int64_t& len);
-        static constexpr size_t DecryptedPendingMax();
+        SecurityStatus Decrypt(void* buffer, std::size_t capacity, /* [out] */ std::size_t & read);
+        static constexpr std::size_t DecryptedPendingMax();
 
         Common::LinuxCryptUtil cryptUtil_;
         BIO* inBio_ = nullptr;
