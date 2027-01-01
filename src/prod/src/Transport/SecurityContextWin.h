@@ -6,6 +6,7 @@
 #pragma once
 
 #include <cstddef>
+#include <cstdint>
 
 namespace Transport
 {
@@ -39,7 +40,7 @@ namespace Transport
         void CompleteClaimsRetrieval(Common::ErrorCode const &, std::wstring const &) override { };
         void CompleteClientAuth(Common::ErrorCode const &, SecuritySettings::RoleClaims const & clientClaims, Common::TimeSpan expiration) override;
 
-        virtual bool AccessCheck(AccessControl::FabricAcl const & acl, DWORD desiredAccess) const override;
+        virtual bool AccessCheck(AccessControl::FabricAcl const & acl, std::uint32_t desiredAccess) const override;
 
     private:
         void OnInitialize() override;

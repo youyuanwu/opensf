@@ -125,7 +125,7 @@ namespace Common
         ErrorCode VerifyCertificate(
             std::wstring const & id,
             X509_STORE_CTX * storeContext,
-            unsigned int x509CertChainFlags,
+            std::uint32_t x509CertChainFlags,
             bool shouldIgnoreCrlOffline,
             bool remoteAuthenticatedAsPeer,
             ThumbprintSet const & thumbprintsToMatch,
@@ -137,7 +137,7 @@ namespace Common
         ErrorCode VerifyCertificate(
             std::wstring const & id,
             STACK_OF(X509)* x509Chain,
-            unsigned int x509CertChainFlags,
+            std::uint32_t x509CertChainFlags,
             bool shouldIgnoreCrlOffline,
             bool remoteAuthenticatedAsPeer,
             ThumbprintSet const & thumbprintsToMatch,
@@ -146,7 +146,7 @@ namespace Common
             std::wstring * nameMatched,
             CertChainErrors const * certChainErrors = nullptr) const;
 
-        static void ApplyCrlCheckingFlag(X509_VERIFY_PARAM* param, unsigned int crlCheckingFlag);
+        static void ApplyCrlCheckingFlag(X509_VERIFY_PARAM* param, std::uint32_t crlCheckingFlag);
 
         static bool BenignCertErrorForAuthByThumbprintOrPubKey(int err);
 

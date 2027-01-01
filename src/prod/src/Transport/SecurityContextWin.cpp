@@ -1216,7 +1216,7 @@ SecurityStatus SecurityContextWin::VerifySignature(MessageUPtr const & message, 
     return ::VerifySignature(&hSecurityContext_, buffers.GetBuffers(), 0, &fQOP);
 }
 
-bool SecurityContextWin::AccessCheck(AccessControl::FabricAcl const & acl, DWORD desiredAccess) const
+bool SecurityContextWin::AccessCheck(AccessControl::FabricAcl const & acl, std::uint32_t desiredAccess) const
 {
     return acl.AccessCheckWindows(remoteToken_, desiredAccess);
 }

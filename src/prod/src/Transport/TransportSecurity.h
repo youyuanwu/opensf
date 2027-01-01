@@ -82,7 +82,7 @@ namespace Transport
             Common::NativeHandle ownerToken,
             bool allowOwner,
             SecuritySettings::IdentitySet const & allowedList,
-            Common::Win32ULong allowedAccess,
+            std::uint32_t allowedAccess,
             /* [out] */ Common::SecurityDescriptorSPtr & securityDescriptor);
 
         static Common::ErrorCode GetMachineAccount(/* [out] */ std::wstring & machineAccount);

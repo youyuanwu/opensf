@@ -1622,6 +1622,10 @@ records and `ACCESS_MASK` flags so bitwise operations stay unsigned and
 32-bit on LP64 and LLP64. Use `std::uint32_t` for internal access masks
 and token flags, and `SecurityUtility::PrincipalPermissions` for SID/mask
 pairs. Keep SDK types on native callbacks and OS-owned output parameters.
+For example, Transport uses `std::uint32_t` for access checks and certificate
+chain flags, but SSPI writes its context attributes through an `ULONG*`.
+Copy certificate policy errors by value rather than casting a `DWORD&`
+to `std::uint32_t&`.
 Only the security provider and the lease driver use `winnt.h`.
 `Common/ThreadpoolWork.h` declares
 the opaque work handles used by the Linux callback adapter. For bitwise
@@ -2155,6 +2159,10 @@ Windows. `Handle`, `ProcessHandle`, `JobHandle`, `TokenHandle`, `ProcessWait`
 and `ProcessUtility` can be included without `windows.h` on Linux. The
 unsuffixed `CreateProcess` and `GetCommandLine` methods forward to the
 existing `W` entry points.
+
+Process access masks, OS error codes and exit codes use `std::uint32_t`
+in Common and its callers. The Windows adapter passes a `DWORD` to
+`GetExitCodeProcess` and copies it out only on success.
 
 On Linux, Common process handles carry positive PIDs, not file descriptors.
 `ProcessUtility::CreateProcess` passes the argument vector and environment

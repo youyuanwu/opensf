@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "Transport/SecurityStatus.h"
 
 namespace Common { class FabricNodeConfig; }
@@ -20,7 +21,7 @@ namespace Transport
             Common::ThumbprintSet const & certThumbprintsToMatch,
             Common::SecurityConfig::X509NameMap const & x509NamesToMatch,
             bool traceCert,
-            Common::Win32ULong certChainFlags,
+            std::uint32_t certChainFlags,
             bool shouldIgnoreCrlOffline);
 #endif
 

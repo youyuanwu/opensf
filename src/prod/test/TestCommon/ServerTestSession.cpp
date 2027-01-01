@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "stdafx.h"
+#include <cstdint>
 
 using namespace TestCommon;
 using namespace std;
@@ -129,7 +130,7 @@ void ServerTestSession::ProcessClientMessage(Transport::MessageUPtr & message, T
 bool ServerTestSession::StartMonitoringClient(DWORD processId, wstring const& clientId, __out bool & processExitedBeforeOpen)
 {
     HandleUPtr processHandle;
-    DWORD osErrorCode = 0;
+    std::uint32_t osErrorCode = 0;
     auto errorCode = ProcessUtility::OpenProcess(
         SYNCHRONIZE,
         FALSE,

@@ -17,7 +17,6 @@
 #include "Common/NativeHandle.h"
 #include "Common/TextTraceComponent.h"
 #include "Common/TraceTaskCodes.h"
-#include "Common/Win32Types.h"
 
 #if defined(PLATFORM_UNIX)
 #pragma push_macro("CreateProcess")
@@ -34,14 +33,14 @@ namespace Common
     {
     public:
         static Common::ErrorCode OpenProcess(
-            Win32ULong dwDesiredAccess,
+            std::uint32_t dwDesiredAccess,
             int bInheritHandle,
             std::uint32_t dwProcessId,
             /* [out] */ Common::HandleUPtr & processHandle,
-            /* [out] */ Win32ULong & osErrorCode);
+            /* [out] */ std::uint32_t & osErrorCode);
 
         static Common::ErrorCode OpenProcess(
-            Win32ULong dwDesiredAccess,
+            std::uint32_t dwDesiredAccess,
             int bInheritHandle,
             std::uint32_t dwProcessId,
             /* [out] */ Common::HandleUPtr & processHandle);
@@ -91,9 +90,9 @@ namespace Common
         static Common::ErrorCode GetStatusOutput(std::string const & cmdline, std::string & output);
         static Common::ErrorCode GetStatusOutput(std::string const & cmdline, std::vector<std::string> & outputLines);
 #else
-        static Common::ErrorCode GetProcessImageName(DWORD processId, _Out_ std::wstring & imageName);
+        static Common::ErrorCode GetProcessImageName(std::uint32_t processId, _Out_ std::wstring & imageName);
 
-        static Common::ErrorCode ExecuteCommandLine(std::wstring const & commandLine, DWORD timeoutInMilliseconds = INFINITE);
+        static Common::ErrorCode ExecuteCommandLine(std::wstring const & commandLine, std::uint32_t timeoutInMilliseconds = INFINITE);
 
         static Common::ErrorCode CreateAnnonymousJob(
             bool allowBreakaway,
@@ -113,7 +112,7 @@ namespace Common
         static void TerminateProcess(
             Common::HandleUPtr const & processHandle);
         static void TerminateProcess(NativeHandle processHandle);
-        static Common::ErrorCode TryTerminateProcess(NativeHandle processHandle, unsigned int exitCode);
+        static Common::ErrorCode TryTerminateProcess(NativeHandle processHandle, std::uint32_t exitCode);
         
         static constexpr std::uint32_t CreateUnicodeEnvironment = 0x00000400;
         static constexpr std::uint32_t CreateNoWindow = 0x08000000;
@@ -126,7 +125,7 @@ namespace Common
 #if !defined(PLATFORM_UNIX)
         static Common::ErrorCode GetProcessExitCode(
             Common::Handle const & processHandle,
-            __out DWORD & exitCode);
+            __out std::uint32_t & exitCode);
 
         // enables synchronize access on the current process to all the users
         static Common::ErrorCode EnableSynchronizeAccess();

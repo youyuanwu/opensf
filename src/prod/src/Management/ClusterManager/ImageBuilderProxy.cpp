@@ -279,7 +279,7 @@ private:
             processWait_ = ProcessWait::CreateAndStart(
                 Handle(*process_, Handle::DUPLICATE()),
                 pid,
-                [this, thisSPtr] (pid_t child, ErrorCode const & waitResult, DWORD exitCode)
+                [this, thisSPtr] (pid_t child, ErrorCode const & waitResult, std::uint32_t exitCode)
                 {
                     OnWaitOneComplete(thisSPtr, child, waitResult, exitCode);
                 },
@@ -295,7 +295,7 @@ private:
         AsyncOperationSPtr const & thisSPtr,
         pid_t pid,
         ErrorCode const & waitResult,
-        DWORD exitCode)
+        std::uint32_t exitCode)
     {
         HandleUPtr process;
         {
@@ -3635,7 +3635,7 @@ ErrorCode ImageBuilderProxy::RunImageBuilderExe(
     auto processWait = ProcessWait::CreateAndStart(
         Handle(*process, Handle::DUPLICATE()),
         pid,
-        [&] (pid_t child, ErrorCode const & waitResult, DWORD exitCode)
+        [&] (pid_t child, ErrorCode const & waitResult, std::uint32_t exitCode)
         {
             error = FinishImageBuilderProcess(
                 waitResult,
@@ -3809,7 +3809,7 @@ ErrorCode ImageBuilderProxy::TryStartImageBuilderProcess(
 
 ErrorCode ImageBuilderProxy::FinishImageBuilderProcess(
     ErrorCode const & waitForProcessError,
-    DWORD exitCode,
+    std::uint32_t exitCode,
     std::wstring const & tempWorkingDirectory,
     std::wstring const & errorDetailsFile,
     HandleUPtr & process,
@@ -3867,7 +3867,7 @@ std::wstring ImageBuilderProxy::GetImageBuilderTempWorkingDirectory()
 }
 
 ErrorCode ImageBuilderProxy::GetImageBuilderError(
-    DWORD imageBuilderError,
+    std::uint32_t imageBuilderError,
     std::wstring const & errorDetailsFile)
 {
     auto error = ErrorCode::FromWin32Error(imageBuilderError);

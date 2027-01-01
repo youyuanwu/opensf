@@ -771,7 +771,7 @@ SecurityStatus SecurityContextSsl::EncodeMessage(TcpFrameHeader const &, Message
     return Common::HResultValues::OperationFailed;
 }
 
-bool SecurityContextSsl::AccessCheck(AccessControl::FabricAcl const & acl, Common::Win32ULong desiredAccess) const
+bool SecurityContextSsl::AccessCheck(AccessControl::FabricAcl const & acl, std::uint32_t desiredAccess) const
 {
     //LINUXTODO
     return false;
@@ -1188,7 +1188,7 @@ SecurityStatus SecurityContextSsl::GetCertChainContext(
     std::wstring const & id,
     PCCERT_CONTEXT certContext,
     LPSTR usage,
-    DWORD certChainFlags,
+    std::uint32_t certChainFlags,
     CertChainContextUPtr & certChainContext,
     Common::X509Identity::SPtr* issuerPubKey,
     Common::X509Identity::SPtr* issuerCertThumbprint)
@@ -1295,7 +1295,7 @@ SecurityStatus SecurityContextSsl::TryMatchCertThumbprint(
     PCCERT_CONTEXT certContext,
     Thumbprint const & incoming,
     SecurityStatus certChainErrorStatus,
-    unsigned int certChainFlags,
+    std::uint32_t certChainFlags,
     bool onlyCrlOfflineEncountered,
     ThumbprintSet const & thumbprintSet)
 {
@@ -1328,7 +1328,7 @@ _Use_decl_annotations_ SecurityStatus SecurityContextSsl::VerifyAsServerAuthCert
     X509Identity::SPtr const & issuerPubKey,
     X509Identity::SPtr const & issuerCertThumbprint,
     SecurityConfig::X509NameMap const & x509NamesToMatch,
-    DWORD certChainFlags,
+    std::uint32_t certChainFlags,
     bool shouldIgnoreCrlOffline,
     bool onlyCrlOfflineEncountered,
     std::wstring * nameMatched)
@@ -1382,7 +1382,9 @@ _Use_decl_annotations_ SecurityStatus SecurityContextSsl::VerifyAsServerAuthCert
             continue;
         }
 
-        CrlOfflineErrCache::GetDefault().Test_CheckCrl(certChainFlags, (unsigned int&)(policyStatus.dwError));
+        std::uint32_t policyError = policyStatus.dwError;
+        CrlOfflineErrCache::GetDefault().Test_CheckCrl(certChainFlags, policyError);
+        policyStatus.dwError = policyError;
 
         if (policyStatus.dwError)
         {
@@ -1455,7 +1457,7 @@ _Use_decl_annotations_
 SecurityStatus SecurityContextSsl::VerifyCertificate(
     std::wstring const & id,
     const PCCERT_CONTEXT certContext,
-    DWORD inputCertChainFlags,
+    std::uint32_t inputCertChainFlags,
     bool shouldIgnoreCrlOffline,
     bool remoteAuthenticatedAsPeer,
     ThumbprintSet const & certThumbprintsToMatch,
@@ -1656,7 +1658,7 @@ SecurityStatus SecurityContextSsl::VerifySslCertChain(
     std::wstring const & id,
     PCCERT_CHAIN_CONTEXT certChainContext,
     DWORD authType,
-    DWORD certChainFlags,
+    std::uint32_t certChainFlags,
     bool shouldIgnoreCrlOffline,
     bool & onlyCrlOfflineEncountered)
 {
@@ -1700,7 +1702,9 @@ SecurityStatus SecurityContextSsl::VerifySslCertChain(
         return HRESULT_FROM_WIN32(lastError);
     }
 
-    CrlOfflineErrCache::GetDefault().Test_CheckCrl(certChainFlags, (unsigned int&)(policyStatus.dwError));
+    std::uint32_t policyError = policyStatus.dwError;
+    CrlOfflineErrCache::GetDefault().Test_CheckCrl(certChainFlags, policyError);
+    policyStatus.dwError = policyError;
 
     if (policyStatus.dwError)
     {
@@ -1815,7 +1819,7 @@ SecurityStatus SecurityContextSsl::OnNegotiationSucceeded(SecPkgContext_Negotiat
     return status;
 }
 
-bool SecurityContextSsl::AccessCheck(AccessControl::FabricAcl const & acl, DWORD desiredAccess) const
+bool SecurityContextSsl::AccessCheck(AccessControl::FabricAcl const & acl, std::uint32_t desiredAccess) const
 {
     if (AuthenticateRemoteByClaims())
     {
@@ -1828,7 +1832,7 @@ bool SecurityContextSsl::AccessCheck(AccessControl::FabricAcl const & acl, DWORD
     }
 
     // A certificate may have more than one common name, the one matched for connection authorization(remoteCommonName_) may not appear in ACL.
-    DWORD accessGranted = 0;
+    std::uint32_t accessGranted = 0;
     for (auto const & ace : acl.AceList())
     {
         if ((ace.Type() == FabricAceType::Allowed) && (ace.Principal().Type() == SecurityPrincipalType::X509))
