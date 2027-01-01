@@ -78,6 +78,7 @@ foreach(shim IN ITEMS KtlLoggerShimUnify KtlLoggerShimUDriver)
     add_executable(${shim}Test ktl/KLoggerShimTest.cpp)
     set_target_properties(${shim}Test PROPERTIES
         CXX_SCAN_FOR_MODULES ON
+        OPENSF_EAGER_TEMPLATES ON
         OPENSF_SDK_FREE TRUE
         INCLUDE_DIRECTORIES "$<TARGET_PROPERTY:objects_${shim},INCLUDE_DIRECTORIES>"
         RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/test")

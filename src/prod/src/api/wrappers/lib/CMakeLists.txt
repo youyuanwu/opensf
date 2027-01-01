@@ -171,7 +171,6 @@ if(BUILD_SF_NATIVE)
             "${CMAKE_SOURCE_DIR}/opensf/modules/api/communication.cppm"
             "${CMAKE_SOURCE_DIR}/opensf/modules/api/proxies.cppm")
     set_property(TARGET objects_ApiWrappers SfApiModules PROPERTY OPENSF_EAGER_TEMPLATES ON)
-    target_compile_definitions(objects_ApiWrappers PRIVATE OPENSF_KTL_NO_LEGACY_NETWORK)
     target_link_libraries(SfApiModules PRIVATE SfComponentModules)
     set(api_contracts SfApiModules opensf::fabricruntime_internal_module opensf::fabriccommon_internal_module
         opensf::fabricclient_internal_module opensf::fabricimagestore_internal_module

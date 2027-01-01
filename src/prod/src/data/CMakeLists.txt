@@ -17,7 +17,6 @@ if(BUILD_SF_NATIVE)
               "${CMAKE_SOURCE_DIR}/opensf/modules/data/paths.cppm")
     target_link_libraries(SfDataDiagnostics PRIVATE SfFormatting opensf::win32_errors_module opensf::win32_records_module)
     set_property(TARGET SfDataDiagnostics PROPERTY OPENSF_EAGER_TEMPLATES ON)
-    target_compile_definitions(SfDataDiagnostics PRIVATE OPENSF_KTL_NO_LEGACY_NETWORK)
 
     function(opensf_storage_objects target)
         add_library(${target} OBJECT ${ARGN})

@@ -191,7 +191,7 @@ FORBIDDEN = PCH_FILES + UMBRELLAS + (
     "/compat/sdk/bldver.h", "/compat/sdk/Shlwapi.h", "/compat/sdk/synchapi.h",
     "/compat/sdk/winbase.h", "/compat/sdk/wincon.h", "/compat/sdk/winsvc.h",
     "/ktlevents.um.h", "/ktlpal.h", "/paldef.h", "/palundef.h", "/palhandle.h", "/KInterlocked.h",
-    "/KtlRecords.h", "/kavltree.h", "/ksocket.h", "/dbghelp.h", "/winsock2.h", "/FileFlags.h",
+    "/KtlRecords.h", "/kavltree.h", "/ksocket.h", "/kserial.h", "/dbghelp.h", "/winsock2.h", "/FileFlags.h",
     "/strsafe.h", "/intsafe.h", "/IntrusiveLinks.h", "/IoBuffers.Windows.h", "/compat/sdk/SdkMacros.h",
     "/compat/sdk/Overlapped.h", "/compat/sdk/GuidComparison.h", "/compat/sdk/ntstatus.h",
     "/compat/sdk/ntdef.h", "/Common/ntincludes.h",
@@ -541,6 +541,9 @@ def main():
         seen.add(target)
         if target in KTL_LIBRARY_TARGETS:
             forbidden += ("/ktl/src/inc/itransport.h", "/ktl/src/inc/kmessageport.h")
+        if target in KTL_LIBRARY_TARGETS or target in ("objects_KtlLoggerShimUDriver", "objects_KtlLoggerShimUnify"):
+            if "-fdelayed-template-parsing" in command:
+                errors.append(f"{obj}: KTL and logger libraries must parse templates eagerly")
         if ("/sdk-imports" in command) != (target in PROVIDER_HEADERS):
             errors.append(f"{obj}: SDK overlay must be private to IDL providers")
         if any(arg.rstrip("/").endswith(("/prebuilt/sdk", "/prebuilt/internal")) for arg in shlex.split(command)):
@@ -562,8 +565,6 @@ def main():
         if not obj.endswith(("/common/serialization.cppm.o", "/FabricSerializer.cpp.o",
                              "/FabricSerializationHelper.test.cpp.o", "/serialization/HeaderFields.cpp.o")):
             forbidden += ("/Common/FabricSerializationHelper.h", "/Common/FabricSerializerImpl.h")
-        if obj.endswith("/common/serialization.cppm.o"):
-            forbidden += ("/kserial.h",)
         source = Path(entry["directory"]) / entry["file"]
         forbidden += RAW_IDL_HEADERS if target in PROVIDER_HEADERS else MIDL_HEADERS
         if source.suffix == ".cpp" and TYPE_INCLUDE.search(source.read_text(encoding="utf-8-sig", errors="replace")):

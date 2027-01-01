@@ -515,8 +515,7 @@ if(BUILD_SF_NATIVE)
             target_link_libraries(${target} PRIVATE SfStoreRuntime)
         endforeach()
     endif()
-    # Consumers of shared serializable records parse their field templates at
-    # the declaration, without KTL's unrelated legacy network serializer.
+    # Consumers of shared serializable records parse their field templates at the declaration.
     set(value_targets
         objects_DnsService objects_kcomadapter objects_TransactionalReplicator
         objects_LoggingReplicator objects_data_utilities objects_txnreplicator_common
@@ -527,7 +526,7 @@ if(BUILD_SF_NATIVE)
         objects_FailoverRA objects_Failover objects_FailoverCommon objects_NamingCommon
         objects_EntreeService objects_HealthManager objects_StoreService objects_FaultAnalysisService
         objects_ClusterManager objects_ResourceManager objects_CentralSecretService
-        objects_ServiceGroup objects_Testability objects_KtlLoggerNode
+        objects_ServiceGroup objects_Testability
         objects_ManagementCommon objects_FabricRuntime objects_ImageModel
         objects_FabricGateway objects_UpgradeOrchestrationService objects_Communication
         objects_ManagementSubsystem objects_InfrastructureService objects_TokenValidationService
@@ -541,10 +540,7 @@ if(BUILD_SF_NATIVE)
             Replication.Test Client.Test ServiceGroup.Test ImageStore.Test ClusterManager.SingleNode.Test
             FabricNode.Test FabricNode.TestHost Lease.Test Testability.Test FabricGateway.Test OpenSF.ManagementSubsystem.Test)
     endif()
-    foreach(target IN LISTS value_targets)
-        set_property(TARGET ${target} PROPERTY OPENSF_EAGER_TEMPLATES ON)
-        target_compile_definitions(${target} PRIVATE OPENSF_KTL_NO_LEGACY_NETWORK)
-    endforeach()
+    set_property(TARGET ${value_targets} PROPERTY OPENSF_EAGER_TEMPLATES ON)
     set(sf_sources "${CMAKE_CURRENT_SOURCE_DIR}/src")
     get_property(subdirs DIRECTORY PROPERTY SUBDIRECTORIES)
     foreach(dir IN LISTS subdirs)

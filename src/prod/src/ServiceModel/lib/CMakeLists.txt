@@ -772,8 +772,7 @@ if(BUILD_SF_NATIVE)
         "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/health.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/faultanalysis.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/chaos.cppm"
-        PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing
-        COMPILE_DEFINITIONS OPENSF_KTL_NO_LEGACY_NETWORK)
+        PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
     target_sources(SfServiceModelModules PUBLIC FILE_SET CXX_MODULES
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
         FILES "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/modelv2.cppm"

@@ -65,8 +65,6 @@ target_sources(SfComponentModules PUBLIC FILE_SET CXX_MODULES
     FILES modules/common/components.cppm modules/fabricruntime/contracts.cppm
         modules/servicemodel/deployment.cppm modules/node/services.cppm)
 set_property(TARGET SfComponentModules PROPERTY OPENSF_EAGER_TEMPLATES ON)
-# The legacy network serializer and DDK AVL wrapper require MSVC delayed parsing.
-target_compile_definitions(SfComponentModules PRIVATE OPENSF_KTL_NO_LEGACY_NETWORK)
 # Import Common's modules without archiving their object files a second time.
 add_library(SfFormattingImports INTERFACE)
 target_link_libraries(SfFormattingImports INTERFACE SfFormatting)

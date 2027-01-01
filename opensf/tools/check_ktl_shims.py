@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 KTL_SRC = ROOT / "src/prod/ktl/src/src"
 RETIRED_SOURCES = {
     "ktlpal.cpp", "KtlEnvironment.cpp", "knt.cpp", "ksemaphore.cpp", "kthread.cpp", "kspinlock.cpp",
-    "KDomPipe.cpp", "kresourcelock.cpp", "ktask.cpp", "knetworkendpoint.cpp", "ValidateLinuxLog.cpp",
+    "KDomPipe.cpp", "kresourcelock.cpp", "ktask.cpp", "knetworkendpoint.cpp", "kserial.cpp", "ValidateLinuxLog.cpp",
 }
 RETIRED = Path(__file__).with_name("ktl_shims.txt").read_text().split()
 # Match C names and Itanium global functions without demangling unrelated templates.

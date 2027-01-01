@@ -31,7 +31,6 @@ set( FULL_SOURCES
     ../KAsyncService.cpp
     ../kvolumenamespace.cpp
     ../kuri.cpp
-    ../kserial.cpp
 
     ../KQuotaGate.cpp
     ../kblockfile.cpp

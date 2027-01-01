@@ -1,5 +1,6 @@
 add_subdirectory (lib)
 if(BUILD_SF_NATIVE)
+    set_property(DIRECTORY PROPERTY OPENSF_EAGER_TEMPLATES ON)
     add_subdirectory(sys/ktlshim)
     foreach(shim IN ITEMS KtlLoggerShimUnify KtlLoggerShimUDriver)
         target_link_libraries(objects_${shim} PRIVATE ${UUID_LIBRARY})

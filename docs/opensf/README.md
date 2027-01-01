@@ -164,7 +164,7 @@ and tracing interfaces use eager template parsing. CMake propagates target
 compile options to the modules a target consumes. To share one compiled
 interface across targets, [ImportStd.cmake](../../opensf/cmake/ImportStd.cmake)
 applies legacy delayed parsing per source. Set `OPENSF_EAGER_TEMPLATES ON`
-for an entire native target, or use the source `COMPILE_OPTIONS` property
+for a native target or directory subtree, or use the source `COMPILE_OPTIONS` property
 for individual exceptions. Targets providing module interfaces
 bypass the compiler launcher so Clang always
 produces the compiled module interface (`.pcm`) alongside each object.
@@ -284,8 +284,7 @@ check and KTL scope-end value so an absent trailing field keeps its default.
 raw implementation headers outside that boundary and keeps direct importers
 and Common value types free of KTL headers.
 
-The provider excludes KTL's legacy network serializer (`kserial.h`) so Clang
-can parse the field helpers eagerly. It exports `ArrayPair` for
+The provider does not depend on KTL's legacy network serializer. It exports `ArrayPair` for
 `DEFINE_USER_MAP_UTILITY` without instantiating each key/value combination.
 `OpenSF.SerializationFields.Test` compares the bytes from header-based and
 module-based records, including maps and records with missing trailing fields.
@@ -754,9 +753,7 @@ Include `Common/ComponentImports.h`, `Hosting2/DeploymentTypes.h` or
 They import the upstream definitions and retain the textual macros that
 generate local class members. For shared Hosting bundles, use `*Declarations.h`
 after the imports or `*Types.h` for the same declarations with their textual
-prerequisites. The shared interfaces and Hosting
-providers parse templates eagerly; the shared interfaces omit the unused
-KTL legacy network serializer.
+prerequisites. The shared interfaces and Hosting providers parse templates eagerly.
 
 The private
 [process module](../../opensf/modules/hosting/process.cppm) owns the Linux
@@ -1774,12 +1771,15 @@ SDK lengths. For fixed UTF-16 fields, `Common::CopyToFixedBuffer`
 deduces the array capacity, keeps a terminated prefix on truncation and
 returns `false`. Map failures to the caller's error domain at the boundary.
 
-OpenSF does not build or maintain KXM, KAWIpc, `KResourceLock`, `KDomPipe`,
+OpenSF does not build or maintain KXM, KAWIpc, `kserial`, `KResourceLock`, `KDomPipe`,
 the legacy task manager and its in-memory database, or `KNetworkEndpoint`.
 Their upstream sources remain for reference only. The DOM, XML parser and
 coroutine support remain in `ktlfull`.
 Keep the legacy transport and message port interfaces out of `ktl.h`.
 Socket consumers include their platform headers directly.
+KTL and the logger parse templates eagerly. `KMemChannel` remains in
+`ktlcore` for direct buffer operations. Neither it nor the SF serializer
+depends on the legacy network serializer.
 
 [KtlCompiler.h](../../src/prod/ktl/src/inc/KtlCompiler.h) isolates return
 address capture, debugger breaks and checksum prefetch hints. Capture the
@@ -3544,8 +3544,7 @@ index. Use `SubsystemTypes.h` for subsystem wiring rather than
 Native `objects_FailoverCommon` scans all implementations for modules and
 uses no PCH. [opensf.failover.requests](../../opensf/modules/failover/requests.cppm)
 shares FM identity, node-up package selection and retry declarations with
-RA tests. It forward declares serialized values to avoid a dependency on
-KTL's delayed parsing. Include
+RA tests. It forward declares serialized values. Include
 [FailoverUnitIdTypes.h](../../src/prod/src/ServiceModel/reliability/failover/FailoverUnitIdTypes.h)
 when a test needs the complete partition identifier.
 

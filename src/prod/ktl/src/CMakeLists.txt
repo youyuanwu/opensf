@@ -12,6 +12,7 @@ if (CLANG_VERSION_STRING VERSION_GREATER 5.0.0)
 endif()
 
 if(BUILD_SF_NATIVE)
+    set_property(DIRECTORY PROPERTY OPENSF_EAGER_TEMPLATES ON)
     set(lib_ktlcore ktlcore)
     set(lib_ktlfull ktlfull)
     set(lib_KtlLoggerUser KtlLoggerUser)

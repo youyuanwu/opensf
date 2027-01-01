@@ -400,16 +400,6 @@ static void CheckChannelBlocks(KAllocator& allocator)
     KInvariant(target.ResetCursor() == K_STATUS_COULD_NOT_READ_STREAM);
     target.Reset();
     KInvariant(ktl::status::succeeded(target.Write(1, tail)) && borrowed[1] == std::byte{9});
-
-    KOutChannel out(allocator);
-    KInChannel in(allocator);
-    KMemRef first(3, borrowed), second(5, tail);
-    out.Enqueue(first);
-    out.Enqueue(second);
-    KInvariant(ktl::status::succeeded(_KIoChannelTransfer(in, out, allocator)));
-    KInvariant(in.Meta.Size() == 0 && ktl::status::succeeded(in.Meta.Status()));
-    KInvariant(ktl::status::succeeded(in.Data.Read(8, result, &read)) && read == 8);
-    KInvariant(std::memcmp(result, borrowed, 3) == 0 && std::memcmp(result + 3, tail, 5) == 0);
 }
 
 static void CheckMetadata(KAllocator& allocator)
@@ -511,34 +501,18 @@ static void CheckArrayAndStringSizes(KAllocator& allocator)
     KInvariant(KAllocatorSupport::GetAllocationCaller(cells) != nullptr);
     _deleteArray(cells);
 
-    KMemChannel channel(allocator);
-    WCHAR text[] = L"A\U0001f30d";
-    opensf::utf16::counted_string source{sizeof(text) - sizeof(WCHAR), sizeof(text), text};
-    channel << &source;
-    KInvariant(ktl::status::succeeded(channel.ResetCursor()));
-    opensf::utf16::counted_string decoded{};
-    channel >> &decoded;
-    KInvariant(decoded.Length == source.Length && decoded.MaximumLength == sizeof(text));
-    KInvariant(decoded.Buffer && std::memcmp(decoded.Buffer, text, sizeof(text)) == 0);
-    _deleteArray(reinterpret_cast<std::byte*>(decoded.Buffer));
-
     // An invariant hook can decline to trap. Do not allocate a wrapped size in that case.
-    channel.Reset();
-    std::uint16_t length = UINT16_MAX - 1;
-    KInvariant(ktl::status::succeeded(channel.Write(sizeof(length), &length)));
-    KInvariant(ktl::status::succeeded(channel.ResetCursor()));
     static std::atomic<unsigned> failures{0};
     auto previous = SetKInvariantCallout([](const char*, const char*, std::uint32_t) -> std::uint8_t { ++failures; return false; });
     auto tooMany = _newArray<Cell>(KTL_TAG_TEST, allocator, 256, 256, 65536);
     auto tooLarge = _newArray<Cell>(KTL_TAG_TEST, allocator, UINT32_MAX / sizeof(Cell) + 1);
-    opensf::utf16::counted_string oversized{};
-    channel >> &oversized;
     // The DOM must reject an unrepresentable byte count before reading the input.
+    WCHAR text[] = L"A";
     KStringView largeXml(text, KStringView::MaxLength, KStringView::MaxLength);
     KIMutableDomNode::SPtr root;
     auto status = KDom::FromString(largeXml, allocator, root);
     SetKInvariantCallout(previous);
-    KInvariant(failures == 4 && !tooMany && !tooLarge && !oversized.Buffer && !oversized.Length);
+    KInvariant(failures == 3 && !tooMany && !tooLarge);
     KInvariant(status == ktl::status::integer_overflow && !root);
 }
 
