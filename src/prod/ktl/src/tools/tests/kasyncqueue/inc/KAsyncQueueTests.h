@@ -37,9 +37,6 @@ NTSTATUS
 KAsyncEventTest(int argc, WCHAR* args[]);
 
 NTSTATUS
-KTimerTest(int argc, WCHAR* args[]);
-
-NTSTATUS
 KQuotaGateTest(int argc, WCHAR* args[]);
 
 NTSTATUS

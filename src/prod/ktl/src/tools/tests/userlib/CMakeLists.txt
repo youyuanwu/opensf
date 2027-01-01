@@ -1,14 +1,10 @@
 include_directories("./")
 
-set( LINUX_SOURCES
-  ../kmuser.cpp
-  ../CommandLineParser.cpp
-#  ./VHDUtil.cpp
-)
-
-add_definitions(-DKM_LIBRARY)
-
-add_library(objects_KmUnitUser OBJECT ${LINUX_SOURCES})
+add_library(objects_KmUnitUser OBJECT ../KTestPrintf.cpp ../CommandLineParser.cpp)
+if(NOT BUILD_SF_NATIVE)
+    target_sources(objects_KmUnitUser PRIVATE ../kmuser.cpp)
+    target_compile_definitions(objects_KmUnitUser PRIVATE KM_LIBRARY)
+endif()
 
 add_library(${lib_KmUnitUser} STATIC $<TARGET_OBJECTS:objects_KmUnitUser>)
 

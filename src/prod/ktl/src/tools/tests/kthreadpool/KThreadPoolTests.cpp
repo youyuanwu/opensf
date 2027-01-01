@@ -10,12 +10,6 @@ Abstract:
 
     This file contains test case implementations.
 
-    To add a new unit test case:
-    1. Declare your test case routine in KThreadPoolTests.h.
-    2. Add an entry to the gs_KuTestCases table in KThreadPoolTestCases.cpp.
-    3. Implement your test case routine. The implementation can be in
-    this file or any other file.
-
 --*/
 #include <cinttypes>
 #include <string.h>
@@ -25,8 +19,12 @@ Abstract:
 #include <ktrace.h>
 #include "KThreadPoolTests.h"
 
-import std;
 import opensf.os.process;
+import boost.ut;
+
+using boost::ut::expect;
+using boost::ut::fatal;
+
 
 class TestWorkItem : public KThreadPool::WorkItem {
 
@@ -40,7 +38,7 @@ class TestWorkItem : public KThreadPool::WorkItem {
         Execute(
             );
 
-        VOID
+        bool
         Wait(
             );
 
@@ -105,24 +103,18 @@ TestWorkItem::Execute(
     }
 }
 
-VOID
+bool
 TestWorkItem::Wait(
     )
 {
     _Event.WaitUntilSet();
+    return _RefCount == 0;
 }
 
 
 
-NTSTATUS
-KThreadPoolTestX(
-    int argc, WCHAR* args[]
-    )
+void TestSwitchPools()
 {
-    static_cast<void>(argc);
-    static_cast<void>(args);
-
-    NTSTATUS status = STATUS_SUCCESS;
     TestWorkItem testWorkItem;
     TestWorkItem testWorkItem2;
 
@@ -145,11 +137,8 @@ KThreadPoolTestX(
 
     KtlSystem::GetDefaultKtlSystem().DefaultSystemThreadPool().QueueWorkItem(testWorkItem2);
 
-    testWorkItem2.Wait();
-
-    testWorkItem.Wait();
-
-    return status;
+    expect(testWorkItem2.Wait());
+    expect(testWorkItem.Wait());
 }
 
 
@@ -234,7 +223,7 @@ TestNestedWorkItems()
 
         ThreadPool.QueueWorkItem(*(NestedWorkItem*)child.Detach(), true);
         childrenPending.WaitUntilSet();
-        KInvariant(NestedWorkItem::g_NumberDone == depthToTest);
+        expect(NestedWorkItem::g_NumberDone == depthToTest) << fatal;
     };
 
     Test(KtlSystem::GetDefaultKtlSystem().DefaultSystemThreadPool(), "KThreadPoolTest: TestNestedWorkItems: DefaultSystemThreadPool");
@@ -332,14 +321,14 @@ TestDetachThread()
 
     threadPool.QueueWorkItem(*(DetachingWorkItem*)child.Detach(), true);
     childrenPending.acquire();
-    KInvariant(DetachingWorkItem::g_NumberDone ==  DetachingWorkItem::g_NumberToDo);
+    expect(DetachingWorkItem::g_NumberDone ==  DetachingWorkItem::g_NumberToDo) << fatal;
 
 }
 
 //** Test coroutine form of ParameterizedWorkItem
 #if defined(K_UseResumable)
 
-ktl::Awaitable<void> TestParameterizedWorkItemAsync(KtlSystem& System)
+ktl::Awaitable<bool> TestParameterizedWorkItemAsync(KtlSystem& System)
 {
     KAllocator&         allocator = System.GlobalNonPagedAllocator();
     KThreadPool&        threadPool = System.DefaultSystemThreadPool();
@@ -348,7 +337,10 @@ ktl::Awaitable<void> TestParameterizedWorkItemAsync(KtlSystem& System)
     KAsyncEvent                     workItemProcessed;
     KAsyncEvent::WaitContext::SPtr  waitContext;
 
-    KInvariant(ktl::status::succeeded(workItemProcessed.CreateWaitContext(KTL_TAG_TEST, allocator, waitContext)));
+    if (!ktl::status::succeeded(workItemProcessed.CreateWaitContext(KTL_TAG_TEST, allocator, waitContext)))
+    {
+        co_return false;
+    }
 
     MyWorkItemType::WorkItemProcessor worker = [](KAsyncEvent& CompletionEvent)
     {
@@ -361,10 +353,7 @@ ktl::Awaitable<void> TestParameterizedWorkItemAsync(KtlSystem& System)
 
     threadPool.QueueWorkItem(workItem);
     NTSTATUS status = co_await waitContext->StartWaitUntilSetAsync(nullptr);
-    KInvariant(ktl::status::succeeded(status));
-    KInvariant(std::chrono::steady_clock::now() >= minEndTimeExpected);
-
-    co_return;
+    co_return ktl::status::succeeded(status) && std::chrono::steady_clock::now() >= minEndTimeExpected;
 }
 
 #endif
@@ -388,11 +377,7 @@ void TestParameterizedWorkItem()
     threadPool.QueueWorkItem(workItem);
     workItemProcessed.WaitUntilSet();
 
-    KInvariant(std::chrono::steady_clock::now() >= minEndTimeExpected);
-
-    #if defined(K_UseResumable)
-    ktl::SyncAwait(TestParameterizedWorkItemAsync(allocator.GetKtlSystem()));
-    #endif
+    expect(std::chrono::steady_clock::now() >= minEndTimeExpected) << fatal;
 
 }
 
@@ -451,45 +436,20 @@ void TestCoreLoading()
     KTestPrintf("TestCoreLoading: %" PRIu64 " IOCP events processed over 3mins\n", TotalTestCoreLoadingThreadCount.load());
 }
 
-NTSTATUS
-KThreadPoolTest(
-    int argc, WCHAR* args[]
-    )
+namespace
 {
-    NTSTATUS status;
-
-    KTestPrintf("KThreadPoolTest: START\n");
-    
-    status = KtlSystem::Initialize();
-    if (!ktl::status::succeeded(status))
+    const boost::ut::suite<"KThreadPool"> tests = []
     {
-        return status;
-    }
-
-    TestParameterizedWorkItem();
-    status = KThreadPoolTestX(argc, args);
-    if (ktl::status::succeeded(status))
-    {
+        using boost::ut::operator""_test;
+        "KThreadPool/ParameterizedWorkItem"_test = [] { TestParameterizedWorkItem(); };
+#if defined(K_UseResumable)
+        "KThreadPool/ParameterizedWorkItemAsync"_test = []
         {
-            TestDetachThread();
-            TestNestedWorkItems();
-        }
-    }
-
-    KtlSystem::Shutdown();
-
-    KTestPrintf("KThreadPoolTest: COMPLETE: Status: %u\n", status);
-
-    return status;
-}
-
-#if CONSOLE_TEST
-int
-main(int argc, char* args[])
-{
-    static_cast<void>(argc);
-    static_cast<void>(args);
-
-    return KThreadPoolTest(0, NULL) == STATUS_SUCCESS ? 0 : 1;
-}
+            expect(ktl::SyncAwait(TestParameterizedWorkItemAsync(KtlSystem::GetDefaultKtlSystem())));
+        };
 #endif
+        "KThreadPool/SwitchPools"_test = [] { TestSwitchPools(); };
+        "KThreadPool/Detach"_test = [] { TestDetachThread(); };
+        "KThreadPool/NestedWorkItems"_test = [] { TestNestedWorkItems(); };
+    };
+}

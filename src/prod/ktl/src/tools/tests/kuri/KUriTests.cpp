@@ -10,12 +10,6 @@ Abstract:
 
     This file contains test case implementations.
 
-    To add a new unit test case:
-    1. Declare your test case routine in KUriTests.h.
-    2. Add an entry to the gs_KuTestCases table in KUriTestCases.cpp.
-    3. Implement your test case routine. The implementation can be in
-    this file or any other file.
-
 --*/
 #include <cinttypes>
 #include <cstddef>
@@ -25,9 +19,11 @@ Abstract:
 #include <ktl.h>
 #include <ktrace.h>
 #include "KUriTests.h"
-#include <CommandLineParser.h>
 
-import std;
+import boost.ut;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 KAllocator* g_Allocator = nullptr;
 
@@ -329,11 +325,11 @@ ComparisonOperatorTests()
     KUriView uri2(L"fabric:/a");
     KUriView uri3(L"fabric:/b");
 
-    KInvariant(uri1 == uri2);
-    KInvariant((uri1 == uri3) == false);
+    expect(uri1 == uri2) << fatal;
+    expect((uri1 == uri3) == false) << fatal;
 
-    KInvariant(uri1 != uri3);
-    KInvariant((uri1 != uri2) == false);
+    expect(uri1 != uri3) << fatal;
+    expect((uri1 != uri2) == false) << fatal;
 }
 
 
@@ -963,175 +959,40 @@ WildcardTests()
     return STATUS_SUCCESS;
 }
 
+extern std::span<char const* const> KtlTestArguments;
 
-NTSTATUS
-TestSequence()
+namespace
 {
-    KTestPrintf("Starting tests...\n");
-
-    NTSTATUS Status;
-
-    Status = WildcardTests();
-    if (!ktl::status::succeeded(Status))
+    const boost::ut::suite<"KUri"> tests = []
     {
-        return Status;
-    }
-
-
-    Status = SuffixTests();
-    if (!ktl::status::succeeded(Status))
-    {
-        return Status;
-    }
-    Status = KDomPathTests();
-    if (!ktl::status::succeeded(Status))
-    {
-        return Status;
-    }
-
-
-    Status = ComposeTests();
-    if (!ktl::status::succeeded(Status))
-    {
-        return Status;
-    }
-
-
-    Status = PrefixTests();
-    if (!ktl::status::succeeded(Status))
-    {
-        return Status;
-    }
-
-
-    Status = GetRelativeUri();
-    if (!ktl::status::succeeded(Status))
-    {
-        return Status;
-    }
-
-    Status = ValidationSuite();
-    if (!ktl::status::succeeded(Status))
-    {
-        return Status;
-    }
-
-    Status = BasicKUriViewTest();
-    if (!ktl::status::succeeded(Status))
-    {
-        return Status;
-    }
-
-    Status = BasicKUriViewTest_Const();
-    if (!ktl::status::succeeded(Status))
-    {
-        return Status;
-    }
-
-    ComparisonOperatorTests();
-
-    Status = KUriViewTest2();
-    if (!ktl::status::succeeded(Status))
-    {
-        return Status;
-    }
-
-    Status = KDynUriViewTest();
-    if (!ktl::status::succeeded(Status))
-    {
-        return Status;
-    }
-
-    Status = KUriTest();
-    if (!ktl::status::succeeded(Status))
-    {
-        return Status;
-    }
-
-    KTestPrintf("Completed. Success.\n");
-
-    return STATUS_SUCCESS;
-}
-
-
-VOID TestCommandLineUri(
-    /* [in] */ LPCWSTR Test
-    )
-{
-    KDynUri v(*g_Allocator);
-    v.Set(KStringView(Test));
-    DumpUri(v);
-}
-
-
-NTSTATUS
-KUriTest(
-    int argc, WCHAR* args[]
-    )
-{
-    NTSTATUS status = KtlTraceRegister();
-    if (! ktl::status::succeeded(status))
-    {
-        KTestPrintf("Failed to KtlTraceRegister\n");
-        return(status);
-    }
-    
-    KTestPrintf("KUriTest: STARTED\n");
-
-    NTSTATUS Result;
-    Result = KtlSystem::Initialize();
-    if (!ktl::status::succeeded(Result))
-    {
-        KTestPrintf("KtlSystem::Initializer() failure\n");
-        return Result;
-    }
-    KFinally([&](){ KtlSystem::Shutdown(); });
-    g_Allocator = &KtlSystem::GlobalNonPagedAllocator();
-
-    auto const StartingAllocs = KAllocatorSupport::AllocsRemaining();
-
-    if (argc == 0)
-    {
-        Result = TestSequence();
-        if (! ktl::status::succeeded(Result))
+        using boost::ut::operator""_test;
+        g_Allocator = &KtlSystem::GlobalNonPagedAllocator();
+        // Preserve the console's positional URI inspector alongside bext-ut filters.
+        if (KtlTestArguments.size() == 2)
         {
-            KTestPrintf("Test failed %x\n", Result);
+            std::string_view argument(KtlTestArguments[1]);
+            if (!argument.starts_with('-') && !argument.starts_with("KUri/") && !argument.contains('*'))
+            {
+                auto text = Utf8To16(argument);
+                KDynUri uri(*g_Allocator);
+                uri.Set(KStringView(text.c_str()));
+                DumpUri(uri);
+                return;
+            }
         }
-    }
-    else
-    {
-        TestCommandLineUri(args[0]);
-    }
 
-    auto const Leaks = KAllocatorSupport::AllocsRemaining() - StartingAllocs;
-    if (Leaks)
-    {
-        KTestPrintf("Leaks = %" PRId64 "\n", Leaks);
-        Result = STATUS_UNSUCCESSFUL;
-    }
-    else
-    {
-        KTestPrintf("No leaks.\n");
-    }
-
-    KTestPrintf("KUriTest: COMPLETED\n");
-
-    KtlTraceUnregister();
-    
-    return Result;
+        "KUri/WildcardTests"_test = [] { expect(ktl::status::succeeded(WildcardTests())); };
+        "KUri/SuffixTests"_test = [] { expect(ktl::status::succeeded(SuffixTests())); };
+        "KUri/KDomPathTests"_test = [] { expect(ktl::status::succeeded(KDomPathTests())); };
+        "KUri/ComposeTests"_test = [] { expect(ktl::status::succeeded(ComposeTests())); };
+        "KUri/PrefixTests"_test = [] { expect(ktl::status::succeeded(PrefixTests())); };
+        "KUri/GetRelativeUri"_test = [] { expect(ktl::status::succeeded(GetRelativeUri())); };
+        "KUri/ValidationSuite"_test = [] { expect(ktl::status::succeeded(ValidationSuite())); };
+        "KUri/BasicKUriViewTest"_test = [] { expect(ktl::status::succeeded(BasicKUriViewTest())); };
+        "KUri/BasicKUriViewTest_Const"_test = [] { expect(ktl::status::succeeded(BasicKUriViewTest_Const())); };
+        "KUri/ComparisonOperatorTests"_test = [] { ComparisonOperatorTests(); };
+        "KUri/KUriViewTest2"_test = [] { expect(ktl::status::succeeded(KUriViewTest2())); };
+        "KUri/KDynUriViewTest"_test = [] { expect(ktl::status::succeeded(KDynUriViewTest())); };
+        "KUri/KUriTest"_test = [] { expect(ktl::status::succeeded(KUriTest())); };
+    };
 }
-
-
-
-#if CONSOLE_TEST
-int main(int argc, char* argv[])
-{
-    if (argc < 2) { return ktl::status::succeeded(KUriTest(0, nullptr)) ? 0 : 1; }
-    auto uri = Utf8To16(argv[1]);
-    auto arg = uri.data();
-    return ktl::status::succeeded(KUriTest(1, &arg)) ? 0 : 1;
-}
-#endif
-
-
-

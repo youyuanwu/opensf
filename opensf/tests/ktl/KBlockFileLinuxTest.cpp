@@ -4,7 +4,10 @@
 #include <unistd.h>
 #include "KtlTestDirectory.h"
 
-import std;
+import boost.ut;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 namespace fs = std::filesystem;
 using File = KBlockFile;
@@ -68,91 +71,91 @@ static void CheckFailedOpen(KAllocator& allocator, const KtlTestDirectory& direc
     denyRing = true;
     for (auto disposition : {File::eCreateNew, File::eOpenAlways, File::eCreateAlways})
     {
-        KInvariant(open(disposition) == STATUS_ACCESS_DENIED && !file && !fs::exists(path));
+        expect(open(disposition) == STATUS_ACCESS_DENIED && !file && !fs::exists(path)) << fatal;
     }
     std::ofstream(path) << "unchanged";
     for (auto disposition : {File::eCreateAlways, File::eTruncateExisting})
     {
-        KInvariant(open(disposition) == STATUS_ACCESS_DENIED && !file && fs::file_size(path) == 9);
+        expect(open(disposition) == STATUS_ACCESS_DENIED && !file && fs::file_size(path) == 9) << fatal;
     }
     denyRing = false;
     for (auto disposition : {File::eCreateAlways, File::eTruncateExisting, File::eOpenExisting})
     {
         failBinding = true;
-        KInvariant(open(disposition) == STATUS_UNEXPECTED_IO_ERROR && !file && fs::file_size(path) == 9);
+        expect(open(disposition) == STATUS_UNEXPECTED_IO_ERROR && !file && fs::file_size(path) == 9) << fatal;
     }
     std::string contents;
     std::ifstream(path) >> contents;
-    KInvariant(contents == "unchanged");
-    KInvariant(open(File::eCreateAlways) == STATUS_SUCCESS && file->QueryFileSize() == 0 && fs::file_size(path) == 0);
+    expect(contents == "unchanged") << fatal;
+    expect(open(File::eCreateAlways) == STATUS_SUCCESS && file->QueryFileSize() == 0 && fs::file_size(path) == 0) << fatal;
 
     // Close before the barrier runs. The async file must still own its descriptor.
     delayedFlushError = 0;
     KSynchronizer flushed;
-    KInvariant(file->Flush(flushed) == STATUS_PENDING);
-    KInvariant(flushStarted.try_acquire_for(std::chrono::seconds(5)));
+    expect(file->Flush(flushed) == STATUS_PENDING) << fatal;
+    expect(flushStarted.try_acquire_for(std::chrono::seconds(5))) << fatal;
     file->Close();
-    KInvariant(file->SetSparseFile(true) == STATUS_INVALID_HANDLE);
+    expect(file->SetSparseFile(true) == STATUS_INVALID_HANDLE) << fatal;
     releaseFlush.release();
-    KInvariant(flushed.WaitForCompletion(5000) == STATUS_SUCCESS);
+    expect(flushed.WaitForCompletion(5000) == STATUS_SUCCESS) << fatal;
 }
 
 static void CheckDelayedFlush(KAllocator& allocator, const KtlTestDirectory& directory)
 {
     File::SPtr file;
-    KInvariant(SyncAwait(File::CreateSparseFileAsync(directory.path("flush"), false, File::eCreateNew,
-        file, nullptr, allocator)) == STATUS_SUCCESS);
+    expect(SyncAwait(File::CreateSparseFileAsync(directory.path("flush"), false, File::eCreateNew,
+        file, nullptr, allocator)) == STATUS_SUCCESS) << fatal;
     constexpr std::uint32_t count = 48;
-    KInvariant(SyncAwait(file->SetFileSizeAsync(2 * count * block)) == STATUS_SUCCESS);
+    expect(SyncAwait(file->SetFileSizeAsync(2 * count * block)) == STATUS_SUCCESS) << fatal;
     KIoBuffer::SPtr storage;
     void* data;
-    KInvariant(KIoBuffer::CreateSimple(block, storage, data, allocator) == STATUS_SUCCESS);
+    expect(KIoBuffer::CreateSimple(block, storage, data, allocator) == STATUS_SUCCESS) << fatal;
     std::memset(data, 0x25, block);
     std::array<KSynchronizer, count> done;
     auto writesBeforeTransfers = blockingWrites.load();
     for (std::uint32_t i = 0; i < count; ++i)
     {
-        KInvariant(file->Transfer(File::eForeground, File::eWrite, 2 * i * block, data, block, done[i]) == STATUS_PENDING);
+        expect(file->Transfer(File::eForeground, File::eWrite, 2 * i * block, data, block, done[i]) == STATUS_PENDING) << fatal;
     }
-    for (auto& completion : done) { KInvariant(completion.WaitForCompletion(5000) == STATUS_SUCCESS); }
-    KInvariant(blockingWrites == writesBeforeTransfers);
+    for (auto& completion : done) { expect(completion.WaitForCompletion(5000) == STATUS_SUCCESS) << fatal; }
+    expect(blockingWrites == writesBeforeTransfers) << fatal;
 
     File::FlushContext::SPtr flush;
-    KInvariant(file->AllocateFlush(flush) == STATUS_SUCCESS);
+    expect(file->AllocateFlush(flush) == STATUS_SUCCESS) << fatal;
     KSynchronizer flushed;
     delayedFlushError = ENOSPC;
-    KInvariant(file->Flush(flushed, nullptr, flush.RawPtr()) == STATUS_PENDING);
-    KInvariant(flushStarted.try_acquire_for(std::chrono::seconds(5)));
+    expect(file->Flush(flushed, nullptr, flush.RawPtr()) == STATUS_PENDING) << fatal;
+    expect(flushStarted.try_acquire_for(std::chrono::seconds(5))) << fatal;
     // A blocked durability barrier must not prevent same-file I/O from completing.
     KSynchronizer read;
     std::memset(data, 0, block);
-    KInvariant(file->Transfer(File::eForeground, File::eRead, 0, data, block, read) == STATUS_PENDING);
-    KInvariant(read.WaitForCompletion(5000) == STATUS_SUCCESS);
+    expect(file->Transfer(File::eForeground, File::eRead, 0, data, block, read) == STATUS_PENDING) << fatal;
+    expect(read.WaitForCompletion(5000) == STATUS_SUCCESS) << fatal;
     auto bytes = static_cast<const std::byte*>(data);
-    KInvariant(std::all_of(bytes, bytes + block, [](auto value) { return value == std::byte{0x25}; }));
+    expect(std::all_of(bytes, bytes + block, [](auto value) { return value == std::byte{0x25}; })) << fatal;
     releaseFlush.release();
-    KInvariant(flushed.WaitForCompletion(5000) == STATUS_DISK_FULL);
-    KInvariant(SyncAwait(file->FlushAsync(nullptr, flush.RawPtr())) == STATUS_SUCCESS);
+    expect(flushed.WaitForCompletion(5000) == STATUS_DISK_FULL) << fatal;
+    expect(SyncAwait(file->FlushAsync(nullptr, flush.RawPtr())) == STATUS_SUCCESS) << fatal;
 
     std::vector<File::AllocatedRange> ranges;
-    KInvariant(SyncAwait(file->QueryAllocationsAsync(0, 2 * count * block, ranges)) == STATUS_SUCCESS);
-    KInvariant(ranges.size() == count);
+    expect(SyncAwait(file->QueryAllocationsAsync(0, 2 * count * block, ranges)) == STATUS_SUCCESS) << fatal;
+    expect(ranges.size() == count) << fatal;
     for (std::uint32_t i = 0; i < count; ++i)
     {
-        KInvariant(ranges[i].Offset == 2 * i * block && ranges[i].Length == block);
+        expect(ranges[i].Offset == 2 * i * block && ranges[i].Length == block) << fatal;
     }
-    KInvariant(SyncAwait(file->TrimAsync(0, block)) == STATUS_SUCCESS);
+    expect(SyncAwait(file->TrimAsync(0, block)) == STATUS_SUCCESS) << fatal;
     ranges.clear();
-    KInvariant(SyncAwait(file->QueryAllocationsAsync(0, 3 * block, ranges)) == STATUS_SUCCESS);
-    KInvariant(ranges.size() == 1 && ranges[0].Offset == 2 * block && ranges[0].Length == block);
+    expect(SyncAwait(file->QueryAllocationsAsync(0, 3 * block, ranges)) == STATUS_SUCCESS) << fatal;
+    expect(ranges.size() == 1 && ranges[0].Offset == 2 * block && ranges[0].Length == block) << fatal;
 }
 
-int main()
+namespace
 {
-    if (!ktl::status::succeeded(KtlSystem::Initialize())) { return 1; }
-    KtlTestDirectory directory;
-    auto& allocator = KtlSystem::GlobalNonPagedAllocator();
-    CheckFailedOpen(allocator, directory);
-    CheckDelayedFlush(allocator, directory);
-    KtlSystem::Shutdown();
+    const boost::ut::suite<"KBlockFileLinux"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "KBlockFileLinux/FailedOpen"_test = [] { CheckFailedOpen(KtlSystem::GlobalNonPagedAllocator(), KtlTestDirectory{}); };
+        "KBlockFileLinux/DelayedFlush"_test = [] { CheckDelayedFlush(KtlSystem::GlobalNonPagedAllocator(), KtlTestDirectory{}); };
+    };
 }

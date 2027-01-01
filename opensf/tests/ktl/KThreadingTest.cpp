@@ -6,7 +6,10 @@
 #include <ktl.h>
 #include <KtlTrackedMutex.h>
 
-import std;
+import boost.ut;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 #ifdef OPENSF_TEST_SCHED_AFFINITY
 static std::atomic<unsigned> failPin{0};
@@ -48,20 +51,20 @@ extern "C" int __wrap_sched_setaffinity(pid_t pid, std::size_t size, const cpu_s
 static void CheckLocks()
 {
     ktl::TrackedMutex lock;
-    KInvariant(!lock.owned_by_current_thread());
+    expect(!lock.owned_by_current_thread()) << fatal;
     K_LOCK_BLOCK(lock)
     {
-        KInvariant(lock.owned_by_current_thread());
-        KInvariant(!lock.try_lock());
+        expect(lock.owned_by_current_thread()) << fatal;
+        expect(!lock.try_lock()) << fatal;
         std::jthread contender([&] {
             KInvariant(!lock.owned_by_current_thread());
             KInvariant(!lock.try_lock());
         });
         break;
     }
-    KInvariant(!lock.owned_by_current_thread());
+    expect(!lock.owned_by_current_thread()) << fatal;
     std::unique_lock acquired(lock, std::try_to_lock);
-    KInvariant(acquired.owns_lock() && lock.owned_by_current_thread());
+    expect(acquired.owns_lock() && lock.owned_by_current_thread()) << fatal;
 }
 
 static void CheckEvents()
@@ -71,9 +74,9 @@ static void CheckEvents()
     single.SetEvent();
     single.SetEvent();
     auto const expired = steady_clock::now();
-    KInvariant(single.WaitUntil(expired));
-    KInvariant(!single.WaitUntil(expired));
-    KInvariant(!single.WaitUntilSet(0));
+    expect(single.WaitUntil(expired)) << fatal;
+    expect(!single.WaitUntil(expired)) << fatal;
+    expect(!single.WaitUntilSet(0)) << fatal;
 
     KEvent manual;
     std::latch ready(2);
@@ -89,15 +92,15 @@ static void CheckEvents()
     manual.SetEvent();
     first.join();
     second.join();
-    KInvariant(manual.WaitUntilSet(0));
+    expect(manual.WaitUntilSet(0)) << fatal;
     manual.ResetEvent();
-    KInvariant(!manual.WaitUntilSet(1));
+    expect(!manual.WaitUntilSet(1)) << fatal;
 
     KAsyncEvent async(true, true);
     async.ResetEvent();
-    KInvariant(!async.IsSignaled());
+    expect(!async.IsSignaled()) << fatal;
     async.SetEvent();
-    KInvariant(async.IsSignaled());
+    expect(async.IsSignaled()) << fatal;
 }
 
 #ifdef OPENSF_TEST_SCHED_AFFINITY
@@ -188,11 +191,11 @@ static void CheckWorkerAffinity()
 static void CheckQueueDrain()
 {
     KThreadPool::SPtr pool;
-    KInvariant(ktl::status::succeeded(KThreadPool::Create(pool, KtlSystem::GlobalNonPagedAllocator(), KTL_TAG_TEST, 1)));
+    expect(ktl::status::succeeded(KThreadPool::Create(pool, KtlSystem::GlobalNonPagedAllocator(), KTL_TAG_TEST, 1))) << fatal;
     void* registration = nullptr;
     auto callback = [](void*, ktl::IoRequest*, std::uint32_t, std::uint32_t) { KInvariant(false); };
-    KInvariant(pool->RegisterIoCompletionCallback(nullptr, callback, nullptr, &registration) == ktl::status::not_supported);
-    KInvariant(!registration);
+    expect(pool->RegisterIoCompletionCallback(nullptr, callback, nullptr, &registration) == ktl::status::not_supported) << fatal;
+    expect(!registration) << fatal;
 
     struct Batch : KThreadPool::WorkItem
     {
@@ -211,12 +214,12 @@ static void CheckQueueDrain()
     } batch;
     batch.pool = pool.RawPtr();
     pool->QueueWorkItem(batch);
-    KInvariant(batch.submitted.WaitUntilSet(5000));
+    expect(batch.submitted.WaitUntilSet(5000)) << fatal;
     std::jthread concurrentWait([&] { pool->Wait(); });
     pool->Wait();
     concurrentWait.join();
     pool->Wait();
-    KInvariant(batch.completed == 2);
+    expect(batch.completed == 2) << fatal;
 }
 
 static void CheckDeferredClose(ktl::StatusCode closeStatus)
@@ -249,25 +252,25 @@ static void CheckDeferredClose(ktl::StatusCode closeStatus)
     KSharedPtr<Service> service = _new(KTL_TAG_TEST, KtlSystem::GlobalNonPagedAllocator()) Service();
     service->result = closeStatus;
     KServiceSynchronizer opened, closed;
-    KInvariant(service->StartOpen(nullptr, opened.OpenCompletionCallback()) == STATUS_PENDING);
-    KInvariant(opened.WaitForCompletion(5000) == STATUS_SUCCESS);
-    KInvariant(service->TryAcquireServiceActivity() && service->TryAcquireServiceActivity());
-    KInvariant(service->StartClose(nullptr, closed.CloseCompletionCallback()) == STATUS_PENDING);
-    KInvariant(service->closing.WaitUntilSet(5000));
-    KInvariant(!service->TryAcquireServiceActivity());
-    KInvariant(!service->ReleaseServiceActivity() && service->closes == 0);
+    expect(service->StartOpen(nullptr, opened.OpenCompletionCallback()) == STATUS_PENDING) << fatal;
+    expect(opened.WaitForCompletion(5000) == STATUS_SUCCESS) << fatal;
+    expect(service->TryAcquireServiceActivity() && service->TryAcquireServiceActivity()) << fatal;
+    expect(service->StartClose(nullptr, closed.CloseCompletionCallback()) == STATUS_PENDING) << fatal;
+    expect(service->closing.WaitUntilSet(5000)) << fatal;
+    expect(!service->TryAcquireServiceActivity()) << fatal;
+    expect(!service->ReleaseServiceActivity() && service->closes == 0) << fatal;
     bool completed = true;
-    KInvariant(closed.WaitForCompletion(0, &completed) == STATUS_IO_TIMEOUT && !completed);
-    KInvariant(service->ReleaseServiceActivity());
-    KInvariant(closed.WaitForCompletion(5000, &completed) == closeStatus && completed && service->closes == 1);
+    expect(closed.WaitForCompletion(0, &completed) == STATUS_IO_TIMEOUT && !completed) << fatal;
+    expect(service->ReleaseServiceActivity()) << fatal;
+    expect(closed.WaitForCompletion(5000, &completed) == closeStatus && completed && service->closes == 1) << fatal;
 }
 
-static ktl::Awaitable<void> CheckContinuation(KtlSystem& system)
+static ktl::Awaitable<bool> CheckContinuation(KtlSystem& system)
 {
     co_await ktl::CorHelper::ThreadPoolThread(system.DefaultThreadPool());
-    KInvariant(system.IsCurrentThreadOwned());
+    bool owned = system.IsCurrentThreadOwned();
     bool scheduled = co_await ktl::CorHelper::ContinueOnNonKtlThread(system);
-    KInvariant(scheduled && !system.IsCurrentThreadOwned());
+    co_return owned && scheduled && !system.IsCurrentThreadOwned();
 }
 
 static void CheckWaiterLists()
@@ -279,16 +282,16 @@ static void CheckWaiterLists()
         KListEntry ready;
     } first, second;
     KNodeList<Waiter> pending, ready;
-    KInvariant(!pending.Remove(&first) && !pending.IsOnList(&first));
+    expect(!pending.Remove(&first) && !pending.IsOnList(&first)) << fatal;
     pending.AppendTail(&first, &Waiter::pending);
     pending.AppendTail(&second, &Waiter::pending);
     ready.AppendTail(&second, &Waiter::ready);
     KNodeList<Waiter> queue;
     queue.AppendTail(pending);
     auto waiters = std::move(queue);
-    KInvariant(pending.IsEmpty() && queue.IsEmpty() && waiters.RemoveHead() == &first);
-    KInvariant(waiters.Remove(&second) == &second && waiters.IsEmpty());
-    KInvariant(ready.RemoveHead() == &second);
+    expect(pending.IsEmpty() && queue.IsEmpty() && waiters.RemoveHead() == &first) << fatal;
+    expect(waiters.Remove(&second) == &second && waiters.IsEmpty()) << fatal;
+    expect(ready.RemoveHead() == &second) << fatal;
 }
 
 static void CheckLockHandoff(KtlSystem& system)
@@ -297,30 +300,29 @@ static void CheckLockHandoff(KtlSystem& system)
     ktl::SyncAwait(lock.AcquireAsync());
     auto first = lock.AcquireAsync();
     auto second = lock.AcquireAsync();
-    KInvariant(lock.Release());
+    expect(lock.Release()) << fatal;
     ktl::SyncAwait(first);
-    KInvariant(!second.IsReady());
-    KInvariant(lock.Release());
+    expect(!second.IsReady()) << fatal;
+    expect(lock.Release()) << fatal;
     ktl::SyncAwait(second);
-    KInvariant(lock.Release());
+    expect(lock.Release()) << fatal;
 }
 
-int main()
+namespace
 {
-    if (!ktl::status::succeeded(KtlSystem::Initialize())) { return 1; }
-    CheckLocks();
-    CheckEvents();
-    CheckWaiterLists();
+    const boost::ut::suite<"KThreading"> tests = []
+    {
+        using boost::ut::operator""_test;
+        "KThreading/Locks"_test = [] { CheckLocks(); };
+        "KThreading/Events"_test = [] { CheckEvents(); };
+        "KThreading/WaiterLists"_test = [] { CheckWaiterLists(); };
 #ifdef OPENSF_TEST_SCHED_AFFINITY
-    // Change only the affinity of a temporary pool creator.
-    std::thread(CheckWorkerAffinity).join();
+        "KThreading/WorkerAffinity"_test = [] { std::thread(CheckWorkerAffinity).join(); };
 #endif
-    CheckQueueDrain();
-    CheckDeferredClose(STATUS_SUCCESS);
-    CheckDeferredClose(STATUS_IO_TIMEOUT);
-    auto& system = KtlSystem::GetDefaultKtlSystem();
-    CheckLockHandoff(system);
-    ktl::SyncAwait(CheckContinuation(system));
-    KtlSystem::Shutdown();
-    return 0;
+        "KThreading/QueueDrain"_test = [] { CheckQueueDrain(); };
+        "KThreading/DeferredClose"_test = [] { CheckDeferredClose(STATUS_SUCCESS); };
+        "KThreading/DeferredCloseTimeout"_test = [] { CheckDeferredClose(STATUS_IO_TIMEOUT); };
+        "KThreading/LockHandoff"_test = [] { CheckLockHandoff(KtlSystem::GetDefaultKtlSystem()); };
+        "KThreading/Continuation"_test = [] { expect(ktl::SyncAwait(CheckContinuation(KtlSystem::GetDefaultKtlSystem()))); };
+    };
 }

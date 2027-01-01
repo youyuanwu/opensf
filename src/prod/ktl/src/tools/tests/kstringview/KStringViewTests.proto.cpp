@@ -1685,9 +1685,9 @@ K$TestFunction(MeasureThisTests)()
     // Prove MeasureThis() on a const str works right; MeasureThis() is called internally in this case
     {
         K$KStringView                 testStr(K$STRING("123456789012345678901"));
-        KFatal(testStr.Length() == 21);
-        KFatal(testStr.IsNullTerminated());
-        KFatal(testStr.BufferSizeInChars() == 22);
+        expect(testStr.Length() == 21) << fatal;
+        expect(testStr.IsNullTerminated()) << fatal;
+        expect(testStr.BufferSizeInChars() == 22) << fatal;
     }
 
     // Prove MeasureThis() on a str works with an over specificed
@@ -1695,20 +1695,20 @@ K$TestFunction(MeasureThisTests)()
     {
         K$CHAR buffer[25] = K$STRING("123456789012345678901");
         K$KStringView testStr(buffer, std::size(buffer), 0);
-        KFatal(testStr.MeasureThis());
-        KFatal(testStr.Length() == 21);
-        KFatal(testStr.IsNullTerminated());
-        KFatal(testStr.BufferSizeInChars() == 25);
+        expect(testStr.MeasureThis()) << fatal;
+        expect(testStr.Length() == 21) << fatal;
+        expect(testStr.IsNullTerminated()) << fatal;
+        expect(testStr.BufferSizeInChars() == 25) << fatal;
     }
 
     // Prove MeasureThis() on a str works when not zero terminated
     {
         K$CHAR buffer[] = K$STRING("123456789012345678901");
         K$KStringView testStr(buffer, 15, 0);
-        KFatal(!testStr.MeasureThis());
-        KFatal(testStr.Length() == 15);
-        KFatal(!testStr.IsNullTerminated());
-        KFatal(testStr.BufferSizeInChars() == 15);
+        expect(!testStr.MeasureThis()) << fatal;
+        expect(testStr.Length() == 15) << fatal;
+        expect(!testStr.IsNullTerminated()) << fatal;
+        expect(testStr.BufferSizeInChars() == 15) << fatal;
     }
 
     return STATUS_SUCCESS;
@@ -1723,13 +1723,13 @@ K$TestFunction(CompareEdgeTests)()
         K$KStringView                 testStr2(K$STRING("123456789012345678900"));      // less than
         K$KStringView                 testStr3(K$STRING("123456789012345678902"));      // greater than
 
-        KInvariant(testStr1.Compare(testStr2) == 1);
-        KInvariant(testStr1.Compare(testStr3) == -1);
+        expect(testStr1.Compare(testStr2) == 1) << fatal;
+        expect(testStr1.Compare(testStr3) == -1) << fatal;
 
         KStringView x(L"test_key_00003");
         KStringView y(L"test_key_00001");
-        KInvariant(x.Compare(y) == 1);
-        KInvariant(y.Compare(x) == -1);
+        expect(x.Compare(y) == 1) << fatal;
+        expect(y.Compare(x) == -1) << fatal;
     }
 
     // Prove Compare < and > works for subset equal strings
@@ -1738,8 +1738,8 @@ K$TestFunction(CompareEdgeTests)()
         K$KStringView                 testStr2(K$STRING("12345678901234567890"));       // shorter
         K$KStringView                 testStr3(K$STRING("1234567890123456789012"));     // longer
 
-        KInvariant(testStr1.Compare(testStr2) == 1);
-        KInvariant(testStr1.Compare(testStr3) == -1);
+        expect(testStr1.Compare(testStr2) == 1) << fatal;
+        expect(testStr1.Compare(testStr3) == -1) << fatal;
     }
 }
 

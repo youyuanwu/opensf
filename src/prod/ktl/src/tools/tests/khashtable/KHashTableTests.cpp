@@ -10,12 +10,6 @@ Abstract:
 
     This file contains test case implementations.
 
-    To add a new unit test case:
-    1. Declare your test case routine in KHashTableTests.h.
-    2. Add an entry to the gs_KuTestCases table in KHashTableTestCases.cpp.
-    3. Implement your test case routine. The implementation can be in
-    this file or any other file.
-
 --*/
 
 #include <cinttypes>
@@ -25,9 +19,11 @@ Abstract:
 #include <ktl.h>
 #include <ktrace.h>
 #include "KHashTableTests.h"
-#include <CommandLineParser.h>
 
-import std;
+import boost.ut;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 KAllocator* gp_Allocator = 0;
 
@@ -178,7 +174,7 @@ Test3()
         List.Append(g);
     }
 
-    KInvariant(Table.Count() == TEST_LIMIT);
+    expect(Table.Count() == TEST_LIMIT) << fatal;
 
     for (std::uint32_t i = 0; i < TEST_LIMIT; i++)
     {
@@ -333,29 +329,29 @@ template<class Key>
 void ResizeTest(auto makeKey)
 {
     KHashTable<Key, std::uint32_t> table(1, K_DefaultHashFunction, *gp_Allocator);
-    KInvariant(ktl::status::succeeded(table.Status()));
+    expect(ktl::status::succeeded(table.Status())) << fatal;
     KArray<Key> keys(*gp_Allocator);
     for (std::uint32_t i = 0; i < 10000; ++i)
     {
-        KInvariant(ktl::status::succeeded(keys.Append(makeKey(i))));
-        KInvariant(table.Put(keys[i], i, false) == STATUS_SUCCESS);
+        expect(ktl::status::succeeded(keys.Append(makeKey(i)))) << fatal;
+        expect(table.Put(keys[i], i, false) == STATUS_SUCCESS) << fatal;
     }
     std::uint32_t* first = nullptr;
-    KInvariant(table.GetPtr(keys[0], first) == STATUS_SUCCESS);
+    expect(table.GetPtr(keys[0], first) == STATUS_SUCCESS) << fatal;
     for (std::uint32_t buckets : {20000u, 50000u, 1u})
     {
-        KInvariant(ktl::status::succeeded(table.Resize(buckets)));
-        KInvariant(table.Count() == keys.Count() && table.Size() >= buckets);
+        expect(ktl::status::succeeded(table.Resize(buckets))) << fatal;
+        expect(table.Count() == keys.Count() && table.Size() >= buckets) << fatal;
         std::uint32_t* after = nullptr;
-        KInvariant(table.GetPtr(keys[0], after) == STATUS_SUCCESS && after == first);
+        expect(table.GetPtr(keys[0], after) == STATUS_SUCCESS && after == first) << fatal;
         Key key;
         std::uint32_t index, seen = 0;
         while (table.Next(key, index) == STATUS_SUCCESS)
         {
-            KInvariant(index < keys.Count() && keys[index] == key);
+            expect(index < keys.Count() && keys[index] == key) << fatal;
             ++seen;
         }
-        KInvariant(seen == keys.Count());
+        expect(seen == keys.Count()) << fatal;
     }
 }
 
@@ -381,21 +377,21 @@ NodeResizeTest()
     NTSTATUS                    status = ht1.Status();
 
     //* Prove basic Resize() behavior
-    KInvariant(ktl::status::succeeded(status));
-    KInvariant(ht1.Size() == 1);
-    KInvariant(ht1.Count() == 0);
+    expect(ktl::status::succeeded(status)) << fatal;
+    expect(ht1.Size() == 1) << fatal;
+    expect(ht1.Count() == 0) << fatal;
 
     status = ht1.Resize(2);
-    KInvariant(ktl::status::succeeded(status));
-    KInvariant(ht1.Size() == 2);
-    KInvariant(ht1.Count() == 0);
+    expect(ktl::status::succeeded(status)) << fatal;
+    expect(ht1.Size() == 2) << fatal;
+    expect(ht1.Count() == 0) << fatal;
 
     status = ht1.Resize(1);
-    KInvariant(ktl::status::succeeded(status));
-    KInvariant(ht1.Size() == 1);
-    KInvariant(ht1.Count() == 0);
+    expect(ktl::status::succeeded(status)) << fatal;
+    expect(ht1.Size() == 1) << fatal;
+    expect(ht1.Count() == 0) << fatal;
 
-    KInvariant(ht1.Saturation() == 0);
+    expect(ht1.Saturation() == 0) << fatal;
 
     std::uint32_t targetSize = 1024;
     {
@@ -407,14 +403,14 @@ NodeResizeTest()
             key.CreateNew();
 
             KUniquePtr<TestStruct> item(_new(KTL_TAG_TEST, allocator) TestStruct());
-            KInvariant(item);
+            expect(item != nullptr) << fatal;
 
             item->ItemNumber = ix;
             item->Key = key;
 
             status = ht1.Put(item.release(), false, &prevValue);
-            KInvariant(ktl::status::succeeded(status));
-            KInvariant(prevValue == nullptr);
+            expect(ktl::status::succeeded(status)) << fatal;
+            expect(prevValue == nullptr) << fatal;
         }
     }
 
@@ -434,27 +430,27 @@ NodeResizeTest()
         }
     );
 
-    KInvariant(ht1.Size() == 1);
-    KInvariant(ht1.Count() == targetSize);
+    expect(ht1.Size() == 1) << fatal;
+    expect(ht1.Count() == targetSize) << fatal;
     std::uint32_t saturation = ht1.Saturation();
-    KInvariant(saturation == (targetSize * 100));
+    expect(saturation == (targetSize * 100)) << fatal;
 
     for (std::uint32_t newSize = ht1.Size() * 2; newSize < (targetSize * 20); newSize += (newSize >> 1))
     {
         status = ht1.Resize(newSize);
-        KInvariant(ktl::status::succeeded(status));
-        KInvariant(ht1.Size() == newSize);
-        KInvariant(ht1.Count() == targetSize);
+        expect(ktl::status::succeeded(status)) << fatal;
+        expect(ht1.Size() == newSize) << fatal;
+        expect(ht1.Count() == targetSize) << fatal;
 
         saturation = ht1.Saturation();
-        KInvariant(saturation == (targetSize * 100) / newSize);
+        expect(saturation == (targetSize * 100) / newSize) << fatal;
 
         KTestPrintf("ResizeTest: Size: %u; Sat: %u%%  -- ", ht1.Size(), saturation);
 
         TestStruct*     currItem;
         while (ht1.Next(currItem) == STATUS_SUCCESS)
         {
-            KInvariant(ht1.ContainsKey(currItem->Key));
+            expect(ht1.ContainsKey(currItem->Key)) << fatal;
         }
     }
 
@@ -474,21 +470,21 @@ NodeResizeTest()
             key.CreateNew();
 
             KUniquePtr<TestStruct> item(_new(KTL_TAG_TEST, allocator) TestStruct());
-            KInvariant(item);
+            expect(item != nullptr) << fatal;
 
             item->ItemNumber = ix;
             item->Key = key;
 
             status = ht2.Put(item.release(), false, &prevValue);
-            KInvariant(ktl::status::succeeded(status));
-            KInvariant(prevValue == nullptr);
+            expect(ktl::status::succeeded(status)) << fatal;
+            expect(prevValue == nullptr) << fatal;
         }
     }
 
-    KInvariant(ht2.Size() == 1);
-    KInvariant(ht2.Count() == targetSize);
+    expect(ht2.Size() == 1) << fatal;
+    expect(ht2.Count() == targetSize) << fatal;
     saturation = ht2.Saturation();
-    KInvariant(saturation == (targetSize * 100));
+    expect(saturation == (targetSize * 100)) << fatal;
 
     KFinally
     (
@@ -509,19 +505,19 @@ NodeResizeTest()
     for (std::uint32_t newSize = ht2.Size() * 2; newSize < (targetSize * 20); newSize += (newSize >> 1))
     {
         status = ht2.Resize(newSize);
-        KInvariant(ktl::status::succeeded(status));
-        KInvariant(ht2.Size() == newSize);
-        KInvariant(ht2.Count() == targetSize);
+        expect(ktl::status::succeeded(status)) << fatal;
+        expect(ht2.Size() == newSize) << fatal;
+        expect(ht2.Count() == targetSize) << fatal;
 
         saturation = ht2.Saturation();
-        KInvariant(saturation == (targetSize * 100) / newSize);
+        expect(saturation == (targetSize * 100) / newSize) << fatal;
 
         KTestPrintf("ResizeTest: Size: %u; Sat: %u%%  -- ", ht2.Size(), saturation);
 
         TestStruct* item = nullptr;
         while (ht2.Next(item) == STATUS_SUCCESS)
         {
-            KInvariant(ht2.ContainsKey(item->Key));
+            expect(ht2.ContainsKey(item->Key)) << fatal;
         }
     }
 }
@@ -540,21 +536,21 @@ Scenario_KUriView_Test()
     KHashTable<KUriView, KUriView> hashTable(17, K_DefaultHashFunction, *gp_Allocator);
 
     Result = hashTable.Put(uriA1, uriA1, false);
-    KInvariant(ktl::status::succeeded(Result));
+    expect(ktl::status::succeeded(Result)) << fatal;
 
     bool isSuccess = hashTable.ContainsKey(uriA1);
-    KInvariant(isSuccess == true);
+    expect(isSuccess == true) << fatal;
 
     isSuccess = hashTable.ContainsKey(uriA2);
-    KInvariant(isSuccess == true);
+    expect(isSuccess == true) << fatal;
 
     Result = hashTable.Put(uriA1, uriB, true);
-    KInvariant(ktl::status::succeeded(Result));
+    expect(ktl::status::succeeded(Result)) << fatal;
 
     KUriView uriResult;
     Result = hashTable.Get(uriA1, uriResult);
-    KInvariant(ktl::status::succeeded(Result));
-    KInvariant(uriB == uriResult);
+    expect(ktl::status::succeeded(Result)) << fatal;
+    expect(uriB == uriResult) << fatal;
 }
 
 std::uint8_t EqualityComparer(KUri::SPtr const & itemOne, KUri::SPtr const & itemTwo)
@@ -579,38 +575,38 @@ Scenario_KUriSPtr_Test()
 
     KUri::SPtr uriA1 = nullptr;
     Result = KUri::Create(uriA1View, *gp_Allocator, uriA1);
-    KInvariant(ktl::status::succeeded(Result));
+    expect(ktl::status::succeeded(Result)) << fatal;
 
     KUri::SPtr uriA2 = nullptr;
     Result = KUri::Create(uriA1View, *gp_Allocator, uriA2);
-    KInvariant(ktl::status::succeeded(Result));
+    expect(ktl::status::succeeded(Result)) << fatal;
 
     KUri::SPtr uriB = nullptr;
     Result = KUri::Create(uriBView, *gp_Allocator, uriB);
-    KInvariant(ktl::status::succeeded(Result));
+    expect(ktl::status::succeeded(Result)) << fatal;
 
     // Setup
     KHashTable<KUri::SPtr, KUri::SPtr> hashTable(*gp_Allocator);
     hashTable.Initialize(8, K_DefaultHashFunction, EqualityComparer);
-    KInvariant(ktl::status::succeeded(hashTable.Status()));
+    expect(ktl::status::succeeded(hashTable.Status())) << fatal;
 
     // Test
     Result = hashTable.Put(uriA1, uriA1, false);
-    KInvariant(ktl::status::succeeded(Result));
+    expect(ktl::status::succeeded(Result)) << fatal;
 
     bool isSuccess = hashTable.ContainsKey(uriA1);
-    KInvariant(isSuccess == true);
+    expect(isSuccess == true) << fatal;
 
     isSuccess = hashTable.ContainsKey(uriA2);
-    KInvariant(isSuccess == true);
+    expect(isSuccess == true) << fatal;
 
     Result = hashTable.Put(uriA1, uriB, true);
-    KInvariant(ktl::status::succeeded(Result));
+    expect(ktl::status::succeeded(Result)) << fatal;
 
     KUri::SPtr uriResult;
     Result = hashTable.Get(uriA1, uriResult);
-    KInvariant(ktl::status::succeeded(Result));
-    KInvariant(*uriB == *uriResult);
+    expect(ktl::status::succeeded(Result)) << fatal;
+    expect(*uriB == *uriResult) << fatal;
 }
 
 VOID
@@ -628,35 +624,35 @@ Scenario_KUriCSPtr_Test()
     KUri::CSPtr uriB = nullptr;
 
     Result = KUri::Create(uriA1View, *gp_Allocator, uriA1);
-    KInvariant(ktl::status::succeeded(Result));
+    expect(ktl::status::succeeded(Result)) << fatal;
 
     Result = KUri::Create(uriA1View, *gp_Allocator, uriA2);
-    KInvariant(ktl::status::succeeded(Result));
+    expect(ktl::status::succeeded(Result)) << fatal;
 
     Result = KUri::Create(uriBView, *gp_Allocator, uriB);
-    KInvariant(ktl::status::succeeded(Result));
+    expect(ktl::status::succeeded(Result)) << fatal;
 
     // Setup
     KHashTable<KUri::CSPtr, KUri::CSPtr> hashTable(17, K_DefaultHashFunction, EqualityComparer, *gp_Allocator);
-    KInvariant(ktl::status::succeeded(hashTable.Status()));
+    expect(ktl::status::succeeded(hashTable.Status())) << fatal;
 
     // Test
     Result = hashTable.Put(uriA1, uriA1, false);
-    KInvariant(ktl::status::succeeded(Result));
+    expect(ktl::status::succeeded(Result)) << fatal;
 
     bool isSuccess = hashTable.ContainsKey(uriA1);
-    KInvariant(isSuccess == true);
+    expect(isSuccess == true) << fatal;
 
     isSuccess = hashTable.ContainsKey(uriA2);
-    KInvariant(isSuccess == true);
+    expect(isSuccess == true) << fatal;
 
     Result = hashTable.Put(uriA1, uriB, true);
-    KInvariant(ktl::status::succeeded(Result));
+    expect(ktl::status::succeeded(Result)) << fatal;
 
     KUri::CSPtr uriResult;
     Result = hashTable.Get(uriA1, uriResult);
-    KInvariant(ktl::status::succeeded(Result));
-    KInvariant(*uriB == *uriResult);
+    expect(ktl::status::succeeded(Result)) << fatal;
+    expect(*uriB == *uriResult) << fatal;
 }
 
 VOID
@@ -671,40 +667,40 @@ Scenario_KUriCSPtr_MovedHashTable_Test()
 
     KUri::CSPtr uriA1 = nullptr;
     Result = KUri::Create(uriA1View, *gp_Allocator, uriA1);
-    KInvariant(ktl::status::succeeded(Result));
+    expect(ktl::status::succeeded(Result)) << fatal;
 
     KUri::CSPtr uriA2 = nullptr;
     Result = KUri::Create(uriA1View, *gp_Allocator, uriA2);
-    KInvariant(ktl::status::succeeded(Result));
+    expect(ktl::status::succeeded(Result)) << fatal;
 
     KUri::CSPtr uriB = nullptr;
     Result = KUri::Create(uriBView, *gp_Allocator, uriB);
-    KInvariant(ktl::status::succeeded(Result));
+    expect(ktl::status::succeeded(Result)) << fatal;
 
     // Setup
     KHashTable<KUri::CSPtr, KUri::CSPtr> tmpHashTable(17, K_DefaultHashFunction, EqualityComparer, *gp_Allocator);
-    KInvariant(ktl::status::succeeded(tmpHashTable.Status()));
+    expect(ktl::status::succeeded(tmpHashTable.Status())) << fatal;
 
     KHashTable<KUri::CSPtr, KUri::CSPtr> hashTable(std::move(tmpHashTable));
-    KInvariant(ktl::status::succeeded(hashTable.Status()));
+    expect(ktl::status::succeeded(hashTable.Status())) << fatal;
 
     // Test
     Result = hashTable.Put(uriA1, uriA1, false);
-    KInvariant(ktl::status::succeeded(Result));
+    expect(ktl::status::succeeded(Result)) << fatal;
 
     bool isSuccess = hashTable.ContainsKey(uriA1);
-    KInvariant(isSuccess == true);
+    expect(isSuccess == true) << fatal;
 
     isSuccess = hashTable.ContainsKey(uriA2);
-    KInvariant(isSuccess == true);
+    expect(isSuccess == true) << fatal;
 
     Result = hashTable.Put(uriA1, uriB, true);
-    KInvariant(ktl::status::succeeded(Result));
+    expect(ktl::status::succeeded(Result)) << fatal;
 
     KUri::CSPtr uriResult;
     Result = hashTable.Get(uriA1, uriResult);
-    KInvariant(ktl::status::succeeded(Result));
-    KInvariant(*uriB == *uriResult);
+    expect(ktl::status::succeeded(Result)) << fatal;
+    expect(*uriB == *uriResult) << fatal;
 }
 
 
@@ -718,38 +714,38 @@ MoveTest()
     std::uint32_t Key = 32;
 
     Result =  Tbl.Put(Key, KWString(KtlSystem::GlobalNonPagedAllocator(), L"ABC"));
-    KInvariant(Result == ktl::status::success);
+    expect(Result == ktl::status::success) << fatal;
 
     Key = 55;
     Result =  Tbl.Put(Key, KWString(KtlSystem::GlobalNonPagedAllocator(),L"DEF"));
-    KInvariant(Result == ktl::status::success);
+    expect(Result == ktl::status::success) << fatal;
 
     Key = 1;
     Result =  Tbl.Put(Key, KWString(KtlSystem::GlobalNonPagedAllocator(),L"GH"));
-    KInvariant(Result == ktl::status::success);
+    expect(Result == ktl::status::success) << fatal;
 
     std::uint32_t getKey;
     KWString getValue(KtlSystem::GlobalNonPagedAllocator(), L"temp");
     Tbl.Reset();
 
     Result = Tbl.Next(getKey, getValue);
-    KInvariant(Result == ktl::status::success);
+    expect(Result == ktl::status::success) << fatal;
 
     // Part 1 : Move constructor test
     KHashTable<std::uint32_t, KWString> MovedTbl(std::move(Tbl));
 
     // Verify old table content
     // Old table must be empty
-    KInvariant(Tbl.Count() == 0);
+    expect(Tbl.Count() == 0) << fatal;
     // Any existing Old table enumerators must return no_more_entries
     Result = Tbl.Next(getKey, getValue);
-    KInvariant(Result == STATUS_NO_MORE_ENTRIES);
+    expect(Result == STATUS_NO_MORE_ENTRIES) << fatal;
 
     // Verify new table content
-    KInvariant(MovedTbl.Count() == 3);
+    expect(MovedTbl.Count() == 3) << fatal;
     // Any existing new table enumerators must return the next item if available
     Result = MovedTbl.Next(getKey, getValue);
-    KInvariant(Result == ktl::status::success);
+    expect(Result == ktl::status::success) << fatal;
 
     // Part 2 : Move assignment operator test
     Key = 999;
@@ -761,10 +757,10 @@ MoveTest()
     // Verify old table content
 
     // Old table must be empty
-    KInvariant(Tbl2.Count() == 0);
+    expect(Tbl2.Count() == 0) << fatal;
 
     // Verify new table content
-    KInvariant(MovedTbl.Count() == 1);
+    expect(MovedTbl.Count() == 1) << fatal;
 }
 
 void
@@ -772,7 +768,7 @@ Hash_LongLong_Zero()
 {
     std::uint64_t inputULongLong = 0;
     std::int64_t inputLongLong = 0;
-    KInvariant(K_DefaultHashFunction(inputULongLong) == K_DefaultHashFunction(inputLongLong));
+    expect(K_DefaultHashFunction(inputULongLong) == K_DefaultHashFunction(inputLongLong)) << fatal;
 }
 
 void
@@ -780,7 +776,7 @@ Hash_LongLong_Positive()
 {
     std::uint64_t inputULongLong = 1024;
     std::int64_t inputLongLong = 1024;
-    KInvariant(K_DefaultHashFunction(inputULongLong) == K_DefaultHashFunction(inputLongLong));
+    expect(K_DefaultHashFunction(inputULongLong) == K_DefaultHashFunction(inputLongLong)) << fatal;
 }
 
 void
@@ -789,7 +785,7 @@ Hash_LongLong_Negative()
     std::int64_t inputLongLong = -1024;
     std::uint64_t inputULongLong = ~inputLongLong;
 
-    KInvariant(K_DefaultHashFunction(inputULongLong) == K_DefaultHashFunction(inputLongLong));
+    expect(K_DefaultHashFunction(inputULongLong) == K_DefaultHashFunction(inputLongLong)) << fatal;
 }
 
 void
@@ -803,7 +799,7 @@ Hash_KStringView_Deterministic()
     std::uint32_t hashOne = K_DefaultHashFunction(stringView1);
     std::uint32_t hashTwo = K_DefaultHashFunction(stringView2);
 
-    KInvariant(hashOne == hashTwo);
+    expect(hashOne == hashTwo) << fatal;
 }
 
 void
@@ -815,11 +811,11 @@ Hash_KStringSmartPointer_Deterministic()
     KStringView stringView(stateProviderName);
     KString::SPtr stringSPtr = nullptr;
     status = KString::Create(stringSPtr, *gp_Allocator, stateProviderName);
-    KInvariant(status == STATUS_SUCCESS);
+    expect(status == STATUS_SUCCESS) << fatal;
 
     KString::SPtr stringSPtrTmp = nullptr;
     status = KString::Create(stringSPtrTmp, *gp_Allocator, stateProviderName);
-    KInvariant(status == STATUS_SUCCESS);
+    expect(status == STATUS_SUCCESS) << fatal;
 
     KString::CSPtr stringCSPtr = (KString::CSPtr&)stringSPtrTmp;
 
@@ -827,8 +823,8 @@ Hash_KStringSmartPointer_Deterministic()
     std::uint32_t hashTwo = K_DefaultHashFunction(stringSPtr);
     std::uint32_t hashThree = K_DefaultHashFunction(stringCSPtr);
 
-    KInvariant(hashOne == hashTwo);
-    KInvariant(hashOne == hashThree);
+    expect(hashOne == hashTwo) << fatal;
+    expect(hashOne == hashThree) << fatal;
 }
 
 void
@@ -842,7 +838,7 @@ Hash_KUriView_Deterministic()
     std::uint32_t hashOne = K_DefaultHashFunction(uriView1);
     std::uint32_t hashTwo = K_DefaultHashFunction(uriView2);
 
-    KInvariant(hashOne == hashTwo);
+    expect(hashOne == hashTwo) << fatal;
 }
 
 void
@@ -855,11 +851,11 @@ Hash_KUriSmartPointer_Deterministic()
 
     KUri::SPtr uriSPtr = nullptr;
     status = KUri::Create(KUriView(stateProviderName), *gp_Allocator, uriSPtr);
-    KInvariant(status == STATUS_SUCCESS);
+    expect(status == STATUS_SUCCESS) << fatal;
 
     KUri::SPtr uriSPtrTmp = nullptr;
     status = KUri::Create(KUriView(stateProviderName), *gp_Allocator, uriSPtrTmp);
-    KInvariant(status == STATUS_SUCCESS);
+    expect(status == STATUS_SUCCESS) << fatal;
 
     KUri::CSPtr uriCSPtr = (KUri::CSPtr&)uriSPtrTmp;
 
@@ -867,137 +863,34 @@ Hash_KUriSmartPointer_Deterministic()
     std::uint32_t hashTwo = K_DefaultHashFunction(uriSPtr);
     std::uint32_t hashThree = K_DefaultHashFunction(uriCSPtr);
 
-    KInvariant(hashOne == hashTwo);
-    KInvariant(hashOne == hashThree);
+    expect(hashOne == hashTwo) << fatal;
+    expect(hashOne == hashThree) << fatal;
 }
 
-NTSTATUS
-TestSequence()
+namespace
 {
-    NTSTATUS Result = STATUS_SUCCESS;
-    std::uint32_t Iterations = 1;
-
-    for (std::uint32_t i = 0; i < Iterations; i++)
+    const boost::ut::suite<"KHashTable"> tests = []
     {
-        Result = Test1();
-
-        if (!ktl::status::succeeded(Result))
-        {
-            return Result;
-        }
-
-        Result = Test2();
-        if (!ktl::status::succeeded(Result))
-        {
-            return Result;
-        }
-
-        Result = Test3();
-        if (!ktl::status::succeeded(Result))
-        {
-            return Result;
-        }
-
-        Result = Test10();
-        if (!ktl::status::succeeded(Result))
-        {
-            return Result;
-        }
-
-        ResizeTest<GUID>([](std::uint32_t) { KGuid id; id.CreateNew(); return id; });
-        ResizeTest<std::uint64_t>([](std::uint32_t i) { return static_cast<std::uint64_t>(i); });
-        NodeResizeTest();
-        MoveTest();
-
-        Scenario_KUriView_Test();
-        Scenario_KUriSPtr_Test();
-        Scenario_KUriCSPtr_Test();
-        Scenario_KUriCSPtr_MovedHashTable_Test();
-
-        // Hash tests.
-        Hash_LongLong_Zero();
-        Hash_LongLong_Positive();
-        Hash_LongLong_Negative();
-
-        Hash_KStringView_Deterministic();
-        Hash_KUriView_Deterministic();
-
-        Hash_KStringSmartPointer_Deterministic();
-        Hash_KUriSmartPointer_Deterministic();
-    }
-
-
-    return Result;
+        using boost::ut::operator""_test;
+        gp_Allocator = &KtlSystem::GlobalNonPagedAllocator();
+        "KHashTable/PutGetRemove"_test = [] { expect(ktl::status::succeeded(Test1())); };
+        "KHashTable/GuidKeys"_test = [] { expect(ktl::status::succeeded(Test2())); };
+        "KHashTable/StringKeys"_test = [] { expect(ktl::status::succeeded(Test3())); };
+        "KHashTable/NodeOperations"_test = [] { expect(ktl::status::succeeded(Test10())); };
+        "KHashTable/ResizeGuid"_test = [] { ResizeTest<GUID>([](std::uint32_t) { KGuid id; id.CreateNew(); return id; }); };
+        "KHashTable/ResizeInteger"_test = [] { ResizeTest<std::uint64_t>([](std::uint32_t i) { return static_cast<std::uint64_t>(i); }); };
+        "KHashTable/NodeResize"_test = [] { NodeResizeTest(); };
+        "KHashTable/Move"_test = [] { MoveTest(); };
+        "KHashTable/UriView"_test = [] { Scenario_KUriView_Test(); };
+        "KHashTable/UriPointer"_test = [] { Scenario_KUriSPtr_Test(); };
+        "KHashTable/ConstUriPointer"_test = [] { Scenario_KUriCSPtr_Test(); };
+        "KHashTable/MoveConstUriPointer"_test = [] { Scenario_KUriCSPtr_MovedHashTable_Test(); };
+        "KHashTable/Hash_LongLong_Zero"_test = [] { Hash_LongLong_Zero(); };
+        "KHashTable/Hash_LongLong_Positive"_test = [] { Hash_LongLong_Positive(); };
+        "KHashTable/Hash_LongLong_Negative"_test = [] { Hash_LongLong_Negative(); };
+        "KHashTable/Hash_KStringView_Deterministic"_test = [] { Hash_KStringView_Deterministic(); };
+        "KHashTable/Hash_KUriView_Deterministic"_test = [] { Hash_KUriView_Deterministic(); };
+        "KHashTable/Hash_KStringSmartPointer_Deterministic"_test = [] { Hash_KStringSmartPointer_Deterministic(); };
+        "KHashTable/Hash_KUriSmartPointer_Deterministic"_test = [] { Hash_KUriSmartPointer_Deterministic(); };
+    };
 }
-
-NTSTATUS
-TestBody()
-{
-    std::int64_t InitialAllocations;
-    std::int64_t AllocationDifference;
-    NTSTATUS Result = KtlSystem::Initialize();
-
-    InitialAllocations  = KAllocatorSupport::gs_AllocsRemaining;
-
-    gp_Allocator = &KtlSystem::GlobalNonPagedAllocator();
-
-    if (!ktl::status::succeeded(Result))
-    {
-        return Result;
-    }
-
-    Result = TestSequence();
-
-    AllocationDifference = KAllocatorSupport::gs_AllocsRemaining - InitialAllocations;
-    KtlSystem::Shutdown();
-
-    if (AllocationDifference != 0)
-    {
-        KTestPrintf("%" PRId64 " Outstanding allocations\n", AllocationDifference);
-        Result = STATUS_UNSUCCESSFUL;
-    }
-    else
-    {
-        KTestPrintf("No leaks.\n");
-    }
-
-    return Result;
-}
-
-NTSTATUS
-KHashTableTest(
-    /* [in] */ int argc, /* [in][size_is(argc)] */ WCHAR* args[]
-    )
-{
-    static_cast<void>(argc);
-    static_cast<void>(args);
-
-    NTSTATUS Status;
-    
-    Status = KtlTraceRegister();
-    if (! ktl::status::succeeded(Status))
-    {
-        KTestPrintf("Failed to KtlTraceRegister\n");
-        return(Status);
-    }
-
-    KTestPrintf("KHashTableTest: STARTED\n");
-
-    KTestPrintf("Starting KHashTableTest test");
-
-    Status = TestBody();
-
-
-    KTestPrintf("KHashTableTest: COMPLETED\n");
-
-    KtlTraceUnregister();
-    
-    return Status;
-}
-
-#if CONSOLE_TEST
-int main()
-{
-    return ktl::status::succeeded(KHashTableTest(0, nullptr)) ? 0 : 1;
-}
-#endif

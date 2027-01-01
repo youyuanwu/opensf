@@ -4,8 +4,6 @@
 #endif
 #include <ktl.h>
 #include <ktrace.h>
-#include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
 
 import opensf.win32.errors;
@@ -63,14 +61,5 @@ extern "C" {
         return testEntry->TestRoutine(argc, args);
     }
 
-}
-
-void KTestPrintf(const char *Fmt, ...)
-{
-    va_list args;
-    va_start(args, Fmt);
-
-    vprintf(Fmt, args);
-    va_end(args);
 }
 
