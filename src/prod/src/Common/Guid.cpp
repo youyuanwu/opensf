@@ -4,41 +4,24 @@
 // ------------------------------------------------------------
 
 #include "Common/Guid.h"
-#include <opensf/detail/guid_text.h>
-#if defined(PLATFORM_UNIX)
-#include <uuid/uuid.h>
-#else
-#include <windows.h>
-#include <rpc.h>
-#endif
-#include <ktl.h>
 #include "Common/AssertWF.h"
 #include "Common/StringLiteral.h"
 #include "Common/Throw.h"
 
 import std;
+import opensf.guid;
 import opensf.common.strings;
 import opensf.common.tracing;
 
 namespace Common
 {
-    static_assert(sizeof(Guid) == sizeof(KGuid), "KGuid and Common::Guid sizes mismatch");
-
     StringLiteral Guid::TraceCategory("Guid");
 
     Guid Guid::empty_ = Guid();
 
     Guid Guid::NewGuid()
     {
-        ::GUID guid;
-#if defined(PLATFORM_UNIX)
-        static_assert(sizeof(guid) == sizeof(uuid_t));
-        uuid_generate(reinterpret_cast<unsigned char *>(&guid));
-#else
-        CHK_W32(UuidCreate(&guid));
-#endif
-
-        return Guid(guid);
+        return Guid(opensf::new_guid());
     }
 
     Guid const & Guid::Empty()
@@ -54,13 +37,13 @@ namespace Common
     Guid::Guid(std::vector<std::byte> const & bytes)
     {
         ASSERT_IF(bytes.size() != sizeof(guid), "Guid size needs to be 16 bytes");
-        KMemCpySafe(&guid, sizeof(guid), bytes.data(), sizeof(guid));
+        std::memcpy(&guid, bytes.data(), sizeof(guid));
     }
 
     void Guid::ToBytes(std::vector<std::byte> & bytes) const
     {
         bytes.resize(sizeof(guid));
-        KMemCpySafe(bytes.data(), bytes.size(), &guid, sizeof(guid));
+        std::memcpy(bytes.data(), &guid, sizeof(guid));
     }
 
     std::wstring Guid::ToString() const

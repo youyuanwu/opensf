@@ -29,6 +29,15 @@ int main()
     using namespace boost::ut;
     using opensf::tests::file_fixture;
 
+    "RawLeaseClockIgnoresWallOffsetAndTruncatesSubticks"_test = []
+    {
+        // Just past double's exact integer range, rounding would advance one tick.
+        constexpr std::int64_t raw = 9'007'199'254'740'999;
+        expect(os::timestamp_to_ticks(raw, 12345) == raw / 100);
+        expect(os::timestamp_to_ticks(raw + 1) == raw / 100 + 1);
+        expect(os::timestamp_to_ticks(-199) == -1);
+    };
+
     "ChildProcessCanSignalAnInheritedEventDescriptor"_test = []
     {
         auto event = os::ipc_event::create().value();

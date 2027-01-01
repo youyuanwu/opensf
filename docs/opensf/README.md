@@ -29,7 +29,7 @@ prerequisites and run from the repository root:
 
 ```sh
 sudo apt install git curl zip unzip tar build-essential pkg-config ninja-build clang lld libc++-dev libc++abi-dev \
-    liblttng-ust-dev uuid-dev libssl-dev zlib1g-dev libssh2-1-dev libxml2-dev \
+    liblttng-ust-dev libssl-dev zlib1g-dev libssh2-1-dev libxml2-dev \
     libcgroup-dev libicu-dev perl
 cmake --preset linux-dev
 cmake --build --preset linux-dev
@@ -153,13 +153,17 @@ Neither generator is for secrets.
 Use `std::chrono::steady_clock` for elapsed time and wait deadlines.
 `DateTime::Now()` converts `system_clock` to SF's 100 ns ticks since 1601.
 Use `DateTime::FromUnixTime` for seconds plus nanoseconds and
-`TryGetCalendarTime` for UTC or local calendar fields. Only SDK and file
+`TryGetCalendarTime` for UTC or local calendar fields. `opensf.os.system`
+uses `std::chrono` for UTC, including dates before 1970, and the native
+time zone conversion for local time. Only SDK and file
 adapters should include `Common/DateTimeInterop.h` for `FILETIME`,
 `LARGE_INTEGER` and `SYSTEMTIME`. Convert SDK node IDs at the ServiceModel
 boundary using `ServiceModel/NodeIdInterop.h`.
 Lease code also compares raw timestamps, so Linux `Stopwatch::GetTimestamp()`
-keeps `CLOCK_MONOTONIC_RAW` nanoseconds and `Stopwatch::Now()` converts them
-to 100 ns ticks. Do not mix these timestamps with `steady_clock` values.
+keeps `CLOCK_MONOTONIC_RAW` nanoseconds. `opensf::os::timestamp_to_ticks`
+converts these to 100 ns ticks using integer division without a wall-clock
+offset. Windows scales the performance counter and applies the offset for
+absolute timestamps only. Do not mix these timestamps with `steady_clock` values.
 
 The formatting module exposes the existing Common writers, formatting
 options, argument conversions, `formatString` and `wformatString`. It includes
@@ -2013,9 +2017,12 @@ writes the explicit `KVariantType` tag, not the `std::variant` index.
 Callbacks bind typed member functions without casting their representation.
 Deferred jumps own their queued arguments, not the callback target.
 
-`KGuid::CreateNew` uses the pinned `stduuid` generator and copies the
-16 UUID bytes without swapping fields, matching the former `uuid_generate`
-layout. Common and KTL share an [allocation-free GUID codec](../../opensf/include/opensf/detail/guid_text.h).
+`Common::Guid::NewGuid` and `KGuid::CreateNew` both call `opensf::new_guid()`
+from [opensf.guid](../../opensf/modules/guid.cppm). Import the module and link
+`opensf::guid_module` to use `opensf::guid` without Common, KTL or SDK headers.
+The module keeps `stduuid` private and copies the 16 UUID bytes without swapping
+fields, matching the former `uuid_generate` layout. It also exports the
+[allocation-free GUID codec](../../opensf/include/opensf/detail/guid_text.h).
 It converts numeric fields with `std::from_chars` and `std::to_chars`, not
 the raw byte order of a UUID. Common parses dashed GUIDs and also emits
 compact text. KTL requires braces, writes lowercase UTF-16 and accepts
@@ -3225,8 +3232,8 @@ to headers included by OpenSF modules, not just stdexec's own module.
 The Linux `tests` feature adds `bext-ut` and CLI11 for
 the test executables; configure with `-DBUILD_TESTING=OFF` to omit both.
 
-KTL uses the header-only `stduuid` port. Common still uses system
-libuuid. OpenSSL, zlib, libssh2, libxml2, ICU and LTTng come from the
+`opensf.guid` uses the header-only `stduuid` port.
+OpenSSL, zlib, libssh2, libxml2, ICU and LTTng come from the
 system packages listed above. The manifest builds libzip without its optional
 compression and encryption backends. Empty overlays for
 [OpenSSL](../../opensf/vcpkg/ports/openssl) and [zlib](../../opensf/vcpkg/linux-ports/zlib)

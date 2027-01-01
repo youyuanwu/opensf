@@ -14,6 +14,8 @@ foreach(name IN LISTS OPENSF_OS_TESTS)
 endforeach()
 add_opensf_test(Utf16 15 opensf::utf16)
 set_target_properties(OpenSF.Utf16.Test PROPERTIES INCLUDE_DIRECTORIES "" OPENSF_SDK_FREE TRUE)
+add_opensf_test(Guid 15 opensf::guid_module)
+set_target_properties(OpenSF.Guid.Test PROPERTIES INCLUDE_DIRECTORIES "" OPENSF_SDK_FREE TRUE)
 add_opensf_test(Certificates 15 opensf::common_certificates_module)
 set_target_properties(OpenSF.Certificates.Test PROPERTIES
     INCLUDE_DIRECTORIES "" OPENSF_SDK_FREE TRUE OPENSF_EAGER_TEMPLATES ON)

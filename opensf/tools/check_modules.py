@@ -51,9 +51,9 @@ KTL_PORTABLE_TARGETS = (KTL_RUNTIME_TARGETS - {"objects_ktltrace"}) | {
     "objects_KtlLoggerShimUnify", "OpenSFWorkerPool", "OpenSFTimerService", "opensf_utf16"}
 KTL_LIBRARY_TARGETS = {*KTL_RUNTIME_TARGETS, "opensf_utf16", "SfWideString",
                        "OpenSFWorkerPool", "OpenSFTimerService", "opensf_stdexec_module",
-                       "opensf_asio_module", "opensf_os_system_module", "opensf_os_module"}
+                       "opensf_asio_module", "opensf_guid_module", "opensf_os_system_module", "opensf_os_module"}
 SDK_FREE_TARGETS = {*KTL_LIBRARY_TARGETS, "OpenSF.Utf16.Test", "OpenSF.Synchronization.Test", "objects_KtlLoggerInit",
-                    "opensf_common_certificates_module", "OpenSF.Certificates.Test",
+                    "OpenSF.Guid.Test", "opensf_common_certificates_module", "OpenSF.Certificates.Test",
                     "objects_KtlLoggerShimUnify", "KtlLoggerShimUnifyTest",
                     "objects_LogicalLogNative", "OpenSF.LogicalLog.Test",
                     "objects_data_utilities_native", "objects_txnreplicator_common_native",

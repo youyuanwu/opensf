@@ -47,9 +47,15 @@ namespace opensf::os
         return value.QuadPart;
     }
 
-    bool calendar_time(std::time_t seconds, bool local, std::tm & result) noexcept
+    std::int64_t timestamp_to_ticks(std::int64_t value, std::int64_t wall_clock_offset) noexcept
     {
-        return (local ? ::localtime_s(&result, &seconds) : ::gmtime_s(&result, &seconds)) == 0;
+        static double const ticks_per_count = 10'000'000.0 / timestamp_frequency();
+        return static_cast<std::int64_t>(value * ticks_per_count) + wall_clock_offset;
+    }
+
+    bool detail::local_calendar_time(std::time_t seconds, std::tm & result) noexcept
+    {
+        return ::localtime_s(&result, &seconds) == 0;
     }
 
     void secure_erase(std::span<std::byte> buffer) noexcept

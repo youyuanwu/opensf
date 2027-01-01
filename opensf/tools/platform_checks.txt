@@ -15,14 +15,12 @@ src/prod/src/Common/ContainerEnvironment.cpp 1
 src/prod/src/Common/CryptoBitBlob.cpp 1
 src/prod/src/Common/CryptoUtility.Test.cpp 7
 src/prod/src/Common/CryptoUtility.cpp 25
-src/prod/src/Common/DateTime.Test.cpp 1
 src/prod/src/Common/DesktopHandle.cpp 1
 src/prod/src/Common/Endpoint.Test.cpp 2
 src/prod/src/Common/Endpoint.cpp 3
 src/prod/src/Common/Environment.Test.cpp 5
 src/prod/src/Common/FabricConstants.cpp 1
 src/prod/src/Common/FabricEnvironment.cpp 14
-src/prod/src/Common/Guid.cpp 2
 src/prod/src/Common/ImpersonationContext.cpp 4
 src/prod/src/Common/IpUtility.Test.cpp 1
 src/prod/src/Common/IpUtility.cpp 5
@@ -41,7 +39,6 @@ src/prod/src/Common/ProcessHandle.cpp 1
 src/prod/src/Common/SecurityUtility.cpp 2
 src/prod/src/Common/Socket.cpp 6
 src/prod/src/Common/StackTrace.Test.cpp 2
-src/prod/src/Common/Stopwatch.cpp 3
 src/prod/src/Common/StringUtility.cpp 3
 src/prod/src/Common/SubjectName.cpp 2
 src/prod/src/Common/TestPortHelper.cpp 2

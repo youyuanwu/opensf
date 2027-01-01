@@ -8,6 +8,30 @@ import std;
 
 namespace opensf::os
 {
+    bool calendar_time(std::time_t unix_seconds, bool local, std::tm & result) noexcept
+    {
+        if (local) return detail::local_calendar_time(unix_seconds, result);
+
+        // The Windows CRT rejects negative Unix timestamps, including valid SF dates.
+        using namespace std::chrono;
+        auto const instant = sys_seconds{seconds{unix_seconds}};
+        if (instant < sys_days{year::min()/January/1} || instant >= sys_days{year::max()/December/31} + days{1})
+            return false;
+        auto const day = floor<days>(instant);
+        year_month_day const date{day};
+        hh_mm_ss const time{instant - day};
+        result = {};
+        result.tm_year = int(date.year()) - 1900;
+        result.tm_mon = unsigned(date.month()) - 1;
+        result.tm_mday = unsigned(date.day());
+        result.tm_wday = weekday{day}.c_encoding();
+        result.tm_yday = (day - sys_days{date.year()/January/1}).count();
+        result.tm_hour = time.hours().count();
+        result.tm_min = time.minutes().count();
+        result.tm_sec = time.seconds().count();
+        return true;
+    }
+
     std::expected<std::string, std::error_code> hostname()
     {
         asio::error_code error;

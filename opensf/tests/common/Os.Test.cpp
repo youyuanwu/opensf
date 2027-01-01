@@ -282,6 +282,19 @@ int main(int argc, char ** argv)
         expect(os::setenv("a=b", value) == std::errc::invalid_argument);
     };
 
+    "UtcCalendarHandlesPreEpochAndLeapDays"_test = []
+    {
+        std::tm value{};
+        expect(os::calendar_time(-1, false, value)) << fatal;
+        expect(value.tm_year == 69 && value.tm_mon == 11 && value.tm_mday == 31);
+        expect(value.tm_hour == 23 && value.tm_min == 59 && value.tm_sec == 59);
+        expect(value.tm_wday == 3 && value.tm_yday == 364 && value.tm_isdst == 0);
+
+        expect(os::calendar_time(951782400, false, value)) << fatal;
+        expect(value.tm_year == 100 && value.tm_mon == 1 && value.tm_mday == 29);
+        expect(value.tm_wday == 2 && value.tm_yday == 59 && value.tm_hour == 0);
+    };
+
     "SystemQueriesReturnUsableValues"_test = []
     {
         auto host = os::hostname();

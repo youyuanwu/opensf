@@ -88,9 +88,15 @@ namespace opensf::os
         return std::chrono::nanoseconds::period::den;
     }
 
-    bool calendar_time(std::time_t seconds, bool local, std::tm & result) noexcept
+    std::int64_t timestamp_to_ticks(std::int64_t value, std::int64_t) noexcept
     {
-        return (local ? ::localtime_r(&seconds, &result) : ::gmtime_r(&seconds, &result)) != nullptr;
+        // Preserve the raw lease epoch and avoid rounding long uptimes through double.
+        return value / 100;
+    }
+
+    bool detail::local_calendar_time(std::time_t seconds, std::tm & result) noexcept
+    {
+        return ::localtime_r(&seconds, &result) != nullptr;
     }
 
     void secure_erase(std::span<std::byte> buffer) noexcept
