@@ -1134,8 +1134,9 @@ the following argument to the `clang-tidy-21` command:
 
 The [Native CI workflow](../../.github/workflows/native.yml) runs on pull
 requests, pushes to `main` and manual dispatch. The independent Windows job
-uses Visual Studio 2026's `clang-cl` to build KTL and the in-process logger
-and run the portable [KTL tests](#ktl-library-targets).
+uses Visual Studio 2026's `clang-cl` to build KTL, the in-process logger and
+`opensf.os`. It runs the portable [KTL tests](#ktl-library-targets) and the
+shared and Windows-specific OS tests.
 
 The Linux job builds the full `linux-dev` preset once on Ubuntu 26.04 with
 Clang 21, using Ninja and LLD defaults.
@@ -2230,8 +2231,10 @@ For a standalone CMake installation in its default location, run:
 ```
 
 This builds `ktlcore.lib`, `ktlfull.lib` and `KtlLoggerUser.lib` in
-`out\build\windows-ktl\lib` and runs the 18 portable KTL suites. Only `KBlockFileLinux` and
-`KVolumeNamespaceLinux` require Linux. To build the libraries without tests,
+`out\build\windows-ktl\lib` and runs 18 portable KTL suites, four shared
+`opensf.os` suites and `OpenSF.Os.Windows.Test`. Run just the OS suites with
+`ctest --preset windows-ktl -R "^OpenSF\.Os\."`. The `KBlockFileLinux` and
+`KVolumeNamespaceLinux` suites require Linux. To build the libraries without tests,
 configure with `-DBUILD_TESTING=OFF` and skip CTest. This omits `bext-ut`.
 
 CTest selects whole executables. Run an executable directly to list or
