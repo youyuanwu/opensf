@@ -54,7 +54,8 @@ target_sources(txnreplicator.test PRIVATE ktl/MetadataSnapshots.Test.cpp ktl/Log
     ktl/TransactionCore.Test.cpp)
 target_sources(Hosting2.Test PRIVATE hosting/SymbolicLinks.Test.cpp hosting/OperationStatusMap.Test.cpp)
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-    target_sources(Common.Test PRIVATE common/Directory.Linux.Test.cpp common/IpUtility.Linux.Test.cpp common/XmlStream.Linux.Test.cpp)
+    target_sources(Common.Test PRIVATE common/Directory.Linux.Test.cpp common/EventLoop.Linux.Test.cpp
+        common/IpUtility.Linux.Test.cpp common/XmlStream.Linux.Test.cpp)
     target_link_options(Common.Test PRIVATE "LINKER:--wrap=getifaddrs" "LINKER:--wrap=freeifaddrs")
     opensf_eager_sources(common/Directory.Linux.Test.cpp common/XmlStream.Linux.Test.cpp)
     target_sources(Lease.Test PRIVATE lease/LeaseWire.Linux.Test.cpp)

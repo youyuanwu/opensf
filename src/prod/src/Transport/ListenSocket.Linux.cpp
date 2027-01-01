@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include <cerrno>
-#include <sys/epoll.h>
 #include "Transport/ComponentImports.h"
 #include "Transport/DatagramDeclarations.h"
 #include "Transport/EventTypes.h"
@@ -33,9 +32,9 @@ void ListenSocket::AcceptCallback(int sd, unsigned int events)
 {
     Invariant(sd == listenSocket_.GetHandle());
 
-    if (events & EPOLLERR)
+    if (events & EventLoop::Error)
     {
-        WriteError(TraceType, traceId_, "events = {0:x}, EPOLLERR set", events);
+        WriteError(TraceType, traceId_, "events = {0:x}, socket error", events);
 
         int sockError;
         socklen_t sockErrorSize = sizeof(sockError);
@@ -176,7 +175,7 @@ ErrorCode ListenSocket::OnOpen()
 
     fdContext_ = eventLoop_.RegisterFd(
         listenSocket_.GetHandle(),
-        EPOLLIN,
+        EventLoop::Readable,
         true,
         [this] (int sd, unsigned int events) { AcceptCallback(sd, events); });
 
@@ -187,7 +186,8 @@ ErrorCode ListenSocket::OnClose()
 {
     if (fdContext_)
     {
-        eventLoop_.UnregisterFd(fdContext_, true); 
+        eventLoop_.UnregisterFd(fdContext_, true);
+        fdContext_ = nullptr;
     }
 
     return listenSocket_.Close(SocketShutdown::None);

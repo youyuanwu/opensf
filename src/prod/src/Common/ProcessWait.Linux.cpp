@@ -502,9 +502,9 @@ void ProcessWaitImpl::OnStart(AsyncOperationSPtr const & thisSPtr)
             }
 
             eventLoop_ = &EventLoopPool::GetDefault()->Assign();
-            pidContext_ = eventLoop_->RegisterFd(pidFd_, EPOLLIN, false, [thisSPtr](int, unsigned int events)
+            pidContext_ = eventLoop_->RegisterFd(pidFd_, EventLoop::Readable, false, [thisSPtr](int, unsigned int events)
             {
-                if (events & (EPOLLIN | EPOLLHUP))
+                if (events & (EventLoop::Readable | EventLoop::Hangup))
                 {
                     // Linux does not expose a non-child's wait status.
                     AsyncOperation::Get<ProcessWaitImpl>(thisSPtr)->TryCompleteAsync(thisSPtr, -1);

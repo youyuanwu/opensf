@@ -45,6 +45,48 @@ int main()
         expect(!gateways && gateways.error() == std::errc::operation_not_supported);
     };
 
+    "DescriptorReadinessIsOneShotAndBorrowsTheSocket"_test = []
+    {
+        using namespace std::chrono_literals;
+        using loop = os::descriptor_loop;
+        int pair[2];
+        expect(::socketpair(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0, pair) == 0) << fatal;
+        os::socket_handle local(pair[0]), remote(pair[1]);
+        expect(::send(remote.get(), "x", 1, MSG_NOSIGNAL) == 1) << fatal;
+
+        std::mutex mutex;
+        std::condition_variable ready;
+        std::vector<std::pair<std::uint64_t, unsigned>> reports;
+        {
+            loop service([&](std::error_code error, std::uint64_t token, unsigned events) {
+                std::lock_guard guard(mutex);
+                reports.emplace_back(error ? 0 : token, events);
+                ready.notify_one();
+            });
+            auto next = [&](std::uint64_t token, unsigned events) {
+                std::unique_lock guard(mutex);
+                if (!ready.wait_for(guard, 2s, [&] { return !reports.empty(); })) { return false; }
+                auto report = reports.front();
+                reports.erase(reports.begin());
+                return report.first == token && (report.second & events) == events;
+            };
+
+            expect(service.add(local.get(), 0) == std::errc::invalid_argument);
+            expect(!service.add(local.get(), 1) && !service.add(remote.get(), 2)) << fatal;
+            expect(!service.arm(remote.get(), 2, loop::writable) && next(2, loop::writable)) << fatal;
+            // Leave the byte unread: another notification requires an explicit rearm.
+            expect(!service.arm(local.get(), 1, loop::readable) && next(1, loop::readable)) << fatal;
+            expect(!service.arm(remote.get(), 2, loop::writable) && next(2, loop::writable)) << fatal;
+            expect(!service.arm(local.get(), 1, loop::readable) && next(1, loop::readable)) << fatal;
+            expect(!service.remove(local.get()) && !service.remove(remote.get())) << fatal;
+            expect(service.arm(local.get(), 1, loop::readable) == std::errc::no_such_file_or_directory);
+            expect(!service.add(local.get(), 3) && !service.arm(local.get(), 3, loop::readable)) << fatal;
+            expect(next(3, loop::readable)) << fatal;
+        }
+        char byte{};
+        expect(::recv(local.get(), &byte, 1, MSG_DONTWAIT) == 1 && byte == 'x');
+    };
+
     "SocketOwnerPreservesFlagsAndTransfersTheDescriptor"_test = []
     {
         os::socket_handle socket;

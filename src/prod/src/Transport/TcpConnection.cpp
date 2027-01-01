@@ -5,7 +5,6 @@
 
 #include <cerrno>
 #include <netinet/tcp.h>
-#include <sys/epoll.h>
 #include "Common/ThreadRandom.h"
 #include "Transport/ComponentImports.h"
 #include "Common/NtStatusInterop.h"
@@ -2314,7 +2313,7 @@ void TcpConnection::RegisterEvtLoopIn()
 {
     fdCtxIn_ = evtLoopIn_->RegisterFd(
         socket_.GetHandle(),
-        EPOLLIN,
+        EventLoop::Readable,
         eventLoopDispatchReadAsync_,
         [this] (int sd, unsigned int evts) { ReadEvtCallback(sd, evts); });
 }
@@ -2323,7 +2322,7 @@ void TcpConnection::RegisterEvtLoopOut()
 {
     fdCtxOut_ = evtLoopOut_->RegisterFd(
         socket_.GetHandle(),
-        EPOLLOUT,
+        EventLoop::Writable,
         eventLoopDispatchWriteAsync_,
         [this] (int sd, unsigned int evts) { WriteEvtCallback(sd, evts); });
 }
@@ -2461,7 +2460,7 @@ void TcpConnection::OnSocketWriteEvt()
 
 bool TcpConnection::SocketErrorReported(int sd, unsigned int events)
 {
-    if ((events & EPOLLERR) == 0) return false;
+    if ((events & EventLoop::Error) == 0) return false;
 
     WriteInfo(TraceType, traceId_, "socket error reported");
     int sockError;
@@ -2498,7 +2497,7 @@ void TcpConnection::WriteEvtCallback(int sd, unsigned int events)
     if (state_ == TcpConnectionState::Connecting)
     {
         ErrorCode err;
-        if (events & EPOLLHUP)
+        if (events & EventLoop::Hangup)
         {
             err = ErrorCodeValue::CannotConnect;
         }

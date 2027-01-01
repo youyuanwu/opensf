@@ -1294,6 +1294,7 @@ and SF's UTF-16 strings at the Common boundary.
 | `opensf.os.ipc_event` | Cross-process event signaling and cancellable Asio waits on Linux and Windows |
 | `opensf.os.ipc_socket` | Linux abstract Unix sequenced-packet sockets, cancellable Asio accept, connect, send and receive, and descriptor passing |
 | `opensf.os.socket` | Move-only native TCP/UDP socket ownership, nonblocking mode, shutdown and close |
+| `opensf.os.descriptor_loop` | Linux one-shot descriptor readiness, worker scheduling and shutdown |
 | `opensf.os.process` | Native process and thread IDs, synchronous `run_process` (reproc++) |
 | `opensf.os.diagnostics` | Stack capture, frame names and file access diagnostics (filesystem identity, groups and available ACLs on Linux) |
 
@@ -1680,11 +1681,20 @@ native socket address, not a `%zone` suffix. `Common::Socket` uses
 `opensf::os::socket_handle` for ownership. Linux creates descriptors with
 `SOCK_CLOEXEC` and Windows opens overlapped Winsock sockets. A failed open
 leaves the previous socket intact. `GetHandle()` borrows the handle and
-`DetachHandle()` transfers ownership. Transport still manages epoll and
-asynchronous TCP I/O. Common's native I/O views
+`DetachHandle()` transfers ownership. Transport still manages asynchronous
+TCP I/O. Common's native I/O views
 use `opensf.asio` buffers with `size_t` lengths. TCP prepares `iovec`
 descriptors for `readv` and `writev` without copying payloads. A partial
 write advances only the unsent descriptors. `WSABUF` is Windows-only.
+
+On Linux, `Common::EventLoop` uses `opensf.os.descriptor_loop` for sockets,
+eventfds and pidfds. The backend borrows descriptors and owns the epoll
+instance and wakeup event. Each `Activate` arms one notification. A fresh
+registration ID prevents events from an earlier batch from reaching a
+reused descriptor. Unregistering stops new dispatches; callbacks already
+dispatched retain their context until they finish. `UnregisterFd` can wait
+for those callbacks without holding the registration lock.
+
 The Linux endpoint, socket, IP prefix, IP utility and test port headers
 do not require SDK headers. `Common::IpUtility` uses `opensf.os.network`
 to retain every IPv4 address on an adapter in enumeration order. Addresses

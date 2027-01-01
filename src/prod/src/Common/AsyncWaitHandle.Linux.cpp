@@ -156,7 +156,7 @@ ErrorCode AsyncWaitHandle<ManualReset>::TryAddWaitOperation(AsyncOperationSPtr c
             {
                 fdCtx_ = evtLoop_->RegisterFd(
                             eventFd_,
-                            EPOLLIN,
+                            EventLoop::Readable,
                             true, 
                             [this] (int fd, unsigned int evts) { EventFdReadCallback(fd, evts); });
             }
@@ -183,15 +183,15 @@ void AsyncWaitHandle<ManualReset>::EventFdReadCallback(int fd, unsigned int evts
         {
             Invariant2(fd == eventFd_, "{0}: eventFd_ = {1:x}, fd = {2:x}, should be the same", TextTracePtrAs(this, WaitHandle<ManualReset>), eventFd_, fd);
 
-            if ((evts & EPOLLIN) == 0)
+            if ((evts & EventLoop::Readable) == 0)
             {
                 __super::WriteInfo(
                     TraceType,
-                    "events {0:x} reported on {1:x}, EPOLLHUP={2},EPOLLERR={3}, EPOLLIN is not set",
+                    "events {0:x} reported on {1:x}, hangup={2}, error={3}, not readable",
                     evts,
                     eventFd_,
-                    bool(evts & EPOLLHUP),
-                    bool(evts & EPOLLERR));
+                    bool(evts & EventLoop::Hangup),
+                    bool(evts & EventLoop::Error));
             }
 
             std::uint64_t v = 0;

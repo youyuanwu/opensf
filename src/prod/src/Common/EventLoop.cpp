@@ -4,10 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/EventLoop.h"
-#include <pthread.h>
-#include <sched.h>
-#include <sys/epoll.h>
-#include <unistd.h>
 #include "Common/AssertWF.h"
 #include "Common/CommonConfig.h"
 #include "Common/Environment.h"
@@ -17,14 +13,12 @@
 #include "Common/RwLock.h"
 #include "Common/StringLiteral.h"
 #include "Common/Threadpool.h"
-#include "Common/TimerQueue.h"
 #include "Common/Utility.h"
-#include "Common/WaitHandle.h"
 #include "Common/TracePointer.h"
 
 import std;
 import opensf.common.tracing;
-import opensf.os.error;
+import opensf.os.descriptor_loop;
 
 using namespace Common;
 
@@ -32,9 +26,6 @@ namespace
 {
     StringLiteral const TraceLoop("EventLoop");
     StringLiteral const TracePool("EventLoopPool");
-
-    const int eventListCapacity = 64;
-    const unsigned int defaultEventMask = EPOLLONESHOT;
 }
 
 EventLoopPool* EventLoopPool::GetDefault()
@@ -111,16 +102,18 @@ void EventLoopPool::AssignPair(EventLoop** inLoop, EventLoop** outLoop)
 }
 
 
-class EventLoop::FdContext
+class EventLoop::FdContext : public std::enable_shared_from_this<FdContext>
 {
     DENY_COPY(FdContext);
 public:
     typedef std::shared_ptr<FdContext> SPtr;
 
-    FdContext(int fd, unsigned int events, Callback const & cb, bool dispatchEventAsync);
+    FdContext(std::uint64_t token, int fd, unsigned int events, Callback const & cb, bool dispatchEventAsync);
 
+    std::uint64_t Token() const { return token_; }
     int Fd() const;
     unsigned int Events() const;
+    void BeginCallback() { ++cbRunning_; }
     void FireEvent(unsigned int event);
     void Close(bool waitForCallback);
 
@@ -128,144 +121,80 @@ public:
 
 private:
     void RunCallback(unsigned int event);
-    int CallbackRunningDec();
 
+    const std::uint64_t token_;
     const int fd_;
     const unsigned int events_;
     const Callback cb_;
     const bool dispatchEventAsync_;
-    std::atomic_int cbRunning_ {1};
-    ManualResetEvent closedEvent_;
+    std::atomic_uint cbRunning_{0};
 };
 
-EventLoop::EventLoop() : id_(wformatString("{0}", TextTraceThis)), fdMapSize_(0)
+EventLoop::EventLoop()
+    : id_(wformatString("{0}", TextTraceThis))
+    , loop_([this](std::error_code error, std::uint64_t token, unsigned events) { Dispatch(error, token, events); })
 {
-    Setup();
 }
 
 EventLoop::~EventLoop()
 {
-    Cleanup();
-}
-
-void EventLoop::Setup()
-{
-    epfd_ = epoll_create1(EPOLL_CLOEXEC);
-    ASSERT_IF(epfd_ < 0, "epoll_create failed: {0}", opensf::os::errno_code().value());
-    reportList_.resize(eventListCapacity);
-
-    pthread_attr_t pthreadAttr;
-    Invariant(pthread_attr_init(&pthreadAttr) == 0);
-    Invariant(pthread_attr_setdetachstate(&pthreadAttr, PTHREAD_CREATE_DETACHED) == 0);
-    auto retval = pthread_create(&tid_, nullptr, &PthreadFunc, this);
-    Invariant(retval == 0);
-    pthread_attr_destroy(&pthreadAttr);
+    decltype(fdMap_) pending;
+    {
+        AcquireWriteLock grab(lock_);
+        pending.swap(fdMap_);
+    }
+    for (auto const & entry : pending) { entry.second->Close(true); }
 }
 
 void EventLoop::SetSchedParam(int policy, int priority)
 {
-    sched_param param = { priority };
-    auto retval = pthread_setschedparam(tid_, policy, &param);
-    if (retval)
+    if (auto error = loop_.set_schedule(policy, priority))
     {
         WriteWarning(
             TraceLoop,
             id_,
-            "failed to set sched param on loop thread: pthread_t={0:x}, policy = {1}, priority = {2}, error = {3}",
-            tid_,
+            "failed to set sched param on loop thread: policy = {0}, priority = {1}, error = {2}",
             policy,
             priority,
-            retval);
+            error.value());
     }
 }
 
-void* EventLoop::PthreadFunc(void *arg)
+void EventLoop::Dispatch(std::error_code error, std::uint64_t token, unsigned events)
 {
-    ((EventLoop*)arg)->Loop();
-    return nullptr;
-}
-
-void EventLoop::Loop()
-{
-    WriteInfo(TraceLoop, id_, "starting event loop");
-
-    for(;;)
+    if (error)
     {
-        auto count = epoll_wait(epfd_, reportList_.data(), reportList_.size(), -1);
-        if (count < 0)
-        {
-            auto error = opensf::os::errno_code();
-            if (error == std::errc::interrupted) continue;
-
-            WriteError(TraceLoop, id_, "epoll_wait failed: {0}", error.value());
-            break;
-        }
-
-        WriteTrace(
-            (count == 0)? LogLevel::Info : LogLevel::Noise,
-            TraceLoop,
-            id_,
-            "epoll_wait reported {0} events on {1} registered descriptor(s)",
-            count,
-            fdMapSize_);
-
-        if (count == 0) break;
-
-        for(unsigned int i = 0; i < count; ++i)
-        {
-            FdContext* fdc = (FdContext*)(reportList_[i].data.ptr);
-            auto evt = reportList_[i].events;
-            auto errOrHup = IsFdClosedOrInError(evt);
-            WriteTrace(
-                errOrHup ? LogLevel::Info : LogLevel::Noise,
-                TraceLoop,
-                id_,
-                "events {0:x} reported on {1}, EPOLLIN={2},EPOLLOUT={3},EPOLLHUP={4},EPOLLERR={5}",
-                evt,
-                *fdc,
-                bool(evt & EPOLLIN),
-                bool(evt & EPOLLOUT),
-                bool(evt & EPOLLHUP),
-                bool(evt & EPOLLERR));
-
-            if (errOrHup)
-            {
-                // unregister with epoll otherwise EPOLLERR/EPOLLHUP will be reported
-                // again at next call of epoll_wait. It is okay to unregister on EPOLLHUP
-                // because read and write events are registered to seperate EventLoop instances
-                epoll_ctl(epfd_, EPOLL_CTL_DEL, fdc->Fd(), nullptr);
-            }
-
-            fdc->FireEvent(evt);
-        }
+        WriteError(TraceLoop, id_, "descriptor wait failed: {0}", error.value());
+        return;
     }
 
-    WriteInfo(TraceLoop, id_,"event loop ended");
-}
+    FdContext::SPtr ctx;
+    auto terminal = IsFdClosedOrInError(events);
+    {
+        AcquireReadLock grab(lock_);
+        auto iter = fdMap_.find(token);
+        if (iter == fdMap_.end()) { return; }
+        ctx = iter->second;
+        // Reserve the callback before unregister can remove the registration and wait.
+        ctx->BeginCallback();
+        if (terminal) { loop_.remove(ctx->Fd()); }
+    }
 
-void EventLoop::Cleanup()
-{
-    close(epfd_);
-    fdMap_.clear();
-    fdMapSize_ = fdMap_.size();
+    WriteTrace(terminal ? LogLevel::Info : LogLevel::Noise, TraceLoop, id_,
+        "events {0:x} reported on {1}", events, *ctx);
+    ctx->FireEvent(events);
 }
 
 EventLoop::FdContext* EventLoop::RegisterFd(int fd, unsigned int events, bool dispatchEventAsync, Callback const & cb)
 {
-    auto ctx = std::make_shared<FdContext>(fd, events, cb, dispatchEventAsync);
+    FdContext::SPtr ctx;
     {
         AcquireWriteLock grab(lock_);
 
-        auto inserted = fdMap_.emplace(std::make_pair(fd, ctx));
-        fdMapSize_ = fdMap_.size();
-        Invariant(inserted.second);
-    
-        epoll_event ev;
-        ev.events = 0;
-        ev.data.ptr = ctx.get();
-
-        auto added = epoll_ctl(epfd_, EPOLL_CTL_ADD, fd, &ev);
-        ASSERT_IF(added < 0, "epoll_ctl(add) failed: {0}", opensf::os::errno_code().value());
+        ctx = std::make_shared<FdContext>(++lastToken_, fd, events, cb, dispatchEventAsync);
+        fdMap_.emplace(ctx->Token(), ctx);
+        auto error = loop_.add(fd, ctx->Token());
+        ASSERT_IF(error, "descriptor registration failed: {0}", error.value());
     }
 
     WriteInfo(TraceLoop, id_, "RegisterFd: ctx={0}", *ctx);
@@ -276,61 +205,36 @@ ErrorCode EventLoop::Activate(FdContext* fdc)
 {
     WriteNoise(TraceLoop, id_, "Activate({0})", *fdc);
 
-    epoll_event ev = { .events = fdc->Events()};
-    ev.data.ptr = fdc;
-
-    ErrorCode error;
-    auto updated = epoll_ctl(epfd_, EPOLL_CTL_MOD, fdc->Fd(), &ev);
-    if (updated < 0)
+    AcquireReadLock grab(lock_);
+    auto iter = fdMap_.find(fdc->Token());
+    if (iter == fdMap_.end() || iter->second.get() != fdc) { return ErrorCodeValue::ObjectClosed; }
+    if (auto error = loop_.arm(fdc->Fd(), fdc->Token(), fdc->Events()))
     {
-        error = ErrorCode::FromErrno();
-        WriteWarning(TraceLoop, id_, "epoll_ctl(mod) failed: {0}", error);
-        return error;
+        WriteWarning(TraceLoop, id_, "descriptor activation failed: {0}", error.value());
+        return ErrorCode::FromErrno(error.value());
     }
 
-    return error;
+    return ErrorCode::Success();
 }
 
 void EventLoop::UnregisterFd(FdContext* fdc, bool waitForCallback)
 {
     WriteInfo(TraceLoop, id_, "UnregisterFd({0}), waitForCallback={1}", *fdc, waitForCallback);
-    fdc->Close(waitForCallback);
-
-    std::shared_ptr<FdContext> ctx;
+    FdContext::SPtr ctx;
     {
         AcquireWriteLock grab(lock_);
 
-        auto iter = fdMap_.find(fdc->Fd());
-        if (iter == fdMap_.end())
-        {
-            WriteNoise(TraceLoop, id_, "{0} not found in fdMap_", *fdc);
-            return;
-        }
-
-        if (iter->second.get() != fdc)
-        {
-            WriteInfo(TraceLoop, id_, "{0} does not match fdMap_ entry {1}", *fdc, *(iter->second));
-            return;
-        }
-
+        auto iter = fdMap_.find(fdc->Token());
+        if (iter == fdMap_.end() || iter->second.get() != fdc) { return; }
         ctx = std::move(iter->second);
         fdMap_.erase(iter);
-        fdMapSize_ = fdMap_.size();
-
-        epoll_ctl(epfd_, EPOLL_CTL_DEL, fdc->Fd(), nullptr);
+        loop_.remove(ctx->Fd());
     }
-
-    //Keep ctx alive a little longer in case an event is being or about to be reported
-    //in Loop(). Racing is possible, because, unlike this function, in Loop(), FdContext
-    //is accessed without locking for reporting efficiency.
-    TimerQueue::GetDefault().Enqueue(
-        "EventLoop.Cleanup",
-        [ctx = std::move(ctx)] {},
-        CommonConfig::GetConfig().EventLoopCleanupDelay);
+    ctx->Close(waitForCallback);
 }
 
-EventLoop::FdContext::FdContext(int fd, unsigned int events, Callback const & cb, bool dispatchEventAsync)
-    : fd_(fd), events_(events | defaultEventMask), cb_(cb), dispatchEventAsync_(dispatchEventAsync)
+EventLoop::FdContext::FdContext(std::uint64_t token, int fd, unsigned int events, Callback const & cb, bool dispatchEventAsync)
+    : token_(token), fd_(fd), events_(events), cb_(cb), dispatchEventAsync_(dispatchEventAsync)
 {
     WriteInfo(TraceLoop, "FdContext ctor: {0}", *this);
 }
@@ -345,32 +249,11 @@ unsigned int EventLoop::FdContext::Events() const
     return events_;
 }
 
-int EventLoop::FdContext::CallbackRunningDec()
-{
-    auto after = --cbRunning_;
-    if (after == 0)
-    {
-        closedEvent_.Set();
-    }
-
-    return after;
-}
-
 void EventLoop::FdContext::FireEvent(unsigned int events)
 {
-    auto cbRunning = ++cbRunning_;
-    //there are no concurrent ++cbRunning_ calls, as FireEvent is called sequentially after epoll_wait return
-    if (cbRunning < 2) 
-    {
-        Invariant(cbRunning == 1);
-        auto afterDec = CallbackRunningDec();
-        Invariant(afterDec == 0);
-        return;
-    }
-
     if (dispatchEventAsync_ || EventLoop::IsFdClosedOrInError(events))
     {
-        Threadpool::Post([events, this] { RunCallback(events); });
+        Threadpool::Post([events, self = shared_from_this()] { self->RunCallback(events); });
         return;
     }
 
@@ -380,20 +263,17 @@ void EventLoop::FdContext::FireEvent(unsigned int events)
 void EventLoop::FdContext::RunCallback(unsigned int events)
 {
     cb_(fd_, events);
-    CallbackRunningDec();
+    if (--cbRunning_ == 0) { cbRunning_.notify_all(); }
 }
 
 void EventLoop::FdContext::Close(bool waitForCallback)
 {
     WriteInfo(TraceLoop, "FdContext({0}): closing {1}", TextTraceThis, *this);
 
-    if (CallbackRunningDec() == 0)
-    {
-        return;
-    } 
     if (!waitForCallback) return;
 
-    closedEvent_.WaitOne();
+    // After removal from fdMap_ no new callbacks can be reserved.
+    while (auto running = cbRunning_.load()) { cbRunning_.wait(running); }
 }
 
 void EventLoop::FdContext::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
