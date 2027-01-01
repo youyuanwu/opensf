@@ -1,8 +1,5 @@
 #include <cerrno>
 #include <cstdint>
-#include <cstdlib>
-#include <cstring>
-#include <unistd.h>
 #include <ktl.h>
 #include <KtlFileStatus.h>
 #include <ktrace.h>
@@ -51,61 +48,6 @@ static void CheckUnicode()
     }
     try { Utf16To8(L"\xd800"); KInvariant(false); }
     catch (std::range_error const&) {}
-}
-
-static void CheckFile(KAllocator& allocator, std::string_view bytes, ktl::StatusCode expected)
-{
-    char path[] = "ktl-text-XXXXXX";
-    int fd = mkstemp(path);
-    KInvariant(fd >= 0);
-    KFinally([&] { unlink(path); });
-    KInvariant(write(fd, bytes.data(), bytes.size()) == static_cast<ssize_t>(bytes.size()));
-    KInvariant(close(fd) == 0);
-    auto name = Utf8To16(std::filesystem::absolute(path).native());
-    KTextFile::SPtr file;
-    auto status = KTextFile::OpenSynchronous(name, 80, file, KTL_TAG_TEST, &allocator);
-    KInvariant(status == expected);
-    if (!ktl::status::succeeded(status)) { KInvariant(!file); return; }
-    std::wstring line;
-    KInvariant(ktl::status::succeeded(file->ReadLine(line)) && line == L"A\U0001f30d");
-    KInvariant(ktl::status::succeeded(file->ReadLine(line)) && line == L"end");
-    KInvariant(file->EndOfFile());
-}
-
-static void CheckFileReads(KAllocator& allocator)
-{
-    char path[] = "ktl-read-XXXXXX";
-    int fd = mkstemp(path);
-    KInvariant(fd >= 0);
-    KFinally([&] { close(fd); unlink(path); });
-    auto name = Utf8To16(path);
-    constexpr auto text = L"a\r\n\U0001f30d"sv;
-    auto bytes = Utf16To8(text);
-    KInvariant(write(fd, bytes.data(), bytes.size()) == static_cast<ssize_t>(bytes.size()));
-
-    KSynchronizer sync;
-    KTextFile::SPtr file;
-    KInvariant(KTextFile::OpenAsynchronous(name, 3, file, KTL_TAG_TEST, &allocator, sync, nullptr) == STATUS_PENDING);
-    KInvariant(sync.WaitForCompletion() == STATUS_SUCCESS);
-    std::wstring line;
-    KInvariant(file->ReadLine(line) == STATUS_SUCCESS && line == L"a");
-    std::vector<std::byte> buffer;
-    KInvariant(file->ReadRawBinary(buffer) == STATUS_SUCCESS && !file->EndOfFile());
-    KInvariant(buffer.size() == text.size() * sizeof(wchar_t));
-    KInvariant(std::memcmp(buffer.data(), text.data(), buffer.size()) == 0);
-    KInvariant(file->ReadBinary(buffer) == STATUS_SUCCESS && file->EndOfFile());
-    KInvariant(buffer.size() == 2 * sizeof(wchar_t));
-    KInvariant(std::memcmp(buffer.data(), text.data() + 3, buffer.size()) == 0);
-    KInvariant(file->ReadBinary(buffer) == STATUS_END_OF_FILE);
-
-    KInvariant(KTextFile::OpenSynchronous(name, 2, file, KTL_TAG_TEST, &allocator) == STATUS_SUCCESS);
-    KInvariant(file->ReadLine(line) == STATUS_FILE_INVALID);
-    KInvariant(ftruncate(fd, 10'000'001) == 0);
-    KInvariant(KTextFile::OpenSynchronous(name, 80, file, KTL_TAG_TEST, &allocator) == STATUS_FILE_TOO_LARGE);
-    KInvariant(!file);
-    KInvariant(unlink(path) == 0);
-    KInvariant(KTextFile::OpenSynchronous(name, 80, file, KTL_TAG_TEST, &allocator) == STATUS_OBJECT_NAME_NOT_FOUND);
-    KInvariant(KTextFile::OpenSynchronous(L".", 80, file, KTL_TAG_TEST, &allocator) == STATUS_FILE_IS_A_DIRECTORY);
 }
 
 static void CheckEnvironment()
@@ -191,12 +133,5 @@ int main()
     CheckBoundedText();
     auto& allocator = KtlSystem::GlobalNonPagedAllocator();
     CheckArguments(allocator);
-    CheckFileReads(allocator);
-    CheckFile(allocator, "", STATUS_FILE_TOO_LARGE);
-    CheckFile(allocator, "A\xf0\x9f\x8c\x8d\r\nend", STATUS_SUCCESS);
-    CheckFile(allocator, "\xef\xbb\xbf" "A\xf0\x9f\x8c\x8d\r\nend", STATUS_SUCCESS);
-    CheckFile(allocator, "\xff\xfe\x41\0\x3c\xd8\x0d\xdf\r\0\n\0e\0n\0d\0"sv, STATUS_SUCCESS);
-    CheckFile(allocator, "\xff\xfeX", STATUS_FILE_INVALID);
-    CheckFile(allocator, "ab\xf0\x9f", STATUS_FILE_INVALID);
     KtlSystem::Shutdown();
 }

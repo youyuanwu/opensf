@@ -1772,9 +1772,15 @@ deduces the array capacity, keeps a terminated prefix on truncation and
 returns `false`. Map failures to the caller's error domain at the boundary.
 
 OpenSF does not build or maintain KXM, KAWIpc, `kserial`, `KResourceLock`, `KDomPipe`,
-the legacy task manager and its in-memory database, or `KNetworkEndpoint`.
-Their upstream sources remain for reference only. The DOM, XML parser and
-coroutine support remain in `ktlfull`.
+the legacy task manager and its in-memory database, `KNetworkEndpoint`,
+`KLookaside`, `KBitmap`, `KAllocationBitmap`, `KDatagramMetadata` or `KTextFile`.
+Their standalone sources remain for reference only. The DOM owns its UTF-16
+byte-order marker: XML streams include it, while `KDom::ToString` omits it.
+
+The native libraries also omit `KDeferredCall`, `KCoQuotaGate`, `KSharedAsyncLock`,
+`KAsyncContextInterceptor`, `KSPtrBroker` and `KAdaptiveTimerRoot`. `KDeferredJump`,
+`KQuotaGate`, `KAsyncLock`, `KTimer`, the XML parser and coroutine support remain
+in `ktlfull`.
 Keep the legacy transport and message port interfaces out of `ktl.h`.
 Socket consumers include their platform headers directly.
 KTL and the logger parse templates eagerly. `KMemChannel` remains in
@@ -1797,9 +1803,7 @@ weaker ordering has been justified for the whole protocol. Log ASNs and LSNs
 remain trivially copyable, aligned 64-bit scalars in records. Use `Get()` to
 snapshot a live cursor instead of copying it while another thread updates it.
 `SetIfLarger` uses `std::atomic_ref` and advances only for a strictly larger
-value. `KSPtrBroker` publishes the pointer and its owned
-reference count in one lock-free 16-byte `std::atomic`. On x86-64 only
-`KPointer.cpp` needs `-mcx16`; keep the atomic operations in that file.
+value.
 
 KTL selects its event provider at build time. Linux defaults to LTTng with
 the original event groups and UTF-16 payloads. Configure with
@@ -1956,12 +1960,7 @@ The category distinguishes Windows errors from errno values with the same
 number. Preserve the original errno for quota errors; `normalize_system_error`
 folds `EDQUOT` into `ENOSPC` for callers that want disk-full semantics.
 Nonzero KTL statuses such as `ktl::status::pending` are not necessarily
-failures. `KTextFile` opens and sizes the file through `opensf::os::file`,
-decodes UTF-8 once or reads BOM-tagged
-UTF-16 directly into `std::wstring`, and scans lines with `std::wstring_view`.
-Malformed UTF-8 returns `STATUS_FILE_INVALID`. Binary reads return
-`std::vector<std::byte>`. `ReadRawBinary` copies all
-decoded code units, including a BOM; `ReadBinary` consumes only unread units.
+failures.
 
 `KVolumeNamespace` accepts UTF-16 views and copies each path into an owned
 `std::filesystem::path` before queuing work. KTL passes UTF-8 on POSIX and
@@ -2041,7 +2040,7 @@ and FIEMAP for the block-file tests.
 Fixed KTL trace messages use `std::format_to_n`; callers passing a `va_list`
 keep printf syntax through `std::vsnprintf`. KTL's environment and executable
 path adapters delegate to `opensf.os.environment` and `opensf.os.system`.
-Run `KText` for conversion, file, trace, argument and buffer-size regressions.
+Run `KText` for conversion, file error mapping, trace, argument and buffer-size regressions.
 
 KTL lists do not depend on SDK list records or `IntrusiveLinks.h`. Use
 `KListEntry` for embedded links; both pointers must be null on destruction.
@@ -2210,10 +2209,9 @@ nonconcurrent callback unless that callback is cancelling itself.
 queue an embedded work item on the KTL system pool so a blocking expiry hook
 cannot stall the deadline thread. A zero delay still fires inline in `OnStart()`.
 
-The native `KTimer` test runs the original [basic and adaptive timer cases](../../src/prod/ktl/src/tools/tests/kasyncqueue/KTimerTests.cpp),
-including elapsed-time bounds, repeated resets, derived callbacks and capped
-retry backoff. It uses 200 ms real-time delays for the basic cases and checks
-two consecutive retries at the adaptive timeout cap. Run both KTL suites with:
+The native `KTimer` test runs the [basic timer cases](../../src/prod/ktl/src/tools/tests/kasyncqueue/KTimerTests.cpp),
+including elapsed-time bounds, repeated resets, cancellation and derived
+callbacks. Run both KTL timer suites with:
 
 ```sh
 cmake --build --preset linux-dev --target KTimerTest KTimerAwaitableTest
@@ -3909,8 +3907,9 @@ uses KTL's user-space I/O path regardless of `/dev/sfkxm`. Run the tests as a
 regular user on a filesystem that supports direct I/O and sparse files (tested
 on ext4). The tests use their own CTest working directories under the build tree.
 
-`KtlLoggerShimUnify` and `KtlLoggerShimUDriver` exercise the same manager
-query through the direct and marshaled paths. Use `bool` for internal
+The native build uses only `KtlLoggerShimUnify`. Its test checks the in-process
+manager query and payload layout. The marshaled `KtlLoggerShimUDriver` and its
+test are retired; `CreateDriver` remains a compatibility stub. Use `bool` for internal
 flags, but keep the build, flush-mode and memory-pressure flags in query
 records as `std::uint8_t`. The logical log and the overlay share the
 product build in `KLogicalLogInformation::CurrentBuildInformation`.

@@ -52,37 +52,4 @@ namespace ktl::file
         }
         return error;
     }
-
-    std::expected<utf16::string, std::error_code> read_text(const fs::path& path, std::size_t maximumBytes)
-    {
-        auto input = opensf::os::file::open(path);
-        if (!input) { return std::unexpected(input.error()); }
-        auto size = input->size();
-        if (!size) { return std::unexpected(size.error()); }
-        constexpr auto width = sizeof(utf16::code_unit);
-        if (*size < width || *size > maximumBytes)
-        {
-            return std::unexpected(std::make_error_code(std::errc::file_too_large));
-        }
-        // Read directly into the final buffer for BOM-tagged UTF-16.
-        auto bytes = static_cast<std::size_t>(*size);
-        utf16::string buffer((bytes + width - 1) / width, L'\0');
-        // KTL distinguishes premature EOF (file_invalid) from a device I/O error.
-        auto remaining = std::as_writable_bytes(std::span(buffer)).first(bytes);
-        while (!remaining.empty())
-        {
-            auto count = input->read(remaining);
-            if (!count) { return std::unexpected(count.error()); }
-            if (!*count) { return std::unexpected(std::make_error_code(std::errc::bad_message)); }
-            remaining = remaining.subspan(*count);
-        }
-        if (buffer.front() == L'\ufeff')
-        {
-            if (bytes % width) { return std::unexpected(std::make_error_code(std::errc::bad_message)); }
-            return buffer;
-        }
-        auto text = utf16::from_utf8({reinterpret_cast<const char*>(buffer.data()), bytes});
-        if (!text) { return std::unexpected(std::make_error_code(std::errc::bad_message)); }
-        return std::move(*text);
-    }
 }

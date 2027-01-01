@@ -470,12 +470,10 @@ struct KMemRef : public _KMemRef
 #include <kfinally.h>
 #include <kqueue.h>
 #include <karray.h>
-#include <klookaside.h>
 #include <kchecksum.h>
 #include <knodelist.h>
 #include <kiobuffer.h>
 #include <knodetable.h>
-#include <kbitmap.h>
 
 #include <KGuid.h>
 #include <kevent.h>
@@ -490,12 +488,10 @@ struct KMemRef : public _KMemRef
 #include <kfinally.h>
 #include <kqueue.h>
 #include <karray.h>
-#include <klookaside.h>
 #include <kchecksum.h>
 #include <knodelist.h>
 #include <kiobuffer.h>
 #include <knodetable.h>
-#include <kbitmap.h>
 #include <kthreadpool.h>
 #include <KAsyncContext.h>
 #include <kdeferredcall.h>
@@ -525,9 +521,6 @@ struct KMemRef : public _KMemRef
 
 #include <kmemchannel.h>
 
-#include <kdgrammeta.h>
-
-#include <KTextFile.h>
 #include <KQuotaGate.h>
 #include <KtlCoreAllocator.h>
 #include <KtlSystem.h>

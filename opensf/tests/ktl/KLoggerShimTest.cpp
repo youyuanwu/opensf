@@ -16,12 +16,7 @@ static void CheckIdOrder()
 static void CheckManager(KAllocator& allocator)
 {
     KtlLogManager::SPtr manager;
-#ifdef UDRIVER
-    KInvariant(FileObjectTable::CreateAndRegisterOverlayManager(allocator, KTL_TAG_TEST) == ktl::status::success);
-    auto status = KtlLogManager::CreateDriver(KTL_TAG_TEST, allocator, manager);
-#else
     auto status = KtlLogManager::CreateInproc(KTL_TAG_TEST, allocator, manager);
-#endif
     KInvariant(ktl::status::succeeded(status) && manager);
     KInvariant(ktl::SyncAwait(manager->OpenLogManagerAsync(nullptr)) == ktl::status::success);
     {
@@ -33,7 +28,7 @@ static void CheckManager(KAllocator& allocator)
         query->StartConfigure(KtlLogManager::QueryMemoryThrottleUsage, nullptr, result, buffer, nullptr, done);
         KInvariant(done.WaitForCompletion() == ktl::status::success);
 
-        // The client and both shims must agree on the original query payload.
+        // Preserve the original query payload layout.
         using Usage = KtlLogManager::MemoryThrottleUsage;
         static_assert(sizeof(Usage) == 96 && offsetof(Usage, IsUnderMemoryPressure) == 88);
         KInvariant(buffer && buffer->QuerySize() == sizeof(Usage));
@@ -44,9 +39,6 @@ static void CheckManager(KAllocator& allocator)
     }
     KInvariant(ktl::SyncAwait(manager->CloseLogManagerAsync(nullptr)) == ktl::status::success);
     manager.Reset();
-#ifdef UDRIVER
-    KInvariant(FileObjectTable::StopAndUnregisterOverlayManager(allocator) == ktl::status::success);
-#endif
 }
 
 int main()

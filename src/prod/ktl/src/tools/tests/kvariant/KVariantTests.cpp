@@ -32,9 +32,6 @@ import std;
 
 KAllocator* g_Allocator = nullptr;
 
-NTSTATUS
-ExecuteMetadataSubtests(KAllocator& Alloc);
-
 
 // {13AE2A2F-D87B-4796-8694-621C3A908D30}
 static const GUID Test_GUID_1 =
@@ -858,184 +855,8 @@ NTSTATUS ExecuteSubtests(KAllocator& Alloc)
 
     KTestPrintf("KVariant tests completed\n");
 
-    Result = ExecuteMetadataSubtests(Alloc);
-    if (!ktl::status::succeeded(Result))
-    {
-        return Result;
-    }
-
-    KTestPrintf("All tests completed\n");
-
     return STATUS_SUCCESS;
 }
-
-
-//***************************************************************************
-//
-// MetadataTest1
-//
-// Tests getting/setting metadata from the KDatagramMetadata container.
-//
-NTSTATUS MetadataTest1(KAllocator& Alloc)
-{
-    KDatagramMetadata::SPtr Md;
-    NTSTATUS status = KDatagramMetadata::Create(Alloc, Md);
-    if (! ktl::status::succeeded(status))
-    {
-        return(status);
-    }
-
-    Md->Set(0, KVariant(std::uint32_t{1000}));
-
-    KVariant v2 = KVariant::Create(KStringView(L"MyString"), KVariant::Type_KString_SPtr, Alloc);
-
-    Md->Set(1, v2);
-
-    // ULONG Count =
-        Md->Count();
-
-    // Read the values back
-    KVariant k1, k2;
-    std::uint32_t Id1, Id2;
-
-    Md->GetAt(0, Id1, k1);
-    Md->GetAt(1, Id2, k2);
-
-    if (static_cast<std::uint32_t>(k1) != 1000)
-    {
-        KTestPrintf("MetadataTest1() failure ; item corrupted");
-        return STATUS_UNSUCCESSFUL;
-    }
-
-    LPCWSTR Tmp = PWSTR(k2);
-
-    if (wcscmp(Tmp, L"MyString") != 0)
-    {
-        KTestPrintf("MetadataTest1() failure ; item corrupted");
-        return STATUS_UNSUCCESSFUL;
-    }
-
-    Md->Clear();
-
-    if (Md->Count() != 0)
-    {
-        KTestPrintf("MetadataTest1() failure to clear the container");
-        return STATUS_UNSUCCESSFUL;
-    }
-
-    return STATUS_SUCCESS;
-}
-
-
-NTSTATUS MetadataTest2(KAllocator& Alloc)
-{
-    KDatagramMetadata::SPtr Md;
-
-    NTSTATUS status = KDatagramMetadata::Create(Alloc, Md);
-    if (! ktl::status::succeeded(status))
-    {
-        return(status);
-    }
-
-    KVariant v1 = KVariant::Create(KStringView(L"String100"), KVariant::Type_KString_SPtr, Alloc);
-
-    KVariant v2 = KVariant::Create(KStringView(L"String200"), KVariant::Type_KString_SPtr, Alloc);
-
-    KVariant v3 = KVariant::Create(KStringView(L"String300"), KVariant::Type_KString_SPtr, Alloc);
-
-    KVariant v4 = KVariant::Create(KStringView(L"String400"), KVariant::Type_KString_SPtr, Alloc);
-
-    KVariant v5 = KVariant::Create(KStringView(L"String500"), KVariant::Type_KString_SPtr, Alloc);
-
-    Md->Set(100, v1);
-    Md->Set(200, v2);
-    Md->Set(300, v3);
-    Md->Set(400, v4);
-    Md->Set(500, v5);
-
-    // Now remove the middle one
-
-    Md->RemoveById(300);
-
-    // Now the item at index [2] should be 400
-
-    KVariant Check;
-
-    NTSTATUS Res = Md->Get(300, Check);
-
-    if (Res != STATUS_OBJECT_NAME_NOT_FOUND)
-    {
-        KTestPrintf("MetadataTest2() : Found an item that should have been deleted");
-        return STATUS_UNSUCCESSFUL;
-    }
-
-
-    // Swap some items around.
-
-    Md->Get(500, Check);
-    Check = KString::Create(L"501", *g_Allocator);
-    Res = Md->Set(500, Check);   // Update
-
-    // Check count
-    std::uint32_t Count = Md->Count();
-
-    if (Count != 4)
-    {
-        KTestPrintf("MetadataTest2() : Container has wrong number of items");
-        return STATUS_UNSUCCESSFUL;
-    }
-
-    KTestPrintf("Looping through %" PRIu32 " items\n", Count);
-    //
-    std::uint32_t Index = 0;
-
-    for (;;)
-    {
-        KVariant Item;
-        std::uint32_t Id;
-        if (!Md->GetAt(Index, Id, Item))
-        {
-            break;
-        }
-
-        switch (Item.Type())
-        {
-            case KVariant::Type_EMPTY:          KTestPrintf("[%u]  Type_EMPTY\n", Index); break;
-            case KVariant::Type_LONG:           KTestPrintf("[%u]  LONG=%" PRId32 "\n", Index, static_cast<std::int32_t>(Item)); break;
-            case KVariant::Type_ULONG:          KTestPrintf("[%u]  ULONG=%" PRIu32 "\n", Index, static_cast<std::uint32_t>(Item)); break;
-            case KVariant::Type_ULONGLONG:      KTestPrintf("[%u]  ULONGLONG=%" PRIu64 "\n", Index, static_cast<std::uint64_t>(Item)); break;
-            case KVariant::Type_KString_SPtr:   KTestPrintf("[%u]  String=%s\n", Index,  Utf16To8(PWCHAR(Item)).c_str()); break;
-            default:
-                KTestPrintf("[%u] <error>\n", Index);
-        }
-
-        Index++;
-    }
-
-    return STATUS_SUCCESS;
-}
-
-NTSTATUS
-ExecuteMetadataSubtests(KAllocator& Alloc)
-{
-    NTSTATUS Result = MetadataTest1(Alloc);
-    if (!ktl::status::succeeded(Result))
-    {
-        KTestPrintf("MetadataTest1 failure");
-        return Result;
-    }
-
-    Result = MetadataTest2(Alloc);
-    if (!ktl::status::succeeded(Result))
-    {
-        KTestPrintf("MetadataTest2 failure");
-        return Result;
-    }
-
-    KTestPrintf("Metadata Tests completed. No Errors");
-    return STATUS_SUCCESS;
-}
-
 
 NTSTATUS
 TestSequence()
@@ -1086,19 +907,7 @@ TestSequence()
         return Res;
     }
 
-    Res = ConvertTests();
-    if (!ktl::status::succeeded(Res))
-    {
-        return Res;
-    }
-
-    Res = ExecuteMetadataSubtests(*g_Allocator);
-    if (!ktl::status::succeeded(Res))
-    {
-        return Res;
-    }
-
-    return Res;
+    return ConvertTests();
 }
 
 

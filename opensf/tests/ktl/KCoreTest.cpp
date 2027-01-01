@@ -103,18 +103,6 @@ static void CheckVariantStorage(KAllocator& allocator)
     KInvariant(value.CloneTo(clone, allocator) && clone.IsNull() && clone.IsSPtr() && !clone.IsEmpty());
 }
 
-static void CheckBitmapRuns()
-{
-    std::uint64_t storage[2]{};
-    KBitmap bitmap(storage, sizeof(storage), 128);
-    KInvariant(ktl::status::succeeded(bitmap.Status()));
-    bitmap.SetBits(62, 5);
-    bool set = false;
-    KInvariant(bitmap.QueryRunLength(62, set) == 5 && set);
-    KInvariant(bitmap.QueryRunLength(67, set) == 61 && !set);
-    KInvariant(bitmap.QueryPrecedingRunLength(67, set) == 5 && set);
-}
-
 static void CheckHashTable(KAllocator& allocator)
 {
     auto hash = +[](std::uint32_t const&) -> std::uint32_t { return 1; };
@@ -402,24 +390,19 @@ static void CheckChannelBlocks(KAllocator& allocator)
     KInvariant(ktl::status::succeeded(target.Write(1, tail)) && borrowed[1] == std::byte{9});
 }
 
-static void CheckMetadata(KAllocator& allocator)
+static void CheckDom(KAllocator& allocator)
 {
-    KDatagramMetadata::SPtr metadata;
-    KInvariant(ktl::status::succeeded(KDatagramMetadata::Create(allocator, metadata)));
-    for (std::uint32_t i = 0; i < 32; ++i) { KInvariant(ktl::status::succeeded(metadata->Set(i, KVariant(i)))); }
-    KInvariant(ktl::status::succeeded(metadata->Set(3, KVariant(std::uint32_t{42}))));
-    KInvariant(metadata->RemoveById(2) && !metadata->RemoveById(2));
-    std::uint32_t id = 0;
-    KVariant value;
-    KInvariant(metadata->Count() == 31 && metadata->GetAt(2, id, value));
-    KInvariant(id == 3 && static_cast<std::uint32_t>(value) == 42);
-
     KIMutableDomNode::SPtr root, first, second;
     KInvariant(ktl::status::succeeded(KDom::CreateEmpty(root, allocator, KTL_TAG_TEST)));
     KInvariant(ktl::status::succeeded(root->SetName(L"root")));
     KInvariant(ktl::status::succeeded(root->SetValue(KVariant(false))));
+    KDom::UnicodeOutputStream::SPtr stream;
+    KInvariant(ktl::status::succeeded(KDom::CreateOutputStream(stream, allocator, KTL_TAG_TEST)));
+    KInvariant(ktl::status::succeeded(KDom::ToStream(root, *stream)));
+    KInvariant(*static_cast<const wchar_t*>(stream->GetBuffer()->GetBuffer()) == L'\ufeff');
     KString::SPtr xml;
     KInvariant(ktl::status::succeeded(KDom::ToString(root, allocator, xml)));
+    KInvariant(!xml->HasBOM());
     KInvariant(xml->AsView().contains(L"ktl:BOOLEAN") && xml->AsView().contains(L"FALSE"));
     KIDomNode::SPtr decoded;
     KInvariant(ktl::status::succeeded(KDom::FromString(*xml, allocator, decoded)));
@@ -585,51 +568,6 @@ static void CheckBufferAndReferences(KAllocator& allocator)
     KInvariant(buffer->GetRefCount() == 1);
 }
 
-static void CheckSharedPointerBroker(KAllocator& allocator)
-{
-    KBuffer::SPtr first, second;
-    KInvariant(ktl::status::succeeded(KBuffer::Create(1, first, allocator)));
-    KInvariant(ktl::status::succeeded(KBuffer::Create(2, second, allocator)));
-    {
-        KSPtrBroker<KBuffer> broker;
-        KInvariant(!broker.Get());
-        KBuffer::SPtr moved = first;
-        broker.Put(std::move(moved), 2);
-        KInvariant(!moved);
-        auto held = broker.Get(2);
-        broker.Put(nullptr);
-        KInvariant(held.RawPtr() == first.RawPtr() && first->GetRefCount() == 2);
-        held.Reset();
-
-        broker.Put(first, 1);
-        KInvariant(first->GetRefCount() == 3);
-        KInvariant(broker.Get(2).RawPtr() == first.RawPtr());
-        KInvariant(first->GetRefCount() == 4);
-
-        std::barrier start(4);
-        auto read = [&]
-        {
-            start.arrive_and_wait();
-            for (int i = 0; i < 2000; ++i)
-            {
-                auto value = broker.Get(2);
-                KInvariant(value.RawPtr() == first.RawPtr() || value.RawPtr() == second.RawPtr());
-            }
-        };
-        auto write = [&](KBuffer* value)
-        {
-            start.arrive_and_wait();
-            for (int i = 0; i < 2000; ++i) { broker.Put(value, 2); }
-        };
-        std::thread reader(read), writer1(write, first.RawPtr()), writer2(write, second.RawPtr());
-        read();
-        reader.join();
-        writer1.join();
-        writer2.join();
-    }
-    KInvariant(first->GetRefCount() == 1 && second->GetRefCount() == 1);
-}
-
 static void CheckAwaitableRace()
 {
     ktl::AwaitableState state;
@@ -667,7 +605,6 @@ int main()
     auto& system = KtlSystem::GetDefaultKtlSystem();
     CheckClocks();
     CheckVariantStorage(system.NonPagedAllocator());
-    CheckBitmapRuns();
     CheckHashTable(system.NonPagedAllocator());
     CheckCallbacks(system.NonPagedAllocator());
     CheckGuidStrings(system.NonPagedAllocator());
@@ -677,12 +614,11 @@ int main()
     CheckArrayStorage(system.NonPagedAllocator());
     CheckChannelBlocks(system.NonPagedAllocator());
     CheckArrayAndStringSizes(system.NonPagedAllocator());
-    CheckMetadata(system.NonPagedAllocator());
+    CheckDom(system.NonPagedAllocator());
     CheckNodeLists(system.NonPagedAllocator());
     CheckQueues();
     CheckAllocators(system);
     CheckBufferAndReferences(system.NonPagedAllocator());
-    CheckSharedPointerBroker(system.NonPagedAllocator());
     CheckAwaitableRace();
     KtlSystem::Shutdown();
     return 0;

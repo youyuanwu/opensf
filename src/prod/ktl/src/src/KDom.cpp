@@ -34,6 +34,8 @@
 
 import std;
 
+static constexpr wchar_t UnicodeBom = L'\ufeff';
+
 //** Forward type definitions
 class DomNode;
 class DomRoot;
@@ -970,7 +972,7 @@ DomNode::CreateFromBuffer(/* [in] */ KBuffer::SPtr& Source, /* [in] */ DomNode::
          return ktl::status::buffer_too_small;
      }
 
-     if (*(wchar_t*)(Source->GetBuffer()) != KTextFile::UnicodeBom)
+     if (*static_cast<const wchar_t*>(Source->GetBuffer()) != UnicodeBom)
      {
          // Not flagged as a UNICODE stream
          return ktl::status::object_type_mismatch;
@@ -3252,7 +3254,7 @@ UnicodeOutputStreamImp::UnicodeOutputStreamImp(std::uint32_t InitialSize)
         return;
     }
 
-    status = Put(KTextFile::UnicodeBom);
+    status = Put(UnicodeBom);
     if (!ktl::status::succeeded(status))
     {
         SetConstructorStatus(status);

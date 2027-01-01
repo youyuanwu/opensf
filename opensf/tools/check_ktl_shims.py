@@ -13,13 +13,16 @@ KTL_SRC = ROOT / "src/prod/ktl/src/src"
 RETIRED_SOURCES = {
     "ktlpal.cpp", "KtlEnvironment.cpp", "knt.cpp", "ksemaphore.cpp", "kthread.cpp", "kspinlock.cpp",
     "KDomPipe.cpp", "kresourcelock.cpp", "ktask.cpp", "knetworkendpoint.cpp", "kserial.cpp", "ValidateLinuxLog.cpp",
+    "kbitmap.cpp", "KTextFile.cpp", "KtlLogMarshal.cpp", "KtlLogMarshalUser.cpp", "KtlLogMarshalKernel.cpp",
+    "ManagerShimUser.cpp", "ContainerShimUser.cpp", "StreamShimUser.cpp", "InProcDevIoCtl.cpp",
 }
 RETIRED = Path(__file__).with_name("ktl_shims.txt").read_text().split()
 # Match C names and Itanium global functions without demangling unrelated templates.
 MANGLED = [f"_Z{len(name)}{name}" for name in RETIRED]
 MANGLED += ["_ZN13IHandleObjectC", "_ZN13IHandleObjectD", "_ZN10IocpHandleC", "_ZN10IocpHandleD"]
 RETIRED_CLASSES = ("KNt", "KSemaphore", "KThread", "KSpinLock", "KInStackSpinLock",
-                   "KGlobalSpinLockStorage", "KReaderWriterSpinLock")
+                   "KGlobalSpinLockStorage", "KReaderWriterSpinLock", "KCoQuotaGate",
+                   "KSharedAsyncLock", "KAsyncContextInterceptor", "KSPtrBrokerBase", "KAdaptiveTimerRoot")
 MANGLED += [f"_ZN{qualifier}{len(name)}{name}" for name in RETIRED_CLASSES for qualifier in ("", "K")]
 SYMBOL = re.compile(r": (" + "|".join(RETIRED) + r"|(?:" + "|".join(MANGLED) + r")\S*) ")
 
