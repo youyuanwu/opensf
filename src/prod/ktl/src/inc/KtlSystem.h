@@ -14,7 +14,6 @@
 
 #pragma once
 #include <mutex>
-#include <KtlTrackedMutex.h>
 
 #include <ktl.h>
 

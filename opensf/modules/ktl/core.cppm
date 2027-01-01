@@ -9,6 +9,23 @@ export import :channel;
 // The full runtime defines the derived system and controls heap shutdown.
 export extern "C++" { class KtlSystemBase; }
 
+export namespace ktl
+{
+    // Only for invariants that must verify the calling thread owns the lock.
+    class TrackedMutex
+    {
+    public:
+        void lock();
+        bool try_lock();
+        void unlock();
+        bool owned_by_current_thread() const noexcept;
+
+    private:
+        std::mutex mutex_;
+        std::atomic<std::thread::id> owner_{};
+    };
+}
+
 export {
 
 class KEvent : public KObject<KEvent>

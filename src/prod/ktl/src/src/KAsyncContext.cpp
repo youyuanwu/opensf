@@ -12,15 +12,187 @@
 
 --*/
 
-#include "ktl.h"
-#include "KAsyncLock.h"
-#include "KAsyncContext.h"
+module;
+#include <KtlAbi.h>
+#include <ktlcommon.h>
 
+module opensf.ktl.async;
 import std;
 
-//*** KAsyncContextBase Implementation
-//
-// Non-inline implementation
+bool K_ASYNC_SUCCESS(ktl::StatusCode status)
+{
+    if (!ktl::status::succeeded(status)) { return false; }
+    KInvariant(status == ktl::status::pending);
+    return true;
+}
+
+// Private dispatcher helpers
+bool
+KAsyncContextBase::EventFlags::IsClear()
+{
+    return !(_StartPending
+        || _CompletePending
+        || _CancelPending
+        || _WaitCompletePending
+        || _AlertCompletePending
+        || _CompletionDonePending);
+}
+
+bool
+KAsyncContextBase::ExecutionState::IsClear()
+{
+    return !_AcquireLockRequested && EventFlags::IsClear();
+}
+
+bool
+KAsyncContextBase::IsWorkPending()
+{
+    return _ExecutionState.IsWorkPending() || !_CompletionQueue.IsEmpty();
+}
+
+bool
+KAsyncContextBase::UnsafeEnsureThread()
+{
+    // KAssert(_ThisLock.IsHeld());
+    bool threadNeeded = (_ExecutionState._DispatcherState != Runnable)
+                        && (_ExecutionState._DispatcherState != Running);
+
+    if (threadNeeded)
+    {
+        if ((_ExecutionState._DispatcherState == WaitingOnAcquireLock) && UnsafeCancelPendingAcquireLock())
+        {
+            KInvariant(!_ExecutionState._AlertCompletePending);
+            _ExecutionState._AlertCompletePending = true;
+        }
+
+        KInvariant(!WaitListEntry().IsLinked());    // Must not be linked
+        _ExecutionState._DispatcherState = Runnable;
+    }
+
+    return threadNeeded;
+}
+
+// SubOps report in here as they Start()
+void
+KAsyncContextBase::SubOpStarted()
+{
+    _ThisLock.lock();
+    {
+        // Sub-ops can be started in any of the following states:
+        KInvariant(IsStarting() || IsOperatingState() || IsCompletingState());
+        _PendingWorkCount++;
+    }
+    _ThisLock.unlock();
+}
+
+// NOTE: This is "called" (inlined) only by KAsyncLock::CancelAcquire to which is ONLY called by
+//       UnsafeCancelPendingAcquireLock(). This is done for the sake of modularity and lock order.
+bool
+KAsyncContextBase::UnsafeIsPendingLockAcquire(/* [in] */ KAsyncLock& ForLock)
+{
+    // KAssert(_ThisLock.IsHeld());
+    return IsAcquiringLock() && !_ExecutionState._WaitCompletePending && (_LockPtr == &ForLock);
+}
+
+bool
+KAsyncContextBase::IsInitializedState()
+{
+    return _CurrentStateDispatcher == &KAsyncContextBase::InitializedStateDispatcher;
+}
+
+bool
+KAsyncContextBase::IsStarting()
+{
+    return (IsInitializedState() && _ExecutionState._StartPending);
+}
+
+bool
+KAsyncContextBase::IsOperatingState()
+{
+    return _CurrentStateDispatcher == &KAsyncContextBase::OperatingStateDispatcher;
+}
+
+bool
+KAsyncContextBase::IsCompletingState()
+{
+    return _CurrentStateDispatcher == &KAsyncContextBase::CompletingStateDispatcher;
+}
+
+bool
+KAsyncContextBase::IsCompletionPendingState()
+{
+    return _CurrentStateDispatcher == &KAsyncContextBase::CompletionPendingStateDispatcher;
+}
+
+bool
+KAsyncContextBase::IsCompletedState()
+{
+    return _CurrentStateDispatcher == &KAsyncContextBase::CompletedStateDispatcher;
+}
+
+bool
+KAsyncContextBase::IsReusable()
+{
+    return IsInitializedState() || IsCompletedState();
+}
+
+KAsyncContextBase*
+KAsyncContextBase::KAsyncContextBasePtrFromWaitListEntry(/* [in] */ LinkListEntry* WaitListEntryPtr)
+{
+    static const std::size_t offsetOfWaitListEntry = (std::size_t)&(((KAsyncContextBase*)nullptr)->_WaitListEntrySpace);
+    return (KAsyncContextBase*)(((std::byte*)WaitListEntryPtr) - offsetOfWaitListEntry);
+}
+
+KAsyncContextBase*
+KAsyncContextBase::KAsyncContextBasePtrFromWorkItemEntry(/* [in] */ WorkItem* WorkItemEntryPtr)
+{
+    static const std::size_t offsetOfWorkItemEntry = (std::size_t)&(((KAsyncContextBase*)nullptr)->_WaitListEntrySpace);
+    return (KAsyncContextBase*)(((std::byte*)WorkItemEntryPtr) - offsetOfWorkItemEntry);
+}
+
+bool
+KAsyncContextBase::IsAcquiringLock()
+{
+    return _LockPtr != nullptr;
+}
+
+LinkListEntry&
+KAsyncContextBase::WaitListEntry()
+{
+    return *reinterpret_cast<LinkListEntry*>(&_WaitListEntrySpace[0]);
+}
+
+KAsyncContextBase::WorkItem&
+KAsyncContextBase::WorkItemEntry()
+{
+    return (*reinterpret_cast<KAsyncContextBase::WorkItem*>(&_WaitListEntrySpace[0]));
+}
+
+void
+KAsyncContextBase::InitializeWaitListEntry()
+{
+    new(&_WaitListEntrySpace[0]) LinkListEntry();
+}
+
+void
+KAsyncContextBase::FreeWaitListEntry()
+{
+    WaitListEntry().~LinkListEntry();
+}
+
+void
+KAsyncContextBase::InitializeWorkItemEntry()
+{
+    new(&_WaitListEntrySpace[0]) WorkItem();
+}
+
+void
+KAsyncContextBase::FreeWorkItemEntry()
+{
+    WorkItemEntry().~WorkItem();
+}
+
+
 bool
 KAsyncContextBase::UnsafeCancelPendingAcquireLock() // TRUE if canceled
 {
@@ -28,7 +200,6 @@ KAsyncContextBase::UnsafeCancelPendingAcquireLock() // TRUE if canceled
     return ((_LockPtr != nullptr) && _LockPtr->CancelAcquire(this));
 }
 
-NOFAIL
 KAsyncContextBase::KAsyncContextBase()
 {
     _CurrentStateDispatcher = &KAsyncContextBase::InitializedStateDispatcher;
@@ -527,7 +698,6 @@ KAsyncContextBase::ScheduleSubOpCompletion(/* [in] */ KAsyncContextBase& Complet
     }
 }
 
-inline
 KThreadPool&
 KAsyncContextBase::GetThreadPool()
 {
@@ -1318,7 +1488,7 @@ KAsyncContextBase::CallbackAsyncContext(
  *
 -*/
 {
-    KAsyncContextBase::SPtr context = _new(AllocationTag, GetThisAllocator()) KAsyncContextBase;
+    KAsyncContextBase::SPtr context = new (AllocationTag, GetThisAllocator()) KAsyncContextBase;
 
     if (!context)
     {
@@ -1508,58 +1678,3 @@ KAsyncGlobalContext::GetActivityId(
 KAsyncGlobalContext::~KAsyncGlobalContext()
 {
 }
-
-//** KTL++ Support
-#if defined(K_UseResumable)
-//** CTOR/DTOR for StartAwaiter
-namespace ktl 
-{
-    namespace kasync 
-    {
-        InplaceStartAwaiter::~InplaceStartAwaiter()
-        {
-            KInvariant(!_awaiterHandle);
-        }
-
-        StartAwaiter::~StartAwaiter()
-        {
-        }
-    }
-
-#if defined(K_UseResumableDbgExt)
-    std::mutex      Task::promise_type::gs_GlobalLock;
-    LinkListHeader              Task::promise_type::gs_List;
-
-    std::mutex      PromiseCommon::gs_GlobalLock;
-    LinkListHeader              PromiseCommon::gs_List;
-
-    void Task::EnumActiveTasks(EnumCallback Callback)
-    {
-        K_LOCK_BLOCK(promise_type::gs_GlobalLock)
-        {
-            LinkListEntry*  next = &promise_type::gs_List.GetTop();
-            while (!promise_type::gs_List.IsEndOfList(*next))
-            {
-                promise_type* pt = (promise_type*)(((char*)next) - offsetof(promise_type, _ListEntry));
-                Callback(*pt);
-                next = &next->GetNext();
-            }
-        }
-    }
-
-    void PromiseCommon::EnumActiveAwaitables(EnumCallback Callback)
-    {
-        K_LOCK_BLOCK(PromiseCommon::gs_GlobalLock)
-        {
-            LinkListEntry*  next = &PromiseCommon::gs_List.GetTop();
-            while (!PromiseCommon::gs_List.IsEndOfList(*next))
-            {
-                PromiseCommon* pt = (PromiseCommon*)next;
-                Callback(*pt);
-                next = &next->GetNext();
-            }
-        }
-    }
-#endif
-}
-#endif

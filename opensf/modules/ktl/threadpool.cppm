@@ -4,7 +4,7 @@ Copyright (c) 2010  Microsoft Corporation
 
 Module Name:
 
-    kthreadpool.h
+    opensf.ktl.threadpool
 
 Abstract:
 
@@ -40,19 +40,35 @@ Notes:
 
 --*/
 
-// Preserve the callback ABI without exposing the driver's request layout.
-struct _OVERLAPPED;
-namespace ktl { using IoRequest = ::_OVERLAPPED; }
+export module opensf.ktl.threadpool;
+import std;
+export import opensf.ktl.core;
 
-class KThreadPool : public KObject<KThreadPool>, public KShared<KThreadPool> 
+// Preserve the callback ABI without exposing the driver's request layout.
+export extern "C++" { struct _OVERLAPPED; }
+export namespace ktl { using IoRequest = ::_OVERLAPPED; }
+
+export class KThreadPool : public KObject<KThreadPool>, public KShared<KThreadPool>
 {
-    K_FORCE_SHARED_WITH_INHERITANCE(KThreadPool);
+    friend class KShared<KThreadPool>;
+    friend void ::_delete<KThreadPool>(KThreadPool*);
+
+protected:
+    KThreadPool();
+    KThreadPool(KThreadPool const&) = delete;
+    KThreadPool& operator=(KThreadPool const&) = delete;
+    virtual ~KThreadPool();
 
 public:
+    static constexpr bool KIsSharedClassImp = true;
+    using SPtr = KSharedPtr<KThreadPool>;
+    using CSPtr = KSharedPtr<KThreadPool const>;
+
     // ThreadPoool mix-in class to provide dispatch to its derivation via Execute()
-    class WorkItem 
+    class WorkItem
     {
-        K_DENY_COPY(WorkItem);
+        WorkItem(WorkItem const&) = delete;
+        WorkItem& operator=(WorkItem const&) = delete;
 
     public:
         WorkItem();
@@ -69,7 +85,7 @@ public:
         WorkItem*   _Link;
     };
 
-	//** Helper class to pass a parameter of type TParam to a supplied thread pool work item function of type 
+	//** Helper class to pass a parameter of type TParam to a supplied thread pool work item function of type
 	//   WorkItemProcessor.
 	//
 	template<typename TParam>
@@ -79,7 +95,7 @@ public:
 		using WorkItemProcessor = void (*)(TParam Param);
 
 		ParameterizedWorkItem(TParam Param, WorkItemProcessor Processor) : _Param(Param), _Processor(Processor) {}
-		~ParameterizedWorkItem() {}
+		~ParameterizedWorkItem() override = default;
 
 	private:
 		// Disallow default behaviors
@@ -123,9 +139,9 @@ public:
     // Schedule a WorkItem derivation for executionion via WorkItem::Execute()
     //
     //  If UsePerThreadQueue is set true all attempts will be made to optimize the queuing of
-    //  of WorkItem on the private work queue for the current thread. 
+    //  of WorkItem on the private work queue for the current thread.
     //
-    //  NOTE: UseCurrentThreadQueue is ignored for the KTL-Dedicated ThreadPool as it always 
+    //  NOTE: UseCurrentThreadQueue is ignored for the KTL-Dedicated ThreadPool as it always
     //        queues onto a per-thread queue
     //
     virtual
@@ -191,8 +207,8 @@ public:
     GetThreadCount() = 0;
 
 protected:
-    // Common ThreadPool supoort 
-    class WorkQueue 
+    // Common ThreadPool supoort
+    class WorkQueue
     {
     public:
         WorkQueue()                 { _Front = nullptr; _Back = nullptr; }
@@ -214,4 +230,3 @@ protected:
     static
     void SetLink(/* [in][out] */ WorkItem& WI, /* [in][optional] */ WorkItem* Link);
 };
-

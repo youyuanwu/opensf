@@ -86,26 +86,14 @@ namespace KtlIfExistsUtil
 #include <kstatus.h>
 
 import opensf.ktl.dom;
+import opensf.ktl.async;
 
 #include <kpointer.h>
 #include <krtt.h>
 
-//
-// Use this macro to create an ULONGLONG tag from two 4-char parts.
-//
-// Example to create a tag of "MyType":
-// const ULONGLONG MyTag = K_MAKE_TYPE_TAG('  ep', 'yTyM');
-//
-// MyTag can be used as the template parameter for KTagBase<>.
-//
-
-#define K_MAKE_TYPE_TAG(Tag1, Tag2)    ((std::uint64_t)Tag2 | ((std::uint64_t)Tag1) << 32)
-
 #include <kfinally.h>
-#include <kthreadpool.h>
-#include <KAsyncContext.h>
+#include <KResumable.h>
 #include <kdeferredcall.h>
-#include <KAsyncLock.h>
 #include <KAsyncEvent.h>
 
 #include <ksynchronizer.h>

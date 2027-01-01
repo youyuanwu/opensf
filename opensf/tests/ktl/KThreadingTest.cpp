@@ -3,13 +3,14 @@
 #include <sched.h>
 #endif
 #include <ktl.h>
-#include <KtlTrackedMutex.h>
 
 import std;
 import boost.ut;
 
 using boost::ut::expect;
 using boost::ut::fatal;
+
+void CheckAsyncContextLock();
 
 #ifdef OPENSF_TEST_SCHED_AFFINITY
 static std::atomic<unsigned> failPin{0};
@@ -323,6 +324,7 @@ namespace
         "KThreading/DeferredClose"_test = [] { CheckDeferredClose(STATUS_SUCCESS); };
         "KThreading/DeferredCloseTimeout"_test = [] { CheckDeferredClose(STATUS_IO_TIMEOUT); };
         "KThreading/LockHandoff"_test = [] { CheckLockHandoff(KtlSystem::GetDefaultKtlSystem()); };
+        "KThreading/AsyncContextLock"_test = [] { CheckAsyncContextLock(); };
         "KThreading/Continuation"_test = [] { expect(ktl::SyncAwait(CheckContinuation(KtlSystem::GetDefaultKtlSystem()))); };
     };
 }

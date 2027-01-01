@@ -3,12 +3,10 @@
 
 export module opensf.ktl.system;
 import std;
-export import opensf.ktl.core;
+export import opensf.ktl.threadpool;
 
 // KAllocator refers to the global KtlSystem type even in a Core-only build.
 export extern "C++" {
-class KThreadPool;
-
 class KtlSystem : public KtlSystemCore
 {
     friend KtlSystemBase;

@@ -13,7 +13,6 @@
 --*/
 
 #pragma once
-#include <KtlTrackedMutex.h>
 
 //** KAsyncQueue class
 //

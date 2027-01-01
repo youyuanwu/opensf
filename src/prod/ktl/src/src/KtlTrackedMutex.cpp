@@ -1,5 +1,4 @@
-#include "KtlTrackedMutex.h"
-
+module opensf.ktl.core;
 import std;
 
 void ktl::TrackedMutex::lock()

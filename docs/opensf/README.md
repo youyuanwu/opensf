@@ -2086,6 +2086,16 @@ address capture, debugger breaks and checksum prefetch hints. Capture the
 return address at the call site so allocation and queue diagnostics still
 identify the caller in unoptimized builds.
 
+Link `ktlfull` and `import opensf.ktl.async;` for callback-based operations.
+The [async module](../../opensf/modules/ktl/async.cppm) provides `KActivityId`,
+`KAsyncGlobalContext`, `KAsyncContextBase` and `KAsyncLock`. It re-exports
+the system and [thread pool](../../opensf/modules/ktl/threadpool.cppm)
+interfaces. The [import-only test](../../opensf/tests/ktl/KAsyncModule.Test.cpp)
+checks lock handoff and context reuse. Coroutine templates still live in
+[KResumable.h](../../src/prod/ktl/src/inc/KResumable.h) so the allocation
+failure tests can select their frame-allocation hooks before inclusion.
+
+Use `import opensf.ktl.threadpool;` for pool and work-item contracts alone.
 `KThreadPool` retains the legacy callback signature with an opaque
 `ktl::IoRequest*`, but registration returns `STATUS_NOT_SUPPORTED` and
 unregistration is a no-op. `KBlockFile` packets contain neither driver
@@ -2591,7 +2601,8 @@ Block-file creation already runs on the blocking system pool and needs no
 extra thread. Dispatch ownership uses `std::thread::id`, not a numeric OS ID.
 
 Use `std::mutex` or `std::shared_mutex` with scoped guards. Only code that
-asserts ownership needs the SDK-free [TrackedMutex](../../src/prod/ktl/src/inc/KtlTrackedMutex.h).
+asserts ownership needs `ktl::TrackedMutex` from
+[opensf.ktl.core](../../opensf/modules/ktl/core.cppm).
 Existing `K_LOCK_BLOCK` scopes use `std::unique_lock` and retain their
 single-iteration semantics for `break` and `continue`. `KThreadingTest`
 exercises ownership, queue draining and coroutine handoff.

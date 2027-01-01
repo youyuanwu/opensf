@@ -25,6 +25,7 @@ set( FULL_SOURCES
     ../KTrace.cpp
     ../kiobuffer.cpp
     ../KAsyncContext.cpp
+    ../KResumable.cpp
     ../KAsyncEvent.cpp
     ../KAsyncService.cpp
     ../kvolumenamespace.cpp
@@ -93,7 +94,8 @@ target_link_libraries(objects_ktlfile PRIVATE opensf::utf16 opensf::os_module)
 add_library(objects_ktlfull OBJECT ${FULL_SOURCES})
 target_sources(objects_ktlfull PUBLIC FILE_SET CXX_MODULES
     BASE_DIRS "${ktl_modules}"
-    FILES "${ktl_modules}/ktl/system.cppm" "${ktl_modules}/ktl/buffers.cppm"
+    FILES "${ktl_modules}/ktl/threadpool.cppm" "${ktl_modules}/ktl/async.cppm"
+          "${ktl_modules}/ktl/system.cppm" "${ktl_modules}/ktl/buffers.cppm"
           "${ktl_modules}/ktl/buffers/checksum.cppm" "${ktl_modules}/ktl/buffers/io.cppm"
           "${ktl_modules}/ktl/text.cppm" "${ktl_modules}/ktl/text/strings.cppm"
           "${ktl_modules}/ktl/text/datetime.cppm" "${ktl_modules}/ktl/uri.cppm"

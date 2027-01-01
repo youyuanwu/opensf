@@ -13,9 +13,7 @@
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClInclude Include="..\..\..\inc\KAsyncContext.h"/>
     <ClInclude Include="..\..\..\inc\KAsyncEvent.h"/>
-    <ClInclude Include="..\..\..\inc\KAsyncLock.h"/>
     <ClInclude Include="..\..\..\inc\KAsyncQueue.h"/>
     <ClInclude Include="..\..\..\inc\KAsyncService.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\kavltree.h"/>
@@ -64,7 +62,6 @@
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\ktask.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\KTextFile.h"/>
     <ClInclude Include="..\..\..\inc\kthread.h"/>
-    <ClInclude Include="..\..\..\inc\kthreadpool.h"/>
     <ClInclude Include="..\..\..\inc\KTimer.h"/>
     <ClInclude Include="..\..\..\inc\ktl.h"/>
     <ClInclude Include="..\..\..\inc\ktlcommon.h"/>
@@ -107,7 +104,8 @@
     <ClCompile Include="..\..\kiobuffer.cpp" />
     <ClCompile Include="$(KtlSrcRoot)\legacy\src\kbitmap.cpp" />
     <ClCompile Include="..\..\kbuffer.cpp" />
-    <ClCompile Include="..\..\kasynccontext.cpp" />
+    <ClCompile Include="..\..\KAsyncContext.cpp" />
+    <ClCompile Include="..\..\KResumable.cpp" />
     <ClCompile Include="..\..\ktrace.cpp"/>
     <ClCompile Include="..\..\kwstring.cpp" />
     <ClCompile Include="..\..\ktimer.cpp" />

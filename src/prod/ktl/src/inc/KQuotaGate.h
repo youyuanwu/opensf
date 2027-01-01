@@ -13,7 +13,6 @@
 --*/
 
 #pragma once
-#include <KtlTrackedMutex.h>
 
 //** KQuotaGate class
 //

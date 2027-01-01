@@ -518,10 +518,15 @@ protected:
     }
 };
 
+constexpr std::uint64_t K_MAKE_TYPE_TAG(std::uint32_t high, std::uint32_t low)
+{
+    return (static_cast<std::uint64_t>(high) << 32) | low;
+}
+
 //
 // Template class to automatically set the correct type information during object construction.
 //
-// Example (assuming the tag values are already created, e.g. via the K_MAKE_TYPE_TAG() macro):
+// Example (assuming the tag values are already created, e.g. via K_MAKE_TYPE_TAG()):
 //
 //  class Base : public KObject<Base>, public KTagBase<Base, BaseTypeTag>
 //  { ... }

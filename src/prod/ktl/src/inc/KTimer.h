@@ -37,8 +37,8 @@ public:
     // Parameters:
     //     MSecsToWait - Minimum number of msecs to delay before this instance completes.
     //                   A completion status of STATUS_SUCCESS indicates the timer fired.
-    //     Parent      - optional parent async context - see KAsyncContext.h
-    //     Callback    - optional completion callback delegate - see KAsyncContext.h
+    //     Parent      - optional parent async context - see KAsyncContextBase::Start
+    //     Callback    - optional completion callback delegate - see KAsyncContextBase::Start
     //
     // Notes:
     //      A current operation may be aborted via a call to Cancel(). In that case a completion
@@ -55,7 +55,7 @@ public:
 	// Parameters:
 	//     MSecsToWait - Minimum number of msecs to delay before this instance completes.
 	//                   A completion status of STATUS_SUCCESS indicates the timer fired.
-	//     Parent      - optional parent async context - see KAsyncContext.h
+	//     Parent      - optional parent async context - see KAsyncContextBase::Start
 	//
 	// Notes:
 	//      A current operation may be aborted via a call to Cancel(). In that case a completion
