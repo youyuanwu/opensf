@@ -1,5 +1,6 @@
 #include <KtlPhysicalLog.h>
 #include <InternalKtlLogger.h>
+#include "LogTestDirectory.h"
 
 import std;
 
@@ -49,11 +50,10 @@ static ktl::StatusCode VerifyRecord(std::byte const* metadata, std::uint32_t siz
 static void CheckLogPath(KAllocator& allocator)
 {
     namespace fs = std::filesystem;
-    char temporary[] = "ktl-log-XXXXXX";
-    KInvariant(mkdtemp(temporary));
-    KFinally([&] { fs::remove_all(temporary); });
-    auto file = fs::absolute(temporary) / "log-\xf0\x9f\x8c\x8d";
-    auto path = Utf8To16(file.native());
+    LogTestDirectory temporary;
+    fs::path name = u8"log-\U0001f30d";
+    auto file = temporary.file(name);
+    auto path = temporary.path(name);
     KGuid guid;
     guid.CreateNew();
     RvdLogId id(guid);

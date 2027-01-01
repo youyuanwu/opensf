@@ -151,20 +151,10 @@ OverlayStream::OverlayStream(
             return; 
         }
         
-        //
-        // If DiskId not specified then map path to it
-        //
-        opensf::guid nullGuid = { 0 };
-        if ((_Path) && (_DiskId == nullGuid))
+        if (_Path && _DiskId.IsNull())
         {
-            status = overlayManager->MapPathToDiskId(*_Path,
-                                                     _DiskId);
-            if (! ktl::status::succeeded(status))
-            {
-                SetConstructorStatus(status);
-                return; 
-            }
-        }           
+            _DiskId = OverlayManager::PathGateId;
+        }
 
         //
         // Establish periodic time values

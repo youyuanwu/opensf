@@ -14,13 +14,16 @@ if(NOT (BUILD_KTL_ONLY STREQUAL "ON"))
 # now build ServiceFabric
 project (ServiceFabric)
 
+if(BUILD_SF_NATIVE)
+    # Build the in-process shim before adding Service Fabric's platform and SDK settings.
+    set(lib_KtlLoggerShimUnify KtlLoggerShimUnify)
+    add_subdirectory(src/ktllogger/sys/ktlshim)
+endif()
+
 set(WARNINGS)
 set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_SOURCE_DIR}/cmake/Modules/")
 
 include(CMakeParseArguments)
-
-EXECUTE_PROCESS( COMMAND ${CMAKE_CXX_COMPILER} --version OUTPUT_VARIABLE clang_ver_str )
-string (REGEX REPLACE ".*clang version ([0-9]+\\.[0-9]+).*" "\\1" CLANG_VERSION_STRING ${clang_ver_str})
 
 if(EXISTS "/etc/debian_version")
   set(LINUX_DISTRIBUTION DEBIAN)
@@ -40,18 +43,20 @@ endif()
 
 set (CXX_STD "-std=c++14")
 
-EXECUTE_PROCESS( COMMAND ${CMAKE_CXX_COMPILER} --version OUTPUT_VARIABLE clang_ver_str )
-string (REGEX REPLACE ".*clang version ([0-9]+\\.[0-9]+\\.[0-9]).*" "\\1" CLANG_VERSION_STRING ${clang_ver_str})
-
 set(sf_compile_flags "")
 MACRO(SF_ADD_COMPILE_OPTIONS _flag)
   add_compile_options(${_flag})
   set(sf_compile_flags "${sf_compile_flags} ${_flag}")
 ENDMACRO(SF_ADD_COMPILE_OPTIONS)
 
-if (CLANG_VERSION_STRING VERSION_GREATER 5.0.0)
-  sf_add_compile_options(-fdeclspec)
-  add_definitions(-DCLANG_5_0_1_PLUS)
+# Native targets share the root's -fms-extensions and must agree on the std BMI.
+if(NOT BUILD_SF_NATIVE)
+  EXECUTE_PROCESS( COMMAND ${CMAKE_CXX_COMPILER} --version OUTPUT_VARIABLE clang_ver_str )
+  string (REGEX REPLACE ".*clang version ([0-9]+\\.[0-9]+\\.[0-9]).*" "\\1" CLANG_VERSION_STRING ${clang_ver_str})
+  if (CLANG_VERSION_STRING VERSION_GREATER 5.0.0)
+    sf_add_compile_options(-fdeclspec)
+    add_definitions(-DCLANG_5_0_1_PLUS)
+  endif()
 endif()
 
 MACRO(ADD_PRECOMPILED_HEADER _targetName _inputhdr)
@@ -218,7 +223,6 @@ if(BUILD_SF_NATIVE)
     set(lib_KComAdapter KComAdapter)
     set(lib_TestHooks TestHooks)
     set(lib_KtlLoggerNode KtlLoggerNode)
-    set(lib_KtlLoggerShimUnify KtlLoggerShimUnify)
     set(lib_ResourceMonitorConfig ResourceMonitorConfig)
     set(lib_ManagementRepairManager ManagementRepairManager)
     set(lib_FaultAnalysisService FaultAnalysisService)

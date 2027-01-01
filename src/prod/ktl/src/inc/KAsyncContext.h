@@ -997,11 +997,7 @@ namespace ktl
             void return_void() {}
             auto initial_suspend() { return suspend_never{}; }
             auto final_suspend() noexcept { return suspend_never{}; }
-#if defined(CLANG_5_0_1_PLUS)
             void unhandled_exception() noexcept
-#else
-            void set_exception(/* [in] */ std::exception_ptr)
-#endif
             {
                 KInvariant(false);
             }
@@ -1227,15 +1223,9 @@ namespace ktl
         // Guarentee co_routines execute sync until first co_await is called
         auto initial_suspend() noexcept { return suspend_never{}; }
 
-#if defined(CLANG_5_0_1_PLUS)
         void unhandled_exception() noexcept
         {
             _exception = std::current_exception();
-#else
-        void set_exception(/* [in] */ std::exception_ptr Exception)
-        {
-            _exception = Exception;
-#endif
             std::atomic_thread_fence(std::memory_order_seq_cst);
 
             // Safely mark as return value ready

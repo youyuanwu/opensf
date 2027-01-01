@@ -8,10 +8,6 @@ import opensf.win32.scalars;
 // 
 
 #include "string.h"
-#if !defined(PLATFORM_UNIX)
-extern "C" _CRTIMP int __cdecl _wtoi(/* [in][string] */ const wchar_t *_Str);
-#endif
-
 
 #undef iswspace
 #undef iswalpha

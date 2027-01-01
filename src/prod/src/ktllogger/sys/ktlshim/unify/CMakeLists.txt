@@ -1,6 +1,7 @@
 add_definitions(-DUNIFY)
-add_definitions(-DKTL_BUILD)
-
+if(NOT BUILD_SF_NATIVE)
+    add_definitions(-DKTL_BUILD)
+endif()
 
 # pull in InternalKtlLogger.h
 include_directories("../../../../../ktl/src/logger/src")

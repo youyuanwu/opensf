@@ -661,14 +661,14 @@ KtlLogStreamKernel::AsyncWriteContextKernel::OnStart(
         return;     
     }
 
-    std::uint32_t result;
-    if (__builtin_sub_overflow(metaDataSize, _LogStream->_CoreLoggerMetadataOverhead, &result))
+    std::uint32_t bytesToSkip = _LogStream->_CoreLoggerMetadataOverhead;
+    if (metaDataSize < bytesToSkip)
     {
         KInvariant(false);
         Complete(STATUS_INTEGER_OVERFLOW);
         return;
     }
-    status = KBuffer::Create(result,
+    status = KBuffer::Create(metaDataSize - bytesToSkip,
                              metaDataKBuffer, GetThisAllocator());
     if (! ktl::status::succeeded(status))
     {
@@ -689,8 +689,6 @@ KtlLogStreamKernel::AsyncWriteContextKernel::OnStart(
     // created by the caller, the core logger will pre-pend its own
     // overhead so we do not want to provide space in the buffer we pass on to it.
     //
-    std::uint32_t bytesToSkip = _LogStream->_CoreLoggerMetadataOverhead;
-    
     for (ioBufferElement = _MetaDataBuffer->First();
          (ioBufferElement);
          ioBufferElement = _MetaDataBuffer->Next(*ioBufferElement))
@@ -1216,14 +1214,13 @@ KtlLogStreamKernel::AsyncReadContextKernel::ReadCompleted(
     //
     std::uint32_t bytesToSkip = _LogStream->_CoreLoggerMetadataOverhead;
 
-    std::uint32_t result;
-    if (__builtin_add_overflow(metaDataSize, bytesToSkip, &result))
+    if (metaDataSize > UINT32_MAX - bytesToSkip)
     {
         KInvariant(false);
         Complete(STATUS_INTEGER_OVERFLOW);
         return;
     }
-    status = KIoBuffer::CreateSimple(result,
+    status = KIoBuffer::CreateSimple(metaDataSize + bytesToSkip,
                                      metaDataKIoBuffer,
                                      metaDataBuffer,
                                      GetThisAllocator(),

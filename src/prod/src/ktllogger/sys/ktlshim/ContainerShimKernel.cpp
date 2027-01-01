@@ -182,24 +182,7 @@ KtlLogContainerKernel::AsyncCreateLogStreamContextKernel::LogStreamCreateFSM(
                 return;
             }
 
-            //
-            // If path specified then extract its disk id
-            //
-            KGuid diskId;
-            
-            if (_Path)
-            {
-                Status = _LogContainer->_BaseLogContainer->GetOverlayManager()->MapPathToDiskId(*_Path,
-                                                                                                diskId);
-                if (! ktl::status::succeeded(Status))
-                {
-                    KTraceFailedAsyncRequest(Status, this, _State, 0);
-                    Complete(Status);               
-                    return;
-                }
-            } else {
-                diskId = _LogContainer->_DiskId;
-            }
+            KGuid diskId = _Path ? KGuid(OverlayManager::PathGateId) : _LogContainer->_DiskId;
             
             _BaseAsyncCreateLogStream = down_cast<OverlayLog::AsyncCreateLogStreamContextOverlay>(asyncCreateLogStreamContext);            
             _BaseAsyncCreateLogStream->StartCreateLogStream(_LogStreamId,

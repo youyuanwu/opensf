@@ -1,9 +1,6 @@
 if(BUILD_SF_NATIVE)
-    set_property(DIRECTORY PROPERTY INCLUDE_DIRECTORIES
-        "${CMAKE_SOURCE_DIR}/opensf/include"
-        "${PROJECT_SOURCE_DIR}/ktl/src/inc"
-        "${PROJECT_SOURCE_DIR}/ktl/src/linuxinc"
-        "${PROJECT_SOURCE_DIR}/ktl/src/logger/inc")
+    set_property(DIRECTORY PROPERTY OPENSF_EAGER_TEMPLATES ON)
+    add_compile_definitions(UNICODE=1 NDEBUG "$<$<CONFIG:Debug>:DBG=1>")
 endif()
 include_directories (".")
 if(NOT BUILD_SF_NATIVE)
@@ -12,6 +9,8 @@ endif()
 add_subdirectory(unify)
 
 if(BUILD_SF_NATIVE)
+    target_link_libraries(objects_KtlLoggerShimUnify PRIVATE KtlLoggerUser)
+    target_link_libraries(KtlLoggerShimUnify PUBLIC KtlLoggerUser)
     set_target_properties(objects_KtlLoggerShimUnify
         PROPERTIES OPENSF_SDK_FREE TRUE CXX_SCAN_FOR_MODULES ON)
 endif()

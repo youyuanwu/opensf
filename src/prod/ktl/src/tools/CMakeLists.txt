@@ -5,7 +5,11 @@ if (BUILD_SF_NATIVE)
     if(LINUX)
         add_compile_definitions(PLATFORM_UNIX=1)
     endif()
-    foreach(test KTimerAwaitable KThreading KCore KText KVolumeNamespace KBlockFile KLogPath)
+    set(ktl_tests KTimerAwaitable KThreading KCore KText KLogPath)
+    if(LINUX)
+        list(APPEND ktl_tests KVolumeNamespace KBlockFile)
+    endif()
+    foreach(test IN LISTS ktl_tests)
         add_executable(${test}Test "${OPENSF_TEST_DIR}/ktl/${test}Test.cpp")
         set_target_properties(${test}Test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${TEST_OUTPUT_DIR}")
         target_link_libraries(${test}Test PRIVATE ${lib_ktlfull})
@@ -18,7 +22,7 @@ if (BUILD_SF_NATIVE)
     target_link_libraries(KTextTest PRIVATE opensf::win32_scalars_module opensf::win32_errors_module)
 
     # The legacy test harness still declares its entry points in SDK types.
-    link_libraries(opensf::win32_scalars_module opensf::win32_errors_module)
+    link_libraries(ktl_headers opensf::win32_scalars_module opensf::win32_errors_module)
     add_subdirectory(tests/userlib)
     add_subdirectory(tests/kbufferuser)
     add_subdirectory(tests/kchecksumuser)
@@ -55,18 +59,20 @@ if (BUILD_SF_NATIVE)
     set_tests_properties(KBuffer KChecksum KNodeTable KStringView KUri KVariant KHashTable KMemChannel KTimer KThreadPool KVolumeNamespaceIntegration
         PROPERTIES RESOURCE_LOCK ktl_trace TIMEOUT 30)
 
-    # Exercise the public thread and event names after ktl.h removes private PAL macros.
-    target_compile_options(KThreadingTest PRIVATE -UKTL_BUILD)
-    target_link_options(KThreadingTest PRIVATE "LINKER:--wrap=sched_getaffinity" "LINKER:--wrap=sched_setaffinity")
+    target_link_libraries(KTimerAwaitableTest PRIVATE opensf::os_module)
+    if(LINUX)
+        target_compile_definitions(KThreadingTest PRIVATE OPENSF_TEST_SCHED_AFFINITY)
+        target_link_options(KThreadingTest PRIVATE "LINKER:--wrap=sched_getaffinity" "LINKER:--wrap=sched_setaffinity")
+        target_link_options(KBlockFileTest PRIVATE "LINKER:--wrap=pwritev" "LINKER:--wrap=fsync" "LINKER:--wrap=fstat"
+            "LINKER:--wrap=io_uring_queue_init_params")
+    endif()
     target_sources(KCoreTest PRIVATE "${OPENSF_TEST_DIR}/ktl/KStatusInterop.cpp")
     target_link_libraries(KTextTest PRIVATE ${lib_KmUnitUser} opensf::os_module)
     target_compile_definitions(KTextTest PRIVATE OPENSF_KTL_LTTNG=$<BOOL:${OPENSF_KTL_LTTNG}>)
     if(OPENSF_KTL_LTTNG)
         target_link_options(KTextTest PRIVATE "LINKER:--wrap=LttngTraceWrapper")
     endif()
-    target_link_options(KBlockFileTest PRIVATE "LINKER:--wrap=pwritev" "LINKER:--wrap=fsync" "LINKER:--wrap=fstat"
-        "LINKER:--wrap=io_uring_queue_init_params")
-    target_include_directories(KLogPathTest PRIVATE ../logger/inc ../logger/src)
+    target_include_directories(KLogPathTest PRIVATE ../logger/src)
     target_link_libraries(KLogPathTest PRIVATE ${lib_KtlLoggerUser})
     set_property(GLOBAL APPEND PROPERTY SF_TEST_TARGETS
         ${exe_KBufferUserTests} ${exe_KChecksumUserTests} ${exe_KNodeTableUserTests}

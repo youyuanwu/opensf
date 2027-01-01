@@ -1,11 +1,14 @@
-#include <cerrno>
 #include <latch>
+#ifdef OPENSF_TEST_SCHED_AFFINITY
+#include <cerrno>
 #include <sched.h>
+#endif
 #include <ktl.h>
 #include <KtlTrackedMutex.h>
 
 import std;
 
+#ifdef OPENSF_TEST_SCHED_AFFINITY
 static std::atomic<unsigned> failPin{0};
 static std::atomic<bool> largeMask{false};
 static constexpr unsigned highCpu = CPU_SETSIZE + 7;
@@ -40,6 +43,7 @@ extern "C" int __wrap_sched_setaffinity(pid_t pid, std::size_t size, const cpu_s
     }
     return __real_sched_setaffinity(pid, size, mask);
 }
+#endif
 
 static void CheckLocks()
 {
@@ -96,6 +100,7 @@ static void CheckEvents()
     KInvariant(async.IsSignaled());
 }
 
+#ifdef OPENSF_TEST_SCHED_AFFINITY
 static void CheckWorkerAffinity()
 {
     std::vector<cpu_set_t> mask(1);
@@ -177,6 +182,8 @@ static void CheckWorkerAffinity()
         }
     }
 }
+
+#endif
 
 static void CheckQueueDrain()
 {
@@ -282,8 +289,10 @@ int main()
     if (!ktl::status::succeeded(KtlSystem::Initialize())) { return 1; }
     CheckLocks();
     CheckEvents();
+#ifdef OPENSF_TEST_SCHED_AFFINITY
     // Change only the affinity of a temporary pool creator.
     std::thread(CheckWorkerAffinity).join();
+#endif
     CheckQueueDrain();
     CheckDeferredClose(STATUS_SUCCESS);
     CheckDeferredClose(STATUS_IO_TIMEOUT);

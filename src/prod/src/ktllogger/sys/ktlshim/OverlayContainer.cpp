@@ -782,17 +782,8 @@ OverlayLogFreeService::AsyncDeleteContainerContext::FSMContinue(
                                                       GetThisAllocationTag());
                 if (! ktl::status::succeeded(Status))
                 {
-                    bool freed;
-#if !defined(PLATFORM_UNIX)
-                    //
-                    // This assert seems to be hitting sometimes on Linux
-                    // which is a timing issue
-                    //
-                    freed = _BaseSharedLog.Reset();
-                    KInvariant(freed);
-#else
-                    freed = _BaseSharedLog.Reset();             
-#endif
+                    // Other references may still be draining. Wait for shutdown below.
+                    _BaseSharedLog.Reset();
                     _BaseSharedLogShutdownWait->StartWaitUntilSet(this,
                                                                   completion);
                     KTraceFailedAsyncRequest(Status, this, _State, 0);

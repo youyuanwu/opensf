@@ -22,8 +22,15 @@ static void CheckFileErrors()
     // Win32 access denied and Linux EIO both have value 5.
     KInvariant(to_status(windows_error_code(win::AccessDenied)) == STATUS_ACCESS_DENIED);
     KInvariant(to_status(std::make_error_code(std::errc::io_error)) == STATUS_UNEXPECTED_IO_ERROR);
+#ifdef EDQUOT
+    KInvariant(to_status({EDQUOT, std::generic_category()}) == STATUS_QUOTA_EXCEEDED);
     KInvariant(to_status({EDQUOT, std::system_category()}) == STATUS_QUOTA_EXCEEDED);
-    KInvariant(to_status({ENOSPC, std::generic_category()}) == STATUS_DISK_FULL);
+#endif
+    KInvariant(to_status(std::make_error_code(std::errc::no_space_on_device)) == STATUS_DISK_FULL);
+    KInvariant(to_status(std::make_error_code(std::errc::illegal_byte_sequence)) == STATUS_REQUEST_OUT_OF_SEQUENCE);
+    KInvariant(to_status(std::make_error_code(std::errc::invalid_seek)) == STATUS_NONEXISTENT_SECTOR);
+    constexpr int diskQuotaExceeded = 1295;
+    KInvariant(to_status(windows_error_code(diskQuotaExceeded)) == STATUS_QUOTA_EXCEEDED);
     KInvariant(to_status(windows_error_code(win::DiskFull)) == STATUS_DISK_FULL);
     KInvariant(to_status(windows_error_code(win::SharingViolation)) == STATUS_SHARING_VIOLATION);
     KInvariant(to_status(windows_error_code(win::PathNotFound)) == STATUS_OBJECT_PATH_NOT_FOUND);
@@ -50,7 +57,7 @@ static void CheckUnicode()
     catch (std::range_error const&) {}
 }
 
-static void CheckEnvironment()
+static void CheckEnvironment(char const* executable)
 {
     namespace os = opensf::os;
     KInvariant(!os::setenv("OPENSF_KTL_TEXT", Utf16To8(L"A\U0001f30d")));
@@ -63,7 +70,7 @@ static void CheckEnvironment()
     KInvariant(missing && *missing == "xyz");
 
     auto path = os::executable_path();
-    KInvariant(path && *path == std::filesystem::read_symlink("/proc/self/exe"));
+    KInvariant(path && path->is_absolute() && std::filesystem::equivalent(*path, executable));
 }
 
 static thread_local std::u16string informationalEvent;
@@ -124,12 +131,13 @@ static void CheckArguments(KAllocator& allocator)
     KInvariant(!parser.Parse(oversized.data()));
 }
 
-int main()
+int main(int argc, char** argv)
 {
     if (!ktl::status::succeeded(KtlSystem::Initialize())) { return 1; }
     CheckUnicode();
     CheckFileErrors();
-    CheckEnvironment();
+    KInvariant(argc > 0);
+    CheckEnvironment(argv[0]);
     CheckBoundedText();
     auto& allocator = KtlSystem::GlobalNonPagedAllocator();
     CheckArguments(allocator);

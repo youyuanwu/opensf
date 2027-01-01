@@ -1,4 +1,5 @@
 #include "KtlLogShimKernel.h"
+#include "LogTestDirectory.h"
 
 import std;
 
@@ -17,12 +18,10 @@ static void CheckNotifications(KtlLogManager& manager, KAllocator& allocator)
 {
     using ktl::SyncAwait;
     using Notification = KtlLogStream::AsyncStreamNotificationContext;
-    char directory[] = "ktl-shim-XXXXXX";
-    KInvariant(mkdtemp(directory));
-    KFinally([&] { std::filesystem::remove_all(directory); });
+    LogTestDirectory directory;
     auto path = [&](const char* name) {
         KString::SPtr result;
-        auto value = Utf8To16((std::filesystem::absolute(directory) / name).native());
+        auto value = directory.path(name);
         KInvariant(KString::Create(result, allocator, value.c_str()) == STATUS_SUCCESS);
         return KString::CSPtr(result.RawPtr());
     };

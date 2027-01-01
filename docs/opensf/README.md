@@ -1783,7 +1783,9 @@ The native libraries also omit `KDeferredCall`, `KCoQuotaGate`, `KSharedAsyncLoc
 in `ktlfull`.
 Keep the legacy transport and message port interfaces out of `ktl.h`.
 Socket consumers include their platform headers directly.
-KTL and the logger parse templates eagerly. `KMemChannel` remains in
+KTL and the logger parse templates eagerly. Their coroutine promises use
+the standard `unhandled_exception()` hook without a Clang version macro.
+`KMemChannel` remains in
 `ktlcore` for direct buffer operations. Neither it nor the SF serializer
 depends on the legacy network serializer.
 
@@ -1816,8 +1818,8 @@ insufficient-buffer HRESULT (`0x8007007a`), not a KTL buffer status. Console
 mirroring requires both `DEBUGOUT_TO_CONSOLE` and `KDbgMirrorToDebugger`.
 
 `check_modules.py` rejects SDK include paths, headers and module mappings
-in `ktlcore`, `ktlfull`, `KtlLoggerUser`, both SF logger
-shims and their tests, `opensf_utf16`, `SfWideString` and the selected KTL trace provider. It also
+in `ktlcore`, `ktlfull`, `KtlLoggerUser`, `KtlLoggerShimUnify` and its test,
+`opensf_utf16`, `SfWideString` and the selected KTL trace provider. It also
 guards the standalone UTF-16, timer awaitable, threading, volume namespace,
 block file and log path tests. The KTL test harness and SDK interop tests
 import `opensf.win32.scalars`, `opensf.win32.errors` or `opensf.win32.records`
@@ -1955,7 +1957,9 @@ retain their throwing string conversions.
 
 [Native file operations](../../src/prod/ktl/src/src/KtlNativeFile.cpp) use
 `std::error_code` for filesystem failures and `std::expected` for fallible
-values. At the KTL boundary, pass the entire error code to `ktl::file::to_status`.
+values. At the KTL boundary, pass the entire error code to
+[`ktl::file::to_status`](../../src/prod/ktl/src/src/KtlFileStatus.cpp).
+Generic errors use `std::errc`; the old `palerr.cpp` converters are not built.
 The category distinguishes Windows errors from errno values with the same
 number. Preserve the original errno for quota errors; `normalize_system_error`
 folds `EDQUOT` into `ENOSPC` for callers that want disk-full semantics.
@@ -2119,7 +2123,11 @@ File APIs still store translated SF error numbers in
 
 The `ktlcore`, `ktlfull` and `KtlLoggerUser` targets build without Common
 or the SF logger shims. `KtlLoggerUser` links `ktlfull`, which uses
-`OpenSFWorkerPool`, `OpenSFTimerService` and the OS modules.
+`OpenSFWorkerPool`, `OpenSFTimerService` and the OS modules. Link these
+targets to get their public headers rather than copying include paths.
+`KtlLoggerShimUnify` builds before SF adds its platform defines and links
+`KtlLoggerUser`. The root build still requires Linux and Clang. Linux-only
+tests cover scheduler affinity, filesystem metadata and `io_uring` failures.
 
 ```sh
 cmake --build --preset linux-dev --target ktlcore ktlfull KtlLoggerUser
@@ -3909,15 +3917,16 @@ registry wrapper or publishes Windows performance counters. The logger keeps
 its own atomic byte totals for `QueryTelemetryStatistics` and tracks memory
 limits and outstanding writes independently of any external provider.
 
-The native build includes `KtlLoggerUser`, both Linux logger shims,
+The native build includes `KtlLoggerUser`, `KtlLoggerShimUnify`,
 `KtlLoggerNode`, `LogicalLog`, `LogRecordLib`, `LoggingReplicator`,
 `statemanager`, `TransactionalReplicator` and `TStore`. The in-process logger
 uses KTL's user-space I/O path regardless of `/dev/sfkxm`. Run the tests as a
 regular user on a filesystem that supports direct I/O and sparse files (tested
 on ext4). The tests use their own CTest working directories under the build tree.
 
-The native build uses only `KtlLoggerShimUnify`. The marshaled `KtlLoggerShimUDriver`
-and its test are retired; `CreateDriver` remains a compatibility stub. Unify
+The marshaled `KtlLoggerShimUDriver` and its test are retired; `CreateDriver`
+remains a compatibility stub. Path-based logs share one stream-open quota
+gate without enumerating host volumes. Explicit disk IDs retain their own gates. Unify
 tracks stream notifications directly without the driver or marshalling headers.
 Threshold completion, cancellation and stream close compete to remove the
 wait from the active list. Only the caller that removes it completes it.
