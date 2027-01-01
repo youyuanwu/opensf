@@ -18,7 +18,7 @@ import time
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 ROOT = REPO / "out/onebox"
-BIN = REPO / "out/build/linux-dev/bin"
+BIN = Path(os.environ.get("OPENSF_BUILD_DIR", REPO / "out/build/linux-dev")).absolute() / "bin"
 HOST_CONFIG = ROOT / "FabricHost.cfg"
 HOST_PID = ROOT / "FabricHost.pid"
 LOG = ROOT / "console.log"

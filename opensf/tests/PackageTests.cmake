@@ -18,8 +18,11 @@ file(GET_RUNTIME_DEPENDENCIES
     RESOLVED_DEPENDENCIES_VAR libraries
     POST_EXCLUDE_REGEXES "^/usr/lib/" "^/lib/" "^/lib64/")
 
+# Script mode sees the physical working directory even when out/build is a symlink.
+file(REAL_PATH "${CMAKE_BINARY_DIR}" build_root)
 foreach(path IN LISTS programs fixtures libraries)
-    file(RELATIVE_PATH relative "${CMAKE_BINARY_DIR}" "${path}")
+    file(REAL_PATH "${path}" resolved)
+    file(RELATIVE_PATH relative "${build_root}" "${resolved}")
     if(relative MATCHES "^\\.\\./")
         message(FATAL_ERROR "Expected a test package file inside the build tree: ${path}")
     endif()
