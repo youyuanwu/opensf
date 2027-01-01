@@ -1168,7 +1168,11 @@ fourth CTest registration, starting at indices 1 through 4. CTest retains
 the original filters, timeouts and resource locks within each shard. Download
 `native-linux-tests-<shard>` for JUnit results, `native-linux-diagnostics-<shard>`
 for failure logs or `native-linux-build-diagnostics` for build failures.
-The live onebox checks below are separate from CTest.
+The independent `onebox` job downloads the same `native-linux-bundle` and
+runs the [three-node onebox suite](#onebox-end-to-end-tests) in parallel
+with the four CTest shards. The artifact preserves the workspace paths of
+the Python tests, launcher, configuration template and native archive.
+The archive includes the host, CLI, sample packages and runtime libraries.
 
 To create `out/build/linux-dev/native-tests.tar.zst` and reproduce the first
 shard locally after configuration:
@@ -2912,6 +2916,34 @@ ctest --preset linux-dev -R '^OpenSF\.FabricClient\.Test$'
 # Optional: also query a running local onebox using a sender and a coroutine.
 out/build/linux-dev/test/OpenSF.FabricClient.Test --onebox
 ```
+
+## Onebox end-to-end tests
+
+Run the [Python suite](../../opensf/tests/hosting/test_onebox.py) as a non-root
+user on Linux with Python 3.9+ and a configured `linux-dev` build. It uses
+the standard library's `unittest`; no Python packages are needed.
+
+```sh
+cmake --build --preset linux-dev --target FabricHost Fabric sfctl EchoService CounterService OpenSF.FabricClient.Test
+python3 -m unittest discover -v -s opensf/tests/hosting -p test_onebox.py
+```
+
+The suite needs `out/onebox` to be absent and loopback ports 19000-19008
+to be free. It refuses to reuse or clean an existing onebox, even a stopped
+one. It starts three nodes, uploads, provisions and creates both sample
+applications, then checks:
+
+- Live FabricClient node queries and TCP Echo replies, including binary data
+  and a client half-close.
+- A single counter increment and eight concurrent increments on a primary
+  with two ready secondaries on distinct nodes.
+- Persistence of a committed increment across a full onebox restart.
+
+The suite stops and cleans its cluster on completion or test failure.
+Use `python3 opensf/tests/hosting/test_onebox.py -v -k restart` to select
+the restart case. Set `OPENSF_BUILD_DIR` to use another build tree from
+this checkout. The launcher and the individual live checks below honor
+the same setting. Use those individual checks for an existing deployment.
 
 ## Run a local onebox
 

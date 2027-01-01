@@ -148,9 +148,16 @@ add_subdirectory(cluster)
 
 # CTest names can refer to other targets, e.g. the logger shim libraries.
 get_property(test_targets GLOBAL PROPERTY SF_TEST_TARGETS)
-list(REMOVE_DUPLICATES test_targets)
 get_property(test_programs GLOBAL PROPERTY SF_TEST_PROGRAMS)
 get_property(test_files GLOBAL PROPERTY SF_TEST_FILES)
+
+# The onebox runner also needs the host, CLI and deployable samples (not the test/EchoPackage fixture).
+list(APPEND test_targets FabricHost sfctl EchoService CounterService)
+foreach(sample IN ITEMS Echo Counter)
+    set(package "${CMAKE_BINARY_DIR}/samples/${sample}Package")
+    list(APPEND test_files "${package}/ApplicationManifest.xml" "${package}/${sample}/ServiceManifest.xml")
+endforeach()
+list(REMOVE_DUPLICATES test_targets)
 foreach(target IN LISTS test_targets)
     get_target_property(type ${target} TYPE)
     if(NOT type STREQUAL "EXECUTABLE")
@@ -163,5 +170,5 @@ add_custom_target(package-tests
         -P "${CMAKE_CURRENT_SOURCE_DIR}/PackageTests.cmake"
     WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
     BYPRODUCTS "${CMAKE_BINARY_DIR}/native-tests.tar.zst"
-    COMMENT "Packaging native CTest programs, shared libraries and fixtures"
+    COMMENT "Packaging native CTest and onebox programs, shared libraries and fixtures"
     VERBATIM)
