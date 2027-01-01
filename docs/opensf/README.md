@@ -3374,9 +3374,10 @@ The Windows and Linux presets initialize the pinned [SSC submodule](../../third_
 if missing and build it with OpenSF. SSC uses Windows CNG or system OpenSSL 3
 on Linux. Link `ssc::x509` for headers or `ssc::x509_modules` for module imports.
 SSC's own tests and native TLS bindings remain opt-in. See the
-[SSC module integration and migration plan](ssc.md) for the
-`opensf.common.certificates` policy module, its cross-platform tests and
-the staged retirement of the legacy certificate utilities.
+[SSC guide](ssc.md) for read-only discovery, selection and
+[explicit identity loading](ssc.md#identity-loading).
+The [transport implementation plan](ssc.md#transport-implementation-plan)
+separates reusable credentials from per-connection TLS sessions and socket I/O.
 
 `linux-dev` and `linux-release` use the pinned `third_party/vcpkg` submodule
 by default. CMake initializes it if missing, bootstraps vcpkg and installs
@@ -4357,7 +4358,8 @@ ctest --preset linux-release -R '^(Transport|OpenSF\.TcpLoopback)\.Test$'
 on loopback. These cover shared ports, service-path routing, request/reply,
 notifications, disconnects and message headers larger than 64 KiB. The Linux
 secure-transport case uses TLS with a temporary, pinned certificate in the
-test working directory instead of Windows Negotiate credentials.
+test working directory instead of Windows Negotiate credentials. It is the
+[live baseline for SSC integration](ssc.md#live-integration-checks).
 
 ```sh
 cmake --build --preset linux-dev --target TcpServiceCommunication.Test

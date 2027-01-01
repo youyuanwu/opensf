@@ -39,17 +39,29 @@ namespace opensf::tests
         }
     };
 
-    inline x509::certificate issue(ssc::provider_context const & provider, int expiryYear)
+    inline x509::certificate issue_identity(ssc::crypto::private_key const & key, int expiryYear)
     {
         using namespace std::chrono;
-        auto key = ssc::crypto::private_key::generate_ec(provider, ssc::crypto::ec_curve::nist_p256).value();
         auto request = x509::certificate_request::create("CN=node.example.test", key,
             ssc::crypto::signature_scheme::ecdsa_p256_sha256).value();
         x509::subject_alternative_name san;
         san.dns_names.emplace_back("api.example.test");
         request.add_extension(san, false).value();
-        auto identity = request.create_self_signed(
+        return request.create_self_signed(
             sys_days{year{2010}/January/1}, sys_days{year{expiryYear}/January/1}).value();
+    }
+
+    inline x509::certificate issue(ssc::provider_context const & provider, int expiryYear)
+    {
+        auto key = ssc::crypto::private_key::generate_ec(provider, ssc::crypto::ec_curve::nist_p256).value();
+        auto identity = issue_identity(key, expiryYear);
         return x509::certificate_loader::load(provider, identity.raw_data()).value();
+    }
+
+    inline bool signs_with(ssc::x509::certificate const & identity, ssc::x509::certificate const & leaf)
+    {
+        constexpr auto scheme = ssc::crypto::signature_scheme::ecdsa_p256_sha256;
+        auto signature = identity.get_private_key().value().sign(scheme, leaf.raw_data()).value();
+        return leaf.public_key().value().verify(scheme, leaf.raw_data(), signature).value();
     }
 }

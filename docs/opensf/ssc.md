@@ -6,33 +6,45 @@ adds the pinned [SSC submodule](../../third_party/ssc) on both platforms.
 `ssc.crypto` for `ComputeHash` and `ComputeHmac` with the OpenSSL provider.
 The [OpenSsl tests](../../opensf/tests/common/OpenSsl.Test.cpp) check both
 against known answers. The [certificate policy module](../../opensf/modules/common/certificates.cppm)
-supports read-only discovery and in-memory selection on Windows and Linux.
-Production certificate handling and TLS still use the legacy paths.
+supports read-only discovery, in-memory selection and explicit identity
+loading on Windows and Linux.
+Linux compatibility tests compare these reads with legacy Common. Production
+certificate handling and TLS still use the legacy paths. The transport
+modules below are proposed, not yet built.
 
-## Decision: build a Fabric certificate policy module
+## Decision: separate certificate policy, credentials, TLS and sockets
 
-`opensf.common.certificates` is an independent C++23 module backed by
-SSC. **Replace the legacy utilities, not the cryptography.** Do not port
-`CryptoUtility` into SSC or recreate its overloads in a new namespace.
-Migrate callers incrementally, starting with read-only certificate selection.
+Build transport credentials as an independent C++23 module backed by SSC,
+not as another layer inside [SecurityCredentials](../../src/prod/src/Transport/SecurityCredentials.cpp).
+**Many connections can share a credential generation. Each connection owns
+one TLS session.** Neither needs to own a socket. Integrate with the existing
+Transport first, then change the socket implementation without replacing
+the credential or TLS modules.
 
 ```text
-Common / Transport / Hosting / Management
-    |-- Fabric certificate rules --> opensf.common.certificates --> ssc.x509
-    `-- Provider operations -------> ssc.crypto / ssc.x509 / ssc.cms / ssc.tls
+Transport connection
+    |-- opensf.transport.tls                  one session per connection
+    |       |-- opensf.transport.credentials  retained generation per role
+    |       |       |-- opensf.common.certificates --> ssc.x509
+    |       |       `-- ssc.tls + native binding
+    |       `-- SSC verification context + native TLS record operations
+    `-- TCP I/O adapter                       existing Transport, later opensf.os.socket
 ```
 
 | Owner | Responsibility |
 | --- | --- |
-| SSC | Parse and issue certificates, access stores and keys, perform cryptographic operations, build chains and report validation evidence. Add missing general-purpose provider capabilities here. |
-| `opensf.common.certificates` | Resolve Fabric store names and file conventions, interpret selectors, order matches and apply primary/secondary policy to usable candidates. Accept configuration as values rather than reading global settings. |
-| OpenSF callers | Supply settings and provider context. Own scheduling, health reporting, account derivation, persisted formats, peer admission and roles. Transport owns live TLS connections and native bindings. |
-| Legacy compatibility code | Translate existing Fabric types, errors and ownership conventions while callers migrate. New code must not depend on this layer. |
+| SSC | Parse certificates, access stores and keys, prepare native bindings, evaluate chains and report peer-validation evidence. Keep general-purpose provider capabilities here. |
+| `opensf.common.certificates` | Resolve Fabric store and file conventions, match selectors, order public results and load identities separately from discovery. No TLS roles or credential fallback. |
+| `opensf.transport.credentials` | Acquire usable identities per role, apply Fabric primary/secondary policy, publish immutable generations and report refresh results. No connections, timers or socket handles. |
+| `opensf.transport.tls` | Drive one handshake and record stream, apply the connection's certificate decision and return evidence. No store scans, socket calls or role assignment. |
+| Transport and its I/O adapter | Own connections, byte queues, scheduling, health reports, Fabric framing, claims and role authorization. The adapter moves encrypted bytes and owns socket lifetime. |
+| Legacy compatibility code | Translate existing Fabric settings, errors and ownership conventions at the boundary. The new modules must not depend on legacy Common or Transport. |
 
 For example, a caller that already has a certificate reads `not_after()`
 directly from SSC. A caller that needs the first certificate matching a
-Fabric store and selector asks the policy module. The module does not need
-another expiration getter, certificate class or provider abstraction.
+Fabric store and selector asks the policy module. A listener needs a
+**usable server credential**, not simply the first public match. Do not
+recreate the `CryptoUtility` overloads or expose native handles to callers.
 
 ### Public C++ contract
 
@@ -104,11 +116,21 @@ provider operations, import only the SSC component needed by that caller:
 | `ssc.x509` | `ssc::x509_modules` | Certificates, keys, stores, searches and chain evidence |
 | `ssc.cms` | `ssc::cms_modules` | Compatible encrypted and signed messages |
 | `ssc.tls` | `ssc::tls_modules` | Credential snapshots, selection and validation policy inputs |
-| `ssc.tls.openssl` / `ssc.tls.schannel` | `ssc::tls_openssl_modules` / `ssc::tls_schannel_modules` | Native TLS handoff in Transport only |
+| `ssc.tls.openssl` / `ssc.tls.schannel` | `ssc::tls_openssl_modules` / `ssc::tls_schannel_modules` | Private to the platform implementations of credentials and TLS |
 
 The first five components build by default. Enable `SSC_ENABLE_TLS_OPENSSL`
 or `SSC_ENABLE_TLS_SCHANNEL` only for the corresponding native integration.
 `SSC_BUILD_TESTS` is independent of OpenSF's `BUILD_TESTING`.
+
+For the proposed modules, register `transport/credentials.cppm` and
+`transport/tls.cppm` under [opensf/modules](../../opensf/modules) with
+`opensf_module` before the Windows return. Keep implementation units under
+`opensf/transport`, with CMake selecting `posix` (OpenSSL) or `windows`
+(Schannel). Build and test both modules without a Fabric runtime, SDK,
+listener or cluster. Keep provider handles in the selected implementation
+units; expose an opaque generation to the session, not a second public
+`SSL_CTX` or SSPI interface. Enable the matching SSC binding before
+`add_subdirectory(third_party/ssc)` when adding the credential target.
 
 In the [Common build](../../src/prod/src/Common/lib/CMakeLists.txt),
 the object target compiles the importer, but the static library is assembled
@@ -219,14 +241,143 @@ cd out/build/linux-dev/src/prod/src/Common/test
 ../../../../../test/Common.Test CertificateCompatibility/NoMatchAndMalformedNeighbor
 ```
 
-## Next step
+## Transport implementation plan
 
-Migrate one caller that needs no native handle. Keep existing
-`PCCertContext` consumers on their owning implementation until migrated.
-Never cast a native handle to an SSC value or reconstruct a private-key
-association from public DER.
+Each phase has a testable outcome. Only phase 6 changes which implementation
+serves live traffic. Do not first rewrite metadata extraction inside the old
+`AcquireSsl` path, or route the migration through FileStoreService accounts.
 
-## Replacement order and compatibility tests
+| Phase | Deliverable | Required evidence |
+| --- | --- | --- |
+| 1. Discovery and selection (implemented) | Public store snapshots and ordered matches. | Portable tests on both platforms and the Linux comparisons above. |
+| 2. Identity loading (implemented) | Resolve a selected public certificate to a key-bearing SSC identity without changing discovery. | Correct key succeeds; missing, inaccessible, mismatched or replaced material fails. No implicit persistence, key export or trust changes. |
+| 3. Credentials (next) | Prepare role-specific bindings and select primary and secondary credentials. | Test both roles, validity boundaries, equal expiries, unusable renewals and fallback with a fixed clock. No socket required. |
+| 4. Rotation and health | Publish replacements for new connections; return status and diagnostics to the caller. | Test unchanged, replaced, failed, expired and withdrawn generations while an earlier generation remains in use. |
+| 5. TLS sessions | Exchange handshake and record bytes entirely in memory. | Test server authentication and mutual TLS, rejected peers, fragmented input, pending output, application data and clean shutdown on both backends. |
+| 6. Existing Transport | Adapt a supported X.509 configuration to the new credentials and session behind the existing TCP listener and client. | Run the [live integration checks](#live-integration-checks) in both modes. Do not change framing or socket I/O in this phase. |
+| 7. Socket integration | Drive the same session through the new socket I/O adapter. | Repeat the same exchanges under short reads, partial writes, backpressure, cancellation and disconnects. |
+| 8. Retirement | Remove migrated SSL paths once no caller or supported configuration requires them. | Inventory remaining dependencies and prove upgrade and rollback compatibility. Windows Negotiate is not part of this replacement. |
+
+### Identity loading
+
+`find_identity_candidates(provider, filter, options)` takes a fresh, strict
+`My` snapshot and returns an owned vector of `identity_candidate` values
+in `find_all` order. Each holds the selected `leaf` and, for Linux, its
+absolute `certificate_path`. No key is opened during selection. An empty
+vector means no match. Load each candidate separately so a failed renewal
+does not hide another usable identity.
+
+`load_identity(provider, candidate[, key_path])` returns an owned
+`ssc::x509::certificate` or an SSC error. It does not establish trust,
+check expiration, prepare TLS bindings or modify stores.
+
+- **Linux:** the scan pairs leaves with paths by input index, even for
+  identical DER. By default SSC reads one certificate and one unencrypted
+  key from a combined PEM. For separate PEM files, pass the key path
+  explicitly. SSC checks the key against the reloaded leaf; a different
+  leaf with a valid key still fails the selected DER check (`invalid_state`).
+  Missing and inaccessible files report `store_not_found` and `access_denied`;
+  a different key of the same type reports `key_mismatch`. Extra certificates
+  in the PEM are not supported by this loader.
+- **No implicit sidecars:** legacy [ReadPrivateKey](../../src/prod/src/Common/CryptoUtility.Linux.cpp)
+  computes a same-stem path but retries the certificate path, then tries a
+  thumbprint-named key. The new loader does not probe either convention or
+  search a profile directory. Pass a known `.prv` path explicitly.
+- **Windows:** SSC checks private-key acquisition on the selected certificate
+  and returns the original store association, not a copy rebuilt from DER.
+  File paths are unsupported. A usable signing key does not prove Schannel
+  eligibility: the binding still needs a supported named KSP key and any
+  required intermediates on the offline Windows path. Never persist ephemeral
+  keys or install issuers implicitly. Legacy CSP keys remain unsupported.
+
+The [Linux tests](../../opensf/tests/common/Certificates.Linux.Test.cpp) use
+disposable PEM files. The [Windows tests](../../opensf/tests/common/Certificates.Windows.Test.cpp)
+use an isolated SSC memory store; they do not test Schannel preparation.
+
+### Credential acquisition and publication
+
+Take a settings snapshot, role, provider and clock as inputs. Keep the
+selected identity, ordered intermediates, binding and metadata together.
+Derive expiration and thumbprint from that identity, not a second store read.
+The published generation is immutable and shared; it contains no mutable
+handshake state.
+
+1. Prepare the primary matches first for each required role. SSC's
+   [`certificate_selector::select`](../../third_party/ssc/include/ssc/tls.hpp)
+   returns usable bindings and indexed failures. Retain the mapping back to
+   each candidate. A failed key acquisition must not hide an older usable
+   match. No usable credential is not permission to authenticate anonymously.
+2. Apply [Fabric fallback](../../src/prod/src/Transport/SecurityCredentials.cpp)
+   after acquisition. Keep a usable primary unless `UseSecondaryIfNewer`
+   requests a merge. If no primary is usable, try the configured secondary.
+   A failed store scan is not an empty match set. Compare partial role
+   success, the exclusive `NotAfter` boundary and SSC's SHA-256 tie-break
+   against legacy ordering before enabling a configuration.
+3. Reuse [SSC's provider](../../third_party/ssc/docs/design/tls.md#explicit-refresh)
+   where one first-usable binding per role suffices. It stops at the first
+   success; do not substitute it for a required ordered set of credentials.
+   Prepare replacements outside the publication lock, then publish the
+   complete required set together. Never publish the leaf before its key
+   and binding are usable.
+4. Let the existing [certificate monitor](../../src/prod/src/Transport/TcpDatagramTransport.cpp)
+   schedule refresh. Report failures and expiry through
+   [TransportSecurity](../../src/prod/src/Transport/TransportSecurity.cpp).
+   Failed refresh preserves the previous generation; expired or withdrawn
+   credentials cannot start new sessions. Existing connections retain their
+   generation through teardown. Refresh issuer restrictions separately;
+   a configured rule with no matching issuers must not become unrestricted.
+
+### TLS session and socket boundary
+
+The caller captures peer policy and authentication mode before processing
+TLS bytes. For inbound claims authentication, inspect the outer Fabric
+`ClientAuthHeader` first, as [SecurityContextSsl](../../src/prod/src/Transport/SecurityContextSsl.cpp)
+does today. Create one [SSC verification context](../../third_party/ssc/docs/design/native-interop.md)
+with `begin_verification` per connection and retain its credential generation
+until the context is destroyed.
+
+- Feed encrypted input to the session and drain encrypted output. Report
+  bytes consumed, whether more input or output progress is needed, completion,
+  closure and errors. Keep unconsumed input and pending output across calls.
+  OpenSSL uses memory BIOs on the context's borrowed `SSL*`; Schannel uses
+  the context's SSPI handles. Forward the final output token even on success.
+- Require both handshake success and a successful
+  `verify_remote_certificate()` result with `accepted == true` before
+  exposing application data. A certificate decision does not grant claims
+  or Fabric roles. Retain stage results and errors even when policy accepts
+  an exception.
+- First connect this byte-oriented interface to the existing Transport
+  queues. Later replace only the I/O adapter. Today
+  [opensf.os.socket](../../opensf/modules/os/socket.cppm) exposes
+  [socket ownership and controls](../../opensf/include/opensf/socket_handle.h),
+  not a complete asynchronous transport. Keep readiness, partial sends,
+  timeouts and socket close in the adapter, never in the credential provider.
+
+### Live integration checks
+
+Start with the Linux [secured TCP service case](../../src/prod/src/Communication/TcpServiceCommunication/tcpserviceommunication.test.cpp).
+It opens a loopback listener and client, pins a temporary certificate,
+exchanges a request and reply, and closes the listener. This is a verified
+**legacy baseline**, not proof that SSC serves traffic. The default
+[onebox](../../opensf/onebox/onebox.py) uses a local `file:` image store and
+does not activate FileStoreService certificate accounts.
+
+```sh
+cmake --build --preset linux-dev --target TcpServiceCommunication.Test
+cd out/build/linux-dev/src/prod/src/Communication/TcpServiceCommunication/test
+../../../../../../test/TcpServiceCommunication.Test TcpServiceCommunicationTestsSuite/TransportSecuredSettingsTest
+```
+
+For phase 6, gate the new path explicitly and verify which implementation
+handled each endpoint. Compare legacy, mixed and new endpoints. Include a
+rejected pin and a renewal where an existing connection continues and a
+reconnect uses the replacement. Preserve the test's actual pinning policy;
+if it cannot be represented yet, keep that configuration on the legacy path.
+Never retry rejected authentication on another backend. Use an X.509-enabled
+[FabricGateway](../../src/prod/src/FabricGateway/FabricGateway.cpp) as the
+next service-level check; its default configuration does not exercise TLS.
+
+## Compatibility requirements beyond the first listener
 
 | Area | Keep in OpenSF | Required comparison before switching |
 | --- | --- | --- |
@@ -234,7 +385,7 @@ association from public DER.
 | Keys and stores | File permissions, key paths, installation, removal and rollback | Combined PEM, same-stem and thumbprint-named sidecars, missing or mismatched keys, empty-password PFX, non-exportable NCrypt keys and legacy CSP identities. Loading must not imply persistence. Test writes in separate disposable stores. |
 | Hashes and signatures | [AccountHelper](../../src/prod/src/Common/AccountHelper.cpp) account naming, input encoding and password derivation | Compare exact bytes with fixed test inputs. `SignMessage` feeds a complete PKCS#7 message into account derivation; a raw signature or a different signed-message profile is not equivalent. |
 | Stored secrets | [FabricCommon](../../src/prod/src/retail/native/FabricCommon/FabricCommon.cpp), [Hosting](../../src/prod/src/Hosting2/ComConfigPackage.cpp) and [Central Secret Service](../../src/prod/src/Management/CentralSecretService/Crypto.cpp) entry points | Exercise old and new readers against both writers, including non-ASCII text, embedded nulls, UTF-16 bytes, Base64 and algorithm identifiers. Verify mixed-version upgrade and rollback before enabling writes. |
-| TLS | [SecurityCredentials](../../src/prod/src/Transport/SecurityCredentials.cpp), [TransportSecurity](../../src/prod/src/Transport/TransportSecurity.cpp) and [SecurityContextSsl](../../src/prod/src/Transport/SecurityContextSsl.cpp) orchestration | Compare acquired identities, peer decisions, roles, renewal and reconnects. Passing a chain check or completing a handshake is not Fabric authorization. |
+| TLS | Fabric settings, peer admission, roles and connection lifecycle | Compare acquired identities, peer decisions, roles, renewal and reconnects. Passing a chain check or completing a handshake is not Fabric authorization. |
 
 **Stored data blocks a direct CMS swap.** SSC rejects the legacy RSA
 PKCS#1 v1.5 key transport, and the old Linux `PKCS7_decrypt` path cannot
@@ -244,22 +395,9 @@ format, not by retrying a failed decrypt. Plan migration of retained values
 and backups separately; rolling back a binary cannot undo a new ciphertext
 format. See [SSC's interoperability findings](../../third_party/ssc/docs/design/opensf.md#encrypted-and-signed-data).
 
-## TLS is the last step
+### Peer policy
 
-- **Acquire before ranking.** Evaluate primary credentials for each required
-  role. A store hit is not a usable binding. Preserve secondary fallback and
-  `UseSecondaryIfNewer`; do not combine both searches up front. Test the
-  exclusive `NotAfter` boundary, equal-expiry tie-breaking and a newer
-  certificate whose key cannot be acquired. Retain per-candidate errors.
-- **Refresh without disrupting live connections.** Use the existing
-  [certificate monitor](../../src/prod/src/Transport/TcpDatagramTransport.cpp)
-  to drive refresh. Publish a complete usable binding atomically. Retain the
-  previous generation on refresh failure, report health and check validity
-  before new use. Live connections retain their own snapshot. Refresh issuer
-  restrictions separately; a configured rule with no matching issuers must
-  not become unrestricted.
-- **Validate, then authorize.** Capture the settings and authentication mode
-  before TLS negotiation. SSC validates first; an optional per-connection
+- **Validate, then authorize.** SSC validates first; an optional per-connection
   callback decides certificate admission, not roles. Preserve chain trust,
   stage results, errors, certificate absence and every matched target index.
   Pair each name with its own issuer rule. Keep claims, admin lists and
