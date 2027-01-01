@@ -94,8 +94,9 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
         COMPILE_DEFINITIONS "ASIO_ENABLE_VERSION_NAMESPACE;ASIO_HAS_IO_URING")
     target_link_libraries(opensf_os_module PRIVATE "${URING_LIBRARY}")
     target_sources(opensf_os_module PUBLIC FILE_SET CXX_MODULES FILES
-        "${modules}/os/descriptor_loop.cppm" "${modules}/os/ipc_socket.cppm" "${modules}/os/process_wait.cppm"
-        PRIVATE posix/BlockFile.cpp posix/DescriptorLoop.cpp posix/IpcSocket.cpp posix/ProcessWait.cpp)
+        "${modules}/os/child_process.cppm" "${modules}/os/descriptor_loop.cppm"
+        "${modules}/os/ipc_socket.cppm" "${modules}/os/process_wait.cppm"
+        PRIVATE posix/BlockFile.cpp posix/ChildProcess.cpp posix/DescriptorLoop.cpp posix/IpcSocket.cpp posix/ProcessWait.cpp)
     set_property(SOURCE "${modules}/os.cppm" APPEND PROPERTY COMPILE_DEFINITIONS
         OPENSF_HAS_DESCRIPTOR_LOOP OPENSF_HAS_IPC_SOCKET OPENSF_HAS_PROCESS_WAIT)
     # FabricCommon is loaded with dlopen. Initial-exec TLS in LLFIO's signal

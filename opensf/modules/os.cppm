@@ -13,6 +13,7 @@ export import opensf.os.ipc_event;
 export import opensf.os.ipc_socket;
 #endif
 #if defined(OPENSF_HAS_PROCESS_WAIT)
+export import opensf.os.child_process;
 export import opensf.os.process_wait;
 #endif
 export import opensf.os.block_file;

@@ -5,12 +5,7 @@
 
 #include "Common/ProcessUtility.h"
 import opensf.win32.errors;
-#include <cstdlib>
-#include <signal.h>
-#include <spawn.h>
-#include <stdio.h>
 #include <sys/types.h>
-#include <unistd.h>
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/Handle.h"
@@ -20,7 +15,7 @@ import opensf.win32.errors;
 import std;
 import opensf.common.strings;
 import opensf.common.tracing;
-import opensf.os.error;
+import opensf.os.child_process;
 import opensf.os.process;
 
 using namespace Common;
@@ -66,7 +61,7 @@ ErrorCode ProcessUtility::CreateProcessW(
         for (; i < line.size(); ++i)
         {
             char c = line[i];
-            if (!quoted && isspace(static_cast<unsigned char>(c))) break;
+            if (!quoted && std::isspace(static_cast<unsigned char>(c))) break;
             if (c == '"') quoted = !quoted;
             else if (c == '\\' && line[i + 1] == '"') argument += line[++i];
             else argument += c;
@@ -84,32 +79,14 @@ ErrorCode ProcessUtility::CreateProcessW(
         environment.push_back(StringUtility::Utf16ToUtf8(std::wstring(entry, end)));
         entry = end + 1;
     }
-    auto pointers = [](std::vector<std::string> & values)
-    {
-        std::vector<char *> result;
-        for (auto & value : values) result.push_back(value.data());
-        result.push_back(nullptr);
-        return result;
-    };
-    auto argv = pointers(arguments);
-    auto envp = pointers(environment);
     auto directory = StringUtility::Utf16ToUtf8(workingDirectory);
 
     // Install the SIGCHLD watcher before a short-lived child can exit.
     ProcessWait::Setup();
-    posix_spawn_file_actions_t actions;
-    int error = posix_spawn_file_actions_init(&actions);
-    if (error != 0) return ErrorCode::FromErrno(error);
-    if (!directory.empty()) error = posix_spawn_file_actions_addchdir_np(&actions, directory.c_str());
-    pid_t child = 0;
-    if (error == 0)
-    {
-        error = posix_spawn(&child, argv.front(), &actions, nullptr, argv.data(), envp.data());
-    }
-    posix_spawn_file_actions_destroy(&actions);
-    if (error != 0) return ErrorCode::FromErrno(error);
+    auto child = opensf::os::spawn_process(arguments, environment, directory);
+    if (!child) { return ErrorCode::FromErrno(child.error().value()); }
 
-    auto handle = reinterpret_cast<NativeHandle>(static_cast<std::uintptr_t>(child));
+    auto handle = reinterpret_cast<NativeHandle>(static_cast<std::uintptr_t>(*child));
     try
     {
         processHandle = std::make_unique<Handle>(handle);
@@ -121,7 +98,7 @@ ErrorCode ProcessUtility::CreateProcessW(
         processHandle.reset();
         throw;
     }
-    processId = child;
+    processId = *child;
     return ErrorCodeValue::Success;
 }
 
@@ -142,22 +119,10 @@ ErrorCode ProcessUtility::GetStatusOutput(std::string const & cmdline, std::vect
 {
     outputLines.clear();
 
-    std::unique_ptr<FILE, decltype(&pclose)> file(popen(cmdline.c_str(), "re"), pclose);
-    if (!file) return ErrorCode::FromErrno();
-
-    char buffer[4096];
-    std::string line;
-    while (fgets(buffer, sizeof(buffer), file.get()))
-    {
-        line += buffer;
-        if (!line.ends_with('\n')) continue;
-        line.pop_back();
-        outputLines.push_back(std::move(line));
-        line.clear();
-    }
-    if (!line.empty()) outputLines.push_back(std::move(line));
-    auto status = pclose(file.release());
-    return ErrorCode(ErrorCodeValue::Enum(status));
+    auto output = opensf::os::capture_shell_output(cmdline);
+    if (!output) { return ErrorCode::FromErrno(output.error().value()); }
+    outputLines = std::move(output->lines);
+    return ErrorCode(static_cast<ErrorCodeValue::Enum>(output->status));
 }
 
 ErrorCode ProcessUtility::TryTerminateProcess(NativeHandle processHandle, std::uint32_t exitCode)
@@ -166,9 +131,8 @@ ErrorCode ProcessUtility::TryTerminateProcess(NativeHandle processHandle, std::u
     // A Linux process handle is a PID, never a descriptor or a process group.
     if (pid == 0 || !std::in_range<pid_t>(pid)) return ErrorCode::FromWin32Error(opensf::win32::InvalidHandle);
     if (pid == opensf::os::process_id()) ProcessTerminationService::ExitWithCode(static_cast<int>(exitCode));
-    if (::kill(static_cast<pid_t>(pid), SIGKILL) != 0)
+    if (auto error = opensf::os::terminate_process(static_cast<pid_t>(pid)))
     {
-        auto error = opensf::os::errno_code();
         if (error == std::errc::no_such_process) return ErrorCode::FromWin32Error(opensf::win32::InvalidHandle);
         if (error == std::errc::operation_not_permitted) return ErrorCode::FromWin32Error(opensf::win32::AccessDenied);
         return ErrorCode::FromWin32Error(opensf::win32::InternalError);

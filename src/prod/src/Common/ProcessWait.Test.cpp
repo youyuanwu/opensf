@@ -299,6 +299,10 @@ namespace Common
         expect(lines.size() == 3u) << fatal;
         expect(lines[0] == std::string(5000, '0') && lines[1].empty() && lines[2] == "last");
 
+        auto status = ProcessUtility::GetStatusOutput("printf 'result\\n'; exit 7", lines).ReadValue();
+        expect(WIFEXITED(status) && WEXITSTATUS(status) == 7);
+        expect(lines.size() == 1u && lines.front() == "result");
+
         expect(kill(childPid, SIGKILL) == 0) << fatal;
 
         expect(childExit->WaitOne(TimeSpan::FromSeconds(3))) << fatal;

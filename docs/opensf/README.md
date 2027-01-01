@@ -1296,6 +1296,7 @@ and SF's UTF-16 strings at the Common boundary.
 | `opensf.os.socket` | Move-only native TCP/UDP socket ownership, nonblocking mode, shutdown and close |
 | `opensf.os.descriptor_loop` | Linux one-shot descriptor readiness, worker scheduling and shutdown |
 | `opensf.os.process` | Native process and thread IDs, synchronous `run_process` (reproc++) |
+| `opensf.os.child_process` | Linux child launch, termination and shell output capture |
 | `opensf.os.process_wait` | Linux child-exit notifications, nonblocking child reaping and cancellable pidfd observation |
 | `opensf.os.diagnostics` | Stack capture, frame names and file access diagnostics (filesystem identity, groups and available ACLs on Linux) |
 
@@ -1376,6 +1377,14 @@ writes it before launching the child. The call waits for the child. A
 nonzero exit status is a result, not a launch error. Do not register this
 child with `ProcessWait`. Asynchronous SF activation and Hosting's privileged
 user and cgroup setup keep their own process lifecycle.
+
+On Linux, `opensf.os.child_process` provides `spawn_process`, which launches
+`argv[0]` without a shell or PATH lookup.
+It returns a PID and leaves reaping to the caller. The environment is an
+ordered list of `NAME=value` strings; an empty list means no inherited
+environment. `terminate_process` sends `SIGKILL` to a positive PID without
+waiting. `capture_shell_output` instead runs a shell command synchronously,
+collects stdout lines, and returns the raw wait status, even on nonzero exit.
 
 On Linux, `Common::ProcessWait` shares one `opensf.os.process_wait` Asio
 service. `SIGCHLD` notifications can coalesce, so Common checks each
@@ -2255,9 +2264,8 @@ in Common and its callers. The Windows adapter passes a `DWORD` to
 `GetExitCodeProcess` and copies it out only on success.
 
 On Linux, Common process handles carry positive PIDs, not file descriptors.
-`ProcessUtility::CreateProcess` passes the argument vector and environment
-block to `posix_spawn` without a shell. An empty block means an empty child
-environment. `ProcessWait` handles child exits. Use
+`ProcessUtility::CreateProcess` converts the SF command line and environment
+block for `opensf::os::spawn_process`. `ProcessWait` handles child exits. Use
 `ProcessTerminationService::ExitWithCode` for a requested process exit so
 concurrent callers do not run exit handlers twice. For identity alone, use
 `ProcessInfo::CurrentProcessId()` and `ProcessInfo::CurrentThreadId()` from

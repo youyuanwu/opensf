@@ -1,5 +1,6 @@
 #include <cerrno>
 #include <fcntl.h>
+#include <signal.h>
 #include <sys/socket.h>
 #include <sys/stat.h>
 #include <sys/un.h>
@@ -43,6 +44,54 @@ int main()
         expect(os::ipv4_dns_servers_by_adapter().value().empty());
         auto gateways = os::ipv4_gateways_by_adapter();
         expect(!gateways && gateways.error() == std::errc::operation_not_supported);
+    };
+
+    "SpawnPassesLiteralArgumentsAndLeavesReapingToCaller"_test = []
+    {
+        std::vector<std::string> argv{
+            "/bin/sh", "-c", R"(test "$1" = 'literal $HOME ; *' && test "$2" = '' && test "$PWD" = /tmp &&
+                test -z "$OPENSF_PARENT_ONLY" && test "$CHILD_VALUE" = "$3" && exit 37; exit 1)",
+            "child", "literal $HOME ; *", "", ""};
+        expect(!os::setenv("OPENSF_PARENT_ONLY", "not inherited")) << fatal;
+        for (bool supplyEnvironment : {false, true})
+        {
+            std::vector<std::string> environment;
+            if (supplyEnvironment)
+            {
+                environment.emplace_back("CHILD_VALUE=two words");
+                argv.back() = "two words";
+            }
+            auto child = os::spawn_process(argv, environment, "/tmp");
+            expect(child && *child > 0) << fatal;
+            int status{};
+            expect(::waitpid(*child, &status, 0) == *child && WIFEXITED(status) && WEXITSTATUS(status) == 37);
+        }
+        expect(!os::unsetenv("OPENSF_PARENT_ONLY"));
+
+        file_fixture test;
+        auto missing = os::spawn_process(argv, {}, test.path.string());
+        expect(!missing && missing.error() == std::errc::no_such_file_or_directory);
+        argv.back() = std::string("a\0b", 3);
+        auto invalid = os::spawn_process(argv);
+        expect(!invalid && invalid.error() == std::errc::invalid_argument);
+    };
+
+    "TerminatingASpawnedChildPreservesSignalStatus"_test = []
+    {
+        std::vector<std::string> argv{"/bin/sleep", "5"};
+        auto child = os::spawn_process(argv);
+        expect(child && *child > 0) << fatal;
+        expect(!os::terminate_process(*child));
+        int status{};
+        expect(::waitpid(*child, &status, 0) == *child && WIFSIGNALED(status) && WTERMSIG(status) == SIGKILL);
+    };
+
+    "ShellCaptureRetainsLinesAndRawExitStatus"_test = []
+    {
+        auto output = os::capture_shell_output("printf '%05000d\\n\\nlast' 0; exit 7");
+        expect(output && output->lines.size() == 3u) << fatal;
+        expect(output->lines[0] == std::string(5000, '0') && output->lines[1].empty() && output->lines[2] == "last");
+        expect(WIFEXITED(output->status) && WEXITSTATUS(output->status) == 7);
     };
 
     "ProcessObservationDoesNotReapTheChild"_test = []
