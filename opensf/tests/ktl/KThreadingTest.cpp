@@ -270,6 +270,27 @@ static ktl::Awaitable<void> CheckContinuation(KtlSystem& system)
     KInvariant(scheduled && !system.IsCurrentThreadOwned());
 }
 
+static void CheckWaiterLists()
+{
+    struct Waiter
+    {
+        virtual ~Waiter() = default;
+        KListEntry pending;
+        KListEntry ready;
+    } first, second;
+    KNodeList<Waiter> pending, ready;
+    KInvariant(!pending.Remove(&first) && !pending.IsOnList(&first));
+    pending.AppendTail(&first, &Waiter::pending);
+    pending.AppendTail(&second, &Waiter::pending);
+    ready.AppendTail(&second, &Waiter::ready);
+    KNodeList<Waiter> queue;
+    queue.AppendTail(pending);
+    auto waiters = std::move(queue);
+    KInvariant(pending.IsEmpty() && queue.IsEmpty() && waiters.RemoveHead() == &first);
+    KInvariant(waiters.Remove(&second) == &second && waiters.IsEmpty());
+    KInvariant(ready.RemoveHead() == &second);
+}
+
 static void CheckLockHandoff(KtlSystem& system)
 {
     ktl::KCoLock lock(system);
@@ -289,6 +310,7 @@ int main()
     if (!ktl::status::succeeded(KtlSystem::Initialize())) { return 1; }
     CheckLocks();
     CheckEvents();
+    CheckWaiterLists();
 #ifdef OPENSF_TEST_SCHED_AFFINITY
     // Change only the affinity of a temporary pool creator.
     std::thread(CheckWorkerAffinity).join();

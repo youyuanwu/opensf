@@ -1134,8 +1134,8 @@ the following argument to the `clang-tidy-21` command:
 
 The [Native CI workflow](../../.github/workflows/native.yml) runs on pull
 requests, pushes to `main` and manual dispatch. The independent Windows job
-uses Visual Studio 2026's `clang-cl` to build `ktlcore` and `ktlfull` and run
-`KThreading` and `KTimerAwaitable` with the [Windows KTL preset](#ktl-library-targets).
+uses Visual Studio 2026's `clang-cl` to build KTL and the in-process logger
+and run the portable [KTL tests](#ktl-library-targets).
 
 The Linux job builds the full `linux-dev` preset once on Ubuntu 26.04 with
 Clang 21, using Ninja and LLD defaults.
@@ -2143,6 +2143,9 @@ KTL lists do not depend on SDK list records or `IntrusiveLinks.h`. Use
 `KNodeList` borrows its nodes and `KNodeListShared` holds one reference per
 node until removal or reset. Appending another list transfers all its links
 without allocating or changing reference counts.
+For non-standard-layout nodes, default-construct `KNodeList` and pass the
+link member to `AppendTail(node, &Node::link)`. The list learns the offset
+from the first node; use the same member for every node in that list.
 
 Run `KCore` with both `linux-dev` and `linux-release` to cover the tracked
 allocation list and the release counters, respectively:
@@ -2217,21 +2220,19 @@ For a standalone CMake installation in its default location, run:
 ```bat
 "%ProgramFiles%\CMake\bin\cmake.exe" --preset windows-ktl
 "%ProgramFiles%\CMake\bin\cmake.exe" --build --preset windows-ktl
+"%ProgramFiles%\CMake\bin\ctest.exe" --preset windows-ktl
 ```
 
-This builds `ktlcore.lib` and `ktlfull.lib` in `out\build\windows-ktl\lib`.
+This builds `ktlcore.lib`, `ktlfull.lib` and `KtlLoggerUser.lib` in
+`out\build\windows-ktl\lib` and runs the portable KTL suite, including
+the console, file, logger and threading tests. Only `KBlockFileLinux` and
+`KVolumeNamespaceLinux` require Linux. To build the libraries without tests,
+configure with `-DBUILD_TESTING=OFF` and skip CTest.
+
 The [Windows manifest](../../opensf/vcpkg/windows-ktl/vcpkg.json) uses the
 pinned vcpkg submodule without the Linux overlays. UTF conversion uses macros
 from the Windows SDK's `<icu.h>` without linking `icu.lib`. Use Ninja rather
 than the Visual Studio generator for `import std`.
-
-To link and run the Windows threading and timer tests:
-
-```bat
-"%ProgramFiles%\CMake\bin\cmake.exe" --preset windows-ktl -DBUILD_TESTING=ON
-"%ProgramFiles%\CMake\bin\cmake.exe" --build --preset windows-ktl --target KThreadingTest KTimerAwaitableTest
-"%ProgramFiles%\CMake\bin\ctest.exe" --test-dir out\build\windows-ktl --output-on-failure
-```
 
 On Linux, use the normal OpenSF configuration and select the libraries by target name.
 This configures the full dependency graph but only builds the requested

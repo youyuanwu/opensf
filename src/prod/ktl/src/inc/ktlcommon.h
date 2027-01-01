@@ -171,6 +171,6 @@ extern std::atomic<KInvariantCalloutType> KInvariantCallout;
     KAssert((reinterpret_cast<std::uintptr_t>((void*)(destPtr)) >= reinterpret_cast<std::uintptr_t>((void*)(srcPtr)) + srcSize) \
         ||  (reinterpret_cast<std::uintptr_t>((void*)(destPtr)) + srcSize <= reinterpret_cast<std::uintptr_t>((void*)(srcPtr)))); \
     KAssert((destSize) >= (srcSize)); \
-    (destSize); \
+    static_cast<void>(destSize); \
     memcpy((destPtr), (srcPtr), (srcSize)); \
 }

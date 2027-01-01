@@ -2,9 +2,9 @@ include_directories("./inc")
 add_definitions(-DTESTNAME=L"NA")
 if (BUILD_SF_NATIVE)
     set(CMAKE_CXX_SCAN_FOR_MODULES ON)
-    set(ktl_tests KTimerAwaitable KThreading)
+    set(ktl_tests KTimerAwaitable KThreading KCore KText KLogPath KVolumeNamespace KBlockFile)
     if(LINUX)
-        list(APPEND ktl_tests KCore KText KLogPath KVolumeNamespace KBlockFile KVolumeNamespaceLinux KBlockFileLinux)
+        list(APPEND ktl_tests KVolumeNamespaceLinux KBlockFileLinux)
     endif()
     foreach(test IN LISTS ktl_tests)
         add_executable(${test}Test "${OPENSF_TEST_DIR}/ktl/${test}Test.cpp")
@@ -15,12 +15,15 @@ if (BUILD_SF_NATIVE)
         set_property(GLOBAL APPEND PROPERTY SF_TEST_TARGETS ${test}Test)
     endforeach()
     target_link_libraries(KTimerAwaitableTest PRIVATE opensf::os_module)
-    if(WIN32)
-        return()
-    endif()
     # Compare native behavior with SDK types and HRESULTs.
     target_link_libraries(KCoreTest PRIVATE opensf::win32_scalars_module opensf::os_module)
     target_link_libraries(KTextTest PRIVATE opensf::win32_scalars_module opensf::win32_errors_module)
+    if(WIN32)
+        target_compile_definitions(KTextTest PRIVATE OPENSF_TEST_PRESERVE_MISSING_VARIABLES)
+        target_compile_definitions(KVolumeNamespaceTest PRIVATE OPENSF_TEST_MISSING_DIRECTORY_STATUS=STATUS_OBJECT_PATH_NOT_FOUND)
+    else()
+        target_compile_definitions(KVolumeNamespaceTest PRIVATE OPENSF_TEST_MISSING_DIRECTORY_STATUS=STATUS_OBJECT_NAME_NOT_FOUND)
+    endif()
 
     # The legacy test harness still declares its entry points in SDK types.
     link_libraries(ktl_headers opensf::win32_scalars_module opensf::win32_errors_module)
@@ -76,10 +79,15 @@ if (BUILD_SF_NATIVE)
     endif()
     target_include_directories(KLogPathTest PRIVATE ../logger/src)
     target_link_libraries(KLogPathTest PRIVATE ${lib_KtlLoggerUser})
-    set_property(GLOBAL APPEND PROPERTY SF_TEST_TARGETS
+    set(ktl_console_tests
         ${exe_KBufferUserTests} ${exe_KChecksumUserTests} ${exe_KNodeTableUserTests}
         ${exe_KStringViewUserTests} ${exe_KUriUserTests} ${exe_KVariantUserTests} ${exe_KHashTableUserTests}
-        ${exe_KMemChannelUserTests} ${exe_KVolumeNamespaceUserTests} KTimerTest KThreadPoolTest)
+        ${exe_KMemChannelUserTests} ${exe_KVolumeNamespaceUserTests})
+    if(WIN32)
+        # The legacy target names already end in .exe.
+        set_target_properties(${ktl_console_tests} PROPERTIES SUFFIX "")
+    endif()
+    set_property(GLOBAL APPEND PROPERTY SF_TEST_TARGETS ${ktl_console_tests} KTimerTest KThreadPoolTest)
     return()
 endif()
 

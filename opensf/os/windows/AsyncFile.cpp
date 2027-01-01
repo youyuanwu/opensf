@@ -32,7 +32,13 @@ namespace opensf::os
         constexpr ULONG write_through = 0x02, no_buffering = 0x08;
         DWORD flags = FILE_FLAG_OVERLAPPED;
         if (mode.Mode & write_through) { flags |= FILE_FLAG_WRITE_THROUGH; }
-        if (mode.Mode & no_buffering) { flags |= FILE_FLAG_NO_BUFFERING; }
+        if (mode.Mode & no_buffering)
+        {
+            flags |= FILE_FLAG_NO_BUFFERING;
+            // ReOpenFile rejects explicit append access for unbuffered I/O.
+            // Positional writes use FILE_WRITE_DATA, never append-only access.
+            access.AccessFlags &= ~FILE_APPEND_DATA;
+        }
         auto copy = ::ReOpenFile(original, access.AccessFlags, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, flags);
         if (copy == INVALID_HANDLE_VALUE) { return std::unexpected(last_error_code()); }
         auto cleanup = io::make_scope_exit([copy]() noexcept { ::CloseHandle(copy); });

@@ -78,7 +78,7 @@ static void CheckFiles(KAllocator& allocator)
     KInvariant(ktl::SyncAwait(Volume::DeleteFileOrDirectoryAsync(destination, allocator)) == STATUS_OBJECT_NAME_NOT_FOUND);
     KInvariant(ktl::SyncAwait(Volume::DeleteFileOrDirectoryAsync(root.path("dir"), allocator)) == STATUS_SUCCESS);
     KInvariant(ktl::SyncAwait(Volume::QueryDirectoriesAsync(root.path("dir"), names, allocator))
-        == STATUS_OBJECT_NAME_NOT_FOUND);
+        == OPENSF_TEST_MISSING_DIRECTORY_STATUS);
     std::wstring invalid(path);
     invalid.append(L"\0suffix", 7);
     KInvariant(ktl::SyncAwait(Volume::DeleteFileOrDirectoryAsync(invalid, allocator)) == STATUS_OBJECT_PATH_INVALID);

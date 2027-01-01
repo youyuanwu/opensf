@@ -558,7 +558,6 @@ namespace ktl
 
                 OpenAwaiter::SPtr thisRef = this;              // Keep alive until resume() returns
                 awaiterHandle.resume();
-                thisRef;
             }
 
         private:
@@ -669,7 +668,6 @@ namespace ktl
 
                 CloseAwaiter::SPtr thisRef = this;              // Keep alive until resume() returns
                 awaiterHandle.resume();
-                thisRef;
             }
 
         private:

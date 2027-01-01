@@ -1618,7 +1618,7 @@ namespace ktl
                 }
 
                 // Suspend this acquire until it is its turn 
-                _awaiters.InsertBottom(continuation._awaitersEntry);
+                _awaiters.InsertBottom(continuation);
 
                 // capture coroutine_handle<> for Staller()
                 staller = Staller();
@@ -1642,7 +1642,7 @@ namespace ktl
         //
         bool Release(/* [in][optional] */ bool AllowRecursion = false)
         {
-            LinkListEntry*      nextOwner = nullptr;
+            Continuation*       nextOwner = nullptr;
             bool                doScheduleOnSysTP = ((!AllowRecursion) && (!_system.IsCurrentThreadOwned()));
 
             K_LOCK_BLOCK(_myLock)
@@ -1656,14 +1656,14 @@ namespace ktl
                 }
 
                 // Let next _awaiter run
-                nextOwner = &_awaiters.GetTop().Remove();
+                nextOwner = static_cast<Continuation*>(&_awaiters.GetTop().Remove());
                 _isOwned = true;
 
             }
 
             if (AllowRecursion)
             {
-                Continuation::FromLinkAddress(*nextOwner)->_crHandle.resume();
+                nextOwner->_crHandle.resume();
                 return true;
             }
 
@@ -1671,9 +1671,9 @@ namespace ktl
             if (!doScheduleOnSysTP)
             {
                 // Defer to top of this ktl thread stack
-                _system.DefaultSystemThreadPool().QueueWorkItem(*Continuation::FromLinkAddress(*nextOwner), true);
+                _system.DefaultSystemThreadPool().QueueWorkItem(*nextOwner, true);
             }
-            else if (!KThreadPool::TrySubmit(Callback, Continuation::FromLinkAddress(*nextOwner)))
+            else if (!KThreadPool::TrySubmit(Callback, nextOwner))
             {
                 // Ownership was reserved, so new waiters can only have joined the tail.
                 K_LOCK_BLOCK(_myLock)
@@ -1687,15 +1687,9 @@ namespace ktl
         }
 
     private:
-        struct Continuation : public KThreadPool::WorkItem
+        struct Continuation : public KThreadPool::WorkItem, public LinkListEntry
         {
-            LinkListEntry       _awaitersEntry;             // see KCoLock::_awaiters
             coroutine_handle<>  _crHandle = nullptr;
-
-            static Continuation* FromLinkAddress(LinkListEntry& LinkAddr)
-            {
-                return (Continuation*)(((char*)(&LinkAddr)) - offsetof(Continuation, _awaitersEntry));
-            }
 
             void Execute() override
             {
@@ -1727,7 +1721,7 @@ namespace ktl
     //         if (Aw2.IsReady()) co_wait Aw2; ...;
     //
     template <typename _AwrT1, typename _AwrT2>
-    ktl::Awaitable<void> EitherReady(KtlSystem& Sys, typename _AwrT1& Awaiter1, typename _AwrT2& Awaiter2)
+    ktl::Awaitable<void> EitherReady(KtlSystem& Sys, _AwrT1& Awaiter1, _AwrT2& Awaiter2)
     {
         bool ready[] = { Awaiter1.IsReady(), Awaiter2.IsReady() };
         if (std::any_of(std::begin(ready), std::end(ready), [](bool b) {return b; }))

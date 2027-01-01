@@ -134,6 +134,7 @@ namespace ktl
             catch (...)
             {
                 KInvariant(false);          // All exception must derive from ktl::Exception
+                throw;
             }
         }
 

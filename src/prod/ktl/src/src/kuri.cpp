@@ -152,22 +152,7 @@ KUriView::Get(
     /* [in] */ UriFieldType Field
 )
 {
-    switch (Field)
-    {
-    case eScheme:
-        return _Scheme;
-    case eHost:
-        return _Host;
-    case eAuthority:
-        return _Authority;
-    case ePath:
-        return _Path;
-    case eQueryString:
-        return _QueryString;
-    case eFragment:
-        return _Fragment;
-    }
-    return _Raw;
+    return const_cast<KStringView&>(std::as_const(*this).Get(Field));
 }
 
 
@@ -193,6 +178,10 @@ KUriView::Get(
             return _QueryString;
         case eFragment:
             return _Fragment;
+        case ePort:
+        case eLiteralHost:
+        case eRaw:
+            return _Raw;
     }
     return _Raw;
 }

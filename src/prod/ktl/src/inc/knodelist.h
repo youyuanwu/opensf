@@ -12,6 +12,8 @@
 #pragma once
 
 #include <cstddef>
+#include <cstdint>
+
 // IPC free lists also link raw storage between object lifetimes.
 struct KListLink
 {
@@ -29,6 +31,8 @@ template <class T>
 class KNodeList
 {
 public:
+    // A default-constructed list binds its link on the first member-aware append.
+    KNodeList() = default;
     KNodeList(std::uint32_t linkOffset) : _LinkOffset(linkOffset) {}
     KNodeList(KNodeList const&) = delete;
     KNodeList& operator=(KNodeList const&) = delete;
@@ -46,13 +50,29 @@ public:
 
     void InsertHead(/* [in] */ T* object) { Insert(object, _Head.Flink); }
     void AppendTail(T* object) { Insert(object, &_Head); }
+
+    // For non-standard-layout nodes, learn the fixed offset from a live object.
+    void AppendTail(T* object, KListEntry T::* member)
+    {
+        auto offset = reinterpret_cast<std::uintptr_t>(&(object->*member)) -
+                      reinterpret_cast<std::uintptr_t>(object);
+        if (_LinkOffset == UINT32_MAX)
+        {
+            static_assert(sizeof(T) <= UINT32_MAX);
+            _LinkOffset = static_cast<std::uint32_t>(offset);
+        }
+        KFatal(_LinkOffset == offset);
+        AppendTail(object);
+    }
+
     void InsertBefore(/* [in] */ T* object, /* [in] */ T* target) { Insert(object, Link(target)); }
     void InsertAfter(/* [in] */ T* object, /* [in] */ T* target) { Insert(object, Link(target)->Flink); }
 
     void AppendTail(KNodeList& source)
     {
-        KFatal(source._LinkOffset == _LinkOffset);
         if (this == &source || source.IsEmpty()) return;
+        if (_LinkOffset == UINT32_MAX) _LinkOffset = source._LinkOffset;
+        KFatal(source._LinkOffset == _LinkOffset);
 
         _Head.Blink->Flink = source._Head.Flink;
         source._Head.Flink->Blink = _Head.Blink;
@@ -70,6 +90,7 @@ public:
 
     bool IsOnList(T* target) const
     {
+        if (IsEmpty()) return false;
         auto link = Link(target);
         if (!link->Flink) return false;
         for (auto current = _Head.Flink; current != &_Head; current = current->Flink)
@@ -81,7 +102,7 @@ public:
 
     T* RemoveHead() { return Unlink(_Head.Flink); }
     T* RemoveTail() { return Unlink(_Head.Blink); }
-    T* Remove(T* object) { return Unlink(Link(object)); }
+    T* Remove(T* object) { return IsEmpty() ? nullptr : Unlink(Link(object)); }
 
     void Reset()
     {
@@ -90,8 +111,6 @@ public:
     }
 
 protected:
-    KNodeList() = default;
-
     KListLink _Head{&_Head, &_Head};
     std::uint32_t _Count = 0;
     std::uint32_t _LinkOffset = UINT32_MAX;
@@ -99,6 +118,7 @@ protected:
 private:
     KListLink* Link(T* object) const
     {
+        KFatal(_LinkOffset != UINT32_MAX);
         return reinterpret_cast<KListLink*>(reinterpret_cast<std::byte*>(object) + _LinkOffset);
     }
 

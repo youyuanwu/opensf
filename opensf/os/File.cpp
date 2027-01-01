@@ -1,4 +1,5 @@
 #include "File.h"
+#include <cstdio>
 #include <llfio/llfio.hpp>
 #include "FileNative.h"
 
@@ -53,7 +54,14 @@ namespace opensf::os
         {
         }
 
-        ~state() { close(); }
+        ~state()
+        {
+            if (auto closed = close(); !closed)
+            {
+                std::fprintf(stderr, "File close failed: %s:%d\n",
+                    closed.error().category().name(), closed.error().value());
+            }
+        }
 
         result<void> close()
         {

@@ -1,6 +1,7 @@
 #include "KtlFile.h"
 #include "KtlAsyncFile.h"
 #include "BlockFileBackend.h"
+#include <ktrace.h>
 
 import std;
 import opensf.os.system;
@@ -78,7 +79,10 @@ namespace ktl
     {
         std::lock_guard guard(lock_);
         async_.reset();
-        file_.close();
+        if (auto closed = file_.close(); !closed)
+        {
+            KTraceFailedAsyncRequest(file::to_status(closed.error()), nullptr, closed.error().value(), 0);
+        }
     }
 
     ktl::StatusCode BlockFileBackend::EnableSparse()

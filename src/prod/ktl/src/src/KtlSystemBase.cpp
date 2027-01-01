@@ -95,7 +95,7 @@ KtlSystemBase::KtlSystemBase(const opensf::guid& InstanceId, std::uint32_t Threa
     K_LOCK_BLOCK(gs_GlobalLock)
     {
         KNodeList<KtlSystemBase>&   systemsList = *UnsafeGetKtlSystemBases();
-        systemsList.AppendTail(this);
+        systemsList.AppendTail(this, &KtlSystemBase::_KtlSystemsListEntry);
     }
 }
 
@@ -577,24 +577,15 @@ KtlSystemBase::TimeoutDuringDeactivation()
 ktl::TrackedMutex    KtlSystemBase::gs_GlobalLock;
 
 
-std::uint8_t KtlSystemListStorage[sizeof(KNodeList<KtlSystemBase>)];
+// Keep the debugger-visible list alive through process teardown.
+alignas(KNodeList<KtlSystemBase>) std::uint8_t KtlSystemListStorage[sizeof(KNodeList<KtlSystemBase>)];
 
 KNodeList<KtlSystemBase>*
 KtlSystemBase::UnsafeGetKtlSystemBases()
 {
     KAssert(gs_GlobalLock.owned_by_current_thread());
 
-    static bool volatile     isInitialized = false;
-
-    KNodeList<KtlSystemBase>*   result = (KNodeList<KtlSystemBase>*)&KtlSystemListStorage[0];
-
-    if (!isInitialized)
-    {
-        // Ctor in-place the list header first time thru
-        result-> KNodeList<KtlSystemBase>::KNodeList(FIELD_OFFSET(KtlSystemBase, _KtlSystemsListEntry));
-        isInitialized = true;
-    }
-
+    static auto* const result = new (KtlSystemListStorage) KNodeList<KtlSystemBase>();
     return result;
 }
 
