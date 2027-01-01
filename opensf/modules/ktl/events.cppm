@@ -2,7 +2,7 @@
 
     (c) 2011 by Microsoft Corp. All Rights Reserved.
 
-    KAsyncEvent.h
+    opensf.ktl.events
 
     Description:
       Kernel Template Library (KTL): Async Event Support Definitions
@@ -12,8 +12,9 @@
 
 --*/
 
-#pragma once
-#include <mutex>
+export module opensf.ktl.events;
+import std;
+export import opensf.ktl.coroutines;
 
 //** KAsyncEvent class
 //
@@ -33,12 +34,13 @@
 //            while active. This boils down to being very careful when trying to use KAsyncEvent instances
 //            in cases where there is not a shutdown notion for KAsyncEvent containers.
 //
-class KAsyncEvent sealed
+export class KAsyncEvent
 {
-    K_DENY_COPY(KAsyncEvent);
+    KAsyncEvent(KAsyncEvent const&) = delete;
+    KAsyncEvent& operator=(KAsyncEvent const&) = delete;
 
 public:
-    NOFAIL KAsyncEvent(/* [in] */ bool IsManualReset = false, /* [in] */ bool InitialState = false);
+    KAsyncEvent(/* [in] */ bool IsManualReset = false, /* [in] */ bool InitialState = false);
     ~KAsyncEvent();
 
     // Signal an event.
@@ -70,9 +72,20 @@ public:
     // Class representing an (one) async wait operation on a KAsyncEvent instance
     class WaitContext : public KAsyncContextBase
     {
-        K_FORCE_SHARED_WITH_INHERITANCE(WaitContext);
+        friend class KShared<WaitContext>;
+        friend void ::_delete<WaitContext>(WaitContext*);
+
+    protected:
+        WaitContext() = delete;
+        WaitContext(WaitContext const&) = delete;
+        WaitContext& operator=(WaitContext const&) = delete;
+        ~WaitContext() override;
 
     public:
+        static constexpr bool KIsSharedClassImp = true;
+        using SPtr = KSharedPtr<WaitContext>;
+        using CSPtr = KSharedPtr<WaitContext const>;
+
         // Schedule an async wait callback.
         //
         // This method will result in *CallbackPtr being invoked when either the
@@ -85,51 +98,8 @@ public:
             /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
             /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr);
 
-#if defined(K_UseResumable)
-
-        ktl::Awaitable<ktl::StatusCode> StartWaitUntilSetAsync(/* [in][optional] */ KAsyncContextBase* const ParentAsyncContext) noexcept
-        {
-            // DEBUG: Trap promise corruption
-            auto& myPromise = *co_await ktl::CorHelper::GetCurrentPromise<ktl::Awaitable<ktl::StatusCode>::promise_type>();
-            auto myState = myPromise.GetState();
-            KInvariant(myState.IsUnusedBitsValid());
-            KInvariant(!myState.IsReady());
-            KInvariant(!myState.IsSuspended());
-            KInvariant(!myState.IsFinalHeld());
-            KInvariant(!myState.IsCalloutOnFinalHeld());
-
-            ktl::kasync::StartAwaiter::SPtr awaiter;
-
-            ktl::StatusCode status = ktl::kasync::StartAwaiter::Create(
-                GetThisAllocator(),
-                GetThisAllocationTag(),
-                *this,
-                awaiter,
-                ParentAsyncContext,
-                nullptr);
-
-            if (!ktl::status::succeeded(status))
-            {
-                co_return status;
-            }
-
-            // DEBUG: Trap promise corruption
-            myState = myPromise.GetState();
-            KInvariant(myState.IsUnusedBitsValid());
-            KInvariant(!myState.IsReady());
-            KInvariant(!myState.IsFinalHeld());
-
-            status = co_await *awaiter;
-
-            // DEBUG: Trap promise corruption
-            myState = myPromise.GetState();
-            KInvariant(myState.IsUnusedBitsValid());
-            KInvariant(!myState.IsReady());
-            KInvariant(!myState.IsFinalHeld());
-            co_return status;
-        }
-#endif
-        __inline bool
+        ktl::Awaitable<ktl::StatusCode> StartWaitUntilSetAsync(/* [in][optional] */ KAsyncContextBase* const ParentAsyncContext) noexcept;
+        bool
         IsOwner(KAsyncEvent& WouldBeOwner)	{ return &WouldBeOwner == _OwningAsyncEvent; }
 
     protected:
@@ -166,10 +136,8 @@ private:
     CancelWait(WaitContext* const Waiter);
 
 private:
-    std::mutex                   _ThisLock;
+    mutable std::mutex          _ThisLock;
     bool                        _IsSignaled;
     bool                        _IsManualReset;
     KNodeList<WaitContext>      _Waiters;
 };
-
-

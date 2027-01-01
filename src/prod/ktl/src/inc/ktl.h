@@ -87,7 +87,8 @@ namespace KtlIfExistsUtil
 #include <kstatus.h>
 
 import opensf.ktl.dom;
-import opensf.ktl.coroutines;
+import opensf.ktl.service;
+import opensf.ktl.timer;
 
 #ifndef K_UseResumable
 #define K_UseResumable
@@ -112,12 +113,22 @@ using std::suspend_never;
 #define KCoAsync$TaskEntry() __KAsync$VoidEntry();
 #define KCoShared$ApiEntry() __KShared$ApiEntry();
 
-#include <kdeferredcall.h>
-#include <KAsyncEvent.h>
+// Deferred closure waits for service activities; ordinary closure uses context activities.
+#define __KService$ApiEntry(ClosedRetExp, Deferred) \
+    bool const KService$Deferred = (Deferred); \
+    if (!(KService$Deferred ? this->TryAcquireServiceActivity() : this->TryAcquireActivities())) { ClosedRetExp; } \
+    KFinally([&] { if (KService$Deferred) this->ReleaseServiceActivity(); else this->ReleaseActivities(); })
+#define __KService$VoidEntry(Deferred) \
+    bool const KService$Deferred = (Deferred); \
+    if (KService$Deferred) { KInvariant(this->TryAcquireServiceActivity()); } else { this->AcquireActivities(); } \
+    KFinally([&] { if (KService$Deferred) this->ReleaseServiceActivity(); else this->ReleaseActivities(); })
+#define KService$ApiEntry(Deferred) __KService$ApiEntry(return K_STATUS_API_CLOSED, Deferred);
+#define KService$VoidEntry(Deferred) __KService$VoidEntry(Deferred);
+#define KCoService$TaskEntry(Deferred) __KService$VoidEntry(Deferred);
+#define KCoService$ApiEntry(Deferred) __KService$ApiEntry(co_return {(ktl::StatusCode)K_STATUS_API_CLOSED}, Deferred);
 
-#include <ksynchronizer.h>
+#include <kdeferredcall.h>
 #include <kblockfile.h>
-#include <KTimer.h>
 #include <kvolumenamespace.h>
 #include <KBlockDevice.h>
 #include <KAsyncQueue.h>
@@ -125,8 +136,6 @@ using std::suspend_never;
 #include <KQuotaGate.h>
 #include <ktrace.h>
 #include <KtlSystem.h>
-
-#include <KAsyncService.h>
 
 #include <kstream.h>
 #include <kfilestream.h>

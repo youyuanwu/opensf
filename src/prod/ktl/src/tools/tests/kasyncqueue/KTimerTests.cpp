@@ -11,10 +11,9 @@ Abstract:
     This file contains test case implementations.
 
 --*/
-#include <ktl.h>
-
 import std;
 import boost.ut;
+import opensf.ktl.timer;
 
 using boost::ut::expect;
 using boost::ut::fatal;
@@ -33,11 +32,14 @@ static std::uint64_t AllowedTimerOverhead(std::uint64_t timerDelay)
 }
 
 //** Basic KTimer Test
-class TestTimer : public KTimer
+class TestTimer final : public KTimer
 {
-    K_FORCE_SHARED(TestTimer);
+    TestTimer();
+    ~TestTimer() override = default;
 
 public:
+    using SPtr = KSharedPtr<TestTimer>;
+
     static ktl::StatusCode
     Create(TestTimer::SPtr& Result, KAllocator& Allocator, std::uint32_t Tag);
 
@@ -55,10 +57,10 @@ private:
 ktl::StatusCode
 TestTimer::Create(TestTimer::SPtr& Result, KAllocator& Allocator, std::uint32_t Tag)
 {
-    Result = _new(Tag, Allocator) TestTimer();
+    Result = new (Tag, Allocator) TestTimer();
     if (Result == nullptr)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     auto status = Result->Status();
@@ -74,10 +76,6 @@ TestTimer::TestTimer()
     TestOnStartWasCalled = false;
     TestOnCancelWasCalled = false;
     TestUnsafeOnTimerFiringWasCalled = false;
-}
-
-TestTimer::~TestTimer()
-{
 }
 
 void
@@ -100,14 +98,14 @@ void
 TestTimer::OnCancel()
 {
     TestOnCancelWasCalled = true;
-    CancelTimerAndComplete(STATUS_CANCELLED);
+    CancelTimerAndComplete(ktl::status::cancelled);
 }
 
 void
 TestTimer::UnsafeOnTimerFiring()
 {
     TestUnsafeOnTimerFiringWasCalled = true;
-    Complete(STATUS_SUCCESS);
+    Complete(ktl::status::success);
 }
 
 namespace
@@ -127,17 +125,17 @@ namespace
         KSynchronizer done;
         auto start = std::chrono::steady_clock::now();
         timer.StartTimer(delay, nullptr, done);
-        expect(done.WaitForCompletion() == STATUS_SUCCESS) << fatal;
+        expect(done.WaitForCompletion() == ktl::status::success) << fatal;
         auto elapsed = ElapsedMilliseconds(start);
-        expect(timer.Status() == STATUS_SUCCESS);
+        expect(timer.Status() == ktl::status::success);
         expect(elapsed >= delay - resolution && elapsed <= delay + resolution + AllowedTimerOverhead(delay)) << elapsed;
         timer.Reuse();
         timer.StartTimer(delay, nullptr, done);
         std::this_thread::sleep_for(std::chrono::milliseconds(delay / 2));
-        expect(timer.Status() == STATUS_PENDING);
+        expect(timer.Status() == ktl::status::pending);
         timer.Cancel();
-        expect(done.WaitForCompletion() == STATUS_CANCELLED);
-        expect(timer.Status() == STATUS_CANCELLED);
+        expect(done.WaitForCompletion() == ktl::status::cancelled);
+        expect(timer.Status() == ktl::status::cancelled);
     }
 
     const boost::ut::suite<"KTimer"> tests = []
@@ -155,10 +153,10 @@ namespace
             for (unsigned i = 0; i < resets; ++i)
             {
                 std::this_thread::sleep_for(std::chrono::milliseconds(delay / 2));
-                expect(timer->Status() == STATUS_PENDING);
+                expect(timer->Status() == ktl::status::pending);
                 expect(timer->ResetTimer(delay));
             }
-            expect(done.WaitForCompletion() == STATUS_SUCCESS) << fatal;
+            expect(done.WaitForCompletion() == ktl::status::success) << fatal;
             expect(ElapsedMilliseconds(start) >= (delay / 2) * resets + delay);
             expect(!timer->ResetTimer(delay));
         };
@@ -176,7 +174,7 @@ namespace
                 if (resetFirst) { timer->ResetTimer(delay); }
                 timer->Cancel();
                 if (!resetFirst) { timer->ResetTimer(delay); }
-                expect(done.WaitForCompletion() == STATUS_CANCELLED) << fatal;
+                expect(done.WaitForCompletion() == ktl::status::cancelled) << fatal;
                 expect(ElapsedMilliseconds(start) <= delay);
             }
         };
@@ -188,16 +186,16 @@ namespace
             KSynchronizer done;
             auto start = std::chrono::steady_clock::now();
             timer->StartTimer(delay, nullptr, done);
-            expect(done.WaitForCompletion() == STATUS_SUCCESS) << fatal;
+            expect(done.WaitForCompletion() == ktl::status::success) << fatal;
             auto elapsed = ElapsedMilliseconds(start);
             expect(elapsed >= delay - resolution && elapsed <= delay + resolution + AllowedTimerOverhead(delay)) << elapsed;
             expect(timer->TestOnStartWasCalled && timer->TestUnsafeOnTimerFiringWasCalled && !timer->TestOnCancelWasCalled);
             timer->Reuse();
             timer->StartTimer(delay, nullptr, done);
             std::this_thread::sleep_for(std::chrono::milliseconds(delay / 2));
-            expect(timer->Status() == STATUS_PENDING);
+            expect(timer->Status() == ktl::status::pending);
             timer->Cancel();
-            expect(done.WaitForCompletion() == STATUS_CANCELLED);
+            expect(done.WaitForCompletion() == ktl::status::cancelled);
             expect(timer->TestOnStartWasCalled && !timer->TestUnsafeOnTimerFiringWasCalled && timer->TestOnCancelWasCalled);
         };
     };

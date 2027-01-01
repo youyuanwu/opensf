@@ -13,9 +13,7 @@
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClInclude Include="..\..\..\inc\KAsyncEvent.h"/>
     <ClInclude Include="..\..\..\inc\KAsyncQueue.h"/>
-    <ClInclude Include="..\..\..\inc\KAsyncService.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\kavltree.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\kawipc.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\kbitmap.h"/>
@@ -57,11 +55,9 @@
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\ksspi.h"/>
     <ClInclude Include="..\..\..\inc\kstatus.h"/>
     <ClInclude Include="..\..\..\inc\kstream.h"/>
-    <ClInclude Include="..\..\..\inc\ksynchronizer.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\ktask.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\KTextFile.h"/>
     <ClInclude Include="..\..\..\inc\kthread.h"/>
-    <ClInclude Include="..\..\..\inc\KTimer.h"/>
     <ClInclude Include="..\..\..\inc\ktl.h"/>
     <ClInclude Include="..\..\..\inc\ktlcommon.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\ktlevents.um.h"/>

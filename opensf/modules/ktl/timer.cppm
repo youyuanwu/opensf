@@ -2,7 +2,7 @@
 
     (c) 2010 by Microsoft Corp. All Rights Reserved.
 
-    KTimer.h
+    opensf.ktl.timer
 
     Description:
       Kernel Template Library (KTL): One shot Timer
@@ -12,22 +12,33 @@
 
 --*/
 
-#pragma once
+export module opensf.ktl.timer;
+import std;
+export import opensf.ktl.coroutines;
 
-#include <chrono>
-#include <memory>
-#include <mutex>
-
-namespace opensf::timer_service { struct timer; }
+extern "C++" {
+    namespace opensf::timer_service { struct timer; }
+}
 
 //** KTimer Definitions
-static const std::uint64_t KTimerTypeName = K_MAKE_TYPE_TAG('  re', 'miTK');
+export inline constexpr std::uint64_t KTimerTypeName = K_MAKE_TYPE_TAG('  re', 'miTK');
 
-class KTimer : public KAsyncContextBase, public KTagBase<KTimer, KTimerTypeName>
+export class KTimer : public KAsyncContextBase, public KTagBase<KTimer, KTimerTypeName>
 {
-    K_FORCE_SHARED_WITH_INHERITANCE(KTimer);
+    friend class KShared<KTimer>;
+    friend void ::_delete<KTimer>(KTimer*);
+
+protected:
+    KTimer();
+    KTimer(KTimer const&) = delete;
+    KTimer& operator=(KTimer const&) = delete;
+    ~KTimer() override;
 
 public:
+    static constexpr bool KIsSharedClassImp = true;
+    using SPtr = KSharedPtr<KTimer>;
+    using CSPtr = KSharedPtr<KTimer const>;
+
     // Factory's for KTimer instances
     static ktl::StatusCode
     Create(KTimer::SPtr& Result, KAllocator& Allocator, std::uint32_t Tag);
@@ -49,91 +60,18 @@ public:
         KAsyncContextBase* const Parent,
         KAsyncContextBase::CompletionCallback Callback);
 
-#if defined(K_UseResumable)
-	// Start an awaitable timer operation
-	//
-	// Parameters:
-	//     MSecsToWait - Minimum number of msecs to delay before this instance completes.
-	//                   A completion status of STATUS_SUCCESS indicates the timer fired.
-	//     Parent      - optional parent async context - see KAsyncContextBase::Start
-	//
-	// Notes:
-	//      A current operation may be aborted via a call to Cancel(). In that case a completion
-	//      status of STATUS_CANCELLED could occur.
-	//
-	//	Usage:
-	//			NTSTATUS status = co_await myTimer->StartTimeAsync(4500, nullptr);		// wait for 4.5 secs
-	//				-OR-
-	//			NTSTATUS status = co_await KTimer::StartTimeAsync(allocator, allocTag, 200, nullptr);		// wait for 200 msecs
-	//
-	//
-
+    // The static overload owns a new timer until completion.
     ktl::Awaitable<ktl::StatusCode> StartTimerAsync(
         /* [in] */ std::uint32_t MSecsToWait,
         /* [in][optional] */ KAsyncContextBase* const Parent,
-        /* [in][optional] */ KAsyncGlobalContext* const GlobalContext = nullptr) noexcept
-    {
-        // DEBUG: Trap promise corruption
-        auto& myPromise = *co_await ktl::CorHelper::GetCurrentPromise<ktl::Awaitable<ktl::StatusCode>::promise_type>();
-        auto myState = myPromise.GetState();
-        KInvariant(myState.IsUnusedBitsValid());
-        KInvariant(!myState.IsReady());
-        KInvariant(!myState.IsSuspended());
-        KInvariant(!myState.IsFinalHeld());
-        KInvariant(!myState.IsCalloutOnFinalHeld());
-
-        _MSecsToWait = MSecsToWait;
-
-        ktl::kasync::InplaceStartAwaiter awaiter(*((KAsyncContextBase*)this), Parent, GlobalContext);
-
-        ktl::StatusCode status = co_await awaiter;
-
-        // DEBUG: Trap promise corruption
-        myState = myPromise.GetState();
-        KInvariant(myState.IsUnusedBitsValid());
-        KInvariant(!myState.IsReady());
-        KInvariant(!myState.IsFinalHeld());
-
-        co_return status;
-    }
+        /* [in][optional] */ KAsyncGlobalContext* const GlobalContext = nullptr) noexcept;
 
     static ktl::Awaitable<ktl::StatusCode> StartTimerAsync(
         /* [in] */ KAllocator& Allocator,
         /* [in] */ std::uint32_t Tag,
         /* [in] */ std::uint32_t MSecsToWait,
         /* [in][optional] */ KAsyncContextBase* const Parent,
-        /* [in][optional] */ KAsyncGlobalContext* const GlobalContext = nullptr) noexcept
-    {
-        // DEBUG: Trap promise corruption
-        auto& myPromise = *co_await ktl::CorHelper::GetCurrentPromise<ktl::Awaitable<ktl::StatusCode>::promise_type>();
-        auto myState = myPromise.GetState();
-        KInvariant(myState.IsUnusedBitsValid());
-        KInvariant(!myState.IsReady());
-        KInvariant(!myState.IsSuspended());
-        KInvariant(!myState.IsFinalHeld());
-        KInvariant(!myState.IsCalloutOnFinalHeld());
-        
-        KTimer::SPtr	timer;
-
-        ktl::StatusCode status = KTimer::Create(timer, Allocator, Tag);
-        if (!ktl::status::succeeded(status))
-        {
-            co_return status;
-        }
-
-        auto timerAsync = timer->StartTimerAsync(MSecsToWait, Parent, GlobalContext);
-        status = co_await timerAsync;
-
-        // DEBUG: Trap promise corruption
-        myState = myPromise.GetState();
-        KInvariant(myState.IsUnusedBitsValid());
-        KInvariant(!myState.IsReady());
-        KInvariant(!myState.IsFinalHeld());
-
-        co_return status;
-    }
-
-    #endif
+        /* [in][optional] */ KAsyncGlobalContext* const GlobalContext = nullptr) noexcept;
 
     // Reset a timer operation
     //

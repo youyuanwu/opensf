@@ -2088,10 +2088,14 @@ identify the caller in unoptimized builds.
 
 Link `ktlfull` and `import opensf.ktl.async;` for callback-based operations.
 The [async module](../../opensf/modules/ktl/async.cppm) provides `KActivityId`,
-`KAsyncGlobalContext`, `KAsyncContextBase` and `KAsyncLock`. It re-exports
-the system and [thread pool](../../opensf/modules/ktl/threadpool.cppm)
+`KAsyncGlobalContext`, `KAsyncContextBase`, `KAsyncLock` and `KSynchronizer`.
+It re-exports the system and [thread pool](../../opensf/modules/ktl/threadpool.cppm)
 interfaces. The [import-only test](../../opensf/tests/ktl/KAsyncModule.Test.cpp)
 checks lock handoff and context reuse.
+
+When a timed `WaitForCompletion` returns `io_timeout`, check `IsCompleted`
+to distinguish a wait timeout from an operation that completed with that
+status. Keep the synchronizer alive until the callback has run.
 
 For coroutine operations, `import std;` and `import opensf.ktl.coroutines;`.
 The [coroutine module](../../opensf/modules/ktl/coroutines.cppm) re-exports
@@ -2104,6 +2108,15 @@ failure flags. The [import-only test](../../opensf/tests/ktl/KCoroutineModule.Te
 checks that allocation failures affect both importer and runtime coroutines
 on the requesting thread, but not a worker. Importer macros cannot configure
 an already compiled promise type.
+
+Use [opensf.ktl.events](../../opensf/modules/ktl/events.cppm) for `KAsyncEvent`
+and its reusable callback and coroutine wait contexts. The event must outlive
+all pending waits. [opensf.ktl.service](../../opensf/modules/ktl/service.cppm)
+re-exports events and provides `KAsyncServiceBase`, `KServiceSynchronizer`
+and the `ktl::kservice` open and close awaiters. The
+[import-only cases](../../opensf/tests/ktl/KServiceModule.Test.cpp) check
+event reset and cancellation, synchronous close rejection and close requests
+queued during a successful or failed open.
 
 Use `import opensf.ktl.threadpool;` for pool and work-item contracts alone.
 `KThreadPool` retains the legacy callback signature with an opaque
@@ -2659,6 +2672,8 @@ queued its completion. Common also checks the generation on the worker,
 before entering user code. `Cancel()` releases the callback and prevents
 future changes. `SetCancelWait()` additionally waits for an active
 nonconcurrent callback unless that callback is cancelling itself.
+Link `ktlfull` and `import opensf.ktl.timer;` for [KTimer](../../opensf/modules/ktl/timer.cppm).
+It re-exports coroutine and callback support without importing services.
 `KTimer` retains its asynchronous context until completion. Nonzero expirations
 queue an embedded work item on the KTL system pool so a blocking expiry hook
 cannot stall the deadline thread. A zero delay still fires inline in `OnStart()`.

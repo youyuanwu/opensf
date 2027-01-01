@@ -12,14 +12,18 @@
 
 --*/
 
-#include "ktl.h"
+module;
+#define OPENSF_KTL_ABI
+#include <cstring>
+#include <ktlcommon.h>
 
+module opensf.ktl.events;
 import std;
 
 //** KAsyncEvent implementation
 KAsyncEvent::KAsyncEvent(/* [in] */ bool IsManualReset, /* [in] */ bool InitialState)
-    :   _IsManualReset(IsManualReset),
-        _IsSignaled(InitialState)
+    :   _IsSignaled(InitialState),
+        _IsManualReset(IsManualReset)
 {
 }
 
@@ -75,12 +79,15 @@ KAsyncEvent::ResetEvent()
 bool
 KAsyncEvent::IsSignaled() const
 {
+    // Service open publishes its completion status through this gate.
+    std::lock_guard guard(_ThisLock);
     return _IsSignaled;
 }
 
 bool
 KAsyncEvent::IsManualResetMode()
 {
+    std::lock_guard guard(_ThisLock);
     return _IsManualReset;
 }
 
@@ -158,7 +165,7 @@ KAsyncEvent::CreateWaitContext(
     /* [in] */ KAllocator& Allocator,
     /* [out] */ WaitContext::SPtr& Context)
 {
-    Context = _new(AllocationTag, Allocator) WaitContext(this);
+    Context = new (AllocationTag, Allocator) WaitContext(this);
     if (!Context)
     {
         return ktl::status::insufficient_resources;
@@ -208,3 +215,44 @@ KAsyncEvent::WaitContext::OnReuse()
     KAssert((_Links.Blink == nullptr) && (_Links.Flink == nullptr));  // Not on a list
 }
 
+ktl::Awaitable<ktl::StatusCode> KAsyncEvent::WaitContext::StartWaitUntilSetAsync(/* [in][optional] */ KAsyncContextBase* const ParentAsyncContext) noexcept
+{
+    // DEBUG: Trap promise corruption
+    auto& myPromise = *co_await ktl::CorHelper::GetCurrentPromise<ktl::Awaitable<ktl::StatusCode>::promise_type>();
+    auto myState = myPromise.GetState();
+    KInvariant(myState.IsUnusedBitsValid());
+    KInvariant(!myState.IsReady());
+    KInvariant(!myState.IsSuspended());
+    KInvariant(!myState.IsFinalHeld());
+    KInvariant(!myState.IsCalloutOnFinalHeld());
+
+    ktl::kasync::StartAwaiter::SPtr awaiter;
+
+    ktl::StatusCode status = ktl::kasync::StartAwaiter::Create(
+        GetThisAllocator(),
+        GetThisAllocationTag(),
+        *this,
+        awaiter,
+        ParentAsyncContext,
+        nullptr);
+
+    if (!ktl::status::succeeded(status))
+    {
+        co_return status;
+    }
+
+    // DEBUG: Trap promise corruption
+    myState = myPromise.GetState();
+    KInvariant(myState.IsUnusedBitsValid());
+    KInvariant(!myState.IsReady());
+    KInvariant(!myState.IsFinalHeld());
+
+    status = co_await *awaiter;
+
+    // DEBUG: Trap promise corruption
+    myState = myPromise.GetState();
+    KInvariant(myState.IsUnusedBitsValid());
+    KInvariant(!myState.IsReady());
+    KInvariant(!myState.IsFinalHeld());
+    co_return status;
+}

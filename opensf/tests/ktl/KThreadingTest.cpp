@@ -2,15 +2,19 @@
 #include <cerrno>
 #include <sched.h>
 #endif
-#include <ktl.h>
+#include <KtlAbi.h>
+#include <ktlcommon.h>
 
 import std;
 import boost.ut;
+import opensf.ktl.service;
 
 using boost::ut::expect;
 using boost::ut::fatal;
 
 void CheckAsyncContextLock();
+void CheckAsyncEventWait();
+void CheckCloseDuringOpen(ktl::StatusCode openStatus);
 
 #ifdef OPENSF_TEST_SCHED_AFFINITY
 static std::atomic<unsigned> failPin{0};
@@ -239,7 +243,7 @@ static void CheckDeferredClose(ktl::StatusCode closeStatus)
         void OnServiceOpen() override
         {
             SetDeferredCloseBehavior();
-            CompleteOpen(STATUS_SUCCESS);
+            CompleteOpen(ktl::status::success);
         }
 
         void OnDeferredClosing() override { closing.SetEvent(); }
@@ -250,18 +254,18 @@ static void CheckDeferredClose(ktl::StatusCode closeStatus)
         }
     };
 
-    KSharedPtr<Service> service = _new(KTL_TAG_TEST, KtlSystem::GlobalNonPagedAllocator()) Service();
+    KSharedPtr<Service> service = new (KTL_TAG_TEST, KtlSystem::GlobalNonPagedAllocator()) Service();
     service->result = closeStatus;
     KServiceSynchronizer opened, closed;
-    expect(service->StartOpen(nullptr, opened.OpenCompletionCallback()) == STATUS_PENDING) << fatal;
-    expect(opened.WaitForCompletion(5000) == STATUS_SUCCESS) << fatal;
+    expect(service->StartOpen(nullptr, opened.OpenCompletionCallback()) == ktl::status::pending) << fatal;
+    expect(opened.WaitForCompletion(5000) == ktl::status::success) << fatal;
     expect(service->TryAcquireServiceActivity() && service->TryAcquireServiceActivity()) << fatal;
-    expect(service->StartClose(nullptr, closed.CloseCompletionCallback()) == STATUS_PENDING) << fatal;
+    expect(service->StartClose(nullptr, closed.CloseCompletionCallback()) == ktl::status::pending) << fatal;
     expect(service->closing.WaitUntilSet(5000)) << fatal;
     expect(!service->TryAcquireServiceActivity()) << fatal;
     expect(!service->ReleaseServiceActivity() && service->closes == 0) << fatal;
     bool completed = true;
-    expect(closed.WaitForCompletion(0, &completed) == STATUS_IO_TIMEOUT && !completed) << fatal;
+    expect(closed.WaitForCompletion(0, &completed) == ktl::status::io_timeout && !completed) << fatal;
     expect(service->ReleaseServiceActivity()) << fatal;
     expect(closed.WaitForCompletion(5000, &completed) == closeStatus && completed && service->closes == 1) << fatal;
 }
@@ -316,13 +320,16 @@ namespace
         using boost::ut::operator""_test;
         "KThreading/Locks"_test = [] { CheckLocks(); };
         "KThreading/Events"_test = [] { CheckEvents(); };
+        "KThreading/AsyncEventWait"_test = [] { CheckAsyncEventWait(); };
         "KThreading/WaiterLists"_test = [] { CheckWaiterLists(); };
 #ifdef OPENSF_TEST_SCHED_AFFINITY
         "KThreading/WorkerAffinity"_test = [] { std::thread(CheckWorkerAffinity).join(); };
 #endif
         "KThreading/QueueDrain"_test = [] { CheckQueueDrain(); };
-        "KThreading/DeferredClose"_test = [] { CheckDeferredClose(STATUS_SUCCESS); };
-        "KThreading/DeferredCloseTimeout"_test = [] { CheckDeferredClose(STATUS_IO_TIMEOUT); };
+        "KThreading/DeferredClose"_test = [] { CheckDeferredClose(ktl::status::success); };
+        "KThreading/DeferredCloseTimeout"_test = [] { CheckDeferredClose(ktl::status::io_timeout); };
+        "KThreading/CloseDuringOpen"_test = [] { CheckCloseDuringOpen(ktl::status::success); };
+        "KThreading/CloseDuringFailedOpen"_test = [] { CheckCloseDuringOpen(ktl::status::cancelled); };
         "KThreading/LockHandoff"_test = [] { CheckLockHandoff(KtlSystem::GetDefaultKtlSystem()); };
         "KThreading/AsyncContextLock"_test = [] { CheckAsyncContextLock(); };
         "KThreading/Continuation"_test = [] { expect(ktl::SyncAwait(CheckContinuation(KtlSystem::GetDefaultKtlSystem()))); };

@@ -1,5 +1,4 @@
 #include <ktl.h>
-#include <KAsyncService.h>
 
 #include "ServiceSync.h"
 

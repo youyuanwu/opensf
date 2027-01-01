@@ -42,7 +42,7 @@ export import opensf.ktl.async;
 //		kasync::StartAwaiter -	This type of Continuance is a wrapper Awaiter for Start*Async() methods on KAsyncContextBase
 //								derivations. It allows the starting and waiting for completion via co_await keyword. Such an
 //								co_await will yield the completion NTSTATUS the kasync's last op. By introducing simpile Start*Async()
-//								kasync::StartAwaiter<> methods on the _AsyncType KAsyncContextBase derivation - see KTimer.h for
+//								kasync::StartAwaiter<> methods on the _AsyncType KAsyncContextBase derivation - see KTimer.cpp for
 //								example of both instance and static StartTimerAsync() patterns.
 //								NOTE: There are many returning-of-results approaches. A few are:
 //										- The caller keeps a SPtr and extracts results from the subject kasync after co_wait on it
@@ -1058,7 +1058,7 @@ export namespace ktl
 
     namespace kasync
     {
-        //* Common KAsyncContextBase derivation co_routine support class. See KTimer.h for usage example.
+        //* Common KAsyncContextBase derivation co_routine support class. See KTimer.cpp for usage example.
         class InplaceStartAwaiter : public KObject<InplaceStartAwaiter>
         {
         public:

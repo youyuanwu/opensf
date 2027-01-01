@@ -216,6 +216,8 @@ FORBIDDEN = PCH_FILES + UMBRELLAS + (
     "/ktl/src/inc/KStreams.h", "/ktl/src/inc/KXmlParser.h",
     "/ktl/src/inc/KtlTrackedMutex.h", "/ktl/src/inc/kthreadpool.h",
     "/ktl/src/inc/KAsyncContext.h", "/ktl/src/inc/KAsyncLock.h", "/ktl/src/inc/KResumable.h",
+    "/ktl/src/inc/KAsyncEvent.h", "/ktl/src/inc/ksynchronizer.h",
+    "/ktl/src/inc/KTimer.h", "/ktl/src/inc/KAsyncService.h",
     "/ktl/src/inc/kbitmap.h", "/ktl/src/inc/klookaside.h", "/ktl/src/inc/kdgrammeta.h", "/ktl/src/inc/KTextFile.h",
     "/ktl/src/inc/kcachedblockfile.h", "/ktl/src/inc/kreadcache.h", "/ktl/src/inc/krangelock.h",
     "/ktlshim/KtlLogMarshal.h", "/ktlshim/DevIoUmKm.h", "/ktlshim/KtlLogShimUser.h",
@@ -584,14 +586,17 @@ def main():
         seen.add(target)
         if target in KTL_LIBRARY_TARGETS:
             forbidden += ("/ktl/src/inc/itransport.h", "/ktl/src/inc/kmessageport.h")
-        if (target in ("ktlcore", "OpenSF.KtlCore.Test", "KBufferUserTests.exe", "KChecksumUserTests.exe")
+        if (target in ("ktlcore", "OpenSF.KtlCore.Test", "KBufferUserTests.exe", "KChecksumUserTests.exe",
+                       "KTimerTest", "KThreadingTest")
                 or obj.endswith(("/ktl/KTextModule.Test.cpp.o", "/ktl/KDomModule.Test.cpp.o",
                                  "/ktl/KAsyncModule.Test.cpp.o", "/ktl/KCoroutineModule.Test.cpp.o"))
                 or target == "objects_ktlfull" and obj.endswith((".cppm.o", "/kbuffer.cpp.o", "/kiobuffer.cpp.o",
                                                                "/kchecksum.cpp.o", "/kstringview.cpp.o", "/kwstring.cpp.o",
                                                                "/kuri.cpp.o", "/KDom.cpp.o", "/kdompath.cpp.o",
                                                                "/kvariant.cpp.o", "/KXmlParser.cpp.o", "/kthreadpool.cpp.o",
-                                                               "/KAsyncContext.cpp.o", "/KResumable.cpp.o"))):
+                                                               "/KAsyncContext.cpp.o", "/KResumable.cpp.o",
+                                                               "/KAsyncEvent.cpp.o", "/ksynchronizer.cpp.o",
+                                                               "/KTimer.cpp.o", "/KAsyncService.cpp.o"))):
             forbidden += ("/ktl.h",)
         if target in KTL_LIBRARY_TARGETS or target == "objects_KtlLoggerShimUnify":
             if "-fdelayed-template-parsing" in command:

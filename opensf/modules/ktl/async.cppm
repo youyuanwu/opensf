@@ -744,3 +744,143 @@ private:
 // A successful start must return pending and deliver its result by callback.
 bool K_ASYNC_SUCCESS(ktl::StatusCode status);
 }
+
+// Copyright (c) 2012 Microsoft Corporation
+// KSynchronizer converts asynchronous completion callbacks to blocking waits.
+//
+// Example:
+//
+// KSynchronizer syncObject;
+// ayncContext->StartOperation(
+//      ...,
+//      syncObject,     // CompletionCallback
+//      parentAsync,
+//      ...
+//      );
+//
+// status = syncObject.WaitForCompletion();
+// ...
+//
+// Example:
+//
+// KSynchronizer syncObject;
+// ayncContext->StartOperation(
+//      ...,
+//      syncObject,     // CompletionCallback
+//      parentAsync,
+//      ...
+//      );
+//
+// bool isCompleted = false;
+// status = syncObject.WaitForCompletion(5000, &isCompleted);
+//
+// if (!isCompleted)
+// {
+//      KAssert(status == STATUS_IO_TIMEOUT);
+//      ayncContext->Cancel();
+// }
+//
+// status = syncObject.WaitForCompletion();
+//
+// The default bahavior is to use auto-reset event. So the same synchronizer object
+// can be easily reused.
+//
+// Example:
+//
+// KSynchronizer syncObject;
+//
+// ayncContext1->StartOperation(
+//      ...,
+//      syncObject,     // CompletionCallback
+//      parentAsync,
+//      ...
+//      );
+//
+// status = syncObject.WaitForCompletion();
+// ...
+//
+// ayncContext2->StartOperation(
+//      ...,
+//      syncObject,     // CompletionCallback
+//      parentAsync,
+//      ...
+//      );
+//
+// status = syncObject.WaitForCompletion();
+// ...
+//
+
+export class KSynchronizer : public KObject<KSynchronizer>
+{
+    KSynchronizer(KSynchronizer const&) = delete;
+    KSynchronizer& operator=(KSynchronizer const&) = delete;
+
+public:
+
+    KSynchronizer(
+        /* [in] */ bool IsManualReset = false
+        );
+
+    virtual ~KSynchronizer();
+
+    //
+    // Use the returned KDelegate as the async completion callback.
+    // Then wait for completion using WaitForCompletion().
+    //
+
+    KAsyncContextBase::CompletionCallback
+    AsyncCompletionCallback();
+
+    //
+    // Cast this KSynchronizer object to a KAsyncContextBase::CompletionCallback object.
+    // Then wait for completion using WaitForCompletion().
+    //
+
+    operator KAsyncContextBase::CompletionCallback();
+
+    //
+    // Wait for the async operation to complete or until it times out.
+    //
+    // If TimeoutInMilliseconds is not KEvent::Infinite, and the return status is STATUS_IO_TIMEOUT,
+    // the user should test IsCompleted. If IsCompleted is FALSE, the user can optionally cancel
+    // the pending async operation. But it must continue calling WaitForCompletion()
+    // with infinite timeout or until IsCompleted is TRUE. The synchronizer object must remain valid
+    // until the async operation completes.
+    //
+
+    ktl::StatusCode
+    WaitForCompletion(
+        /* [in][optional] */ std::uint32_t TimeoutInMilliseconds = KEvent::Infinite,
+        /* [out][optional] */ bool* IsCompleted = nullptr
+        );
+
+    //
+    // If IsManualReset is TRUE, call this method to reset the event after the async operation completes.
+    // If IsManualReset is FALSE (the default), this is a no op.
+    //
+
+    void Reset();
+
+    //
+    // Extension API for derivation.
+    // It gets invoked when the async operation completes.
+    //
+
+    virtual void
+    OnCompletion(
+        /* [in][optional] */ KAsyncContextBase* const Parent,
+        /* [in] */ KAsyncContextBase& CompletingOperation
+        );
+
+protected:
+
+    void
+    AsyncCompletion(
+        /* [in][optional] */ KAsyncContextBase* const Parent,
+        /* [in] */ KAsyncContextBase& CompletingOperation
+        );
+
+    KEvent _Event;
+    ktl::StatusCode _CompletionStatus;
+    KAsyncContextBase::CompletionCallback _Callback;
+};

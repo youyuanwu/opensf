@@ -96,6 +96,8 @@ target_sources(objects_ktlfull PUBLIC FILE_SET CXX_MODULES
     BASE_DIRS "${ktl_modules}"
     FILES "${ktl_modules}/ktl/threadpool.cppm" "${ktl_modules}/ktl/async.cppm"
           "${ktl_modules}/ktl/coroutines.cppm"
+          "${ktl_modules}/ktl/events.cppm" "${ktl_modules}/ktl/service.cppm"
+          "${ktl_modules}/ktl/timer.cppm"
           "${ktl_modules}/ktl/system.cppm" "${ktl_modules}/ktl/buffers.cppm"
           "${ktl_modules}/ktl/buffers/checksum.cppm" "${ktl_modules}/ktl/buffers/io.cppm"
           "${ktl_modules}/ktl/text.cppm" "${ktl_modules}/ktl/text/strings.cppm"
