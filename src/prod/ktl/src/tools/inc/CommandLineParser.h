@@ -109,7 +109,5 @@ private:
     void ResetValueAccumulator();
 };
 
-#if defined(PLATFORM_UNIX)
 NTSTATUS KtlTraceRegister();
 VOID KtlTraceUnregister();
-#endif

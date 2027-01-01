@@ -53,7 +53,7 @@ SDK_FREE_TARGETS = {*KTL_LIBRARY_TARGETS, "OpenSF.Utf16.Test", "objects_KtlLogge
                     "objects_data_utilities_native", "objects_txnreplicator_common_native",
                     "objects_statemanager_native", "objects_LoggingReplicatorNative",
                     "KTimerAwaitableTest", "KThreadingTest", "KVolumeNamespaceTest",
-                    "KBlockFileTest", "KLogPathTest",
+                    "KBlockFileTest", "KLogPathTest", "KVolumeNamespaceLinuxTest", "KBlockFileLinuxTest",
                     "objects_serialization", "SerializationRoundTrip"}
 SDK_MODULES_ONLY_TARGETS = {"objects_LogicalLog", "objects_data_utilities_formatting", "objects_LogRecordLib",
                            "objects_txnreplicator_common_transactions", "objects_statemanager_metadata",
@@ -547,9 +547,9 @@ def main():
         if target in KTL_LIBRARY_TARGETS or target == "objects_KtlLoggerShimUnify":
             if "-fdelayed-template-parsing" in command:
                 errors.append(f"{obj}: KTL and logger libraries must parse templates eagerly")
-        if target in KTL_RUNTIME_TARGETS or target == "objects_KtlLoggerShimUnify":
+        if target in KTL_RUNTIME_TARGETS or target == "objects_KtlLoggerShimUnify" or "/ktl/src/tools/" in obj:
             if any(flag in command for flag in ("-DCLANG_5_0_1_PLUS", "-DPLATFORM_UNIX", "-D__LINUX__")):
-                errors.append(f"{obj}: KTL and Unify must build without legacy compiler and SF platform defines")
+                errors.append(f"{obj}: KTL, its tests and Unify must build without legacy compiler and SF platform defines")
         if ("/sdk-imports" in command) != (target in PROVIDER_HEADERS):
             errors.append(f"{obj}: SDK overlay must be private to IDL providers")
         if any(arg.rstrip("/").endswith(("/prebuilt/sdk", "/prebuilt/internal")) for arg in shlex.split(command)):

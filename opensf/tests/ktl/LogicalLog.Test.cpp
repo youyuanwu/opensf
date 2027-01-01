@@ -1,7 +1,7 @@
 #include "data/logicallog/FileLogicalLog.h"
 #include "serialization/inc/Serialization.h"
 #include "ktllogger/SharedLogSettings.h"
-#include "LogTestDirectory.h"
+#include "KtlTestDirectory.h"
 #include <cstring>
 
 import std;
@@ -39,7 +39,7 @@ static void CheckFileLog(KAllocator& allocator)
 {
     using namespace Data::Log;
     using ktl::SyncAwait;
-    LogTestDirectory directory;
+    KtlTestDirectory directory;
     auto path = directory.path("log");
     KWString name(allocator, path.c_str());
     FileLogicalLog::SPtr log;

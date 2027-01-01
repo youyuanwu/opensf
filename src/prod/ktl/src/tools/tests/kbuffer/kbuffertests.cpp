@@ -26,10 +26,6 @@ Abstract:
 #include "KBufferTests.h"
 #include <CommandLineParser.h>
 
-#if !defined(PLATFORM_UNIX)
-#include <ktlevents.um.h>
-#endif
-
 import std;
 
 NTSTATUS
@@ -262,16 +258,12 @@ KBufferTest(
     KTestPrintf("KBufferTest: STARTED\n");
     NTSTATUS status;
 
-#if defined(PLATFORM_UNIX)
     status = KtlTraceRegister();
     if (! ktl::status::succeeded(status))
     {
         KTestPrintf("Failed to KtlTraceRegister\n");
         return(status);
     }
-#else
-    EventRegisterMicrosoft_Windows_KTL();
-#endif
 	
     status = KtlSystem::Initialize();
 
@@ -282,11 +274,7 @@ KBufferTest(
         KTestPrintf("KBufferTest: COMPLETED\n");
     }
 
-#if defined(PLATFORM_UNIX)
     KtlTraceUnregister();
-#else
-    EventUnregisterMicrosoft_Windows_KTL();
-#endif
 	
     return status;
 }

@@ -1,9 +1,5 @@
-#include <cerrno>
 #include <cstring>
-#include <sys/stat.h>
-#include <sys/uio.h>
-#include <unistd.h>
-#include <ktl.h>
+#include "KtlTestDirectory.h"
 
 import std;
 
@@ -11,95 +7,20 @@ namespace fs = std::filesystem;
 using File = KBlockFile;
 using ktl::SyncAwait;
 constexpr std::uint32_t block = File::BlockSize;
+// NTFS can retain an entire 64 KiB allocation unit for a partial trim.
+constexpr std::uint32_t sparseUnit = 64 * 1024;
 
-static std::atomic<unsigned> blockingWrites;
-static std::atomic<bool> denyRing;
-static std::atomic<bool> failBinding;
-static std::atomic<int> delayedFlushError{-1};
-static std::binary_semaphore flushStarted(0);
-static std::binary_semaphore releaseFlush(0);
-
-struct io_uring;
-struct io_uring_params;
-extern "C" int __real_io_uring_queue_init_params(unsigned, io_uring*, io_uring_params*);
-extern "C" int __wrap_io_uring_queue_init_params(unsigned count, io_uring* ring, io_uring_params* params)
-{
-    if (denyRing) { return -EPERM; }
-    return __real_io_uring_queue_init_params(count, ring, params);
-}
-
-extern "C" int __real_fstat(int, struct stat*);
-extern "C" int __wrap_fstat(int fd, struct stat* info)
-{
-    if (!failBinding.exchange(false)) { return __real_fstat(fd, info); }
-    errno = EIO;
-    return -1;
-}
-
-extern "C" int __real_fsync(int);
-extern "C" int __wrap_fsync(int fd)
-{
-    auto error = delayedFlushError.exchange(-1);
-    if (error < 0) { return __real_fsync(fd); }
-    KInvariant(!KtlSystem::GetDefaultKtlSystem().DefaultSystemThreadPool().IsCurrentThreadOwned());
-    flushStarted.release();
-    releaseFlush.acquire();
-    if (!error) { return __real_fsync(fd); }
-    errno = error;
-    return -1;
-}
-
-extern "C" ssize_t __real_pwritev(int, const iovec*, int, off_t);
-extern "C" ssize_t __wrap_pwritev(int fd, const iovec* buffers, int count, off_t offset)
-{
-    ++blockingWrites;
-    return __real_pwritev(fd, buffers, count, offset);
-}
-
-static void CheckFailedOpen(KAllocator& allocator, const fs::path& directory)
-{
-    auto path = directory / "preserve";
-    auto name = Utf8To16(path.native());
-    File::SPtr file;
-    auto open = [&](File::CreateDisposition disposition) {
-        return SyncAwait(File::CreateAsync(name, false, disposition, File::eAlwaysUseFileSystem, 1,
-            file, nullptr, allocator));
-    };
-    // Run before the first successful open initializes the shared Asio service.
-    denyRing = true;
-    for (auto disposition : {File::eCreateNew, File::eOpenAlways, File::eCreateAlways})
-    {
-        KInvariant(open(disposition) == STATUS_ACCESS_DENIED && !file && !fs::exists(path));
-    }
-    std::ofstream(path) << "unchanged";
-    for (auto disposition : {File::eCreateAlways, File::eTruncateExisting})
-    {
-        KInvariant(open(disposition) == STATUS_ACCESS_DENIED && !file && fs::file_size(path) == 9);
-    }
-    denyRing = false;
-    for (auto disposition : {File::eCreateAlways, File::eTruncateExisting})
-    {
-        failBinding = true;
-        KInvariant(open(disposition) == STATUS_UNEXPECTED_IO_ERROR && !file && fs::file_size(path) == 9);
-    }
-    std::string contents;
-    std::ifstream(path) >> contents;
-    KInvariant(contents == "unchanged");
-    KInvariant(open(File::eCreateAlways) == STATUS_SUCCESS && file->QueryFileSize() == 0 && fs::file_size(path) == 0);
-}
-
-static void CheckConcurrentFileTransfers(KAllocator& allocator, const fs::path& directory)
+static void CheckConcurrentFileTransfers(KAllocator& allocator, const KtlTestDirectory& directory)
 {
     constexpr std::uint32_t count = 48;
     std::array<File::SPtr, 2> files;
     for (size_t i = 0; i < files.size(); ++i)
     {
-        auto name = Utf8To16((directory / std::to_string(i)).native());
+        auto name = directory.path(std::to_string(i));
         KInvariant(SyncAwait(File::CreateAsync(name, false, File::eCreateNew, File::eAlwaysUseFileSystem,
             files[i], nullptr, allocator)) == STATUS_SUCCESS);
         KInvariant(SyncAwait(files[i]->SetFileSizeAsync(count * block)) == STATUS_SUCCESS);
     }
-    auto writesBeforeTransfers = blockingWrites.load();
 
     KIoBuffer::SPtr storage;
     void* data;
@@ -114,7 +35,6 @@ static void CheckConcurrentFileTransfers(KAllocator& allocator, const fs::path& 
             bytes + i * block, block, done[i]) == STATUS_PENDING);
     }
     for (auto& completion : done) { KInvariant(completion.WaitForCompletion() == STATUS_SUCCESS); }
-    KInvariant(blockingWrites == writesBeforeTransfers);
     std::memset(bytes, 0, count * block);
     for (std::uint32_t i = 0; i < count; ++i)
     {
@@ -129,10 +49,10 @@ static void CheckConcurrentFileTransfers(KAllocator& allocator, const fs::path& 
     }
 }
 
-static void CheckPacketReuse(KAllocator& allocator, const fs::path& directory)
+static void CheckPacketReuse(KAllocator& allocator, const KtlTestDirectory& directory)
 {
     // One packet must be recycled to finish a transfer larger than 1 MiB.
-    auto name = Utf8To16((directory / "reuse").native());
+    auto name = directory.path("reuse");
     File::SPtr file;
     KInvariant(SyncAwait(File::CreateAsync(name, false, File::eCreateNew, File::eAlwaysUseFileSystem,
         1, file, nullptr, allocator)) == STATUS_SUCCESS);
@@ -169,9 +89,9 @@ static void CheckPacketReuse(KAllocator& allocator, const fs::path& directory)
     file->Close();
 }
 
-static void CheckSplitTransfer(KAllocator& allocator, const fs::path& directory)
+static void CheckSplitTransfer(KAllocator& allocator, const KtlTestDirectory& directory)
 {
-    auto name = Utf8To16((directory / "split").native());
+    auto name = directory.path("split");
     File::SPtr file;
     KInvariant(SyncAwait(File::CreateAsync(name, false, File::eCreateNew, File::eAlwaysUseFileSystem,
         2, file, nullptr, allocator)) == STATUS_SUCCESS);
@@ -223,11 +143,11 @@ static void CheckSplitTransfer(KAllocator& allocator, const fs::path& directory)
     KInvariant(transfer(File::eRead) == STATUS_INVALID_HANDLE);
 }
 
-static void CheckOpenAndResize(KAllocator& allocator, const fs::path& directory)
+static void CheckOpenAndResize(KAllocator& allocator, const KtlTestDirectory& directory)
 {
-    auto path = directory / "data";
-    auto renamed = directory / "renamed";
-    auto name = Utf8To16(path.native());
+    auto path = directory.file("data");
+    auto renamed = directory.file("renamed");
+    auto name = directory.path("data");
     File::SPtr file;
     auto open = [&](File::CreateDisposition disposition, File::CreateOptions options = File::eAlwaysUseFileSystem) {
         return SyncAwait(File::CreateAsync(name, true, disposition, options, file, nullptr, allocator));
@@ -265,8 +185,6 @@ static void CheckOpenAndResize(KAllocator& allocator, const fs::path& directory)
     KInvariant(open(File::eCreateNew) == STATUS_OBJECT_NAME_COLLISION);
     KInvariant(open(File::eTruncateExisting, File::eReadOnly) == STATUS_ACCESS_DENIED);
     KInvariant(fs::file_size(path) == block + 3);
-    failBinding = true;
-    KInvariant(open(File::eOpenExisting) == STATUS_UNEXPECTED_IO_ERROR && !file);
     KInvariant(open(File::eOpenExisting, static_cast<File::CreateOptions>(File::eReadOnly | File::eAlwaysUseFileSystem))
         == STATUS_SUCCESS);
     KInvariant(file->QueryFileSize() == 2 * block);
@@ -293,21 +211,14 @@ static void CheckOpenAndResize(KAllocator& allocator, const fs::path& directory)
     file.Reset();
     KInvariant(open(File::eTruncateExisting) == STATUS_SUCCESS && fs::file_size(path) == 0);
 
-    // Close before the barrier runs. The async file must still own its descriptor.
-    delayedFlushError = 0;
-    KSynchronizer flushed;
-    KInvariant(file->Flush(flushed) == STATUS_PENDING);
-    KInvariant(flushStarted.try_acquire_for(std::chrono::seconds(5)));
     file->Close();
     KInvariant(file->SetSparseFile(true) == STATUS_INVALID_HANDLE);
-    releaseFlush.release();
-    KInvariant(flushed.WaitForCompletion(5000) == STATUS_SUCCESS);
 }
 
-static void CheckCreateAndPriorityHints(KAllocator& allocator, const fs::path& directory)
+static void CheckCreateAndPriorityHints(KAllocator& allocator, const KtlTestDirectory& directory)
 {
-    auto path = directory / "create";
-    auto name = Utf8To16(path.native());
+    auto path = directory.file("create");
+    auto name = directory.path("create");
     File::SPtr file;
     KSynchronizer done;
     KInvariant(File::CreateSparseFile(name, true, File::eCreateNew, File::eAlwaysUseFileSystem,
@@ -345,9 +256,9 @@ static void CheckCreateAndPriorityHints(KAllocator& allocator, const fs::path& d
     }
 }
 
-static void CheckNonSparseGrowth(KAllocator& allocator, const fs::path& directory)
+static void CheckNonSparseGrowth(KAllocator& allocator, const KtlTestDirectory& directory)
 {
-    auto name = Utf8To16((directory / "growth").native());
+    auto name = directory.path("growth");
     File::SPtr file;
     KInvariant(SyncAwait(File::CreateAsync(name, false, File::eCreateNew, File::eAlwaysUseFileSystem,
         1, file, nullptr, allocator)) == STATUS_SUCCESS);
@@ -375,12 +286,12 @@ static void CheckNonSparseGrowth(KAllocator& allocator, const fs::path& director
     }
 }
 
-static void CheckEndOfFileReuse(KAllocator& allocator, const fs::path& directory)
+static void CheckEndOfFileReuse(KAllocator& allocator, const KtlTestDirectory& directory)
 {
     File::SPtr first, second;
-    KInvariant(SyncAwait(File::CreateAsync(Utf8To16((directory / "eof-first").native()), false,
+    KInvariant(SyncAwait(File::CreateAsync(directory.path("eof-first"), false,
         File::eCreateNew, first, nullptr, allocator)) == STATUS_SUCCESS);
-    KInvariant(SyncAwait(File::CreateAsync(Utf8To16((directory / "eof-second").native()), false,
+    KInvariant(SyncAwait(File::CreateAsync(directory.path("eof-second"), false,
         File::eCreateNew, second, nullptr, allocator)) == STATUS_SUCCESS);
     KSynchronizer done;
     KInvariant(first->SetFileSize(block, done) == STATUS_PENDING);
@@ -401,16 +312,16 @@ static void CheckEndOfFileReuse(KAllocator& allocator, const fs::path& directory
     KInvariant(current == block);
     KInvariant(second->SetEndOfFile(23, done, nullptr, context.RawPtr()) == STATUS_PENDING);
     KInvariant(done.WaitForCompletion(5000) == STATUS_SUCCESS);
-    KInvariant(fs::file_size(directory / "eof-first") == block && fs::file_size(directory / "eof-second") == 23);
+    KInvariant(fs::file_size(directory.file("eof-first")) == block && fs::file_size(directory.file("eof-second")) == 23);
 }
 
-static void CheckFragmentedFile(KAllocator& allocator, const fs::path& directory)
+static void CheckFragmentedFile(KAllocator& allocator, const KtlTestDirectory& directory)
 {
-    auto name = Utf8To16((directory / "fragmented").native());
+    auto name = directory.path("fragmented");
     File::SPtr file;
     KInvariant(SyncAwait(File::CreateAsync(name, false, File::eCreateNew, file, nullptr, allocator)) == STATUS_SUCCESS);
     constexpr std::uint32_t count = 35;
-    constexpr std::uint32_t size = 2 * block * count;
+    constexpr std::uint32_t size = 2 * sparseUnit * count;
     KInvariant(SyncAwait(file->SetFileSizeAsync(size)) == STATUS_SUCCESS);
     KIoBuffer::SPtr storage;
     void* data;
@@ -434,9 +345,9 @@ static void CheckFragmentedFile(KAllocator& allocator, const fs::path& directory
     KSynchronizer done;
     KInvariant(file->Trim(block, block, done, nullptr, trim.RawPtr()) == STATUS_PENDING);
     KInvariant(done.WaitForCompletion(5000) == STATUS_INVALID_PARAMETER);
-    for (std::uint32_t offset = block; offset < size; offset += 2 * block)
+    for (std::uint32_t offset = sparseUnit; offset < size; offset += 2 * sparseUnit)
     {
-        KInvariant(SyncAwait(file->TrimAsync(offset, offset + block, nullptr, trim.RawPtr())) == STATUS_SUCCESS);
+        KInvariant(SyncAwait(file->TrimAsync(offset, offset + sparseUnit, nullptr, trim.RawPtr())) == STATUS_SUCCESS);
     }
     std::vector<File::AllocatedRange> prefix;
     KInvariant(file->QueryAllocations(0, block, prefix, done, nullptr, query.RawPtr()) == STATUS_PENDING);
@@ -446,15 +357,15 @@ static void CheckFragmentedFile(KAllocator& allocator, const fs::path& directory
     KInvariant(ranges.size() == count && prefix.size() == 1);
     for (std::uint32_t i = 0; i < count; ++i)
     {
-        KInvariant(ranges[i].Offset == 2 * block * i && ranges[i].Length == block);
+        KInvariant(ranges[i].Offset == 2 * sparseUnit * i && ranges[i].Length == sparseUnit);
     }
     file->Close();
     KInvariant(read(0) == STATUS_INVALID_HANDLE);
 }
 
-static void CheckDiskBlockDevice(KAllocator& allocator, const fs::path& directory)
+static void CheckDiskBlockDevice(KAllocator& allocator, const KtlTestDirectory& directory)
 {
-    auto name = Utf8To16(fs::absolute(directory / "device").native());
+    auto name = directory.path("device");
     KGuid id;
     id.CreateNew();
     KBlockDevice::SPtr device;
@@ -518,79 +429,66 @@ static void CheckDiskBlockDevice(KAllocator& allocator, const fs::path& director
     device->Close();
 }
 
-static void CheckSparseTransfers(KAllocator& allocator, const fs::path& directory)
+static void CheckSparseTransfers(KAllocator& allocator, const KtlTestDirectory& directory)
 {
-    auto path = directory / "sparse";
-    auto name = Utf8To16(path.native());
+    auto path = directory.file("sparse");
+    auto name = directory.path("sparse");
     File::SPtr file;
     KInvariant(SyncAwait(File::CreateSparseFileAsync(name, false, File::eCreateNew, file, nullptr, allocator))
         == STATUS_SUCCESS);
-    KInvariant(SyncAwait(file->SetFileSizeAsync(4 * block)) == STATUS_SUCCESS);
+    KInvariant(SyncAwait(file->SetFileSizeAsync(4 * sparseUnit)) == STATUS_SUCCESS);
     KIoBuffer::SPtr buffers;
     void* first;
     void* second;
-    KInvariant(ktl::status::succeeded(KIoBuffer::CreateSimple(block, buffers, first, allocator)));
+    KInvariant(ktl::status::succeeded(KIoBuffer::CreateSimple(sparseUnit, buffers, first, allocator)));
     KIoBufferElement::SPtr element;
-    KInvariant(ktl::status::succeeded(KIoBufferElement::CreateNew(block, element, second, allocator)));
+    KInvariant(ktl::status::succeeded(KIoBufferElement::CreateNew(sparseUnit, element, second, allocator)));
     buffers->AddIoBufferElement(*element);
-    std::memset(first, 0x25, block);
-    std::memset(second, 0x42, block);
+    std::memset(first, 0x25, sparseUnit);
+    std::memset(second, 0x42, sparseUnit);
     auto transfer = [&](File::TransferType type) {
         return SyncAwait(file->TransferAsync(File::eForeground, File::eNotDefined, type, 0, *buffers));
     };
     KInvariant(transfer(File::eWrite) == STATUS_SUCCESS);
     File::FlushContext::SPtr flush;
     KInvariant(file->AllocateFlush(flush) == STATUS_SUCCESS);
-    KSynchronizer flushed;
-    delayedFlushError = ENOSPC;
-    KInvariant(file->Flush(flushed, nullptr, flush.RawPtr()) == STATUS_PENDING);
-    KInvariant(flushStarted.try_acquire_for(std::chrono::seconds(5)));
-    // A blocked durability barrier must not prevent same-file I/O from completing.
-    KSynchronizer read;
-    KInvariant(file->Transfer(File::eForeground, File::eRead, 0, first, block, read) == STATUS_PENDING);
-    KInvariant(read.WaitForCompletion(5000) == STATUS_SUCCESS);
-    releaseFlush.release();
-    KInvariant(flushed.WaitForCompletion(5000) == STATUS_DISK_FULL);
     KInvariant(SyncAwait(file->FlushAsync(nullptr, flush.RawPtr())) == STATUS_SUCCESS);
-    std::memset(first, 0, block);
-    std::memset(second, 0, block);
+    std::memset(first, 0, sparseUnit);
+    std::memset(second, 0, sparseUnit);
     KInvariant(transfer(File::eRead) == STATUS_SUCCESS);
     auto filled = [](void* buffer, unsigned char value) {
         auto bytes = static_cast<std::byte*>(buffer);
-        return std::all_of(bytes, bytes + block, [value](auto byte) { return byte == std::byte{value}; });
+        return std::all_of(bytes, bytes + sparseUnit, [value](auto byte) { return byte == std::byte{value}; });
     };
     KInvariant(filled(first, 0x25) && filled(second, 0x42));
 
     KSynchronizer sync;
-    KInvariant(file->Copy(File::eForeground, block, 3 * block, first, block, sync) == STATUS_PENDING);
+    KInvariant(file->Copy(File::eForeground, sparseUnit, 3 * sparseUnit, first, sparseUnit, sync) == STATUS_PENDING);
     KInvariant(sync.WaitForCompletion() == STATUS_SUCCESS);
-    KInvariant(SyncAwait(file->TrimAsync(block, 3 * block)) == STATUS_SUCCESS);
-    KInvariant(fs::file_size(path) == 4 * block);
+    KInvariant(SyncAwait(file->TrimAsync(sparseUnit, 3 * sparseUnit)) == STATUS_SUCCESS);
+    KInvariant(fs::file_size(path) == 4 * sparseUnit);
     std::vector<File::AllocatedRange> ranges;
-    KInvariant(SyncAwait(file->QueryAllocationsAsync(0, 4 * block, ranges)) == STATUS_SUCCESS);
+    KInvariant(SyncAwait(file->QueryAllocationsAsync(0, 4 * sparseUnit, ranges)) == STATUS_SUCCESS);
     KInvariant(ranges.size() == 2);
-    KInvariant(ranges[0].Offset == 0 && ranges[0].Length == block);
-    KInvariant(ranges[1].Offset == 3 * block && ranges[1].Length == block);
+    KInvariant(ranges[0].Offset == 0 && ranges[0].Length == sparseUnit);
+    KInvariant(ranges[1].Offset == 3 * sparseUnit && ranges[1].Length == sparseUnit);
     KInvariant(transfer(File::eRead) == STATUS_SUCCESS && filled(first, 0x25) && filled(second, 0));
 
     File::NoScatterGather = true;
     file->SetBackgroundQueueLength(1);
-    KInvariant(file->Copy(File::eBackground, 2 * block, 0, *buffers, sync) == STATUS_PENDING);
+    KInvariant(file->Copy(File::eBackground, 2 * sparseUnit, 0, *buffers, sync) == STATUS_PENDING);
     KInvariant(sync.WaitForCompletion(5000) == STATUS_SUCCESS);
     File::NoScatterGather = false;
-    std::memset(first, 0xff, block);
-    std::memset(second, 0xff, block);
+    std::memset(first, 0xff, sparseUnit);
+    std::memset(second, 0xff, sparseUnit);
     KInvariant(transfer(File::eRead) == STATUS_SUCCESS && filled(first, 0) && filled(second, 0x42));
 }
 
 int main()
 {
     if (!ktl::status::succeeded(KtlSystem::Initialize())) { return 1; }
-    char directory[] = "ktl-block-XXXXXX";
-    KInvariant(mkdtemp(directory));
-    KFinally([&] { fs::remove_all(directory); });
+    KtlTestDirectory directory;
     auto& allocator = KtlSystem::GlobalNonPagedAllocator();
-    CheckFailedOpen(allocator, directory);
     CheckConcurrentFileTransfers(allocator, directory);
     CheckPacketReuse(allocator, directory);
     CheckSplitTransfer(allocator, directory);

@@ -1,6 +1,4 @@
-#include <fcntl.h>
-#include <sys/stat.h>
-#include <ktl.h>
+#include "KtlTestDirectory.h"
 
 import std;
 
@@ -24,62 +22,48 @@ static void CheckPaths()
     std::wstring path = L"/dir/file";
     KInvariant(ktl::status::succeeded(Volume::SplitAndNormalizeObjectPath(path, directory, filename)));
     KInvariant(directory.empty() && filename == path);
-    path = LR"(dir/file\name)";
+    path = L"dir/file";
     KInvariant(ktl::status::succeeded(Volume::SplitAndNormalizeObjectPath(path, path, filename)));
-    KInvariant(path == L"/dir" && filename == LR"(/file\name)");
+    KInvariant(path == std::wstring(Volume::PathSeparator) + L"dir" && filename == L"/file");
     KInvariant(ktl::status::succeeded(Volume::SplitObjectPathInPathAndFilename(filename, directory, filename)));
-    KInvariant(directory == L"/" && filename == LR"(file\name)");
+    KInvariant(directory == L"/" && filename == L"file");
+    if (Volume::PathSeparatorChar == L'\\')
+    {
+        KInvariant(Volume::SplitAndNormalizeObjectPath(LR"(C:\dir\file)", directory, filename) == STATUS_SUCCESS);
+        KInvariant(directory == L"C:" && filename == LR"(\dir\file)");
+        KInvariant(Volume::SplitAndNormalizeObjectPath(LR"(\\host\share\file)", directory, filename) == STATUS_SUCCESS);
+        KInvariant(directory == LR"(\\host\share)" && filename == LR"(\file)");
+    }
 }
 
 static void CheckFiles(KAllocator& allocator)
 {
-    char temporary[] = "ktl-volume-XXXXXX";
-    KInvariant(mkdtemp(temporary));
-    fs::path root(temporary);
-    KFinally([&] { fs::remove_all(root); });
-    auto dir = root / "dir";
-    auto file = root / "file\\name-\xf0\x9f\x8c\x8d";
-    auto other = root / "other";
-    auto path = Utf8To16(root.native());
-    auto child = Utf8To16(dir.native());
+    KtlTestDirectory root;
+    auto dir = root.file("dir");
+    auto file = root.file(u8"name-\U0001f30d");
+    auto other = root.file("other");
+    auto path = root.path();
+    auto child = root.path("dir");
     KSynchronizer sync;
     KInvariant(Volume::CreateDirectory(child, allocator, sync) == STATUS_PENDING);
     child.clear();
     KInvariant(sync.WaitForCompletion() == STATUS_SUCCESS && fs::is_directory(dir));
-    KInvariant(ktl::SyncAwait(Volume::CreateDirectoryAsync(Utf8To16(dir.native()), allocator))
+    KInvariant(ktl::SyncAwait(Volume::CreateDirectoryAsync(root.path("dir"), allocator))
         == STATUS_OBJECT_NAME_COLLISION);
     std::ofstream(file) << "data";
-    fs::create_directory_symlink("dir", root / "link");
-    fs::create_symlink("missing", root / "dangling");
     Volume::NameArray names;
     KInvariant(Volume::QueryFiles(path, names, allocator, sync) == STATUS_PENDING);
     KInvariant(sync.WaitForCompletion() == STATUS_SUCCESS);
-    KInvariant(names.size() == 1 && names[0] == L"file\\name-\U0001f30d");
+    KInvariant(names.size() == 1 && names[0] == L"name-\U0001f30d");
     KInvariant(ktl::SyncAwait(Volume::QueryDirectoriesAsync(path, names, allocator)) == STATUS_SUCCESS);
     KInvariant(names.size() == 1 && names[0] == L"dir");
-    auto source = Utf8To16(file.native()), destination = Utf8To16(other.native());
-    // Filesystems with wide timestamps can store dates beyond 64-bit Unix nanoseconds.
-    timespec times[] = {{1'600'000'000, 123'456'789}, {10'000'000'000, 987'654'321}};
-    KInvariant(utimensat(AT_FDCWD, file.c_str(), times, 0) == 0);
-    struct stat native{};
-    KInvariant(stat(file.c_str(), &native) == 0);
+    auto source = root.path(file.filename()), destination = root.path("other");
     Volume::FileMetadata info;
     KInvariant(ktl::SyncAwait(Volume::QueryFullFileAttributesAsync(source, allocator, info)) == STATUS_SUCCESS);
     KInvariant(info.sizeBytes == 4 && !info.isDirectory);
-    KInvariant(info.allocatedBytes == static_cast<std::uint64_t>(native.st_blocks) * 512);
-    auto matches = [](Volume::FileMetadata::Timestamp value, timespec expected)
-    {
-        auto seconds = std::chrono::floor<std::chrono::seconds>(value);
-        return seconds.time_since_epoch().count() == expected.tv_sec &&
-            (value - seconds).count() == expected.tv_nsec;
-    };
-    KInvariant(matches(info.lastAccess, native.st_atim));
-    KInvariant(matches(info.lastWrite, native.st_mtim));
-    KInvariant(matches(info.lastChange, native.st_ctim));
-    KInvariant(Volume::QueryFullFileAttributes(Utf8To16((root / "link").native()), allocator, info, sync)
-        == STATUS_PENDING);
+    KInvariant(Volume::QueryFullFileAttributes(root.path("dir"), allocator, info, sync) == STATUS_PENDING);
     KInvariant(sync.WaitForCompletion() == STATUS_SUCCESS && info.isDirectory);
-    KInvariant(ktl::SyncAwait(Volume::QueryFullFileAttributesAsync(Utf8To16((root / "dangling").native()),
+    KInvariant(ktl::SyncAwait(Volume::QueryFullFileAttributesAsync(root.path("missing"),
         allocator, info)) == STATUS_OBJECT_NAME_NOT_FOUND);
     KInvariant(info.isDirectory);
     KInvariant(ktl::SyncAwait(Volume::QueryFilesAsync(source, names, allocator)) == STATUS_NOT_A_DIRECTORY);
@@ -92,17 +76,13 @@ static void CheckFiles(KAllocator& allocator)
     KInvariant(sync.WaitForCompletion() == STATUS_SUCCESS && fs::file_size(other) == 4 && !fs::exists(file));
     KInvariant(ktl::SyncAwait(Volume::DeleteFileOrDirectoryAsync(destination, allocator)) == STATUS_SUCCESS);
     KInvariant(ktl::SyncAwait(Volume::DeleteFileOrDirectoryAsync(destination, allocator)) == STATUS_OBJECT_NAME_NOT_FOUND);
-    KInvariant(ktl::SyncAwait(Volume::DeleteFileOrDirectoryAsync(Utf8To16((root / "link").native()), allocator))
-        == STATUS_SUCCESS && fs::is_directory(dir));
-    KInvariant(ktl::SyncAwait(Volume::DeleteFileOrDirectoryAsync(Utf8To16(dir.native()), allocator)) == STATUS_SUCCESS);
-    KInvariant(ktl::SyncAwait(Volume::QueryDirectoriesAsync(Utf8To16(dir.native()), names, allocator))
+    KInvariant(ktl::SyncAwait(Volume::DeleteFileOrDirectoryAsync(root.path("dir"), allocator)) == STATUS_SUCCESS);
+    KInvariant(ktl::SyncAwait(Volume::QueryDirectoriesAsync(root.path("dir"), names, allocator))
         == STATUS_OBJECT_NAME_NOT_FOUND);
     std::wstring invalid(path);
     invalid.append(L"\0suffix", 7);
     KInvariant(ktl::SyncAwait(Volume::DeleteFileOrDirectoryAsync(invalid, allocator)) == STATUS_OBJECT_PATH_INVALID);
     KInvariant(Volume::CreateDirectory(L"\xd800", allocator, sync) == STATUS_OBJECT_PATH_INVALID);
-    std::ofstream(root / "invalid-\xff") << "data";
-    KInvariant(ktl::SyncAwait(Volume::QueryFilesAsync(path, names, allocator)) == STATUS_OBJECT_NAME_INVALID);
 }
 
 int main()

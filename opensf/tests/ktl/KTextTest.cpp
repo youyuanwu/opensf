@@ -4,11 +4,13 @@
 #include <KtlFileStatus.h>
 #include <ktrace.h>
 #include <CommandLineParser.h>
+#include "KtlTestDirectory.h"
 
 import std;
 import opensf.win32.errors;
 import opensf.os.environment;
 import opensf.os.error;
+import opensf.os.process;
 import opensf.os.system;
 
 using namespace std::literals;
@@ -131,8 +133,34 @@ static void CheckArguments(KAllocator& allocator)
     KInvariant(!parser.Parse(oversized.data()));
 }
 
+static void CheckTraceFile()
+{
+    KtlTestDirectory directory;
+    auto original = std::filesystem::current_path();
+    KFinally([&] { std::filesystem::current_path(original); });
+    std::filesystem::current_path(directory.file("."));
+    KInvariant(KtlTraceRegister() == STATUS_SUCCESS);
+    // The main thread can have the same ID as the process.
+    std::uint64_t threadId;
+    std::thread worker([&] {
+        threadId = opensf::os::thread_id();
+        InvokeKtlTraceCallback(L"Fixture", levelInfo, "first\nsecond");
+    });
+    worker.join();
+    KtlTraceUnregister();
+    KInvariant(!IsKtlTraceCallbackEnabled());
+
+    std::ifstream trace("ktl.trace");
+    std::string line;
+    KInvariant(std::getline(trace, line));
+    KInvariant(line.ends_with(std::format(",Informational,{},{},Fixture,first second",
+        threadId, opensf::os::process_id())));
+    KInvariant(!std::getline(trace, line));
+}
+
 int main(int argc, char** argv)
 {
+    CheckTraceFile();
     if (!ktl::status::succeeded(KtlSystem::Initialize())) { return 1; }
     CheckUnicode();
     CheckFileErrors();

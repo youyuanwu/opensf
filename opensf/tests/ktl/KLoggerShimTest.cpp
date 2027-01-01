@@ -1,5 +1,5 @@
 #include "KtlLogShimKernel.h"
-#include "LogTestDirectory.h"
+#include "KtlTestDirectory.h"
 
 import std;
 
@@ -18,7 +18,7 @@ static void CheckNotifications(KtlLogManager& manager, KAllocator& allocator)
 {
     using ktl::SyncAwait;
     using Notification = KtlLogStream::AsyncStreamNotificationContext;
-    LogTestDirectory directory;
+    KtlTestDirectory directory;
     auto path = [&](const char* name) {
         KString::SPtr result;
         auto value = directory.path(name);

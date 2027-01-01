@@ -5,22 +5,22 @@
 
 import std;
 
-class LogTestDirectory
+class KtlTestDirectory
 {
 public:
-    LogTestDirectory()
+    KtlTestDirectory()
     {
         KGuid id;
         id.CreateNew();
         auto name = opensf::guid_text::format(id);
-        directory = std::filesystem::absolute("ktl-log-" + std::string(name.begin(), name.end()));
+        directory = std::filesystem::absolute("ktl-test-" + std::string(name.begin(), name.end()));
         KInvariant(std::filesystem::create_directory(directory));
     }
 
-    LogTestDirectory(LogTestDirectory const&) = delete;
-    LogTestDirectory& operator=(LogTestDirectory const&) = delete;
+    KtlTestDirectory(KtlTestDirectory const&) = delete;
+    KtlTestDirectory& operator=(KtlTestDirectory const&) = delete;
 
-    ~LogTestDirectory()
+    ~KtlTestDirectory()
     {
         std::error_code ignored;
         std::filesystem::remove_all(directory, ignored);
@@ -31,9 +31,9 @@ public:
         return directory / name;
     }
 
-    std::wstring path(std::filesystem::path const& name) const
+    std::wstring path(std::filesystem::path const& name = {}) const
     {
-        auto units = file(name).u16string();
+        auto units = (name.empty() ? directory : file(name)).u16string();
         return {units.begin(), units.end()};
     }
 

@@ -27,6 +27,12 @@ Abstract:
 #include "KVolumeNamespaceTests.h"
 #include <CommandLineParser.h>
 
+static std::wstring CurrentDirectory()
+{
+    auto units = std::filesystem::current_path().u16string();
+    return {units.begin(), units.end()};
+}
+
 class TestContext : public KAsyncContextBase {
 
     K_FORCE_SHARED(TestContext);
@@ -845,77 +851,16 @@ KVolumeNamespaceTestX(
     KInvariant(ktl::status::succeeded(status));
 
     //
-    // Test CreateFullyQualifiedName for / on Linux
+    // Test joining a name both with and without a trailing separator.
     //
-    {        
-        KWString name(KtlSystem::GlobalNonPagedAllocator());
+    {
+        std::wstring root(KVolumeNamespace::PathSeparator);
+        auto directory = root + L"dir";
         std::wstring actualName;
-        KWString dir1(KtlSystem::GlobalNonPagedAllocator());
-        KWString expectedName1(KtlSystem::GlobalNonPagedAllocator());
-        KWString dir2(KtlSystem::GlobalNonPagedAllocator());
-        KWString expectedName2(KtlSystem::GlobalNonPagedAllocator());
-        name = L"filename";
-
-    status = name.Status();
-    if (!ktl::status::succeeded(status)) {
-        KTestPrintf("could not assign name %x\n", status);
-        goto Finish;
-    }
-
-    expectedName1 = L"/filename";
-    status = expectedName1.Status();
-    if (!ktl::status::succeeded(status)) {
-        KTestPrintf("could not assign expectedname1 %x\n", status);
-        goto Finish;
-    }
-
-    dir1 = L"/";
-    status = dir1.Status();
-    if (!ktl::status::succeeded(status)) {
-        KTestPrintf("could not assign dir1 %x\n", status);
-        goto Finish;
-    }
-        status = KVolumeNamespace::CreateFullyQualifiedName(dir1,
-                                name,
-                                actualName);
-    if (!ktl::status::succeeded(status)) {
-        KTestPrintf("CreateFullyQualifiedName 1 failed %x\n", status);
-        goto Finish;
-    }
-    
-    if (actualName != expectedName1.AsView())
-    {
-        KTestPrintf("Compare1 failed %x\n", status);
-        goto Finish;
-    }
-    
-    expectedName2 = L"/dir/filename";
-    status = expectedName2.Status();
-    if (!ktl::status::succeeded(status)) {
-        KTestPrintf("could not assign expectedname2 %x\n", status);
-        goto Finish;
-    }
-    
-    dir2 = L"/dir";
-    status = dir2.Status();
-    if (!ktl::status::succeeded(status)) {
-        KTestPrintf("could not assign dir2 %x\n", status);
-        goto Finish;
-    }
-        status = KVolumeNamespace::CreateFullyQualifiedName(dir2,
-                                name,
-                                actualName);
-    if (!ktl::status::succeeded(status)) {
-        KTestPrintf("CreateFullyQualifiedName 2 failed %x\n", status);
-        goto Finish;
-    }
-    
-    if (actualName != expectedName2.AsView())
-    {
-        KTestPrintf("Compare2 failed %x", status);
-        goto Finish;
-    }
-    
+        KInvariant(KVolumeNamespace::CreateFullyQualifiedName(root, L"filename", actualName) == STATUS_SUCCESS);
+        KInvariant(actualName == root + L"filename");
+        KInvariant(KVolumeNamespace::CreateFullyQualifiedName(directory, L"filename", actualName) == STATUS_SUCCESS);
+        KInvariant(actualName == directory + KVolumeNamespace::PathSeparator + L"filename");
     }
     //
     // Create the test context that will allow this test to just run on this thread.
@@ -934,7 +879,7 @@ KVolumeNamespaceTestX(
 
     completion.Bind(context.RawPtr(), &TestContext::Completion);
 
-    volumeName = Utf8To16(std::filesystem::current_path().native());
+    volumeName = CurrentDirectory();
     status = volumeName.Status();
     if (!ktl::status::succeeded(status)) {
         KTestPrintf("could not create volume name %x\n", status);
@@ -1210,7 +1155,7 @@ LongPathnameTestAsync(
     )
 {
     NTSTATUS status;
-    PWCHAR longPath128 = L"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+    constexpr auto longPath128 = L"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
     KWString dirName(Allocator, DirPath);
 
     //
@@ -1306,7 +1251,7 @@ KVolumeNamespaceTestXAsync(
 
     KTestPrintf("Starting KVolumeNamespaceTest Async test\n");
 
-    volumeName = Utf8To16(std::filesystem::current_path().native());
+    volumeName = CurrentDirectory();
     status = volumeName.Status();
     if (!ktl::status::succeeded(status)) {
         KTestPrintf("could not create volume name %x\n", status);

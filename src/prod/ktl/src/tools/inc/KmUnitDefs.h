@@ -36,15 +36,9 @@ Environment:
 #error TESTNAME must be specified
 #endif
 
-#if !defined(PLATFORM_UNIX)
-#define KU_NT_CONTROL_NAME          L"\\Device\\KmUnit"TESTNAME
-#define KU_DOS_CONTROL_NAME         L"\\DosDevices\\KmUnit"TESTNAME
-#define KU_CONTROL_NAME             L"\\\\.\\KmUnit"
-#else
 #define KU_NT_CONTROL_NAME          L"\\Device\\KmUnit" TESTNAME
 #define KU_DOS_CONTROL_NAME         L"\\DosDevices\\KmUnit" TESTNAME
 #define KU_CONTROL_NAME             L"\\\\.\\KmUnit"
-#endif
 
 // Buffered driver ABI: device 0x9c40, read-only queries and read/write start.
 constexpr ULONG IOCTL_KU_CONTROL_QUERY_NUMBER_OF_TESTS = 0x9c406000u;

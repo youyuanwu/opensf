@@ -1823,7 +1823,9 @@ in `ktlcore`, `ktlfull`, `KtlLoggerUser`, `KtlLoggerShimUnify` and its test,
 guards the standalone UTF-16, timer awaitable, threading, volume namespace,
 block file and log path tests. The KTL test harness and SDK interop tests
 import `opensf.win32.scalars`, `opensf.win32.errors` or `opensf.win32.records`
-as needed, without adding the SDK include directory.
+as needed, without adding the SDK include directory. The console harness
+uses `opensf.os.process` for trace IDs. Console tests sharing `ktl.trace`
+use the `ktl_trace` CTest resource lock. `KText` checks a private trace file.
 `KCoreTest` checks GUID compatibility before poisoning SDK integer and pointer
 aliases, so the native KTL headers must compile without those names.
 
@@ -2066,8 +2068,8 @@ allocation list and the release counters, respectively:
 
 ```sh
 cmake --build --preset linux-dev --target KCoreTest KMemChannelUserTests.exe KTextTest KStringViewUserTests.exe KUriUserTests.exe \
-    KVolumeNamespaceTest KVolumeNamespaceUserTests.exe KBlockFileTest KLogPathTest
-ctest --preset linux-dev -R '^K(Core|MemChannel|Text|StringView|Uri|VolumeNamespace(Integration)?|BlockFile|LogPath)$'
+    KVolumeNamespaceTest KVolumeNamespaceLinuxTest KVolumeNamespaceUserTests.exe KBlockFileTest KBlockFileLinuxTest KLogPathTest
+ctest --preset linux-dev -R '^K(Core|MemChannel|Text|StringView|Uri|VolumeNamespace(Integration|Linux)?|BlockFile(Linux)?|LogPath)$'
 ```
 
 The FabricCommon and FabricRuntime loader callbacks are Windows-only. Native
@@ -2126,8 +2128,15 @@ or the SF logger shims. `KtlLoggerUser` links `ktlfull`, which uses
 `OpenSFWorkerPool`, `OpenSFTimerService` and the OS modules. Link these
 targets to get their public headers rather than copying include paths.
 `KtlLoggerShimUnify` builds before SF adds its platform defines and links
-`KtlLoggerUser`. The root build still requires Linux and Clang. Linux-only
-tests cover scheduler affinity, filesystem metadata and `io_uring` failures.
+`KtlLoggerUser`. The root build still requires Linux and Clang.
+
+`KVolumeNamespace` and `KBlockFile` run without Linux syscall wrappers.
+Their [shared fixture](../../opensf/tests/ktl/KtlTestDirectory.h) converts
+native paths to UTF-16 and keeps files in the test working directory.
+`KVolumeNamespaceLinux` checks `stat` timestamps, symlinks and invalid UTF-8
+filenames. `KBlockFileLinux` injects `io_uring`, binding and flush failures
+and checks for blocking writes. Run both Linux suites alongside the portable
+tests when changing the file backend.
 
 ```sh
 cmake --build --preset linux-dev --target ktlcore ktlfull KtlLoggerUser

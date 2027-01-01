@@ -2,15 +2,11 @@
 //
 
 #pragma once
-#include <algorithm>
-#include <filesystem>
-#include <string>
-#include <string_view>
+#include <cinttypes>
 #include "CommandLineParser.h"
 
-#if defined(PLATFORM_UNIX)
-#include <unistd.h>
-#endif
+import std;
+import opensf.os.process;
 
     void Parameter::InsertValue(LPCWSTR Token)
     {
@@ -487,16 +483,15 @@ BOOLEAN CmdLineParser::Parse(/* [in][optional] */ LPWSTR RawString)
 // Support for redirecting KTL traces to a file when running under a
 // unit test
 //
-#if defined(PLATFORM_UNIX)
-
 static FILE* fp;
+static std::mutex traceLock;
 
 //
 // Format of a trace line in a .trace file:
 // date time,Type,ThreadId,ProcessId,TraceType,TraceText
 // example: 2018-8-17 09:05:43.233,Informational,4284,4,.CHECKPOINT_WDATA_INFORMATIONAL,Checkpoint (Activity Id:0) (Message:=CloseServiceFSM) (Status:=0) (D1:=2) (D2:=ffffe0006b17d870) (D3:=0) (D4:=0) (Function:OverlayManager::CloseServiceFSM) (Line:407) (File:x:\bt\961135\repo\src\prod\src\ktllogger\sys\ktlshim\overlaymanager.cpp)
 //
-static char* levels[] =
+static constexpr const char* levels[] =
 {
     "Silent",
     "Critical",
@@ -512,36 +507,16 @@ VOID KtlTraceCallbackRoutine(
     /* [in] */ LPCSTR Text
    )
 {
-    KAssert(fp != NULL);
-
-    time_t rawtime;
-    struct tm* timeInfo;
-    char timeBuf[80];
-
-    time(&rawtime);
-    timeInfo = localtime(&rawtime);
-    strftime(timeBuf, 80, "%F %T", timeInfo);
-
-    char *level;
-    if (Level > 5)
-    {
-        level = "Unknown";
-    } else {
-        level = levels[Level];
-    }
-
-    char* p = (char*)Text;
-    while(*p != 0)
-    {
-        if (*p == (char)0x0a)
-        {
-            *p = ' ';
-        }
-        p++;
-    }
-    
-    fprintf(fp, "%s,%s,%llu,%d,%s,%s\n", timeBuf, level,
-            static_cast<unsigned long long>(gettid()), getpid(), Utf16To8(TypeText).c_str(), Text);
+    std::lock_guard guard(traceLock);
+    KAssert(fp != nullptr);
+    auto now = std::time(nullptr);
+    char timeBuf[80]{};
+    std::strftime(timeBuf, sizeof(timeBuf), "%Y-%m-%d %H:%M:%S", std::localtime(&now));
+    auto level = Level < std::size(levels) ? levels[Level] : "Unknown";
+    std::string line(Text);
+    std::replace(line.begin(), line.end(), '\n', ' ');
+    fprintf(fp, "%s,%s,%" PRIu64 ",%" PRIu32 ",%s,%s\n", timeBuf, level,
+            opensf::os::thread_id(), opensf::os::process_id(), Utf16To8(TypeText).c_str(), line.c_str());
     fflush(fp);
 }
 
@@ -551,8 +526,8 @@ NTSTATUS KtlTraceRegister()
     std::error_code error;
     auto path = std::filesystem::current_path(error) / "ktl.trace";
     if (error) { return STATUS_UNSUCCESSFUL; }
-    printf("Ktl traces will be saved to %s\n", path.c_str());
-    fp = fopen(path.c_str(), "w+");
+    printf("Ktl traces will be saved to %s\n", reinterpret_cast<const char*>(path.u8string().c_str()));
+    fp = fopen("ktl.trace", "w+");
     if (fp == NULL)
     {
         return(STATUS_UNSUCCESSFUL);
@@ -564,7 +539,7 @@ NTSTATUS KtlTraceRegister()
 
 VOID KtlTraceUnregister()
 {
+    RegisterKtlTraceCallback(nullptr);
     fclose(fp);
+    fp = nullptr;
 }
-
-#endif
