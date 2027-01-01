@@ -5,6 +5,7 @@
 
 #include "Common/AsyncOperationWorkJobItem.h"
 #include "Common/AssertWF.h"
+#include "Common/AsyncOperation.h"
 #include "Common/AsyncWorkJobItem.h"
 
 import std;

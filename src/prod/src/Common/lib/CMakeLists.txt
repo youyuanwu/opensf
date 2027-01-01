@@ -17,7 +17,7 @@ set( LINUX_SOURCES
   ../AsyncWorkJobQueuePerfCounters.cpp
   ../AsyncOperation.cpp
   ../AsyncOperationState.cpp
-  ../AsyncWaitHandle.Linux.cpp
+  ../AsyncWaitHandle.cpp
   ../BigInteger.cpp
   ../CachedFile.cpp
   ../CabOperations.cpp
@@ -319,7 +319,7 @@ if(BUILD_SF_NATIVE)
         ../AsyncOperation.cpp
         ../AsyncOperationState.cpp
         ../AsyncOperationWorkJobItem.cpp
-        ../AsyncWaitHandle.Linux.cpp
+        ../AsyncWaitHandle.cpp
         ../AsyncWorkJobItem.cpp
         ../AsyncWorkJobItemState.cpp
         ../AsyncWorkJobQueuePerfCounters.cpp

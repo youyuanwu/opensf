@@ -162,6 +162,7 @@ void WaitHandle<ManualReset>::Close()
     if ( nullptr != handle_)
     {
         closed_ = true;
+        OnClose();
         CHK_WBOOL( ::CloseHandle( handle_ ));
         handle_ = nullptr;
     }

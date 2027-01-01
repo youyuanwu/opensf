@@ -48,17 +48,17 @@ namespace Common
 
      protected:
 
-#ifdef PLATFORM_UNIX
-
         virtual void OnClose() {}
         virtual void OnSetEvent() {}
 
+#ifdef PLATFORM_UNIX
+        static constexpr bool UsesNativeEvent = false;
         std::condition_variable cond_;
         std::mutex mutex_;
         bool signaled_ = false;
         bool closed_ = false;
 #else
-
+        static constexpr bool UsesNativeEvent = true;
         ::HANDLE handle_;
         bool closed_ = false;
         std::wstring eventName_;

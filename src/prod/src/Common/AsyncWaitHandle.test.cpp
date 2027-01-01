@@ -4,7 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/AsyncWaitHandle.h"
-#include "Common/AsyncOperationFwd.h"
+#include "Common/AsyncOperation.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/TimeSpan.h"
@@ -245,6 +245,65 @@ namespace Common
         Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
+    template<bool ManualReset>
+    static auto StartWait(AsyncWaitHandle<ManualReset> & event, TimeSpan timeout = TimeSpan::MaxValue)
+    {
+        auto result = std::make_shared<std::promise<ErrorCodeValue::Enum>>();
+        auto operation = event.BeginWaitOne(timeout, [result](AsyncOperationSPtr const & op) {
+            result->set_value(AsyncOperation::End(op).ReadValue());
+        }, nullptr);
+        return std::pair{operation, result->get_future()};
+    }
+
+    static void ExpectResult(std::future<ErrorCodeValue::Enum> & result, ErrorCodeValue::Enum expected)
+    {
+        expect(result.wait_for(std::chrono::seconds(5)) == std::future_status::ready) << fatal;
+        expect(result.get() == expected) << fatal;
+    }
+
+    static void ManualResetReleasesAllWaiters()
+    {
+        AsyncManualResetEvent event;
+        auto [first, firstResult] = StartWait(event);
+        auto [second, secondResult] = StartWait(event);
+        expect(event.Set().IsSuccess()) << fatal;
+        ExpectResult(firstResult, ErrorCodeValue::Success);
+        ExpectResult(secondResult, ErrorCodeValue::Success);
+        expect(event.IsSet() && event.Reset().IsSuccess()) << fatal;
+
+        auto [next, nextResult] = StartWait(event, TimeSpan::FromMilliseconds(25));
+        ExpectResult(nextResult, ErrorCodeValue::Timeout);
+    }
+
+    static void AutoResetSurvivesCancellationAndRearm()
+    {
+        AsyncAutoResetEvent event;
+        auto [canceled, canceledResult] = StartWait(event);
+        canceled->Cancel();
+        ExpectResult(canceledResult, ErrorCodeValue::OperationCanceled);
+
+        auto [removed, removedResult] = StartWait(event);
+        auto [first, firstResult] = StartWait(event);
+        auto [second, secondResult] = StartWait(event);
+        removed->Cancel();
+        ExpectResult(removedResult, ErrorCodeValue::OperationCanceled);
+        expect(event.Set().IsSuccess()) << fatal;
+        ExpectResult(firstResult, ErrorCodeValue::Success);
+        expect(secondResult.wait_for(std::chrono::milliseconds(25)) == std::future_status::timeout) << fatal;
+        expect(!event.IsSet() && event.Set().IsSuccess()) << fatal;
+        ExpectResult(secondResult, ErrorCodeValue::Success);
+    }
+
+    static void CloseCompletesPendingWaiters()
+    {
+        auto event = std::make_unique<AsyncAutoResetEvent>();
+        auto [first, firstResult] = StartWait(*event);
+        auto [second, secondResult] = StartWait(*event);
+        event.reset();
+        ExpectResult(firstResult, ErrorCodeValue::Success);
+        ExpectResult(secondResult, ErrorCodeValue::Success);
+    }
+
     static const boost::ut::suite<"AsyncWaitHandleTest"> tests = []
     {
         using boost::ut::operator""_test;
@@ -259,6 +318,9 @@ namespace Common
         "AsyncWaitHandleTest/AutoResetAsyncWaitHandleDestructRaceCallback"_test = AutoResetAsyncWaitHandleDestructRaceCallback;
         "AsyncWaitHandleTest/ManualResetAsyncWaitHandleSetBeforeWait"_test = ManualResetAsyncWaitHandleSetBeforeWait;
         "AsyncWaitHandleTest/AutoResetAsyncWaitHandleSetBeforeWait"_test = AutoResetAsyncWaitHandleSetBeforeWait;
+        "AsyncWaitHandleTest/ManualResetReleasesAllWaiters"_test = ManualResetReleasesAllWaiters;
+        "AsyncWaitHandleTest/AutoResetSurvivesCancellationAndRearm"_test = AutoResetSurvivesCancellationAndRearm;
+        "AsyncWaitHandleTest/CloseCompletesPendingWaiters"_test = CloseCompletesPendingWaiters;
     };
     }
 } // end namespace Common

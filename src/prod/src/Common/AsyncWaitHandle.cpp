@@ -3,124 +3,233 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "stdafx.h"
-#include "Common/ThreadpoolCallbacks.Windows.h"
+#include "Common/AsyncWaitHandle.h"
+#include "Common/AsyncOperation.h"
+#include "Common/Global.h"
+#include "Common/Threadpool.h"
+#include "Common/TimedAsyncOperation.h"
 
-using namespace std;
+import std;
+import opensf.common.tracing;
+import opensf.os.ipc_event;
+
 using namespace Common;
+namespace ipc = opensf::os::ipc_event;
 
-StringLiteral const TraceType = "AsyncWaitHandle";
-
-class WaitAsyncOperation : public AsyncOperation
+namespace
 {
-    DENY_COPY(WaitAsyncOperation)
-
-public:
-    WaitAsyncOperation(
-        HANDLE handle,
-        TimeSpan const timeout,
-        AsyncCallback const & callback,
-        AsyncOperationSPtr const & parent)
-        : AsyncOperation(callback, parent),
-        handle_(handle),
-        timeout_(timeout)
+    ipc::service & WaitService()
     {
-        CODING_ERROR_ASSERT(timeout_ >= TimeSpan::Zero);
+        static auto service = make_global<ipc::service>();
+        return *service;
     }
 
-    static ErrorCode End(AsyncOperationSPtr const & operation)
+    struct Completions
     {
-        auto thisPtr = AsyncOperation::End<WaitAsyncOperation>(operation);
-        return thisPtr->Error;
-    }
+        std::vector<AsyncOperationSPtr> ready;
+        std::deque<AsyncOperationSPtr> failed;
+        std::error_code error;
 
-    static void Callback(PTP_CALLBACK_INSTANCE pci, void* callbackParameter, PTP_WAIT, TP_WAIT_RESULT waitResult)
-    {
-        AsyncOperationSPtr thisSPtr = reinterpret_cast<WaitAsyncOperation*>(callbackParameter)->shared_from_this();
-
-        // With the following call to DisassociateCurrentThreadFromCallback(), future calls to WaitForThreadpoolWaitCallbacks()
-        // won't wait for this callback instance to complete, and this callback instance has finished its minimal work above.
-        DisassociateCurrentThreadFromCallback(pci);
-
-        if (waitResult == WAIT_TIMEOUT)
+        void Finish() const
         {
-            thisSPtr->TryComplete(thisSPtr, ErrorCodeValue::Timeout);
+            for (auto const & op : ready) { op->FinishComplete(op); }
+            for (auto const & op : failed) { op->TryComplete(op, ErrorCode::FromWin32Error(error.value())); }
+        }
+
+        void Post()
+        {
+            if (ready.empty() && failed.empty()) { return; }
+            Threadpool::Post([ops = std::move(*this)] { ops.Finish(); });
+        }
+    };
+}
+
+template<bool ManualReset>
+struct AsyncWaitHandle<ManualReset>::WaitState : std::enable_shared_from_this<WaitState>
+{
+    explicit WaitState(AsyncWaitHandle & handle) : owner(&handle)
+    {
+        if constexpr (WaitHandle<ManualReset>::UsesNativeEvent)
+        {
+            event = handle.GetHandle();
         }
         else
         {
-            thisSPtr->TryComplete(thisSPtr, ErrorCodeValue::Success);
+            auto created = ipc::create();
+            if (!created) { throw std::system_error(created.error()); }
+            event = *created;
         }
     }
 
-protected:
-    void OnStart(AsyncOperationSPtr const & thisSPtr)
-    {
-        int64 ticks = -this->timeout_.Ticks;
-        PFILETIME timeoutPtr = (this->timeout_ == TimeSpan::MaxValue) ? NULL : reinterpret_cast<PFILETIME>(&ticks);
+    std::mutex lock;
+    // Only access the owner under lock. Close detaches it before releasing the event.
+    AsyncWaitHandle * owner;
+    ipc::handle event;
+    std::deque<AsyncOperationSPtr> waiters;
+    std::stop_source pending{std::nostopstate};
 
-        wait_ = ::CreateThreadpoolWait(&WindowsThreadpool::WaitCallback<WaitAsyncOperation>, this, nullptr);
-        if (wait_ == nullptr)
+    void CancelWait()
+    {
+        pending.request_stop();
+        pending = std::stop_source{std::nostopstate};
+    }
+
+    void Remove(AsyncOperationSPtr const & op)
+    {
+        std::lock_guard guard(lock);
+        std::erase(waiters, op);
+        if (waiters.empty()) { CancelWait(); }
+    }
+
+    void Claim(Completions & ops, bool all)
+    {
+        while (!waiters.empty())
         {
-            this->TryComplete(thisSPtr, ErrorCode::FromHResult(HRESULT_FROM_WIN32(::GetLastError())));
+            auto op = std::move(waiters.front());
+            waiters.pop_front();
+            if (!op->TryStartComplete()) { continue; }
+            ops.ready.push_back(std::move(op));
+            if (!all) { break; }
+        }
+    }
+
+    // Called under lock. A native wait consumes an auto-reset event; on POSIX
+    // the notification only wakes us to compete with synchronous waiters.
+    void Update(Completions & ops, bool notified)
+    {
+        if (!owner)
+        {
+            Claim(ops, true);
             return;
         }
-
-        self_ = this->shared_from_this();
-        ::SetThreadpoolWait(wait_, handle_, timeoutPtr);
-    }
-
-    void OnCompleted()
-    {
-        if (wait_)
+        if constexpr (WaitHandle<ManualReset>::UsesNativeEvent)
         {
-            // We don't have to wait for callback completion here because we can only come here when threadpool 
-            // callback is being called. If this is called as part of cancel, then wait_ would have been set to null.
-            CloseThreadpoolWait(wait_);
-            wait_ = nullptr;
+            if (notified) { Claim(ops, ManualReset); }
+        }
+        else
+        {
+            std::lock_guard guard(owner->mutex_);
+            if (owner->closed_) { Claim(ops, true); }
+            else if (owner->signaled_)
+            {
+                Claim(ops, ManualReset);
+                if (!ManualReset && !ops.ready.empty()) { owner->signaled_ = false; }
+            }
         }
 
-        self_ = nullptr;
-    }
+        if (waiters.empty()) { CancelWait(); return; }
+        if (pending.stop_possible()) { return; }
 
-    void OnCancel()
-    {
-        if (wait_ != nullptr)
+        ops.error = Arm();
+        if (ops.error)
         {
-            WaitForThreadpoolWaitCallbacks(wait_, TRUE /*cancel pending callbacks*/);
-            CloseThreadpoolWait(wait_);
-            wait_ = nullptr;
+            pending = std::stop_source{std::nostopstate};
+            ops.failed.swap(waiters);
         }
     }
 
-private:
+    std::error_code Arm()
+    try
+    {
+        pending = std::stop_source{};
+        auto token = pending.get_token();
+        return WaitService().async_wait(event,
+            [self = this->shared_from_this(), token](std::error_code error) { self->Notify(token, error); }, token);
+    }
+    catch (std::system_error const & error) { return error.code(); }
+    catch (std::bad_alloc const &) { return std::make_error_code(std::errc::not_enough_memory); }
 
-    HANDLE handle_;
-    TimeSpan const timeout_;
-    PTP_WAIT wait_;
-    AsyncOperationSPtr self_; // keep this operation alive
+    void Notify(std::stop_token token, std::error_code error)
+    {
+        Completions ops;
+        {
+            std::lock_guard guard(lock);
+            // An old completion can arrive after the last waiter left and another registered.
+            if (token.stop_requested()) { return; }
+            pending = std::stop_source{std::nostopstate};
+            if (error)
+            {
+                ops.error = error;
+                ops.failed.swap(waiters);
+            }
+            else { Update(ops, true); }
+        }
+        ops.Post();
+    }
 };
 
-template <bool ManualReset> 
-AsyncWaitHandle<ManualReset>::AsyncWaitHandle(bool initialState, wstring const & eventName) : WaitHandle<ManualReset>(initialState, eventName)
+template<bool ManualReset>
+class AsyncWaitHandle<ManualReset>::WaitAsyncOperation : public TimedAsyncOperation
+{
+public:
+    WaitAsyncOperation(std::shared_ptr<WaitState> const & state, TimeSpan timeout,
+        AsyncCallback const & callback, AsyncOperationSPtr const & parent)
+        : TimedAsyncOperation(timeout, callback, parent), state_(state) {}
+
+private:
+    void OnStart(AsyncOperationSPtr const & self) override
+    {
+        Completions ops;
+        {
+            std::lock_guard guard(state_->lock);
+            if (IsCancelRequested) { return; }
+            state_->waiters.push_back(self);
+            state_->Update(ops, false);
+            if (!state_->waiters.empty() && state_->waiters.back() == self)
+                StartTimerCallerHoldsLock(self);
+        }
+        ops.Finish();
+    }
+
+    void OnTimeout(AsyncOperationSPtr const & self) override { state_->Remove(self); }
+    void OnCancel() override { state_->Remove(shared_from_this()); }
+
+    std::shared_ptr<WaitState> state_;
+};
+
+template<bool ManualReset>
+AsyncWaitHandle<ManualReset>::AsyncWaitHandle(bool initialState, std::wstring const & eventName)
+    : WaitHandle<ManualReset>(initialState, eventName), state_(std::make_shared<WaitState>(*this))
 {
 }
 
-template <bool ManualReset> 
+template<bool ManualReset>
+AsyncWaitHandle<ManualReset>::~AsyncWaitHandle()
+{
+    this->Close();
+}
+
+template<bool ManualReset>
+void AsyncWaitHandle<ManualReset>::OnSetEvent()
+{
+    // WaitHandle::Set holds its mutex, so do not acquire the wait queue lock here.
+    if (auto error = ipc::signal(state_->event))
+        this->WriteError("AsyncWaitHandle", "Signal failed: {0}", error.value());
+}
+
+template<bool ManualReset>
+void AsyncWaitHandle<ManualReset>::OnClose()
+{
+    Completions ops;
+    {
+        std::lock_guard guard(state_->lock);
+        state_->owner = nullptr;
+        state_->CancelWait();
+        state_->Claim(ops, true);
+        if constexpr (!WaitHandle<ManualReset>::UsesNativeEvent) { ipc::close(state_->event); }
+    }
+    ops.Post();
+}
+
+template<bool ManualReset>
 AsyncOperationSPtr AsyncWaitHandle<ManualReset>::BeginWaitOne(
-    TimeSpan const timeout,
-    AsyncCallback const & callback,
-    AsyncOperationSPtr const & parent)
+    TimeSpan const timeout, AsyncCallback const & callback, AsyncOperationSPtr const & parent)
 {
-    return AsyncOperation::CreateAndStart<WaitAsyncOperation>(
-        this->handle_,
-        timeout,
-        callback,
-        parent);
+    return AsyncOperation::CreateAndStart<WaitAsyncOperation>(state_, timeout, callback, parent);
 }
 
-template <bool ManualReset> 
-ErrorCode AsyncWaitHandle<ManualReset>::EndWaitOne(
-    AsyncOperationSPtr const & operation)
+template<bool ManualReset>
+ErrorCode AsyncWaitHandle<ManualReset>::EndWaitOne(AsyncOperationSPtr const & operation)
 {
     return WaitAsyncOperation::End(operation);
 }

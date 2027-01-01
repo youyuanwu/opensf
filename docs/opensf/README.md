@@ -1412,6 +1412,15 @@ once on the service thread; requesting stop cancels only that wait. Callbacks
 must not throw or block. Destroy the service outside its thread to cancel
 and drain outstanding waits.
 
+`Common::AsyncWaitHandle` shares one process-lifetime Asio event service.
+Each handle arms at most one wait while its queue is nonempty. On Linux
+the eventfd is only a wakeup: synchronous and asynchronous waiters share
+the `WaitHandle` signaled flag. Windows uses the original event handle,
+including named events. Manual reset releases all eligible waiters; auto
+reset releases one. Canceling or timing out the last waiter cancels the
+notification. A late callback cannot complete a newly registered wait.
+Asynchronous completions run on the Common thread pool, not the Asio worker.
+
 `ipc_socket::service` uses nonblocking `SOCK_SEQPACKET` sockets and Asio
 readiness waits. The abstract address includes the entire zero-padded
 `sockaddr_un`, with the native 64-bit identifier after the leading zero.

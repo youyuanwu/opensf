@@ -9,6 +9,7 @@
 #include "Common/AssertWF.h"
 #include "Common/AsyncWorkJobItem.h"
 #include "Common/AsyncWorkJobItemState.h"
+#include "Common/Atomics.h"
 #include "Common/ComponentRoot.h"
 #include "Common/Config.h"
 #include "Common/ErrorCode.h"
