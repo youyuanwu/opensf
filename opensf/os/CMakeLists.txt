@@ -14,6 +14,7 @@ endif()
 find_package(asio CONFIG REQUIRED)
 find_package(Threads REQUIRED)
 find_package(llfio CONFIG REQUIRED)
+find_package(reproc CONFIG REQUIRED)
 find_package(reproc++ CONFIG REQUIRED)
 find_package(unofficial-whereami CONFIG REQUIRED)
 # The pinned whereami target does not publish its include directory.
@@ -66,7 +67,8 @@ target_sources(opensf_os_module
         "${modules}/os/socket.cppm"
     PRIVATE Environment.cpp File.cpp RunProcess.cpp ${backend}/Socket.cpp)
 # Compile LLFIO with the consumer's wchar_t ABI, including the standalone OS build.
-target_link_libraries(opensf_os_module PUBLIC opensf::os_system_module PRIVATE asio::asio llfio::hl reproc++)
+# RunProcess reads REPROC_ETIMEDOUT from the C library, a private dependency of reproc++.
+target_link_libraries(opensf_os_module PUBLIC opensf::os_system_module PRIVATE asio::asio llfio::hl reproc++ reproc)
 if(WIN32)
     # The LLFIO port installs the NT error headers below its own include tree.
     find_path(NTKERNEL_INCLUDE_DIR ntkernel-error-category/ntkernel_category.hpp
