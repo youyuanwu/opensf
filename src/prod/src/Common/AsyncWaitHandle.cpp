@@ -24,16 +24,23 @@ namespace
         return *service;
     }
 
+    struct Waiter
+    {
+        AsyncOperationSPtr op;
+        std::stop_source nativeWait{std::nostopstate};
+    };
+
     struct Completions
     {
         std::vector<AsyncOperationSPtr> ready;
-        std::deque<AsyncOperationSPtr> failed;
+        std::deque<Waiter> failed;
         std::error_code error;
 
         void Finish() const
         {
             for (auto const & op : ready) { op->FinishComplete(op); }
-            for (auto const & op : failed) { op->TryComplete(op, ErrorCode::FromWin32Error(error.value())); }
+            for (auto const & waiter : failed)
+                waiter.op->TryComplete(waiter.op, ErrorCode::FromWin32Error(error.value()));
         }
 
         void Post()
@@ -49,11 +56,7 @@ struct AsyncWaitHandle<ManualReset>::WaitState : std::enable_shared_from_this<Wa
 {
     explicit WaitState(AsyncWaitHandle & handle) : owner(&handle)
     {
-        if constexpr (WaitHandle<ManualReset>::UsesNativeEvent)
-        {
-            event = handle.GetHandle();
-        }
-        else
+        if constexpr (!WaitHandle<ManualReset>::UsesNativeEvent)
         {
             auto created = ipc::create();
             if (!created) { throw std::system_error(created.error()); }
@@ -64,8 +67,8 @@ struct AsyncWaitHandle<ManualReset>::WaitState : std::enable_shared_from_this<Wa
     std::mutex lock;
     // Only access the owner under lock. Close detaches it before releasing the event.
     AsyncWaitHandle * owner;
-    ipc::handle event;
-    std::deque<AsyncOperationSPtr> waiters;
+    ipc::handle event = ipc::invalid_handle;
+    std::deque<Waiter> waiters;
     std::stop_source pending{std::nostopstate};
 
     void CancelWait()
@@ -77,7 +80,10 @@ struct AsyncWaitHandle<ManualReset>::WaitState : std::enable_shared_from_this<Wa
     void Remove(AsyncOperationSPtr const & op)
     {
         std::lock_guard guard(lock);
-        std::erase(waiters, op);
+        auto it = std::ranges::find(waiters, op, &Waiter::op);
+        if (it == waiters.end()) { return; }
+        it->nativeWait.request_stop();
+        waiters.erase(it);
         if (waiters.empty()) { CancelWait(); }
     }
 
@@ -85,18 +91,18 @@ struct AsyncWaitHandle<ManualReset>::WaitState : std::enable_shared_from_this<Wa
     {
         while (!waiters.empty())
         {
-            auto op = std::move(waiters.front());
+            auto waiter = std::move(waiters.front());
             waiters.pop_front();
-            if (!op->TryStartComplete()) { continue; }
-            ops.ready.push_back(std::move(op));
+            waiter.nativeWait.request_stop();
+            if (!waiter.op->TryStartComplete()) { continue; }
+            ops.ready.push_back(std::move(waiter.op));
             if (!all) { break; }
         }
     }
 
-    // Called under lock. A native wait consumes an auto-reset event; on POSIX
-    // the notification only wakes us to compete with synchronous waiters.
-    void Update(Completions & ops, bool notified)
+    void Add(AsyncOperationSPtr const & op, Completions & ops)
     {
+        waiters.push_back({op});
         if (!owner)
         {
             Claim(ops, true);
@@ -104,9 +110,21 @@ struct AsyncWaitHandle<ManualReset>::WaitState : std::enable_shared_from_this<Wa
         }
         if constexpr (WaitHandle<ManualReset>::UsesNativeEvent)
         {
-            if (notified) { Claim(ops, ManualReset); }
+            // Register against the current handle, not the original one before a swap.
+            // A delayed notification belongs only to this wait, even across Reset().
+            ops.error = Arm(owner->GetHandle(), waiters.back().nativeWait, op);
+            if (ops.error)
+            {
+                ops.failed.push_back(std::move(waiters.back()));
+                waiters.pop_back();
+            }
         }
-        else
+        else { Update(ops); }
+    }
+
+    // On POSIX the notification only wakes us to compete with synchronous waiters.
+    void Update(Completions & ops) requires (!WaitHandle<ManualReset>::UsesNativeEvent)
+    {
         {
             std::lock_guard guard(owner->mutex_);
             if (owner->closed_) { Claim(ops, true); }
@@ -120,7 +138,7 @@ struct AsyncWaitHandle<ManualReset>::WaitState : std::enable_shared_from_this<Wa
         if (waiters.empty()) { CancelWait(); return; }
         if (pending.stop_possible()) { return; }
 
-        ops.error = Arm();
+        ops.error = Arm(event, pending, nullptr);
         if (ops.error)
         {
             pending = std::stop_source{std::nostopstate};
@@ -128,31 +146,46 @@ struct AsyncWaitHandle<ManualReset>::WaitState : std::enable_shared_from_this<Wa
         }
     }
 
-    std::error_code Arm()
+    std::error_code Arm(ipc::handle handle, std::stop_source & source, AsyncOperationSPtr const & op)
     try
     {
-        pending = std::stop_source{};
-        auto token = pending.get_token();
-        return WaitService().async_wait(event,
-            [self = this->shared_from_this(), token](std::error_code error) { self->Notify(token, error); }, token);
+        source = std::stop_source{};
+        auto token = source.get_token();
+        return WaitService().async_wait(handle,
+            [self = this->shared_from_this(), token, op](std::error_code error) { self->Notify(token, op, error); }, token);
     }
     catch (std::system_error const & error) { return error.code(); }
     catch (std::bad_alloc const &) { return std::make_error_code(std::errc::not_enough_memory); }
 
-    void Notify(std::stop_token token, std::error_code error)
+    void Notify(std::stop_token token, AsyncOperationSPtr const & op, std::error_code error)
     {
         Completions ops;
         {
             std::lock_guard guard(lock);
             // An old completion can arrive after the last waiter left and another registered.
             if (token.stop_requested()) { return; }
-            pending = std::stop_source{std::nostopstate};
-            if (error)
+            if constexpr (WaitHandle<ManualReset>::UsesNativeEvent)
             {
-                ops.error = error;
-                ops.failed.swap(waiters);
+                auto it = std::ranges::find(waiters, op, &Waiter::op);
+                if (it == waiters.end()) { return; }
+                if (error)
+                {
+                    ops.error = error;
+                    ops.failed.push_back(std::move(*it));
+                }
+                else if (op->TryStartComplete()) { ops.ready.push_back(op); }
+                waiters.erase(it);
             }
-            else { Update(ops, true); }
+            else
+            {
+                pending = std::stop_source{std::nostopstate};
+                if (error)
+                {
+                    ops.error = error;
+                    ops.failed.swap(waiters);
+                }
+                else { Update(ops); }
+            }
         }
         ops.Post();
     }
@@ -173,9 +206,8 @@ private:
         {
             std::lock_guard guard(state_->lock);
             if (IsCancelRequested) { return; }
-            state_->waiters.push_back(self);
-            state_->Update(ops, false);
-            if (!state_->waiters.empty() && state_->waiters.back() == self)
+            state_->Add(self, ops);
+            if (!state_->waiters.empty() && state_->waiters.back().op == self)
                 StartTimerCallerHoldsLock(self);
         }
         ops.Finish();

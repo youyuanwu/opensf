@@ -275,6 +275,28 @@ namespace Common
         ExpectResult(nextResult, ErrorCodeValue::Timeout);
     }
 
+    static void WaitAfterResetIgnoresEarlierSignal()
+    {
+        AsyncManualResetEvent event(true);
+        auto [first, firstResult] = StartWait(event);
+        expect(event.Reset().IsSuccess()) << fatal;
+        auto [next, nextResult] = StartWait(event, TimeSpan::FromMilliseconds(50));
+        ExpectResult(nextResult, ErrorCodeValue::Timeout);
+        expect(event.Set().IsSuccess()) << fatal;
+        ExpectResult(firstResult, ErrorCodeValue::Success);
+    }
+
+    static void WaitFollowsSwappedHandle()
+    {
+        AsyncManualResetEvent first, second(true);
+        first.swap(second);
+        expect(first.IsSet() && !second.IsSet()) << fatal;
+        auto [signaled, signaledResult] = StartWait(first, TimeSpan::FromSeconds(2));
+        auto [unsignaled, unsignaledResult] = StartWait(second, TimeSpan::FromMilliseconds(50));
+        ExpectResult(signaledResult, ErrorCodeValue::Success);
+        ExpectResult(unsignaledResult, ErrorCodeValue::Timeout);
+    }
+
     static void AutoResetSurvivesCancellationAndRearm()
     {
         AsyncAutoResetEvent event;
@@ -319,6 +341,8 @@ namespace Common
         "AsyncWaitHandleTest/ManualResetAsyncWaitHandleSetBeforeWait"_test = ManualResetAsyncWaitHandleSetBeforeWait;
         "AsyncWaitHandleTest/AutoResetAsyncWaitHandleSetBeforeWait"_test = AutoResetAsyncWaitHandleSetBeforeWait;
         "AsyncWaitHandleTest/ManualResetReleasesAllWaiters"_test = ManualResetReleasesAllWaiters;
+        "AsyncWaitHandleTest/WaitAfterResetIgnoresEarlierSignal"_test = WaitAfterResetIgnoresEarlierSignal;
+        "AsyncWaitHandleTest/WaitFollowsSwappedHandle"_test = WaitFollowsSwappedHandle;
         "AsyncWaitHandleTest/AutoResetSurvivesCancellationAndRearm"_test = AutoResetSurvivesCancellationAndRearm;
         "AsyncWaitHandleTest/CloseCompletesPendingWaiters"_test = CloseCompletesPendingWaiters;
     };
