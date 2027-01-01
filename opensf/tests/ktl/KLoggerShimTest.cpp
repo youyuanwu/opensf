@@ -13,6 +13,71 @@ static void CheckIdOrder()
     KInvariant(ktl::log::compare_ids(first, first) == 0);
 }
 
+static void CheckNotifications(KtlLogManager& manager, KAllocator& allocator)
+{
+    using ktl::SyncAwait;
+    using Notification = KtlLogStream::AsyncStreamNotificationContext;
+    char directory[] = "ktl-shim-XXXXXX";
+    KInvariant(mkdtemp(directory));
+    KFinally([&] { std::filesystem::remove_all(directory); });
+    auto path = [&](const char* name) {
+        KString::SPtr result;
+        auto value = Utf8To16((std::filesystem::absolute(directory) / name).native());
+        KInvariant(KString::Create(result, allocator, value.c_str()) == STATUS_SUCCESS);
+        return KString::CSPtr(result.RawPtr());
+    };
+
+    constexpr auto size = 64 * 1024 * 1024;
+    KGuid id;
+    id.CreateNew();
+    KtlLogContainer::SPtr container;
+    {
+        KtlLogManager::AsyncCreateLogContainer::SPtr create;
+        KInvariant(manager.CreateAsyncCreateLogContainerContext(create) == STATUS_SUCCESS);
+        KInvariant(SyncAwait(create->CreateLogContainerAsync(*path("container"), KtlLogContainerId(id),
+            size, 4, 1024 * 1024, KtlLogManager::FlagSparseFile, container, nullptr)) == STATUS_SUCCESS);
+    }
+    id.CreateNew();
+    KtlLogStream::SPtr stream;
+    {
+        KtlLogContainer::AsyncCreateLogStreamContext::SPtr create;
+        KBuffer::SPtr security;
+        KInvariant(container->CreateAsyncCreateLogStreamContext(create) == STATUS_SUCCESS);
+        KInvariant(SyncAwait(create->CreateLogStreamAsync(KtlLogStreamId(id), KtlLogInformation::KtlLogDefaultStreamType(),
+            nullptr, path("stream"), security, 65536, size, 1024 * 1024,
+            KtlLogContainer::AsyncCreateLogStreamContext::FlagSparseFile, stream, nullptr)) == STATUS_SUCCESS);
+    }
+
+    auto startWait = [](Notification& wait, std::uint64_t threshold, KSynchronizer& done) {
+        wait.StartWaitForNotification(Notification::LogSpaceUtilization, threshold, nullptr, done);
+        // This callback runs in the wait's apartment after OnStart has registered it.
+        KSynchronizer registered;
+        KInvariant(wait.CallbackAsyncContext(KTL_TAG_TEST, registered) == STATUS_PENDING);
+        KInvariant(registered.WaitForCompletion() == STATUS_SUCCESS);
+    };
+
+    Notification::SPtr wait, higher;
+    KSynchronizer done, closed;
+    KInvariant(stream->CreateAsyncStreamNotificationContext(wait) == STATUS_SUCCESS);
+    KInvariant(stream->CreateAsyncStreamNotificationContext(higher) == STATUS_SUCCESS);
+    startWait(*wait, 90, done);
+    KInvariant(wait->Cancel());
+    KInvariant(done.WaitForCompletion() == STATUS_CANCELLED);
+
+    wait->Reuse();
+    startWait(*higher, 95, closed);
+    startWait(*wait, 90, done);
+    static_cast<KtlLogStreamKernel&>(*stream).CheckThresholdContexts(90);
+    KInvariant(done.WaitForCompletion() == STATUS_SUCCESS);
+    KInvariant(higher->Status() == STATUS_PENDING);
+    KInvariant(SyncAwait(stream->CloseAsync(nullptr)) == STATUS_SUCCESS);
+    KInvariant(closed.WaitForCompletion() == STATUS_CANCELLED);
+    higher.Reset();
+    wait.Reset();
+    stream.Reset();
+    KInvariant(SyncAwait(container->CloseAsync(nullptr)) == STATUS_SUCCESS);
+}
+
 static void CheckManager(KAllocator& allocator)
 {
     KtlLogManager::SPtr manager;
@@ -37,6 +102,7 @@ static void CheckManager(KAllocator& allocator)
         KInvariant(usage.ConfiguredLimits.SharedLogThrottleLimit ==
                    KtlLogManager::MemoryThrottleLimits::_DefaultSharedLogThrottleLimit);
     }
+    CheckNotifications(*manager, allocator);
     KInvariant(ktl::SyncAwait(manager->CloseLogManagerAsync(nullptr)) == ktl::status::success);
     manager.Reset();
 }

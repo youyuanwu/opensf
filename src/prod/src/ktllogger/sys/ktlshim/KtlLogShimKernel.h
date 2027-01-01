@@ -13,9 +13,10 @@
 #include "../inc/ktllogger.h"
 #include "../inc/KLogicalLog.h"
 
+#if defined(UDRIVER) || defined(KDRIVER)
 #include "DevIoUmKm.h"
-
 #include "KtlLogMarshal.h"
+#endif
 
 #include "MBInfoAccess.h"
 #include "servicewrapper.h"

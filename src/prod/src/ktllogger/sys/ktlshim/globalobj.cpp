@@ -395,15 +395,9 @@ GlobalContainersTable::GetFirstContainer(
 
 const std::uint32_t ActiveContext::_LinkOffset = FIELD_OFFSET(ActiveContext, _ListEntry);
 
-ActiveContext::ActiveContext(
-    ) :
-    _Marshaller(NULL),
-    _IsCancelled(false),
-    _IsStarted(false),
-    _Parent(NULL)
+#if defined(UDRIVER) || defined(KDRIVER)
+std::uint64_t ActiveContext::GetRequestId() const
 {
+    return _Marshaller ? _Marshaller->GetRequestId() : 0;
 }
-
-ActiveContext::~ActiveContext()
-{
-}
+#endif

@@ -202,7 +202,7 @@ void
 KtlLogStreamKernel::AsyncQueryRecordRangeContextKernel::OnCancel(
     )
 {
-    KTraceCancelCalled(this, false, false, _ActiveContext.GetMarshaller()->GetRequestId());
+    KTraceCancelCalled(this, false, false, _ActiveContext.GetRequestId());
 }
 
 KtlLogStreamKernel::AsyncQueryRecordRangeContextKernel::AsyncQueryRecordRangeContextKernel()
@@ -237,7 +237,6 @@ KtlLogStreamKernel::CreateAsyncQueryRecordRangeContext(
         return(status);
     }
 
-    context->_ActiveContext.SetParent(context.RawPtr());
     context->_LogStream = this;
 
     Context = context.RawPtr();
@@ -338,7 +337,7 @@ void
 KtlLogStreamKernel::AsyncQueryRecordContextKernel::OnCancel(
     )
 {
-    KTraceCancelCalled(this, false, false, _ActiveContext.GetMarshaller()->GetRequestId());
+    KTraceCancelCalled(this, false, false, _ActiveContext.GetRequestId());
 }
 
 KtlLogStreamKernel::AsyncQueryRecordContextKernel::AsyncQueryRecordContextKernel()
@@ -372,7 +371,6 @@ KtlLogStreamKernel::CreateAsyncQueryRecordContext(/* [out] */ AsyncQueryRecordCo
         return(status);
     }
 
-    context->_ActiveContext.SetParent(context.RawPtr());
     context->_LogStream = this;
 
     Context = context.RawPtr();
@@ -468,7 +466,7 @@ void
 KtlLogStreamKernel::AsyncQueryRecordsContextKernel::OnCancel(
     )
 {
-    KTraceCancelCalled(this, false, false, _ActiveContext.GetMarshaller()->GetRequestId());
+    KTraceCancelCalled(this, false, false, _ActiveContext.GetRequestId());
 }
 
 KtlLogStreamKernel::AsyncQueryRecordsContextKernel::AsyncQueryRecordsContextKernel()
@@ -502,7 +500,6 @@ KtlLogStreamKernel::CreateAsyncQueryRecordsContext(/* [out] */ AsyncQueryRecords
         return(status);
     }
 
-    context->_ActiveContext.SetParent(context.RawPtr());
     context->_LogStream = this;
 
     Context = context.RawPtr();
@@ -898,7 +895,7 @@ void
 KtlLogStreamKernel::AsyncWriteContextKernel::OnCancel(
     )
 {
-    KTraceCancelCalled(this, false, false, _ActiveContext.GetMarshaller()->GetRequestId());
+    KTraceCancelCalled(this, false, false, _ActiveContext.GetRequestId());
     _BaseAsyncWrite->Cancel();
 }
 
@@ -934,7 +931,6 @@ KtlLogStreamKernel::CreateAsyncWriteContext(/* [out] */ AsyncWriteContext::SPtr&
         return(status);
     }
 
-    context->_ActiveContext.SetParent(context.RawPtr());
     context->_LogStream = this;
     context->_WriteOperation.SetInstrumentedComponent(*_WriteIC);
     
@@ -1097,7 +1093,7 @@ void
 KtlLogStreamKernel::AsyncReservationContextKernel::OnCancel(
     )
 {
-    KTraceCancelCalled(this, false, false, _ActiveContext.GetMarshaller()->GetRequestId());
+    KTraceCancelCalled(this, false, false, _ActiveContext.GetRequestId());
     _BaseAsyncReservation->Cancel();
 }
 
@@ -1133,7 +1129,6 @@ KtlLogStreamKernel::CreateAsyncReservationContext(/* [out] */ AsyncReservationCo
         return(status);
     }
     
-    context->_ActiveContext.SetParent(context.RawPtr());
     context->_LogStream = this;
     
     Context = context.RawPtr();
@@ -1446,7 +1441,7 @@ void
 KtlLogStreamKernel::AsyncReadContextKernel::OnCancel(
     )
 {
-    KTraceCancelCalled(this, false, false, _ActiveContext.GetMarshaller()->GetRequestId());
+    KTraceCancelCalled(this, false, false, _ActiveContext.GetRequestId());
     _BaseAsyncRead->Cancel();
 }
 
@@ -1481,7 +1476,6 @@ KtlLogStreamKernel::CreateAsyncReadContext(/* [out] */ AsyncReadContext::SPtr& C
         return(status);
     }
 
-    context->_ActiveContext.SetParent(context.RawPtr());
     context->_LogStream = this;
     
     Context = context.RawPtr();
@@ -1639,7 +1633,7 @@ void
 KtlLogStreamKernel::AsyncMultiRecordReadContextKernel::OnCancel(
     )
 {
-    KTraceCancelCalled(this, false, false, _ActiveContext.GetMarshaller()->GetRequestId());
+    KTraceCancelCalled(this, false, false, _ActiveContext.GetRequestId());
     _BaseAsyncRead->Cancel();
 }
 
@@ -1674,7 +1668,6 @@ KtlLogStreamKernel::CreateAsyncMultiRecordReadContext(/* [out] */ AsyncMultiReco
         return(status);
     }
 
-    context->_ActiveContext.SetParent(context.RawPtr());
     context->_LogStream = this;
     
     Context = context.RawPtr();
@@ -1769,7 +1762,7 @@ void
 KtlLogStreamKernel::AsyncTruncateContextKernel::OnCancel(
     )
 {
-    KTraceCancelCalled(this, false, false, _ActiveContext.GetMarshaller()->GetRequestId());
+    KTraceCancelCalled(this, false, false, _ActiveContext.GetRequestId());
 }
 
 KtlLogStreamKernel::AsyncTruncateContextKernel::AsyncTruncateContextKernel()
@@ -1804,7 +1797,6 @@ KtlLogStreamKernel::CreateAsyncTruncateContext(
         return(status);
     }
 
-    context->_ActiveContext.SetParent(context.RawPtr());
     context->_LogStream = this;
     
     Context = context.RawPtr();
@@ -1975,7 +1967,7 @@ void
 KtlLogStreamKernel::AsyncWriteMetadataContextKernel::OnCancel(
     )
 {
-    KTraceCancelCalled(this, false, false, _ActiveContext.GetMarshaller()->GetRequestId());
+    KTraceCancelCalled(this, false, false, _ActiveContext.GetRequestId());
     _AsyncWriteFileContext->Cancel();
 }
 
@@ -2012,7 +2004,6 @@ KtlLogStreamKernel::CreateAsyncWriteMetadataContext(
         return(status);
     }
 
-    context->_ActiveContext.SetParent(context.RawPtr());
     status = _BaseLogStream->CreateAsyncWriteMetadataContext(context->_AsyncWriteFileContext);
     if (! ktl::status::succeeded(status))
     {
@@ -2116,7 +2107,7 @@ void
 KtlLogStreamKernel::AsyncReadMetadataContextKernel::OnCancel(
     )
 {
-    KTraceCancelCalled(this, false, false, _ActiveContext.GetMarshaller()->GetRequestId());
+    KTraceCancelCalled(this, false, false, _ActiveContext.GetRequestId());
     _AsyncReadFileContext->Cancel();
 }
 
@@ -2152,7 +2143,6 @@ KtlLogStreamKernel::CreateAsyncReadMetadataContext(
         return(status);
     }
     
-    context->_ActiveContext.SetParent(context.RawPtr());
     status = _BaseLogStream->CreateAsyncReadMetadataContext(context->_AsyncReadFileContext);
     if (! ktl::status::succeeded(status))
     {
@@ -2289,7 +2279,7 @@ void
 KtlLogStreamKernel::AsyncIoctlContextKernel::OnCancel(
     )
 {
-    KTraceCancelCalled(this, false, false, _ActiveContext.GetMarshaller()->GetRequestId());
+    KTraceCancelCalled(this, false, false, _ActiveContext.GetRequestId());
     _AsyncIoctlContext->Cancel();
 }
 
@@ -2325,7 +2315,6 @@ KtlLogStreamKernel::CreateAsyncIoctlContext(
         return(status);
     }
     
-    context->_ActiveContext.SetParent(context.RawPtr());
     status = _BaseLogStream->CreateAsyncIoctlContext(context->_AsyncIoctlContext);
     if (! ktl::status::succeeded(status))
     {
@@ -2679,66 +2668,18 @@ KtlLogStreamKernel::AddActiveContext(
     /* [in] */ ActiveContext& Context
 )
 {
-    ktl::StatusCode status = STATUS_SUCCESS;
-    
-    K_LOCK_BLOCK(_ThisLock)
+    std::lock_guard guard(_ThisLock);
+    KInvariant(!_ContextList.IsOnList(&Context));
+    if (_IsClosed)
     {
-        KInvariant(! _ContextList.IsOnList(&Context));
-        
-        //
-        // Stream is already closed, we don't want to move forward here
-        //
-        if (_IsClosed)
-        {
-            status = STATUS_OBJECT_NO_LONGER_EXISTS;
 #ifdef VERBOSE
-            KDbgCheckpointWData(KLoggerUtilities::ActivityIdFromStreamId(_LogStreamId),
-                                "Stream Already Closed", status,
-                                (std::uint64_t)Context.GetMarshaller()->GetRequestId(),
-                                (std::uint64_t)this,
-                                (std::uint64_t)Context,
-                                (std::uint64_t)Context.GetMarshaller());
+        KDbgCheckpointWData(KLoggerUtilities::ActivityIdFromStreamId(_LogStreamId),
+                            "Stream Already Closed", STATUS_OBJECT_NO_LONGER_EXISTS,
+                            Context.GetRequestId(), (std::uint64_t)this, (std::uint64_t)&Context, 0);
 #endif
-            return(status);
-        }
-
-        if (Context.IsCancelled())
-        {
-#ifdef VERBOSE
-            KDbgCheckpointWData(KLoggerUtilities::ActivityIdFromStreamId(_LogStreamId),
-                                "Context Already Cancelled", status,
-                                (std::uint64_t)Context.GetMarshaller()->GetRequestId(),
-                                (std::uint64_t)this,
-                                (std::uint64_t)Context,
-                                (std::uint64_t)Context.GetMarshaller());
-#endif
-            return(STATUS_CANCELLED);
-        }
-        
-        //
-        // Put the request on the list
-        //
-        _ContextList.Add(&Context);
-        status = STATUS_SUCCESS;
+        return STATUS_OBJECT_NO_LONGER_EXISTS;
     }
-    
-    return(status);
-}
-
-bool
-KtlLogStreamKernel::RemoveActiveContextNoSpinLock(
-    /* [in] */ ActiveContext& Context
-)
-{
-    bool b;
-
-    //
-    // NOTE: This routine assumes that the caller holds the spinlock
-    //
-    
-    b = _ContextList.Remove(&Context);
-    
-    return(b);
+    return _ContextList.Add(&Context);
 }
 
 bool
@@ -2746,27 +2687,9 @@ KtlLogStreamKernel::RemoveActiveContext(
     /* [in] */ ActiveContext& Context
 )
 {
-    bool b = false;
-
-    K_LOCK_BLOCK(_ThisLock)
-    {
-        b = _ContextList.Remove(&Context);
-    }
-    
-    return(b);
+    std::lock_guard guard(_ThisLock);
+    return _ContextList.Remove(&Context);
 }
-
-void
-KtlLogStreamKernel::SetCancelFlag(
-    /* [in] */ ActiveContext& Context
-)
-{
-    K_LOCK_BLOCK(_ThisLock)
-    {
-        Context.SetCancelFlag();
-    }   
-}
-
 
 void
 KtlLogStreamKernel::CheckThresholdContexts(
@@ -2774,56 +2697,25 @@ KtlLogStreamKernel::CheckThresholdContexts(
     /* [in] */ ktl::StatusCode CompletionStatus
 )
 {
-    static_cast<void>(Percentage);
-
-    ActiveContext* context = NULL;
-    ActiveContext* nextContext = NULL;
-        
-    K_LOCK_BLOCK(_ThisLock)
+    std::lock_guard guard(_ThisLock);
+    for (auto* context = _ContextList.PeekHead(); context;)
     {
-        context = _ContextList.PeekHead();
-        while (context)
+        auto* next = _ContextList.Next(context);
+        auto* notification = static_cast<AsyncStreamNotificationContextKernel*>(context->Notification());
+        if (notification && notification->_ThresholdValue <= Percentage)
         {
-            nextContext = _ContextList.Next(context);
-            
-            if (context->GetMarshaller()->GetObjectMethod() == RequestMarshaller::StreamNotification)
-            {
-                AsyncStreamNotificationContextKernel::SPtr notificationContext;
-                notificationContext = (AsyncStreamNotificationContextKernel*)context->GetParent();
-                
-                if (notificationContext->_ThresholdValue <= Percentage)
-                {
-                    bool b;
-                    
-                    b = RemoveActiveContextNoSpinLock(*context);
-                    if (b)
-                    {
+            AsyncStreamNotificationContextKernel::SPtr pending = notification;
+            bool removed = _ContextList.Remove(context);
+            KInvariant(removed);
 #ifdef VERBOSE
-                        KDbgCheckpointWData(KLoggerUtilities::ActivityIdFromStreamId(_LogStreamId),
-                                            "Threshold context completing", CompletionStatus,
-                                            (std::uint64_t)context->GetMarshaller()->GetRequestId(),
-                                            (std::uint64_t)this,
-                                            (std::uint64_t)notificationContext->_ThresholdValue,
-                                            (std::uint64_t)Percentage);
+            KDbgCheckpointWData(KLoggerUtilities::ActivityIdFromStreamId(_LogStreamId),
+                                "Threshold context completing", CompletionStatus,
+                                context->GetRequestId(), (std::uint64_t)this, pending->_ThresholdValue, Percentage);
 #endif
-                        notificationContext->Complete(CompletionStatus);
-                        //
-                        // NOTE: context and notificationContext are no
-                        //       longer valid.
-                    } else {
-                        KDbgCheckpointWData(KLoggerUtilities::ActivityIdFromStreamId(_LogStreamId),
-                                            "Threshold context not found", STATUS_NOT_FOUND,
-                                            (std::uint64_t)context->GetMarshaller()->GetRequestId(),
-                                            (std::uint64_t)this,
-                                            (std::uint64_t)context,
-                                            (std::uint64_t)context->GetMarshaller());
-                    }
-                }
-            }
-            
-            context = nextContext;
+            pending->Complete(CompletionStatus);
         }
-    }   
+        context = next;
+    }
 }
 
 void
@@ -2898,20 +2790,10 @@ KtlLogStreamKernel::AsyncStreamNotificationContextKernel::OnStart(
         return;
     }
 
-#ifdef UPASSTHROUGH
-    _ActiveContext.GetMarshaller()->SetObjectMethod(RequestMarshaller::OBJECT_METHOD::StreamNotification);
-#endif
-    
-    //
-    // Add this to the list of contexts that are waiting
-    //
     status = _LogStream->AddActiveContext(_ActiveContext);
     if (! ktl::status::succeeded(status))
     {
-        //
-        // Request must have been cancelled before we got here
-        //
-        KTraceFailedAsyncRequest(status, this, 0, 0);          
+        KTraceFailedAsyncRequest(status, this, 0, 0);
         Complete(status);
     }
 }
@@ -2941,35 +2823,12 @@ void
 KtlLogStreamKernel::AsyncStreamNotificationContextKernel::OnCancel(
     )
 {
-    ktl::StatusCode status = STATUS_CANCELLED;
-    bool b;
+    KTraceCancelCalled(this, false, false, _ActiveContext.GetRequestId());
 
-    KTraceCancelCalled(this, false, false, _ActiveContext.GetMarshaller()->GetRequestId());
-    
-    // This sets the cancel flag associated with the active
-    // context. If the context has not been added to the list then
-    // AddActiveContext will see the flag and cancel the context.
-    _LogStream->SetCancelFlag(_ActiveContext);
-
-    b = _LogStream->RemoveActiveContext(_ActiveContext);
-    if (b)
+    // KTL dispatches OnCancel after OnStart. Only the list removal winner completes the wait.
+    if (_LogStream->RemoveActiveContext(_ActiveContext))
     {
-#ifdef VERBOSE
-        KDbgCheckpointWData(KLoggerUtilities::ActivityIdFromStreamId(_LogStream->_LogStreamId),
-                            "Threshold context cancelled", status,
-                            (std::uint64_t)_ActiveContext.GetMarshaller()->GetRequestId(),
-                            (std::uint64_t)this,
-                            (std::uint64_t)_ActiveContext,
-                            (std::uint64_t)_ActiveContext.GetMarshaller());
-#endif
-        Complete(status);
-    } else {
-        KDbgCheckpointWData(KLoggerUtilities::ActivityIdFromStreamId(_LogStream->_LogStreamId),
-                            "Threshold context not found at cancel", STATUS_NOT_FOUND,
-                            (std::uint64_t)_ActiveContext.GetMarshaller()->GetRequestId(),
-                            (std::uint64_t)this,
-                            (std::uint64_t)&_ActiveContext,
-                            (std::uint64_t)_ActiveContext.GetMarshaller());
+        Complete(STATUS_CANCELLED);
     }
 }
 
@@ -3004,7 +2863,6 @@ KtlLogStreamKernel::CreateAsyncStreamNotificationContext(/* [out] */ AsyncStream
         return(status);
     }
 
-    context->_ActiveContext.SetParent(context.RawPtr());    
     context->_LogStream = this;
 
     Context = context.RawPtr();

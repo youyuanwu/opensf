@@ -3907,9 +3907,13 @@ uses KTL's user-space I/O path regardless of `/dev/sfkxm`. Run the tests as a
 regular user on a filesystem that supports direct I/O and sparse files (tested
 on ext4). The tests use their own CTest working directories under the build tree.
 
-The native build uses only `KtlLoggerShimUnify`. Its test checks the in-process
-manager query and payload layout. The marshaled `KtlLoggerShimUDriver` and its
-test are retired; `CreateDriver` remains a compatibility stub. Use `bool` for internal
+The native build uses only `KtlLoggerShimUnify`. The marshaled `KtlLoggerShimUDriver`
+and its test are retired; `CreateDriver` remains a compatibility stub. Unify
+tracks stream notifications directly without the driver or marshalling headers.
+Threshold completion, cancellation and stream close compete to remove the
+wait from the active list. Only the caller that removes it completes it.
+`KtlLoggerShimUnify` tests this on a sparse log, including reuse after cancellation,
+and checks the in-process manager query and payload layout. Use `bool` for internal
 flags, but keep the build, flush-mode and memory-pressure flags in query
 records as `std::uint8_t`. The logical log and the overlay share the
 product build in `KLogicalLogInformation::CurrentBuildInformation`.
