@@ -23,22 +23,23 @@ export using enum ::WELL_KNOWN_SID_TYPE;
 export namespace opensf::win32
 {
     inline constexpr auto DebugPrivilege = SE_DEBUG_NAME;
-    inline constexpr auto ReadControl = READ_CONTROL;
-    inline constexpr auto WriteDac = WRITE_DAC;
-    inline constexpr auto TokenDuplicate = TOKEN_DUPLICATE;
-    inline constexpr auto GenericAll = GENERIC_ALL;
-    inline constexpr auto GenericRead = GENERIC_READ;
-    inline constexpr auto GenericWrite = GENERIC_WRITE;
-    inline constexpr auto GenericExecute = GENERIC_EXECUTE;
-    inline constexpr auto FileGenericRead = FILE_GENERIC_READ;
-    inline constexpr auto FileReadData = FILE_READ_DATA;
-    inline constexpr auto FileWriteData = FILE_WRITE_DATA;
-    inline constexpr auto FileAllAccess = FILE_ALL_ACCESS;
-    inline constexpr auto FileTraverse = FILE_TRAVERSE;
-    inline constexpr auto Synchronize = SYNCHRONIZE;
+    // SDK macros can be signed long on LP64. Keep mask operations unsigned and 32-bit.
+    inline constexpr ACCESS_MASK ReadControl = READ_CONTROL;
+    inline constexpr ACCESS_MASK WriteDac = WRITE_DAC;
+    inline constexpr ACCESS_MASK TokenDuplicate = TOKEN_DUPLICATE;
+    inline constexpr ACCESS_MASK GenericAll = GENERIC_ALL;
+    inline constexpr ACCESS_MASK GenericRead = GENERIC_READ;
+    inline constexpr ACCESS_MASK GenericWrite = GENERIC_WRITE;
+    inline constexpr ACCESS_MASK GenericExecute = GENERIC_EXECUTE;
+    inline constexpr ACCESS_MASK FileGenericRead = FILE_GENERIC_READ;
+    inline constexpr ACCESS_MASK FileReadData = FILE_READ_DATA;
+    inline constexpr ACCESS_MASK FileWriteData = FILE_WRITE_DATA;
+    inline constexpr ACCESS_MASK FileAllAccess = FILE_ALL_ACCESS;
+    inline constexpr ACCESS_MASK FileTraverse = FILE_TRAVERSE;
+    inline constexpr ACCESS_MASK Synchronize = SYNCHRONIZE;
+    inline constexpr ACCESS_MASK ProcessQueryLimitedInformation = PROCESS_QUERY_LIMITED_INFORMATION;
     inline constexpr auto GroupDomainId = SECURITY_LINUX_DOMAIN_GROUP_RID;
     inline constexpr auto UserDomainId = SECURITY_LINUX_DOMAIN_RID;
-    inline constexpr auto ProcessQueryLimitedInformation = PROCESS_QUERY_LIMITED_INFORMATION;
     inline constexpr auto UserIdIndex = SID_SUBAUTH_ARRAY_UID;
     inline constexpr auto DomainIndex = SID_SUBAUTH_ARRAY_DOMAIN;
     inline constexpr auto SubAuthorityCount = SID_SUBAUTH_ARRAY_SIZE;

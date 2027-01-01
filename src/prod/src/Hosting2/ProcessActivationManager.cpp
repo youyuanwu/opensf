@@ -5498,7 +5498,7 @@ void ProcessActivationManager::ProcessConfigureSharedFolderRequest(
 
     ErrorCode error(ErrorCodeValue::Success);
 
-    std::vector<std::pair<SidSPtr, std::uint32_t>> principalPermissions;
+    SecurityUtility::PrincipalPermissions principalPermissions;
 
     SidSPtr winfabAdmin;
     error = BufferedSid::CreateSPtr(*FabricConstants::WindowsFabricAdministratorsGroupName, winfabAdmin);

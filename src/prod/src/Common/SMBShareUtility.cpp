@@ -105,13 +105,12 @@ set<wstring> SMBShareUtility::DeleteOrphanShares()
     return deletedShares;
 }
 
-ErrorCode SMBShareUtility::EnableAnonymousAccess(wstring const & localPath, wstring const & shareName, DWORD accessMask, SidSPtr const & anonymousSid, TimeSpan const & timeout)
+ErrorCode SMBShareUtility::EnableAnonymousAccess(wstring const & localPath, wstring const & shareName, std::uint32_t accessMask, SidSPtr const & anonymousSid, TimeSpan const & timeout)
 {
 	TimeoutHelper timeoutHelper(timeout);
 
     // Enable Anonymous access on NTFS folder
-    vector<pair<SidSPtr, DWORD>> principalPermissions;
-    principalPermissions.push_back(make_pair(anonymousSid, accessMask));
+    SecurityUtility::PrincipalPermissions principalPermissions{{anonymousSid, accessMask}};
     auto error = SecurityUtility::OverwriteFolderACL(
         localPath,
         principalPermissions,

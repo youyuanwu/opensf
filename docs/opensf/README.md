@@ -1618,7 +1618,11 @@ through a shell API.
 Use `Common/SecurityFwd.h` for shared token and SID pointers. Include
 `Common/AccessToken.h` where token operations are called and `Common/Sid.h`
 where the SID records are needed. `opensf.win32.security` supplies SID
-records and access flags. Only its provider and the lease driver use `winnt.h`.
+records and `ACCESS_MASK` flags so bitwise operations stay unsigned and
+32-bit on LP64 and LLP64. Use `std::uint32_t` for internal access masks
+and token flags, and `SecurityUtility::PrincipalPermissions` for SID/mask
+pairs. Keep SDK types on native callbacks and OS-owned output parameters.
+Only the security provider and the lease driver use `winnt.h`.
 `Common/ThreadpoolWork.h` declares
 the opaque work handles used by the Linux callback adapter. For bitwise
 operations on flags, declare `DECLARE_ENUM_FLAGS(Enum)` in the enum's

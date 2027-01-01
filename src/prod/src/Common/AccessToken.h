@@ -5,10 +5,10 @@
 
 #pragma once
 
+#include <cstdint>
 #include <memory>
 #include <string>
 #include <vector>
-#include <sys/types.h>
 #include "Common/ErrorCode.h"
 #include "Common/ImpersonationContext.h"
 #include "Common/macro.h"
@@ -16,8 +16,10 @@
 #include "Common/SecureString.h"
 #include "Common/SecurityFwd.h"
 #include "Common/TokenHandle.h"
-#include "Common/Win32Types.h"
-#if !defined(PLATFORM_UNIX)
+#if defined(PLATFORM_UNIX)
+#include <sys/types.h>
+#else
+#include "Common/Dacl.h"
 #include "Common/ProfileHandle.h"
 #include "Common/SecurityDescriptor.h"
 #include "Common/Sid.h"
@@ -48,8 +50,8 @@ namespace Common
             std::wstring const & accountName,
             std::wstring const & domain,
             std::wstring const & password,
-            Win32ULong logonType,
-            Win32ULong logonProvider,
+            std::uint32_t logonType,
+            std::uint32_t logonProvider,
             bool loadProfile,
             SidPointer const & sid,
             /* [out] */ AccessTokenSPtr & accessToken);
@@ -57,8 +59,8 @@ namespace Common
             std::wstring const & accountName,
             std::wstring const & domain,
             std::wstring const & password,
-            Win32ULong logonType,
-            Win32ULong logonProvider,
+            std::uint32_t logonType,
+            std::uint32_t logonProvider,
             bool loadProfile,
             SidPointer const & sid,
             /* [out] */ AccessTokenUPtr & accessToken);
@@ -80,7 +82,7 @@ namespace Common
             SidPointer const & sid,
             /* [out] */ AccessTokenSPtr & accessToken);
 
-        static Common::ErrorCode CreateProcessToken(NativeHandle processHandle, Win32ULong desiredAccess, /* [out] */ AccessTokenSPtr & accessToken);
+        static Common::ErrorCode CreateProcessToken(NativeHandle processHandle, std::uint32_t desiredAccess, /* [out] */ AccessTokenSPtr & accessToken);
 
         static Common::ErrorCode UpdateCachedCredentials(std::wstring const & username, std::wstring const & domain, std::wstring const & password);
 
@@ -95,11 +97,11 @@ namespace Common
         Common::ErrorCode CreateRestrictedToken(/* [out] */ AccessTokenSPtr & restrictedToken);
         Common::ErrorCode CreateRestrictedToken(SidPointer sidToDeny, /* [out] */ AccessTokenSPtr & restrictedToken);
         Common::ErrorCode GetUserSid(/* [out] */ SidSPtr & sid);
-        Common::ErrorCode CreateSecurityDescriptor(Win32ULong access, /* [out] */ SecurityDescriptorSPtr & sd);
+        Common::ErrorCode CreateSecurityDescriptor(std::uint32_t access, /* [out] */ SecurityDescriptorSPtr & sd);
 
         Common::ErrorCode Impersonate(/* [out] */ ImpersonationContextUPtr & impersonationContext);
 
-        Common::ErrorCode DuplicateToken(Win32ULong desiredAccess, /* [out] */ AccessTokenSPtr & accessToken);
+        Common::ErrorCode DuplicateToken(std::uint32_t desiredAccess, /* [out] */ AccessTokenSPtr & accessToken);
 
 #if !defined(PLATFORM_UNIX)
     private:
@@ -107,8 +109,8 @@ namespace Common
             std::wstring const & accountName,
             std::wstring const & domain,
             std::wstring const & password,
-            DWORD logonType,
-            DWORD logonProvider,
+            std::uint32_t logonType,
+            std::uint32_t logonProvider,
             bool loadProfile,
             PSID const & sid,
             __out TokenHandleSPtr & tokenHandle,
@@ -118,8 +120,8 @@ namespace Common
             std::wstring const & accountName,
             std::wstring const & domain,
             std::wstring const & password,
-            DWORD logonType,
-            DWORD logonProvider,
+            std::uint32_t logonType,
+            std::uint32_t logonProvider,
             PSID const & sidToAdd,
             __out TokenHandleSPtr & accessToken);
 

@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include <string>
 #include <utility>
 #include <vector>
@@ -14,11 +15,12 @@ struct group;
 struct passwd;
 #else
 #include <windows.h>
+#include <aclapi.h>
+#include "Common/Dacl.h"
 #endif
 #include "Common/ErrorCode.h"
 #include "Common/NativeHandle.h"
 #include "Common/SecurityFwd.h"
-#include "Common/Win32Types.h"
 #include "Common/X509FindType.h"
 
 namespace Common
@@ -32,40 +34,42 @@ namespace Common
     struct SecurityUtility
     {
     public:
+        using PrincipalPermissions = std::vector<std::pair<SidSPtr, std::uint32_t>>;
+
         static Common::ErrorCode UpdateFolderAcl(
             Common::SidSPtr const & sid,
             std::wstring const & folderName,
-            Win32ULong const accessMask,
+            std::uint32_t const accessMask,
             Common::TimeSpan const timeout);
 
         static Common::ErrorCode UpdateFolderAcl(
             std::vector<Common::SidSPtr> const & sids,
             std::wstring const & folderName,
-            Win32ULong const accessMask,
+            std::uint32_t const accessMask,
             Common::TimeSpan const timeout,
             bool removeInvalidSids = false);
 
         static Common::ErrorCode UpdateFolderAclWithStampFile(
             std::wstring const & folderName,
-            std::vector<std::pair<Common::SidSPtr, Win32ULong>> const & principalPermissions,
+            PrincipalPermissions const & principalPermissions,
             bool removeInvalidSids,
             Common::TimeSpan const timeout);
 
         static Common::ErrorCode UpdateFileAcl(
             std::vector<Common::SidSPtr> const & sids,
             std::wstring const & fileName, 
-            Win32ULong const accessMask,
+            std::uint32_t const accessMask,
             Common::TimeSpan const timeout);
 
         static Common::ErrorCode UpdateProcessAcl(
             ProcessHandle const & processHandle,
             Common::SidSPtr const & sid,
-            Win32ULong accessMask);
+            std::uint32_t accessMask);
 
 		static Common::ErrorCode UpdateProcessAcl(
 			NativeHandle const & processHandle,
 			Common::SidSPtr const & sid,
-			Win32ULong accessMask);
+			std::uint32_t accessMask);
 
         static Common::ErrorCode RemoveFolderAcl(
             Common::SidSPtr const & sid,
@@ -107,12 +111,12 @@ namespace Common
             std::wstring const & x509StoreName,
             X509FindType::Enum findType,
             std::vector<SidSPtr> const & sids,
-            Win32ULong accessMask,
+            std::uint32_t accessMask,
             Common::TimeSpan const & timeout);
 
         static Common::ErrorCode OverwriteFolderACL(
             std::wstring const & folderName,
-            std::vector<std::pair<SidSPtr, Win32ULong>> const & principalPermissions,
+            PrincipalPermissions const & principalPermissions,
             bool disableInheritence,
             bool ignoreInheritence, 
             Common::TimeSpan const & timeout);
@@ -120,36 +124,36 @@ namespace Common
        static Common::ErrorCode OverwriteFileAcl(
             std::vector<SidSPtr> const & sids,
             std::wstring const & fileName,
-            Win32ULong const accessMask,
+            std::uint32_t const accessMask,
             TimeSpan const timeout);
 
         static Common::ErrorCode UpdateRegistryKeyAcl(
             Common::SidSPtr const & sid,
             std::wstring const & registryKeyName,
-            Win32ULong const accessMask,
+            std::uint32_t const accessMask,
             Common::TimeSpan const timeout);
 
 		static Common::ErrorCode GetRegistryKeyAcl(
 			Common::SidSPtr const & sid,
 			std::wstring const & registryKeyName,
-			Win32ULong & accessMask);
+			std::uint32_t & accessMask);
 
         static Common::ErrorCode UpdateServiceAcl(
             Common::SidSPtr const & sid,
             std::wstring const & serviceName,
-            Win32ULong const accessMask,
+            std::uint32_t const accessMask,
             Common::TimeSpan const timeout);
 
         static Common::ErrorCode ContainsACE(
             std::wstring const & folderName,
             Common::SidSPtr const & sid,
-            Win32ULong accessMask,
+            std::uint32_t accessMask,
             bool & containsAce);
 
         static Common::ErrorCode CheckACE(
             std::wstring const & folderName,
-            std::vector<std::pair<Common::SidSPtr, Win32ULong>> const & principalPermissions,
-            std::vector<std::pair<Common::SidSPtr, Win32ULong>> & nonExistentPrincipalPermissions);
+            PrincipalPermissions const & principalPermissions,
+            PrincipalPermissions & nonExistentPrincipalPermissions);
 
         static Common::ErrorCode IsCurrentUserAdmin(bool & isAdminUser);
 
@@ -160,7 +164,7 @@ namespace Common
             X509Context & certContextUPtr,
 			std::vector<std::string> const & userNames,
             std::vector<SidSPtr> const & sids,
-            Win32ULong accessMask,
+            std::uint32_t accessMask,
             TimeSpan const & timeout);
         static Common::ErrorCode InstallCoreFxCertificate(
 			std::wstring const & userName,
@@ -173,7 +177,7 @@ namespace Common
 			X509FindType::Enum findType,
 			std::vector<std::string> const & userNames, //List of usernames to acl certificates in there corefx directory
 			std::vector<SidSPtr> const & sids,
-			Win32ULong accessMask,
+			std::uint32_t accessMask,
 			Common::TimeSpan const & timeout);
 #endif
 
@@ -183,7 +187,7 @@ namespace Common
         static Common::ErrorCode UpdateAcl(
             SE_OBJECT_TYPE const objectType, 
             std::wstring const & resourceName, 
-            std::vector<std::pair<SidSPtr, DWORD>> const & principalPermissions,
+            PrincipalPermissions const & principalPermissions,
             Common::TimeSpan const timeout,
             bool callerHoldsLock = false,
             std::wstring const & lockFile = L"",
@@ -204,7 +208,7 @@ namespace Common
        static Common::ErrorCode SetPrivateKeyFileAcls(
            std::wstring const & privateKeyFile,
            std::vector<SidSPtr> const & sids,
-           DWORD accessMask,
+           std::uint32_t accessMask,
            TimeSpan const & timeout);
 #endif
 

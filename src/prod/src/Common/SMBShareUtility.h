@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include <set>
 #include <string>
 #include <windows.h>
@@ -42,7 +43,7 @@ namespace Common
         static ErrorCode EnableAnonymousAccess(
             std::wstring const & localPath,
             std::wstring const & shareName,
-            DWORD accessMask,
+            std::uint32_t accessMask,
             SidSPtr const & anonymousSid,
 			TimeSpan const & timeout);
 
