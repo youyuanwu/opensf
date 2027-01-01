@@ -396,23 +396,6 @@ KtlLogManagerKernel::AsyncCreateLogContainerKernel::OnStart(
         return;
     }
 
-    //
-    // Perform any mapping of log containers paths
-    //
-    status = _LogManager->_OverlayManager->MapSharedLogDefaultSettings(_DiskId,
-                                                                       _Path,
-                                                                       _LogContainerId,
-                                                                       _LogSize,
-                                                                       _MaximumNumberStreams,
-                                                                       _MaximumRecordSize,
-                                                                       _Flags);
-    if (! ktl::status::succeeded(status))
-    {
-        KTraceFailedAsyncRequest(status, this, 0, 0);
-        Complete(status);
-        return;
-    }
-    
     if (_Path && _DiskId.IsNull())
     {
         _DiskId = OverlayManager::PathGateId;
@@ -795,27 +778,6 @@ KtlLogManagerKernel::AsyncOpenLogContainerKernel::OpenLogContainerFSM(
                 return;
             }   
 
-            //
-            // Perform any mapping of log containers paths
-            //
-            std::int64_t logSize;
-            std::uint32_t maximumNumberStreams;
-            std::uint32_t maximumRecordSize;
-            std::uint32_t flags;
-            Status = _LogManager->_OverlayManager->MapSharedLogDefaultSettings(_DiskId,
-                                                                               _Path,
-                                                                               _LogContainerId,
-                                                                               logSize,
-                                                                               maximumNumberStreams,
-                                                                               maximumRecordSize,
-                                                                               flags);
-            if (! ktl::status::succeeded(Status))
-            {
-                KTraceFailedAsyncRequest(Status, this, _State, 0);
-                DoComplete(Status);
-                return;
-            }
-
             if (_Path && _DiskId.IsNull())
             {
                 _DiskId = OverlayManager::PathGateId;
@@ -1102,34 +1064,13 @@ KtlLogManagerKernel::AsyncDeleteLogContainerKernel::DeleteLogContainerFSM(
         case LookupLogId:
         {
             _State = DeleteBaseLogContainer;
-            //
-            // Perform any mapping of log containers paths
-            //
-            std::int64_t logSize;
-            std::uint32_t maximumNumberStreams;
-            std::uint32_t maximumRecordSize;
-            std::uint32_t flags;
-            
-            Status = _LogManager->_OverlayManager->MapSharedLogDefaultSettings(_DiskId,
-                                                                               _Path,
-                                                                               _LogContainerId,
-                                                                               logSize,
-                                                                               maximumNumberStreams,
-                                                                               maximumRecordSize,
-                                                                               flags);
-            if (! ktl::status::succeeded(Status))
-            {
-                KTraceFailedAsyncRequest(Status, this, 0, 0);
-                DoComplete(Status);
-                return;
-            }
 
             OverlayManager::AsyncDeleteLogOverlay::SPtr baseAsyncDeleteLogContainer =
                                                 down_cast<OverlayManager::AsyncDeleteLogOverlay>(_BaseAsyncDeleteLogContainer);
 
             KDbgCheckpointWDataInformational(
                 KLoggerUtilities::ActivityIdFromStreamId(_LogContainerId),
-                "KtlLogManagerKernel::AsyncDeleteLogContainerKernel  StartDeleteLog", Status,
+                "KtlLogManagerKernel::AsyncDeleteLogContainerKernel  StartDeleteLog", STATUS_SUCCESS,
                 (std::uint64_t)this,
                 (std::uint64_t)baseAsyncDeleteLogContainer.RawPtr(),
                 (std::uint64_t)0,

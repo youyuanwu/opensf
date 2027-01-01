@@ -57,8 +57,7 @@ if(BUILD_SF_NATIVE)
         PROPERTY INCLUDE_DIRECTORIES
         "${CMAKE_SOURCE_DIR}/opensf/include"
         "${PROJECT_SOURCE_DIR}/src"
-        "${PROJECT_SOURCE_DIR}/ktl/src/inc"
-        "${PROJECT_SOURCE_DIR}/ktl/src/linuxinc")
+        "${PROJECT_SOURCE_DIR}/ktl/src/inc")
     target_link_libraries(objects_statemanager_metadata PRIVATE SfFormatting)
 else()
     add_library(objects_statemanager OBJECT ${MANAGER_SOURCES} ${NATIVE_SOURCES} ${METADATA_SOURCES} ${DISPATCH_SOURCES})

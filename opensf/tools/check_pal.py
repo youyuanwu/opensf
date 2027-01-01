@@ -9,7 +9,7 @@ import sys
 PAL_SYMBOLS = Path(__file__).with_name("pal_symbols.txt")
 REQUIRED_ARCHIVES = {
     "Serialization", "ktlcore", "ktlfull", "Federation", "ServiceModel", "Transport",
-    "Common", "opensf_os_module", "Hosting2", "SfComponentModules",
+    "Common", "opensf_os_system_module", "opensf_os_module", "Hosting2", "SfComponentModules",
     "LogRecordLib", "LogicalLog", "ReliableCollectionRuntimeImpl",
     "ClusterManager", "StoreService", "EntreeService", "FabricNode", "Failover", "Testability",
     "KtlLoggerShimUnify", "ReliableConcurrentQueue",
@@ -84,6 +84,14 @@ def audit(build, snapshot):
         if any(Path(path).name == "libPal.a" for path in paths):
             pal_links.add(target)
             errors.append(f"{target}: unexpected libPal.a link")
+
+        if target == "src/prod/SerializationRoundTrip":
+            libraries = {Path(path).name for path in paths}
+            if "libktlcore.a" not in libraries:
+                errors.append(f"{target}: missing ktlcore")
+            for library in sorted(libraries & {"libktlfull.a", "libktltrace.a", "libopensf_os_module.a",
+                                               "libOpenSFWorkerPool.a", "libOpenSFTimerService.a"}):
+                errors.append(f"{target}: unexpected full runtime dependency: {library}")
 
         # Direct test and product objects can also bind to weak KTL fallbacks.
         objects = [build / path for path in paths if path.endswith(".o")]

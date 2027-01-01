@@ -55,8 +55,7 @@ if(BUILD_SF_NATIVE)
         PROPERTY INCLUDE_DIRECTORIES
         "${CMAKE_SOURCE_DIR}/opensf/include"
         "${PROJECT_SOURCE_DIR}/src"
-        "${PROJECT_SOURCE_DIR}/ktl/src/inc"
-        "${PROJECT_SOURCE_DIR}/ktl/src/linuxinc")
+        "${PROJECT_SOURCE_DIR}/ktl/src/inc")
     target_sources(objects_data_utilities_native PUBLIC FILE_SET CXX_MODULES
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
         FILES "${CMAKE_SOURCE_DIR}/opensf/modules/data/status.cppm")

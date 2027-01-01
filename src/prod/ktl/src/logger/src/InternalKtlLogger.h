@@ -2752,8 +2752,8 @@ private:
     bool _IsOpen;
         KBlockDevice::SPtr                  _BlockDevice;               // must be !nullptr if _IsOpen
         std::uint32_t                               _LogSignature[RvdDiskLogConstants::SignatureULongs];
-        __declspec(align(8)) std::uint64_t      _LogFileSize;
-        __declspec(align(8)) std::uint64_t      _LogFileLsnSpace;           // total available LSN-space within _LogFileSize
+        alignas(8) std::uint64_t      _LogFileSize;
+        alignas(8) std::uint64_t      _LogFileLsnSpace;           // total available LSN-space within _LogFileSize
         std::uint64_t                           _LogFileMinFreeSpace;
         std::uint64_t                           _MaxCheckPointLogRecordSize;
         LogStreamDescriptor*                _CheckPointStream;
@@ -2779,17 +2779,17 @@ private:
 
     KSharedPtr<AsyncWriteStreamQueue>       _IncomingStreamWriteOpQueue;
     // The following are protected by _IncomingStreamWriteOpQueue:
-        __declspec(align(8)) std::uint64_t      _LogFileFreeSpace;          // Current available free space in the LOG
-        __declspec(align(8)) std::uint64_t      _LogFileReservedSpace;      // Current reserve (against free space) in the LOG
-        __declspec(align(8)) RvdLogLsn      _LowestLsn;                 // All physical space mapped below this may be reclaimed
-        __declspec(align(8)) RvdLogLsn      _NextLsnToWrite;            // aka HighestLsn; active space = [_LowestLsn, _NextLsnToWrite)
+        alignas(8) std::uint64_t      _LogFileFreeSpace;          // Current available free space in the LOG
+        alignas(8) std::uint64_t      _LogFileReservedSpace;      // Current reserve (against free space) in the LOG
+        alignas(8) RvdLogLsn          _LowestLsn;                 // All physical space mapped below this may be reclaimed
+        alignas(8) RvdLogLsn          _NextLsnToWrite;            // aka HighestLsn; active space = [_LowestLsn, _NextLsnToWrite)
                              std::atomic<std::int32_t>  _IncomingStreamWriteOpQueueRefCount;    // FALSE or > FALSE
 
     KSharedPtr<AsyncWriteStreamQueue::DequeueOperation> _IncomingStreamWriteDequeueOp;
 
     KSharedPtr<AsyncWriteStreamGate>        _CompletingStreamWriteLsnOrderedGate;
         // The following is protected by _CompletingStreamWriteLsnOrderedGate:
-        __declspec(align(8)) RvdLogLsn      _HighestCompletedLsn;       // _HighestCompletedLsn < _NextLsnToWrite
+        alignas(8) RvdLogLsn          _HighestCompletedLsn;       // _HighestCompletedLsn < _NextLsnToWrite
         bool _CompletingStreamWriteLsnOrderedGateDispatched;
 
     KAsyncContextBase::CompletionCallback   _CompletingStreamWriteLsnOrderedGateCallback;

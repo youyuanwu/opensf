@@ -33,6 +33,7 @@ QuickBuild.log
 # No out folders
 out/
 /opensf/tests/hosting/__pycache__/
+/opensf/tools/__pycache__/
 
 # VSMSBuild generated files in CoreXT
 *.projhash*

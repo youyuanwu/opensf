@@ -24,7 +24,6 @@ if(BUILD_SF_NATIVE)
         "${CMAKE_SOURCE_DIR}/opensf/include"
         "${PROJECT_SOURCE_DIR}/src"
         "${PROJECT_SOURCE_DIR}/ktl/src/inc"
-        "${PROJECT_SOURCE_DIR}/ktl/src/linuxinc"
         "${PROJECT_SOURCE_DIR}/ktl/src/logger/inc")
     target_link_libraries(objects_KtlLoggerConstants PRIVATE SfFormatting)
 else()

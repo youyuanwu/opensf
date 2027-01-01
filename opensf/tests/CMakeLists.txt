@@ -74,19 +74,6 @@ set_target_properties(SerializationRoundTrip PROPERTIES
 set_property(GLOBAL APPEND PROPERTY SF_TEST_TARGETS SerializationRoundTrip)
 add_test(NAME SerializationRoundTrip COMMAND SerializationRoundTrip WORKING_DIRECTORY "${PROJECT_BINARY_DIR}")
 
-add_executable(KtlLoggerShimUnifyTest ktl/KLoggerShimTest.cpp)
-set_target_properties(KtlLoggerShimUnifyTest PROPERTIES
-    CXX_SCAN_FOR_MODULES ON
-    OPENSF_EAGER_TEMPLATES ON
-    OPENSF_SDK_FREE TRUE
-    INCLUDE_DIRECTORIES "$<TARGET_PROPERTY:objects_KtlLoggerShimUnify,INCLUDE_DIRECTORIES>"
-    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/test")
-target_compile_definitions(KtlLoggerShimUnifyTest PRIVATE UPASSTHROUGH)
-target_link_libraries(KtlLoggerShimUnifyTest PRIVATE KtlLoggerShimUnify)
-set_property(GLOBAL APPEND PROPERTY SF_TEST_TARGETS KtlLoggerShimUnifyTest)
-add_test(NAME KtlLoggerShimUnify COMMAND KtlLoggerShimUnifyTest)
-set_tests_properties(KtlLoggerShimUnify PROPERTIES TIMEOUT 30)
-
 add_sf_test(OpenSF.LogicalLog.Test CUSTOM_MAIN ktl/LogicalLog.Test.cpp
     CONFIG "${PROJECT_SOURCE_DIR}/src/Common/test/Common.Test.exe.cfg" RESCAN LogicalLog KtlLoggerNode data.utilities)
 set_target_properties(OpenSF.LogicalLog.Test PROPERTIES

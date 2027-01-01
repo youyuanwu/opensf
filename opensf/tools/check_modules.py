@@ -10,6 +10,8 @@ import shlex
 import subprocess
 import sys
 
+from check_platform import check_ktl_platform
+
 
 OPENSF_ROOT = Path(__file__).resolve().parents[1]
 PAL_ROOT = OPENSF_ROOT.parent / "src/prod/src/pal"
@@ -44,9 +46,12 @@ RAW_IDL_HEADERS = tuple("/prebuilt/" + directory + "/" + header
                         for directory in ("sdk", "internal") for header in PROVIDER_HEADERS.values())
 KTL_RUNTIME_TARGETS = {"objects_ktlnative", "objects_ktlcore", "objects_ktlfull", "objects_ktlfile",
                        "objects_ktltrace", "objects_KtlLoggerUser"}
+KTL_LEGACY = re.compile(r'/(?:ktl/src|ktllogger/sys)/legacy(?:/|[\s"]|$)')
+KTL_PORTABLE_TARGETS = (KTL_RUNTIME_TARGETS - {"objects_ktltrace"}) | {
+    "objects_KtlLoggerShimUnify", "OpenSFWorkerPool", "OpenSFTimerService", "opensf_utf16"}
 KTL_LIBRARY_TARGETS = {*KTL_RUNTIME_TARGETS, "opensf_utf16", "SfWideString",
                        "OpenSFWorkerPool", "OpenSFTimerService", "opensf_stdexec_module",
-                       "opensf_asio_module", "opensf_os_module"}
+                       "opensf_asio_module", "opensf_os_system_module", "opensf_os_module"}
 SDK_FREE_TARGETS = {*KTL_LIBRARY_TARGETS, "OpenSF.Utf16.Test", "objects_KtlLoggerInit",
                     "objects_KtlLoggerShimUnify", "KtlLoggerShimUnifyTest",
                     "objects_LogicalLogNative", "OpenSF.LogicalLog.Test",
@@ -425,6 +430,7 @@ def check_dependencies(build, objects, pal_counts, native_values, serialization_
     pal_prefixes = (str(PAL_ROOT) + "/", os.path.relpath(PAL_ROOT, build) + "/")
     abi_prefixes = (str(SDK_ABI) + "/", os.path.relpath(SDK_ABI, build) + "/")
     native_files = set()
+    portable_ktl_files = set()
     # Bound both Ninja's command line and the dependency listing held in memory.
     names = list(objects)
     for start in range(0, len(names), 64):
@@ -439,11 +445,14 @@ def check_dependencies(build, objects, pal_counts, native_values, serialization_
                 yield f"{obj}: missing or stale Ninja dependencies"
             target, source, forbidden, sdk_include = objects[obj]
             native_files.add(source)
+            if target in KTL_PORTABLE_TARGETS and not source.endswith(("/IUnknown.Linux.cpp", "/wc16.c")):
+                portable_ktl_files.add(source)
+                portable_ktl_files.update(path.strip() for path in dependencies)
             if obj in serialization_importers and (
                     "/Common/FabricSerialization.h" not in record or target in (
                         "objects_Common", "OpenSF.SerializationFields.Test") or obj.endswith((
                             "/Uri.Test.cpp.o", "/NamingUri.Test.cpp.o", "/VersionRangeCollection.test.cpp.o"))):
-                forbidden += ("/ktl.h", "/linuxinc/kstatus.h")
+                forbidden += ("/ktl.h", "/ktl/src/inc/kstatus.h")
             raw = [Path(path.strip()).name for path in dependencies if "/sdk-imports/midl-" in path]
             midl = PROVIDER_HEADERS.get(target)
             expected = ["midl-" + midl] if midl else []
@@ -475,6 +484,8 @@ def check_dependencies(build, objects, pal_counts, native_values, serialization_
             sdk_header_free = not (midl or iid or source in SDK_MODULE_SOURCES)
             transport_provider = obj.endswith(("/common/components.cppm.o", "/servicemodel/security.cppm.o"))
             for path in dependencies:
+                if "/legacy/" in path and KTL_LEGACY.search(path):
+                    yield f"{obj}: unexpected legacy KTL dependency: {path.strip()}"
                 if path.endswith((".h", ".hpp", ".inl")):
                     native_files.add(path.strip())
                 if target in KTL_LIBRARY_TARGETS and ("/src/prod/src/" in path or "/src/prod/shared/" in path):
@@ -499,6 +510,11 @@ def check_dependencies(build, objects, pal_counts, native_values, serialization_
                 yield f"{obj}: unused SDK include directory in native compiler command"
         for obj in sorted(pending):
             yield f"{obj}: missing Ninja dependency record"
+
+    for name in sorted(portable_ktl_files):
+        path = (build / name).resolve()
+        if path.is_relative_to(OPENSF_ROOT) or path.is_relative_to(OPENSF_ROOT.parent / "src/prod"):
+            yield from check_ktl_platform(path)
 
     for name in sorted(native_files):
         path = (build / name).resolve()
@@ -528,6 +544,8 @@ def main():
         # PCHs are forbidden even on new targets and sources without module scans.
         obj = str((Path(entry["directory"]) / entry["output"]).relative_to(entry["directory"]))
         command = entry["command"]
+        if KTL_LEGACY.search(command):
+            errors.append(f"{obj}: legacy KTL directory in native compiler command")
         if obj.endswith(PCH_FILES) or any(flag in command for flag in (
                 "-include-pch", "-emit-pch", "cmake_pch.")):
             errors.append(f"{obj}: compiler command uses a PCH")
@@ -547,7 +565,8 @@ def main():
         if target in KTL_LIBRARY_TARGETS or target == "objects_KtlLoggerShimUnify":
             if "-fdelayed-template-parsing" in command:
                 errors.append(f"{obj}: KTL and logger libraries must parse templates eagerly")
-        if target in KTL_RUNTIME_TARGETS or target == "objects_KtlLoggerShimUnify" or "/ktl/src/tools/" in obj:
+        if (target in KTL_RUNTIME_TARGETS or target in ("objects_KtlLoggerShimUnify", "KtlLoggerShimUnifyTest")
+                or "/ktl/src/tools/" in obj):
             if any(flag in command for flag in ("-DCLANG_5_0_1_PLUS", "-DPLATFORM_UNIX", "-D__LINUX__")):
                 errors.append(f"{obj}: KTL, its tests and Unify must build without legacy compiler and SF platform defines")
         if ("/sdk-imports" in command) != (target in PROVIDER_HEADERS):
@@ -688,7 +707,7 @@ def main():
         if target == "Lease.Test":
             forbidden += ("/Common/Endpoint.h",)
         if source.as_posix().endswith("/common/json.cppm"):
-            forbidden += ("/ktl.h", "/linuxinc/kstatus.h")
+            forbidden += ("/ktl.h", "/ktl/src/inc/kstatus.h")
         else:
             forbidden += ("/Common/JsonReaderHelper.h", "/Common/JsonReaderWriter.h", "/Common/EnumJsonSerializer.h")
             if source.name != "JsonBackend.cpp":

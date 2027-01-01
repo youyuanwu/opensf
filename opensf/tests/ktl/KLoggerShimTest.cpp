@@ -14,7 +14,37 @@ static void CheckIdOrder()
     KInvariant(ktl::log::compare_ids(first, first) == 0);
 }
 
-static void CheckNotifications(KtlLogManager& manager, KAllocator& allocator)
+static void ConfigureSharedLog(KtlLogManager& manager, KAllocator& allocator, std::wstring const& alternatePath)
+{
+    using Settings = KtlLogManager::SharedLogContainerSettings;
+    KtlLogManager::AsyncConfigureContext::SPtr configure;
+    KInvariant(manager.CreateAsyncConfigureContext(configure) == STATUS_SUCCESS);
+    KBuffer::SPtr input, output;
+    KInvariant(KBuffer::Create(sizeof(Settings), input, allocator) == STATUS_SUCCESS);
+    auto settings = std::construct_at(static_cast<Settings*>(input->GetBuffer()));
+    KInvariant(alternatePath.size() < std::size(settings->Path));
+    std::copy_n(alternatePath.c_str(), alternatePath.size() + 1, settings->Path);
+    KGuid id;
+    id.CreateNew();
+    settings->LogContainerId = id;
+    settings->MaximumNumberStreams = Settings::_DefaultMaximumNumberStreamsMin;
+    settings->Flags = KtlLogManager::FlagSparseFile;
+    auto apply = [&] {
+        KSynchronizer done;
+        std::uint32_t result = 0;
+        configure->StartConfigure(KtlLogManager::ConfigureSharedLogContainerSettings, input.RawPtr(),
+                                  result, output, nullptr, done);
+        return done.WaitForCompletion();
+    };
+    settings->LogSize = Settings::_DefaultLogSizeMin - 1;
+    KInvariant(apply() == STATUS_INVALID_PARAMETER);
+    configure->Reuse();
+    settings->LogSize = Settings::_DefaultLogSizeMin;
+    KInvariant(apply() == STATUS_SUCCESS);
+    std::destroy_at(settings);
+}
+
+static void CheckContainerAndNotifications(KtlLogManager& manager, KAllocator& allocator)
 {
     using ktl::SyncAwait;
     using Notification = KtlLogStream::AsyncStreamNotificationContext;
@@ -27,15 +57,20 @@ static void CheckNotifications(KtlLogManager& manager, KAllocator& allocator)
     };
 
     constexpr auto size = 64 * 1024 * 1024;
-    KGuid id;
-    id.CreateNew();
+    // Unify must honor the caller's path even for the default application shared log.
+    ConfigureSharedLog(manager, allocator, directory.path("alternate"));
+    KtlLogContainerId containerId(KGuid(0x3CA2CCDA, 0xDD0F, 0x49c8, 0xA7, 0x41, 0x62, 0xAA, 0xC0, 0xD4, 0xEB, 0x62));
+    auto containerPath = path("container");
     KtlLogContainer::SPtr container;
     {
         KtlLogManager::AsyncCreateLogContainer::SPtr create;
         KInvariant(manager.CreateAsyncCreateLogContainerContext(create) == STATUS_SUCCESS);
-        KInvariant(SyncAwait(create->CreateLogContainerAsync(*path("container"), KtlLogContainerId(id),
+        KInvariant(SyncAwait(create->CreateLogContainerAsync(*containerPath, containerId,
             size, 4, 1024 * 1024, KtlLogManager::FlagSparseFile, container, nullptr)) == STATUS_SUCCESS);
     }
+    KInvariant(std::filesystem::exists(directory.file("container")));
+    KInvariant(!std::filesystem::exists(directory.file("alternate")));
+    KGuid id;
     id.CreateNew();
     KtlLogStream::SPtr stream;
     {
@@ -75,6 +110,18 @@ static void CheckNotifications(KtlLogManager& manager, KAllocator& allocator)
     wait.Reset();
     stream.Reset();
     KInvariant(SyncAwait(container->CloseAsync(nullptr)) == STATUS_SUCCESS);
+    container.Reset();
+    {
+        KtlLogManager::AsyncOpenLogContainer::SPtr open;
+        KInvariant(manager.CreateAsyncOpenLogContainerContext(open) == STATUS_SUCCESS);
+        KInvariant(SyncAwait(open->OpenLogContainerAsync(*containerPath, containerId, nullptr, container)) == STATUS_SUCCESS);
+    }
+    KInvariant(SyncAwait(container->CloseAsync(nullptr)) == STATUS_SUCCESS);
+    container.Reset();
+    KtlLogManager::AsyncDeleteLogContainer::SPtr remove;
+    KInvariant(manager.CreateAsyncDeleteLogContainerContext(remove) == STATUS_SUCCESS);
+    KInvariant(SyncAwait(remove->DeleteLogContainerAsync(*containerPath, containerId, nullptr)) == STATUS_SUCCESS);
+    KInvariant(!std::filesystem::exists(directory.file("container")));
 }
 
 static void CheckManager(KAllocator& allocator)
@@ -101,7 +148,7 @@ static void CheckManager(KAllocator& allocator)
         KInvariant(usage.ConfiguredLimits.SharedLogThrottleLimit ==
                    KtlLogManager::MemoryThrottleLimits::_DefaultSharedLogThrottleLimit);
     }
-    CheckNotifications(*manager, allocator);
+    CheckContainerAndNotifications(*manager, allocator);
     KInvariant(ktl::SyncAwait(manager->CloseLogManagerAsync(nullptr)) == ktl::status::success);
     manager.Reset();
 }

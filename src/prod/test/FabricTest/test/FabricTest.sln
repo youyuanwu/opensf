@@ -157,7 +157,7 @@ Project("{08a4cece-d3aa-4189-ae60-5679f5e58879}") = "KtlLogShimUnify", "..\..\..
 EndProject
 Project("{08a4cece-d3aa-4189-ae60-5679f5e58879}") = "KtlLogShimKernel", "..\..\..\src\ktllogger\sys\ktlshim\kernel\KtlLogShimKernel.vcxproj", "{fbde1602-cf42-4cb9-bbcf-a1f28571e2a0}"
 EndProject
-Project("{08a4cece-d3aa-4189-ae60-5679f5e58879}") = "KtlLogger", "..\..\..\src\ktllogger\sys\ktlshim\driver\KtlLogger.vcxproj", "{50519fd3-598b-4e09-b044-912afe078de1}"
+Project("{08a4cece-d3aa-4189-ae60-5679f5e58879}") = "KtlLogger", "..\..\..\src\ktllogger\sys\legacy\ktlshim\driver\KtlLogger.vcxproj", "{50519fd3-598b-4e09-b044-912afe078de1}"
 EndProject
 Project("{08a4cece-d3aa-4189-ae60-5679f5e58879}") = "logicallog", "..\..\..\src\data\logicallog\lib\logicallog.vcxproj", "{97E066E7-77A7-44DB-9510-C8139D3952F5}"
 EndProject

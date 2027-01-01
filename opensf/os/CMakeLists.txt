@@ -19,39 +19,54 @@ find_package(unofficial-whereami CONFIG REQUIRED)
 # The pinned whereami target does not publish its include directory.
 find_path(WHEREAMI_INCLUDE_DIR whereami.h REQUIRED)
 
-add_library(opensf_os_module STATIC)
-add_library(opensf::os_module ALIAS opensf_os_module)
-target_compile_features(opensf_os_module PUBLIC cxx_std_23)
-# Do not inherit the SF/PAL include directories from src/prod.
-set_target_properties(opensf_os_module PROPERTIES
-    INCLUDE_DIRECTORIES "${WHEREAMI_INCLUDE_DIR}"
-    ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib"
-    CXX_COMPILER_LAUNCHER ""
-    CXX_SCAN_FOR_MODULES ON)
-set_property(TARGET opensf_os_module PROPERTY OPENSF_EAGER_TEMPLATES ON)
+if(WIN32)
+    set(backend windows)
+elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux" OR APPLE)
+    set(backend posix)
+else()
+    message(FATAL_ERROR "No opensf.os backend for ${CMAKE_SYSTEM_NAME}")
+endif()
+
+foreach(target IN ITEMS opensf_os_system_module opensf_os_module)
+    add_library(${target} STATIC)
+    target_compile_features(${target} PUBLIC cxx_std_23)
+    # Do not inherit the SF/PAL include directories from src/prod.
+    set_target_properties(${target} PROPERTIES
+        INCLUDE_DIRECTORIES ""
+        ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib"
+        CXX_COMPILER_LAUNCHER ""
+        CXX_SCAN_FOR_MODULES ON
+        OPENSF_EAGER_TEMPLATES ON)
+    if(WIN32)
+        target_compile_definitions(${target} PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
+    endif()
+endforeach()
 set(modules "${CMAKE_CURRENT_SOURCE_DIR}/../modules")
+
+# KTL core needs page allocation, not file, process or IPC backends.
+add_library(opensf::os_system_module ALIAS opensf_os_system_module)
+target_sources(opensf_os_system_module
+    PUBLIC FILE_SET CXX_MODULES BASE_DIRS "${modules}" FILES
+        "${modules}/os/error.cppm" "${modules}/os/system.cppm"
+    PRIVATE Error.cpp System.cpp ${backend}/Error.cpp ${backend}/System.cpp)
+target_include_directories(opensf_os_system_module PRIVATE "${WHEREAMI_INCLUDE_DIR}")
+target_link_libraries(opensf_os_system_module PRIVATE asio::asio unofficial::whereami::whereami)
+
+add_library(opensf::os_module ALIAS opensf_os_module)
 target_sources(opensf_os_module
     PUBLIC FILE_SET CXX_MODULES BASE_DIRS "${modules}" FILES
         "${modules}/os.cppm"
         "${modules}/os/block_file.cppm"
         "${modules}/os/diagnostics.cppm"
         "${modules}/os/environment.cppm"
-        "${modules}/os/error.cppm"
         "${modules}/os/file.cppm"
         "${modules}/os/identity.cppm"
         "${modules}/os/process.cppm"
-        "${modules}/os/system.cppm"
-    PRIVATE Environment.cpp Error.cpp File.cpp RunProcess.cpp System.cpp)
+    PRIVATE Environment.cpp File.cpp RunProcess.cpp)
 # Compile LLFIO with the consumer's wchar_t ABI, including the standalone OS build.
-target_link_libraries(opensf_os_module PRIVATE asio::asio llfio::hl reproc++ unofficial::whereami::whereami)
+target_link_libraries(opensf_os_module PUBLIC opensf::os_system_module PRIVATE asio::asio llfio::hl reproc++)
 if(WIN32)
-    set(backend windows)
-    target_compile_definitions(opensf_os_module PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
     target_link_libraries(opensf_os_module PRIVATE advapi32 netapi32 shell32 shlwapi ole32 uuid)
-elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux" OR APPLE)
-    set(backend posix)
-else()
-    message(FATAL_ERROR "No opensf.os backend for ${CMAKE_SYSTEM_NAME}")
 endif()
 set_source_files_properties(File.cpp PROPERTIES INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR}/${backend}")
 if(WIN32 OR CMAKE_SYSTEM_NAME STREQUAL "Linux")
@@ -81,8 +96,7 @@ else()
     target_sources(opensf_os_module PRIVATE UnsupportedBlockFile.cpp)
 endif()
 target_sources(opensf_os_module PRIVATE
-    ${backend}/Diagnostics.cpp ${backend}/Environment.cpp ${backend}/Error.cpp ${backend}/File.cpp ${backend}/Identity.cpp
-    ${backend}/Process.cpp ${backend}/System.cpp)
+    ${backend}/Diagnostics.cpp ${backend}/Environment.cpp ${backend}/File.cpp ${backend}/Identity.cpp ${backend}/Process.cpp)
 
 if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR AND BUILD_TESTING)
     include(../tests/Ut.cmake)

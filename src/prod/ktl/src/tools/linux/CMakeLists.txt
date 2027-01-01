@@ -2,16 +2,16 @@ set (NUGET_OUTPUT_DIR ${PROJECT_BINARY_DIR}/nuget CACHE STRING "Nuget Output dir
 set (NUGET_CONTENT_DIR ${NUGET_OUTPUT_DIR}/content CACHE STRING "Nuget Content directory")
 set (NUGET_CONTENT_INC_DIR ${NUGET_CONTENT_DIR}/inc CACHE STRING "Nuget Content Inc directory")
 set (NUGET_CONTENT_KXM_DIR ${NUGET_CONTENT_DIR}/kxm CACHE STRING "Nuget Content Kxm directory")
-set (KXM_MODULE_SOURCE  ${CMAKE_CURRENT_SOURCE_DIR}/../../src/kxm CACHE STRING "KXM source code")
+set (KXM_MODULE_SOURCE  ${CMAKE_CURRENT_SOURCE_DIR}/../../legacy/src/kxm CACHE STRING "KXM source code")
 
 
-FILE(GLOB IncHeaderFiles ../../inc/*.h)
+FILE(GLOB IncHeaderFiles ../../inc/*.h ../../legacy/inc/*.h)
 install(
     FILES ${IncHeaderFiles}
     DESTINATION ${NUGET_CONTENT_INC_DIR}
 )
 install(
-    FILES ../../linuxinc/kstatus.h ../../linuxinc/KtlStatus.h ../../linuxinc/KtlStatus.def
+    FILES ../../inc/KtlStatus.def
     DESTINATION ${NUGET_CONTENT_INC_DIR}
 )
 install(
@@ -19,7 +19,7 @@ install(
     DESTINATION ${NUGET_CONTENT_INC_DIR}/
 )
 install(
-    FILES ../../linuxinc/experimental/resumable
+    FILES ../../legacy/experimental/resumable
     DESTINATION ${NUGET_CONTENT_INC_DIR}/linux-coroutine/experimental/
 )
 install(

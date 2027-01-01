@@ -16,7 +16,7 @@ if(BUILD_SF_NATIVE)
     add_compile_definitions(UNICODE=1 NDEBUG "$<$<CONFIG:Debug>:DBG=1>")
     add_library(ktl_headers INTERFACE)
     target_compile_features(ktl_headers INTERFACE cxx_std_23)
-    target_include_directories(ktl_headers INTERFACE inc linuxinc "${CMAKE_SOURCE_DIR}/opensf/include")
+    target_include_directories(ktl_headers INTERFACE inc "${CMAKE_SOURCE_DIR}/opensf/include")
     add_subdirectory(src)
     add_subdirectory(logger/src)
     target_link_libraries(KtlLoggerUser PUBLIC ktlfull)
@@ -208,7 +208,8 @@ add_compile_options(-Wno-c++11-narrowing)
 file(MAKE_DIRECTORY ${PROJECT_BINARY_DIR}/lib ${PROJECT_BINARY_DIR}/test)
 
 include_directories ("./inc")
-include_directories ("./linuxinc")
+include_directories ("./legacy")
+include_directories ("./legacy/inc")
 include_directories ("./boost/inc") # for boost-taef.h
 
 include_directories ("${CMAKE_CURRENT_SOURCE_DIR}/../../../../opensf/compat/sdk")
