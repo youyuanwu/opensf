@@ -1,7 +1,6 @@
 module;
 
-#include <asio/io_context.hpp>
-#include <asio/ip/tcp.hpp>
+#include <asio/ip/address.hpp>
 #include <ifaddrs.h>
 #include <netdb.h>
 #include <netinet/in.h>
@@ -40,21 +39,16 @@ namespace opensf::os
         }
     }
 
-    std::expected<std::vector<ip_address>, std::error_code> resolve_tcp_addresses(std::string_view host, ip_family family)
-    {
-        std::string local;
-        if (host.empty())
-        {
-            auto name = hostname();
-            if (!name) return std::unexpected(name.error());
-            local = std::move(*name);
-            host = local;
-        }
-        auto addresses = detail::resolve_tcp(host, family);
-        if (addresses) return addresses;
+    bool detail::needs_native_lookup(std::string_view) { return false; }
 
+    tcp_addresses resolve_tcp_addresses(std::string_view host, ip_family family)
+    {
+        return detail::resolve_tcp(host, family);
+    }
+
+    std::error_code detail::lookup_error(std::error_code ec, std::string_view host, ip_family family)
+    {
         // Asio's netdb numbers overlap errno. Keep SF's resolver errors distinct.
-        auto ec = addresses.error();
         if (ec == asio::error::host_not_found)
         {
 #ifdef EAI_ADDRFAMILY
@@ -63,13 +57,13 @@ namespace opensf::os
             auto ip = asio::ip::make_address(host, parse_error);
             if (!parse_error && ((family == ip_family::ipv4 && ip.is_v6()) ||
                                  (family == ip_family::ipv6 && ip.is_v4())))
-                return std::unexpected(resolver_error(EAI_ADDRFAMILY));
+                return resolver_error(EAI_ADDRFAMILY);
 #endif
-            return std::unexpected(resolver_error(EAI_NONAME));
+            return resolver_error(EAI_NONAME);
         }
-        if (ec == asio::error::host_not_found_try_again) return std::unexpected(resolver_error(EAI_AGAIN));
-        if (ec == asio::error::no_recovery) return std::unexpected(resolver_error(EAI_FAIL));
-        return std::unexpected(native_error_code(ec.value()));
+        if (ec == asio::error::host_not_found_try_again) return resolver_error(EAI_AGAIN);
+        if (ec == asio::error::no_recovery) return resolver_error(EAI_FAIL);
+        return native_error_code(ec.value());
     }
 
     std::expected<std::string, std::error_code> canonical_hostname()

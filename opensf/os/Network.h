@@ -29,22 +29,4 @@ namespace opensf::os::detail
             entry.scope_id = source.sin6_scope_id;
         }
     }
-
-    inline std::expected<std::vector<ip_address>, std::error_code> resolve_tcp(std::string_view host, ip_family family)
-    {
-        using asio::ip::tcp;
-        asio::io_context context;
-        tcp::resolver resolver(context);
-        std::error_code ec;
-        auto addresses = family == ip_family::any
-            ? resolver.resolve(host, "", ec)
-            : resolver.resolve(family == ip_family::ipv4 ? tcp::v4() : tcp::v6(), host, "", ec);
-        if (ec) return std::unexpected(ec);
-
-        std::vector<ip_address> result;
-        result.reserve(addresses.size());
-        for (auto const & entry : addresses)
-            append_address(result, entry.endpoint().data(), native_family(family));
-        return result;
-    }
 }

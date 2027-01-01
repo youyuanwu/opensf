@@ -85,6 +85,23 @@ namespace
         auto ip = asio::ip::address_v6(address.bytes, address.scope_id);
         return Endpoint(*asio::ip::tcp::endpoint(ip, 0).data());
     }
+
+    ErrorCode ToEndpoints(opensf::os::tcp_addresses const & resolved, std::uint16_t port,
+        std::vector<Endpoint> & endpoints)
+    {
+        if (!resolved) return ErrorCode::FromWin32Error(resolved.error().value());
+        if (resolved->empty()) return ErrorCodeValue::OperationFailed;
+
+        endpoints.reserve(resolved->size());
+        for (auto const & address : *resolved)
+        {
+            auto endpoint = ToEndpoint(address);
+            endpoint.Port = port;
+            if (std::find(endpoints.cbegin(), endpoints.cend(), endpoint) == endpoints.cend())
+                endpoints.push_back(endpoint);
+        }
+        return ErrorCode::Success();
+    }
 }
 
 bool TcpTransportUtility::IsLoopbackAddress(std::wstring const & address)
@@ -170,6 +187,29 @@ ErrorCode TcpTransportUtility::TryResolveHostNameAddress(
     return ErrorCode();
 }
 
+ErrorCode TcpTransportUtility::AsyncResolveHostNameAddress(
+    std::wstring const & hostnameAddress,
+    ResolveOptions::Enum addressType,
+    std::function<void(ErrorCode, std::vector<Endpoint>)> done,
+    std::stop_token stop)
+{
+    std::wstring host;
+    std::uint16_t port;
+    if (!TryParseHostNameAddress(hostnameAddress, host, port)) return ErrorCodeValue::InvalidAddress;
+    auto family = AddressFamilyFilter(addressType);
+    if (!family || !done) return ErrorCodeValue::InvalidArgument;
+
+    static auto resolver = make_global<opensf::os::tcp_resolver>();
+    auto error = resolver->async_resolve(StringUtility::Utf16ToUtf8(host), *family,
+        [port, done = std::move(done)](opensf::os::tcp_addresses resolved)
+        {
+            std::vector<Endpoint> endpoints;
+            auto result = ToEndpoints(resolved, port, endpoints);
+            done(result, std::move(endpoints));
+        }, stop);
+    return ErrorCode::FromWin32Error(error.value());
+}
+
 bool TcpTransportUtility::IsLocalEndpoint(Common::Endpoint const & endpoint)
 {
     if (endpoint.IsLoopback())
@@ -209,28 +249,7 @@ ErrorCode TcpTransportUtility::ResolveToAddresses(std::wstring const & hostName,
         return ErrorCode::FromWin32Error(resolved.error().value());
     }
 
-    addresses.reserve(resolved->size());
-    for (auto const & address : *resolved)
-    {
-        auto endpoint = ToEndpoint(address);
-        auto duplicate = std::find(addresses.cbegin(), addresses.cend(), endpoint);
-        if (duplicate == addresses.cend())
-        {
-            addresses.push_back(endpoint);
-        }
-    }
-
-    if (addresses.empty())
-    {
-        WriteError(
-            Constants::TcpTrace,
-            "ResolveToAddresses: lookup succeeded but returned no addresses for '{0}'",
-            hostName);
-
-        return ErrorCodeValue::OperationFailed;
-    }
-
-    return ErrorCode();
+    return ToEndpoints(resolved, 0, addresses);
 }
 
 ErrorCode TcpTransportUtility::GetLocalAddresses(std::vector<Endpoint> & result, ResolveOptions::Enum options)

@@ -37,6 +37,7 @@ struct TcpConnection::SocketIo
     {
     }
 
+    std::optional<std::stop_source> resolving;
     std::optional<opensf::net::tcp_socket> connecting;
     std::mutex connectDispatch;
     opensf::net::tcp_socket socket;
@@ -942,6 +943,7 @@ IConnectionWPtr TcpConnection::GetWPtr()
 
 void TcpConnection::ScheduleCleanup_CallerHoldingLock()
 {
+    if (io_->resolving) io_->resolving->request_stop();
     io_->connecting.reset();
     io_->socket.close();
     // Pending handlers still borrow the prepared frames and the receive queue.
@@ -1088,14 +1090,30 @@ void TcpConnection::Connect()
         return;
     }
 
-    // Keep the synchronous hostname lookup off the transport I/O workers.
-    TcpConnectionSPtr thisSPtr = this->shared_from_this();
-    Threadpool::Post([thisSPtr, this] { this->ResolveTargetHostName(); });
+    std::stop_token stop;
+    {
+        AcquireWriteLock grab(lock_);
+        if (state_ != TcpConnectionState::Connecting) return;
+        stop = io_->resolving.emplace().get_token();
+    }
+
+    error = TcpTransportUtility::AsyncResolveHostNameAddress(targetAddress_, hostnameResolveOption_,
+        [weak = weak_from_this()](ErrorCode result, std::vector<Endpoint> endpoints)
+        {
+            if (auto self = weak.lock()) self->ResolveComplete(result, std::move(endpoints));
+        }, stop);
+    if (!error.IsSuccess()) ResolveComplete(error, {});
 }
 
-void TcpConnection::ResolveTargetHostName()
+void TcpConnection::ResolveComplete(ErrorCode const & error, std::vector<Endpoint> && endpoints)
 {
-    auto error = TcpTransportUtility::TryResolveHostNameAddress(targetAddress_, hostnameResolveOption_, targetEndpoints_);
+    {
+        AcquireWriteLock grab(lock_);
+        if (state_ != TcpConnectionState::Connecting) return;
+        io_->resolving.reset();
+        targetEndpoints_ = std::move(endpoints);
+    }
+
     if (!error.IsSuccess())
     {
         WriteError(

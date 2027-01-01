@@ -6,6 +6,9 @@
 #pragma once
 
 #include <cstdint>
+#include <functional>
+#include <stop_token>
+#include <vector>
 
 namespace Transport
 {
@@ -70,6 +73,12 @@ namespace Transport
             std::wstring const & hostnameAddress,
             ResolveOptions::Enum addressType,
             /* [out] */ std::vector<Common::Endpoint> & endpoints);
+
+        static Common::ErrorCode AsyncResolveHostNameAddress(
+            std::wstring const & hostnameAddress,
+            ResolveOptions::Enum addressType,
+            std::function<void(Common::ErrorCode, std::vector<Common::Endpoint>)> done,
+            std::stop_token stop);
 
         static void EnableTcpFastLoopbackIfNeeded(
             Common::Socket & socket,

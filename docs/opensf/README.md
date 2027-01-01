@@ -1770,9 +1770,17 @@ transfers its nonblocking socket back to `Common::Socket`. Transport controls
 when to accept again for throttling and retries. Closing the listener cancels
 the pending accept without scheduling a retry.
 
-`opensf.os.network` uses Asio's synchronous `tcp::resolver` for TCP lookups.
+`opensf.os.network` uses Asio's `tcp::resolver` for TCP lookups. Listener
+startup uses synchronous resolution. Outbound hostname connections use
+`tcp_resolver::async_resolve` with a per-connection stop token, without
+blocking Common thread-pool or TCP I/O workers. Closing or timing out a
+connection requests cancellation and discards late results. A native lookup
+already in progress may still run to completion without retaining the connection.
+Numeric endpoints bypass the resolver.
+
 An empty host means this machine, not Asio's default loopback address.
-Windows uses `GetAddrInfoW` for empty and non-ASCII names. Canonical-name
+Windows uses `GetAddrInfoW` for empty and non-ASCII names, on the resolver
+service pool for asynchronous requests. Canonical-name
 queries use the native resolver because Transport needs to detect a missing
 canonical name rather than fall back to the input. Native interface enumeration
 is separate from DNS. Both APIs return network-order bytes and IPv6 scope IDs.

@@ -1,5 +1,9 @@
 #include <netdb.h>
 #include "Transport/ComponentImports.h"
+#include "Transport/ConnectionTypes.h"
+#include "Transport/TcpTransportTypes.h"
+#include "Transport/TcpSendTarget.h"
+#include "Transport/TestCommon.h"
 
 import std;
 import boost.ut;
@@ -9,9 +13,17 @@ extern "C" int __real_getaddrinfo(char const *, char const *, addrinfo const *, 
 extern "C" void __real_freeaddrinfo(addrinfo *);
 
 static thread_local addrinfo * answers;
+static std::promise<void> lookupStarted;
+static std::promise<void> resumeLookup;
 
 extern "C" int __wrap_getaddrinfo(char const * host, char const * service, addrinfo const * hints, addrinfo ** result)
 {
+    if (host && std::string_view(host) == "blocked.test")
+    {
+        lookupStarted.set_value();
+        resumeLookup.get_future().wait_for(std::chrono::seconds(10));
+        return __real_getaddrinfo("127.0.0.1", service, hints, result);
+    }
     if (!answers || !host || std::string_view(host) != "ordered.test")
         return __real_getaddrinfo(host, service, hints, result);
     *result = answers;
@@ -27,6 +39,48 @@ static const boost::ut::suite<"TcpResolution"> tests = []
 {
     using namespace boost::ut;
     using namespace Transport;
+    using namespace std::chrono_literals;
+
+    "TcpResolution/AbortDoesNotWaitForNativeLookup"_test = []
+    {
+        auto client = TcpDatagramTransport::CreateClient();
+        client->SetConnectionOpenTimeout(Common::TimeSpan::Zero);
+        expect(client->Start().IsSuccess()) << fatal;
+        auto stop = Common::OnScopeExit([&] { client->Stop(); });
+        auto resume = Common::OnScopeExit([] { resumeLookup.set_value(); });
+        auto target = client->ResolveTarget(L"blocked.test:4321");
+        expect(target != nullptr) << fatal;
+        auto canceled = std::make_shared<std::promise<bool>>();
+        auto result = canceled->get_future();
+        auto message = std::make_unique<Message>();
+        message->Headers.Add(ActionHeader(L"PendingLookup"));
+        message->SetSendStatusCallback([canceled](Common::ErrorCode const & error, MessageUPtr &&)
+        {
+            canceled->set_value(error.IsError(Common::ErrorCodeValue::OperationCanceled));
+        });
+        expect(client->SendOneWay(target, std::move(message)).IsSuccess()) << fatal;
+        expect(lookupStarted.get_future().wait_for(3s) == std::future_status::ready) << fatal;
+
+        auto & tcpTarget = static_cast<TcpSendTarget &>(*target);
+        auto connection = static_cast<TcpConnection const *>(tcpTarget.Test_ActiveConnection())->weak_from_this();
+        tcpTarget.Abort();
+        expect(result.wait_for(3s) == std::future_status::ready) << fatal;
+        expect(result.get());
+        expect(TTestUtil::WaitUntil([&] { return connection.expired(); }, Common::TimeSpan::FromSeconds(2)));
+
+        // The native lookup is still blocked. Another connection must be able to resolve.
+        auto resolved = std::make_shared<std::promise<bool>>();
+        auto ready = resolved->get_future();
+        auto error = TcpTransportUtility::AsyncResolveHostNameAddress(L"localhost:1234", ResolveOptions::IPv4,
+            [resolved](Common::ErrorCode status, std::vector<Common::Endpoint> addresses)
+            {
+                resolved->set_value(status.IsSuccess() && !addresses.empty() &&
+                    addresses.front().IsIPv4() && addresses.front().Port == 1234);
+            }, {});
+        expect(error.IsSuccess()) << fatal;
+        expect(ready.wait_for(2s) == std::future_status::ready) << fatal;
+        expect(ready.get());
+    };
 
     "TcpResolution/PreservesWrongFamilyError"_test = []
     {

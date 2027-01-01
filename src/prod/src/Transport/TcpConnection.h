@@ -143,7 +143,7 @@ namespace Transport
         bool PrepareConnect_CallerHoldingLock(Common::Endpoint & sockName, Common::ErrorCode & error);
         void ConnectComplete(Common::ErrorCode error);
         void CancelOpenTimer();
-        void ResolveTargetHostName();
+        void ResolveComplete(Common::ErrorCode const & error, std::vector<Common::Endpoint> && endpoints);
         bool ValidateInstanceChl(std::uint64_t instanceLowerBound) const;
         bool IsIdleTooLongChl(Common::StopwatchTime now) const;
         bool IsSendStuck(Common::StopwatchTime now) const;

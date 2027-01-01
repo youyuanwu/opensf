@@ -60,6 +60,31 @@ int main(int argc, char ** argv)
         expect(!os::resolve_tcp_addresses("127.0.0.1", os::ip_family::ipv6));
     };
 
+    "AsyncTcpResolutionPreservesOrderAndFamily"_test = []
+    {
+        using namespace std::chrono_literals;
+        os::tcp_resolver resolver;
+        for (auto family : {os::ip_family::any, os::ip_family::ipv4, os::ip_family::ipv6})
+        {
+            auto host = family == os::ip_family::ipv6 ? "::1" : "localhost";
+            auto expected = os::resolve_tcp_addresses(host, family).value();
+            auto done = std::make_shared<std::promise<os::tcp_addresses>>();
+            auto ready = done->get_future();
+            expect(!resolver.async_resolve(host, family, [done](auto result) {
+                done->set_value(std::move(result));
+            })) << fatal;
+            expect(ready.wait_for(3s) == std::future_status::ready) << fatal;
+            auto actual = ready.get().value();
+            expect(std::ranges::equal(actual, expected, [](auto const & a, auto const & b) {
+                return a.family == b.family && a.bytes == b.bytes && a.scope_id == b.scope_id;
+            }));
+        }
+        std::stop_source stop;
+        stop.request_stop();
+        expect(resolver.async_resolve("localhost", os::ip_family::any, [](auto) {}, stop.get_token())
+            == std::errc::operation_canceled);
+    };
+
     "LocalAddressEnumerationKeepsLoopbackAndFiltersFamilies"_test = []
     {
         auto all = os::local_addresses().value();

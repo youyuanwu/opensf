@@ -3,8 +3,7 @@ module;
 #include <winsock2.h>
 #include <ws2tcpip.h>
 #include <iphlpapi.h>
-#include <asio/io_context.hpp>
-#include <asio/ip/tcp.hpp>
+#include <asio/ip/address_v4.hpp>
 #include "Utf.h"
 
 module opensf.os.network;
@@ -87,15 +86,20 @@ namespace opensf::os
         }
     }
 
-    std::expected<std::vector<ip_address>, std::error_code> resolve_tcp_addresses(std::string_view host, ip_family family)
+    bool detail::needs_native_lookup(std::string_view host)
     {
         // Asio uses narrow getaddrinfo and interprets "" as loopback, not the local computer.
-        if (!host.empty() && std::ranges::all_of(host, [](unsigned char c) { return c < 128; }))
-        {
-            auto addresses = detail::resolve_tcp(host, family);
-            if (!addresses) return std::unexpected(native_error_code(addresses.error().value()));
-            return addresses;
-        }
+        return host.empty() || std::ranges::any_of(host, [](unsigned char c) { return c >= 128; });
+    }
+
+    std::error_code detail::lookup_error(std::error_code ec, std::string_view, ip_family)
+    {
+        return native_error_code(ec.value());
+    }
+
+    tcp_addresses resolve_tcp_addresses(std::string_view host, ip_family family)
+    {
+        if (!detail::needs_native_lookup(host)) return detail::resolve_tcp(host, family);
         ADDRINFOW hints{};
         hints.ai_family = detail::native_family(family);
         hints.ai_socktype = SOCK_STREAM;
