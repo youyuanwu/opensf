@@ -5,84 +5,45 @@
 
 #include <cerrno>
 #include "Transport/ComponentImports.h"
-#include "Transport/DatagramDeclarations.h"
 #include "Transport/EventTypes.h"
 #include "Transport/TransportConfig.h"
 
 import std;
+import opensf.asio;
 import opensf.common.tracing;
 import opensf.transport.endpoints;
 
 using namespace Transport;
 using namespace Common;
+using asio::ip::tcp;
 
 static const StringLiteral TraceType("ListenSocket");
+
+namespace
+{
+    struct AcceptService
+    {
+        asio::io_context context;
+        decltype(asio::make_work_guard(context)) work = asio::make_work_guard(context);
+        std::thread worker{[this] { context.run(); }};
+    };
+}
+
+struct ListenSocket::AcceptState
+{
+    explicit AcceptState(asio::io_context & context) : acceptor(context) {}
+
+    tcp::acceptor acceptor;
+    tcp::endpoint remote;
+    std::recursive_mutex dispatch;
+};
 
 ListenSocket::ListenSocket(
     Endpoint const & endpoint,
     AcceptCompleteCallback && acceptCompleteCallback,
     std::wstring const & traceId)
     : IListenSocket(endpoint, std::move(acceptCompleteCallback), traceId)
-    , eventLoop_(IDatagramTransport::GetDefaultTransportEventLoopPool()->Assign())
-    , fdContext_(nullptr)
 {
-}
-
-void ListenSocket::AcceptCallback(int sd, unsigned int events)
-{
-    Invariant(sd == listenSocket_.GetHandle());
-
-    if (events & EventLoop::Error)
-    {
-        WriteError(TraceType, traceId_, "events = {0:x}, socket error", events);
-
-        int sockError;
-        socklen_t sockErrorSize = sizeof(sockError);
-        if (getsockopt(listenSocket_.GetHandle(), SOL_SOCKET, SO_ERROR, &sockError, &sockErrorSize) < 0)
-        {
-            auto error = ErrorCode::FromErrno();
-            WriteError(
-                TraceType, traceId_,
-                "getsockopt({0:x}) failed: {1}",
-                listenSocket_.GetHandle(), 
-                error);
-
-            acceptCompleteCallback_(*this, error);
-            return;
-        }
-
-        acceptCompleteCallback_(
-            *this,
-            sockError? ErrorCode::FromErrno(sockError) : ErrorCodeValue::OperationFailed);
-        return;
-    }
-
-    socklen_t addrLen = sizeof(sockaddr_in6);
-    auto acceptedSd = accept(
-        listenSocket_.GetHandle(),
-        acceptedRemoteEndpoint_.as_sockaddr(),
-        &addrLen);
-
-    if (acceptedSd < 0)
-    {
-        auto error = ErrorCode::FromErrno();
-        WriteError(TraceType, traceId_, "accept failed: {0}", error);
-        acceptCompleteCallback_(*this, error);
-        return;
-    }
-
-    acceptedSocket_.swap(Socket(acceptedSd));
-    auto error = acceptedSocket_.SetNonBlocking();
-    if (!error.IsSuccess())
-    {
-         WriteError(
-            TraceType, traceId_,
-            "failed to make socket {0:x} non-blocking with error: {1}",
-            acceptedSocket_.GetHandle(),
-            error);
-    }
-
-    acceptCompleteCallback_(*this, error);
 }
 
 ErrorCode ListenSocket::OnOpen()
@@ -162,35 +123,25 @@ ErrorCode ListenSocket::OnOpen()
         return error;
     }
 
-    error = listenSocket_.SetNonBlocking();
-    if (!error.IsSuccess())
-    {
-         WriteError(
-            TraceType, traceId_,
-            "failed to make listen socket nonblocking: {0}", 
-            error);
-
-         return error; 
-    }
-
-    fdContext_ = eventLoop_.RegisterFd(
-        listenSocket_.GetHandle(),
-        EventLoop::Readable,
-        true,
-        [this] (int sd, unsigned int events) { AcceptCallback(sd, events); });
-
-    return error;
+    static auto service = make_global<AcceptService>();
+    accept_ = std::make_shared<AcceptState>(service->context);
+    std::error_code ec;
+    accept_->acceptor.assign(listenEndpoint_.IsIPv6() ? tcp::v6() : tcp::v4(), listenSocket_.GetHandle(), ec);
+    if (ec) { return ErrorCode::FromErrno(ec.value()); }
+    listenSocket_.DetachHandle();
+    return ErrorCode::Success();
 }
 
 ErrorCode ListenSocket::OnClose()
 {
-    if (fdContext_)
-    {
-        eventLoop_.UnregisterFd(fdContext_, true);
-        fdContext_ = nullptr;
-    }
+    if (!listenSocket_.closed()) { return listenSocket_.Close(SocketShutdown::None); }
+    if (!accept_) { return ErrorCode::Success(); }
 
-    return listenSocket_.Close(SocketShutdown::None);
+    // Drain a running callback, including when Stop is called by the callback itself.
+    std::lock_guard guard(accept_->dispatch);
+    std::error_code ec;
+    accept_->acceptor.close(ec);
+    return ErrorCode::FromErrno(ec.value());
 }
 
 void ListenSocket::OnAbort()
@@ -206,6 +157,27 @@ ErrorCode ListenSocket::SubmitAccept()
         trace.AcceptResumed(traceId_, listenEndpoint_.ToString());
     }
 
-    eventLoop_.Activate(fdContext_); 
-    return ErrorCode();
+    // Transport serializes submissions with Stop and rearms only after completion.
+    accept_->acceptor.async_accept(accept_->remote,
+        [this, weak = weak_from_this(), state = accept_](std::error_code ec, tcp::socket peer)
+        {
+            auto self = weak.lock();
+            if (!self) { return; }
+            std::lock_guard guard(state->dispatch);
+            // A successful accept can already be queued when close cancels the listener.
+            if (!state->acceptor.is_open()) { return; }
+
+            if (!ec) { peer.non_blocking(true, ec); }
+            if (!ec)
+            {
+                auto handle = peer.release(ec);
+                if (!ec)
+                {
+                    acceptedSocket_.swap(Socket(handle));
+                    acceptedRemoteEndpoint_ = Endpoint(*state->remote.data());
+                }
+            }
+            acceptCompleteCallback_(*this, ErrorCode::FromErrno(ec.value()));
+        });
+    return ErrorCode::Success();
 }

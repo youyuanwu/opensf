@@ -31,10 +31,8 @@ namespace Transport
 
     private:
 #ifdef PLATFORM_UNIX
-        void AcceptCallback(int sd, unsigned int events);
-
-        Common::EventLoop & eventLoop_;
-        Common::EventLoop::FdContext* fdContext_;
+        struct AcceptState;
+        std::shared_ptr<AcceptState> accept_;
 #else
         virtual void OnComplete(PTP_CALLBACK_INSTANCE, Common::ErrorCode const & error, ULONG_PTR) override;
 

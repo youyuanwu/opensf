@@ -7,7 +7,8 @@
 
 namespace Transport
 {
-    class IListenSocket : public Common::FabricComponent, public Common::TextTraceComponent<Common::TraceTaskCodes::Transport>
+    class IListenSocket : public Common::FabricComponent, public Common::TextTraceComponent<Common::TraceTaskCodes::Transport>,
+        public std::enable_shared_from_this<IListenSocket>
     {
     public:
         typedef std::shared_ptr<IListenSocket> SPtr;
