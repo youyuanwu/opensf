@@ -27,6 +27,18 @@ struct KListEntry : KListLink
     ~KListEntry() { KFatal(Flink == nullptr && Blink == nullptr); }
 };
 
+namespace ktl
+{
+    // Unlike offsetof, this also works for hooks in non-standard-layout objects.
+    template<class T, class Link>
+    std::uint32_t LinkOffset(T const* object, Link T::* member)
+    {
+        static_assert(sizeof(T) <= UINT32_MAX);
+        return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(&(object->*member)) -
+                                          reinterpret_cast<std::uintptr_t>(object));
+    }
+}
+
 template <class T>
 class KNodeList
 {
@@ -54,12 +66,10 @@ public:
     // For non-standard-layout nodes, learn the fixed offset from a live object.
     void AppendTail(T* object, KListEntry T::* member)
     {
-        auto offset = reinterpret_cast<std::uintptr_t>(&(object->*member)) -
-                      reinterpret_cast<std::uintptr_t>(object);
+        auto offset = ktl::LinkOffset(object, member);
         if (_LinkOffset == UINT32_MAX)
         {
-            static_assert(sizeof(T) <= UINT32_MAX);
-            _LinkOffset = static_cast<std::uint32_t>(offset);
+            _LinkOffset = offset;
         }
         KFatal(_LinkOffset == offset);
         AppendTail(object);

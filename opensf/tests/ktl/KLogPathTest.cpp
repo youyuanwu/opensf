@@ -49,6 +49,11 @@ static ktl::StatusCode VerifyRecord(std::byte const* metadata, std::uint32_t siz
 
 static void CheckLogPath(KAllocator& allocator)
 {
+    RvdLogUserRecordHeader user;
+    RvdLogUserStreamCheckPointRecordHeader checkpoint;
+    KInvariant(user.UserMetaData == reinterpret_cast<std::byte*>(&user + 1));
+    KInvariant(checkpoint.AsnLsnMappingArray == reinterpret_cast<AsnLsnMappingEntry*>(&checkpoint + 1));
+
     namespace fs = std::filesystem;
     KtlTestDirectory temporary;
     fs::path name = u8"log-\U0001f30d";

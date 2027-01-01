@@ -41,7 +41,6 @@ RvdLogManagerImp::RvdOnDiskLog::RvdOnDiskLog(
         _DiskId(DiskId),
         _LogId(LogId),
         _IsOpen(false),
-        _Streams(FIELD_OFFSET(LogStreamDescriptor, Links)),
         _IsLogFailed(false),
         _CheckPointStream(nullptr),
         _LastUsedLogStreamInfoIx(0),
@@ -64,7 +63,7 @@ RvdLogManagerImp::RvdOnDiskLog::RvdOnDiskLog(
         status = AsyncWriteStreamQueue::Create(
             KTL_TAG_LOGGER,
             GetThisAllocator(),
-            FIELD_OFFSET(RvdLogStreamImp::AsyncWriteStream, _WriteQueueLinks),
+            FIELD_OFFSET(RvdLogStreamImp::WriteQueueEntry, Links),
             _IncomingStreamWriteOpQueue);
 
         if (ktl::status::succeeded(status))
@@ -95,7 +94,7 @@ RvdLogManagerImp::RvdOnDiskLog::RvdOnDiskLog(
         status = AsyncWriteStreamGate::Create(
             KTL_TAG_LOGGER,
             GetThisAllocator(),
-            FIELD_OFFSET(RvdLogStreamImp::AsyncWriteStream, _WriteQueueLinks),
+            FIELD_OFFSET(RvdLogStreamImp::WriteQueueEntry, Links),
             _CompletingStreamWriteLsnOrderedGate);
 
 
@@ -383,7 +382,7 @@ RvdLogManagerImp::RvdOnDiskLog::UnsafeDeallocateStreamInfo(/* [in][out] */ RvdLo
     KAssert(_Config.GetMaxNumberOfStreams() == _LogStreamInfoArray.size());
     KAssert(_FreeLogStreamInfoCount < _LogStreamInfoArray.size());
 
-    std::uint64_t volatile siIndexToFree = &EntryToFree - &_LogStreamInfoArray[0];
+    auto siIndexToFree = static_cast<std::size_t>(&EntryToFree - _LogStreamInfoArray.data());
     KAssert(siIndexToFree < _LogStreamInfoArray.size());
     KAssert(siIndexToFree <= _LastUsedLogStreamInfoIx);
 
@@ -397,7 +396,7 @@ RvdLogManagerImp::RvdOnDiskLog::UnsafeDeallocateStreamInfo(/* [in][out] */ RvdLo
 #pragma warning(disable:4127)   // C4127: conditional expression is constant
         while (true)
         {
-            if (_LogStreamInfoArray[(std::uint32_t)siIndexToFree].LogStreamId != RvdDiskLogConstants::FreeStreamInfoStreamId())
+            if (_LogStreamInfoArray[siIndexToFree].LogStreamId != RvdDiskLogConstants::FreeStreamInfoStreamId())
             {
                 _LastUsedLogStreamInfoIx = (std::uint32_t)siIndexToFree;
                 return;
@@ -428,11 +427,8 @@ RvdLogManagerImp::RvdOnDiskLog::SnapSafeCopyOfStreamsTable(/* [out] */ RvdLogStr
         if (result > 0)
         {
             result = _LastUsedLogStreamInfoIx + 1;
-            KMemCpySafe(
-                &DestLocation[0], 
-                _LogStreamInfoArray.size() * sizeof(RvdLogStreamInformation),
-                _LogStreamInfoArray.data(),
-                result * sizeof(RvdLogStreamInformation));
+            KInvariant(result <= _LogStreamInfoArray.size());
+            std::uninitialized_copy_n(_LogStreamInfoArray.data(), result, DestLocation);
         }
     }
 
@@ -535,7 +531,7 @@ RvdLogManagerImp::RvdOnDiskLog::FindOrCreateStream(
                 return status;
             }
 
-            _Streams.AppendTail(newStream);
+            _Streams.AppendTail(newStream, &LogStreamDescriptor::Links);
             streamPtr = newStream;
             streamDescWasCreated = true;
         }
@@ -706,7 +702,7 @@ RvdLogManagerImp::RvdOnDiskLog::PopulateLogState(/* [in] */ LogState::SPtr& Stat
                 _CheckPointStream = newStream;
             }
 
-            _Streams.AppendTail(newStream);
+            _Streams.AppendTail(newStream, &LogStreamDescriptor::Links);
         }
     }
 
@@ -1010,7 +1006,7 @@ RvdLogManagerImp::RvdOnDiskLog::StreamClosed(
 ktl::StatusCode
 RvdLogManagerImp::RvdOnDiskLog::EnqueueStreamWriteOp(/* [in] */ RvdLogStreamImp::AsyncWriteStream& WriteOpToEnqueue)
 {
-    return _IncomingStreamWriteOpQueue->Enqueue(WriteOpToEnqueue);
+    return _IncomingStreamWriteOpQueue->Enqueue(WriteOpToEnqueue._WriteQueueEntry);
     // Continued @ IncomingStreamWriteDequeueCallback()
 }
 
@@ -1032,7 +1028,7 @@ RvdLogManagerImp::RvdOnDiskLog::IncomingStreamWriteDequeueCallback(
         // Allow the dequeued write op to continued 
         KAssert(!_IncomingStreamWriteOpQueueRefCount);
         _IncomingStreamWriteOpQueueRefCount = true;
-        ktl::StatusCode status = dequeuedOp->GetDequeuedItem().ContinueRecordWrite();
+        ktl::StatusCode status = dequeuedOp->GetDequeuedItem().Owner->ContinueRecordWrite();
 
         if (!ktl::status::succeeded(status))
         {
@@ -1078,7 +1074,7 @@ RvdLogManagerImp::RvdOnDiskLog::ResumeIncomingStreamWriteDequeuing()
 ktl::StatusCode
 RvdLogManagerImp::RvdOnDiskLog::EnqueueCompletedStreamWriteOp(/* [in] */ RvdLogStreamImp::AsyncWriteStream& WriteOpToEnqueue)
 {
-    return _CompletingStreamWriteLsnOrderedGate->EnqueueOrdered(WriteOpToEnqueue);
+    return _CompletingStreamWriteLsnOrderedGate->EnqueueOrdered(WriteOpToEnqueue._WriteQueueEntry);
     // Continued @ CompletingStreamWriteLsnOrderedGateCallback()
 }
 
@@ -1099,7 +1095,7 @@ RvdLogManagerImp::RvdOnDiskLog::CompletingStreamWriteLsnOrderedGateCallback(
         // Allow the dequeued write op to continued 
         KAssert(!_CompletingStreamWriteLsnOrderedGateDispatched);
         _CompletingStreamWriteLsnOrderedGateDispatched = true;
-        ktl::StatusCode status = dequeuedOp->GetDequeuedItem().ContinueRecordWriteCompletion();
+        ktl::StatusCode status = dequeuedOp->GetDequeuedItem().Owner->ContinueRecordWriteCompletion();
         _CompletingStreamWriteLsnOrderedGateDispatched = false;
         if (!ktl::status::succeeded(status))
         {

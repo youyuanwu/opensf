@@ -17,7 +17,6 @@ Abstract:
     this file or any other file.
 
 --*/
-#pragma once
 #include <cinttypes>
 #include <cstddef>
 #include <string.h>

@@ -1371,10 +1371,7 @@ KAsyncOrderedGate<IType, OType>::EnqueueOrdered(IType& ItemToQueue)
             bool acquired = this->UnsafeTryAcquireActivity();  // see KAsynQueue #1
             KAssert(acquired);
 
-            //
-            // Make /W4 happy - error C4189: 'acquired' : local variable is initialized but not referenced
-            //
-            acquired;
+            static_cast<void>(acquired);
         }
     }
 

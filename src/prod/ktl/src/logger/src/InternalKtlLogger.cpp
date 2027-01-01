@@ -12,7 +12,6 @@
 
 --*/
 
-#pragma once
 #include <opensf/detail/guid_text.h>
 #include "InternalKtlLogger.h"
 
@@ -754,12 +753,6 @@ RvdAsnIndexEntry::Comparator(/* [in] */ RvdAsnIndexEntry& Left, /* [in] */ RvdAs
     return 0;
 }
 
-std::uint32_t
-RvdAsnIndexEntry::GetLinksOffset()
-{
-    return FIELD_OFFSET(RvdAsnIndexEntry, _AsnIndexEntryLinks);
-}
-
 RvdAsnIndexEntry::RvdAsnIndexEntry(/* [in] */ RvdLogAsn Asn, /* [in] */ std::uint64_t Version, /* [in] */ std::uint32_t IoBufferSize)
     :   _MappingEntry(Asn, Version, RvdLogLsn::Null(), IoBufferSize),
         _Disposition(RvdLogStream::RecordDisposition::eDispositionNone)
@@ -782,14 +775,14 @@ RvdAsnIndexEntry::RvdAsnIndexEntry(
 
 
 RvdAsnIndex::RvdAsnIndex(/* [in] */ KAllocator& Allocator)
-    :   _Table(
-            RvdAsnIndexEntry::GetLinksOffset(), 
+    :   _LookupKey(_new(KTL_TAG_LOGGER, Allocator) RvdAsnIndexEntry(RvdLogAsn::Min(), 0, 0)),
+        _Table(
+            _LookupKey ? ktl::LinkOffset(_LookupKey.RawPtr(), &RvdAsnIndexEntry::_AsnIndexEntryLinks) : 0,
             KNodeTable<RvdAsnIndexEntry>::CompareFunction(&RvdAsnIndexEntry::Comparator))
 {
     _CountsOfDispositions[RvdLogStream::RecordDisposition::eDispositionPending] = 0;
     _CountsOfDispositions[RvdLogStream::RecordDisposition::eDispositionNone] = 0;
     _CountsOfDispositions[RvdLogStream::RecordDisposition::eDispositionPersisted] = 0;
-    _LookupKey = _new(KTL_TAG_LOGGER, Allocator) RvdAsnIndexEntry(RvdLogAsn::Min(), 0, 0);
     if (_LookupKey == nullptr)
     {
         SetConstructorStatus(ktl::status::insufficient_resources);
@@ -896,12 +889,6 @@ RvdAsnIndex::UnsafeAddOrUpdate(
 {
     KAssert(!IndexEntry->IsIndexedByAsn());
 
-    //
-    // This makes OACR happy. PreviousIndexEntryValue only useful as an
-    // out parameter if PreviousIndexentryWasStored returns TRUE.
-    //
-    PreviousIndexEntryValue;
-    
     // BUG, nobertk, xxxxx, consider allowing an optional dup Entry pointer to be returned.
     if (_Table.Insert(*IndexEntry))
     {
@@ -1930,7 +1917,7 @@ LogStreamDescriptor::BuildStreamCheckPointRecordTables(
                                 : RvdLogUserStreamCheckPointRecordHeader::GetMaxSinglePartRecordSize(Config);
         maxSpaceAvailableInSegment = segmentSize - sizeof(RvdLogUserStreamCheckPointRecordHeader);
         maxAsnEntriesPerSegment = maxSpaceAvailableInSegment / sizeof(AsnLsnMappingEntry);
-        offsetIntoBuffer = FIELD_OFFSET(RvdLogUserStreamCheckPointRecordHeader, AsnLsnMappingArray[0]);
+        offsetIntoBuffer = sizeof(RvdLogUserStreamCheckPointRecordHeader);
 
         // Generate ASN table into record array
         status = AsnIndex.GetAllEntriesIntoIoBuffer(
@@ -1957,7 +1944,7 @@ LogStreamDescriptor::BuildStreamCheckPointRecordTables(
             ((offsetIntoBuffer % RvdLogUserStreamCheckPointRecordHeader::GetMaxMultiPartRecordSize(Config)) == 0))
         {
             // Advance the "cursor" into the buffer to the start of next segment
-            offsetIntoBuffer += FIELD_OFFSET(RvdLogUserStreamCheckPointRecordHeader, AsnLsnMappingArray[0]);
+            offsetIntoBuffer += sizeof(RvdLogUserStreamCheckPointRecordHeader);
             sharedAsnAndLsnSegment = false;
         }
 
@@ -1967,7 +1954,7 @@ LogStreamDescriptor::BuildStreamCheckPointRecordTables(
 
         status = LsnIndex.GetAllRecordLsnsIntoIoBuffer(
             segmentSize, 
-            FIELD_OFFSET(RvdLogUserStreamCheckPointRecordHeader, AsnLsnMappingArray[0]),    // Preamble size 
+            sizeof(RvdLogUserStreamCheckPointRecordHeader),
             RecordBuffer, 
             offsetIntoBuffer, 
             numberOfLsnEntries, 

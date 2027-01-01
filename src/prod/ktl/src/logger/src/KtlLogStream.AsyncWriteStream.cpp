@@ -549,6 +549,12 @@ RvdLogStreamImp::AsyncWriteStream::OnCompleted()
     case AsyncWriteStream::Type::TruncateWriteOp:
         OnCompletedTruncation();
         break;
+
+    case AsyncWriteStream::Type::LogicalCheckPointWriteOp:
+    case AsyncWriteStream::Type::LogicalCheckPointSegmentWriteOp:
+    case AsyncWriteStream::Type::PhysicalCheckPointWriteOp:
+    case AsyncWriteStream::Type::UpdateReservationOp:
+        break;
     }
 
     // No Quanta can stay allocated beyond this point
@@ -604,15 +610,15 @@ RvdLogStreamImp::AsyncWriteStream::ContinueRecordWrite()
 }
 
 RvdLogLsn
-RvdLogStreamImp::AsyncWriteStream::GetAsyncOrderedGateKey()
+RvdLogStreamImp::WriteQueueEntry::GetAsyncOrderedGateKey()
 {
-    return _AssignedLsn;
+    return Owner->_AssignedLsn;
 }
 
 RvdLogLsn
-RvdLogStreamImp::AsyncWriteStream::GetNextAsyncOrderedGateKey()
+RvdLogStreamImp::WriteQueueEntry::GetNextAsyncOrderedGateKey()
 {
-    return _AssignedLsn + _SizeToWrite;
+    return Owner->_AssignedLsn + Owner->_SizeToWrite;
 }
 
 ktl::StatusCode

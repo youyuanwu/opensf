@@ -1452,7 +1452,7 @@ AnsiConversion()
 {
     // Convert from ANSI and check.
     //
-    LPSTR Tmp = "This is a regular string";
+    constexpr char Tmp[] = "This is a regular string";
 
     K$KLocalString<128> Uni;
     Uni.CopyFromAnsi(Tmp, 24);
@@ -1693,7 +1693,8 @@ K$TestFunction(MeasureThisTests)()
     // Prove MeasureThis() on a str works with an over specificed
     // buffer length and when zero terminated
     {
-        K$KStringView                 testStr(K$STRING("123456789012345678901"), 25, 0);
+        K$CHAR buffer[25] = K$STRING("123456789012345678901");
+        K$KStringView testStr(buffer, std::size(buffer), 0);
         KFatal(testStr.MeasureThis());
         KFatal(testStr.Length() == 21);
         KFatal(testStr.IsNullTerminated());
@@ -1702,7 +1703,8 @@ K$TestFunction(MeasureThisTests)()
 
     // Prove MeasureThis() on a str works when not zero terminated
     {
-        K$KStringView                 testStr(K$STRING("123456789012345678901"), 15, 0);
+        K$CHAR buffer[] = K$STRING("123456789012345678901");
+        K$KStringView testStr(buffer, 15, 0);
         KFatal(!testStr.MeasureThis());
         KFatal(testStr.Length() == 15);
         KFatal(!testStr.IsNullTerminated());

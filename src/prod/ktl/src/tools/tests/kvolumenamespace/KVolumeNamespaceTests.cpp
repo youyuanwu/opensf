@@ -1173,7 +1173,7 @@ LongPathnameTestAsync(
             if (! ktl::status::succeeded(status))
             {
                 std::string fmtA = Utf16To8((LPCWSTR)dirName);
-                printf("\nStatus %x %s %llx \n", status, fmtA.c_str(), (ULONGLONG)((LPCWSTR)dirName));
+                printf("\nStatus %x %s %llx \n", static_cast<unsigned>(status), fmtA.c_str(), (ULONGLONG)((LPCWSTR)dirName));
             }
             
             KInvariant(ktl::status::succeeded(status));

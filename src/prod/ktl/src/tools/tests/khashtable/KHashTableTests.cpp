@@ -57,9 +57,6 @@ Test1()
         return STATUS_UNSUCCESSFUL;
     }
 
-    std::uint32_t Saturation = Tbl.Saturation();
-    Saturation;
-
     KWString Str(KtlSystem::GlobalNonPagedAllocator());
 
     Result = Tbl.Get(Key, Str);
@@ -137,13 +134,6 @@ Test2()
 
         KWString GuidStr(*gp_Allocator, g);
         Table.Put(g, GuidStr);
-
-        std::uint32_t Count = Table.Count();
-        std::uint32_t Saturation = Table.Saturation();
-        Count;
-        Saturation;
-
-       // KTestPrintf("Adding %S [Count=%u Saturation=%u \n", PWSTR(GuidStr), Count, Saturation);
         List.Append(g);
     }
 
@@ -185,13 +175,6 @@ Test3()
 
         KWString GuidStr(*gp_Allocator, g);
         Table.Put(GuidStr, g);
-
-        std::uint32_t Count = Table.Count();
-        std::uint32_t Saturation = Table.Saturation();
-        Count;
-        Saturation;
-
-       // KTestPrintf("Adding %S [Count=%u Saturation=%u \n", PWSTR(GuidStr), Count, Saturation);
         List.Append(g);
     }
 
