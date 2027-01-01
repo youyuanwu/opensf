@@ -1142,7 +1142,10 @@ uses Visual Studio 2026's `clang-cl` to build KTL, the in-process logger and shi
 Serialization and the portable OpenSF modules. It runs the
 [KTL tests](#ktl-library-targets), `SerializationRoundTrip`, the shared and
 Windows-specific OS tests, and the UTF-16, synchronization, networking and
-certificate selection tests.
+certificate selection tests. `OpenSF.Net.Test` exercises the socket handoff
+used by Linux Transport: it moves accepted and connected sockets through
+`opensf::os::socket_handle` to another Asio context and transfers data. The
+`windows-ktl` preset does not build SF Transport or run `Transport.Test`.
 
 The Linux job builds the full `linux-dev` preset once on Ubuntu 26.04 with
 Clang 21, using Ninja and LLD defaults. It checks platform conditionals and
@@ -1762,20 +1765,26 @@ leaves the previous socket intact. `GetHandle()` borrows the handle and
 listener to an Asio TCP acceptor. Each `SubmitAccept` accepts one peer and
 transfers its nonblocking socket back to `Common::Socket`. Transport controls
 when to accept again for throttling and retries. Closing the listener cancels
-the pending accept without scheduling a retry. `TcpConnection` still uses
-`Common::EventLoop` for connect, send and receive.
+the pending accept without scheduling a retry.
 
-Common's native I/O views use `opensf.asio` buffers with `size_t` lengths. TCP prepares `iovec`
-descriptors for `readv` and `writev` without copying payloads. A partial
-write advances only the unsent descriptors. `WSABUF` is Windows-only.
+Outbound Linux connections use `async_connect` on the same Asio context as
+the listeners. Each attempt owns its bound socket until it succeeds, fails,
+or is canceled by close or the connection open timer. Transport retains its
+address fallback order.
 
-On Linux, `Common::EventLoop` uses `opensf.os.descriptor_loop` for sockets,
-eventfds and pidfds. The backend borrows descriptors and owns the epoll
-instance and wakeup event. Each `Activate` arms one notification. A fresh
-registration ID prevents events from an earlier batch from reaching a
-reused descriptor. Unregistering stops new dispatches; callbacks already
-dispatched retain their context until they finish. `UnregisterFd` can wait
-for those callbacks without holding the registration lock.
+After socket setup, Linux TCP connections use Asio `async_read_some` and
+`async_write_some` on a separate data I/O service. Lease traffic uses its own
+service. Reads and writes can overlap, but each direction has only one transfer
+in flight. The buffer sequences reference the receive queue and prepared send
+frames without copying payloads. Partial writes advance only the unsent views.
+An orderly EOF drains the connection; abort cancels the socket and defers
+buffer cleanup until the outstanding callbacks finish. `WSABUF` is Windows-only.
+
+`Common.EventLoopConcurrency` still configures the default TCP data service
+with a minimum of two workers. The standalone Linux `opensf.os.descriptor_loop`
+API is independent of TCP. It borrows descriptors, arms one notification per
+`arm` call and requires a fresh nonzero token for each registration because a
+batch already returned by the kernel can outlive `remove`.
 
 The Linux endpoint, socket, IP prefix, IP utility and test port headers
 do not require SDK headers. `Common::IpUtility` uses `opensf.os.network`

@@ -28,7 +28,7 @@ namespace
     atomic_uint64 frameCount(0);
 
     const static std::size_t FrameQueueBiqueChunkSize = (1024 * 32) / sizeof(LTSendBuffer::Frame);
-    const static std::size_t SendBatchBufferCountLimit = 1024; // writev on Linux limit buffer count to 1024
+    const static std::size_t SendBatchBufferCountLimit = 1024;
 }
 
 LTSendBuffer::Frame::Frame(

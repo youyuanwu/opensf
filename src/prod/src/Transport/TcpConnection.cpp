@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <cerrno>
 #include <netinet/tcp.h>
 #include "Common/ThreadRandom.h"
 #include "Transport/ComponentImports.h"
@@ -21,12 +20,33 @@
 #include "Common/ProcessInfo.h"
 #include "Transport/Throttle.h"
 
+#include "Transport/TcpIoContext.h"
+
 import std;
 import opensf.common.tracing;
 import opensf.win32.errors;
 
 using namespace Transport;
 using namespace Common;
+
+#ifdef PLATFORM_UNIX
+struct TcpConnection::SocketIo
+{
+    explicit SocketIo(TcpDatagramTransport const & transport)
+        : socket((transport.ioService_ ? *transport.ioService_ : IDatagramTransport::DefaultIoService()).context)
+        , dispatchRead(transport.dispatchReadAsync_)
+        , dispatchWrite(transport.dispatchWriteAsync_)
+    {
+    }
+
+    std::optional<asio::ip::tcp::socket> connecting;
+    std::mutex connectDispatch;
+    asio::ip::tcp::socket socket;
+    bool const dispatchRead;
+    bool const dispatchWrite;
+    size_t pending = 0;
+};
+#endif
 
 bool TcpConnection::Test_IdleTimeoutHappened = false;
 
@@ -70,16 +90,10 @@ ErrorCode TcpConnection::Create(
         return ErrorCodeValue::OperationCanceled;
     }
 
-    ErrorCode error;
+#ifndef PLATFORM_UNIX
     if (tcpConnection->state_ == TcpConnectionState::Connected)
     {
-#ifdef PLATFORM_UNIX
-        tcpConnection->eventLoopDispatchReadAsync_ = transport->eventLoopDispatchReadAsync_;
-        tcpConnection->eventLoopDispatchWriteAsync_ = transport->eventLoopDispatchWriteAsync_;
-        tcpConnection->RegisterEvtLoopIn();
-        tcpConnection->RegisterEvtLoopOut();
-#else
-        error = tcpConnection->threadpoolIo_.Open((HANDLE)tcpConnection->socket_.GetHandle());
+        auto error = tcpConnection->threadpoolIo_.Open((HANDLE)tcpConnection->socket_.GetHandle());
         if (!error.IsSuccess())
         {
             WriteWarning(TraceType, tcpConnection->traceId_,
@@ -89,10 +103,10 @@ ErrorCode TcpConnection::Create(
             tcpConnection->AbortWithRetryableError();
             return error;
         }
-#endif
     }
+#endif
 
-    return error;
+    return ErrorCode::Success();
 }
 
 TcpConnection::TcpConnection(
@@ -121,6 +135,8 @@ TcpConnection::TcpConnection(
     , connectOverlapped_(*this)
     , sendOverlapped_(*this)
     , receiveOverlapped_(*this)
+#else
+    , io_(std::make_unique<SocketIo>(target->owner_))
 #endif
     , receiveChunkSize_(
         SecurityContextSsl::Supports(target->Security()->SecurityProvider) ?
@@ -178,10 +194,6 @@ bool TcpConnection::Initialize(
     TransportSecuritySPtr const & transportSecurity,
     std::wstring const & sspiTarget)
 {
-#ifdef PLATFORM_UNIX
-    transport->EventLoops()->AssignPair(&evtLoopIn_, &evtLoopOut_);
-#endif
-
     if (!externalMessageHandler_)
     {
         WriteInfo(TraceType, traceId_, "Initialize: empty message handler, transport already stopped");
@@ -352,6 +364,19 @@ bool TcpConnection::FinishSocketInit()
     // Enable keep alive so that non-responsive remote side can be detected
     TcpConnection::EnableKeepAliveIfNeeded(socket_, keepAliveTimeout_);
 
+#ifdef PLATFORM_UNIX
+    AcquireWriteLock grab(lock_);
+    if (state_ == TcpConnectionState::Closed) return false;
+
+    std::error_code ec;
+    io_->socket.assign(remoteEndpoint_.IsIPv6() ? asio::ip::tcp::v6() : asio::ip::tcp::v4(), socket_.GetHandle(), ec);
+    if (ec)
+    {
+        WriteError(TraceType, traceId_, "failed to attach connected socket: {0}", ec.value());
+        return false;
+    }
+    socket_.DetachHandle();
+#endif
     return true;
 }
 
@@ -648,7 +673,13 @@ ErrorCode TcpConnection::ShutdownSocketSend_CallerHoldingLock()
         TransitToState_CallerHoldingLock(TcpConnectionState::CloseDraining);
     }
 
+#ifdef PLATFORM_UNIX
+    std::error_code ec;
+    io_->socket.shutdown(asio::ip::tcp::socket::shutdown_send, ec);
+    error = ErrorCode::FromErrno(ec.value());
+#else
     error = socket_.Shutdown(SocketShutdown::Send);
+#endif
     sendShutdownDone_ = true;
     WriteInfo(
         TraceType, traceId_,
@@ -988,19 +1019,21 @@ IConnectionWPtr TcpConnection::GetWPtr()
 
 void TcpConnection::ScheduleCleanup_CallerHoldingLock()
 {
-    trace.ConnectionCleanupScheduled(
-        traceId_,
-        localAddress_,
-        targetAddress_);
-
 #ifndef PLATFORM_UNIX
     ::CancelIoEx((HANDLE)socket_.GetHandle(), nullptr);
     static auto pool = Threadpool::CreateCustomPool(0, TransportConfig::GetConfig().ConnectionCleanupThreadMax);
     auto & cleanup = *pool;
 #else
+    io_->connecting.reset();
+    std::error_code ec;
+    if (io_->socket.is_open()) io_->socket.close(ec);
+    // Pending handlers still borrow the prepared frames and the receive queue.
+    // The last completion schedules cleanup without blocking an I/O worker.
+    if (io_->pending != 0) return;
     static Threadpool const cleanup;
 #endif
 
+    trace.ConnectionCleanupScheduled(traceId_, localAddress_, targetAddress_);
     auto tcpConnectionSPtr = this->shared_from_this();
     cleanup.Submit(
         [tcpConnectionSPtr]()
@@ -1012,12 +1045,7 @@ void TcpConnection::ScheduleCleanup_CallerHoldingLock()
                 tcpConnectionSPtr->closeTimer_->Cancel();
             }
 
-#ifdef PLATFORM_UNIX
-            tcpConnectionSPtr->UnregisterEvtLoopOut(true);
-            tcpConnectionSPtr->UnregisterEvtLoopIn(true);
-#else
-            tcpConnectionSPtr->CleanupThreadPoolIo();
-#endif
+            tcpConnectionSPtr->DrainIo();
 
             // after this point there should be no more send/receive callbacks
 
@@ -1548,7 +1576,7 @@ void TcpConnection::ReceiveComplete(ErrorCode const & error, std::size_t bytesTr
     ProcessReceivedBytes();
 }
 
-void TcpConnection::ConnectComplete(ErrorCode const & error)
+void TcpConnection::ConnectComplete(ErrorCode error)
 {
     bool triedAllAddresses = false;
     {
@@ -1557,18 +1585,20 @@ void TcpConnection::ConnectComplete(ErrorCode const & error)
         if (state_ != TcpConnectionState::Connecting) return;
 
 #ifdef PLATFORM_UNIX
-        if (!connectActive_)
-        {
-            WriteWarning(TraceType, traceId_, "ignore extra connect completion");
-            return;
-        } 
-
-        connectActive_ = false;
-
         if (error.IsSuccess())
         {
-            RegisterEvtLoopIn();
+            std::error_code ec;
+            auto handle = io_->connecting->release(ec);
+            if (ec)
+            {
+                error = ErrorCodeValue::CannotConnect;
+            }
+            else
+            {
+                socket_.swap(Socket(handle));
+            }
         }
+        io_->connecting.reset();
 #endif
 
         targetEndpoints_.pop_back();
@@ -1750,8 +1780,7 @@ ErrorCode TcpConnection::Send(MessageUPtr && message, TimeSpan expiration, bool 
 
 void TcpConnection::SendComplete(ErrorCode const & error, std::size_t bytesTransferred)
 {
-    // Upon overlapped IO completion, WSASend either has sent all the bytes successfully, or a failure
-    // has occurred. Successful partial send can never occur, no need to handle partial send completion.
+    // Both backends report success only after the entire prepared batch is sent.
     if (!error.IsSuccess())
     {
         TcpConnectionState::Enum state = state_;
@@ -2263,14 +2292,6 @@ bool TcpConnection::PrepareConnect_CallerHoldingLock(Endpoint & sockName, ErrorC
 
     if (!socket_.closed())
     {
-#ifdef PLATFORM_UNIX
-        UnregisterEvtLoopOut(false);
-
-        // Ensure this connection object be kept alive for a while as we cannot wait for
-        // callback to complete in UnregisterEvtLoopOut call above due to possible deadlock
-        auto thisSPtr=shared_from_this();
-        Threadpool::Post([thisSPtr] {}, TransportConfig::GetConfig().EventLoopCleanupDelay);
-#endif
         socket_.Close(SocketShutdown::None); // this is not the first connect attempt
     }
 
@@ -2309,257 +2330,93 @@ bool TcpConnection::PrepareConnect_CallerHoldingLock(Endpoint & sockName, ErrorC
 
 #ifdef PLATFORM_UNIX
 
-void TcpConnection::RegisterEvtLoopIn()
+void TcpConnection::DrainIo()
 {
-    fdCtxIn_ = evtLoopIn_->RegisterFd(
-        socket_.GetHandle(),
-        EventLoop::Readable,
-        eventLoopDispatchReadAsync_,
-        [this] (int sd, unsigned int evts) { ReadEvtCallback(sd, evts); });
+    // A successful connect may still be configuring the socket outside lock_.
+    std::lock_guard drain(io_->connectDispatch);
 }
 
-void TcpConnection::RegisterEvtLoopOut()
+void TcpConnection::FinishIo()
 {
-    fdCtxOut_ = evtLoopOut_->RegisterFd(
-        socket_.GetHandle(),
-        EventLoop::Writable,
-        eventLoopDispatchWriteAsync_,
-        [this] (int sd, unsigned int evts) { WriteEvtCallback(sd, evts); });
-}
-
-void TcpConnection::UnregisterEvtLoopIn(bool waitForCallback)
-{
-    if(!fdCtxIn_) return;
-
-    evtLoopIn_->UnregisterFd(fdCtxIn_, waitForCallback);
-    fdCtxIn_ = nullptr;
-}
-
-void TcpConnection::UnregisterEvtLoopOut(bool waitForCallback)
-{
-    if(!fdCtxOut_) return;
-
-    evtLoopOut_->UnregisterFd(fdCtxOut_, waitForCallback);
-    fdCtxOut_ = nullptr;
-}
-
-int TcpConnection::get_iov_count(std::size_t bufferCount)
-{
-    if (bufferCount > IOV_MAX)
+    AcquireWriteLock grab(lock_);
+    Invariant(io_->pending > 0);
+    if (--io_->pending == 0 && state_ == TcpConnectionState::Closed)
     {
-        WriteNoise(TraceType, traceId_, "limit to {0} of {1} due to IOV_MAX", IOV_MAX, bufferCount);
-        return IOV_MAX;
-    }
-
-    return bufferCount;
-}
-
-void TcpConnection::ReadEvtCallback(int sd, unsigned int events)
-{
-    WriteNoise(TraceType, traceId_, "ReadEvtCallback: sd = {0:x}, events = {1:x}", sd, events);
-    if(SocketErrorReported(sd, events)) return;
-
-    auto const & buffers = receiveBuffer_->GetBuffers(receiveBufferToReserve_);
-    for(;;)
-    {
-        auto received = readv(socket_.GetHandle(), buffers.data(), get_iov_count(buffers.size()));
-        if ((received < 0) && (errno == EINTR)) continue;
-
-        ErrorCode error = (received < 0)? ErrorCode::FromErrno() : ErrorCode();
-        ReceiveComplete(error, received);
-        break;
+        ScheduleCleanup_CallerHoldingLock();
     }
 }
 
-void TcpConnection::OnSocketWriteEvt()
+void TcpConnection::WriteSome_CallerHoldingLock()
 {
-    int sent = 0;
-    bool sendCompleted = false;
-    unsigned int totalPreparedBytes = 0;
-    int writevErrno = 0;
-    int bufferCount = 0;
+    ++io_->pending;
+    io_->socket.async_write_some(sendBuffer_->PendingBuffers(),
+        [self = shared_from_this()](std::error_code ec, size_t sent)
+        {
+            auto complete = [self, ec, sent]
+            {
+                self->OnWrite(ErrorCode::FromErrno(ec.value()), sent);
+                self->FinishIo();
+            };
+            if (self->io_->dispatchWrite) Threadpool::Post(complete);
+            else complete();
+        });
+}
+
+void TcpConnection::OnWrite(ErrorCode const & error, size_t sent)
+{
+    size_t total = 0;
     {
-        AcquireWriteLock grab(lock_); //LINUXTODO read lock enough?
-
-        if (state_ > TcpConnectionState::CloseDraining) return;
-
-        totalPreparedBytes = sendBuffer_->TotalPreparedBytes();
-        if (totalPreparedBytes > 0)
+        AcquireWriteLock grab(lock_);
+        if (state_ == TcpConnectionState::Closed) return;
+        if (error.IsSuccess())
         {
-            auto const & buffers = sendBuffer_->PreparedBuffers();
-            auto bufferIndex = sendBuffer_->FirstBufferToSend();
-            bufferCount = get_iov_count(buffers.size() - bufferIndex);
-
-//#ifdef DBG
-//            WriteNoise(TraceType, traceId_, "OnSocketWriteEvt: bufferIndex = {0}, bufferCount = {1}", bufferIndex, bufferCount);
-//            for (uint i = bufferIndex; i < bufferIndex + bufferCount; ++i)
-//            {
-//                WriteNoise(TraceType, traceId_, "OnSocketWriteEvt: buffer[{0}] has {1} bytes", i, buffers[i].iov_len);
-//            }
-//#endif 
-
-            do
+            if (!sendBuffer_->ConsumePreparedBuffers(sent))
             {
-                sent = writev(socket_.GetHandle(), &(buffers[bufferIndex]), bufferCount);
+                WriteSome_CallerHoldingLock();
+                return;
             }
-            while((sent < 0) && (errno == EINTR));
-
-            if (sent < 0)
-            {
-                writevErrno = errno;
-                Invariant(writevErrno);
-            }
-
-            if (sent > 0)
-            {
-                sendCompleted = sendBuffer_->ConsumePreparedBuffers(sent);
-            }
-        }
-        else
-        {
-            // We may get here when connection is aborted while connecting
-            WriteInfo(TraceType, traceId_, "ignore unexpected write event");
-            return;
+            total = sendBuffer_->TotalPreparedBytes();
         }
     }
-
-    // SendComplete must be called outside lock_ scope to avoid deadlock
-
-    if (sent < 0)
-    {
-        WriteInfo(
-            TraceType, traceId_,
-            "writev({0}) returned {1}, errno = {2}",
-            bufferCount,
-            sent,
-            writevErrno);
-
-        SendComplete(ErrorCode::FromErrno(writevErrno), sent);
-        return;
-    }
-
-    WriteNoise(
-        TraceType, traceId_,
-        "writev({0}) returned {1}",
-        bufferCount,
-        sent);
-
-    if (sendCompleted)
-    {
-        SendComplete(ErrorCode(), totalPreparedBytes); 
-        return;
-    }
-
-    // continue with the rest next time socket can be written 
-    auto error = evtLoopOut_->Activate(fdCtxOut_);
-    if (!error.IsSuccess())
-    {
-        AbortWithRetryableError();
-    }
-}
-
-bool TcpConnection::SocketErrorReported(int sd, unsigned int events)
-{
-    if ((events & EventLoop::Error) == 0) return false;
-
-    WriteInfo(TraceType, traceId_, "socket error reported");
-    int sockError;
-    socklen_t sockErrorSize = sizeof(sockError);
-    if (getsockopt(sd, SOL_SOCKET, SO_ERROR, &sockError, &sockErrorSize) < 0)
-    {
-        auto error = ErrorCode::FromErrno();
-        WriteError(
-            TraceType, traceId_,
-            "getsockopt({0:x}) failed: {1}",
-            sd,
-            error);
-
-        AbortWithRetryableError();
-        return true;
-    }
-
-    auto error = sockError? ErrorCode::FromErrno(sockError) : ErrorCodeValue::OperationCanceled;
-    if (state_ == TcpConnectionState::Connecting)
-    {
-        ConnectComplete(ErrorCodeValue::CannotConnect);
-        return true;
-    }
-
-    AbortWithRetryableError();
-    return true;
-}
-
-void TcpConnection::WriteEvtCallback(int sd, unsigned int events)
-{
-    WriteNoise(TraceType, traceId_, "WriteEvtCallback: sd = {0:x}, events = {1:x}", sd, events);
-    if(SocketErrorReported(sd, events)) return;
-
-    if (state_ == TcpConnectionState::Connecting)
-    {
-        ErrorCode err;
-        if (events & EventLoop::Hangup)
-        {
-            err = ErrorCodeValue::CannotConnect;
-        }
-
-        ConnectComplete(err);
-        return;
-    }
-
-    OnSocketWriteEvt();
+    SendComplete(error, total);
 }
 
 void TcpConnection::SubmitConnect()
 {
     ErrorCode error;
-    for(;;)
     {
         AcquireWriteLock grab(lock_);
-
-        Invariant(!connectActive_);
-        connectActive_ = true;
+        if (state_ != TcpConnectionState::Connecting) return;
+        Invariant(!io_->connecting);
 
         Endpoint sockName;
-        if (!PrepareConnect_CallerHoldingLock(sockName, error)) break;
-         
-        trace.ConnectionBoundLocally(traceId_, sockName.ToString());
-
-        error = socket_.SetNonBlocking();
-        if (!error.IsSuccess())
+        if (PrepareConnect_CallerHoldingLock(sockName, error))
         {
-            WriteError(
-                TraceType, traceId_,
-                "{0}-{1} : failed to make connecting socket nonblocking: {2}",
-                localAddress_, targetAddress_, error);
-            break;
-        }
+            trace.ConnectionBoundLocally(traceId_, sockName.ToString());
 
-        auto retval = connect(socket_.GetHandle(), remoteEndpoint_.as_sockaddr(), remoteEndpoint_.AddressLength);
-        RegisterEvtLoopOut();
-        if (retval < 0)
-        {
-            if (errno == EINPROGRESS)
+            asio::ip::tcp::endpoint remote;
+            std::memcpy(remote.data(), remoteEndpoint_.get_AsSockAddr(), remoteEndpoint_.AddressLength);
+            remote.resize(remoteEndpoint_.AddressLength);
+
+            auto & connecting = io_->connecting.emplace(TcpIoContext());
+            std::error_code ec;
+            connecting.assign(remote.protocol(), socket_.GetHandle(), ec);
+            if (!ec)
             {
-                WriteInfo(TraceType, traceId_, "connect in progress");
-                error = evtLoopOut_->Activate(fdCtxOut_);
-                if (error.IsSuccess()) return; // connect will complete asynchronously
-
-                error = ErrorCodeValue::CannotConnect;
-                break;
+                socket_.DetachHandle();
+                connecting.non_blocking(true, ec);
             }
-
-            error = ErrorCode::FromErrno();
-            WriteError(
-                TraceType, traceId_,
-                "{0}-{1} : connect() failed: {2}",
-                localAddress_, targetAddress_, error);
-
-            error = ErrorCodeValue::CannotConnect;
-            break;
+            if (!ec)
+            {
+                connecting.async_connect(remote, [self = shared_from_this()](std::error_code result)
+                {
+                    std::lock_guard dispatch(self->io_->connectDispatch);
+                    self->ConnectComplete(result ? ErrorCodeValue::CannotConnect : ErrorCodeValue::Success);
+                });
+                return;
+            }
+            error = ErrorCode::FromErrno(ec.value());
         }
-
-        WriteInfo(TraceType, traceId_, "connected synchronously");
-        break;
     }
 
     ConnectComplete(error);
@@ -2567,49 +2424,46 @@ void TcpConnection::SubmitConnect()
 
 void TcpConnection::SubmitReceive()
 {
-    ErrorCode error;
-    {
-        AcquireReadLock grab(lock_);
+    AcquireWriteLock grab(lock_);
+    if (!CanReceive()) return;
 
-        if (!CanReceive())
+    Invariant(!receivePending_);
+    receivePending_ = true;
+    lastRecvCompeteTime_ = Stopwatch::Now();
+    trace.BeginReceive(traceId_);
+    auto const & buffers = receiveBuffer_->GetBuffers(receiveBufferToReserve_);
+    ++io_->pending;
+    io_->socket.async_read_some(std::span(buffers),
+        [self = shared_from_this()](std::error_code ec, size_t received)
         {
-            return;
-        }
-
-        Invariant(!receivePending_);
-        receivePending_ = true;
-        lastRecvCompeteTime_ = Stopwatch::Now();
-        trace.BeginReceive(traceId_);
-        error = evtLoopIn_->Activate(fdCtxIn_);
-    }
-
-    if (!error.IsSuccess())
-    {
-        AbortWithRetryableError();
-    }
+            auto complete = [self, ec, received]
+            {
+                // close() cancels the read after the connection fault has been decided.
+                if (ec != std::errc::operation_canceled)
+                {
+                    auto error = ec == asio::error::make_error_code(asio::error::eof)
+                        ? ErrorCode::Success() : ErrorCode::FromErrno(ec.value());
+                    self->ReceiveComplete(error, received);
+                }
+                self->FinishIo();
+            };
+            if (self->io_->dispatchRead) Threadpool::Post(complete);
+            else complete();
+        });
 }
 
 void TcpConnection::SubmitSend()
 {
-    ErrorCode error;
+    AcquireWriteLock grab(lock_);
+    if (!CanSendMessagesAlreadyQueued() || sendBuffer_->PreparedBuffers().empty())
     {
-        AcquireReadLock grab(lock_);
-
-        if (!CanSendMessagesAlreadyQueued() || sendBuffer_->PreparedBuffers().empty() /* all messages expired*/)
-        {
-            sendActive_ = false;
-            return;
-        }
-
-        pendingSendStartTime_ = Stopwatch::Now();
-        trace.BeginSend(traceId_);
-        error = evtLoopOut_->Activate(fdCtxOut_);
+        sendActive_ = false;
+        return;
     }
 
-    if (!error.IsSuccess())
-    {
-        AbortWithRetryableError();
-    }
+    pendingSendStartTime_ = Stopwatch::Now();
+    trace.BeginSend(traceId_);
+    WriteSome_CallerHoldingLock();
 }
 
 #else
@@ -2795,7 +2649,7 @@ void TcpConnection::SubmitSend()
     sendOverlapped_.Complete(error, bytesTransferred);
 }
 
-void TcpConnection::CleanupThreadPoolIo()
+void TcpConnection::DrainIo()
 {
     if (socket_.GetHandle() != INVALID_SOCKET)
     {

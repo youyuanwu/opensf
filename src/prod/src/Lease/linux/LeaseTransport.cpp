@@ -9,8 +9,7 @@
 #include "LeaseTypes.h"
 #include "ServiceModel/transport/SecuritySettings.h"
 #include "Transport/TcpTransportUtility.h"
-#include <sys/epoll.h>
-#include "Common/EventLoop.h"
+#include "Transport/TcpIoContext.h"
 #include "Common/ByteBuffer.h"
 #include "Common/TimeSpan.h"
 #include "Transport/MessageBodyTypes.h"
@@ -29,15 +28,6 @@ using namespace Common;
 namespace
 {
     const StringLiteral TraceType("LeaseTransport");
-
-    EventLoopPool* GetEventLoopPool()
-    {
-        // create a dedicated EventLoopPool for isolation, also, dispatch socket events
-        // synchronously to avoid potential delay in thread pool, assuming the number
-        // of socket events for lease transport is small and their processing is fast
-        static auto eventLoopPool = make_global<EventLoopPool>(L"lease");
-        return eventLoopPool.get();
-    }
 }
 
 NTSTATUS TransportCreate(
@@ -50,9 +40,11 @@ NTSTATUS TransportCreate(
 
     auto listenAddress = TcpTransportUtility::ConstructAddressString(pAddress->Address, pAddress->Port);
     transport = DatagramTransportFactory::CreateTcp(listenAddress, listenAddress, L"lease");
-    transport->SetEventLoopPool(GetEventLoopPool());
-    transport->SetEventLoopReadDispatch(false);
-    transport->SetEventLoopWriteDispatch(false);
+    // Keep lease traffic independent of application I/O and the Common thread pool.
+    static auto leaseIo = make_global<TcpIoService>(2);
+    transport->SetIoService(*leaseIo);
+    transport->SetReadDispatchAsync(false);
+    transport->SetWriteDispatchAsync(false);
     transport->SetBufferFactory(std::make_unique<LTBufferFactory>());
     transport->DisableListenInstanceMessage();
     transport->DisableThrottle();

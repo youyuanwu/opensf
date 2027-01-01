@@ -7,6 +7,7 @@
 #include "Transport/ComponentImports.h"
 #include "Transport/DatagramDeclarations.h"
 #include "Transport/EventTypes.h"
+#include "Transport/TcpIoContext.h"
 #include "Transport/TransportConfig.h"
 
 import std;
@@ -60,10 +61,16 @@ namespace
 
 #ifdef PLATFORM_UNIX
 
-EventLoopPool* IDatagramTransport::GetDefaultTransportEventLoopPool()
+asio::io_context & Transport::TcpIoContext()
 {
-    static auto eventLoopPool = make_global<EventLoopPool>(L"Transport");
-    return eventLoopPool.get();
+    static auto service = make_global<TcpIoService>(1);
+    return service->context;
+}
+
+TcpIoService & IDatagramTransport::DefaultIoService()
+{
+    static auto service = make_global<TcpIoService>(std::max(2u, CommonConfig::GetConfig().EventLoopConcurrency));
+    return *service;
 }
 
 #endif

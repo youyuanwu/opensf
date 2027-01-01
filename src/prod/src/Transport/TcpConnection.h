@@ -146,7 +146,7 @@ namespace Transport
         void Connect();
         void SubmitConnect();
         bool PrepareConnect_CallerHoldingLock(Common::Endpoint & sockName, Common::ErrorCode & error);
-        void ConnectComplete(Common::ErrorCode const & error);
+        void ConnectComplete(Common::ErrorCode error);
         void CancelOpenTimer();
         void ResolveTargetHostName();
         bool ValidateInstanceChl(std::uint64_t instanceLowerBound) const;
@@ -158,6 +158,7 @@ namespace Transport
         void Close_CallerHoldingLock(bool abort, Common::ErrorCode const & fault);
         Common::ErrorCode Fault_CallerHoldingLock(Common::ErrorCode const & fault);
         void ScheduleCleanup_CallerHoldingLock();
+        void DrainIo();
 
         void SubmitSend();
         void SendComplete(Common::ErrorCode const & result, size_t bytesTransferred);
@@ -222,7 +223,6 @@ namespace Transport
         bool const inbound_;
         volatile bool receivePending_ = false;
         bool sendActive_ = false;
-        bool connectActive_ = false;
         bool instanceConfirmed_ = false;
         bool shouldReportFault_ = true;
         bool shouldSuspendReceive_ = false;
@@ -238,10 +238,6 @@ namespace Transport
         bool testAssertEnabled_;
         bool shouldTracePerMessage_ = true;
         bool outgoingFrameSizeLimitUpdatedForRemote_ = false;
-#ifdef PLATFORM_UNIX
-        bool eventLoopDispatchReadAsync_ = true;
-        bool eventLoopDispatchWriteAsync_ = false;
-#endif
 
         Common::ErrorCode fault_;
         SecurityContextSPtr securityContext_;
@@ -272,23 +268,12 @@ namespace Transport
         Common::atomic_long pendingSend_{0};
 
 #ifdef PLATFORM_UNIX
-        void RegisterEvtLoopIn();
-        void RegisterEvtLoopOut();
-        void UnregisterEvtLoopIn(bool waitForCallback);
-        void UnregisterEvtLoopOut(bool waitForCallback);
-        void ReadEvtCallback(int sd, unsigned int events);
-        void WriteEvtCallback(int sd, unsigned int events);
-        bool SocketErrorReported(int sd, unsigned int events);
-        void OnSocketWriteEvt();
-        int get_iov_count(size_t bufferCount);
-
-        Common::EventLoop* evtLoopIn_ = nullptr;
-        Common::EventLoop* evtLoopOut_ = nullptr;
-        Common::EventLoop::FdContext* fdCtxIn_ = nullptr;
-        Common::EventLoop::FdContext* fdCtxOut_ = nullptr;
+        struct SocketIo;
+        std::unique_ptr<SocketIo> io_;
+        void FinishIo();
+        void WriteSome_CallerHoldingLock();
+        void OnWrite(Common::ErrorCode const & error, size_t bytesTransferred);
 #else
-        void CleanupThreadPoolIo();
-
         Common::ThreadpoolIo threadpoolIo_;
         TcpConnectOverlapped connectOverlapped_;
         TcpSendOverlapped sendOverlapped_;

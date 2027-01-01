@@ -74,8 +74,8 @@ ReplicationTransport::ReplicationTransport(
     REGISTER_MESSAGE_HEADER(OperationErrorHeader);
 
 #ifdef PLATFORM_UNIX
-    unicastTransport_->SetEventLoopReadDispatch(false);
-    unicastTransport_->SetEventLoopWriteDispatch(false);
+    unicastTransport_->SetReadDispatchAsync(false);
+    unicastTransport_->SetWriteDispatchAsync(false);
 #endif
     unicastTransport_->DisableThrottle();
     unicastTransport_->DisableAllPerMessageTraces();

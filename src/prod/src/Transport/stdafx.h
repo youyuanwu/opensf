@@ -14,8 +14,6 @@
 #include <sys/types.h>
 #include <netinet/tcp.h>
 #include <ifaddrs.h>
-#include <sys/uio.h>
-#include <sys/epoll.h>
 #include <openssl/bio.h>
 #include <openssl/err.h>
 #include <openssl/evp.h>

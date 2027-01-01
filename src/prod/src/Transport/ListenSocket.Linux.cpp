@@ -6,10 +6,10 @@
 #include <cerrno>
 #include "Transport/ComponentImports.h"
 #include "Transport/EventTypes.h"
+#include "Transport/TcpIoContext.h"
 #include "Transport/TransportConfig.h"
 
 import std;
-import opensf.asio;
 import opensf.common.tracing;
 import opensf.transport.endpoints;
 
@@ -19,21 +19,9 @@ using asio::ip::tcp;
 
 static const StringLiteral TraceType("ListenSocket");
 
-namespace
-{
-    struct AcceptService
-    {
-        asio::io_context context;
-        decltype(asio::make_work_guard(context)) work = asio::make_work_guard(context);
-        std::thread worker{[this] { context.run(); }};
-    };
-}
-
 struct ListenSocket::AcceptState
 {
-    explicit AcceptState(asio::io_context & context) : acceptor(context) {}
-
-    tcp::acceptor acceptor;
+    tcp::acceptor acceptor{TcpIoContext()};
     tcp::endpoint remote;
     std::recursive_mutex dispatch;
 };
@@ -123,8 +111,7 @@ ErrorCode ListenSocket::OnOpen()
         return error;
     }
 
-    static auto service = make_global<AcceptService>();
-    accept_ = std::make_shared<AcceptState>(service->context);
+    accept_ = std::make_shared<AcceptState>();
     std::error_code ec;
     accept_->acceptor.assign(listenEndpoint_.IsIPv6() ? tcp::v6() : tcp::v4(), listenSocket_.GetHandle(), ec);
     if (ec) { return ErrorCode::FromErrno(ec.value()); }

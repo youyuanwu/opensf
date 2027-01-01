@@ -60,22 +60,17 @@ void SendBuffer::SetSecurityProviderMask(SecurityProvider::Enum securityProvider
 
 #ifdef PLATFORM_UNIX
 
-unsigned int SendBuffer::TotalPreparedBytes() const
+std::span<SendDescriptor const> SendBuffer::PendingBuffers() const
 {
-    return sendingLength_;
+    return std::span(preparedBuffers_).subspan(firstBufferToSend_);
 }
 
-unsigned int SendBuffer::FirstBufferToSend() const
-{
-    return firstBufferToSend_;
-}
-
-bool SendBuffer::ConsumePreparedBuffers(ssize_t sent)
+bool SendBuffer::ConsumePreparedBuffers(size_t sent)
 {
     Invariant(sent > 0);
     auto pending = std::span(preparedBuffers_).subspan(firstBufferToSend_);
-    auto remaining = ConsumeSentBytes(pending, static_cast<std::size_t>(sent));
-    firstBufferToSend_ += static_cast<unsigned int>(pending.size() - remaining.size());
+    auto remaining = ConsumeSentBytes(pending, sent);
+    firstBufferToSend_ += pending.size() - remaining.size();
     return remaining.empty();
 }
 

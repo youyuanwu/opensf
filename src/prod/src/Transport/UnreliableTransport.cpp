@@ -284,17 +284,3 @@ void UnreliableTransport::DisableAllPerMessageTraces()
 {
     innerTransport_->DisableAllPerMessageTraces();
 }
-
-#ifdef PLATFORM_UNIX
-
-EventLoopPool* UnreliableTransport::EventLoops() const
-{
-    return innerTransport_->EventLoops();
-}
-
-void UnreliableTransport::SetEventLoopPool(EventLoopPool* pool)
-{
-    innerTransport_->SetEventLoopPool(pool);
-}
-
-#endif

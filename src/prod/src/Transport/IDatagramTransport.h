@@ -10,10 +10,10 @@
 #include "Transport/Actor.h"
 #include "Transport/ClaimsHandlers.h"
 
-namespace Common { class EventLoopPool; }
-
 namespace Transport
 {
+    class TcpIoService;
+
     class IDatagramTransport
     {
     public:
@@ -150,11 +150,10 @@ namespace Transport
         virtual void DisableAllPerMessageTraces() = 0;
 
 #ifdef PLATFORM_UNIX
-        virtual Common::EventLoopPool* EventLoops() const = 0; 
-        virtual void SetEventLoopPool(Common::EventLoopPool* pool) = 0;
-        virtual void SetEventLoopReadDispatch(bool asyncDispatch) = 0;
-        virtual void SetEventLoopWriteDispatch(bool asyncDispatch) = 0;
-        static Common::EventLoopPool* GetDefaultTransportEventLoopPool();
+        virtual void SetIoService(TcpIoService & service) = 0;
+        virtual void SetReadDispatchAsync(bool asyncDispatch) = 0;
+        virtual void SetWriteDispatchAsync(bool asyncDispatch) = 0;
+        static TcpIoService & DefaultIoService();
 #endif
 
         virtual void SetBufferFactory(std::unique_ptr<IBufferFactory> && bufferFactory) = 0;

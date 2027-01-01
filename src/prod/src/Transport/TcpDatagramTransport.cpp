@@ -103,9 +103,7 @@ void TcpDatagramTransport::Initialize()
     WriteNoise(Constants::TcpTrace, traceId_, "perf counter: {0}", pci); 
     perfCounters_ = PerfCounters::CreateInstance(pci);
 
-#ifdef PLATFORM_UNIX
-    SetEventLoopPool(GetDefaultTransportEventLoopPool());
-#else
+#ifndef PLATFORM_UNIX
     Sockets::Startup();
 #endif
 }
@@ -115,21 +113,6 @@ void TcpDatagramTransport::SetBufferFactory(std::unique_ptr<IBufferFactory> && b
     WriteInfo(Constants::TcpTrace, traceId_, "setting buffer factory to {0}", typeid(*bufferFactory).name());
     bufferFactory_ = std::move(bufferFactory);
 }
-
-#ifdef PLATFORM_UNIX
-
-EventLoopPool* TcpDatagramTransport::EventLoops() const
-{
-    return eventLoopPool_;
-}
-
-void TcpDatagramTransport::SetEventLoopPool(EventLoopPool* pool)
-{
-    eventLoopPool_ = pool;
-    WriteInfo(Constants::TcpTrace, traceId_, "eventLoopPool_ set to {0}", TextTracePtr(eventLoopPool_));
-}
-
-#endif
 
 PerfCountersSPtr const & TcpDatagramTransport::PerfCounters() const
 {

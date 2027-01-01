@@ -8,7 +8,7 @@
 #include <cstddef>
 #ifdef PLATFORM_UNIX
 #include <span>
-#include <sys/uio.h>
+import opensf.asio;
 #endif
 
 namespace Transport
@@ -17,33 +17,25 @@ namespace Transport
     using MutableBuffer = Common::mutable_buffer;
 
 #ifdef PLATFORM_UNIX
-    using SendDescriptor = iovec;
-    using ReceiveDescriptor = iovec;
+    using SendDescriptor = asio::const_buffer;
+    using ReceiveDescriptor = asio::mutable_buffer;
 
-    inline iovec ToSendDescriptor(ConstBuffer buffer)
-    {
-        // writev shares iovec with readv but does not modify the payload.
-        return {const_cast<std::byte*>(buffer.data()), buffer.size()};
-    }
-
-    inline iovec ToReceiveDescriptor(MutableBuffer buffer)
+    inline SendDescriptor ToSendDescriptor(ConstBuffer buffer)
     {
         return {buffer.data(), buffer.size()};
     }
 
-    inline std::span<iovec> ConsumeSentBytes(std::span<iovec> buffers, size_t sent)
+    inline std::span<SendDescriptor> ConsumeSentBytes(std::span<SendDescriptor> buffers, size_t sent)
     {
-        while (!buffers.empty() && sent >= buffers.front().iov_len)
+        while (!buffers.empty() && sent >= buffers.front().size())
         {
-            sent -= buffers.front().iov_len;
+            sent -= buffers.front().size();
             buffers = buffers.subspan(1);
         }
         if (sent)
         {
             CODING_ERROR_ASSERT(!buffers.empty());
-            auto & first = buffers.front();
-            first.iov_base = static_cast<std::byte*>(first.iov_base) + sent;
-            first.iov_len -= sent;
+            buffers.front() += sent;
         }
         return buffers;
     }
@@ -51,6 +43,5 @@ namespace Transport
     using SendDescriptor = ConstBuffer;
     using ReceiveDescriptor = MutableBuffer;
     inline ConstBuffer ToSendDescriptor(ConstBuffer buffer) { return buffer; }
-    inline MutableBuffer ToReceiveDescriptor(MutableBuffer buffer) { return buffer; }
 #endif
 }

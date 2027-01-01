@@ -73,7 +73,6 @@ import opensf.common.json;
 #include "Common/IoBuffers.h"
 #include "Common/Bique.h"
 #include "Common/Socket.h"
-#include "Common/EventLoop.h"
 #include "Common/PerformanceCounterSet.h"
 #include "Common/PerformanceProviderDefinition.h"
 #include "Common/TestPortHelper.h"
@@ -211,8 +210,6 @@ export namespace Common
     using ::Common::Event;
     using ::Common::EventArgs;
     using ::Common::EventHandler;
-    using ::Common::EventLoop;
-    using ::Common::EventLoopPool;
     using ::Common::EventT;
     using ::Common::ExclusiveFile;
     using ::Common::ExclusiveLock;
