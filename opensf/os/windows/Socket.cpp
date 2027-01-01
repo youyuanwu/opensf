@@ -42,6 +42,12 @@ namespace opensf::os
         return {};
     }
 
+    bool socket_handle::supports_family(int family) noexcept
+    {
+        socket_handle probe;
+        return probe.open(socket_protocol::udp, family).value() != WSAEAFNOSUPPORT;
+    }
+
     std::error_code socket_handle::open(socket_protocol protocol, int family) noexcept
     {
         if (auto error = startup()) { return error; }
@@ -68,6 +74,13 @@ namespace opensf::os
         if (ec.value() == WSAEADDRINUSE || ec.value() == WSAEACCES)
             return std::make_error_code(std::errc::address_in_use);
         return ec;
+    }
+
+    std::expected<int, std::error_code> socket_handle::local_address(sockaddr & address, int capacity) const noexcept
+    {
+        if (capacity <= 0) { return std::unexpected(std::make_error_code(std::errc::invalid_argument)); }
+        if (::getsockname(value_, &address, &capacity) != 0) { return std::unexpected(native_error_code(::WSAGetLastError())); }
+        return capacity;
     }
 
     std::error_code socket_handle::listen(int backlog) const noexcept

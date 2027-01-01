@@ -102,8 +102,7 @@ ErrorCode ListenSocket::OnOpen()
 
     TcpTransportUtility::EnableTcpFastLoopbackIfNeeded(listenSocket_, traceId_);
     accept_ = std::make_shared<AcceptState>();
-    auto ec = accept_->acceptor.assign(listenEndpoint_.IsIPv6() ? tcp::v6() : tcp::v4(),
-        opensf::os::socket_handle(listenSocket_.DetachHandle()));
+    auto ec = accept_->acceptor.assign(listenEndpoint_.IsIPv6() ? tcp::v6() : tcp::v4(), listenSocket_.TakeHandle());
     return ErrorCode::FromWin32Error(ec.value());
 }
 
@@ -143,7 +142,7 @@ ErrorCode ListenSocket::SubmitAccept()
 
             if (!ec)
             {
-                acceptedSocket_.swap(Socket(peer.release()));
+                acceptedSocket_ = Socket(std::move(peer));
                 acceptedRemoteEndpoint_ = Endpoint(*remote.data());
             }
             acceptCompleteCallback_(*this, ErrorCode::FromWin32Error(ec.value()));

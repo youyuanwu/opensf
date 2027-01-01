@@ -21,6 +21,12 @@ namespace opensf::os
 
     std::error_code socket_handle::startup() noexcept { return {}; }
 
+    bool socket_handle::supports_family(int family) noexcept
+    {
+        socket_handle probe;
+        return probe.open(socket_protocol::udp, family) != std::errc::address_family_not_supported;
+    }
+
     std::error_code socket_handle::open(socket_protocol protocol, int family) noexcept
     {
         bool tcp = protocol == socket_protocol::tcp;
@@ -48,6 +54,16 @@ namespace opensf::os
     {
         reuse_error = set_option(value_, SOL_SOCKET, SO_REUSEADDR, 1);
         return bind(address, length);
+    }
+
+    std::expected<int, std::error_code> socket_handle::local_address(sockaddr & address, int capacity) const noexcept
+    {
+        if (capacity <= 0) { return std::unexpected(std::make_error_code(std::errc::invalid_argument)); }
+        auto length = static_cast<socklen_t>(capacity);
+        if (::getsockname(value_, &address, &length) != 0) { return std::unexpected(errno_code()); }
+        if (length > static_cast<socklen_t>(capacity))
+            return std::unexpected(std::make_error_code(std::errc::no_buffer_space));
+        return static_cast<int>(length);
     }
 
     std::error_code socket_handle::listen(int backlog) const noexcept

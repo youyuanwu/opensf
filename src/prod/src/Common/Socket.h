@@ -5,13 +5,7 @@
 
 #pragma once
 
-#include <chrono>
-#if defined(PLATFORM_UNIX)
-#include <sys/socket.h>
-#else
-#include <winsock2.h>
-#include <ws2def.h>
-#endif
+#include <utility>
 #include "Common/Endpoint.h"
 #include "Common/ErrorCode.h"
 #include "Common/macro.h"
@@ -36,14 +30,15 @@ namespace Common
         DENY_COPY(Socket)
 
     public:
-        using Handle = opensf::os::socket_handle::handle;
-        using BufferKind = opensf::os::socket_buffer;
-        static constexpr Handle InvalidHandle = opensf::os::socket_handle::invalid;
+        using Owner = opensf::os::socket_handle;
+        using Handle = Owner::handle;
+        static constexpr Handle InvalidHandle = Owner::invalid;
 
         Socket() = default;
-        explicit Socket(Handle handle);
-        Socket ( Socket && r );
-        ~Socket() ;
+        explicit Socket(Handle handle) : Socket(Owner(handle)) {}
+        explicit Socket(Owner owner);
+        Socket(Socket &&) noexcept = default;
+        Socket & operator=(Socket &&) noexcept = default;
 
         ErrorCode Open(
             SocketType::Enum const & socketType,
@@ -51,7 +46,7 @@ namespace Common
 
         ErrorCode Shutdown(SocketShutdown::Enum how);
         ErrorCode Close(SocketShutdown::Enum how);
-        bool closed() const;
+        bool closed() const noexcept { return GetHandle() == InvalidHandle; }
 
         ErrorCode Bind(const Endpoint& localEP);
         ErrorCode BindListener(Endpoint const & localEP);
@@ -59,24 +54,21 @@ namespace Common
 
         Endpoint GetLocalEP() const;
 
-        ErrorCode GetBufferSize(BufferKind buffer, int & bytes) const;
-        ErrorCode SetBufferSize(BufferKind buffer, int bytes) const;
-        ErrorCode SetNoDelay(bool enabled) const;
-        ErrorCode EnableReceiveScaling() const;
-        ErrorCode EnableKeepAlive(std::chrono::milliseconds idle) const;
         ErrorCode SetNonBlocking();
         ErrorCode EnableFastLoopback();
 
-        void swap(Socket && r);
-        void swap(Socket & r);
+        void swap(Socket && r) noexcept { *this = std::move(r); }
+        void swap(Socket & r) noexcept { handle_.swap(r.handle_); }
 
-        Handle GetHandle() const;
-        Handle DetachHandle();
+        Owner const & Native() const noexcept { return handle_; }
+        Owner TakeHandle() noexcept { return std::move(handle_); }
+        Handle GetHandle() const noexcept { return handle_.get(); }
+        Handle DetachHandle() noexcept { return handle_.release(); }
 
         void WriteTo(TextWriter & w, FormatOptions const &) const;
 
     private:
-        opensf::os::socket_handle handle_;
+        Owner handle_;
     }; //Socket
 
     inline void swap(Socket & a, Socket & b) { a.swap(b); }

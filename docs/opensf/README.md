@@ -1304,7 +1304,7 @@ and SF's UTF-16 strings at the Common boundary.
 | `opensf.os.network` | IPv4 adapter addresses and prefix lengths, resolver addresses, and Windows per-adapter DNS servers and gateways |
 | `opensf.os.ipc_event` | Cross-process event signaling and cancellable Asio waits on Linux and Windows |
 | `opensf.os.ipc_socket` | Linux abstract Unix sequenced-packet sockets, cancellable Asio accept, connect, send and receive, and descriptor passing |
-| `opensf.os.socket` | Move-only TCP/UDP sockets, bind and listen, buffer sizes, TCP options, nonblocking mode, shutdown and close |
+| `opensf.os.socket` | Move-only TCP/UDP sockets, family probes, bind and listen, local addresses, buffer sizes, TCP options, nonblocking mode, shutdown and close |
 | `opensf.os.descriptor_loop` | Linux one-shot descriptor readiness, worker scheduling and shutdown |
 | `opensf.os.process` | Native process and thread IDs, synchronous `run_process`, `run_command` and `capture_process` (reproc++) |
 | `opensf.os.child_process` | Native process handles, asynchronous launch and termination on Linux and Windows |
@@ -1760,8 +1760,11 @@ for `IPv4:port` or `[IPv6]:port`. Set IPv6 scope IDs through `ScopeId` or a
 native socket address, not a `%zone` suffix. `Common::Socket` uses
 `opensf::os::socket_handle` for ownership. Linux creates descriptors with
 `SOCK_CLOEXEC` and Windows opens overlapped Winsock sockets. A failed open
-leaves the previous socket intact. `GetHandle()` borrows the handle and
-`DetachHandle()` transfers ownership. Transport hands the bound
+leaves the previous socket intact. `Native()` borrows the typed owner for
+socket options and local-address queries. `TakeHandle()` moves the owner
+into Asio and leaves the adapter closed. Legacy callers can still borrow
+or detach the raw handle with `GetHandle()` or `DetachHandle()`.
+Transport hands the bound
 listener to an Asio TCP acceptor. Each `SubmitAccept` accepts one peer and
 transfers its nonblocking socket back to `Common::Socket`. Transport controls
 when to accept again for throttling and retries. Closing the listener cancels

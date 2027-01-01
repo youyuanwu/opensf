@@ -26,20 +26,22 @@ int main()
         asio::io_context setup, data;
         tcp::endpoint loopback(asio::ip::address_v4::loopback(), 0);
         socket_handle listening;
+        expect(socket_handle::supports_family(tcp::v4().family())) << fatal;
         expect(!listening.open(socket_protocol::tcp, tcp::v4().family())) << fatal;
         std::error_code reuseError;
         expect(!listening.bind_listener(*loopback.data(), static_cast<int>(loopback.size()), reuseError)) << fatal;
         expect(!reuseError && !listening.listen(8)) << fatal;
-        tcp::acceptor bound(setup);
-        bound.assign(tcp::v4(), listening.get());
-        listening.release();
-        auto address = bound.local_endpoint();
+        tcp::endpoint address;
+        auto length = listening.local_address(*address.data(), static_cast<int>(address.capacity()));
+        expect(length.has_value()) << fatal;
+        address.resize(*length);
+        expect(address.address().is_loopback() && address.port() != 0) << fatal;
         socket_handle duplicate;
         expect(!duplicate.open(socket_protocol::tcp, tcp::v4().family())) << fatal;
         expect(duplicate.bind_listener(*address.data(), static_cast<int>(address.size()), reuseError)
             == std::errc::address_in_use);
         opensf::net::tcp_listener listener(setup);
-        expect(!listener.assign(tcp::v4(), socket_handle(bound.release()))) << fatal;
+        expect(!listener.assign(tcp::v4(), std::move(listening))) << fatal;
         opensf::net::tcp_socket client(setup);
         socket_handle native;
         expect(!native.open(socket_protocol::tcp, tcp::v4().family())) << fatal;

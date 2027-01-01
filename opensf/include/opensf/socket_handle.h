@@ -39,11 +39,14 @@ namespace opensf::os
         void swap(socket_handle & other) noexcept { std::swap(value_, other.value_); }
 
         static std::error_code startup() noexcept;
+        // Only an unsupported family is conclusive, not a transient open failure.
+        static bool supports_family(int family) noexcept;
         // Family and shutdown direction use the native values from the endpoint adapter.
         std::error_code open(socket_protocol protocol, int family) noexcept;
         std::error_code bind(sockaddr const & address, int length) const noexcept;
         // Listener conflicts map to address_in_use. A reuse warning does not prevent binding.
         std::error_code bind_listener(sockaddr const & address, int length, std::error_code & reuse_error) const noexcept;
+        std::expected<int, std::error_code> local_address(sockaddr & address, int capacity) const noexcept;
         std::error_code listen(int backlog) const noexcept;
         std::error_code shutdown(int direction) const noexcept;
         std::error_code close() noexcept;

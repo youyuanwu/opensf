@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/Socket.h"
-#include <cerrno>
 #include "Common/AssertWF.h"
 #include "Common/Endpoint.h"
 #include "Common/ErrorCode.h"
@@ -40,60 +39,20 @@ bool Sockets::IsAFSupported (AddressFamily::Enum af)
     }
 }
 
-static bool ProbeAddressFamily(AddressFamily::Enum family)
-{
-    Socket probe;
-    auto error = probe.Open(SocketType::Udp, family);
-#ifdef PLATFORM_UNIX
-    return !error.IsErrno(EAFNOSUPPORT);
-#else
-    return !error.IsWin32Error(WSAEAFNOSUPPORT);
-#endif
-}
-
 bool Sockets::IsIPv4Supported()
 {
-    return ProbeAddressFamily(AddressFamily::InterNetwork);
+    return opensf::os::socket_handle::supports_family(AddressFamily::InterNetwork);
 }
 
 bool Sockets::IsIPv6Supported()
 {
-    return ProbeAddressFamily(AddressFamily::InterNetworkV6);
+    return opensf::os::socket_handle::supports_family(AddressFamily::InterNetworkV6);
 }
 
-Socket::Socket(Handle handle)
-    : handle_(CheckHandle(InvalidHandle, handle, "handle"))
+Socket::Socket(Owner owner)
+    : handle_(std::move(owner))
 {
-}
-
-Socket::Socket(Socket && r) = default;
-
-void Socket::swap(Socket && r)
-{
-    Socket replacement(std::move(r));
-    swap(replacement);
-}
-
-void Socket::swap(Socket & r)
-{
-    handle_.swap(r.handle_);
-}
-
-Socket::~Socket() = default;
-
-bool Socket::closed() const
-{
-    return InvalidHandle == GetHandle();
-}
-
-Socket::Handle Socket::GetHandle() const
-{
-    return handle_.get();
-}
-
-Socket::Handle Socket::DetachHandle()
-{
-    return handle_.release();
+    CheckHandle(InvalidHandle, handle_.get(), "handle");
 }
 
 Endpoint Socket::GetLocalEP() const
@@ -112,9 +71,7 @@ ErrorCode Socket::Open(
 {
     using opensf::os::socket_protocol;
     auto protocol = socketType == SocketType::Tcp ? socket_protocol::tcp : socket_protocol::udp;
-    if (auto error = handle_.open(protocol, addressFamily)) { return ErrorCode::FromWin32Error(error.value()); }
-
-    return ErrorCode::Success();
+    return ErrorCode::FromWin32Error(handle_.open(protocol, addressFamily).value());
 }
 
 ErrorCode Socket::Shutdown(SocketShutdown::Enum how)
@@ -164,34 +121,5 @@ ErrorCode Socket::Listen(int backlog)
     return ErrorCode::FromWin32Error(handle_.listen(backlog).value());
 }
 
-ErrorCode Socket::GetBufferSize(BufferKind buffer, int & bytes) const
-{
-    auto result = handle_.buffer_size(buffer);
-    if (!result) return ErrorCode::FromWin32Error(result.error().value());
-    bytes = *result;
-    return ErrorCode::Success();
-}
-
-ErrorCode Socket::SetBufferSize(BufferKind buffer, int bytes) const
-{
-    return ErrorCode::FromWin32Error(handle_.set_buffer_size(buffer, bytes).value());
-}
-
-ErrorCode Socket::SetNoDelay(bool enabled) const
-{
-    return ErrorCode::FromWin32Error(handle_.set_no_delay(enabled).value());
-}
-
-ErrorCode Socket::EnableReceiveScaling() const
-{
-    return ErrorCode::FromWin32Error(handle_.enable_receive_scaling().value());
-}
-
-ErrorCode Socket::EnableKeepAlive(std::chrono::milliseconds idle) const
-{
-    return ErrorCode::FromWin32Error(handle_.enable_keepalive(idle).value());
-}
-
-#ifndef PLATFORM_UNIX
-static bool wsockStarted = Sockets::Startup();
-#endif
+// Preserve eager Winsock startup for legacy callers. POSIX startup is a no-op.
+static bool const socketsStarted = Sockets::Startup();

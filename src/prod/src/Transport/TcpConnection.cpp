@@ -240,10 +240,10 @@ bool TcpConnection::FinishSocketInit()
         "FinishSocketInit: local message size limits:(incoming={0}/0x{0:x}, outgoing={1}/0x{1:x}), TcpNoDelayEnabled = {2}",
         maxIncomingFrameSizeInBytes_, maxOutgoingFrameSizeInBytes_, tcpNoDelayEnabled);
 
+    auto const & native = socket_.Native();
     if (tcpNoDelayEnabled)
     {
-        auto error = socket_.SetNoDelay(true);
-        if (!error.IsSuccess())
+        if (auto error = native.set_no_delay(true))
         {
             WriteWarning(
                 TraceType, traceId_,
@@ -252,51 +252,33 @@ bool TcpConnection::FinishSocketInit()
         }
     }
 
-    int recvBufSize = 0;
-    auto error = socket_.GetBufferSize(Socket::BufferKind::receive, recvBufSize);
-    if (!error.IsSuccess())
+    using opensf::os::socket_buffer;
+    auto const minimum = static_cast<int>(receiveBufferToReserve_);
+    auto ensureBuffer = [&](socket_buffer kind, char const * name)
     {
-        WriteWarning(TraceType, traceId_, "failed to get SO_RCVBUF: {0}", error);
-    }
-
-    int sendBufSize = 0;
-    error = socket_.GetBufferSize(Socket::BufferKind::send, sendBufSize);
-    if (!error.IsSuccess())
-    {
-        WriteWarning(TraceType, traceId_, "failed to get SO_SNDBUF: {0}", error);
-    }
-
+        auto size = native.buffer_size(kind);
+        if (!size)
+        {
+            WriteWarning(TraceType, traceId_, "failed to get {0}: {1}", name, size.error());
+        }
+        if (size.value_or(0) < minimum)
+        {
+            if (auto error = native.set_buffer_size(kind, minimum))
+            {
+                WriteWarning(TraceType, traceId_, "failed to set {0} to {1}: {2}", name, minimum, error);
+            }
+            else
+            {
+                WriteInfo(TraceType, traceId_, "{0} set to {1}", name, minimum);
+            }
+        }
+        return size.value_or(0);
+    };
+    auto recvBufSize = ensureBuffer(socket_buffer::receive, "SO_RCVBUF");
+    auto sendBufSize = ensureBuffer(socket_buffer::send, "SO_SNDBUF");
     WriteInfo(TraceType, traceId_, "socket default: SO_RCVBUF={0}, SO_SNDBUF={1}", recvBufSize, sendBufSize);
 
-    int sizeToSet = (int)(receiveBufferToReserve_);
-    if (recvBufSize < sizeToSet)
-    {
-        error = socket_.SetBufferSize(Socket::BufferKind::receive, sizeToSet);
-        if (error.IsSuccess())
-        {
-            WriteInfo(TraceType, traceId_, "SO_RCVBUF set to {0}", sizeToSet);
-        }
-        else
-        {
-            WriteWarning(TraceType, traceId_, "failed to set SO_RCVBUF to {0}: {1}", sizeToSet, error);
-        }
-    }
-
-    if (sendBufSize < sizeToSet)
-    {
-        error = socket_.SetBufferSize(Socket::BufferKind::send, sizeToSet);
-        if (error.IsSuccess())
-        {
-            WriteInfo(TraceType, traceId_, "SO_SNDBUF set to {0}", sizeToSet);
-        }
-        else
-        {
-            WriteWarning(TraceType, traceId_, "failed to set SO_SNDBUF to {0}: {1}", sizeToSet, error);
-        }
-    }
-
-    error = socket_.EnableReceiveScaling();
-    if (!error.IsSuccess())
+    if (auto error = native.enable_receive_scaling())
     {
         WriteWarning(TraceType, traceId_, "failed to enable TCP receive window scaling: {0}", error);
     }
@@ -308,8 +290,7 @@ bool TcpConnection::FinishSocketInit()
 
     if (keepAliveTimeout_ > TimeSpan::Zero)
     {
-        error = socket_.EnableKeepAlive(std::chrono::milliseconds(keepAliveTimeout_.TotalMilliseconds()));
-        if (!error.IsSuccess())
+        if (auto error = native.enable_keepalive(std::chrono::milliseconds(keepAliveTimeout_.TotalMilliseconds())))
         {
             WriteError(TraceType, traceId_, "{0}-{1} failed to enable TCP keepalive: {2}",
                 localAddress_, targetAddress_, error);
@@ -319,8 +300,7 @@ bool TcpConnection::FinishSocketInit()
     AcquireWriteLock grab(lock_);
     if (state_ == TcpConnectionState::Closed) return false;
 
-    auto ec = io_->socket.assign(remoteEndpoint_.IsIPv6() ? asio::ip::tcp::v6() : asio::ip::tcp::v4(),
-        opensf::os::socket_handle(socket_.DetachHandle()));
+    auto ec = io_->socket.assign(remoteEndpoint_.IsIPv6() ? asio::ip::tcp::v6() : asio::ip::tcp::v4(), socket_.TakeHandle());
     if (ec)
     {
         WriteError(TraceType, traceId_, "failed to attach connected socket: {0}", ec.value());
@@ -1467,7 +1447,7 @@ void TcpConnection::ConnectComplete(ErrorCode error)
             }
             else
             {
-                socket_.swap(Socket(handle.release()));
+                socket_ = Socket(std::move(handle));
             }
         }
         io_->connecting.reset();
@@ -2245,7 +2225,7 @@ void TcpConnection::SubmitConnect()
             remote.resize(remoteEndpoint_.AddressLength);
 
             auto & connecting = io_->connecting.emplace(TcpIoContext());
-            auto ec = connecting.assign(remote.protocol(), opensf::os::socket_handle(socket_.DetachHandle()));
+            auto ec = connecting.assign(remote.protocol(), socket_.TakeHandle());
             if (!ec)
             {
                 connecting.async_connect(remote, [self = shared_from_this()](std::error_code result)

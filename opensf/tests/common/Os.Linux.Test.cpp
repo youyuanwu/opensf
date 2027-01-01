@@ -269,6 +269,7 @@ int main()
         expect(flags >= 0 && !(flags & O_NONBLOCK)) << fatal;
         expect(!socket.set_non_blocking() && ::fcntl(fd, F_GETFL) == (flags | O_NONBLOCK));
         expect(socket.open(os::socket_protocol::udp, -1) == std::errc::address_family_not_supported);
+        expect(!os::socket_handle::supports_family(-1));
         expect(socket.get() == fd && socket.shutdown(SHUT_RDWR) == std::errc::not_connected);
 
         os::socket_handle moved(std::move(socket));
