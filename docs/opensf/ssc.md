@@ -5,21 +5,96 @@ adds the pinned [SSC submodule](../../third_party/ssc) on both platforms.
 [LinuxCryptUtil](../../src/prod/src/Common/CryptoUtility.Linux.cpp) imports
 `ssc.crypto` for `ComputeHash` and `ComputeHmac` with the OpenSSL provider.
 The [OpenSsl tests](../../opensf/tests/common/OpenSsl.Test.cpp) check both
-against known answers. The Windows preset builds SSC alongside KTL, not the
-full OpenSF runtime. Certificate handling and TLS still use the legacy paths.
+against known answers. The [certificate policy module](../../opensf/modules/common/certificates.cppm)
+supports in-memory selection on Windows and Linux. Production certificate
+handling and TLS still use the legacy paths.
 
-Next, compare **read-only certificate metadata in Common**. Move one operation
-at a time behind the existing Fabric entry points. SSC should own provider
-operations; OpenSF should own the meaning of its configuration, stored data
-and authorization decisions. See SSC's [OpenSF compatibility notes](../../third_party/ssc/docs/design/opensf.md)
-for the provider comparisons and [API parity table](../../third_party/ssc/docs/design/api-parity.md)
-for unsupported cases.
+## Decision: build a Fabric certificate policy module
 
-## Module boundary
+`opensf.common.certificates` is an independent C++23 module backed by
+SSC. **Replace the legacy utilities, not the cryptography.** Do not port
+`CryptoUtility` into SSC or recreate its overloads in a new namespace.
+Migrate callers incrementally, starting with read-only certificate selection.
 
-Import the narrowest SSC module in the translation unit that needs it.
-Do not create a second copy of SSC's interfaces, re-export all of SSC from
-Common, or expose SSC types through public Fabric headers, COM or the wire.
+```text
+Common / Transport / Hosting / Management
+    |-- Fabric certificate rules --> opensf.common.certificates --> ssc.x509
+    `-- Provider operations -------> ssc.crypto / ssc.x509 / ssc.cms / ssc.tls
+```
+
+| Owner | Responsibility |
+| --- | --- |
+| SSC | Parse and issue certificates, access stores and keys, perform cryptographic operations, build chains and report validation evidence. Add missing general-purpose provider capabilities here. |
+| `opensf.common.certificates` | Resolve Fabric store names and file conventions, interpret selectors, order matches and apply primary/secondary policy to usable candidates. Accept configuration as values rather than reading global settings. |
+| OpenSF callers | Supply settings and provider context. Own scheduling, health reporting, account derivation, persisted formats, peer admission and roles. Transport owns live TLS connections and native bindings. |
+| Legacy compatibility code | Translate existing Fabric types, errors and ownership conventions while callers migrate. New code must not depend on this layer. |
+
+For example, a caller that already has a certificate reads `not_after()`
+directly from SSC. A caller that needs the first certificate matching a
+Fabric store and selector asks the policy module. The module does not need
+another expiration getter, certificate class or provider abstraction.
+
+### Public C++ contract
+
+- Import `std` and `ssc.x509`. Accept an explicit `ssc::provider_context`
+  and typed inputs such as the store location, configured directory and
+  selector. Use OpenSSL on Linux and CNG for native Windows identities.
+  Never retry a failed operation with another provider.
+- Use SSC values directly, including `ssc::x509::certificate`,
+  `ssc::x509::certificate_collection` and `ssc::crypto::private_key`.
+  Keep selection results owned, not views into a temporary store snapshot.
+  Expose neither `X509*` nor Windows SDK handles.
+- Use `std::expected` for fallible operations. Preserve `ssc::result<T>`
+  where SSC errors suffice; distinguish Fabric policy errors from provider
+  failures when both are possible. An empty successful search is not an
+  unreadable store. Translate to `Common::ErrorCode` only at legacy entry
+  points, including `CertificateNotFound` for a lookup with no matches.
+- Keep legacy Common headers, `SecurityConfig` singletons, tracing and
+  platform SDK headers out of the module interface. Callers report the
+  operation, error category, source and native code without logging secrets.
+  Do not expose SSC types through public Fabric headers, COM or the wire.
+
+See SSC's [OpenSF compatibility notes](../../third_party/ssc/docs/design/opensf.md)
+and [API parity table](../../third_party/ssc/docs/design/api-parity.md) before
+replacing a provider operation.
+
+### Search errors follow .NET by filter
+
+Use [.NET 11 collection search](https://github.com/dotnet/runtime/blob/v11.0.1/src/libraries/System.Security.Cryptography/src/System/Security/Cryptography/X509Certificates/ManagedCertificateFinder.cs#L336)
+as the reference for error handling, not for changing which names match.
+The module uses [SSC's search results](../../third_party/ssc/docs/design/stores.md#search-is-not-selection)
+directly, without a second best-effort search or a blanket catch-and-skip
+loop. The existing Fabric entry points remain unchanged until migrated.
+
+| Lookup | Expected outcome |
+| --- | --- |
+| Exact common name | A candidate whose subject cannot be decoded is a non-match. Continue to later candidates. Do not adopt .NET's substring matching or allow an empty selector. |
+| Thumbprint | After Fabric text normalization, malformed hex is an error. Well-formed bytes or hex of the wrong digest length match nothing. Never accept a prefix or infer the algorithm from the length. |
+| DNS SAN | Match a literal DNS entry, not a wildcard or CN fallback. A missing extension is a non-match; a malformed one fails the search. This is an SSC-specific filter, not .NET's subject-name search. |
+| Other errors | Propagate invalid selectors, provider errors, limits and store failures. Do not return partial results or translate them to `CertificateNotFound`. |
+
+This distinction applies only to discovery. It must not change certificate
+validation, trust or peer authorization. Test the malformed-subject case
+with a later valid match, and a malformed SAN with an earlier valid match.
+
+## Build and module dependencies
+
+[opensf/CMakeLists.txt](../../opensf/CMakeLists.txt) registers the module.
+The [shared test list](../../opensf/tests/CMakeLists.txt) registers its test
+before the Windows early return. Keep implementation units with the module's own target,
+not in `objects_Common`. The module must build without linking Common,
+Transport or the Fabric SDK. It is distinct from
+[opensf.win32.certificates](../../opensf/modules/win32/certificates.cppm),
+which describes SDK records and constants.
+
+```cmake
+opensf_module(common.certificates ssc::x509_modules)
+set_target_properties(opensf_common_certificates_module PROPERTIES
+    CXX_SCAN_FOR_MODULES ON INCLUDE_DIRECTORIES "")
+```
+
+Link policy consumers to `opensf::common_certificates_module`. For direct
+provider operations, import only the SSC component needed by that caller:
 
 | Import | CMake dependency | OpenSF use |
 | --- | --- | --- |
@@ -44,48 +119,61 @@ target_link_libraries(objects_Common PRIVATE ssc::crypto_modules)
 target_link_libraries(${lib_Common} PRIVATE ssc::crypto)
 ```
 
-The existing `CryptoUtility.cpp` and `CryptoUtility.Linux.cpp` sources
-already enable module scanning. For a new adapter target, enable
-`CXX_SCAN_FOR_MODULES` on the target, use eager template parsing and build
-its modules with the same toolchain, C++ runtime and `wchar_t` width as the
-caller. Do not reuse standalone SSC module binaries. Follow the same
-object/library split in [Transport](../../src/prod/src/Transport/lib/CMakeLists.txt).
+Use the same toolchain, C++ runtime and `wchar_t` width as the caller.
+Do not reuse standalone SSC module binaries. Follow the same object/library
+split in [Transport](../../src/prod/src/Transport/lib/CMakeLists.txt).
 
-Keep Fabric-specific conversions next to their callers initially. If several
-callers need the same translation, put the shared contract in
-`opensf.common.certificates` (`opensf/modules/common/certificates.cppm`)
-and its implementation in Common. This proposed module is distinct from
-[opensf.win32.certificates](../../opensf/modules/win32/certificates.cppm),
-which describes SDK records and constants, not certificate policy.
+## In-memory selection
 
-## Next change: compare certificate reads
+```cpp
+import std;
+import ssc.x509;
+import opensf.common.certificates;
 
-1. Add a case to `Common.Test` through [opensf/tests](../../opensf/tests/CMakeLists.txt).
-   Use a disposable single-certificate PEM file and its DER bytes. Read the
-   same certificate through [CryptoUtility](../../src/prod/src/Common/CryptoUtility.cpp)
-   and `ssc::x509::certificate_loader::load` with an explicit
-   `ssc::provider_context`. Use OpenSSL on Linux and CNG for native Windows
-   identities. Never retry a failed operation with another provider.
-2. Compare `raw_data()`, `not_after()` in UTC and `legacy_sha1_thumbprint()`
-   against the legacy certificate, `GetCertificateExpiration` and
-   [Thumbprint](../../src/prod/src/Common/Thumbprint.cpp). Preserve the
-   configured chain-verification flag separately from the digest. SHA-1
-   here identifies an existing certificate; it is not a new signature policy.
-3. Cover malformed input, a missing file, an inaccessible source, an expired
-   certificate and a valid certificate without a private key. Reading a
-   public certificate must not acquire a key, install it or assert trust.
-   Compare translated errors as well as successful values.
-4. Switch only a metadata consumer that does not require a native handle.
-   Keep existing `PCCertContext` callers on their owning implementation until
-   migrated. A borrowed Linux `X509*` or Windows certificate context cannot
-   be cast to an SSC certificate. Copy needed bytes before a borrowed view
-   expires; never reconstruct a private-key association from public DER.
+namespace certs = opensf::common::certificates;
 
-At the Common boundary, translate `ssc::result<T>` failures to the existing
-`Common::ErrorCode` for that operation. Retain the operation, error category,
-source and native code in diagnostics. A successful search with no matches
-maps to `CertificateNotFound`; a failed store read is not an empty search.
-Never log private material, passwords or decrypted values.
+// provider and snapshot belong to the same backend.
+auto matches = certs::find_all(provider, snapshot, ssc::x509::by_common_name{"node.example.test"});
+auto first = certs::find_first(provider, snapshot, ssc::x509::by_dns_san{"api.example.test"});
+```
+
+`find_all` returns `ssc::result<ssc::x509::certificate_collection>`.
+Matches are ordered by descending expiration, then descending input index,
+as in [Common's reverse multimap traversal](../../src/prod/src/Common/CryptoUtility.cpp).
+This retains duplicates and ties. `find_first` returns an owned optional
+certificate in an SSC result. No match produces an empty collection or
+`std::nullopt`, not an error. Neither operation modifies the input, filters
+expired certificates, acquires keys, installs certificates or evaluates trust.
+
+Use `ssc::x509::by_subject` for the exact encoded distinguished name,
+`ssc::x509::by_fingerprint` for an explicit SHA-2 digest, or
+`certs::by_legacy_sha1_thumbprint` for hex with optional whitespace between
+octets. Keep the Fabric `?true` chain-verification setting outside the selector.
+
+The [portable suite](../../opensf/tests/common/Certificates.Test.cpp) creates
+disposable PEM and DER fixtures in memory. Run it with `linux-dev` (OpenSSL)
+or substitute `windows-ktl` (CNG):
+
+```sh
+cmake --preset linux-dev
+cmake --build --preset linux-dev --target OpenSF.Certificates.Test
+ctest --preset linux-dev -R '^OpenSF\.Certificates\.Test$'
+```
+
+## Next steps
+
+1. **Add store discovery.** Test missing and inaccessible sources separately
+   from successful empty reads. Keep the in-memory selector independent of I/O.
+2. **Compare against legacy behavior separately.** In the Linux
+   [Common tests](../../opensf/tests/CMakeLists.txt), use the same fixtures
+   with [CryptoUtility](../../src/prod/src/Common/CryptoUtility.cpp).
+   Compare result order, selected DER, UTC expiration,
+   [thumbprints](../../src/prod/src/Common/Thumbprint.cpp) and translated
+   errors. The portable suite must not depend on the legacy implementation.
+3. **Migrate one caller that needs no native handle.** Keep existing
+   `PCCertContext` consumers on their owning implementation until migrated.
+   Never cast a native handle to an SSC value or reconstruct a private-key
+   association from public DER.
 
 ## Replacement order and compatibility tests
 
@@ -153,6 +241,8 @@ for provider coverage. Neither proves Windows Fabric behavior. Record any
 untested platform or manual cases before switching a caller.
 
 Keep each switch independently reversible until its compatibility tests
-pass. Remove an old helper and its native dependencies only after its last
-caller and any persisted-format obligation are gone. Replacing direct
+pass. Retire [LinuxCryptUtil](../../src/prod/src/Common/CryptoUtility.Linux.cpp)
+operation by operation. Keep [CryptoUtility](../../src/prod/src/Common/CryptoUtility.cpp)
+only as a temporary bridge for unmigrated callers. Remove a helper once its
+last caller and any persisted-format obligation are gone. Replacing direct
 OpenSSL calls does not remove Linux's system OpenSSL dependency.

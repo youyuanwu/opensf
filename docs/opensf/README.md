@@ -1137,7 +1137,7 @@ requests, pushes to `main` and manual dispatch. The independent Windows job
 uses Visual Studio 2026's `clang-cl` to build KTL, the in-process logger and
 the portable OpenSF modules. It runs the [KTL tests](#ktl-library-targets),
 the shared and Windows-specific OS tests, and the UTF-16, synchronization
-and networking tests.
+networking and certificate selection tests.
 
 The Linux job builds the full `linux-dev` preset once on Ubuntu 26.04 with
 Clang 21, using Ninja and LLD defaults.
@@ -1187,7 +1187,9 @@ system Boost headers or libraries. Use `import boost.ut;` after any headers.
 Tests that use `std::` names must also `import std;` directly, even though
 `boost.ut` re-exports it. Register standalone SDK tests in `common/Name.Test.cpp` with
 `add_opensf_test(Name timeout_seconds dependencies...)` in
-[opensf/tests/CMakeLists.txt](../../opensf/tests/CMakeLists.txt). The test
+[opensf/tests/CMakeLists.txt](../../opensf/tests/CMakeLists.txt). Register shared
+tests such as [OpenSF.Certificates.Test](../../opensf/tests/common/Certificates.Test.cpp)
+before the Windows return and Linux-only tests after it. The test
 targets share one compilation of `boost.ut` without linking Common itself.
 Linux uses the package's `boost/ut.cppm`. The [Windows interface](../../opensf/tests/common/Ut.Windows.cppm)
 also includes the CRT argument declarations that the MSVC `std` module does
@@ -2236,7 +2238,7 @@ For a standalone CMake installation in its default location, run:
 This builds `ktlcore.lib`, `ktlfull.lib` and `KtlLoggerUser.lib` in
 `out\build\windows-ktl\lib` and runs 18 portable KTL suites, four shared
 `opensf.os` suites, `OpenSF.Os.Windows.Test`, `OpenSF.Utf16.Test`,
-`OpenSF.Synchronization.Test` and `OpenSF.Net.Test`. Run just the OpenSF suites
+`OpenSF.Certificates.Test`, `OpenSF.Synchronization.Test` and `OpenSF.Net.Test`. Run just the OpenSF suites
 with `ctest --preset windows-ktl -R "^OpenSF\."` or just the OS suites with
 `ctest --preset windows-ktl -R "^OpenSF\.Os\."`. The `KBlockFileLinux` and
 `KVolumeNamespaceLinux` suites require Linux. To build the libraries without tests,
@@ -3205,8 +3207,9 @@ The Windows and Linux presets initialize the pinned [SSC submodule](../../third_
 if missing and build it with OpenSF. SSC uses Windows CNG or system OpenSSL 3
 on Linux. Link `ssc::x509` for headers or `ssc::x509_modules` for module imports.
 SSC's own tests and native TLS bindings remain opt-in. See the
-[SSC module integration and migration plan](ssc.md) for the proposed
-replacement of legacy crypto and certificate handling in Common and Transport.
+[SSC module integration and migration plan](ssc.md) for the
+`opensf.common.certificates` policy module, its cross-platform tests and
+the staged retirement of the legacy certificate utilities.
 
 `linux-dev` and `linux-release` use the pinned `third_party/vcpkg` submodule
 by default. CMake initializes it if missing, bootstraps vcpkg and installs
