@@ -12,6 +12,8 @@ permissions:
 env:
   CMAKE_VERSION: '4.5.2'
   NINJA_VERSION: '1.13.2'
+  # vcpkg removed run-vcpkg's default x-gha provider. Cache its file store instead.
+  VCPKG_BINARY_SOURCES: 'clear;default,readwrite'
 
 jobs:
   windows-ktl:
@@ -24,11 +26,19 @@ jobs:
           submodules: true
           persist-credentials: false
 
+      - name: Set up vcpkg
+        uses: lukka/run-vcpkg@v11.7
+        with:
+          vcpkgDirectory: ${{ github.workspace }}/third_party/vcpkg
+          doNotUpdateVcpkg: true
+
       - name: Cache vcpkg binary packages
         uses: actions/cache@v6
         with:
-          path: ~/AppData/Local/vcpkg/archives
-          key: vcpkg-windows-2025-vs2026-${{ hashFiles('third_party/vcpkg/versions/baseline.json', 'opensf/vcpkg/windows-ktl/vcpkg.json') }}
+          path: ${{ env.VCPKG_DEFAULT_BINARY_CACHE }}
+          key: vcpkg-${{ runner.os }}-${{ hashFiles('vcpkg*.json', 'opensf/vcpkg/**', 'third_party/vcpkg/versions/baseline.json') }}
+          restore-keys: |
+            vcpkg-${{ runner.os }}-
 
       - name: Set up CMake and Ninja
         uses: lukka/get-cmake@v4.5.2
@@ -80,7 +90,6 @@ jobs:
           persist-credentials: false
 
       - name: Install native dependencies
-        id: dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
@@ -89,14 +98,21 @@ jobs:
             liblttng-ust-dev uuid-dev libssl-dev zlib1g-dev \
             libssh2-1-dev libxml2-dev libcgroup-dev libicu-dev perl
           echo /usr/lib/llvm-21/bin >> "$GITHUB_PATH"
-          echo "vcpkg=$(git rev-parse HEAD:third_party/vcpkg)" >> "$GITHUB_OUTPUT"
           df -h .
+
+      - name: Set up vcpkg
+        uses: lukka/run-vcpkg@v11.7
+        with:
+          vcpkgDirectory: ${{ github.workspace }}/third_party/vcpkg
+          doNotUpdateVcpkg: true
 
       - name: Cache vcpkg binary packages
         uses: actions/cache@v6
         with:
-          path: ~/.cache/vcpkg/archives
-          key: vcpkg-ubuntu-26.04-clang21-${{ steps.dependencies.outputs.vcpkg }}-${{ hashFiles('vcpkg*.json', 'opensf/vcpkg/**') }}
+          path: ${{ env.VCPKG_DEFAULT_BINARY_CACHE }}
+          key: vcpkg-${{ runner.os }}-${{ hashFiles('vcpkg*.json', 'opensf/vcpkg/**', 'third_party/vcpkg/versions/baseline.json') }}
+          restore-keys: |
+            vcpkg-${{ runner.os }}-
 
       - name: Set up sccache
         uses: mozilla-actions/sccache-action@v0.0.11
