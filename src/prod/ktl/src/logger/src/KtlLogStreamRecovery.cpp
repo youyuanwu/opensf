@@ -147,9 +147,6 @@ RvdLogStreamRecovery::OnStart()
 void
 RvdLogStreamRecovery::ContinueRecoveryOfStream()
 {
-    // BUG, richhas, xxxxx, consider if the entire record (with IoBuffer) should be read here. At
-    //                      some point we will be reading this thru a read cache during stream open
-    //                      so leaving for now.
     _RecordReader->StartRead(
         _NextStreamLsn,
         _IoBuffer0,

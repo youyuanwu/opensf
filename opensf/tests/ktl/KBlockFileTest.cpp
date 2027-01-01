@@ -452,6 +452,72 @@ static void CheckFragmentedFile(KAllocator& allocator, const fs::path& directory
     KInvariant(read(0) == STATUS_INVALID_HANDLE);
 }
 
+static void CheckDiskBlockDevice(KAllocator& allocator, const fs::path& directory)
+{
+    auto name = Utf8To16(fs::absolute(directory / "device").native());
+    KGuid id;
+    id.CreateNew();
+    KBlockDevice::SPtr device;
+    KSynchronizer done;
+    auto mount = [&](bool create) {
+        KInvariant(KBlockDevice::CreateDiskBlockDevice(id, create ? 3 * block : 0, true, create, name,
+            device, done, nullptr, allocator, KTL_TAG_TEST, true) == STATUS_PENDING);
+        KInvariant(done.WaitForCompletion(5000) == STATUS_SUCCESS);
+        KBlockDevice::DeviceAttributes attributes;
+        device->QueryDeviceAttributes(attributes);
+        KInvariant(attributes.DeviceId == id && attributes.DeviceSize == 3 * block);
+        KInvariant(attributes.IsPersistent && attributes.IsWriteThrough);
+    };
+    mount(true);
+    KIoBuffer::SPtr data, result;
+    void* bytes;
+    KInvariant(KIoBuffer::CreateSimple(block, data, bytes, allocator) == STATUS_SUCCESS);
+    {
+        KAsyncContextBase::SPtr read, write, flush;
+        KInvariant(device->AllocateReadContext(read) == STATUS_SUCCESS);
+        KInvariant(device->AllocateWriteContext(write) == STATUS_SUCCESS);
+        KInvariant(device->AllocateFlushContext(flush) == STATUS_SUCCESS);
+        for (auto value : {0x35, 0x71})
+        {
+            std::memset(bytes, value, block);
+            KInvariant(device->Write(File::eForeground, File::eNormal, 2 * block, *data, done, nullptr, write) == STATUS_PENDING);
+            KInvariant(done.WaitForCompletion(5000) == STATUS_SUCCESS);
+            KInvariant(device->Read(2 * block, block, result, done, nullptr, read) == STATUS_PENDING);
+            KInvariant(done.WaitForCompletion(5000) == STATUS_SUCCESS);
+            KInvariant(result->QueryNumberOfIoBufferElements() == 1);
+            KInvariant(std::memcmp(result->First()->GetBuffer(), bytes, block) == 0);
+        }
+        KInvariant(device->Flush(done, nullptr, flush) == STATUS_PENDING);
+        KInvariant(done.WaitForCompletion(5000) == STATUS_SUCCESS);
+    }
+    device->Close();
+    device.Reset();
+    mount(false);
+
+    KAsyncContextBase::SPtr split;
+    KInvariant(ktl::status::succeeded(device->AllocateNonContiguousReadContext(split)));
+    KInvariant(device->Read(3 * block, block, result, done) == STATUS_INVALID_PARAMETER);
+    KInvariant(device->Read(UINT64_MAX - block + 1, block, result, done) == STATUS_INVALID_PARAMETER);
+    KInvariant(device->ReadNonContiguous(0, 3 * block, 0, result, done) == STATUS_INVALID_PARAMETER);
+    KInvariant(device->ReadNonContiguous(0, 3 * block, 2 * block, result, done, nullptr, split) == STATUS_PENDING);
+    KInvariant(done.WaitForCompletion(5000) == STATUS_SUCCESS);
+    KInvariant(result->QuerySize() == 3 * block && result->QueryNumberOfIoBufferElements() == 2);
+    auto first = result->First();
+    auto last = result->Next(*first);
+    KInvariant(first->QuerySize() == 2 * block && last->QuerySize() == block);
+    KInvariant(std::memcmp(last->GetBuffer(), bytes, block) == 0);
+
+    KAsyncContextBase::SPtr trim;
+    KInvariant(device->AllocateTrimContext(trim) == STATUS_SUCCESS);
+    KInvariant(device->Trim(2 * block, 3 * block, done, nullptr, trim) == STATUS_PENDING);
+    KInvariant(done.WaitForCompletion(5000) == STATUS_SUCCESS);
+    KInvariant(device->Read(2 * block, block, result, done) == STATUS_PENDING);
+    KInvariant(done.WaitForCompletion(5000) == STATUS_SUCCESS);
+    std::memset(bytes, 0, block);
+    KInvariant(std::memcmp(result->First()->GetBuffer(), bytes, block) == 0);
+    device->Close();
+}
+
 static void CheckSparseTransfers(KAllocator& allocator, const fs::path& directory)
 {
     auto path = directory / "sparse";
@@ -533,6 +599,7 @@ int main()
     CheckNonSparseGrowth(allocator, directory);
     CheckEndOfFileReuse(allocator, directory);
     CheckFragmentedFile(allocator, directory);
+    CheckDiskBlockDevice(allocator, directory);
     CheckSparseTransfers(allocator, directory);
     KtlSystem::Shutdown();
 }

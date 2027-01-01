@@ -36,9 +36,6 @@ set( FULL_SOURCES
     ../kblockfile.cpp
     ../KTimer.cpp
     ../KBlockDevice.cpp
-    ../kcachedblockfile.cpp
-    ../krangelock.cpp
-    ../kreadcache.cpp
 
     ../kinstrumentop.cpp
 

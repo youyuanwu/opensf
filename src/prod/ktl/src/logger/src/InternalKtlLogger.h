@@ -2283,14 +2283,6 @@ class RvdLogManagerImp::RvdOnDiskLog : public RvdLog, public KWeakRefType<RvdOnD
     K_FORCE_SHARED(RvdOnDiskLog);
 
 public:
-    //
-    // This is the size that is used for the readahead cache in
-    // KBlockDevice. Any reads less than this size will read this size
-    // and cache the whole block in case a subsequent read is done.
-    // Setting to 0 disables any readahead behavior
-    //
-    static const std::uint32_t ReadAheadSize = 0;
-
     const wchar_t* LogContainerText = L"LogContainer";
 
     ktl::StatusCode

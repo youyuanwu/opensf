@@ -17,7 +17,6 @@
 import std;
 
 // BUG, richhas, xxxxx, add detection for STATUS_DELETE_PENDING 
-// BUG, richhas, xxxxx, add cache support - part of recovery work
 
 
 
@@ -340,7 +339,6 @@ RvdLogStreamImp::AsyncReadStream::OnStart()
     ktl::StatusCode status = _Log->_BlockDevice->Read(
         firstSegmentOffset,
         firstSegmentLength,
-        true,       // ContiguousIoBuffer
         _WorkingIoBuffer0, 
         _HeaderReadCompletion, 
         this, 
@@ -358,7 +356,6 @@ RvdLogStreamImp::AsyncReadStream::OnStart()
         status = _Log->_BlockDevice->Read(
             secondSegmentOffset,
             ioBufferSizeHint - firstSegmentLength,
-            true,       // ContiguousIoBuffer
             _WorkingIoBuffer1, 
             _HeaderReadCompletion, 
             this, 

@@ -50,10 +50,7 @@ public:
         /* [in][optional] */ KAsyncContextBase* const ParentAsync,
         /* [in] */ KAllocator& Allocator,
         /* [in] */ std::uint32_t AllocationTag = KTL_TAG_BLOCK_DEVICE,
-        /* [in][optional] */ KReadCache* ReadCache = NULL,
-        /* [in] */ bool NoCachingOnWrite = false,
         /* [in] */ bool UseSparseFile = false,
-        /* [in] */ std::uint32_t ReadAheadSize = 0,
         /* [in] */ KBlockFile::CreateOptions = KBlockFile::CreateOptions::eNoIntermediateBuffering
         );
 
@@ -94,16 +91,6 @@ public:
         // If this flag is FALSE, data written to this device will be lost after crash or reboot.
         //
         bool IsPersistent;
-
-        //
-        // Boolean flag to indicate if this device has a read cache enabled.
-        //
-        bool IsReadCacheEnabled;
-
-        //
-        // Boolean flag to indicate if this device will cache writes into the read cache.
-        //
-        bool NoCachingOnWrite;
     };
 
     virtual
@@ -166,7 +153,6 @@ public:
     Read(
         /* [in] */ std::uint64_t Offset,
         /* [in] */ std::uint32_t Length,
-        /* [in] */ bool ContiguousIoBuffer,
         /* [out] */ KIoBuffer::SPtr& IoBuffer,
         /* [in] */ KAsyncContextBase::CompletionCallback Completion,
         /* [in][optional] */ KAsyncContextBase* const ParentAsync = nullptr,

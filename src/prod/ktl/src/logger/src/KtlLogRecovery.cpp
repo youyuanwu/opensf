@@ -175,7 +175,6 @@ RvdLogRecovery::OnStart()
     status = _BlockDevice->Read(
         0,
         RvdDiskLogConstants::MasterBlockSize,
-        true,                   // contiguous buffer
         _IoBuffer0,
         KAsyncContextBase::CompletionCallback(this, &RvdLogRecovery::FirstMasterBlockReadComplete),
         nullptr,
@@ -236,7 +235,6 @@ RvdLogRecovery::FirstMasterBlockReadComplete(/* [in][optional] */ KAsyncContextB
     status = _BlockDevice->Read(
         _LogFileSize - RvdDiskLogConstants::MasterBlockSize,
         RvdDiskLogConstants::MasterBlockSize,
-        true,                   // contiguous buffer
         _IoBuffer0,
         KAsyncContextBase::CompletionCallback(this, &RvdLogRecovery::SecondMasterBlockReadComplete),
         nullptr,
@@ -406,7 +404,6 @@ RvdLogRecovery::SecondMasterBlockReadComplete(/* [in][optional] */ KAsyncContext
         status = _BlockDevice->Read(
             lastChunckFileOffset,
             _Config.GetMaxQueuedWriteDepth(),
-            true,                   // contiguous buffer
             _IoBuffer0,
             KAsyncContextBase::CompletionCallback(this, &RvdLogRecovery::LastChunckReadComplete),
             nullptr,
@@ -492,7 +489,6 @@ RvdLogRecovery::LastChunckReadComplete(/* [in][optional] */ KAsyncContextBase* c
         status = _BlockDevice->Read(
             firstChunckFileOffset,
             _Config.GetMaxQueuedWriteDepth(),
-            true,                   // contiguous buffer
             _IoBuffer0,
             KAsyncContextBase::CompletionCallback(this, &RvdLogRecovery::FirstChunckReadComplete),
             nullptr,
@@ -669,7 +665,6 @@ RvdLogRecovery::StartNextChunckRead(
     status = _BlockDevice->Read(
         readOffset + RvdDiskLogConstants::BlockSize,
         _ReadLength,
-        true,                   // contiguous buffer
         _IoBuffer0,
         KAsyncContextBase::CompletionCallback(this, &RvdLogRecovery::ChunckReadComplete),
         nullptr,
@@ -2156,10 +2151,6 @@ RvdLogRecovery::ReadNextCompletedLsn()
 {
     KAssert(_NextLsnToWrite <= _HighestCompletedLsn);
 
-    // BUG, richhas, xxxxx, consider if the entire record (with IoBuffer) should be read here. At
-    //                      some point we will be reading this thru a read-ahead cache with the
-    //                      limit of _NextLsnToWrite. 
-    //  
     _RecordReader->StartRead(
         _NextLsnToWrite,
         _IoBuffer0,
@@ -2317,7 +2308,6 @@ RvdLogRecovery::StartMultipartRead(/* [in] */ RvdLogLsn LsnToRead, /* [in] */ st
     ktl::StatusCode status = _BlockDevice->Read(
         firstOffset,
         firstSegSize,
-        true,                   // contiguous buffer
         _IoBuffer0,
         Callback,
         nullptr,
@@ -2342,7 +2332,6 @@ RvdLogRecovery::StartMultipartRead(/* [in] */ RvdLogLsn LsnToRead, /* [in] */ st
         status = _BlockDevice->Read(
             secondOffset,
             secondSegSize,
-            true,                   // contiguous buffer
             _IoBuffer1,
             Callback,
             nullptr,
@@ -2504,7 +2493,6 @@ RvdLogRecoveryBase::RecordReader::OnStart()
     ktl::StatusCode status = _BlockDevice->Read(
         offset,
         RvdDiskLogConstants::BlockSize,
-        true,                   // contiguous buffer
         _IoBuffer0,
         KAsyncContextBase::CompletionCallback(this, &RecordReader::HeaderReadComplete),
         this,
@@ -2596,7 +2584,6 @@ RvdLogRecoveryBase::RecordReader::HeaderReadComplete(/* [in][optional] */ KAsync
     status = _BlockDevice->Read(
         firstSegOffset,
         firstSegSize,
-        true,                   // contiguous buffer
         _IoBuffer1,
         KAsyncContextBase::CompletionCallback(this, &RecordReader::RecordReadComplete),
         this,
@@ -2618,7 +2605,6 @@ RvdLogRecoveryBase::RecordReader::HeaderReadComplete(/* [in][optional] */ KAsync
         status = _BlockDevice->Read(
             secondSegOffset,
             secondSegSize,
-            true,                   // contiguous buffer
             _IoBuffer2,
             KAsyncContextBase::CompletionCallback(this, &RecordReader::RecordReadComplete),
             this,

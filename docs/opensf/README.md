@@ -1983,6 +1983,15 @@ so the no-overwrite decision remains atomic.
 The logger keeps the existing UTF-16 master-block fields, including the
 15-character log type plus terminator. Allocation ranges and stream metadata
 use vectors; direct I/O still needs page-aligned `KIoBuffer` storage.
+
+`KBlockDevice` passes transfers directly to `KBlockFile`. `Read` returns a
+single buffer element; recovery uses `ReadNonContiguous` to split a large
+request into smaller transfers and combine the results in offset order.
+OpenSF does not build `KCachedBlockFile`, `KReadCache` or `KRangeLock`.
+The block-device API no longer takes cache or read-ahead options. The physical
+logger retains its existing `RvdLog` interface: `QueryCacheSize` reports zero
+and `SetCacheSize` has no effect.
+
 `KBlockFile` owns a [platform-neutral block-file backend](../../src/prod/ktl/src/src/BlockFileBackend.cpp).
 `opensf::os::file` opens the file with direct I/O, optional write-through
 and mode `0700` before umask. The backend passes the open file to

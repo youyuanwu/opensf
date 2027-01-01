@@ -15,6 +15,7 @@ RETIRED_SOURCES = {
     "KDomPipe.cpp", "kresourcelock.cpp", "ktask.cpp", "knetworkendpoint.cpp", "kserial.cpp", "ValidateLinuxLog.cpp",
     "kbitmap.cpp", "KTextFile.cpp", "KtlLogMarshal.cpp", "KtlLogMarshalUser.cpp", "KtlLogMarshalKernel.cpp",
     "ManagerShimUser.cpp", "ContainerShimUser.cpp", "StreamShimUser.cpp", "InProcDevIoCtl.cpp",
+    "kcachedblockfile.cpp", "kreadcache.cpp", "krangelock.cpp",
 }
 RETIRED = Path(__file__).with_name("ktl_shims.txt").read_text().split()
 # Match C names and Itanium global functions without demangling unrelated templates.

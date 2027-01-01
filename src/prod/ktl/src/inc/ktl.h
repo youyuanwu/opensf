@@ -512,9 +512,6 @@ struct KMemRef : public _KMemRef
 #include <kblockfile.h>
 #include <KTimer.h>
 #include <kvolumenamespace.h>
-#include <krangelock.h>
-#include <kreadcache.h>
-#include <kcachedblockfile.h>
 #include <KBlockDevice.h>
 #include <KAsyncQueue.h>
 #include <kvariant.h>

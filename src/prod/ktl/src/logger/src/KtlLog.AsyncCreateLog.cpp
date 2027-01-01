@@ -246,10 +246,7 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::OnLogDirCreateComplete(
         this,
         GetThisAllocator(),
         KTL_TAG_LOGGER,
-        NULL,
-        false,
         useSparseFile,
-        RvdLogManagerImp::RvdOnDiskLog::ReadAheadSize,
         static_cast<KBlockFile::CreateOptions>(createOptions));
 
     if (!K_ASYNC_SUCCESS(status))
