@@ -1266,7 +1266,7 @@ RvdLogStreamImp::AsyncWriteStream::OnStartUserRecordWrite()
             headerAndMetaDataSize,              // Overall HeaderSize
             ioBufferSize,
             metaDataSize,
-            _StreamDesc.TruncationPoint);
+            _StreamDesc.TruncationPoint.Get());
 
         // RvdLogUserRecordHeader portion
         headerPtr->Asn = _RecordAsn;
@@ -2834,7 +2834,7 @@ RvdLogStreamImp::AsyncWriteStream::OnCheckPointRecordSegmentWriteStart()
         _SizeToWrite,                   // Overall HeaderSize
         0,
         metadataAndHeaderSize - sizeof(RvdLogRecordHeader),
-        _StreamDesc.TruncationPoint);
+        _StreamDesc.TruncationPoint.Get());
 
     CompleteHeaderAndStartWrites(*_SegmentView, metadataAndHeaderSize);
 

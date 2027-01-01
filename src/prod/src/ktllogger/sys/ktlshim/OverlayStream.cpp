@@ -693,8 +693,8 @@ StateMachine:
             _LastDedicatedAsn = highAsn;
             
             _SharedTruncationAsn.SetIfLarger(truncationAsn);
-            _SharedLogStream->Truncate(_SharedTruncationAsn,
-                                       _SharedTruncationAsn);
+            auto const sharedTruncation = _SharedTruncationAsn.Get();
+            _SharedLogStream->Truncate(sharedTruncation, sharedTruncation);
 
 
             Status = _SharedLogStream->QueryRecordRange(&lowAsn, &highAsn, &truncationAsn);

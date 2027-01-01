@@ -1,6 +1,44 @@
 #include <KtlPhysicalLog.h>
+#include <InternalKtlLogger.h>
 
 import std;
+
+static_assert(sizeof(RvdLogRecordHeader) == 128 && offsetof(RvdLogRecordHeader, LogId) == 32 &&
+              offsetof(RvdLogRecordHeader, ThisBlockChecksum) == 120);
+static_assert(sizeof(RvdLogUserRecordHeader) == 168);
+static_assert(sizeof(AsnLsnMappingEntry) == 32 && offsetof(AsnLsnMappingEntry, RecordLsn) == 16);
+static_assert(sizeof(RvdLogLsnEntry) == 16 && offsetof(RvdLogLsnEntry, HeaderAndMetaDataSize) == 8);
+
+static void CheckSequenceNumbers()
+{
+    RvdLogAsn asn;
+    RvdLogLsn lsn;
+    KInvariant(std::bit_cast<std::uint64_t>(asn) == 0 && std::bit_cast<std::int64_t>(lsn) == -1);
+    KInvariant(!lsn.SetIfLarger(-2) && lsn.SetIfLarger(0));
+    KInvariant(!lsn.SetIfLarger(0) && (lsn += 0) == RvdLogLsn::Min());
+    RvdLogAsn high(std::uint64_t{1} << 63);
+    KInvariant(asn.SetIfLarger(high) && !asn.SetIfLarger(INT64_MAX));
+    KInvariant(std::bit_cast<std::uint64_t>(asn) == high.Get());
+
+    constexpr unsigned workers = 4;
+    constexpr unsigned iterations = 1000;
+    std::latch ready(workers);
+    std::atomic<unsigned> winners{};
+    auto advance = [&] {
+        ready.arrive_and_wait();
+        for (unsigned i = 1; i <= iterations; ++i)
+        {
+            if (asn.SetIfLarger(high.Get() + i)) { ++winners; }
+            lsn += 1;
+        }
+    };
+    {
+        std::array<std::jthread, workers> threads;
+        for (auto& thread : threads) { thread = std::jthread(advance); }
+    }
+    KInvariant(winners == iterations && asn.Get() == high.Get() + iterations);
+    KInvariant(lsn.Get() == workers * iterations);
+}
 
 static ktl::StatusCode VerifyRecord(std::byte const* metadata, std::uint32_t size, KIoBuffer::SPtr const& data)
 {
@@ -108,6 +146,12 @@ static void CheckLogPath(KAllocator& allocator)
         KInvariant(done.WaitForCompletion() == STATUS_SUCCESS && version == 3);
         KInvariant(ktl::status::succeeded(VerifyRecord(static_cast<std::byte*>(metadata->GetBuffer()), metadata->QuerySize(), data)));
         KInvariant(*static_cast<std::byte const*>(data->First()->GetBuffer()) == std::byte{0x5a});
+
+        stream->Truncate(7, 7);
+        stream->Truncate(6, 6);
+        RvdLogAsn low, high, truncated;
+        KInvariant(stream->QueryRecordRange(&low, &high, &truncated) == STATUS_SUCCESS);
+        KInvariant(low.Get() == 7 && high == low && truncated == low);
     }
     checkAndClose();
     {
@@ -125,6 +169,7 @@ static void CheckLogPath(KAllocator& allocator)
 int main()
 {
     if (!ktl::status::succeeded(KtlSystem::Initialize())) { return 1; }
+    CheckSequenceNumbers();
     CheckLogPath(KtlSystem::GlobalNonPagedAllocator());
     KtlSystem::Shutdown();
 }

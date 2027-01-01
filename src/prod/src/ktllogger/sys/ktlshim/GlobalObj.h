@@ -1042,12 +1042,12 @@ class OverlayStream : public OverlayStreamBase
 
         inline void SetLogicalLogTailOffset(/* [in] */ KtlLogAsn TailOffset)
         {
-            _LogicalLogTailOffset = TailOffset;
+            _LogicalLogTailOffset.Set(TailOffset.Get());
         }
 
         inline KtlLogAsn GetLogicalLogTailOffset()
         {
-            return(_LogicalLogTailOffset);
+            return _LogicalLogTailOffset.Get();
         }
 
         inline void SetIfLargerLogicalLogTailOffset(/* [in] */ KtlLogAsn TailOffset)
@@ -1096,12 +1096,12 @@ class OverlayStream : public OverlayStreamBase
 
         inline KtlLogAsn GetSharedTruncationAsn()
         {
-            return(_SharedTruncationAsn);
+            return _SharedTruncationAsn.Get();
         }
 
         inline void SetSharedTruncationAsn(/* [in] */ KtlLogAsn TruncationAsn)
         {
-            _SharedTruncationAsn = TruncationAsn;
+            _SharedTruncationAsn.Set(TruncationAsn.Get());
         }
 
         inline void SetIfLargerSharedTruncationAsn(/* [in] */ KtlLogAsn TruncationAsn)

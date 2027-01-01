@@ -1793,10 +1793,11 @@ requests nor KTL work items.
 
 Use `std::atomic` for owned counters and `std::atomic_ref` for existing
 shared-memory slots. Keep KTL's sequentially consistent ordering unless a
-weaker ordering has been justified for the whole protocol. Log ASN and LSN
-types retain volatile scalar storage for compatibility; their conditional
-updates use Clang atomics because libc++ cannot compare-exchange through
-`atomic_ref<volatile T>`. `KSPtrBroker` publishes the pointer and its owned
+weaker ordering has been justified for the whole protocol. Log ASNs and LSNs
+remain trivially copyable, aligned 64-bit scalars in records. Use `Get()` to
+snapshot a live cursor instead of copying it while another thread updates it.
+`SetIfLarger` uses `std::atomic_ref` and advances only for a strictly larger
+value. `KSPtrBroker` publishes the pointer and its owned
 reference count in one lock-free 16-byte `std::atomic`. On x86-64 only
 `KPointer.cpp` needs `-mcx16`; keep the atomic operations in that file.
 

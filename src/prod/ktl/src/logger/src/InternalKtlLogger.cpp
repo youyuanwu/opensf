@@ -1538,8 +1538,8 @@ RvdAsnIndex::GetAsnRange(/* [out] */ RvdLogAsn& LowestAsn, /* [out] */ RvdLogAsn
         std::uint32_t count = _Table.Count();
         if (count == 0)
         {
-            LowestAsn = HighestAsnObserved;
-            HighestAsn = HighestAsnObserved;
+            LowestAsn = HighestAsnObserved.Get();
+            HighestAsn = LowestAsn;
             return;
         }
 
@@ -2051,7 +2051,7 @@ bool
 LogStreamDescriptor::Truncate(/* [in] */ RvdLogAsn UpToAsn)
 {
     TruncationPoint.SetIfLarger(UpToAsn);
-    RvdLogLsn minStreamLsnTruncationPoint = AsnIndex.Truncate(TruncationPoint, Info.NextLsn);
+    RvdLogLsn minStreamLsnTruncationPoint = AsnIndex.Truncate(TruncationPoint.Get(), Info.NextLsn.Get());
     return LsnTruncationPointForStream.SetIfLarger(minStreamLsnTruncationPoint);
 }
 

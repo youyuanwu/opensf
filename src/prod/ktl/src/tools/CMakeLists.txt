@@ -66,7 +66,7 @@ if (BUILD_SF_NATIVE)
     endif()
     target_link_options(KBlockFileTest PRIVATE "LINKER:--wrap=pwritev" "LINKER:--wrap=fsync" "LINKER:--wrap=fstat"
         "LINKER:--wrap=io_uring_queue_init_params")
-    target_include_directories(KLogPathTest PRIVATE ../logger/inc)
+    target_include_directories(KLogPathTest PRIVATE ../logger/inc ../logger/src)
     target_link_libraries(KLogPathTest PRIVATE ${lib_KtlLoggerUser})
     set_property(GLOBAL APPEND PROPERTY SF_TEST_TARGETS
         ${exe_KBufferUserTests} ${exe_KChecksumUserTests} ${exe_KNodeTableUserTests}

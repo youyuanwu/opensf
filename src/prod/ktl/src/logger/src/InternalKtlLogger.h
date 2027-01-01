@@ -287,12 +287,11 @@ private:
 };
 
 //** Log File Structure Definitions
-class RvdLogLsn : public KStrongType<RvdLogLsn, std::int64_t volatile>
+class RvdLogLsn : public ktl::log::sequence_number<RvdLogLsn, std::int64_t>
 {
-    K_STRONG_TYPE(RvdLogLsn, std::int64_t volatile);
-
 public:
-    RvdLogLsn() : KStrongType<RvdLogLsn, std::int64_t volatile>(RvdLogLsn::Null()) {}
+    using sequence_number::sequence_number;
+    RvdLogLsn() : sequence_number(-1) {}
 
     // All valid log LSNs must be between Null and Max, exclusively.
     static RvdLogLsn const&
@@ -322,44 +321,21 @@ public:
         return (*this) == Null();
     }
 
-    __inline bool
-    SetIfLarger(/* [in] */ std::int64_t newValue)
-    {
-        auto oldValue = __atomic_load_n(&_Value, __ATOMIC_SEQ_CST);
-        while (newValue > oldValue)
-        {
-            if (__atomic_compare_exchange_n(&_Value, &oldValue, newValue, false, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
     __inline RvdLogLsn
     operator+=(/* [in] */ const std::int64_t Right)
     {
         KAssert(Right > Null().Get());
-        if (Right != 0)
-        {
-            while (!SetIfLarger(_Value + Right)) {};
-        }
-        return *this;
+        if (Right != 0) { atomic_value().fetch_add(Right); }
+        return Get();
     }
 
     __inline RvdLogLsn
     operator+(/* [in] */ const std::int64_t Right) const
     {
-        return RvdLogLsn(_Value + Right);
-    }
-
-    __inline bool
-    SetIfLarger(/* [in] */ RvdLogLsn& NewSuggestedLsn)
-    {
-        return SetIfLarger(NewSuggestedLsn.Get());
+        return RvdLogLsn(Get() + Right);
     }
 };
+static_assert(sizeof(RvdLogLsn) == 8 && alignof(RvdLogLsn) == 8 && std::is_trivially_copyable_v<RvdLogLsn>);
 
 // Valid record LSNs in a log stream are in the range of [LowestLsn, HighestLsn], inclusively.
 // NextLsn is HighestLsn plus the size of the latest record in the stream.
