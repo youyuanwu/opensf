@@ -59,11 +59,11 @@ import opensf.win32.certificates;
 
 #define GETGR_PW_R_SIZE_MAX 16384
 #define OPENSSL_THREAD_DEFINES
-#include <openssl/hmac.h>
 #include <openssl/opensslconf.h>
 #include <openssl/pkcs12.h>
 
 import std;
+import ssc.crypto;
 import opensf.common.strings;
 import opensf.common.tracing;
 import opensf.os.error;
@@ -99,6 +99,15 @@ namespace
     Global<std::vector<RwLock>> openSslLocks;
 
     Global<RwLock> x509FolderLock;
+
+    ErrorCode SscCryptoError(char const * operation, ssc::error const & failure)
+    {
+        auto message = wformatString(
+            "SSC {0} failed: {1} (source={2}, native={3})",
+            std::string(failure.operation), failure.code, static_cast<int>(failure.source), failure.native_code);
+        Trace.WriteError(TraceType, "{0}: {1}", operation, message);
+        return ErrorCode(ErrorCodeValue::OperationFailed, std::move(message));
+    }
 
     bool IsSelfSigned(X509* certificate)
     {
@@ -1238,36 +1247,36 @@ ErrorCode LinuxCryptUtil::ComputeHmac(ByteBuffer const& data, ByteBuffer const& 
 {
     if (key.size() > INT_MAX)
     {
-        WriteError(TraceType, "ComputeHmac: key size exceeds OpenSSL's limit");
+        WriteError(TraceType, "ComputeHmac: key size exceeds INT_MAX");
         return ErrorCodeValue::InvalidArgument;
     }
-
-    unsigned char digest[EVP_MAX_MD_SIZE];
-    unsigned int len = 0;
-    if (!HMAC(EVP_sha512(), key.data(), static_cast<int>(key.size()), reinterpret_cast<unsigned char const *>(data.data()), data.size(), digest, &len))
+    // OpenSSL's one-shot HMAC rejected a null key; SSC treats it as a zero-length key.
+    if (key.data() == nullptr)
     {
-        auto error = GetOpensslErr();
-        WriteError(TraceType, "ComputeHmac: HMAC failed: {0}:{1}", error, error.Message);
-        return error;
+        WriteError(TraceType, "ComputeHmac: missing key");
+        return ErrorCode(ErrorCodeValue::OperationFailed, L"ComputeHmac: missing key");
     }
 
-    output.assign_range(std::as_bytes(std::span(digest, len)));
-    return ErrorCode();
+    auto provider = ssc::provider_context::create(ssc::provider::openssl);
+    if (!provider) return SscCryptoError("ComputeHmac", provider.error());
+
+    auto digest = ssc::crypto::hmac_sha512(*provider, key, data);
+    if (!digest) return SscCryptoError("ComputeHmac", digest.error());
+
+    output = std::move(*digest);
+    return ErrorCode::Success();
 }
 
 ErrorCode LinuxCryptUtil::ComputeHash(ByteBuffer const & input, ByteBuffer & output) const
 {
-    unsigned char digest[EVP_MAX_MD_SIZE];
-    unsigned int mdLen = 0;
-    if (!EVP_Digest(input.data(), input.size(), digest, &mdLen, EVP_sha256(), nullptr))
-    {
-        auto error = GetOpensslErr();
-        WriteError(TraceType, "ComputeHash: EVP_Digest failed: {0}:{1}", error, error.Message);
-        return error;
-    }
+    auto provider = ssc::provider_context::create(ssc::provider::openssl);
+    if (!provider) return SscCryptoError("ComputeHash", provider.error());
 
-    output.assign_range(std::as_bytes(std::span(digest, mdLen)));
-    return ErrorCode(); 
+    auto digest = ssc::crypto::hash(*provider, ssc::crypto::hash_algorithm::sha256, input);
+    if (!digest) return SscCryptoError("ComputeHash", digest.error());
+
+    output = std::move(digest->value);
+    return ErrorCode::Success();
 }
 
 ErrorCode LinuxCryptUtil::GetOpensslErr(std::uint64_t err) const

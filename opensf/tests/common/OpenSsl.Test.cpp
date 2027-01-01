@@ -65,6 +65,14 @@ int main()
             "daa833b7d6b8a702038b274eaea3f4e4be9d914eeb61f1702e696c203a126854") << fatal;
     };
 
+    "HmacMissingKeyPreservesOutput"_test = []
+    {
+        ByteBuffer digest{std::byte{0x42}};
+        auto error = LinuxCryptUtil().ComputeHmac({}, {}, digest);
+        expect(error.IsError(ErrorCodeValue::OperationFailed)) << fatal;
+        expect(digest == ByteBuffer{std::byte{0x42}});
+    };
+
     "PublicKeyOutlivesCertificate"_test = []
     {
         PrivKeyContext key(EVP_PKEY_Q_keygen(nullptr, nullptr, "EC", "prime256v1"));
