@@ -15,11 +15,12 @@ if(BUILD_SF_NATIVE)
     endif()
     add_compile_definitions(UNICODE=1 NDEBUG "$<$<CONFIG:Debug>:DBG=1>")
     set(ktl_modules "${CMAKE_SOURCE_DIR}/opensf/modules")
-    add_library(KtlFoundation STATIC src/KGuid.cpp)
+    add_library(KtlFoundation STATIC src/KGuid.cpp src/kallocator.cpp src/KPointer.cpp)
     target_sources(KtlFoundation PUBLIC FILE_SET CXX_MODULES
         BASE_DIRS "${ktl_modules}"
-        FILES "${ktl_modules}/ktl/status.cppm" "${ktl_modules}/ktl/types.cppm")
-    target_include_directories(KtlFoundation PRIVATE inc)
+        FILES "${ktl_modules}/ktl/status.cppm" "${ktl_modules}/ktl/types.cppm"
+              "${ktl_modules}/ktl/memory.cppm")
+    target_include_directories(KtlFoundation PRIVATE inc "${CMAKE_SOURCE_DIR}/opensf/include")
     target_link_libraries(KtlFoundation PUBLIC opensf::guid_module)
     set_target_properties(KtlFoundation PROPERTIES
         CXX_SCAN_FOR_MODULES ON CXX_COMPILER_LAUNCHER ""

@@ -205,31 +205,3 @@ void
 KtlCorePageAlignedAllocator::DebugDump()
 {
 }
-
-//
-// KInvariant hook support
-//
-std::uint8_t DefaultKInvariantCallout(
-    /* [in] */ const char* Condition,
-    /* [in] */ const char* File,
-    /* [in] */ std::uint32_t Line
-    )
-{
-    static_cast<void>(Condition);
-    static_cast<void>(File);
-    static_cast<void>(Line);
-
-    //
-    // Default behavior is to assert or crash system
-    //
-    return(true);
-}
-
-std::atomic<KInvariantCalloutType> KInvariantCallout{DefaultKInvariantCallout};
-
-KInvariantCalloutType SetKInvariantCallout(
-    /* [in] */ KInvariantCalloutType Callout
-)
-{
-    return KInvariantCallout.exchange(Callout);
-}

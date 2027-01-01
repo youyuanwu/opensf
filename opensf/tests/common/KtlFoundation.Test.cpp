@@ -5,6 +5,7 @@ import std;
 import boost.ut;
 import opensf.ktl.status;
 import opensf.ktl.types;
+import opensf.ktl.memory;
 
 namespace
 {
@@ -41,5 +42,22 @@ int main()
         expect(copy == original && copy.Get() == raw);
         copy.GetReference().SetToNull();
         expect(copy != original && original.Get() == raw);
+    };
+
+    "SharedPointerTransfersAnExistingReference"_test = []
+    {
+        struct Counted final : KSharedBase
+        {
+            unsigned releases = 0;
+            void OnDelete() override { ++releases; }
+        } value;
+
+        KSharedPtr<Counted> first(&value);
+        KSharedPtr<Counted> second;
+        second.Attach(first.Detach());
+        expect(!first && second.RawPtr() == &value && value.GetRefCount() == 1);
+        auto moved = std::move(second);
+        expect(!second && moved.RawPtr() == &value && value.releases == 0);
+        expect(moved.Reset() && value.releases == 1);
     };
 }

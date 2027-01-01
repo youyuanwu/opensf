@@ -36,10 +36,10 @@ public:
     virtual ~KtlCoreAllocator();
 
     void*
-    Alloc(/* [in] */ size_t Size);
+    Alloc(/* [in] */ size_t Size) override;
 
     KtlSystem&
-    GetKtlSystem();
+    GetKtlSystem() override;
 
 		#if DBG
 			std::uint64_t

@@ -1971,6 +1971,17 @@ the KTL include path nor runtime initialization is required. The
 only imports. `ktlcore` and `ktlfull` share these modules through
 `ktl_headers` while the rest of KTL still uses `ktl.h`.
 
+For allocator and ownership code, `import opensf.ktl.memory;` from
+`KtlFoundation`. The [memory interface](../../opensf/modules/ktl/memory.cppm)
+re-exports the status and type modules. It provides `KAllocator`, tagged
+allocation, `KObject`, `KSharedPtr`, `KUniquePtr` and weak references.
+The concrete system allocators remain in `ktlcore`. With an existing
+`KAllocator& allocator`, use `new(tag, allocator) T(...)` for KTL-managed
+objects. Pair it with the matching KTL owner, not ordinary `delete`.
+The [ownership test](../../opensf/tests/ktl/KMemory.Test.cpp) exercises
+these APIs with no headers. `kpointer.h` retains the `_new` and shared
+interface macros for callers still using `ktl.h`; imports do not export macros.
+
 `opensf.ktl.types` exports `KGuid` and `KStrongType` and re-exports
 `opensf.guid`. Inherit the value constructor with `using KStrongType::KStrongType;`
 in strong ID types. `KGuid` retains C++ language linkage so Common can

@@ -13,7 +13,6 @@
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClInclude Include="..\..\..\inc\kallocator.h"/>
     <ClInclude Include="..\..\..\inc\karray.h"/>
     <ClInclude Include="..\..\..\inc\KAsyncContext.h"/>
     <ClInclude Include="..\..\..\inc\KAsyncEvent.h"/>
@@ -80,7 +79,6 @@
     <ClInclude Include="..\..\..\inc\kstringview.h"/>
     <ClInclude Include="..\..\..\inc\kstringview.proto.h"/>
     <ClInclude Include="..\..\..\inc\ksynchronizer.h"/>
-    <ClInclude Include="..\..\..\inc\ktags.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\ktask.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\KTextFile.h"/>
     <ClInclude Include="..\..\..\inc\kthread.h"/>

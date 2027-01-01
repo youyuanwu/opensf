@@ -29,6 +29,8 @@ import boost.ut;
 using boost::ut::expect;
 using boost::ut::fatal;
 
+void CheckModuleOwnership(KAllocator& allocator);
+
 #if defined(STATUS_SUCCESS) || defined(STATUS_PENDING) || defined(K_STATUS_NOT_STARTED)
 #error Native KTL must not export status macros
 #endif
@@ -624,6 +626,7 @@ namespace
         "KCore/NodeLists"_test = [] { CheckNodeLists(KtlSystem::GlobalNonPagedAllocator()); };
         "KCore/Queues"_test = [] { CheckQueues(); };
         "KCore/Allocators"_test = [] { CheckAllocators(KtlSystem::GetDefaultKtlSystem()); };
+        "KCore/ModuleOwnership"_test = [] { CheckModuleOwnership(KtlSystem::GlobalNonPagedAllocator()); };
         "KCore/BufferAndReferences"_test = [] { CheckBufferAndReferences(KtlSystem::GlobalNonPagedAllocator()); };
         "KCore/AwaitableRace"_test = [] { CheckAwaitableRace(); };
     };

@@ -5,9 +5,7 @@
 
 set( CORE_SOURCES
     ../kevent.cpp
-    ../kallocator.cpp
     ../KtlCoreAllocator.cpp
-    ../KPointer.cpp
     ../KtlSystemCoreImp.cpp
     ../kmemchannel.cpp
    )

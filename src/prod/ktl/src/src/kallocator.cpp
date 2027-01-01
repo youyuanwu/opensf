@@ -12,15 +12,29 @@
 
 --*/
 
-#include <cstdint>
-#include <ktl.h>
+module;
 
+#include <KtlAbi.h>
+#include <ktlcommon.h>
+
+module opensf.ktl.memory;
 import std;
+
+// The compatibility macros and the module use the same process-wide invariant hook.
+extern "C++" {
+    std::atomic<KInvariantCalloutType> KInvariantCallout{
+        [](char const*, char const*, std::uint32_t) -> std::uint8_t { return true; }};
+
+    KInvariantCalloutType SetKInvariantCallout(KInvariantCalloutType callout)
+    {
+        return KInvariantCallout.exchange(callout);
+    }
+}
 
 std::atomic<bool> KAllocatorSupport::gs_AllocCountsDisabled{false};
 alignas(16) std::atomic<std::int32_t> KAllocatorSupport::gs_AllocCounts[gs_AllocCountsSize]{};
 
-size_t
+std::size_t
 KAllocatorSupport::GetAllocatedSize(/* [in] */ void* Mem)
 {
     return (static_cast<Preamble*>(Mem) - 1)->AllocatedSize;
@@ -47,7 +61,7 @@ KAllocatorSupport::GetAllocationTag(/* [in] */ void const * ApplicationObject)
 }
 
 void
-KAllocatorSupport::AssertValidLength(/* [in] */ void* Obj, /* [in] */ size_t Size)
+KAllocatorSupport::AssertValidLength(/* [in] */ void* Obj, /* [in] */ std::size_t Size)
 {
     KInvariant(GetAllocatedSize(Obj) == Size);
 }
@@ -75,7 +89,7 @@ operator delete(/* [in] */ void *, /* [in] */ std::uint32_t, /* [in] */ KAllocat
 void*
 KAllocatorSupport::Allocate(
 	/* [in] */ KAllocator& Allocator,
-	/* [in] */ size_t Size,
+	/* [in] */ std::size_t Size,
 	/* [in] */ std::uint32_t Tag,
 	/* [in] */ void* Caller,
 	/* [in] */ std::uint32_t NumberOfElements)

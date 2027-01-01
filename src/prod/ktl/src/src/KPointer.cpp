@@ -9,7 +9,7 @@
 
 --*/
 
-#include "ktl.h"
+module opensf.ktl.memory;
 
 //*** KWeakInterfaceRef implementation
 KWeakInterfaceRef::KWeakInterfaceRef() {}
