@@ -1135,8 +1135,9 @@ the following argument to the `clang-tidy-21` command:
 The [Native CI workflow](../../.github/workflows/native.yml) runs on pull
 requests, pushes to `main` and manual dispatch. The independent Windows job
 uses Visual Studio 2026's `clang-cl` to build KTL, the in-process logger and
-`opensf.os`. It runs the portable [KTL tests](#ktl-library-targets) and the
-shared and Windows-specific OS tests.
+the portable OpenSF modules. It runs the [KTL tests](#ktl-library-targets),
+the shared and Windows-specific OS tests, and the UTF-16, synchronization
+and networking tests.
 
 The Linux job builds the full `linux-dev` preset once on Ubuntu 26.04 with
 Clang 21, using Ninja and LLD defaults.
@@ -1212,8 +1213,8 @@ Use `ctest --preset linux-dev -N` to list the test names.
 
 [Common's atomic shims](../../src/prod/src/Common/Atomics.h)
 use `std::atomic` internally. Use `Common::atomic_long::value_type` for a
-compare-exchange expected value: it matches `LONG` (`int` on Linux, `long`
-on Windows) without requiring `<windef.h>`. Both are 32-bit. The shims'
+compare-exchange expected value. It is `std::int32_t`, which has the same
+width as `LONG` but is a distinct type on Windows. The shims'
 `+=` and `-=` return the value **before** the operation.
 The process exit guard uses `std::atomic_flag`.
 
@@ -1255,10 +1256,12 @@ Resettable configuration and resource singletons use `std::call_once` for initia
 Rebuild consumers together after changing these internal class layouts.
 
 `OpenSF.Synchronization.Test` checks Common atomics, including compare-exchange
-and pointer arithmetic, without linking the SF test host.
+and pointer arithmetic, without the SDK or SF test host. The separate
+[OpenSF.Win32Abi.Test](../../opensf/tests/common/Win32Abi.Test.cpp) target
+checks Common and Transport types against the SDK scalars at compile time.
 
 ```sh
-cmake --build --preset linux-dev --target OpenSF.Synchronization.Test
+cmake --build --preset linux-dev --target OpenSF.Synchronization.Test OpenSF.Win32Abi.Test
 ctest --preset linux-dev -R '^OpenSF\.Synchronization\.Test$'
 ```
 
@@ -2232,7 +2235,9 @@ For a standalone CMake installation in its default location, run:
 
 This builds `ktlcore.lib`, `ktlfull.lib` and `KtlLoggerUser.lib` in
 `out\build\windows-ktl\lib` and runs 18 portable KTL suites, four shared
-`opensf.os` suites and `OpenSF.Os.Windows.Test`. Run just the OS suites with
+`opensf.os` suites, `OpenSF.Os.Windows.Test`, `OpenSF.Utf16.Test`,
+`OpenSF.Synchronization.Test` and `OpenSF.Net.Test`. Run just the OpenSF suites
+with `ctest --preset windows-ktl -R "^OpenSF\."` or just the OS suites with
 `ctest --preset windows-ktl -R "^OpenSF\.Os\."`. The `KBlockFileLinux` and
 `KVolumeNamespaceLinux` suites require Linux. To build the libraries without tests,
 configure with `-DBUILD_TESTING=OFF` and skip CTest. This omits `bext-ut`.
@@ -2252,7 +2257,8 @@ to that thread rather than throwing a fatal assertion from a worker callback.
 `KUri/` case name or wildcard for filtering.
 
 The [Windows manifest](../../opensf/vcpkg/windows-ktl/vcpkg.json) uses the
-pinned vcpkg submodule without the Linux overlays. UTF conversion uses macros
+pinned vcpkg submodule and only the [stdexec overlay](../../opensf/vcpkg/ports/stdexec)
+for standalone Asio. UTF conversion uses macros
 from the Windows SDK's `<icu.h>` without linking `icu.lib`. Use Ninja rather
 than the Visual Studio generator for `import std`.
 
@@ -3208,10 +3214,12 @@ by default. CMake initializes it if missing, bootstraps vcpkg and installs
 requires network access unless the submodule, tools and packages are cached.
 The [OpenSF triplet](../../opensf/vcpkg/triplets/x64-linux-opensf.cmake)
 builds target packages with Clang, libc++ and two-byte `wchar_t`.
-The [stdexec overlay](../../opensf/vcpkg/ports/stdexec) adds `standalone-asio`
+On both platforms the [stdexec overlay](../../opensf/vcpkg/ports/stdexec) adds `standalone-asio`
 instead of the registry port's Boost.Asio feature. It uses vcpkg's `asio`
 package and backports the [standalone error-code fix](https://github.com/NVIDIA/stdexec/commit/1805010cc075c8ac360e0c19b8d00709e0e8dea6).
-The `tests` feature adds `bext-ut` and CLI11 for
+It also applies stdexec's [Clang pack-indexing workaround](https://github.com/llvm/llvm-project/issues/214780)
+to headers included by OpenSF modules, not just stdexec's own module.
+The Linux `tests` feature adds `bext-ut` and CLI11 for
 the test executables; configure with `-DBUILD_TESTING=OFF` to omit both.
 
 KTL uses the header-only `stduuid` port. Common still uses system

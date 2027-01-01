@@ -10,10 +10,6 @@ function(opensf_module name)
     target_compile_features(${target} PUBLIC cxx_std_23)
     set_property(TARGET ${target} PROPERTY CXX_COMPILER_LAUNCHER "")
     set_property(TARGET ${target} PROPERTY OPENSF_EAGER_TEMPLATES ON)
-    # The full Linux SDK needs stdexec's pack-indexing workaround (llvm/llvm-project#214780).
-    if(LINUX AND CMAKE_CXX_COMPILER_VERSION VERSION_LESS 24 AND NOT name MATCHES "^(com|asio)$")
-        target_compile_options(${target} PRIVATE -Wno-builtin-macro-redefined -U__cpp_pack_indexing)
-    endif()
     target_sources(${target} PUBLIC FILE_SET CXX_MODULES
         BASE_DIRS modules FILES "modules/${path}.cppm")
     target_link_libraries(${target} PUBLIC ${ARGN})
@@ -35,6 +31,17 @@ set_property(TARGET opensf_stdexec_module opensf_asio_module PROPERTY INCLUDE_DI
 target_link_libraries(OpenSFWorkerPool PRIVATE opensf::stdexec_module Threads::Threads)
 target_link_libraries(OpenSFTimerService PRIVATE opensf::asio_module Threads::Threads)
 add_subdirectory(os)
+
+opensf_module(net opensf::asio_module opensf::stdexec_module STDEXEC::asioexec Threads::Threads)
+add_library(OpenSFTcpServer STATIC samples/TcpServer.cpp)
+set_property(TARGET OpenSFTcpServer PROPERTY CXX_COMPILER_LAUNCHER "")
+set_property(TARGET OpenSFTcpServer PROPERTY CXX_SCAN_FOR_MODULES ON)
+set_source_files_properties(modules/samples/tcpserver.cppm PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
+target_sources(OpenSFTcpServer PUBLIC FILE_SET CXX_MODULES
+    BASE_DIRS "${CMAKE_CURRENT_SOURCE_DIR}/modules"
+    FILES "${CMAKE_CURRENT_SOURCE_DIR}/modules/samples/tcpserver.cppm")
+target_link_libraries(OpenSFTcpServer PUBLIC opensf::net_module)
+
 if(WIN32)
     if(BUILD_TESTING)
         # Only expose the KTL test ABI. The full compatibility SDK shadows the CRT's sal.h.
@@ -46,6 +53,7 @@ if(WIN32)
         opensf_sdk_module(win32.errors)
         target_include_directories(opensf_win32_scalars_module PRIVATE include)
         target_include_directories(opensf_win32_errors_module PRIVATE include)
+        add_subdirectory(tests)
     endif()
     return()
 endif()
@@ -89,16 +97,6 @@ opensf_module(runtime opensf::async_module opensf::fabricruntime_module FabricRu
 foreach(target IN ITEMS opensf_async_module opensf_client_module opensf_runtime_module)
     target_link_libraries(${target} PRIVATE opensf::win32_scalars_module opensf::win32_errors_module)
 endforeach()
-opensf_module(net opensf::asio_module opensf::stdexec_module STDEXEC::asioexec Threads::Threads)
-
-add_library(OpenSFTcpServer STATIC samples/TcpServer.cpp)
-set_property(TARGET OpenSFTcpServer PROPERTY CXX_COMPILER_LAUNCHER "")
-set_property(TARGET OpenSFTcpServer PROPERTY CXX_SCAN_FOR_MODULES ON)
-set_source_files_properties(modules/samples/tcpserver.cppm PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
-target_sources(OpenSFTcpServer PUBLIC FILE_SET CXX_MODULES
-    BASE_DIRS "${CMAKE_CURRENT_SOURCE_DIR}/modules"
-    FILES "${CMAKE_CURRENT_SOURCE_DIR}/modules/samples/tcpserver.cppm")
-target_link_libraries(OpenSFTcpServer PUBLIC opensf::net_module)
 
 add_subdirectory(cli)
 add_subdirectory(samples/EchoService)

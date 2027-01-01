@@ -1,10 +1,14 @@
 # Keep the source revisions aligned with the pinned vcpkg stdexec port.
+if(VCPKG_TARGET_IS_WINDOWS)
+    vcpkg_check_linkage(ONLY_STATIC_LIBRARY)
+endif()
+
 vcpkg_from_github(
     OUT_SOURCE_PATH source
     REPO NVIDIA/stdexec
     REF 1d58877ad898fa3422658d47b28f67deb9c10e80
     SHA512 5d3ed1208b68bbe2429f8f395db3863934af5f85375b90a7aa938c59466a5e835dcc72194b91d10a47c54ba356a2501beb6e830b4e6bc2570a13a7248d2603a5
-    PATCHES standalone-asio.patch
+    PATCHES standalone-asio.patch clang-modules.patch
 )
 vcpkg_from_github(
     OUT_SOURCE_PATH rapids

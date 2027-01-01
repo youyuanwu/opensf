@@ -1,3 +1,32 @@
+function(add_opensf_test name timeout)
+    set(target "OpenSF.${name}.Test")
+    add_executable(${target} "common/${name}.Test.cpp")
+    target_link_libraries(${target} PRIVATE OpenSFTestModules ${ARGN})
+    set_target_properties(${target} PROPERTIES CXX_SCAN_FOR_MODULES ON
+        RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/test")
+    set_property(GLOBAL APPEND PROPERTY SF_TEST_TARGETS ${target})
+    add_test(NAME ${target} COMMAND ${target})
+    set_tests_properties(${target} PROPERTIES TIMEOUT ${timeout})
+endfunction()
+
+foreach(name IN LISTS OPENSF_OS_TESTS)
+    add_opensf_test(${name} 15 opensf::os_module)
+endforeach()
+add_opensf_test(Utf16 15 opensf::utf16)
+set_target_properties(OpenSF.Utf16.Test PROPERTIES INCLUDE_DIRECTORIES "" OPENSF_SDK_FREE TRUE)
+add_opensf_test(Synchronization 30 Threads::Threads)
+set_property(TARGET OpenSF.Synchronization.Test PROPERTY OPENSF_SDK_FREE TRUE)
+add_opensf_test(Net 15 OpenSFTcpServer)
+
+add_library(OpenSF.Win32Abi.Test OBJECT common/Win32Abi.Test.cpp)
+target_link_libraries(OpenSF.Win32Abi.Test PRIVATE opensf::win32_scalars_module)
+set_target_properties(OpenSF.Synchronization.Test OpenSF.Win32Abi.Test PROPERTIES
+    CXX_SCAN_FOR_MODULES ON INCLUDE_DIRECTORIES "${CMAKE_SOURCE_DIR}/src/prod/src")
+
+if(WIN32)
+    return()
+endif()
+
 target_sources(Common.Test PRIVATE common/ErrorCodeModule.Test.cpp common/FormattingTypes.Test.cpp
     common/NativeValues.Test.cpp)
 target_link_libraries(Common.Test PRIVATE opensf::fabrictypes_module)
@@ -31,30 +60,12 @@ target_link_libraries(Client.Test PRIVATE SfApiModules)
 
 find_package(CLI11 CONFIG REQUIRED)
 
-function(add_opensf_test name timeout)
-    set(target "OpenSF.${name}.Test")
-    add_executable(${target} "common/${name}.Test.cpp")
-    target_link_libraries(${target} PRIVATE OpenSFTestModules ${ARGN})
-    set_target_properties(${target} PROPERTIES CXX_SCAN_FOR_MODULES ON
-        RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/test")
-    set_property(GLOBAL APPEND PROPERTY SF_TEST_TARGETS ${target})
-    add_test(NAME ${target} COMMAND ${target})
-    set_tests_properties(${target} PROPERTIES TIMEOUT ${timeout})
-endfunction()
-
-add_opensf_test(Synchronization 30 Threads::Threads opensf::win32_scalars_module)
 add_opensf_test(Com 60 opensf::com_module FabricUUID opensf::win32_scalars_module)
 add_opensf_test(AsyncCom 60 opensf::async_module FabricUUID opensf::win32_scalars_module opensf::win32_errors_module)
 add_opensf_test(AsyncContext 30 opensf::async_module opensf::win32_scalars_module)
 add_opensf_test(FabricClient 60 opensf::client_module CLI11::CLI11 opensf::win32_scalars_module opensf::win32_errors_module)
 add_opensf_test(Runtime 60 opensf::runtime_module opensf::win32_scalars_module opensf::win32_errors_module)
 target_sources(OpenSF.Runtime.Test PRIVATE common/StatelessFactory.Test.cpp)
-add_opensf_test(Net 15 OpenSFTcpServer)
-foreach(name IN LISTS OPENSF_OS_TESTS)
-    add_opensf_test(${name} 15 opensf::os_module)
-endforeach()
-add_opensf_test(Utf16 15 opensf::utf16)
-set_property(TARGET OpenSF.Utf16.Test PROPERTY INCLUDE_DIRECTORIES "")
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     add_opensf_test(StructuredTrace 15 FabricCommonStatic SystemServices FabricResources)
     target_link_options(OpenSF.StructuredTrace.Test PRIVATE "LINKER:--wrap=TraceWrapperBinaryStructured")
@@ -64,7 +75,7 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
 endif()
 
 add_executable(SerializationRoundTrip serialization/SerializationRoundTrip.cpp)
-set_property(TARGET OpenSF.Utf16.Test SerializationRoundTrip PROPERTY OPENSF_SDK_FREE TRUE)
+set_property(TARGET SerializationRoundTrip PROPERTY OPENSF_SDK_FREE TRUE)
 set_property(TARGET SerializationRoundTrip PROPERTY INCLUDE_DIRECTORIES
     "$<TARGET_PROPERTY:objects_serialization,INCLUDE_DIRECTORIES>")
 target_compile_definitions(SerializationRoundTrip PRIVATE KTL_CORE_LIB)

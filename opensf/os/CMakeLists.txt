@@ -103,13 +103,8 @@ endif()
 target_sources(opensf_os_module PRIVATE
     ${backend}/Diagnostics.cpp ${backend}/Environment.cpp ${backend}/File.cpp ${backend}/Identity.cpp ${backend}/Process.cpp)
 
-# The full Linux build registers these suites in opensf/tests for packaging.
-if(BUILD_TESTING AND (WIN32 OR CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR))
-    if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
-        include(../tests/Ut.cmake)
-    else()
-        set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/test")
-    endif()
+if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR AND BUILD_TESTING)
+    include(../tests/Ut.cmake)
     set(CMAKE_CXX_SCAN_FOR_MODULES ON)
     foreach(name IN LISTS OPENSF_OS_TESTS)
         set(target "OpenSF.${name}.Test")
