@@ -91,15 +91,13 @@ std::int64_t Throttle::SampleHistory::AddSample(std::int64_t sample)
 }
 
 Throttle::Throttle()
-    : throttleEnabled_(false)
-#ifdef PLATFORM_UNIX
-    , processInfo_(*ProcessInfo::GetSingleton())
-#endif
-    , threadCount_(1)
+    : processInfo_(*ProcessInfo::GetSingleton())
     , threadThrottle_(0)
     , threadThrottleStartedTime_(StopwatchTime::MaxValue)
     , throttleTestAssertThreshold_(TimeSpan::MaxValue)
     , memoryThrottleInterval_(TimeSpan::MaxValue)
+    , throttleEnabled_(false)
+    , threadCount_(1)
     , memorySize_(0)
     , memoryThrottle_(0)
     , memoryThrottleUpperLimit_(0)
@@ -266,20 +264,6 @@ void Throttle::TimerCallback()
     QueryPerfData();
 }
 
-void Throttle::GetMemorySize()
-{
-#ifdef PLATFORM_UNIX
-    memorySize_ = processInfo_.RefreshDataSize();
-#else
-    PROCESS_MEMORY_COUNTERS counters;
-
-    if (GetProcessMemoryInfo(GetCurrentProcess(), &counters, sizeof(PROCESS_MEMORY_COUNTERS)))
-    {
-        memorySize_ = static_cast<std::int64_t>(counters.PagefileUsage);
-    }
-#endif
-}
-
 void Throttle::IncreaseMemoryThrottle(std::int64_t baseValue, std::int64_t upperLimit)
 {
     std::int64_t newValue = static_cast<std::int64_t>(baseValue * (1 + memoryThrottleIncrementRatio_));
@@ -306,7 +290,7 @@ void Throttle::QueryPerfData()
     perfCounters_->NumberOfActiveCallbacks.Value = activeCallbackCount;
 
     threadCount_ = GetThreadCount();
-    GetMemorySize();
+    memorySize_ = static_cast<std::int64_t>(processInfo_.RefreshDataSize(memorySize_));
 
     std::int64_t shortAverage, longAverage;
     {

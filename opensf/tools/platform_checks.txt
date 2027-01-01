@@ -15,17 +15,13 @@ src/prod/src/Common/ContainerEnvironment.cpp 1
 src/prod/src/Common/CryptoBitBlob.cpp 1
 src/prod/src/Common/CryptoUtility.Test.cpp 7
 src/prod/src/Common/CryptoUtility.cpp 25
-src/prod/src/Common/DateTime.Test.cpp 1
 src/prod/src/Common/DesktopHandle.cpp 1
-src/prod/src/Common/Endpoint.Test.cpp 2
-src/prod/src/Common/Endpoint.cpp 3
+src/prod/src/Common/Endpoint.Test.cpp 1
+src/prod/src/Common/Endpoint.cpp 1
 src/prod/src/Common/Environment.Test.cpp 5
 src/prod/src/Common/FabricConstants.cpp 1
 src/prod/src/Common/FabricEnvironment.cpp 14
-src/prod/src/Common/Guid.cpp 2
 src/prod/src/Common/ImpersonationContext.cpp 4
-src/prod/src/Common/IpUtility.Test.cpp 1
-src/prod/src/Common/IpUtility.cpp 5
 src/prod/src/Common/JobHandle.cpp 1
 src/prod/src/Common/JsonSerialization.Test.cpp 2
 src/prod/src/Common/LongPath.Test.cpp 5
@@ -39,9 +35,8 @@ src/prod/src/Common/PerformanceCounterSetInstance.cpp 4
 src/prod/src/Common/PerformanceProvider.cpp 2
 src/prod/src/Common/ProcessHandle.cpp 1
 src/prod/src/Common/SecurityUtility.cpp 2
-src/prod/src/Common/Socket.cpp 6
+src/prod/src/Common/Socket.cpp 5
 src/prod/src/Common/StackTrace.Test.cpp 2
-src/prod/src/Common/Stopwatch.cpp 3
 src/prod/src/Common/StringUtility.cpp 3
 src/prod/src/Common/SubjectName.cpp 2
 src/prod/src/Common/TestPortHelper.cpp 2
@@ -115,7 +110,6 @@ src/prod/src/Management/DnsService/src/DnsHealthMonitor.cpp 1
 src/prod/src/Management/DnsService/src/DnsNodeCacheMonitor.cpp 6
 src/prod/src/Management/DnsService/src/DnsParser/DnsText.cpp 1
 src/prod/src/Management/DnsService/src/DnsParser/IDNConversionUtility.cpp 1
-src/prod/src/Management/DnsService/src/DnsService.cpp 1
 src/prod/src/Management/DnsService/src/NetworkParams.cpp 2
 src/prod/src/Management/DnsService/src/Transport/NetIoManager.cpp 4
 src/prod/src/Management/DnsService/src/Transport/UdpListener.cpp 4
@@ -199,7 +193,7 @@ src/prod/src/Transport/TcpDatagramTransport.cpp 3
 src/prod/src/Transport/TcpSendBuffer.cpp 2
 src/prod/src/Transport/TcpTransportUtility.cpp 4
 src/prod/src/Transport/TestCommon.cpp 3
-src/prod/src/Transport/Throttle.cpp 3
+src/prod/src/Transport/Throttle.cpp 1
 src/prod/src/Transport/TransportSecurity.cpp 3
 src/prod/src/Transport/UnreliableTransport.Test.cpp 2
 src/prod/src/Transport/UnreliableTransport.cpp 1

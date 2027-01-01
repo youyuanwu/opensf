@@ -103,8 +103,6 @@ endif()
 
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(ICU_UC REQUIRED IMPORTED_TARGET icu-uc)
-pkg_check_modules(UUID REQUIRED IMPORTED_TARGET uuid)
-set(UUID_LIBRARY PkgConfig::UUID)
 
 # Parse native value types eagerly in targets that still use delayed parsing.
 function(opensf_eager_sources)

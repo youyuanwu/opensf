@@ -97,7 +97,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             git curl zip unzip tar build-essential pkg-config \
             clang-21 lld-21 libc++-21-dev libc++abi-21-dev \
-            liblttng-ust-dev uuid-dev libssl-dev zlib1g-dev \
+            liblttng-ust-dev libssl-dev zlib1g-dev \
             libssh2-1-dev libxml2-dev libcgroup-dev libicu-dev perl
           echo /usr/lib/llvm-21/bin >> "$GITHUB_PATH"
           df -h .
@@ -131,6 +131,13 @@ jobs:
           ninja --version
           cmake --preset linux-dev -DOPENSF_USE_SCCACHE=ON
 
+      # These audits need the compile database and generated SDK headers, not object files.
+      - name: Check platform conditionals
+        run: python3 opensf/tools/check_platform.py
+
+      - name: Check SDK record layouts and unused compatibility names
+        run: python3 opensf/tools/check_sdk.py
+
       - name: Build KTL and in-process logger libraries
         shell: bash
         run: |
@@ -151,17 +158,11 @@ jobs:
       - name: Check FabricCommon loads into an existing process
         run: python3 -c 'import ctypes; ctypes.CDLL("./out/build/linux-dev/lib/libFabricCommon.so").FabricFileOpen'
 
-      - name: Check for unused compatibility SDK names
-        run: python3 opensf/tools/check_sdk.py
-
       - name: Check native PAL dependencies
         run: python3 opensf/tools/check_pal.py
 
       - name: Check KTL shim dependencies
         run: python3 opensf/tools/check_ktl_shims.py
-
-      - name: Check platform conditionals
-        run: python3 opensf/tools/check_platform.py
 
       - name: Build opensf.os without SF or PAL
         run: |
@@ -208,7 +209,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            tar zstd libc++1 libc++abi1 liblttng-ust1t64 libuuid1 libssl3t64 \
+            tar zstd libc++1 libc++abi1 liblttng-ust1t64 libssl3t64 \
             zlib1g libssh2-1t64 libxml2-16 libcgroup3 libicu78
 
       - name: Set up CMake and Ninja

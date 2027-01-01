@@ -4,20 +4,14 @@
 // ------------------------------------------------------------
 
 #include "Common/ProcessWait.h"
-#include <fcntl.h>
-#include <pthread.h>
-#include <signal.h>
 #include <stddef.h>
 #include <sys/types.h>
-#include <sys/wait.h>
-#include <unistd.h>
 #include "Common/AssertWF.h"
 #include "Common/AsyncOperation.h"
 #include "Common/AsyncOperationFwd.h"
 #include "Common/CommonConfig.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
-#include "Common/EventLoop.h"
 #include "Common/Global.h"
 #include "Common/Handle.h"
 #include "Common/RwLock.h"
@@ -28,16 +22,15 @@
 #include "Common/TimedAsyncOperation.h"
 #include "Common/TimeSpan.h"
 #include "Common/TraceTaskCodes.h"
-#include "Common/FabricSignal.h"
-#include <sys/syscall.h>
 #include "Common/TracePointer.h"
 
 import std;
 import opensf.common.tracing;
-import opensf.os.error;
 import opensf.os.process;
+import opensf.os.process_wait;
 
 using namespace Common;
+namespace process_wait = opensf::os::process_wait;
 
 static StringLiteral const TraceType = "ProcessWait";
 
@@ -87,7 +80,7 @@ namespace Common
         ProcessWaitImpl(Handle && handle, pid_t pid, ProcessWait::WaitCallback const & waitCallback, TimeSpan timeout);
         void TryCompleteAsync(AsyncOperationSPtr const & thisSPtr, int exitCode);
 
-        static void InitOnce();
+        static process_wait::service & WaitService();
         static Global<RwLock> Lock;
 
         static std::size_t Test_CacheSize();
@@ -98,12 +91,6 @@ namespace Common
         void OnCompleted() override;
 
     private:
-        static void InitWaitLoop();
-        static void* WaitLoop(void*);
-
-        static void SigChildHandler(int sig, siginfo_t *si, void*);
-        static int pipeFd_[2];
-
         static std::error_code TryGetExitCode(pid_t pid, int & status);
         static void AddWaiter(pid_t pid, AsyncOperationSPtr const & thisSPtr);
         static void RemoveWaiter(pid_t pid, AsyncOperationSPtr const & thisSPtr);
@@ -116,24 +103,9 @@ namespace Common
         pid_t pid_;
         ProcessWait::WaitCallback callback_;
         int exitCode_;
-        int pidFd_ = -1;
-        EventLoop * eventLoop_ = nullptr;
-        EventLoop::FdContext * pidContext_ = nullptr;
+        std::stop_source peerWait_{std::nostopstate};
     };
 
-#if DBG
-    struct SigChildInfo
-    {
-        int signo;
-        int code;
-        int status;
-        pid_t pid;
-    };
-#else
-    typedef BYTE SigChildInfo;
-#endif
-
-    int ProcessWaitImpl::pipeFd_[2];
     decltype(ProcessWaitImpl::waiters_) ProcessWaitImpl::waiters_ = make_global<std::map<pid_t, std::set<AsyncOperationSPtr>>>();
     Global<ProcessExitCache> ProcessWaitImpl::processExitCache_ = make_global<ProcessExitCache>();
     Global<RwLock> ProcessWaitImpl::Lock = make_global<RwLock>();
@@ -291,49 +263,18 @@ void ProcessWaitImpl::TryCompleteAsync(AsyncOperationSPtr const& thisSPtr, int e
     });
 }
 
-void* ProcessWaitImpl::WaitLoop(void*)
+process_wait::service & ProcessWaitImpl::WaitService()
 {
-    SigUtil::BlockSignalOnCallingThread(SIGCHLD); //block SIGCHLD signal in pipe reading thread to avoid deadlock when pipe is full
-
-    WriteInfo(TraceType, "start wait loop");
-    SigChildInfo si[1024];
-    for(;;)
+    static auto service = make_global<process_wait::service>([]
     {
-        auto retval = read(pipeFd_[0], si, sizeof(si)); 
-        if (retval < 0)
-        {
-            auto error = opensf::os::errno_code();
-            ASSERT_IF(error != std::errc::interrupted, "{0}: read failed with errno = {1:x}", __FUNCTION__, error.value());
-            continue;
-        }
-
-        if (retval == 0)
-        {
-            WriteInfo(TraceType, "WaitLoop: read returned 0, stop loop");
-            break;
-        }
-
-        Invariant((retval % sizeof(SigChildInfo)) == 0);
-#if DBG
-        for (unsigned int i = 0; i < retval/sizeof(SigChildInfo); ++i)
-        {
-            WriteInfo(
-                TraceType,
-                "SIGCHLD reported: si_signo = {0}, si_code = {1}, si_pid = {2}, si_status = {3}",
-                si[i].signo, si[i].code, si[i].pid, si[i].status);
-            Invariant(si[i].signo == SIGCHLD);
-        }
-#endif
-
         std::size_t completed = 0;
         {
             AcquireWriteLock grab(*Lock);
             completed = TryCompleteWaiters();
         }
         WriteInfo(TraceType, "completed {0} waiters", completed);
-    }
-
-    return nullptr;
+    });
+    return *service;
 }
 
 void ProcessWaitImpl::AddWaiter(pid_t pid, AsyncOperationSPtr const & thisSPtr)
@@ -405,55 +346,9 @@ std::size_t ProcessWaitImpl::TryCompleteWaiters()
     return completed;
 }
 
-void ProcessWaitImpl::SigChildHandler(int sig, siginfo_t *si, void*)
-{
-    opensf::os::errno_guard guard;
-
-#if DBG
-    SigChildInfo sigInfo = { .signo = si->si_signo, .code = si->si_code, .pid = si->si_pid, .status = si->si_status };
-#else
-    SigChildInfo sigInfo = 0;
-#endif
-
-    auto written = write(pipeFd_[1], &sigInfo, sizeof(sigInfo));
-    Invariant(written == sizeof(sigInfo));
-}
-
-void ProcessWaitImpl::InitWaitLoop()
-{
-    ProcessWait::WriteInfo(TraceType, "enter InitWaitLoop");
-
-    ZeroRetValAssert(pipe2(pipeFd_, O_CLOEXEC));
-    pthread_t tid;
-    pthread_attr_t pthreadAttr;
-    ZeroRetValAssert(pthread_attr_init(&pthreadAttr));
-    ZeroRetValAssert(pthread_attr_setdetachstate(&pthreadAttr, PTHREAD_CREATE_DETACHED));
-    ZeroRetValAssert(pthread_create(&tid, nullptr, &WaitLoop, nullptr));
-    pthread_attr_destroy(&pthreadAttr);
-
-    struct sigaction sa = {};
-    sa.sa_flags = SA_NOCLDSTOP | SA_SIGINFO | SA_RESTART; //LINUXTODO should we also report stop events?
-    sa.sa_sigaction = SigChildHandler;
-    sigemptyset(&sa.sa_mask);
-    ZeroRetValAssert(sigaction(SIGCHLD, &sa, nullptr));
-
-    sigset_t mask = {};
-    sigemptyset(&mask);
-    sigaddset(&mask, SIGCHLD);
-    ZeroRetValAssert(sigprocmask(SIG_UNBLOCK, &mask, nullptr));
-
-    ProcessWait::WriteInfo(TraceType, "leave InitWaitLoop");
-}
-
-void ProcessWaitImpl::InitOnce()
-{
-    static std::once_flag once;
-    std::call_once(once, InitWaitLoop);
-}
-
 void ProcessWaitImpl::OnStart(AsyncOperationSPtr const & thisSPtr)
 {
-    InitOnce();
+    auto & service = WaitService();
 
     auto self = static_cast<pid_t>(opensf::os::process_id());
     WriteNoise(TraceType, "{0}: {1} starts waiting for process {2}", TextTracePtr(thisSPtr.get()), self, pid_);
@@ -475,8 +370,7 @@ void ProcessWaitImpl::OnStart(AsyncOperationSPtr const & thisSPtr)
             WriteNoise(TraceType, "{0}: found {1} in cache, status = {2}", TextTracePtr(thisSPtr.get()), pid_, cachedStatus);
         }
 
-        // process exit is either reported by the following TryGetExitCode call, or it will be
-        // reported by WaitLoop, as this operation wll be added to waiters_ below under *Lock.
+        // Serialize the initial probe and registration with the SIGCHLD scan.
         int status = 0;
         auto err = TryGetExitCode(pid_, status);
         if (!err)
@@ -487,42 +381,34 @@ void ProcessWaitImpl::OnStart(AsyncOperationSPtr const & thisSPtr)
             return;
         }
 
-#ifdef SYS_pidfd_open
         // A non-activated host and Fabric monitor each other but need not be
         // parent and child. A pidfd signals exit without reaping the process.
         if (err == std::errc::no_child_process && handle_.Value && !foundInCache)
         {
-            pidFd_ = static_cast<int>(syscall(SYS_pidfd_open, pid_, 0));
-            if (pidFd_ < 0)
+            peerWait_ = std::stop_source{};
+            auto setup = service.async_wait(pid_, [thisSPtr](std::error_code result)
             {
-                auto error = ErrorCode::FromErrno();
-                WriteError(TraceType, "pidfd_open({0}) failed: {1}", pid_, error);
-                Threadpool::Post([thisSPtr, error] { thisSPtr->TryComplete(thisSPtr, error); });
-                return;
-            }
-
-            eventLoop_ = &EventLoopPool::GetDefault()->Assign();
-            pidContext_ = eventLoop_->RegisterFd(pidFd_, EPOLLIN, false, [thisSPtr](int, unsigned int events)
-            {
-                if (events & (EPOLLIN | EPOLLHUP))
+                if (!result)
                 {
                     // Linux does not expose a non-child's wait status.
                     AsyncOperation::Get<ProcessWaitImpl>(thisSPtr)->TryCompleteAsync(thisSPtr, -1);
                 }
-                else
+                else if (result != std::errc::operation_canceled)
                 {
                     Threadpool::Post([thisSPtr] { thisSPtr->TryComplete(thisSPtr, ErrorCodeValue::OperationFailed); });
                 }
-            });
-            TimedAsyncOperation::OnStart(thisSPtr);
-            auto error = eventLoop_->Activate(pidContext_);
-            if (!error.IsSuccess())
+            }, peerWait_.get_token());
+            if (setup)
             {
+                auto error = setup == std::errc::operation_not_supported
+                    ? ErrorCode(ErrorCodeValue::InvalidArgument) : ErrorCode::FromErrno(setup.value());
+                WriteError(TraceType, "process observation failed for {0}: {1}", pid_, error);
                 Threadpool::Post([thisSPtr, error] { thisSPtr->TryComplete(thisSPtr, error); });
+                return;
             }
+            StartTimerCallerHoldsLock(thisSPtr);
             return;
         }
-#endif
         if (foundInCache)
         {
             if (err == std::errc::no_child_process)
@@ -546,52 +432,28 @@ void ProcessWaitImpl::OnStart(AsyncOperationSPtr const & thisSPtr)
 
         // cannot complete in OnStart()
         AddWaiter(pid_, thisSPtr);
+        StartTimerCallerHoldsLock(thisSPtr);
     }
-
-    TimedAsyncOperation::OnStart(thisSPtr);
 }
 
 std::error_code ProcessWaitImpl::TryGetExitCode(pid_t pid, int& status)
 {
-    auto retval = waitpid(pid, &status, WNOHANG);
-    if (retval < 0)
-    {
-        auto error = opensf::os::errno_code();
-        WriteNoise(TraceType, "TryGetExitCode({0}): errno = {1}", pid, error.value());
-        Invariant(error != std::errc::invalid_argument);
-        Invariant(error);
-        return error;
-    }
-
-    if (retval == 0)
-    {
-        WriteNoise(TraceType, "TryGetExitCode({0}): no state change", pid);
-        return std::make_error_code(std::errc::resource_unavailable_try_again);
-    }
-
-    WriteNoise(TraceType, "TryGetExitCode: waitpid returned {0}", retval);
-    Invariant(pid == retval);
+    auto result = process_wait::try_reap(pid);
+    if (!result) { return result.error(); }
+    status = *result;
     processExitCache_->AddEvent(pid, status);
     return {};
 }
 
 void ProcessWaitImpl::OnCompleted()
 {
-    if (pidFd_ >= 0)
     {
-        // An already exiting process can signal during registration.
+        // Exit can signal during registration, before the timeout has been armed.
         AcquireWriteLock grab(*Lock);
         TimedAsyncOperation::OnCompleted();
-        eventLoop_->UnregisterFd(pidContext_, true);
-        close(pidFd_);
+        if (peerWait_.stop_possible()) { peerWait_.request_stop(); }
+        else if (!Error.IsSuccess()) { RemoveWaiter(pid_, shared_from_this()); }
     }
-    else if (!Error.IsSuccess())
-    {
-        // In case of failure (timeout/cancel), need to remove this op from waiters_
-        WriteNoise(TraceType, "remove unsuccessful wait {0} on process {1}", TextTracePtr((AsyncOperation*)this), pid_);
-        AcquireWriteLock grab(*Lock);
-        RemoveWaiter(pid_, shared_from_this()); 
-   }
 
     callback_(pid_, this->Error, exitCode_);
     callback_ = nullptr;
@@ -667,7 +529,7 @@ void ProcessWait::Cancel()
 
 void ProcessWait::Setup()
 {
-    ProcessWaitImpl::InitOnce();
+    ProcessWaitImpl::WaitService();
 }
 
 std::size_t ProcessWait::Test_CacheSize()

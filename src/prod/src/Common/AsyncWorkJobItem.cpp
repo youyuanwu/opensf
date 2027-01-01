@@ -5,7 +5,7 @@
 
 #include "Common/AsyncWorkJobItem.h"
 #include "Common/AssertWF.h"
-#include "Common/AsyncOperationFwd.h"
+#include "Common/AsyncOperation.h"
 #include "Common/AsyncWaitHandle.h"
 #include "Common/AsyncWorkJobItemState.h"
 #include "Common/Stopwatch.h"

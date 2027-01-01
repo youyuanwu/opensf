@@ -87,8 +87,15 @@ namespace Common
             return GetCommandLineW(exePath, arguments);
         }
 
-        static Common::ErrorCode GetStatusOutput(std::string const & cmdline, std::string & output);
-        static Common::ErrorCode GetStatusOutput(std::string const & cmdline, std::vector<std::string> & outputLines);
+        // Legacy callers supply shell syntax. New code should pass argv directly.
+        static Common::ErrorCode GetStatusOutput(std::string const & cmdline, std::string & output)
+        {
+            return GetCommandOutput({"/bin/sh", "-c", cmdline}, output);
+        }
+        static Common::ErrorCode GetStatusOutput(std::string const & cmdline, std::vector<std::string> & outputLines)
+        {
+            return GetCommandOutput({"/bin/sh", "-c", cmdline}, outputLines);
+        }
 #else
         static Common::ErrorCode GetProcessImageName(std::uint32_t processId, _Out_ std::wstring & imageName);
 
@@ -142,17 +149,9 @@ namespace Common
         // the environment block contains information about the default configuration store loaded by FabricNode
         static Common::ErrorCode CreateDefaultEnvironmentBlock(/* [out] */ std::vector<wchar_t> & envBlock);
 
-#if !defined(PLATFORM_UNIX)
     private:
-         static void CleanupProcess(
-            Common::HandleUPtr const & processHandle,
-            LPPROCESS_INFORMATION lpProcessInformation);
-
-         static void CleanupCreateProcessHandles(
-            Common::HandleUPtr & processHandle,
-            Common::HandleUPtr & threadHandle,
-            LPPROCESS_INFORMATION lpProcessInformation);
-#endif
+        static ErrorCode GetCommandOutput(std::vector<std::string> const & args, std::string & output);
+        static ErrorCode GetCommandOutput(std::vector<std::string> const & args, std::vector<std::string> & outputLines);
     };
 }
 

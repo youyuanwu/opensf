@@ -12,6 +12,20 @@ using opensf::tests::file_fixture;
 
 int main(int argc, char ** argv)
 {
+    if (argc == 3 && std::string_view(argv[1]) == "--helper")
+    {
+        if (std::string_view(argv[2]) == "wait")
+        {
+            std::this_thread::sleep_for(std::chrono::seconds(3));
+            return 0;
+        }
+        if (std::string_view(argv[2]) != "literal $HOME ; *" || os::getenv("OPENSF_HELPER") != "inherited")
+            return 1;
+        std::cout << std::string(131072, 'o') << "last" << std::flush;
+        std::cerr << std::string(131072, 'e') << std::flush;
+        std::_Exit(7); // Do not append the test runner's shutdown report to stdout.
+    }
+
     if (argc == 3 && std::string_view(argv[1]) == "--child")
     {
         if (os::getenv("OPENSF_PARENT_ONLY")) return 1;
@@ -28,6 +42,41 @@ int main(int argc, char ** argv)
     }
 
     using namespace boost::ut;
+
+    "AdapterPrefixesKeepIPv4NetworkByteOrder"_test = []
+    {
+        for (bool friendly : {false, true})
+        {
+            auto adapters = os::ipv4_addresses_by_adapter(friendly).value();
+            bool foundLoopback = false;
+            for (auto const & [name, prefixes] : adapters)
+            {
+                expect(!name.empty() && !prefixes.empty());
+                for (auto const & prefix : prefixes)
+                {
+                    expect(prefix.prefix_length <= 32u);
+                    auto bytes = std::bit_cast<std::array<std::uint8_t, 4>>(prefix.network_order_address);
+                    if (bytes == std::array<std::uint8_t, 4>{127, 0, 0, 1}) { foundLoopback = true; }
+                }
+            }
+            expect(foundLoopback);
+        }
+    };
+
+    "DnsDiscoveryReturnsIPv4Literals"_test = []
+    {
+        auto verify = [](std::string const & address) {
+            expect(std::ranges::count(address, '.') == 3 && address.find_first_not_of("0123456789.") == std::string::npos);
+        };
+        auto servers = os::ipv4_dns_servers().value();
+        for (auto const & server : servers) { verify(server); }
+        auto adapters = os::ipv4_dns_servers_by_adapter().value();
+        for (auto const & [name, addresses] : adapters)
+        {
+            expect(!name.empty() && !addresses.empty());
+            for (auto const & address : addresses) { verify(address); }
+        }
+    };
 
     "PathSyntaxKeepsVolumePrefixesAndLiteralBackslashes"_test = []
     {
@@ -282,6 +331,19 @@ int main(int argc, char ** argv)
         expect(os::setenv("a=b", value) == std::errc::invalid_argument);
     };
 
+    "UtcCalendarHandlesPreEpochAndLeapDays"_test = []
+    {
+        std::tm value{};
+        expect(os::calendar_time(-1, false, value)) << fatal;
+        expect(value.tm_year == 69 && value.tm_mon == 11 && value.tm_mday == 31);
+        expect(value.tm_hour == 23 && value.tm_min == 59 && value.tm_sec == 59);
+        expect(value.tm_wday == 3 && value.tm_yday == 364 && value.tm_isdst == 0);
+
+        expect(os::calendar_time(951782400, false, value)) << fatal;
+        expect(value.tm_year == 100 && value.tm_mon == 1 && value.tm_mday == 29);
+        expect(value.tm_wday == 2 && value.tm_yday == 59 && value.tm_hour == 0);
+    };
+
     "SystemQueriesReturnUsableValues"_test = []
     {
         auto host = os::hostname();
@@ -330,6 +392,35 @@ int main(int argc, char ** argv)
         auto user = os::current_user();
         expect(user.has_value()) << fatal;
         check(user->name + '\0' + "suffix", std::errc::invalid_argument);
+    };
+
+    "HelperCommandsCaptureSeparateStreamsAndKeepNonzeroStatus"_test = []
+    {
+        std::vector<std::string> args{os::executable_path().value().string(), "--helper", "literal $HOME ; *"};
+        expect(!os::setenv("OPENSF_HELPER", "inherited")) << fatal;
+        auto captured = os::capture_process(args);
+        auto quiet = os::run_command(args, os::command_output::discard);
+        expect(!os::unsetenv("OPENSF_HELPER"));
+        expect(captured && captured->status == 7) << fatal;
+        expect(captured->out == std::string(131072, 'o') + "last");
+        expect(captured->err == std::string(131072, 'e'));
+        expect(quiet == 7);
+        args.front() = (os::executable_path().value() / "missing").string();
+        expect(!os::capture_process(args));
+    };
+
+    "HelperCommandDeadlinesCoverCaptureAndWait"_test = []
+    {
+        using namespace std::chrono_literals;
+        std::vector<std::string> args{os::executable_path().value().string(), "--helper", "wait"};
+        auto started = std::chrono::steady_clock::now();
+        auto captured = os::capture_process(args, 100ms);
+        auto quiet = os::run_command(args, os::command_output::discard, 100ms);
+        expect(!captured && captured.error() == std::errc::timed_out);
+        expect(!quiet && quiet.error() == std::errc::timed_out);
+        expect(std::chrono::steady_clock::now() - started < 2s);
+        auto invalid = os::capture_process(args, 0ms);
+        expect(!invalid && invalid.error() == std::errc::invalid_argument);
     };
 
     "ChildReceivesOnlyExplicitArgumentsEnvironmentAndDirectory"_test = []

@@ -83,6 +83,20 @@ namespace Common
     static const boost::ut::suite<"ProcessInfoTest"> tests = []
     {
         using boost::ut::operator""_test;
+        "ProcessInfoTest/DataOnlyRefreshLeavesOtherCountersAlone"_test = []
+        {
+            ProcessInfo info;
+            auto data = info.RefreshDataSize(0);
+            expect(data > 0 && info.DataSize() == data);
+            expect(info.VmSize() == 0 && info.Rss() == 0);
+
+            std::string summary;
+            data = info.GetDataSizeAndSummary(summary);
+            expect(info.DataSize() == data && info.VmSize() >= data && info.Rss() > 0);
+            expect(summary.contains(std::format("data = {}, vmSize = {}, vmPeak = ", data, info.VmSize())));
+            expect(summary.contains(std::format(", rss = {}, rssPeak = ", info.Rss())));
+        };
+
         "ProcessInfoTest/CurrentIds"_test = []
         {
             auto const processId = ProcessInfo::CurrentProcessId();

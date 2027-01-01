@@ -1,5 +1,6 @@
 find_package(stdexec 0.11 CONFIG REQUIRED)
 find_package(asio CONFIG REQUIRED)
+find_package(stduuid CONFIG REQUIRED)
 
 function(opensf_module name)
     string(REPLACE "." "/" path "${name}")
@@ -26,6 +27,10 @@ opensf_module(asio asio::asio)
 opensf_module(common.certificates ssc::x509_modules)
 set_target_properties(opensf_common_certificates_module PROPERTIES
     CXX_SCAN_FOR_MODULES ON INCLUDE_DIRECTORIES "")
+opensf_module(guid)
+set_target_properties(opensf_guid_module PROPERTIES
+    CXX_SCAN_FOR_MODULES ON INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR}/include")
+target_link_libraries(opensf_guid_module PRIVATE stduuid)
 
 add_library(OpenSFWorkerPool STATIC threadpool/WorkerPool.cpp)
 add_library(OpenSFTimerService STATIC threadpool/TimerService.cpp)

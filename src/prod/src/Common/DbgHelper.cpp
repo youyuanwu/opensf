@@ -8,7 +8,6 @@
 #include <ktl.h>
 #include "Common/DbgHelper.h"
 #include <stddef.h>
-#include <stdio.h>
 #include "Common/AssertWF.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
@@ -22,6 +21,7 @@ import std;
 import opensf.common.tracing;
 import opensf.os.diagnostics;
 import opensf.os.error;
+import opensf.os.process;
 
 using namespace Common;
 
@@ -44,42 +44,20 @@ std::string DbgHelper::CxaDemangle(const char* mangledName)
 
 std::map<void*, std::string> DbgHelper::Addr2Line(std::string const & module, std::vector<void*> const & addresses)
 {
-//    Trace.WriteNoise(TraceType, "addr2line -e {0}, address count = {1}", module, addresses.size());
-
-    std::string cmdline;
-    cmdline.reserve(module.size() + (2*sizeof(void*) + 1)*addresses.size() + 32);
-    cmdline.append(formatString("addr2line -e {0}", module));
-    for (auto const & addr : addresses)
-    {
-        cmdline.append(formatString(" {0}", addr));
-    }
-
     std::map<void*, std::string> results;
-    auto outf = popen(cmdline.c_str(), "r");
-    KFinally([&]
+    if (addresses.empty()) { return results; }
+    std::vector<std::string> args{"addr2line", "-e", module};
+    args.reserve(args.size() + addresses.size());
+    for (auto addr : addresses) { args.push_back(std::format("{:p}", addr)); }
+    auto output = opensf::os::capture_process(args);
+    if (!output || output->status != 0) { return results; }
+
+    std::istringstream lines(std::move(output->out));
+    std::string line;
+    for (auto addr : addresses)
     {
-        if (outf && (pclose(outf) < 0))
-        {
-            results.clear(); //addr2line failed
-        }
-    });
-
-    char buf[1024];
-    int i = 0;
-    for(; ; ++i)
-    {
-        char *line = buf;
-        std::size_t len = sizeof(buf);
-        auto read = getline(&line, &len, outf);
-        if (read <= 0) break;
-
-        if (buf[read-1] == '\n') buf[read-1] = 0;
-
-        if (buf[0] && (buf[0] != '?'))
-        {
-            //!!! It is assumed that addr2line output ordering is the same as input addresses
-            results.emplace(addresses[i], buf);
-        }
+        if (!std::getline(lines, line)) { break; }
+        if (!line.empty() && line.front() != '?') { results.emplace(addr, std::move(line)); }
     }
 
     return results;

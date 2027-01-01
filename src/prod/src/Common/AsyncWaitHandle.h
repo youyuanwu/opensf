@@ -5,16 +5,12 @@
 
 #pragma once
 
-#include <deque>
 #include <memory>
 #include <string>
 #include "Common/AsyncOperationFwd.h"
 #include "Common/WaitHandle.h"
 #include "Common/ErrorCode.h"
-#include "Common/EventLoop.h"
 #include "Common/macro.h"
-#include "Common/RwLock.h"
-#include "Common/TimedAsyncOperation.h"
 
 namespace Common
 {
@@ -27,6 +23,7 @@ namespace Common
 
     public:
         AsyncWaitHandle(bool initialState = false, std::wstring const & eventName = L"");
+        ~AsyncWaitHandle() override;
 
         Common::AsyncOperationSPtr BeginWaitOne(
             Common::TimeSpan const timeout,
@@ -36,59 +33,13 @@ namespace Common
         Common::ErrorCode EndWaitOne(
             Common::AsyncOperationSPtr const & operation);
 
-#ifdef PLATFORM_UNIX
-
-        ~AsyncWaitHandle();
-
     private:
         void OnClose() override;
         void OnSetEvent() override;
 
-        ErrorCode TryAddWaitOperation(AsyncOperationSPtr const & wop);
-        std::deque<AsyncOperationSPtr> TryStartComplete_MutexHeld();
-        static void FinishComplete(std::deque<AsyncOperationSPtr> const & ops);
-        void EventFdReadCallback(int fd, unsigned int evts);
-
-        int eventFd_ = -1;
-        EventLoop* evtLoop_ = nullptr;
-        EventLoop::FdContext* fdCtx_ = nullptr;
-
-        class WaiterQueue
-        {
-        public:
-            void Enqueue(AsyncOperationSPtr const & wop);
-            void Erase(AsyncOperationSPtr const & wop);
-            AsyncOperationSPtr PopFront();
-            std::deque<AsyncOperationSPtr> PopAll();
-
-        private:
-            RwLock lock_;
-            std::deque<AsyncOperationSPtr> queue_;
-        };
-
-        class WaitAsyncOperation : public TimedAsyncOperation
-        {
-        public:
-            WaitAsyncOperation(
-                AsyncWaitHandle<ManualReset> & owner,
-                TimeSpan const timeout,
-                AsyncCallback const & callback,
-                AsyncOperationSPtr const & parent);
-
-        protected:
-            void OnStart(AsyncOperationSPtr const & thisSPtr) override; 
-            void OnTimeout(AsyncOperationSPtr const & thisSPtr) override;
-            void OnCancel() override;
-
-        private:
-            void LeaveWaiterQueue(AsyncOperationSPtr const & thisSPtr);
-
-            AsyncWaitHandle& owner_;
-            std::weak_ptr<WaiterQueue> waiterQueueWPtr_;
-        };
-
-        std::shared_ptr<WaiterQueue> waiters_;
-#endif
+        struct WaitState;
+        class WaitAsyncOperation;
+        std::shared_ptr<WaitState> state_;
     };
 
     using AsyncAutoResetEvent = AsyncWaitHandle<false>;

@@ -17,7 +17,7 @@ set( LINUX_SOURCES
   ../AsyncWorkJobQueuePerfCounters.cpp
   ../AsyncOperation.cpp
   ../AsyncOperationState.cpp
-  ../AsyncWaitHandle.Linux.cpp
+  ../AsyncWaitHandle.cpp
   ../BigInteger.cpp
   ../CachedFile.cpp
   ../CabOperations.cpp
@@ -226,14 +226,12 @@ if(WIN32)
     set(common_os_sources ../Environment.Windows.cpp ../ProcessUtility.Windows.cpp
         ../SecurityPrincipalHelper.Windows.cpp ../StructuredTrace.Windows.cpp)
 else()
-    set(common_os_sources ../Environment.Linux.cpp ../ScpFileTransfer.cpp ../ProcessUtility.Linux.cpp
+    set(common_os_sources ../Environment.Linux.cpp ../ScpFileTransfer.cpp
         ../SecurityPrincipalHelper.Linux.cpp ../LinuxAccounts.cpp ../StructuredTrace.Linux.cpp)
     set(common_os_libraries PkgConfig::LIBSSH2)
 endif()
 list(APPEND LINUX_SOURCES ${common_os_sources})
 
-set_source_files_properties(../Guid.cpp PROPERTIES
-    INCLUDE_DIRECTORIES "${CMAKE_SOURCE_DIR}/opensf/include")
 set_source_files_properties(../Threadpool.cpp ../Timer.cpp ../TimerQueue.cpp PROPERTIES
     INCLUDE_DIRECTORIES "${CMAKE_SOURCE_DIR}/opensf/threadpool")
 add_library(objects_Common_Threadpool OBJECT
@@ -272,8 +270,8 @@ if(BUILD_SF_NATIVE)
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
         FILES ${eager_modules})
     target_link_libraries(objects_Common PRIVATE SfFormatting opensf::common_com_module opensf::os_module opensf::asio_module
-        ssc::crypto_modules)
-    target_link_libraries(${lib_Common} PUBLIC SfFormatting opensf::os_module PRIVATE opensf::asio_module ssc::crypto)
+        opensf::guid_module ssc::crypto_modules)
+    target_link_libraries(${lib_Common} PUBLIC SfFormatting opensf::os_module PRIVATE opensf::asio_module opensf::guid_module ssc::crypto)
     opensf_eager_sources(
         ../ActivityId.cpp
         ../ActivityDescription.cpp
@@ -321,7 +319,7 @@ if(BUILD_SF_NATIVE)
         ../AsyncOperation.cpp
         ../AsyncOperationState.cpp
         ../AsyncOperationWorkJobItem.cpp
-        ../AsyncWaitHandle.Linux.cpp
+        ../AsyncWaitHandle.cpp
         ../AsyncWorkJobItem.cpp
         ../AsyncWorkJobItemState.cpp
         ../AsyncWorkJobQueuePerfCounters.cpp
@@ -436,13 +434,13 @@ if(BUILD_SF_NATIVE)
         ../componentroot.cpp
         PROPERTIES CXX_SCAN_FOR_MODULES ON)
 
-    target_link_libraries(objects_Common PRIVATE PkgConfig::ICU_UC ${UUID_LIBRARY} ${common_os_libraries})
+    target_link_libraries(objects_Common PRIVATE PkgConfig::ICU_UC ${common_os_libraries})
     foreach(target objects_Common objects_Common_Threadpool)
         target_link_libraries(${target} PRIVATE OpenSSL::SSL LibXml2::LibXml2)
     endforeach()
     target_link_libraries(${lib_Common}
         PUBLIC OpenSSL::SSL LibXml2::LibXml2
-        PRIVATE OpenSFWorkerPool OpenSFTimerService libzip::zip ${common_os_libraries} PkgConfig::ICU_UC ${UUID_LIBRARY} ${Ktlfull} ${lib_Serialization}
+        PRIVATE OpenSFWorkerPool OpenSFTimerService libzip::zip ${common_os_libraries} PkgConfig::ICU_UC ${Ktlfull} ${lib_Serialization}
             FabricUUID InternalFabricUUID)
 else()
     target_link_libraries(${lib_Common} ${Ktlfull} libzip::zip)

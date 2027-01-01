@@ -44,7 +44,6 @@ static void GetDnsServersTest()
 
 static void GetDnsServersPerAdapterTest()
 {
-#if !defined(PLATFORM_UNIX)
     typedef std::map<std::wstring, std::vector<std::wstring>> IpMap;
 
     IpMap map;
@@ -70,7 +69,6 @@ static void GetDnsServersPerAdapterTest()
             expect(ep.IsIPV4()) << fatal;
         }
     }
-#endif
 }
 
 static void GetIpAddressesPerAdapterTest()

@@ -4,25 +4,15 @@
 // ------------------------------------------------------------
 
 #include "Common/IpUtility.h"
-import opensf.win32.scalars;
-import opensf.win32.errors;
-#include <netinet/in.h>
-#include <stddef.h>
-#include <sys/socket.h>
-#include "Common/AssertWF.h"
 #include "Common/Endpoint.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/IpAddressPrefix.h"
-#if defined(PLATFORM_UNIX)
-#include <ifaddrs.h>
-#include <resolv.h>
-#endif
 
 import std;
-import opensf.asio;
 import opensf.common.strings;
-import opensf.common.formatting;
+import opensf.os.network;
+import opensf.win32.errors;
 
 using namespace Common;
 
@@ -30,52 +20,29 @@ ErrorCode IpUtility::GetDnsServers(
     /* [out] */ std::vector<std::wstring> & list
     )
 {
-#if !defined(PLATFORM_UNIX)
-    ByteBuffer buffer;
-    ULONG bufferSize = 0;
+    auto servers = opensf::os::ipv4_dns_servers();
+    if (!servers) { return ErrorCode::FromWin32Error(servers.error().value()); }
+    for (auto const & server : *servers) { list.push_back(StringUtility::Utf8ToUtf16(server)); }
+    return ErrorCode::Success();
+}
 
-    DWORD error = GetNetworkParams((FIXED_INFO*)buffer.data(), /*inout*/&bufferSize);
-    if (error == ERROR_BUFFER_OVERFLOW)
+static ErrorCode CopyAdapterAddresses(
+    std::expected<opensf::os::adapter_addresses, std::error_code> const & adapters,
+    std::map<std::wstring, std::vector<std::wstring>> & map)
+{
+    if (!adapters)
     {
-        buffer.resize(bufferSize);
-        error = GetNetworkParams((FIXED_INFO*)buffer.data(), /*inout*/&bufferSize);
+        if (adapters.error() == std::errc::operation_not_supported) { return ErrorCodeValue::NotImplemented; }
+        return ErrorCode::FromWin32Error(adapters.error().value());
     }
 
-    if (error != ERROR_SUCCESS)
+    for (auto const & [name, addresses] : *adapters)
     {
-        return ErrorCode::FromWin32Error(error);
+        std::vector<std::wstring> values;
+        values.reserve(addresses.size());
+        for (auto const & address : addresses) { values.push_back(StringUtility::Utf8ToUtf16(address)); }
+        map.emplace(StringUtility::Utf8ToUtf16(name), std::move(values));
     }
-
-    FIXED_INFO* pFixedInfo = (FIXED_INFO*)buffer.data();
-    ASSERT_IFNOT(pFixedInfo != nullptr, "Expected a valid FIXED_INFO buffer");
-
-    IP_ADDR_STRING* pIPAddr = &pFixedInfo->DnsServerList;
-    while (pIPAddr != nullptr)
-    {
-        std::string address(pIPAddr->IpAddress.String);
-        std::wstring addressW;
-        StringUtility::Utf8ToUtf16(address, addressW);
-
-        list.push_back(addressW);
-
-        pIPAddr = pIPAddr->Next;
-    }
-#else
-    struct __res_state state{};
-    int error = res_ninit(/*out*/&state);
-    if (error == -1)
-    {
-        return ErrorCode::FromErrno();
-    }
-
-    for (int i = 0; i < state.nscount; i++)
-    {
-        auto address = asio::ip::address_v4(ntohl(state.nsaddr_list[i].sin_addr.s_addr));
-        list.push_back(StringUtility::Utf8ToUtf16(address.to_string()));
-    }
-    res_nclose(&state);
-#endif
-
     return ErrorCode::Success();
 }
 
@@ -83,50 +50,7 @@ ErrorCode IpUtility::GetDnsServersPerAdapter(
     /* [out] */ std::map<std::wstring, std::vector<std::wstring>> & map
     )
 {
-#if !defined(PLATFORM_UNIX)
-    const DWORD flags = GAA_FLAG_SKIP_ANYCAST | GAA_FLAG_SKIP_MULTICAST | GAA_FLAG_SKIP_UNICAST;
-
-    ByteBuffer buffer;
-    ULONG bufferSize = 0;
-    DWORD error = GetAdaptersAddresses(AF_INET, flags, NULL, (IP_ADAPTER_ADDRESSES*)buffer.data(), &bufferSize);
-    if (error == ERROR_BUFFER_OVERFLOW)
-    {
-        buffer.resize(bufferSize);
-        error = GetAdaptersAddresses(AF_INET, flags, NULL, (IP_ADAPTER_ADDRESSES*)buffer.data(), &bufferSize);
-    }
-
-    if (error != ERROR_SUCCESS)
-    {
-        return ErrorCode::FromWin32Error(error);
-    }
-
-    IP_ADAPTER_ADDRESSES* pCurrAddresses = reinterpret_cast<IP_ADAPTER_ADDRESSES*>(buffer.data());
-    while (pCurrAddresses != NULL)
-    {
-        std::wstring adapterName = StringUtility::Utf8ToUtf16(pCurrAddresses->AdapterName);
-        std::vector<std::wstring> addresses;
-
-        IP_ADAPTER_DNS_SERVER_ADDRESS* pDnsServer = pCurrAddresses->FirstDnsServerAddress;
-        while (pDnsServer != NULL)
-        {
-            SOCKADDR_IN& dns = (SOCKADDR_IN&)*pDnsServer->Address.lpSockaddr;
-
-            WCHAR address[INET_ADDRSTRLEN];
-            InetNtop(AF_INET, &dns.sin_addr, address, std::size(address));
-            addresses.push_back(address);
-
-            pDnsServer = pDnsServer->Next;
-        }
-
-        if (!addresses.empty())
-        {
-            map.insert(std::make_pair(std::move(adapterName), std::move(addresses)));
-        }
-
-        pCurrAddresses = pCurrAddresses->Next;
-    }
-#endif
-    return ErrorCode::Success();
+    return CopyAdapterAddresses(opensf::os::ipv4_dns_servers_by_adapter(), map);
 }
 
 ErrorCode IpUtility::GetIpAddressesPerAdapter(
@@ -134,82 +58,18 @@ ErrorCode IpUtility::GetIpAddressesPerAdapter(
     bool byFriendlyName
     )
 {
-#if !defined(PLATFORM_UNIX)
-    const DWORD flags = GAA_FLAG_SKIP_ANYCAST | GAA_FLAG_SKIP_MULTICAST | GAA_FLAG_SKIP_DNS_SERVER;
-
-    ByteBuffer buffer;
-    ULONG bufferSize = 0;
-    DWORD error = GetAdaptersAddresses(AF_INET, flags, NULL, (IP_ADAPTER_ADDRESSES*)buffer.data(), &bufferSize);
-    if (error == ERROR_BUFFER_OVERFLOW)
+    auto adapters = opensf::os::ipv4_addresses_by_adapter(byFriendlyName);
+    if (!adapters) { return ErrorCode::FromWin32Error(adapters.error().value()); }
+    for (auto const & [name, prefixes] : *adapters)
     {
-        buffer.resize(bufferSize);
-        error = GetAdaptersAddresses(AF_INET, flags, NULL, (IP_ADAPTER_ADDRESSES*)buffer.data(), &bufferSize);
-    }
-
-    if (error != ERROR_SUCCESS)
-    {
-        return ErrorCode::FromWin32Error(error);
-    }
-
-    IP_ADAPTER_ADDRESSES* pCurrAddresses = reinterpret_cast<IP_ADAPTER_ADDRESSES*>(buffer.data());
-    while (pCurrAddresses != NULL)
-    {
-        std::wstring adapterName = !byFriendlyName ? StringUtility::Utf8ToUtf16(pCurrAddresses->AdapterName) : pCurrAddresses->FriendlyName;
         std::vector<IPPrefix> addresses;
-
-        IP_ADAPTER_UNICAST_ADDRESS* pUnicast = pCurrAddresses->FirstUnicastAddress;
-        while (pUnicast != NULL)
+        addresses.reserve(prefixes.size());
+        for (auto const & prefix : prefixes)
         {
-            Endpoint ep(pUnicast->Address);
-            IPPrefix ipPrefix(ep, pUnicast->OnLinkPrefixLength);
-
-            addresses.push_back(ipPrefix);
-
-            pUnicast = pUnicast->Next;
+            addresses.emplace_back(Endpoint(std::bit_cast<std::int32_t>(prefix.network_order_address)), prefix.prefix_length);
         }
-
-        if (!addresses.empty())
-        {
-            map.insert(std::make_pair(std::move(adapterName), std::move(addresses)));
-        }
-
-        pCurrAddresses = pCurrAddresses->Next;
+        map.emplace(StringUtility::Utf8ToUtf16(name), std::move(addresses));
     }
-#else
-    struct ifaddrs *ifaddr, *ifa;
-
-    if (getifaddrs(&ifaddr) == -1)
-    {
-        return ErrorCode::FromErrno();
-    }
-
-    ifa = ifaddr;
-    while (ifa != nullptr)
-    {
-        if ((ifa->ifa_addr != nullptr) && (ifa->ifa_addr->sa_family == AF_INET) && (ifa->ifa_netmask != nullptr))
-        {
-            auto const & subnetmask = *reinterpret_cast<sockaddr_in const *>(ifa->ifa_netmask);
-            int prefix = std::popcount(subnetmask.sin_addr.s_addr);
-
-            std::vector<IPPrefix> addresses;
-
-            Endpoint ep(*(ifa->ifa_addr));
-            IPPrefix ipPrefix(ep, prefix);
-            addresses.push_back(ipPrefix);
-
-            std::wstring adapterName = StringUtility::Utf8ToUtf16(ifa->ifa_name);
-
-            if (!addresses.empty())
-            {
-                map.insert(std::make_pair(std::move(adapterName), std::move(addresses)));
-            }
-        }
-
-        ifa = ifa->ifa_next;
-    }
-
-    freeifaddrs(ifaddr);
-#endif
     return ErrorCode::Success();
 }
 
@@ -288,55 +148,7 @@ ErrorCode IpUtility::GetGatewaysPerAdapter(
     /* [out] */ std::map<std::wstring, std::vector<std::wstring>> &map
     )
 {
-#if !defined(PLATFORM_UNIX)
-    const DWORD flags = GAA_FLAG_INCLUDE_GATEWAYS;
-
-    ByteBuffer buffer;
-    ULONG bufferSize = 0;
-    DWORD error = GetAdaptersAddresses(AF_INET, flags, NULL, (IP_ADAPTER_ADDRESSES*)buffer.data(), &bufferSize);
-    if (error == ERROR_BUFFER_OVERFLOW)
-    {
-        buffer.resize(bufferSize);
-        error = GetAdaptersAddresses(AF_INET, flags, NULL, (IP_ADAPTER_ADDRESSES*)buffer.data(), &bufferSize);
-    }
-
-    if (error != ERROR_SUCCESS)
-    {
-        return ErrorCode::FromWin32Error(error);
-    }
-
-    IP_ADAPTER_ADDRESSES* pCurrAddress = reinterpret_cast<IP_ADAPTER_ADDRESSES*>(buffer.data());
-    while (pCurrAddress)
-    {
-        std::wstring adapterName = StringUtility::Utf8ToUtf16(pCurrAddress->AdapterName);
-        std::vector<std::wstring> addresses;
-
-        PIP_ADAPTER_GATEWAY_ADDRESS_LH gatewayAddress = pCurrAddress->FirstGatewayAddress;
-        while (gatewayAddress)
-        {
-            SOCKADDR_IN& sockAddr = (SOCKADDR_IN&)*gatewayAddress->Address.lpSockaddr;
-            WCHAR ip[16];
-            InetNtop(AF_INET, &sockAddr.sin_addr, ip, std::size(ip));
-            addresses.push_back(ip);
-
-            gatewayAddress = gatewayAddress->Next;
-        }
-
-        if (!addresses.empty())
-        {
-            map.insert(std::make_pair(std::move(adapterName), std::move(addresses)));
-        }
-
-        pCurrAddress = pCurrAddress->Next;
-    }
-
-    return ErrorCodeValue::Success;
-
-#else if
-
-    return ErrorCodeValue::NotImplemented;
-
-#endif
+    return CopyAdapterAddresses(opensf::os::ipv4_gateways_by_adapter(), map);
 }
 
 ErrorCode IpUtility::GetFirstNonLoopbackAddress(

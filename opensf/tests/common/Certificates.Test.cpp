@@ -8,12 +8,6 @@ namespace x509 = ssc::x509;
 
 namespace
 {
-#ifdef _WIN32
-    constexpr auto backend = ssc::provider::cng;
-#else
-    constexpr auto backend = ssc::provider::openssl;
-#endif
-
     x509::certificate issue(ssc::provider_context const & provider, int expiryYear)
     {
         using namespace std::chrono;
@@ -46,7 +40,7 @@ int main()
 
     "SelectionOrdersRenewalsWithoutFilteringOrAcquiringKeys"_test = []
     {
-        auto provider = ssc::provider_context::create(backend).value();
+        auto provider = ssc::provider_context::create().value();
         auto first = issue(provider, 2040);
         auto expired = issue(provider, 2015);
         auto last = issue(provider, 2040);
@@ -63,12 +57,12 @@ int main()
         expect(std::ranges::equal(matches.at(1).raw_data(), first.raw_data()));
         expect(std::ranges::equal(matches.at(2).raw_data(), expired.raw_data()));
         expect(std::ranges::equal(selected->raw_data(), matches.at(0).raw_data()));
-        expect(!selected->has_private_key() && selected->selected_provider() == backend);
+        expect(!selected->has_private_key() && selected->selected_provider() == provider.selected_provider());
     };
 
     "SubjectAndSanAreDistinctExactSelectors"_test = []
     {
-        auto provider = ssc::provider_context::create(backend).value();
+        auto provider = ssc::provider_context::create().value();
         auto cert = issue(provider, 2040);
         x509::certificate_collection source(provider);
         source.import_from_pem(cert.export_pem().value()).value();
@@ -81,7 +75,7 @@ int main()
 
     "ThumbprintsRequireAnExactDigestAndValidHex"_test = []
     {
-        auto provider = ssc::provider_context::create(backend).value();
+        auto provider = ssc::provider_context::create().value();
         auto cert = issue(provider, 2040);
         x509::certificate_collection source(provider);
         source.add_range(std::array{cert, issue(provider, 2045)}).value();
@@ -101,7 +95,7 @@ int main()
 
     "SelectionPreservesFilterSpecificErrors"_test = []
     {
-        auto provider = ssc::provider_context::create(backend).value();
+        auto provider = ssc::provider_context::create().value();
         x509::certificate_collection source(provider);
         auto invalid = certs::find_first(provider, source, x509::by_common_name{});
         expect(!invalid && invalid.error().code == ssc::errc::invalid_argument);

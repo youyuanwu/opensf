@@ -5,8 +5,6 @@
 
 #include "Common/Endpoint.h"
 import opensf.win32.errors;
-#include <netinet/in.h>
-#include <sys/socket.h>
 #if defined(PLATFORM_UNIX)
 import opensf.win32.records;
 #endif
@@ -18,6 +16,7 @@ import opensf.win32.records;
 import std;
 import boost.ut;
 import opensf.common.tracing;
+import opensf.os.error;
 
 using boost::ut::expect;
 using boost::ut::fatal;
@@ -221,6 +220,33 @@ static void AddressConversion()
     }
 }
 
+static void BareAddressText()
+{
+    Endpoint ep(L"2001:0DB8:0:0:0:0:0:1", 65535);
+    ep.ScopeId = 13;
+    expect(ep.ToString() == L"[2001:db8::1]:65535");
+    wchar_t buffer[13]{};
+    buffer[11] = buffer[12] = L'!';
+    ep.GetIpString(buffer, 12);
+    expect(std::wstring_view(buffer, 11) == L"2001:db8::1");
+    expect(buffer[11] == L'\0' && buffer[12] == L'!');
+
+    for (auto const & text : std::vector<std::wstring>{
+        L"", L"127.1", L"010.0.0.1", L" 127.0.0.1", L"[::1]:80", L"fe80::1%eth0",
+        L"127.0.0.\u0131", std::wstring(L"127.0.0.1\0:80", 13), std::wstring(1, 0xd800)})
+    {
+        auto error = Endpoint::TryParse(text, ep);
+        auto const lastError = opensf::os::last_error();
+        expect(error.IsWin32Error(opensf::win32::SocketInvalidArgument));
+        expect(lastError == opensf::win32::SocketInvalidArgument);
+        expect(ep.AddressFamily == AddressFamily::Unspecified && ep.Port == 0);
+    }
+
+    expect(Endpoint::TryParse(L"ffff:ffff:ffff:ffff:ffff:ffff:255.255.255.255", ep).IsSuccess()) << fatal;
+    expect(ep == Endpoint(L"ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff"));
+    expect(ep.ScopeId == 0);
+}
+
 static void TunnelPrefixes()
 {
     expect(Endpoint(L"2002:c000:201::1").Is6to4()) << fatal;
@@ -257,8 +283,21 @@ static void SocketOwnership()
     Socket adopted(owner.DetachHandle());
     expect(owner.closed()) << fatal;
     expect(adopted.GetLocalEP() == bound) << fatal;
+    expect(!adopted.Open(SocketType::Tcp, AddressFamily::Unknown).IsSuccess()) << fatal;
+    expect(adopted.GetLocalEP() == bound) << fatal;
     expect(adopted.Open(SocketType::Udp).IsSuccess()) << fatal;
     expect(adopted.Bind(bound).IsSuccess()) << fatal;
+}
+
+static void SocketShutdownFailure()
+{
+    Socket socket;
+    expect(socket.Open(SocketType::Tcp).IsSuccess()) << fatal;
+    auto handle = socket.GetHandle();
+    expect(!socket.Close(SocketShutdown::Both).IsSuccess()) << fatal;
+    expect(socket.GetHandle() == handle && socket.SetNonBlocking().IsSuccess()) << fatal;
+    expect(socket.Close(SocketShutdown::None).IsSuccess() && socket.closed()) << fatal;
+    expect(socket.Close(SocketShutdown::Both).IsSuccess()) << fatal;
 }
 
 static void SmokeTest()
@@ -330,12 +369,7 @@ static void SockaddrConstructor()
     0xb6 },
     13 };
     Endpoint e( * reinterpret_cast<sockaddr*>( &in6Addr ) );
-#ifndef PLATFORM_UNIX
-    expect(e.EqualAddress( Endpoint( L"fe80::d0:b7ff:fe82:42b6%13",
-        3343 ) )) << fatal;
-#else
     expect(e.EqualAddress(Endpoint(L"fe80::d0:b7ff:fe82:42b6"))) << fatal;
-#endif
     expect(e.Port == 3343) << fatal;
     expect(e.ScopeId == 13) << fatal;
     expect(e.IsLinkLocal()) << fatal;
@@ -356,8 +390,10 @@ static const boost::ut::suite<"EndpointTests"> tests = []
     "EndpointTests/IPv6Comparisons"_test = IPv6Comparisons;
     "EndpointTests/ConstConstructors"_test = ConstConstructors;
     "EndpointTests/AddressConversion"_test = AddressConversion;
+    "EndpointTests/BareAddressText"_test = BareAddressText;
     "EndpointTests/TunnelPrefixes"_test = TunnelPrefixes;
     "EndpointTests/SocketOwnership"_test = SocketOwnership;
+    "EndpointTests/SocketShutdownFailure"_test = SocketShutdownFailure;
     "EndpointTests/SmokeTest"_test = SmokeTest;
     "EndpointTests/SockaddrConstructor"_test = SockaddrConstructor;
 };

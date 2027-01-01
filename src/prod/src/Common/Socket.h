@@ -5,16 +5,19 @@
 
 #pragma once
 
+#if defined(PLATFORM_UNIX)
 #include <sys/socket.h>
-#if !defined(PLATFORM_UNIX)
+#else
 #include <sal.h>
 #include <winsock2.h>
-#include <synchapi.h>
+#include <mswsock.h>
 #include <ws2def.h>
+#include "Common/IoBuffers.h"
 #endif
 #include "Common/Endpoint.h"
 #include "Common/ErrorCode.h"
 #include "Common/macro.h"
+#include <opensf/socket_handle.h>
 
 namespace Common
 {
@@ -35,13 +38,8 @@ namespace Common
         DENY_COPY(Socket)
 
     public:
-#if defined(PLATFORM_UNIX)
-        using Handle = int;
-        static constexpr Handle InvalidHandle = -1;
-#else
-        using Handle = SOCKET;
-        static constexpr Handle InvalidHandle = INVALID_SOCKET;
-#endif
+        using Handle = opensf::os::socket_handle::handle;
+        static constexpr Handle InvalidHandle = opensf::os::socket_handle::invalid;
         enum { ADDRESS_LENGTH = sizeof(sockaddr_storage) + 16 };
         enum { MIN_ACCEPTEX_BUFFER_SIZE = 2 * ADDRESS_LENGTH };
 
@@ -79,7 +77,7 @@ namespace Common
         void WriteTo(TextWriter & w, FormatOptions const &) const;
 
     private:
-        Handle handle_ = InvalidHandle;
+        opensf::os::socket_handle handle_;
 
 #ifndef PLATFORM_UNIX
     public:

@@ -74,12 +74,13 @@ namespace Common
 
     static void SpawnAndWait()
     {
-        constexpr wchar_t block[] = L"SF_SPAWN_TEST=two words\0";
+        constexpr wchar_t block[] = L"SF_SPAWN_FIRST=one\0SF_SPAWN_TEST=two words \u03bb\0";
         std::vector<wchar_t> environment(std::begin(block), std::end(block));
         HandleUPtr process, thread;
         pid_t pid;
         auto error = ProcessUtility::CreateProcess(
-            LR"("/bin/sh" -c "test \"$SF_SPAWN_TEST\" = \"two words\" && test \"$PWD\" = /tmp")",
+            LR"("/bin/sh" -c "test \"$SF_SPAWN_FIRST\" = one && test \"$SF_SPAWN_TEST\" = )"
+            L"'two words \u03bb'" LR"( && test \"$PWD\" = /tmp")",
             L"/tmp", environment, 0, process, thread, pid);
         expect(error.IsSuccess()) << fatal;
         expect(pid > 0 && reinterpret_cast<std::uintptr_t>(process->Value) == static_cast<std::uintptr_t>(pid));
@@ -97,6 +98,10 @@ namespace Common
         environment.clear();
         error = ProcessUtility::CreateProcess(L"/no/such/opensf-executable", L"", environment, 0, process, thread, pid);
         expect(!error.IsSuccess() && pid == 0 && !process && !thread);
+
+        environment = {L'A', L'=', L'1'};
+        error = ProcessUtility::CreateProcess(L"/bin/true", L"", environment, 0, process, thread, pid);
+        expect(error.IsError(ErrorCodeValue::InvalidArgument) && pid == 0 && !process && !thread);
     }
 
     static void Basic()
@@ -193,20 +198,27 @@ namespace Common
         expect(ProcessUtility::OpenProcess(opensf::win32::Synchronize, false, peer, handle).IsSuccess()) << fatal;
         auto exited = std::make_shared<AutoResetEvent>();
         auto result = std::make_shared<ErrorCode>();
-        auto callback = [exited, result](pid_t, ErrorCode const & error, std::uint32_t)
+        auto status = std::make_shared<std::uint32_t>(0);
+        auto callback = [exited, result, status](pid_t, ErrorCode const & error, std::uint32_t exitCode)
         {
             *result = error;
+            *status = exitCode;
             exited->Set();
         };
         auto timeout = ProcessWait::CreateAndStart(Handle(*handle, Handle::DUPLICATE()), peer, callback,
             TimeSpan::FromMilliseconds(100));
         expect(exited->WaitOne(TimeSpan::FromSeconds(5))) << fatal;
         expect(result->IsError(ErrorCodeValue::Timeout)) << fatal;
+        auto canceled = ProcessWait::CreateAndStart(Handle(*handle, Handle::DUPLICATE()), peer, callback);
+        canceled->Cancel();
+        expect(exited->WaitOne(TimeSpan::FromSeconds(5))) << fatal;
+        expect(result->IsError(ErrorCodeValue::OperationCanceled)) << fatal;
         auto monitor = ProcessWait::CreateAndStart(std::move(*handle), peer, callback);
         close(release[1]);
         release[1] = -1;
         expect(exited->WaitOne(TimeSpan::FromSeconds(5))) << fatal;
         expect(result->IsSuccess()) << fatal;
+        expect(*status == UINT32_MAX);
     }
 
     static void Kill()
@@ -291,6 +303,10 @@ namespace Common
         expect(ProcessUtility::GetStatusOutput("printf '%05000d\\n\\nlast' 0", lines).IsSuccess()) << fatal;
         expect(lines.size() == 3u) << fatal;
         expect(lines[0] == std::string(5000, '0') && lines[1].empty() && lines[2] == "last");
+
+        auto status = ProcessUtility::GetStatusOutput("printf 'result\\n'; exit 7", lines).ReadValue();
+        expect(static_cast<int>(status) == 7);
+        expect(lines.size() == 1u && lines.front() == "result");
 
         expect(kill(childPid, SIGKILL) == 0) << fatal;
 

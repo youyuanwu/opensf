@@ -29,7 +29,7 @@ prerequisites and run from the repository root:
 
 ```sh
 sudo apt install git curl zip unzip tar build-essential pkg-config ninja-build clang lld libc++-dev libc++abi-dev \
-    liblttng-ust-dev uuid-dev libssl-dev zlib1g-dev libssh2-1-dev libxml2-dev \
+    liblttng-ust-dev libssl-dev zlib1g-dev libssh2-1-dev libxml2-dev \
     libcgroup-dev libicu-dev perl
 cmake --preset linux-dev
 cmake --build --preset linux-dev
@@ -153,13 +153,17 @@ Neither generator is for secrets.
 Use `std::chrono::steady_clock` for elapsed time and wait deadlines.
 `DateTime::Now()` converts `system_clock` to SF's 100 ns ticks since 1601.
 Use `DateTime::FromUnixTime` for seconds plus nanoseconds and
-`TryGetCalendarTime` for UTC or local calendar fields. Only SDK and file
+`TryGetCalendarTime` for UTC or local calendar fields. `opensf.os.system`
+uses `std::chrono` for UTC, including dates before 1970, and the native
+time zone conversion for local time. Only SDK and file
 adapters should include `Common/DateTimeInterop.h` for `FILETIME`,
 `LARGE_INTEGER` and `SYSTEMTIME`. Convert SDK node IDs at the ServiceModel
 boundary using `ServiceModel/NodeIdInterop.h`.
 Lease code also compares raw timestamps, so Linux `Stopwatch::GetTimestamp()`
-keeps `CLOCK_MONOTONIC_RAW` nanoseconds and `Stopwatch::Now()` converts them
-to 100 ns ticks. Do not mix these timestamps with `steady_clock` values.
+keeps `CLOCK_MONOTONIC_RAW` nanoseconds. `opensf::os::timestamp_to_ticks`
+converts these to 100 ns ticks using integer division without a wall-clock
+offset. Windows scales the performance counter and applies the offset for
+absolute timestamps only. Do not mix these timestamps with `steady_clock` values.
 
 The formatting module exposes the existing Common writers, formatting
 options, argument conversions, `formatString` and `wformatString`. It includes
@@ -1140,7 +1144,10 @@ the shared and Windows-specific OS tests, and the UTF-16, synchronization
 networking and certificate selection tests.
 
 The Linux job builds the full `linux-dev` preset once on Ubuntu 26.04 with
-Clang 21, using Ninja and LLD defaults.
+Clang 21, using Ninja and LLD defaults. It checks platform conditionals and
+SDK layouts and names immediately after configuration, before compiling.
+Module, PAL and KTL shim checks run after the build because they inspect
+compiler outputs.
 It uses [Mozilla's sccache action](https://github.com/mozilla-actions/sccache-action)
 with the GitHub Actions cache for compiler outputs and reports cache statistics
 at the end of the job. Only builds on `main` write compiler cache entries.
@@ -1286,9 +1293,15 @@ and SF's UTF-16 strings at the Common boundary.
 | `opensf.os.async_file` | Native Asio positional scatter/gather transfers and asynchronous flushes on Linux and Windows |
 | `opensf.os.block_file` | Preallocation without changing EOF, sparse growth, hole punching and batched extent queries on Linux and Windows. Other backends return `std::errc::operation_not_supported` |
 | `opensf.os.identity` | Effective user's name and home directory, group members, user memberships and user comments |
+| `opensf.os.network` | IPv4 adapter addresses and prefix lengths, resolver addresses, and Windows per-adapter DNS servers and gateways |
 | `opensf.os.ipc_event` | Cross-process event signaling and cancellable Asio waits on Linux and Windows |
 | `opensf.os.ipc_socket` | Linux abstract Unix sequenced-packet sockets, cancellable Asio accept, connect, send and receive, and descriptor passing |
-| `opensf.os.process` | Native process and thread IDs, synchronous `run_process` (reproc++) |
+| `opensf.os.socket` | Move-only native TCP/UDP socket ownership, nonblocking mode, shutdown and close |
+| `opensf.os.descriptor_loop` | Linux one-shot descriptor readiness, worker scheduling and shutdown |
+| `opensf.os.process` | Native process and thread IDs, synchronous `run_process`, `run_command` and `capture_process` (reproc++) |
+| `opensf.os.child_process` | Native process handles, asynchronous launch and termination on Linux and Windows |
+| `opensf.os.process_metrics` | Process memory usage, peaks and thread count on Linux and Windows |
+| `opensf.os.process_wait` | Linux child-exit notifications, nonblocking child reaping and cancellable pidfd observation |
 | `opensf.os.diagnostics` | Stack capture, frame names and file access diagnostics (filesystem identity, groups and available ACLs on Linux) |
 
 Use `std::filesystem` for ordinary path operations. Use `opensf::os::file`
@@ -1369,6 +1382,61 @@ nonzero exit status is a result, not a launch error. Do not register this
 child with `ProcessWait`. Asynchronous SF activation and Hosting's privileged
 user and cgroup setup keep their own process lifecycle.
 
+For synchronous helper programs, `run_command` and `capture_process` take
+an argument vector, inherit the environment and provide no stdin. They
+do not invoke a shell. `run_command` inherits stdout and stderr unless
+given `command_output::discard`. `capture_process` drains both streams
+separately into `out` and `err`, including on nonzero exit. Both default
+to a 30-second deadline. On timeout the direct child is stopped and the
+call returns `std::errc::timed_out`; descendants are not managed.
+
+These helpers return normalized exit codes, not raw `waitpid` statuses.
+On POSIX, signal termination is reported as `128 + signal`. The legacy
+Linux `ProcessUtility::GetStatusOutput` still accepts shell syntax via
+`/bin/sh -c` but now returns this normalized status. Use direct arguments
+for new callers.
+
+For asynchronous launches, `opensf.os.child_process` provides `open_process`,
+`create_process` and `terminate_process`. `create_process` accepts a native
+command line, working directory and NUL-separated environment block. Windows
+passes the UTF-16 buffers and creation flags to `CreateProcessW` and returns
+owning process and thread handles. Linux parses the UTF-8 command line without
+a shell and returns a PID-backed process handle and an empty thread handle.
+Closing a handle neither terminates the child nor collects its exit status.
+
+On Linux, the lower-level `spawn_process` launches
+`argv[0]` without a shell or PATH lookup.
+It returns a PID and leaves reaping to the caller. The environment is an
+ordered list of `NAME=value` strings; an empty list means no inherited
+environment. `terminate_process` sends `SIGKILL` to a positive PID without
+waiting.
+
+On Linux, `Common::ProcessWait` shares one `opensf.os.process_wait` Asio
+service. `SIGCHLD` notifications can coalesce, so Common checks each
+registered child with `try_reap` and caches its raw `waitpid` status for
+duplicate or late waiters. It never waits for an arbitrary child. A
+handle-based wait for a non-child observes a pidfd without reaping the
+process; the callback receives `UINT32_MAX` because no exit status is
+available. Canceling a wait does not terminate the observed process.
+
+`Common::ProcessInfo` uses `opensf.os.process_metrics` to sample the current
+process. Call `process_metrics_reader::open()` before sampling. All memory
+counters are in bytes. `data_size()` returns the native Transport throttle
+counter without collecting peaks or thread counts:
+
+- Linux keeps `/proc/self/statm` open with close-on-exec and reads the data
+  and stack size. Full snapshots also read `/proc/self/status` for peak
+  virtual size, peak RSS and live thread count.
+- Windows uses `GetProcessMemoryInfo` for commit charge (`PagefileUsage`).
+  A full process snapshot reports virtual size and working set, their
+  respective peaks, commit charge and live thread count. Reserving address
+  space alone does not count as committed memory.
+
+`Transport::Throttle` passes its previous sample to `ProcessInfo::RefreshDataSize`.
+If the Windows counter query fails, the throttle retains that sample, even
+if a diagnostic snapshot has since updated `ProcessInfo`. Linux read errors
+remain fatal.
+
 `async_file_service::open` opens an existing file with Asio's
 `random_access_file`. Linux uses io_uring and Windows uses overlapped
 I/O with IOCP. `bind(file const&)` leaves the caller's file open and binds
@@ -1405,6 +1473,16 @@ once on the service thread; requesting stop cancels only that wait. Callbacks
 must not throw or block. Destroy the service outside its thread to cancel
 and drain outstanding waits.
 
+`Common::AsyncWaitHandle` shares one process-lifetime Asio event service.
+On Linux each handle arms at most one wait. The eventfd is only a wakeup:
+synchronous and asynchronous waiters share the `WaitHandle` signaled flag.
+On Windows each operation registers separately against the current native
+handle, including named events. This keeps a delayed signal from releasing
+a waiter registered after reset. Manual reset releases all eligible waiters;
+auto reset releases one. Cancellation and timeout stop the corresponding
+native wait, or the shared Linux wait when its last waiter leaves.
+Asynchronous completions run on the Common thread pool, not the Asio worker.
+
 `ipc_socket::service` uses nonblocking `SOCK_SEQPACKET` sockets and Asio
 readiness waits. The abstract address includes the entire zero-padded
 `sockaddr_un`, with the native 64-bit identifier after the leading zero.
@@ -1423,9 +1501,10 @@ Use the standard library first. If an operation needs native APIs, expose
 the operation in an `opensf.os` interface and select its implementation in
 [CMake](../../opensf/os/CMakeLists.txt). Keep OS types out of the interfaces.
 `opensf/os/posix` and `opensf/os/windows` implement the same contracts.
-SF-specific bridges such as PID-backed `Handle` and Windows jobs belong in
-Common's selected `ProcessUtility.Linux.cpp` and `ProcessUtility.Windows.cpp`,
-not in portable process code. The native SF graph itself still targets Linux.
+Common's `ProcessUtility.cpp` adapts SF handles, errors and environment blocks
+to the selected backend. Keep Windows-only operations such as jobs and
+security in `ProcessUtility.Windows.cpp`. The native SF graph itself still
+targets Linux.
 
 Keep shared SF behavior in `File.test.cpp`, `Directory.test.cpp` and
 `Path.Test.cpp` without platform conditionals. Linux-specific SF checks
@@ -1665,16 +1744,37 @@ namespace with `Common/EnumFlags.h`, as in the repair task types.
 
 Use `import opensf.asio;` for application sockets and endpoints. The native
 build forbids `winsock2.h`. Keep `ktl.h` out of Common's endpoint, prefix,
-IP utility and socket implementations. `Common::Endpoint` uses Asio for IP
-parsing and formatting but retains `sockaddr_storage` for SF's native APIs.
-IPv6 scope IDs are separate from the address text. `Common::Socket` owns
-the Linux descriptor used by SF's epoll transport; `GetHandle()` borrows
-it and `DetachHandle()` transfers ownership. Common's native I/O views
+IP utility and socket implementations. `Common::Endpoint` uses the same
+Asio parser and formatter on both platforms but retains `sockaddr_storage`
+for SF's native APIs. `TryParse` accepts only bare IPv4 or IPv6 literals.
+Pass ports separately or use `TcpTransportUtility::TryParseEndpointString`
+for `IPv4:port` or `[IPv6]:port`. Set IPv6 scope IDs through `ScopeId` or a
+native socket address, not a `%zone` suffix. `Common::Socket` uses
+`opensf::os::socket_handle` for ownership. Linux creates descriptors with
+`SOCK_CLOEXEC` and Windows opens overlapped Winsock sockets. A failed open
+leaves the previous socket intact. `GetHandle()` borrows the handle and
+`DetachHandle()` transfers ownership. Transport still manages asynchronous
+TCP I/O. Common's native I/O views
 use `opensf.asio` buffers with `size_t` lengths. TCP prepares `iovec`
 descriptors for `readv` and `writev` without copying payloads. A partial
 write advances only the unsent descriptors. `WSABUF` is Windows-only.
+
+On Linux, `Common::EventLoop` uses `opensf.os.descriptor_loop` for sockets,
+eventfds and pidfds. The backend borrows descriptors and owns the epoll
+instance and wakeup event. Each `Activate` arms one notification. A fresh
+registration ID prevents events from an earlier batch from reaching a
+reused descriptor. Unregistering stops new dispatches; callbacks already
+dispatched retain their context until they finish. `UnregisterFd` can wait
+for those callbacks without holding the registration lock.
+
 The Linux endpoint, socket, IP prefix, IP utility and test port headers
-do not require SDK headers. `Endpoint.h` forward-declares `SOCKET_ADDRESS`;
+do not require SDK headers. `Common::IpUtility` uses `opensf.os.network`
+to retain every IPv4 address on an adapter in enumeration order. Addresses
+are in network byte order; adapter names are UTF-8. On Linux DNS servers
+are process-wide, so per-adapter DNS returns an empty map and gateway
+discovery returns `NotImplemented`.
+
+`Endpoint.h` forward-declares `SOCKET_ADDRESS`;
 `Endpoint.cpp` and its test import the complete
 [SDK record](../../opensf/compat/sdk/SocketRecords.h) through `opensf.win32.records`. The constructor
 copies the address from the borrowed pointer. Lease declares its own ABI
@@ -2013,9 +2113,12 @@ writes the explicit `KVariantType` tag, not the `std::variant` index.
 Callbacks bind typed member functions without casting their representation.
 Deferred jumps own their queued arguments, not the callback target.
 
-`KGuid::CreateNew` uses the pinned `stduuid` generator and copies the
-16 UUID bytes without swapping fields, matching the former `uuid_generate`
-layout. Common and KTL share an [allocation-free GUID codec](../../opensf/include/opensf/detail/guid_text.h).
+`Common::Guid::NewGuid` and `KGuid::CreateNew` both call `opensf::new_guid()`
+from [opensf.guid](../../opensf/modules/guid.cppm). Import the module and link
+`opensf::guid_module` to use `opensf::guid` without Common, KTL or SDK headers.
+The module keeps `stduuid` private and copies the 16 UUID bytes without swapping
+fields, matching the former `uuid_generate` layout. It also exports the
+[allocation-free GUID codec](../../opensf/include/opensf/detail/guid_text.h).
 It converts numeric fields with `std::from_chars` and `std::to_chars`, not
 the raw byte order of a UUID. Common parses dashed GUIDs and also emits
 compact text. KTL requires braces, writes lowercase UTF-16 and accepts
@@ -2205,9 +2308,8 @@ in Common and its callers. The Windows adapter passes a `DWORD` to
 `GetExitCodeProcess` and copies it out only on success.
 
 On Linux, Common process handles carry positive PIDs, not file descriptors.
-`ProcessUtility::CreateProcess` passes the argument vector and environment
-block to `posix_spawn` without a shell. An empty block means an empty child
-environment. `ProcessWait` handles child exits. Use
+`ProcessUtility::CreateProcess` converts the SF command line and environment
+block for `opensf::os::create_process`. `ProcessWait` handles child exits. Use
 `ProcessTerminationService::ExitWithCode` for a requested process exit so
 concurrent callers do not run exit handlers twice. For identity alone, use
 `ProcessInfo::CurrentProcessId()` and `ProcessInfo::CurrentThreadId()` from
@@ -3225,8 +3327,8 @@ to headers included by OpenSF modules, not just stdexec's own module.
 The Linux `tests` feature adds `bext-ut` and CLI11 for
 the test executables; configure with `-DBUILD_TESTING=OFF` to omit both.
 
-KTL uses the header-only `stduuid` port. Common still uses system
-libuuid. OpenSSL, zlib, libssh2, libxml2, ICU and LTTng come from the
+`opensf.guid` uses the header-only `stduuid` port.
+OpenSSL, zlib, libssh2, libxml2, ICU and LTTng come from the
 system packages listed above. The manifest builds libzip without its optional
 compression and encryption backends. Empty overlays for
 [OpenSSL](../../opensf/vcpkg/ports/openssl) and [zlib](../../opensf/vcpkg/linux-ports/zlib)

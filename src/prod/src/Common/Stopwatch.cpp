@@ -18,14 +18,6 @@ namespace Common
     namespace
     {
         using Ticks = std::chrono::duration<std::int64_t, std::ratio<1, TimeSpan::TicksPerSecond>>;
-
-#ifdef PLATFORM_UNIX
-        // Lease timestamps share the PAL's CLOCK_MONOTONIC_RAW nanosecond epoch.
-        std::int64_t TimestampToTicks(std::int64_t timestamp)
-        {
-            return std::chrono::duration_cast<Ticks>(std::chrono::nanoseconds(timestamp)).count();
-        }
-#endif
     }
 
     std::int64_t const Stopwatch::Frequency = opensf::os::timestamp_frequency();
@@ -34,11 +26,7 @@ namespace Common
 
     StopwatchTime Stopwatch::Now()
     {
-#ifdef PLATFORM_UNIX
-        return StopwatchTime(TimestampToTicks(GetTimestamp()));
-#else
-        return StopwatchTime(static_cast<std::int64_t>(GetTimestamp() * TickFrequency) + Offset);
-#endif
+        return StopwatchTime(opensf::os::timestamp_to_ticks(GetTimestamp(), Offset));
     }
 
     std::int64_t Stopwatch::GetTimestamp()
@@ -53,7 +41,7 @@ namespace Common
 
     std::int64_t Stopwatch::InitializeOffset()
     {
-        return (DateTime::Now().Ticks - static_cast<std::int64_t>(GetTimestamp() * InitializeTickFrequency()));
+        return DateTime::Now().Ticks - opensf::os::timestamp_to_ticks(GetTimestamp());
     }
 
     void Stopwatch::Start()
@@ -121,11 +109,7 @@ namespace Common
             elapsed += elapsedUntilNow;
         }
 
-#ifdef PLATFORM_UNIX
-        return TimestampToTicks(elapsed);
-#else
-        return static_cast<std::int64_t>(Stopwatch::ConvertTimestampToTicks(elapsed));
-#endif
+        return opensf::os::timestamp_to_ticks(elapsed);
     }
 
     std::int64_t Stopwatch::ConvertTicksToMicroseconds(std::int64_t ticks)

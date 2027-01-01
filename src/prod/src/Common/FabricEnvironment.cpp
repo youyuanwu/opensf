@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/FabricEnvironment.h"
-#include <cstdlib>
 #include <stddef.h>
 #include "Common/AssertWF.h"
 #include "Common/ConfigStoreType.h"
@@ -24,6 +23,7 @@
 import std;
 import opensf.common.formatting;
 import opensf.common.strings;
+import opensf.os.process;
 
 using namespace Common;
 
@@ -232,11 +232,14 @@ ErrorCode FabricEnvironment::GetLinuxPackageManagerType(/* [out] */ LinuxPackage
 {
     if (packageManagerType_ == LinuxPackageManagerType::Enum::Unknown)
     {
-        if (system("/usr/bin/dpkg --search /usr/bin/dpkg >/dev/null 2>&1") == 0)
+        auto probe = [](std::vector<std::string> const & argv) {
+            return opensf::os::run_command(argv, opensf::os::command_output::discard) == 0;
+        };
+        if (probe({"/usr/bin/dpkg", "--search", "/usr/bin/dpkg"}))
         {
             packageManagerType_ = LinuxPackageManagerType::Enum::Deb;
         }
-        else if (system("/usr/bin/rpm -q -f /usr/bin/rpm >/dev/null 2>&1") == 0)
+        else if (probe({"/usr/bin/rpm", "-q", "-f", "/usr/bin/rpm"}))
         {
             packageManagerType_ = LinuxPackageManagerType::Enum::Rpm;
         }

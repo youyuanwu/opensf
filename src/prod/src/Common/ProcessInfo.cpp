@@ -4,9 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/ProcessInfo.h"
-#include <fcntl.h>
-#include <stddef.h>
-#include <unistd.h>
 #include "Common/AssertWF.h"
 #include "Common/Global.h"
 
@@ -14,42 +11,28 @@ import std;
 import opensf.common.formatting;
 import opensf.os.error;
 import opensf.os.process;
+import opensf.os.process_metrics;
 
 using namespace Common;
 
-namespace
+struct ProcessInfo::State
 {
-    std::size_t ReadNumber(std::string_view & fields)
-    {
-        auto start = fields.find_first_not_of(" \t");
-        Invariant(start != std::string_view::npos);
-        std::size_t value = 0;
-        auto [end, error] = std::from_chars(fields.data() + start, fields.data() + fields.size(), value);
-        Invariant(error == std::errc{});
-        fields.remove_prefix(end - fields.data());
-        return value;
-    }
+    opensf::os::process_metrics_reader reader;
+    opensf::os::process_metrics metrics{};
 
-    struct PageCounts
+    std::size_t RefreshDataSize(std::optional<std::size_t> lastSample)
     {
-        std::size_t vm;
-        std::size_t rss;
-        std::size_t data;
-    };
-
-    PageCounts ReadStatm(int fd)
-    {
-        char buf[256];
-        auto len = pread(fd, buf, sizeof(buf), 0);
-        Invariant(len > 0);
-        std::string_view fields(buf, static_cast<std::size_t>(len));
-        auto vm = ReadNumber(fields);
-        auto rss = ReadNumber(fields);
-        // /proc/self/statm: size resident shared text lib data dt
-        for (int i = 0; i < 3; ++i) ReadNumber(fields);
-        return {vm, rss, ReadNumber(fields)};
+        auto size = reader.data_size();
+        if (!size)
+        {
+            if (lastSample && size.error().category() == opensf::os::windows_error_code(0).category())
+                return *lastSample;
+            Assert::CodingError("Failed to read process data size: {0}", size.error().value());
+        }
+        metrics.data_size = *size;
+        return *size;
     }
-}
+};
 
 std::uint32_t ProcessInfo::CurrentProcessId() noexcept
 {
@@ -68,164 +51,61 @@ ProcessInfo* ProcessInfo::GetSingleton()
 }
 
 ProcessInfo::ProcessInfo()
-    : proc_self_statm_fd_(open("/proc/self/statm", O_RDONLY))
-    , pageSize_()
-    , vmSize_()
-    , rss_()
-    , dataSize_()
+    : state_(std::make_unique<State>())
 {
-    ASSERT_IF(proc_self_statm_fd_ < 0, "open(/proc/self/statm) failed: {0}", opensf::os::errno_code().value());
-    pageSize_ = getpagesize();
+    if (auto error = state_->reader.open()) { Assert::CodingError("Failed to open process metrics: {0}", error.value()); }
 }
 
-ProcessInfo::~ProcessInfo()
-{
-    close(proc_self_statm_fd_);
-}
+ProcessInfo::~ProcessInfo() = default;
+
+std::size_t ProcessInfo::DataSize() const { return state_->metrics.data_size; }
+std::size_t ProcessInfo::Rss() const { return state_->metrics.resident_size; }
+std::size_t ProcessInfo::VmSize() const { return state_->metrics.virtual_size; }
 
 std::size_t ProcessInfo::RefreshDataSize()
 {
-    dataSize_ = ReadStatm(proc_self_statm_fd_).data * pageSize_;
-    return dataSize_;
+    return state_->RefreshDataSize(std::nullopt);
+}
+
+std::size_t ProcessInfo::RefreshDataSize(std::size_t lastSample)
+{
+    return state_->RefreshDataSize(lastSample);
 }
 
 void ProcessInfo::RefreshAll()
 {
-    auto pages = ReadStatm(proc_self_statm_fd_);
-    read_proc_self_status();
-
-    vmSize_ = pages.vm * pageSize_;
-    rss_ = pages.rss * pageSize_;
-    dataSize_ = pages.data * pageSize_;
-}
-
-void ProcessInfo::read_proc_self_status()
-{
-    std::ifstream status("/proc/self/status");
-    std::string line;
-    bool haveVmPeak = false, haveRssPeak = false, haveThreads = false;
-    while (getline(status, line))
-    {
-        std::string_view fields(line);
-        auto colon = fields.find(':');
-        if (colon == std::string_view::npos) continue;
-        auto key = fields.substr(0, colon);
-        fields.remove_prefix(colon + 1);
-        if (key == "VmPeak")
-        {
-            vmPeak_ = ReadNumber(fields) * 1024;
-            haveVmPeak = true;
-        }
-        else if (key == "VmHWM")
-        {
-            rssPeak_ = ReadNumber(fields) * 1024;
-            haveRssPeak = true;
-        }
-        else if (key == "Threads")
-        {
-            threadCount_ = static_cast<unsigned int>(ReadNumber(fields));
-            haveThreads = true;
-        }
-        if (haveVmPeak && haveRssPeak && haveThreads) return;
-    }
-    Assert::CodingError("Failed to read memory and thread counts from /proc/self/status");
+    auto metrics = state_->reader.read();
+    if (!metrics) { Assert::CodingError("Failed to read process metrics: {0}", metrics.error().value()); }
+    state_->metrics = *metrics;
 }
 
 std::size_t ProcessInfo::GetRssAndSummary(std::string& summary)
 {
     RefreshAll();
-    auto rss = rss_;
-
-    summary = GenerateSummaryString(threadCount_, dataSize_, vmSize_, vmPeak_, rss, rssPeak_);
-    return rss; 
+    summary = GenerateSummaryString();
+    return Rss();
 }
 
 std::size_t ProcessInfo::GetDataSizeAndSummary(std::string & summary)
 {
     RefreshAll();
-    auto dataSize = dataSize_;
-
-    summary = GenerateSummaryString(threadCount_, dataSize, vmSize_, vmPeak_, rss_, rssPeak_);
-    return dataSize;
+    summary = GenerateSummaryString();
+    return DataSize();
 }
 
-std::string ProcessInfo::GenerateSummaryString(
-    unsigned int thrCount,
-    std::size_t dataSize,
-    std::size_t vmSize,
-    std::size_t vmPeak,
-    std::size_t rss,
-    std::size_t rssPeak)
+std::string ProcessInfo::GenerateSummaryString() const
 {
     std::string summary;
     StringWriterA sw(summary);
+    auto const & metrics = state_->metrics;
     sw.WriteLine(
         "threads = {0}, virtual memory: data = {1}, vmSize = {2}, vmPeak = {3}, rss = {4}, rssPeak = {5}",
-        thrCount,
-        dataSize ,
-        vmSize,
-        vmPeak,
-        rss,
-        rssPeak);
-
-//    Disable the following as it is not supported by jemalloc
-//    auto mallocInfoFile = tmpfile(); //use tmpfile as malloc_info output can be quite large
-//    KFinally([=] { if (mallocInfoFile) fclose(mallocInfoFile); });
-//    if (!mallocInfoFile)
-//    {
-//        Trace.WriteError(TraceType, "tmpfile failed: {0}", errno);
-//        return summary;
-//    }
-//
-//    auto retval = malloc_info(0, mallocInfoFile);
-//    if (retval)
-//    {
-//        Trace.WriteError(TraceType, "malloc_info failed: {0}", errno);
-//        return summary;
-//    }
-//
-//    retval = fflush(mallocInfoFile);
-//    if (retval)
-//    {
-//        Trace.WriteError(TraceType, "fflush failed: {0}", errno);
-//        return summary;
-//    }
-//
-//    struct stat statSt = {};
-//    retval = fstat(fileno(mallocInfoFile), &statSt);
-//    if (retval)
-//    {
-//        Trace.WriteError(TraceType, "fstat failed: {0}", errno);
-//        return summary;
-//    }
-//
-//    char buf[1024];
-//    int seekOffset = -1 * std::min((size_t)(statSt.st_size), sizeof(buf) - 1);
-//    retval = fseek(mallocInfoFile, seekOffset, SEEK_END);
-//    if (retval)
-//    {
-//        Trace.WriteError(TraceType, "fseek failed: {0}", errno);
-//        return summary;
-//    }
-//
-//    auto read = fread(buf, 1, sizeof(buf) - 1, mallocInfoFile); 
-//    buf[read] = 0;
-//    if (!read)
-//    {
-//        return summary;
-//    }
-//
-//    char* marker = "</heap>";
-//    char* ptr = buf;
-//    for(;;)
-//    {
-//        char* newPtr = strstr(ptr, marker);
-//        if (!newPtr) break;
-//        ptr = newPtr + sizeof(marker);
-//    }
-//
-//    sw.WriteLine("<malloc> // free = \"fast\" + \"rest\"");
-//    sw.Write("{0}", ptr);
+        metrics.thread_count,
+        metrics.data_size,
+        metrics.virtual_size,
+        metrics.peak_virtual_size,
+        metrics.resident_size,
+        metrics.peak_resident_size);
 
     return summary;
 }

@@ -17,6 +17,8 @@ export namespace opensf::os
     std::expected<std::chrono::milliseconds, std::error_code> uptime();
     std::int64_t timestamp() noexcept;
     std::int64_t timestamp_frequency() noexcept;
+    // Convert a counter or interval to 100 ns ticks. Only wall-aligned counters need the offset.
+    std::int64_t timestamp_to_ticks(std::int64_t value, std::int64_t wall_clock_offset = 0) noexcept;
     bool calendar_time(std::time_t seconds, bool local, std::tm & result) noexcept;
     unsigned processor_count() noexcept;
     struct processor_id
@@ -29,4 +31,9 @@ export namespace opensf::os
     std::expected<std::size_t, std::error_code> allowed_processors(std::span<processor_id> output) noexcept;
     std::error_code pin_current_thread(processor_id processor) noexcept;
     void secure_erase(std::span<std::byte> buffer) noexcept;
+}
+
+namespace opensf::os::detail
+{
+    bool local_calendar_time(std::time_t seconds, std::tm & result) noexcept;
 }

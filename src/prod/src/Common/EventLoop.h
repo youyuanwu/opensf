@@ -5,14 +5,13 @@
 
 #pragma once
 
+#include <cstdint>
 #include <functional>
 #include <memory>
 #include <string>
 #include <unordered_map>
 #include <vector>
-#include <pthread.h>
-#include <stddef.h>
-#include <sys/epoll.h>
+#include <opensf/descriptor_loop.h>
 #include "Common/RwLock.h"
 #include "Common/TextTraceComponent.h"
 #include "Common/TraceTaskCodes.h"
@@ -25,6 +24,10 @@ namespace Common
     {
     public:
         typedef std::function<void(int fd, unsigned int event)> Callback;
+        static constexpr unsigned Readable = opensf::os::descriptor_loop::readable;
+        static constexpr unsigned Writable = opensf::os::descriptor_loop::writable;
+        static constexpr unsigned Error = opensf::os::descriptor_loop::error;
+        static constexpr unsigned Hangup = opensf::os::descriptor_loop::hangup;
 
         EventLoop();
         ~EventLoop();
@@ -35,25 +38,19 @@ namespace Common
 
         Common::ErrorCode Activate(FdContext* fdc);
 
-        static bool IsFdClosedOrInError(unsigned int events) { return events & (EPOLLERR|EPOLLHUP); }
+        static bool IsFdClosedOrInError(unsigned int events) { return events & (Error | Hangup); }
 
         void SetSchedParam(int policy, int priority);
 
     private:
-        typedef std::unordered_map<int, std::shared_ptr<FdContext>> FdMap;
-
-        void Setup();
-        void Cleanup();
-        void Loop();
-        static void* PthreadFunc(void*);
+        void Dispatch(std::error_code error, std::uint64_t token, unsigned events);
 
         Common::RwLock lock_;
         std::wstring id_;
-        int epfd_;
-        pthread_t tid_;
-        FdMap fdMap_;
-        volatile size_t fdMapSize_;
-        std::vector<epoll_event> reportList_;
+        std::uint64_t lastToken_ = 0;
+        std::unordered_map<std::uint64_t, std::shared_ptr<FdContext>> fdMap_;
+        // Join the worker before destroying the registration table.
+        opensf::os::descriptor_loop loop_;
     };
 
     class EventLoopPool : public Common::TextTraceComponent<Common::TraceTaskCodes::Common>

@@ -196,18 +196,7 @@ bool DnsService::Open(
     }
     else
     {
-        std::string output;
-
-#if !defined(PLATFORM_UNIX)
-        std::string command("netstat.exe -p UDP -nao");
-#else
-        std::string command("netstat -u udp -nap");
-#endif
-
-        Tracer().Trace(DnsTraceLevel_Info, "Begin execute command '{0}'", STR(command.c_str()));
-        const std::uint32_t timeoutInSec = 3;
-        DNS::ExecuteCommandLine(command, output, timeoutInSec, Tracer());
-        Tracer().Trace(DnsTraceLevel_Info, "End execute command '{0}', result '{1}'", STR(command.c_str()), STR(output.c_str()));
+        auto output = DNS::GetUdpPortInfo(Tracer());
 
         std::vector<std::string> lines;
         Common::StringUtility::Split(output, lines, std::string("\n"));

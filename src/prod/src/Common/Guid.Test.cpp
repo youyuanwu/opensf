@@ -29,10 +29,16 @@ namespace Common
     void Cases::TestGuidSerializeDeserialize()
     {
         Guid g1 = Guid::NewGuid();
-        std::wstring str = g1.ToString();
+        std::vector<std::byte> bytes;
+        g1.ToBytes(bytes);
+        expect(bytes.size() == 16u) << fatal;
+        // KTL and SF store the UUID version and variant in raw byte order.
+        expect((bytes[6] & std::byte{0xf0}) == std::byte{0x40});
+        expect((bytes[8] & std::byte{0xc0}) == std::byte{0x80});
+        expect(Guid(bytes) == g1);
         Guid g2;
-        Guid::TryParse(str, g2);
-        expect(g1.ToStringA() == g2.ToStringA()) << fatal;
+        expect(Guid::TryParse(g1.ToString(), g2)) << fatal;
+        expect(g1 == g2);
     }
 
     void Cases::ToString_Format_N_Success()

@@ -16,8 +16,8 @@
 struct _SOCKET_ADDRESS;
 using SOCKET_ADDRESS = _SOCKET_ADDRESS;
 #else
-#include <windows.h>
 #include <winsock2.h>
+#include <windows.h>
 #include <ws2def.h>
 #include <ws2tcpip.h>
 #endif
@@ -196,12 +196,7 @@ namespace Common
             return IsIPV6();
         }
 
-        // ipString must be large enough to hold INET_ADDRSTRLEN/INET6_ADDRSTRLEN characters, depending on address type
-#if defined(PLATFORM_UNIX)
-        void GetIpString(wchar_t * ipString, socklen_t size = INET6_ADDRSTRLEN) const;
-#else
-        void GetIpString(_Out_writes_(size) WCHAR * ipString, socklen_t size = INET6_ADDRSTRLEN) const;
-#endif
+        void GetIpString(/* [out][size_is(size)] */ wchar_t * ipString, socklen_t size = INET6_ADDRSTRLEN) const;
         void GetIpString(/* [out] */ std::wstring & ipString) const;
         std::wstring GetIpString() const;
         std::wstring GetIpString2() const; // [] enclosure is added if IPv6

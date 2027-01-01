@@ -1,5 +1,6 @@
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
+#include <winsock2.h>
 #include <windows.h>
 #include <shlobj.h>
 #include "OsFileFixture.h"
@@ -10,10 +11,78 @@ import opensf.os;
 
 namespace os = opensf::os;
 
-int main()
+int main(int argc, char ** argv)
 {
+    if (argc == 2 && std::string_view(argv[1]) == "--child") { return 1; }
+
     using namespace boost::ut;
     using opensf::tests::file_fixture;
+
+    "ProcessMetricsDistinguishCommitFromReservedAddressSpace"_test = []
+    {
+        os::process_metrics_reader reader;
+        auto unopened = reader.data_size();
+        expect(!unopened && unopened.error() == std::errc::bad_file_descriptor);
+        expect(!reader.open()) << fatal;
+        auto before = reader.read().value();
+
+        constexpr std::size_t reserved = 32 * 1024 * 1024;
+        constexpr std::size_t committed = 4 * 1024 * 1024;
+        auto release = [](void * address) { ::VirtualFree(address, 0, MEM_RELEASE); };
+        std::unique_ptr<void, decltype(release)> region(::VirtualAlloc(nullptr, reserved, MEM_RESERVE, PAGE_READWRITE));
+        expect(region.get() != nullptr) << fatal;
+        auto data = reader.data_size().value();
+        expect(::VirtualAlloc(region.get(), committed, MEM_COMMIT, PAGE_READWRITE) == region.get()) << fatal;
+        expect(reader.data_size().value() >= data + committed);
+
+        std::latch done(1);
+        std::thread worker([&] { done.wait(); });
+        auto active = reader.read();
+        done.count_down();
+        worker.join();
+        expect(active.has_value()) << fatal;
+        expect(active->thread_count >= 2u);
+        expect(active->virtual_size >= before.virtual_size + reserved);
+        expect(active->data_size >= data + committed && active->data_size < data + reserved);
+        expect(active->peak_virtual_size >= active->virtual_size);
+        expect(active->resident_size > 0 && active->peak_resident_size >= active->resident_size);
+    };
+
+    "SuspendedChildKeepsProcessAndThreadHandles"_test = []
+    {
+        auto command = L"\"" + os::executable_path().value().wstring() + L"\" --child";
+        wchar_t malformed[] = L"ONLY_ONE_TERMINATOR=1";
+        auto invalid = os::create_process(command, L"", malformed, CREATE_UNICODE_ENVIRONMENT);
+        expect(!invalid && invalid.error() == std::errc::invalid_argument);
+        wchar_t empty[] = L"";
+        auto child = os::create_process(command, L"", empty,
+            CREATE_UNICODE_ENVIRONMENT | CREATE_SUSPENDED | CREATE_NO_WINDOW);
+        expect(child.has_value()) << fatal;
+        expect(::GetProcessId(child->process.get()) == child->id);
+        expect(::GetThreadId(child->thread.get()) == child->thread_id);
+        auto peer = os::open_process(SYNCHRONIZE | PROCESS_QUERY_LIMITED_INFORMATION, false, child->id);
+        expect(::WaitForSingleObject(child->process.get(), 0) == WAIT_TIMEOUT);
+        expect(!os::terminate_process(child->process.get(), 37)) << fatal;
+        child->process.reset();
+        expect(peer.has_value()) << fatal;
+        expect(::WaitForSingleObject(peer->get(), 5000) == WAIT_OBJECT_0);
+        DWORD status{};
+        expect(::GetExitCodeProcess(peer->get(), &status) && status == 37);
+    };
+
+    "SocketOwnerPreservesWinsockHandlesAndErrors"_test = []
+    {
+        os::socket_handle socket;
+        expect(!socket.open(os::socket_protocol::tcp, AF_INET)) << fatal;
+        SOCKET handle = socket.get();
+        expect(!socket.set_non_blocking());
+        expect(socket.shutdown(SD_BOTH).value() == WSAENOTCONN);
+        expect(socket.get() == handle);
+        os::socket_handle adopted(socket.release());
+        expect(socket.get() == INVALID_SOCKET && adopted.get() == handle);
+        expect(!adopted.close() && !adopted.close());
+        expect(adopted.set_non_blocking().value() == WSAENOTSOCK);
+    };
 
     "NamedEventCanBeSignaledThroughASeparateHandle"_test = []
     {

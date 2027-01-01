@@ -1,5 +1,7 @@
 #include <cerrno>
 #include <fcntl.h>
+#include <signal.h>
+#include <sys/mman.h>
 #include <sys/socket.h>
 #include <sys/stat.h>
 #include <sys/un.h>
@@ -28,6 +30,267 @@ int main()
 {
     using namespace boost::ut;
     using opensf::tests::file_fixture;
+
+    "RawLeaseClockIgnoresWallOffsetAndTruncatesSubticks"_test = []
+    {
+        // Just past double's exact integer range, rounding would advance one tick.
+        constexpr std::int64_t raw = 9'007'199'254'740'999;
+        expect(os::timestamp_to_ticks(raw, 12345) == raw / 100);
+        expect(os::timestamp_to_ticks(raw + 1) == raw / 100 + 1);
+        expect(os::timestamp_to_ticks(-199) == -1);
+    };
+
+    "ResolverDoesNotInventPerAdapterSettings"_test = []
+    {
+        expect(os::ipv4_dns_servers_by_adapter().value().empty());
+        auto gateways = os::ipv4_gateways_by_adapter();
+        expect(!gateways && gateways.error() == std::errc::operation_not_supported);
+    };
+
+    "ProcessDataSizeCountsUntouchedWritablePages"_test = []
+    {
+        os::process_metrics_reader reader;
+        auto unopened = reader.data_size();
+        expect(!unopened && unopened.error() == std::errc::bad_file_descriptor);
+        expect(!reader.open()) << fatal;
+
+        // The mapping contributes to virtual size immediately, but only
+        // counts as data once writable. No pages need to be resident.
+        auto bytes = os::page_size() * 64;
+        auto before = reader.data_size().value();
+        auto region = ::mmap(nullptr, bytes, PROT_READ, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+        expect(region != MAP_FAILED) << fatal;
+        auto readOnly = reader.data_size();
+        auto changed = ::mprotect(region, bytes, PROT_READ | PROT_WRITE);
+        auto writable = reader.data_size();
+        expect(::munmap(region, bytes) == 0);
+        expect(changed == 0);
+        expect(readOnly == before);
+        expect(writable == before + bytes);
+    };
+
+    "ProcessSnapshotIncludesPeaksAndLiveThreads"_test = []
+    {
+        os::process_metrics_reader reader;
+        expect(!reader.open()) << fatal;
+        auto before = reader.read().value();
+        expect(before.data_size > 0 && before.virtual_size >= before.data_size);
+        expect(before.resident_size > 0 && before.peak_resident_size >= before.resident_size);
+        expect(before.peak_virtual_size >= before.virtual_size);
+        expect(before.thread_count > 0);
+
+        std::latch release(1);
+        std::thread worker([&] { release.wait(); });
+        auto active = reader.read();
+        release.count_down();
+        worker.join();
+        expect(active && active->thread_count == before.thread_count + 1);
+    };
+
+    "SpawnPassesLiteralArgumentsAndLeavesReapingToCaller"_test = []
+    {
+        std::vector<std::string> argv{
+            "/bin/sh", "-c", R"(test "$1" = 'literal $HOME ; *' && test "$2" = '' && test "$PWD" = /tmp &&
+                test -z "$OPENSF_PARENT_ONLY" && test "$CHILD_VALUE" = "$3" && exit 37; exit 1)",
+            "child", "literal $HOME ; *", "", ""};
+        expect(!os::setenv("OPENSF_PARENT_ONLY", "not inherited")) << fatal;
+        for (bool supplyEnvironment : {false, true})
+        {
+            std::vector<std::string> environment;
+            if (supplyEnvironment)
+            {
+                environment.emplace_back("CHILD_VALUE=two words");
+                argv.back() = "two words";
+            }
+            auto child = os::spawn_process(argv, environment, "/tmp");
+            expect(child && *child > 0) << fatal;
+            int status{};
+            expect(::waitpid(*child, &status, 0) == *child && WIFEXITED(status) && WEXITSTATUS(status) == 37);
+        }
+        expect(!os::unsetenv("OPENSF_PARENT_ONLY"));
+
+        file_fixture test;
+        auto missing = os::spawn_process(argv, {}, test.path.string());
+        expect(!missing && missing.error() == std::errc::no_such_file_or_directory);
+        argv.back() = std::string("a\0b", 3);
+        auto invalid = os::spawn_process(argv);
+        expect(!invalid && invalid.error() == std::errc::invalid_argument);
+    };
+
+    "TerminatingASpawnedChildPreservesSignalStatus"_test = []
+    {
+        std::vector<std::string> argv{"/bin/sleep", "5"};
+        auto child = os::spawn_process(argv);
+        expect(child && *child > 0) << fatal;
+        expect(!os::terminate_process(*child));
+        int status{};
+        expect(::waitpid(*child, &status, 0) == *child && WIFSIGNALED(status) && WTERMSIG(status) == SIGKILL);
+    };
+
+    "NativeCommandHandlesDoNotReapOrKillOnClose"_test = []
+    {
+        char environment[] = "FIRST=one\0SECOND=two words\0";
+        auto child = os::create_process(
+            R"("\bin\sh" -c "test \"$FIRST\" = one && test \"$SECOND\" = \"two words\" && test -z \"$1\" && exit 37" sh "")",
+            "/tmp", environment, 0);
+        expect(child && child->process && !child->thread) << fatal;
+        auto pid = static_cast<pid_t>(child->id);
+        auto peer = os::open_process(0, false, child->id);
+        expect(peer && peer->get() == child->process.get()) << fatal;
+        child->process.reset();
+        peer->reset();
+        int status{};
+        expect(::waitpid(pid, &status, 0) == pid && WIFEXITED(status) && WEXITSTATUS(status) == 37);
+    };
+
+    "NativeCommandRejectsMalformedInput"_test = []
+    {
+        auto quoted = os::create_process("\"unterminated", "", {}, 0);
+        expect(!quoted && quoted.error() == std::errc::invalid_argument);
+        std::string malformed = "NO_TERMINATOR=1";
+        auto block = os::create_process("/bin/true", "", malformed, 0);
+        expect(!block && block.error() == std::errc::invalid_argument);
+    };
+
+    "CommandTimeoutDoesNotWaitForInheritedExitPipe"_test = []
+    {
+        using namespace std::chrono_literals;
+        auto start = std::chrono::steady_clock::now();
+        auto output = os::capture_process(std::vector<std::string>{"/bin/sh", "-c", "/bin/sleep 1; exit 0"}, 100ms);
+        expect(!output && output.error() == std::errc::timed_out);
+        expect(std::chrono::steady_clock::now() - start < 800ms);
+    };
+
+    "ProcessObservationDoesNotReapTheChild"_test = []
+    {
+        using namespace std::chrono_literals;
+        int gate[2];
+        expect(::pipe2(gate, O_CLOEXEC) == 0) << fatal;
+        auto pid = ::fork();
+        if (pid == 0)
+        {
+            ::close(gate[1]);
+            char byte;
+            while (::read(gate[0], &byte, 1) < 0 && errno == EINTR) {}
+            ::_exit(37);
+        }
+        ::close(gate[0]);
+        expect(pid > 0) << fatal;
+
+        std::promise<void> changed;
+        std::once_flag once;
+        std::promise<std::error_code> observed;
+        os::process_wait::service service([&] { std::call_once(once, [&] { changed.set_value(); }); });
+        auto running = os::process_wait::try_reap(pid);
+        expect(!running && running.error() == std::errc::resource_unavailable_try_again);
+        auto setup = service.async_wait(pid, [&](auto error) { observed.set_value(error); });
+        ::close(gate[1]);
+        expect(!setup) << fatal;
+        auto exit = observed.get_future();
+        expect(exit.wait_for(2s) == std::future_status::ready && !exit.get());
+        expect(changed.get_future().wait_for(2s) == std::future_status::ready);
+        auto status = os::process_wait::try_reap(pid);
+        expect(status && WIFEXITED(*status) && WEXITSTATUS(*status) == 37);
+        auto reaped = os::process_wait::try_reap(pid);
+        expect(!reaped && reaped.error() == std::errc::no_child_process);
+    };
+
+    "ProcessObservationsCancelIndependentlyAndDrainOnShutdown"_test = []
+    {
+        using namespace std::chrono_literals;
+        std::promise<std::error_code> first, second;
+        auto canceled = first.get_future();
+        auto drained = second.get_future();
+        {
+            os::process_wait::service service([] {});
+            std::stop_source stop;
+            expect(!service.async_wait(::getpid(), [&](auto error) { first.set_value(error); }, stop.get_token())) << fatal;
+            expect(!service.async_wait(::getpid(), [&](auto error) { second.set_value(error); })) << fatal;
+            stop.request_stop();
+            expect(canceled.wait_for(2s) == std::future_status::ready && canceled.get() == std::errc::operation_canceled);
+            expect(drained.wait_for(0s) == std::future_status::timeout);
+            expect(service.async_wait(::getpid(), [](auto) { std::terminate(); }, stop.get_token())
+                == std::errc::operation_canceled);
+        }
+        expect(drained.wait_for(0s) == std::future_status::ready && drained.get() == std::errc::operation_canceled);
+    };
+
+    "DescriptorReadinessIsOneShotAndBorrowsTheSocket"_test = []
+    {
+        using namespace std::chrono_literals;
+        using loop = os::descriptor_loop;
+        int pair[2];
+        expect(::socketpair(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0, pair) == 0) << fatal;
+        os::socket_handle local(pair[0]), remote(pair[1]);
+        expect(::send(remote.get(), "x", 1, MSG_NOSIGNAL) == 1) << fatal;
+
+        std::mutex mutex;
+        std::condition_variable ready;
+        std::vector<std::pair<std::uint64_t, unsigned>> reports;
+        {
+            loop service([&](std::error_code error, std::uint64_t token, unsigned events) {
+                std::lock_guard guard(mutex);
+                reports.emplace_back(error ? 0 : token, events);
+                ready.notify_one();
+            });
+            auto next = [&](std::uint64_t token, unsigned events) {
+                std::unique_lock guard(mutex);
+                if (!ready.wait_for(guard, 2s, [&] { return !reports.empty(); })) { return false; }
+                auto report = reports.front();
+                reports.erase(reports.begin());
+                return report.first == token && (report.second & events) == events;
+            };
+
+            expect(service.add(local.get(), 0) == std::errc::invalid_argument);
+            expect(!service.add(local.get(), 1) && !service.add(remote.get(), 2)) << fatal;
+            expect(!service.arm(remote.get(), 2, loop::writable) && next(2, loop::writable)) << fatal;
+            // Leave the byte unread: another notification requires an explicit rearm.
+            expect(!service.arm(local.get(), 1, loop::readable) && next(1, loop::readable)) << fatal;
+            expect(!service.arm(remote.get(), 2, loop::writable) && next(2, loop::writable)) << fatal;
+            expect(!service.arm(local.get(), 1, loop::readable) && next(1, loop::readable)) << fatal;
+            expect(!service.remove(local.get()) && !service.remove(remote.get())) << fatal;
+            expect(service.arm(local.get(), 1, loop::readable) == std::errc::no_such_file_or_directory);
+            expect(!service.add(local.get(), 3) && !service.arm(local.get(), 3, loop::readable)) << fatal;
+            expect(next(3, loop::readable)) << fatal;
+        }
+        char byte{};
+        expect(::recv(local.get(), &byte, 1, MSG_DONTWAIT) == 1 && byte == 'x');
+    };
+
+    "SocketOwnerPreservesFlagsAndTransfersTheDescriptor"_test = []
+    {
+        os::socket_handle socket;
+        expect(!socket.open(os::socket_protocol::tcp, AF_INET)) << fatal;
+        int fd = socket.get();
+        expect(::fcntl(fd, F_GETFD) == FD_CLOEXEC);
+        int flags = ::fcntl(fd, F_GETFL);
+        expect(flags >= 0 && !(flags & O_NONBLOCK)) << fatal;
+        expect(!socket.set_non_blocking() && ::fcntl(fd, F_GETFL) == (flags | O_NONBLOCK));
+        expect(socket.open(os::socket_protocol::udp, -1) == std::errc::address_family_not_supported);
+        expect(socket.get() == fd && socket.shutdown(SHUT_RDWR) == std::errc::not_connected);
+
+        os::socket_handle moved(std::move(socket));
+        expect(socket.get() == os::socket_handle::invalid && !socket.close());
+        {
+            os::socket_handle adopted(moved.release());
+            expect(moved.get() == os::socket_handle::invalid && adopted.get() == fd);
+            expect(::fcntl(fd, F_GETFD) == FD_CLOEXEC);
+        }
+        expect(::fcntl(fd, F_GETFD) == -1 && errno == EBADF);
+    };
+
+    "SocketShutdownLeavesTheReadSideOpen"_test = []
+    {
+        int pair[2];
+        expect(::socketpair(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0, pair) == 0) << fatal;
+        os::socket_handle local(pair[0]), remote(pair[1]);
+        expect(!local.shutdown(SHUT_WR)) << fatal;
+        char byte{};
+        expect(::recv(remote.get(), &byte, 1, MSG_DONTWAIT) == 0);
+        expect(::send(remote.get(), "x", 1, MSG_NOSIGNAL) == 1);
+        expect(::recv(local.get(), &byte, 1, MSG_DONTWAIT) == 1 && byte == 'x');
+        expect(!local.close() && !local.close() && !local.shutdown(SHUT_RDWR));
+    };
 
     "ChildProcessCanSignalAnInheritedEventDescriptor"_test = []
     {
