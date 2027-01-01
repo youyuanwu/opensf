@@ -1088,7 +1088,7 @@ void TcpConnection::Connect()
         return;
     }
 
-    // Post domain name resolving to threadpool, since there is no async resolving
+    // Keep the synchronous hostname lookup off the transport I/O workers.
     TcpConnectionSPtr thisSPtr = this->shared_from_this();
     Threadpool::Post([thisSPtr, this] { this->ResolveTargetHostName(); });
 }

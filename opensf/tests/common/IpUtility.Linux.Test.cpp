@@ -5,6 +5,7 @@
 
 import std;
 import boost.ut;
+import opensf.os.network;
 
 extern "C" int __real_getifaddrs(ifaddrs **);
 extern "C" void __real_freeifaddrs(ifaddrs *);
@@ -32,6 +33,28 @@ static const boost::ut::suite<"IpUtilityLinux"> tests = []
         std::map<std::wstring, std::vector<std::wstring>> gateways;
         expect(Common::IpUtility::GetGatewaysPerAdapter(gateways).IsError(Common::ErrorCodeValue::NotImplemented));
         expect(gateways.empty());
+    };
+
+    "IpUtilityLinux/LocalAddressesKeepScopedInterfacesWithoutNetmasks"_test = []
+    {
+        sockaddr_in6 address{};
+        address.sin6_family = AF_INET6;
+        address.sin6_addr.s6_addr[0] = 0xfe;
+        address.sin6_addr.s6_addr[1] = 0x80;
+        address.sin6_addr.s6_addr[15] = 1;
+        address.sin6_scope_id = 42;
+        ifaddrs entries[2]{};
+        entries[0].ifa_next = &entries[1];
+        entries[1].ifa_addr = reinterpret_cast<sockaddr *>(&address);
+        interfaces = entries;
+        auto all = opensf::os::local_addresses();
+        auto v4 = opensf::os::local_addresses(opensf::os::ip_family::ipv4);
+        interfaces = nullptr;
+        expect(all && all->size() == 1u) << fatal;
+        auto const & ip = all->front();
+        expect(ip.family == opensf::os::ip_family::ipv6 && ip.scope_id == 42u);
+        expect(ip.bytes.front() == 0xfe && ip.bytes.back() == 1);
+        expect(v4 && v4->empty());
     };
 
     "IpUtilityLinux/MultipleAddressesOnOneAdapter"_test = []

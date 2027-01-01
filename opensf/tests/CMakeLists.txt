@@ -79,6 +79,8 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     set_property(SOURCE common/Certificates.Compatibility.Linux.Test.cpp TARGET_DIRECTORY Common.Test
         APPEND PROPERTY COMPILE_OPTIONS -fno-delayed-template-parsing)
     opensf_eager_sources(common/Directory.Linux.Test.cpp common/XmlStream.Linux.Test.cpp)
+    target_sources(Transport.Test PRIVATE transport/Network.Linux.Test.cpp)
+    target_link_options(Transport.Test PRIVATE "LINKER:--wrap=getaddrinfo" "LINKER:--wrap=freeaddrinfo")
     target_sources(Lease.Test PRIVATE lease/LeaseWire.Linux.Test.cpp)
     target_sources(Hosting2.Test PRIVATE hosting/PrincipalQueries.Linux.Test.cpp hosting/LinuxAccounts.Test.cpp)
     target_sources(ClusterManager.SingleNode.Test PRIVATE cluster/ImageBuilderProcesses.Linux.Test.cpp)

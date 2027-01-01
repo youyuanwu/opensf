@@ -15,9 +15,9 @@ namespace Transport
         enum Enum
         {
             Invalid = -1,
-            Unspecified = AF_UNSPEC,
-            IPv4 = AF_INET,
-            IPv6 = AF_INET6
+            Unspecified = Common::AddressFamily::Unspecified,
+            IPv4 = Common::AddressFamily::InterNetwork,
+            IPv6 = Common::AddressFamily::InterNetworkV6
         };
 
         /* [success(return)] */ bool TryParse(std::wstring const & input, /* [out] */ Enum & output);

@@ -43,6 +43,36 @@ int main(int argc, char ** argv)
 
     using namespace boost::ut;
 
+    "TcpResolutionFiltersFamiliesAndKeepsNetworkByteOrder"_test = []
+    {
+        auto local = os::resolve_tcp_addresses("localhost", os::ip_family::ipv4).value();
+        expect(std::ranges::any_of(local, [](auto const & address) {
+            return address.family == os::ip_family::ipv4 && address.bytes[0] == 127;
+        }));
+        auto v4 = os::resolve_tcp_addresses("192.0.2.17", os::ip_family::ipv4).value();
+        expect(v4.size() == 1u && v4.front().family == os::ip_family::ipv4) << fatal;
+        std::array<std::uint8_t, 4> const bytes{192, 0, 2, 17};
+        expect(std::ranges::equal(bytes, std::span(v4.front().bytes).first<4>()));
+        auto v6 = os::resolve_tcp_addresses("2001:db8::17", os::ip_family::ipv6).value();
+        expect(v6.size() == 1u && v6.front().family == os::ip_family::ipv6) << fatal;
+        expect(v6.front().bytes.front() == 0x20 && v6.front().bytes.back() == 0x17);
+        expect(!os::resolve_tcp_addresses("::1", os::ip_family::ipv4));
+        expect(!os::resolve_tcp_addresses("127.0.0.1", os::ip_family::ipv6));
+    };
+
+    "LocalAddressEnumerationKeepsLoopbackAndFiltersFamilies"_test = []
+    {
+        auto all = os::local_addresses().value();
+        expect(std::ranges::any_of(all, [](auto const & address) {
+            return address.family == os::ip_family::ipv4 && address.bytes[0] == 127;
+        }));
+        for (auto family : {os::ip_family::ipv4, os::ip_family::ipv6})
+        {
+            auto filtered = os::local_addresses(family).value();
+            expect(std::ranges::all_of(filtered, [family](auto const & address) { return address.family == family; }));
+        }
+    };
+
     "AdapterPrefixesKeepIPv4NetworkByteOrder"_test = []
     {
         for (bool friendly : {false, true})

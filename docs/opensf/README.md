@@ -667,9 +667,9 @@ can forward-declare `MessageId` and parse eagerly without KTL.
 The native Linux build must not define `_WIN64`: it makes OpenSSL select
 Windows headers and pulls Winsock into `Common/Types.h`. Use pointer width
 for ABI decisions, not an OS macro. `Transport/OpenSsl.h` still hides the
-define for the legacy PAL build. Address resolution uses `addrinfo` and
-UTF-8 on Linux. Keep the socket error values returned by Common distinct
-from POSIX `errno`.
+define for the legacy PAL build. Transport uses `opensf.os.network` for
+hostname resolution and local address discovery. Keep resolver errors
+distinct from POSIX `errno`.
 
 Native `TcpServiceCommunication`, `SfTcpProtocol` and
 `TcpServiceCommunication.Test` have zero PAL-header limits.
@@ -1301,7 +1301,7 @@ and SF's UTF-16 strings at the Common boundary.
 | `opensf.os.async_file` | Native Asio positional scatter/gather transfers and asynchronous flushes on Linux and Windows |
 | `opensf.os.block_file` | Preallocation without changing EOF, sparse growth, hole punching and batched extent queries on Linux and Windows. Other backends return `std::errc::operation_not_supported` |
 | `opensf.os.identity` | Effective user's name and home directory, group members, user memberships and user comments |
-| `opensf.os.network` | IPv4 adapter addresses and prefix lengths, resolver addresses, and Windows per-adapter DNS servers and gateways |
+| `opensf.os.network` | TCP hostname resolution, canonical hostname, local IPv4/IPv6 addresses, IPv4 adapter prefixes, DNS servers and Windows per-adapter gateways |
 | `opensf.os.ipc_event` | Cross-process event signaling and cancellable Asio waits on Linux and Windows |
 | `opensf.os.ipc_socket` | Linux abstract Unix sequenced-packet sockets, cancellable Asio accept, connect, send and receive, and descriptor passing |
 | `opensf.os.socket` | Move-only TCP/UDP sockets, family probes, bind and listen, local addresses, buffer sizes, TCP options, nonblocking mode, shutdown and close |
@@ -1769,6 +1769,15 @@ listener to an Asio TCP acceptor. Each `SubmitAccept` accepts one peer and
 transfers its nonblocking socket back to `Common::Socket`. Transport controls
 when to accept again for throttling and retries. Closing the listener cancels
 the pending accept without scheduling a retry.
+
+`opensf.os.network` uses Asio's synchronous `tcp::resolver` for TCP lookups.
+An empty host means this machine, not Asio's default loopback address.
+Windows uses `GetAddrInfoW` for empty and non-ASCII names. Canonical-name
+queries use the native resolver because Transport needs to detect a missing
+canonical name rather than fall back to the input. Native interface enumeration
+is separate from DNS. Both APIs return network-order bytes and IPv6 scope IDs.
+Transport keeps the first matching endpoint in resolver order for connection
+fallback, but orders local interfaces by visibility, with loopback last.
 
 `opensf.os.socket` distinguishes ordinary `bind` from `bind_listener`.
 Listener binds enable `SO_REUSEADDR` on POSIX, but not on Windows where it

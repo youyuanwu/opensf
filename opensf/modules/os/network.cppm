@@ -3,6 +3,23 @@ import std;
 
 export namespace opensf::os
 {
+    enum class ip_family { any, ipv4, ipv6 };
+
+    struct ip_address
+    {
+        ip_family family;
+        // Network byte order. IPv4 uses the first four bytes.
+        std::array<std::uint8_t, 16> bytes{};
+        std::uint32_t scope_id = 0;
+    };
+
+    // Preserve native order and duplicates. An empty host selects this machine.
+    std::expected<std::vector<ip_address>, std::error_code> resolve_tcp_addresses(
+        std::string_view host, ip_family family = ip_family::any);
+    std::expected<std::vector<ip_address>, std::error_code> local_addresses(ip_family family = ip_family::any);
+    // Unlike fully_qualified_hostname(), do not fall back to the short hostname.
+    std::expected<std::string, std::error_code> canonical_hostname();
+
     struct ipv4_prefix
     {
         std::uint32_t network_order_address;

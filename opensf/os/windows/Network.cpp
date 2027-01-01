@@ -3,17 +3,34 @@ module;
 #include <winsock2.h>
 #include <ws2tcpip.h>
 #include <iphlpapi.h>
-#include <asio/ip/address_v4.hpp>
+#include <asio/io_context.hpp>
+#include <asio/ip/tcp.hpp>
 #include "Utf.h"
 
 module opensf.os.network;
 import std;
 import opensf.os.error;
+import opensf.os.socket;
+
+#include "../Network.h"
 
 namespace opensf::os
 {
     namespace
     {
+        using address_list = std::unique_ptr<ADDRINFOW, decltype(&::FreeAddrInfoW)>;
+
+        std::expected<address_list, std::error_code> lookup(std::string_view host, ADDRINFOW const & hints)
+        {
+            if (auto ec = socket_handle::startup()) return std::unexpected(ec);
+            auto name = windows::wide(host);
+            if (!name) return std::unexpected(name.error());
+            ADDRINFOW * first = nullptr;
+            int status = ::GetAddrInfoW(name->c_str(), nullptr, &hints, &first);
+            if (status) return std::unexpected(native_error_code(status));
+            return address_list(first, &::FreeAddrInfoW);
+        }
+
         template<class T>
         std::expected<std::vector<std::byte>, std::error_code> query_buffer(auto query)
         {
@@ -68,6 +85,52 @@ namespace opensf::os
                 addresses.push_back(asio::ip::address_v4(ntohl(ipv4->sin_addr.s_addr)).to_string());
             }
         }
+    }
+
+    std::expected<std::vector<ip_address>, std::error_code> resolve_tcp_addresses(std::string_view host, ip_family family)
+    {
+        // Asio uses narrow getaddrinfo and interprets "" as loopback, not the local computer.
+        if (!host.empty() && std::ranges::all_of(host, [](unsigned char c) { return c < 128; }))
+        {
+            auto addresses = detail::resolve_tcp(host, family);
+            if (!addresses) return std::unexpected(native_error_code(addresses.error().value()));
+            return addresses;
+        }
+        ADDRINFOW hints{};
+        hints.ai_family = detail::native_family(family);
+        hints.ai_socktype = SOCK_STREAM;
+        hints.ai_protocol = IPPROTO_TCP;
+        auto addresses = lookup(host, hints);
+        if (!addresses) return std::unexpected(addresses.error());
+        std::vector<ip_address> result;
+        for (auto entry = addresses->get(); entry; entry = entry->ai_next)
+            detail::append_address(result, entry->ai_addr, hints.ai_family);
+        return result;
+    }
+
+    std::expected<std::string, std::error_code> canonical_hostname()
+    {
+        ADDRINFOW hints{};
+        hints.ai_flags = AI_CANONNAME;
+        auto addresses = lookup({}, hints);
+        if (!addresses) return std::unexpected(addresses.error());
+        for (auto entry = addresses->get(); entry; entry = entry->ai_next)
+            if (entry->ai_canonname) return windows::utf8(entry->ai_canonname);
+        return std::string{};
+    }
+
+    std::expected<std::vector<ip_address>, std::error_code> local_addresses(ip_family family)
+    {
+        auto filter = static_cast<ADDRESS_FAMILY>(detail::native_family(family));
+        MIB_UNICASTIPADDRESS_TABLE * table = nullptr;
+        auto status = ::GetUnicastIpAddressTable(filter, &table);
+        if (status != NO_ERROR) return std::unexpected(native_error_code(status));
+        std::unique_ptr<MIB_UNICASTIPADDRESS_TABLE, decltype(&::FreeMibTable)> owner(table, &::FreeMibTable);
+        std::vector<ip_address> result;
+        result.reserve(table->NumEntries);
+        for (ULONG i = 0; i < table->NumEntries; ++i)
+            detail::append_address(result, reinterpret_cast<sockaddr const *>(&table->Table[i].Address), filter);
+        return result;
     }
 
     std::expected<adapter_prefixes, std::error_code> ipv4_addresses_by_adapter(bool friendly_names)
