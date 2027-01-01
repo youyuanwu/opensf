@@ -275,7 +275,8 @@ use `opensf_eager_sources(../MyValue.cpp)` for native template consumers.
 provides the byte-buffer API and size estimation macros without KTL headers.
 For `KBuffer`, owned streams and scatter/gather buffers, include
 [`Common/KtlFabricSerializer.h`](../../src/prod/src/Common/KtlFabricSerializer.h)
-and use `Common::KtlFabricSerializer`. It exposes the original overloads without
+and use `Common::KtlFabricSerializer`. It imports `opensf.ktl.buffers` and
+exposes the original overloads without
 wrapping the buffers or changing their ownership. Keep `FabricSerializerImpl.h`
 and `FabricSerializationHelper.h` private to the provider, implementation
 and raw-header reference tests.
@@ -1970,7 +1971,8 @@ For status codes and fundamental types, link `KtlFoundation` and import
 the KTL include path nor runtime initialization is required. The
 [standalone test](../../opensf/tests/common/KtlFoundation.Test.cpp) uses
 only imports. `ktlcore` links `KtlFoundation` publicly. `ktl_headers`
-exposes Core and the include paths for consumers still using `ktl.h`.
+exposes the module interfaces and include paths for consumers still using
+`ktl.h`; link `ktlfull` for the Full runtime implementations.
 
 For allocator and ownership code, `import opensf.ktl.memory;` from
 `KtlFoundation`. The [memory interface](../../opensf/modules/ktl/memory.cppm)
@@ -1989,8 +1991,16 @@ re-exports collections and the [channel partition](../../opensf/modules/ktl/core
 `KtlSystemCoreImp::TryGetDefaultKtlSystemCore()` provides the standalone
 allocator system without `KtlSystem::Initialize()`; check for null before use.
 The [Core test](../../opensf/tests/common/KtlCore.Test.cpp) uses no KTL
-headers or Full runtime. `KBuffer`, `KIoBuffer` and `KChecksum` still have
-their implementations in `ktlfull`.
+headers or Full runtime.
+
+For the Full runtime, link `ktlfull` and import
+[opensf.ktl.system](../../opensf/modules/ktl/system.cppm) for `KtlSystem` or
+[opensf.ktl.buffers](../../opensf/modules/ktl/buffers.cppm) for `KBuffer`,
+`KIoBuffer`, `KIoBufferStream`, `KIoBufferView` and `KChecksum`. Buffers
+re-export the system interface, which re-exports Core. Allocate I/O elements
+through a Full system allocator: they use its page allocator, not the standalone
+Core singleton. The `KBuffer` and `KChecksum` test cases use only imports;
+the shared test runner supplies runtime startup and shutdown.
 
 `opensf.ktl.types` exports `KGuid` and `KStrongType` and re-exports
 `opensf.guid`. Inherit the value constructor with `using KStrongType::KStrongType;`

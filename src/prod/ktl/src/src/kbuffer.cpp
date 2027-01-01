@@ -22,23 +22,23 @@ Revision History:
 
 --*/
 
-#include <ktl.h>
+module;
+#include <KtlAbi.h>
+#include <ktlcommon.h>
 
+module opensf.ktl.buffers;
 import std;
 
-class KBufferStandard : public KBuffer 
+class KBufferStandard : public KBuffer
 {
-    K_FORCE_SHARED(KBufferStandard);
-
     friend class KBuffer;
+    ~KBufferStandard() override;
 
-    FAILABLE
     KBufferStandard(
         /* [in] */ std::uint32_t Size,
         /* [in] */ std::uint32_t AllocationTag
         );
 
-    NOFAIL
     KBufferStandard(/* [in] */ KUniquePtr<std::byte>& AllocationToUse);
 
 private:
@@ -113,11 +113,11 @@ private:
 };
 
 
-KBuffer::~KBuffer()
+extern "C++" KBuffer::~KBuffer()
 {
 }
 
-KBuffer::KBuffer()
+extern "C++" KBuffer::KBuffer()
 {
 }
 
@@ -137,7 +137,7 @@ KBufferStandard::KBufferStandard(/* [in] */ KUniquePtr<std::byte>& AllocationToU
     if (_Content)
     {
         KFatal(&GetThisKtlSystem() == &KAllocatorSupport::GetAllocator(_Content.get()).GetKtlSystem());
-        size_t allocatedSize = KAllocatorSupport::GetAllocatedSize(_Content.get());
+        std::size_t allocatedSize = KAllocatorSupport::GetAllocatedSize(_Content.get());
 
         KFatal(allocatedSize <= UINT32_MAX);
         _MaxSize = (std::uint32_t)allocatedSize;
@@ -145,7 +145,7 @@ KBufferStandard::KBufferStandard(/* [in] */ KUniquePtr<std::byte>& AllocationToU
     }
 }
 
-ktl::StatusCode
+extern "C++" ktl::StatusCode
 KBuffer::Create(
     /* [in] */ KUniquePtr<std::byte>& AllocationToUse,
     /* [out] */ KBuffer::SPtr& Buffer,
@@ -177,7 +177,7 @@ Return Value:
 --*/
 
 {
-    Buffer = _new(AllocationTag, Allocator) KBufferStandard(AllocationToUse);
+    Buffer = new (AllocationTag, Allocator) KBufferStandard(AllocationToUse);
     if (!Buffer) 
     {
         return ktl::status::insufficient_resources;
@@ -188,7 +188,7 @@ Return Value:
 
 
 
-ktl::StatusCode
+extern "C++" ktl::StatusCode
 KBuffer::Create(
     /* [in] */ std::uint32_t Size,
     /* [out] */ KBuffer::SPtr& Buffer,
@@ -222,7 +222,7 @@ Return Value:
     KBuffer* buffer;
     ktl::StatusCode status;
 
-    buffer = _new(AllocationTag, Allocator) KBufferStandard(Size, AllocationTag);
+    buffer = new (AllocationTag, Allocator) KBufferStandard(Size, AllocationTag);
 
     if (!buffer) {
         return ktl::status::insufficient_resources;
@@ -240,7 +240,7 @@ Return Value:
     return ktl::status::success;
 }
 
-ktl::StatusCode
+extern "C++" ktl::StatusCode
 KBuffer::CreateOrCopyFrom(
     /* [in][out] */ KBuffer::SPtr& TargetBuffer,
     /* [in] */ KBuffer const & SourceBuffer,
@@ -297,7 +297,7 @@ Return Value:
     return status;
 }
 
-ktl::StatusCode
+extern "C++" ktl::StatusCode
 KBuffer::CreateOrCopy(
     /* [in][out] */ KBuffer::SPtr& TargetBuffer,
     /* [in][optional] */ KBuffer const * SourceBuffer,
@@ -316,7 +316,7 @@ KBuffer::CreateOrCopy(
     return status;
 }
 
-ktl::StatusCode
+extern "C++" ktl::StatusCode
 KBuffer::CreateOrCopy(
     /* [in][out] */ KBuffer::SPtr& TargetBuffer,
     /* [in][byte_count(SourceBufferSize)] */ const void* SourceBuffer,
@@ -510,7 +510,7 @@ Return Value:
         return ktl::status::success;
     }
 
-    KUniquePtr<std::byte> newContent(_new(AllocationTag, GetThisAllocator()) std::byte[Size]);
+    KUniquePtr<std::byte> newContent(new (AllocationTag, GetThisAllocator()) std::byte[Size]);
     if (!newContent) { return ktl::status::insufficient_resources; }
     auto retained = PreserveOldContents ? _Size : 0;
     if (retained) { std::copy_n(_Content.get(), retained, newContent.get()); }

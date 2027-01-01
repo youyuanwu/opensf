@@ -4,7 +4,7 @@ Copyright (c) 2010  Microsoft Corporation
 
 Module Name:
 
-    kchecksum.h
+    opensf.ktl.buffers:checksum
 
 Abstract:
 
@@ -22,12 +22,15 @@ Notes:
 
 --*/
 
-class KChecksum {
+export module opensf.ktl.buffers:checksum;
+import std;
+
+export class KChecksum {
 
     public:
 
-        static const std::uint64_t LargePrime1 = 4002904963;
-        static const std::uint64_t LargePrime2 = 4002900007;
+        static constexpr std::uint64_t LargePrime1 = 4002904963;
+        static constexpr std::uint64_t LargePrime2 = 4002900007;
         static std::int32_t DisableHwCrcAssist;
 
         static

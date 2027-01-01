@@ -4,7 +4,7 @@ Copyright (c) 2010  Microsoft Corporation
 
 Module Name:
 
-    kbuffer.h
+    opensf.ktl.buffers
 
 Abstract:
 
@@ -22,14 +22,30 @@ Notes:
 
 --*/
 
-#pragma once
+export module opensf.ktl.buffers;
+import std;
+export import opensf.ktl.system;
+export import :checksum;
+export import :io;
 
-#include <cstddef>
-class KBuffer : public KObject<KBuffer>, public KShared<KBuffer> 
+// Common and Store forward-declare KBuffer without importing Full.
+export extern "C++" {
+class KBuffer : public KObject<KBuffer>, public KShared<KBuffer>
 {
-    K_FORCE_SHARED_WITH_INHERITANCE(KBuffer);
+    friend class KShared<KBuffer>;
+    friend void ::_delete<KBuffer>(KBuffer*);
+
+protected:
+    KBuffer();
+    KBuffer(KBuffer const&) = delete;
+    KBuffer& operator=(KBuffer const&) = delete;
+    virtual ~KBuffer();
 
 public:
+    static constexpr bool KIsSharedClassImp = true;
+    using SPtr = KSharedPtr<KBuffer>;
+    using CSPtr = KSharedPtr<KBuffer const>;
+
     /*++
             Description:
 
@@ -230,7 +246,7 @@ public:
     CloneFrom(
         /* [in] */ KBuffer const & SourceBuffer,
         /* [in] */ std::uint32_t AllocationTag = KTL_TAG_BUFFER
-        ) = 0;        
+        ) = 0;
 
     virtual void
     Move(
@@ -243,9 +259,10 @@ public:
     operator==(
         /* [in] */ KBuffer const& Right
         ) = 0;
-        
+
     virtual bool
     operator!=(
         /* [in] */ KBuffer const & Right
         ) = 0;
 };
+}

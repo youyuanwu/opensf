@@ -21,9 +21,11 @@ Revision History:
 
 --*/
 
-#include <cstdint>
-#include <ktl.h>
+module;
+#include <KtlAbi.h>
+#include <ktlcommon.h>
 
+module opensf.ktl.buffers;
 import std;
 
 inline std::uint64_t RotateRight64(std::uint64_t Value, int Shift)

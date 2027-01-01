@@ -85,7 +85,7 @@ namespace KtlIfExistsUtil
 #include <ktlcommon.h>
 #include <kstatus.h>
 
-import opensf.ktl.core;
+import opensf.ktl.buffers;
 
 #include <kpointer.h>
 #include <krtt.h>
@@ -101,132 +101,7 @@ import opensf.ktl.core;
 
 #define K_MAKE_TYPE_TAG(Tag1, Tag2)    ((std::uint64_t)Tag2 | ((std::uint64_t)Tag1) << 32)
 
-#ifndef KTL_CORE_LIB
-//
-// Routines to access KTL global data structures.
-//
-class KThreadPool;
-class KtlSystem : public KtlSystemCore
-{
-	friend KtlSystemBase;
-
-public:
-    static ktl::StatusCode
-    Initialize(/* [out][optional] */ KtlSystem* *const OptResultSystem = nullptr);
-
-    static ktl::StatusCode
-    Initialize(/* [in] */ bool EnableVNetworking,
-               /* [out][optional] */ KtlSystem* *const OptResultSystem = nullptr);
-
-    static void
-    Shutdown(/* [in] */ std::uint32_t TimeoutInMs = 5000);
-
-    static KtlSystem&
-    GetDefaultKtlSystem();          // Only valid in test environments after Initialize() is called.
-	
-    static std::uint32_t const      InfiniteTime = UINT32_MAX;
-
-    //  Activate an instance of KtlSystem
-    //
-    //  Description: The caller of this method will not get control back until an error occurs (e.g. timeout)
-    //               or the underlying instance can do useful work from the caller's perspective. Care should
-    //               be taken to call this method on an appropriate thread - it should not be a KTL thread pool
-    //               thread.
-    //
-    //  Parameters:
-    //      MaxActiveDurationInMsecs - The number of msecs the activation process is allowed before failing.
-    //                                  A value of KtlSystem::InfiniteTime can be passed to disable the timeout
-    //                                  facility.
-    //
-    //  On Return:
-    //      Status()    - STATUS_SUCCESS - The activated instance is usable. It can be assumed that this condition
-    //                                     indicates that the underlying environment hosted by a KtlSystem instance
-    //                                     is useful until deactivated via Deactivate().
-    //
-    virtual void
-    Activate(/* [in] */ std::uint32_t MaxActiveDurationInMsecs) = 0;
-
-    //  Deactivate an instance of KtlSystem
-    //
-    //  Parameters:
-    //      MaxDeactiveDurationInMsecs - The number of msecs the deactivation process is allowed before failing.
-    //                                   A value of KtlSystem::InfiniteTime can be passed to disable the timeout
-    //                                   facility.
-    //
-    //  On Return:
-    //      Status()    - STATUS_SUCCESS - The instance was deactivated correctly. Any other status will indicate a
-    //                                     specific failure during the deactivation process.
-    //
-    virtual void
-    Deactivate(/* [in] */ std::uint32_t MaxDeactiveDurationInMsecs) = 0;
-
-    // Return the unique ID of a KtlSystem instance
-    virtual opensf::guid
-    GetInstanceId() = 0;
-
-    virtual KThreadPool&
-    DefaultThreadPool() = 0;
-
-    virtual KThreadPool&
-    DefaultSystemThreadPool() = 0;
-
-    virtual ktl::StatusCode
-    RegisterGlobalObject(
-        /* [in][string] */ const wchar_t* ObjectName,
-        /* [in][out] */ KSharedBase& Object) = 0;
-
-    virtual void
-    UnregisterGlobalObject(/* [in][string] */ const wchar_t* ObjectName) = 0;
-
-    virtual
-    KSharedBase::SPtr
-    GetGlobalObjectSharedBase(/* [in][string] */ const wchar_t* ObjectName) = 0;
-
-    template <class T>
-    KSharedPtr<T>
-    GetGlobalObject(/* [in][string] */ const wchar_t* ObjectName)
-    {
-        KSharedPtr<KSharedBase> object = GetGlobalObjectSharedBase(ObjectName);
-        return (T*) (object.RawPtr());
-    }
-
-    virtual void
-    SetStrictAllocationChecks(/* [in] */ bool AllocationChecksOn) = 0;
-
-    virtual bool
-    GetStrictAllocationChecks() = 0;
-
-    // KAsyncContextBase uses the system thread pool by default.
-    virtual void
-    SetDefaultSystemThreadPoolUsage(bool OnOrOff) = 0;
-
-    virtual bool
-    GetDefaultSystemThreadPoolUsage() = 0;
-
-    // Returns TRUE for dedicated KTL threads associated with any active KtlSystem.
-    static bool IsCurrentThreadOwned();
-
-    // Global allocation support for Test applications
-    static KAllocator&
-    GlobalNonPagedAllocator();
-
-    static KAllocator&
-    GlobalPagedAllocator();
-
-protected:
-    KtlSystem();
-    ~KtlSystem();
-
-};
-#endif // KTL_CORE_LIB
-
-
-#include <kbuffer.h>
 #include <kfinally.h>
-#include <kchecksum.h>
-#include <kiobuffer.h>
-
-#ifndef KTL_CORE_LIB
 #include <kthreadpool.h>
 #include <KAsyncContext.h>
 #include <kdeferredcall.h>
@@ -261,8 +136,6 @@ protected:
 
 #include <kstream.h>
 #include <kfilestream.h>
-
-#endif
 
 #pragma warning(pop)
 

@@ -1,8 +1,9 @@
 #pragma once
 
-#include <ktl.h>
 #include "serialization/inc/Serialization.h"
 #include "Common/FabricSerializer.h"
+
+import opensf.ktl.buffers;
 
 namespace Common
 {

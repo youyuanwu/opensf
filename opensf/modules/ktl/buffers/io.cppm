@@ -4,7 +4,7 @@ Copyright (c) 2010  Microsoft Corporation
 
 Module Name:
 
-    kiobuffer.h
+    opensf.ktl.buffers:io
 
 Abstract:
 
@@ -22,15 +22,30 @@ Notes:
 
 --*/
 
+export module opensf.ktl.buffers:io;
+import std;
+import opensf.ktl.core;
+
+export {
 class KIoBuffer;
 class KIoBufferStandard;
 class KIoBufferView;
 
 class KIoBufferElement : public KShared<KIoBufferElement>, public KObject<KIoBufferElement> {
 
-    K_FORCE_SHARED_WITH_INHERITANCE(KIoBufferElement);
+    friend class KShared<KIoBufferElement>;
+    friend void ::_delete<KIoBufferElement>(KIoBufferElement*);
+
+    protected:
+        KIoBufferElement();
+        KIoBufferElement(KIoBufferElement const&) = delete;
+        KIoBufferElement& operator=(KIoBufferElement const&) = delete;
+        virtual ~KIoBufferElement();
 
     public:
+        static constexpr bool KIsSharedClassImp = true;
+        using SPtr = KSharedPtr<KIoBufferElement>;
+        using CSPtr = KSharedPtr<KIoBufferElement const>;
 
         static
         ktl::StatusCode
@@ -52,7 +67,7 @@ class KIoBufferElement : public KShared<KIoBufferElement>, public KObject<KIoBuf
             /* [in] */ KAllocator& Allocator,
             /* [in] */ std::uint32_t AllocationTag = KTL_TAG_IO_BUFFER
             );
-        
+
         const void*
         GetBuffer(
             );
@@ -79,28 +94,25 @@ class KIoBufferElement : public KShared<KIoBufferElement>, public KObject<KIoBuf
         SetPageAccess(
             /* [in] */ std::uint32_t ProtectFlag
         );
-        
+
     protected:
 
-        FAILABLE
         KIoBufferElement(
             /* [in] */ std::uint32_t Size,
             /* [in] */ std::uint32_t AllocationTag
             );
 
-        NOFAIL
         KIoBufferElement(
             /* [in][out] */ KIoBufferElement& SourceIoBufferElement,
             /* [in] */ std::uint32_t Offset,
             /* [in] */ std::uint32_t Size
             );
 
-        NOFAIL
         KIoBufferElement(
             /* [in] */ void* Source,
             /* [in] */ std::uint32_t Size
-            );          
-        
+            );
+
         virtual
         void*
         PageAlignedAllocate(
@@ -172,9 +184,19 @@ class KIoBufferElement : public KShared<KIoBufferElement>, public KObject<KIoBuf
 
 class KIoBuffer : public KShared<KIoBuffer>, public KObject<KIoBuffer> {
 
-    K_FORCE_SHARED_WITH_INHERITANCE(KIoBuffer);
+    friend class KShared<KIoBuffer>;
+    friend void ::_delete<KIoBuffer>(KIoBuffer*);
+
+    protected:
+        KIoBuffer();
+        KIoBuffer(KIoBuffer const&) = delete;
+        KIoBuffer& operator=(KIoBuffer const&) = delete;
+        virtual ~KIoBuffer();
 
     public:
+        static constexpr bool KIsSharedClassImp = true;
+        using SPtr = KSharedPtr<KIoBuffer>;
+        using CSPtr = KSharedPtr<KIoBuffer const>;
 
         static
         ktl::StatusCode
@@ -264,19 +286,24 @@ class KIoBuffer : public KShared<KIoBuffer>, public KObject<KIoBuffer> {
             /* [in][out] */ std::uint32_t& PositionHint,
             /* [in] */ std::uint32_t Offset,
             /* [in] */ std::uint32_t Size
-            );              
+            );
 };
 
 class KIoBufferView : public KIoBuffer {
 
-    K_FORCE_SHARED(KIoBufferView);
+    friend class KShared<KIoBufferView>;
+    friend void ::_delete<KIoBufferView>(KIoBufferView*);
+    KIoBufferView(KIoBufferView const&) = delete;
+    KIoBufferView& operator=(KIoBufferView const&) = delete;
+    ~KIoBufferView() override;
 
-    FAILABLE
     KIoBufferView(
         /* [in] */ std::uint32_t AllocationTag
         );
 
     public:
+        using SPtr = KSharedPtr<KIoBufferView>;
+        using CSPtr = KSharedPtr<KIoBufferView const>;
 
         static
         ktl::StatusCode
@@ -296,33 +323,33 @@ class KIoBufferView : public KIoBuffer {
         void
         AddIoBufferElement(
             /* [in] */ KIoBufferElement& IoBufferElement
-            );
+            ) override;
 
         bool
         RemoveIoBufferElement(
             /* [out] */ KIoBufferElement::SPtr& IoBufferElement
-            );
+            ) override;
 
         std::uint32_t
         QueryNumberOfIoBufferElements(
-            );
+            ) override;
 
         std::uint32_t
         QuerySize(
-            ) const;
+            ) const override;
 
         KIoBufferElement*
         First(
-            );
+            ) override;
 
         KIoBufferElement*
         Next(
             /* [in] */ KIoBufferElement& IoBufferElement
-            );
+            ) override;
 
         void
         Clear(
-            );
+            ) override;
 
     private:
 
@@ -345,20 +372,20 @@ class KIoBufferView : public KIoBuffer {
 //
 //  Description:
 //      This class implements a stream abstraction over the contents of a KIoBuffer instance.
-//      It maintains a current location (in terms of offset) into the contents. There are 
+//      It maintains a current location (in terms of offset) into the contents. There are
 //      primitives for advancing the cursor (Skip), positioning it (PostionTo), and fetching
 //      the current position (GetPosition).
 //
 //      The contents can be interated over via the Iterate() method and a caller supplied callback
-//      KDelegate (InterationCallback). In addition, there are methods for fetching and storing 
-//      into and from the stream (Pull and Put). In the cases of Pull and Put, both raw byte and 
-//      strong type-safe access is supported. 
+//      KDelegate (InterationCallback). In addition, there are methods for fetching and storing
+//      into and from the stream (Pull and Put). In the cases of Pull and Put, both raw byte and
+//      strong type-safe access is supported.
 //
 //      To support the corner cases where raw access to the underlying buffer contents is desired,
 //      GetBufferPointer() and GetBufferPointerRange() may be used.
 //
 //      There are also Reset() and Reuse() methods.
-//      
+//
 class KIoBufferStream
 {
 public:
@@ -368,11 +395,8 @@ public:
         Reset();
     }
 
-    inline
-    KIoBufferStream(KIoBuffer& IoBuffer, std::uint32_t InitialOffset = 0, std::uint32_t IoBufferLimit = UINT32_MAX)
-    {
-        KInvariant(Reuse(IoBuffer, InitialOffset, IoBufferLimit));
-    }
+    KIoBufferStream(KIoBuffer& IoBuffer, std::uint32_t InitialOffset = 0,
+                    std::uint32_t IoBufferLimit = std::numeric_limits<std::uint32_t>::max());
 
     //** Disassocate a KIoBufferStream with a KIoBuffer
     inline
@@ -385,7 +409,8 @@ public:
 
     //** Associate a KIoBufferStream with a KIoBuffer (and optionally set its cursor - defaulted to 0)
     bool
-    Reuse(KIoBuffer& IoBuffer, std::uint32_t InitialOffset = 0, std::uint32_t IoBufferLimit = UINT32_MAX);
+    Reuse(KIoBuffer& IoBuffer, std::uint32_t InitialOffset = 0,
+          std::uint32_t IoBufferLimit = std::numeric_limits<std::uint32_t>::max());
 
     //** Position the cursor of a KIoBufferStream to a specific offset in the assocated KIoBuffer.
     //
@@ -404,7 +429,7 @@ public:
     }
 
     //** User provided callback delegate to the Iterate() method.
-    //  
+    //
     //   Description:
     //      For each continous fragment of memory interated over for a given Iterate() call,
     //      this caller provided delegate is invoked.
@@ -414,7 +439,7 @@ public:
     //      FragmentSize        - size of the current memory fragment.
     //
     //  Returns:
-    //      !NT_SUCCESS         - Aborts the current Iterate() and the status is returned to the 
+    //      !NT_SUCCESS         - Aborts the current Iterate() and the status is returned to the
     //                            Iterate() caller.
     //
     typedef KDelegate<ktl::StatusCode(
@@ -447,7 +472,7 @@ public:
 
     //** Pull an intance of type-T from the stream; copying it to a given location (Result).
     //
-    //  Returns:    
+    //  Returns:
     //      TRUE    - Result is set with the desired contents and Current Position += sizeof(T)
     //      FALSE   - Out of range OR no KIoBuffer assocated with the KIoBufferStream.
     //
@@ -458,11 +483,11 @@ public:
         return Pull(&Result, sizeof(T));
     }
 
-    //** Pull a block of memory of a given size (ResultSize) from the stream; copying it to a given 
+    //** Pull a block of memory of a given size (ResultSize) from the stream; copying it to a given
     //   location (ResultPtr).
     //
-    //  Returns:    
-    //      TRUE    - The desired contents are retrieved from Current Location and stored at *ResultPtr 
+    //  Returns:
+    //      TRUE    - The desired contents are retrieved from Current Location and stored at *ResultPtr
     //                and Current Position += ResultSize.
     //
     //      FALSE   - Out of range OR no KIoBuffer assocated with the KIoBufferStream.
@@ -472,7 +497,7 @@ public:
 
     //** Store an intance of type-T into the stream; copying it from a given location (Src).
     //
-    //  Returns:    
+    //  Returns:
     //      TRUE    - Src is stored at Current Position and Current Position += sizeof(T)
     //      FALSE   - Out of range OR no KIoBuffer assocated with the KIoBufferStream.
     //
@@ -483,10 +508,10 @@ public:
         return Put(&Src, sizeof(T));
     }
 
-    //** Store a block of memory of a given size (Size) into the stream; copying it from a given 
+    //** Store a block of memory of a given size (Size) into the stream; copying it from a given
     //   location (SrcPtr).
     //
-    //  Returns:    
+    //  Returns:
     //      TRUE    - The desired contents are stored at Current Location and Current Position += Size.
     //
     //      FALSE   - Out of range OR no KIoBuffer assocated with the KIoBufferStream.
@@ -521,8 +546,8 @@ public:
 
     //** Utility function to copy a block of a given size (Size) from a KIoBuffer (IoBuffer) at
     //   a specified offset (SrcOffset) to a provided memory location (ResultPtr)
-    //   
-    //  Returns:    
+    //
+    //  Returns:
     //      FALSE   - Out of range
     //
     static
@@ -531,8 +556,8 @@ public:
 
     //** Utility function to copy a block of a given size (Size) to a KIoBuffer (IoBuffer) at
     //   a specified offset (DestOffset) to a provided memory location (SrcPtr)
-    //   
-    //  Returns:    
+    //
+    //  Returns:
     //      FALSE   - Out of range
     //
     static
@@ -560,18 +585,18 @@ private:
 
     std::byte*                  _MoveInteratorState;
 };
+}
 
-void __inline
+inline void
 KIoBufferStream::InternalClear()
 {
     _CurrentElement.Reset();
     _CurrentElementBufferBase = nullptr;
     _CurrentElementOffset = 0;
-    _CurrentElementOffset = 0;
     _CurrentElementSize = 0;
 }
 
-bool inline
+inline bool
 KIoBufferStream::Reuse(KIoBuffer& IoBuffer, std::uint32_t InitialOffset, std::uint32_t IoBufferLimit)
 {
     if (InitialOffset > IoBufferLimit)
@@ -585,7 +610,8 @@ KIoBufferStream::Reuse(KIoBuffer& IoBuffer, std::uint32_t InitialOffset, std::ui
         _Buffer = &IoBuffer;
         _CurrentElement = IoBuffer.First();
         _CurrentElementOffset = InitialOffset;
-        _CurrentElementSize = __min(_CurrentElement->QuerySize(), ((IoBufferLimit == UINT32_MAX) ? UINT32_MAX : IoBufferLimit + 1));
+        auto const limit = IoBufferLimit == std::numeric_limits<std::uint32_t>::max() ? IoBufferLimit : IoBufferLimit + 1;
+        _CurrentElementSize = std::min(_CurrentElement->QuerySize(), limit);
         _MaxPosition = _CurrentElementSize - 1;
         _CurrentElementBufferBase = (std::byte*)_CurrentElement->GetBuffer();
         _Position = InitialOffset;
@@ -594,7 +620,6 @@ KIoBufferStream::Reuse(KIoBuffer& IoBuffer, std::uint32_t InitialOffset, std::ui
 
     _Buffer = &IoBuffer;
     InternalClear();
-    _MaxPosition = __min((IoBuffer.QuerySize() - 1), IoBufferLimit);
+    _MaxPosition = std::min(IoBuffer.QuerySize() - 1, IoBufferLimit);
     return PositionTo(InitialOffset);
 }
-

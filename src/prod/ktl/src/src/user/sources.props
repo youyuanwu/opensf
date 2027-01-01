@@ -23,9 +23,7 @@
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\kbitmap.h"/>
     <ClInclude Include="..\..\..\inc\KBlockDevice.h"/>
     <ClInclude Include="..\..\..\inc\kblockfile.h"/>
-    <ClInclude Include="..\..\..\inc\kbuffer.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\kcachedblockfile.h"/>
-    <ClInclude Include="..\..\..\inc\kchecksum.h"/>
     <ClInclude Include="..\..\..\inc\kdatetime.h"/>
     <ClInclude Include="..\..\..\inc\kdeferredcall.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\kdgrammeta.h"/>
@@ -39,7 +37,6 @@
     <ClInclude Include="..\..\..\inc\khashtable.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\khttp.h"/>
     <ClInclude Include="..\..\..\inc\kinstrumentop.h"/>
-    <ClInclude Include="..\..\..\inc\kiobuffer.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\kKerberos.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\klookaside.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\kmessageport.h"/>

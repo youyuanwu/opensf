@@ -88,13 +88,19 @@ set_target_properties(${lib_ktlcore} PROPERTIES
 
 ################################### KTL FULL ##################################
 add_library(objects_ktlfile OBJECT ../KtlNativeFile.cpp)
-target_link_libraries(objects_ktlfile PRIVATE ktl_headers opensf::utf16 opensf::os_module)
+target_link_libraries(objects_ktlfile PRIVATE opensf::utf16 opensf::os_module)
 add_library(objects_ktlfull OBJECT ${FULL_SOURCES})
-target_compile_definitions(objects_ktlfull PUBLIC KTL_FULL_LIB)
+target_sources(objects_ktlfull PUBLIC FILE_SET CXX_MODULES
+    BASE_DIRS "${ktl_modules}"
+    FILES "${ktl_modules}/ktl/system.cppm" "${ktl_modules}/ktl/buffers.cppm"
+          "${ktl_modules}/ktl/buffers/checksum.cppm" "${ktl_modules}/ktl/buffers/io.cppm")
+set_property(TARGET objects_ktlfull PROPERTY CXX_COMPILER_LAUNCHER "")
+target_include_directories(objects_ktlfull PRIVATE ../../inc)
+target_compile_definitions(objects_ktlfull PRIVATE KTL_FULL_LIB)
 add_library(${lib_ktlfull} STATIC $<TARGET_OBJECTS:objects_ktlfile>
                                   $<TARGET_OBJECTS:objects_ktlfull>)
 
-target_link_libraries(objects_ktlfull PRIVATE ktl_headers opensf::os_module opensf::utf16)
+target_link_libraries(objects_ktlfull PUBLIC ${lib_ktlcore} PRIVATE opensf::os_module opensf::utf16)
 set_target_properties(opensf_utf16 objects_ktlfile
     objects_ktlfull PROPERTIES CXX_SCAN_FOR_MODULES ON)
 foreach(target objects_ktlfull ${lib_ktlcore} ${lib_ktlfull})

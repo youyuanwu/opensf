@@ -22,17 +22,18 @@ Revision History:
 
 --*/
 
-#include <cstring>
-#include <ktl.h>
+module;
+#include <KtlAbi.h>
+#include <ktlcommon.h>
 
-#include <ktrace.h>
-
+module opensf.ktl.buffers;
 import std;
 import opensf.os.system;
 
 class KIoBufferStandard : public KIoBuffer {
 
-    K_FORCE_SHARED(KIoBufferStandard);
+    KIoBufferStandard();
+    ~KIoBufferStandard() override;
 
     public:
 
@@ -143,7 +144,7 @@ Return Value:
     KIoBufferElement* ioBufferElement;
     ktl::StatusCode status;
 
-    ioBufferElement = _new(AllocationTag, Allocator) KIoBufferElement(Size, AllocationTag);
+    ioBufferElement = new (AllocationTag, Allocator) KIoBufferElement(Size, AllocationTag);
 
     if (!ioBufferElement) {
         return ktl::status::insufficient_resources;
@@ -205,7 +206,7 @@ Return Value:
     KIoBufferElement* ioBufferElement;
     ktl::StatusCode status;
 
-    ioBufferElement = _new(AllocationTag, Allocator) KIoBufferElement(SourceIoBufferElement, Offset, Size);
+    ioBufferElement = new (AllocationTag, Allocator) KIoBufferElement(SourceIoBufferElement, Offset, Size);
 
     if (!ioBufferElement) {
         return ktl::status::insufficient_resources;
@@ -256,7 +257,7 @@ Return Value:
     KIoBufferElement* ioBufferElement;
     ktl::StatusCode status;
 
-    ioBufferElement = _new(AllocationTag, Allocator) KIoBufferElement;
+    ioBufferElement = new (AllocationTag, Allocator) KIoBufferElement;
 
     if (!ioBufferElement) {
         return ktl::status::insufficient_resources;
@@ -658,7 +659,7 @@ Return Value:
     KIoBuffer* ioBuffer;
     ktl::StatusCode status;
 
-    ioBuffer = _new(AllocationTag, Allocator) KIoBufferStandard;
+    ioBuffer = new (AllocationTag, Allocator) KIoBufferStandard;
 
     if (!ioBuffer) {
         return ktl::status::insufficient_resources;
@@ -1222,7 +1223,7 @@ Return Value:
     KIoBufferView* ioBuffer;
     ktl::StatusCode status;
 
-    ioBuffer = _new(AllocationTag, Allocator) KIoBufferView(AllocationTag);
+    ioBuffer = new (AllocationTag, Allocator) KIoBufferView(AllocationTag);
 
     if (!ioBuffer) {
         return ktl::status::insufficient_resources;
@@ -1450,6 +1451,11 @@ KIoBufferView::Initialize(
 
 
 //*** KIoBufferStream implementation
+KIoBufferStream::KIoBufferStream(KIoBuffer& IoBuffer, std::uint32_t InitialOffset, std::uint32_t IoBufferLimit)
+{
+    KInvariant(Reuse(IoBuffer, InitialOffset, IoBufferLimit));
+}
+
 bool
 KIoBufferStream::PositionTo(std::uint32_t Offset)
 {

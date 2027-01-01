@@ -54,7 +54,7 @@ namespace Ktl
             //
             static NTSTATUS Create(/* [in] */ KAllocator& Allocator, /* [in] */ ComType& ComObjToWrap, /* [out] */ KBuffer::SPtr& Result);
 
-        //* KBuffer implementation - see KBuffer.h for behavior except as noted below
+        //* KBuffer implementation - see opensf.ktl.buffers for behavior except as noted below
         private:
 
             //* NOTE: Returns: STATUS_NOT_IMPLEMENTED
