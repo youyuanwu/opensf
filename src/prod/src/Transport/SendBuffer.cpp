@@ -58,24 +58,6 @@ void SendBuffer::SetSecurityProviderMask(SecurityProvider::Enum securityProvider
     shouldAddSecNegoHeader_ = (securityProviderMask_ != SecurityProvider::None);
 }
 
-#ifdef PLATFORM_UNIX
-
-std::span<SendDescriptor const> SendBuffer::PendingBuffers() const
-{
-    return std::span(preparedBuffers_).subspan(firstBufferToSend_);
-}
-
-bool SendBuffer::ConsumePreparedBuffers(size_t sent)
-{
-    Invariant(sent > 0);
-    auto pending = std::span(preparedBuffers_).subspan(firstBufferToSend_);
-    auto remaining = ConsumeSentBytes(pending, sent);
-    firstBufferToSend_ += pending.size() - remaining.size();
-    return remaining.empty();
-}
-
-#endif
-
 SendBuffer::Buffers const & SendBuffer::PreparedBuffers() const
 {
     return preparedBuffers_;

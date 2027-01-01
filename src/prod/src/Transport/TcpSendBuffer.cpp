@@ -318,9 +318,6 @@ ErrorCode TcpSendBuffer::Prepare()
 {
     sendingLength_ = 0;
     preparedBuffers_.resize(0);
-#ifdef PLATFORM_UNIX
-    firstBufferToSend_ = 0;
-#endif
 
     StopwatchTime now = Stopwatch::Now();
     ErrorCode error;

@@ -33,11 +33,6 @@ namespace Transport
         void SetPerfCounters(PerfCountersSPtr const & perfCounters);
         void SetSecurityProviderMask(SecurityProvider::Enum securityProvider);
 
-#ifdef PLATFORM_UNIX
-        size_t TotalPreparedBytes() const { return sendingLength_; }
-        std::span<SendDescriptor const> PendingBuffers() const;
-        bool ConsumePreparedBuffers(size_t sent);
-#endif
         void SetLimit(std::uint32_t limitInBytes);
         std::uint32_t BytesPendingForSend() const;
         
@@ -71,9 +66,6 @@ namespace Transport
         Common::atomic_long abortCount_{0};
         size_t sendingLength_ = 0;
         Buffers preparedBuffers_;
-#ifdef PLATFORM_UNIX
-        size_t firstBufferToSend_ = 0;
-#endif
         std::uint64_t limitInBytes_ = 0;
         std::uint8_t securityProviderMask_ = SecurityProvider::None;
         bool shouldAddSecNegoHeader_ = false;

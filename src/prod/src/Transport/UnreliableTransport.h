@@ -97,11 +97,9 @@ namespace Transport
 
         void Test_Reset() override;
 
-#ifdef PLATFORM_UNIX
         void SetIoService(TcpIoService & service) override { innerTransport_->SetIoService(service); }
         void SetReadDispatchAsync(bool asyncDispatch) override { innerTransport_->SetReadDispatchAsync(asyncDispatch); }
         void SetWriteDispatchAsync(bool asyncDispatch) override { innerTransport_->SetWriteDispatchAsync(asyncDispatch); }
-#endif
 
         static void AddPartitionIdToMessageProperty(Transport::Message & message, Common::Guid const & partitionId);
 

@@ -8,11 +8,8 @@
 #if defined(PLATFORM_UNIX)
 #include <sys/socket.h>
 #else
-#include <sal.h>
 #include <winsock2.h>
-#include <mswsock.h>
 #include <ws2def.h>
-#include "Common/IoBuffers.h"
 #endif
 #include "Common/Endpoint.h"
 #include "Common/ErrorCode.h"
@@ -40,8 +37,6 @@ namespace Common
     public:
         using Handle = opensf::os::socket_handle::handle;
         static constexpr Handle InvalidHandle = opensf::os::socket_handle::invalid;
-        enum { ADDRESS_LENGTH = sizeof(sockaddr_storage) + 16 };
-        enum { MIN_ACCEPTEX_BUFFER_SIZE = 2 * ADDRESS_LENGTH };
 
         Socket() = default;
         explicit Socket(Handle handle);
@@ -57,6 +52,7 @@ namespace Common
         bool closed() const;
 
         ErrorCode Bind(const Endpoint& localEP);
+        ErrorCode BindListener(Endpoint const & localEP);
         ErrorCode Listen(int backlog = SOMAXCONN);
 
         Endpoint GetLocalEP() const;
@@ -78,42 +74,6 @@ namespace Common
 
     private:
         opensf::os::socket_handle handle_;
-
-#ifndef PLATFORM_UNIX
-    public:
-        ErrorCode AcceptEx(
-            Socket const & acceptSocket,
-            PVOID lpOutputBuffer,
-            DWORD dwReceiveDataLength,
-            __in   LPDWORD lpdwBytesReceived,
-            __in   LPOVERLAPPED lpOverlapped
-            );
-
-        void GetAcceptExSockaddrs(
-            PVOID lpOutputBuffer,
-            DWORD dwReceiveDataLength,
-            SOCKET_ADDRESS & local,
-            SOCKET_ADDRESS & remote);
-
-        ErrorCode ConnectEx(
-            Endpoint remoteEP,
-            __in_opt  PVOID lpSendBuffer,
-            __in      DWORD dwSendDataLength,
-            __out     LPDWORD lpdwBytesSent,
-            __in      LPOVERLAPPED lpOverlapped);
-
-        ErrorCode DisconnectEx(__in LPOVERLAPPED lpOverlapped);
-        ErrorCode AsyncReceive(BufferSequence_t const & b, __in LPWSAOVERLAPPED lpOverlapped);
-        ErrorCode AsyncSend(ConstBufferSequence_t const & b, __in LPWSAOVERLAPPED lpOverlapped);
-
-        void InitExtensionFunctions();
-
-    private:
-        LPFN_ACCEPTEX AcceptEx_ = nullptr;
-        LPFN_GETACCEPTEXSOCKADDRS GetAcceptExSockaddrs_ = nullptr;
-        LPFN_CONNECTEX ConnectEx_ = nullptr;
-        LPFN_DISCONNECTEX DisconnectEx_ = nullptr;
-#endif
     }; //Socket
 
     inline void swap(Socket & a, Socket & b) { a.swap(b); }

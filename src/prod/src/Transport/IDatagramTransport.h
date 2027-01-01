@@ -149,12 +149,10 @@ namespace Transport
         // Used by V1 replicator to disable per message traces without transport actor header
         virtual void DisableAllPerMessageTraces() = 0;
 
-#ifdef PLATFORM_UNIX
         virtual void SetIoService(TcpIoService & service) = 0;
         virtual void SetReadDispatchAsync(bool asyncDispatch) = 0;
         virtual void SetWriteDispatchAsync(bool asyncDispatch) = 0;
         static TcpIoService & DefaultIoService();
-#endif
 
         virtual void SetBufferFactory(std::unique_ptr<IBufferFactory> && bufferFactory) = 0;
 

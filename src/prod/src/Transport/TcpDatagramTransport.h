@@ -114,11 +114,9 @@ namespace Transport
         bool ShouldTracePerMessage() const;
         void DisableAllPerMessageTraces() override;
 
-#ifdef PLATFORM_UNIX
         void SetIoService(TcpIoService & service) override { ioService_ = &service; }
         void SetReadDispatchAsync(bool asyncDispatch) override { dispatchReadAsync_ = asyncDispatch; }
         void SetWriteDispatchAsync(bool asyncDispatch) override { dispatchWriteAsync_ = asyncDispatch; }
-#endif
 
         void SetBufferFactory(std::unique_ptr<IBufferFactory> && bufferFactory) override;
 
@@ -273,10 +271,8 @@ namespace Transport
         bool frameHeaderErrorCheckingEnabled_ = TransportConfig::GetConfig().FrameHeaderErrorCheckingEnabled;
         bool messageErrorCheckingEnabled_ = TransportConfig::GetConfig().MessageErrorCheckingEnabled;
 
-#ifdef PLATFORM_UNIX
         bool dispatchReadAsync_ = true;
         bool dispatchWriteAsync_ = false;
-#endif
 
         unsigned int recvBufferSize_;
         unsigned int perTargetSendQueueSizeLimitInBytes_;
@@ -303,8 +299,6 @@ namespace Transport
 
         static Common::atomic_uint64 objCount_;
 
-#ifdef PLATFORM_UNIX
         TcpIoService * ioService_ = nullptr;
-#endif
     };
 }

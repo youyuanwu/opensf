@@ -13,6 +13,7 @@
 
 import std;
 import opensf.common.formatting;
+import opensf.common.tracing;
 import opensf.os.socket;
 
 using namespace Common;
@@ -63,9 +64,6 @@ bool Sockets::IsIPv6Supported()
 Socket::Socket(Handle handle)
     : handle_(CheckHandle(InvalidHandle, handle, "handle"))
 {
-#ifndef PLATFORM_UNIX
-    InitExtensionFunctions();
-#endif
 }
 
 Socket::Socket(Socket && r) = default;
@@ -79,12 +77,6 @@ void Socket::swap(Socket && r)
 void Socket::swap(Socket & r)
 {
     handle_.swap(r.handle_);
-#ifndef PLATFORM_UNIX
-    std::swap(AcceptEx_, r.AcceptEx_);
-    std::swap(GetAcceptExSockaddrs_, r.GetAcceptExSockaddrs_);
-    std::swap(ConnectEx_, r.ConnectEx_);
-    std::swap(DisconnectEx_, r.DisconnectEx_);
-#endif
 }
 
 Socket::~Socket() = default;
@@ -122,9 +114,6 @@ ErrorCode Socket::Open(
     auto protocol = socketType == SocketType::Tcp ? socket_protocol::tcp : socket_protocol::udp;
     if (auto error = handle_.open(protocol, addressFamily)) { return ErrorCode::FromWin32Error(error.value()); }
 
-#ifndef PLATFORM_UNIX
-    InitExtensionFunctions();
-#endif
     return ErrorCode::Success();
 }
 
@@ -157,10 +146,33 @@ ErrorCode Socket::Bind(const Endpoint& localEP)
 {
     if (::bind(GetHandle(), localEP, localEP.AddressLength) != 0)
     {
+#ifdef PLATFORM_UNIX
         return ErrorCode::FromWin32Error();
+#else
+        return ErrorCode::FromWin32Error(::WSAGetLastError());
+#endif
     }
 
     return ErrorCode::Success();
+}
+
+ErrorCode Socket::BindListener(Endpoint const & localEP)
+{
+#ifdef PLATFORM_UNIX
+    auto reuse = SetSocketOption(SOL_SOCKET, SO_REUSEADDR, 1);
+    if (!reuse.IsSuccess())
+    {
+        Trace.WriteWarning("ListenSocket", "failed to enable SO_REUSEADDR: {0}", reuse);
+    }
+    auto error = Bind(localEP);
+    if (error.IsErrno(EADDRINUSE)) return ErrorCodeValue::AddressAlreadyInUse;
+#else
+    // SO_REUSEADDR permits a second listener on Windows, unlike on Linux.
+    auto error = Bind(localEP);
+    if (error.IsWin32Error(WSAEADDRINUSE) || error.IsWin32Error(WSAEACCES))
+        return ErrorCodeValue::AddressAlreadyInUse;
+#endif
+    return error;
 }
 
 ErrorCode Socket::Listen(int backlog)
@@ -200,141 +212,5 @@ ErrorCode Socket::SetSocketOption(int level, int name, int value)
 }
 
 #ifndef PLATFORM_UNIX
-
 static bool wsockStarted = Sockets::Startup();
-
-ErrorCode Socket::AsyncReceive(BufferSequence_t const & b, __in LPWSAOVERLAPPED lpOverlapped)
-{
-    DWORD flags = 0;
-    DWORD bytesTransferred = 0;
-
-    int result = WSARecv(GetHandle(), b.GetWSABUFs(), b.GetBufCount(),
-        &bytesTransferred,
-        &flags,
-        lpOverlapped,
-        nullptr); // completion callback
-
-    if (result)
-        return ErrorCode::FromWin32Error(::WSAGetLastError());
-
-    return ErrorCode::Success();
-}
-
-ErrorCode Socket::AsyncSend(ConstBufferSequence_t const & b, __in LPWSAOVERLAPPED lpOverlapped)
-{
-    DWORD bytesTransferred = 0;
-
-    int result = WSASend(GetHandle(), b.GetWSABUFs(), b.GetBufCount(),
-        &bytesTransferred,
-        0, // flags
-        lpOverlapped,
-        nullptr); // completion callback
-
-    if (result)
-        return ErrorCode::FromWin32Error(::WSAGetLastError());
-
-    return ErrorCode::Success();
-}
-
-static void InitExtensionFunction(SOCKET socket, PVOID lpfn, GUID const & guid)
-{
-    DWORD bytes;
-    ASSERT_IF(
-        WSAIoctl(
-            socket, 
-            SIO_GET_EXTENSION_FUNCTION_POINTER,
-            const_cast<GUID*>(&guid), sizeof(guid),
-            lpfn, sizeof(lpfn), &bytes, NULL, NULL) != 0,
-        "Failed to get extension function pointer");
-}
-
-static GUID WSAGUID_ACCEPTEX = WSAID_ACCEPTEX;
-static GUID WSAGUID_GETACCEPTEXSOCKADDRS = WSAID_GETACCEPTEXSOCKADDRS;
-static GUID WSAGUID_CONNECTEX = WSAID_CONNECTEX;
-static GUID WSAGUID_DISCONNECTEX = WSAID_DISCONNECTEX;
-
-void Socket::InitExtensionFunctions()
-{
-    InitExtensionFunction(GetHandle(), &AcceptEx_, WSAGUID_ACCEPTEX);
-    InitExtensionFunction(GetHandle(), &GetAcceptExSockaddrs_, WSAGUID_GETACCEPTEXSOCKADDRS);
-    InitExtensionFunction(GetHandle(), &ConnectEx_, WSAGUID_CONNECTEX);
-    InitExtensionFunction(GetHandle(), &DisconnectEx_, WSAGUID_DISCONNECTEX);
-}
-
-ErrorCode Socket::AcceptEx(
-    Socket const & acceptSocket,
-    PVOID lpOutputBuffer,
-    DWORD dwReceiveDataLength,
-    __in   LPDWORD lpdwBytesReceived,
-    __in   LPOVERLAPPED lpOverlapped
-    )
-{
-    ASSERT_IF(dwReceiveDataLength < MIN_ACCEPTEX_BUFFER_SIZE, "see AcceptEx in msdn");
-    ASSERT_IF(AcceptEx_ == nullptr, "AcceptEx extension is not available");
-
-    if (AcceptEx_(GetHandle(), acceptSocket.GetHandle(),
-        lpOutputBuffer, dwReceiveDataLength - MIN_ACCEPTEX_BUFFER_SIZE,
-        ADDRESS_LENGTH, ADDRESS_LENGTH,
-        lpdwBytesReceived,
-        lpOverlapped) )
-    {
-        return ErrorCode::Success();
-    }
-
-    return ErrorCode::FromWin32Error(::WSAGetLastError());
-}
-
-void Socket::GetAcceptExSockaddrs(
-    PVOID lpOutputBuffer,
-    DWORD dwReceiveDataLength,
-    SOCKET_ADDRESS & local,
-    SOCKET_ADDRESS & remote)
-{
-    ASSERT_IF( GetAcceptExSockaddrs_ == nullptr , "GetAcceptExSockaddrs not availalbe");
-
-    GetAcceptExSockaddrs_(
-        lpOutputBuffer,
-        dwReceiveDataLength - MIN_ACCEPTEX_BUFFER_SIZE,
-        ADDRESS_LENGTH,
-        ADDRESS_LENGTH,
-        &local.lpSockaddr,
-        &local.iSockaddrLength,
-        &remote.lpSockaddr,
-        &remote.iSockaddrLength);
-}
-
-ErrorCode Socket::ConnectEx(
-    Endpoint remoteEP,
-    __in_opt  PVOID lpSendBuffer,
-    __in      DWORD dwSendDataLength,
-    __out     LPDWORD lpdwBytesSent,
-    __in      LPOVERLAPPED lpOverlapped)
-{
-    ASSERT_IF(ConnectEx_ == nullptr , "ConnextEx is not available");
-
-    if(ConnectEx_(
-        GetHandle(),
-        remoteEP.get_AsSockAddr(),
-        remoteEP.get_AddressLength(),
-        lpSendBuffer,
-        dwSendDataLength,
-        lpdwBytesSent,
-        lpOverlapped))
-    {
-        return ErrorCode();
-    }
-
-    return ErrorCode::FromWin32Error(::WSAGetLastError());
-}
-
-ErrorCode Socket::DisconnectEx(__in LPOVERLAPPED lpOverlapped)
-{
-    if (this->DisconnectEx_(GetHandle(), lpOverlapped, 0, 0))
-    {
-        return ErrorCode::Success();
-    }
-
-    return ErrorCode::FromWin32Error(::WSAGetLastError());
-}
-
 #endif

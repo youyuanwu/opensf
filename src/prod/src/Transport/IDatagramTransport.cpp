@@ -59,8 +59,6 @@ namespace
     }
 }
 
-#ifdef PLATFORM_UNIX
-
 asio::io_context & Transport::TcpIoContext()
 {
     static auto service = make_global<TcpIoService>(1);
@@ -72,8 +70,6 @@ TcpIoService & IDatagramTransport::DefaultIoService()
     static auto service = make_global<TcpIoService>(std::max(2u, CommonConfig::GetConfig().EventLoopConcurrency));
     return *service;
 }
-
-#endif
 
 IDatagramTransport::IDatagramTransport()
 {

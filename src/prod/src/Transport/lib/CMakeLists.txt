@@ -27,7 +27,7 @@ set( LINUX_SOURCES
   ../IpcServer.cpp
   ../ISendTarget.cpp
   ../ListenInstance.cpp
-  ../ListenSocket.Linux.cpp
+  ../ListenSocket.cpp
   ../LTBufferFactory.cpp
   ../LTReceiveBuffer.cpp
   ../LTSendBuffer.cpp
@@ -115,8 +115,8 @@ if(BUILD_SF_NATIVE)
             "${CMAKE_SOURCE_DIR}/opensf/modules/transport/events.cppm"
             "${CMAKE_SOURCE_DIR}/opensf/modules/transport/messages.cppm")
     target_link_libraries(SfTransportModules PUBLIC SfComponentModules SfServiceModelModules)
-    target_link_libraries(objects_Transport PRIVATE ServiceModel SfTransportModules)
-    target_link_libraries(${lib_Transport} PUBLIC ServiceModel SfTransportModules)
+    target_link_libraries(objects_Transport PRIVATE ServiceModel SfTransportModules opensf::net_tcp_module)
+    target_link_libraries(${lib_Transport} PUBLIC ServiceModel SfTransportModules PRIVATE opensf::net_tcp_module)
     set_property(TARGET objects_Transport PROPERTY CXX_SCAN_FOR_MODULES ON)
     opensf_eager_sources(../FabricActivityHeader.cpp)
 else()

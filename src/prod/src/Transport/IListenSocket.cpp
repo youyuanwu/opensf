@@ -77,7 +77,7 @@ ErrorCode IListenSocket::Bind()
         }
     }
 
-    return listenSocket_.Bind(bindEndpoint);
+    return listenSocket_.BindListener(bindEndpoint);
 }
 
 ErrorCode IListenSocket::AdjustSockName()

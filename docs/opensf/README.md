@@ -1142,10 +1142,10 @@ uses Visual Studio 2026's `clang-cl` to build KTL, the in-process logger and shi
 Serialization and the portable OpenSF modules. It runs the
 [KTL tests](#ktl-library-targets), `SerializationRoundTrip`, the shared and
 Windows-specific OS tests, and the UTF-16, synchronization, networking and
-certificate selection tests. `OpenSF.Net.Test` exercises the socket handoff
-used by Linux Transport: it moves accepted and connected sockets through
-`opensf::os::socket_handle` to another Asio context and transfers data. The
-`windows-ktl` preset does not build SF Transport or run `Transport.Test`.
+certificate selection tests. `OpenSF.Net.Test` exercises the same `opensf.net.tcp`
+backend as Transport, including socket handoff between Asio contexts, fragmented
+writes, half-close and cancellation. The `windows-ktl` preset does not build SF
+Transport or run `Transport.Test`.
 
 The Linux job builds the full `linux-dev` preset once on Ubuntu 26.04 with
 Clang 21, using Ninja and LLD defaults. It checks platform conditionals and
@@ -1761,22 +1761,23 @@ native socket address, not a `%zone` suffix. `Common::Socket` uses
 `opensf::os::socket_handle` for ownership. Linux creates descriptors with
 `SOCK_CLOEXEC` and Windows opens overlapped Winsock sockets. A failed open
 leaves the previous socket intact. `GetHandle()` borrows the handle and
-`DetachHandle()` transfers ownership. On Linux, Transport hands the bound
+`DetachHandle()` transfers ownership. Transport hands the bound
 listener to an Asio TCP acceptor. Each `SubmitAccept` accepts one peer and
 transfers its nonblocking socket back to `Common::Socket`. Transport controls
 when to accept again for throttling and retries. Closing the listener cancels
 the pending accept without scheduling a retry.
 
-Outbound Linux connections use `async_connect` on the same Asio context as
+Outbound connections use `async_connect` on the same Asio context as
 the listeners. Each attempt owns its bound socket until it succeeds, fails,
 or is canceled by close or the connection open timer. Transport retains its
 address fallback order.
 
-After socket setup, Linux TCP connections use Asio `async_read_some` and
-`async_write_some` on a separate data I/O service. Lease traffic uses its own
+After socket setup, Transport uses `opensf.net.tcp` for `async_read_some` and
+`async_write` on a separate data I/O service. Lease traffic uses its own
 service. Reads and writes can overlap, but each direction has only one transfer
 in flight. The buffer sequences reference the receive queue and prepared send
-frames without copying payloads. Partial writes advance only the unsent views.
+frames without copying payloads. Asio advances the views after partial writes
+and reports success only when the entire batch has been sent.
 An orderly EOF drains the connection; abort cancels the socket and defers
 buffer cleanup until the outstanding callbacks finish. `WSABUF` is Windows-only.
 
@@ -2622,7 +2623,8 @@ import opensf.net;
 | `opensf::async_module` | `opensf.async` | COM Begin/End adapters, re-exporting COM and stdexec |
 | `opensf::client_module` | `opensf.client` | Fabric client and node lists, re-exporting async |
 | `opensf::runtime_module` | `opensf.runtime` | Runtime, service adapters and key-value store, re-exporting async |
-| `opensf::net_module` | `opensf.net` | Asio thread pool and `use_sender`, re-exporting Asio and stdexec |
+| `opensf::net_tcp_module` | `opensf.net.tcp` | TCP listener and socket ownership, asynchronous accept, connect, scatter/gather I/O and half-close |
+| `opensf::net_module` | `opensf.net` | Asio thread pool and `use_sender`, re-exporting the TCP backend, Asio and stdexec |
 
 [`opensf.asio`](../../opensf/modules/asio.cppm) and
 [`opensf.stdexec`](../../opensf/modules/stdexec.cppm) expose the parts of
@@ -2877,10 +2879,18 @@ exec::task<void> reply(asio::ip::tcp::socket socket, std::string message)
 
 Keep the buffer alive until the operation completes.
 
-`opensf.net` re-exports `opensf.asio`, `opensf.stdexec` and
+`opensf.net` re-exports `opensf.net.tcp`, `opensf.asio`, `opensf.stdexec` and
 [the Asio adapters](../../opensf/modules/net/adapters.cppm). Keep the adapter
 headers in their own module: Clang 22 on Windows can crash while writing the
 module if it both includes those headers and imports the same stdexec templates.
+
+For callback-based TCP without stdexec, link `opensf::net_tcp_module` and
+`import opensf.net.tcp;`. `opensf::net::tcp_listener` and `tcp_socket` take
+ownership of a move-only `opensf::os::socket_handle` on `assign`, even on
+failure. Release a connected socket only after connect completes and before
+starting data I/O. Keep the Asio context, buffer descriptors and payloads alive
+through completion. A successful zero-byte read with nonempty buffers means
+orderly EOF. Closing cancels pending transfers with `std::errc::operation_canceled`.
 
 EchoService, CounterService
 and the network test link `OpenSFTcpServer` and `import opensf.samples.tcpserver;`.

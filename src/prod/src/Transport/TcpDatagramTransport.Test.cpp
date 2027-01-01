@@ -3097,19 +3097,6 @@ namespace Transport
         "TcpSuite/SendTimeoutTest"_test = [] { Cases().SendTimeoutTest(); };
         "TcpSuite/SendQueueFullTest"_test = [] { Cases().SendQueueFullTest(); };
 #ifdef PLATFORM_UNIX
-        "TcpSuite/PartialVectoredWrite"_test = []
-        {
-            std::byte bytes[7]{};
-            SendDescriptor buffers[] = {
-                ToSendDescriptor({bytes, 2}), ToSendDescriptor({bytes + 2, 3}),
-                ToSendDescriptor({}), ToSendDescriptor({bytes + 5, 2})};
-            auto remaining = ConsumeSentBytes(buffers, 3);
-            expect(remaining.size() == 3) << fatal;
-            expect(remaining.front().data() == bytes + 3 && remaining.front().size() == 2) << fatal;
-            remaining = ConsumeSentBytes(remaining, 2);
-            expect(remaining.size() == 1 && remaining.front().data() == bytes + 5) << fatal;
-            expect(ConsumeSentBytes(remaining, 2).empty()) << fatal;
-        };
         "TcpSuite/LeaseTransportMode"_test = [] { Cases().LeaseTransportMode(); };
         "TcpSuite/SendBeyond_IOV_MAX"_test = [] { Cases().SendBeyond_IOV_MAX(); };
 #endif
