@@ -2857,7 +2857,14 @@ exec::task<void> reply(asio::ip::tcp::socket socket, std::string message)
 }
 ```
 
-Keep the buffer alive until the operation completes. EchoService, CounterService
+Keep the buffer alive until the operation completes.
+
+`opensf.net` re-exports `opensf.asio`, `opensf.stdexec` and
+[the Asio adapters](../../opensf/modules/net/adapters.cppm). Keep the adapter
+headers in their own module: Clang 22 on Windows can crash while writing the
+module if it both includes those headers and imports the same stdexec templates.
+
+EchoService, CounterService
 and the network test link `OpenSFTcpServer` and `import opensf.samples.tcpserver;`.
 The [module interface](../../opensf/modules/samples/tcpserver.cppm) exposes
 `OpenSF::TcpServer`. Its [implementation](../../opensf/samples/TcpServer.cpp)
