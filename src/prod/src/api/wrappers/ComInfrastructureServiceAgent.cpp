@@ -355,7 +355,7 @@ public:
         auto array = heap_.AddArray<FABRIC_INFRASTRUCTURE_TASK_QUERY_RESULT_ITEM>(resultList.size());
 
         queryResult_->Count = static_cast<ULONG>(resultList.size());
-        queryResult_->Items = array.GetRawArray();
+        queryResult_->Items = array.data();
 
         for (std::size_t ix = 0; ix < resultList.size(); ++ix)
         {

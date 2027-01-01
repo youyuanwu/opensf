@@ -6,6 +6,7 @@
 #pragma once
 
 #include <cstdint>
+#include <span>
 
 namespace Client
 {
@@ -71,12 +72,12 @@ namespace Client
 
         void ToPublicUpgradeDomains(
             /* [in] */ Common::ScopedHeap &,
-            /* [out] */ Common::ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> &) const;
+            /* [out] */ std::span<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> &) const;
 
         Common::ErrorCode ToPublicChangedUpgradeDomains(
             /* [in] */ Common::ScopedHeap &,
             Api::IApplicationUpgradeProgressResultPtr const &,
-            /* [out] */ Common::ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> &) const;
+            /* [out] */ std::span<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> &) const;
 
         wchar_t const * ToPublicNextUpgradeDomain() const;
 

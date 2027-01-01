@@ -291,7 +291,6 @@ export namespace Common
     using ::Common::ProcessWaitSPtr;
     using ::Common::Random;
     using ::Common::ReaderQueue;
-    using ::Common::ReferenceArray;
     using ::Common::RealConsole;
     using ::Common::ReferencePointer;
     using ::Common::RegistryKey;

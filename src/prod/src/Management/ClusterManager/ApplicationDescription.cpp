@@ -4,7 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/NamingUri.h"
-#include "Common/ScopedHeap.h"
+#include "ServiceModel/PublicApplicationParameters.h"
 #include "ApplicationDescription.h"
 
 import std;
@@ -76,26 +76,9 @@ void ApplicationDescription::ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /
     publicDescription.ApplicationTypeName = heap.AddString(applicationTypeName_);
     publicDescription.ApplicationTypeVersion = heap.AddString(applicationTypeVersion_);
 
-    if (!applicationParameters_.empty())
-    {
-        auto parameterCollection = heap.AddItem<FABRIC_APPLICATION_PARAMETER_LIST>();
-        publicDescription.ApplicationParameters = parameterCollection.GetRawPointer();
-        parameterCollection->Count = static_cast<std::uint32_t>(applicationParameters_.size());
-
-        auto parameters = heap.AddArray<FABRIC_APPLICATION_PARAMETER>(parameterCollection->Count);
-        parameterCollection->Items = &parameters[0];
-
-        int index = 0;
-        for (auto iter = applicationParameters_.begin(); iter != applicationParameters_.end(); ++iter, ++index)
-        {
-            parameters[index].Name = heap.AddString(iter->first);
-            parameters[index].Value = heap.AddString(iter->second);
-        }
-    }
-    else
-    {
-        publicDescription.ApplicationParameters = NULL;
-    }
+    publicDescription.ApplicationParameters = applicationParameters_.empty()
+        ? nullptr
+        : ServiceModel::ToPublicApplicationParameters(heap, applicationParameters_);
 }
 
 bool ApplicationDescription::operator == (ApplicationDescription const & other) const

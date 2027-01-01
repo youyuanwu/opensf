@@ -349,7 +349,7 @@ namespace Naming
                 if (statelessServiceDescription->MetricCount == 0)
                 {
                     statelessServiceDescription->MetricCount = count;
-                    statelessServiceDescription->Metrics = metrics.GetRawArray();
+                    statelessServiceDescription->Metrics = metrics.data();
                 }
             }
             break;
@@ -360,7 +360,7 @@ namespace Naming
                 if (statefulServiceDescription->MetricCount == 0)
                 {
                     statefulServiceDescription->MetricCount = count;
-                    statefulServiceDescription->Metrics = metrics.GetRawArray();
+                    statefulServiceDescription->Metrics = metrics.data();
                 }
             }
             break;

@@ -64,11 +64,11 @@ HRESULT STDMETHODCALLTYPE ComApplicationUpgradeProgressResult::GetUpgradeDomains
         return ComUtility::OnPublicApiReturn(E_POINTER);
     }
 
-    ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> referenceArray;
+    std::span<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> referenceArray;
     impl_->ToPublicUpgradeDomains(heap_, referenceArray);
 
-    *itemCount = static_cast<ULONG>(referenceArray.GetCount());
-    *value = referenceArray.GetRawArray();
+    *itemCount = static_cast<ULONG>(referenceArray.size());
+    *value = referenceArray.data();
 
     return ComUtility::OnPublicApiReturn(S_OK);
 }
@@ -91,13 +91,13 @@ HRESULT STDMETHODCALLTYPE ComApplicationUpgradeProgressResult::GetChangedUpgrade
     Common::ComPointer<ComApplicationUpgradeProgressResult> comPrevProgress(previousProgress, CLSID_ComApplicationUpgradeProgressResult); 
     IApplicationUpgradeProgressResultPtr const &prevProgressImpl = comPrevProgress->get_Impl();
 
-    ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> referenceArray;
+    std::span<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> referenceArray;
     auto error = impl_->ToPublicChangedUpgradeDomains(heap_, prevProgressImpl, referenceArray);
 
     if (error.IsSuccess())
     {
-        *itemCount = static_cast<ULONG>(referenceArray.GetCount());
-        *bufferedItems = referenceArray.GetRawArray();
+        *itemCount = static_cast<ULONG>(referenceArray.size());
+        *bufferedItems = referenceArray.data();
     }
 
     return ComUtility::OnPublicApiReturn(error.ToHResult());

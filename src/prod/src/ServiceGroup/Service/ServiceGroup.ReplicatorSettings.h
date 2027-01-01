@@ -10,7 +10,6 @@
 #include "Common/TextTraceComponent.h"
 #include "Common/SecureString.h"
 #include "Common/ReferencePointer.h"
-#include "Common/ReferenceArray.h"
 #include "Common/ScopedHeap.h"
 #include "ServiceGroup.Public.h"
 #include "ServiceModel/transport/SecuritySettings.h"

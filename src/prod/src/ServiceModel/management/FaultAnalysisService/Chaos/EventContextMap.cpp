@@ -99,7 +99,7 @@ ErrorCode EventContextMap::ToPublicApi(
         }
 
         result.Count = static_cast<decltype(result.Count)>(map_.size());
-        result.Items = itemsArray.GetRawArray();
+        result.Items = itemsArray.data();
     }
 
     return ErrorCode(ErrorCodeValue::Success);

@@ -555,7 +555,7 @@ void PartitionedServiceDescWrapper::ToPublicApi(/* [in] */ ScopedHeap &heap, /* 
         statefulDescription->ApplicationName = heap.AddString(applicationName_);
         statefulDescription->ServiceName = heap.AddString(serviceName_);
         statefulDescription->ServiceTypeName = heap.AddString(serviceTypeName_);
-        statefulDescription->InitializationData = initData.GetRawArray();
+        statefulDescription->InitializationData = initData.data();
         statefulDescription->InitializationDataSize = initDataSize;
         statefulDescription->TargetReplicaSetSize = targetReplicaSetSize_;
         statefulDescription->MinReplicaSetSize = minReplicaSetSize_;
@@ -566,7 +566,7 @@ void PartitionedServiceDescWrapper::ToPublicApi(/* [in] */ ScopedHeap &heap, /* 
         if (correlationCount > 0)
         {
             auto correlations = heap.AddArray<FABRIC_SERVICE_CORRELATION_DESCRIPTION>(correlationCount);
-            statefulDescription->Correlations = correlations.GetRawArray();
+            statefulDescription->Correlations = correlations.data();
             for (std::size_t correlationIndex = 0; correlationIndex < correlationCount; ++correlationIndex)
             {
                 correlations[correlationIndex].ServiceName = heap.AddString(correlations_[correlationIndex].ServiceName);
@@ -596,12 +596,12 @@ void PartitionedServiceDescWrapper::ToPublicApi(/* [in] */ ScopedHeap &heap, /* 
             statefulDescription->PartitionScheme = FABRIC_PARTITION_SCHEME_NAMED;
             partitionDescription->PartitionCount = partitionCount;
             auto pNames = heap.AddArray<wchar_t const *>(partitionCount);
-            for (std::size_t i = 0; i < pNames.GetCount(); ++i)
+            for (std::size_t i = 0; i < pNames.size(); ++i)
             {
                 pNames[i] = heap.AddString(partitionDescription_.PartitionNames[i]);
             }
 
-            partitionDescription->Names = pNames.GetRawArray();
+            partitionDescription->Names = pNames.data();
             partitionDescription->Reserved = nullptr;
             statefulDescription->PartitionSchemeDescription = partitionDescription.GetRawPointer();
         }
@@ -615,7 +615,7 @@ void PartitionedServiceDescWrapper::ToPublicApi(/* [in] */ ScopedHeap &heap, /* 
         if (metricCount > 0)
         {
             auto metrics = heap.AddArray<FABRIC_SERVICE_LOAD_METRIC_DESCRIPTION>(metricCount);
-            statefulDescription->Metrics = metrics.GetRawArray();
+            statefulDescription->Metrics = metrics.data();
             for (std::size_t metricIndex = 0; metricIndex < metricCount; ++metricIndex)
             {
                 metrics[metricIndex].Name = heap.AddString(metrics_[metricIndex].Name);
@@ -640,7 +640,7 @@ void PartitionedServiceDescWrapper::ToPublicApi(/* [in] */ ScopedHeap &heap, /* 
             policyDescription->PolicyCount = policyCount;
 
             auto policies = heap.AddArray<FABRIC_SERVICE_PLACEMENT_POLICY_DESCRIPTION>(policyCount);
-            policyDescription->Policies = policies.GetRawArray();
+            policyDescription->Policies = policies.data();
             for (std::size_t policyIndex = 0; policyIndex < policyCount; ++policyIndex)
             {
                 placementPolicies_[policyIndex].ToPublicApi(heap, policies[policyIndex]);
@@ -682,7 +682,7 @@ void PartitionedServiceDescWrapper::ToPublicApi(/* [in] */ ScopedHeap &heap, /* 
         {
             statefulDescriptionEx4->ScalingPolicyCount = scalingPolicyCount;
             auto spArray = heap.AddArray<FABRIC_SERVICE_SCALING_POLICY>(scalingPolicyCount);
-            statefulDescriptionEx4->ServiceScalingPolicies = spArray.GetRawArray();
+            statefulDescriptionEx4->ServiceScalingPolicies = spArray.data();
             for (std::size_t spIndex = 0; spIndex < scalingPolicyCount; ++spIndex)
             {
                 scalingPolicies_[spIndex].ToPublicApi(heap, spArray[spIndex]);
@@ -703,7 +703,7 @@ void PartitionedServiceDescWrapper::ToPublicApi(/* [in] */ ScopedHeap &heap, /* 
         statelessDescription->ApplicationName = heap.AddString(applicationName_);
         statelessDescription->ServiceName = heap.AddString(serviceName_);
         statelessDescription->ServiceTypeName = heap.AddString(serviceTypeName_);
-        statelessDescription->InitializationData = initData.GetRawArray();
+        statelessDescription->InitializationData = initData.data();
         statelessDescription->InitializationDataSize = initDataSize;
         statelessDescription->InstanceCount = instanceCount_;
         statelessDescription->PlacementConstraints = heap.AddString(placementConstraints_);
@@ -713,7 +713,7 @@ void PartitionedServiceDescWrapper::ToPublicApi(/* [in] */ ScopedHeap &heap, /* 
         if (correlationCount > 0)
         {
             auto correlations = heap.AddArray<FABRIC_SERVICE_CORRELATION_DESCRIPTION>(correlationCount);
-            statelessDescription->Correlations = correlations.GetRawArray();
+            statelessDescription->Correlations = correlations.data();
             for (std::size_t correlationIndex = 0; correlationIndex < correlationCount; ++correlationIndex)
             {
                 correlations[correlationIndex].ServiceName = heap.AddString(correlations_[correlationIndex].ServiceName);
@@ -740,12 +740,12 @@ void PartitionedServiceDescWrapper::ToPublicApi(/* [in] */ ScopedHeap &heap, /* 
             auto partitionDescription = heap.AddItem<FABRIC_NAMED_PARTITION_SCHEME_DESCRIPTION>();
             partitionDescription->PartitionCount = partitionCount;
             auto pNames = heap.AddArray<wchar_t const *>(partitionCount);
-            for (std::size_t i = 0; i < pNames.GetCount(); ++i)
+            for (std::size_t i = 0; i < pNames.size(); ++i)
             {
                 pNames[i] = heap.AddString(partitionDescription_.PartitionNames[i]);
             }
 
-            partitionDescription->Names = pNames.GetRawArray();
+            partitionDescription->Names = pNames.data();
             statelessDescription->PartitionSchemeDescription = partitionDescription.GetRawPointer();
         }
         else
@@ -758,7 +758,7 @@ void PartitionedServiceDescWrapper::ToPublicApi(/* [in] */ ScopedHeap &heap, /* 
         if (metricCount > 0)
         {
             auto metrics = heap.AddArray<FABRIC_SERVICE_LOAD_METRIC_DESCRIPTION>(metricCount);
-            statelessDescription->Metrics = metrics.GetRawArray();
+            statelessDescription->Metrics = metrics.data();
             for (std::size_t metricIndex = 0; metricIndex < metricCount; ++metricIndex)
             {
                 metrics[metricIndex].Name = heap.AddString(metrics_[metricIndex].Name);
@@ -783,7 +783,7 @@ void PartitionedServiceDescWrapper::ToPublicApi(/* [in] */ ScopedHeap &heap, /* 
             policyDescription->PolicyCount = policyCount;
 
             auto policies = heap.AddArray<FABRIC_SERVICE_PLACEMENT_POLICY_DESCRIPTION>(policyCount);
-            policyDescription->Policies = policies.GetRawArray();
+            policyDescription->Policies = policies.data();
             for (std::size_t policyIndex = 0; policyIndex < policyCount; ++policyIndex)
             {
                 placementPolicies_[policyIndex].ToPublicApi(heap, policies[policyIndex]);
@@ -811,7 +811,7 @@ void PartitionedServiceDescWrapper::ToPublicApi(/* [in] */ ScopedHeap &heap, /* 
         {
             statelessDescriptionEx4->ScalingPolicyCount = scalingPolicyCount;
             auto spArray = heap.AddArray<FABRIC_SERVICE_SCALING_POLICY> (scalingPolicyCount);
-            statelessDescriptionEx4->ServiceScalingPolicies = spArray.GetRawArray();
+            statelessDescriptionEx4->ServiceScalingPolicies = spArray.data();
             for (std::size_t spIndex = 0; spIndex < scalingPolicyCount; ++spIndex)
             {
                 scalingPolicies_[spIndex].ToPublicApi(heap, spArray[spIndex]);

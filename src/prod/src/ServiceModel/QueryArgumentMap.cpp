@@ -199,7 +199,7 @@ void QueryArgumentMap::ToPublicApi(
         ++i;
     }
     publicNodeQueryArgs.Count = count;
-    publicNodeQueryArgs.Items = argsArray.GetRawArray();
+    publicNodeQueryArgs.Items = argsArray.data();
 }
 
 void QueryArgumentMap::WriteTo(TextWriter & w, FormatOptions const &) const

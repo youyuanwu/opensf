@@ -3352,7 +3352,7 @@ bool FabricTestDispatcher::ReportLoad(StringCollection const & params)
     int count = static_cast<int>(loadCollection.size());
 
     ScopedHeap heap;
-    FABRIC_LOAD_METRIC *metrics = heap.AddArray<FABRIC_LOAD_METRIC>(count).GetRawArray();
+    FABRIC_LOAD_METRIC *metrics = heap.AddArray<FABRIC_LOAD_METRIC>(count).data();
 
     for (int i = 0; i < count; i++)
     {

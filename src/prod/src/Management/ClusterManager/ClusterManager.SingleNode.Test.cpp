@@ -1492,7 +1492,7 @@ void Cases::ApplicationDescriptionWrapperUnitTest()
 
     auto * publicParamList = const_cast<FABRIC_APPLICATION_PARAMETER_LIST *>(publicDescription->ApplicationParameters);
     publicParamList->Count = static_cast<ULONG>(parameters.size());
-    publicParamList->Items = heap.AddArray<FABRIC_APPLICATION_PARAMETER>(parameters.size()).GetRawArray();
+    publicParamList->Items = heap.AddArray<FABRIC_APPLICATION_PARAMETER>(parameters.size()).data();
 
     std::size_t index = 0;
     for (auto const & param : parameters)

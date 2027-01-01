@@ -52,7 +52,7 @@ namespace ServiceModel
                 itResultItem->ToPublicApi(heap, resultArray[resultArrayIndex++]);                       \
             }                                                                                           \
                                                                                                         \
-            list.Items = resultArray.GetRawArray();                                                     \
+            list.Items = resultArray.data();                                                            \
         }                                                                                               \
                                                                                                         \
         virtual void ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_QUERY_RESULT_ITEM & queryResultItem) \

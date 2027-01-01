@@ -6,6 +6,7 @@
 #pragma once 
 
 #include <cstdint>
+#include <span>
 
 namespace Api
 {
@@ -62,12 +63,12 @@ namespace Api
 
         virtual void ToPublicUpgradeDomains(
             /* [in] */ Common::ScopedHeap &,
-            /* [out] */ Common::ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> &) const = 0;
+            /* [out] */ std::span<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> &) const = 0;
 
         virtual Common::ErrorCode ToPublicChangedUpgradeDomains(
             /* [in] */ Common::ScopedHeap &,
             IUpgradeProgressResultPtr const &,
-            /* [out] */ Common::ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> &) const = 0;
+            /* [out] */ std::span<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> &) const = 0;
 
         virtual wchar_t const * ToPublicNextUpgradeDomain() const = 0;
 

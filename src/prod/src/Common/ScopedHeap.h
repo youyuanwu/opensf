@@ -6,10 +6,13 @@
 #pragma once
 
 #include <cstddef>
+#include <limits>
+#include <memory>
+#include <new>
+#include <span>
 #include <string>
 #include <vector>
 #include "Common/macro.h"
-#include "Common/ReferenceArray.h"
 #include "Common/ReferencePointer.h"
 #include "Common/RwLock.h"
 
@@ -21,7 +24,7 @@ namespace Common
 
         struct ScopedHeapEntry
         {
-            std::byte * heapHead;
+            std::unique_ptr<std::byte[]> heapHead;
             std::byte * heapCurrent;
             std::size_t sizeRemain;
         };
@@ -33,15 +36,17 @@ namespace Common
         template<class TItem>
         ReferencePointer<TItem> AddItem()
         {
-            ReferencePointer<TItem> p(reinterpret_cast<TItem*>(Allocate(sizeof(TItem))));
-            return p;
+            return ReferencePointer<TItem>(static_cast<TItem *>(AllocateAligned(sizeof(TItem), alignof(TItem))));
         }   
 
         template<class TItem>
-        ReferenceArray<TItem> AddArray(std::size_t count)
+        std::span<TItem> AddArray(std::size_t count)
         {
-            ReferenceArray<TItem> a(count, reinterpret_cast<TItem*>(Allocate(count * sizeof(TItem))));
-            return a;
+            if (count > (std::numeric_limits<std::size_t>::max)() / sizeof(TItem))
+            {
+                throw std::bad_array_new_length();
+            }
+            return {static_cast<TItem *>(AllocateAligned(count * sizeof(TItem), alignof(TItem))), count};
         }
 
         wchar_t const * AddString(std::wstring const & s);
@@ -50,8 +55,10 @@ namespace Common
         void * Allocate(std::size_t size);
 
     private:
+        void * AllocateAligned(std::size_t size, std::size_t alignment);
+
         Common::RwLock lock_;
-        static const std::size_t allocateSizeDefault = 8000;// A size based on our analysis, sync with jefchen, xunlu to change the value
+        static constexpr std::size_t allocateSizeDefault = 8000;
         std::vector<ScopedHeapEntry> scopedHeapList_;
     };
 }

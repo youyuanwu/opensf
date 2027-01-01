@@ -143,6 +143,30 @@ namespace
             expect(ApplicationQueryResult().FromPublicApi(input).IsSuccess());
         };
 
+        "PublicApiList/UpgradeDomainOrderAndEmptyResults"_test = []
+        {
+            Common::ScopedHeap heap;
+            std::span<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> domains;
+            UpgradeHelper::ToPublicUpgradeDomains(heap, L"", {}, {}, domains);
+            expect(domains.empty() && domains.data() == nullptr);
+            UpgradeHelper::ToPublicUpgradeDomains(heap, L"active", {L"pending"}, {L"done"}, domains);
+            expect(domains.size() == 3u) << fatal;
+            expect(domains[0].State == FABRIC_UPGRADE_DOMAIN_STATE_IN_PROGRESS);
+            expect(domains[1].State == FABRIC_UPGRADE_DOMAIN_STATE_COMPLETED);
+            expect(domains[2].State == FABRIC_UPGRADE_DOMAIN_STATE_PENDING);
+            expect(std::wstring_view(domains[2].Name) == L"pending");
+
+            std::span<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> changed;
+            UpgradeHelper::ToPublicChangedUpgradeDomains(heap, L"", {}, changed);
+            expect(changed.empty() && changed.data() == nullptr);
+            UpgradeHelper::ToPublicChangedUpgradeDomains(heap, L"active", {L"done"}, changed);
+            expect(changed.size() == 2u) << fatal;
+            expect(changed.front().State == FABRIC_UPGRADE_DOMAIN_STATE_COMPLETED);
+            expect(changed.back().State == FABRIC_UPGRADE_DOMAIN_STATE_IN_PROGRESS);
+            expect(std::wstring_view(changed.front().Name) == L"done");
+            expect(std::wstring_view(domains.front().Name) == L"active");
+        };
+
         "PublicApiList/EmptyParameterLists"_test = []
         {
             Common::ScopedHeap heap;

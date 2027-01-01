@@ -115,7 +115,7 @@ void ApplicationHealthPolicyMap::ToPublicApi(
     if (publicAppHealthPolicyMap.Count > 0)
     {
         auto mapItems = heap.AddArray<FABRIC_APPLICATION_HEALTH_POLICY_MAP_ITEM>(publicAppHealthPolicyMap.Count);
-        publicAppHealthPolicyMap.Items = mapItems.GetRawArray();
+        publicAppHealthPolicyMap.Items = mapItems.data();
 
         std::size_t index = 0;
         for (auto const & entry : map_)

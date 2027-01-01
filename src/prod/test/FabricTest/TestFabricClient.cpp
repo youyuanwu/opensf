@@ -935,7 +935,7 @@ bool TestFabricClient::CreateService(StringCollection const & params)
             statefulEx4.ScalingPolicyCount = 1;
             auto nativeScalingPolicies = heap.AddArray<FABRIC_SERVICE_SCALING_POLICY>(1);
             scalingPolicies[0].ToPublicApi(heap, nativeScalingPolicies[0]);
-            statefulEx4.ServiceScalingPolicies = nativeScalingPolicies.GetRawArray();
+            statefulEx4.ServiceScalingPolicies = nativeScalingPolicies.data();
         }
         else
         {
@@ -978,7 +978,7 @@ bool TestFabricClient::CreateService(StringCollection const & params)
             statelessEx4.ScalingPolicyCount = 1;
             auto nativeScalingPolicies = heap.AddArray<FABRIC_SERVICE_SCALING_POLICY>(1);
             scalingPolicies[0].ToPublicApi(heap, nativeScalingPolicies[0]);
-            statelessEx4.ServiceScalingPolicies = nativeScalingPolicies.GetRawArray();
+            statelessEx4.ServiceScalingPolicies = nativeScalingPolicies.data();
         }
         else
         {
@@ -1305,7 +1305,7 @@ bool TestFabricClient::UpdateService(StringCollection const & params)
                 addedNamesArray[ix] = heap.AddString(addedNames[ix]);
             }
             repartitionDescription->NamesToAddCount = static_cast<ULONG>(addedNames.size());
-            repartitionDescription->NamesToAdd = addedNamesArray.GetRawArray();
+            repartitionDescription->NamesToAdd = addedNamesArray.data();
 
             auto removedNamesArray = heap.AddArray<LPCWSTR>(removedNames.size());
             for (auto ix=0; ix<removedNames.size(); ++ix)
@@ -1313,7 +1313,7 @@ bool TestFabricClient::UpdateService(StringCollection const & params)
                 removedNamesArray[ix] = heap.AddString(removedNames[ix]);
             }
             repartitionDescription->NamesToRemoveCount = static_cast<ULONG>(removedNames.size());
-            repartitionDescription->NamesToRemove = removedNamesArray.GetRawArray();
+            repartitionDescription->NamesToRemove = removedNamesArray.data();
 
             ex5->RepartitionKind = FABRIC_SERVICE_PARTITION_KIND_NAMED;
             ex5->RepartitionDescription = repartitionDescription.GetRawPointer();
@@ -1335,7 +1335,7 @@ bool TestFabricClient::UpdateService(StringCollection const & params)
             ex5->ScalingPolicyCount = 1;
             auto nativeScalingPolicies = heap.AddArray<FABRIC_SERVICE_SCALING_POLICY>(1);
             scalingPolicies[0].ToPublicApi(heap, nativeScalingPolicies[0]);
-            ex5->ServiceScalingPolicies = nativeScalingPolicies.GetRawArray();
+            ex5->ServiceScalingPolicies = nativeScalingPolicies.data();
             serviceDescription.ScalingPolicies = scalingPolicies;
         }
     }
@@ -1512,7 +1512,7 @@ bool TestFabricClient::UpdateService(StringCollection const & params)
                 addedNamesArray[ix] = heap.AddString(addedNames[ix]);
             }
             repartitionDescription->NamesToAddCount = static_cast<ULONG>(addedNames.size());
-            repartitionDescription->NamesToAdd = addedNamesArray.GetRawArray();
+            repartitionDescription->NamesToAdd = addedNamesArray.data();
 
             auto removedNamesArray = heap.AddArray<LPCWSTR>(removedNames.size());
             for (auto ix = 0; ix < removedNames.size(); ++ix)
@@ -1520,7 +1520,7 @@ bool TestFabricClient::UpdateService(StringCollection const & params)
                 removedNamesArray[ix] = heap.AddString(removedNames[ix]);
             }
             repartitionDescription->NamesToRemoveCount = static_cast<ULONG>(removedNames.size());
-            repartitionDescription->NamesToRemove = removedNamesArray.GetRawArray();
+            repartitionDescription->NamesToRemove = removedNamesArray.data();
 
             statelessUpdateDescriptionEx3.RepartitionKind = FABRIC_SERVICE_PARTITION_KIND_NAMED;
             statelessUpdateDescriptionEx3.RepartitionDescription = repartitionDescription.GetRawPointer();
@@ -1542,7 +1542,7 @@ bool TestFabricClient::UpdateService(StringCollection const & params)
             statelessUpdateDescriptionEx3.ScalingPolicyCount = 1;
             auto nativeScalingPolicies = heap.AddArray<FABRIC_SERVICE_SCALING_POLICY>(1);
             scalingPolicies[0].ToPublicApi(heap, nativeScalingPolicies[0]);
-            statelessUpdateDescriptionEx3.ServiceScalingPolicies = nativeScalingPolicies.GetRawArray();
+            statelessUpdateDescriptionEx3.ServiceScalingPolicies = nativeScalingPolicies.data();
             serviceDescription.ScalingPolicies = scalingPolicies;
         }
     }
@@ -2961,8 +2961,8 @@ bool TestFabricClient::DeployServicePackages(StringCollection const & params)
     }
 
     auto policyArray = heap.AddArray<FABRIC_PACKAGE_SHARING_POLICY>(size);
-    policies.Count = (ULONG)policyArray.GetCount();
-    policies.Items = policyArray.GetRawArray();
+    policies.Count = (ULONG)policyArray.size();
+    policies.Items = policyArray.data();
 
     int count = 0;
     for (auto iter = packageNames.begin(); iter != packageNames.end(); ++iter)
@@ -6714,8 +6714,8 @@ void SetRepairTaskFields(CommandLineParser & parser, ScopedHeap & heap, FABRIC_R
                     StringUtility::Split(impactTokens.at(1), nodeImpactListTokens, wstring(L","));
 
                     auto impactArray = heap.AddArray<FABRIC_REPAIR_NODE_IMPACT>(nodeImpactListTokens.size());
-                    impactList->Count = static_cast<ULONG>(impactArray.GetCount());
-                    impactList->Items = impactArray.GetRawArray();
+                    impactList->Count = static_cast<ULONG>(impactArray.size());
+                    impactList->Items = impactArray.data();
 
                     for (auto ix = 0; ix < nodeImpactListTokens.size(); ++ix)
                     {
@@ -7991,8 +7991,8 @@ bool TestFabricClient::AddBehavior(Common::StringCollection const & params)
     auto filtersCollection = heap.AddItem<FABRIC_STRING_PAIR_LIST>();
     auto filters = heap.AddArray<FABRIC_STRING_PAIR>(filtersMap.size());
 
-    filtersCollection->Count = static_cast<ULONG>(filters.GetCount());
-    filtersCollection->Items = filters.GetRawArray();
+    filtersCollection->Count = static_cast<ULONG>(filters.size());
+    filtersCollection->Items = filters.data();
 
     size_t index = 0;
     for (auto it = filtersMap.begin(); it != filtersMap.end(); it++)

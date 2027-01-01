@@ -29,12 +29,12 @@ void StringList::ToPublicAPI(
     {
         auto items = heap.AddArray<wchar_t const *>(count);
 
-        for (std::size_t i = 0; i < items.GetCount(); ++i)
+        for (std::size_t i = 0; i < items.size(); ++i)
         {
             items[i] = heap.AddString(stringCollection[i]);
         }
 
-        referencePointer->Items = items.GetRawArray();
+        referencePointer->Items = items.data();
     }
     else
     {

@@ -181,7 +181,7 @@ namespace ServiceGroupTests
             auto parameterList = heap_.AddItem<FABRIC_CONFIGURATION_PARAMETER_LIST>();
             parameterList->Count = static_cast<ULONG>(values.size());
             auto parameterItems = heap_.AddArray<FABRIC_CONFIGURATION_PARAMETER>(values.size());
-            parameterList->Items = parameterItems.GetRawArray();
+            parameterList->Items = parameterItems.data();
             int i = 0;
             for (auto iter = values.begin(); iter != values.end(); ++iter)
             {
@@ -287,7 +287,7 @@ namespace ServiceGroupTests
                 endpoints[cnt].Reserved = nullptr;
             }
 
-            endpointList->Items = endpoints.GetRawArray();
+            endpointList->Items = endpoints.data();
             endpointList_ = endpointList.GetRawPointer();
 
             return endpointList_;

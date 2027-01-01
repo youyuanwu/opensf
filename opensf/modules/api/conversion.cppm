@@ -29,12 +29,12 @@ export namespace Api
             if (itemCount > 0)
             {
                 auto items = heap.AddArray<PublicType>(itemCount);
-                for (std::size_t i = 0; i < items.GetCount(); ++i)
+                for (std::size_t i = 0; i < items.size(); ++i)
                 {
                     list[i].ToPublicApi(heap, items[i]);
                 }
 
-                publicList.Items = items.GetRawArray();
+                publicList.Items = items.data();
             }
             else
             {

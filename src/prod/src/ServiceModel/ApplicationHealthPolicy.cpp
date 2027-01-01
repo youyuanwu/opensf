@@ -255,7 +255,7 @@ void ApplicationHealthPolicy::ToPublicApi(
     if (publicServiceTypeHealthPolicies->Count > 0)
     {
         auto mapItems = heap.AddArray<FABRIC_SERVICE_TYPE_HEALTH_POLICY_MAP_ITEM>(publicServiceTypeHealthPolicies->Count);
-        publicServiceTypeHealthPolicies->Items = mapItems.GetRawArray();
+        publicServiceTypeHealthPolicies->Items = mapItems.data();
 
         std::size_t index = 0;
         for (auto const & entry : this->ServiceTypeHealthPolicies)

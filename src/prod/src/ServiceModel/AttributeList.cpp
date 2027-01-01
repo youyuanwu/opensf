@@ -76,7 +76,7 @@ Common::ErrorCode AttributeList::ToPublicApi(
     }
 
     attributes.Count = count;
-    attributes.Items = nativeAttributes.GetRawArray();
+    attributes.Items = nativeAttributes.data();
 
     return ErrorCode::Success();
 }

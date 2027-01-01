@@ -167,10 +167,10 @@ void SecurityConfig::IssuerStoreKeyValueMap::ToPublicApi(Common::ScopedHeap & he
             remoteCertIssuerStoresArray[j++] = heap.AddString(issuerStore);
         }
         remoteCertIssuerArray[i].IssuerStoreCount = static_cast<std::uint32_t>(entry.second.size());
-        remoteCertIssuerArray[i].IssuerStores = remoteCertIssuerStoresArray.GetRawArray();
+        remoteCertIssuerArray[i].IssuerStores = remoteCertIssuerStoresArray.data();
         i++;
     }
-    x509Ex3.RemoteCertIssuers = remoteCertIssuerArray.GetRawArray();
+    x509Ex3.RemoteCertIssuers = remoteCertIssuerArray.data();
 }
 
 SecurityConfig::X509NameMap::X509NameMap() : parseError_(ErrorCodeValue::Success)

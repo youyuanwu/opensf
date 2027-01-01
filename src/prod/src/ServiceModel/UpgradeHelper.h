@@ -6,6 +6,7 @@
 #pragma once
 
 #include <cstdint>
+#include <span>
 
 namespace ServiceModel
 {
@@ -32,12 +33,12 @@ namespace ServiceModel
                 std::wstring const& inProgress,
                 std::vector<std::wstring> const& pending,
                 std::vector<std::wstring> const& completed,
-                /* [out] */ Common::ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> &);
+                /* [out] */ std::span<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> &);
 
             static void ToPublicChangedUpgradeDomains(
                 /* [in] */ Common::ScopedHeap &,
                 std::wstring const& changedInProgressDomain,
                 std::vector<std::wstring> const& changedCompletedDomains,
-                /* [out] */ Common::ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> &);
+                /* [out] */ std::span<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> &);
     };
 }

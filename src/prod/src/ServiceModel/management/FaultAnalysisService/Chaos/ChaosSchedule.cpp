@@ -112,7 +112,7 @@ ErrorCode ChaosSchedule::ToPublicApi(
         }
 
         publicChaosParametersMap->Count = static_cast<std::uint32_t>(chaosParametersMap_.size());
-        publicChaosParametersMap->Items = publicParametersArray.GetRawArray();
+        publicChaosParametersMap->Items = publicParametersArray.data();
     }
 
     result.ChaosParametersMap = publicChaosParametersMap.GetRawPointer();

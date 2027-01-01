@@ -98,15 +98,8 @@ namespace Common
             return ComUtility::OnPublicApiReturn(E_POINTER);
         }
 
-        *itemCount = static_cast<ULONG>(stringCollection_.GetCount());
-        if(*itemCount > 0)
-        {
-            *bufferedItems = stringCollection_.GetRawArray();
-        }
-        else
-        {
-            *bufferedItems = NULL;
-        }
+        *itemCount = static_cast<ULONG>(stringCollection_.size());
+        *bufferedItems = stringCollection_.data();
 
         return ComUtility::OnPublicApiReturn(S_OK);
     }

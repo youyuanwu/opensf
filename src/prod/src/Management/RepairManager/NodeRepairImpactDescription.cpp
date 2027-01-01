@@ -71,7 +71,7 @@ void NodeRepairImpactDescription::ToPublicApi(/* [in] */ Common::ScopedHeap & he
     }
 
     impactList->Count = static_cast<std::uint32_t>(impactCount);
-    impactList->Items = items.GetRawArray();
+    impactList->Items = items.data();
 
     result.Kind = RepairImpactKind::ToPublicApi(kind_);
     result.Value = impactList.GetRawPointer();

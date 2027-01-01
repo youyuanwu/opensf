@@ -47,22 +47,16 @@ NTSTATUS ComProxyStateProvider2Factory::Create(
     // If the initParameters is nullptr, set the dataBufferList count to 0 and Buffers to nullptr
     if(initParameters != nullptr)
     {
-        comDataBufferList.Count = factoryArguments.InitializationParameters->BufferCount;
-
-        // Initialize the ReferenceArray with size equal to BufferCount
-        auto list = heap_.AddArray<FABRIC_OPERATION_DATA_BUFFER>(factoryArguments.InitializationParameters->BufferCount);
-        FABRIC_OPERATION_DATA_BUFFER * bufferList = list.GetRawArray();
-
-        // Set each item in the list
-        for (ULONG32 i = 0; i < factoryArguments.InitializationParameters->BufferCount; i++)
+        comDataBufferList.Count = initParameters->BufferCount;
+        auto buffers = heap_.AddArray<FABRIC_OPERATION_DATA_BUFFER>(comDataBufferList.Count);
+        for (ULONG32 i = 0; i < comDataBufferList.Count; ++i)
         {
-            FABRIC_OPERATION_DATA_BUFFER buffer;
-            buffer.BufferSize = (*factoryArguments.InitializationParameters)[i]->QuerySize();
-            buffer.Buffer = static_cast<BYTE *>(const_cast<void*>((*factoryArguments.InitializationParameters)[i]->GetBuffer()));
-            bufferList[i] = buffer;
+            auto const & source = (*initParameters)[i];
+            buffers[i].BufferSize = source->QuerySize();
+            buffers[i].Buffer = static_cast<BYTE *>(const_cast<void *>(source->GetBuffer()));
         }
 
-        comDataBufferList.Buffers = bufferList;
+        comDataBufferList.Buffers = buffers.data();
     }
     else
     {

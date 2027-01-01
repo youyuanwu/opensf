@@ -24,7 +24,7 @@ namespace ServiceModel
             ++i;
         }
         list->Count = count;
-        list->Items = items.GetRawArray();
+        list->Items = items.data();
         return list.GetRawPointer();
     }
 }

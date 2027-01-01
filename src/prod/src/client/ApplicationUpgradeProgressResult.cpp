@@ -147,7 +147,7 @@ FABRIC_APPLICATION_UPGRADE_STATE ApplicationUpgradeProgressResult::ToPublicUpgra
 
 void ApplicationUpgradeProgressResult::ToPublicUpgradeDomains(
     /* [in] */ Common::ScopedHeap & heap,
-    /* [out] */ Common::ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> & result) const
+    /* [out] */ std::span<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> & result) const
 {
     upgradeDescription_.ToPublicUpgradeDomains(heap, result);
 }
@@ -155,7 +155,7 @@ void ApplicationUpgradeProgressResult::ToPublicUpgradeDomains(
 Common::ErrorCode ApplicationUpgradeProgressResult::ToPublicChangedUpgradeDomains(
     /* [in] */ Common::ScopedHeap & heap,
     IApplicationUpgradeProgressResultPtr const & previousProgress,
-    /* [out] */ Common::ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> & result) const
+    /* [out] */ std::span<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> & result) const
 {
     std::wstring prevInProgress;
     std::vector<std::wstring> prevPending;

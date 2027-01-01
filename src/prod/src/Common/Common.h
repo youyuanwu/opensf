@@ -69,7 +69,6 @@
 #include "Common/HandleBase.h"
 #include "Common/WaitHandle.h"
 #include "Common/ReferencePointer.h"
-#include "Common/ReferenceArray.h"
 #include "Common/ScopedHeap.h"
 
 // Common retail headers
