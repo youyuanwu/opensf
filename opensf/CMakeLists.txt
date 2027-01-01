@@ -1,4 +1,5 @@
 find_package(stdexec 0.11 CONFIG REQUIRED)
+find_package(asio CONFIG REQUIRED)
 
 function(opensf_module name)
     string(REPLACE "." "/" path "${name}")
@@ -25,20 +26,18 @@ function(opensf_sdk_module name)
 endfunction()
 
 opensf_module(stdexec STDEXEC::stdexec)
-
-add_library(OpenSFWorkerPool STATIC threadpool/WorkerPool.cpp)
-set_property(TARGET OpenSFWorkerPool PROPERTY CXX_SCAN_FOR_MODULES ON)
-set_property(TARGET OpenSFWorkerPool PROPERTY OPENSF_EAGER_TEMPLATES ON)
-target_link_libraries(OpenSFWorkerPool PRIVATE opensf::stdexec_module Threads::Threads)
-
 opensf_module(asio asio::asio)
+add_library(OpenSFWorkerPool STATIC threadpool/WorkerPool.cpp)
 add_library(OpenSFTimerService STATIC threadpool/TimerService.cpp)
-set_property(TARGET OpenSFTimerService PROPERTY CXX_SCAN_FOR_MODULES ON)
-set_property(TARGET OpenSFTimerService PROPERTY OPENSF_EAGER_TEMPLATES ON)
+set_target_properties(OpenSFWorkerPool OpenSFTimerService PROPERTIES
+    CXX_SCAN_FOR_MODULES ON OPENSF_EAGER_TEMPLATES ON INCLUDE_DIRECTORIES "")
+set_property(TARGET opensf_stdexec_module opensf_asio_module PROPERTY INCLUDE_DIRECTORIES "")
+target_link_libraries(OpenSFWorkerPool PRIVATE opensf::stdexec_module Threads::Threads)
 target_link_libraries(OpenSFTimerService PRIVATE opensf::asio_module Threads::Threads)
-set_property(TARGET OpenSFWorkerPool OpenSFTimerService opensf_stdexec_module opensf_asio_module
-    PROPERTY INCLUDE_DIRECTORIES "")
 add_subdirectory(os)
+if(WIN32)
+    return()
+endif()
 opensf_sdk_module(com)
 target_include_directories(opensf_com_module INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/include")
 opensf_sdk_module(common.json.interfaces)

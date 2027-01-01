@@ -2031,9 +2031,6 @@ namespace ktl
         //  usage example: 
         //      co_await CorHelper::ThreadPoolThread(GetThisKtlSystem().DefaultSystemThreadPool());
         //
-        #if defined(_MSC_VER)
-        #pragma optimize("", off)
-        #endif
         struct ThreadPoolThreadAwaitable;
         static __declspec(noinline) ThreadPoolThreadAwaitable ThreadPoolThread(KThreadPool& ThreadPoolToUse)
         {
@@ -2093,9 +2090,6 @@ namespace ktl
 
             void await_resume() {}
         };
-        #if defined(_MSC_VER)
-        #pragma optimize("", on)
-        #endif
     };
 
     namespace kasync

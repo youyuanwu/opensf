@@ -11,7 +11,7 @@ namespace opensf::os
 {
     namespace
     {
-        using net_buffer = std::unique_ptr<std::byte, decltype(&::NetApiBufferFree)>;
+        using net_buffer = std::unique_ptr<std::uint8_t, decltype(&::NetApiBufferFree)>;
 
         std::expected<std::wstring, std::error_code> account_name(std::string const & name)
         {
@@ -58,7 +58,7 @@ namespace opensf::os
     {
         auto name = account_name(user);
         if (!name) return std::unexpected(name.error());
-        LPBYTE data = nullptr;
+        std::uint8_t * data = nullptr;
         auto status = ::NetUserGetInfo(nullptr, name->c_str(), 1, &data);
         net_buffer buffer(data, &::NetApiBufferFree);
         if (status != NERR_Success) return std::unexpected(account_error(status));
@@ -74,7 +74,7 @@ namespace opensf::os
         DWORD_PTR resume = 0;
         for (;;)
         {
-            LPBYTE data = nullptr;
+            std::uint8_t * data = nullptr;
             DWORD count = 0, total = 0;
             auto status = ::NetLocalGroupGetMembers(nullptr, name->c_str(), 1, &data,
                 MAX_PREFERRED_LENGTH, &count, &total, &resume);
@@ -96,7 +96,7 @@ namespace opensf::os
     {
         auto name = account_name(user);
         if (!name) return std::unexpected(name.error());
-        LPBYTE data = nullptr;
+        std::uint8_t * data = nullptr;
         DWORD count = 0, total = 0;
         auto status = ::NetUserGetLocalGroups(nullptr, name->c_str(), 0, LG_INCLUDE_INDIRECT,
             &data, MAX_PREFERRED_LENGTH, &count, &total);

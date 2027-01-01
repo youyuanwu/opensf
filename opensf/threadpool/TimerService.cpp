@@ -47,11 +47,13 @@ namespace opensf::timer_service
         // There is only one Asio operation per timer. Asio releases its storage
         // before invoking the handler, so resets can reuse the same slot.
         alignas(std::max_align_t) std::byte storage[256];
-        std::pmr::monotonic_buffer_resource slot{storage, sizeof(storage), std::pmr::null_memory_resource()};
+        std::optional<std::pmr::monotonic_buffer_resource> slot;
 
         auto handler()
         {
-            return asio::bind_allocator(std::pmr::polymorphic_allocator<std::byte>(&slot),
+            // The Windows STL's release() does not rewind the caller-provided buffer.
+            auto & resource = slot.emplace(storage, sizeof(storage), std::pmr::null_memory_resource());
+            return asio::bind_allocator(std::pmr::polymorphic_allocator<std::byte>(&resource),
                 [self = shared_from_this()](std::error_code error = {}) { self->dispatch(error); });
         }
 
@@ -79,7 +81,6 @@ namespace opensf::timer_service
         void dispatch(std::error_code error)
         {
             std::unique_lock guard(lock);
-            slot.release();
             // Even a successful wait can be stale if it was ready before cancel().
             if (changed && expiry)
             {

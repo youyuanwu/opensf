@@ -1,8 +1,8 @@
-name: Native Linux
+name: Native CI
 
 on:
   push:
-    branches: [master]
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
@@ -14,13 +14,55 @@ env:
   NINJA_VERSION: '1.13.2'
 
 jobs:
+  windows-ktl:
+    name: Windows KTL (clang-cl)
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+          persist-credentials: false
+
+      - name: Cache vcpkg binary packages
+        uses: actions/cache@v6
+        with:
+          path: ~/AppData/Local/vcpkg/archives
+          key: vcpkg-windows-2025-vs2026-${{ hashFiles('third_party/vcpkg/versions/baseline.json', 'opensf/vcpkg/windows-ktl/vcpkg.json') }}
+
+      - name: Set up CMake and Ninja
+        uses: lukka/get-cmake@v4.5.2
+        with:
+          cmakeVersion: ${{ env.CMAKE_VERSION }}
+          ninjaVersion: ${{ env.NINJA_VERSION }}
+
+      - name: Build and test KTL with Visual Studio's Clang
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $cmakeDir = Split-Path (Get-Command cmake.exe).Source
+          $ninjaDir = Split-Path (Get-Command ninja.exe).Source
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vs = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 Microsoft.VisualStudio.Component.VC.Llvm.Clang -property installationPath
+          if (-not $vs) { throw 'Visual Studio with x64 C++ and Clang tools is required' }
+          & "$vs\Common7\Tools\Launch-VsDevShell.ps1" -Arch amd64 -HostArch amd64 -SkipAutomaticLocation
+          # Prefer the pinned build tools and VS Clang over the runner's standalone LLVM.
+          $env:PATH = "$cmakeDir;$ninjaDir;$vs\VC\Tools\Llvm\x64\bin;$env:PATH"
+          cmake --version
+          ninja --version
+          clang-cl --version
+          clang-scan-deps --version
+          cmake --preset windows-ktl -DBUILD_TESTING=ON
+          cmake --build --preset windows-ktl --target ktlcore ktlfull KThreadingTest KTimerAwaitableTest
+          ctest --test-dir out\build\windows-ktl --output-on-failure --no-tests=error
+
   build:
     runs-on: ubuntu-26.04
     timeout-minutes: 180
     env:
       NINJA_STATUS: "[%f/%t | %r running] "
       SCCACHE_GHA_ENABLED: "true"
-      SCCACHE_GHA_RW_MODE: ${{ github.ref == 'refs/heads/master' && 'READ_WRITE' || 'READ_ONLY' }}
+      SCCACHE_GHA_RW_MODE: ${{ github.ref == 'refs/heads/main' && 'READ_WRITE' || 'READ_ONLY' }}
     steps:
       # The Debug build alone needs about 19 GiB, mostly precompiled headers.
       - name: Reclaim space from unused runner SDKs

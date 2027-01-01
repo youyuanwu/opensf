@@ -2,6 +2,17 @@
   "version": 3,
   "configurePresets": [
     {
+      "name": "windows-ktl",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/out/build/${presetName}",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" },
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_C_COMPILER": "clang-cl",
+        "CMAKE_CXX_COMPILER": "clang-cl"
+      }
+    },
+    {
       "name": "linux-release",
       "generator": "Ninja",
       "binaryDir": "${sourceDir}/out/build/${presetName}",
@@ -28,6 +39,11 @@
     }
   ],
   "buildPresets": [
+    {
+      "name": "windows-ktl",
+      "configurePreset": "windows-ktl",
+      "targets": ["ktlcore", "ktlfull"]
+    },
     {
       "name": "linux-release",
       "configurePreset": "linux-release"

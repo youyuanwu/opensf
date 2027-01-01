@@ -66,7 +66,12 @@ target_sources(opensf_os_module
 # Compile LLFIO with the consumer's wchar_t ABI, including the standalone OS build.
 target_link_libraries(opensf_os_module PUBLIC opensf::os_system_module PRIVATE asio::asio llfio::hl reproc++)
 if(WIN32)
-    target_link_libraries(opensf_os_module PRIVATE advapi32 netapi32 shell32 shlwapi ole32 uuid)
+    # The LLFIO port installs the NT error headers below its own include tree.
+    find_path(NTKERNEL_INCLUDE_DIR ntkernel-error-category/ntkernel_category.hpp
+        PATH_SUFFIXES llfio/ntkernel-error-category/include REQUIRED)
+    target_include_directories(opensf_os_module PRIVATE "${NTKERNEL_INCLUDE_DIR}")
+    target_link_libraries(opensf_os_module PRIVATE llfio::ntkernel-error-category_hl
+        advapi32 netapi32 shell32 shlwapi ole32 uuid)
 endif()
 set_source_files_properties(File.cpp PROPERTIES INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR}/${backend}")
 if(WIN32 OR CMAKE_SYSTEM_NAME STREQUAL "Linux")
