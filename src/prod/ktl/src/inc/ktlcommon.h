@@ -17,7 +17,6 @@
 
 #include <cstdint>
 #include <atomic>
-#include <mutex>
 #include <KtlCompiler.h>
 
 //
@@ -53,7 +52,8 @@ extern "C" {
 #define K_UNIQUE_NAME_1(x,y) K_UNIQUE_NAME_2(x,y)
 #define K_MAKE_UNIQUE_NAME(x) K_UNIQUE_NAME_1(x,__COUNTER__)
 
-// Preserve the single-iteration scope: break and continue both leave the lock block.
+// Callers supply std::unique_lock via import std or ktl.h. Preserve the
+// single-iteration scope: break and continue both leave the lock block.
 #define K_LOCK_BLOCK_IMPL(lock, guard) \
     for (std::unique_lock guard{lock}; guard.owns_lock(); guard.unlock())
 #define K_LOCK_BLOCK(lock) K_LOCK_BLOCK_IMPL(lock, K_MAKE_UNIQUE_NAME(_localHiddenLock))

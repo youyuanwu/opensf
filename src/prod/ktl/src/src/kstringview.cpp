@@ -15,13 +15,12 @@
 --*/
 
 module;
-#include "KtlNumber.h"
-#include "KtlTime.h"
 #include <KtlAbi.h>
 #include <ktlcommon.h>
 
 module opensf.ktl.text;
 import std;
+import opensf.ktl.numbers;
 
 // The legacy trace macros require the full asynchronous context definition.
 namespace ktl::detail

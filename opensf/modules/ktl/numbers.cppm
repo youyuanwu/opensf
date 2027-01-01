@@ -1,19 +1,14 @@
-#pragma once
+export module opensf.ktl.numbers;
+import std;
 
-#include <algorithm>
-#include <charconv>
-#include <span>
-#include <string_view>
-#include <type_traits>
-
-namespace ktl::detail
+export namespace ktl::detail
 {
     template<class Char, class Integer>
-    size_t format_integer(std::span<Char> output, Integer value, int base, bool prefix = false)
+    std::size_t format_integer(std::span<Char> output, Integer value, int base, bool prefix = false)
     {
         char digits[64];
         auto result = std::to_chars(digits, digits + sizeof(digits), value, base);
-        size_t length = result.ptr - digits + (prefix ? 2 : 0);
+        std::size_t length = result.ptr - digits + (prefix ? 2 : 0);
         if (result.ec != std::errc{} || length > output.size()) { return 0; }
 
         if (prefix)

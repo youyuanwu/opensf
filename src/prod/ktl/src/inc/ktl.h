@@ -26,6 +26,7 @@
 #pragma warning(disable:4239)   // C4239: nonstandard extension used : 'token' : conversion from 'type' to 'type'
 
 #include <cstddef>
+#include <mutex>
 #include <string>
 #include <type_traits>
 #include <utility>
@@ -84,7 +85,7 @@ namespace KtlIfExistsUtil
 #include <ktlcommon.h>
 #include <kstatus.h>
 
-import opensf.ktl.text;
+import opensf.ktl.uri;
 
 #include <kpointer.h>
 #include <krtt.h>
@@ -107,12 +108,8 @@ import opensf.ktl.text;
 #include <KAsyncLock.h>
 #include <KAsyncEvent.h>
 
-#include <kuri.h>
-#include <kdatetime.h>
-
 #include <KStreams.h>
 
-#include <khashtable.h>
 #include <ksynchronizer.h>
 #include <kblockfile.h>
 #include <KTimer.h>

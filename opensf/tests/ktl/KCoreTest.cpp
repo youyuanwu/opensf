@@ -30,36 +30,12 @@ using boost::ut::fatal;
 
 void CheckModuleOwnership(KAllocator& allocator);
 void CheckModuleText(KAllocator& allocator);
+void CheckClocks();
+void CheckParsedUri(KAllocator& allocator);
 
 #if defined(STATUS_SUCCESS) || defined(STATUS_PENDING) || defined(K_STATUS_NOT_STARTED)
 #error Native KTL must not export status macros
 #endif
-
-static void CheckClocks()
-{
-    using namespace std::chrono;
-    using ticks = duration<std::int64_t, std::ratio<1, 10'000'000>>;
-    constexpr std::int64_t unixEpoch = 116444736000000000LL;
-    KLocalStringA<32> text;
-    expect(text.FromSystemTimeToIso8601(0)) << fatal;
-    expect(text.Compare(KStringViewA("1601-01-01T00:00:00Z")) == 0) << fatal;
-    expect(text.FromSystemTimeToIso8601(unixEpoch - 1)) << fatal;
-    expect(text.Compare(KStringViewA("1969-12-31T23:59:59Z")) == 0) << fatal;
-    expect(text.FromSystemTimeToIso8601(unixEpoch + 951782400LL * ticks::period::den)) << fatal;
-    expect(text.Compare(KStringViewA("2000-02-29T00:00:00Z")) == 0) << fatal;
-
-    auto utc = [] { return duration_cast<ticks>(system_clock::now().time_since_epoch()).count(); };
-    auto start = utc();
-    auto now = static_cast<std::int64_t>(KDateTime::Now()) - unixEpoch;
-    expect(start <= now && now <= utc()) << fatal;
-
-    KDuration interval;
-    interval.SetSeconds(86'400);
-    auto tomorrow = KDateTime(unixEpoch + 1234) + interval;
-    tomorrow.NormalizeToMilliseconds();
-    expect((tomorrow - KDateTime(unixEpoch)).Milliseconds() == 86'400'000) << fatal;
-    expect(static_cast<std::int64_t>(tomorrow) == unixEpoch + 864'000'000'000LL) << fatal;
-}
 
 static void CheckVariantStorage(KAllocator& allocator)
 {
@@ -289,19 +265,7 @@ static void CheckOwnedText(KAllocator& allocator)
 
 static void CheckParsedText(KAllocator& allocator)
 {
-    std::wstring input = L"fabric://[::1]:8080/a/b?x=1;y=2#z";
-    KDynUri uri(KStringView(input.data()), allocator);
-    input.clear();
-    expect(uri.IsValid() && uri.GetPort() == 8080 && uri.Get(KUriView::eHost).AsView() == L"::1") << fatal;
-    KStringView key, value;
-    expect(uri.GetQueryStringParam(1, key, value) && key.AsView() == L"y" && value.AsView() == L"2") << fatal;
-    expect(ktl::status::succeeded(uri.Set(uri.Get(KUriView::ePath)))) << fatal;
-    expect(uri.IsRelative() && uri.GetSegmentCount() == 2 && !uri.GetQueryStringParamCount()) << fatal;
-    expect(uri.GetSegment(1, value) && value.AsView() == L"b") << fatal;
-    expect(ktl::status::succeeded(uri.Set(L"item?x=y&malformed")) && !uri.HasStandardQueryString()) << fatal;
-    expect(!uri.GetQueryStringParamCount() && uri.Get(KUriView::ePath).AsView() == L"item") << fatal;
-    expect(!KUriView(L"http://host:4294967296").IsValid()) << fatal;
-    expect(!KUriView(L"http://[::1").IsValid()) << fatal;
+    CheckParsedUri(allocator);
 
     std::vector<KDomPath::PToken> tokens;
     expect(ktl::status::succeeded(KDomPath(L"ns:root/item[3]/@id").Parse(tokens))) << fatal;

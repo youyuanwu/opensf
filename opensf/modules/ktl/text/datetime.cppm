@@ -1,11 +1,22 @@
 // Copyright (c) Microsoft Corporation. All rights reserved.
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 
-#pragma once
+export module opensf.ktl.text:datetime;
+import std;
+import opensf.ktl.memory;
+import :strings;
 
-#include <KtlTime.h>
+export namespace ktl::time
+{
+    using ticks = std::chrono::duration<std::int64_t, std::ratio<1, 10'000'000>>;
+    using timestamp = std::chrono::sys_time<ticks>;
+    inline constexpr timestamp epoch =
+        std::chrono::sys_days{std::chrono::year{1601}/1/1};
+}
 
-class KDuration
+export class KDateTime;
+
+export class KDuration
 {
 public:
     constexpr KDuration() = default;
@@ -43,7 +54,7 @@ private:
     ktl::time::ticks _duration{};
 };
 
-class KDateTime
+export class KDateTime
 {
 public:
     constexpr KDateTime() = default;

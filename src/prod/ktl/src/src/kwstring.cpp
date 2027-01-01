@@ -22,11 +22,9 @@ Revision History:
 
 --*/
 
-module;
-#include "KtlNumber.h"
-
 module opensf.ktl.text;
 import std;
+import opensf.ktl.numbers;
 
 static wchar_t gs_Null = 0;
 

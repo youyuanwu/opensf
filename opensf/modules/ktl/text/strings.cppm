@@ -2,8 +2,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 
 module;
-// Import the UTF types below. Including them through KtlAbi.h also brings in
-// <string> before import std and hides the MSVC STL stream operators in importers.
+// Textual <string> or <mutex> here hides MSVC STL stream or chrono operators
+// in importers. Get the UTF types from the module instead of KtlAbi.h.
 #define OPENSF_KTL_ABI
 #include <cstring>
 #include <ktlcommon.h>

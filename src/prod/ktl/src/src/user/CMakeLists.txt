@@ -95,7 +95,11 @@ target_sources(objects_ktlfull PUBLIC FILE_SET CXX_MODULES
     BASE_DIRS "${ktl_modules}"
     FILES "${ktl_modules}/ktl/system.cppm" "${ktl_modules}/ktl/buffers.cppm"
           "${ktl_modules}/ktl/buffers/checksum.cppm" "${ktl_modules}/ktl/buffers/io.cppm"
-          "${ktl_modules}/ktl/text.cppm" "${ktl_modules}/ktl/text/strings.cppm")
+          "${ktl_modules}/ktl/text.cppm" "${ktl_modules}/ktl/text/strings.cppm"
+          "${ktl_modules}/ktl/text/datetime.cppm" "${ktl_modules}/ktl/uri.cppm"
+    PRIVATE FILE_SET ktl_internal TYPE CXX_MODULES
+    BASE_DIRS "${ktl_modules}"
+    FILES "${ktl_modules}/ktl/numbers.cppm")
 set_property(TARGET objects_ktlfull PROPERTY CXX_COMPILER_LAUNCHER "")
 target_include_directories(objects_ktlfull PRIVATE ../../inc)
 target_compile_definitions(objects_ktlfull PRIVATE KTL_FULL_LIB)

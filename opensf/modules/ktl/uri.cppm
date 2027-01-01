@@ -1,11 +1,8 @@
-
-
-
 /*++
 
     (c) 2012 by Microsoft Corp. All Rights Reserved.
 
-    kuri.h
+    opensf.ktl.uri
 
     Description:
       Kernel Tempate Library (KTL): KUri
@@ -27,10 +24,9 @@
 
 --*/
 
-#pragma once
-
-#include <string>
-#include <vector>
+export module opensf.ktl.uri;
+import std;
+export import opensf.ktl.text;
 
 // class KUriView
 //
@@ -48,7 +44,7 @@
 // require a full reparse of the URI each time a field was requested.
 //
 
-class KUriView
+export class KUriView
 {
 public:
     // Bit fields for identifying various fields of the URI.
@@ -368,9 +364,10 @@ protected:
 // This can be easily updated to allow full read/write access if we need to rewrite or edit URIs on the fly.
 //
 //
-class KDynUri : public KUriView, public KObject<KDynUri>
+export class KDynUri : public KUriView, public KObject<KDynUri>
 {
-    K_DENY_COPY(KDynUri);
+    KDynUri(KDynUri const&) = delete;
+    KDynUri& operator=(KDynUri const&) = delete;
 
 public:
     explicit KDynUri(/* [in] */ KAllocator&) {}
@@ -394,12 +391,20 @@ private:
     Parameters _QueryStrParams;
 };
 
-class KUri : public KShared<KUri>, public KObject<KUri>, public KDynUri
+export class KUri : public KShared<KUri>, public KObject<KUri>, public KDynUri
 {
-    K_FORCE_SHARED_WITH_INHERITANCE(KUri);
+    friend class KShared<KUri>;
+    friend void ::_delete<KUri>(KUri*);
+
+protected:
+    KUri(KUri const&) = delete;
+    KUri& operator=(KUri const&) = delete;
+    virtual ~KUri();
 
 public:
-    typedef KSharedPtr<KUri> SPtr;
+    static constexpr bool KIsSharedClassImp = true;
+    using SPtr = KSharedPtr<KUri>;
+    using CSPtr = KSharedPtr<KUri const>;
 
     static ktl::StatusCode
     Create(
@@ -477,38 +482,58 @@ private:
     KUri(/* [in] */ KUriView& Src, KAllocator&);
 };
 
-inline
+export inline
 bool operator< (const KUri& lhs, const KUri& rhs)
 {
     return lhs._Raw.Compare(rhs._Raw) < 0;
 }
 
-inline
+export inline
 bool operator>= (const KUri& lhs, const KUri& rhs)
 {
     return !(lhs < rhs);
 }
 
-inline
+export inline
 bool operator> (const KUri& lhs, const KUri& rhs)
 {
     return lhs._Raw.Compare(rhs._Raw) > 0;
 }
 
-inline
+export inline
 bool operator<= (const KUri& lhs, const KUri& rhs)
 {
     return !(lhs > rhs);
 }
 
-inline
+export inline
 bool operator== (const KUri& lhs, const KUri& rhs)
 {
     return lhs._Raw.Compare(rhs._Raw) == 0;
 }
 
-inline
+export inline
 bool operator!= (const KUri& lhs, const KUri& rhs)
 {
     return !(lhs == rhs);
+}
+
+export inline std::uint32_t K_DefaultHashFunction(KUriView const& uri)
+{
+    return K_DefaultHashFunction(uri.Get(KUriView::eRaw));
+}
+
+export inline std::uint32_t K_DefaultHashFunction(KUriView& uri)
+{
+    return K_DefaultHashFunction(std::as_const(uri));
+}
+
+export inline std::uint32_t K_DefaultHashFunction(KUri::SPtr const& uri)
+{
+    return K_DefaultHashFunction(*uri);
+}
+
+export inline std::uint32_t K_DefaultHashFunction(KUri::CSPtr const& uri)
+{
+    return K_DefaultHashFunction(*uri);
 }

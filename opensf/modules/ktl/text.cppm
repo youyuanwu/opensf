@@ -18,6 +18,7 @@ import std;
 export import opensf.ktl.buffers;
 export import opensf.ktl.utf;
 export import :strings;
+export import :datetime;
 
 // Serialization forward-declares KWString without importing Full.
 export extern "C++" {

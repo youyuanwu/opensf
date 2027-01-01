@@ -2133,8 +2133,9 @@ integer, empty and nonempty GUIDs, and UTF-16 with an embedded null and a
 surrogate pair.
 
 Use `std::chrono::steady_clock` for elapsed time and deadlines. All allocator
-drains during shutdown share a single deadline. `KDateTime::Now()` uses
-`system_clock` and converts to [100 ns ticks](../../src/prod/ktl/src/inc/KtlTime.h)
+drains during shutdown share a single deadline. `import opensf.ktl.text;`
+provides `KDateTime` and `KDuration`. `KDateTime::Now()` uses
+`system_clock` and converts to [100 ns ticks](../../opensf/modules/ktl/text/datetime.cppm)
 from 1601 UTC for SF timestamps and transaction IDs. Do not compare these
 with monotonic values. Use `std::this_thread::yield()` for contention and
 `sleep_for` for delays. Use `std::mutex` with a scoped lock for exclusion
@@ -2157,8 +2158,10 @@ for arrays, queues, delegates, lists, node tables and hash tables. Import
 the primary module, not individual partitions. The node table implementation
 is part of `KtlFoundation`, so it needs neither `ktlfull` nor runtime startup.
 The default hashes for `KMemRef` and UTF-16 strings come from
-`opensf.ktl.buffers` and `opensf.ktl.text` respectively. Only the URI
-overloads still require `ktl.h`.
+`opensf.ktl.buffers` and `opensf.ktl.text` respectively. Import
+[opensf.ktl.uri](../../opensf/modules/ktl/uri.cppm) for `KUriView`, `KDynUri`
+and `KUri`. It re-exports text and supplies the hash overloads for URI views
+and shared pointers. These hash the complete raw URI, not a normalized path.
 
 `KArray` remains for fixed
 capacities, status returns and existing interface contracts. It uses ordinary
@@ -2244,8 +2247,9 @@ Use `std::wstring_view` for UTF-16 inputs, `std::wstring` for ownership and
 `std::span` for bounded writes. URI parsing stores segment and query views
 into one owned string; DOM paths use `std::views::split` and own the names
 needed by null-terminated QName APIs. Do not retain views across mutation
-or destruction of their owner. Integer conversions use `charconv`; dates
-and durations use `std::format_to` on bounded ASCII storage.
+or destruction of their owner. The private [integer conversion module](../../opensf/modules/ktl/numbers.cppm)
+shares `charconv` parsing between strings, URI ports and DOM indices.
+Dates and durations use `std::format_to` on bounded ASCII storage.
 
 Link `ktlfull` and `import opensf.ktl.text;` for KTL strings. The
 [text module](../../opensf/modules/ktl/text.cppm) re-exports buffers and UTF
