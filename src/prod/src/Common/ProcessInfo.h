@@ -6,6 +6,7 @@
 #pragma once
 
 #include <cstdint>
+#include <memory>
 #include <string>
 #include <stddef.h>
 #include "Common/macro.h"
@@ -25,34 +26,20 @@ namespace Common
         void RefreshAll();
 
         size_t RefreshDataSize();
-        size_t DataSize() const { return dataSize_; }
+        size_t DataSize() const;
         size_t GetDataSizeAndSummary(std::string & summary);
 
-        size_t Rss() const { return rss_; }
+        size_t Rss() const;
         size_t GetRssAndSummary(std::string & summary);
 
-        size_t VmSize() const { return vmSize_; }
+        size_t VmSize() const;
 
         static ProcessInfo* GetSingleton();
 
     private:
-        void read_proc_self_status();
+        std::string GenerateSummaryString() const;
 
-        static std::string GenerateSummaryString(
-            unsigned int threadCount,
-            size_t dataSize,
-            size_t vmSize,
-            size_t vmPeak,
-            size_t rss,
-            size_t rssPeak);
-
-        int proc_self_statm_fd_;
-        int pageSize_;
-        size_t vmSize_;
-        size_t rss_;
-        size_t dataSize_;
-        size_t vmPeak_; 
-        size_t rssPeak_;
-        unsigned int threadCount_;
+        struct State;
+        std::unique_ptr<State> state_;
     };
 }

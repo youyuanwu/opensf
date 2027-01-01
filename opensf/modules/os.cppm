@@ -11,7 +11,8 @@ export import opensf.os.descriptor_loop;
 #if defined(OPENSF_HAS_IPC_SOCKET)
 export import opensf.os.ipc_socket;
 #endif
-#if defined(OPENSF_HAS_PROCESS_WAIT)
+#if defined(OPENSF_HAS_PROCESS_MONITORING)
+export import opensf.os.process_metrics;
 export import opensf.os.process_wait;
 #endif
 export import opensf.os.block_file;

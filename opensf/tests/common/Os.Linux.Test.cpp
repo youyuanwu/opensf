@@ -1,6 +1,7 @@
 #include <cerrno>
 #include <fcntl.h>
 #include <signal.h>
+#include <sys/mman.h>
 #include <sys/socket.h>
 #include <sys/stat.h>
 #include <sys/un.h>
@@ -44,6 +45,46 @@ int main()
         expect(os::ipv4_dns_servers_by_adapter().value().empty());
         auto gateways = os::ipv4_gateways_by_adapter();
         expect(!gateways && gateways.error() == std::errc::operation_not_supported);
+    };
+
+    "ProcessDataSizeCountsUntouchedWritablePages"_test = []
+    {
+        os::process_metrics_reader reader;
+        auto unopened = reader.data_size();
+        expect(!unopened && unopened.error() == std::errc::bad_file_descriptor);
+        expect(!reader.open()) << fatal;
+
+        // The mapping contributes to virtual size immediately, but only
+        // counts as data once writable. No pages need to be resident.
+        auto bytes = os::page_size() * 64;
+        auto before = reader.data_size().value();
+        auto region = ::mmap(nullptr, bytes, PROT_READ, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+        expect(region != MAP_FAILED) << fatal;
+        auto readOnly = reader.data_size();
+        auto changed = ::mprotect(region, bytes, PROT_READ | PROT_WRITE);
+        auto writable = reader.data_size();
+        expect(::munmap(region, bytes) == 0);
+        expect(changed == 0);
+        expect(readOnly == before);
+        expect(writable == before + bytes);
+    };
+
+    "ProcessSnapshotIncludesPeaksAndLiveThreads"_test = []
+    {
+        os::process_metrics_reader reader;
+        expect(!reader.open()) << fatal;
+        auto before = reader.read().value();
+        expect(before.data_size > 0 && before.virtual_size >= before.data_size);
+        expect(before.resident_size > 0 && before.peak_resident_size >= before.resident_size);
+        expect(before.peak_virtual_size >= before.virtual_size);
+        expect(before.thread_count > 0);
+
+        std::latch release(1);
+        std::thread worker([&] { release.wait(); });
+        auto active = reader.read();
+        release.count_down();
+        worker.join();
+        expect(active && active->thread_count == before.thread_count + 1);
     };
 
     "SpawnPassesLiteralArgumentsAndLeavesReapingToCaller"_test = []

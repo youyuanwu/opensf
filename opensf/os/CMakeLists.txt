@@ -95,10 +95,11 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     set_source_files_properties("${modules}/os/child_process.cppm" PROPERTIES COMPILE_DEFINITIONS OPENSF_HAS_POSIX_SPAWN)
     target_sources(opensf_os_module PUBLIC FILE_SET CXX_MODULES FILES
         "${modules}/os/descriptor_loop.cppm"
-        "${modules}/os/ipc_socket.cppm" "${modules}/os/process_wait.cppm"
-        PRIVATE posix/BlockFile.cpp posix/DescriptorLoop.cpp posix/IpcSocket.cpp posix/ProcessWait.cpp)
+        "${modules}/os/ipc_socket.cppm" "${modules}/os/process_metrics.cppm" "${modules}/os/process_wait.cppm"
+        PRIVATE posix/BlockFile.cpp posix/DescriptorLoop.cpp posix/IpcSocket.cpp
+            posix/ProcessMetrics.cpp posix/ProcessWait.cpp)
     set_property(SOURCE "${modules}/os.cppm" APPEND PROPERTY COMPILE_DEFINITIONS
-        OPENSF_HAS_DESCRIPTOR_LOOP OPENSF_HAS_IPC_SOCKET OPENSF_HAS_PROCESS_WAIT)
+        OPENSF_HAS_DESCRIPTOR_LOOP OPENSF_HAS_IPC_SOCKET OPENSF_HAS_PROCESS_MONITORING)
     # FabricCommon is loaded with dlopen. Initial-exec TLS in LLFIO's signal
     # guard would require static TLS space for the entire shared library.
     set_property(SOURCE File.cpp APPEND PROPERTY COMPILE_DEFINITIONS WG14_SIGNALS_HAVE_ASYNC_SAFE_THREAD_LOCAL=0)

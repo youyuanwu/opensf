@@ -1297,6 +1297,7 @@ and SF's UTF-16 strings at the Common boundary.
 | `opensf.os.descriptor_loop` | Linux one-shot descriptor readiness, worker scheduling and shutdown |
 | `opensf.os.process` | Native process and thread IDs, synchronous `run_process`, `run_command` and `capture_process` (reproc++) |
 | `opensf.os.child_process` | Native process handles, asynchronous launch and termination on Linux and Windows |
+| `opensf.os.process_metrics` | Linux process memory usage, peaks and thread count |
 | `opensf.os.process_wait` | Linux child-exit notifications, nonblocking child reaping and cancellable pidfd observation |
 | `opensf.os.diagnostics` | Stack capture, frame names and file access diagnostics (filesystem identity, groups and available ACLs on Linux) |
 
@@ -1414,6 +1415,13 @@ duplicate or late waiters. It never waits for an arbitrary child. A
 handle-based wait for a non-child observes a pidfd without reaping the
 process; the callback receives `UINT32_MAX` because no exit status is
 available. Canceling a wait does not terminate the observed process.
+
+On Linux, `Common::ProcessInfo` uses `opensf.os.process_metrics` to sample the
+current process. `process_metrics_reader` keeps `/proc/self/statm` open with
+close-on-exec. `RefreshDataSize()` reads just that file: Transport throttles
+on the data and stack size in bytes, not RSS or private committed memory.
+Full snapshots also read `/proc/self/status` for the peak virtual size,
+peak RSS and live thread count. All memory counters are in bytes.
 
 `async_file_service::open` opens an existing file with Asio's
 `random_access_file`. Linux uses io_uring and Windows uses overlapped
