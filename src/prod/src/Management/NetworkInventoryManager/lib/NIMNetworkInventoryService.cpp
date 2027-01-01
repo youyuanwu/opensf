@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "NetworkManagerTypes.h"
+#include "Common/TimedAsyncOperation.h"
 #include "ServiceModel/QueryResponseTypes.h"
 #include "ServiceModel/Query/QueryResourceProperties.h"
 #include "client/ClientServerTransport/NIMDeleteNetworkMessageBody.h"
