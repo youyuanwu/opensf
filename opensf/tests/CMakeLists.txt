@@ -19,6 +19,9 @@ set_target_properties(OpenSF.Guid.Test PROPERTIES INCLUDE_DIRECTORIES "" OPENSF_
 add_opensf_test(KtlFoundation 15 KtlFoundation)
 set_target_properties(OpenSF.KtlFoundation.Test PROPERTIES
     INCLUDE_DIRECTORIES "" OPENSF_SDK_FREE TRUE OPENSF_EAGER_TEMPLATES ON)
+add_opensf_test(KtlCore 15 ktlcore)
+set_target_properties(OpenSF.KtlCore.Test PROPERTIES
+    INCLUDE_DIRECTORIES "" OPENSF_SDK_FREE TRUE OPENSF_EAGER_TEMPLATES ON)
 add_opensf_test(Certificates 15 opensf::common_certificates_module)
 target_sources(OpenSF.Certificates.Test PRIVATE "common/Certificates.${CMAKE_SYSTEM_NAME}.Test.cpp")
 set_target_properties(OpenSF.Certificates.Test PROPERTIES

@@ -1,5 +1,8 @@
-#include <KtlSystemCoreImp.h>
+module;
+#include <KtlAbi.h>
+#include <ktlcommon.h>
 
+module opensf.ktl.core;
 import std;
 
 static KtlSystemCoreImp* DefaultKtlSystemCoreImpSingleton = nullptr;
@@ -81,21 +84,21 @@ KtlSystemCoreImp::PageAlignedRawAllocator()
 //** KtlSystemCoreImp Implementation
 KtlSystemCoreImp::KtlSystemCoreImp()
 {
-    _NonPagedAllocator = _new(KTL_TAG_BASE, _SystemHeap) KtlCoreNonPageAlignedAllocator(nullptr);
+    _NonPagedAllocator = new (KTL_TAG_BASE, _SystemHeap) KtlCoreNonPageAlignedAllocator(nullptr);
     if (_NonPagedAllocator == nullptr)
     {
         SetConstructorStatus(ktl::status::insufficient_resources);
         return;
     }
 
-    _PagedAllocator = _new(KTL_TAG_BASE, _SystemHeap) KtlCoreNonPageAlignedAllocator(nullptr);
+    _PagedAllocator = new (KTL_TAG_BASE, _SystemHeap) KtlCoreNonPageAlignedAllocator(nullptr);
     if (_PagedAllocator == nullptr)
     {
         SetConstructorStatus(ktl::status::insufficient_resources);
         return;
     }
 
-    _RawPageAlignedAllocator = _new(KTL_TAG_BASE, _SystemHeap) KtlCorePageAlignedAllocator(nullptr);
+    _RawPageAlignedAllocator = new (KTL_TAG_BASE, _SystemHeap) KtlCorePageAlignedAllocator(nullptr);
     if (_RawPageAlignedAllocator == nullptr)
     {
         SetConstructorStatus(ktl::status::insufficient_resources);

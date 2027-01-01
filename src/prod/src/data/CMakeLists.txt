@@ -55,7 +55,7 @@ if(BUILD_SF_NATIVE)
     add_subdirectory(interop/ReliableCollectionRuntimeImpl/lib)
     foreach(target IN ITEMS objects_data_utilities_native objects_LogicalLogNative
             objects_txnreplicator_common_native objects_statemanager_native objects_LoggingReplicatorNative)
-        target_link_libraries(${target} PRIVATE KtlFoundation)
+        target_link_libraries(${target} PRIVATE ${Ktlcore})
     endforeach()
     foreach(target IN ITEMS data_utilities txnreplicator_common
                             LoggingReplicator TransactionalReplicator

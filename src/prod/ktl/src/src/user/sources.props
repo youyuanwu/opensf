@@ -33,7 +33,6 @@
     <ClInclude Include="..\..\..\inc\kdompath.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\kdomutil.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\ketw.h"/>
-    <ClInclude Include="..\..\..\inc\kevent.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\keventlog.h"/>
     <ClInclude Include="..\..\..\inc\kfilestream.h"/>
     <ClInclude Include="..\..\..\inc\kfinally.h"/>
@@ -43,7 +42,6 @@
     <ClInclude Include="..\..\..\inc\kiobuffer.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\kKerberos.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\klookaside.h"/>
-    <ClInclude Include="..\..\..\inc\kmemchannel.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\kmessageport.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\kmgmt.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\kmgmtserver.h"/>
@@ -79,10 +77,8 @@
     <ClInclude Include="..\..\..\inc\KTimer.h"/>
     <ClInclude Include="..\..\..\inc\ktl.h"/>
     <ClInclude Include="..\..\..\inc\ktlcommon.h"/>
-    <ClInclude Include="..\..\..\inc\KtlCoreAllocator.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\ktlevents.um.h"/>
     <ClInclude Include="..\..\..\inc\KtlSystem.h"/>
-    <ClInclude Include="..\..\..\inc\KtlSystemCoreImp.h"/>
     <ClInclude Include="..\..\..\inc\KTpl.h"/>
     <ClInclude Include="..\..\..\inc\ktrace.h"/>
     <ClInclude Include="..\..\..\inc\kuri.h"/>

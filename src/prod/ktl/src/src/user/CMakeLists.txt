@@ -4,6 +4,8 @@
 #add_definitions(-DTRACK_ALLOCATIONS)
 
 set( CORE_SOURCES
+    ../KtlTrackedMutex.cpp
+    ../KtlUtf.cpp
     ../kevent.cpp
     ../KtlCoreAllocator.cpp
     ../KtlSystemCoreImp.cpp
@@ -74,14 +76,14 @@ if(LINUX)
     target_link_options(SfWideString INTERFACE "LINKER:--exclude-libs,$<TARGET_FILE_NAME:SfWideString>")
     target_link_libraries(opensf_utf16 PUBLIC SfWideString)
 endif()
-add_library(objects_ktlnative OBJECT ../KtlTrackedMutex.cpp ../KtlUtf.cpp)
-target_link_libraries(objects_ktlnative PRIVATE ktl_headers opensf::utf16 Threads::Threads)
-add_library(objects_ktlcore OBJECT ${CORE_SOURCES})
-target_link_libraries(objects_ktlcore PRIVATE ktl_headers opensf::os_system_module)
-target_compile_definitions(objects_ktlcore PUBLIC KTL_CORE_LIB)
-add_library(${lib_ktlcore} STATIC $<TARGET_OBJECTS:objects_ktlnative> $<TARGET_OBJECTS:objects_ktlcore>)
-
+add_library(${lib_ktlcore} STATIC ${CORE_SOURCES})
+target_sources(${lib_ktlcore} PUBLIC FILE_SET CXX_MODULES
+    BASE_DIRS "${ktl_modules}"
+    FILES "${ktl_modules}/ktl/core.cppm" "${ktl_modules}/ktl/core/channel.cppm")
+target_include_directories(${lib_ktlcore} PRIVATE ../../inc)
+target_link_libraries(${lib_ktlcore} PUBLIC KtlFoundation PRIVATE opensf::utf16 opensf::os_system_module)
 set_target_properties(${lib_ktlcore} PROPERTIES
+    CXX_SCAN_FOR_MODULES ON CXX_COMPILER_LAUNCHER ""
     ARCHIVE_OUTPUT_DIRECTORY ${LIBRARY_OUTPUT_DIR})
 
 ################################### KTL FULL ##################################
@@ -93,13 +95,12 @@ add_library(${lib_ktlfull} STATIC $<TARGET_OBJECTS:objects_ktlfile>
                                   $<TARGET_OBJECTS:objects_ktlfull>)
 
 target_link_libraries(objects_ktlfull PRIVATE ktl_headers opensf::os_module opensf::utf16)
-set_target_properties(opensf_utf16 objects_ktlnative objects_ktlcore objects_ktlfile
+set_target_properties(opensf_utf16 objects_ktlfile
     objects_ktlfull PROPERTIES CXX_SCAN_FOR_MODULES ON)
-foreach(target objects_ktlcore objects_ktlfull ${lib_ktlcore} ${lib_ktlfull})
+foreach(target objects_ktlfull ${lib_ktlcore} ${lib_ktlfull})
     target_link_libraries(${target} PRIVATE Threads::Threads)
 endforeach()
-target_link_libraries(${lib_ktlcore} PUBLIC ktl_headers PRIVATE opensf::utf16 opensf::os_system_module)
-target_link_libraries(${lib_ktlfull} PUBLIC ${lib_ktlcore})
+target_link_libraries(${lib_ktlfull} PUBLIC ktl_headers)
 target_link_libraries(${lib_ktlfull} PRIVATE opensf::os_module OpenSFWorkerPool OpenSFTimerService ktltrace)
 set_target_properties(${lib_ktlfull} PROPERTIES
     ARCHIVE_OUTPUT_DIRECTORY ${LIBRARY_OUTPUT_DIR})

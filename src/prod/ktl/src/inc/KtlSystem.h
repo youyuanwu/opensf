@@ -16,12 +16,6 @@
 #include <mutex>
 #include <KtlTrackedMutex.h>
 
-#if DBG
-#ifndef TRACK_ALLOCATIONS
-#define TRACK_ALLOCATIONS
-#endif
-#endif
-
 #include <ktl.h>
 
 //* KtlSysBaseNonPageAlignedAllocator

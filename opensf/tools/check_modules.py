@@ -44,7 +44,7 @@ SDK_MODULE_SOURCES = {
 MIDL_HEADERS = tuple("/" + header for header in PROVIDER_HEADERS.values())
 RAW_IDL_HEADERS = tuple("/prebuilt/" + directory + "/" + header
                         for directory in ("sdk", "internal") for header in PROVIDER_HEADERS.values())
-KTL_RUNTIME_TARGETS = {"KtlFoundation", "objects_ktlnative", "objects_ktlcore", "objects_ktlfull", "objects_ktlfile",
+KTL_RUNTIME_TARGETS = {"KtlFoundation", "ktlcore", "objects_ktlfull", "objects_ktlfile",
                        "objects_ktltrace", "objects_KtlLoggerUser"}
 KTL_LEGACY = re.compile(r'/(?:ktl/src|ktllogger/sys)/legacy(?:/|[\s"]|$)')
 KTL_PORTABLE_TARGETS = (KTL_RUNTIME_TARGETS - {"objects_ktltrace"}) | {
@@ -53,7 +53,8 @@ KTL_LIBRARY_TARGETS = {*KTL_RUNTIME_TARGETS, "opensf_utf16", "SfWideString",
                        "OpenSFWorkerPool", "OpenSFTimerService", "opensf_stdexec_module",
                        "opensf_asio_module", "opensf_guid_module", "opensf_os_system_module", "opensf_os_module"}
 SDK_FREE_TARGETS = {*KTL_LIBRARY_TARGETS, "OpenSF.Utf16.Test", "OpenSF.Synchronization.Test", "objects_KtlLoggerInit",
-                    "OpenSF.Guid.Test", "OpenSF.KtlFoundation.Test", "opensf_common_certificates_module", "OpenSF.Certificates.Test",
+                    "OpenSF.Guid.Test", "OpenSF.KtlFoundation.Test", "OpenSF.KtlCore.Test",
+                    "opensf_common_certificates_module", "OpenSF.Certificates.Test",
                     "opensf_transport_authorization_module", "opensf_transport_credentials_module", "OpenSF.Credentials.Test",
                     "opensf_transport_binding_module", "opensf_transport_tls_module",
                     "objects_KtlLoggerShimUnify", "KtlLoggerShimUnifyTest",
@@ -204,6 +205,8 @@ FORBIDDEN = PCH_FILES + UMBRELLAS + (
     "/ktl/src/inc/kallocator.h", "/ktl/src/inc/ktags.h",
     "/ktl/src/inc/karray.h", "/ktl/src/inc/kdelegate.h", "/ktl/src/inc/KLinkList.h",
     "/ktl/src/inc/knodelist.h", "/ktl/src/inc/knodetable.h", "/ktl/src/inc/kPriorityQueue.h", "/ktl/src/inc/kqueue.h",
+    "/ktl/src/inc/kevent.h", "/ktl/src/inc/kmemchannel.h",
+    "/ktl/src/inc/KtlCoreAllocator.h", "/ktl/src/inc/KtlSystemCoreImp.h",
     "/ktl/src/inc/kbitmap.h", "/ktl/src/inc/klookaside.h", "/ktl/src/inc/kdgrammeta.h", "/ktl/src/inc/KTextFile.h",
     "/ktl/src/inc/kcachedblockfile.h", "/ktl/src/inc/kreadcache.h", "/ktl/src/inc/krangelock.h",
     "/ktlshim/KtlLogMarshal.h", "/ktlshim/DevIoUmKm.h", "/ktlshim/KtlLogShimUser.h",
@@ -569,6 +572,8 @@ def main():
         seen.add(target)
         if target in KTL_LIBRARY_TARGETS:
             forbidden += ("/ktl/src/inc/itransport.h", "/ktl/src/inc/kmessageport.h")
+        if target in ("ktlcore", "OpenSF.KtlCore.Test"):
+            forbidden += ("/ktl.h",)
         if target in KTL_LIBRARY_TARGETS or target == "objects_KtlLoggerShimUnify":
             if "-fdelayed-template-parsing" in command:
                 errors.append(f"{obj}: KTL and logger libraries must parse templates eagerly")

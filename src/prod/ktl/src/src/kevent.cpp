@@ -22,8 +22,7 @@ Revision History:
 
 --*/
 
-#include <ktl.h>
-
+module opensf.ktl.core;
 import std;
 
 KEvent::KEvent(/* [in] */ bool IsManualReset, /* [in] */ bool InitialState)

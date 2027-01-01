@@ -11,9 +11,11 @@
 
 --*/
 
-#include <cstdlib>
-#include <ktl.h>
+module;
+#include <KtlAbi.h>
+#include <ktlcommon.h>
 
+module opensf.ktl.core;
 import std;
 import opensf.os.system;
 
@@ -34,7 +36,7 @@ KtlCoreAllocator::~KtlCoreAllocator()
 }
 
 void*
-KtlCoreAllocator::Alloc(/* [in] */ size_t Size)
+KtlCoreAllocator::Alloc(/* [in] */ std::size_t Size)
 {
     return AllocWithTag(Size, KTL_TAG_BASE);
 }
@@ -90,9 +92,9 @@ KtlCoreAllocator::GetIsLocked()
     return _IsLocked;
 }
 
-void* KtlCoreNonPageAlignedAllocator::AllocWithTag(/* [in] */ size_t size, std::uint32_t)
+void* KtlCoreNonPageAlignedAllocator::AllocWithTag(/* [in] */ std::size_t size, std::uint32_t)
 {
-#if defined(TRACK_ALLOCATIONS)
+#if DBG || defined(TRACK_ALLOCATIONS)
     if (size > SIZE_MAX - sizeof(Preamble)) { return nullptr; }
     auto block = std::malloc(sizeof(Preamble) + size);
     if (!block) { return nullptr; }
@@ -101,7 +103,7 @@ void* KtlCoreNonPageAlignedAllocator::AllocWithTag(/* [in] */ size_t size, std::
         if (!_IsLocked)
         {
             auto header = new (block) Preamble{};
-            _AllocatedEntries.AppendTail(header);
+            _AllocatedEntries.AppendTail(header, &Preamble::ListEntry);
             ++_TrackedCount;
             _TotalAllocations += size;
             return header + 1;
@@ -126,7 +128,7 @@ void KtlCoreNonPageAlignedAllocator::Free(/* [in] */ void* block)
 {
     if (!block) { return; }
     bool maybeEmpty = false;
-#if defined(TRACK_ALLOCATIONS)
+#if DBG || defined(TRACK_ALLOCATIONS)
     auto header = static_cast<Preamble*>(block) - 1;
     K_LOCK_BLOCK(_ThisLock)
     {
@@ -144,7 +146,7 @@ void KtlCoreNonPageAlignedAllocator::Free(/* [in] */ void* block)
 
 std::uint64_t KtlCoreNonPageAlignedAllocator::GetAllocsRemaining()
 {
-#if defined(TRACK_ALLOCATIONS)
+#if DBG || defined(TRACK_ALLOCATIONS)
     return _TrackedCount.load();
 #else
     std::uint64_t count = 0;
@@ -164,7 +166,7 @@ KtlCorePageAlignedAllocator::~KtlCorePageAlignedAllocator()
 }
 
 void*
-KtlCorePageAlignedAllocator::AllocWithTag(/* [in] */ size_t Size, /* [in] */ std::uint32_t)
+KtlCorePageAlignedAllocator::AllocWithTag(/* [in] */ std::size_t Size, /* [in] */ std::uint32_t)
 {
     auto result = opensf::os::allocate_pages(Size);
     if (!result) { return nullptr; }
@@ -174,7 +176,7 @@ KtlCorePageAlignedAllocator::AllocWithTag(/* [in] */ size_t Size, /* [in] */ std
         Free(result);
         return nullptr;
     }
-#if defined(TRACK_ALLOCATIONS)
+#if DBG || defined(TRACK_ALLOCATIONS)
     _TotalAllocations += Size;
 #endif
     return result;

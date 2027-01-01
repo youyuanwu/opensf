@@ -1968,8 +1968,8 @@ For status codes and fundamental types, link `KtlFoundation` and import
 [opensf.ktl.types](../../opensf/modules/ktl/types.cppm) as needed. Neither
 the KTL include path nor runtime initialization is required. The
 [standalone test](../../opensf/tests/common/KtlFoundation.Test.cpp) uses
-only imports. `ktlcore` and `ktlfull` share these modules through
-`ktl_headers` while the rest of KTL still uses `ktl.h`.
+only imports. `ktlcore` links `KtlFoundation` publicly. `ktl_headers`
+exposes Core and the include paths for consumers still using `ktl.h`.
 
 For allocator and ownership code, `import opensf.ktl.memory;` from
 `KtlFoundation`. The [memory interface](../../opensf/modules/ktl/memory.cppm)
@@ -1981,6 +1981,15 @@ objects. Pair it with the matching KTL owner, not ordinary `delete`.
 The [ownership test](../../opensf/tests/ktl/KMemory.Test.cpp) exercises
 these APIs with no headers. `kpointer.h` retains the `_new` and shared
 interface macros for callers still using `ktl.h`; imports do not export macros.
+
+For events, memory channels and concrete allocators, link `ktlcore` and
+`import opensf.ktl.core;`. The [Core interface](../../opensf/modules/ktl/core.cppm)
+re-exports collections and the [channel partition](../../opensf/modules/ktl/core/channel.cppm).
+`KtlSystemCoreImp::TryGetDefaultKtlSystemCore()` provides the standalone
+allocator system without `KtlSystem::Initialize()`; check for null before use.
+The [Core test](../../opensf/tests/common/KtlCore.Test.cpp) uses no KTL
+headers or Full runtime. `KBuffer`, `KIoBuffer` and `KChecksum` still have
+their implementations in `ktlfull`.
 
 `opensf.ktl.types` exports `KGuid` and `KStrongType` and re-exports
 `opensf.guid`. Inherit the value constructor with `using KStrongType::KStrongType;`
@@ -2098,7 +2107,7 @@ compile with `KTL_CORE_LIB` and no SDK include path. `Serialization` links
 `ktlcore`, not `ktlfull`. Its page allocator uses `opensf::os_system_module`,
 which provides `opensf.os.system` and `opensf.os.error` without building
 file I/O, process or IPC backends. `check_pal.py` checks the round-trip
-executable's link inputs for full runtime dependencies.
+and standalone Core executables' link inputs for full runtime dependencies.
 
 Keep serialization interfaces in terms of `ktl::StatusCode`, fixed-width integers,
 `opensf::guid` and `opensf::utf16::code_unit`. The stream writes the
@@ -2431,7 +2440,7 @@ This builds `KtlFoundation.lib`, `ktlcore.lib`, `ktlfull.lib`, `KtlLoggerUser.li
 `KtlLoggerShimUnify.lib` and `Serialization.lib` in `out\build\windows-ktl\lib`.
 CTest runs 18 portable KTL suites, `KtlLoggerShimUnify`, four shared
 `opensf.os` suites, `OpenSF.Os.Windows.Test`, `OpenSF.Utf16.Test`,
-`OpenSF.Guid.Test`, `OpenSF.KtlFoundation.Test`,
+`OpenSF.Guid.Test`, `OpenSF.KtlFoundation.Test`, `OpenSF.KtlCore.Test`,
 `OpenSF.Certificates.Test`, `OpenSF.Synchronization.Test`, `OpenSF.Net.Test`
 and `SerializationRoundTrip`. Run the serializer alone with
 `ctest --preset windows-ktl -R "^SerializationRoundTrip$"`, the OpenSF suites

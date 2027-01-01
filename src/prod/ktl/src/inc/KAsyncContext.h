@@ -922,7 +922,6 @@ KAsyncContextBase::FreeWorkItemEntry()
 
 
 #include <KResumable.h>
-#include <kevent.h>
 #include <algorithm>
 #include <chrono>
 #include <exception>

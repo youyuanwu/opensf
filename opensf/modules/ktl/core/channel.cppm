@@ -1,16 +1,31 @@
 // Copyright (c) Microsoft Corporation. All rights reserved.
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 
-#pragma once
+export module opensf.ktl.core:channel;
+import std;
+import opensf.ktl.memory;
 
-#include <cstddef>
-#include <memory>
-#include <span>
-#include <vector>
-
-class KMemChannel : public KObject<KMemChannel>
+// KVariant stores the constructor-free base in a union. Neither type owns the bytes.
+export struct _KMemRef
 {
-    K_DENY_COPY(KMemChannel);
+    std::uint32_t _Size;
+    std::uint32_t _Param;
+    void* _Address;
+};
+
+export struct KMemRef : _KMemRef
+{
+    KMemRef() : _KMemRef{} {}
+    KMemRef(_KMemRef& source) : _KMemRef(source) {}
+    KMemRef(std::uint32_t size, void* address, std::uint32_t param = 0)
+        : _KMemRef{size, param, address} {}
+    ~KMemRef() {}
+};
+
+export class KMemChannel : public KObject<KMemChannel>
+{
+    KMemChannel(KMemChannel const&) = delete;
+    KMemChannel& operator=(KMemChannel const&) = delete;
     static constexpr std::uint32_t DefaultBlockSize = 0x1000 - KAllocatorSupport::MaxAllocationBlockOverhead;
 
 public:
@@ -57,7 +72,7 @@ private:
     std::uint32_t _minGrowBy;
     std::uint32_t _maxGrowBy;
     std::vector<Block> _blocks;
-    size_t _index = 0;
+    std::size_t _index = 0;
     std::uint32_t _cursor = 0;
     std::uint32_t _size = 0;
     bool _requireFull = false;

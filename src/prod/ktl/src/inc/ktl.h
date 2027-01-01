@@ -85,7 +85,7 @@ namespace KtlIfExistsUtil
 #include <ktlcommon.h>
 #include <kstatus.h>
 
-import opensf.ktl.collections;
+import opensf.ktl.core;
 
 #include <kpointer.h>
 #include <krtt.h>
@@ -101,37 +101,11 @@ import opensf.ktl.collections;
 
 #define K_MAKE_TYPE_TAG(Tag1, Tag2)    ((std::uint64_t)Tag2 | ((std::uint64_t)Tag1) << 32)
 
-//
-// Routines to access KTL allocators.
-//
-class KtlSystemCore : public KObject<KtlSystemCore>
-{
-public:
-    virtual ~KtlSystemCore() = 0;
-
-    virtual KAllocator&
-    NonPagedAllocator() = 0;
-
-    virtual KAllocator&
-    PagedAllocator() = 0;
-
-    virtual KAllocator&
-    PageAlignedRawAllocator() = 0;
-
-    virtual void SetEnableAllocationCounters(bool ToEnabled) = 0;
-};
-
-__inline
-KtlSystemCore::~KtlSystemCore()
-{
-}
-
 #ifndef KTL_CORE_LIB
 //
 // Routines to access KTL global data structures.
 //
 class KThreadPool;
-class KtlSystemBase;
 class KtlSystem : public KtlSystemCore
 {
 	friend KtlSystemBase;
@@ -247,78 +221,12 @@ protected:
 #endif // KTL_CORE_LIB
 
 
-// _KMemRef
-//
-// This is general purpose utility struct which holds a reference to an address, its allocated size,
-// and the number of bytes actually in use.  This object never owns the memory it references.
-//
-// The _KMemRef version is used internally within KVariant to bypass the rules on unions having constructors.
-// The derived version only adds a constructor and the version end-users should use.
-//
-struct _KMemRef
-{
-    std::uint32_t _Size;
-    std::uint32_t _Param;           // Generic multi-use parameter for 'Bytes Used', or flag values
-    void* _Address;
-};
-
-struct KMemRef : public _KMemRef
-{
-    KMemRef()
-    {
-        _Size = _Param = 0;
-        _Address = nullptr;
-    }
-
-    KMemRef(
-        /* [in] */ _KMemRef& Src
-        )
-    {
-        _Size = Src._Size;
-        _Param = Src._Param;
-        _Address = Src._Address;
-    }
-
-    KMemRef(
-        /* [in] */ std::uint32_t Sz,
-        /* [in] */ void* Addr
-        )
-    {
-        _Param = 0;
-        _Size = Sz;
-        _Address = Addr;
-    }
-
-    KMemRef(
-        /* [in] */ std::uint32_t Sz,
-        /* [in] */ void* Addr,
-        /* [in] */ std::uint32_t ParamVal
-        )
-    {
-        _Param = ParamVal;
-        _Size = Sz;
-        _Address = Addr;
-    }
-
-
-
-    ~KMemRef()
-    {
-        // Never delete the memory
-    }
-};
-
 #include <kbuffer.h>
 #include <kfinally.h>
 #include <kchecksum.h>
 #include <kiobuffer.h>
 
-#ifdef KTL_CORE_LIB
-#include <kevent.h>
-#include <KtlCoreAllocator.h>
-#include <KtlSystemCoreImp.h>
-#include <kmemchannel.h>
-#else
+#ifndef KTL_CORE_LIB
 #include <kthreadpool.h>
 #include <KAsyncContext.h>
 #include <kdeferredcall.h>
@@ -333,7 +241,6 @@ struct KMemRef : public _KMemRef
 #include <KStreams.h>
 
 #include <khashtable.h>
-#include <kevent.h>
 #include <ksynchronizer.h>
 #include <kblockfile.h>
 #include <KTimer.h>
@@ -342,13 +249,9 @@ struct KMemRef : public _KMemRef
 #include <KAsyncQueue.h>
 #include <kvariant.h>
 
-#include <kmemchannel.h>
-
 #include <KQuotaGate.h>
-#include <KtlCoreAllocator.h>
+#include <ktrace.h>
 #include <KtlSystem.h>
-#include <KtlSystemCoreImp.h>
-
 
 #include <KXmlParser.h>
 #include <kdompath.h>
