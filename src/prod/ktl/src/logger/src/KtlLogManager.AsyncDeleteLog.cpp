@@ -44,7 +44,7 @@ private:
         KAsyncContextBase& CompletingSubOp);    
 
     void
-    OnStart();
+    OnStart() override;
 
     void
     ParseFileCompletion(

@@ -655,7 +655,7 @@ RvdLogStreamImp::AsyncReadStream::HeaderReadCompletion(
         return;
     }
 
-    bufferCursor.SeekTo(FIELD_OFFSET(RvdLogUserRecordHeader, UserMetaData));
+    bufferCursor.SeekTo(sizeof(RvdLogUserRecordHeader));
     std::byte* destUserMetaDataPtr = (std::byte*)(*_ResultMetaDataBuffer)->GetBuffer();
     
     while (sizeOfUserMetaData > 0)

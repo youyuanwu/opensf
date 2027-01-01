@@ -1900,7 +1900,8 @@ guards the standalone UTF-16, timer awaitable, threading, volume namespace,
 block file and log path tests. The KTL test harness and SDK interop tests
 import `opensf.win32.scalars`, `opensf.win32.errors` or `opensf.win32.records`
 as needed, without adding the SDK include directory. The console harness
-uses `opensf.os.process` for trace IDs. Console tests sharing `ktl.trace`
+uses `opensf.os.process` for trace IDs and `opensf.os.system` for local
+timestamps. Console tests sharing `ktl.trace`
 use the `ktl_trace` CTest resource lock. `KText` checks a private trace file.
 `KCoreTest` checks GUID compatibility before poisoning SDK integer and pointer
 aliases, so the native KTL headers must compile without those names.
@@ -2146,6 +2147,8 @@ without allocating or changing reference counts.
 For non-standard-layout nodes, default-construct `KNodeList` and pass the
 link member to `AppendTail(node, &Node::link)`. The list learns the offset
 from the first node; use the same member for every node in that list.
+For a `KNodeListShared` or `KNodeTable` that needs the offset at construction,
+use `ktl::LinkOffset(node, &Node::link)` with a live node.
 
 Run `KCore` with both `linux-dev` and `linux-release` to cover the tracked
 allocation list and the release counters, respectively:

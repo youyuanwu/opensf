@@ -2,11 +2,11 @@
 //
 
 #pragma once
-#include <cinttypes>
 #include "CommandLineParser.h"
 
 import std;
 import opensf.os.process;
+import opensf.os.system;
 
     void Parameter::InsertValue(LPCWSTR Token)
     {
@@ -483,7 +483,7 @@ BOOLEAN CmdLineParser::Parse(/* [in][optional] */ LPWSTR RawString)
 // Support for redirecting KTL traces to a file when running under a
 // unit test
 //
-static FILE* fp;
+static std::ofstream traceFile;
 static std::mutex traceLock;
 
 //
@@ -508,16 +508,16 @@ VOID KtlTraceCallbackRoutine(
    )
 {
     std::lock_guard guard(traceLock);
-    KAssert(fp != nullptr);
-    auto now = std::time(nullptr);
-    char timeBuf[80]{};
-    std::strftime(timeBuf, sizeof(timeBuf), "%Y-%m-%d %H:%M:%S", std::localtime(&now));
+    KAssert(traceFile.is_open());
+    std::tm local{};
+    KInvariant(opensf::os::calendar_time(std::time(nullptr), true, local));
     auto level = Level < std::size(levels) ? levels[Level] : "Unknown";
     std::string line(Text);
     std::replace(line.begin(), line.end(), '\n', ' ');
-    fprintf(fp, "%s,%s,%" PRIu64 ",%" PRIu32 ",%s,%s\n", timeBuf, level,
-            opensf::os::thread_id(), opensf::os::process_id(), Utf16To8(TypeText).c_str(), line.c_str());
-    fflush(fp);
+    traceFile << std::put_time(&local, "%Y-%m-%d %H:%M:%S") << ',' << level << ','
+              << opensf::os::thread_id() << ',' << opensf::os::process_id() << ','
+              << Utf16To8(TypeText) << ',' << line << std::endl;
+    KInvariant(traceFile.good());
 }
 
 
@@ -527,8 +527,8 @@ NTSTATUS KtlTraceRegister()
     auto path = std::filesystem::current_path(error) / "ktl.trace";
     if (error) { return STATUS_UNSUCCESSFUL; }
     printf("Ktl traces will be saved to %s\n", reinterpret_cast<const char*>(path.u8string().c_str()));
-    fp = fopen("ktl.trace", "w+");
-    if (fp == NULL)
+    traceFile.open(path);
+    if (!traceFile)
     {
         return(STATUS_UNSUCCESSFUL);
     }
@@ -540,6 +540,6 @@ NTSTATUS KtlTraceRegister()
 VOID KtlTraceUnregister()
 {
     RegisterKtlTraceCallback(nullptr);
-    fclose(fp);
-    fp = nullptr;
+    traceFile.close();
+    KInvariant(traceFile.good());
 }

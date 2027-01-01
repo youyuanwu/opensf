@@ -1443,9 +1443,6 @@ public:
     static std::int32_t
     Comparator(/* [in] */ RvdAsnIndexEntry& Left, /* [in] */ RvdAsnIndexEntry& Right);
 
-    static std::uint32_t
-    GetLinksOffset();
-
     RvdAsnIndexEntry(/* [in] */ RvdLogAsn Asn, /* [in] */ std::uint64_t Version, /* [in] */ std::uint32_t IoBufferSize);
     RvdAsnIndexEntry(
         /* [in] */ RvdLogAsn Asn,
@@ -1830,8 +1827,8 @@ private:
 
 private:
     std::mutex                       _ThisLock;
-    KNodeTable<RvdAsnIndexEntry>    _Table;
     RvdAsnIndexEntry::SPtr          _LookupKey;
+    KNodeTable<RvdAsnIndexEntry>    _Table;
 
 
 
@@ -2168,6 +2165,16 @@ public:
     class AsyncReadStream;
     class AsyncReserveStream;
 
+    // Both queues use the same standard-layout hook, never the polymorphic write context.
+    struct WriteQueueEntry
+    {
+        KListEntry Links;
+        AsyncWriteStream* Owner;
+
+        RvdLogLsn GetAsyncOrderedGateKey();
+        RvdLogLsn GetNextAsyncOrderedGateKey();
+    };
+
     typedef KDelegate<void()> StreamDestructionCallback;
 
     void
@@ -2286,18 +2293,18 @@ public:
     const wchar_t* LogContainerText = L"LogContainer";
 
     ktl::StatusCode
-    QueryLogType(/* [out] */ std::wstring& LogType);
+    QueryLogType(/* [out] */ std::wstring& LogType) override;
 
     void
-    QueryLogId(/* [out] */ KGuid& DiskId, /* [out] */ RvdLogId& LogId);
+    QueryLogId(/* [out] */ KGuid& DiskId, /* [out] */ RvdLogId& LogId) override;
 
     void
-    QuerySpaceInformation(/* [out][optional] */ std::uint64_t* const TotalSpace, /* [out][optional] */ std::uint64_t* const FreeSpace);
+    QuerySpaceInformation(/* [out][optional] */ std::uint64_t* const TotalSpace, /* [out][optional] */ std::uint64_t* const FreeSpace) override;
 
     std::uint64_t QueryReservedSpace() override ;
 
     void
-    QueryCacheSize(/* [out][optional] */ std::int64_t* const ReadCacheSizeLimit, /* [out][optional] */ std::int64_t* const ReadCacheUsage);
+    QueryCacheSize(/* [out][optional] */ std::int64_t* const ReadCacheSizeLimit, /* [out][optional] */ std::int64_t* const ReadCacheUsage) override;
 
     std::uint64_t
     QueryCurrentReservation() override
@@ -2337,16 +2344,16 @@ public:
         ) override ;
     
     void
-    SetCacheSize(/* [in] */ std::int64_t CacheSizeLimit);
+    SetCacheSize(/* [in] */ std::int64_t CacheSizeLimit) override;
 
     ktl::StatusCode
-    CreateAsyncCreateLogStreamContext(/* [out] */ AsyncCreateLogStreamContext::SPtr& Context);
+    CreateAsyncCreateLogStreamContext(/* [out] */ AsyncCreateLogStreamContext::SPtr& Context) override;
 
     ktl::StatusCode
-    CreateAsyncDeleteLogStreamContext(/* [out] */ AsyncDeleteLogStreamContext::SPtr& Context);
+    CreateAsyncDeleteLogStreamContext(/* [out] */ AsyncDeleteLogStreamContext::SPtr& Context) override;
 
     ktl::StatusCode
-    CreateAsyncOpenLogStreamContext(/* [out] */ AsyncOpenLogStreamContext::SPtr& Context);
+    CreateAsyncOpenLogStreamContext(/* [out] */ AsyncOpenLogStreamContext::SPtr& Context) override;
 
     ktl::StatusCode
     UnsafeSnapLogState(/* [out] */ LogState::SPtr& Result, /* [in] */ std::uint32_t const AllocationTag, /* [in] */ KAllocator& Allocator);
@@ -2356,17 +2363,17 @@ public:
 
     //** Test support API
     bool
-    IsStreamIdValid(/* [in] */ RvdLogStreamId StreamId);
+    IsStreamIdValid(/* [in] */ RvdLogStreamId StreamId) override;
 
     bool
     GetStreamState(
         /* [in] */ RvdLogStreamId StreamId,
         /* [out][optional] */ bool * const IsOpen = nullptr,
         /* [out][optional] */ bool * const IsClosed = nullptr,
-        /* [out][optional] */ bool * const IsDeleted = nullptr);
+        /* [out][optional] */ bool * const IsDeleted = nullptr) override;
 
     bool
-    IsLogFlushed();
+    IsLogFlushed() override;
 
     void
     GetPhysicalExtent(/* [out] */ std::int64_t& Lowest, /* [out] */ std::int64_t& NextLsn);
@@ -2381,10 +2388,10 @@ public:
     RemainingLsnSpaceToEOF();
 
     std::uint32_t
-    GetNumberOfStreams();
+    GetNumberOfStreams() override;
 
     std::uint32_t
-    GetStreams(/* [in] */ std::uint32_t MaxResults, /* [in] */ RvdLogStreamId* Streams);
+    GetStreams(/* [in] */ std::uint32_t MaxResults, /* [in] */ RvdLogStreamId* Streams) override;
 
     std::uint64_t
     GetQuotaGateState();
@@ -2772,8 +2779,8 @@ private:
     KBuffer::SPtr                       _EmptyBuffer;
     KIoBuffer::SPtr                     _EmptyIoBuffer;
 
-    typedef KAsyncQueue<RvdLogStreamImp::AsyncWriteStream> AsyncWriteStreamQueue;
-    typedef KAsyncOrderedGate<RvdLogStreamImp::AsyncWriteStream, RvdLogLsn> AsyncWriteStreamGate;
+    typedef KAsyncQueue<RvdLogStreamImp::WriteQueueEntry> AsyncWriteStreamQueue;
+    typedef KAsyncOrderedGate<RvdLogStreamImp::WriteQueueEntry, RvdLogLsn> AsyncWriteStreamGate;
 
     KSharedPtr<KQuotaGate>                  _StreamWriteQuotaGate;
 
@@ -2896,13 +2903,6 @@ public:
         /* [in][optional] */ KAsyncContextBase *const ParentAsyncContext,
         /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr);
 
-    //** Methods required by KAsyncOrderedGate<>
-    RvdLogLsn
-    GetAsyncOrderedGateKey();
-
-    RvdLogLsn
-    GetNextAsyncOrderedGateKey();
-
     //** Test support methods
     bool
     IoWrappedEOF()
@@ -2913,6 +2913,7 @@ public:
 private:
     friend class RvdLogManagerImp::RvdOnDiskLog;
     friend class RvdLogStreamImp;
+    friend struct RvdLogStreamImp::WriteQueueEntry;
     friend class AsyncCreateLogStreamContextImp;
     friend class AsyncDeleteLogStreamContextImp;
     friend ktl::StatusCode RvdLogStreamImp::CreateAsyncWriteContext(/* [out] */ RvdLogStream::AsyncWriteContext::SPtr&);
@@ -3179,7 +3180,7 @@ private:
     CompleteHeaderAndStartWrites(/* [in][out] */ KIoBuffer& FullRecordBuffer, /* [in] */ std::uint32_t FullRecordSize);
 
 private:
-    KListEntry                              _WriteQueueLinks;
+    WriteQueueEntry                         _WriteQueueEntry{{}, this};
 
     KInstrumentedOperation                  _InstrumentedOperation;
     

@@ -440,9 +440,10 @@ static void CheckNodeLists(KAllocator& allocator)
     struct SharedNode final : KShared<SharedNode> { KListEntry link; };
     KSharedPtr<SharedNode> node = _new(KTL_TAG_TEST, allocator) SharedNode();
     KInvariant(node != nullptr);
-    KNodeListShared<SharedNode> first(offsetof(SharedNode, link));
+    auto const offset = ktl::LinkOffset(node.RawPtr(), &SharedNode::link);
+    KNodeListShared<SharedNode> first(offset);
     {
-        KNodeListShared<SharedNode> second(offsetof(SharedNode, link));
+        KNodeListShared<SharedNode> second(offset);
         first.InsertHead(node);
         second.AppendTail(first);
         KInvariant(first.IsEmpty() && second.PeekHead() == node.RawPtr() && node->GetRefCount() == 2);

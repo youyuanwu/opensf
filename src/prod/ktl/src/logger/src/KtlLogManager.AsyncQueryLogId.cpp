@@ -33,10 +33,10 @@ private:
     ~AsyncQueryLogIdImp();
         
     void
-    OnReuse();
+    OnReuse() override;
 
     void
-    OnStart();
+    OnStart() override;
 
     void
     ParseFileCompletion(

@@ -176,28 +176,25 @@ public:
     void
     Execute() override
     {
-        std::uint8_t testAddr = 0;
+        std::uint8_t bigStackObj[4096];
         ++g_NumberDone;
 
         // Level 1 is note one of our thread pool threads - it's the test main thread.
         if (_DepthDone == 2)
         {
             g_ThreadId = std::this_thread::get_id();
-            g_TestAddr = &testAddr;
+            g_TestAddr = bigStackObj;
         }
 
         if (_DepthDone > 2)
         {
             // Prove we are still executing on the same thread and at the same stack depth
             KInvariant(std::this_thread::get_id() == g_ThreadId);
-            KInvariant(&testAddr == g_TestAddr);
+            KInvariant(bigStackObj == g_TestAddr);
         }
 
         if (_DepthToDo != _DepthDone)
         {
-            std::byte bigStackObj[4096];
-            bigStackObj;
-
             NestedWorkItem::SPtr  child;
 
             child = _new(KTL_TAG_TEST, _ThreadPool.GetThisKtlSystem().GlobalPagedAllocator()) 

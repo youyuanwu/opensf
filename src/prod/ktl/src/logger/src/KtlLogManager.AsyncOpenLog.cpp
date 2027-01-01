@@ -46,10 +46,10 @@ private:
         KAsyncContextBase& CompletingSubOp);
 
     void
-    OnReuse();
+    OnReuse() override;
 
     void
-    OnStart();
+    OnStart() override;
 
     void
     OnStartOpenByPath();
