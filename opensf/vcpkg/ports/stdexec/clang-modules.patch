@@ -1,0 +1,13 @@
+Apply stdexec's workaround for llvm/llvm-project#214780 when the headers
+are included by another module, not just when building stdexec's own module.
+
+diff --git a/include/stdexec/__detail/__config.hpp b/include/stdexec/__detail/__config.hpp
+--- a/include/stdexec/__detail/__config.hpp
++++ b/include/stdexec/__detail/__config.hpp
+@@ -642,4 +642,5 @@
+-  && !(STDEXEC_CLANG() && STDEXEC_CLANG_VERSION < 2400 && STDEXEC_USE_MODULES())
++  && !(STDEXEC_CLANG() && STDEXEC_CLANG_VERSION < 2400                                             \
++       && (STDEXEC_USE_MODULES() || STDEXEC_HAS_FEATURE(modules)))
+ #  define STDEXEC_NO_STDCPP_PACK_INDEXING() 0
+ #else  // ^^^ has pack indexing ^^^ / vvv no pack indexing vvv
+ #  define STDEXEC_NO_STDCPP_PACK_INDEXING() 1

@@ -46,7 +46,7 @@ jobs:
           cmakeVersion: ${{ env.CMAKE_VERSION }}
           ninjaVersion: ${{ env.NINJA_VERSION }}
 
-      - name: Build KTL and opensf.os with Visual Studio's Clang
+      - name: Build KTL and portable OpenSF modules with Visual Studio's Clang
         shell: pwsh
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
@@ -65,7 +65,7 @@ jobs:
           cmake --preset windows-ktl
           cmake --build --preset windows-ktl
 
-      - name: Run KTL and opensf.os tests
+      - name: Run KTL and portable OpenSF tests
         run: ctest --preset windows-ktl
 
   build:

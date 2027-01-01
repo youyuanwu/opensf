@@ -7,6 +7,7 @@ set(VCPKG_BOOTSTRAP_OPTIONS "-disableMetrics" CACHE STRING "vcpkg bootstrap opti
 if(CMAKE_HOST_WIN32)
     set(VCPKG_TARGET_TRIPLET "x64-windows" CACHE STRING "OpenSF vcpkg target triplet")
     set(VCPKG_MANIFEST_DIR "${CMAKE_CURRENT_SOURCE_DIR}/opensf/vcpkg/windows-ktl")
+    list(APPEND VCPKG_OVERLAY_PORTS "${CMAKE_CURRENT_SOURCE_DIR}/opensf/vcpkg/ports/stdexec")
     option(BUILD_TESTING "Build the testing tree." OFF)
 else()
     set(VCPKG_TARGET_TRIPLET "x64-linux-opensf" CACHE STRING "OpenSF vcpkg target triplet")

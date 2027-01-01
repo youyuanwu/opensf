@@ -1,16 +1,18 @@
 {
   "name": "opensf-windows-ktl",
   "dependencies": [
-    "asio",
     "llfio",
     "reproc",
-    "stdexec",
+    {
+      "name": "stdexec",
+      "features": ["standalone-asio"]
+    },
     "stduuid",
     "whereami"
   ],
   "features": {
     "tests": {
-      "description": "KTL unit tests",
+      "description": "KTL and OpenSF unit tests",
       "dependencies": [ "bext-ut" ]
     }
   }

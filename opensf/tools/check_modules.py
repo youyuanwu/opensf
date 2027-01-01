@@ -52,7 +52,7 @@ KTL_PORTABLE_TARGETS = (KTL_RUNTIME_TARGETS - {"objects_ktltrace"}) | {
 KTL_LIBRARY_TARGETS = {*KTL_RUNTIME_TARGETS, "opensf_utf16", "SfWideString",
                        "OpenSFWorkerPool", "OpenSFTimerService", "opensf_stdexec_module",
                        "opensf_asio_module", "opensf_os_system_module", "opensf_os_module"}
-SDK_FREE_TARGETS = {*KTL_LIBRARY_TARGETS, "OpenSF.Utf16.Test", "objects_KtlLoggerInit",
+SDK_FREE_TARGETS = {*KTL_LIBRARY_TARGETS, "OpenSF.Utf16.Test", "OpenSF.Synchronization.Test", "objects_KtlLoggerInit",
                     "objects_KtlLoggerShimUnify", "KtlLoggerShimUnifyTest",
                     "objects_LogicalLogNative", "OpenSF.LogicalLog.Test",
                     "objects_data_utilities_native", "objects_txnreplicator_common_native",
@@ -109,7 +109,7 @@ REQUIRED_TARGETS = {
     "opensf_win32_scalars_module", "opensf_win32_errors_module", "opensf_win32_records_module",
     "opensf_win32_security_module", "opensf_win32_certificates_module",
     "OpenSF.DnsWire.Test", "OpenSF.DnsUdp.Test", "SfFormatting",
-    "objects_KmUnitUser",
+    "objects_KmUnitUser", "OpenSF.Win32Abi.Test",
     *SDK_HEADER_FREE_TARGETS,
     "objects_Common", "objects_Common_Threadpool", "Common.Test", *IDL_PROVIDERS,
     "objects_servicemodel", "ServiceModel.Test", "FabricCommonStatic",
