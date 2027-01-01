@@ -24,10 +24,7 @@ add_library(${lib_Serialization} STATIC $<TARGET_OBJECTS:objects_serialization>)
 
 if(BUILD_SF_NATIVE)
     set_property(TARGET objects_serialization PROPERTY CXX_SCAN_FOR_MODULES ON)
-    # The Linux KTL PAL references KXM and KBitmap from the full archive.
-    target_link_libraries(${lib_Serialization} ${Ktlfull})
-else()
-    target_link_libraries(${lib_Serialization} ${Ktlcore})
 endif()
+target_link_libraries(${lib_Serialization} ${Ktlcore})
 set_target_properties(${lib_Serialization} PROPERTIES
     ARCHIVE_OUTPUT_DIRECTORY ${LIBRARY_OUTPUT_DIR})

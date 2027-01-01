@@ -1845,8 +1845,13 @@ aliases, so the native KTL headers must compile without those names.
 
 The [serializer](../../src/prod/shared/serialization/inc/Serialization.h)
 and [round-trip test](../../opensf/tests/serialization/SerializationRoundTrip.cpp)
-also compile with `KTL_CORE_LIB` and no SDK include path. Keep their
-interfaces in terms of `ktl::StatusCode`, fixed-width integers,
+compile with `KTL_CORE_LIB` and no SDK include path. `Serialization` links
+`ktlcore`, not `ktlfull`. Its page allocator uses `opensf::os_system_module`,
+which provides `opensf.os.system` and `opensf.os.error` without building
+file I/O, process or IPC backends. `check_pal.py` checks the round-trip
+executable's link inputs for full runtime dependencies.
+
+Keep serialization interfaces in terms of `ktl::StatusCode`, fixed-width integers,
 `opensf::guid` and `opensf::utf16::code_unit`. The stream writes the
 object representation of GUIDs and UTF-16 arrays directly.
 
@@ -2149,8 +2154,16 @@ cmake --build --preset linux-dev --target ktlcore ktlfull KtlLoggerUser KtlLogge
 Linux CI builds these targets first. A subsequent `cmake --build --preset linux-dev`
 reuses their objects without reconfiguring or switching trace providers.
 
+For the serializer alone, build `Serialization` or run its round-trip test:
+
+```sh
+cmake --build --preset linux-dev --target SerializationRoundTrip
+ctest --preset linux-dev -R '^SerializationRoundTrip$'
+```
+
 The `ktlcore`, `ktlfull` and `KtlLoggerUser` targets build without Common
-or the SF logger shims. `KtlLoggerUser` links `ktlfull`, which uses
+or the SF logger shims. `ktlfull` links `ktlcore` rather than archiving
+the same objects twice. `KtlLoggerUser` links `ktlfull`, which uses
 `OpenSFWorkerPool`, `OpenSFTimerService` and the OS modules. Link these
 targets to get their public headers rather than copying include paths.
 `KtlLoggerShimUnify` builds before SF adds its platform defines and links
