@@ -1121,8 +1121,15 @@ It uses [Mozilla's sccache action](https://github.com/mozilla-actions/sccache-ac
 with the GitHub Actions cache for compiler outputs and reports cache statistics
 at the end of the job. Only builds on `main` write compiler cache entries.
 Pull requests and manual runs on other branches can reuse matching entries
-from `main` but compile misses without saving them. The vcpkg binary cache
-is separate.
+from `main` but compile misses without saving them.
+
+Both build jobs use [lukka/run-vcpkg](https://github.com/lukka/run-vcpkg)
+to bootstrap the pinned `third_party/vcpkg` submodule. CMake installs each
+preset's manifest and triplet. `actions/cache` saves and restores the binary
+cache directory exported by `run-vcpkg` because vcpkg removed its `x-gha` provider.
+The key combines the runner OS with a hash of the manifests, overlays, triplets
+and vcpkg baseline. On a miss, GitHub Actions tries the latest cache for the
+same OS, then repeats the lookup on `main`. vcpkg reuses only ABI-compatible packages.
 
 Four independent runners download `native-linux-bundle` and each run every
 fourth CTest registration, starting at indices 1 through 4. CTest retains
