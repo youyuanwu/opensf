@@ -190,7 +190,7 @@ TimeSpan LeaseAgent::LeaseDuration() const
     return Federation::FederationConfig::GetConfig().LeaseDuration;
 }
 
-bool LeaseAgent::TryGetLeaseMilliseconds(TimeSpan duration, LONG & milliseconds)
+bool LeaseAgent::TryGetLeaseMilliseconds(TimeSpan duration, std::int32_t & milliseconds)
 {
     auto const value = duration == TimeSpan::MaxValue ? opensf::lease::MaxLong : duration.TotalMilliseconds();
     if (!std::in_range<std::int32_t>(value))
@@ -203,10 +203,18 @@ bool LeaseAgent::TryGetLeaseMilliseconds(TimeSpan duration, LONG & milliseconds)
     return true;
 }
 
+static bool TrySetDriverDuration(TimeSpan duration, LONG & field)
+{
+    std::int32_t milliseconds;
+    if (!LeaseAgent::TryGetLeaseMilliseconds(duration, milliseconds)) return false;
+    field = milliseconds;
+    return true;
+}
+
 HANDLE LeaseAgent::RegisterLeasingApplication(SecuritySettings const & securitySettings)
 {
     LEASE_CONFIG_DURATIONS leaseConfigDurations;
-    LONG leaseSuspendTimeout, arbitrationTimeout;
+    std::int32_t leaseSuspendTimeout, arbitrationTimeout;
     if (!InitializeLeaseConfigDurations(leaseConfigDurations) ||
         !TryGetLeaseMilliseconds(leaseAgentConfig_.leaseSuspendTimeout_, leaseSuspendTimeout) ||
         !TryGetLeaseMilliseconds(leaseAgentConfig_.arbitrationTimeout_, arbitrationTimeout))
@@ -233,7 +241,7 @@ HANDLE LeaseAgent::RegisterLeasingApplication(SecuritySettings const & securityS
     }
 
     std::int32_t const startOfLeaseRetry = leaseAgentConfig_.LeaseRenewBeginRatio_;
-    LONG leasingAppExpiryTimeout;
+    std::int32_t leasingAppExpiryTimeout;
     if (!TryGetLeaseMilliseconds(leaseAgentConfig_.leasingAppExpiryTimeout_, leasingAppExpiryTimeout)) return nullptr;
 
     TRANSPORT_LISTEN_ENDPOINT ListenEndPoint = {};
@@ -261,7 +269,7 @@ HANDLE LeaseAgent::RegisterLeasingApplication(SecuritySettings const & securityS
         &instanceId_,
         &leaseAgentHandle_);
 #else
-    LONG sessionExpiration;
+    std::int32_t sessionExpiration;
     if (!TryGetLeaseMilliseconds(SecurityConfig::GetConfig().SessionExpiration, sessionExpiration)) return nullptr;
     return ::RegisterLeasingApplication(
         &ListenEndPoint,
@@ -311,60 +319,52 @@ void LeaseAgent::UnregisterLeasingApplication(HANDLE handle, std::wstring const 
         leasingApplicationId, leaseAgentConfig_.localLeaseAddress_);
 }
 
-// VoteManager -> GetLeasingApplicationExpirationTime
-// getIsLeaseExpired -> GetLeasingApplicationExpirationTime
-BOOL LeaseAgent::GetLeasingApplicationExpirationTime(PLONG milliseconds, PLONGLONG kernelCurrentTime) const
+static bool ReadLeaseExpiration(
+    HANDLE appHandle,
+    bool useDummyDriver,
+    bool calledFromIPC,
+    std::int32_t & milliseconds,
+    std::int64_t & kernelCurrentTime)
 {
-    if (!dummyLeaseDriverEnabled_)
+    std::int32_t requestTTL = opensf::lease::MaxLong;
+    if (!useDummyDriver && !calledFromIPC &&
+        !LeaseAgent::TryGetLeaseMilliseconds(Federation::FederationConfig::GetConfig().ApplicationLeaseDuration, requestTTL))
     {
-        LONG requestTTL = opensf::lease::MaxLong;
-        if (!calledFromIPC_ && !TryGetLeaseMilliseconds(Federation::FederationConfig::GetConfig().ApplicationLeaseDuration, requestTTL))
-            return false;
-        return ::GetLeasingApplicationExpirationTime(appHandle_, requestTTL, milliseconds, kernelCurrentTime);
+        return false;
     }
-    else
-    {
-        return ::Dummy_GetLeasingApplicationExpirationTime(appHandle_, milliseconds, kernelCurrentTime);
-    }
+
+    LONG ttl;
+    LONGLONG currentTime;
+    auto const success = useDummyDriver
+        ? ::Dummy_GetLeasingApplicationExpirationTime(appHandle, &ttl, &currentTime)
+        : ::GetLeasingApplicationExpirationTime(appHandle, requestTTL, &ttl, &currentTime);
+    if (!success) return false;
+
+    milliseconds = ttl;
+    kernelCurrentTime = currentTime;
+    return true;
+}
+
+bool LeaseAgent::GetLeasingApplicationExpirationTime(std::int32_t & milliseconds, std::int64_t & kernelCurrentTime) const
+{
+    return ReadLeaseExpiration(appHandle_, dummyLeaseDriverEnabled_, calledFromIPC_, milliseconds, kernelCurrentTime);
 }
 
 // ApplicationHostManager -> GetLeasingApplicationExpirationTimeFromIPC, for initial app ttl
 // LeaseMonitor ->(IPC) HostingSubsystem -> GetLeasingApplicationExpirationTimeFromIPC
-BOOL LeaseAgent::GetLeasingApplicationExpirationTimeFromIPC(PLONG milliseconds, PLONGLONG kernelCurrentTime) const
+bool LeaseAgent::GetLeasingApplicationExpirationTimeFromIPC(std::int32_t & milliseconds, std::int64_t & kernelCurrentTime) const
 {
     calledFromIPC_ = true;
     return GetLeasingApplicationExpirationTime(milliseconds, kernelCurrentTime);
 }
 
-// static function
-// LeaseMonitor ->(function) GetLeasingApplicationExpirationTime
-BOOL LeaseAgent::GetLeasingApplicationExpirationTime(HANDLE appHandle, PLONG milliseconds, PLONGLONG kernelCurrentTime)
+bool LeaseAgent::GetLeasingApplicationExpirationTime(HANDLE appHandle, std::int32_t & milliseconds, std::int64_t & kernelCurrentTime)
 {
-    static bool configLoaded = false;
-    static bool dummyLeaseDriverEnabled = false;
-    static RwLock loadLock;
-
-    if (!configLoaded)
-    {
-        AcquireExclusiveLock grab(loadLock);
-        dummyLeaseDriverEnabled = LeaseConfig::GetConfig().DebugLeaseDriverEnabled;
-        configLoaded = true;
-    }
-
-    if (!dummyLeaseDriverEnabled)
-    {
-        LONG requestTTL;
-        if (!TryGetLeaseMilliseconds(Federation::FederationConfig::GetConfig().ApplicationLeaseDuration, requestTTL))
-            return false;
-        return ::GetLeasingApplicationExpirationTime(appHandle, requestTTL, milliseconds, kernelCurrentTime);
-    }
-    else
-    {
-        return ::Dummy_GetLeasingApplicationExpirationTime(appHandle, milliseconds, kernelCurrentTime);
-    }
+    static bool const useDummyDriver = LeaseConfig::GetConfig().DebugLeaseDriverEnabled;
+    return ReadLeaseExpiration(appHandle, useDummyDriver, false, milliseconds, kernelCurrentTime);
 }
 
-BOOL LeaseAgent::SetGlobalLeaseExpirationTime(LONGLONG expireTime)
+bool LeaseAgent::SetGlobalLeaseExpirationTime(std::int64_t expireTime)
 {
     if ( !dummyLeaseDriverEnabled_ )
     {
@@ -408,11 +408,11 @@ BOOL LeaseAgent::GetRemoteLeaseExpirationTime(std::wstring const & remoteLeasing
 
 BOOL LeaseAgent::CompleteArbitrationSuccessProcessing(
     HANDLE appHandle,
-    LONGLONG localInstance,
+    std::int64_t localInstance,
     /* [in] */ LPCWSTR remoteLeaseAddress,
-    LONGLONG remoteInstance,
-    LONG localTTL,
-    LONG remoteTTL,
+    std::int64_t remoteInstance,
+    std::int32_t localTTL,
+    std::int32_t remoteTTL,
     BOOL isDelayed)
 {
     if (dummyLeaseDriverEnabled_)
@@ -439,9 +439,9 @@ BOOL LeaseAgent::UpdateLeaseGlobalConfig()
 
     auto & config = Federation::FederationConfig::GetConfig();
     LEASE_GLOBAL_CONFIG leaseGlobalConfig = {};
-    if (!TryGetLeaseMilliseconds(config.LeaseMaintenanceInterval, leaseGlobalConfig.MaintenanceInterval) ||
-        !TryGetLeaseMilliseconds(config.ProcessAssertExitTimeout, leaseGlobalConfig.ProcessAssertExitTimeout) ||
-        !TryGetLeaseMilliseconds(config.DelayLeaseAgentCloseInterval, leaseGlobalConfig.DelayLeaseAgentCloseInterval))
+    if (!TrySetDriverDuration(config.LeaseMaintenanceInterval, leaseGlobalConfig.MaintenanceInterval) ||
+        !TrySetDriverDuration(config.ProcessAssertExitTimeout, leaseGlobalConfig.ProcessAssertExitTimeout) ||
+        !TrySetDriverDuration(config.DelayLeaseAgentCloseInterval, leaseGlobalConfig.DelayLeaseAgentCloseInterval))
     {
         return false;
     }
@@ -697,10 +697,10 @@ bool LeaseAgent::InitializeListenEndpoint(
 bool LeaseAgent::InitializeLeaseConfigDurations(LEASE_CONFIG_DURATIONS & durations)
 {
     auto & config = Federation::FederationConfig::GetConfig();
-    return TryGetLeaseMilliseconds(config.LeaseDuration, durations.LeaseDuration) &&
-        TryGetLeaseMilliseconds(config.LeaseDurationAcrossFaultDomain, durations.LeaseDurationAcrossFD) &&
-        TryGetLeaseMilliseconds(config.UnresponsiveDuration, durations.UnresponsiveDuration) &&
-        TryGetLeaseMilliseconds(config.MaxConsecutiveIndirectLeaseDuration, durations.MaxIndirectLeaseTimeout);
+    return TrySetDriverDuration(config.LeaseDuration, durations.LeaseDuration) &&
+        TrySetDriverDuration(config.LeaseDurationAcrossFaultDomain, durations.LeaseDurationAcrossFD) &&
+        TrySetDriverDuration(config.UnresponsiveDuration, durations.UnresponsiveDuration) &&
+        TrySetDriverDuration(config.MaxConsecutiveIndirectLeaseDuration, durations.MaxIndirectLeaseTimeout);
 }
 
 ErrorCode LeaseAgent::Restart(std::wstring const & newLeasingApplicationId)
@@ -1045,9 +1045,9 @@ bool LeaseAgent::getIsLeaseExpired()
         return false;
     }
 
-    LONG milliseconds = 0;
-    LONGLONG kernelNow = 0;
-    if (!GetLeasingApplicationExpirationTime(&milliseconds, &kernelNow))
+    std::int32_t milliseconds;
+    std::int64_t kernelNow;
+    if (!GetLeasingApplicationExpirationTime(milliseconds, kernelNow))
     {
         auto const errorCode = opensf::os::last_error();
         ASSERT_IF( errorCode != opensf::win32::InvalidHandle &&
@@ -1132,14 +1132,14 @@ void LeaseAgent::OnLeaseEstablished( std::wstring remoteLeasingApplicationId, HA
 void LeaseAgent::Arbitrate(
     HANDLE appHandle,
     std::int64_t localInstance,
-    long localTTL,
+    std::int32_t localTTL,
     std::wstring const & remoteLeaseAddress,
     std::int64_t remoteInstance,
-    long remoteTTL,
-    USHORT remoteVersion,
-    LONGLONG monitorLeaseInstance,
-    LONGLONG subjectLeaseInstance,
-    LONG remoteArbitrationDurationUpperBound)
+    std::int32_t remoteTTL,
+    std::uint16_t remoteVersion,
+    std::int64_t monitorLeaseInstance,
+    std::int64_t subjectLeaseInstance,
+    std::int32_t remoteArbitrationDurationUpperBound)
 {
     // TODO: Arbitration Support Methods not implemented.
     if (leaseAgentConfig_.arbitrationEnabled_)
@@ -1184,7 +1184,7 @@ void LeaseAgent::CompleteArbitrationSuccessProcessing(LONGLONG localInstance, /*
         return;
     }
     
-    LONG localMilliseconds, remoteMilliseconds;
+    std::int32_t localMilliseconds, remoteMilliseconds;
     if (!TryGetLeaseMilliseconds(localTTL, localMilliseconds) ||
         !TryGetLeaseMilliseconds(remoteTTL, remoteMilliseconds) ||
         !CompleteArbitrationSuccessProcessing(appHandle_, localInstance, remoteLeaseAddress, remoteInstance, localMilliseconds, remoteMilliseconds, isDelayed))

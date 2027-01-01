@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <atomic>
 #include <cstdint>
 #include "Common/ComponentRoot.h"
 #include "Common/Endpoint.h"
@@ -50,10 +51,10 @@ namespace LeaseWrapper
             Common::TimeSpan localTTL,
             LeaseAgentInstance const & remote,
             Common::TimeSpan remoteTTL,
-            USHORT remoteVersion,
-            LONGLONG monitorLeaseInstance,
-            LONGLONG subjectLeaseInstance,
-            LONG remoteArbitrationDurationUpperBound) = 0;
+            std::uint16_t remoteVersion,
+            std::int64_t monitorLeaseInstance,
+            std::int64_t subjectLeaseInstance,
+            std::int32_t remoteArbitrationDurationUpperBound) = 0;
 
     private:
         bool supportArbitrate_;
@@ -126,7 +127,7 @@ namespace LeaseWrapper
 
         /* [success(return)] */ bool InitializeListenEndpoint(std::wstring const & localLeaseAddress, /* [out] */ TRANSPORT_LISTEN_ENDPOINT & endPoint);
 
-        /* [success(return)] */ static bool TryGetLeaseMilliseconds(Common::TimeSpan duration, /* [out] */ LONG & milliseconds);
+        /* [success(return)] */ static bool TryGetLeaseMilliseconds(Common::TimeSpan duration, /* [out] */ std::int32_t & milliseconds);
         /* [success(return)] */ bool InitializeLeaseConfigDurations(/* [out] */ LEASE_CONFIG_DURATIONS & durations);
 
         //
@@ -156,10 +157,10 @@ namespace LeaseWrapper
 
         void Terminate(std::wstring const & remoteLeasingApplicationId);
 
-        BOOL GetLeasingApplicationExpirationTime(PLONG milliseconds, PLONGLONG kernelCurrentTime) const;
-        BOOL GetLeasingApplicationExpirationTimeFromIPC(PLONG milliseconds, PLONGLONG kernelCurrentTime) const;
-        static BOOL GetLeasingApplicationExpirationTime(HANDLE appHandle, PLONG milliseconds, PLONGLONG kernelCurrentTime);
-        BOOL SetGlobalLeaseExpirationTime(LONGLONG expireTime);
+        bool GetLeasingApplicationExpirationTime(std::int32_t & milliseconds, std::int64_t & kernelCurrentTime) const;
+        bool GetLeasingApplicationExpirationTimeFromIPC(std::int32_t & milliseconds, std::int64_t & kernelCurrentTime) const;
+        static bool GetLeasingApplicationExpirationTime(HANDLE appHandle, std::int32_t & milliseconds, std::int64_t & kernelCurrentTime);
+        bool SetGlobalLeaseExpirationTime(std::int64_t expireTime);
 
         BOOL GetRemoteLeaseExpirationTime(std::wstring const & remoteLeasingApplicationId, Common::StopwatchTime & monitorExpireTime, Common::StopwatchTime & subjectExpireTime);
 
@@ -173,14 +174,14 @@ namespace LeaseWrapper
         void Arbitrate(
             HANDLE appHandle,
             std::int64_t localInstance,
-            long localTTL,
+            std::int32_t localTTL,
             std::wstring const & remoteLeaseAddress,
             std::int64_t remoteInstance,
-            long remoteTTL,
-            USHORT remoteVersion,
+            std::int32_t remoteTTL,
+            std::uint16_t remoteVersion,
             std::int64_t monitorLeaseInstance,
             std::int64_t subjectLeaseInstance,
-            LONG remoteArbitrationDurationUpperBound);
+            std::int32_t remoteArbitrationDurationUpperBound);
 
         void RetryEstablish(LeasePartnerSPtr const & leaseParnter, LEASE_DURATION_TYPE leaseTimeoutType);
 
@@ -234,7 +235,7 @@ namespace LeaseWrapper
         // Wrappers around lease functions to call dummy or real lease agents dependign upon config.
         HANDLE RegisterLeasingApplication(Transport::SecuritySettings const & securitySettings);
         void UnregisterLeasingApplication(HANDLE handle, std::wstring const & leasingApplicationId, BOOL isDelayed);
-        BOOL CompleteArbitrationSuccessProcessing(HANDLE appHandle, LONGLONG localInstance, /* [in] */ LPCWSTR remoteLeaseAddress, LONGLONG remoteInstance, LONG localTTL, LONG remoteTTL, BOOL isDelayed);
+        BOOL CompleteArbitrationSuccessProcessing(HANDLE appHandle, std::int64_t localInstance, /* [in] */ LPCWSTR remoteLeaseAddress, std::int64_t remoteInstance, std::int32_t localTTL, std::int32_t remoteTTL, BOOL isDelayed);
 
         // For security
         BOOL UpdateCertificate();
@@ -252,7 +253,7 @@ namespace LeaseWrapper
         HANDLE appHandle_; // The handle to the drivers datastructure for this site.
         HANDLE leaseAgentHandle_; // The handle to the drivers lease agent for this site.
         std::int64_t instanceId_; // Instance of kernel lease agent.
-        mutable bool calledFromIPC_; // Ever called from IPC.
+        mutable std::atomic_bool calledFromIPC_; // Ever called from IPC.
         std::atomic<std::int64_t> expiryTime_; // The expiry time for this lease agent and hence this site node.
         Common::RwLock leaseAgentLock_; // Lock for ensuring serialization of data structure operations.
         static Common::Global<Common::RwLock> healthReportGlobalLock_;

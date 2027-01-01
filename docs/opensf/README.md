@@ -711,6 +711,9 @@ maps `TimeSpan::MaxValue` to the driver's infinite TTL and reports
 `InvalidParameter` if finite milliseconds do not fit. Multiply by
 `Common::TimeSpan::TicksPerMillisecond` to compute 100 ns ticks in 64 bits.
 Widening after multiplication overflows for grants longer than 214,748 ms.
+`LeaseAgent` reads expiration into the driver's native `LONG` and `LONGLONG`
+outputs. It publishes the 32-bit TTL and 64-bit kernel time together only
+on success. Use fixed-width types in the internal arbitration callbacks too.
 Lease list counts and byte lengths stay unsigned 32-bit values on the wire.
 
 Native `Federation`, `SfFederationRanges`, `Federation.Test` and

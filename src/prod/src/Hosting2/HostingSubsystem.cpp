@@ -2154,7 +2154,7 @@ void HostingSubsystem::ProcessIpcMessage(MessageUPtr & message, IpcReceiverConte
     TimeSpan leaseTTL;
     std::int32_t ttlInMilliseconds = 0;
     std::int64_t currentTime = 0;
-    if (!federation_.LeaseAgent.GetLeasingApplicationExpirationTimeFromIPC(&ttlInMilliseconds, &currentTime))
+    if (!federation_.LeaseAgent.GetLeasingApplicationExpirationTimeFromIPC(ttlInMilliseconds, currentTime))
     {
         auto err = opensf::os::last_error();
         WriteWarning(TraceType, "ProcessIpcMessage: GetLeasingApplicationExpirationTimeFromIPC failed: 0x{0:x}", err);

@@ -30,6 +30,19 @@ namespace
             expect(NtStatusInterop::ToErrorCode(1).IsSuccess());
         };
 
+        "ErrorCodeModule/Win32ConversionPreservesEncodedFailures"_test = []
+        {
+            auto denied = ErrorCode::FromWin32Error(5u);
+            expect(denied.ToHResult() == static_cast<SfResult>(0x80070005u));
+            expect(denied.IsWin32Error(5u));
+
+            constexpr std::uint32_t encoded = 0x81234567u;
+            auto error = ErrorCode::FromWin32Error(encoded);
+            expect(error.ToHResult() == static_cast<SfResult>(encoded));
+            expect(error.IsWin32Error(encoded));
+            expect(!error.IsWin32Error(0x4567u));
+        };
+
         "ErrorCodeModule/PublicErrorsRoundTrip"_test = []
         {
             FABRIC_NODE_TRANSITION_RESULT result{};

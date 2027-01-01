@@ -9,7 +9,6 @@
 #include "Common/StringUtility.h"
 #include "ServiceModel/Constants.h"
 #include "Common/LargeInteger.h"
-#include "Common/Win32Types.h"
 #include "ServiceModel/federation/NodeId.h"
 #if !defined(PLATFORM_UNIX)
 #include <wincrypt.h>
@@ -199,7 +198,7 @@ ErrorCode NodeIdGenerator::GenerateHash(std::wstring const & input, std::byte * 
 
 // TODO: Another hash generator has been added based on Pearson algorithm; this one, at some point,
 // needs to be deprecated; because, it uses MD5
-ErrorCode NodeIdGenerator::GenerateMD5Hash(std::wstring const & input, std::byte * hash, Common::Win32ULong dwHashLen)
+ErrorCode NodeIdGenerator::GenerateMD5Hash(std::wstring const & input, std::byte * hash, std::uint32_t dwHashLen)
 {
 #if !defined(PLATFORM_UNIX)
     HCRYPTPROV hCryptProv = NULL;
@@ -219,7 +218,8 @@ ErrorCode NodeIdGenerator::GenerateMD5Hash(std::wstring const & input, std::byte
 
     if (result)
     {
-        result = CryptGetHashParam(hHash, HP_HASHVAL, reinterpret_cast<BYTE *>(hash), &dwHashLen, 0);
+        DWORD size = dwHashLen;
+        result = CryptGetHashParam(hHash, HP_HASHVAL, reinterpret_cast<BYTE *>(hash), &size, 0);
     }
 
     ErrorCode error = result ? ErrorCodeValue::Success : ErrorCode::FromWin32Error(::GetLastError());

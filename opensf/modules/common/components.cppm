@@ -354,7 +354,6 @@ export namespace Common
     using ::Common::UIntNoLessThan;
     using ::Common::WStringLiteral;
     using ::Common::WStringToEnumHelper;
-    using ::Common::Win32Long;
     using ::Common::WorkstationHandleUPtr;
     using ::Common::WriteToTextWriter;
     using ::Common::X509Default;
