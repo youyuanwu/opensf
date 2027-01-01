@@ -347,8 +347,8 @@ using std::unique_ptr;
         TEST_TYPE##CompatibilityTest( TEST_OBJV2, std::uint16_t, 11, 22, 33) \
         TEST_TYPE##CompatibilityTest( TEST_OBJV2, std::int32_t, 11, 22, 33) \
         TEST_TYPE##CompatibilityTest( TEST_OBJV2, std::uint32_t, 11, 22, 33) \
-        TEST_TYPE##CompatibilityTest( TEST_OBJV2, Win32Long, 11, 22, 33) \
-        TEST_TYPE##CompatibilityTest( TEST_OBJV2, Win32ULong, 11, 22, 33) \
+        TEST_TYPE##CompatibilityTest( TEST_OBJV2, Win32Long, INT32_MIN, -1, INT32_MAX) \
+        TEST_TYPE##CompatibilityTest( TEST_OBJV2, Win32ULong, UINT32_MAX, 0, 0x80000000u) \
         TEST_TYPE##CompatibilityTest( TEST_OBJV2, std::int64_t, 11, 22, 33) \
         TEST_TYPE##CompatibilityTest( TEST_OBJV2, std::uint64_t, 11, 22, 33) \
         TEST_TYPE##CompatibilityTest( TEST_OBJV2, GUID, Guid::NewGuid().AsGUID(), Guid::NewGuid().AsGUID(), Guid::NewGuid().AsGUID()) \
@@ -792,6 +792,11 @@ using std::unique_ptr;
     static const boost::ut::suite<"FabricSerializationHelperSuite"> tests = []
     {
         using boost::ut::operator""_test;
+        "FabricSerializationHelperSuite/SdkLongsUse32BitFields"_test = []
+        {
+            expect(CheckPrimitiveEncoding(Win32Long{INT32_MIN}, std::int32_t{INT32_MIN}) == INT32_MIN);
+            expect(CheckPrimitiveEncoding(Win32ULong{UINT32_MAX}, std::uint32_t{UINT32_MAX}) == UINT32_MAX);
+        };
         "FabricSerializationHelperSuite/TimePrimitivesUseSignedTicks"_test = [] { Cases().TimePrimitivesUseSignedTicks(); };
         "FabricSerializationHelperSuite/GuidAndErrorCodeUsePrimitiveFields"_test = [] { Cases().GuidAndErrorCodeUsePrimitiveFields(); };
         "FabricSerializationHelperSuite/MapTest"_test = [] { Cases().MapTest(); };

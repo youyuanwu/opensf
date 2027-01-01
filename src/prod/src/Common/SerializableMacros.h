@@ -99,7 +99,7 @@
             }                                                                                                   \
             else                                                                                                \
             {                                                                                                   \
-                hr = Common::JsonWriterVisitor::Dispatch(*writer, Name, (std::int32_t&)(Member), conditional ? Conditional : conditional); \
+                hr = Common::JsonWriterVisitor::Dispatch(*writer, Name, static_cast<std::int32_t>(Member), conditional ? Conditional : conditional); \
             }                                                                                                   \
         }                                                                                                       \
         else                                                                                                    \

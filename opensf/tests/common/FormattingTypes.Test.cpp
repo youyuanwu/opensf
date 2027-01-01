@@ -39,6 +39,14 @@ namespace
             expect(StringUtility::GetDataLength(items[2]) == 2u);
         };
 
+        "FormattingTypes/CompressedSizeUsesTheWholeValue"_test = []
+        {
+            expect(SizeEstimatorHelper::EstimateDynamicSerializationSize(std::uint64_t{1} << 32) == 8u);
+            expect(SizeEstimatorHelper::EstimateDynamicSerializationSize(std::int64_t{-4294967296}) == 8u);
+            expect(SizeEstimatorHelper::EstimateDynamicSerializationSize(0.5) == 8u);
+            expect(SizeEstimatorHelper::EstimateDynamicSerializationSize(std::uint64_t{0}) == 0u);
+        };
+
         "FormattingTypes/ByteVectorUsesRawPayloadSize"_test = []
         {
             std::vector<std::byte> bytes{std::byte{0}, std::byte{0x80}, std::byte{0xff}};

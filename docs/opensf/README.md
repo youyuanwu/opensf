@@ -290,6 +290,11 @@ The provider does not depend on KTL's legacy network serializer. It exports `Arr
 `OpenSF.SerializationFields.Test` compares the bytes from header-based and
 module-based records, including maps and records with missing trailing fields.
 
+Use `Common::Int32Scalar` when a serializer accepts both fixed-width 32-bit
+integers and SDK `LONG` or `ULONG`. Choose the stream field by signedness,
+not by OS. On Windows, read into the stream's exact integer type and copy
+to the SDK field only after checking for errors and end of scope.
+
 Use `import opensf.common.json;` for `opensf::serialize_json` and
 `opensf::deserialize_json` on `IFabricJsonSerializable` objects and UTF-16
 strings. These call the existing JSON serializer with the supplied flags. See the
@@ -311,7 +316,9 @@ JSON tests. The reader borrows the input bytes for the duration of parsing;
 the writer publishes bytes only after a complete document is available.
 Keep the visitors and serialization macros independent of Windows headers.
 Use `Common::SfResult` and `Common::HResultValues` for JSON results. A
-negative result means failure. The default `std::int64_t` and `std::uint64_t` properties
+negative result means failure. Bytes and 32-bit integers use JSON numbers;
+the reader checks the destination type's range before assignment.
+The default `std::int64_t` and `std::uint64_t` properties
 use decimal strings to preserve precision; `SERIALIZABLE_PROPERTY_INT64_AS_NUM_IF`
 opts a field into JSON numbers.
 

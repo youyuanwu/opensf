@@ -7,6 +7,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <map>
 #include <memory>
 #include <string>
@@ -65,7 +66,18 @@ namespace Common
         template<class T>
         static SfResult Set(JsonReaderVisitor* pVisitor, void* pData)
         {
-            static_assert(false, "Unknown object format");
+            static_assert(JsonInteger<T>, "Unknown object format");
+            double value = 0;
+            SfResult hr = pVisitor->m_pReader->GetNumberValue(&value);
+            if (hr < 0) { return hr; }
+
+            if (!(value >= std::numeric_limits<T>::lowest() && value <= (std::numeric_limits<T>::max)()))
+            {
+                return HResultValues::OperationFailed;
+            }
+
+            *static_cast<T*>(pData) = static_cast<T>(value);
+            return hr;
         }
         template<class T>
         static SfResult SetInt64AsNumber(JsonReaderVisitor* pVisitor, void* pData)
@@ -90,21 +102,6 @@ namespace Common
         }
 
         template<>
-        static SfResult Set<std::uint8_t>(JsonReaderVisitor* pVisitor, void* pData)
-        {
-            double dblValue = 0.0;
-            SfResult hr = pVisitor->m_pReader->GetNumberValue(&dblValue);
-            if (hr < 0) { return hr; }
-
-            if (dblValue < 0) { return HResultValues::OperationFailed; }
-            if (dblValue > UCHAR_MAX) { return HResultValues::OperationFailed; }
-
-            std::uint8_t* pnData = (std::uint8_t*)pData;
-            *pnData = (std::uint8_t)dblValue;
-            return hr;
-        }
-                
-        template<>
         static SfResult Set<double>(JsonReaderVisitor* pVisitor, void* pData)
         {
             double dblValue = 0.0;
@@ -113,68 +110,6 @@ namespace Common
 
             double* pnData = (double*)pData;
             *pnData = (double)dblValue;
-            return hr;
-        }
-
-#if !defined(PLATFORM_UNIX)
-        template<>
-        static SfResult Set<Win32Long>(JsonReaderVisitor* pVisitor, void* pData)
-        {
-            double dblValue = 0.0;
-            SfResult hr = pVisitor->m_pReader->GetNumberValue(&dblValue);
-            if (hr < 0) { return hr; }
-
-            if (dblValue < LONG_MIN) { return HResultValues::OperationFailed; }
-            if (dblValue > LONG_MAX) { return HResultValues::OperationFailed; }
-
-            Win32Long* pnData = (Win32Long*)pData;
-            *pnData = (Win32Long)dblValue;
-            return hr;
-        }
-
-        template<>
-        static SfResult Set<Win32ULong>(JsonReaderVisitor* pVisitor, void* pData)
-        {
-            double dblValue = 0.0;
-            SfResult hr = pVisitor->m_pReader->GetNumberValue(&dblValue);
-            if (hr < 0) { return hr; }
-
-            if (dblValue < 0) { return HResultValues::OperationFailed; }
-            if (dblValue > ULONG_MAX) { return HResultValues::OperationFailed; }
-
-            Win32ULong* pnData = (Win32ULong*)pData;
-            *pnData = (Win32ULong)dblValue;
-            return hr;
-        }
-#endif
-
-        template<>
-        static SfResult Set<int>(JsonReaderVisitor* pVisitor, void* pData)
-        {
-            double dblValue = 0.0;
-            SfResult hr = pVisitor->m_pReader->GetNumberValue(&dblValue);
-            if (hr < 0) { return hr; }
-
-            if (dblValue < INT_MIN) { return HResultValues::OperationFailed; }
-            if (dblValue > INT_MAX) { return HResultValues::OperationFailed; }
-
-            int* pnData = (int*)pData;
-            *pnData = (int)dblValue;
-            return hr;
-        }
-
-        template<>
-        static SfResult Set<unsigned int>(JsonReaderVisitor* pVisitor, void* pData)
-        {
-            double dblValue = 0.0;
-            SfResult hr = pVisitor->m_pReader->GetNumberValue(&dblValue);
-            if (hr < 0) { return hr; }
-
-            if (dblValue < 0) { return HResultValues::OperationFailed; }
-            if (dblValue > UINT_MAX) { return HResultValues::OperationFailed; }
-
-            unsigned int* pnData = (unsigned int*)pData;
-            *pnData = (unsigned int)dblValue;
             return hr;
         }
 
@@ -403,7 +338,8 @@ namespace Common
         template<class T>
         static SfResult SetEnum(JsonReaderVisitor *pVisitor, void *pData)
         {
-            T * enumVal = (T*)pData;
+            auto & enumVal = *static_cast<T*>(pData);
+            std::int32_t number;
 
             JsonTokenType tokenType;
             SfResult hr = pVisitor->m_pReader->GetTokenType(&tokenType);
@@ -411,7 +347,7 @@ namespace Common
 
             if (tokenType == JsonTokenType_Number)
             {
-                hr = Set<int>(pVisitor, pData);
+                hr = Set<std::int32_t>(pVisitor, &number);
                 if (hr < 0) { return hr; }
             }
             else
@@ -420,12 +356,13 @@ namespace Common
                 hr = Set<std::wstring>(pVisitor, &strValue);
                 if (hr < 0) { return hr; }
 
-                Common::ErrorCode error = Common::WStringToEnum(strValue, *enumVal);
+                Common::ErrorCode error = Common::WStringToEnum(strValue, enumVal);
                 if (error.IsSuccess()) { return HResultValues::Success; }
 
-                if (!StringUtility::TryFromWString<int>(strValue, (int &)*enumVal)) { return HResultValues::OperationFailed; }
+                if (!StringUtility::TryFromWString(strValue, number)) { return HResultValues::OperationFailed; }
             }
 
+            enumVal = static_cast<T>(number);
             return HResultValues::Success;
         }
 
@@ -533,7 +470,7 @@ namespace Common
                 //
                 // Deserialize the value item
                 //
-                __if_exists(IMPLEMENTS(TValue, VisitSerializable))
+                if constexpr (JsonSerializable<TValue>)
                 {
                     hr = item.value_.FromJson(*pVisitor);
                     if (hr < 0) { return hr; }
@@ -542,7 +479,7 @@ namespace Common
                     if (hr < 0) { return hr; }
                 }
 
-                __if_not_exists(IMPLEMENTS(TValue, VisitSerializable))
+                else
                 {
                     hr = pVisitor->m_pReader->GetTokenType(&tokenType);
                     if (hr < 0){ return hr; }
@@ -701,7 +638,7 @@ namespace Common
             //
             // Read the values.
             //
-            __if_not_exists(IMPLEMENTS(T, VisitSerializable))
+            if constexpr (!JsonSerializable<T>)
             {
                 pVisitor->m_pReader->Read();
                 hr = pVisitor->m_pReader->GetTokenType(&tokenType);
@@ -721,7 +658,7 @@ namespace Common
                 }           
             }
 
-            __if_exists(IMPLEMENTS(T, VisitSerializable))
+            else
             {
                 for ( ; ; )
                 {
@@ -826,7 +763,7 @@ namespace Common
         {
             std::shared_ptr<T> *sharedPtr = static_cast<std::shared_ptr<T>*>(pData);
 
-            __if_exists(IMPLEMENTS(T, VisitSerializable))
+            if constexpr (JsonSerializable<T>)
             {
                 SfResult hr = ActivateSharedPointer(*pVisitor, *sharedPtr);
                 if (hr < 0) { return hr; }
@@ -844,34 +781,19 @@ namespace Common
                 return pVisitor->ParseJsonObject();
             }
 
-            __if_not_exists(IMPLEMENTS(T, VisitSerializable))
+            else
             {
                 *sharedPtr = std::make_shared<T>();
                 return Set<T>(pVisitor, (*sharedPtr).get());
             }
         }
 
-#if defined(PLATFORM_UNIX)
-#define EXPLICIT_INTRINSIC_SETSHAREDPOINTER(T) \
-        template<>\
-        static SfResult SetSharedPointer<T>(JsonReaderVisitor *pVisitor, void *pData)\
-        {\
-            std::shared_ptr<T> *sharedPtr = static_cast<std::shared_ptr<T>*>(pData);\
-            *sharedPtr = std::make_shared<T>();\
-            return Set<T>(pVisitor, (*sharedPtr).get());\
-        }\
-
-        EXPLICIT_INTRINSIC_SETSHAREDPOINTER(std::int32_t)
-        EXPLICIT_INTRINSIC_SETSHAREDPOINTER(bool)
-#undef EXPLICIT_INTRINSIC_SETSHAREDPOINTER^M
-#endif
-
         template<typename T>
         static SfResult SetUniquePointer(JsonReaderVisitor *pVisitor, void *pData)
         {
             std::unique_ptr<T> *uniquePtr = static_cast<std::unique_ptr<T>*>(pData);
 
-            __if_exists(IMPLEMENTS(T, VisitSerializable))
+            if constexpr (JsonSerializable<T>)
             {
                 *uniquePtr = std::make_unique_for_overwrite<T>();
 
@@ -888,28 +810,13 @@ namespace Common
                 return pVisitor->ParseJsonObject();
             }
 
-            __if_not_exists(IMPLEMENTS(T, VisitSerializable))
+            else
             {
                 *uniquePtr = std::make_unique_for_overwrite<T>();
                 return Set<T>(pVisitor, (*uniquePtr).get());
             }
         }
 
-#if defined(PLATFORM_UNIX)
-#define EXPLICIT_INTRINSIC_SETUNIQUEPOINTER(T) \
-    template<>\
-    static SfResult SetUniquePointer<T>(JsonReaderVisitor *pVisitor, void *pData)\
-        {\
-        std::unique_ptr<T> *uniquePtr = static_cast<std::unique_ptr<T>*>(pData); \
-        *uniquePtr = std::make_unique_for_overwrite<T>(); \
-        return Set<T>(pVisitor, (*uniquePtr).get()); \
-        }\
-
-        EXPLICIT_INTRINSIC_SETUNIQUEPOINTER(std::int32_t)
-            EXPLICIT_INTRINSIC_SETUNIQUEPOINTER(bool)
-#undef EXPLICIT_INTRINSIC_SETUNIQUEPOINTER^M
-#endif
-        
         template<typename T>
         SfResult Visit(wchar_t const * pszName, T& value, [[maybe_unused]] bool conditional = true)
         {
@@ -1161,12 +1068,12 @@ namespace Common
         template<typename T>
         static SfResult Dispatch(JsonReaderVisitor& reader, Common::WStringLiteral pszName, T &value, bool conditional = true)
         {
-            __if_exists(IMPLEMENTS(T, IsSerializable))
+            if constexpr (JsonSerializable<T>)
             {
                 return Dispatch(reader, pszName, (Common::IFabricJsonSerializable&) value, conditional);
             }
 
-            __if_not_exists(IMPLEMENTS(T, IsSerializable))
+            else
             {
                 return reader.Visit(pszName.begin(), value, conditional);
             }
@@ -1177,24 +1084,6 @@ namespace Common
         {
             return reader.VisitInt64AsNumber(pszName.begin(), value, conditional);
         }
-
-#if defined(PLATFORM_UNIX)
-#define INTRINSIC_SPECIALIZATION(type) \
-        template<> \
-        static SfResult Dispatch<type>(JsonReaderVisitor& reader, Common::WStringLiteral pszName, type &value, bool conditional) \
-        { \
-            return reader.Visit(pszName.begin(), value, conditional); \
-        }
-
-        INTRINSIC_SPECIALIZATION(unsigned char)
-        INTRINSIC_SPECIALIZATION(std::int64_t)
-        INTRINSIC_SPECIALIZATION(unsigned int)
-        INTRINSIC_SPECIALIZATION(bool)
-        INTRINSIC_SPECIALIZATION(std::uint64_t)
-        INTRINSIC_SPECIALIZATION(double)
-        INTRINSIC_SPECIALIZATION(int)
-#undef INTRINSIC_SPECIALIZATION
-#endif
 
     private:
 

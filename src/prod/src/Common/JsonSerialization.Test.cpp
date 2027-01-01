@@ -1947,7 +1947,7 @@ namespace Common
             // Int out-of-bounds
             std::wstring jsonInput = L"{"
                 L"\"Byte\": 1,"
-                L"\"Int\": –2147483649,"
+                L"\"Int\": -2147483649,"
                 L"\"UInt\": 1,"
                 L"\"LONG\": 1,"
                 L"\"ULONG\": 1,"
@@ -1979,7 +1979,7 @@ namespace Common
                 L"\"Byte\": 1,"
                 L"\"Int\": 1,"
                 L"\"UInt\": 1,"
-                L"\"LONG\": –2147483649,"
+                L"\"LONG\": -2147483649,"
                 L"\"ULONG\": 1,"
                 L"\"Int64\": \"1\","
                 L"\"UInt64\": \"1\"}";
@@ -2339,6 +2339,39 @@ namespace Common
     static const boost::ut::suite<"JSonSerializationTestSuite"> tests = []
     {
         using boost::ut::operator""_test;
+        "JSonSerializationTestSuite/IntegerLimitsUseJsonNumbers"_test = []
+        {
+            ObjectWithNums input(255, INT32_MIN, UINT32_MAX, INT32_MAX, UINT32_MAX, 0, 0);
+            std::wstring json;
+            expect(JsonHelper::Serialize(input, json).IsSuccess()) << fatal;
+            expect(json == L"{\"Byte\":255,\"Int\":-2147483648,\"UInt\":4294967295,"
+                L"\"LONG\":2147483647,\"ULONG\":4294967295,\"Int64\":\"0\",\"UInt64\":\"0\"}");
+            ObjectWithNums output(0, 0, 0, 0, 0, 0, 0);
+            expect(JsonHelper::Deserialize(output, json).IsSuccess()) << fatal;
+            expect(output == input);
+            expect(!JsonHelper::Deserialize(output, L"{\"ULONG\":4294967296}").IsSuccess());
+            expect(output.ulong_ == UINT32_MAX);
+        };
+        "JSonSerializationTestSuite/NullableScalarProperties"_test = []
+        {
+            struct Properties : IFabricJsonSerializable
+            {
+                std::shared_ptr<std::uint32_t> count;
+                std::unique_ptr<bool> enabled;
+                BEGIN_JSON_SERIALIZABLE_PROPERTIES()
+                    SERIALIZABLE_PROPERTY(L"Count", count)
+                    SERIALIZABLE_PROPERTY(L"Enabled", enabled)
+                END_JSON_SERIALIZABLE_PROPERTIES()
+            } value;
+            std::wstring json;
+            expect(JsonHelper::Serialize(value, json).IsSuccess()) << fatal;
+            expect(json == L"{}");
+            expect(JsonHelper::Deserialize(value, L"{\"Count\":4294967295,\"Enabled\":false}").IsSuccess()) << fatal;
+            expect(value.count && *value.count == UINT32_MAX);
+            expect(value.enabled && !*value.enabled);
+            expect(JsonHelper::Serialize(value, json).IsSuccess()) << fatal;
+            expect(json == L"{\"Count\":4294967295,\"Enabled\":false}");
+        };
         "JSonSerializationTestSuite/QuotedIntegersPreservePrecisionAndEmptyDefaults"_test = []
         {
             ObjectWithNums value(0, 0, 0, 0, 0, 0, 0);
