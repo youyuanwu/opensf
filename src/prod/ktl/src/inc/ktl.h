@@ -87,7 +87,8 @@ namespace KtlIfExistsUtil
 
 #include <ktags.h>
 #include <kallocator.h>
-#include <KTypes.h>
+
+import opensf.ktl.types;
 
 //
 // The following class can be used to add an 8 character tag to an object. This is
@@ -100,9 +101,8 @@ const KTagType KDefaultTypeTag = "KObjType";
 
 class KObjectTypeTag : public KStrongType<KObjectTypeTag, std::uint64_t>
 {
-    K_STRONG_TYPE(KObjectTypeTag, std::uint64_t);
-
 public:
+    using KStrongType::KStrongType;
     KObjectTypeTag(/* [in] */ const KTagType& Name)
     {
         memcpy(&_Value, Name, sizeof(_Value));
@@ -475,7 +475,6 @@ struct KMemRef : public _KMemRef
 #include <kiobuffer.h>
 #include <knodetable.h>
 
-#include <KGuid.h>
 #include <kevent.h>
 #include <karray.h>
 #include <knodelist.h>
@@ -508,7 +507,6 @@ struct KMemRef : public _KMemRef
 #include <khashtable.h>
 #include <kevent.h>
 #include <ksynchronizer.h>
-#include <KGuid.h>
 #include <kblockfile.h>
 #include <KTimer.h>
 #include <kvolumenamespace.h>

@@ -1963,8 +1963,18 @@ backends and checks native objects (including tests) for both references to
 and definitions of [retired symbols](../../opensf/tools/ktl_shims.txt).
 `--snapshot` should be empty. `check_modules.py` also rejects dependencies
 on the retired headers, including `ktlpal.h`, `KInterlocked.h` and `KtlRecords.h`.
-`ktl.h` includes [KtlAbi.h](../../src/prod/ktl/src/inc/KtlAbi.h)
-for status codes, counted UTF-16 and `opensf::guid`. The native GUID
+For status codes and fundamental types, link `KtlFoundation` and import
+[opensf.ktl.status](../../opensf/modules/ktl/status.cppm) and
+[opensf.ktl.types](../../opensf/modules/ktl/types.cppm) as needed. Neither
+the KTL include path nor runtime initialization is required. The
+[standalone test](../../opensf/tests/common/KtlFoundation.Test.cpp) uses
+only imports. `ktlcore` and `ktlfull` share these modules through
+`ktl_headers` while the rest of KTL still uses `ktl.h`.
+
+`opensf.ktl.types` exports `KGuid` and `KStrongType` and re-exports
+`opensf.guid`. Inherit the value constructor with `using KStrongType::KStrongType;`
+in strong ID types. `KGuid` retains C++ language linkage so Common can
+forward-declare it without importing KTL. The native GUID
 retains the `_GUID` tag, 16-byte layout and comparison overloads, so
 `KGuid` and SDK callers share the same base record without conversion.
 Use C++ references and pointers with IDL-style comments instead of SAL
@@ -1980,7 +1990,7 @@ Use standard fixed-width limits instead of adding Windows limit macros.
 Use `void*` for opaque context pointers, typed pointers for buffers and
 `std::uintptr_t` for pointer-sized completion keys.
 
-Use [KtlStatus.h](../../src/prod/ktl/src/inc/KtlStatus.h) for KTL
+Use `import opensf.ktl.status;` for KTL
 completion results. `ktl::StatusCode` is a signed 32-bit value with the
 same ABI as `Common::SfStatus`. `ktl::status::succeeded` includes pending
 and informational results. `ktl::status::is_error` checks the two severity
@@ -1988,8 +1998,9 @@ bits: a warning such as `ktl::status::buffer_overflow` satisfies neither
 predicate. Do not substitute a Boolean `std::error_code` check for either.
 
 The [status table](../../src/prod/ktl/src/inc/KtlStatus.def) supplies
-native names and the unqualified C++ constants used by existing SF callers
-through `kstatus.h`. The [interop test](../../opensf/tests/ktl/KStatusInterop.cpp)
+native names in the module and unqualified `STATUS_*` aliases for existing
+SF callers through [kstatus.h](../../src/prod/ktl/src/inc/kstatus.h).
+The [interop test](../../opensf/tests/ktl/KStatusInterop.cpp)
 checks the original SF encodings, severity classifications and counted-string
 layout independently. Neither production nor test code needs an OpenSF
 `ntstatus.h` or `ntdef.h` shim.
@@ -2396,10 +2407,11 @@ For a standalone CMake installation in its default location, run:
 "%ProgramFiles%\CMake\bin\ctest.exe" --preset windows-ktl
 ```
 
-This builds `ktlcore.lib`, `ktlfull.lib`, `KtlLoggerUser.lib`,
+This builds `KtlFoundation.lib`, `ktlcore.lib`, `ktlfull.lib`, `KtlLoggerUser.lib`,
 `KtlLoggerShimUnify.lib` and `Serialization.lib` in `out\build\windows-ktl\lib`.
 CTest runs 18 portable KTL suites, `KtlLoggerShimUnify`, four shared
 `opensf.os` suites, `OpenSF.Os.Windows.Test`, `OpenSF.Utf16.Test`,
+`OpenSF.Guid.Test`, `OpenSF.KtlFoundation.Test`,
 `OpenSF.Certificates.Test`, `OpenSF.Synchronization.Test`, `OpenSF.Net.Test`
 and `SerializationRoundTrip`. Run the serializer alone with
 `ctest --preset windows-ktl -R "^SerializationRoundTrip$"`, the OpenSF suites

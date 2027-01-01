@@ -1991,9 +1991,8 @@ class KtlLogInformation
 
 class KtlLogStreamId : public KStrongType<KtlLogStreamId, KGuid>
 {
-    K_STRONG_TYPE(KtlLogStreamId, KGuid);
-
 public:
+    using KStrongType::KStrongType;
     KtlLogStreamId() {}
     ~KtlLogStreamId() {}
 };
@@ -2001,18 +2000,16 @@ public:
 // Strong unique ID and scalar types used in public API
 class KtlLogStreamType : public KStrongType<KtlLogStreamType, KGuid>
 {
-    K_STRONG_TYPE(KtlLogStreamType, KGuid);
-
 public:
+    using KStrongType::KStrongType;
     KtlLogStreamType() {}
     ~KtlLogStreamType() {}
 };
 
 class KtlLogContainerId : public KStrongType<KtlLogContainerId, KGuid>
 {
-    K_STRONG_TYPE(KtlLogContainerId, KGuid);
-
 public:
+    using KStrongType::KStrongType;
     KtlLogContainerId() {}
     ~KtlLogContainerId() {}
 };
@@ -2020,9 +2017,8 @@ public:
 
 class KtlLogAsn : public KStrongType<KtlLogAsn, std::uint64_t volatile>
 {
-    K_STRONG_TYPE(KtlLogAsn, std::uint64_t volatile);
-
 public:
+    using KStrongType::KStrongType;
     KtlLogAsn() : KStrongType<KtlLogAsn, std::uint64_t volatile>(KtlLogAsn::Null()) {}
 
     // All valid log ASNs must be between Null and Max, exclusively.

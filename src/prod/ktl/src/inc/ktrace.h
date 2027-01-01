@@ -20,8 +20,10 @@ History:
 #include <cinttypes>
 #include <cstdio>
 #include <format>
-#include <KtlStatus.h>
+#include <cstdint>
 #include <KTraceEvents.h>
+
+import opensf.ktl.status;
 
 extern volatile bool KDbgMirrorToDebugger;
 

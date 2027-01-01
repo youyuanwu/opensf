@@ -5,8 +5,9 @@
 
 #pragma once
 
-#include <KtlStatus.h>
 #include "Common/Win32Types.h"
+
+import opensf.ktl.status;
 
 namespace Data
 {

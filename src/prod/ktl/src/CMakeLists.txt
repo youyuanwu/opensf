@@ -14,9 +14,20 @@ if(BUILD_SF_NATIVE)
         set(OPENSF_KTL_LTTNG OFF)
     endif()
     add_compile_definitions(UNICODE=1 NDEBUG "$<$<CONFIG:Debug>:DBG=1>")
+    set(ktl_modules "${CMAKE_SOURCE_DIR}/opensf/modules")
+    add_library(KtlFoundation STATIC src/KGuid.cpp)
+    target_sources(KtlFoundation PUBLIC FILE_SET CXX_MODULES
+        BASE_DIRS "${ktl_modules}"
+        FILES "${ktl_modules}/ktl/status.cppm" "${ktl_modules}/ktl/types.cppm")
+    target_include_directories(KtlFoundation PRIVATE inc)
+    target_link_libraries(KtlFoundation PUBLIC opensf::guid_module)
+    set_target_properties(KtlFoundation PROPERTIES
+        CXX_SCAN_FOR_MODULES ON CXX_COMPILER_LAUNCHER ""
+        ARCHIVE_OUTPUT_DIRECTORY "${LIBRARY_OUTPUT_DIR}")
     add_library(ktl_headers INTERFACE)
     target_compile_features(ktl_headers INTERFACE cxx_std_23)
     target_include_directories(ktl_headers INTERFACE inc "${CMAKE_SOURCE_DIR}/opensf/include")
+    target_link_libraries(ktl_headers INTERFACE KtlFoundation)
     add_subdirectory(src)
     add_subdirectory(logger/src)
     target_link_libraries(KtlLoggerUser PUBLIC ktlfull)

@@ -7,7 +7,6 @@ set( CORE_SOURCES
     ../kevent.cpp
     ../kallocator.cpp
     ../KtlCoreAllocator.cpp
-    ../KGuid.cpp
     ../KPointer.cpp
     ../KtlSystemCoreImp.cpp
     ../kmemchannel.cpp
@@ -81,7 +80,7 @@ endif()
 add_library(objects_ktlnative OBJECT ../KtlTrackedMutex.cpp ../KtlUtf.cpp)
 target_link_libraries(objects_ktlnative PRIVATE ktl_headers opensf::utf16 Threads::Threads)
 add_library(objects_ktlcore OBJECT ${CORE_SOURCES})
-target_link_libraries(objects_ktlcore PRIVATE ktl_headers opensf::guid_module opensf::os_system_module)
+target_link_libraries(objects_ktlcore PRIVATE ktl_headers opensf::os_system_module)
 target_compile_definitions(objects_ktlcore PUBLIC KTL_CORE_LIB)
 add_library(${lib_ktlcore} STATIC $<TARGET_OBJECTS:objects_ktlnative> $<TARGET_OBJECTS:objects_ktlcore>)
 
@@ -102,7 +101,7 @@ set_target_properties(opensf_utf16 objects_ktlnative objects_ktlcore objects_ktl
 foreach(target objects_ktlcore objects_ktlfull ${lib_ktlcore} ${lib_ktlfull})
     target_link_libraries(${target} PRIVATE Threads::Threads)
 endforeach()
-target_link_libraries(${lib_ktlcore} PUBLIC ktl_headers PRIVATE opensf::utf16 opensf::guid_module opensf::os_system_module)
+target_link_libraries(${lib_ktlcore} PUBLIC ktl_headers PRIVATE opensf::utf16 opensf::os_system_module)
 target_link_libraries(${lib_ktlfull} PUBLIC ${lib_ktlcore})
 target_link_libraries(${lib_ktlfull} PRIVATE opensf::os_module OpenSFWorkerPool OpenSFTimerService ktltrace)
 set_target_properties(${lib_ktlfull} PROPERTIES

@@ -32,9 +32,8 @@ class KAsyncLock;
 
 class KActivityId : public KStrongType<KActivityId, std::uint64_t>
 {
-    K_STRONG_TYPE(KActivityId, std::uint64_t);
-
 public:
+    using KStrongType::KStrongType;
 
     KActivityId()
     {

@@ -2,7 +2,7 @@
 
     (c) 2010 by Microsoft Corp. All Rights Reserved.
 
-    KGuid.h
+    opensf.ktl.types
 
     Description:
       A comparable GUID struct.
@@ -14,11 +14,12 @@
 
 --*/
 
-#pragma once
+export module opensf.ktl.types;
+import std;
+export import opensf.guid;
 
-#include <cstdint>
-#include <opensf/guid.h>
-
+// Common forward-declares KGuid without depending on the KTL runtime.
+export extern "C++" {
 struct KGuid : public opensf::guid
 {
     KGuid(/* [in] */ bool Zero = true)
@@ -110,5 +111,41 @@ struct KGuid : public opensf::guid
 };
 
 typedef KGuid* PKGuid;
+}
 
 static_assert(sizeof(opensf::guid) == sizeof(KGuid) && alignof(opensf::guid) == alignof(KGuid));
+
+export template <typename Derived, typename Value>
+class KStrongType
+{
+public:
+    KStrongType() {}
+    KStrongType(Derived const& other) : _Value(other._Value) {}
+    KStrongType(Value value) : _Value(value) {}
+
+    KStrongType& operator=(Derived const& other)
+    {
+        if (this != &other) { _Value = other._Value; }
+        return *this;
+    }
+
+    Value& operator=(Value value)
+    {
+        Set(value);
+        return _Value;
+    }
+
+    Value& GetReference() { return _Value; }
+    Value Get() const { return _Value; }
+    void Set(Value value) { _Value = value; }
+
+    bool operator==(Derived const& other) const { return _Value == other._Value; }
+    bool operator!=(Derived const& other) const { return !(*this == other); }
+    bool operator<(Derived const& other) const { return _Value < other._Value; }
+    bool operator<=(Derived const& other) const { return _Value <= other._Value; }
+    bool operator>(Derived const& other) const { return _Value > other._Value; }
+    bool operator>=(Derived const& other) const { return _Value >= other._Value; }
+
+protected:
+    Value _Value;
+};

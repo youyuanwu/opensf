@@ -16,6 +16,9 @@ add_opensf_test(Utf16 15 opensf::utf16)
 set_target_properties(OpenSF.Utf16.Test PROPERTIES INCLUDE_DIRECTORIES "" OPENSF_SDK_FREE TRUE)
 add_opensf_test(Guid 15 opensf::guid_module)
 set_target_properties(OpenSF.Guid.Test PROPERTIES INCLUDE_DIRECTORIES "" OPENSF_SDK_FREE TRUE)
+add_opensf_test(KtlFoundation 15 KtlFoundation)
+set_target_properties(OpenSF.KtlFoundation.Test PROPERTIES
+    INCLUDE_DIRECTORIES "" OPENSF_SDK_FREE TRUE OPENSF_EAGER_TEMPLATES ON)
 add_opensf_test(Certificates 15 opensf::common_certificates_module)
 target_sources(OpenSF.Certificates.Test PRIVATE "common/Certificates.${CMAKE_SYSTEM_NAME}.Test.cpp")
 set_target_properties(OpenSF.Certificates.Test PROPERTIES

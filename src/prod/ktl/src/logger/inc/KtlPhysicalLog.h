@@ -71,27 +71,24 @@ protected:
 // Strong unique ID and scalar types used in public API
 class RvdLogStreamType : public KStrongType<RvdLogStreamType, KGuid>
 {
-    K_STRONG_TYPE(RvdLogStreamType, KGuid);
-
 public:
+    using KStrongType::KStrongType;
     RvdLogStreamType() {}
     ~RvdLogStreamType() {}
 };
 
 class RvdLogStreamId : public KStrongType<RvdLogStreamId, KGuid>
 {
-    K_STRONG_TYPE(RvdLogStreamId, KGuid);
-
 public:
+    using KStrongType::KStrongType;
     RvdLogStreamId() {}
     ~RvdLogStreamId() {}
 };
 
 class RvdLogId : public KStrongType<RvdLogId, KGuid>
 {
-    K_STRONG_TYPE(RvdLogId, KGuid);
-
 public:
+    using KStrongType::KStrongType;
     RvdLogId() {}
     ~RvdLogId() {}
 };

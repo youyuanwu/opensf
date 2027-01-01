@@ -103,9 +103,8 @@ using namespace ktl::kservice;
 //
 class SHAREDMEMORYID : public KStrongType<SHAREDMEMORYID, KGuid>
 {
-    K_STRONG_TYPE(SHAREDMEMORYID, KGuid);
-
 public:
+    using KStrongType::KStrongType;
     SHAREDMEMORYID() {};
     ~SHAREDMEMORYID() {};    
 };
@@ -116,18 +115,16 @@ public:
 //
 class EVENTHANDLEFD : public KStrongType<EVENTHANDLEFD, opensf::os::ipc_event::handle>
 {
-    K_STRONG_TYPE(EVENTHANDLEFD, opensf::os::ipc_event::handle);
-
 public:
+    using KStrongType::KStrongType;
     EVENTHANDLEFD() {};
     ~EVENTHANDLEFD() {};
 };
 
 class SOCKETHANDLEFD : public KStrongType<SOCKETHANDLEFD, int>
 {
-    K_STRONG_TYPE(SOCKETHANDLEFD, int);
-
 public:
+    using KStrongType::KStrongType;
     SOCKETHANDLEFD() {};
     ~SOCKETHANDLEFD() {};
 };

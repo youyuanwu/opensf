@@ -1,8 +1,9 @@
 #pragma once
 
-#include <KtlStatus.h>
 #include <cstddef>
 #include <system_error>
+
+import opensf.ktl.status;
 
 namespace ktl::file
 {

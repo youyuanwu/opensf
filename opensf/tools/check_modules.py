@@ -44,7 +44,7 @@ SDK_MODULE_SOURCES = {
 MIDL_HEADERS = tuple("/" + header for header in PROVIDER_HEADERS.values())
 RAW_IDL_HEADERS = tuple("/prebuilt/" + directory + "/" + header
                         for directory in ("sdk", "internal") for header in PROVIDER_HEADERS.values())
-KTL_RUNTIME_TARGETS = {"objects_ktlnative", "objects_ktlcore", "objects_ktlfull", "objects_ktlfile",
+KTL_RUNTIME_TARGETS = {"KtlFoundation", "objects_ktlnative", "objects_ktlcore", "objects_ktlfull", "objects_ktlfile",
                        "objects_ktltrace", "objects_KtlLoggerUser"}
 KTL_LEGACY = re.compile(r'/(?:ktl/src|ktllogger/sys)/legacy(?:/|[\s"]|$)')
 KTL_PORTABLE_TARGETS = (KTL_RUNTIME_TARGETS - {"objects_ktltrace"}) | {
@@ -53,7 +53,7 @@ KTL_LIBRARY_TARGETS = {*KTL_RUNTIME_TARGETS, "opensf_utf16", "SfWideString",
                        "OpenSFWorkerPool", "OpenSFTimerService", "opensf_stdexec_module",
                        "opensf_asio_module", "opensf_guid_module", "opensf_os_system_module", "opensf_os_module"}
 SDK_FREE_TARGETS = {*KTL_LIBRARY_TARGETS, "OpenSF.Utf16.Test", "OpenSF.Synchronization.Test", "objects_KtlLoggerInit",
-                    "OpenSF.Guid.Test", "opensf_common_certificates_module", "OpenSF.Certificates.Test",
+                    "OpenSF.Guid.Test", "OpenSF.KtlFoundation.Test", "opensf_common_certificates_module", "OpenSF.Certificates.Test",
                     "opensf_transport_authorization_module", "opensf_transport_credentials_module", "OpenSF.Credentials.Test",
                     "opensf_transport_binding_module", "opensf_transport_tls_module",
                     "objects_KtlLoggerShimUnify", "KtlLoggerShimUnifyTest",
@@ -200,6 +200,7 @@ FORBIDDEN = PCH_FILES + UMBRELLAS + (
     "/compat/sdk/winbase.h", "/compat/sdk/wincon.h", "/compat/sdk/winsvc.h",
     "/ktlevents.um.h", "/ktlpal.h", "/paldef.h", "/palundef.h", "/palhandle.h", "/KInterlocked.h",
     "/KtlRecords.h", "/kavltree.h", "/ksocket.h", "/kserial.h", "/dbghelp.h", "/winsock2.h", "/FileFlags.h",
+    "/ktl/src/inc/KtlStatus.h", "/ktl/src/inc/KGuid.h", "/ktl/src/inc/KTypes.h",
     "/ktl/src/inc/kbitmap.h", "/ktl/src/inc/klookaside.h", "/ktl/src/inc/kdgrammeta.h", "/ktl/src/inc/KTextFile.h",
     "/ktl/src/inc/kcachedblockfile.h", "/ktl/src/inc/kreadcache.h", "/ktl/src/inc/krangelock.h",
     "/ktlshim/KtlLogMarshal.h", "/ktlshim/DevIoUmKm.h", "/ktlshim/KtlLogShimUser.h",

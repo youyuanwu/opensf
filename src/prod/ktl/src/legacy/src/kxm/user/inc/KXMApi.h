@@ -16,8 +16,9 @@ Abstract:
 #include <cstdint>
 #include <sys/ioctl.h>
 #include <sys/types.h>
-#include <KtlStatus.h>
 #include <KUShared.h>
+
+import opensf.ktl.status;
 
 #define KXM_DEVICE_FILE	"/dev/sfkxm"
 

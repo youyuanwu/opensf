@@ -81,8 +81,8 @@ public:
 // Strong id and scalar types used in the implementation
 class LogFormatSignature : public KStrongType<LogFormatSignature, KGuid>
 {
-    K_STRONG_TYPE(LogFormatSignature, KGuid);
 public:
+    using KStrongType::KStrongType;
     LogFormatSignature() {}
     ~LogFormatSignature() {}
 };

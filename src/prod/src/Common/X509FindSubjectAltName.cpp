@@ -8,7 +8,6 @@ import opensf.win32.scalars;
 import opensf.win32.certificates;
 #include "Common/NtStatusInterop.h"
 #include <cstring>
-#include <KtlStatus.h>
 #include "Common/AssertWF.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
@@ -20,6 +19,7 @@ import opensf.win32.certificates;
 #include "Common/X509FindValue.h"
 
 import std;
+import opensf.ktl.status;
 import opensf.common.strings;
 import opensf.common.tracing;
 
