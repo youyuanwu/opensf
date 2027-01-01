@@ -63,21 +63,14 @@ namespace
 
 asio::io_context & Transport::TcpIoContext()
 {
-    struct Service
-    {
-        asio::io_context context;
-        decltype(asio::make_work_guard(context)) work = asio::make_work_guard(context);
-        std::thread worker{[this] { context.run(); }};
-    };
-
-    static auto service = make_global<Service>();
+    static auto service = make_global<TcpIoService>(1);
     return service->context;
 }
 
-EventLoopPool* IDatagramTransport::GetDefaultTransportEventLoopPool()
+TcpIoService & IDatagramTransport::DefaultIoService()
 {
-    static auto eventLoopPool = make_global<EventLoopPool>(L"Transport");
-    return eventLoopPool.get();
+    static auto service = make_global<TcpIoService>(std::max(2u, CommonConfig::GetConfig().EventLoopConcurrency));
+    return *service;
 }
 
 #endif

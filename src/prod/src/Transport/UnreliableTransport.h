@@ -98,8 +98,7 @@ namespace Transport
         void Test_Reset() override;
 
 #ifdef PLATFORM_UNIX
-        Common::EventLoopPool* EventLoops() const override; 
-        void SetEventLoopPool(Common::EventLoopPool* pool) override; 
+        void SetIoService(TcpIoService & service) override { innerTransport_->SetIoService(service); }
         void SetEventLoopReadDispatch(bool asyncDispatch) override { innerTransport_->SetEventLoopReadDispatch(asyncDispatch); }
         void SetEventLoopWriteDispatch(bool asyncDispatch) override { innerTransport_->SetEventLoopWriteDispatch(asyncDispatch); }
 #endif

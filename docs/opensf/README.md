@@ -1767,12 +1767,15 @@ the pending accept without scheduling a retry.
 Outbound Linux connections use `async_connect` on the same Asio context as
 the listeners. Each attempt owns its bound socket until it succeeds, fails,
 or is canceled by close or the connection open timer. Transport retains its
-address fallback order and hands the connected nonblocking socket to
-`Common::EventLoop` for send and receive only.
+address fallback order.
 
-Common's native I/O views use `opensf.asio` buffers with `size_t` lengths. TCP prepares `iovec`
-descriptors for `readv` and `writev` without copying payloads. A partial
-write advances only the unsent descriptors. `WSABUF` is Windows-only.
+After socket setup, Linux TCP connections use Asio `async_read_some` and
+`async_write_some` on a separate data I/O service. Lease traffic uses its own
+service. Reads and writes can overlap, but each direction has only one transfer
+in flight. The buffer sequences reference the receive queue and prepared send
+frames without copying payloads. Partial writes advance only the unsent views.
+An orderly EOF drains the connection; abort cancels the socket and defers
+buffer cleanup until the outstanding callbacks finish. `WSABUF` is Windows-only.
 
 On Linux, `Common::EventLoop` uses `opensf.os.descriptor_loop` for sockets,
 eventfds and pidfds. The backend borrows descriptors and owns the epoll

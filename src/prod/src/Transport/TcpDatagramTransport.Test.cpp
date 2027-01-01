@@ -3100,14 +3100,14 @@ namespace Transport
         "TcpSuite/PartialVectoredWrite"_test = []
         {
             std::byte bytes[7]{};
-            iovec buffers[] = {
+            SendDescriptor buffers[] = {
                 ToSendDescriptor({bytes, 2}), ToSendDescriptor({bytes + 2, 3}),
                 ToSendDescriptor({}), ToSendDescriptor({bytes + 5, 2})};
             auto remaining = ConsumeSentBytes(buffers, 3);
             expect(remaining.size() == 3) << fatal;
-            expect(remaining.front().iov_base == bytes + 3 && remaining.front().iov_len == 2) << fatal;
+            expect(remaining.front().data() == bytes + 3 && remaining.front().size() == 2) << fatal;
             remaining = ConsumeSentBytes(remaining, 2);
-            expect(remaining.size() == 1 && remaining.front().iov_base == bytes + 5) << fatal;
+            expect(remaining.size() == 1 && remaining.front().data() == bytes + 5) << fatal;
             expect(ConsumeSentBytes(remaining, 2).empty()) << fatal;
         };
         "TcpSuite/LeaseTransportMode"_test = [] { Cases().LeaseTransportMode(); };

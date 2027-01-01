@@ -103,8 +103,7 @@ namespace Transport
         void DisableAllPerMessageTraces() override;
 
 #ifdef PLATFORM_UNIX
-        Common::EventLoopPool* EventLoops() const override;
-        void SetEventLoopPool(Common::EventLoopPool* pool) override;
+        void SetIoService(TcpIoService &) override {}
         void SetEventLoopReadDispatch(bool) override {}
         void SetEventLoopWriteDispatch(bool) override {}
 #endif
@@ -595,16 +594,3 @@ void MemoryTransport::SetBufferFactory(std::unique_ptr<IBufferFactory> &&)
 void MemoryTransport::DisableAllPerMessageTraces()
 {
 }
-
-#ifdef PLATFORM_UNIX
-
-EventLoopPool* MemoryTransport::EventLoops() const
-{
-    return nullptr;
-}
-
-void MemoryTransport::SetEventLoopPool(EventLoopPool*)
-{
-}
-
-#endif

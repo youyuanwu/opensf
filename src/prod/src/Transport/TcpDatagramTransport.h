@@ -115,8 +115,7 @@ namespace Transport
         void DisableAllPerMessageTraces() override;
 
 #ifdef PLATFORM_UNIX
-        Common::EventLoopPool* EventLoops() const override; 
-        void SetEventLoopPool(Common::EventLoopPool* pool) override; 
+        void SetIoService(TcpIoService & service) override { ioService_ = &service; }
         void SetEventLoopReadDispatch(bool asyncDispatch) override { eventLoopDispatchReadAsync_ = asyncDispatch; }
         void SetEventLoopWriteDispatch(bool asyncDispatch) override { eventLoopDispatchWriteAsync_ = asyncDispatch; }
 #endif
@@ -305,7 +304,7 @@ namespace Transport
         static Common::atomic_uint64 objCount_;
 
 #ifdef PLATFORM_UNIX
-        Common::EventLoopPool* eventLoopPool_;
+        TcpIoService * ioService_ = nullptr;
 #endif
     };
 }
