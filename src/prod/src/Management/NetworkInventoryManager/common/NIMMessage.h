@@ -5,6 +5,7 @@
 
 #pragma once
 #include <memory>
+#include "Common/Global.h"
 
 namespace Management
 {

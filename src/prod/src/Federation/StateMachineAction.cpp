@@ -4,7 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Federation/SiteNodeImports.h"
-#include "Common/MoveUPtr.h"
+#include <opensf/once_callback.h>
 #include "Federation/StateMachineAction.h"
 
 import std;
@@ -27,11 +27,11 @@ void StateMachineActionCollection::Execute(SiteNode & siteNode)
 {
     if (actions_)
     {
-        auto siteNodeSPtr = siteNode.GetSiteNodeSPtr();
-        MoveUPtr<StateMachineActionVector> actionMover(std::move(actions_));
-
-       Threadpool::Post([siteNodeSPtr, actionMover] () mutable
-        { StateMachineActionCollection::ExecuteActions(*(actionMover.TakeUPtr()), *siteNodeSPtr); });   
+        Threadpool::Post(opensf::once_callback(
+            [node = siteNode.GetSiteNodeSPtr(), actions = std::move(actions_)]
+            {
+                ExecuteActions(*actions, *node);
+            }));
     }
 }
 

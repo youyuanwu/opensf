@@ -1,7 +1,6 @@
 #pragma once
 
 #include "ServiceMessageDeclarations.h"
-#include "Common/MoveUPtr.h"
 #include "NamingUriMessageBody.h"
 #include "CreateApplicationMessageBody.h"
 #include "CreateApplicationResourceMessageBody.h"

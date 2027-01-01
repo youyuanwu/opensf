@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "stdafx.h"
+#include <opensf/once_callback.h>
 
 using namespace std;
 using namespace Common;
@@ -1645,8 +1646,6 @@ namespace Store
 
                 if (completedCommits->size() > 0)
                 {
-                    MoveUPtr<EseCommitsVector> completedCommitsMover(move(completedCommits));
-
                     pendingCommits_.erase(pendingCommits_.begin(), it);
 
                     if (pendingCommits_.empty() && 0 == instanceIdRef_ && aborting_)
@@ -1660,17 +1659,12 @@ namespace Store
                     // pool to do the completion of the async commits. No ESE calls should
                     // be made from the commit callback.
                     //
-                    // Using the MoveUPtr allows us to transfer ownership of the async operations
-                    // to TryCompletePendingCommits. It prevents shared ptr ref count to be
-                    // decremented on the ESE callback thread, which can trigger destruction of
-                    // the async operation and possible call to close the local store and JetTerm2
-                    // to ESE.
-                    //
-                    auto selfRoot = shared_from_this();
-                    Threadpool::Post([this, selfRoot, completedCommitsMover, error]() mutable 
-                    { 
-                        this->TryCompletePendingCommits(*(completedCommitsMover.TakeUPtr()), error); 
-                    });
+                    // Destroying the last commit can close the store and call JetTerm2.
+                    Threadpool::Post(opensf::once_callback(
+                        [self = shared_from_this(), commits = std::move(completedCommits), error]
+                        {
+                            self->TryCompletePendingCommits(*commits, error);
+                        }));
                     
                 }
             }

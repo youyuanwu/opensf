@@ -5,6 +5,7 @@
 
 #include "UpgradeContextTypes.h"
 #include "MessageTypes.h"
+#include <opensf/once_callback.h>
 
 import std;
 import opensf.common.tracing;
@@ -197,27 +198,23 @@ bool Upgrade<TDescription>::UpdateProgress(
         for (auto readyNode = readyNodes.begin(); readyNode != readyNodes.end(); ++readyNode)
         {
             NodeInfoSPtr const& nodeInfo = readyNode->second.second;
-            Transport::MessageUPtr message = CreateUpgradeRequestMessage();
-            auto messageMover = MoveUPtr<Transport::Message>(std::move(message));
 
             TrySetPendingTraits<TDescription>::BeginTrySetPending(
                 fm,
                 *nodeInfo,
                 description_,
-                [&fm, messageMover, nodeInfo](AsyncOperationSPtr const& operation) mutable
+                opensf::once_callback([&fm, message = CreateUpgradeRequestMessage(), nodeInfo](AsyncOperationSPtr const& operation) mutable
                 {
                     bool result = TrySetPendingTraits<TDescription>::EndTrySetPending(operation, fm);
                     if (result)
                     {
-                        Transport::MessageUPtr message = messageMover.TakeUPtr();
-
                         GenerationHeader header(fm.Generation, false);
                         message->Headers.Add(header);
 
                         fm.SendToNodeAsync(std::move(message), nodeInfo->NodeInstance);
                     }
 
-                },
+                }),
                 fm.CreateAsyncOperationRoot());
         }
 

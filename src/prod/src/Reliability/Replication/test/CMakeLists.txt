@@ -23,7 +23,6 @@ set(REPLICATION_TEST_SOURCES
 if(BUILD_SF_NATIVE)
     add_sf_test(Replication.Test ${REPLICATION_TEST_SOURCES})
     target_link_libraries(Replication.Test PRIVATE Replication)
-    target_compile_definitions(Replication.Test PRIVATE _LIBCPP_ENABLE_CXX17_REMOVED_RANDOM_SHUFFLE)
     set_tests_properties(Replication.Test PROPERTIES TIMEOUT 600 RESOURCE_LOCK FederationTestPorts)
     return()
 endif()

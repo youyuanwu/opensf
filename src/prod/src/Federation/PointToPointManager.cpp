@@ -15,6 +15,7 @@
 #include "Transport/UnreliableTransportConfig.h"
 #include "Federation/RoutingHeader.h"
 #include "Federation/RoutingManager.h"
+#include <opensf/once_callback.h>
 
 import std;
 import opensf.federation.events;
@@ -260,14 +261,11 @@ void PointToPointManager::PToPSend(MessageUPtr && message, PartnerNodeSPtr const
             }
             else
             {
-                auto root = siteNode_.GetSiteNodeSPtr();
-                MoveUPtr<Message> mover(std::move(message));
-                Threadpool::Post(
-                    [root, mover] () mutable 
+                Threadpool::Post(opensf::once_callback(
+                    [root = siteNode_.GetSiteNodeSPtr(), message = std::move(message)]() mutable
                     {
-                        MessageUPtr message = mover.TakeUPtr();
-                        root->GetPointToPointManager().ProcessIncomingTransportMessages(message, nullptr); },
-                    delay);
+                        root->GetPointToPointManager().ProcessIncomingTransportMessages(message, nullptr);
+                    }), delay);
             }
 
             return;

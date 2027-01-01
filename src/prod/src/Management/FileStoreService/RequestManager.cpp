@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "FileRequestTypes.h"
+#include <opensf/once_callback.h>
 #include "api/definitions/IInternalFileStoreServiceClient.h"
 #include "client/ClientServerTransport/ShareLocationReply.h"
 
@@ -849,16 +850,11 @@ void RequestManager::ProcessRequest(
     MessageUPtr && request,
     IpcReceiverContextUPtr && receiverContext)
 {
-    MoveUPtr<Message> messageMover(std::move(request));
-    MoveUPtr<IpcReceiverContext> contextMover(std::move(receiverContext));
-
-    auto jobItem = DefaultJobItem<RequestManager>(
-        [messageMover, contextMover, this](RequestManager & ) mutable
-        { 
-            MessageUPtr message = messageMover.TakeUPtr();
-            IpcReceiverContextUPtr context = contextMover.TakeUPtr();
-            this->OnProcessRequest(std::move(message), std::move(context));
-        });
+    auto jobItem = DefaultJobItem<RequestManager>(opensf::once_callback(
+        [message = std::move(request), context = std::move(receiverContext)](RequestManager & manager) mutable
+        {
+            manager.OnProcessRequest(std::move(message), std::move(context));
+        }));
 
     bool success = this->requestProcessingJobQueue_->Enqueue(std::move(jobItem));
     TESTASSERT_IFNOT(success, "JobItem should always enqueue since queue is never closed");    

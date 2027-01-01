@@ -16,7 +16,7 @@
 #include "QueueTypes.h"
 #include "ReplicaUpdateTypes.h"
 #include "ReplicatedStoreTypes.h"
-#include "Common/MoveUPtr.h"
+#include <opensf/once_callback.h>
 #include "Common/SequenceNumber.h"
 #include "Common/TraceEventWriter.h"
 #include "Federation/FederationConfig.h"
@@ -1035,17 +1035,14 @@ void FailoverManager::GetQueryAsyncMessageHandler(
 {
     auto activityId = FabricActivityHeader::FromMessage(*message).ActivityId;
 
-    MoveUPtr<TimedRequestReceiverContext> contextMover(std::move(context));
-
     MessageEvents.QueryRequest(activityId);
-
     auto operation = fmQueryHelper_->BeginProcessQueryMessage(
         *message,
         timeout,
-        [this, activityId, contextMover](AsyncOperationSPtr const & operation) mutable
+        opensf::once_callback([this, activityId, context = std::move(context)](AsyncOperationSPtr const & operation) mutable
         {
-            OnProcessRequestComplete(activityId, operation, std::move(contextMover.TakeUPtr()));
-        },
+            OnProcessRequestComplete(activityId, operation, std::move(context));
+        }),
         CreateAsyncOperationRoot());
 }
 
@@ -1439,16 +1436,15 @@ void FailoverManager::NodeStateRemovedAsyncMessageHandler(Message & request, Tim
         {
             if (nodeInfo)
             {
-                MoveUPtr<TimedRequestReceiverContext> contextMover(std::move(context));
-
                 NodeCacheObj.BeginNodeStateRemoved(
                     nodeInfo->Id,
-                    [this, activityId, contextMover](AsyncOperationSPtr const & operation) mutable
+                    opensf::once_callback([this, activityId, context = std::move(context)]
+                        (AsyncOperationSPtr const & operation) mutable
                     {
                         ErrorCode error = NodeCacheObj.EndNodeStateRemoved(operation);
 
-                        OnNodeStateRemovedCompleted(std::move(contextMover.TakeUPtr()), activityId, error);
-                    },
+                        OnNodeStateRemovedCompleted(std::move(context), activityId, error);
+                    }),
                     CreateAsyncOperationRoot());
 
                 return;
@@ -1749,15 +1745,13 @@ void FailoverManager::ApplicationUpgradeAsyncMessageHandler(
         TraceApplicationUpgrade, wformatString(requestBody.Specification.ApplicationId),
         "Processing upgrade request: {0}", requestBody);
 
-    MoveUPtr<TimedRequestReceiverContext> contextMover(std::move(context));
-
     ServiceCacheObj.BeginProcessUpgrade(
         std::move(requestBody),
-        [this, contextMover](AsyncOperationSPtr const& operation) mutable
+        opensf::once_callback([this, context = std::move(context)](AsyncOperationSPtr const& operation) mutable
         {
             auto processUpgradeOperation = AsyncOperation::Get<ServiceCache::ProcessUpgradeAsyncOperation>(operation);
-            OnApplicationUpgradeCompleted(operation, processUpgradeOperation->ApplicationId, contextMover.TakeUPtr());
-        },
+            OnApplicationUpgradeCompleted(operation, processUpgradeOperation->ApplicationId, std::move(context));
+        }),
         CreateAsyncOperationRoot());
 }
 
@@ -2046,18 +2040,16 @@ void FailoverManager::CreateServiceAsyncMessageHandler(Message & request, TimedR
 
     if (error.IsSuccess())
     {
-        MoveUPtr<TimedRequestReceiverContext> contextMover(std::move(context));
-
         ServiceCacheObj.BeginCreateService(
             std::move(const_cast<ServiceDescription &>(body.ServiceDescription)),
             std::move(const_cast<std::vector<ConsistencyUnitDescription> &>(body.ConsistencyUnitDescriptions)),
             false, // IsCreateFromRebuild
             false, // IsServiceUpdateNeeded
-            [this, activityId, contextMover](AsyncOperationSPtr const & operation) mutable
+            opensf::once_callback([this, activityId, context = std::move(context)](AsyncOperationSPtr const & operation) mutable
             {
                 ErrorCode error = ServiceCacheObj.EndCreateService(operation);
-                OnCreateServiceCompleted(std::move(contextMover.TakeUPtr()), activityId, error);
-            },
+                OnCreateServiceCompleted(std::move(context), activityId, error);
+            }),
             CreateAsyncOperationRoot());
     }
     else
@@ -2094,17 +2086,15 @@ void FailoverManager::UpdateServiceAsyncMessageHandler(Message & request, TimedR
         return;
     }
 
-    MoveUPtr<TimedRequestReceiverContext> contextMover(std::move(context));
-
     ServiceCacheObj.BeginUpdateService(
         std::move(const_cast<ServiceDescription &>(body.ServiceDescription)),
         std::move(const_cast<std::vector<ConsistencyUnitDescription> &>(body.AddedCuids)),
         std::move(const_cast<std::vector<ConsistencyUnitDescription> &>(body.RemovedCuids)),
-        [this, activityId, contextMover](AsyncOperationSPtr const & operation) mutable
+        opensf::once_callback([this, activityId, context = std::move(context)](AsyncOperationSPtr const & operation) mutable
         {
             ErrorCode error = ServiceCacheObj.EndUpdateService(operation);
-            OnUpdateServiceCompleted(std::move(contextMover.TakeUPtr()), activityId, error);
-        },
+            OnUpdateServiceCompleted(std::move(context), activityId, error);
+        }),
         CreateAsyncOperationRoot());
 }
 
@@ -2135,16 +2125,14 @@ void FailoverManager::UpdateSystemServiceAsyncMessageHandler(Message & request, 
         return;
     }
 
-    MoveUPtr<TimedRequestReceiverContext> contextMover(std::move(context));
-
     ServiceCacheObj.BeginUpdateSystemService(
         std::move(const_cast<std::wstring &>(body.ServiceName)),
         std::move(const_cast<Naming::ServiceUpdateDescription &>(body.ServiceUpdateDescription)),
-        [this, activityId, contextMover](AsyncOperationSPtr const & operation) mutable
+        opensf::once_callback([this, activityId, context = std::move(context)](AsyncOperationSPtr const & operation) mutable
         {
             ErrorCode error = ServiceCacheObj.EndUpdateService(operation);
-            OnUpdateServiceCompleted(std::move(contextMover.TakeUPtr()), activityId, error);
-        },
+            OnUpdateServiceCompleted(std::move(context), activityId, error);
+        }),
         CreateAsyncOperationRoot());
 }
 
@@ -2162,17 +2150,15 @@ void FailoverManager::DeleteServiceAsyncMessageHandler(Message & request, TimedR
 
     MessageEvents.DeleteServiceRequest(activityId, serviceName, body.InstanceId, body.IsForce);
 
-    MoveUPtr<TimedRequestReceiverContext> contextMover(std::move(context));
-
     ServiceCacheObj.BeginDeleteService(
         serviceName,
         body.IsForce,
         body.InstanceId,
-        [this, activityId, contextMover](AsyncOperationSPtr const & operation) mutable
+        opensf::once_callback([this, activityId, context = std::move(context)](AsyncOperationSPtr const & operation) mutable
         {
             ErrorCode error = ServiceCacheObj.EndDeleteService(operation);
-            OnDeleteServiceCompleted(std::move(contextMover.TakeUPtr()), activityId, error);
-        },
+            OnDeleteServiceCompleted(std::move(context), activityId, error);
+        }),
         CreateAsyncOperationRoot());
 }
 
@@ -2199,8 +2185,6 @@ void FailoverManager::CreateApplicationAsyncMessageHandler(Message & request, Ti
 
     MessageEvents.CreateApplicationRequest(activityId, body.ApplicationId, body.InstanceId);
 
-    MoveUPtr<TimedRequestReceiverContext> contextMover(std::move(context));
-
     ServiceCacheObj.BeginCreateApplication(
         body.ApplicationId,
         body.InstanceId,
@@ -2210,11 +2194,11 @@ void FailoverManager::CreateApplicationAsyncMessageHandler(Message & request, Ti
         body.ResourceGovernanceDescription,
         body.CodePackageContainersImages,
         body.Networks,
-        [this, activityId, contextMover](AsyncOperationSPtr const & operation) mutable
+        opensf::once_callback([this, activityId, context = std::move(context)](AsyncOperationSPtr const & operation) mutable
         {
             ErrorCode error = ServiceCacheObj.EndCreateApplication(operation);
-            OnCreateApplicationCompleted(std::move(contextMover.TakeUPtr()), activityId, error);
-        },
+            OnCreateApplicationCompleted(std::move(context), activityId, error);
+        }),
         CreateAsyncOperationRoot());
 }
 
@@ -2239,16 +2223,14 @@ void FailoverManager::DeleteApplicationAsyncMessageHandler(Message & request, Ti
 
     MessageEvents.DeleteApplicationRequest(activityId, body.ApplicationId, body.InstanceId);
 
-    MoveUPtr<TimedRequestReceiverContext> contextMover(std::move(context));
-
     ServiceCacheObj.BeginDeleteApplication(
         body.ApplicationId,
         body.InstanceId,
-        [this, activityId, contextMover](AsyncOperationSPtr const & operation) mutable
+        opensf::once_callback([this, activityId, context = std::move(context)](AsyncOperationSPtr const & operation) mutable
         {
             ErrorCode error = ServiceCacheObj.EndDeleteApplication(operation);
-            OnDeleteApplicationCompleted(std::move(contextMover.TakeUPtr()), activityId, error);
-        },
+            OnDeleteApplicationCompleted(std::move(context), activityId, error);
+        }),
         CreateAsyncOperationRoot());
 }
 
@@ -2440,26 +2422,24 @@ void FailoverManager::UpdateServiceTypeAsyncMessageHandler(
         MessageEvents.ServiceTypeDisabledRequest(messageId, from, body.SequenceNumber);
     }
 
-    auto serviceTypeIds = std::make_unique<std::vector<ServiceTypeIdentifier>>(std::move(body.ServiceTypes));
-    MoveUPtr<std::vector<ServiceTypeIdentifier>> serviceTypeIdsMover(std::move(serviceTypeIds));
-
     NodeCacheObj.BeginUpdateNodeSequenceNumber(
         from,
         body.SequenceNumber,
-        [this, serviceTypeUpdateEvent, from, messageId, sequenceNumber, serviceTypeIdsMover](AsyncOperationSPtr const & operation) mutable
+        opensf::once_callback([this, serviceTypeUpdateEvent, from, messageId, sequenceNumber, serviceTypeIds = std::move(body.ServiceTypes)]
+            (AsyncOperationSPtr const & operation) mutable
         {
             ErrorCode error = NodeCacheObj.EndUpdateNodeSequenceNumber(operation);
             if (error.IsSuccess())
             {
                 auto commitJobItem = std::make_unique<NodeSequenceNumberCommitJobItem>(
                     serviceTypeUpdateEvent,
-                    std::move(*serviceTypeIdsMover.TakeUPtr()),
+                    std::move(serviceTypeIds),
                     sequenceNumber,
                     messageId,
                     from);
                 CommonQueue.Enqueue(std::move(commitJobItem));
             }
-        },
+        }),
         CreateAsyncOperationRoot());
 }
 
@@ -2975,17 +2955,15 @@ void FailoverManager::UpdateApplicationAsyncMessageHandler(Message & request, Ti
 
     MessageEvents.UpdateApplicationRequest(activityId, body.ApplicationId, body.InstanceId, body.UpdateId);
 
-    MoveUPtr<TimedRequestReceiverContext> contextMover(std::move(context));
-
     ServiceCacheObj.BeginUpdateApplication(
         body.ApplicationId,
         body.UpdateId,
         body.ApplicationCapacity,
-        [this, activityId, contextMover, body](AsyncOperationSPtr const & operation) mutable
+        opensf::once_callback([this, activityId, context = std::move(context)](AsyncOperationSPtr const & operation) mutable
         {
             ErrorCode error = ServiceCacheObj.EndUpdateApplication(operation);
-            OnUpdateApplicationCompleted(std::move(contextMover.TakeUPtr()), activityId, error);
-        },
+            OnUpdateApplicationCompleted(std::move(context), activityId, error);
+        }),
         CreateAsyncOperationRoot());
 }
 

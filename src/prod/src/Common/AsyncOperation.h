@@ -15,7 +15,7 @@
 #include "Common/ErrorCode.h"
 #include "Common/RwLock.h"
 #include "Common/AsyncOperationFwd.h"
-#include "Common/MoveUPtr.h"
+#include <opensf/once_callback.h>
 #include "Common/AsyncOperationState.h"
 
 namespace Common
@@ -300,30 +300,14 @@ namespace Common
     };
 
     template <typename TContext>
-    class OperationContextCallback
+    AsyncCallback OperationContextCallback(AsyncCallback const & callback, TContext && context)
     {
-    public:
-        OperationContextCallback(AsyncCallback const & callback, TContext && context)
-            : callback_(callback),
-              context_(std::make_unique<OperationContext<TContext>>(std::move(context)))
-        {
-        }
-
-        __declspec(property(get=get_Context)) TContext & Context;
-        TContext & get_Context() { return context_->Context; }
-
-        void operator()(AsyncOperationSPtr const & operation)
-        {
-            operation->PushOperationContext(context_.TakeUPtr());
-
-            if (callback_)
+        return opensf::once_callback(
+            [callback, context = std::make_unique<OperationContext<TContext>>(std::move(context))]
+            (AsyncOperationSPtr const & operation) mutable
             {
-                callback_(operation);
-            }
-        }
-
-    private:
-        AsyncCallback callback_;
-        MoveUPtr<OperationContext<TContext>> context_;
-    };
+                operation->PushOperationContext(std::move(context));
+                if (callback) { callback(operation); }
+            });
+    }
 }

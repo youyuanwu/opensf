@@ -5,7 +5,6 @@
 
 #pragma once
 
-#include "Common/MoveUPtr.h"
 #include "Common/TracePointer.h"
 #include "Transport/Message.h"
 #include "Transport/Constants.h"

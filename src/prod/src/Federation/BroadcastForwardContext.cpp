@@ -5,6 +5,7 @@
 
 #include "Federation/ComponentImports.h"
 #include "Federation/BroadcastTypes.h"
+#include <opensf/once_callback.h>
 #include "Federation/FederationMessage.h"
 
 import std;
@@ -70,8 +71,10 @@ bool BroadcastForwardContext::ForwardRequest::CompleteIfNeeded(Common::ErrorCode
     {
         if (error.IsSuccess())
         {
-            MoveUPtr<RequestReceiverContext> mover(std::move(requestContext_));
-            Threadpool::Post([mover] () mutable { mover.TakeUPtr()->Reply(FederationMessage::GetBroadcastAck().CreateMessage()); });
+            Threadpool::Post(opensf::once_callback([context = std::move(requestContext_)]
+            {
+                context->Reply(FederationMessage::GetBroadcastAck().CreateMessage());
+            }));
         }
         else
         {

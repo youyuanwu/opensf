@@ -607,12 +607,11 @@ public:
             if (FAILED(hr)) { return hr; }
 
             ComPointer<ComGetNextOperation> operationCopy(operation);
-            MoveCPtr<ComGetNextOperation> mover(move(operationCopy));
 
             hr = ComAsyncOperationContext::StartAndDetach(move(operation), context);
             if (FAILED(hr)) { return hr; }
 
-            GetNextOperation(move(mover.TakeSPtr())); 
+            GetNextOperation(std::move(operationCopy));
 
             return S_OK;
     }

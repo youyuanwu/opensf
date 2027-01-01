@@ -1042,7 +1042,6 @@ public:
             if (FAILED(hr)) { return hr; }
 
             ComPointer<ComTestGetNextOperation> operationCopy(operation);
-            MoveCPtr<ComTestGetNextOperation> mover(move(operationCopy));
 
             hr = ComAsyncOperationContext::StartAndDetach(std::move(operation), context);
             if (FAILED(hr)) { return hr; }
@@ -1052,14 +1051,14 @@ public:
             {
                 ComPointer<ComTestAsyncEnumOperationData> thisCPtr;
                 thisCPtr.SetAndAddRef(this);
-                Threadpool::Post([this, mover, thisCPtr] () mutable
+                Threadpool::Post([this, operationCopy = std::move(operationCopy), thisCPtr] () mutable
                 { 
-                    GetNextOperation(move(mover.TakeSPtr())); 
+                    GetNextOperation(std::move(operationCopy));
                 });
             }
             else
             {
-                GetNextOperation(move(mover.TakeSPtr())); 
+                GetNextOperation(std::move(operationCopy));
             }
 
             return S_OK;

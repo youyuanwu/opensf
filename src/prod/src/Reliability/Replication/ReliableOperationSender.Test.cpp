@@ -7,6 +7,7 @@
 #include <cstdint>
 #include "OperationTypes.h"
 #include "Common/Random.h"
+#include "Common/ThreadRandom.h"
 #include "ComTestStateProvider.h"
 #include "ComTestOperation.h"
 
@@ -418,7 +419,7 @@ namespace ReplicationUnitTest
         for (int i = 1; i <= itemCount; i++)
             lsns.push_back(i);
 
-        random_shuffle(lsns.begin(), lsns.end());
+        std::shuffle(lsns.begin(), lsns.end(), ThreadRandom::Engine());
 
         for (int i = 0; i < itemCount; i++)
         {
@@ -576,7 +577,7 @@ namespace ReplicationUnitTest
             }
             else
             {
-                random_shuffle(ops.begin(), ops.end());
+                std::shuffle(ops.begin(), ops.end(), ThreadRandom::Engine());
             }
 
             std::wstring shuffledOps;

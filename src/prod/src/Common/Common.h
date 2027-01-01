@@ -108,7 +108,6 @@
 #include "Common/FabricSerializer.h"
 #include "Common/EventArgs.h"
 #include "Common/Event.h"
-#include "Common/MoveUPtr.h"
 #include "Common/Threadpool.h"
 #ifdef PLATFORM_UNIX
 #include "Common/TimerQueue.h"
@@ -215,7 +214,6 @@
 #include "Common/ComCompletedAsyncOperationContext.h"
 #include "Common/ComProxyAsyncOperation.h"
 #include "Common/ParameterValidator.h"
-#include "Common/MoveCPtr.h"
 #include "Common/ComXmlFileStream.h"
 
 // PaasConfig

@@ -4,12 +4,11 @@
 // ------------------------------------------------------------
 
 #include "Common/ComBaseImports.h"
+#include "Common/CompletedAsyncOperation.h"
 #include "Common/macro.h"
-#include "Common/MoveCPtr.h"
-#include "Common/MoveUPtr.h"
+#include <opensf/once_callback.h>
 #include "Common/Threadpool.h"
-#include "Common/Utility.h"
-#include "Common/WaitHandle.h"
+#include "Common/TimeSpan.h"
 
 import std;
 import boost.ut;
@@ -34,29 +33,15 @@ namespace Common
 
     void Cases::UPtr()
     {
-        auto ptr = std::make_unique<int>(5);
-
-        expect(static_cast<bool>(ptr)) << fatal;
-        MoveUPtr<int> mover(std::move(ptr));
-        expect(!(ptr)) << fatal;
-        expect(mover.HasPtr()) << fatal;
-
-        ManualResetEvent waitHandle(false);
-
-        Threadpool::Post(
-            [mover, &waitHandle]() mutable
+        std::promise<std::unique_ptr<int>> result;
+        auto future = result.get_future();
+        Threadpool::Post(opensf::once_callback(
+            [ptr = std::make_unique<int>(5), result = std::move(result)]() mutable
             {
-                expect(mover.HasPtr()) << fatal;
-                auto movedPtr = mover.TakeUPtr();
-                expect(!(mover.HasPtr())) << fatal;
-
-                expect(*movedPtr == 5) << fatal;
-
-                waitHandle.Set();
-            });
-
-        expect(!(mover.HasPtr())) << fatal;
-        waitHandle.WaitOne();
+                result.set_value(std::move(ptr));
+            }), TimeSpan::FromMilliseconds(1));
+        expect(future.wait_for(std::chrono::seconds(5)) == std::future_status::ready) << fatal;
+        expect(*future.get() == 5) << fatal;
     }
 
     namespace 
@@ -65,14 +50,19 @@ namespace Common
         {
             DENY_COPY(ComComponent);
         public:
-            explicit ComComponent(int count) : refCount_(0), count_(count) { }
+            explicit ComComponent(int count) : refCount_(1), count_(count) { }
             ~ComComponent() { CODING_ERROR_ASSERT(refCount_ == 0); }
 
             __declspec(property(get=get_Count)) int Count;
             int get_Count() const { return count_; }
 
             STDMETHOD_(ULONG, AddRef)() { return ++refCount_; }
-            STDMETHOD_(ULONG, Release)() { return --refCount_; }
+            STDMETHOD_(ULONG, Release)()
+            {
+                auto remaining = --refCount_;
+                if (!remaining) { delete this; }
+                return remaining;
+            }
             STDMETHOD(QueryInterface)(/* [in] */ REFIID, /* [out] */ void ** p)
             {
                 AddRef();
@@ -81,7 +71,7 @@ namespace Common
             }
 
         private:
-            ULONG refCount_;
+            std::atomic<ULONG> refCount_;
             int count_;
         };
     }
@@ -90,27 +80,12 @@ namespace Common
     {
         auto ptr = make_com<ComComponent>(23);
 
-        expect(static_cast<bool>(ptr)) << fatal;
-        MoveCPtr<ComComponent> mover(std::move(ptr));
-        expect(!(ptr)) << fatal;
-        expect(mover.HasPtr()) << fatal;
-
-        ManualResetEvent waitHandle(false);
-
-        Threadpool::Post(
-            [mover, &waitHandle]() mutable
-            {
-                expect(mover.HasPtr()) << fatal;
-                auto movedPtr = mover.TakeSPtr();
-                expect(!(mover.HasPtr())) << fatal;
-
-                expect(movedPtr->Count == 23) << fatal;
-
-                waitHandle.Set();
-            });
-
-        expect(!(mover.HasPtr())) << fatal;
-        waitHandle.WaitOne();
+        auto result = std::make_shared<std::promise<int>>();
+        auto future = result->get_future();
+        Threadpool::Post([ptr = std::move(ptr), result] { result->set_value(ptr->Count); });
+        expect(!ptr) << fatal;
+        expect(future.wait_for(std::chrono::seconds(5)) == std::future_status::ready) << fatal;
+        expect(future.get() == 23) << fatal;
     }
 
     static const boost::ut::suite<"TestMovePointerSuite"> tests = []
@@ -118,6 +93,47 @@ namespace Common
         using boost::ut::operator""_test;
         "TestMovePointerSuite/UPtr"_test = [] { Cases().UPtr(); };
         "TestMovePointerSuite/CPtr"_test = [] { Cases().CPtr(); };
+        "TestMovePointerSuite/CopiesShareOneInvocation"_test = []
+        {
+            int calls = 0;
+            auto owner = std::make_shared<int>(42);
+            std::weak_ptr<int> weak = owner;
+            std::function<void(int)> callback = opensf::once_callback(
+                [owner = std::move(owner), &calls](int value) { calls += *owner + value; });
+            auto copy = callback;
+            callback(1);
+            expect(weak.expired()) << fatal;
+            copy(2);
+            expect(calls == 43) << fatal;
+        };
+        "TestMovePointerSuite/UncalledCopiesReleaseCaptures"_test = []
+        {
+            auto owner = std::make_shared<int>(42);
+            std::weak_ptr<int> weak = owner;
+            std::function<void()> callback = opensf::once_callback([owner = std::move(owner)] {});
+            auto copy = callback;
+            callback = {};
+            expect(!weak.expired()) << fatal;
+            copy = {};
+            expect(weak.expired()) << fatal;
+        };
+        "TestMovePointerSuite/OperationContextSurvivesCallbackCopies"_test = []
+        {
+            int value = 0;
+            auto callback = OperationContextCallback<std::unique_ptr<int>>(
+                [&value](AsyncOperationSPtr const & operation)
+                {
+                    auto context = operation->PopOperationContext<std::unique_ptr<int>>();
+                    value = *context->Context;
+                }, std::make_unique<int>(42));
+            auto copy = callback;
+            auto operation = AsyncOperation::CreateAndStart<CompletedAsyncOperation>(callback, nullptr);
+            expect(CompletedAsyncOperation::End(operation).IsSuccess()) << fatal;
+            expect(value == 42) << fatal;
+            value = 0;
+            copy(operation);
+            expect(value == 0) << fatal;
+        };
     };
     }
 }
