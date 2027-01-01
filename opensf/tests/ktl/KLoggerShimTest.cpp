@@ -2,6 +2,10 @@
 #include "KtlTestDirectory.h"
 
 import std;
+import boost.ut;
+
+using boost::ut::expect;
+using boost::ut::fatal;
 
 static void CheckIdOrder()
 {
@@ -9,20 +13,20 @@ static void CheckIdOrder()
     opensf::guid first{2, 0, 0, {0xff}};
     opensf::guid second{1, 1, 0, {0}};
     opensf::guid third{1, 1, 0, {1}};
-    KInvariant(ktl::log::compare_ids(first, second) < 0);
-    KInvariant(ktl::log::compare_ids(third, second) > 0);
-    KInvariant(ktl::log::compare_ids(first, first) == 0);
+    expect(ktl::log::compare_ids(first, second) < 0);
+    expect(ktl::log::compare_ids(third, second) > 0);
+    expect(ktl::log::compare_ids(first, first) == 0);
 }
 
 static void ConfigureSharedLog(KtlLogManager& manager, KAllocator& allocator, std::wstring const& alternatePath)
 {
     using Settings = KtlLogManager::SharedLogContainerSettings;
     KtlLogManager::AsyncConfigureContext::SPtr configure;
-    KInvariant(manager.CreateAsyncConfigureContext(configure) == STATUS_SUCCESS);
+    expect(manager.CreateAsyncConfigureContext(configure) == STATUS_SUCCESS) << fatal;
     KBuffer::SPtr input, output;
-    KInvariant(KBuffer::Create(sizeof(Settings), input, allocator) == STATUS_SUCCESS);
+    expect(KBuffer::Create(sizeof(Settings), input, allocator) == STATUS_SUCCESS) << fatal;
     auto settings = std::construct_at(static_cast<Settings*>(input->GetBuffer()));
-    KInvariant(alternatePath.size() < std::size(settings->Path));
+    expect(alternatePath.size() < std::size(settings->Path)) << fatal;
     std::copy_n(alternatePath.c_str(), alternatePath.size() + 1, settings->Path);
     KGuid id;
     id.CreateNew();
@@ -37,10 +41,10 @@ static void ConfigureSharedLog(KtlLogManager& manager, KAllocator& allocator, st
         return done.WaitForCompletion();
     };
     settings->LogSize = Settings::_DefaultLogSizeMin - 1;
-    KInvariant(apply() == STATUS_INVALID_PARAMETER);
+    expect(apply() == STATUS_INVALID_PARAMETER) << fatal;
     configure->Reuse();
     settings->LogSize = Settings::_DefaultLogSizeMin;
-    KInvariant(apply() == STATUS_SUCCESS);
+    expect(apply() == STATUS_SUCCESS) << fatal;
     std::destroy_at(settings);
 }
 
@@ -52,7 +56,7 @@ static void CheckContainerAndNotifications(KtlLogManager& manager, KAllocator& a
     auto path = [&](const char* name) {
         KString::SPtr result;
         auto value = directory.path(name);
-        KInvariant(KString::Create(result, allocator, value.c_str()) == STATUS_SUCCESS);
+        expect(KString::Create(result, allocator, value.c_str()) == STATUS_SUCCESS) << fatal;
         return KString::CSPtr(result.RawPtr());
     };
 
@@ -64,99 +68,139 @@ static void CheckContainerAndNotifications(KtlLogManager& manager, KAllocator& a
     KtlLogContainer::SPtr container;
     {
         KtlLogManager::AsyncCreateLogContainer::SPtr create;
-        KInvariant(manager.CreateAsyncCreateLogContainerContext(create) == STATUS_SUCCESS);
-        KInvariant(SyncAwait(create->CreateLogContainerAsync(*containerPath, containerId,
-            size, 4, 1024 * 1024, KtlLogManager::FlagSparseFile, container, nullptr)) == STATUS_SUCCESS);
+        expect(manager.CreateAsyncCreateLogContainerContext(create) == STATUS_SUCCESS) << fatal;
+        expect(SyncAwait(create->CreateLogContainerAsync(*containerPath, containerId,
+            size, 4, 1024 * 1024, KtlLogManager::FlagSparseFile, container, nullptr)) == STATUS_SUCCESS) << fatal;
     }
-    KInvariant(std::filesystem::exists(directory.file("container")));
-    KInvariant(!std::filesystem::exists(directory.file("alternate")));
+    expect(std::filesystem::exists(directory.file("container")));
+    expect(!std::filesystem::exists(directory.file("alternate")));
     KGuid id;
     id.CreateNew();
     KtlLogStream::SPtr stream;
     {
         KtlLogContainer::AsyncCreateLogStreamContext::SPtr create;
         KBuffer::SPtr security;
-        KInvariant(container->CreateAsyncCreateLogStreamContext(create) == STATUS_SUCCESS);
-        KInvariant(SyncAwait(create->CreateLogStreamAsync(KtlLogStreamId(id), KtlLogInformation::KtlLogDefaultStreamType(),
+        expect(container->CreateAsyncCreateLogStreamContext(create) == STATUS_SUCCESS) << fatal;
+        expect(SyncAwait(create->CreateLogStreamAsync(KtlLogStreamId(id), KtlLogInformation::KtlLogDefaultStreamType(),
             nullptr, path("stream"), security, 65536, size, 1024 * 1024,
-            KtlLogContainer::AsyncCreateLogStreamContext::FlagSparseFile, stream, nullptr)) == STATUS_SUCCESS);
+            KtlLogContainer::AsyncCreateLogStreamContext::FlagSparseFile, stream, nullptr)) == STATUS_SUCCESS) << fatal;
+    }
+    {
+        KtlLogStream::AsyncWriteContext::SPtr write;
+        expect(stream->CreateAsyncWriteContext(write) == STATUS_SUCCESS) << fatal;
+        KIoBuffer::SPtr metadata, data;
+        void* bytes = nullptr;
+        expect(KIoBuffer::CreateSimple(4096, metadata, bytes, allocator) == STATUS_SUCCESS) << fatal;
+        auto reserved = stream->QueryReservedMetadataSize();
+        expect(reserved < metadata->QuerySize()) << fatal;
+        std::memset(bytes, 0, metadata->QuerySize());
+        static_cast<std::byte*>(bytes)[reserved] = std::byte{42};
+        expect(KIoBuffer::CreateSimple(4096, data, bytes, allocator) == STATUS_SUCCESS) << fatal;
+        std::memset(bytes, 0x5a, data->QuerySize());
+        expect(SyncAwait(write->WriteAsync(KtlLogAsn(7), 3, reserved + 1, metadata, data, 0, nullptr)) == STATUS_SUCCESS) << fatal;
     }
 
     auto startWait = [](Notification& wait, std::uint64_t threshold, KSynchronizer& done) {
         wait.StartWaitForNotification(Notification::LogSpaceUtilization, threshold, nullptr, done);
         // This callback runs in the wait's apartment after OnStart has registered it.
         KSynchronizer registered;
-        KInvariant(wait.CallbackAsyncContext(KTL_TAG_TEST, registered) == STATUS_PENDING);
-        KInvariant(registered.WaitForCompletion() == STATUS_SUCCESS);
+        expect(wait.CallbackAsyncContext(KTL_TAG_TEST, registered) == STATUS_PENDING) << fatal;
+        expect(registered.WaitForCompletion() == STATUS_SUCCESS) << fatal;
     };
 
     Notification::SPtr wait, higher;
     KSynchronizer done, closed;
-    KInvariant(stream->CreateAsyncStreamNotificationContext(wait) == STATUS_SUCCESS);
-    KInvariant(stream->CreateAsyncStreamNotificationContext(higher) == STATUS_SUCCESS);
+    expect(stream->CreateAsyncStreamNotificationContext(wait) == STATUS_SUCCESS) << fatal;
+    expect(stream->CreateAsyncStreamNotificationContext(higher) == STATUS_SUCCESS) << fatal;
     startWait(*wait, 90, done);
-    KInvariant(wait->Cancel());
-    KInvariant(done.WaitForCompletion() == STATUS_CANCELLED);
+    expect(wait->Cancel()) << fatal;
+    expect(done.WaitForCompletion() == STATUS_CANCELLED) << fatal;
 
     wait->Reuse();
     startWait(*higher, 95, closed);
     startWait(*wait, 90, done);
     static_cast<KtlLogStreamKernel&>(*stream).CheckThresholdContexts(90);
-    KInvariant(done.WaitForCompletion() == STATUS_SUCCESS);
-    KInvariant(higher->Status() == STATUS_PENDING);
-    KInvariant(SyncAwait(stream->CloseAsync(nullptr)) == STATUS_SUCCESS);
-    KInvariant(closed.WaitForCompletion() == STATUS_CANCELLED);
+    expect(done.WaitForCompletion() == STATUS_SUCCESS) << fatal;
+    expect(higher->Status() == STATUS_PENDING);
+    expect(SyncAwait(stream->CloseAsync(nullptr)) == STATUS_SUCCESS) << fatal;
+    expect(closed.WaitForCompletion() == STATUS_CANCELLED) << fatal;
     higher.Reset();
     wait.Reset();
     stream.Reset();
-    KInvariant(SyncAwait(container->CloseAsync(nullptr)) == STATUS_SUCCESS);
+    expect(SyncAwait(container->CloseAsync(nullptr)) == STATUS_SUCCESS) << fatal;
     container.Reset();
     {
         KtlLogManager::AsyncOpenLogContainer::SPtr open;
-        KInvariant(manager.CreateAsyncOpenLogContainerContext(open) == STATUS_SUCCESS);
-        KInvariant(SyncAwait(open->OpenLogContainerAsync(*containerPath, containerId, nullptr, container)) == STATUS_SUCCESS);
+        expect(manager.CreateAsyncOpenLogContainerContext(open) == STATUS_SUCCESS) << fatal;
+        expect(SyncAwait(open->OpenLogContainerAsync(*containerPath, containerId, nullptr, container)) == STATUS_SUCCESS) << fatal;
     }
-    KInvariant(SyncAwait(container->CloseAsync(nullptr)) == STATUS_SUCCESS);
+    {
+        KtlLogContainer::AsyncOpenLogStreamContext::SPtr open;
+        expect(container->CreateAsyncOpenLogStreamContext(open) == STATUS_SUCCESS) << fatal;
+        std::uint32_t maxMetadata = 0;
+        expect(SyncAwait(open->OpenLogStreamAsync(KtlLogStreamId(id), &maxMetadata, stream, nullptr)) == STATUS_SUCCESS) << fatal;
+        expect(maxMetadata == 65536);
+        KtlLogStream::AsyncReadContext::SPtr read;
+        expect(stream->CreateAsyncReadContext(read) == STATUS_SUCCESS) << fatal;
+        KIoBuffer::SPtr metadata, data;
+        std::uint64_t version = 0;
+        std::uint32_t length = 0;
+        read->StartRead(KtlLogAsn(7), &version, length, metadata, data, nullptr, done);
+        expect(done.WaitForCompletion() == STATUS_SUCCESS) << fatal;
+        auto reserved = stream->QueryReservedMetadataSize();
+        expect(version == 3 && length == reserved + 1);
+        expect(metadata && metadata->First() && metadata->First()->QuerySize() > reserved) << fatal;
+        expect(static_cast<std::byte const*>(metadata->First()->GetBuffer())[reserved] == std::byte{42});
+        expect(data && data->QuerySize() == 4096 && data->First()->QuerySize() == 4096) << fatal;
+        auto bytes = static_cast<std::byte const*>(data->First()->GetBuffer());
+        expect(std::all_of(bytes, bytes + 4096, [](auto value) { return value == std::byte{0x5a}; }));
+    }
+    expect(SyncAwait(stream->CloseAsync(nullptr)) == STATUS_SUCCESS) << fatal;
+    stream.Reset();
+    expect(SyncAwait(container->CloseAsync(nullptr)) == STATUS_SUCCESS) << fatal;
     container.Reset();
     KtlLogManager::AsyncDeleteLogContainer::SPtr remove;
-    KInvariant(manager.CreateAsyncDeleteLogContainerContext(remove) == STATUS_SUCCESS);
-    KInvariant(SyncAwait(remove->DeleteLogContainerAsync(*containerPath, containerId, nullptr)) == STATUS_SUCCESS);
-    KInvariant(!std::filesystem::exists(directory.file("container")));
+    expect(manager.CreateAsyncDeleteLogContainerContext(remove) == STATUS_SUCCESS) << fatal;
+    expect(SyncAwait(remove->DeleteLogContainerAsync(*containerPath, containerId, nullptr)) == STATUS_SUCCESS) << fatal;
+    expect(!std::filesystem::exists(directory.file("container")));
+    expect(!std::filesystem::exists(directory.file("stream")));
 }
 
 static void CheckManager(KAllocator& allocator)
 {
     KtlLogManager::SPtr manager;
     auto status = KtlLogManager::CreateInproc(KTL_TAG_TEST, allocator, manager);
-    KInvariant(ktl::status::succeeded(status) && manager);
-    KInvariant(ktl::SyncAwait(manager->OpenLogManagerAsync(nullptr)) == ktl::status::success);
+    expect(ktl::status::succeeded(status) && manager) << fatal;
+    expect(ktl::SyncAwait(manager->OpenLogManagerAsync(nullptr)) == ktl::status::success) << fatal;
     {
         KtlLogManager::AsyncConfigureContext::SPtr query;
-        KInvariant(manager->CreateAsyncConfigureContext(query) == ktl::status::success);
+        expect(manager->CreateAsyncConfigureContext(query) == ktl::status::success) << fatal;
         KSynchronizer done;
         KBuffer::SPtr buffer;
         std::uint32_t result = 0;
         query->StartConfigure(KtlLogManager::QueryMemoryThrottleUsage, nullptr, result, buffer, nullptr, done);
-        KInvariant(done.WaitForCompletion() == ktl::status::success);
+        expect(done.WaitForCompletion() == ktl::status::success) << fatal;
 
         // Preserve the original query payload layout.
         using Usage = KtlLogManager::MemoryThrottleUsage;
         static_assert(sizeof(Usage) == 96 && offsetof(Usage, IsUnderMemoryPressure) == 88);
-        KInvariant(buffer && buffer->QuerySize() == sizeof(Usage));
+        expect(buffer && buffer->QuerySize() == sizeof(Usage)) << fatal;
         auto const& usage = *static_cast<Usage const*>(buffer->GetBuffer());
-        KInvariant(usage.CurrentAllocations == 0 && usage.IsUnderMemoryPressure == 0);
-        KInvariant(usage.ConfiguredLimits.SharedLogThrottleLimit ==
+        expect(usage.CurrentAllocations == 0 && usage.IsUnderMemoryPressure == 0);
+        expect(usage.ConfiguredLimits.SharedLogThrottleLimit ==
                    KtlLogManager::MemoryThrottleLimits::_DefaultSharedLogThrottleLimit);
     }
     CheckContainerAndNotifications(*manager, allocator);
-    KInvariant(ktl::SyncAwait(manager->CloseLogManagerAsync(nullptr)) == ktl::status::success);
+    expect(ktl::SyncAwait(manager->CloseLogManagerAsync(nullptr)) == ktl::status::success) << fatal;
     manager.Reset();
 }
 
-int main()
+namespace
 {
-    CheckIdOrder();
-    KInvariant(KtlSystem::Initialize() == ktl::status::success);
-    CheckManager(KtlSystem::GlobalNonPagedAllocator());
-    KtlSystem::Shutdown();
+    const boost::ut::suite<"KtlLoggerShimUnify"> tests = []
+    {
+        using namespace boost::ut;
+        "KtlLoggerShimUnify/IdOrder"_test = [] { CheckIdOrder(); };
+        "KtlLoggerShimUnify/ContainerLifecycle"_test = [] { CheckManager(KtlSystem::GlobalNonPagedAllocator()); };
+    };
 }

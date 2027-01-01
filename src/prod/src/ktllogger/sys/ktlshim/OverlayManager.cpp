@@ -1864,19 +1864,11 @@ OverlayManager::CreateAsyncCloseLogContext(
 // AllocateKIoBuffer
 //
 
-const std::uint32_t ThrottledKIoBufferAllocator::_ThrottleLinkageOffset = FIELD_OFFSET(ThrottledKIoBufferAllocator::AsyncAllocateKIoBufferContext,
-                                                                 _AllocsWaitingListEntry);
-
-ThrottledKIoBufferAllocator::ThrottledKIoBufferAllocator() :
-    _WaitingAllocsList(_ThrottleLinkageOffset)
-{
-}
+ThrottledKIoBufferAllocator::ThrottledKIoBufferAllocator() = default;
 
 ThrottledKIoBufferAllocator::ThrottledKIoBufferAllocator(
     /* [in] */ KtlLogManager::MemoryThrottleLimits& MemoryThrottleLimits
-    ) :
-   _WaitingAllocsList(_ThrottleLinkageOffset)
-
+    )
 {
     ktl::StatusCode status;
 
@@ -2111,9 +2103,9 @@ void ThrottledKIoBufferAllocator::AddToList(
     //
     if (InsertHead)
     {
-        _WaitingAllocsList.InsertHead(&WaitingAlloc);
+        _WaitingAllocsList.InsertHead(&WaitingAlloc, &AsyncAllocateKIoBufferContext::_AllocsWaitingListEntry);
     } else {
-        _WaitingAllocsList.AppendTail(&WaitingAlloc);
+        _WaitingAllocsList.AppendTail(&WaitingAlloc, &AsyncAllocateKIoBufferContext::_AllocsWaitingListEntry);
     }
 
     bool startTimer = RestartTimerIfNeeded();

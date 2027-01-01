@@ -16,11 +16,6 @@ import std;
 //
 // CoalesceRecords
 //
-const std::uint32_t OverlayStream::CoalesceRecords::_CoalescingLinkageOffset = FIELD_OFFSET(OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext,
-                                                                                    _CoalescingListEntry);
-
-const std::uint32_t OverlayStream::CoalesceRecords::_FlushingRecordsLinkageOffset = FIELD_OFFSET(OverlayStream::CoalesceRecords::AsyncFlushingRecordsContext,
-                                                                                    _FlushingListEntry);
 
 //
 // AsyncReadContext
@@ -1018,7 +1013,7 @@ OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::OperationCompletion(
 {
     ktl::StatusCode status = Async.Status();
 
-    if (_AppendState == Unassigned)
+    if (_AppendState == AppendState::AppendUnassigned)
     {
         FlushFSMContinue(status);
     }
@@ -1811,7 +1806,7 @@ void OverlayStream::CoalesceRecords::AddWriteToWaitingList(
         // for being on the list; it is removed when taken off the list
         //
         appendContext->AddRef();
-        _WaitingCoalescingWrites.AppendTail(&AppendContext);
+        _WaitingCoalescingWrites.AppendTail(&AppendContext, &AsyncAppendOrFlushContext::_CoalescingListEntry);
 
         if (startContextNow)
         {
@@ -1856,7 +1851,7 @@ void OverlayStream::CoalesceRecords::AddWriteToIndependentList(
         // for being on the list; it is removed when taken off the list
         //
         AppendContext.AddRef();
-        _IndependentWrites.AppendTail(&AppendContext);
+        _IndependentWrites.AppendTail(&AppendContext, &AsyncAppendOrFlushContext::_CoalescingListEntry);
     }
 }
 
@@ -2009,9 +2004,6 @@ OverlayStream::CoalesceRecords::CoalesceRecords(
     /* [in] */ std::uint32_t MetadataBufferSize,
     /* [in] */ std::uint32_t ReservedMetadataSize
     ) :
-    _WaitingCoalescingWrites(_CoalescingLinkageOffset),
-    _IndependentWrites(_CoalescingLinkageOffset),
-    _FlushingRecords(_FlushingRecordsLinkageOffset),
     _FlushingRecordsFlushed(true, false),
     _AlwaysSetEvent(true, true)
 {
@@ -2258,8 +2250,7 @@ OverlayStream::CoalesceRecords::AsyncFlushingRecordsContext::AsyncFlushingRecord
     ) :
     _OverlayStream(&OS),
     _CoalesceRecords(&CR),
-    _DedicatedLogStream(&DedicatedLogStream),
-    _CoalescingWrites(OverlayStream::CoalesceRecords::_CoalescingLinkageOffset)
+    _DedicatedLogStream(&DedicatedLogStream)
 {
     ktl::StatusCode status;
     
@@ -2347,7 +2338,7 @@ void OverlayStream::CoalesceRecords::InsertCurrentFlushingRecordsContext()
 
     K_LOCK_BLOCK(_FRListLock)
     {
-        _FlushingRecords.AppendTail(flushingRecordsContext.RawPtr());
+        _FlushingRecords.AppendTail(flushingRecordsContext.RawPtr(), &AsyncFlushingRecordsContext::_FlushingListEntry);
     }
     
     ResetFlushingRecordsContext();              

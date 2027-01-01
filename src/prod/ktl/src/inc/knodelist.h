@@ -43,7 +43,7 @@ template <class T>
 class KNodeList
 {
 public:
-    // A default-constructed list binds its link on the first member-aware append.
+    // A default-constructed list binds its link on the first member-aware insertion.
     KNodeList() = default;
     KNodeList(std::uint32_t linkOffset) : _LinkOffset(linkOffset) {}
     KNodeList(KNodeList const&) = delete;
@@ -63,15 +63,15 @@ public:
     void InsertHead(/* [in] */ T* object) { Insert(object, _Head.Flink); }
     void AppendTail(T* object) { Insert(object, &_Head); }
 
-    // For non-standard-layout nodes, learn the fixed offset from a live object.
+    void InsertHead(T* object, KListEntry T::* member)
+    {
+        BindLink(object, member);
+        InsertHead(object);
+    }
+
     void AppendTail(T* object, KListEntry T::* member)
     {
-        auto offset = ktl::LinkOffset(object, member);
-        if (_LinkOffset == UINT32_MAX)
-        {
-            _LinkOffset = offset;
-        }
-        KFatal(_LinkOffset == offset);
+        BindLink(object, member);
         AppendTail(object);
     }
 
@@ -126,6 +126,13 @@ protected:
     std::uint32_t _LinkOffset = UINT32_MAX;
 
 private:
+    void BindLink(T* object, KListEntry T::* member)
+    {
+        auto offset = ktl::LinkOffset(object, member);
+        if (_LinkOffset == UINT32_MAX) _LinkOffset = offset;
+        KFatal(_LinkOffset == offset);
+    }
+
     KListLink* Link(T* object) const
     {
         KFatal(_LinkOffset != UINT32_MAX);
@@ -169,6 +176,7 @@ class KNodeListShared : private KNodeList<T>
     using Base = KNodeList<T>;
 
 public:
+    KNodeListShared() = default;
     KNodeListShared(std::uint32_t linkOffset) : Base(linkOffset) {}
     ~KNodeListShared() { Reset(); }
 
@@ -182,6 +190,7 @@ public:
 
     void InsertHead(/* [in] */ KSharedPtr<T> object) { Base::InsertHead(object.Detach()); }
     void AppendTail(KSharedPtr<T> object) { Base::AppendTail(object.Detach()); }
+    void AppendTail(KSharedPtr<T> object, KListEntry T::* member) { Base::AppendTail(object.Detach(), member); }
     void AppendTail(KNodeListShared& source) { Base::AppendTail(source); }
     void InsertBefore(/* [in] */ KSharedPtr<T> object, /* [in] */ T* target) { Base::InsertBefore(object.Detach(), target); }
     void InsertAfter(/* [in] */ KSharedPtr<T> object, /* [in] */ T* target) { Base::InsertAfter(object.Detach(), target); }

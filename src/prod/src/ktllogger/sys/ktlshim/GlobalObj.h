@@ -9,6 +9,7 @@
 #include <array>
 #include <bit>
 #include <mutex>
+#include <optional>
 
 #include <atomic>
 #include <chrono>
@@ -133,9 +134,6 @@ class GlobalTable : public KObject<GlobalTable<T, Key>>
                     return(T::CompareRoutine(Left._ObjectKey, Right._ObjectKey));
                 };
 
-                static std::uint32_t
-                GetLinksOffset() { return FIELD_OFFSET(Entry, _TableEntry); };
-
             private:
                 KTableEntry _TableEntry;
                 Key _ObjectKey;
@@ -149,9 +147,9 @@ class GlobalTable : public KObject<GlobalTable<T, Key>>
         std::uint32_t _AllocationTag;
 
     private:
+        Entry _LookupKey;
         KNodeTable<Entry> _Table;
         std::mutex _Lock;
-        Entry _LookupKey;
 };
 
 
@@ -170,10 +168,10 @@ template <class T, class Key> GlobalTable<T,Key>::GlobalTable(
     /* [in] */ KAllocator& Allocator,
     /* [in] */ std::uint32_t AllocationTag
     ) :
-    _Table(Entry::GetLinksOffset(),
-           typename KNodeTable<Entry>::CompareFunction(&Entry::Comparator)),
     _Allocator(Allocator),
-    _AllocationTag(AllocationTag)
+    _AllocationTag(AllocationTag),
+    _Table(ktl::LinkOffset(&_LookupKey, &Entry::_TableEntry),
+           typename KNodeTable<Entry>::CompareFunction(&Entry::Comparator))
 {
 }
 
@@ -725,7 +723,6 @@ class ThrottledKIoBufferAllocator : public KObject<ThrottledKIoBufferAllocator>,
         }
         
     private:
-        static const std::uint32_t _ThrottleLinkageOffset;
         std::uint32_t _AllocationTimeoutInMs;
         std::atomic<std::int64_t> _TotalAllocationLimit;
         std::int64_t _MaxAllocationLimit;
@@ -1659,7 +1656,7 @@ class OverlayStream : public OverlayStreamBase
         std::uint64_t QueryCurrentReservation() override ;
 
         ktl::StatusCode
-        SetTruncationCompletionEvent(/* [in][optional] */ KAsyncEvent* const EventToSignal)
+        SetTruncationCompletionEvent(/* [in][optional] */ KAsyncEvent* const EventToSignal) override
         {
             static_cast<void>(EventToSignal);
             KInvariant(false);
@@ -1816,7 +1813,7 @@ class OverlayStream : public OverlayStreamBase
                     /* [in] */ OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext* Context
                 )
                 {
-                    _CoalescingWrites.AppendTail(Context);
+                    _CoalescingWrites.AppendTail(Context, &AsyncAppendOrFlushContext::_CoalescingListEntry);
                 }
 
                 void CompleteFlushingAsyncs(
@@ -1911,6 +1908,7 @@ class OverlayStream : public OverlayStreamBase
                 K_FORCE_SHARED(AsyncAppendOrFlushContext);
 
                 friend CoalesceRecords;
+                friend AsyncFlushingRecordsContext;
 
             public:
                 AsyncAppendOrFlushContext(
@@ -2513,7 +2511,6 @@ class OverlayStream : public OverlayStreamBase
             std::mutex _ListLock;
             OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext* _CurrentlyExecuting;
             OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext* _LastExecuting;
-            static const std::uint32_t _CoalescingLinkageOffset;
             KNodeList<AsyncAppendOrFlushContext> _WaitingCoalescingWrites;
             bool _IsClosing;
 
@@ -2524,7 +2521,6 @@ class OverlayStream : public OverlayStreamBase
 
             KAsyncEvent _AlwaysSetEvent;
             std::mutex _FRListLock;
-            static const std::uint32_t _FlushingRecordsLinkageOffset;
             std::uint32_t _FailedFlushingRecordCount;
             KNodeList<AsyncFlushingRecordsContext> _FlushingRecords;
             KAsyncEvent _FlushingRecordsFlushed;
@@ -2618,12 +2614,6 @@ class OverlayStream : public OverlayStreamBase
                     _TruncateOnDedicatedCompletion = DoTruncate;
                 }
                                 
-                static inline std::uint32_t
-                GetDedicatedLinksOffset() { return FIELD_OFFSET(AsyncDestagingWriteContextOverlay, _DedicatedTableEntry); };
-
-                static inline std::uint32_t
-                GetSharedLinksOffset() { return FIELD_OFFSET(AsyncDestagingWriteContextOverlay, _SharedTableEntry); };
-
                 inline RvdLogAsn GetRecordAsn()
                 {
                     return(_RecordAsn);
@@ -2871,12 +2861,12 @@ class OverlayStream : public OverlayStreamBase
 
         inline KNodeTable<AsyncDestagingWriteContextOverlay>* GetOutstandingDedicatedWriteTable()
         {
-            return(&_OutstandingDedicatedWriteTable);
+            return &_OutstandingDedicatedWriteTable.value();
         }
 
         inline KNodeTable<AsyncDestagingWriteContextOverlay>* GetOutstandingSharedWriteTable()
         {
-            return(&_OutstandingSharedWriteTable);
+            return &_OutstandingSharedWriteTable.value();
         }
 
     public:     
@@ -3452,8 +3442,8 @@ class OverlayStream : public OverlayStreamBase
         std::mutex _SharedTruncationValuesLock;
 
         std::mutex _Lock;
-        KNodeTable<AsyncDestagingWriteContextOverlay> _OutstandingDedicatedWriteTable;
-        KNodeTable<AsyncDestagingWriteContextOverlay> _OutstandingSharedWriteTable;
+        std::optional<KNodeTable<AsyncDestagingWriteContextOverlay>> _OutstandingDedicatedWriteTable;
+        std::optional<KNodeTable<AsyncDestagingWriteContextOverlay>> _OutstandingSharedWriteTable;
         AsyncDestagingWriteContextOverlay::SPtr _WriteTableLookupKey;
 
 
@@ -3491,12 +3481,9 @@ class OverlayStream : public OverlayStreamBase
         RvdLogAsn _LastDedicatedAsn;
         RvdLogAsn _FirstSharedAsn;
         
-        KLogicalLogInformation::StreamBlockHeader _RecoveredLogicalLogHeader;
+        KLogicalLogInformation::StreamBlockHeader _RecoveredLogicalLogHeader{};
         bool _GateAcquired;
         KSharedPtr<LogStreamOpenGateContext> _OpenGateContext;
-        
-    public:
-        static const std::uint32_t _ThrottleLinkageOffset;
 };
 
 class OverlayLog;
@@ -3877,7 +3864,7 @@ class OverlayStreamFreeService : public ServiceWrapper
         void
         OnOperationCreate(
             /* [in] */ ServiceWrapper::Operation& Op
-            );
+            ) override;
 
         void
         OperationDeleteCompletion(
@@ -3888,7 +3875,7 @@ class OverlayStreamFreeService : public ServiceWrapper
         void
         OnOperationDelete(
             /* [in] */ ServiceWrapper::Operation& Op
-            );
+            ) override;
 
     public:
         ktl::StatusCode CreateSyncWaitContext(
@@ -4474,12 +4461,6 @@ class OverlayLog : public OverlayLogBase
         ktl::StatusCode _FinalStatus;
         OverlayStreamFreeService::SPtr _LastOverlayStreamFS;
         ServiceWrapper::Operation::SPtr _CloseFSOperation;
-
-        //
-        // This is a list of KtlLogContainerKernel objects exposed for
-        // this container
-        //
-        KNodeList<KtlLogContainerKernel> _ContainerUsers;
 
         ThrottledKIoBufferAllocator::SPtr _ThrottledAllocator;
 
@@ -5383,7 +5364,7 @@ class OverlayLogFreeService : public ServiceWrapper
         void
         OnOperationCreate(
             /* [in] */ ServiceWrapper::Operation& Op
-            );
+            ) override;
 
         void
         OperationDeleteCompletion(
@@ -5394,7 +5375,7 @@ class OverlayLogFreeService : public ServiceWrapper
         void
         OnOperationDelete(
             /* [in] */ ServiceWrapper::Operation& Op
-            );
+            ) override;
 
     public:
 

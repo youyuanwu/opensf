@@ -121,8 +121,6 @@ class ServiceWrapper : public KObject<ServiceWrapper>, public KShared<ServiceWra
                     return(_Type);
                 }
 
-                static const std::uint32_t ListEntryOffset;
-                
                 // This will start an open operation on the service. If the
                 // service is already opened then it is a NO OP other than
                 // incrementing the usage count. It is expected that any
@@ -222,7 +220,11 @@ class ServiceWrapper : public KObject<ServiceWrapper>, public KShared<ServiceWra
                 
             private:
                 ServiceWrapper::SPtr _Service;
-                KListEntry _ListEntry;
+                struct QueueEntry
+                {
+                    KListEntry link;
+                    Operation* owner;
+                } _QueueEntry{{}, this};
                 OperationType _Type;
         };
 
@@ -234,7 +236,7 @@ class ServiceWrapper : public KObject<ServiceWrapper>, public KShared<ServiceWra
             /* [in] */ std::uint32_t AllocationTag
         );
         
-        ServiceWrapper::ServiceWrapper(
+        ServiceWrapper(
             /* [in] */ CreateServiceFactory CreateUnderlyingService
             );
         
@@ -323,10 +325,11 @@ class ServiceWrapper : public KObject<ServiceWrapper>, public KShared<ServiceWra
         StartDequeueNextOperation(
             );
 
+        using OperationQueue = KAsyncQueue<Operation::QueueEntry>;
         void
         DroppedItemCallback(
-            /* [in] */ KAsyncQueue<Operation>& DeactivatingQueue,
-            /* [in] */ Operation& DroppedItem
+            /* [in] */ OperationQueue& DeactivatingQueue,
+            /* [in] */ Operation::QueueEntry& DroppedItem
             );
 
         void DequeueCompletion(
@@ -379,8 +382,8 @@ class ServiceWrapper : public KObject<ServiceWrapper>, public KShared<ServiceWra
     private:
         ObjectState _ObjectState;
 
-        KAsyncQueue<Operation>::SPtr _OperationQueue;
-        KAsyncQueue<Operation>::DequeueOperation::SPtr _DequeueItem;
+        OperationQueue::SPtr _OperationQueue;
+        OperationQueue::DequeueOperation::SPtr _DequeueItem;
 
         std::uint32_t _UsageCount;
 
