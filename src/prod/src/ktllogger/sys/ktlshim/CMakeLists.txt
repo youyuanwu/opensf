@@ -4,7 +4,7 @@ if(BUILD_SF_NATIVE)
 endif()
 include_directories (".")
 if(NOT BUILD_SF_NATIVE)
-    add_subdirectory(udriver)
+    add_subdirectory(../legacy/ktlshim/udriver udriver)
 endif()
 add_subdirectory(unify)
 

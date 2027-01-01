@@ -716,6 +716,7 @@ include_directories("/usr/include/libxml2")
 include_directories("./ktl/src/inc")
 include_directories("./ktl/src/logger/inc")
 include_directories("./ktl/src/legacy")
+include_directories("./ktl/src/legacy/inc")
 include_directories("./ktl/src/inc/linux-coroutine")
 
 # casablanca include directories

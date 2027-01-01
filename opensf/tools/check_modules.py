@@ -46,6 +46,7 @@ RAW_IDL_HEADERS = tuple("/prebuilt/" + directory + "/" + header
                         for directory in ("sdk", "internal") for header in PROVIDER_HEADERS.values())
 KTL_RUNTIME_TARGETS = {"objects_ktlnative", "objects_ktlcore", "objects_ktlfull", "objects_ktlfile",
                        "objects_ktltrace", "objects_KtlLoggerUser"}
+KTL_LEGACY = re.compile(r'/(?:ktl/src|ktllogger/sys)/legacy(?:/|[\s"]|$)')
 KTL_PORTABLE_TARGETS = (KTL_RUNTIME_TARGETS - {"objects_ktltrace"}) | {
     "objects_KtlLoggerShimUnify", "OpenSFWorkerPool", "OpenSFTimerService", "opensf_utf16"}
 KTL_LIBRARY_TARGETS = {*KTL_RUNTIME_TARGETS, "opensf_utf16", "SfWideString",
@@ -198,7 +199,6 @@ FORBIDDEN = PCH_FILES + UMBRELLAS + (
     "/KtlRecords.h", "/kavltree.h", "/ksocket.h", "/kserial.h", "/dbghelp.h", "/winsock2.h", "/FileFlags.h",
     "/ktl/src/inc/kbitmap.h", "/ktl/src/inc/klookaside.h", "/ktl/src/inc/kdgrammeta.h", "/ktl/src/inc/KTextFile.h",
     "/ktl/src/inc/kcachedblockfile.h", "/ktl/src/inc/kreadcache.h", "/ktl/src/inc/krangelock.h",
-    "/ktl/src/legacy/palerr.h", "/ktl/src/legacy/experimental/resumable",
     "/ktlshim/KtlLogMarshal.h", "/ktlshim/DevIoUmKm.h", "/ktlshim/KtlLogShimUser.h",
     "/strsafe.h", "/intsafe.h", "/IntrusiveLinks.h", "/IoBuffers.Windows.h", "/compat/sdk/SdkMacros.h",
     "/compat/sdk/Overlapped.h", "/compat/sdk/GuidComparison.h", "/compat/sdk/ntstatus.h",
@@ -484,6 +484,8 @@ def check_dependencies(build, objects, pal_counts, native_values, serialization_
             sdk_header_free = not (midl or iid or source in SDK_MODULE_SOURCES)
             transport_provider = obj.endswith(("/common/components.cppm.o", "/servicemodel/security.cppm.o"))
             for path in dependencies:
+                if "/legacy/" in path and KTL_LEGACY.search(path):
+                    yield f"{obj}: unexpected legacy KTL dependency: {path.strip()}"
                 if path.endswith((".h", ".hpp", ".inl")):
                     native_files.add(path.strip())
                 if target in KTL_LIBRARY_TARGETS and ("/src/prod/src/" in path or "/src/prod/shared/" in path):
@@ -542,6 +544,8 @@ def main():
         # PCHs are forbidden even on new targets and sources without module scans.
         obj = str((Path(entry["directory"]) / entry["output"]).relative_to(entry["directory"]))
         command = entry["command"]
+        if KTL_LEGACY.search(command):
+            errors.append(f"{obj}: legacy KTL directory in native compiler command")
         if obj.endswith(PCH_FILES) or any(flag in command for flag in (
                 "-include-pch", "-emit-pch", "cmake_pch.")):
             errors.append(f"{obj}: compiler command uses a PCH")

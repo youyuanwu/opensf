@@ -1,5 +1,5 @@
 #Add soon
-add_subdirectory(CheckLinuxLog)
+add_subdirectory(../legacy/tools/CheckLinuxLog CheckLinuxLog)
 add_subdirectory(DumpContainer)
 add_subdirectory(ExpandSFLog)
 add_subdirectory(GetMBInfo)

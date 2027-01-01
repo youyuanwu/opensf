@@ -1785,11 +1785,17 @@ SDK lengths. For fixed UTF-16 fields, `Common::CopyToFixedBuffer`
 deduces the array capacity, keeps a terminated prefix on truncation and
 returns `false`. Map failures to the caller's error domain at the boundary.
 
-OpenSF does not build or maintain KXM, KAWIpc, `kserial`, `KResourceLock`, `KDomPipe`,
-the legacy task manager and its in-memory database, `KNetworkEndpoint`,
-`KLookaside`, `KBitmap`, `KAllocationBitmap`, `KDatagramMetadata` or `KTextFile`.
-Their standalone sources remain for reference only. The DOM owns its UTF-16
-byte-order marker: XML streams include it, while `KDom::ToString` omits it.
+Retired KTL sources, headers and dedicated tests live under
+[KTL legacy](../../src/prod/ktl/src/legacy/). These include KXM, KAWIpc,
+`kserial`, `KResourceLock`, `KDomPipe`, the task manager, networking and HTTP
+stack, block cache, read-ahead, bitmaps and `KTextFile`. The old logger
+drivers, marshalling code, destager and Linux log validator live under
+[logger legacy](../../src/prod/src/ktllogger/sys/legacy/). Keep both trees
+out of native targets and include paths. `check_ktl_shims.py` checks compiled
+sources and `check_modules.py` checks compiler commands and Ninja dependencies.
+
+The DOM owns its UTF-16 byte-order marker: XML streams include it, while
+`KDom::ToString` omits it.
 
 The native libraries also omit `KDeferredCall`, `KCoQuotaGate`, `KSharedAsyncLock`,
 `KAsyncContextInterceptor`, `KSPtrBroker` and `KAdaptiveTimerRoot`. `KDeferredJump`,

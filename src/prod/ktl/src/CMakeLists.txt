@@ -209,6 +209,7 @@ file(MAKE_DIRECTORY ${PROJECT_BINARY_DIR}/lib ${PROJECT_BINARY_DIR}/test)
 
 include_directories ("./inc")
 include_directories ("./legacy")
+include_directories ("./legacy/inc")
 include_directories ("./boost/inc") # for boost-taef.h
 
 include_directories ("${CMAKE_CURRENT_SOURCE_DIR}/../../../../opensf/compat/sdk")
