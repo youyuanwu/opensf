@@ -48,7 +48,7 @@ StringLiteral TraceType_AccountHelper = "AccountHelper";
 ErrorCode AccountHelper::GetDomainUserAccountName(std::wstring accountName, /* [out] */ std::wstring & userName, /* [out] */ std::wstring & domain, /* [out] */ std::wstring & dlnFormatName)
 {
     std::vector<std::wstring> names;
-    if(StringUtility::Contains<std::wstring>(accountName, UPNDelimiter))
+    if (accountName.contains(*UPNDelimiter))
     {
         StringUtility::Split<std::wstring>(accountName, names, UPNDelimiter, true);
 
@@ -91,7 +91,7 @@ ErrorCode AccountHelper::GetDomainUserAccountName(std::wstring accountName, /* [
 ErrorCode AccountHelper::GetServiceAccountName(std::wstring accountName, /* [out] */ std::wstring & serviceName, /* [out] */ std::wstring & domain, /* [out] */ std::wstring & dlnFormatName)
 {
     std::vector<std::wstring> names;
-    if(StringUtility::Contains<std::wstring>(accountName, UPNDelimiter))
+    if (accountName.contains(*UPNDelimiter))
     {
         StringUtility::Split<std::wstring>(accountName, names, UPNDelimiter, true);
 
@@ -125,7 +125,7 @@ ErrorCode AccountHelper::GetServiceAccountName(std::wstring accountName, /* [out
         domain = std::move(names[0]);
         serviceName = std::move(names[1]);
     }
-    if(!StringUtility::EndsWith<std::wstring>(serviceName, L"$"))
+    if (!serviceName.ends_with(L'$'))
     {
         serviceName += L"$";
     }

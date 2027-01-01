@@ -124,7 +124,7 @@ namespace Common
             std::cout << "callstack: " << callstack << std::endl;
             auto expectedFunc = formatString("Caller{0}", r.second);
             std::cout << "expectedFunc: " << expectedFunc << std::endl;
-            expect(StringUtility::Contains(callstack, expectedFunc)) << fatal;
+            expect(callstack.contains(expectedFunc)) << fatal;
             ++count;
         }
     }

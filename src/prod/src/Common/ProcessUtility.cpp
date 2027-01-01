@@ -296,35 +296,13 @@ ErrorCode ProcessUtility::ParseCommandLine(std::wstring const & commandLine, std
 
 std::wstring ProcessUtility::GetCommandLineW(std::wstring const & exePath, std::wstring const & arguments)
 {
-    std::wstring commandLine = L"";
-
-    if (arguments.length() == 0)
+    std::wstring commandLine;
+    if (!exePath.starts_with(L'"')) { commandLine.push_back(L'"'); }
+    commandLine.append(exePath);
+    if (!exePath.ends_with(L'"')) { commandLine.push_back(L'"'); }
+    if (!arguments.empty())
     {
-        if (!StringUtility::StartsWith<std::wstring>(exePath, L"\""))
-        {
-            commandLine.append(L"\"");
-        }
-        commandLine.append(exePath);
-
-        if (!StringUtility::EndsWith<std::wstring>(exePath, L"\""))
-        {
-            commandLine.append(L"\"");
-        }
-
-    }
-    else
-    {
-        if (!StringUtility::StartsWith<std::wstring>(exePath, L"\""))
-        {
-            commandLine.append(L"\"");
-        }
-        commandLine.append(exePath);
-
-        if (!StringUtility::EndsWith<std::wstring>(exePath, L"\""))
-        {
-            commandLine.append(L"\"");
-        }
-        commandLine.append(L" ");
+        commandLine.push_back(L' ');
         commandLine.append(arguments);
     }
 

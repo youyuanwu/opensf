@@ -78,12 +78,9 @@ set( LINUX_SOURCES
   ../FabricNodeConfig.cpp
   ../FabricNodeGlobalConfig.cpp
   ../FabricSerializer.cpp
-  ../FabricSignal.cpp
   ../FabricVersion.cpp
   ../FabricVersionConstants.cpp
   ../FabricVersionInstance.cpp
-  ../FailPointList.cpp
-  ../FailPointManager.cpp
   ../File.cpp
   ../FileChangeMonitor.Linux.cpp
   ../FileConfigStore.cpp
@@ -358,8 +355,6 @@ if(BUILD_SF_NATIVE)
         ../FabricEnvironment.cpp
         ../FabricNodeConfig.cpp
         ../FabricSerializer.cpp
-        ../FabricSignal.cpp
-        ../FailPointList.cpp
         ../File.cpp
         ../FileChangeMonitor.Linux.cpp
         ../FileConfigStore.cpp

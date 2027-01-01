@@ -6,6 +6,7 @@
 #include "Common/Global.h"
 #include "Common/IntrusivePtr.h"
 #include "Common/PerformanceCounterData.h"
+#include "Common/ProcessUtility.h"
 #include "Common/Random.h"
 #include "Common/RwLock.h"
 #include "Common/ScpFileTransfer.h"
@@ -16,6 +17,7 @@
 #include "Common/ThreadRandom.h"
 #include "Common/TimeSpan.h"
 #include "Common/Timer.h"
+#include "Common/VectorStream.h"
 #include "Common/WaitHandle.h"
 #include "Transport/TransportConfig.h"
 #include "../../threadpool/WorkerPool.h"
@@ -248,6 +250,24 @@ int main()
         worker.join();
         expect(eq(counter.set_Value(-1), 3000));
         expect(eq(registered.load(), -1));
+    };
+
+    "CommandLineQuotesOnlyTheExecutable"_test = []
+    {
+        expect(ProcessUtility::GetCommandLine(L"my app", L"") == L"\"my app\"");
+        expect(ProcessUtility::GetCommandLine(L"\"my app\"", L"--path \"a b\"") == L"\"my app\" --path \"a b\"");
+        expect(ProcessUtility::GetCommandLine(L"\"my app", L"-v") == L"\"my app\" -v");
+        expect(ProcessUtility::GetCommandLine(L"my app\"", L"") == L"\"my app\"");
+    };
+
+    "VectorStreamAllowsZeroLengthReadsAtEnd"_test = []
+    {
+        std::vector<std::byte> const bytes{std::byte{42}};
+        VectorStream reader(bytes);
+        std::byte result{};
+        reader.ReadBytes(&result, 1);
+        reader.ReadBytes(&result, 0);
+        expect(result == std::byte{42});
     };
 
     "BiqueAlignsElementsAndRejectsOversizedBuffers"_test = []

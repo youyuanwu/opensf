@@ -132,7 +132,6 @@
 #include "Common/ComComponentRoot.h"
 #include "Common/LinkableAsyncOperation.h"
 #include "Common/ParallelAsyncOperationBase.h"
-#include "Common/ParallelKeyValueAsyncOperation.h"
 #include "Common/ParallelVectorAsyncOperation.h"
 #include "Common/RootedObject.h"
 #include "Common/RootedObjectHolderT.h"
@@ -202,7 +201,6 @@
 #include "Common/LruCacheWaiterTable.h"
 #include "Common/LruCache.h"
 #include "Common/SynchronizedMap.h"
-#include "Common/SynchronizedSet.h"
 #include "Common/ReaderQueue.h"
 #include "Common/Uri.h"
 #include "Common/Uri.Parser.h"
@@ -210,14 +208,6 @@
 #include "Common/Environment.h"
 #include "Common/NamingUri.h"
 #include "Common/LruPrefixCache.h"
-
-// failpoint headers
-#include "Common/FailPointContext.h"
-#include "Common/IFailPointAction.h"
-#include "Common/IFailPointCriteria.h"
-#include "Common/FailPoint.h"
-#include "Common/FailPointList.h"
-#include "Common/FailPointManager.h"
 
 // COM headers
 #include "Common/ComAsyncOperationContext.h"

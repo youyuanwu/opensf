@@ -19,7 +19,6 @@
 #include "Common/AssertWF.h"
 #include "Common/StringLiteral.h"
 #include "Common/Throw.h"
-#include "Common/Utility.h"
 #include "Common/IntrusiveList.h"
 #include "Common/IntrusivePtr.h"
 #include "Common/Serialization.h"
@@ -695,19 +694,12 @@ namespace Common
 
             while ( size > 0 )
             {
-                //end_.advance_if_at_end();
-
-                size_t available = end_.fragment_size();
-                if ( available > size )
-                    available = size;
-
-                uninitialized_copy_n_checked( beg, available, &*end_.fragment_begin(), available);
+                size_t const available = std::min(size, end_.fragment_size());
+                std::uninitialized_copy_n(beg, available, end_.fragment_begin());
 
                 beg += available;
                 size -= available;
                 end_ += available;
-
-                //end_.add_do_not_advance(available);
             }
         }
 
@@ -718,9 +710,8 @@ namespace Common
 
             while ( count > 0 )
             {
-                size_t available = std::min( count, begin_.fragment_size() );
-
-                copy_n_checked( &*begin_, available, beg, available);
+                size_t const available = std::min(count, begin_.fragment_size());
+                std::copy_n(begin_.fragment_begin(), available, beg);
 
                 beg += available;
                 begin_ += available;

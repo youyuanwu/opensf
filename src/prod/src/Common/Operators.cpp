@@ -11,7 +11,6 @@
 #include "Common/Uri.h"
 
 import std;
-import opensf.common.strings;
 import opensf.common.formatting;
 
 using namespace Common;
@@ -159,7 +158,7 @@ OperationResult ComparisonOperator::Evaluate(std::map<std::wstring, std::wstring
         }
         else
         {
-            return prop.size() >= value.size() && StringUtility::StartsWith<std::wstring>(prop, value);
+            return prop.starts_with(value);
         }
     }
     else if (tempOp.compare(L"!^") == 0)
@@ -174,7 +173,7 @@ OperationResult ComparisonOperator::Evaluate(std::map<std::wstring, std::wstring
         }
         else
         {
-            return prop.size() < value.size() || !StringUtility::StartsWith<std::wstring>(prop, value);
+            return !prop.starts_with(value);
         }
     }
     else if (!isNumeric)

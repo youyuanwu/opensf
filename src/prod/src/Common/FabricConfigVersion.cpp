@@ -100,7 +100,7 @@ std::wstring FabricConfigVersion::ToString() const
 
 ErrorCode FabricConfigVersion::FromString(std::wstring const & input)
 {
-    if (StringUtility::Contains<std::wstring>(input, FabricVersion::Delimiter))
+    if (input.contains(*FabricVersion::Delimiter))
     {
         auto msg = wformatString(GET_COMMON_RC(Invalid_FabricVersion), input, FabricVersion::Delimiter);
 

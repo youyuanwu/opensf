@@ -7,7 +7,6 @@
 #include "Common/VectorStream.h"
 #include <stddef.h>
 #include "Common/AssertWF.h"
-#include "Common/Utility.h"
 
 import std;
 
@@ -25,8 +24,8 @@ namespace Common
 
     void VectorStream::ReadBytes(void * buf, size_t size)
     {
-        ASSERT_IF(iterator_ + size > vector_.end(), "Read beyond the vector");
-        copy_n_checked(&(*iterator_), size, static_cast<std::byte*>(buf), size);
+        ASSERT_IF(size > static_cast<size_t>(vector_.end() - iterator_), "Read beyond the vector");
+        std::copy_n(iterator_, size, static_cast<std::byte*>(buf));
         iterator_ += size;
     }
 

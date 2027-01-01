@@ -91,7 +91,7 @@ namespace Common
 
     bool NamingUri::TryParse(std::wstring const & input, /* [out] */ NamingUri & output)
     {
-        if (StringUtility::StartsWith<std::wstring>(input, InvalidRootNamingUriString))
+        if (input.starts_with(*InvalidRootNamingUriString))
         {
             Trace.WriteWarning(
                 Uri::TraceCategory,
@@ -247,7 +247,7 @@ namespace Common
         }
 
         // Disallow empty segments
-        if (StringUtility::Contains<std::wstring>(question.Path, L"//"))
+        if (question.Path.contains(L"//"))
         {
             Trace.WriteWarning(
                 Uri::TraceCategory,
@@ -257,10 +257,9 @@ namespace Common
         }
 
         // List of reserved characters
-        for (auto delimiterIt = ReservedTokenDelimiters->begin(); delimiterIt != ReservedTokenDelimiters->end(); ++delimiterIt)
+        for (wchar_t delimiter : *ReservedTokenDelimiters)
         {
-            std::wstring delimiter = wformatString("{0}", *delimiterIt);
-            if (StringUtility::Contains<std::wstring>(question.Path, delimiter))
+            if (question.Path.contains(delimiter))
             {
                 Trace.WriteWarning(
                     Uri::TraceCategory,
@@ -272,7 +271,7 @@ namespace Common
         }
 
         // Disallow trailing slash
-        if ((question.Path.size() > 0) && (question.Path[question.Path.size() - 1] == L'/'))
+        if (question.Path.ends_with(L'/'))
         {
             Trace.WriteWarning(
                 Uri::TraceCategory,

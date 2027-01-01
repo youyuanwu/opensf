@@ -204,7 +204,7 @@ ErrorCode SecurityConfig::X509NameMap::AddNames(PCFABRIC_X509_NAME x509Names, st
         if (name.empty())
             return parseError_ = ErrorCodeValue::InvalidX509NameList;
 
-        if (StringUtility::StartsWith<std::wstring>(name, L" ") || StringUtility::EndsWith<std::wstring>(name, L" "))
+        if (name.starts_with(L' ') || name.ends_with(L' '))
         {
             Trace.WriteWarning(TraceX509NameMap, "X509Name '{0}' has leading/trailing space, probably unintended", name); 
         }
@@ -277,7 +277,7 @@ bool SecurityConfig::X509NameMap::operator != (X509NameMap const & rhs) const
 
 void SecurityConfig::X509NameMap::Add(std::wstring const & name, X509IdentitySet const & certIssuers, bool overwrite)
 {
-    if (StringUtility::StartsWith<std::wstring>(name, L" ") || StringUtility::EndsWith<std::wstring>(name, L" "))
+    if (name.starts_with(L' ') || name.ends_with(L' '))
     {
         Trace.WriteWarning(TraceX509NameMap, "X509Name '{0}' has leading/trailing space, probably unintended", name); 
     }

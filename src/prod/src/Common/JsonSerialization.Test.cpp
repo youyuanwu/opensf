@@ -1799,7 +1799,7 @@ namespace Common
             expect(error.IsSuccess()) << fatal;
 
             Trace.WriteInfo("ConditionalConstantStringTest(false)", "output = {0}", jsonOutput);
-            expect(StringUtility::Contains(jsonOutput, std::wstring(L"{\"ConditionalConstantProperty\":\"TheValueIsFalse\"}"))) << fatal;
+            expect(jsonOutput.contains(L"{\"ConditionalConstantProperty\":\"TheValueIsFalse\"}")) << fatal;
         }
         {
             std::wstring jsonOutput;
@@ -1811,7 +1811,7 @@ namespace Common
             expect(error.IsSuccess()) << fatal;
 
             Trace.WriteInfo("ConditionalConstantStringTest(true)", "output = {0}", jsonOutput);
-            expect(StringUtility::Contains(jsonOutput, std::wstring(L"{\"ConditionalConstantProperty\":\"TheValueIsTrue\"}"))) << fatal;
+            expect(jsonOutput.contains(L"{\"ConditionalConstantProperty\":\"TheValueIsTrue\"}")) << fatal;
         }
     }
 
@@ -1830,7 +1830,7 @@ namespace Common
             expect(error.IsSuccess()) << fatal;
 
             Trace.WriteInfo("Int64AsNumTest", "output = {0}", jsonOutput);
-            expect(StringUtility::Contains(jsonOutput, std::wstring(L"{\"UInt64\":5000000000,\"Int64\":5000000000}"))) << fatal;
+            expect(jsonOutput.contains(L"{\"UInt64\":5000000000,\"Int64\":5000000000}")) << fatal;
 
             TestObjectInt64AsNum object1;
             error = JsonHelper::Deserialize(object1, jsonOutput);
@@ -1850,7 +1850,7 @@ namespace Common
             expect(error.IsSuccess()) << fatal;
 
             Trace.WriteInfo("Int64AsNumTest", "output = {0}", jsonOutput);
-            expect(StringUtility::Contains(jsonOutput, std::wstring(L"{\"UInt64\":10,\"Int64\":20}"))) << fatal;
+            expect(jsonOutput.contains(L"{\"UInt64\":10,\"Int64\":20}")) << fatal;
 
             TestObjectInt64AsNum object1;
             error = JsonHelper::Deserialize(object1, jsonOutput);
@@ -1870,7 +1870,7 @@ namespace Common
             expect(error.IsSuccess()) << fatal;
 
             Trace.WriteInfo("Int64AsNumTest", "output = {0}", jsonOutput);
-            expect(StringUtility::Contains(jsonOutput, std::wstring(L"{\"UInt64\":18446744073709551615,\"Int64\":-9223372036854775808}"))) << fatal;
+            expect(jsonOutput.contains(L"{\"UInt64\":18446744073709551615,\"Int64\":-9223372036854775808}")) << fatal;
         }
         {
             std::wstring jsonOutput;
@@ -1885,7 +1885,7 @@ namespace Common
             expect(error.IsSuccess()) << fatal;
 
             Trace.WriteInfo("Int64AsNumTest", "output = {0}", jsonOutput);
-            expect(StringUtility::Contains(jsonOutput, std::wstring(L"{\"UInt64\":18446744073709551615,\"Int64\":9223372036854775807}"))) << fatal;
+            expect(jsonOutput.contains(L"{\"UInt64\":18446744073709551615,\"Int64\":9223372036854775807}")) << fatal;
         }
         {
             std::wstring jsonOutput;
@@ -1900,7 +1900,7 @@ namespace Common
             expect(error.IsSuccess()) << fatal;
 
             Trace.WriteInfo("Int64AsNumTest", "output = {0}", jsonOutput);
-            expect(StringUtility::Contains(jsonOutput, std::wstring(L"{\"UInt64\":10,\"Int64\":-20}"))) << fatal;
+            expect(jsonOutput.contains(L"{\"UInt64\":10,\"Int64\":-20}")) << fatal;
 
             TestObjectInt64AsNum object1;
             error = JsonHelper::Deserialize(object1, jsonOutput);

@@ -88,7 +88,7 @@ ErrorCode IpUtility::GetIpAddressOnAdapter(
 
     for (auto const & ipAdapter : adapterIpAddressMap)
     {
-        if (StringUtility::Contains(ipAdapter.first, adapterName))
+        if (ipAdapter.first.contains(adapterName))
         {
             for (auto const & ip : ipAdapter.second)
             {

@@ -195,7 +195,7 @@ namespace Common
         {
             std::string arg = "{" + Common::formatString(i) + "}";
             std::string hexArg = "{" + Common::formatString(i) + ":x}";
-            if (StringUtility::Contains(format, arg) || StringUtility::Contains(format, hexArg))
+            if (format.contains(arg) || format.contains(hexArg))
             {
                 maxIndex = (i + 1);
             }
@@ -252,7 +252,7 @@ namespace Common
             StringUtility::Replace(etwFormat_, arg, newArg);
 
             std::string hexArg = "{" + Common::formatString(i) + ":x}";
-            if (StringUtility::Contains(etwFormat_, hexArg))
+            if (etwFormat_.contains(hexArg))
             {
                 fields_[i].SetHexFormat();
                 StringUtility::Replace(etwFormat_, hexArg, newArg);

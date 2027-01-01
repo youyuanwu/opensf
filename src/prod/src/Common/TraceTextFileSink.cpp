@@ -170,7 +170,7 @@ namespace Common
                 fileName.append(moduleName);
             }
 
-            if (StringUtility::StartsWith(option, fileCountOption_))
+            if (option.starts_with(fileCountOption_))
             {
                 if (option.size() > (fileCountOption_.size() + 1) && option[fileCountOption_.size()] == L':')
                 {
@@ -179,7 +179,7 @@ namespace Common
                 }
             }
 
-            if (StringUtility::StartsWith(option, segmentHoursOption_))
+            if (option.starts_with(segmentHoursOption_))
             {
                 ASSERT_IF(foundSegmentOption, "Trace file is already segemented on time or size.");
                 if (option.size() > (segmentHoursOption_.size() + 1) && option[segmentHoursOption_.size()] == L':')
@@ -191,7 +191,7 @@ namespace Common
                 }
             }
 
-            if (StringUtility::StartsWith(option, segmentMinutesOption_))
+            if (option.starts_with(segmentMinutesOption_))
             {
                 ASSERT_IF(foundSegmentOption, "Trace file is already segemented on time or size.");
                 if (option.size() > (segmentMinutesOption_.size() + 1) && option[segmentMinutesOption_.size()] == L':')
@@ -204,7 +204,7 @@ namespace Common
                 }
             }
 
-            if (StringUtility::StartsWith(option, segmentSizeOption_))
+            if (option.starts_with(segmentSizeOption_))
             {
                 ASSERT_IF(foundSegmentOption, "Trace file is already segemented on time or size.");
                 if (option.size() > (segmentSizeOption_.size() + 1) && option[segmentSizeOption_.size()] == L':')
