@@ -34,8 +34,8 @@ struct TcpConnection::SocketIo
 {
     explicit SocketIo(TcpDatagramTransport const & transport)
         : socket((transport.ioService_ ? *transport.ioService_ : IDatagramTransport::DefaultIoService()).context)
-        , dispatchRead(transport.eventLoopDispatchReadAsync_)
-        , dispatchWrite(transport.eventLoopDispatchWriteAsync_)
+        , dispatchRead(transport.dispatchReadAsync_)
+        , dispatchWrite(transport.dispatchWriteAsync_)
     {
     }
 

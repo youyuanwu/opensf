@@ -116,8 +116,8 @@ namespace Transport
 
 #ifdef PLATFORM_UNIX
         void SetIoService(TcpIoService & service) override { ioService_ = &service; }
-        void SetEventLoopReadDispatch(bool asyncDispatch) override { eventLoopDispatchReadAsync_ = asyncDispatch; }
-        void SetEventLoopWriteDispatch(bool asyncDispatch) override { eventLoopDispatchWriteAsync_ = asyncDispatch; }
+        void SetReadDispatchAsync(bool asyncDispatch) override { dispatchReadAsync_ = asyncDispatch; }
+        void SetWriteDispatchAsync(bool asyncDispatch) override { dispatchWriteAsync_ = asyncDispatch; }
 #endif
 
         void SetBufferFactory(std::unique_ptr<IBufferFactory> && bufferFactory) override;
@@ -274,8 +274,8 @@ namespace Transport
         bool messageErrorCheckingEnabled_ = TransportConfig::GetConfig().MessageErrorCheckingEnabled;
 
 #ifdef PLATFORM_UNIX
-        bool eventLoopDispatchReadAsync_ = true; 
-        bool eventLoopDispatchWriteAsync_ = false; 
+        bool dispatchReadAsync_ = true;
+        bool dispatchWriteAsync_ = false;
 #endif
 
         unsigned int recvBufferSize_;

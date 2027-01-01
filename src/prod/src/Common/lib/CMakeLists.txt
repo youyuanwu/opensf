@@ -67,7 +67,6 @@ set( LINUX_SOURCES
   ../ErrorCode.cpp
   ../ErrorCodeDetails.cpp
   ../ErrorCodeValue.cpp
-  ../EventLoop.cpp
   ../Expression.cpp
   ../ExtendedEventMetadata.cpp
   ../FabricCodeVersion.cpp
@@ -351,7 +350,6 @@ if(BUILD_SF_NATIVE)
         ../Endpoint.cpp
         ../Environment.cpp
         ../ErrorCodeValue.cpp
-        ../EventLoop.cpp
         ../Expression.cpp
         ../ExtendedEventMetadata.cpp
         ../FabricComponent.cpp

@@ -151,8 +151,8 @@ namespace Transport
 
 #ifdef PLATFORM_UNIX
         virtual void SetIoService(TcpIoService & service) = 0;
-        virtual void SetEventLoopReadDispatch(bool asyncDispatch) = 0;
-        virtual void SetEventLoopWriteDispatch(bool asyncDispatch) = 0;
+        virtual void SetReadDispatchAsync(bool asyncDispatch) = 0;
+        virtual void SetWriteDispatchAsync(bool asyncDispatch) = 0;
         static TcpIoService & DefaultIoService();
 #endif
 

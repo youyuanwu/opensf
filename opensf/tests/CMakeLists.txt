@@ -21,7 +21,7 @@ set_target_properties(OpenSF.Certificates.Test PROPERTIES
     INCLUDE_DIRECTORIES "" OPENSF_SDK_FREE TRUE OPENSF_EAGER_TEMPLATES ON)
 add_opensf_test(Synchronization 30 Threads::Threads)
 set_property(TARGET OpenSF.Synchronization.Test PROPERTY OPENSF_SDK_FREE TRUE)
-add_opensf_test(Net 15 OpenSFTcpServer)
+add_opensf_test(Net 15 OpenSFTcpServer opensf::os_module)
 
 add_library(OpenSF.Win32Abi.Test OBJECT common/Win32Abi.Test.cpp)
 target_link_libraries(OpenSF.Win32Abi.Test PRIVATE opensf::win32_scalars_module)
@@ -67,7 +67,7 @@ target_sources(txnreplicator.test PRIVATE ktl/MetadataSnapshots.Test.cpp ktl/Log
     ktl/TransactionCore.Test.cpp)
 target_sources(Hosting2.Test PRIVATE hosting/SymbolicLinks.Test.cpp hosting/OperationStatusMap.Test.cpp)
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-    target_sources(Common.Test PRIVATE common/Directory.Linux.Test.cpp common/EventLoop.Linux.Test.cpp
+    target_sources(Common.Test PRIVATE common/Directory.Linux.Test.cpp
         common/IpUtility.Linux.Test.cpp common/XmlStream.Linux.Test.cpp)
     target_link_options(Common.Test PRIVATE "LINKER:--wrap=getifaddrs" "LINKER:--wrap=freeifaddrs")
     opensf_eager_sources(common/Directory.Linux.Test.cpp common/XmlStream.Linux.Test.cpp)

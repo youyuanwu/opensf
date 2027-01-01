@@ -104,8 +104,8 @@ namespace Transport
 
 #ifdef PLATFORM_UNIX
         void SetIoService(TcpIoService &) override {}
-        void SetEventLoopReadDispatch(bool) override {}
-        void SetEventLoopWriteDispatch(bool) override {}
+        void SetReadDispatchAsync(bool) override {}
+        void SetWriteDispatchAsync(bool) override {}
 #endif
 
     private:

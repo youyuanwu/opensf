@@ -1,6 +1,7 @@
 import std;
 import boost.ut;
 import opensf.net;
+import opensf.os.socket;
 import opensf.samples.tcpserver;
 
 namespace
@@ -17,6 +18,46 @@ namespace
 int main()
 {
     using namespace boost::ut;
+
+    "TcpHandlesMoveFromSetupToDataContext"_test = []
+    {
+        using namespace std::chrono_literals;
+        using opensf::os::socket_handle;
+        asio::io_context setup, data;
+        tcp::acceptor listener(setup, {asio::ip::address_v4::loopback(), 0});
+        tcp::socket client(setup), peer(setup);
+        socket_handle native;
+        expect(!native.open(opensf::os::socket_protocol::tcp, tcp::v4().family())) << fatal;
+        client.assign(tcp::v4(), native.get());
+        native.release();
+        client.non_blocking(true);
+
+        bool accepted = false, connected = false;
+        listener.async_accept(peer, [&](std::error_code ec) { accepted = !ec; });
+        client.async_connect(listener.local_endpoint(), [&](std::error_code ec) { connected = !ec; });
+        setup.run_for(3s);
+        expect(accepted && connected) << fatal;
+
+        // Transport passes both sockets through the native owner before starting data I/O.
+        auto handoff = [&](tcp::socket & source)
+        {
+            socket_handle owner(source.release());
+            tcp::socket destination(data);
+            destination.assign(tcp::v4(), owner.get());
+            owner.release();
+            return destination;
+        };
+        auto sender = handoff(client);
+        auto receiver = handoff(peer);
+        char sent = 'x', received = 0;
+        bool wrote = false, read = false;
+        receiver.async_read_some(asio::buffer(&received, 1),
+            [&](std::error_code ec, std::size_t n) { read = !ec && n == 1; });
+        sender.async_write_some(asio::buffer(&sent, 1),
+            [&](std::error_code ec, std::size_t n) { wrote = !ec && n == 1; });
+        data.run_for(3s);
+        expect(wrote && read && received == sent);
+    };
 
     "ShutdownDrainsSessionsWithPendingReads"_test = []
     {

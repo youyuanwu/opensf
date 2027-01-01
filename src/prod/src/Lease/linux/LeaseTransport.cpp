@@ -43,8 +43,8 @@ NTSTATUS TransportCreate(
     // Keep lease traffic independent of application I/O and the Common thread pool.
     static auto leaseIo = make_global<TcpIoService>(2);
     transport->SetIoService(*leaseIo);
-    transport->SetEventLoopReadDispatch(false);
-    transport->SetEventLoopWriteDispatch(false);
+    transport->SetReadDispatchAsync(false);
+    transport->SetWriteDispatchAsync(false);
     transport->SetBufferFactory(std::make_unique<LTBufferFactory>());
     transport->DisableListenInstanceMessage();
     transport->DisableThrottle();

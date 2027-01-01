@@ -40,7 +40,6 @@
 #include <aio.h>
 #include <pwd.h>
 #include <grp.h>
-#include <sys/epoll.h>
 #include <signal.h>
 
 #undef __in    // is used in stdlib

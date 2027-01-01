@@ -1142,7 +1142,10 @@ uses Visual Studio 2026's `clang-cl` to build KTL, the in-process logger and shi
 Serialization and the portable OpenSF modules. It runs the
 [KTL tests](#ktl-library-targets), `SerializationRoundTrip`, the shared and
 Windows-specific OS tests, and the UTF-16, synchronization, networking and
-certificate selection tests.
+certificate selection tests. `OpenSF.Net.Test` exercises the socket handoff
+used by Linux Transport: it moves accepted and connected sockets through
+`opensf::os::socket_handle` to another Asio context and transfers data. The
+`windows-ktl` preset does not build SF Transport or run `Transport.Test`.
 
 The Linux job builds the full `linux-dev` preset once on Ubuntu 26.04 with
 Clang 21, using Ninja and LLD defaults. It checks platform conditionals and
@@ -1777,13 +1780,11 @@ frames without copying payloads. Partial writes advance only the unsent views.
 An orderly EOF drains the connection; abort cancels the socket and defers
 buffer cleanup until the outstanding callbacks finish. `WSABUF` is Windows-only.
 
-On Linux, `Common::EventLoop` uses `opensf.os.descriptor_loop` for sockets,
-eventfds and pidfds. The backend borrows descriptors and owns the epoll
-instance and wakeup event. Each `Activate` arms one notification. A fresh
-registration ID prevents events from an earlier batch from reaching a
-reused descriptor. Unregistering stops new dispatches; callbacks already
-dispatched retain their context until they finish. `UnregisterFd` can wait
-for those callbacks without holding the registration lock.
+`Common.EventLoopConcurrency` still configures the default TCP data service
+with a minimum of two workers. The standalone Linux `opensf.os.descriptor_loop`
+API is independent of TCP. It borrows descriptors, arms one notification per
+`arm` call and requires a fresh nonzero token for each registration because a
+batch already returned by the kernel can outlive `remove`.
 
 The Linux endpoint, socket, IP prefix, IP utility and test port headers
 do not require SDK headers. `Common::IpUtility` uses `opensf.os.network`

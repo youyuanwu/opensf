@@ -112,7 +112,6 @@
 #include "Common/Threadpool.h"
 #ifdef PLATFORM_UNIX
 #include "Common/TimerQueue.h"
-#include "Common/EventLoop.h"
 #endif
 #include "Common/Timer.h"
 #include "Common/Handle.h"

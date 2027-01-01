@@ -99,8 +99,8 @@ namespace Transport
 
 #ifdef PLATFORM_UNIX
         void SetIoService(TcpIoService & service) override { innerTransport_->SetIoService(service); }
-        void SetEventLoopReadDispatch(bool asyncDispatch) override { innerTransport_->SetEventLoopReadDispatch(asyncDispatch); }
-        void SetEventLoopWriteDispatch(bool asyncDispatch) override { innerTransport_->SetEventLoopWriteDispatch(asyncDispatch); }
+        void SetReadDispatchAsync(bool asyncDispatch) override { innerTransport_->SetReadDispatchAsync(asyncDispatch); }
+        void SetWriteDispatchAsync(bool asyncDispatch) override { innerTransport_->SetWriteDispatchAsync(asyncDispatch); }
 #endif
 
         static void AddPartitionIdToMessageProperty(Transport::Message & message, Common::Guid const & partitionId);
