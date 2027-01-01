@@ -20,6 +20,7 @@
 import std;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.win32.errors;
 
 using namespace Transport;
 using namespace Common;
@@ -199,7 +200,9 @@ SecurityStatus SecurityContextSsl::OnNegotiateSecurityContext(
         return status;
     }
 
-    std::vector<std::byte> input = GetMergedMessageBody(inputMessage);
+    std::vector<std::byte> input;
+    status = GetMergedMessageBody(inputMessage, input);
+    if (FAILED(status)) return status;
 
     bool shouldAddClientAuthHeader = false;
     if (!inbound_)
@@ -212,11 +215,11 @@ SecurityStatus SecurityContextSsl::OnNegotiateSecurityContext(
 #ifdef PLATFORM_UNIX
     if (!input.empty())
     {
-        //LINUXTODO consider avoid copying
-        //BUF_MEM bm = { .data = (char*)input.data(), .max = input.size(), .length = input.size() };
-        //BIO_set_mem_buf(inBio_, &bm, BIO_NOCLOSE);
-        auto retval = BIO_write(inBio_, input.data(), input.size());
-        Invariant(retval == input.size());
+        std::size_t written;
+        if (BIO_write_ex(inBio_, input.data(), input.size(), &written) != 1 || written != input.size())
+        {
+            return Common::HResultValues::OperationFailed;
+        }
     }
 
     auto retval = SSL_do_handshake(ssl_.get());
@@ -236,18 +239,27 @@ SecurityStatus SecurityContextSsl::OnNegotiateSecurityContext(
         }
         else
         {
-            negotiationState_ = Common::HResultValues::OperationFailed;
+            return Common::HResultValues::OperationFailed;
         }
     }
 
-    char* data = nullptr;
-    SecBuffer& output = pOutput->pBuffers[0];
-    output.cbBuffer = BIO_ctrl_pending(outBio_);
-    if (output.cbBuffer > 0)
+    auto const pending = BIO_ctrl_pending(outBio_);
+    if (!std::in_range<std::uint32_t>(pending))
     {
-        output.pvBuffer = new std::byte[output.cbBuffer];
-        auto read = BIO_read(outBio_, output.pvBuffer, output.cbBuffer);//LINUXTODO avoid memory copy
-        Invariant(read == output.cbBuffer);
+        return opensf::win32::FromWin32(opensf::win32::ArithmeticOverflow);
+    }
+    if (pending > 0)
+    {
+        auto token = std::make_unique_for_overwrite<std::byte[]>(pending);
+        std::size_t read;
+        if (BIO_read_ex(outBio_, token.get(), pending, &read) != 1 || read != pending)
+        {
+            return Common::HResultValues::OperationFailed;
+        }
+
+        SecBuffer & output = pOutput->pBuffers[0];
+        output.cbBuffer = static_cast<std::uint32_t>(pending);
+        output.pvBuffer = token.release();
     }
 
 #else

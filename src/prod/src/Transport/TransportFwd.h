@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstddef>
+#include <cstdint>
 #include <memory>
 
 // This header file contains all shared, unique, weak pointer types well-known in transport
@@ -67,18 +69,22 @@ namespace Transport
     class IBufferFactory;
 
 #ifdef PLATFORM_UNIX
-    
-typedef struct _SecBuffer {
-	unsigned long cbBuffer;		// Size of the buffer, in bytes
-	unsigned long BufferType;	// Type of the buffer (below)
-	void * pvBuffer;		// Pointer to the buffer
-} SecBuffer, * PSecBuffer;
+    // SSPI uses two 32-bit fields followed by a native pointer, even on x64.
+    typedef struct _SecBuffer
+    {
+        std::uint32_t cbBuffer;
+        std::uint32_t BufferType;
+        void * pvBuffer;
+    } SecBuffer, *PSecBuffer;
 
-typedef struct _SecBufferDesc {
-	unsigned long ulVersion;
-	unsigned long cBuffers;
-	PSecBuffer pBuffers;
-} SecBufferDesc, *PSecBufferDesc;
+    typedef struct _SecBufferDesc
+    {
+        std::uint32_t ulVersion;
+        std::uint32_t cBuffers;
+        PSecBuffer pBuffers;
+    } SecBufferDesc, *PSecBufferDesc;
 
+    static_assert(offsetof(SecBuffer, pvBuffer) == 8 && sizeof(SecBuffer) == 8 + sizeof(void *));
+    static_assert(offsetof(SecBufferDesc, pBuffers) == 8 && sizeof(SecBufferDesc) == 8 + sizeof(void *));
 #endif
 }

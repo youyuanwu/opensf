@@ -177,12 +177,12 @@ SecurityContext::~SecurityContext()
     }
 }
 
-ByteBuffer SecurityContext::GetMergedMessageBody(MessageUPtr const & inputMessage)
+SecurityStatus SecurityContext::GetMergedMessageBody(MessageUPtr const & inputMessage, ByteBuffer & merged)
 {
-    std::vector<std::byte> merged;
     if (!inputMessage)
     {
-        return merged;
+        merged.clear();
+        return SEC_E_OK;
     }
 
     std::size_t securityTokenSize = 0;
@@ -190,6 +190,10 @@ ByteBuffer SecurityContext::GetMergedMessageBody(MessageUPtr const & inputMessag
     inputMessage->GetBody(inputBufferList);
     for (auto const & buffer : inputBufferList)
     {
+        if (buffer.size() > UINT32_MAX - securityTokenSize)
+        {
+            return opensf::win32::FromWin32(opensf::win32::ArithmeticOverflow);
+        }
         securityTokenSize += buffer.size();
     }
 
@@ -202,7 +206,7 @@ ByteBuffer SecurityContext::GetMergedMessageBody(MessageUPtr const & inputMessag
         offset += buffer.size();
     }
 
-    return merged;
+    return SEC_E_OK;
 }
 
 void SecurityContext::SearchForServerAuthHeaderOnFirstIncomingMessage(MessageUPtr const & incomingNegoMessage)
@@ -478,7 +482,7 @@ void SecurityContext::FreeSecurityBuffers(std::vector<Common::const_buffer> cons
 {
     for (std::size_t i = 0; i < buffers.size(); i++)
     {
-        ::FreeContextBuffer(reinterpret_cast<char*>(const_cast<std::byte*>(buffers[i].data())));
+        ::FreeContextBuffer(const_cast<std::byte*>(buffers[i].data()));
     }
 }
 
@@ -489,7 +493,7 @@ void SecurityContext::FreeEncryptedBuffer(std::vector<Common::const_buffer> cons
 
 void SecurityContext::FreeByteBuffer(std::vector<Common::const_buffer> const &, void * state)
 {
-    delete state;
+    delete[] static_cast<std::byte *>(state);
 }
 
 TransportSecurity const & SecurityContext::TransportSecurity() const

@@ -93,7 +93,7 @@ namespace Transport
         static void FreeSecurityBuffers(std::vector<Common::const_buffer> const & buffers, void *);
         static void FreeEncryptedBuffer(std::vector<Common::const_buffer> const &, void * state);
         static void FreeByteBuffer(std::vector<Common::const_buffer> const &, void * state);
-        static std::vector<std::byte> GetMergedMessageBody(MessageUPtr const & inputMessage);
+        static SecurityStatus GetMergedMessageBody(MessageUPtr const & inputMessage, std::vector<std::byte> & merged);
 
         PCtxtHandle IscInputContext();
         PCtxtHandle AscInputContext();

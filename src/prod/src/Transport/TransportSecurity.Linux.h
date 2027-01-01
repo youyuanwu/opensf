@@ -23,6 +23,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include "Transport/SecurityStatus.h"
 
 #define SECPKG_CRED_INBOUND         0x00000001
@@ -97,9 +98,9 @@ inline void DeleteSecurityContext(PCtxtHandle)
 #define SECBUFFER_VERSION           0
 #define SECBUFFER_TOKEN             2   // Security token
 
-inline void FreeContextBuffer(char* buf)
+inline void FreeContextBuffer(void * buf)
 {
-    delete buf;
+    delete[] static_cast<std::byte *>(buf);
 }
 
 struct SecPkgContext_NegotiationInfo {};

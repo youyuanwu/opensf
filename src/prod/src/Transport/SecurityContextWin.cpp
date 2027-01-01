@@ -47,7 +47,9 @@ SecurityStatus SecurityContextWin::OnNegotiateSecurityContext(
     PSecBufferDesc pOutput,
     MessageUPtr & outputMessage)
 {
-    vector<std::byte> input = GetMergedMessageBody(inputMessage);
+    vector<std::byte> input;
+    auto const status = GetMergedMessageBody(inputMessage, input);
+    if (FAILED(status)) return status;
 
     SecBufferDesc inputBufferDesc;
     SecBuffer inputBuffers[1];

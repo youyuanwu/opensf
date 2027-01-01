@@ -615,6 +615,11 @@ Keep the focused connection, buffer and
 security declarations separate; packet framing does not require the socket
 implementation or the full security context.
 
+Linux `SecBuffer` and `SecBufferDesc` mirror SSPI's two 32-bit fields and
+native pointer. Check the combined negotiation token length before merging
+message fragments. Use OpenSSL's `size_t` BIO calls and check the pending
+output length before narrowing it to the descriptor's 32-bit byte count.
+
 Use [ClaimsHandlers.h](../../src/prod/src/Transport/ClaimsHandlers.h)
 for the datagram claims callbacks. `IDatagramTransport` only needs forward
 declarations of `TransportSecurity` and `SecuritySettings`. Include their
