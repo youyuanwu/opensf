@@ -567,17 +567,6 @@ namespace Common
         }
 
         template <typename T>
-        struct IsSignedInt //std::is_signed causes compile error somehow
-        {
-            static const bool value =
-                std::is_same<T, char>::value ||
-                std::is_same<T, short>::value ||
-                std::is_same<T, int>::value ||
-                std::is_same<T, long>::value ||
-                std::is_same<T, std::int64_t>::value;
-        };
-
-        template <typename T>
         static bool TryFromWString(
             std::wstring const & string,
             /* [out] */ T & parsed,
@@ -585,7 +574,7 @@ namespace Common
         {
             static_assert(std::is_integral<T>::value, "must be integral types");
             return TraceParseReturn(
-                ParseIntegralString<T, IsSignedInt<T>::value>::Try(string, parsed, base),
+                ParseIntegralString<T, std::is_signed_v<T>>::Try(string, parsed, base),
                 __FUNCTION__,
                 string,
                 typeid(T).name(),
@@ -598,36 +587,22 @@ namespace Common
             static bool Try(
                 std::wstring const & string,
                 /* [out] */ TInt & parsed,
-                unsigned int base);
-        };
-
-        template <typename TInt>
-        struct ParseIntegralString<TInt, false>
-        {
-            static bool Try(
-                std::wstring const & string,
-                /* [out] */ TInt & parsed,
                 unsigned int base)
             {
-                std::uint64_t value = 0;
-                auto parseSucceeded = TryParseUInt64(string, value, base);
-                parsed = (TInt)value;
-                return parseSucceeded && (std::numeric_limits<TInt>::lowest() <= value) && (value <= std::numeric_limits<TInt>::max());
-            }
-        };
+                parsed = 0;
+                std::conditional_t<IsSigned, std::int64_t, std::uint64_t> value;
+                if constexpr (IsSigned)
+                {
+                    if (!TryParseInt64(string, value, base) || value < std::numeric_limits<TInt>::lowest()) return false;
+                }
+                else
+                {
+                    if (!TryParseUInt64(string, value, base)) return false;
+                }
 
-        template <typename TInt>
-        struct ParseIntegralString<TInt, true>
-        {
-            static bool Try(
-                std::wstring const & string,
-                /* [out] */ TInt & parsed,
-                unsigned int base)
-            {
-                std::int64_t value = 0;
-                auto parseSucceeded = TryParseInt64(string, value, base);
-                parsed = (TInt)value;
-                return parseSucceeded && (std::numeric_limits<TInt>::lowest() <= value) && (value <= std::numeric_limits<TInt>::max());
+                if (value > (std::numeric_limits<TInt>::max)()) return false;
+                parsed = static_cast<TInt>(value);
+                return true;
             }
         };
 

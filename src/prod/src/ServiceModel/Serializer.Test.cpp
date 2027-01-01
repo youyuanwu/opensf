@@ -2020,17 +2020,18 @@ namespace ServiceModelTests
 
     void Cases::ImageStorePreservesLargeCountsAndSizes()
     {
-        Management::FileStoreService::StoreFolderInfo folder(L"app/packages", 4294967297ULL);
+        constexpr auto count = std::numeric_limits<std::uint64_t>::max();
+        Management::FileStoreService::StoreFolderInfo folder(L"app/packages", count);
         std::wstring json;
         expect(JsonHelper::Serialize(folder, json).IsSuccess()) << fatal;
         Management::FileStoreService::StoreFolderInfo restored;
         expect(JsonHelper::Deserialize(restored, json).IsSuccess()) << fatal;
-        expect(restored.get_StoreFolderFileCount() == 4294967297ULL) << fatal;
+        expect(restored.FileCount == count) << fatal;
         ScopedHeap heap;
         FABRIC_IMAGE_STORE_FOLDER_INFO_QUERY_RESULT_ITEM value{};
         restored.ToPublicApi(heap, value);
         expect(std::wstring(value.StoreRelativePath) == L"app/packages");
-        expect(std::wstring(value.FileCount) == L"4294967297");
+        expect(std::wstring(value.FileCount) == L"18446744073709551615");
 
         Management::FileStoreService::StoreFileInfo file(
             L"app/packages/data", Management::FileStoreService::StoreFileVersion(), 8589934593ULL, DateTime::Now());

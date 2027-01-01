@@ -58,20 +58,6 @@ VariableArgument::VariableArgument(std::int16_t value)
     value_.valueInt64_ = value;
 }
 
-#ifndef PLATFORM_UNIX
-VariableArgument::VariableArgument(long value)
-    : type_(TypeSignedNumber)
-{
-    value_.valueInt64_ = value;
-}
-
-VariableArgument::VariableArgument(unsigned long value)
-    : type_(TypeUnsignedNumber)
-{
-    value_.valueUInt64_ = value;
-}
-#endif
-
 VariableArgument::VariableArgument(std::uint64_t value)
     : type_(TypeUnsignedNumber)
 {

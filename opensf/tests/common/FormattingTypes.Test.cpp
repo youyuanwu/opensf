@@ -39,6 +39,15 @@ namespace
             expect(StringUtility::GetDataLength(items[2]) == 2u);
         };
 
+        "FormattingTypes/NativeIntegersPreserveSignAndWidth"_test = []
+        {
+            expect(wformatString("{0} {1} {2}", std::int8_t{-128}, -2147483647L, 4294967295UL)
+                == L"-128 -2147483647 4294967295");
+            expect(wformatString("{0} {1:x}", std::numeric_limits<long long>::min(),
+                std::numeric_limits<unsigned long long>::max()) == L"-9223372036854775808 ffffffffffffffff");
+            expect(wformatString("{0} {1} {2}", true, 'a', L'b') == L"true a b");
+        };
+
         "FormattingTypes/CompressedSizeUsesTheWholeValue"_test = []
         {
             expect(SizeEstimatorHelper::EstimateDynamicSerializationSize(std::uint64_t{1} << 32) == 8u);

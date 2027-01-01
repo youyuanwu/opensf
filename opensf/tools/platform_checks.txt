@@ -54,7 +54,6 @@ src/prod/src/Common/TraceSession.cpp 8
 src/prod/src/Common/Types.cpp 2
 src/prod/src/Common/Uri.Parser.cpp 2
 src/prod/src/Common/Uri.cpp 2
-src/prod/src/Common/VariableArgument.cpp 1
 src/prod/src/Common/WaitHandle.cpp 1
 src/prod/src/Common/X509FindValue.cpp 2
 src/prod/src/Common/X509PubKey.cpp 1

@@ -164,16 +164,19 @@ namespace Common
         VariableArgument(std::int64_t value);
         VariableArgument(std::int32_t value);
         VariableArgument(std::int16_t value);
-#ifndef PLATFORM_UNIX
-        // Not needed on Linux since they are not considered a distinct type
-        VariableArgument(long value);
-        VariableArgument(unsigned long value);
-#endif
         VariableArgument(std::uint64_t value);
         VariableArgument(std::uint16_t value);
         VariableArgument(unsigned char value);
         VariableArgument(std::byte value) : VariableArgument(std::to_integer<unsigned char>(value)) {}
         VariableArgument(std::uint32_t value);
+
+        // Native long and long long need not alias one of the fixed-width overloads.
+        template<typename T> requires (std::is_integral_v<T> && sizeof(T) <= sizeof(std::uint64_t))
+        VariableArgument(T const & value)
+            : VariableArgument(static_cast<std::conditional_t<std::is_signed_v<T>, std::int64_t, std::uint64_t>>(value))
+        {
+        }
+
         VariableArgument(LargeInteger const & value);
         VariableArgument(Guid const & value);
         VariableArgument(float value);

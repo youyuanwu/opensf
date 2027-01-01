@@ -118,6 +118,10 @@ narrow and wide inputs. The entire field must be a finite number, allowing
 surrounding ASCII spaces and a leading `+`. Integer base detection accepts
 `0x` or `0X`; a leading zero alone does not select octal. Specify timeouts
 in seconds (`1.5`, not `1.5s`).
+`StringUtility::TryFromWString` selects the integer parser by destination
+signedness and checks the range before narrowing. `VariableArgument` formats
+native integer types numerically even when `long` or `long long` differs
+from the fixed-width aliases. Plain `char` and `wchar_t` remain characters.
 
 Keep `Config`, `ComponentConfig`, `ConfigStore`, the entry templates and
 their file monitoring code free of SDK headers on Linux. `FileChangeMonitor2`
@@ -3426,7 +3430,9 @@ exports copy and staging metadata. `FileShareTypes.h` contains file access
 and SMB dependencies shared by the client and replica. Use `FileRecordTypes.h`
 for stored records, `NativeReplicaTypes.h` for request handling and
 `FileReplicaTypes.h` only for the COM factory and service host. File clients
-do not need the Store transaction templates.
+do not need the Store transaction templates. Use `std::uint64_t` for folder
+file counts from the nonrecursive listing loop through `StoreFolderInfo`;
+the public API returns the count as a decimal string.
 [`opensf.repair.records`](../../opensf/modules/repair/records.cppm) exports
 node impact, its text writer, and repair history with the task-state flag
 operators. [`opensf.dns.wire`](../../opensf/modules/dns/wire.cppm) exposes

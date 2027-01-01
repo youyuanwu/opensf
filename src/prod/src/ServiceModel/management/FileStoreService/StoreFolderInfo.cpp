@@ -24,7 +24,7 @@ StoreFolderInfo::StoreFolderInfo()
 {
 }
 
-StoreFolderInfo::StoreFolderInfo(std::wstring const & storeRelativePath, unsigned long long const & fileCount)
+StoreFolderInfo::StoreFolderInfo(std::wstring const & storeRelativePath, std::uint64_t fileCount)
 : storeRelativePath_(storeRelativePath)
 , fileCount_(fileCount)
 {
