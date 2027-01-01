@@ -1758,9 +1758,14 @@ native socket address, not a `%zone` suffix. `Common::Socket` uses
 `opensf::os::socket_handle` for ownership. Linux creates descriptors with
 `SOCK_CLOEXEC` and Windows opens overlapped Winsock sockets. A failed open
 leaves the previous socket intact. `GetHandle()` borrows the handle and
-`DetachHandle()` transfers ownership. Transport still manages asynchronous
-TCP I/O. Common's native I/O views
-use `opensf.asio` buffers with `size_t` lengths. TCP prepares `iovec`
+`DetachHandle()` transfers ownership. On Linux, Transport hands the bound
+listener to an Asio TCP acceptor. Each `SubmitAccept` accepts one peer and
+transfers its nonblocking socket back to `Common::Socket`. Transport controls
+when to accept again for throttling and retries. Closing the listener cancels
+the pending accept without scheduling a retry. `TcpConnection` still uses
+`Common::EventLoop` for connect, send and receive.
+
+Common's native I/O views use `opensf.asio` buffers with `size_t` lengths. TCP prepares `iovec`
 descriptors for `readv` and `writev` without copying payloads. A partial
 write advances only the unsent descriptors. `WSABUF` is Windows-only.
 

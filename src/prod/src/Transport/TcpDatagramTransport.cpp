@@ -140,8 +140,10 @@ IListenSocket::SPtr TcpDatagramTransport::CreateListenSocket(Endpoint const& end
 {
     return std::make_shared<ListenSocket>(
         endpoint,
-        // LINUXTODO, consider capturing weak ptr
-        [this](IListenSocket & ls, ErrorCode const & result) { AcceptComplete(ls, result); },
+        [weak = weak_from_this()](IListenSocket & ls, ErrorCode const & result)
+        {
+            if (auto transport = weak.lock()) { transport->AcceptComplete(ls, result); }
+        },
         traceId_);
 }
 
@@ -1423,20 +1425,10 @@ void TcpDatagramTransport::AcceptComplete(IListenSocket & listenSocket, ErrorCod
     }
 
     // Post error handling to thread pool to avoid deadlock
-    try
+    Threadpool::Post([self = shared_from_this(), error, listener = listenSocket.shared_from_this()]()
     {
-        auto thisSPtr = shared_from_this();
-        Threadpool::Post([thisSPtr, error, &listenSocket]() { thisSPtr->OnAcceptFailure(error, listenSocket); });
-    }
-    catch (std::bad_weak_ptr const &)
-    {
-        // destructor calls Stop()
-        WriteInfo(
-            Constants::TcpTrace, traceId_,
-            "{0}: destructing, no need to handle accept failure {1}",
-            ListenAddress(),
-            error);
-    }
+        self->OnAcceptFailure(error, *listener);
+    });
 }
 
 void TcpDatagramTransport::OnAcceptFailure(ErrorCode const & error, IListenSocket & listenSocket)
@@ -1459,9 +1451,9 @@ void TcpDatagramTransport::SubmitAcceptWithDelay(IListenSocket & listenSocket, T
 {
     auto thisSPtr = shared_from_this();
     Threadpool::Post(
-        [thisSPtr, &listenSocket]()
-        { 
-            thisSPtr->SubmitAccept(listenSocket);
+        [thisSPtr, listener = listenSocket.shared_from_this()]()
+        {
+            thisSPtr->SubmitAccept(*listener);
         },
         delay);
 }
