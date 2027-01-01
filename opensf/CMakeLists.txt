@@ -25,8 +25,36 @@ endfunction()
 opensf_module(stdexec STDEXEC::stdexec)
 opensf_module(asio asio::asio)
 opensf_module(common.certificates ssc::x509_modules)
+target_sources(opensf_common_certificates_module PRIVATE common/CertificateDiscovery.cpp)
+if(WIN32)
+    target_sources(opensf_common_certificates_module PRIVATE common/windows/CertificateDiscovery.cpp)
+else()
+    target_sources(opensf_common_certificates_module PRIVATE common/posix/CertificateDiscovery.cpp)
+    target_link_libraries(opensf_common_certificates_module PRIVATE opensf::os_module)
+endif()
 set_target_properties(opensf_common_certificates_module PROPERTIES
     CXX_SCAN_FOR_MODULES ON INCLUDE_DIRECTORIES "")
+
+opensf_module(transport.binding ssc::tls_modules)
+opensf_module(transport.credentials opensf::common_certificates_module opensf::transport_binding_module)
+target_sources(opensf_transport_credentials_module PRIVATE transport/Credentials.cpp)
+opensf_module(transport.tls opensf::transport_credentials_module)
+target_sources(opensf_transport_tls_module PRIVATE transport/Tls.cpp)
+if(WIN32)
+    set(tls_platform windows)
+    set(tls_adapter ssc::tls_schannel_modules)
+else()
+    set(tls_platform posix)
+    set(tls_adapter ssc::tls_openssl_modules)
+endif()
+target_sources(opensf_transport_binding_module PUBLIC FILE_SET backend TYPE CXX_MODULES
+    BASE_DIRS transport FILES transport/${tls_platform}/Binding.cppm)
+target_sources(opensf_transport_tls_module PRIVATE FILE_SET backend TYPE CXX_MODULES
+    BASE_DIRS transport FILES transport/${tls_platform}/Records.cppm)
+target_link_libraries(opensf_transport_binding_module PUBLIC ${tls_adapter})
+set_target_properties(opensf_transport_binding_module opensf_transport_credentials_module
+    opensf_transport_tls_module PROPERTIES CXX_SCAN_FOR_MODULES ON INCLUDE_DIRECTORIES "")
+
 opensf_module(guid)
 set_target_properties(opensf_guid_module PROPERTIES
     CXX_SCAN_FOR_MODULES ON INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR}/include")

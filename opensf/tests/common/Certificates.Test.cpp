@@ -1,27 +1,16 @@
+#include "CertificateFixture.h"
+
 import std;
-import boost.ut;
-import ssc.x509;
 import opensf.common.certificates;
 
 namespace certs = opensf::common::certificates;
 namespace x509 = ssc::x509;
+namespace fs = std::filesystem;
+using opensf::tests::issue;
+using opensf::tests::test_store;
 
 namespace
 {
-    x509::certificate issue(ssc::provider_context const & provider, int expiryYear)
-    {
-        using namespace std::chrono;
-        auto key = ssc::crypto::private_key::generate_ec(provider, ssc::crypto::ec_curve::nist_p256).value();
-        auto request = x509::certificate_request::create("CN=node.example.test", key,
-            ssc::crypto::signature_scheme::ecdsa_p256_sha256).value();
-        x509::subject_alternative_name san;
-        san.dns_names.emplace_back("api.example.test");
-        request.add_extension(san, false).value();
-        auto identity = request.create_self_signed(
-            sys_days{year{2010}/January/1}, sys_days{year{expiryYear}/January/1}).value();
-        return x509::certificate_loader::load(provider, identity.raw_data()).value();
-    }
-
     x509::certificate with_embedded_null(ssc::provider_context const & provider,
         x509::certificate const & cert, std::string_view name)
     {
@@ -37,6 +26,47 @@ namespace
 int main()
 {
     using namespace boost::ut;
+
+    "DiscoveryDistinguishesAbsentEmptyAndMalformedSources"_test = []
+    {
+        auto provider = ssc::provider_context::create().value();
+        test_store store;
+        auto missing = store.directory / "missing";
+        auto absent = certs::discover_path(provider, missing);
+        expect(!absent && absent.error().code == x509::store_errc::store_not_found);
+        expect(!fs::exists(missing));
+        expect(!certs::discover_path(provider, {}));
+        store.write("ignored.txt", "not a certificate");
+        auto empty = certs::discover_path(provider, store.directory).value();
+        expect(empty.empty() && empty.selected_provider() == provider.selected_provider());
+
+        auto cert = issue(provider, 2040);
+        store.write("a.crt", cert.export_pem().value());
+        auto snapshot = certs::discover_path(provider, store.directory).value();
+        expect(snapshot.size() == 1u && !snapshot.at(0).has_private_key()) << fatal;
+        store.write("z.pem", "not a certificate");
+        auto failed = certs::discover_path(provider, store.directory);
+        expect(!failed && failed.error().code == x509::certificate_errc::invalid_encoding);
+        expect(!certs::discover_path(provider, store.directory / "z.pem"));
+        expect(std::ranges::equal(snapshot.at(0).raw_data(), cert.raw_data()));
+    };
+
+    "ExplicitFileDiscoveryIgnoresTheSuffixAndRetainsTheSource"_test = []
+    {
+        auto provider = ssc::provider_context::create().value();
+        test_store store;
+        auto cert = issue(provider, 2040);
+        auto path = store.directory / "leaf.data";
+        auto der = cert.raw_data();
+        store.write(path.filename(), {reinterpret_cast<char const *>(der.data()), der.size()});
+        auto snapshot = certs::discover_path(provider, path).value();
+        expect(snapshot.size() == 1u && snapshot.at(0).source_path() == path) << fatal;
+        expect(std::ranges::equal(snapshot.at(0).raw_data(), der));
+        auto unknown = certs::discover_store(provider, "UnknownStore");
+        expect(!unknown && unknown.error().code == ssc::errc::not_supported);
+    };
+
+    opensf::tests::run_store_tests();
 
     "SelectionOrdersRenewalsWithoutFilteringOrAcquiringKeys"_test = []
     {

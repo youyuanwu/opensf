@@ -17,7 +17,12 @@ set_target_properties(OpenSF.Utf16.Test PROPERTIES INCLUDE_DIRECTORIES "" OPENSF
 add_opensf_test(Guid 15 opensf::guid_module)
 set_target_properties(OpenSF.Guid.Test PROPERTIES INCLUDE_DIRECTORIES "" OPENSF_SDK_FREE TRUE)
 add_opensf_test(Certificates 15 opensf::common_certificates_module)
+target_sources(OpenSF.Certificates.Test PRIVATE "common/Certificates.${CMAKE_SYSTEM_NAME}.Test.cpp")
 set_target_properties(OpenSF.Certificates.Test PROPERTIES
+    INCLUDE_DIRECTORIES "" OPENSF_SDK_FREE TRUE OPENSF_EAGER_TEMPLATES ON)
+add_opensf_test(Credentials 30 opensf::transport_tls_module)
+target_sources(OpenSF.Credentials.Test PRIVATE common/Tls.Test.cpp "common/Credentials.${CMAKE_SYSTEM_NAME}.Test.cpp")
+set_target_properties(OpenSF.Credentials.Test PROPERTIES
     INCLUDE_DIRECTORIES "" OPENSF_SDK_FREE TRUE OPENSF_EAGER_TEMPLATES ON)
 add_opensf_test(Synchronization 30 Threads::Threads)
 set_property(TARGET OpenSF.Synchronization.Test PROPERTY OPENSF_SDK_FREE TRUE)
@@ -67,9 +72,12 @@ target_sources(txnreplicator.test PRIVATE ktl/MetadataSnapshots.Test.cpp ktl/Log
     ktl/TransactionCore.Test.cpp)
 target_sources(Hosting2.Test PRIVATE hosting/SymbolicLinks.Test.cpp hosting/OperationStatusMap.Test.cpp)
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-    target_sources(Common.Test PRIVATE common/Directory.Linux.Test.cpp
-        common/IpUtility.Linux.Test.cpp common/XmlStream.Linux.Test.cpp)
+    target_sources(Common.Test PRIVATE common/Certificates.Compatibility.Linux.Test.cpp
+        common/Directory.Linux.Test.cpp common/IpUtility.Linux.Test.cpp common/XmlStream.Linux.Test.cpp)
+    target_link_libraries(Common.Test PRIVATE opensf::common_certificates_module)
     target_link_options(Common.Test PRIVATE "LINKER:--wrap=getifaddrs" "LINKER:--wrap=freeifaddrs")
+    set_property(SOURCE common/Certificates.Compatibility.Linux.Test.cpp TARGET_DIRECTORY Common.Test
+        APPEND PROPERTY COMPILE_OPTIONS -fno-delayed-template-parsing)
     opensf_eager_sources(common/Directory.Linux.Test.cpp common/XmlStream.Linux.Test.cpp)
     target_sources(Lease.Test PRIVATE lease/LeaseWire.Linux.Test.cpp)
     target_sources(Hosting2.Test PRIVATE hosting/PrincipalQueries.Linux.Test.cpp hosting/LinuxAccounts.Test.cpp)
