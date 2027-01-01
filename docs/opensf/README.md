@@ -2091,9 +2091,19 @@ The [async module](../../opensf/modules/ktl/async.cppm) provides `KActivityId`,
 `KAsyncGlobalContext`, `KAsyncContextBase` and `KAsyncLock`. It re-exports
 the system and [thread pool](../../opensf/modules/ktl/threadpool.cppm)
 interfaces. The [import-only test](../../opensf/tests/ktl/KAsyncModule.Test.cpp)
-checks lock handoff and context reuse. Coroutine templates still live in
-[KResumable.h](../../src/prod/ktl/src/inc/KResumable.h) so the allocation
-failure tests can select their frame-allocation hooks before inclusion.
+checks lock handoff and context reuse.
+
+For coroutine operations, `import std;` and `import opensf.ktl.coroutines;`.
+The [coroutine module](../../opensf/modules/ktl/coroutines.cppm) re-exports
+the async interface and provides `ktl::Task`, `ktl::Awaitable<T>`,
+`ktl::SyncAwait`, `ktl::EitherReady`, `ktl::KCoLock`, `ktl::CorHelper` and
+the `ktl::kasync` start awaiters. The legacy entry macros remain in `ktl.h`.
+With `BUILD_TESTING=ON`, the module also provides `ktl::coroutine_test`
+frame and race counters, `EitherReady` controls and thread-local allocation
+failure flags. The [import-only test](../../opensf/tests/ktl/KCoroutineModule.Test.cpp)
+checks that allocation failures affect both importer and runtime coroutines
+on the requesting thread, but not a worker. Importer macros cannot configure
+an already compiled promise type.
 
 Use `import opensf.ktl.threadpool;` for pool and work-item contracts alone.
 `KThreadPool` retains the legacy callback signature with an opaque

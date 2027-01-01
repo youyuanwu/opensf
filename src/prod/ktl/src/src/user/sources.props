@@ -47,7 +47,6 @@
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\krangelock.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\kreadcache.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\kresourcelock.h"/>
-    <ClInclude Include="..\..\..\inc\KResumable.h"/>
     <ClInclude Include="..\..\..\inc\krtt.h"/>
     <ClInclude Include="..\..\..\inc\ksemaphore.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\kserial.h"/>

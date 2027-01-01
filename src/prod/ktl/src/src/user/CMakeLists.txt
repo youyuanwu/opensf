@@ -95,6 +95,7 @@ add_library(objects_ktlfull OBJECT ${FULL_SOURCES})
 target_sources(objects_ktlfull PUBLIC FILE_SET CXX_MODULES
     BASE_DIRS "${ktl_modules}"
     FILES "${ktl_modules}/ktl/threadpool.cppm" "${ktl_modules}/ktl/async.cppm"
+          "${ktl_modules}/ktl/coroutines.cppm"
           "${ktl_modules}/ktl/system.cppm" "${ktl_modules}/ktl/buffers.cppm"
           "${ktl_modules}/ktl/buffers/checksum.cppm" "${ktl_modules}/ktl/buffers/io.cppm"
           "${ktl_modules}/ktl/text.cppm" "${ktl_modules}/ktl/text/strings.cppm"
@@ -108,6 +109,9 @@ target_sources(objects_ktlfull PUBLIC FILE_SET CXX_MODULES
 set_property(TARGET objects_ktlfull PROPERTY CXX_COMPILER_LAUNCHER "")
 target_include_directories(objects_ktlfull PRIVATE ../../inc)
 target_compile_definitions(objects_ktlfull PRIVATE KTL_FULL_LIB)
+if(BUILD_TESTING)
+    target_compile_definitions(objects_ktlfull PRIVATE OPENSF_KTL_COROUTINE_TESTS)
+endif()
 add_library(${lib_ktlfull} STATIC $<TARGET_OBJECTS:objects_ktlfile>
                                   $<TARGET_OBJECTS:objects_ktlfull>)
 

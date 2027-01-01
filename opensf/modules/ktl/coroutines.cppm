@@ -2,7 +2,7 @@
 
     (c) 2010 by Microsoft Corp. All Rights Reserved.
 
-    KResumable.h
+    opensf.ktl.coroutines
 
     Description:
       Kernel Template Library (KTL): Async Continuation Support Definitions
@@ -13,16 +13,14 @@
 
 --*/
 
-#pragma once
-
-#include <KtlAbi.h>
+module;
+#define OPENSF_KTL_ABI
+#include <cstring>
 #include <ktlcommon.h>
-#include <kpointer.h>
-#include <kfinally.h>
-#include <mutex>
-#include <thread>
 
-import opensf.ktl.async;
+export module opensf.ktl.coroutines;
+import std;
+export import opensf.ktl.async;
 
 // KTL++    Support for C++ co-routine support (co_await and co_yield)
 //
@@ -68,29 +66,20 @@ import opensf.ktl.async;
 //
 //
 
-#ifndef K_UseResumable
-#define K_UseResumable
-#endif
-
-#if defined(K_UseResumable)
-
-
-#if defined(__cpp_impl_coroutine) && __cpp_impl_coroutine >= 201902L
-#include <coroutine>
-using std::coroutine_handle;
-using std::suspend_always;
-using std::suspend_never;
-#else
-#include <experimental/resumable>
-using namespace std::experimental;
-#endif
-#include <algorithm>
-#include <chrono>
-#include <exception>
-#include <new>
-
-namespace ktl
+export namespace ktl
 {
+#if defined(OPENSF_KTL_COROUTINE_TESTS)
+    namespace coroutine_test
+    {
+        extern thread_local bool failTaskAllocation;
+        extern thread_local bool failAwaitableAllocation;
+        extern std::atomic<std::size_t> liveFrames;
+        extern std::atomic<unsigned> retries, readyRetries, suspendRetries, finalizeRetries;
+        extern std::atomic<bool> eitherReadyFastPath;
+        extern std::atomic<unsigned> eitherReadyDelayMs;
+    }
+#endif
+
     // Fire and forget async forked coroutine
     //
     // Function Usage:
@@ -127,36 +116,14 @@ namespace ktl
     {
         struct promise_type
         {
-            void *operator new(/* [in] */ size_t sz) noexcept
-            {
-#if defined(KCo$ForceTaskFrameAllocationFailure)
-                {
-                    if (::_g_ForceTaskFrameAllocationFailure)
-                    {
-                        return nullptr;
-                    }
-                }
-#endif
-                auto frame = ::operator new(sz, std::nothrow);
-#if defined(KCo$IncludeAllocationCounting)
-                if (frame) ++std::atomic_ref(_g_KCo$TotalObjects);
-#endif
-                return frame;
-            }
-
-            void operator delete(/* [in] */ void* p) noexcept
-            {
-#if defined(KCo$IncludeAllocationCounting)
-                KInvariant(--std::atomic_ref(_g_KCo$TotalObjects) < UINT64_MAX);
-#endif
-                ::operator delete(p);
-            }
+            void* operator new(std::size_t size) noexcept;
+            void operator delete(void* frame) noexcept;
 
             static Task get_return_object_on_allocation_failure() { return Task(true); }
             Task get_return_object() { return Task(false); }
             void return_void() {}
-            auto initial_suspend() { return suspend_never{}; }
-            auto final_suspend() noexcept { return suspend_never{}; }
+            auto initial_suspend() { return std::suspend_never{}; }
+            auto final_suspend() noexcept { return std::suspend_never{}; }
             void unhandled_exception() noexcept
             {
                 KInvariant(false);
@@ -227,7 +194,7 @@ namespace ktl
 
         bool TrySetBitsWhileNot(std::uint32_t bits, std::uint32_t excluded, AwaitableState* ResultOnTrue = nullptr)
         {
-#if defined(KCo$UnitTest$AwaitableStateRaceTestCount)
+#if defined(OPENSF_KTL_COROUTINE_TESTS)
             bool didSpin = false;
 #endif
             auto current = _StateValue.load();
@@ -237,21 +204,21 @@ namespace ktl
                 KInvariant((current & bits) == 0); // Each transition is a one-shot.
                 if (current & excluded) { return false; }
                 if (_StateValue.compare_exchange_strong(current, current | bits)) { break; }
-#if defined(KCo$UnitTest$AwaitableStateRaceTestCount)
-                ++std::atomic_ref(_g_K$UnitTest$AwaitableStateRaceTestCount);
+#if defined(OPENSF_KTL_COROUTINE_TESTS)
+                ++coroutine_test::retries;
                 didSpin = true;
 #endif
             }
 
-#if defined(KCo$UnitTest$AwaitableStateRaceTestCount)
+#if defined(OPENSF_KTL_COROUTINE_TESTS)
             if (didSpin)
             {
                 if (bits == ReadyBit)
-                    ++std::atomic_ref(_g_K$UnitTest$AwaitableStateRaceTestResultReadyCount);
+                    ++coroutine_test::readyRetries;
                 else if (bits == SuspendedBit)
-                    ++std::atomic_ref(_g_K$UnitTest$AwaitableStateRaceTestSuspendedCount);
+                    ++coroutine_test::suspendRetries;
                 else if (bits == FinalHeldBit)
-                    ++std::atomic_ref(_g_K$UnitTest$AwaitableStateRaceTestFinalHeldCount);
+                    ++coroutine_test::finalizeRetries;
             }
 #endif
 
@@ -352,36 +319,17 @@ namespace ktl
 
         AwaitableCompletedCallback  _CompletedCallback = nullptr;
         void*                       _CompletedCallbackCtx = nullptr;
-        coroutine_handle<>          _awaiterHandle = nullptr;
+        std::coroutine_handle<>          _awaiterHandle = nullptr;
         std::exception_ptr          _exception = nullptr;
         AwaitableState              _state;
 
-        void *operator new(/* [in] */ size_t sz) noexcept
-        {
-#if defined(KCo$ForceAwaitableTFrameAllocationFailure)
-            if (::_g_ForceAwaitableTFrameAllocationFailure)
-            {
-                return nullptr;
-            }
-#endif
-            auto frame = ::operator new(sz, std::nothrow);
-#if defined(KCo$IncludeAllocationCounting)
-            if (frame) ++std::atomic_ref(_g_KCo$TotalObjects);
-#endif
-            return frame;
-        }
+        void* operator new(std::size_t size) noexcept;
+        void operator delete(void* frame) noexcept;
 
-        void operator delete(/* [in] */ void* p) noexcept
-        {
-#if defined(KCo$IncludeAllocationCounting)
-            KInvariant(--std::atomic_ref(_g_KCo$TotalObjects) < UINT64_MAX);
-#endif
-            ::operator delete(p);
-        }
         AwaitableState GetState() { return _state; }
 
         // Guarentee co_routines execute sync until first co_await is called
-        auto initial_suspend() noexcept { return suspend_never{}; }
+        auto initial_suspend() noexcept { return std::suspend_never{}; }
 
         void unhandled_exception() noexcept
         {
@@ -407,7 +355,7 @@ namespace ktl
         bool await_ready() noexcept { return false; }
         void await_resume() noexcept {}
 
-        static void await_suspend(/* [in] */ coroutine_handle<_PromiseT> h) noexcept
+        static void await_suspend(/* [in] */ std::coroutine_handle<_PromiseT> h) noexcept
         {
             KInvariant(h.promise()._state.IsReady());
 
@@ -506,9 +454,9 @@ namespace ktl
     struct Awaitable
     {
         typedef Promise<_RetT> promise_type;
-        coroutine_handle<promise_type> _myHandle = nullptr;          // nullptr indicates allocation failure
+        std::coroutine_handle<promise_type> _myHandle = nullptr;          // nullptr indicates allocation failure
 
-        explicit Awaitable(/* [in] */ coroutine_handle<promise_type> Handle) noexcept
+        explicit Awaitable(/* [in] */ std::coroutine_handle<promise_type> Handle) noexcept
             :  _myHandle(Handle)
         {
         };
@@ -607,13 +555,13 @@ namespace ktl
 
             if ((bool)(_myHandle.promise()._exception))
             {
-                rethrow_exception(_myHandle.promise()._exception);
+                std::rethrow_exception(_myHandle.promise()._exception);
             }
 
             return _myHandle.promise().value();
         }
 
-        bool await_suspend(/* [in] */ coroutine_handle<> Handle) noexcept
+        bool await_suspend(/* [in] */ std::coroutine_handle<> Handle) noexcept
         {
             if (!_myHandle)
             {
@@ -709,11 +657,14 @@ namespace ktl
 
     static_assert((sizeof(Awaitable<int>) == 8), "ktl::Awaitable<T> too large");
     static_assert((sizeof(Awaitable<void>) == 8), "ktl::Awaitable<void> too large");
+}
 
+namespace ktl
+{
     template <typename T>
     inline Awaitable<T> Promise<T>::get_return_object()
     {
-        return Awaitable<T>(coroutine_handle<Promise<T>>::from_promise(*this));
+        return Awaitable<T>(std::coroutine_handle<Promise<T>>::from_promise(*this));
         // NOTE: The ctor'd Awaitable is done in-place inside of the calling coroutine's supplied memory
         //       -- typically as a local
     }
@@ -727,7 +678,7 @@ namespace ktl
 
     inline Awaitable<void> Promise<void>::get_return_object()
     {
-        return Awaitable<void>(coroutine_handle<Promise<void>>::from_promise(*this));
+        return Awaitable<void>(std::coroutine_handle<Promise<void>>::from_promise(*this));
         // NOTE: The ctor'd Awaitable is done in-place inside of the calling coroutine's supplied memory
         //       -- typically as a local
     }
@@ -739,6 +690,10 @@ namespace ktl
     }
 
 
+}
+
+export namespace ktl
+{
     //* Coroutine optimized async lock
     //
     // Description: In a pure coroutine environment when running mostly on ktl threads or you have a known worst case recursion limit,
@@ -748,11 +703,7 @@ namespace ktl
     {
     private:
         // Stall continuance until Callback() or Continuation::Execute()
-        __inline static ktl::Awaitable<void> Staller()
-        {
-            co_await suspend_always{};
-            co_return;
-        }
+        static ktl::Awaitable<void> Staller();
 
     public:
         KCoLock(/* [in] */ KtlSystem& Sys) : _system(Sys) {}
@@ -763,31 +714,7 @@ namespace ktl
         }
 
         //* Acquire Lock
-        ktl::Awaitable<void> AcquireAsync()
-        {
-            Continuation            continuation;
-            ktl::Awaitable<void>    staller;
-
-            K_LOCK_BLOCK(_myLock)
-            {
-                if (!_isOwned)
-                {
-                    KAssert(_awaiters.IsEmpty());
-                    _isOwned = true;
-                    co_return;
-                }
-
-                // Suspend this acquire until it is its turn
-                _awaiters.InsertBottom(continuation);
-
-                // capture coroutine_handle<> for Staller()
-                staller = Staller();
-                continuation._crHandle = staller._myHandle;
-            }
-
-            co_await staller;           // Stall
-            co_return;
-        }
+        ktl::Awaitable<void> AcquireAsync();
 
         // Release a lock that was acquired via AcquireAsync() - returns false on OOM condition
         //
@@ -800,56 +727,12 @@ namespace ktl
         //                                         When runing on a KTL thread, there is a very little perf value
         //                                         to be had by passing true.
         //
-        bool Release(/* [in][optional] */ bool AllowRecursion = false)
-        {
-            Continuation*       nextOwner = nullptr;
-            bool                doScheduleOnSysTP = ((!AllowRecursion) && (!_system.IsCurrentThreadOwned()));
-
-            K_LOCK_BLOCK(_myLock)
-            {
-                KInvariant(_isOwned);
-                _isOwned = false;
-                if (_awaiters.IsEmpty())
-                {
-                    // No awaiters
-                    return true;
-                }
-
-                // Let next _awaiter run
-                nextOwner = static_cast<Continuation*>(&_awaiters.GetTop().Remove());
-                _isOwned = true;
-
-            }
-
-            if (AllowRecursion)
-            {
-                nextOwner->_crHandle.resume();
-                return true;
-            }
-
-            // continue from top of stack
-            if (!doScheduleOnSysTP)
-            {
-                // Defer to top of this ktl thread stack
-                _system.DefaultSystemThreadPool().QueueWorkItem(*nextOwner, true);
-            }
-            else if (!KThreadPool::TrySubmit(Callback, nextOwner))
-            {
-                // Ownership was reserved, so new waiters can only have joined the tail.
-                K_LOCK_BLOCK(_myLock)
-                {
-                    _awaiters.InsertTop(*nextOwner);
-                }
-                return false;
-            }
-
-            return true;
-        }
+        bool Release(/* [in][optional] */ bool AllowRecursion = false);
 
     private:
         struct Continuation : public KThreadPool::WorkItem, public LinkListEntry
         {
-            coroutine_handle<>  _crHandle = nullptr;
+            std::coroutine_handle<>  _crHandle = nullptr;
 
             void Execute() override
             {
@@ -886,22 +769,18 @@ namespace ktl
         bool ready[] = { Awaiter1.IsReady(), Awaiter2.IsReady() };
         if (std::any_of(std::begin(ready), std::end(ready), [](bool b) {return b; }))
         {
-#if defined(KtlEitherReady_TestFastPath)
-            if (::_g_KtlEitherReady_TestFastPath)
+#if defined(OPENSF_KTL_COROUTINE_TESTS)
+            if (coroutine_test::eitherReadyFastPath)
+#endif
             {
-                // Quick path
                 co_return;
             }
-#else
-            // Quick path
-            co_return;
-#endif
         }
 
         // Dummy coroutine that works as a stall point
         static auto SuspendUntil = []() -> ktl::Awaitable<void>
         {
-            co_await suspend_always();
+            co_await std::suspend_always();
             co_return;
         };
 
@@ -911,16 +790,16 @@ namespace ktl
                                                                     // Callback Binding w/callback handler
         struct CallbackBinding
         {
-            coroutine_handle<>      _stallerCRHandle = nullptr;
+            std::coroutine_handle<>      _stallerCRHandle = nullptr;
             KCoLock                 _awaiterCallbackDone;
             std::atomic<bool>&      _firstAwaiter;
 
             CallbackBinding() = delete;
 
-            CallbackBinding(KtlSystem& Sys, coroutine_handle<> Stallerhandle, std::atomic<bool>& FirstAwaiter)
+            CallbackBinding(KtlSystem& Sys, std::coroutine_handle<> Stallerhandle, std::atomic<bool>& FirstAwaiter)
                 : _stallerCRHandle(Stallerhandle),
-                _firstAwaiter(FirstAwaiter),
-                _awaiterCallbackDone(Sys)
+                _awaiterCallbackDone(Sys),
+                _firstAwaiter(FirstAwaiter)
             {
             }
 
@@ -982,10 +861,10 @@ namespace ktl
         {
             if (awaiterHeldCallbackScheduled[i])
             {
-#if defined(KtlEitherReady_TestHoldAwDelay)
-                if (awaitStaller && (::_g_KtlEitherReady_TestHoldAwDelay > 0))
+#if defined(OPENSF_KTL_COROUTINE_TESTS)
+                if (auto delay = coroutine_test::eitherReadyDelayMs.load(); awaitStaller && delay > 0)
                 {
-                    std::this_thread::sleep_for(std::chrono::milliseconds(::_g_KtlEitherReady_TestHoldAwDelay));
+                    std::this_thread::sleep_for(std::chrono::milliseconds(delay));
                 }
 #endif
                 if (!awaiterWasHeld[i])
@@ -1088,7 +967,7 @@ namespace ktl
         {
             TPromise* me;
             bool await_ready() { return false; }
-            void await_suspend(/* [in] */ coroutine_handle<TPromise> h) {
+            void await_suspend(/* [in] */ std::coroutine_handle<TPromise> h) {
                 me = &h.promise();
                 h.resume();
             }
@@ -1108,76 +987,7 @@ namespace ktl
         // Returns: true    - on non-ktl thread
         //          false   - could not schedule non-ktl thread for continuance
         //
-        static Awaitable<bool> ContinueOnNonKtlThread(KtlSystem& Sys)
-        {
-            struct DeferredCallback : public KThreadPool::WorkItem
-            {
-            public:
-                coroutine_handle<>  _coToContinue = nullptr;
-                bool                _WasScheduled = false;
-                std::mutex           _callbackThreadHold;
-                void (*_startFunc)(void*);
-
-                // Guarenteeded to be called after the current ktl thread has returned from QueueUserWorkItem
-                // because of co_await suspension
-                void Execute() override
-                {
-                    // We must schedule a system TP thread to resume activity and get that indication
-                    // before it is allowed to run
-                    _callbackThreadHold.lock();
-
-                    bool scheduled = KThreadPool::TrySubmit(_startFunc, this);
-                    _WasScheduled = scheduled;
-                    _callbackThreadHold.unlock();      // let _startFunc() run
-                    if (!scheduled)
-                    {
-                        // Could not schedule the sys TP work item - force resumption
-                        _coToContinue.resume();
-                    }
-                }
-
-            } deferedCallback;
-
-            static auto callback = [](void* Param) -> void
-            {
-                DeferredCallback&       callbackState = *((DeferredCallback*)Param);
-
-                // Sync to Execute() realizing result of QueueUserWorkItem();
-                callbackState._callbackThreadHold.lock();
-                callbackState._callbackThreadHold.unlock();
-
-                callbackState._coToContinue.resume();               // Continue at #1
-            };
-
-            static auto SuspendUntil = []() -> ktl::Awaitable<void>
-            {
-                co_await suspend_always();
-                co_return;
-            };
-
-            //* If already on non-ktl thread - don't bother
-            if (!Sys.IsCurrentThreadOwned())
-            {
-                // Already on non-ktl thread
-                co_return true;
-            }
-
-            // Start stalled co_routine; only completes when callback() does explicit resumption
-            // after co_await below has returned this caller's thread
-            ktl::Awaitable<void> x = SuspendUntil();
-
-            // callback() and deferedCallback::Execute() Params
-            deferedCallback._coToContinue = x._myHandle;
-            deferedCallback._startFunc = callback;
-
-            // deferedCallback::Execute() is guaranteeed to NOT to be called until after the currect KTL thread
-            // returns from within the co_await below - in suspension
-            Sys.DefaultSystemThreadPool().QueueWorkItem(deferedCallback, true);
-            co_await x;
-            //* Continued from #1: On TP worker thread
-
-            co_return deferedCallback._WasScheduled;
-        }
+        static Awaitable<bool> ContinueOnNonKtlThread(KtlSystem& Sys);
 
         //* Helper to continue the current coroutine execution after being
         //  dispatched via a thread supplied by the passed KThreadPool
@@ -1194,12 +1004,12 @@ namespace ktl
         struct ThreadPoolThreadAwaitable : private KThreadPool::WorkItem
         {
         private:
-            coroutine_handle<>  _myHandle = nullptr;
+            std::coroutine_handle<>  _myHandle = nullptr;
             KThreadPool*        _threadPoolToUse = nullptr;
 
             __declspec(noinline) void Execute() override
             {
-                coroutine_handle<> handle = _myHandle;
+                std::coroutine_handle<> handle = _myHandle;
                 _myHandle = nullptr;
                 std::atomic_thread_fence(std::memory_order_seq_cst);
 
@@ -1234,7 +1044,7 @@ namespace ktl
             // co_await contract
             bool await_ready() { return false; }
 
-            __declspec(noinline) void await_suspend(/* [in] */ coroutine_handle<> h)
+            __declspec(noinline) void await_suspend(/* [in] */ std::coroutine_handle<> h)
             {
                 _myHandle = h;
                 std::atomic_thread_fence(std::memory_order_seq_cst);
@@ -1248,8 +1058,6 @@ namespace ktl
 
     namespace kasync
     {
-        using ::_delete;
-
         //* Common KAsyncContextBase derivation co_routine support class. See KTimer.h for usage example.
         class InplaceStartAwaiter : public KObject<InplaceStartAwaiter>
         {
@@ -1300,7 +1108,7 @@ namespace ktl
                 return _status;
             }
 
-            bool await_suspend(/* [in] */ coroutine_handle<> CrHandle)
+            bool await_suspend(/* [in] */ std::coroutine_handle<> CrHandle)
             {
                 return DoAwaitSuspend(CrHandle);
             }
@@ -1314,78 +1122,18 @@ namespace ktl
             }
 
         protected:
-            bool DoAwaitSuspend(/* [in] */ coroutine_handle<> CrHandle)
-            {
-                // Assert if await_suspended has been called and we have reached this point. Protect promise state from a buggy
-                // app with racing co_await.
-                _state.SetAwaitSuspendActive();
-
-                KInvariant(!_awaiterHandle);
-                _awaiterHandle = CrHandle;                  // Assume we are going to suspend
-
-                if (_doStart)
-                {
-                    class PrivateAsyncDef : public KAsyncContextBase
-                    {
-                    public:
-                        using KAsyncContextBase::Start;
-                    };
-
-                    // Start the operation
-                    KAsyncContextBase::CompletionCallback callback;
-                    callback.Bind(this, &InplaceStartAwaiter::OnCompletionCallback);
-
-                    ((PrivateAsyncDef&)(*_async)).Start(
-                        _parentAsync,
-                        callback,
-                        _globalContext);
-                }
-
-                // NOTE: "this" must (will) stay stable until return from this function
-                if (_state.TryToSuspend())
-                {
-                    // Ok - suspending - this suspension path raced ahead of the completion path;
-                    // defer continuance to OnCompletionCallback()
-                    return true;
-                }
-
-                // The OnCompletionCallback() path raced ahead - we are completing sync
-                _awaiterHandle = nullptr;           // Undo the suspension assumption
-                return false;
-            }
+            bool DoAwaitSuspend(/* [in] */ std::coroutine_handle<> CrHandle);
 
         private:
             void OnCompletionCallback(
                 /* [in][optional] */ KAsyncContextBase* const,           // Parent Async Awaiter; can be nullptr
-                /* [in] */ KAsyncContextBase& CompletingAsync) noexcept
-            {
-                _status = CompletingAsync.Status();
-                KInvariant((!_doStart) || !_awaiterHandle.done());      // !_doStart can indicate that _awaiterHandle has not been set yet
-                                                                        // we depend on _state to order access
-                _async = nullptr;
-                _parentAsync = nullptr;
-                _globalContext = nullptr;
-
-                // Defer continuance thru await_suspend() if this completion path raced ahead
-                if (_state.TryToFinalize())
-                {
-                    return;     // continuance will occur via await_suspend()
-                }
-
-                // await_suspend() raced ahead and suspended - we'll resume on this path
-                KAssert(!_awaiterHandle.done());
-
-                coroutine_handle<>      awaiterHandle = _awaiterHandle;
-                _awaiterHandle = nullptr;
-                awaiterHandle.resume();             // continue sync @ this->await_resume()
-                                                    // !NOTE: 'this' not valid from this point
-            }
+                /* [in] */ KAsyncContextBase& CompletingAsync) noexcept;
 
         private:
             KAsyncContextBase*      _async;
             KAsyncContextBase*      _parentAsync;
             KAsyncGlobalContext*    _globalContext;
-            coroutine_handle<>      _awaiterHandle = nullptr;
+            std::coroutine_handle<>      _awaiterHandle = nullptr;
             AwaitableState          _state;
             ktl::StatusCode                _status;
             bool                    _doStart;
@@ -1393,9 +1141,18 @@ namespace ktl
 
         class StartAwaiter : public InplaceStartAwaiter, public KShared<StartAwaiter>
         {
-            K_FORCE_SHARED(StartAwaiter);
+            friend class KShared<StartAwaiter>;
+            friend void ::_delete<StartAwaiter>(StartAwaiter*);
+            StartAwaiter() = delete;
+            StartAwaiter(StartAwaiter const&) = delete;
+            StartAwaiter& operator=(StartAwaiter const&) = delete;
+            ~StartAwaiter();
 
         public:
+            static constexpr bool KIsSharedClassImp = true;
+            using SPtr = KSharedPtr<StartAwaiter>;
+            using CSPtr = KSharedPtr<StartAwaiter const>;
+
             // Add static factory
             static __declspec(noinline)
             ktl::StatusCode Create(/* [in] */ KAllocator& Allocator,
@@ -1405,7 +1162,7 @@ namespace ktl
                     /* [in][optional] */ KAsyncContextBase* const Parent = nullptr,
                     /* [in][optional] */ KAsyncGlobalContext* const GlobalContext = nullptr)
             {
-                Result = _new(Tag, Allocator) StartAwaiter(Async, Parent, GlobalContext);
+                Result = new (Tag, Allocator) StartAwaiter(Async, Parent, GlobalContext);
                 if (!Result)
                 {
                     return ktl::status::insufficient_resources;
@@ -1419,7 +1176,7 @@ namespace ktl
                 return ktl::status::success;
             }
 
-            bool await_suspend(/* [in] */ coroutine_handle<> CrHandle)
+            bool await_suspend(/* [in] */ std::coroutine_handle<> CrHandle)
             {
                 StartAwaiter::SPtr      thisPtr = this;         // keep stable until return
                 return DoAwaitSuspend(CrHandle);
@@ -1436,22 +1193,3 @@ namespace ktl
         };
     }
 }
-#endif
-
-// Standard entry macros for all Task, and Awaitable instance methods on KAsyncs and simple KShared
-// objects.
-#define __KAsync$ApiEntry(ClosedRetExp) if (!this->TryAcquireActivities()) ClosedRetExp; KFinally([&] { this->ReleaseActivities(); });
-#define __KAsync$VoidEntry() this->AcquireActivities(); KFinally([&] { this->ReleaseActivities(); });
-#define __KShared$ApiEntry() this->AddRef(); KFinally([&] { this->Release(); });
-
-// non-coroutine versions.
-#define KAsync$ApiEntry() __KAsync$ApiEntry(return K_STATUS_API_CLOSED);
-#define KAsync$VoidEntry() __KAsync$VoidEntry();
-#define KShared$ApiEntry() __KShared$ApiEntry();
-
-// coroutine versions
-#if defined(K_UseResumable)
-#define KCoAsync$ApiEntry() __KAsync$ApiEntry(co_return {(ktl::StatusCode)K_STATUS_API_CLOSED});
-#define KCoAsync$TaskEntry() __KAsync$VoidEntry();
-#define KCoShared$ApiEntry() __KShared$ApiEntry();
-#endif

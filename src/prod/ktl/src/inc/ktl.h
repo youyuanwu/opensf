@@ -26,6 +26,7 @@
 #pragma warning(disable:4239)   // C4239: nonstandard extension used : 'token' : conversion from 'type' to 'type'
 
 #include <cstddef>
+#include <coroutine>
 #include <mutex>
 #include <string>
 #include <type_traits>
@@ -86,13 +87,31 @@ namespace KtlIfExistsUtil
 #include <kstatus.h>
 
 import opensf.ktl.dom;
-import opensf.ktl.async;
+import opensf.ktl.coroutines;
+
+#ifndef K_UseResumable
+#define K_UseResumable
+#endif
+using std::coroutine_handle;
+using std::suspend_always;
+using std::suspend_never;
 
 #include <kpointer.h>
 #include <krtt.h>
 
 #include <kfinally.h>
-#include <KResumable.h>
+
+// Legacy entry points hold the activity or shared reference until scope exit.
+#define __KAsync$ApiEntry(ClosedRetExp) if (!this->TryAcquireActivities()) ClosedRetExp; KFinally([&] { this->ReleaseActivities(); });
+#define __KAsync$VoidEntry() this->AcquireActivities(); KFinally([&] { this->ReleaseActivities(); });
+#define __KShared$ApiEntry() this->AddRef(); KFinally([&] { this->Release(); });
+#define KAsync$ApiEntry() __KAsync$ApiEntry(return K_STATUS_API_CLOSED);
+#define KAsync$VoidEntry() __KAsync$VoidEntry();
+#define KShared$ApiEntry() __KShared$ApiEntry();
+#define KCoAsync$ApiEntry() __KAsync$ApiEntry(co_return {(ktl::StatusCode)K_STATUS_API_CLOSED});
+#define KCoAsync$TaskEntry() __KAsync$VoidEntry();
+#define KCoShared$ApiEntry() __KShared$ApiEntry();
+
 #include <kdeferredcall.h>
 #include <KAsyncEvent.h>
 

@@ -215,7 +215,7 @@ FORBIDDEN = PCH_FILES + UMBRELLAS + (
     "/ktl/src/inc/KDom.h", "/ktl/src/inc/kdompath.h", "/ktl/src/inc/kvariant.h",
     "/ktl/src/inc/KStreams.h", "/ktl/src/inc/KXmlParser.h",
     "/ktl/src/inc/KtlTrackedMutex.h", "/ktl/src/inc/kthreadpool.h",
-    "/ktl/src/inc/KAsyncContext.h", "/ktl/src/inc/KAsyncLock.h",
+    "/ktl/src/inc/KAsyncContext.h", "/ktl/src/inc/KAsyncLock.h", "/ktl/src/inc/KResumable.h",
     "/ktl/src/inc/kbitmap.h", "/ktl/src/inc/klookaside.h", "/ktl/src/inc/kdgrammeta.h", "/ktl/src/inc/KTextFile.h",
     "/ktl/src/inc/kcachedblockfile.h", "/ktl/src/inc/kreadcache.h", "/ktl/src/inc/krangelock.h",
     "/ktlshim/KtlLogMarshal.h", "/ktlshim/DevIoUmKm.h", "/ktlshim/KtlLogShimUser.h",
@@ -586,7 +586,7 @@ def main():
             forbidden += ("/ktl/src/inc/itransport.h", "/ktl/src/inc/kmessageport.h")
         if (target in ("ktlcore", "OpenSF.KtlCore.Test", "KBufferUserTests.exe", "KChecksumUserTests.exe")
                 or obj.endswith(("/ktl/KTextModule.Test.cpp.o", "/ktl/KDomModule.Test.cpp.o",
-                                 "/ktl/KAsyncModule.Test.cpp.o"))
+                                 "/ktl/KAsyncModule.Test.cpp.o", "/ktl/KCoroutineModule.Test.cpp.o"))
                 or target == "objects_ktlfull" and obj.endswith((".cppm.o", "/kbuffer.cpp.o", "/kiobuffer.cpp.o",
                                                                "/kchecksum.cpp.o", "/kstringview.cpp.o", "/kwstring.cpp.o",
                                                                "/kuri.cpp.o", "/KDom.cpp.o", "/kdompath.cpp.o",

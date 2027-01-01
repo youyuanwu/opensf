@@ -1,8 +1,3 @@
-#define KCo$ForceTaskFrameAllocationFailure
-#define KCo$ForceAwaitableTFrameAllocationFailure
-static thread_local bool _g_ForceTaskFrameAllocationFailure = false;
-static thread_local bool _g_ForceAwaitableTFrameAllocationFailure = false;
-
 #include <ktl.h>
 #include <KTpl.h>
 
@@ -13,16 +8,8 @@ import boost.ut;
 using boost::ut::expect;
 using boost::ut::fatal;
 
-static ktl::Awaitable<int> StartAwaitable()
-{
-    co_return 42;
-}
-
-static ktl::Task StartTask()
-{
-    // An immediately returning Task can have its entire frame elided.
-    co_await StartAwaitable();
-}
+void CheckFrameAllocationFailure();
+void CheckEitherReady();
 
 static ktl::Awaitable<int> ThrowAfterResume()
 {
@@ -41,25 +28,6 @@ static void CheckAwaitableException()
     {
         expect(error.GetStatus() == STATUS_CANCELLED) << fatal;
     }
-}
-
-static bool CheckFrameAllocationFailure()
-{
-    _g_ForceTaskFrameAllocationFailure = true;
-    auto task = StartTask();
-    _g_ForceTaskFrameAllocationFailure = false;
-    _g_ForceAwaitableTFrameAllocationFailure = true;
-    auto result = StartAwaitable();
-    _g_ForceAwaitableTFrameAllocationFailure = false;
-    try
-    {
-        result.await_resume();
-    }
-    catch (ktl::FrameNotBoundException const &)
-    {
-        return !task.IsTaskStarted() && StartTask().IsTaskStarted() && ktl::SyncAwait(StartAwaitable()) == 42;
-    }
-    return false;
 }
 
 // Observe the saved frames without depending on debug symbols in the test binary.
@@ -275,7 +243,8 @@ namespace
         "KTimerAwaitable/TimerReuse"_test = [] { expect(CheckTimerReuse()); };
         "KTimerAwaitable/IndependentExpirations"_test = [] { expect(CheckIndependentExpirations()); };
         "KTimerAwaitable/CompletionSource"_test = [] { expect(CheckCompletionSource()); };
-        "KTimerAwaitable/FrameAllocationFailure"_test = [] { expect(CheckFrameAllocationFailure()); };
+        "KTimerAwaitable/FrameAllocationFailure"_test = [] { CheckFrameAllocationFailure(); };
+        "KTimerAwaitable/EitherReady"_test = [] { CheckEitherReady(); };
         "KTimerAwaitable/AwaitableException"_test = [] { CheckAwaitableException(); };
         "KTimerAwaitable/ExceptionCopy"_test = [] { expect(CheckExceptionCopy()); };
         "KTimerAwaitable/ExceptionFormatting"_test = [] { CheckExceptionFormatting(); };
