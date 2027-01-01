@@ -271,8 +271,9 @@ if(BUILD_SF_NATIVE)
     target_sources(SfFormatting PUBLIC FILE_SET CXX_MODULES
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
         FILES ${eager_modules})
-    target_link_libraries(objects_Common PRIVATE SfFormatting opensf::common_com_module opensf::os_module opensf::asio_module)
-    target_link_libraries(${lib_Common} PUBLIC SfFormatting opensf::os_module PRIVATE opensf::asio_module)
+    target_link_libraries(objects_Common PRIVATE SfFormatting opensf::common_com_module opensf::os_module opensf::asio_module
+        ssc::crypto_modules)
+    target_link_libraries(${lib_Common} PUBLIC SfFormatting opensf::os_module PRIVATE opensf::asio_module ssc::crypto)
     opensf_eager_sources(
         ../ActivityId.cpp
         ../ActivityDescription.cpp

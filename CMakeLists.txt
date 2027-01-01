@@ -19,13 +19,20 @@ if(VCPKG_TARGET_TRIPLET STREQUAL "x64-linux-opensf")
     list(APPEND VCPKG_OVERLAY_PORTS "${CMAKE_CURRENT_SOURCE_DIR}/opensf/vcpkg/linux-ports")
     list(REMOVE_DUPLICATES VCPKG_OVERLAY_PORTS)
 endif()
-if(CMAKE_TOOLCHAIN_FILE STREQUAL vcpkg_toolchain AND NOT EXISTS "${vcpkg_toolchain}")
+function(opensf_init_submodule path)
     find_package(Git REQUIRED)
     execute_process(
-        COMMAND "${GIT_EXECUTABLE}" submodule update --init --depth 1 -- third_party/vcpkg
+        COMMAND "${GIT_EXECUTABLE}" submodule update --init --depth 1 -- "${path}"
         WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
         COMMAND_ERROR_IS_FATAL ANY
     )
+endfunction()
+
+if(CMAKE_TOOLCHAIN_FILE STREQUAL vcpkg_toolchain AND NOT EXISTS "${vcpkg_toolchain}")
+    opensf_init_submodule(third_party/vcpkg)
+endif()
+if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/third_party/ssc/CMakeLists.txt")
+    opensf_init_submodule(third_party/ssc)
 endif()
 
 # Match the standard library module and its consumers during compiler detection.
@@ -59,7 +66,6 @@ set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # Only module interfaces and sources with imports need dependency scanning.
 set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
-add_compile_definitions(K_UseResumable)
 
 if(WIN32)
     if(NOT CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC" OR NOT CMAKE_GENERATOR MATCHES "^Ninja")
@@ -67,20 +73,24 @@ if(WIN32)
     endif()
     # CMake adds -TP even for .cppm inputs, where the module map supplies -x c++-module.
     string(REPLACE " -TP " " " CMAKE_CXX_COMPILE_OBJECT "${CMAKE_CXX_COMPILE_OBJECT}")
+elseif(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    message(FATAL_ERROR "The full native build requires Linux. Use the linux-release preset.")
+endif()
+
+if(NOT CMAKE_CXX_STDLIB_MODULES_JSON)
+    message(FATAL_ERROR "C++23 import std support was not detected. Install matching standard library modules and reconfigure with --fresh.")
+endif()
+
+add_subdirectory(third_party/ssc)
+
+add_compile_definitions(K_UseResumable)
+if(WIN32)
     if(BUILD_TESTING)
         include("${OPENSF_TEST_DIR}/Ut.cmake")
     endif()
     add_subdirectory(opensf)
     add_subdirectory(src/prod/ktl)
     return()
-endif()
-
-if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
-    message(FATAL_ERROR "The full native build requires Linux. Use the linux-release preset.")
-endif()
-
-if(NOT CMAKE_CXX_STDLIB_MODULES_JSON)
-    message(FATAL_ERROR "C++23 import std support was not detected. Install matching libc++ development files and run cmake --fresh --preset linux-dev.")
 endif()
 
 option(OPENSF_USE_SCCACHE "Cache native C and C++ compilations with sccache" OFF)

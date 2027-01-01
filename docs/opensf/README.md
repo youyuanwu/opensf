@@ -3192,6 +3192,13 @@ files so data-only headers do not pull in tracing and configuration.
 
 ## Presets and test configuration
 
+The Windows and Linux presets initialize the pinned [SSC submodule](../../third_party/ssc)
+if missing and build it with OpenSF. SSC uses Windows CNG or system OpenSSL 3
+on Linux. Link `ssc::x509` for headers or `ssc::x509_modules` for module imports.
+SSC's own tests and native TLS bindings remain opt-in. See the
+[SSC module integration and migration plan](ssc.md) for the proposed
+replacement of legacy crypto and certificate handling in Common and Transport.
+
 `linux-dev` and `linux-release` use the pinned `third_party/vcpkg` submodule
 by default. CMake initializes it if missing, bootstraps vcpkg and installs
 [vcpkg.json](../../vcpkg.json) into the build directory. The first configure
