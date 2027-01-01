@@ -1,0 +1,11 @@
+{
+  "name": "opensf-windows-ktl",
+  "dependencies": [
+    "asio",
+    "llfio",
+    "reproc",
+    "stdexec",
+    "stduuid",
+    "whereami"
+  ]
+}

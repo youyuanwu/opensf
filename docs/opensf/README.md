@@ -1110,14 +1110,18 @@ the following argument to the `clang-tidy-21` command:
 
 ## Continuous integration
 
-The [Native Linux workflow](../../.github/workflows/native-linux.yml) builds
-the full `linux-dev` preset once on Ubuntu 26.04 with Clang 21, using Ninja
-and LLD defaults. It runs on pull requests, pushes to `master` and manual dispatch.
+The [Native CI workflow](../../.github/workflows/native.yml) runs on pull
+requests, pushes to `main` and manual dispatch. The independent Windows job
+uses Visual Studio 2026's `clang-cl` to build `ktlcore` and `ktlfull` and run
+`KThreading` and `KTimerAwaitable` with the [Windows KTL preset](#ktl-library-targets).
+
+The Linux job builds the full `linux-dev` preset once on Ubuntu 26.04 with
+Clang 21, using Ninja and LLD defaults.
 It uses [Mozilla's sccache action](https://github.com/mozilla-actions/sccache-action)
 with the GitHub Actions cache for compiler outputs and reports cache statistics
-at the end of the job. Only builds on `master` write compiler cache entries.
+at the end of the job. Only builds on `main` write compiler cache entries.
 Pull requests and manual runs on other branches can reuse matching entries
-from `master` but compile misses without saving them. The vcpkg binary cache
+from `main` but compile misses without saving them. The vcpkg binary cache
 is separate.
 
 Four independent runners download `native-linux-bundle` and each run every
@@ -2148,7 +2152,32 @@ File APIs still store translated SF error numbers in
 
 ## KTL library targets
 
-Use the normal OpenSF configuration and select the libraries by target name.
+On Windows, use an x64 Native Tools prompt for Visual Studio 2026 with the
+C++ Clang tools, Windows 11 SDK, Ninja and CMake 4.5 or newer. The preset uses
+`clang-cl` and `clang-scan-deps` with the MSVC standard library. If the build
+directory previously used `cl.exe`, add `--fresh` to the first configure command.
+For a standalone CMake installation in its default location, run:
+
+```bat
+"%ProgramFiles%\CMake\bin\cmake.exe" --preset windows-ktl
+"%ProgramFiles%\CMake\bin\cmake.exe" --build --preset windows-ktl
+```
+
+This builds `ktlcore.lib` and `ktlfull.lib` in `out\build\windows-ktl\lib`.
+The [Windows manifest](../../opensf/vcpkg/windows-ktl/vcpkg.json) uses the
+pinned vcpkg submodule without the Linux overlays. UTF conversion uses macros
+from the Windows SDK's `<icu.h>` without linking `icu.lib`. Use Ninja rather
+than the Visual Studio generator for `import std`.
+
+To link and run the Windows threading and timer tests:
+
+```bat
+"%ProgramFiles%\CMake\bin\cmake.exe" --preset windows-ktl -DBUILD_TESTING=ON
+"%ProgramFiles%\CMake\bin\cmake.exe" --build --preset windows-ktl --target KThreadingTest KTimerAwaitableTest
+"%ProgramFiles%\CMake\bin\ctest.exe" --test-dir out\build\windows-ktl --output-on-failure
+```
+
+On Linux, use the normal OpenSF configuration and select the libraries by target name.
 This configures the full dependency graph but only builds the requested
 libraries and their dependencies.
 
@@ -2173,7 +2202,7 @@ the same objects twice. `KtlLoggerUser` links `ktlfull`, which uses
 `OpenSFWorkerPool`, `OpenSFTimerService` and the OS modules. Link these
 targets to get their public headers rather than copying include paths.
 `KtlLoggerShimUnify` builds before SF adds its platform defines and links
-`KtlLoggerUser`. The root build still requires Linux and Clang.
+`KtlLoggerUser`. The full Service Fabric build still requires Linux and Clang.
 
 `KVolumeNamespace` and `KBlockFile` run without Linux syscall wrappers.
 Their [shared fixture](../../opensf/tests/ktl/KtlTestDirectory.h) converts

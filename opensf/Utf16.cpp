@@ -1,6 +1,10 @@
 #include <opensf/utf16.h>
+#if __has_include(<icu.h>)
+#include <icu.h>
+#else
 #include <unicode/utf8.h>
 #include <unicode/utf16.h>
+#endif
 
 import std;
 

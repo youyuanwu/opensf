@@ -17,6 +17,7 @@ History:
 #pragma once
 
 #include <stdarg.h>
+#include <cinttypes>
 #include <cstdio>
 #include <format>
 #include <KtlStatus.h>
@@ -248,7 +249,7 @@ inline void __KDbgCheckpoint(KActivityId Id, const char* Message, const char* Fu
     
     if (ktl::detail::mirror_to_console())
     {
-        std::printf("Checkpoint ActivityId: %lx Message: %s\n\tFunction: %s Line: %d\n\tFile: %s\n",
+        std::printf("Checkpoint ActivityId: %" PRIx64 " Message: %s\n\tFunction: %s Line: %d\n\tFile: %s\n",
                     Id.Get(),
                     Message,
                     Func,
@@ -271,7 +272,7 @@ inline void __KDbgCheckpointInformational(KActivityId Id, const char* Message, c
     }
     if (ktl::detail::mirror_to_console())
     {
-        std::printf("Checkpoint ActivityId: %lx Message: %s\n\tFunction: %s Line: %d\n\tFile: %s\n",
+        std::printf("Checkpoint ActivityId: %" PRIx64 " Message: %s\n\tFunction: %s Line: %d\n\tFile: %s\n",
                     Id.Get(),
                     Message,
                     Func,
@@ -305,7 +306,9 @@ inline void __KDbgCheckpointWData(
     }
     if (ktl::detail::mirror_to_console())
     {
-        std::printf("Checkpoint Id: %d Message: %s Status: %8.1X\n\tD1: %16.1lX  D2: %16.1lX  D3: %16.1lX  D4: %16.1lX\n\tFunction: %s Line: %d\n\tFile: %s\n",
+        std::printf("Checkpoint Id: %d Message: %s Status: %8.1X\n"
+                    "\tD1: %16.1" PRIX64 "  D2: %16.1" PRIX64 "  D3: %16.1" PRIX64 "  D4: %16.1" PRIX64
+                    "\n\tFunction: %s Line: %d\n\tFile: %s\n",
 
                     Id,
                     Message,
@@ -344,7 +347,9 @@ inline void __KDbgCheckpointWData(
     }
     if (ktl::detail::mirror_to_console())
     {
-        std::printf("Checkpoint Activity Id: %lx Message: %s Status: %8.1X\n\tD1: %16.1lX  D2: %16.1lX  D3: %16.1lX  D4: %16.1lX\n\tFunction: %s Line: %d\n\tFile: %s\n",
+        std::printf("Checkpoint Activity Id: %" PRIx64 " Message: %s Status: %8.1X\n"
+                    "\tD1: %16.1" PRIX64 "  D2: %16.1" PRIX64 "  D3: %16.1" PRIX64 "  D4: %16.1" PRIX64
+                    "\n\tFunction: %s Line: %d\n\tFile: %s\n",
 
                     Id.Get(),
                     Message,
@@ -383,7 +388,9 @@ inline void __KDbgCheckpointWDataInformational(
     }
     if (ktl::detail::mirror_to_console())
     {
-        std::printf("Checkpoint Activity Id: %lx Message: %s Status: %8.1X\n\tD1: %16.1lX  D2: %16.1lX  D3: %16.1lX  D4: %16.1lX\n\tFunction: %s Line: %d\n\tFile: %s\n",
+        std::printf("Checkpoint Activity Id: %" PRIx64 " Message: %s Status: %8.1X\n"
+                    "\tD1: %16.1" PRIX64 "  D2: %16.1" PRIX64 "  D3: %16.1" PRIX64 "  D4: %16.1" PRIX64
+                    "\n\tFunction: %s Line: %d\n\tFile: %s\n",
 
                     Id.Get(),
                     Message,
@@ -449,7 +456,7 @@ inline void __KDbgCheckpointWStatus(
     }
     if (ktl::detail::mirror_to_console())
     {
-        std::printf("Checkpoint Activity Id: %lx Message: %s Status: %8.1X\n\tFunction: %s Line: %d\n\tFile: %s\n",
+        std::printf("Checkpoint Activity Id: %" PRIx64 " Message: %s Status: %8.1X\n\tFunction: %s Line: %d\n\tFile: %s\n",
 
                     Id.Get(),
                     Message,
@@ -480,7 +487,7 @@ inline void __KDbgCheckpointWStatusInformational(
     }
     if (ktl::detail::mirror_to_console())
     {
-        std::printf("Checkpoint Activity Id: %lx Message: %s Status: %8.1X\n\tFunction: %s Line: %d\n\tFile: %s\n",
+        std::printf("Checkpoint Activity Id: %" PRIx64 " Message: %s Status: %8.1X\n\tFunction: %s Line: %d\n\tFile: %s\n",
 
                     Id.Get(),
                     Message,
@@ -516,7 +523,9 @@ inline void __KDbgErrorWData(
     }
     if (ktl::detail::mirror_to_console())
     {
-        std::printf("Error Activity Id: %16.1lX Message: %s Status: %8.1X\n\tD1: %16.1lX  D2: %16.1lX  D3: %16.1lX  D4: %16.1lX\n\tFunction: %s Line: %d\n\tFile: %s\n",
+        std::printf("Error Activity Id: %16.1" PRIX64 " Message: %s Status: %8.1X\n"
+                    "\tD1: %16.1" PRIX64 "  D2: %16.1" PRIX64 "  D3: %16.1" PRIX64 "  D4: %16.1" PRIX64
+                    "\n\tFunction: %s Line: %d\n\tFile: %s\n",
 
                     Id.Get(),
                     Message,
@@ -551,7 +560,7 @@ inline void __KDbgErrorWStatus(
     }
     if (ktl::detail::mirror_to_console())
     {
-        std::printf("Error Activity Id: %16.1lX Message: %s Status: %8.1X\n\tFunction: %s Line: %d\n\tFile: %s\n",
+        std::printf("Error Activity Id: %16.1" PRIX64 " Message: %s Status: %8.1X\n\tFunction: %s Line: %d\n\tFile: %s\n",
 
                     Id.Get(),
                     Message,
@@ -632,7 +641,9 @@ __KTraceOutOfMemory(
 
     if (ktl::detail::mirror_to_console())
     {
-        std::printf("Out of memory. Activity Id: %16.1lX Status: %8.1X\n\tContext: %16.1lX D1: %16.1lX D2: %16.1lX\n\tFunction: %s Line: %d\n\tFile: %s\n",
+        std::printf("Out of memory. Activity Id: %16.1" PRIX64 " Status: %8.1X\n"
+                    "\tContext: %16.1" PRIX64 " D1: %16.1" PRIX64 " D2: %16.1" PRIX64
+                    "\n\tFunction: %s Line: %d\n\tFile: %s\n",
                     ActivityId.Get(),
                     Status,
                     (std::uint64_t)ContextPointer,
@@ -696,7 +707,9 @@ __KTraceFailedAsyncRequest(
     }
     if (ktl::detail::mirror_to_console())
     {
-        std::printf("An Async request was failed. Activity Id: %16.1lX Status: %8.1X\n\tAsyncContext: %16.1lX D1: %16.1lX D2: %16.1lX\n\tFunction: %s Line: %d\n\tFile: %s\n",
+        std::printf("An Async request was failed. Activity Id: %16.1" PRIX64 " Status: %8.1X\n"
+                    "\tAsyncContext: %16.1" PRIX64 " D1: %16.1" PRIX64 " D2: %16.1" PRIX64
+                    "\n\tFunction: %s Line: %d\n\tFile: %s\n",
                     ActivityId,
                     Status,
                     (std::uint64_t)AsyncContext,
@@ -754,7 +767,9 @@ __KTraceCancelCalled(
     }
     if (ktl::detail::mirror_to_console())
     {
-        std::printf("Cancel Called. Activity Id: %16.1lX Cancelable: %d Completed: %d\n\tAsyncContext: %16.1lX D1: %16.1lX\n\tFunction: %s Line: %d\n\tFile: %s\n",
+        std::printf("Cancel Called. Activity Id: %16.1" PRIX64 " Cancelable: %d Completed: %d\n"
+                    "\tAsyncContext: %16.1" PRIX64 " D1: %16.1" PRIX64
+                    "\n\tFunction: %s Line: %d\n\tFile: %s\n",
                     ActivityId,
                     Cancelable,
                     Completed,
