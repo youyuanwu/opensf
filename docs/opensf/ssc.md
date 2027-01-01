@@ -10,8 +10,8 @@ supports read-only discovery, in-memory selection and explicit identity
 loading on Windows and Linux.
 Linux compatibility tests compare these reads with legacy Common. The
 [credential module](../../opensf/modules/transport/credentials.cppm) prepares
-native bindings independently of Transport. Production certificate handling
-and TLS still use the legacy paths. Rotation and TLS sessions are not yet built.
+and rotates native bindings independently of Transport. Production certificate
+handling and TLS still use the legacy paths. TLS sessions are next.
 
 ## Decision: separate certificate policy, credentials, TLS and sockets
 
@@ -251,8 +251,8 @@ serves live traffic. Do not first rewrite metadata extraction inside the old
 | 1. Discovery and selection (implemented) | Public store snapshots and ordered matches. | Portable tests on both platforms and the Linux comparisons above. |
 | 2. Identity loading (implemented) | Resolve a selected public certificate to a key-bearing SSC identity without changing discovery. | Correct key succeeds; missing, inaccessible, mismatched or replaced material fails. No implicit persistence, key export or trust changes. |
 | 3. Credentials (implemented) | Prepare role-specific bindings and select primary and secondary credentials. | Test both roles, validity boundaries, equal expiries, unusable renewals and fallback with a fixed clock. No socket required. |
-| 4. Rotation and health (next) | Publish replacements for new connections; return status and diagnostics to the caller. | Test unchanged, replaced, failed, expired and withdrawn generations while an earlier generation remains in use. |
-| 5. TLS sessions | Exchange handshake and record bytes entirely in memory. | Test server authentication and mutual TLS, rejected peers, fragmented input, pending output, application data and clean shutdown on both backends. |
+| 4. Rotation and health (implemented) | Publish replacements for new connections; return status and diagnostics to the caller. | Test unchanged, replaced, failed, expired and withdrawn generations while an earlier generation remains in use. |
+| 5. TLS sessions (next) | Exchange handshake and record bytes entirely in memory. | Test server authentication and mutual TLS, rejected peers, fragmented input, pending output, application data and clean shutdown on both backends. |
 | 6. Existing Transport | Adapt a supported X.509 configuration to the new credentials and session behind the existing TCP listener and client. | Run the [live integration checks](#live-integration-checks) in both modes. Do not change framing or socket I/O in this phase. |
 | 7. Socket integration | Drive the same session through the new socket I/O adapter. | Repeat the same exchanges under short reads, partial writes, backpressure, cancellation and disconnects. |
 | 8. Retirement | Remove migrated SSL paths once no caller or supported configuration requires them. | Inventory remaining dependencies and prove upgrade and rollback compatibility. Windows Negotiate is not part of this replacement. |
@@ -322,33 +322,48 @@ rejects ephemeral keys by default. Run `OpenSF.Credentials.Test.exe --windows-ke
 explicitly to exercise successful Schannel acquisition: it creates a disposable
 CurrentUser KSP key, deletes it and checks removal without installing a certificate.
 
-For publication, prepare all required roles before making an immutable
-generation visible:
+### Rotation and health
 
-1. Prepare the primary matches first for each required role. SSC's
-   [`certificate_selector::select`](../../third_party/ssc/include/ssc/tls.hpp)
-   returns usable bindings and indexed failures. Retain the mapping back to
-   each candidate. A failed key acquisition must not hide an older usable
-   match. No usable credential is not permission to authenticate anonymously.
-2. Apply [Fabric fallback](../../src/prod/src/Transport/SecurityCredentials.cpp)
-   after acquisition. Keep a usable primary unless `UseSecondaryIfNewer`
-   requests a merge. If no primary is usable, try the configured secondary.
-   A failed store scan is not an empty match set. Compare partial role
-   success, the exclusive `NotAfter` boundary and SSC's SHA-256 tie-break
-   against legacy ordering before enabling a configuration.
-3. Reuse [SSC's provider](../../third_party/ssc/docs/design/tls.md#explicit-refresh)
-   where one first-usable binding per role suffices. It stops at the first
-   success; do not substitute it for a required ordered set of credentials.
-   Prepare replacements outside the publication lock, then publish the
-   complete required set together. Never publish the leaf before its key
-   and binding are usable.
-4. Let the existing [certificate monitor](../../src/prod/src/Transport/TcpDatagramTransport.cpp)
-   schedule refresh. Report failures and expiry through
-   [TransportSecurity](../../src/prod/src/Transport/TransportSecurity.cpp).
-   Failed refresh preserves the previous generation; expired or withdrawn
-   credentials cannot start new sessions. Existing connections retain their
-   generation through teardown. Refresh issuer restrictions separately;
-   a configured rule with no matching issuers must not become unrestricted.
+Construct `rotation(provider, required_roles::both)` for a transport that
+needs client and server identities, or request just `client` or `server`.
+The optional clock returns UTC seconds and must support concurrent reads.
+The rotation starts empty. It owns no watcher, timer or worker thread.
+
+- `refresh(config)` reads each needed source once for the requested roles.
+  Keep a usable primary unless `use_secondary_if_newer` requests a merge.
+  Otherwise try the secondary only for roles lacking a usable primary.
+  SSC's [selector](../../third_party/ssc/include/ssc/tls.hpp) prepares the
+  full ordered sets, unlike its [first-usable provider](../../third_party/ssc/docs/design/tls.md#explicit-refresh).
+  Refreshes and withdrawals are serialized. Store reads, key loading and
+  native preparation do not hold the reader lock.
+- Recheck validity after preparation. A scan error or missing required role
+  fails the refresh and preserves the entire previous generation. If no
+  candidate succeeded, return the first candidate error or `store_errc::not_found`
+  for no eligible matches. Empty input is not withdrawal.
+- **Every successful refresh publishes fresh bindings** for all required
+  roles together. `refresh_result::active` captures that immutable generation,
+  including indexed candidate errors. `identities_changed` compares ordered
+  leaf DER for both roles, including duplicates. It is true on first publication.
+  It does not compare source paths, named key containers, issuers or system
+  trust. Those can change without changing the leaves, so a false flag is
+  not permission to keep using old bindings for new connections.
+- Call `current(role)` for each new handshake, not a cached refresh result.
+  It returns a shared reference to the preferred credential that retains
+  its whole generation through native teardown. It rejects absent, withdrawn
+  and out-of-window credentials (`NotBefore <= now < NotAfter`).
+  `withdraw()` clears both roles without deleting keys, revoking existing
+  connections or preventing a later successful refresh.
+- `health(role, safety_margin)` reports the preferred thumbprint, expiry
+  and `healthy`, `expiring`, `expired` or `not_yet_valid` status. The warning
+  includes the exact margin boundary. No active role returns `not_found`.
+  Report refresh errors separately: a previous credential may still be healthy.
+
+At live integration, let the existing [certificate monitor](../../src/prod/src/Transport/TcpDatagramTransport.cpp)
+schedule refresh and [TransportSecurity](../../src/prod/src/Transport/TransportSecurity.cpp)
+apply health-report intervals. Compare partial-role fallback and equal-expiry
+ordering with [legacy acquisition](../../src/prod/src/Transport/SecurityCredentials.cpp)
+before enabling a configuration. Refresh issuer restrictions separately;
+a configured rule with no matching issuers must not become unrestricted.
 
 ### TLS session and socket boundary
 

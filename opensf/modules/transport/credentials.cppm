@@ -40,6 +40,7 @@ namespace opensf::transport::credentials
         candidate_id candidate;
         ssc::tls::role usage;
         x509::certificate identity;
+        std::chrono::sys_seconds valid_from;
         std::chrono::sys_seconds expires;
         ssc::bytes thumbprint;
         std::shared_ptr<binding const> prepared;
@@ -60,4 +61,54 @@ namespace opensf::transport::credentials
     export [[nodiscard]] ssc::result<acquisition> acquire(
         ssc::provider_context const & provider, settings const & config,
         ssc::tls::role usage, std::chrono::sys_seconds at);
+
+    export enum class required_roles { client, server, both };
+
+    export struct generation
+    {
+        acquisition client;
+        acquisition server;
+    };
+
+    export struct refresh_result
+    {
+        bool identities_changed;
+        std::shared_ptr<generation const> active;
+    };
+
+    export enum class health_status { healthy, expiring, expired, not_yet_valid };
+
+    export struct credential_health
+    {
+        health_status status;
+        std::chrono::sys_seconds expires;
+        ssc::bytes thumbprint;
+    };
+
+    export class rotation
+    {
+    public:
+        using clock = std::function<std::chrono::sys_seconds()>;
+
+        rotation(ssc::provider_context provider, required_roles roles, clock now = []
+        {
+            return std::chrono::floor<std::chrono::seconds>(std::chrono::system_clock::now());
+        });
+
+        [[nodiscard]] ssc::result<refresh_result> refresh(settings const & config);
+        [[nodiscard]] ssc::result<std::shared_ptr<credential const>> current(ssc::tls::role usage) const;
+        [[nodiscard]] ssc::result<credential_health> health(
+            ssc::tls::role usage, std::chrono::seconds safety_margin) const;
+        void withdraw();
+
+    private:
+        [[nodiscard]] ssc::result<std::shared_ptr<credential const>> preferred(ssc::tls::role usage) const;
+
+        ssc::provider_context provider_;
+        required_roles roles_;
+        clock now_;
+        std::mutex writer_;
+        mutable std::mutex publication_;
+        std::shared_ptr<generation const> active_;
+    };
 }
