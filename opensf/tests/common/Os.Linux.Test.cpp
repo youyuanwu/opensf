@@ -45,6 +45,60 @@ int main()
         expect(!gateways && gateways.error() == std::errc::operation_not_supported);
     };
 
+    "ProcessObservationDoesNotReapTheChild"_test = []
+    {
+        using namespace std::chrono_literals;
+        int gate[2];
+        expect(::pipe2(gate, O_CLOEXEC) == 0) << fatal;
+        auto pid = ::fork();
+        if (pid == 0)
+        {
+            ::close(gate[1]);
+            char byte;
+            while (::read(gate[0], &byte, 1) < 0 && errno == EINTR) {}
+            ::_exit(37);
+        }
+        ::close(gate[0]);
+        expect(pid > 0) << fatal;
+
+        std::promise<void> changed;
+        std::once_flag once;
+        std::promise<std::error_code> observed;
+        os::process_wait::service service([&] { std::call_once(once, [&] { changed.set_value(); }); });
+        auto running = os::process_wait::try_reap(pid);
+        expect(!running && running.error() == std::errc::resource_unavailable_try_again);
+        auto setup = service.async_wait(pid, [&](auto error) { observed.set_value(error); });
+        ::close(gate[1]);
+        expect(!setup) << fatal;
+        auto exit = observed.get_future();
+        expect(exit.wait_for(2s) == std::future_status::ready && !exit.get());
+        expect(changed.get_future().wait_for(2s) == std::future_status::ready);
+        auto status = os::process_wait::try_reap(pid);
+        expect(status && WIFEXITED(*status) && WEXITSTATUS(*status) == 37);
+        auto reaped = os::process_wait::try_reap(pid);
+        expect(!reaped && reaped.error() == std::errc::no_child_process);
+    };
+
+    "ProcessObservationsCancelIndependentlyAndDrainOnShutdown"_test = []
+    {
+        using namespace std::chrono_literals;
+        std::promise<std::error_code> first, second;
+        auto canceled = first.get_future();
+        auto drained = second.get_future();
+        {
+            os::process_wait::service service([] {});
+            std::stop_source stop;
+            expect(!service.async_wait(::getpid(), [&](auto error) { first.set_value(error); }, stop.get_token())) << fatal;
+            expect(!service.async_wait(::getpid(), [&](auto error) { second.set_value(error); })) << fatal;
+            stop.request_stop();
+            expect(canceled.wait_for(2s) == std::future_status::ready && canceled.get() == std::errc::operation_canceled);
+            expect(drained.wait_for(0s) == std::future_status::timeout);
+            expect(service.async_wait(::getpid(), [](auto) { std::terminate(); }, stop.get_token())
+                == std::errc::operation_canceled);
+        }
+        expect(drained.wait_for(0s) == std::future_status::ready && drained.get() == std::errc::operation_canceled);
+    };
+
     "DescriptorReadinessIsOneShotAndBorrowsTheSocket"_test = []
     {
         using namespace std::chrono_literals;

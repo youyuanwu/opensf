@@ -193,20 +193,27 @@ namespace Common
         expect(ProcessUtility::OpenProcess(opensf::win32::Synchronize, false, peer, handle).IsSuccess()) << fatal;
         auto exited = std::make_shared<AutoResetEvent>();
         auto result = std::make_shared<ErrorCode>();
-        auto callback = [exited, result](pid_t, ErrorCode const & error, std::uint32_t)
+        auto status = std::make_shared<std::uint32_t>(0);
+        auto callback = [exited, result, status](pid_t, ErrorCode const & error, std::uint32_t exitCode)
         {
             *result = error;
+            *status = exitCode;
             exited->Set();
         };
         auto timeout = ProcessWait::CreateAndStart(Handle(*handle, Handle::DUPLICATE()), peer, callback,
             TimeSpan::FromMilliseconds(100));
         expect(exited->WaitOne(TimeSpan::FromSeconds(5))) << fatal;
         expect(result->IsError(ErrorCodeValue::Timeout)) << fatal;
+        auto canceled = ProcessWait::CreateAndStart(Handle(*handle, Handle::DUPLICATE()), peer, callback);
+        canceled->Cancel();
+        expect(exited->WaitOne(TimeSpan::FromSeconds(5))) << fatal;
+        expect(result->IsError(ErrorCodeValue::OperationCanceled)) << fatal;
         auto monitor = ProcessWait::CreateAndStart(std::move(*handle), peer, callback);
         close(release[1]);
         release[1] = -1;
         expect(exited->WaitOne(TimeSpan::FromSeconds(5))) << fatal;
         expect(result->IsSuccess()) << fatal;
+        expect(*status == UINT32_MAX);
     }
 
     static void Kill()

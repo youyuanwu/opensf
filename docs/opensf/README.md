@@ -1296,6 +1296,7 @@ and SF's UTF-16 strings at the Common boundary.
 | `opensf.os.socket` | Move-only native TCP/UDP socket ownership, nonblocking mode, shutdown and close |
 | `opensf.os.descriptor_loop` | Linux one-shot descriptor readiness, worker scheduling and shutdown |
 | `opensf.os.process` | Native process and thread IDs, synchronous `run_process` (reproc++) |
+| `opensf.os.process_wait` | Linux child-exit notifications, nonblocking child reaping and cancellable pidfd observation |
 | `opensf.os.diagnostics` | Stack capture, frame names and file access diagnostics (filesystem identity, groups and available ACLs on Linux) |
 
 Use `std::filesystem` for ordinary path operations. Use `opensf::os::file`
@@ -1375,6 +1376,14 @@ writes it before launching the child. The call waits for the child. A
 nonzero exit status is a result, not a launch error. Do not register this
 child with `ProcessWait`. Asynchronous SF activation and Hosting's privileged
 user and cgroup setup keep their own process lifecycle.
+
+On Linux, `Common::ProcessWait` shares one `opensf.os.process_wait` Asio
+service. `SIGCHLD` notifications can coalesce, so Common checks each
+registered child with `try_reap` and caches its raw `waitpid` status for
+duplicate or late waiters. It never waits for an arbitrary child. A
+handle-based wait for a non-child observes a pidfd without reaping the
+process; the callback receives `UINT32_MAX` because no exit status is
+available. Canceling a wait does not terminate the observed process.
 
 `async_file_service::open` opens an existing file with Asio's
 `random_access_file`. Linux uses io_uring and Windows uses overlapped
