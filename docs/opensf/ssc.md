@@ -468,7 +468,36 @@ issuer pin. A pin on another name cannot satisfy this rule either.
   spaces or `*`. Only DNS-style labels (letters, digits and internal hyphens)
   with a nonnumeric final label not starting with `0x` are used as hostnames.
   Other literals such as `Fabric Client` are CN-only. This does not enable
-  IP SAN rules, issuer-store discovery or issuer public-key pins.
+  IP SAN rules or directly supplied legacy issuer public keys.
+
+### Linux issuer-store refresh
+
+`RemoteCertIssuers` restricts **all** configured remote names to a shared
+set of issuer keys. Use absolute directory paths and a literal issuer
+common name, or an empty selector for all certificates in that directory.
+Full X.500 selectors, named stores and configurations mixing issuer stores
+with per-name issuer thumbprints are unsupported. Explicit remote leaf pins
+remain an independent admission path.
+
+The [SSC provider](../../src/prod/src/Transport/SecurityContextSsc.cpp) reads
+each directory once per scan using strict `LocalMachine` discovery, applies
+the configured CN filters and unions SHA-256 fingerprints of the selected
+certificates' SubjectPublicKeyInfo. It does not rely on the legacy key
+cache populated by `SecuritySettings::FromConfiguration`. Unlike legacy
+Linux key-bit comparisons, SPKI includes the algorithm and parameters.
+These keys restrict the immediate issuer in an already trusted path. They
+do not add roots or supply missing intermediates. Reissuing an issuer
+certificate with the same SPKI preserves its match.
+
+- Initial scan errors fail setup. Later read, decode or key extraction
+  failures are logged and retain the complete previous restriction.
+- A successful scan with **no matching keys** publishes an empty restriction:
+  no name can pass. It is not equivalent to having no issuer-store policy.
+- The existing TCP certificate monitor refreshes issuer keys separately
+  from local credentials, without calling legacy `SetSecurity`. Each new
+  context captures one immutable policy; no callback reads a store. Existing
+  connections are not revoked. `SscIssuerScanCount()` counts completed
+  periodic scans, including failed attempts, not just changes.
 
 ### Existing Transport adapter
 
@@ -543,7 +572,7 @@ switch or a new wire provider. There is no retry on the legacy backend.
   the primary remains usable. Health reporting uses the earlier expiry of
   the selected client and server identities. Local rollover never changes
   the remote pin policy: provision both pins on peers during overlap.
-- Nonzero chain flags, issuer stores, issuer public keys, self-generated
+- Nonzero chain flags, direct issuer public keys, self-generated
   credentials, peer mode, claims and role-based client admission are outside
   this subset. Unsupported settings fail rather than silently relaxing policy.
 - The [TCP loopback suite](../../opensf/tests/transport/TcpLoopback.Test.cpp)
@@ -557,7 +586,10 @@ switch or a new wire provider. There is no retry on the legacy backend.
   tests trigger the monitor's refresh operation after primary removal or
   introduction of a newer secondary. The original client keeps exchanging
   messages without another handshake, and a new client accepts only the
-  replacement leaf.
+  replacement leaf. The [issuer-store test](../../opensf/tests/transport/TcpLoopback.Test.cpp)
+  waits for real monitor scans, retains policy on malformed input, denies
+  fresh connections when the same key is present only under an unrelated CN,
+  and accepts a matching renewal without interrupting an established session.
 
 ```sh
 cmake --build --preset linux-dev --target OpenSF.TcpLoopback.Test

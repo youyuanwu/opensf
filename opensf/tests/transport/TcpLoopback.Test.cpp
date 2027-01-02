@@ -36,11 +36,12 @@ namespace
         }
 
         SecuritySettings settings(std::wstring const & local, std::wstring const & remote,
-            std::wstring const & secondary = {}, Common::SecurityConfig::X509NameMap const & names = {}) const
+            std::wstring const & secondary = {}, Common::SecurityConfig::X509NameMap const & names = {},
+            Common::SecurityConfig::IssuerStoreKeyValueMap const & stores = {}) const
         {
             SecuritySettings result;
             auto error = SecuritySettings::FromConfiguration(L"X509", StringUtility::Utf8ToUtf16(store.directory.native()),
-                L"LocalMachine", L"FindByThumbprint", local, secondary, L"EncryptAndSign", remote, names, {},
+                L"LocalMachine", L"FindByThumbprint", local, secondary, L"EncryptAndSign", remote, names, stores,
                 L"", L"", L"", L"", result);
             expect(error.IsSuccess()) << fatal;
             return result;
@@ -135,7 +136,7 @@ namespace
         }
     }
 
-    void named_round_trip(bool useSsc, bool dualPurpose, rejection reject = rejection::none)
+    void with_named_peers(bool dualPurpose, auto test)
     {
         using namespace ssc::crypto;
         using namespace ssc::x509;
@@ -146,7 +147,6 @@ namespace
         caRequest.add_extension(basic_constraints{true, 0}, true).value();
         caRequest.add_extension(key_usage{key_usage_flags::key_cert_sign}, true).value();
         auto ca = caRequest.create_self_signed(sys_days{2010y/January/1}, sys_days{2050y/January/1}).value();
-        auto issuer = StringUtility::Utf8ToUtf16(to_hex(ca.legacy_sha1_thumbprint().value()));
         certs.store.write("trust.bundle", ca.export_pem().value());
 
         // SSC currently issues only self-signed certificates. Sign the test leaves with the disposable CA.
@@ -197,24 +197,132 @@ namespace
             expect(Common::Environment::SetEnvironmentVariable(L"SSL_CERT_FILE", previous));
         });
 
-        Common::SecurityConfig::X509NameMap clients, servers;
-        auto matchDns = dualPurpose != (reject == rejection::wrong_client_pin);
-        expect(clients.Add(matchDns ? L"caller.example.test" : L"FABRIC CLIENT", issuer).IsSuccess()) << fatal;
-        expect(servers.Add(L"service.example.test",
-            reject == rejection::wrong_server_pin ? caller : issuer).IsSuccess()) << fatal;
-        expect(servers.Add(L"other.example.test", issuer).IsSuccess()) << fatal;
-        auto server = TcpDatagramTransport::Create(L"127.0.0.1:0");
-        auto client = TcpDatagramTransport::CreateClient();
-        auto inbound = certs.settings(listener, L"", {}, clients);
-        auto outbound = certs.settings(caller, L"", {}, servers);
-        expect((useSsc ? server->SetSscSecurity(inbound) : server->SetSecurity(inbound)).IsSuccess()) << fatal;
-        expect((useSsc ? client->SetSscSecurity(outbound) : client->SetSecurity(outbound)).IsSuccess()) << fatal;
-        round_trip(server, client, L"Named peer", reject);
-        if (reject == rejection::none)
+        test(certs, listener, caller, ca, caRequest);
+    }
+
+    void named_round_trip(bool useSsc, bool dualPurpose, rejection reject = rejection::none)
+    {
+        with_named_peers(dualPurpose, [&](identities const & certs, auto const & listener, auto const & caller,
+            auto const & ca, auto const &)
         {
-            expect(server->Security()->SscHandshakeCount() == (useSsc ? 1u : 0u));
-            expect(client->Security()->SscHandshakeCount() == (useSsc ? 1u : 0u));
-        }
+            auto issuer = StringUtility::Utf8ToUtf16(ssc::crypto::to_hex(ca.legacy_sha1_thumbprint().value()));
+            Common::SecurityConfig::X509NameMap clients, servers;
+            auto matchDns = dualPurpose != (reject == rejection::wrong_client_pin);
+            expect(clients.Add(matchDns ? L"caller.example.test" : L"FABRIC CLIENT", issuer).IsSuccess()) << fatal;
+            expect(servers.Add(L"service.example.test",
+                reject == rejection::wrong_server_pin ? caller : issuer).IsSuccess()) << fatal;
+            expect(servers.Add(L"other.example.test", issuer).IsSuccess()) << fatal;
+            auto server = TcpDatagramTransport::Create(L"127.0.0.1:0");
+            auto client = TcpDatagramTransport::CreateClient();
+            auto inbound = certs.settings(listener, L"", {}, clients);
+            auto outbound = certs.settings(caller, L"", {}, servers);
+            expect((useSsc ? server->SetSscSecurity(inbound) : server->SetSecurity(inbound)).IsSuccess()) << fatal;
+            expect((useSsc ? client->SetSscSecurity(outbound) : client->SetSecurity(outbound)).IsSuccess()) << fatal;
+            round_trip(server, client, L"Named peer", reject);
+            if (reject == rejection::none)
+            {
+                expect(server->Security()->SscHandshakeCount() == (useSsc ? 1u : 0u));
+                expect(client->Security()->SscHandshakeCount() == (useSsc ? 1u : 0u));
+            }
+        });
+    }
+
+    void refresh_issuers(identities const & certs, std::wstring const & listener, std::wstring const & caller,
+        ssc::x509::certificate const & ca, ssc::x509::certificate_request const & caRequest)
+    {
+        using namespace std::chrono;
+        opensf::tests::test_store issuers;
+        issuers.write("issuer.pem", ca.export_pem().value());
+        Common::SecurityConfig::IssuerStoreKeyValueMap stores;
+        stores.Add(L"Loopback CA", StringUtility::Utf8ToUtf16(issuers.directory.native()));
+        Common::SecurityConfig::X509NameMap names;
+        names.Add(L"Fabric Client");
+        auto inbound = certs.settings(listener, L"", {}, names, stores);
+        auto server = TcpDatagramTransport::Create(L"127.0.0.1:0");
+        issuers.write("broken.pem", "invalid");
+        expect(!server->SetSscSecurity(inbound).IsSuccess());
+        expect(std::filesystem::remove(issuers.directory / "broken.pem")) << fatal;
+        expect(server->SetSscSecurity(inbound).IsSuccess()) << fatal;
+        auto security = server->Security();
+        auto delivered = std::make_shared<Common::AutoResetEvent>(false);
+        server->SetMessageHandler([delivered](MessageUPtr &, ISendTarget::SPtr const &) { delivered->Set(); });
+
+        auto & config = Common::SecurityConfig::GetConfig();
+        auto saved = config.CertificateMonitorInterval;
+        config.CertificateMonitorInterval = Common::TimeSpan::FromMilliseconds(250);
+        auto started = server->Start();
+        config.CertificateMonitorInterval = saved;
+        expect(started.IsSuccess()) << fatal;
+        auto stop = Common::OnScopeExit([&] { server->Stop(Common::TimeSpan::FromSeconds(2)); });
+
+        auto connect = [&]
+        {
+            auto client = TcpDatagramTransport::CreateClient();
+            client->SetMessageHandler([](MessageUPtr &, ISendTarget::SPtr const &) {});
+            expect(client->SetSscSecurity(certs.settings(caller, listener)).IsSuccess()) << fatal;
+            expect(client->Start().IsSuccess()) << fatal;
+            return client;
+        };
+        auto probe = [&](auto const & client, auto const & target)
+        {
+            auto message = std::make_unique<Message>();
+            message->Headers.Add(ActionHeader(L"Probe"));
+            expect(client->SendOneWay(target, std::move(message)).IsSuccess()) << fatal;
+        };
+        auto established = connect();
+        auto stopEstablished = Common::OnScopeExit([&] { established->Stop(Common::TimeSpan::FromSeconds(2)); });
+        auto target = established->ResolveTarget(server->ListenAddress());
+        probe(established, target);
+        expect(delivered->WaitOne(Common::TimeSpan::FromSeconds(5))) << fatal;
+
+        auto fresh = [&](bool admit)
+        {
+            auto client = connect();
+            auto stopClient = Common::OnScopeExit([&] { client->Stop(Common::TimeSpan::FromSeconds(2)); });
+            auto fault = std::make_shared<Common::AutoResetEvent>(false);
+            client->SetConnectionFaultHandler([fault](ISendTarget const &, Common::ErrorCode error)
+            {
+                if (!error.IsSuccess()) fault->Set();
+            });
+            auto before = security->SscHandshakeCount();
+            probe(client, client->ResolveTarget(server->ListenAddress()));
+            if (admit)
+                expect(delivered->WaitOne(Common::TimeSpan::FromSeconds(5))) << fatal;
+            else
+            {
+                expect(fault->WaitOne(Common::TimeSpan::FromSeconds(5))) << fatal;
+                expect(!delivered->WaitOne(Common::TimeSpan::Zero));
+            }
+            expect(server->Security() == security && security->UsesSscTls());
+            expect(security->SscHandshakeCount() == before + (admit ? 1u : 0u));
+        };
+        auto waitForScan = [&]
+        {
+            // A scan already in progress may have read the old directory contents.
+            auto required = security->SscIssuerScanCount() + 2;
+            auto limit = steady_clock::now() + 5s;
+            while (security->SscIssuerScanCount() < required && steady_clock::now() < limit)
+                std::this_thread::sleep_for(20ms);
+            expect(security->SscIssuerScanCount() >= required) << fatal;
+        };
+        issuers.write("broken.pem", "invalid");
+        expect(std::filesystem::remove(issuers.directory / "issuer.pem")) << fatal;
+        waitForScan();
+        fresh(true);
+        auto unrelated = ssc::x509::certificate_request::create("CN=Unrelated", ca.get_private_key().value(),
+            ssc::crypto::signature_scheme::ecdsa_p256_sha256).value();
+        auto other = unrelated.create_self_signed(sys_days{2010y/January/1}, sys_days{2050y/January/1}).value();
+        issuers.write("other.pem", other.export_pem().value());
+        expect(std::filesystem::remove(issuers.directory / "broken.pem")) << fatal;
+        waitForScan();
+        fresh(false);
+        probe(established, target);
+        expect(delivered->WaitOne(Common::TimeSpan::FromSeconds(5))) << fatal;
+        expect(established->Security()->SscHandshakeCount() == 1u);
+        auto renewal = caRequest.create_self_signed(sys_days{2010y/January/1}, sys_days{2051y/January/1}).value();
+        issuers.write("renewal.pem", renewal.export_pem().value());
+        waitForScan();
+        fresh(true);
     }
 
     void renew_listener(bool useSecondaryIfNewer)
@@ -298,6 +406,7 @@ int main()
             named_round_trip(useSsc, true, rejection::wrong_server_pin);
         }
     };
+    "SscMonitorRefreshesIssuerKeysForNewConnections"_test = [] { with_named_peers(false, refresh_issuers); };
     "SscRenewalFallsBackAfterPrimaryRemoval"_test = [] { renew_listener(false); };
     "SscRenewalPrefersNewerSecondaryDuringOverlap"_test = [] { renew_listener(true); };
 

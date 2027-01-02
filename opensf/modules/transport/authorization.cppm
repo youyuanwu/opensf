@@ -16,6 +16,39 @@ export namespace opensf::transport::authorization
         std::vector<ssc::bytes> issuer_thumbprints;
     };
 
+    class issuer_keys
+    {
+    public:
+        [[nodiscard]] ssc::result<void> add(ssc::x509::certificate_collection const & certificates)
+        {
+            for (auto const & certificate : certificates)
+            {
+                auto digest = fingerprint(certificate);
+                if (!digest) return std::unexpected(digest.error());
+                keys_.insert(std::move(digest->value));
+            }
+            return {};
+        }
+
+        [[nodiscard]] ssc::result<bool> matches(ssc::x509::certificate const & issuer) const
+        {
+            if (keys_.empty()) return false;
+            auto digest = fingerprint(issuer);
+            if (!digest) return std::unexpected(digest.error());
+            return keys_.contains(digest->value);
+        }
+
+    private:
+        static ssc::result<ssc::crypto::digest> fingerprint(ssc::x509::certificate const & certificate)
+        {
+            auto key = certificate.public_key();
+            if (!key) return std::unexpected(key.error());
+            return key->spki_fingerprint(ssc::crypto::hash_algorithm::sha256);
+        }
+
+        std::set<ssc::bytes> keys_;
+    };
+
     class certificate_policy
     {
     public:
@@ -45,6 +78,11 @@ export namespace opensf::transport::authorization
             for (std::size_t i = 0; i < policy.names_.size(); ++i)
                 if (dns_name(policy.names_[i].name)) policy.dns_rules_.push_back(i);
             return policy;
+        }
+
+        void restrict_issuers(issuer_keys keys)
+        {
+            issuer_keys_ = std::make_shared<issuer_keys const>(std::move(keys));
         }
 
         [[nodiscard]] ssc::tls::ssl_client_authentication_options client_options(std::string host) const
@@ -112,6 +150,12 @@ export namespace opensf::transport::authorization
                 return false;
 
             auto const & path = peer.chain->elements;
+            if (issuer_keys_)
+            {
+                if (path.size() < 2) return false;
+                auto allowed = issuer_keys_->matches(path[1].cert);
+                if (!allowed || !*allowed) return allowed;
+            }
             ssc::bytes issuer;
             if (path.size() > 1 && std::ranges::any_of(names_, [](auto const & rule)
                 { return !rule.issuer_thumbprints.empty(); }))
@@ -177,6 +221,7 @@ export namespace opensf::transport::authorization
         std::map<ssc::bytes, bool> pins_;
         std::vector<name_rule> names_;
         std::vector<std::size_t> dns_rules_;
+        std::shared_ptr<issuer_keys const> issuer_keys_;
     };
 
     [[nodiscard]] ssc::result<ssc::tls::remote_certificate_validation_callback>

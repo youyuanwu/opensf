@@ -36,7 +36,15 @@ namespace
             std::string(error.operation), error.code.message(), error.native_code));
     }
 
-    ssc::result<auth::certificate_policy> MakePolicy(SecuritySettings const & settings)
+    using IssuerStores = std::map<std::string, std::set<std::string>>;
+
+    struct PeerPolicy
+    {
+        auth::certificate_policy admission;
+        IssuerStores stores;
+    };
+
+    ssc::result<PeerPolicy> MakePolicy(SecuritySettings const & settings)
     {
         std::vector<auth::thumbprint_pin> pins;
         for (auto const & pin : settings.RemoteCertThumbprints().Value())
@@ -44,13 +52,30 @@ namespace
 
         std::vector<auth::name_rule> names;
         auto const & remote = settings.RemoteX509Names();
+        auto const & configured = settings.RemoteCertIssuers();
+        IssuerStores stores;
+        for (auto it = configured.CBegin(); it != configured.CEnd(); ++it)
+        {
+            auto subject = it->first;
+            StringUtility::TrimWhitespaces(subject);
+            if (remote.IsEmpty() || it->second.empty() || (!it->first.empty() && subject.empty()) ||
+                subject.contains(L'=') || subject.contains(L'\0'))
+                return std::unexpected(ssc::error{ssc::errc::invalid_argument, "expected issuer CN and store"});
+            for (auto directory : it->second)
+            {
+                StringUtility::TrimWhitespaces(directory);
+                if (!directory.starts_with(L'/') || directory.contains(L'\0'))
+                    return std::unexpected(ssc::error{ssc::errc::invalid_argument, "expected absolute issuer directory"});
+                stores[StringUtility::Utf16ToUtf8(directory)].insert(StringUtility::Utf16ToUtf8(subject));
+            }
+        }
         for (auto it = remote.CBegin(); it != remote.CEnd(); ++it)
         {
             auto const & [name, issuers] = *it;
             auth::name_rule rule{StringUtility::Utf16ToUtf8(name), {}};
-            // ToStrings omits public keys. Never convert a restricted set into an unrestricted name.
+            // FromConfiguration populates legacy keys. Resolve them again from the configured stores with SSC.
             auto thumbprints = issuers.ToStrings();
-            if (thumbprints.size() != issuers.Size())
+            if (stores.empty() ? thumbprints.size() != issuers.Size() : !thumbprints.empty())
                 return std::unexpected(ssc::error{ssc::errc::invalid_argument, "unsupported issuer identity"});
             for (auto const & text : thumbprints)
             {
@@ -61,7 +86,9 @@ namespace
             }
             names.push_back(std::move(rule));
         }
-        return auth::certificate_policy::create(std::move(pins), std::move(names));
+        auto admission = auth::certificate_policy::create(std::move(pins), std::move(names));
+        if (!admission) return std::unexpected(admission.error());
+        return PeerPolicy{std::move(*admission), std::move(stores)};
     }
 
     class SecurityContextSsc final : public SecurityContext
@@ -69,8 +96,8 @@ namespace
     public:
         SecurityContextSsc(IConnectionSPtr const & connection, TransportSecuritySPtr const & security,
             std::wstring const & address, ListenInstance const & instance, creds::rotation const & source,
-            auth::certificate_policy const & policy, std::atomic_uint64_t & accepted)
-            : SecurityContext(connection, security, address, instance), source_(source), policy_(policy), accepted_(accepted)
+            std::shared_ptr<auth::certificate_policy const> policy, std::atomic_uint64_t & accepted)
+            : SecurityContext(connection, security, address, instance), source_(source), policy_(std::move(policy)), accepted_(accepted)
         {
         }
 
@@ -146,7 +173,7 @@ namespace
             tls::options options;
             if (inbound_)
             {
-                options = policy_.server_options();
+                options = policy_->server_options();
             }
             else
             {
@@ -160,7 +187,7 @@ namespace
                     WriteError(TraceType, id_, "Invalid SSC target address: {0}", targetName_);
                     return;
                 }
-                options = policy_.client_options(StringUtility::Utf16ToUtf8(host));
+                options = policy_->client_options(StringUtility::Utf16ToUtf8(host));
             }
             auto session = tls::session::create(source_, std::move(options));
             if (!session)
@@ -215,7 +242,7 @@ namespace
         SecurityStatus OnNegotiationSucceeded(SecPkgContext_NegotiationInfo const &) override { return SEC_E_OK; }
 
         creds::rotation const & source_;
-        auth::certificate_policy const & policy_;
+        std::shared_ptr<auth::certificate_policy const> policy_;
         std::atomic_uint64_t & accepted_;
         std::optional<tls::frame_adapter> adapter_;
     };
@@ -223,10 +250,10 @@ namespace
     class SscProvider final : public TlsProvider
     {
     public:
-        SscProvider(ssc::provider_context provider, bool clientOnly, creds::settings config,
-            auth::certificate_policy policy)
-            : source_(provider, clientOnly ? creds::required_roles::client : creds::required_roles::both),
-              config_(std::move(config)), policy_(std::move(policy))
+        SscProvider(ssc::provider_context provider, bool clientOnly, creds::settings config, PeerPolicy policy)
+            : provider_(provider), source_(provider, clientOnly ? creds::required_roles::client : creds::required_roles::both),
+              config_(std::move(config)), stores_(std::move(policy.stores)),
+              policy_(std::make_shared<auth::certificate_policy const>(std::move(policy.admission)))
         {
         }
 
@@ -245,16 +272,58 @@ namespace
             return ErrorCodeValue::Success;
         }
 
+        ErrorCode RefreshIssuers() override
+        {
+            if (stores_.empty()) return ErrorCodeValue::Success;
+            auth::issuer_keys keys;
+            opensf::common::certificates::store_options options;
+            options.certificate_extension = config_.store.certificate_extension;
+            for (auto const & [directory, subjects] : stores_)
+            {
+                options.x509_folder = directory;
+                auto certificates = opensf::common::certificates::discover_store(provider_, "My", options);
+                if (!certificates) return SscError(certificates.error());
+                if (subjects.contains(""))
+                {
+                    auto added = keys.add(*certificates);
+                    if (!added) return SscError(added.error());
+                    continue;
+                }
+                for (auto const & subject : subjects)
+                {
+                    auto matches = certificates->find(ssc::x509::by_common_name{subject});
+                    if (!matches) return SscError(matches.error());
+                    auto added = keys.add(*matches);
+                    if (!added) return SscError(added.error());
+                }
+            }
+
+            auto next = std::make_shared<auth::certificate_policy>(*Policy());
+            next->restrict_issuers(std::move(keys));
+            std::lock_guard lock(policyLock_);
+            policy_ = std::move(next);
+            return ErrorCodeValue::Success;
+        }
+
         SecurityContextSPtr CreateContext(IConnectionSPtr const & connection, TransportSecuritySPtr const & security,
             std::wstring const & address, ListenInstance const & instance) override
         {
-            return std::make_shared<SecurityContextSsc>(connection, security, address, instance, source_, policy_, accepted);
+            return std::make_shared<SecurityContextSsc>(connection, security, address, instance, source_, Policy(), accepted);
         }
 
     private:
+        std::shared_ptr<auth::certificate_policy const> Policy()
+        {
+            std::lock_guard lock(policyLock_);
+            return policy_;
+        }
+
+        ssc::provider_context provider_;
         creds::rotation source_;
         creds::settings config_;
-        auth::certificate_policy policy_;
+        IssuerStores stores_;
+        std::mutex policyLock_;
+        std::shared_ptr<auth::certificate_policy const> policy_;
     };
 }
 
@@ -269,7 +338,7 @@ static bool SupportsSscSettings(SecuritySettings const & settings)
         settings.ProtectionLevel() == ProtectionLevel::EncryptAndSign && settings.FramingProtectionEnabled() &&
         !settings.IsRemotePeer() && !settings.IsClientRoleInEffect() && !settings.ClaimBasedClientAuthEnabled() &&
         settings.AdminClientCertThumbprints().Value().empty() && settings.AdminClientX509Names().IsEmpty() &&
-        settings.RemoteCertIssuers().IsEmpty() && !settings.X509CertChainFlags() &&
+        !settings.X509CertChainFlags() &&
         !settings.IsSelfGeneratedCert() && settings.X509StoreLocation() == X509StoreLocation::LocalMachine;
 }
 
@@ -315,5 +384,7 @@ ErrorCode TcpDatagramTransport::SetSscSecurity(SecuritySettings const & settings
 
     auto security = std::make_shared<TransportSecurity>(clientOnly_);
     security->tlsProvider_ = std::make_unique<SscProvider>(*provider, clientOnly_, std::move(config), std::move(*policy));
+    auto error = security->tlsProvider_->RefreshIssuers();
+    if (!error.IsSuccess()) return error;
     return ApplySecurity(settings, std::move(security));
 }

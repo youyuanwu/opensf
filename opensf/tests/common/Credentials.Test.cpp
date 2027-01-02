@@ -213,6 +213,42 @@ int main(int argc, char ** argv)
         expect(!allow(peer).value());
     };
 
+    "FabricIssuerKeysRestrictOnlyTheImmediateIssuerAndAreCapturedPerConnection"_test = []
+    {
+        using namespace opensf::transport::authorization;
+        using enum ssc::tls::validation_stage_status;
+        auto provider = ssc::provider_context::create().value();
+        auto key = ssc::crypto::private_key::generate_ec(provider, ssc::crypto::ec_curve::nist_p256).value();
+        auto leaf = issue(provider, 2040);
+        auto issuer = issue_identity(key, 2041);
+        auto renewal = issue_identity(key, 2042);
+        auto root = issue(provider, 2043);
+        auto policy = certificate_policy::create({}, {{"api.example.test", {}}}).value();
+        x509::chain_result chain;
+        chain.trusted = true;
+        chain.elements = {{leaf}, {issuer}, {root}};
+        std::array<std::size_t, 1> targets{1};
+        ssc::tls::peer_validation_context peer{&leaf, &chain, ssc::tls::ssl_policy_errors::none,
+            {passed, passed, passed}, targets};
+        auto capture = [&] { return policy.client_options("localhost").remote_certificate_validation_callback; };
+        expect(capture()(peer).value());
+        policy.restrict_issuers({});
+        expect(!capture()(peer).value());
+        x509::certificate_collection certificates(provider);
+        (void)certificates.add(renewal).value();
+        issuer_keys keys;
+        keys.add(certificates).value();
+        policy.restrict_issuers(std::move(keys));
+        auto retained = capture();
+        expect(retained(peer).value());
+        policy.restrict_issuers({});
+        expect(!capture()(peer).value() && retained(peer).value());
+        chain.elements = {{leaf}, {root}, {issuer}};
+        expect(!retained(peer).value());
+        chain.elements = {{leaf}};
+        expect(!retained(peer).value());
+    };
+
     "FabricPinsNeverOverrideOtherCertificateFailures"_test = []
     {
         using opensf::transport::authorization::pin_thumbprints;

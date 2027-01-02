@@ -1839,7 +1839,18 @@ void TcpDatagramTransport::RefreshIssuersIfNeeded()
     SecuritySettings newSettings;
 
     {
-        AcquireReadLock grab(lock_); // read lock for reading security_
+        std::shared_lock grab(lock_);
+        if (security_->UsesSscTls())
+        {
+            if (security_->Settings().RemoteCertIssuers().IsEmpty()) return;
+            auto security = security_;
+            grab.unlock();
+            auto error = security->tlsProvider_->RefreshIssuers();
+            ++security->tlsProvider_->issuerScans;
+            if (!error.IsSuccess())
+                WriteError(Constants::TcpTrace, traceId_, "SSC issuer refresh failed: {0}: {1}", error, error.get_Message());
+            return;
+        }
 
         // Check if new remote issuers are added to certificate store
         if (!security_->Settings().RemoteCertIssuers().IsEmpty())

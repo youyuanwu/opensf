@@ -4399,7 +4399,8 @@ transactions. They do not test power loss or distributed failover.
 lease traffic. `OpenSF.TcpLoopback.Test` sends a serialized ServiceModel application
 identifier to an ephemeral port on `127.0.0.1` and verifies the reply's
 payload and request ID. It checks plaintext and all four legacy/SSC TLS
-pairings, client CN and DNS name/issuer admission, peer rejection, failed refresh and successful certificate renewal
+pairings, client CN and DNS name/issuer admission, peer rejection,
+[timer-driven issuer-store refresh](ssc.md#linux-issuer-store-refresh) and certificate renewal
 with an established connection still active. To run both Transport suites:
 
 ```sh
