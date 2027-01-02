@@ -30,11 +30,10 @@ Notes:
 module;
 #include <KtlAbi.h>
 #include <ktlcommon.h>
-#include <kpointer.h>
-#include <kfinally.h>
 
 module opensf.ktl.blockdevice;
 import std;
+import opensf.ktl.scope_exit;
 import opensf.ktl.volume;
 import opensf.ktl.trace;
 
@@ -43,12 +42,15 @@ import opensf.ktl.trace;
 //
 
 
-class KDiskBlockDevice : public KBlockDevice
+class KDiskBlockDevice final : public KBlockDevice
 {
-    K_FORCE_SHARED(KDiskBlockDevice);
+    friend void ::_delete<KDiskBlockDevice>(KDiskBlockDevice*);
+    ~KDiskBlockDevice() override;
 
 public:
-    FAILABLE
+    using SPtr = KSharedPtr<KDiskBlockDevice>;
+    using CSPtr = KSharedPtr<KDiskBlockDevice const>;
+
     KDiskBlockDevice(
         /* [in] */ const KGuid& DeviceId,
         /* [in] */ std::uint64_t DeviceSize,
@@ -225,11 +227,15 @@ private:
 // This is the async context for the KDiskBlockDevice::Mount() API.
 //
 
-class KDiskBlockDevice::MountContext : public KAsyncContextBase
+class KDiskBlockDevice::MountContext final : public KAsyncContextBase
 {
-    K_FORCE_SHARED(MountContext);
+    friend void ::_delete<MountContext>(MountContext*);
+    ~MountContext() override;
+
 public:
-    NOFAIL
+    using SPtr = KSharedPtr<MountContext>;
+    using CSPtr = KSharedPtr<MountContext const>;
+
     MountContext(
         /* [in] */ KDiskBlockDevice& BlockDevice
         );
@@ -243,10 +249,10 @@ public:
 
 private:
     void
-    OnStart();
+    OnStart() override;
 
     void
-    OnReuse();
+    OnReuse() override;
 
     void
     CreateFileCompletion(
@@ -278,11 +284,15 @@ private:
 //
 // This is the async context for the KDiskBlockDevice::ReadNonContiguous() API
 //
-class KDiskBlockDevice::NonContiguousReadContext : public KAsyncContextBase {
-
-    K_FORCE_SHARED(NonContiguousReadContext);
+class KDiskBlockDevice::NonContiguousReadContext final : public KAsyncContextBase {
+    public:
+        using SPtr = KSharedPtr<NonContiguousReadContext>;
+        using CSPtr = KSharedPtr<NonContiguousReadContext const>;
 
     private:
+        friend void ::_delete<NonContiguousReadContext>(NonContiguousReadContext*);
+        NonContiguousReadContext();
+        ~NonContiguousReadContext() override;
 
         void
         Initialize(
@@ -451,7 +461,7 @@ Return Value:
 --*/
 
 {
-    MountContext::SPtr async = _new(_AllocationTag, GetThisAllocator()) KDiskBlockDevice::MountContext(*this);
+    MountContext::SPtr async = new (_AllocationTag, GetThisAllocator()) MountContext(*this);
     if (!async)
     {
         return ktl::status::insufficient_resources;
@@ -833,7 +843,7 @@ KDiskBlockDevice::NonContiguousReadContext::InitializeForRead(
     _IoBuffer = &IoBuffer;
     _State = Initial;
 
-    KFinally([&] {
+    ktl::ScopeExit resetOnFailure([&] {
         if (! ktl::status::succeeded(status))
         {
             _AggregateIoBuffer = nullptr;
@@ -1256,7 +1266,7 @@ Return Value:
 {
     DeviceObject = nullptr;
 
-    KBlockDevice::SPtr deviceObject = _new(AllocationTag, Allocator) KDiskBlockDevice(
+    KBlockDevice::SPtr deviceObject = new (AllocationTag, Allocator) KDiskBlockDevice(
         DeviceId,
         DeviceSize,
         IsWriteThrough,
@@ -1326,7 +1336,7 @@ Return Value:
 
     KDiskBlockDevice::NonContiguousReadContext::SPtr readContext;
 
-    readContext = _new(AllocationTag, GetThisAllocator()) KDiskBlockDevice::NonContiguousReadContext();
+    readContext = new (AllocationTag, GetThisAllocator()) NonContiguousReadContext();
 
     if (readContext) {
         status = readContext->Status();
@@ -1482,7 +1492,7 @@ Return Value:
     readContext = down_cast<KDiskBlockDevice::NonContiguousReadContext, KAsyncContextBase>(Async);
     if (! readContext)
     {
-        readContext = _new(GetThisAllocationTag(), GetThisAllocator()) KDiskBlockDevice::NonContiguousReadContext();
+        readContext = new (GetThisAllocationTag(), GetThisAllocator()) NonContiguousReadContext();
 
         if (readContext) {
             status = readContext->Status();

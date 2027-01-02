@@ -25,7 +25,6 @@ Revision History:
 module;
 #include <KtlAbi.h>
 #include <ktlcommon.h>
-#include <kpointer.h>
 
 module opensf.ktl.blockfile;
 import std;
@@ -46,9 +45,13 @@ std::int32_t KBlockFile::DisableDiskIo = false;
 
 class KBlockFileStandard final : public KBlockFile {
 
-    K_FORCE_SHARED(KBlockFileStandard);
+    friend void ::_delete<KBlockFileStandard>(KBlockFileStandard*);
+    KBlockFileStandard();
+    ~KBlockFileStandard() override;
 
     public:
+        using SPtr = KSharedPtr<KBlockFileStandard>;
+        using CSPtr = KSharedPtr<KBlockFileStandard const>;
 
         struct OpenParameters {
             CreateDisposition Disposition;
@@ -75,7 +78,9 @@ class KBlockFileStandard final : public KBlockFile {
         };
 
         class CreateContext final : public MetadataContext<KAsyncContextBase> {
-            K_FORCE_SHARED(CreateContext);
+            using SPtr = KSharedPtr<CreateContext>;
+            friend void ::_delete<CreateContext>(CreateContext*);
+            ~CreateContext() override;
             friend class KBlockFileStandard;
 
             CreateContext(std::wstring&& name, OpenParameters parameters, KBlockFile::SPtr& result)
@@ -88,14 +93,20 @@ class KBlockFileStandard final : public KBlockFile {
         };
 
         class SetFileSizeContext final : public MetadataContext<KAsyncContextBase> {
-            K_FORCE_SHARED(SetFileSizeContext);
+            using SPtr = KSharedPtr<SetFileSizeContext>;
+            friend void ::_delete<SetFileSizeContext>(SetFileSizeContext*);
+            SetFileSizeContext();
+            ~SetFileSizeContext() override;
             friend class KBlockFileStandard;
             void Execute() override;
             std::uint64_t _FileSize = 0;
         };
 
         class SetSystemIoPriorityHintStandard final : public SetSystemIoPriorityHintContext {
-            K_FORCE_SHARED(SetSystemIoPriorityHintStandard);
+            using SPtr = KSharedPtr<SetSystemIoPriorityHintStandard>;
+            friend void ::_delete<SetSystemIoPriorityHintStandard>(SetSystemIoPriorityHintStandard*);
+            SetSystemIoPriorityHintStandard();
+            ~SetSystemIoPriorityHintStandard() override;
             friend class KBlockFileStandard;
             void OnStart() override { Complete(ktl::status::not_supported); }
             void OnReuse() override { _File.Reset(); }
@@ -103,7 +114,10 @@ class KBlockFileStandard final : public KBlockFile {
         };
         
         class EndOfFileStandard final : public MetadataContext<EndOfFileContext> {
-            K_FORCE_SHARED(EndOfFileStandard);
+            using SPtr = KSharedPtr<EndOfFileStandard>;
+            friend void ::_delete<EndOfFileStandard>(EndOfFileStandard*);
+            EndOfFileStandard();
+            ~EndOfFileStandard() override;
             friend class KBlockFileStandard;
             void Execute() override;
             std::int64_t _Size = 0;
@@ -112,7 +126,10 @@ class KBlockFileStandard final : public KBlockFile {
 
         class TransferStandard final : public TransferContext {
 
-            K_FORCE_SHARED(TransferStandard);
+            using SPtr = KSharedPtr<TransferStandard>;
+            friend void ::_delete<TransferStandard>(TransferStandard*);
+            TransferStandard();
+            ~TransferStandard() override;
 
             void OnStart() override;
             void OnCancel() override;
@@ -140,7 +157,10 @@ class KBlockFileStandard final : public KBlockFile {
 
         class FlushStandard final : public FlushContext {
 
-            K_FORCE_SHARED(FlushStandard);
+            using SPtr = KSharedPtr<FlushStandard>;
+            friend void ::_delete<FlushStandard>(FlushStandard*);
+            FlushStandard();
+            ~FlushStandard() override;
 
             void OnStart() override;
             void OnReuse() override { _File.Reset(); }
@@ -150,7 +170,10 @@ class KBlockFileStandard final : public KBlockFile {
         };
 
         class TrimStandard final : public MetadataContext<TrimContext> {
-            K_FORCE_SHARED(TrimStandard);
+            using SPtr = KSharedPtr<TrimStandard>;
+            friend void ::_delete<TrimStandard>(TrimStandard*);
+            TrimStandard();
+            ~TrimStandard() override;
             friend class KBlockFileStandard;
             void Execute() override;
             std::uint64_t _TrimFrom = 0;
@@ -158,7 +181,10 @@ class KBlockFileStandard final : public KBlockFile {
         };
 
         class QueryAllocationsStandard final : public MetadataContext<QueryAllocationsContext> {
-            K_FORCE_SHARED(QueryAllocationsStandard);
+            using SPtr = KSharedPtr<QueryAllocationsStandard>;
+            friend void ::_delete<QueryAllocationsStandard>(QueryAllocationsStandard*);
+            QueryAllocationsStandard();
+            ~QueryAllocationsStandard() override;
             friend class KBlockFileStandard;
             void Execute() override;
             std::uint64_t _QueryFrom = 0;
@@ -573,7 +599,7 @@ try
 {
     // The caller's view may expire as soon as the operation is submitted.
     std::wstring ownedName(name);
-    return _new(KTL_TAG_FILE, allocator) CreateContext(std::move(ownedName), parameters, result);
+    return new (KTL_TAG_FILE, allocator) CreateContext(std::move(ownedName), parameters, result);
 }
 catch (const std::bad_alloc&) { return nullptr; }
 
@@ -893,7 +919,7 @@ Return Value:
 template<class Context, class Base>
 ktl::StatusCode KBlockFileStandard::AllocateContext(KSharedPtr<Base>& result, std::uint32_t tag)
 {
-    auto context = _new(tag, GetThisAllocator()) Context;
+    auto context = new (tag, GetThisAllocator()) Context;
     if (!context) { return ktl::status::insufficient_resources; }
     result = context;
     return ktl::status::success;
@@ -1309,7 +1335,7 @@ ktl::StatusCode KBlockFileStandard::Open(std::wstring&& name, const OpenParamete
     _IsReadOnlyFile = (parameters.Options & eReadOnly) != 0;
     for (std::uint32_t i = 0; i < parameters.QueueDepth; ++i)
     {
-        auto packet = _new(parameters.AllocationTag, GetThisAllocator()) IoPacket{};
+        auto packet = new (parameters.AllocationTag, GetThisAllocator()) IoPacket{};
         if (!packet) { return ktl::status::insufficient_resources; }
         packet->Next = _FreePackets;
         _FreePackets = packet;
@@ -1509,7 +1535,7 @@ KBlockFileStandard::CreateContext::~CreateContext() = default;
 
 void KBlockFileStandard::CreateContext::Execute()
 {
-    _File = _new(_Parameters.AllocationTag, GetThisAllocator()) KBlockFileStandard;
+    _File = new (_Parameters.AllocationTag, GetThisAllocator()) KBlockFileStandard;
     auto status = _File ? _File->Open(std::move(_Name), _Parameters) : ktl::status::insufficient_resources;
     if (ktl::status::succeeded(status)) { _Result.Attach(_File.Detach()); }
     else { _File.Reset(); }

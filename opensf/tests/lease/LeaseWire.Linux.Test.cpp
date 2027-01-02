@@ -1,10 +1,10 @@
 #include "Lease/linux/LeaseTypes.h"
 #include "Common/TimeSpan.h"
 #include <cerrno>
-#include <kfinally.h>
 
 import std;
 import boost.ut;
+import opensf.ktl.scope_exit;
 import opensf.os.error;
 
 namespace
@@ -95,7 +95,7 @@ namespace
             LEASE_RELATIONSHIP_IDENTIFIER_SET input, output;
             auto item = LeaseRelationshipIdentifierConstructor(L"a", L"bb");
             expect(item != nullptr) << fatal;
-            auto cleanup = __MakeKFinally([&] {
+            ktl::ScopeExit cleanup([&] {
                 LeaseRelationshipIdentifierDestructor(item);
                 for (auto id : output) LeaseRelationshipIdentifierDestructor(id);
             });

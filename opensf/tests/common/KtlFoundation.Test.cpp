@@ -8,6 +8,7 @@ import opensf.ktl.types;
 import opensf.ktl.memory;
 import opensf.ktl.collections;
 import opensf.ktl.rtti;
+import opensf.ktl.scope_exit;
 
 namespace
 {
@@ -57,6 +58,17 @@ int main()
         expect(is_type<Leaf>(pointer.RawPtr()) && !is_type<Other>(pointer));
         pointer.Reset();
         expect(!is_type<Leaf>(pointer));
+    };
+
+    "ScopeExitOwnsMoveOnlyCleanupUntilReturn"_test = []
+    {
+        std::promise<int> result;
+        auto ready = result.get_future();
+        {
+            ktl::ScopeExit publish([owner = std::move(result)]() mutable { owner.set_value(42); });
+            expect(ready.wait_for(std::chrono::seconds(0)) == std::future_status::timeout);
+        }
+        expect(ready.get() == 42);
     };
 
     "SharedPointerTransfersAnExistingReference"_test = []

@@ -1,11 +1,37 @@
 import std;
 import boost.ut;
-import opensf.ktl.runtime;
-import opensf.ktl.instrumentation;
-import opensf.ktl.trace;
+import opensf.ktl;
+
+#if defined(KFinally) || defined(K_FORCE_SHARED) || defined(_new) || defined(KInvariant)
+#error The KTL module must not depend on compatibility macros
+#endif
 
 using boost::ut::expect;
 using boost::ut::fatal;
+
+void CheckScopeExit()
+{
+    using Source = ktl::AwaitableCompletionSource<ktl::StatusCode>;
+    Source::SPtr source;
+    expect(Source::Create(KtlSystem::GlobalNonPagedAllocator(), KTL_TAG_TEST, source) == ktl::status::success) << fatal;
+    auto pending = source->GetAwaitable();
+    auto status = ktl::status::success;
+    try
+    {
+        ktl::ScopeExit publish([&] { source->TrySetResult(status); });
+        static_assert(!std::is_copy_constructible_v<decltype(publish)>);
+        ktl::ScopeExit fail([&] {
+            status = ktl::file::to_status(std::make_error_code(std::errc::permission_denied));
+        });
+        throw ktl::Exception(ktl::status::cancelled);
+    }
+    catch (ktl::Exception const& error)
+    {
+        expect(error.GetStatus() == ktl::status::cancelled);
+    }
+    expect(source->IsCompleted()) << fatal;
+    expect(ktl::SyncAwait(pending) == ktl::status::access_denied);
+}
 
 void CheckRuntime()
 {

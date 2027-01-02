@@ -94,7 +94,8 @@ target_link_libraries(objects_ktlfile PRIVATE opensf::utf16 opensf::os_module)
 add_library(objects_ktlfull OBJECT ${FULL_SOURCES})
 target_sources(objects_ktlfull PUBLIC FILE_SET CXX_MODULES
     BASE_DIRS "${ktl_modules}"
-    FILES "${ktl_modules}/ktl/threadpool.cppm" "${ktl_modules}/ktl/async.cppm"
+    FILES "${ktl_modules}/ktl.cppm"
+          "${ktl_modules}/ktl/threadpool.cppm" "${ktl_modules}/ktl/async.cppm"
           "${ktl_modules}/ktl/coroutines.cppm"
           "${ktl_modules}/ktl/events.cppm" "${ktl_modules}/ktl/service.cppm"
           "${ktl_modules}/ktl/timer.cppm" "${ktl_modules}/ktl/tasks.cppm"
@@ -114,7 +115,8 @@ target_sources(objects_ktlfull PUBLIC FILE_SET CXX_MODULES
           "${ktl_modules}/ktl/dom/nodes.cppm" "${ktl_modules}/ktl/dom/variant.cppm"
     PRIVATE FILE_SET ktl_internal TYPE CXX_MODULES
     BASE_DIRS "${ktl_modules}"
-    FILES "${ktl_modules}/ktl/numbers.cppm" "${ktl_modules}/ktl/file_backend.cppm")
+    FILES "${ktl_modules}/ktl/numbers.cppm" "${ktl_modules}/ktl/file_backend.cppm"
+          "${ktl_modules}/ktl/win_error.cppm")
 set_property(TARGET objects_ktlfull PROPERTY CXX_COMPILER_LAUNCHER "")
 target_include_directories(objects_ktlfull PRIVATE ../../inc)
 target_compile_definitions(objects_ktlfull PRIVATE KTL_FULL_LIB)

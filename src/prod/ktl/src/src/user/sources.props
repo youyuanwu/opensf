@@ -22,7 +22,6 @@
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\kdomutil.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\ketw.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\keventlog.h"/>
-    <ClInclude Include="..\..\..\inc\kfinally.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\khttp.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\kKerberos.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\klookaside.h"/>

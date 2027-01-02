@@ -1977,6 +1977,20 @@ only imports. `ktlcore` links `KtlFoundation` publicly. `ktl_headers`
 exposes the module interfaces and include paths for consumers still using
 `ktl.h`; link `ktlfull` for the Full runtime implementations.
 
+For the complete public API, link `ktlfull` and `import opensf.ktl;`.
+The [aggregate](../../opensf/modules/ktl.cppm) re-exports the runtime,
+tasks, tracing, instrumentation and file APIs without compatibility macros.
+Import `std` separately. Prefer narrower imports for Foundation and Core
+consumers such as Serialization; they do not need Full or its trace provider.
+The [runtime tests](../../opensf/tests/ktl/KRuntimeModule.Test.cpp) use
+only the aggregate, `std` and the test framework.
+
+For scope cleanup, link `KtlFoundation` and `import opensf.ktl.scope_exit;`.
+Use a named [guard](../../opensf/modules/ktl/scope_exit.cppm), for example
+`ktl::ScopeExit close([&] { file->Close(); });`. It owns the callable,
+cannot be copied or moved, and runs on normal return or exception unwinding.
+`ktl.h` retains the `KFinally(...)` spelling for legacy callers.
+
 For runtime type checks, `import opensf.ktl.rtti;` from `KtlFoundation`.
 The [RTTI interface](../../opensf/modules/ktl/rtti.cppm) provides `KRTT`
 and `is_type<T>` for raw and shared pointers. The checks use C++ RTTI, so
@@ -2056,8 +2070,9 @@ layout independently. Neither production nor test code needs an OpenSF
 
 The `ktl_headers` target exports the shared `inc` directory. The old
 `palerr.h` converters and experimental coroutine shim live under `legacy`
-and are not on the native include path. File status conversion uses
-[KtlWinError.h](../../src/prod/ktl/src/inc/KtlWinError.h) for Windows error numbers.
+and are not on the native include path. File status conversion imports
+[Windows error numbers](../../opensf/modules/ktl/win_error.cppm) privately,
+without requiring the SDK or exposing those constants through the aggregate.
 
 The native build rejects `winsock2.h`, `strsafe.h` and `intsafe.h`. Check
 arithmetic at the destination width and use `std::in_range` before narrowing
@@ -2201,8 +2216,10 @@ insufficient-buffer HRESULT (`0x8007007a`), not a KTL buffer status. Console
 mirroring requires both `DEBUGOUT_TO_CONSOLE` when compiling the trace
 implementation and `KDbgMirrorToDebugger` at runtime.
 
-`check_modules.py` rejects `ktl.h` and `ktrace.h` dependencies throughout
-the Full implementation and its trace provider. It rejects SDK include paths, headers and module mappings
+`check_modules.py` rejects `ktl.h`, `ktrace.h`, `kpointer.h` and `kstatus.h`
+in Foundation, Core, Full and the trace provider. It also checks that private
+file, error and number modules do not enter consumer module maps.
+It rejects SDK include paths, headers and module mappings
 in `ktlcore`, `ktlfull`, `KtlLoggerUser`, `KtlLoggerShimUnify` and its test,
 `opensf_utf16`, `SfWideString` and the selected KTL trace provider. It also
 guards the standalone UTF-16, timer awaitable, threading, volume namespace,

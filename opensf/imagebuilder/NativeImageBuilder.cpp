@@ -6,12 +6,12 @@
 #include "Management/Common/ManagementConfig.h"
 #include "NativeImageBuilder.h"
 #include <fstream>
-#include <kfinally.h>
 #include <fcntl.h>
 #include <stdio.h>
 
 import std;
 import opensf.common.tracing;
+import opensf.ktl.scope_exit;
 
 using namespace Common;
 using namespace Management;
@@ -316,7 +316,7 @@ try
         fs::create_directories(folder);
         auto staging = folder / PathOf(Guid::NewGuid().ToString());
         if (!fs::create_directory(staging)) { return ErrorCodeValue::AlreadyExists; }
-        auto cleanup = __MakeKFinally([&] {
+        ktl::ScopeExit cleanup([&] {
             std::error_code ec;
             fs::remove_all(staging, ec);
             if (ec) { Trace.WriteWarning("NativeImageBuilder", "Staging cleanup failed: {0}", ec.message()); }

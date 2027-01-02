@@ -418,6 +418,9 @@ static void CheckDiskBlockDevice(KAllocator& allocator, const KtlTestDirectory& 
     constexpr auto lastBlock = std::numeric_limits<std::uint64_t>::max() - block + 1;
     expect(device->Read(lastBlock, block, result, done) == ktl::status::invalid_parameter) << fatal;
     expect(device->ReadNonContiguous(0, 3 * block, 0, result, done) == ktl::status::invalid_parameter) << fatal;
+    KArray<KAsyncContextBase::SPtr> noReadOps;
+    expect(device->ReadNonContiguous(0, 3 * block, 2 * block, result, done, nullptr, split, &noReadOps)
+        == ktl::status::invalid_parameter) << fatal;
     expect(device->ReadNonContiguous(0, 3 * block, 2 * block, result, done, nullptr, split) == ktl::status::pending) << fatal;
     expect(done.WaitForCompletion(5000) == ktl::status::success) << fatal;
     expect(result->QuerySize() == 3 * block && result->QueryNumberOfIoBufferElements() == 2) << fatal;

@@ -30,6 +30,7 @@ using boost::ut::fatal;
 
 void CheckModuleOwnership(KAllocator& allocator);
 void CheckRuntime();
+void CheckScopeExit();
 void CheckInstrumentation();
 void CheckModuleText(KAllocator& allocator);
 void CheckClocks();
@@ -571,6 +572,7 @@ namespace
         "KCore/Queues"_test = [] { CheckQueues(); };
         "KCore/Allocators"_test = [] { CheckAllocators(KtlSystem::GetDefaultKtlSystem()); };
         "KCore/Runtime"_test = [] { CheckRuntime(); };
+        "KCore/ScopeExit"_test = [] { CheckScopeExit(); };
         "KCore/Instrumentation"_test = [] { CheckInstrumentation(); };
         "KCore/ModuleOwnership"_test = [] { CheckModuleOwnership(KtlSystem::GlobalNonPagedAllocator()); };
         "KCore/ModuleText"_test = [] { CheckModuleText(KtlSystem::GlobalNonPagedAllocator()); };

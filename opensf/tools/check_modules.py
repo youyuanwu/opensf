@@ -224,6 +224,7 @@ FORBIDDEN = PCH_FILES + UMBRELLAS + (
     "/ktl/src/inc/kstream.h", "/ktl/src/inc/kfilestream.h", "/ktl/src/inc/KtlFileStatus.h",
     "/ktl/src/src/BlockFileBackend.h",
     "/ktl/src/inc/KtlSystem.h", "/ktl/src/inc/kinstrumentop.h", "/ktl/src/inc/KTraceEvents.h",
+    "/ktl/src/inc/kfinally.h", "/ktl/src/inc/KtlWinError.h",
     "/ktl/src/inc/kbitmap.h", "/ktl/src/inc/klookaside.h", "/ktl/src/inc/kdgrammeta.h", "/ktl/src/inc/KTextFile.h",
     "/ktl/src/inc/kcachedblockfile.h", "/ktl/src/inc/kreadcache.h", "/ktl/src/inc/krangelock.h",
     "/ktlshim/KtlLogMarshal.h", "/ktlshim/DevIoUmKm.h", "/ktlshim/KtlLogShimUser.h",
@@ -333,6 +334,10 @@ def check_map(build, obj, tracked_imports, target, module_files):
         if previous != path:
             yield f"{obj}: conflicting compiled interfaces for {name}: {previous} and {path}"
     internal = files.keys() & INTERNAL_IDL
+    if target != "objects_ktlfull":
+        private_ktl = files.keys() & {"opensf.ktl.file_backend", "opensf.ktl.numbers", "opensf.ktl.win_error"}
+        if private_ktl:
+            yield f"{obj}: private KTL implementation modules exposed to consumer: {sorted(private_ktl)}"
     if target in IDL_PROVIDERS:
         name = IDL_PROVIDERS[target]
         provided = [item["logical-name"] for rule in scan["rules"] for item in rule.get("provides", [])]
@@ -592,9 +597,9 @@ def main():
         seen.add(target)
         if target in KTL_LIBRARY_TARGETS:
             forbidden += ("/ktl/src/inc/itransport.h", "/ktl/src/inc/kmessageport.h")
-        if target in ("objects_ktlfull", "objects_ktltrace"):
-            forbidden += ("/ktl/src/inc/ktrace.h",)
-        if (target in ("ktlcore", "objects_ktlfull", "objects_ktltrace", "OpenSF.KtlCore.Test",
+        if target in ("KtlFoundation", "ktlcore", "objects_ktlfull", "objects_ktlfile", "objects_ktltrace", "KtlTestMain"):
+            forbidden += ("/ktl/src/inc/ktrace.h", "/ktl/src/inc/kpointer.h", "/ktl/src/inc/kstatus.h", "/ktl.h")
+        if (target in ("OpenSF.KtlCore.Test",
                        "KBufferUserTests.exe", "KChecksumUserTests.exe",
                        "KTimerTest", "KTimerAwaitableTest", "KThreadingTest", "KBlockFileTest",
                        "KBlockFileLinuxTest", "KVolumeNamespaceTest", "KVolumeNamespaceLinuxTest")

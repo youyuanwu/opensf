@@ -1,11 +1,12 @@
 #include <cstdio>
-#include <ktl.h>
 #ifdef OPENSF_KTL_TEST_TRACE
 #include <CommandLineParser.h>
 #endif
 
 import std;
 import boost.ut;
+import opensf.ktl.runtime;
+import opensf.ktl.scope_exit;
 
 std::span<char const* const> KtlTestArguments;
 
@@ -19,7 +20,7 @@ int main(int argc, char const** argv)
         std::fprintf(stderr, "Could not register KTL test tracing\n");
         std::quick_exit(1);
     }
-    KFinally([] { KtlTraceUnregister(); });
+    ktl::ScopeExit unregisterTrace([] { KtlTraceUnregister(); });
 #endif
     auto status = KtlSystem::Initialize();
     if (!ktl::status::succeeded(status))
@@ -30,7 +31,7 @@ int main(int argc, char const** argv)
 #endif
         std::quick_exit(1);
     }
-    KFinally([] { KtlSystem::Shutdown(); });
+    ktl::ScopeExit shutdown([] { KtlSystem::Shutdown(); });
 #ifdef OPENSF_KTL_TEST_TRACE
     auto const before = KAllocatorSupport::AllocsRemaining();
 #endif

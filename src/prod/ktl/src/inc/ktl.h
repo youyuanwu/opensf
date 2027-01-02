@@ -86,16 +86,7 @@ namespace KtlIfExistsUtil
 #include <ktlcommon.h>
 #include <kstatus.h>
 
-import opensf.ktl.blockdevice;
-import opensf.ktl.dom;
-import opensf.ktl.deferred;
-import opensf.ktl.filestream;
-import opensf.ktl.queues;
-import opensf.ktl.quota;
-import opensf.ktl.rtti;
-import opensf.ktl.runtime;
-import opensf.ktl.timer;
-import opensf.ktl.volume;
+import opensf.ktl;
 
 #ifndef K_UseResumable
 #define K_UseResumable
@@ -114,7 +105,7 @@ using std::suspend_never;
         return candidate == static_cast<KRTT::TypeAddr>(&Class::_TypeInquiry_) || __super::IsType(candidate); \
     }
 
-#include <kfinally.h>
+#define KFinally ::ktl::ScopeExit K_MAKE_UNIQUE_NAME(_ktlCleanup)
 
 // Legacy entry points hold the activity or shared reference until scope exit.
 #define __KAsync$ApiEntry(ClosedRetExp) if (!this->TryAcquireActivities()) ClosedRetExp; KFinally([&] { this->ReleaseActivities(); });

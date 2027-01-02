@@ -1,9 +1,8 @@
 // Copyright (c) 2017 Microsoft Corporation. All rights reserved.
-#pragma once
+export module opensf.ktl.win_error;
+import std;
 
-#include <cstdint>
-
-namespace WinError
+export namespace WinError
 {
     // Windows error numbers are neither errno nor KTL status codes.
     enum : std::uint32_t

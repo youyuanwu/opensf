@@ -1,10 +1,10 @@
 module;
 #include <cerrno>
-#include <KtlWinError.h>
 
 module opensf.ktl.file_status;
 import std;
 import opensf.ktl.trace;
+import opensf.ktl.win_error;
 import opensf.os.error;
 
 namespace ktl::file
