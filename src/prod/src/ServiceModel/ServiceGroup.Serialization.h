@@ -6,11 +6,12 @@
 #pragma once
 
 #include <cstddef>
+#include <tuple>
 #include "Common/Guid.h"
 
 namespace ServiceModel
 {
-    class CServiceGroupMemberLoadMetricDescription : public Serialization::FabricSerializable, public Common::IFabricJsonSerializable
+    class CServiceGroupMemberLoadMetricDescription : public Serialization::FabricSerializable
     {
     public:
         std::wstring Name;
@@ -24,13 +25,11 @@ namespace ServiceModel
             PrimaryDefaultLoad,
             SecondaryDefaultLoad);
 
-        void JsonProperties(Common::JsonFields & fields) override
-        {
-            fields.Field(Constants::Name, Name);
-            fields.Enum(Constants::Weight, Weight);
-            fields.Field(Constants::PrimaryDefaultLoad, PrimaryDefaultLoad);
-            fields.Field(Constants::SecondaryDefaultLoad, SecondaryDefaultLoad);
-        }
+        static constexpr auto json_fields = std::tuple{
+            "Name", &CServiceGroupMemberLoadMetricDescription::Name,
+            "Weight", Common::JsonWireMember<&CServiceGroupMemberLoadMetricDescription::Weight>{},
+            "PrimaryDefaultLoad", Common::JsonWireMember<&CServiceGroupMemberLoadMetricDescription::PrimaryDefaultLoad>{},
+            "SecondaryDefaultLoad", Common::JsonWireMember<&CServiceGroupMemberLoadMetricDescription::SecondaryDefaultLoad>{}};
 
         static Common::ErrorCode Equals(CServiceGroupMemberLoadMetricDescription const & first, CServiceGroupMemberLoadMetricDescription const & second)
         {
@@ -70,7 +69,7 @@ namespace ServiceModel
         }
     };
 
-    class CServiceGroupMemberDescription : public Serialization::FabricSerializable, public Common::IFabricJsonSerializable
+    class CServiceGroupMemberDescription : public Serialization::FabricSerializable
     { 
     public:
         FABRIC_PARTITION_ID Identifier;
@@ -90,14 +89,12 @@ namespace ServiceModel
             Metrics,
             DefaultMoveCost);
 
-        void JsonProperties(Common::JsonFields & fields) override
-        {
-            fields.Enum(ServiceModel::Constants::ServiceKind, ServiceDescriptionType);
-            fields.Field(ServiceModel::Constants::ServiceTypeName, ServiceType);
-            fields.Field(ServiceModel::Constants::ServiceName, ServiceName);
-            fields.Field(ServiceModel::Constants::InitializationData, ServiceGroupMemberInitializationData);
-            fields.Field(ServiceModel::Constants::ServiceLoadMetrics, Metrics);
-        }
+        static constexpr auto json_fields = std::tuple{
+            "ServiceKind", Common::JsonWireMember<&CServiceGroupMemberDescription::ServiceDescriptionType>{},
+            "ServiceTypeName", &CServiceGroupMemberDescription::ServiceType,
+            "ServiceName", &CServiceGroupMemberDescription::ServiceName,
+            "InitializationData", Common::JsonWireMember<&CServiceGroupMemberDescription::ServiceGroupMemberInitializationData>{},
+            "ServiceLoadMetrics", &CServiceGroupMemberDescription::Metrics};
 
         static Common::ErrorCode Equals(CServiceGroupMemberDescription const & first, CServiceGroupMemberDescription const & second, bool ignoreMemberIdentifier)
         {

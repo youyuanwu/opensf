@@ -8,8 +8,10 @@ import opensf.common.error;
 import opensf.common.json;
 import opensf.common.serialization;
 import opensf.servicemodel.manifest;
+import opensf.servicemodel.naming;
 import opensf.servicemodel.query;
 import opensf.servicemodel.queryresults;
+import opensf.servicemodel.upgrades;
 
 #include "ServiceModel/ApplicationNameQueryResultWrapper.h"
 #include "ServiceModel/ApplicationQueryResultWrapper.h"
@@ -540,6 +542,134 @@ namespace
             constexpr auto input = LR"({"CurrentPhase":"Migration","State":"Processing","NextPhase":"TargetDatabaseSwap"})";
             expect(opensf::deserialize_json(migration, input).IsSuccess()) << fatal;
             expect(opensf::serialize_json(migration, text, gatewayFlags).IsSuccess() && text == input);
+        };
+
+        "ReflectedJson/ServiceTypesDeriveKindAndKeepPlacementPolicies"_test = []
+        {
+            ServiceTypeQueryResult result;
+            expect(opensf::deserialize_json(result,
+                LR"({"ServiceTypeDescription":{"Kind":{"Ignored":true},"IsStateful":true,"ServiceTypeName":"Worker",)"
+                LR"("HasPersistedState":true,"UseImplicitHost":true,"Extensions":[{"Key":"k","Value":"v"}],)"
+                LR"("LoadMetrics":[{"Name":"cpu","Weight":"High","DefaultLoad":7,"PrimaryDefaultLoad":"1","SecondaryDefaultLoad":"2.5"}],)"
+                LR"("ServicePlacementPolicies":[{"DomainName":"fd:/rack","Type":"RequireDomain"}]},)"
+                LR"("ServiceManifestVersion":"1","ServiceManifestName":"pkg","IsServiceGroup":false})").IsSuccess()) << fatal;
+            std::vector<std::byte> bytes;
+            expect(FabricSerializer::Serialize(&result, bytes).IsSuccess()) << fatal;
+            ServiceTypeQueryResult restored;
+            expect(FabricSerializer::Deserialize(restored, bytes).IsSuccess()) << fatal;
+            std::wstring text;
+            expect(opensf::serialize_json(restored, text, gatewayFlags).IsSuccess()) << fatal;
+            expect(text == LR"({"ServiceTypeDescription":{"Kind":"Stateful","IsStateful":true,"ServiceTypeName":"Worker",)"
+                           LR"("PlacementConstraints":"","HasPersistedState":true,"Extensions":[{"Key":"k","Value":"v"}],)"
+                           LR"("LoadMetrics":[{"Name":"cpu","Weight":"High","PrimaryDefaultLoad":7,"SecondaryDefaultLoad":2,"DefaultLoad":7}],)"
+                           LR"("ServicePlacementPolicies":[{"DomainName":"fd:\/rack","Type":"RequireDomain"}]},)"
+                           LR"("ServiceManifestVersion":"1","ServiceManifestName":"pkg","IsServiceGroup":false})");
+            std::vector<ServiceTypeQueryResult> list;
+            expect(opensf::deserialize_json(list, L"[" + text + L"]").IsSuccess()) << fatal;
+            std::wstring paged;
+            expect(opensf::serialize_json(list, paged, gatewayFlags).IsSuccess() && paged == L"[" + text + L"]");
+            expect(opensf::deserialize_json(restored, LR"({"ServiceTypeDescription":{"Kind":"Stateful","IsStateful":false}})").IsSuccess());
+            expect(opensf::serialize_json(restored, text).IsSuccess()) << fatal;
+            expect(text.contains(LR"("Kind":"Stateless","IsStateful":false)") && text.contains(LR"("UseImplicitHost":true)"));
+            expect(!text.contains(L"HasPersistedState"));
+            expect(!opensf::deserialize_json(restored, LR"({"ServiceTypeDescription":{"ServicePlacementPolicies":[{"Type":"future"}]}})").IsSuccess());
+        };
+
+        "ReflectedJson/LoadAliasesHaveDeclarationOrderPrecedence"_test = []
+        {
+            auto check = [](auto metric)
+            {
+                std::wstring text;
+                for (auto input : {LR"({"DefaultLoad":"5.75","PrimaryDefaultLoad":2})", LR"({"PrimaryDefaultLoad":2,"DefaultLoad":5})",
+                                   LR"({"DefaultLoad":null,"PrimaryDefaultLoad":5})"})
+                {
+                    expect(opensf::deserialize_json(metric, input).IsSuccess()) << fatal;
+                    expect(opensf::serialize_json(metric, text).IsSuccess()) << fatal;
+                    expect(text.contains(LR"("PrimaryDefaultLoad":5,"SecondaryDefaultLoad":0,"DefaultLoad":5)"));
+                }
+                expect(!opensf::deserialize_json(metric, LR"({"DefaultLoad":1,"PrimaryDefaultLoad":-1})").IsSuccess());
+                expect(!opensf::deserialize_json(metric, LR"({"DefaultLoad":4294967296})").IsSuccess());
+            };
+            check(ServiceModel::ServiceLoadMetricDescription{});
+            check(Reliability::ServiceLoadMetricDescription{});
+        };
+
+        "ReflectedJson/GroupTypesKeepIndependentMetricAliases"_test = []
+        {
+            ServiceGroupTypeDescription group;
+            expect(opensf::deserialize_json(group,
+                LR"({"ServiceTypeDescription":{"ServiceTypeName":"group"},"ServiceGroupTypeMemberDescription":[)"
+                LR"({"ServiceTypeName":"member","LoadMetrics":[{"DefaultLoad":9,"PrimaryDefaultLoad":7},{"PrimaryDefaultLoad":2}]}],)"
+                LR"("UseImplicitFactory":true})").IsSuccess()) << fatal;
+            std::wstring text;
+            expect(opensf::serialize_json(group, text, gatewayFlags).IsSuccess()) << fatal;
+            expect(text.contains(LR"("Kind":"Stateless","IsStateful":false)") && text.ends_with(LR"("UseImplicitFactory":true})"));
+            expect(text.contains(LR"("DefaultLoad":9},{"Name":"","Weight":"Low","PrimaryDefaultLoad":2)"));
+            ServiceGroupMemberTypeQueryResult result;
+            expect(opensf::deserialize_json(result, text).IsSuccess()) << fatal;
+            expect(opensf::serialize_json(result, text, gatewayFlags).IsSuccess()) << fatal;
+            expect(text.starts_with(LR"({"ServiceGroupTypeMemberDescription":[{"ServiceTypeName":"member")"));
+            expect(text.ends_with(LR"("ServiceManifestVersion":"","ServiceManifestName":""})"));
+            Reliability::ServiceCorrelationDescription correlation;
+            expect(opensf::deserialize_json(correlation, LR"({"ServiceName":"fabric:/a","Scheme":"AlignedAffinity"})").IsSuccess()) << fatal;
+            expect(opensf::serialize_json(correlation, text, gatewayFlags).IsSuccess() &&
+                text == LR"({"ServiceName":"fabric:\/a","Scheme":"AlignedAffinity"})");
+        };
+
+        "ReflectedJson/PartitionDescriptionsSelectFieldsAndKeepManifestStrings"_test = []
+        {
+            PartitionDescription numeric;
+            ServicePartitionDescription manifest;
+            constexpr auto input = LR"({"Names":["p"],"Count":"2","LowKey":"-1","HighKey":"9007199254740993","PartitionScheme":"UniformInt64Range"})";
+            expect(opensf::deserialize_json(numeric, input).IsSuccess()) << fatal;
+            expect(opensf::deserialize_json(manifest, input).IsSuccess()) << fatal;
+            std::wstring text;
+            expect(opensf::serialize_json(numeric, text, gatewayFlags).IsSuccess()) << fatal;
+            expect(text == LR"({"PartitionScheme":"UniformInt64Range","Count":2,"LowKey":"-1","HighKey":"9007199254740993"})");
+            expect(opensf::serialize_json(manifest, text, gatewayFlags).IsSuccess()) << fatal;
+            expect(text == LR"({"PartitionScheme":"UniformInt64Range","Count":"2","LowKey":"-1","HighKey":"9007199254740993"})");
+            expect(opensf::deserialize_json(numeric, LR"({"PartitionScheme":"Named","Names":["q"]})").IsSuccess()) << fatal;
+            expect(opensf::serialize_json(numeric, text, gatewayFlags).IsSuccess() &&
+                text == LR"({"PartitionScheme":"Named","Count":2,"Names":["p","q"]})");
+            expect(opensf::deserialize_json(manifest, LR"({"PartitionScheme":"Singleton"})").IsSuccess()) << fatal;
+            expect(opensf::serialize_json(manifest, text, gatewayFlags).IsSuccess() && text == LR"({"PartitionScheme":"Singleton"})");
+        };
+
+        "ReflectedJson/GroupMembersKeepInitializationBytesAndMetricShapes"_test = []
+        {
+            ServiceGroupMemberQueryResult group;
+            expect(opensf::deserialize_json(group,
+                LR"({"Name":"fabric:/g","ServiceGroupMemberDescription":[{"ServiceKind":"Stateless","ServiceTypeName":"Web",)"
+                LR"("ServiceName":"fabric:/g#web","InitializationData":[0,"255",256,-1,"3.9"],"ServiceLoadMetrics":[)"
+                LR"({"Name":"cpu","Weight":"Low","PrimaryDefaultLoad":1,"SecondaryDefaultLoad":2}]}]})").IsSuccess()) << fatal;
+            std::wstring text;
+            expect(opensf::serialize_json(group, text, gatewayFlags).IsSuccess()) << fatal;
+            expect(text == LR"({"Name":"fabric:\/g","ServiceGroupMemberDescription":[{"ServiceKind":"Stateless","ServiceTypeName":"Web",)"
+                           LR"("ServiceName":"fabric:\/g#web","InitializationData":[0,255,0,255,3],"ServiceLoadMetrics":[)"
+                           LR"({"Name":"cpu","Weight":"Low","PrimaryDefaultLoad":1,"SecondaryDefaultLoad":2}]}]})");
+            ServiceGroupMemberDescriptionAdaptor member;
+            expect(opensf::deserialize_json(member, LR"({"InitializationData":[1,2]})").IsSuccess());
+            expect(opensf::deserialize_json(member, LR"({"InitializationData":["3"],"ServiceLoadMetrics":[{"Weight":"High","DefaultLoad":9}]})").IsSuccess());
+            expect(opensf::serialize_json(member, text, gatewayFlags).IsSuccess()) << fatal;
+            expect(text.contains(LR"("InitializationData":[1,2,3])") && text.contains(LR"("DefaultLoad":9)"));
+            expect(!opensf::deserialize_json(member, LR"({"InitializationData":[2147483648]})").IsSuccess());
+            expect(!opensf::deserialize_json(member, LR"({"InitializationData":[null]})").IsSuccess());
+        };
+
+        "ReflectedJson/TemplateServicesRetainActivationAndDnsFields"_test = []
+        {
+            constexpr auto input = LR"({"ApplicationName":"fabric:/a","ServiceName":"fabric:/a/s","ServiceTypeName":"Web",)"
+                                   LR"("InitializationData":[1,"2"],"ServicePackageActivationMode":"ExclusiveProcess","ServiceDnsName":"web"})";
+            ServiceFromTemplateDescription service;
+            ServiceGroupFromTemplateDescription group;
+            expect(opensf::deserialize_json(service, input).IsSuccess()) << fatal;
+            expect(opensf::deserialize_json(group, input).IsSuccess()) << fatal;
+            std::wstring text;
+            expect(opensf::serialize_json(service, text, gatewayFlags).IsSuccess()) << fatal;
+            expect(text.ends_with(LR"("InitializationData":[1,2],"ServicePackageActivationMode":"ExclusiveProcess","ServiceDnsName":"web"})"));
+            expect(opensf::serialize_json(group, text, gatewayFlags).IsSuccess()) << fatal;
+            expect(text.ends_with(LR"("InitializationData":[1,2],"ServicePackageActivationMode":"ExclusiveProcess"})"));
+            expect(!opensf::deserialize_json(group, LR"({"ApplicationName":"http://host"})").IsSuccess());
         };
     };
 }

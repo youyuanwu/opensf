@@ -94,6 +94,12 @@ export namespace ServiceModel
     using ::ServiceModel::TestCommandListQueryResult;
 }
 
+export namespace ServiceModel::WeightType
+{
+    using ::ServiceModel::WeightType::EnumFromString;
+    using ::ServiceModel::WeightType::EnumToString;
+}
+
 export namespace Reliability
 {
     using ::Reliability::Epoch;

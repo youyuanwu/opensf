@@ -3,12 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once 
+#pragma once
+
+#include <tuple>
 
 namespace ServiceModel
 {
     struct ServiceGroupTypeDescription;
-    struct ServiceGroupTypeMemberDescription : public Serialization::FabricSerializable, public Common::IFabricJsonSerializable
+    struct ServiceGroupTypeMemberDescription : public Serialization::FabricSerializable
     {
     public:
         ServiceGroupTypeMemberDescription();
@@ -29,15 +31,13 @@ namespace ServiceModel
 
         FABRIC_FIELDS_02(ServiceTypeName, LoadMetrics);
 
-        void JsonProperties(Common::JsonFields & fields) override
-        {
-            fields.Field(Constants::ServiceTypeName, ServiceTypeName);
-            fields.Field(Constants::LoadMetrics, LoadMetrics);
-        }
-
     public:
         std::wstring ServiceTypeName;
         std::vector<ServiceLoadMetricDescription> LoadMetrics;
+
+        static constexpr auto json_fields = std::tuple{
+            "ServiceTypeName", &ServiceGroupTypeMemberDescription::ServiceTypeName,
+            "LoadMetrics", &ServiceGroupTypeMemberDescription::LoadMetrics};
 
     private:
         friend struct ServiceGroupTypeDescription;
@@ -50,7 +50,7 @@ namespace ServiceModel
     };
 
     struct ServiceManifestDescription;
-    struct ServiceGroupTypeDescription : public Serialization::FabricSerializable, public Common::IFabricJsonSerializable
+    struct ServiceGroupTypeDescription : public Serialization::FabricSerializable
     {
     public:
         ServiceGroupTypeDescription();
@@ -75,17 +75,15 @@ namespace ServiceModel
 
         FABRIC_FIELDS_03(UseImplicitFactory, Description, Members);
 
-        void JsonProperties(Common::JsonFields & fields) override
-        {
-            fields.Field(Constants::ServiceTypeDescription, Description);
-            fields.Field(Constants::ServiceGroupTypeMemberDescription, Members);
-            fields.Field(Constants::UseImplicitFactory, UseImplicitFactory);
-        }
-
     public:
         bool UseImplicitFactory;
         ServiceTypeDescription Description;
         std::vector<ServiceGroupTypeMemberDescription> Members;
+
+        static constexpr auto json_fields = std::tuple{
+            "ServiceTypeDescription", &ServiceGroupTypeDescription::Description,
+            "ServiceGroupTypeMemberDescription", &ServiceGroupTypeDescription::Members,
+            "UseImplicitFactory", &ServiceGroupTypeDescription::UseImplicitFactory};
 
     private:
         friend struct ServiceManifestDescription;

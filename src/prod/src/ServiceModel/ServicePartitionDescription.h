@@ -3,13 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once 
+#pragma once
+
+#include <tuple>
 
 namespace ServiceModel
 {
 	struct ApplicationServiceDescription;
 	struct ApplicationServiceTemplateDescription;
-	struct ServicePartitionDescription : public Common::IFabricJsonSerializable
+	struct ServicePartitionDescription
 	{
 	public:
 		ServicePartitionDescription();
@@ -29,15 +31,6 @@ namespace ServiceModel
 
 	public:
 
-		void JsonProperties(Common::JsonFields & fields) override
-		{
-		    fields.Enum(Constants::PartitionScheme, Scheme);
-		    fields.Field(Constants::Count, PartitionCount, ((Scheme == PartitionSchemeDescription::Enum::Named) || (Scheme == PartitionSchemeDescription::Enum::UniformInt64Range)));
-		    fields.Field(Constants::Names, PartitionNames, Scheme == PartitionSchemeDescription::Enum::Named);
-		    fields.Field(Constants::LowKey, LowKey, Scheme == PartitionSchemeDescription::Enum::UniformInt64Range);
-		    fields.Field(Constants::HighKey, HighKey, Scheme == PartitionSchemeDescription::Enum::UniformInt64Range);
-		}
-
 			// Describes the type of partition - Singleton, Uniform or Named
 			PartitionSchemeDescription::Enum Scheme;
 
@@ -48,6 +41,17 @@ namespace ServiceModel
 
 		// NamedPartition
 		std::vector<std::wstring> PartitionNames;
+
+        static constexpr auto isNamed = [](auto const & model) { return model.Scheme == PartitionSchemeDescription::Named; };
+        static constexpr auto isRange = [](auto const & model) { return model.Scheme == PartitionSchemeDescription::UniformInt64Range; };
+
+        static constexpr auto json_fields = std::tuple{
+            "PartitionScheme", Common::JsonWireMember<&ServicePartitionDescription::Scheme>{},
+            "Count", Common::JsonConditionalMember<&ServicePartitionDescription::PartitionCount,
+                [](auto const & model) { return isNamed(model) || isRange(model); }>{},
+            "Names", Common::JsonConditionalMember<&ServicePartitionDescription::PartitionNames, isNamed>{},
+            "LowKey", Common::JsonConditionalMember<&ServicePartitionDescription::LowKey, isRange>{},
+            "HighKey", Common::JsonConditionalMember<&ServicePartitionDescription::HighKey, isRange>{}};
 
 	private:
 		friend struct ApplicationServiceDescription;

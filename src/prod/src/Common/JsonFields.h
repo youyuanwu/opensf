@@ -126,6 +126,16 @@ namespace Common
 
         // Dynamic parents (e.g. upgrades) use the same names and members as
         // the direct Glaze binding, with the existing SF scalar conversions.
+        template<class T, auto Getter>
+        void ReflectedField(T & model, char const * name, JsonOutputMember<Getter>)
+        {
+            if (valid_ && !reading_)
+            {
+                auto field = Getter(model);
+                Bind(name, field, Format::Default);
+            }
+        }
+
         template<class T, class Member>
         void ReflectedField(T & model, char const * name, Member member)
         {

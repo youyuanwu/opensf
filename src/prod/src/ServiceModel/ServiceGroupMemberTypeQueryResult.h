@@ -3,13 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once 
+#pragma once
+
+#include <tuple>
 
 namespace ServiceModel
 {
     class ServiceGroupMemberTypeQueryResult 
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
     {
     public:
         ServiceGroupMemberTypeQueryResult();
@@ -34,16 +35,15 @@ namespace ServiceModel
 
         FABRIC_FIELDS_03(serviceGroupMembers_, serviceManifestVersion_, serviceManifestName_)
 
-        void JsonProperties(Common::JsonFields & fields) override
-        {
-            fields.Field(Constants::ServiceGroupTypeMemberDescription, serviceGroupMembers_);
-            fields.Field(Constants::ServiceManifestVersion, serviceManifestVersion_);
-            fields.Field(Constants::ServiceManifestName, serviceManifestName_);
-        }
-
     private:
         std::vector<ServiceModel::ServiceGroupTypeMemberDescription> serviceGroupMembers_;
         std::wstring serviceManifestVersion_;
         std::wstring serviceManifestName_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "ServiceGroupTypeMemberDescription", &ServiceGroupMemberTypeQueryResult::serviceGroupMembers_,
+            "ServiceManifestVersion", &ServiceGroupMemberTypeQueryResult::serviceManifestVersion_,
+            "ServiceManifestName", &ServiceGroupMemberTypeQueryResult::serviceManifestName_};
     };
 }

@@ -6,12 +6,12 @@
 #pragma once
 
 #include <cstdint>
+#include <tuple>
 
 namespace Reliability
 {
     class ServiceCorrelationDescription 
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
     {
     public:
         ServiceCorrelationDescription();
@@ -39,12 +39,6 @@ namespace Reliability
 
         FABRIC_FIELDS_02(serviceName_, scheme_);
 
-        void JsonProperties(Common::JsonFields & fields) override
-        {
-            fields.Field(ServiceModel::Constants::ServiceName, serviceName_);
-            fields.Enum(ServiceModel::Constants::Scheme, scheme_);
-        }
-
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_SIZE_ESTIMATION_MEMBER(serviceName_)
         END_DYNAMIC_SIZE_ESTIMATION()
@@ -53,6 +47,11 @@ namespace Reliability
 
         std::wstring serviceName_;
         FABRIC_SERVICE_CORRELATION_SCHEME scheme_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "ServiceName", &ServiceCorrelationDescription::serviceName_,
+            "Scheme", Common::JsonWireMember<&ServiceCorrelationDescription::scheme_>{}};
     };
 }
 

@@ -6,6 +6,7 @@
 #pragma once
 
 #include <cstdint>
+#include <tuple>
 
 namespace ServiceModel
 {
@@ -14,7 +15,6 @@ namespace ServiceModel
 	struct ApplicationServiceTemplateDescription;
     struct ServicePlacementPolicyDescription 
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
     {
     public:
         ServicePlacementPolicyDescription();
@@ -48,12 +48,6 @@ namespace ServiceModel
 
         FABRIC_FIELDS_02(domainName_, type_);
 
-        void JsonProperties(Common::JsonFields & fields) override
-        {
-            fields.Field(Constants::DomainName, domainName_);
-            fields.Enum(Constants::Type, type_);
-        }
-
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_SIZE_ESTIMATION_MEMBER(domainName_)
         END_DYNAMIC_SIZE_ESTIMATION()
@@ -62,6 +56,10 @@ namespace ServiceModel
 
         std::wstring domainName_;
         FABRIC_PLACEMENT_POLICY_TYPE type_;
+
+        static constexpr auto json_fields = std::tuple{
+            "DomainName", &ServicePlacementPolicyDescription::domainName_,
+            "Type", Common::JsonWireMember<&ServicePlacementPolicyDescription::type_>{}};
 
     private:
         friend struct ApplicationServiceDescription;

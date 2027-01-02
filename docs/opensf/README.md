@@ -396,6 +396,18 @@ objects without changing the format of other requests.
   and the two name queries bind their original members. REST wrappers use
   `std::tuple_cat` to put `Id` before or after the base fields as required.
   `ServiceKind` controls which stateful or stateless fields are written.
+- Service types and groups: `ServiceTypeDescription` derives the output-only
+  `Kind` from `IsStateful`. The service type and group queries bind their
+  extensions, placement policies, correlations, members and metrics directly.
+  The ServiceModel and Reliability load metrics write both `PrimaryDefaultLoad`
+  and `DefaultLoad`. [Their shared input view](../../src/prod/src/ServiceModel/ServiceLoadMetricJson.h)
+  applies a non-null `DefaultLoad` last regardless of JSON key order.
+  Group member metrics use only `PrimaryDefaultLoad` and `SecondaryDefaultLoad`.
+- Service templates and group members: initialization data stays a numeric
+  byte array. Readers accept quoted numbers, check the signed 32-bit range,
+  truncate and keep the low byte. `PartitionDescription` writes numeric counts;
+  `ServicePartitionDescription` retains manifest strings. Both select names or
+  bounds according to the partition scheme.
 - Partitions: `ServicePartitionQueryResult`, `ServicePartitionInformation` and
   `Reliability::Epoch` keep range keys and epoch versions as decimal strings.
   `SetRenameAsPrimaryEpoch` selects `PrimaryEpoch` instead of
@@ -450,6 +462,8 @@ maps accept objects or `Key`/`Value` arrays, keep the first duplicate and emit a
 predicate on the model only when writing, including inside a `JsonFields` list.
 Input may supply the member before its discriminator. An optional third argument
 selects an API-specific key on both paths, as in the partition epoch binding.
+`Common::JsonOutputMember<getter>{}` computes a value for output and ignores
+that key on input.
 `ClusterHealthPolicy::json_skip` suppresses
 the application-type map on output when `EnableApplicationTypeHealthEvaluation`
 is off, without restricting input.

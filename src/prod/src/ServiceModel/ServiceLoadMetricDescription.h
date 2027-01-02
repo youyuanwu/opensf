@@ -3,7 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once 
+#pragma once
+
+#include "ServiceModel/ServiceLoadMetricJson.h"
 
 namespace ServiceModel
 {
@@ -15,7 +17,6 @@ namespace ServiceModel
 	struct ApplicationServiceTemplateDescription;
     struct ServiceLoadMetricDescription 
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
     {
     public:
         ServiceLoadMetricDescription();
@@ -41,15 +42,6 @@ namespace ServiceModel
 
         std::wstring ToString() const;
 
-        void JsonProperties(Common::JsonFields & fields) override
-        {
-            fields.Field(Constants::Name, Name);
-            fields.Enum(Constants::Weight, Weight);
-            fields.Field(Constants::PrimaryDefaultLoad, PrimaryDefaultLoad);
-            fields.Field(Constants::SecondaryDefaultLoad, SecondaryDefaultLoad);
-            fields.Field(Constants::DefaultLoad, PrimaryDefaultLoad);
-        }
-
         FABRIC_FIELDS_04(PrimaryDefaultLoad, SecondaryDefaultLoad, Name, Weight);
 
     public:
@@ -57,6 +49,14 @@ namespace ServiceModel
         unsigned int SecondaryDefaultLoad;
         std::wstring Name;
         WeightType::Enum Weight;
+
+        using MetricJson = ServiceModel::ServiceLoadMetricJson<
+            &ServiceLoadMetricDescription::Name,
+            &ServiceLoadMetricDescription::Weight,
+            &ServiceLoadMetricDescription::PrimaryDefaultLoad,
+            &ServiceLoadMetricDescription::SecondaryDefaultLoad>;
+        static constexpr auto json_fields = MetricJson::fields;
+        auto json_input() { return MetricJson::Input<ServiceLoadMetricDescription>{*this, {}}; }
 
     private:
         friend struct ApplicationServiceDescription;

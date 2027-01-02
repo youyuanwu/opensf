@@ -332,6 +332,8 @@ export namespace ServiceModel::PartitionSchemeDescription
 {
     using ::ServiceModel::PartitionSchemeDescription::Enum;
     using enum ::ServiceModel::PartitionSchemeDescription::Enum;
+    using ::ServiceModel::PartitionSchemeDescription::EnumFromString;
+    using ::ServiceModel::PartitionSchemeDescription::EnumToString;
     using ::ServiceModel::PartitionSchemeDescription::WriteToTextWriter;
 }
 
@@ -396,6 +398,8 @@ export namespace ServiceModel::WeightType
 {
     using ::ServiceModel::WeightType::Enum;
     using enum ::ServiceModel::WeightType::Enum;
+    using ::ServiceModel::WeightType::EnumFromString;
+    using ::ServiceModel::WeightType::EnumToString;
     using ::ServiceModel::WeightType::WriteToTextWriter;
     using ::ServiceModel::WeightType::GetWeightType;
     using ::ServiceModel::WeightType::ToPublicApi;

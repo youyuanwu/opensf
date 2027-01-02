@@ -35,7 +35,6 @@ namespace ServiceModel
     Common::WStringLiteral const Constants::Parameters(L"Parameters");
     Common::WStringLiteral const Constants::HealthState(L"HealthState");
     Common::WStringLiteral const Constants::AggregatedHealthState(L"AggregatedHealthState");
-    Common::WStringLiteral const Constants::ServiceManifestVersion(L"ServiceManifestVersion");
     Common::WStringLiteral const Constants::TargetApplicationTypeVersion(L"TargetApplicationTypeVersion");
     Common::WStringLiteral const Constants::TargetApplicationParameterList(L"TargetApplicationParameterList");
     Common::WStringLiteral const Constants::UpgradeKind(L"UpgradeKind");
@@ -69,7 +68,6 @@ namespace ServiceModel
     Common::WStringLiteral const Constants::ServiceTypeName(L"ServiceTypeName");
     Common::WStringLiteral const Constants::CodePackageInstanceId(L"CodePackageInstanceId");
     Common::WStringLiteral const Constants::ServiceGroupMemberDescription(L"ServiceGroupMemberDescription");
-    Common::WStringLiteral const Constants::IsServiceGroup(L"IsServiceGroup");
     Common::WStringLiteral const Constants::CodeVersion(L"CodeVersion");
     Common::WStringLiteral const Constants::ConfigVersion(L"ConfigVersion");
     Common::WStringLiteral const Constants::Details(L"Details");
@@ -103,17 +101,7 @@ namespace ServiceModel
     Common::WStringLiteral const Constants::NodeDeactivationTaskIdPrefixRM(L"RM/");
     Common::WStringLiteral const Constants::NodeDeactivationTaskIdPrefixWindowsAzure(L"WindowsAzure");
     Common::WStringLiteral const Constants::UpgradeDomain(L"UpgradeDomain");
-    Common::WStringLiteral const Constants::PartitionScheme(L"PartitionScheme");
-    Common::WStringLiteral const Constants::Count(L"Count");
-    Common::WStringLiteral const Constants::Names(L"Names");
-    Common::WStringLiteral const Constants::LowKey(L"LowKey");
-    Common::WStringLiteral const Constants::HighKey(L"HighKey");
     Common::WStringLiteral const Constants::MaxPercentReplicasUnhealthy(L"MaxPercentReplicasUnhealthy");
-    Common::WStringLiteral const Constants::Scheme(L"Scheme");
-    Common::WStringLiteral const Constants::Weight(L"Weight");
-    Common::WStringLiteral const Constants::PrimaryDefaultLoad(L"PrimaryDefaultLoad");
-    Common::WStringLiteral const Constants::SecondaryDefaultLoad(L"SecondaryDefaultLoad");
-    Common::WStringLiteral const Constants::DefaultLoad(L"DefaultLoad");
     Common::WStringLiteral const Constants::FailureAction(L"FailureAction");
     Common::WStringLiteral const Constants::HealthCheckWaitDurationInMilliseconds(L"HealthCheckWaitDurationInMilliseconds");
     Common::WStringLiteral const Constants::HealthCheckStableDurationInMilliseconds(L"HealthCheckStableDurationInMilliseconds");
@@ -150,15 +138,9 @@ namespace ServiceModel
     WStringLiteral const Constants::HttpRequestBody(L"Body");
     GlobalWString const StringConstants::HttpRequestBody = make_global<std::wstring>(Constants::HttpRequestBody.cbegin());
     Common::WStringLiteral const Constants::CreateFabricDump(L"CreateFabricDump");
-    Common::WStringLiteral const Constants::IsStateful(L"IsStateful");
-    Common::WStringLiteral const Constants::UseImplicitHost(L"UseImplicitHost");
     Common::WStringLiteral const Constants::UseServiceFabricReplicatedStore(L"UseServiceFabricReplicatedStore");
-    Common::WStringLiteral const Constants::UseImplicitFactory(L"UseImplicitFactory");
-    Common::WStringLiteral const Constants::Extensions(L"Extensions");
     Common::WStringLiteral const Constants::LoadMetrics(L"LoadMetrics");
-    Common::WStringLiteral const Constants::ServiceTypeDescription(L"ServiceTypeDescription");
     Common::WStringLiteral const Constants::ServiceGroupTypeDescription(L"ServiceGroupTypeDescription");
-    Common::WStringLiteral const Constants::ServiceGroupTypeMemberDescription(L"ServiceGroupTypeMemberDescription");
     Common::WStringLiteral const Constants::ReplicaRestartWaitDurationInMilliSeconds(L"ReplicaRestartWaitDurationInMilliSeconds");
     Common::WStringLiteral const Constants::Manifest(L"Manifest");
     Common::WStringLiteral const Constants::ServiceManifestName(L"ServiceManifestName");
@@ -233,7 +215,6 @@ namespace ServiceModel
     Common::WStringLiteral const Constants::Metadata(L"Metadata");
     Common::WStringLiteral const Constants::ServiceDnsName(L"ServiceDnsName");
     Common::WStringLiteral const Constants::ScalingPolicies(L"ScalingPolicies");
-    Common::WStringLiteral const Constants::Key(L"Key");
     Common::WStringLiteral const Constants::Action(L"Action");
     Common::WStringLiteral const Constants::LoadMetricReports(L"LoadMetricReports");
     Common::WStringLiteral const Constants::ContinuationToken(L"ContinuationToken");

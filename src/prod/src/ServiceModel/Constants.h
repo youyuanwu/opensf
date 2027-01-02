@@ -72,7 +72,6 @@ public: \
         static Common::WStringLiteral const Parameters;
         static Common::WStringLiteral const HealthState;
         static Common::WStringLiteral const AggregatedHealthState;
-        static Common::WStringLiteral const ServiceManifestVersion;
         static Common::WStringLiteral const TargetApplicationTypeVersion;
         static Common::WStringLiteral const TargetApplicationParameterList;
         static Common::WStringLiteral const UpgradeKind;
@@ -105,7 +104,6 @@ public: \
         static Common::WStringLiteral const CodePackageName;
         static Common::WStringLiteral const ServiceTypeName;
         static Common::WStringLiteral const ServiceGroupMemberDescription;
-        static Common::WStringLiteral const IsServiceGroup;
         static Common::WStringLiteral const CodeVersion;
         static Common::WStringLiteral const ConfigVersion;
         static Common::WStringLiteral const Details;
@@ -139,17 +137,7 @@ public: \
         static Common::WStringLiteral const NodeDeactivationTaskIdPrefixRM;
         static Common::WStringLiteral const NodeDeactivationTaskIdPrefixWindowsAzure;
         static Common::WStringLiteral const UpgradeDomain;
-        static Common::WStringLiteral const PartitionScheme;
-        static Common::WStringLiteral const Count;
-        static Common::WStringLiteral const Names;
-        static Common::WStringLiteral const LowKey;
-        static Common::WStringLiteral const HighKey;
         static Common::WStringLiteral const MaxPercentReplicasUnhealthy;
-        static Common::WStringLiteral const Scheme;
-        static Common::WStringLiteral const Weight;
-        static Common::WStringLiteral const PrimaryDefaultLoad;
-        static Common::WStringLiteral const SecondaryDefaultLoad;
-        static Common::WStringLiteral const DefaultLoad;
         static Common::WStringLiteral const FailureAction;
         static Common::WStringLiteral const HealthCheckWaitDurationInMilliseconds;
         static Common::WStringLiteral const HealthCheckStableDurationInMilliseconds;
@@ -177,15 +165,9 @@ public: \
         static Common::WStringLiteral const HttpContentType;
         static Common::WStringLiteral const HttpContentEncoding;
         static Common::WStringLiteral const CreateFabricDump;
-        static Common::WStringLiteral const IsStateful;
-        static Common::WStringLiteral const UseImplicitHost;
-        static Common::WStringLiteral const UseImplicitFactory;
         static Common::WStringLiteral const UseServiceFabricReplicatedStore;
-        static Common::WStringLiteral const Extensions;
         static Common::WStringLiteral const LoadMetrics;
-        static Common::WStringLiteral const ServiceTypeDescription;
         static Common::WStringLiteral const ServiceGroupTypeDescription;
-        static Common::WStringLiteral const ServiceGroupTypeMemberDescription;
         static Common::WStringLiteral const ReplicaRestartWaitDurationInMilliSeconds;
         static Common::WStringLiteral const Manifest;
         static Common::WStringLiteral const ServiceManifestName;
@@ -261,7 +243,6 @@ public: \
         static Common::WStringLiteral const Metadata;
         static Common::WStringLiteral const ServiceDnsName;
         static Common::WStringLiteral const ScalingPolicies;
-        static Common::WStringLiteral const Key;
         static Common::WStringLiteral const Action;
         static Common::WStringLiteral const LoadMetricReports;
         static Common::WStringLiteral const NodeCapacities;

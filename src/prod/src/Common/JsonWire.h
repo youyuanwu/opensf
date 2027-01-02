@@ -1,8 +1,10 @@
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 #include <map>
 #include <memory>
+#include <optional>
 #include <string>
 #include <type_traits>
 #include <utility>
@@ -60,6 +62,34 @@ namespace Common
             return true;
         }
         static std::int32_t Write(std::int32_t value) { return value; }
+    };
+
+    template<> struct JsonWireCodec<std::optional<std::uint32_t>>
+    {
+        using Input = JsonNumberInput;
+        static bool Read(Input const & input, std::optional<std::uint32_t> & value)
+        {
+            std::uint32_t number{};
+            if (!TryReadJsonUnsigned(input, number)) { return false; }
+            value = number;
+            return true;
+        }
+    };
+
+    template<> struct JsonWireCodec<std::vector<std::byte>>
+    {
+        using Input = std::vector<JsonNumberInput>;
+        static bool Read(Input const & input, std::vector<std::byte> & value)
+        {
+            for (auto const & item : input)
+            {
+                std::int32_t number{};
+                if (!JsonWireCodec<std::int32_t>::Read(item, number)) { return false; }
+                value.push_back(static_cast<std::byte>(number));
+            }
+            return true;
+        }
+        static std::vector<std::byte> const & Write(std::vector<std::byte> const & value) { return value; }
     };
 
     template<class T> requires (std::same_as<T, std::int64_t> || std::same_as<T, std::uint64_t>)
@@ -216,8 +246,19 @@ namespace Common
             using T = std::remove_reference_t<decltype((model.*Member))>;
             using Value = std::remove_cv_t<T>;
             using Codec = std::conditional_t<std::same_as<Value, bool> || std::same_as<Value, std::wstring> ||
+                std::same_as<Value, std::vector<std::wstring>> ||
                 requires { Value::json_fields; }, void, JsonWireCodec<Value>>;
             return opensf::json::wire::converted<Codec, T>{model.*Member};
+        }
+    };
+
+    template<auto Getter>
+    struct JsonOutputMember
+    {
+        template<class T>
+        constexpr auto operator()(T const & model) const
+        {
+            return opensf::json::wire::output<Getter, T>{model};
         }
     };
 

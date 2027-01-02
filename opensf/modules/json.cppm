@@ -44,6 +44,7 @@ template<class T> requires requires { T::json_fields; }
 struct glz::meta<T>
 {
     static constexpr auto value = std::apply([](auto... fields) { return glz::object(fields...); }, T::json_fields);
+    static constexpr bool custom_read = requires(T& model) { model.json_input(); };
 
     static constexpr bool conditional = std::apply([](auto... fields) {
         return (requires { fields.include; } || ...);
@@ -58,10 +59,28 @@ struct glz::meta<T>
     }
 };
 
+template<class T> requires requires(T& model) { model.json_input(); }
+struct glz::from<glz::JSON, T>
+{
+    template<auto Options>
+    static void op(T& model, auto& context, auto& it, auto end)
+    {
+        auto input = model.json_input();
+        glz::parse<glz::JSON>::op<Options>(input, context, it, end);
+        if (!glz::parse_failed(context.error)) { input.apply(); }
+    }
+};
+
 // A member getter can opt into a wire representation without changing the
 // model's storage or changing how unrelated Glaze users encode the same type.
 export namespace opensf::json::wire
 {
+    template<auto Getter, class T>
+    struct output
+    {
+        T const& model;
+    };
+
     template<class Codec, class T>
     struct converted
     {
@@ -69,6 +88,19 @@ export namespace opensf::json::wire
         bool skip = false;
     };
 }
+
+template<auto Getter, class T>
+struct glz::from<glz::JSON, opensf::json::wire::output<Getter, T>> : glz::from<glz::JSON, glz::skip> {};
+
+template<auto Getter, class T>
+struct glz::to<glz::JSON, opensf::json::wire::output<Getter, T>>
+{
+    template<auto Options>
+    static void op(auto const& member, auto& context, auto& buffer, auto& index)
+    {
+        glz::serialize<glz::JSON>::op<Options>(Getter(member.model), context, buffer, index);
+    }
+};
 
 template<class Codec, class T>
 struct glz::from<glz::JSON, opensf::json::wire::converted<Codec, T>>

@@ -76,6 +76,12 @@ export namespace Federation
     using ::Federation::NodeInstance;
 }
 
+export namespace ServiceModel::PartitionSchemeDescription
+{
+    using ::ServiceModel::PartitionSchemeDescription::EnumFromString;
+    using ::ServiceModel::PartitionSchemeDescription::EnumToString;
+}
+
 export namespace Reliability
 {
     using ::Reliability::ConsistencyUnitDescription;

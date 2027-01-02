@@ -7,12 +7,12 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <tuple>
 
 namespace ServiceModel
 {
     class ServiceGroupFromTemplateDescription :
-        public Serialization::FabricSerializable,
-        public Common::IFabricJsonSerializable
+        public Serialization::FabricSerializable
     {
     public:
         ServiceGroupFromTemplateDescription();
@@ -58,15 +58,6 @@ namespace ServiceModel
 
         FABRIC_FIELDS_05(applicationName_, serviceName_, serviceTypeName_, servicePackageActivationMode_, initializationData_);
 
-        void JsonProperties(Common::JsonFields & fields) override
-        {
-            fields.Field(ServiceModel::Constants::ApplicationName, applicationName_);
-            fields.Field(ServiceModel::Constants::ServiceName, serviceName_);
-            fields.Field(ServiceModel::Constants::ServiceTypeName, serviceTypeName_);
-            fields.Field(ServiceModel::Constants::InitializationData, initializationData_);
-            fields.Enum(ServiceModel::Constants::ServicePackageActivationMode, servicePackageActivationMode_);
-        }
-
     private:
         Common::ErrorCode FromPublicApiInternal(
             FABRIC_URI applicationName,
@@ -81,5 +72,13 @@ namespace ServiceModel
         std::wstring serviceTypeName_;
         ServicePackageActivationMode::Enum servicePackageActivationMode_;
         std::vector<std::byte> initializationData_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "ApplicationName", Common::JsonWireMember<&ServiceGroupFromTemplateDescription::applicationName_>{},
+            "ServiceName", Common::JsonWireMember<&ServiceGroupFromTemplateDescription::serviceName_>{},
+            "ServiceTypeName", &ServiceGroupFromTemplateDescription::serviceTypeName_,
+            "InitializationData", Common::JsonWireMember<&ServiceGroupFromTemplateDescription::initializationData_>{},
+            "ServicePackageActivationMode", Common::JsonWireMember<&ServiceGroupFromTemplateDescription::servicePackageActivationMode_>{}};
     };
 }

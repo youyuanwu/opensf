@@ -35,6 +35,12 @@ template Common::EnvironmentMap::const_iterator Common::EnvironmentMap::find(std
 template std::wstring Common::detail::wformat_handler::operator()(
     std::wstring const &, ServiceModel::ApplicationUpgradeSpecification const &) const;
 
+export namespace ServiceModel::ServicePackageActivationMode
+{
+    using ::ServiceModel::ServicePackageActivationMode::EnumFromString;
+    using ::ServiceModel::ServicePackageActivationMode::EnumToString;
+}
+
 export namespace Common
 {
     using ::Common::ByteBuffer;
