@@ -10,7 +10,6 @@
 
 import std;
 import opensf.common.error;
-import opensf.common.json;
 import opensf.common.serialization;
 import opensf.common.formatting;
 import opensf.fabrictypes;
@@ -24,8 +23,7 @@ INITIALIZE_SIZE_ESTIMATION(ReplicaHealthStateChunk)
 StringLiteral const TraceSource("ReplicaHealthStateChunk");
 
 ReplicaHealthStateChunk::ReplicaHealthStateChunk()
-    : Common::IFabricJsonSerializable()
-    , Serialization::FabricSerializable()
+    : Serialization::FabricSerializable()
     , Common::ISizeEstimator()
     , replicaOrInstanceId_(opensf::invalid_replica_id)
     , healthState_(FABRIC_HEALTH_STATE::FABRIC_HEALTH_STATE_INVALID)
@@ -35,8 +33,7 @@ ReplicaHealthStateChunk::ReplicaHealthStateChunk()
 ReplicaHealthStateChunk::ReplicaHealthStateChunk(
     FABRIC_REPLICA_ID replicaOrInstanceId,
     FABRIC_HEALTH_STATE healthState)
-    : Common::IFabricJsonSerializable()
-    , Serialization::FabricSerializable()
+    : Serialization::FabricSerializable()
     , Common::ISizeEstimator()
     , replicaOrInstanceId_(replicaOrInstanceId)
     , healthState_(healthState)

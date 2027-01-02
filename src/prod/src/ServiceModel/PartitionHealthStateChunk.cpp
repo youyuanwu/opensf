@@ -10,7 +10,6 @@
 
 import std;
 import opensf.common.error;
-import opensf.common.json;
 import opensf.common.serialization;
 import opensf.common.tracing;
 import opensf.fabrictypes;
@@ -24,8 +23,7 @@ INITIALIZE_SIZE_ESTIMATION(PartitionHealthStateChunk)
 StringLiteral const TraceSource("PartitionHealthStateChunk");
 
 PartitionHealthStateChunk::PartitionHealthStateChunk()
-    : Common::IFabricJsonSerializable()
-    , Serialization::FabricSerializable()
+    : Serialization::FabricSerializable()
     , Common::ISizeEstimator()
     , partitionId_(Guid::Empty())
     , healthState_(FABRIC_HEALTH_STATE::FABRIC_HEALTH_STATE_INVALID)
@@ -37,8 +35,7 @@ PartitionHealthStateChunk::PartitionHealthStateChunk(
     Common::Guid partitionId,
     FABRIC_HEALTH_STATE healthState,
     ReplicaHealthStateChunkList && replicaHealthStateChunks)
-    : Common::IFabricJsonSerializable()
-    , Serialization::FabricSerializable()
+    : Serialization::FabricSerializable()
     , Common::ISizeEstimator()
     , partitionId_(partitionId)
     , healthState_(healthState)

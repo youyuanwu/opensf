@@ -3,13 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once 
+#pragma once
+
+#include <tuple>
 
 namespace ServiceModel
 {
     class ReplicaAggregatedHealthState
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
         , public Common::ISizeEstimator
         , public IPageContinuationToken
     {        
@@ -63,14 +64,6 @@ namespace ServiceModel
 
         FABRIC_FIELDS_04(kind_, partitionId_, replicaId_, aggregatedHealthState_);
         
-        void JsonProperties(Common::JsonFields & fields) override
-        {
-            fields.Enum(Constants::ServiceKind, kind_);
-            fields.Field(Constants::PartitionId, partitionId_);
-            fields.Field(Constants::ReplicaId, replicaId_);
-            fields.Enum(Constants::AggregatedHealthState, aggregatedHealthState_);
-        }
-
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_ENUM_ESTIMATION_MEMBER(kind_)
             DYNAMIC_SIZE_ESTIMATION_MEMBER(partitionId_)
@@ -82,5 +75,12 @@ namespace ServiceModel
         Common::Guid partitionId_;
         FABRIC_REPLICA_ID replicaId_;
         FABRIC_HEALTH_STATE aggregatedHealthState_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "ServiceKind", Common::JsonWireMember<&ReplicaAggregatedHealthState::kind_>{},
+            "PartitionId", Common::JsonWireMember<&ReplicaAggregatedHealthState::partitionId_>{},
+            "ReplicaId", Common::JsonWireMember<&ReplicaAggregatedHealthState::replicaId_>{},
+            "AggregatedHealthState", Common::JsonWireMember<&ReplicaAggregatedHealthState::aggregatedHealthState_>{}};
     };    
 }

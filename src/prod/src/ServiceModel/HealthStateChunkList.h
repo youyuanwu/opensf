@@ -6,12 +6,12 @@
 #pragma once
 
 #include <cstdint>
+#include <tuple>
 
 namespace ServiceModel
 {
     class HealthStateChunkList
-        : public Common::IFabricJsonSerializable
-        , public Serialization::FabricSerializable
+        : public Serialization::FabricSerializable
         , public Common::ISizeEstimator
     {
         DENY_COPY(HealthStateChunkList)
@@ -32,17 +32,16 @@ namespace ServiceModel
 
         FABRIC_FIELDS_01(totalCount_);
 
-        void JsonProperties(Common::JsonFields & fields) override
-        {
-            fields.Field(Constants::TotalCount, totalCount_);
-        }
-
         BEGIN_BASE_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_SIZE_ESTIMATION_MEMBER(totalCount_)
         END_DYNAMIC_SIZE_ESTIMATION()
 
     private:
         std::uint32_t totalCount_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "TotalCount", Common::JsonWireMember<&HealthStateChunkList::totalCount_>{}};
     };
 }
 

@@ -5,11 +5,12 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     class ApplicationHealthStateChunk
-        : public Common::IFabricJsonSerializable
-        , public Serialization::FabricSerializable
+        : public Serialization::FabricSerializable
         , public Common::ISizeEstimator
     {
         DENY_COPY(ApplicationHealthStateChunk)
@@ -60,21 +61,20 @@ namespace ServiceModel
 
         FABRIC_FIELDS_05(applicationName_, healthState_, serviceHealthStateChunks_, deployedApplicationHealthStateChunks_, applicationTypeName_);
 
-        void JsonProperties(Common::JsonFields & fields) override
-        {
-            fields.Field(Constants::ApplicationName, applicationName_);
-            fields.Field(Constants::ApplicationTypeName, applicationTypeName_);
-            fields.Enum(Constants::HealthState, healthState_);
-            fields.Field(Constants::ServiceHealthStateChunks, serviceHealthStateChunks_);
-            fields.Field(Constants::DeployedApplicationHealthStateChunks, deployedApplicationHealthStateChunks_);
-        }
-
     private:
         std::wstring applicationName_;
         std::wstring applicationTypeName_;
         FABRIC_HEALTH_STATE healthState_;
         ServiceHealthStateChunkList serviceHealthStateChunks_;
         DeployedApplicationHealthStateChunkList deployedApplicationHealthStateChunks_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "ApplicationName", &ApplicationHealthStateChunk::applicationName_,
+            "ApplicationTypeName", &ApplicationHealthStateChunk::applicationTypeName_,
+            "HealthState", Common::JsonWireMember<&ApplicationHealthStateChunk::healthState_>{},
+            "ServiceHealthStateChunks", &ApplicationHealthStateChunk::serviceHealthStateChunks_,
+            "DeployedApplicationHealthStateChunks", &ApplicationHealthStateChunk::deployedApplicationHealthStateChunks_};
     };
 }
 

@@ -5,11 +5,12 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     class NodeHealthStateChunk
-        : public Common::IFabricJsonSerializable
-        , public Serialization::FabricSerializable
+        : public Serialization::FabricSerializable
         , public Common::ISizeEstimator
     {
         DENY_COPY(NodeHealthStateChunk)
@@ -40,12 +41,6 @@ namespace ServiceModel
 
         FABRIC_FIELDS_02(nodeName_, healthState_);
 
-        void JsonProperties(Common::JsonFields & fields) override
-        {
-            fields.Field(Constants::NodeName, nodeName_);
-            fields.Enum(Constants::HealthState, healthState_);
-        }
-        
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_SIZE_ESTIMATION_MEMBER(nodeName_)
             DYNAMIC_ENUM_ESTIMATION_MEMBER(healthState_)
@@ -54,6 +49,11 @@ namespace ServiceModel
     private:
         std::wstring nodeName_;
         FABRIC_HEALTH_STATE healthState_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "NodeName", &NodeHealthStateChunk::nodeName_,
+            "HealthState", Common::JsonWireMember<&NodeHealthStateChunk::healthState_>{}};
     };
 }
 

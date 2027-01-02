@@ -3,7 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once 
+#pragma once
+
+#include <tuple>
 
 namespace ServiceModel
 {
@@ -44,17 +46,6 @@ namespace ServiceModel
 
         FABRIC_FIELDS_06(kind_, partitionId_, replicaId_, events_, aggregatedHealthState_, unhealthyEvaluations_);
 
-        void JsonProperties(Common::JsonFields & fields) override
-        {
-            fields.Enum(Constants::ServiceKind, kind_);
-            fields.Field(Constants::PartitionId, partitionId_);
-            fields.Field(Constants::ReplicaId, replicaId_, kind_ == FABRIC_SERVICE_KIND_STATEFUL);
-            fields.Field(Constants::InstanceId, replicaId_, kind_ == FABRIC_SERVICE_KIND_STATELESS);
-            fields.Field(Constants::HealthEvents, events_);
-            fields.Enum(Constants::AggregatedHealthState, aggregatedHealthState_);
-            fields.Field(Constants::UnhealthyEvaluations, unhealthyEvaluations_);
-        }
-        
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_SIZE_ESTIMATION_CHAIN()
             DYNAMIC_ENUM_ESTIMATION_MEMBER(kind_)
@@ -65,5 +56,22 @@ namespace ServiceModel
         FABRIC_SERVICE_KIND kind_;
         Common::Guid partitionId_;
         FABRIC_REPLICA_ID replicaId_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "ServiceKind", Common::JsonWireMember<&ReplicaHealth::kind_>{},
+            "PartitionId", Common::JsonWireMember<&ReplicaHealth::partitionId_>{},
+            "ReplicaId", Common::JsonConditionalMember<&ReplicaHealth::replicaId_,
+                [](auto const & model) { return model.kind_ == FABRIC_SERVICE_KIND_STATEFUL; }>{},
+            "InstanceId", Common::JsonConditionalMember<&ReplicaHealth::replicaId_,
+                [](auto const & model) { return model.kind_ == FABRIC_SERVICE_KIND_STATELESS; }>{},
+            "HealthEvents", &ReplicaHealth::events_,
+            "AggregatedHealthState", Common::JsonWireMember<&ReplicaHealth::aggregatedHealthState_>{},
+            "UnhealthyEvaluations", &ReplicaHealth::unhealthyEvaluations_};
+
+        auto json_input()
+        {
+            return Common::JsonAliasInput<ReplicaHealth, &ReplicaHealth::replicaId_, "InstanceId">{*this, {}};
+        }
     };    
 }

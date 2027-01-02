@@ -231,6 +231,8 @@ export namespace Management::HealthManager
     {
         using ::Management::HealthManager::EntityKind::Enum;
         using enum ::Management::HealthManager::EntityKind::Enum;
+        using ::Management::HealthManager::EntityKind::EnumFromString;
+        using ::Management::HealthManager::EntityKind::EnumToString;
         using ::Management::HealthManager::EntityKind::FromPublicApi;
         using ::Management::HealthManager::EntityKind::ToPublicApi;
         using ::Management::HealthManager::EntityKind::Trace;

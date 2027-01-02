@@ -3,7 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once 
+#pragma once
+
+#include <tuple>
 
 namespace ServiceModel
 {
@@ -49,15 +51,6 @@ namespace ServiceModel
 
         FABRIC_FIELDS_07(applicationName_, serviceManifestName_, nodeName_, events_, aggregatedHealthState_, unhealthyEvaluations_, servicePackageActivationId_);
 
-        void JsonProperties(Common::JsonFields & fields) override
-        {
-            fields.Field(Constants::ApplicationName, applicationName_);
-            fields.Field(Constants::ServiceManifestName, serviceManifestName_);
-            fields.Field(Constants::NodeName, nodeName_);
-            fields.Field(Constants::ServicePackageActivationId, servicePackageActivationId_);
-            __super::JsonProperties(fields);
-        }
-
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_SIZE_ESTIMATION_CHAIN()
             DYNAMIC_SIZE_ESTIMATION_MEMBER(applicationName_)
@@ -71,5 +64,14 @@ namespace ServiceModel
         std::wstring serviceManifestName_;
         std::wstring servicePackageActivationId_;
         std::wstring nodeName_;
+
+    public:
+        static constexpr auto json_fields = std::tuple_cat(
+            std::tuple{
+                "ApplicationName", &DeployedServicePackageHealth::applicationName_,
+                "ServiceManifestName", &DeployedServicePackageHealth::serviceManifestName_,
+                "NodeName", &DeployedServicePackageHealth::nodeName_,
+                "ServicePackageActivationId", &DeployedServicePackageHealth::servicePackageActivationId_},
+            EntityHealthBase::json_fields);
     };    
 }

@@ -3,13 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once 
+#pragma once
+
+#include <tuple>
 
 namespace ServiceModel
 {
     class NodeAggregatedHealthState
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
         , public Common::ISizeEstimator
         , public IPageContinuationToken
     {
@@ -55,13 +56,6 @@ namespace ServiceModel
 
         FABRIC_FIELDS_03(nodeName_, nodeId_, aggregatedHealthState_);
 
-        void JsonProperties(Common::JsonFields & fields) override
-        {
-            fields.Field(Constants::Name, nodeName_);
-            fields.Field(Constants::Id, nodeId_);
-            fields.Enum(Constants::AggregatedHealthState, aggregatedHealthState_);
-        }
-
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_SIZE_ESTIMATION_MEMBER(nodeName_)
             DYNAMIC_ENUM_ESTIMATION_MEMBER(aggregatedHealthState_)
@@ -71,6 +65,12 @@ namespace ServiceModel
         std::wstring nodeName_;
         Federation::NodeId nodeId_;
         FABRIC_HEALTH_STATE aggregatedHealthState_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "Name", &NodeAggregatedHealthState::nodeName_,
+            "Id", Common::JsonWireMember<&NodeAggregatedHealthState::nodeId_>{},
+            "AggregatedHealthState", Common::JsonWireMember<&NodeAggregatedHealthState::aggregatedHealthState_>{}};
     };
 
     using NodeAggregatedHealthStateList = std::vector<NodeAggregatedHealthState>;

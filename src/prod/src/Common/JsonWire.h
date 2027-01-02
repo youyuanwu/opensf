@@ -28,15 +28,21 @@ namespace Common
     template<class T> struct JsonWireCodec;
 
     // Decode into a fresh pointer rather than mutating an existing shared object.
-    template<class T> requires (std::same_as<T, std::wstring> || requires { T::json_fields; })
-    struct JsonWireCodec<std::shared_ptr<T>>
+    template<class Pointer>
+    struct JsonPointerCodec
     {
-        using Input = std::shared_ptr<T>;
+        using Input = Pointer;
         static bool Read(Input && input, Input & value) { value = std::move(input); return true; }
-        // A const shared_ptr still dereferences to T&. Preserve the writer's
+        // A const smart pointer still dereferences to T&. Preserve the writer's
         // const view so nested JsonConditionalMember predicates run.
-        static T const * Write(Input const & value) { return value.get(); }
+        static auto const * Write(Input const & value) { return value.get(); }
     };
+
+    template<class T> requires (std::same_as<T, std::wstring> || requires { T::json_fields; })
+    struct JsonWireCodec<std::shared_ptr<T>> : JsonPointerCodec<std::shared_ptr<T>> {};
+
+    template<class T> requires requires { T::json_fields; }
+    struct JsonWireCodec<std::unique_ptr<T>> : JsonPointerCodec<std::unique_ptr<T>> {};
 
     template<class T> requires std::derived_from<T, Uri>
     struct JsonWireCodec<T>
@@ -67,10 +73,11 @@ namespace Common
         static std::int32_t Write(std::int32_t value) { return value; }
     };
 
-    template<class T> requires (std::same_as<T, std::int32_t> || std::same_as<T, std::uint32_t>)
+    template<class T> requires (std::same_as<T, std::int32_t> || std::same_as<T, std::uint32_t> ||
+                                std::same_as<T, std::int64_t>)
     struct JsonWireCodec<std::optional<T>>
     {
-        using Input = JsonNumberInput;
+        using Input = typename JsonWireCodec<T>::Input;
         static bool Read(Input const & input, std::optional<T> & value)
         {
             T number{};

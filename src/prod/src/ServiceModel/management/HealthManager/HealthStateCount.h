@@ -6,6 +6,7 @@
 #pragma once
 
 #include <cstdint>
+#include <tuple>
 
 namespace Management
 {
@@ -13,7 +14,6 @@ namespace Management
     {
         class HealthStateCount
             : public Serialization::FabricSerializable
-            , public Common::IFabricJsonSerializable
             , public Common::ISizeEstimator
         {
         public:
@@ -58,13 +58,6 @@ namespace Management
 
             FABRIC_FIELDS_03(okCount_, warningCount_, errorCount_);
 
-            void JsonProperties(Common::JsonFields & fields) override
-            {
-                fields.Field(ServiceModel::Constants::OkCount, okCount_);
-                fields.Field(ServiceModel::Constants::ErrorCount, errorCount_);
-                fields.Field(ServiceModel::Constants::WarningCount, warningCount_);
-            }
-
             BEGIN_DYNAMIC_SIZE_ESTIMATION()
                 DYNAMIC_SIZE_ESTIMATION_MEMBER(okCount_)
                 DYNAMIC_SIZE_ESTIMATION_MEMBER(warningCount_)
@@ -75,6 +68,12 @@ namespace Management
             std::uint32_t okCount_;
             std::uint32_t warningCount_;
             std::uint32_t errorCount_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "OkCount", Common::JsonWireMember<&HealthStateCount::okCount_>{},
+                "ErrorCount", Common::JsonWireMember<&HealthStateCount::errorCount_>{},
+                "WarningCount", Common::JsonWireMember<&HealthStateCount::warningCount_>{}};
         };
     }
 }

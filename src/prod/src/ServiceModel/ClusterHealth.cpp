@@ -223,7 +223,7 @@ void ClusterHealth::WriteToEtw(std::uint16_t contextSequenceId) const
 std::wstring ClusterHealth::ToString() const
 {
     std::wstring objectString;
-    auto error = opensf::serialize_json(const_cast<ClusterHealth&>(*this), objectString);
+    auto error = opensf::serialize_json(*this, objectString);
     if (!error.IsSuccess())
     {
         return std::wstring();

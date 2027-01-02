@@ -126,7 +126,7 @@ Common::ErrorCode HealthEvaluation::FromPublicApi(
 std::wstring HealthEvaluation::ToString() const
 {
     std::wstring objectString;
-    auto error = opensf::serialize_json(const_cast<HealthEvaluation&>(*this), objectString);
+    auto error = opensf::serialize_json(*this, objectString);
     if (!error.IsSuccess())
     {
         return std::wstring();

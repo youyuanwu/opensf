@@ -31,6 +31,124 @@ namespace
         using namespace Common;
         using namespace ServiceModel;
 
+        constexpr auto gatewayFlags = static_cast<JsonSerializerFlags>(
+            JsonSerializerFlags::EnumInStringFormat | JsonSerializerFlags::DateTimeInIsoFormat);
+
+        "HealthAdapters/ClusterResultKeepsEventAndEvaluationFormats"_test = []
+        {
+            ClusterHealth result;
+            expect(ClusterHealth::FromString(
+                LR"({"HealthEvents":[{"SourceId":"source","Property":"property","HealthState":"Warning",)"
+                LR"("TimeToLiveInMilliSeconds":"1500","Description":"slow","SequenceNumber":"9007199254740993",)"
+                LR"("RemoveWhenExpired":true,"SourceUtcTimestamp":"116444736000000000","LastModifiedUtcTimestamp":"116444736010000000",)"
+                LR"("IsExpired":false,"LastOkTransitionAt":"116444736020000000","LastWarningTransitionAt":"116444736030000000",)"
+                LR"("LastErrorTransitionAt":"116444736040000000"}],"AggregatedHealthState":"Error","UnhealthyEvaluations":[)"
+                LR"({"HealthEvaluation":{"Kind":"Node","NodeName":"n","AggregatedHealthState":"Error","UnhealthyEvaluations":[)"
+                LR"({"HealthEvaluation":{"Kind":"Event","UnhealthyEvent":{"SourceId":"nested","HealthState":"Warning",)"
+                LR"("TimeToLiveInMilliSeconds":"2000"},"ConsiderWarningAsError":true}}]}}],)"
+                LR"("NodeHealthStates":[{"Name":"n","Id":{"Id":"a"},"AggregatedHealthState":"Error"}],)"
+                LR"("ApplicationHealthStates":[{"Name":"app","AggregatedHealthState":"Ok"}]})", result).IsSuccess()) << fatal;
+            std::wstring text;
+            expect(opensf::serialize_json(result, text, gatewayFlags).IsSuccess()) << fatal;
+            expect(text.starts_with(LR"({"HealthEvents":[{"SourceId":"source","Property":"property","HealthState":"Warning","TimeToLiveInMilliSeconds":"PT0H0M1.5S")"));
+            expect(text.contains(LR"("SequenceNumber":"9007199254740993","RemoveWhenExpired":true,"SourceUtcTimestamp":"1970-01-01T00:00:00.000Z")"));
+            expect(text.contains(LR"("LastErrorTransitionAt":"1970-01-01T00:00:04.000Z")"));
+            expect(text.contains(LR"("NodeName":"n","UnhealthyEvaluations":[{"HealthEvaluation":{"Kind":"Event")"));
+            expect(text.contains(LR"("UnhealthyEvent":{"SourceId":"nested")") && text.contains(LR"("ConsiderWarningAsError":true)"));
+            expect(!text.contains(L"HealthStatistics"));
+            expect(text.ends_with(LR"("NodeHealthStates":[{"Name":"n","Id":{"Id":"a"},"AggregatedHealthState":"Error"}],"ApplicationHealthStates":[{"Name":"app","AggregatedHealthState":"Ok"}]})"));
+            auto numeric = result.ToString();
+            expect(numeric.contains(LR"("TimeToLiveInMilliSeconds":"1500")") && numeric.contains(LR"("SourceUtcTimestamp":"116444736000000000")"));
+            ClusterHealth restored;
+            expect(ClusterHealth::FromString(numeric, restored).IsSuccess() && restored.ToString() == numeric);
+            expect(!ClusterHealth::FromString(LR"({"UnhealthyEvaluations":[{"HealthEvaluation":{"Kind":"future"}}]})", restored).IsSuccess());
+        };
+
+        "HealthAdapters/StatisticsReplaceRatherThanAppendAndRoundTripBinary"_test = []
+        {
+            ApplicationHealth result;
+            expect(opensf::deserialize_json(result,
+                LR"({"Name":"app","HealthStatistics":{"HealthStateCountList":[{"EntityKind":"Service",)"
+                LR"("HealthStateCount":{"OkCount":"3.8","WarningCount":2,"ErrorCount":1}}]},)"
+                LR"("ServiceHealthStates":[{"ServiceName":"svc","AggregatedHealthState":"Ok"}],)"
+                LR"("DeployedApplicationHealthStates":[{"ApplicationName":"app","NodeName":"n","AggregatedHealthState":"Warning"}]})")
+                .IsSuccess()) << fatal;
+            std::vector<std::byte> bytes;
+            expect(FabricSerializer::Serialize(&result, bytes).IsSuccess()) << fatal;
+            ApplicationHealth restored;
+            expect(FabricSerializer::Deserialize(restored, bytes).IsSuccess()) << fatal;
+            std::wstring text;
+            expect(opensf::serialize_json(restored, text, gatewayFlags).IsSuccess()) << fatal;
+            expect(text.contains(LR"("HealthStatistics":{"HealthStateCountList":[{"EntityKind":"Service","HealthStateCount":{"OkCount":3,"ErrorCount":1,"WarningCount":2}}]},"Name":"app")"));
+            expect(text.contains(LR"("ServiceHealthStates":[{"ServiceName":"svc","AggregatedHealthState":"Ok"}])"));
+            expect(text.contains(LR"("DeployedApplicationHealthStates":[{"ApplicationName":"app","NodeName":"n","AggregatedHealthState":"Warning"}])"));
+            expect(opensf::deserialize_json(restored, LR"({"HealthStatistics":null})").IsSuccess());
+            expect(restored.get_HealthStats() && restored.get_HealthStats()->get_HealthCounts().size() == 1u);
+            expect(opensf::deserialize_json(restored, LR"({"HealthStatistics":{"HealthStateCountList":[]}})").IsSuccess());
+            expect(restored.get_HealthStats() && restored.get_HealthStats()->get_HealthCounts().empty());
+            expect(!opensf::deserialize_json(restored,
+                LR"({"HealthStatistics":{"HealthStateCountList":[{"HealthStateCount":{"ErrorCount":-1}}]}})").IsSuccess());
+        };
+
+        "HealthAdapters/EntityResultsRetainDistinctNamesAndReplicaAliases"_test = []
+        {
+            ReplicaHealth replica;
+            expect(opensf::deserialize_json(replica,
+                LR"({"InstanceId":"9007199254740993","ReplicaId":"7","ServiceKind":"Stateless","HealthStatistics":false})").IsSuccess()) << fatal;
+            std::wstring text;
+            expect(opensf::serialize_json(replica, text, gatewayFlags).IsSuccess()) << fatal;
+            expect(text.contains(LR"("InstanceId":"9007199254740993","HealthEvents":[])") && !text.contains(L"ReplicaId"));
+            expect(opensf::deserialize_json(replica, LR"({"ServiceKind":"Stateful","InstanceId":null})").IsSuccess());
+            expect(opensf::serialize_json(replica, text).IsSuccess() && text.contains(LR"("ReplicaId":"9007199254740993")"));
+            expect(!opensf::deserialize_json(replica, LR"({"InstanceId":"9223372036854775808"})").IsSuccess());
+
+            auto roundTrip = [](auto result, std::wstring_view input)
+            {
+                expect(opensf::deserialize_json(result, input).IsSuccess()) << fatal;
+                std::wstring output;
+                expect(opensf::serialize_json(result, output, gatewayFlags).IsSuccess()) << fatal;
+                expect(output == input);
+            };
+            roundTrip(NodeHealth{}, LR"({"HealthEvents":[],"AggregatedHealthState":"Ok","UnhealthyEvaluations":[],"Name":"n"})");
+            roundTrip(ServiceHealth{},
+                LR"({"HealthEvents":[],"AggregatedHealthState":"Ok","UnhealthyEvaluations":[],"Name":"svc",)"
+                LR"("PartitionHealthStates":[{"PartitionId":"12345678-1234-1234-1234-123456789abc","AggregatedHealthState":"Ok"}]})");
+            roundTrip(PartitionHealth{},
+                LR"({"HealthEvents":[],"AggregatedHealthState":"Ok","UnhealthyEvaluations":[],"PartitionId":"12345678-1234-1234-1234-123456789abc",)"
+                LR"("ReplicaHealthStates":[{"ServiceKind":"Stateless","PartitionId":"12345678-1234-1234-1234-123456789abc","ReplicaId":"7","AggregatedHealthState":"Ok"}]})");
+            roundTrip(DeployedApplicationHealth{},
+                LR"({"HealthEvents":[],"AggregatedHealthState":"Ok","UnhealthyEvaluations":[],"Name":"app","NodeName":"n",)"
+                LR"("DeployedServicePackageHealthStates":[{"ApplicationName":"app","ServiceManifestName":"pkg","NodeName":"n","AggregatedHealthState":"Ok","ServicePackageActivationId":"id"}]})");
+            roundTrip(DeployedServicePackageHealth{},
+                LR"({"ApplicationName":"app","ServiceManifestName":"pkg","NodeName":"n","ServicePackageActivationId":"id",)"
+                LR"("HealthEvents":[],"AggregatedHealthState":"Ok","UnhealthyEvaluations":[]})");
+        };
+
+        "HealthAdapters/ClusterChunksPreserveTotalsAndBothChildTrees"_test = []
+        {
+            constexpr auto input =
+                LR"({"HealthState":"Warning","NodeHealthStateChunks":{"TotalCount":5,"Items":[{"NodeName":"n","HealthState":"Ok"}]},)"
+                LR"("ApplicationHealthStateChunks":{"TotalCount":1,"Items":[{"ApplicationName":"app","ApplicationTypeName":"type","HealthState":"Warning",)"
+                LR"("ServiceHealthStateChunks":{"TotalCount":1,"Items":[{"ServiceName":"svc","HealthState":"Warning","PartitionHealthStateChunks":{)"
+                LR"("TotalCount":1,"Items":[{"PartitionId":"12345678-1234-1234-1234-123456789abc","HealthState":"Warning","ReplicaHealthStateChunks":{)"
+                LR"("TotalCount":3,"Items":[{"ReplicaOrInstanceId":"9007199254740993","HealthState":"Warning"}]}}]}}]},)"
+                LR"("DeployedApplicationHealthStateChunks":{"TotalCount":1,"Items":[{"NodeName":"n","HealthState":"Ok",)"
+                LR"("DeployedServicePackageHealthStateChunks":{"TotalCount":1,"Items":[{"ServiceManifestName":"pkg","HealthState":"Ok","ServicePackageActivationId":"id"}]}}]}}]}})";
+            ClusterHealthChunk chunk;
+            expect(opensf::deserialize_json(chunk, input).IsSuccess()) << fatal;
+            std::vector<std::byte> bytes;
+            expect(FabricSerializer::Serialize(&chunk, bytes).IsSuccess()) << fatal;
+            ClusterHealthChunk restored;
+            expect(FabricSerializer::Deserialize(restored, bytes).IsSuccess()) << fatal;
+            std::wstring text;
+            expect(opensf::serialize_json(restored, text, gatewayFlags).IsSuccess() && text == input);
+            expect(opensf::deserialize_json(restored,
+                LR"({"NodeHealthStateChunks":{"TotalCount":"6.5","Items":[{"NodeName":"second","HealthState":2}]}})").IsSuccess());
+            expect(restored.get_NodeHealthStateChunks().get_TotalCount() == 6u && restored.get_NodeHealthStateChunks().get_Count() == 2u);
+            expect(!opensf::deserialize_json(restored, LR"({"NodeHealthStateChunks":{"TotalCount":4294967296}})").IsSuccess());
+            expect(!opensf::deserialize_json(restored, LR"({"ApplicationHealthStateChunks":{"Items":[false]}})").IsSuccess());
+        };
+
         "HealthAdapters/ReportTimeToLiveBounds"_test = []
         {
             auto report = [](TimeSpan ttl)

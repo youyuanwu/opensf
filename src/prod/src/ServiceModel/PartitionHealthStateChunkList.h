@@ -6,6 +6,7 @@
 #pragma once
 
 #include <cstdint>
+#include <tuple>
 
 namespace ServiceModel
 {
@@ -42,12 +43,6 @@ namespace ServiceModel
 
         FABRIC_FIELDS_01(items_);
 
-        void JsonProperties(Common::JsonFields & fields) override
-        {
-            __super::JsonProperties(fields);
-            fields.Field(Constants::Items, items_);
-        }
-
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_SIZE_ESTIMATION_CHAIN()
             DYNAMIC_SIZE_ESTIMATION_MEMBER(items_)
@@ -55,6 +50,12 @@ namespace ServiceModel
 
     private:
         std::vector<PartitionHealthStateChunk> items_;
+
+    public:
+        static constexpr auto json_fields = std::tuple_cat(
+            HealthStateChunkList::json_fields,
+            std::tuple{
+                "Items", &PartitionHealthStateChunkList::items_});
     };
 }
 

@@ -377,8 +377,8 @@ Native JSON contract inventory:
 | Area | Glaze binding |
 | --- | --- |
 | Process debug settings, query names, endpoints, NAT, image builder, container maps, container responses, image tags, health masks and statistics | Reflected aggregates and the compatibility helpers above |
-| Application, service, replica, load, node, deployment and network queries, naming properties and pages, service endpoints, network policies, health policies and chunk filters | Direct Glaze bindings listed below |
-| Other ServiceModel queries, health results and evaluations, ModelV2, polymorphic naming operations and values, upgrades, Chaos and reliability | `Common::JsonFields` with ordered fields, inherited contracts and `Kind` activation |
+| Application, service, replica, load, node, deployment and network queries, naming properties and pages, service endpoints, network policies, health policies, filters, events and results | Direct Glaze bindings listed below |
+| Other ServiceModel queries, polymorphic health evaluations, ModelV2, polymorphic naming operations and values, upgrades, Chaos and reliability | `Common::JsonFields` with ordered fields, inherited contracts and `Kind` activation |
 | Other Hosting container and network payloads, management and repair requests, gateway and native interop fixtures | The same field binding with SF names, maps and serializer flags |
 
 The SF entry points above also accept models with `static constexpr bool
@@ -474,6 +474,17 @@ objects without changing the format of other requests.
   `ApplicationHealthPolicy`, `ApplicationHealthPolicyMap`, `ClusterHealthPolicy`,
   `ClusterHealthPolicies` and `ClusterUpgradeHealthPolicy` use the same field
   metadata standalone and inside dynamic requests.
+- Health results: `HealthInformation` and `HealthEvent` share report fields,
+  including `TimeToLiveInMilliSeconds` and the quoted sequence number. The
+  eight entity results, seven aggregate states and optional `HealthStatistics`
+  use fixed bindings. `ReplicaHealth` writes `ReplicaId` or `InstanceId` by
+  service kind; `ReplicaAggregatedHealthState` always writes `ReplicaId`.
+  `HealthEvaluation` binds the envelope and leaves `Kind` activation to its
+  polymorphic payload.
+- Health chunks: `ClusterHealthChunk` binds the node and application trees,
+  including both service partitions and deployed service packages. Each list
+  preserves the server's `TotalCount` independently of the returned `Items`.
+  See the [health adapter cases](../../opensf/tests/serialization/HealthAdapters.Test.cpp).
 
 Use `Common::JsonWireMember<&Model::member>{}` instead of a bare member
 pointer for quoted signed or unsigned 64-bit integers, GUIDs, node IDs, URIs,
@@ -486,7 +497,7 @@ predicate on the model only when writing, including inside a `JsonFields` list.
 Input may supply the member before its discriminator. An optional third argument
 selects an API-specific key on both paths, as in the partition epoch binding.
 `Common::JsonOutputMember<getter>{}` computes a value for output and ignores
-that key on input. When two keys target the same 32-bit integer, return
+that key on input. When two keys target the same 32-bit integer or signed 64-bit ID, return
 `Common::JsonAliasInput<Model, &Model::member, "PreferredKey">` from `json_input()`
 to apply the preferred non-null value last, independent of input order.
 `ClusterHealthPolicy::json_skip` suppresses

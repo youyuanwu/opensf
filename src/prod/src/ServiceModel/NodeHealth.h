@@ -3,7 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once 
+#pragma once
+
+#include <tuple>
 
 namespace ServiceModel
 {
@@ -37,12 +39,6 @@ namespace ServiceModel
         
         FABRIC_FIELDS_04(nodeName_, events_, aggregatedHealthState_, unhealthyEvaluations_);
 
-        void JsonProperties(Common::JsonFields & fields) override
-        {
-            __super::JsonProperties(fields);
-            fields.Field(Constants::Name, nodeName_);
-        }
-
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_SIZE_ESTIMATION_CHAIN()
             DYNAMIC_SIZE_ESTIMATION_MEMBER(nodeName_)
@@ -50,5 +46,11 @@ namespace ServiceModel
 
     private:
         std::wstring nodeName_;
+
+    public:
+        static constexpr auto json_fields = std::tuple_cat(
+            EntityHealthBase::json_fields,
+            std::tuple{
+                "Name", &NodeHealth::nodeName_});
     };    
 }
