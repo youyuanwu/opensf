@@ -7,6 +7,7 @@
 #pragma once
 
 #include <cstdint>
+#include <tuple>
 
 namespace Management
 {
@@ -53,15 +54,20 @@ namespace Management
 
             void JsonProperties(Common::JsonFields & fields) override
             {
-                fields.Field(ServiceModel::Constants::Scope, scope_);
-                fields.Field(ServiceModel::Constants::TaskId, taskId_);
-                fields.Field(ServiceModel::Constants::Version, version_);
+                fields.Reflect(*this, json_fields);
             }
 
         private:
             RepairScopeIdentifierBaseSPtr scope_;
             std::wstring taskId_;
             std::int64_t version_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "Scope", Common::JsonConditionalMember<&ApproveRepairTaskMessageBody::scope_,
+                    [](auto const & model) { return model.scope_ != nullptr; }>{},
+                "TaskId", &ApproveRepairTaskMessageBody::taskId_,
+                "Version", Common::JsonWireMember<&ApproveRepairTaskMessageBody::version_>{}};
         };
     }
 }

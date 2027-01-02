@@ -5,9 +5,11 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
-    class ApplicationParameter : public Common::IFabricJsonSerializable
+    class ApplicationParameter
     {
     public:
         ApplicationParameter() {};
@@ -27,14 +29,13 @@ namespace ServiceModel
         void set_Name(std::wstring const &name) { name_ = name; }
         void set_Value(std::wstring const &value) { value_ = value; }
 
-        void JsonProperties(Common::JsonFields & fields) override
-        {
-            fields.Field(Constants::Name, name_);
-            fields.Field(Constants::Value, value_);
-        }
-
     private:
         std::wstring name_;
         std::wstring value_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "Name", &ApplicationParameter::name_,
+            "Value", &ApplicationParameter::value_};
     };
 }

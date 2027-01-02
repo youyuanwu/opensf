@@ -60,17 +60,18 @@ namespace Common
         static T Write(T value) { return value; }
     };
 
-    template<> struct JsonWireCodec<std::int32_t>
+    template<std::signed_integral T> requires (sizeof(T) == sizeof(std::int32_t))
+    struct JsonWireCodec<T>
     {
         using Input = JsonNumberInput;
-        static bool Read(Input const & input, std::int32_t & value)
+        static bool Read(Input const & input, T & value)
         {
             double number{};
             if (!TryReadJsonNumber(input, number) || number < INT32_MIN || number > INT32_MAX) { return false; }
-            value = static_cast<std::int32_t>(number);
+            value = static_cast<T>(number);
             return true;
         }
-        static std::int32_t Write(std::int32_t value) { return value; }
+        static T Write(T value) { return value; }
     };
 
     template<class T> requires (std::same_as<T, std::int32_t> || std::same_as<T, std::uint32_t> ||
@@ -309,6 +310,29 @@ namespace Common
         constexpr auto operator()(T const & model) const
         {
             return opensf::json::wire::output<Getter, T>{model};
+        }
+    };
+
+    // Bitmask fields use signed numbers, including when enum names are requested.
+    template<auto Member>
+    struct JsonFlagsMember
+    {
+        using Input = JsonNumberInput;
+
+        static bool Read(Input const & input, auto & flags)
+        {
+            std::int32_t number{};
+            if (!JsonWireCodec<std::int32_t>::Read(input, number)) { return false; }
+            flags = static_cast<std::remove_cvref_t<decltype(flags)>>(number);
+            return true;
+        }
+
+        static std::int32_t Write(auto flags) { return static_cast<std::int32_t>(flags); }
+
+        constexpr auto operator()(auto & model) const
+        {
+            using T = std::remove_reference_t<decltype((model.*Member))>;
+            return opensf::json::wire::converted<JsonFlagsMember, T>{model.*Member};
         }
     };
 

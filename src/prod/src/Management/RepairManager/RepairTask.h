@@ -6,6 +6,7 @@
 #pragma once
 
 #include <cstdint>
+#include <tuple>
 #include "Common/TextTraceComponent.h"
 
 namespace Management
@@ -14,7 +15,6 @@ namespace Management
     {
         class RepairTask
             : public Serialization::FabricSerializable
-            , public Common::IFabricJsonSerializable
             , public Common::TextTraceComponent<Common::TraceTaskCodes::RepairManager>
         {
             DEFAULT_COPY_CONSTRUCTOR(RepairTask)
@@ -93,29 +93,6 @@ namespace Management
 
             FABRIC_FIELDS_19(scope_, taskId_, version_, description_, state_, flags_, action_, target_, executor_, executorData_, impact_, result_, resultCode_, resultDetails_, history_, preparingHealthCheckState_, restoringHealthCheckState_, performPreparingHealthCheck_, performRestoringHealthCheck_);
 
-            void JsonProperties(Common::JsonFields & fields) override
-            {
-                fields.Field(ServiceModel::Constants::Scope, scope_);
-                fields.Field(ServiceModel::Constants::TaskId, taskId_);
-                fields.Field(ServiceModel::Constants::Version, version_);
-                fields.Field(ServiceModel::Constants::Description, description_);
-                fields.Enum(ServiceModel::Constants::State, state_);
-                fields.Field(ServiceModel::Constants::Flags, (std::int32_t&)flags_);
-                fields.Field(ServiceModel::Constants::Action, action_);
-                fields.Field(ServiceModel::Constants::Target, target_);
-                fields.Field(ServiceModel::Constants::Executor, executor_);
-                fields.Field(ServiceModel::Constants::ExecutorData, executorData_);
-                fields.Field(ServiceModel::Constants::Impact, impact_);
-                fields.Enum(ServiceModel::Constants::ResultStatus, result_);
-                fields.Field(ServiceModel::Constants::ResultCode, resultCode_);
-                fields.Field(ServiceModel::Constants::ResultDetails, resultDetails_);
-                fields.Field(ServiceModel::Constants::History, history_);
-                fields.Enum(ServiceModel::Constants::PreparingHealthCheckState, preparingHealthCheckState_);
-                fields.Enum(ServiceModel::Constants::RestoringHealthCheckState, restoringHealthCheckState_);
-                fields.Field(ServiceModel::Constants::PerformPreparingHealthCheck, performPreparingHealthCheck_);
-                fields.Field(ServiceModel::Constants::PerformRestoringHealthCheck, performRestoringHealthCheck_);
-            }
-
         private:
 
             static bool IsValidTaskId(std::wstring const & id);
@@ -183,7 +160,32 @@ namespace Management
             RepairTaskHealthCheckState::Enum preparingHealthCheckState_;
             RepairTaskHealthCheckState::Enum restoringHealthCheckState_;
             bool performPreparingHealthCheck_;
-            bool performRestoringHealthCheck_;            
+            bool performRestoringHealthCheck_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "Scope", Common::JsonConditionalMember<&RepairTask::scope_,
+                    [](auto const & model) { return model.scope_ != nullptr; }>{},
+                "TaskId", &RepairTask::taskId_,
+                "Version", Common::JsonWireMember<&RepairTask::version_>{},
+                "Description", &RepairTask::description_,
+                "State", Common::JsonWireMember<&RepairTask::state_>{},
+                "Flags", Common::JsonFlagsMember<&RepairTask::flags_>{},
+                "Action", &RepairTask::action_,
+                "Target", Common::JsonConditionalMember<&RepairTask::target_,
+                    [](auto const & model) { return model.target_ != nullptr; }>{},
+                "Executor", &RepairTask::executor_,
+                "ExecutorData", &RepairTask::executorData_,
+                "Impact", Common::JsonConditionalMember<&RepairTask::impact_,
+                    [](auto const & model) { return model.impact_ != nullptr; }>{},
+                "ResultStatus", Common::JsonWireMember<&RepairTask::result_>{},
+                "ResultCode", Common::JsonWireMember<&RepairTask::resultCode_>{},
+                "ResultDetails", &RepairTask::resultDetails_,
+                "History", &RepairTask::history_,
+                "PreparingHealthCheckState", Common::JsonWireMember<&RepairTask::preparingHealthCheckState_>{},
+                "RestoringHealthCheckState", Common::JsonWireMember<&RepairTask::restoringHealthCheckState_>{},
+                "PerformPreparingHealthCheck", &RepairTask::performPreparingHealthCheck_,
+                "PerformRestoringHealthCheck", &RepairTask::performRestoringHealthCheck_};
         };
     }
 }

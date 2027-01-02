@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Management
 {
     namespace RepairManager
@@ -36,12 +38,16 @@ namespace Management
 
             void JsonProperties(Common::JsonFields & fields) override
             {
-                __super::JsonProperties(fields);
-                fields.Field(ServiceModel::Constants::NodeImpactList, nodeImpactList_);
+                fields.Reflect(*this, json_fields);
             }
 
         private:
             std::vector<NodeImpact> nodeImpactList_;
+
+        public:
+            static constexpr auto json_fields = std::tuple_cat(json_base_fields,
+                std::tuple{
+                    "NodeImpactList", &NodeRepairImpactDescription::nodeImpactList_});
         };
 
         DEFINE_REPAIR_IMPACT_ACTIVATOR(NodeRepairImpactDescription, FABRIC_REPAIR_IMPACT_KIND_NODE)

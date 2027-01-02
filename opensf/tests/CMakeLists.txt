@@ -66,7 +66,7 @@ target_link_libraries(Common.Test PRIVATE opensf::fabrictypes_module)
 target_sources(ServiceModel.Test PRIVATE serialization/ModelV2RoundTrip.cpp serialization/QueryTime.Test.cpp
     serialization/ReflectedJson.Test.cpp serialization/NamingJson.Test.cpp serialization/UpgradeJson.Test.cpp
     serialization/HealthAdapters.Test.cpp serialization/Secret.Test.cpp serialization/AccessControl.Test.cpp
-    serialization/PublicApiList.Test.cpp)
+    serialization/PublicApiList.Test.cpp serialization/DeploymentJson.Test.cpp)
 target_sources(FM.Test PRIVATE failover/NetworkAllocationPool.Test.cpp failover/FaultInjector.Test.cpp)
 target_sources(Replication.Test PRIVATE replication/NativeQueueTransport.Test.cpp)
 target_sources(Transport.Test PRIVATE transport/ListenSocket.Test.cpp transport/TcpConnect.Test.cpp)
@@ -97,7 +97,7 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     target_sources(Hosting2.Test PRIVATE hosting/PrincipalQueries.Linux.Test.cpp hosting/LinuxAccounts.Test.cpp)
     target_sources(ClusterManager.SingleNode.Test PRIVATE cluster/ImageBuilderProcesses.Linux.Test.cpp)
 endif()
-target_sources(Client.Test PRIVATE filestore/NativeRecords.Test.cpp)
+target_sources(Client.Test PRIVATE filestore/NativeRecords.Test.cpp serialization/RepairJson.Test.cpp)
 target_link_libraries(Client.Test PRIVATE SfApiModules)
 
 add_opensf_test(Com 60 opensf::com_module FabricUUID opensf::win32_scalars_module)

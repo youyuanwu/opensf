@@ -5,13 +5,14 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Management
 {
     namespace FileStoreService
     {
         class UploadSession 
             : public Serialization::FabricSerializable
-            , public Common::IFabricJsonSerializable
         {
             DEFAULT_COPY_CONSTRUCTOR(UploadSession)
 
@@ -37,14 +38,13 @@ namespace Management
 
             FABRIC_FIELDS_01(uploadSessions_);
 
-            void JsonProperties(Common::JsonFields & fields) override
-            {
-                fields.Field(ServiceModel::Constants::UploadSessions, uploadSessions_);
-            }
-
         private:
 
             std::vector<UploadSessionInfo> uploadSessions_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "UploadSessions", &UploadSession::uploadSessions_};
         };
     }
 }

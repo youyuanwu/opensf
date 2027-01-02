@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Management
 {
     namespace ClusterManager
@@ -37,15 +39,19 @@ namespace Management
 
             void JsonProperties(Common::JsonFields & fields) override
             {
-                fields.Field(ServiceModel::Constants::ApplicationTypeName, appTypeName_);
-                fields.Field(ServiceModel::Constants::ApplicationTypeVersion, appTypeVersion_);
-                fields.Field(ServiceModel::Constants::Async, isAsync_);
+                fields.Reflect(*this, json_fields);
             }
 
         private:
             std::wstring appTypeName_;
             std::wstring appTypeVersion_;
             bool isAsync_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "ApplicationTypeName", &UnprovisionApplicationTypeDescription::appTypeName_,
+                "ApplicationTypeVersion", &UnprovisionApplicationTypeDescription::appTypeVersion_,
+                "Async", &UnprovisionApplicationTypeDescription::isAsync_};
         };
     }
 }

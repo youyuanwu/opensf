@@ -129,6 +129,7 @@ export namespace ServiceModel
     using ::ServiceModel::ApplicationManifestDescription;
     using ::ServiceModel::ApplicationPackageDescription;
     using ::ServiceModel::ApplicationPackageReference;
+    using ::ServiceModel::ApplicationParameter;
     using ::ServiceModel::ApplicationPoliciesDescription;
     using ::ServiceModel::ApplicationServiceDescription;
     using ::ServiceModel::ApplicationServiceTemplateDescription;

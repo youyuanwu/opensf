@@ -199,6 +199,8 @@ export namespace Management::ClusterManager::ApplicationPackageCleanupPolicy
 {
     using ::Management::ClusterManager::ApplicationPackageCleanupPolicy::Enum;
     using enum ::Management::ClusterManager::ApplicationPackageCleanupPolicy::Enum;
+    using ::Management::ClusterManager::ApplicationPackageCleanupPolicy::EnumFromString;
+    using ::Management::ClusterManager::ApplicationPackageCleanupPolicy::EnumToString;
     using ::Management::ClusterManager::ApplicationPackageCleanupPolicy::ToPublicApi;
     using ::Management::ClusterManager::ApplicationPackageCleanupPolicy::FromPublicApi;
     using ::Management::ClusterManager::ApplicationPackageCleanupPolicy::WriteToTextWriter;

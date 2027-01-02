@@ -377,9 +377,9 @@ Native JSON contract inventory:
 | Area | Glaze binding |
 | --- | --- |
 | Process debug settings, query names, endpoints, NAT, image builder, container maps, container responses, image tags, health masks and statistics | Reflected aggregates and the compatibility helpers above |
-| Application, service, replica, load, node, deployment and network queries, upgrades, naming properties and pages, service endpoints, network policies, health policies, filters, events and results | Direct Glaze bindings listed below |
+| Application, service, replica, load, node, deployment and network queries, provisioning, package transfers, repairs, upgrades, naming properties and pages, service endpoints, network policies, health policies, filters, events and results | Direct Glaze bindings listed below |
 | Other ServiceModel queries, polymorphic health evaluations, ModelV2, polymorphic naming operations and values, upgrade safety checks, Chaos and reliability | `Common::JsonFields` with ordered fields, inherited contracts and `Kind` activation |
-| Other Hosting container and network payloads, management and repair requests, gateway and native interop fixtures | The same field binding with SF names, maps and serializer flags |
+| Other Hosting container and network payloads, management requests, gateway and native interop fixtures | The same field binding with SF names, maps and serializer flags |
 
 The SF entry points above also accept models with `static constexpr bool
 json_reflected = true` for aggregates, or a `static constexpr auto json_fields`
@@ -440,8 +440,24 @@ objects without changing the format of other requests.
   remote replicator, acknowledgement and store migration records use fixed
   bindings. Reading a replacement pointer leaves other owners of the old
   object unchanged.
-- Provisioning: `InternalProvisionedApplicationTypeQueryResult` and the provisioned
-  Fabric code and config version items retain their package and version keys.
+- Provisioning: `ProvisionApplicationTypeDescription` and
+  `UnprovisionApplicationTypeDescription` share their bindings with the HTTP
+  message interface. The image-store and external-store descriptions retain
+  `Kind` activation. `InternalProvisionedApplicationTypeQueryResult` and the
+  provisioned Fabric version items retain their package and version keys.
+- Application deployment: `ApplicationDescriptionWrapper` and
+  `ApplicationUpdateDescriptionWrapper` bind the capacity and per-metric
+  limits directly. `ParameterList` accepts an object or `Key`/`Value` array;
+  the update flags remain binary-only.
+- Package transfers: image-store copy and list requests, file and folder
+  listings, paged results and upload sessions preserve quoted 64-bit sizes,
+  version numbers and chunk positions. See the
+  [deployment cases](../../opensf/tests/serialization/DeploymentJson.Test.cpp).
+- Repair: `RepairTask`, history, node targets and impacts, and the approve,
+  cancel, delete and health-policy requests retain numeric flags, quoted
+  versions and optional health-check booleans. Scope, target and impact
+  pointers still activate by `Kind`. See the
+  [repair cases](../../opensf/tests/serialization/RepairJson.Test.cpp).
 - Upgrades: application and fabric descriptions and updates emit rolling policy
   fields only for `Rolling`. `RollingUpgradeMonitoringPolicy` honors enum and
   duration flags. `RollingUpgradeUpdateDescription` uses pointer presence to
@@ -511,6 +527,10 @@ selects an API-specific key on both paths, as in the partition epoch binding.
 that key on input. When two keys target the same 32-bit integer or signed 64-bit ID, return
 `Common::JsonAliasInput<Model, &Model::member, "PreferredKey">` from `json_input()`
 to apply the preferred non-null value last, independent of input order.
+`Common::JsonFlagsMember<&Model::member>{}` keeps a bitmask numeric even with
+`EnumInStringFormat`. A model that must also implement the virtual HTTP
+interface can call `fields.Reflect(*this, json_fields)` in `JsonProperties`
+instead of repeating its wire names.
 `ClusterHealthPolicy::json_skip` suppresses
 the application-type map on output when `EnableApplicationTypeHealthEvaluation`
 is off, without restricting input.

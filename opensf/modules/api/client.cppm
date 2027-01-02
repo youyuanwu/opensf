@@ -71,6 +71,20 @@ export namespace Management::RepairManager
 export namespace Management::RepairManager::RepairTaskState
 {
     using ::Management::RepairManager::RepairTaskState::Enum;
+    using ::Management::RepairManager::RepairTaskState::EnumFromString;
+    using ::Management::RepairManager::RepairTaskState::EnumToString;
+}
+
+export namespace Management::RepairManager::RepairTaskResult
+{
+    using ::Management::RepairManager::RepairTaskResult::EnumFromString;
+    using ::Management::RepairManager::RepairTaskResult::EnumToString;
+}
+
+export namespace Management::RepairManager::RepairTaskHealthCheckState
+{
+    using ::Management::RepairManager::RepairTaskHealthCheckState::EnumFromString;
+    using ::Management::RepairManager::RepairTaskHealthCheckState::EnumToString;
 }
 
 export namespace Api

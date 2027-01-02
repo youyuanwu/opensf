@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Management
 {
     namespace ClusterManager
@@ -58,12 +60,7 @@ namespace Management
 
             void JsonProperties(Common::JsonFields & fields) override
             {
-                fields.Field(ServiceModel::Constants::ApplicationTypeBuildPath, appTypeBuildPath_);
-                fields.Field(ServiceModel::Constants::Async, isAsync_);
-                fields.Field(ServiceModel::Constants::ApplicationTypeName, appTypeName_);
-                fields.Field(ServiceModel::Constants::ApplicationTypeVersion, appTypeVersion_);
-                fields.Field(ServiceModel::Constants::ApplicationPackageDownloadUri, applicationPackageDownloadUri_);
-                fields.Enum(ServiceModel::Constants::ApplicationPackageCleanupPolicy, applicationPackageCleanupPolicy_);
+                fields.Reflect(*this, json_fields);
             }
 
         private:
@@ -80,6 +77,15 @@ namespace Management
             std::wstring appTypeVersion_;
             std::wstring applicationPackageDownloadUri_;
             ApplicationPackageCleanupPolicy::Enum applicationPackageCleanupPolicy_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "ApplicationTypeBuildPath", &ProvisionApplicationTypeDescription::appTypeBuildPath_,
+                "Async", &ProvisionApplicationTypeDescription::isAsync_,
+                "ApplicationTypeName", &ProvisionApplicationTypeDescription::appTypeName_,
+                "ApplicationTypeVersion", &ProvisionApplicationTypeDescription::appTypeVersion_,
+                "ApplicationPackageDownloadUri", &ProvisionApplicationTypeDescription::applicationPackageDownloadUri_,
+                "ApplicationPackageCleanupPolicy", Common::JsonWireMember<&ProvisionApplicationTypeDescription::applicationPackageCleanupPolicy_>{}};
         };
     }
 }

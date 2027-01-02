@@ -57,9 +57,6 @@ public: \
         //
         static Common::WStringLiteral const Name;
         static Common::WStringLiteral const DeploymentName;
-        static Common::WStringLiteral const TypeName;
-        static Common::WStringLiteral const TypeVersion;
-        static Common::WStringLiteral const ParameterList;
         static Common::WStringLiteral const ApplicationHealthPolicy;
         static Common::WStringLiteral const instances;
         static Common::WStringLiteral const instanceNames;
@@ -98,7 +95,6 @@ public: \
         static Common::WStringLiteral const InitializationData;
         static Common::WStringLiteral const DefaultMoveCost;
         static Common::WStringLiteral const ServicePackageActivationMode;
-        static Common::WStringLiteral const Flags;
         static Common::WStringLiteral const Id;
         static Common::WStringLiteral const IpAddressOrFQDN;
         static Common::WStringLiteral const Type;
@@ -126,9 +122,6 @@ public: \
         static Common::WStringLiteral const Manifest;
         static Common::WStringLiteral const ServiceManifestName;
         static Common::WStringLiteral const ServicePackageActivationId;
-        static Common::WStringLiteral const ApplicationTypeBuildPath;
-        static Common::WStringLiteral const ApplicationPackageDownloadUri;
-        static Common::WStringLiteral const ApplicationPackageCleanupPolicy;
         static Common::WStringLiteral const Async;
         static Common::WStringLiteral const State;
         static Common::WStringLiteral const CodeFilePath;
@@ -160,7 +153,6 @@ public: \
         static Common::WStringLiteral const NodesFilter;
         static Common::WStringLiteral const Metadata;
         static Common::WStringLiteral const ServiceDnsName;
-        static Common::WStringLiteral const Action;
         static Common::WStringLiteral const LoadMetricReports;
         static Common::WStringLiteral const NodeCapacities;
         static Common::WStringLiteral const Kind;
@@ -182,14 +174,6 @@ public: \
         static Common::WStringLiteral const ContinuationToken;
         static Common::WStringLiteral const MaxResults;
         static Common::WStringLiteral const Items;
-        static Common::WStringLiteral const ApplicationCapacity;
-        static Common::WStringLiteral const MinimumNodes;
-        static Common::WStringLiteral const MaximumNodes;
-        static Common::WStringLiteral const ApplicationMetrics;
-        static Common::WStringLiteral const ReservationCapacity;
-        static Common::WStringLiteral const MaximumCapacity;
-        static Common::WStringLiteral const TotalApplicationCapacity;
-        static Common::WStringLiteral const RemoveApplicationCapacity;
         static Common::WStringLiteral const PropertyName;
         static Common::WStringLiteral const CustomTypeId;
         static Common::WStringLiteral const Data;
@@ -239,35 +223,7 @@ public: \
         static Common::WStringLiteral const Friday;
         static Common::WStringLiteral const Saturday;
 
-        static Common::WStringLiteral const Scope;
-        static Common::WStringLiteral const TaskId;
-        static Common::WStringLiteral const Target;
-        static Common::WStringLiteral const Executor;
-        static Common::WStringLiteral const ExecutorData;
-        static Common::WStringLiteral const ResultStatus;
-        static Common::WStringLiteral const ResultCode;
-        static Common::WStringLiteral const ResultDetails;
         static Common::WStringLiteral const History;
-        static Common::WStringLiteral const CreatedUtcTimestamp;
-        static Common::WStringLiteral const ClaimedUtcTimestamp;
-        static Common::WStringLiteral const PreparingUtcTimestamp;
-        static Common::WStringLiteral const ApprovedUtcTimestamp;
-        static Common::WStringLiteral const ExecutingUtcTimestamp;
-        static Common::WStringLiteral const RestoringUtcTimestamp;
-        static Common::WStringLiteral const CompletedUtcTimestamp;
-        static Common::WStringLiteral const PreparingHealthCheckStartUtcTimestamp;
-        static Common::WStringLiteral const PreparingHealthCheckEndUtcTimestamp;
-        static Common::WStringLiteral const RestoringHealthCheckStartUtcTimestamp;
-        static Common::WStringLiteral const RestoringHealthCheckEndUtcTimestamp;
-        static Common::WStringLiteral const PreparingHealthCheckState;
-        static Common::WStringLiteral const RestoringHealthCheckState;
-        static Common::WStringLiteral const PerformPreparingHealthCheck;
-        static Common::WStringLiteral const PerformRestoringHealthCheck;
-        static Common::WStringLiteral const Impact;
-        static Common::WStringLiteral const ImpactLevel;
-        static Common::WStringLiteral const NodeImpactList;
-        static Common::WStringLiteral const NodeNames;
-        static Common::WStringLiteral const RequestAbort;
         static Common::WStringLiteral const OnlyQueryPrimaries;
         static Common::WStringLiteral const Error;
         static Common::WStringLiteral const Code;
@@ -301,28 +257,6 @@ public: \
 
         static Common::WStringLiteral const ReplicationQueueStatus;
 
-        static Common::WStringLiteral const VersionNumber;
-        static Common::WStringLiteral const EpochDataLossNumber;
-        static Common::WStringLiteral const EpochConfigurationNumber;
-        static Common::WStringLiteral const StoreFiles;
-        static Common::WStringLiteral const StoreFolders;
-        static Common::WStringLiteral const StoreRelativePath;
-        static Common::WStringLiteral const FileCount;
-        static Common::WStringLiteral const FileSize;
-        static Common::WStringLiteral const FileVersion;
-        static Common::WStringLiteral const ModifiedDate;
-        static Common::WStringLiteral const RemoteLocation;
-        static Common::WStringLiteral const RemoteSource;
-        static Common::WStringLiteral const RemoteDestination;
-        static Common::WStringLiteral const SkipFiles;
-        static Common::WStringLiteral const CopyFlag;
-        static Common::WStringLiteral const CheckMarkFile;
-        static Common::WStringLiteral const StartPosition;
-        static Common::WStringLiteral const EndPosition;
-        static Common::WStringLiteral const SessionId;
-        static Common::WStringLiteral const ExpectedRanges;
-        static Common::WStringLiteral const UploadSessions;
-        static Common::WStringLiteral const IsRecursive;
         static Common::WStringLiteral const ChunkContent;
 
         static Common::GlobalWString EventSystemSourcePrefix;

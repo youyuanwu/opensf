@@ -7,6 +7,7 @@
 #pragma once
 
 #include <cstdint>
+#include <tuple>
 
 namespace Management
 {
@@ -82,11 +83,7 @@ namespace Management
 
             void JsonProperties(Common::JsonFields & fields) override
             {
-                fields.Field(ServiceModel::Constants::Scope, scope_);
-                fields.Field(ServiceModel::Constants::TaskId, taskId_);
-                fields.Field(ServiceModel::Constants::Version, version_);
-                fields.Field(ServiceModel::Constants::PerformPreparingHealthCheck, performPreparingHealthCheckSPtr_);
-                fields.Field(ServiceModel::Constants::PerformRestoringHealthCheck, performRestoringHealthCheckSPtr_);
+                fields.Reflect(*this, json_fields);
             }
 
         private:
@@ -101,6 +98,17 @@ namespace Management
             /// </summary>
             std::shared_ptr<bool> performPreparingHealthCheckSPtr_;
             std::shared_ptr<bool> performRestoringHealthCheckSPtr_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "Scope", Common::JsonConditionalMember<&UpdateRepairTaskHealthPolicyMessageBody::scope_,
+                    [](auto const & model) { return model.scope_ != nullptr; }>{},
+                "TaskId", &UpdateRepairTaskHealthPolicyMessageBody::taskId_,
+                "Version", Common::JsonWireMember<&UpdateRepairTaskHealthPolicyMessageBody::version_>{},
+                "PerformPreparingHealthCheck", Common::JsonConditionalMember<&UpdateRepairTaskHealthPolicyMessageBody::performPreparingHealthCheckSPtr_,
+                    [](auto const & model) { return model.performPreparingHealthCheckSPtr_ != nullptr; }>{},
+                "PerformRestoringHealthCheck", Common::JsonConditionalMember<&UpdateRepairTaskHealthPolicyMessageBody::performRestoringHealthCheckSPtr_,
+                    [](auto const & model) { return model.performRestoringHealthCheckSPtr_ != nullptr; }>{}};
         };
     }
 }

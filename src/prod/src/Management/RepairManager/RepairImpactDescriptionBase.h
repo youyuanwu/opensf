@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Management
 {
     namespace RepairManager
@@ -53,13 +55,16 @@ namespace Management
 
             void JsonProperties(Common::JsonFields & fields) override
             {
-                fields.Enum(ServiceModel::Constants::Kind, kind_);
+                fields.Reflect(*this, json_base_fields);
             }
 
             JSON_TYPE_ACTIVATOR_METHOD(RepairImpactDescriptionBase, FABRIC_REPAIR_IMPACT_KIND, kind_, CreateSPtr)
 
         protected:
             RepairImpactKind::Enum kind_;
+
+            static constexpr auto json_base_fields = std::tuple{
+                "Kind", Common::JsonWireMember<&RepairImpactDescriptionBase::kind_>{}};
         };
 
         template<FABRIC_REPAIR_IMPACT_KIND Kind>

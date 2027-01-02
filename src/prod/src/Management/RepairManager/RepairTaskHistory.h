@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <tuple>
 #include "Common/TextTraceComponent.h"
 
 namespace Management
@@ -13,7 +14,6 @@ namespace Management
     {
         class RepairTaskHistory
             : public Serialization::FabricSerializable
-            , public Common::IFabricJsonSerializable
             , public Common::TextTraceComponent<Common::TraceTaskCodes::RepairManager>
         {
             DEFAULT_COPY_CONSTRUCTOR(RepairTaskHistory)
@@ -54,21 +54,6 @@ namespace Management
 
             FABRIC_FIELDS_11(createdUtcTimestamp_, claimedUtcTimestamp_, preparingUtcTimestamp_, approvedUtcTimestamp_, executingUtcTimestamp_, restoringUtcTimestamp_, completedUtcTimestamp_, preparingHealthCheckStartUtcTimestamp_, preparingHealthCheckEndUtcTimestamp_, restoringHealthCheckStartUtcTimestamp_, restoringHealthCheckEndUtcTimestamp_);
 
-            void JsonProperties(Common::JsonFields & fields) override
-            {
-                fields.Field(ServiceModel::Constants::CreatedUtcTimestamp, createdUtcTimestamp_);
-                fields.Field(ServiceModel::Constants::ClaimedUtcTimestamp, claimedUtcTimestamp_);
-                fields.Field(ServiceModel::Constants::PreparingUtcTimestamp, preparingUtcTimestamp_);
-                fields.Field(ServiceModel::Constants::ApprovedUtcTimestamp, approvedUtcTimestamp_);
-                fields.Field(ServiceModel::Constants::ExecutingUtcTimestamp, executingUtcTimestamp_);
-                fields.Field(ServiceModel::Constants::RestoringUtcTimestamp, restoringUtcTimestamp_);
-                fields.Field(ServiceModel::Constants::CompletedUtcTimestamp, completedUtcTimestamp_);
-                fields.Field(ServiceModel::Constants::PreparingHealthCheckStartUtcTimestamp, preparingHealthCheckStartUtcTimestamp_);
-                fields.Field(ServiceModel::Constants::PreparingHealthCheckEndUtcTimestamp, preparingHealthCheckEndUtcTimestamp_);
-                fields.Field(ServiceModel::Constants::RestoringHealthCheckStartUtcTimestamp, restoringHealthCheckStartUtcTimestamp_);
-                fields.Field(ServiceModel::Constants::RestoringHealthCheckEndUtcTimestamp, restoringHealthCheckEndUtcTimestamp_);
-            }
-
         private:
 
             static bool TrySetTimestamp(
@@ -89,7 +74,20 @@ namespace Management
             Common::DateTime preparingHealthCheckEndUtcTimestamp_;
             Common::DateTime restoringHealthCheckStartUtcTimestamp_;
             Common::DateTime restoringHealthCheckEndUtcTimestamp_;
-            
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "CreatedUtcTimestamp", Common::JsonWireMember<&RepairTaskHistory::createdUtcTimestamp_>{},
+                "ClaimedUtcTimestamp", Common::JsonWireMember<&RepairTaskHistory::claimedUtcTimestamp_>{},
+                "PreparingUtcTimestamp", Common::JsonWireMember<&RepairTaskHistory::preparingUtcTimestamp_>{},
+                "ApprovedUtcTimestamp", Common::JsonWireMember<&RepairTaskHistory::approvedUtcTimestamp_>{},
+                "ExecutingUtcTimestamp", Common::JsonWireMember<&RepairTaskHistory::executingUtcTimestamp_>{},
+                "RestoringUtcTimestamp", Common::JsonWireMember<&RepairTaskHistory::restoringUtcTimestamp_>{},
+                "CompletedUtcTimestamp", Common::JsonWireMember<&RepairTaskHistory::completedUtcTimestamp_>{},
+                "PreparingHealthCheckStartUtcTimestamp", Common::JsonWireMember<&RepairTaskHistory::preparingHealthCheckStartUtcTimestamp_>{},
+                "PreparingHealthCheckEndUtcTimestamp", Common::JsonWireMember<&RepairTaskHistory::preparingHealthCheckEndUtcTimestamp_>{},
+                "RestoringHealthCheckStartUtcTimestamp", Common::JsonWireMember<&RepairTaskHistory::restoringHealthCheckStartUtcTimestamp_>{},
+                "RestoringHealthCheckEndUtcTimestamp", Common::JsonWireMember<&RepairTaskHistory::restoringHealthCheckEndUtcTimestamp_>{}};
         };
     }
 }

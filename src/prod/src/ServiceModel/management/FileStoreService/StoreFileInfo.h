@@ -6,6 +6,7 @@
 #pragma once
 
 #include <cstdint>
+#include <tuple>
 #include "Common/StringUtility.h"
 
 namespace Management
@@ -17,7 +18,6 @@ namespace Management
 
         class StoreFileInfo 
             : public Serialization::FabricSerializable
-            , public Common::IFabricJsonSerializable
             , public Common::ISizeEstimator
         {
             DEFAULT_COPY_CONSTRUCTOR(StoreFileInfo)
@@ -60,14 +60,6 @@ namespace Management
 
             FABRIC_FIELDS_04(storeRelativePath_, version_, size_, modifiedDate_);
 
-            void JsonProperties(Common::JsonFields & fields) override
-            {
-                fields.Field(ServiceModel::Constants::StoreRelativePath, storeRelativePath_);
-                fields.Field(ServiceModel::Constants::FileVersion, version_);
-                fields.Field(ServiceModel::Constants::FileSize, size_);
-                fields.Field(ServiceModel::Constants::ModifiedDate, modifiedDate_);
-            }
-
             BEGIN_DYNAMIC_SIZE_ESTIMATION()
                 DYNAMIC_SIZE_ESTIMATION_MEMBER(storeRelativePath_)
                 DYNAMIC_SIZE_ESTIMATION_MEMBER(version_)
@@ -80,6 +72,13 @@ namespace Management
             StoreFileVersion version_;
             std::uint64_t  size_;
             Common::DateTime modifiedDate_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "StoreRelativePath", &StoreFileInfo::storeRelativePath_,
+                "FileVersion", &StoreFileInfo::version_,
+                "FileSize", Common::JsonWireMember<&StoreFileInfo::size_>{},
+                "ModifiedDate", Common::JsonWireMember<&StoreFileInfo::modifiedDate_>{}};
         };
     }
 }

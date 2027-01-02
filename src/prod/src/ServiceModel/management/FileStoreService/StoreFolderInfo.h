@@ -6,6 +6,7 @@
 #pragma once
 
 #include <cstdint>
+#include <tuple>
 
 namespace Management
 {
@@ -13,7 +14,6 @@ namespace Management
     {
         class StoreFolderInfo
             : public Serialization::FabricSerializable
-            , public Common::IFabricJsonSerializable
             , public Common::ISizeEstimator
         {
             DEFAULT_COPY_CONSTRUCTOR(StoreFolderInfo)
@@ -50,12 +50,6 @@ namespace Management
                 storeRelativePath_, 
                 fileCount_);
 
-            void JsonProperties(Common::JsonFields & fields) override
-            {
-                fields.Field(ServiceModel::Constants::StoreRelativePath, storeRelativePath_);
-                fields.Field(ServiceModel::Constants::FileCount, fileCount_);
-            }
-
             BEGIN_DYNAMIC_SIZE_ESTIMATION()
                 DYNAMIC_SIZE_ESTIMATION_MEMBER(storeRelativePath_)
                 DYNAMIC_SIZE_ESTIMATION_MEMBER(fileCount_)
@@ -64,6 +58,11 @@ namespace Management
         private:
             std::wstring storeRelativePath_;
             std::uint64_t fileCount_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "StoreRelativePath", &StoreFolderInfo::storeRelativePath_,
+                "FileCount", Common::JsonWireMember<&StoreFolderInfo::fileCount_>{}};
         };
     }
 }

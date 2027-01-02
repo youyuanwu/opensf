@@ -88,6 +88,15 @@ namespace Common
             if (!reading_) { Field(name, text, include); }
         }
 
+        // Message bodies can also be reached through their virtual HTTP interface.
+        template<class T, class Tuple>
+        void Reflect(T & model, Tuple const & metadata)
+        {
+            [&]<std::size_t... I>(std::index_sequence<I...>) {
+                (ReflectedField(model, std::get<2 * I>(metadata), std::get<2 * I + 1>(metadata)), ...);
+            }(std::make_index_sequence<std::tuple_size_v<Tuple> / 2>{});
+        }
+
     private:
         JsonFields(Value & document, JsonSerializerFlags flags, bool reading)
             : document_(document), flags_(flags), reading_(reading) {}
@@ -136,6 +145,16 @@ namespace Common
             }
         }
 
+        template<class T, auto Member>
+        void ReflectedField(T & model, char const * name, JsonFlagsMember<Member>)
+        {
+            if (!valid_) { return; }
+            auto & flags = model.*Member;
+            auto number = static_cast<std::int32_t>(flags);
+            Bind(name, number, Format::Default);
+            if (reading_ && valid_) { flags = static_cast<std::remove_cvref_t<decltype(flags)>>(number); }
+        }
+
         template<class T, class Member>
         void ReflectedField(T & model, char const * name, Member member)
         {
@@ -178,12 +197,7 @@ namespace Common
             if (reading_ && !value.is_object()) { return false; }
             if (!reading_) { value.data.emplace<Object>(); }
             JsonFields fields(value, flags_, reading_);
-            if constexpr (requires { T::json_fields; })
-            {
-                [&]<std::size_t... I>(std::index_sequence<I...>) {
-                    (fields.ReflectedField(model, std::get<2 * I>(T::json_fields), std::get<2 * I + 1>(T::json_fields)), ...);
-                }(std::make_index_sequence<std::tuple_size_v<decltype(T::json_fields)> / 2>{});
-            }
+            if constexpr (requires { T::json_fields; }) { fields.Reflect(model, T::json_fields); }
             else { model.JsonProperties(fields); }
             return fields.valid_;
         }
@@ -471,7 +485,7 @@ namespace Common
     };
 
     // Only polymorphic entries in fixed models need the runtime Kind activator.
-    template<class T> requires std::derived_from<T, IFabricJsonSerializable>
+    template<class T> requires (std::derived_from<T, IFabricJsonSerializable> && !requires { T::json_fields; })
     struct JsonWireCodec<std::shared_ptr<T>>
     {
         using Input = opensf::json::wire::value;

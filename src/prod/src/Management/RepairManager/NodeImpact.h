@@ -5,13 +5,14 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Management
 {
     namespace RepairManager
     {
         class NodeImpact
             : public Serialization::FabricSerializable
-            , public Common::IFabricJsonSerializable
         {
             DEFAULT_COPY_CONSTRUCTOR(NodeImpact)
         public:
@@ -36,15 +37,14 @@ namespace Management
 
             FABRIC_FIELDS_02(nodeName_, impactLevel_);
 
-            void JsonProperties(Common::JsonFields & fields) override
-            {
-                fields.Field(ServiceModel::Constants::NodeName, nodeName_);
-                fields.Enum(ServiceModel::Constants::ImpactLevel, impactLevel_);
-            }
-
         private:
             std::wstring nodeName_;
             NodeImpactLevel::Enum impactLevel_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "NodeName", &NodeImpact::nodeName_,
+                "ImpactLevel", Common::JsonWireMember<&NodeImpact::impactLevel_>{}};
         };
 
     }
