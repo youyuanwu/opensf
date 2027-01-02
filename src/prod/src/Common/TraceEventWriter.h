@@ -307,8 +307,6 @@ namespace Common
                 __if_not_exists(detail::IsNilType<_Arg12>::True) { event_.AddEventField<_Arg12>(argName12, index); }
                 __if_not_exists(detail::IsNilType<_Arg13>::True) { event_.AddEventField<_Arg13>(argName13, index); }
             }
-
-            event_.ConvertEtwFormatString();
         }
 
         StringLiteral GetTaskName() const

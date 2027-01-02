@@ -27,18 +27,14 @@
 
 #define ADD_ENUM_MAP_VALUE( enumClassName, enumValue ) \
     { \
-        std::string tmp; \
-        Common::StringWriterA(tmp).Write("{0}", (enumValue)); \
         static_assert(sizeof(enumClassName::Enum) <= sizeof(unsigned int), "enum size larger than uint"); \
-        Common::TraceProvider::StaticInit_Singleton()->AddMapValue(#enumClassName, static_cast<unsigned int>(enumValue), tmp); \
+        Common::TraceProvider::StaticInit_Singleton()->AddMapValue(#enumClassName, static_cast<unsigned int>(enumValue)); \
     } \
 
 #define ADD_FLAGS_MAP_VALUE( enumClassName, enumValue ) \
     { \
-        std::string tmp; \
-        Common::StringWriterA(tmp).Write("{0}", (enumValue)); \
         static_assert(sizeof(enumClassName::Enum) <= sizeof(unsigned int), "enum size larger than uint"); \
-        Common::TraceProvider::StaticInit_Singleton()->AddBitMapValue(#enumClassName, static_cast<unsigned int>(enumValue), tmp); \
+        Common::TraceProvider::StaticInit_Singleton()->AddBitMapValue(#enumClassName, static_cast<unsigned int>(enumValue)); \
     } \
 
 #define ADD_ENUM_MAP_VALUE_RANGE( enumClassName, enumStart, enumEnd ) \

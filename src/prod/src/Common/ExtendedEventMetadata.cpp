@@ -24,14 +24,13 @@ namespace Common
         return std::make_unique<ExtendedEventMetadata>(publicEventName, category);
     }
 
-    std::string ExtendedEventMetadata::AddMetadataFields(TraceEvent & traceEvent, size_t & fieldsCount)
+    void ExtendedEventMetadata::AddMetadataFields(TraceEvent & traceEvent, size_t & fieldsCount)
     {
         size_t index = 0;
         traceEvent.AddEventField<std::wstring>("eventName", index);
         traceEvent.AddEventField<std::wstring>("category", index);
         // Number of appended fields.
         fieldsCount = index;
-        return std::string(GetMetadataFieldsFormat().begin());
     }
 
     void ExtendedEventMetadata::AppendFields(TraceEventContext & context) const

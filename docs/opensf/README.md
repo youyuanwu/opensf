@@ -1074,8 +1074,9 @@ in the serialization framework. `Common/RwLock.h` only forward-declares
 Use `Common/TraceEventContext.h` to populate event descriptors,
 `Common/TraceEventWriter.h` to declare structured events, and
 `Common/TextTraceWriter.h` for text tracing. The descriptor header does not
-need the provider, sinks or serializer. Code generating trace manifests
-must include `Common/TraceManifestGenerator.h` directly.
+need the provider, sinks or serializer. Linux packaging copies the checked-in
+event manifests from [manifests/components](../../src/prod/manifests/components);
+native tracing does not generate them.
 
 ### Migrating text traces
 

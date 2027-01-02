@@ -98,9 +98,6 @@ PlbMovementIgnoredReasons::Initializer::Initializer()
 
     for (int i = PlbMovementIgnoredReasons::Invalid; i != PlbMovementIgnoredReasons::LastValidEnum; i++)
     {
-        PlbMovementIgnoredReasons e = static_cast<PlbMovementIgnoredReasons::Enum>(i);
-        std::string tmp;
-        Common::StringWriterA(tmp).Write("{0}", e);
-        Common::TraceProvider::StaticInit_Singleton()->AddMapValue("PlbMovementIgnoredReasons", i, tmp);
+        Common::TraceProvider::StaticInit_Singleton()->AddMapValue("PlbMovementIgnoredReasons", i);
     }
 }

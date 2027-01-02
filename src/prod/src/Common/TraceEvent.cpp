@@ -12,11 +12,9 @@
 #include "Common/StringLiteral.h"
 #include "Common/StructuredTrace.h"
 #include "Common/TimeSpan.h"
-#include "Common/Trace.h"
 #include "Common/TraceChannelType.h"
 #include "Common/TraceConsoleSink.h"
 #include "Common/TraceKeywords.h"
-#include "Common/TraceManifestGenerator.h"
 #include "Common/TraceSinkFilter.h"
 #include "Common/TraceSinkType.h"
 #include "Common/TraceTaskCodes.h"
@@ -86,11 +84,9 @@ namespace Common
         StringLiteral format,
         TraceProviderHandle etwHandle,
         TraceSinkFilter & consoleFilter)
-        :   fields_(),
-            taskName_(taskName),
+        :   taskName_(taskName),
             eventName_(eventName),
             format_(format),
-            etwFormat_(format.begin()),
             level_(level),
             hasId_(false),
             isChildEvent_(false),
@@ -146,23 +142,21 @@ namespace Common
 
         if (isText_)
         {
-            std::size_t index;
+            std::size_t index = 0;
             AddEventField<std::wstring>(GetIdFieldName(), index);
             AddEventField<StringLiteral>(GetTypeFieldName(), index);
             AddEventField<std::wstring>(GetTextFieldName(), index);
-            
-            ConvertEtwFormatString();
         }
     }
 
-    void TraceEvent::AddFieldDescription(std::string const & name, StringLiteral inType, StringLiteral outType, StringLiteral mapName)
+    void TraceEvent::AddFieldDescription(std::string const & name)
     {
         if (name.size() == 0)
         {
             throw std::runtime_error("Field name can not be empty");
         }
 
-        if (fields_.size() == 0)
+        if (fieldCount_ == 0)
         {
             if (name == TraceEvent::GetIdFieldName())
             {
@@ -174,17 +168,17 @@ namespace Common
             }
         }
 
-        if (fields_.size() >= MaxFieldsPerEvent)
+        if (fieldCount_ >= MaxFieldsPerEvent)
         {
             throw std::runtime_error("Too many fields");
         }
 
-        fields_.push_back(FieldDescription(name, inType, outType, mapName));
+        ++fieldCount_;
     }
     
     void TraceEvent::AddContextSequenceField(std::string const & name)
     {
-        AddFieldDescription("contextSequenceId_" + name, "win:UInt16", "xs:unsignedShort");
+        AddFieldDescription("contextSequenceId_" + name);
     }
 
     std::size_t TraceEvent::CountArguments(std::string const & format)
@@ -243,23 +237,6 @@ namespace Common
         index += innerCount;
     }
 
-    void TraceEvent::ConvertEtwFormatString()
-    {
-        for (std::size_t i = 0; i < MaxFieldsPerEvent; i++)
-        {
-            std::string arg = "{" + Common::formatString(i) + "}";
-            std::string newArg = "%" + Common::formatString(i + 1);
-            StringUtility::Replace(etwFormat_, arg, newArg);
-
-            std::string hexArg = "{" + Common::formatString(i) + ":x}";
-            if (etwFormat_.contains(hexArg))
-            {
-                fields_[i].SetHexFormat();
-                StringUtility::Replace(etwFormat_, hexArg, newArg);
-            }
-        }
-    }
-
 #if defined(PLATFORM_UNIX)
     // TODO - Following code will be removed once fully transitioned to structured traces in Linux
     void TraceEvent::RefreshEnableLinuxStructuredTraces(bool enabled)
@@ -281,25 +258,6 @@ namespace Common
         if (sinkType == TraceSinkType::ETW)
         {
             samplingRatio_ = samplingRatio;
-        }
-    }
-
-    StringLiteral TraceEvent::GetLevelString() const
-    {
-        switch (descriptor_.Level)
-        {
-        case LogLevel::Critical:
-            return "win:Critical";
-        case LogLevel::Error:
-            return "win:Error";
-        case LogLevel::Warning:
-            return "win:Warning";
-        case LogLevel::Info:
-            return "win:Informational";
-        case LogLevel::Noise:
-            return "win:Verbose";
-        default:
-            throw std::runtime_error("Invalid level");
         }
     }
 
@@ -348,7 +306,7 @@ namespace Common
 
     void TraceEvent::Write(TraceDataDescriptor * data)
     {
-        std::span fields(data, fields_.size());
+        std::span fields(data, fieldCount_);
         if ((descriptor_.Keyword & TraceKeywords::ForQuery) == 0)
         {
             WriteStructuredTrace(etwHandle_, {&descriptor_, 1}, fields);
@@ -386,89 +344,6 @@ namespace Common
         if (useConsole)
         {
             TraceConsoleSink::Write(level_, data);
-        }
-    }
-
-    void TraceEvent::WriteManifest(TraceManifestGenerator & manifest)
-    {
-        StringWriterA & eventsWriter = manifest.GetEventsWriter();
-
-        eventsWriter << "          <event" << "\r\n";
-        eventsWriter << "              channel=\"" << static_cast<TraceChannelType::Enum>(descriptor_.Channel) << "\"" << "\r\n";
-        eventsWriter << "              level=\"" << GetLevelString() << "\"" << "\r\n";
-        eventsWriter << "              message=\"" << manifest.StringResource(etwFormat_) << "\"" << "\r\n";
-        eventsWriter << "              opcode=\"win:Info\"" << "\r\n";
-        
-        std::uint64_t keywordWithoutMask = descriptor_.Keyword & ~(TraceEvent::AdminChannelKeywordMask | TraceEvent::OperationalChannelKeywordMask | TraceEvent::AnalyticChannelKeywordMask | TraceEvent::DebugChannelKeywordMask);
-        if (keywordWithoutMask != 0)
-        {
-            std::string keywordNames;
-            StringWriterA keywordNamesWriter(keywordNames);
-            std::uint64_t currentKeyword = 1;
-            bool insertSpaceBeforeKeyword = false;
-            while (currentKeyword > 0)
-            {
-                if ((keywordWithoutMask & currentKeyword) == currentKeyword)
-                {
-                    if (insertSpaceBeforeKeyword)
-                    {
-                        keywordNamesWriter.Write(" ");
-                    }
-                    keywordNamesWriter.Write(TraceProvider::GetKeywordString(currentKeyword));
-                    insertSpaceBeforeKeyword = true;
-                }
-
-                currentKeyword <<= 1;
-            }
-
-            eventsWriter << "              keywords=\"" << keywordNames << "\"" << "\r\n";
-        }
-
-        eventsWriter << "              symbol=\"Event_" << taskName_ << "_" << eventName_ << "\"" << "\r\n";
-        eventsWriter << "              task=\"" << taskName_ << "\"" << "\r\n";
-        eventsWriter << "              template=\"ntid_" << descriptor_.Id << "\"" << "\r\n";
-        eventsWriter << "              value=\""  << descriptor_.Id << "\"" << "\r\n";
-        eventsWriter << "              version=\"" << version << "\"" << "\r\n";
-        eventsWriter << "              />\r\n";
-
-        StringWriterA & templateWriter = manifest.GetTemplateWriter();
-
-        if (fields_.empty())
-        {
-            templateWriter << "          <template tid=\"ntid_" << descriptor_.Id << "\"/>\r\n";
-        }
-        else
-        {
-            templateWriter << "          <template tid=\"ntid_" << descriptor_.Id << "\">\r\n";
-            for (auto it = fields_.begin(); it != fields_.end(); it++)
-            {
-                templateWriter << "            <data" << "\r\n";
-                templateWriter << "                inType=\"" << it->InType << "\"" << "\r\n";
-                templateWriter << "                name=\"" << it->Name  << "\"" << "\r\n";
-                templateWriter << "                outType=\"" << it->OutType << "\"" << "\r\n";
-
-                if (it->MapName.size() > 0)
-                {
-                    templateWriter << "                map=\"" << it->MapName << "\"" << "\r\n";
-                }
-
-                templateWriter << "                />\r\n";
-            }
-            templateWriter << "          </template>\r\n";
-        }
-    }
-
-    void TraceEvent::FieldDescription::SetHexFormat()
-    {
-        if (InType == StringLiteral("win:Int32") || InType == StringLiteral("win:UInt32"))
-        {
-            InType = "win:HexInt32";
-            OutType = "win:HexInt32";
-        }
-        else if (InType == StringLiteral("win:Int64") || InType == StringLiteral("win:UInt64"))
-        {
-            InType = "win:HexInt64";
-            OutType = "win:HexInt64";
         }
     }
 }

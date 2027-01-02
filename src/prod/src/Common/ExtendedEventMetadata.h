@@ -26,7 +26,7 @@ namespace Common
 
         static std::unique_ptr<ExtendedEventMetadata> Create(std::wstring const& publicEventName, std::wstring const& category);
 
-        static std::string AddMetadataFields(TraceEvent & traceEvent, size_t & fieldsCount);
+        static void AddMetadataFields(TraceEvent & traceEvent, size_t & fieldsCount);
 
         std::wstring const& GetPublicEventNameField() const
         {
