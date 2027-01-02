@@ -39,6 +39,7 @@ export namespace Common
     using ::Common::EnumJsonSerializer;
     using ::Common::IFabricJsonSerializable;
     using ::Common::JsonFields;
+    using ::Common::JsonAliasInput;
     using ::Common::JsonConditionalMember;
     using ::Common::JsonOutputMember;
     using ::Common::JsonWireMember;

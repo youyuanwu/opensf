@@ -408,6 +408,18 @@ objects without changing the format of other requests.
   truncate and keep the low byte. `PartitionDescription` writes numeric counts;
   `ServicePartitionDescription` retains manifest strings. Both select names or
   bounds according to the partition scheme.
+- Service requests: `PartitionedServiceDescWrapper` and `ServiceGroupDescriptionAdaptor`
+  keep `Flags` numeric and write failover durations in seconds only for
+  persisted stateful services with the corresponding flags set.
+  `Naming::ServiceUpdateDescription` uses millisecond strings or ISO durations
+  with `DateTimeInIsoFormat`. `TargetReplicaSetSize` takes precedence over
+  `InstanceCount`. `ServiceScalingPolicyDescription` binds the two optional
+  pointers directly; scaling triggers, mechanisms and repartition requests
+  still use `Kind` activation.
+- Service resolution: `ResolvedServicePartitionWrapper` binds its partition
+  and `ServiceEndpointInformationWrapper` entries. `Version` remains an escaped
+  JSON string containing `ResolvedServicePartitionMetadata`, with quoted
+  64-bit versions and a nested `Reliability::GenerationNumber`.
 - Partitions: `ServicePartitionQueryResult`, `ServicePartitionInformation` and
   `Reliability::Epoch` keep range keys and epoch versions as decimal strings.
   `SetRenameAsPrimaryEpoch` selects `PrimaryEpoch` instead of
@@ -456,14 +468,16 @@ objects without changing the format of other requests.
 
 Use `Common::JsonWireMember<&Model::member>{}` instead of a bare member
 pointer for quoted signed or unsigned 64-bit integers, GUIDs, node IDs, URIs,
-checked numbers, dates, SDK or ServiceModel enums and maps. Policy and parameter
+checked numbers, dates, durations, SDK or ServiceModel enums and maps. Policy and parameter
 maps accept objects or `Key`/`Value` arrays, keep the first duplicate and emit arrays.
 `Common::JsonConditionalMember<&Model::member, predicate>{}` evaluates the
 predicate on the model only when writing, including inside a `JsonFields` list.
 Input may supply the member before its discriminator. An optional third argument
 selects an API-specific key on both paths, as in the partition epoch binding.
 `Common::JsonOutputMember<getter>{}` computes a value for output and ignores
-that key on input.
+that key on input. When two keys target the same 32-bit integer, return
+`Common::JsonAliasInput<Model, &Model::member, "PreferredKey">` from `json_input()`
+to apply the preferred non-null value last, independent of input order.
 `ClusterHealthPolicy::json_skip` suppresses
 the application-type map on output when `EnableApplicationTypeHealthEvaluation`
 is off, without restricting input.

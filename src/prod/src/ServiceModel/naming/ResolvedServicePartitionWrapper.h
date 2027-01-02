@@ -5,10 +5,11 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Naming
 {
     class ResolvedServicePartitionWrapper
-        : public Common::IFabricJsonSerializable
     {
         DENY_COPY(ResolvedServicePartitionWrapper)
 
@@ -26,18 +27,17 @@ namespace Naming
         __declspec(property(get=get_Version)) std::wstring &Version;
         std::wstring & get_Version() { return version_; }
 
-        void JsonProperties(Common::JsonFields & fields) override
-        {
-            fields.Field(ServiceModel::Constants::Name, serviceName_);
-            fields.Field(ServiceModel::Constants::PartitionInformation, partitionInfo_);
-            fields.Field(ServiceModel::Constants::Endpoints, endpoints_);
-            fields.Field(ServiceModel::Constants::Version, version_);
-        }
-
     private:
         std::wstring serviceName_;
         ServiceModel::ServicePartitionInformation partitionInfo_;
         std::vector<ServiceEndpointInformationWrapper> endpoints_;
         std::wstring version_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "Name", &ResolvedServicePartitionWrapper::serviceName_,
+            "PartitionInformation", &ResolvedServicePartitionWrapper::partitionInfo_,
+            "Endpoints", &ResolvedServicePartitionWrapper::endpoints_,
+            "Version", &ResolvedServicePartitionWrapper::version_};
     };
 }

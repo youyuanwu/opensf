@@ -671,5 +671,112 @@ namespace
             expect(text.ends_with(LR"("InitializationData":[1,2],"ServicePackageActivationMode":"ExclusiveProcess"})"));
             expect(!opensf::deserialize_json(group, LR"({"ApplicationName":"http://host"})").IsSuccess());
         };
+
+        "ReflectedJson/ServiceCreationGatesFailoverDurationsByNumericFlags"_test = []
+        {
+            PartitionedServiceDescWrapper service;
+            expect(opensf::deserialize_json(service,
+                LR"({"ReplicaRestartWaitDurationSeconds":"8.9","QuorumLossWaitDurationSeconds":9,"StandByReplicaKeepDurationSeconds":10,)"
+                LR"("Flags":"5.5","ServiceKind":"Stateful","HasPersistedState":true,"TargetReplicaSetSize":3,"MinReplicaSetSize":2,)"
+                LR"("InstanceCount":-1,"PartitionDescription":{"PartitionScheme":"Singleton"},"DefaultMoveCost":"High",)"
+                LR"("ServicePackageActivationMode":"ExclusiveProcess","ServiceDnsName":"web"})").IsSuccess()) << fatal;
+            std::wstring text;
+            expect(opensf::serialize_json(service, text, gatewayFlags).IsSuccess()) << fatal;
+            expect(text.contains(LR"("Flags":5,"ReplicaRestartWaitDurationSeconds":8,"StandByReplicaKeepDurationSeconds":10)"));
+            expect(!text.contains(L"InstanceCount") && !text.contains(L"QuorumLossWaitDurationSeconds"));
+            expect(text.contains(LR"("DefaultMoveCost":"High","IsDefaultMoveCostSpecified":false,"ServicePackageActivationMode":"ExclusiveProcess")"));
+            expect(opensf::deserialize_json(service, LR"({"Flags":2,"HasPersistedState":false})").IsSuccess());
+            expect(opensf::serialize_json(service, text).IsSuccess() && !text.contains(L"DurationSeconds"));
+            expect(opensf::deserialize_json(service, LR"({"HasPersistedState":true})").IsSuccess());
+            expect(opensf::serialize_json(service, text).IsSuccess() && text.contains(LR"("Flags":2,"QuorumLossWaitDurationSeconds":9)"));
+            expect(opensf::deserialize_json(service, LR"({"ServiceKind":"Stateless"})").IsSuccess());
+            expect(opensf::serialize_json(service, text, gatewayFlags).IsSuccess()) << fatal;
+            expect(text.contains(LR"("InstanceCount":-1)") && !text.contains(L"Flags") && !text.contains(L"ReplicaSetSize"));
+            expect(!opensf::deserialize_json(service, LR"({"Flags":"FABRIC_STATEFUL_SERVICE_SETTINGS_NONE"})").IsSuccess());
+            expect(!opensf::deserialize_json(service, LR"({"QuorumLossWaitDurationSeconds":-1})").IsSuccess());
+        };
+
+        "ReflectedJson/ServiceGroupsAppendMembersAfterScalingPolicies"_test = []
+        {
+            ServiceGroupDescriptionAdaptor group;
+            expect(opensf::deserialize_json(group,
+                LR"({"ServiceKind":"Stateless","ServiceName":"fabric:/group","InitializationData":["1",2],)"
+                LR"("ServiceGroupMemberDescription":[{"ServiceName":"member","ServiceTypeName":"Web","InitializationData":[255]}],)"
+                LR"("ScalingPolicies":[{"ScalingTrigger":{"Kind":"AveragePartitionLoad","MetricName":"cpu","LowerLoadThreshold":0.5,)"
+                LR"("UpperLoadThreshold":1.5,"ScaleIntervalInSeconds":60},"ScalingMechanism":{"Kind":"PartitionInstanceCount",)"
+                LR"("MinInstanceCount":1,"MaxInstanceCount":5,"ScaleIncrement":2}}]})").IsSuccess()) << fatal;
+            expect(group.get_ScalingPolicies().size() == 1u && group.get_ScalingPolicies()[0].IsPartitionScaled());
+            std::wstring text;
+            expect(opensf::serialize_json(group, text, gatewayFlags).IsSuccess()) << fatal;
+            expect(text.contains(LR"("ScalingTrigger":{"Kind":"AveragePartitionLoad","MetricName":"cpu","LowerLoadThreshold":0.5)"));
+            expect(text.ends_with(LR"("ScaleIncrement":2}}],"ServiceGroupMemberDescription":[{"ServiceName":"member","ServiceTypeName":"Web","InitializationData":[255],"ServiceLoadMetrics":[]}]})"));
+            expect(opensf::serialize_json(group, text).IsSuccess() && text.contains(LR"("ScalingMechanism":{"Kind":1)"));
+            Reliability::ServiceScalingPolicyDescription policy;
+            expect(opensf::deserialize_json(policy, LR"({"ScalingTrigger":null,"ScalingMechanism":null})").IsSuccess());
+            expect(opensf::serialize_json(policy, text).IsSuccess() && text == L"{}");
+            expect(!opensf::deserialize_json(policy, LR"({"ScalingTrigger":{"Kind":"Invalid"}})").IsSuccess());
+            expect(!opensf::deserialize_json(policy, LR"({"ScalingMechanism":{"Kind":99}})").IsSuccess());
+        };
+
+        "ReflectedJson/ServiceUpdatesKeepCountPrecedenceAndDurationUnits"_test = []
+        {
+            Naming::ServiceUpdateDescription update;
+            expect(opensf::deserialize_json(update,
+                LR"({"TargetReplicaSetSize":"7.9","InstanceCount":3,"MinReplicaSetSize":2,"Flags":"5","ServiceKind":"Stateful",)"
+                LR"("ReplicaRestartWaitDurationInMilliseconds":"1500","QuorumLossWaitDurationInMilliseconds":"PT2S",)"
+                LR"("StandByReplicaKeepDurationInMilliseconds":"-1000","InitializationData":[1],"DefaultMoveCost":"High",)"
+                LR"("RepartitionDescription":{"Kind":"Named","NamesToAdd":["a"],"NamesToRemove":["b"]},)"
+                LR"("ScalingPolicies":[{"ScalingTrigger":{"Kind":"AverageServiceLoad","MetricName":"cpu","LowerLoadThreshold":1,)"
+                LR"("UpperLoadThreshold":2,"ScaleIntervalInSeconds":30,"UseOnlyPrimaryLoad":true},"ScalingMechanism":{)"
+                LR"("Kind":"AddRemoveIncrementalNamedPartition","MinPartitionCount":1,"MaxPartitionCount":4,"ScaleIncrement":1}}]})")
+                .IsSuccess()) << fatal;
+            expect(update.get_TargetReplicaSetSize() == 7);
+            expect(update.get_ScalingPolicyWrapper().size() == 1u && update.get_ScalingPolicyWrapper()[0].IsServiceScaled());
+            std::wstring text;
+            expect(opensf::serialize_json(update, text).IsSuccess()) << fatal;
+            expect(text.contains(LR"("TargetReplicaSetSize":7,"MinReplicaSetSize":2,"ReplicaRestartWaitDurationInMilliseconds":"1500",)"
+                                 LR"("QuorumLossWaitDurationInMilliseconds":"2000","StandByReplicaKeepDurationInMilliseconds":"-1000")"));
+            expect(!text.contains(L"InitializationData") && !text.contains(L"DefaultMoveCost"));
+            expect(opensf::deserialize_json(update, LR"({"ReplicaRestartWaitDurationInMilliseconds":""})").IsSuccess());
+            expect(opensf::serialize_json(update, text, gatewayFlags).IsSuccess()) << fatal;
+            expect(text.contains(LR"("ReplicaRestartWaitDurationInMilliseconds":"PT0H0M1.5S")"));
+            expect(text.contains(LR"("RepartitionDescription":{"Kind":3,"NamesToAdd":["a"],"NamesToRemove":["b"]})"));
+            expect(text.contains(LR"("UseOnlyPrimaryLoad":true},"ScalingMechanism":{"Kind":"AddRemoveIncrementalNamedPartition")"));
+            std::vector<Naming::ServiceUpdateDescription> list;
+            expect(opensf::deserialize_json(list, L"[" + text + L"]").IsSuccess()) << fatal;
+            std::wstring nested;
+            expect(opensf::serialize_json(list, nested, gatewayFlags).IsSuccess() && nested == L"[" + text + L"]");
+            std::vector<std::byte> bytes;
+            expect(FabricSerializer::Serialize(&update, bytes).IsSuccess()) << fatal;
+            Naming::ServiceUpdateDescription restored;
+            expect(FabricSerializer::Deserialize(restored, bytes).IsSuccess()) << fatal;
+            expect(opensf::serialize_json(restored, nested, gatewayFlags).IsSuccess() && nested == text);
+            expect(opensf::deserialize_json(update, LR"({"ServiceKind":"Stateless","InstanceCount":-1,"TargetReplicaSetSize":null})").IsSuccess());
+            expect(opensf::serialize_json(update, text).IsSuccess() && text.contains(LR"("InstanceCount":-1)"));
+            expect(!text.contains(L"ReplicaSetSize") && !text.contains(L"DurationInMilliseconds"));
+            expect(!opensf::deserialize_json(update, LR"({"QuorumLossWaitDurationInMilliseconds":"bad"})").IsSuccess());
+            expect(!opensf::deserialize_json(update, LR"({"TargetReplicaSetSize":2,"InstanceCount":2147483648})").IsSuccess());
+        };
+
+        "ReflectedJson/ResolvedServicePreservesVersionTokenAndEndpointRoles"_test = []
+        {
+            constexpr auto token = LR"({"PartitionId":"12345678-1234-1234-1234-123456789abc","FMVersion":"9007199254740993",)"
+                                   LR"("StoreVersion":"-1","GenerationNumber":{"Generation":"42","NodeId":{"Id":"a"}}})";
+            Naming::ResolvedServicePartitionMetadata metadata;
+            expect(opensf::deserialize_json(metadata, token).IsSuccess()) << fatal;
+            std::wstring version;
+            expect(opensf::serialize_json(metadata, version).IsSuccess() && version == token);
+            Naming::ResolvedServicePartitionWrapper result;
+            expect(opensf::deserialize_json(result,
+                LR"({"Name":"fabric:/a","PartitionInformation":{"ServicePartitionKind":"Named","Name":"p"},)"
+                LR"("Endpoints":[{"Kind":"StatefulPrimary","Address":"tcp://primary"},{"Kind":"StatefulSecondary","Address":"secondary"}]})")
+                .IsSuccess()) << fatal;
+            result.get_Version() = version;
+            std::wstring text;
+            expect(opensf::serialize_json(result, text, gatewayFlags).IsSuccess()) << fatal;
+            expect(text.contains(LR"("Endpoints":[{"Kind":"StatefulPrimary","Address":"tcp:\/\/primary"},{"Kind":"StatefulSecondary","Address":"secondary"}],"Version":"{\")"));
+            Naming::ResolvedServicePartitionWrapper restored;
+            expect(opensf::deserialize_json(restored, text).IsSuccess() && restored.get_Version() == token);
+        };
     };
 }

@@ -6,6 +6,8 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <string_view>
+#include <tuple>
 #include <type_traits>
 #include <utility>
 #include <variant>
@@ -15,6 +17,7 @@
 #include "Common/JsonUInt32.h"
 #include "Common/Serializable.h"
 #include "Common/StringUtility.h"
+#include "Common/TimeSpan.h"
 #include "Common/Uri.h"
 #include "ServiceModel/federation/NodeId.h"
 
@@ -64,13 +67,14 @@ namespace Common
         static std::int32_t Write(std::int32_t value) { return value; }
     };
 
-    template<> struct JsonWireCodec<std::optional<std::uint32_t>>
+    template<class T> requires (std::same_as<T, std::int32_t> || std::same_as<T, std::uint32_t>)
+    struct JsonWireCodec<std::optional<T>>
     {
         using Input = JsonNumberInput;
-        static bool Read(Input const & input, std::optional<std::uint32_t> & value)
+        static bool Read(Input const & input, std::optional<T> & value)
         {
-            std::uint32_t number{};
-            if (!TryReadJsonUnsigned(input, number)) { return false; }
+            T number{};
+            if (!JsonWireCodec<T>::Read(input, number)) { return false; }
             value = number;
             return true;
         }
@@ -149,6 +153,24 @@ namespace Common
         static std::optional<std::wstring> Write(DateTime value, unsigned flags)
         {
             return flags & DateTimeInIsoFormat ? value.ToIsoString() : StringUtility::ToWString(value.get_Ticks());
+        }
+    };
+
+    template<> struct JsonWireCodec<TimeSpan>
+    {
+        using Input = std::wstring;
+        static bool Read(Input && text, TimeSpan & value)
+        {
+            if (text.empty() || TimeSpan::TryFromIsoString(text, value)) { return true; }
+            std::int64_t millis{};
+            if (!StringUtility::TryFromWString(text, millis)) { return false; }
+            value = TimeSpan::FromMilliseconds(static_cast<double>(millis));
+            return true;
+        }
+        static std::optional<std::wstring> Write(TimeSpan const & value, unsigned flags)
+        {
+            return flags & DateTimeInIsoFormat ? value.ToIsoString() :
+                StringUtility::ToWString<std::int64_t>(value.TotalMilliseconds());
         }
     };
 
@@ -282,6 +304,43 @@ namespace Common
                 field.skip = field.skip || !include(model);
             }
             return field;
+        }
+    };
+
+    // JsonFields binds aliases in declaration order. Glaze reads in document
+    // order, so defer the preferred key until the rest of the object is read.
+    template<class Model, auto Member, opensf::json::wire::string_literal Preferred>
+    struct JsonAliasInput
+    {
+        Model & model;
+        std::optional<std::remove_cvref_t<decltype(model.*Member)>> preferred;
+
+        template<std::size_t I>
+        static constexpr auto binding()
+        {
+            if constexpr (I % 2 == 0) { return std::get<I>(Model::json_fields); }
+            else if constexpr (std::string_view(std::get<I - 1>(Model::json_fields)) == Preferred.sv())
+            {
+                static_assert(std::get<I>(Model::json_fields).pointer == Member);
+                return JsonWireMember<&JsonAliasInput::preferred>{};
+            }
+            else
+            {
+                return [](auto & input) -> decltype(auto) {
+                    constexpr auto field = std::get<I>(Model::json_fields);
+                    if constexpr (std::is_member_object_pointer_v<decltype(field)>) { return (input.model.*field); }
+                    else { return field(input.model); }
+                };
+            }
+        }
+
+        static constexpr auto json_fields = []<std::size_t... I>(std::index_sequence<I...>) {
+            return std::tuple{binding<I>()...};
+        }(std::make_index_sequence<std::tuple_size_v<decltype(Model::json_fields)>>{});
+
+        void apply()
+        {
+            if (preferred) { model.*Member = *preferred; }
         }
     };
 }

@@ -75,6 +75,8 @@ struct glz::from<glz::JSON, T>
 // model's storage or changing how unrelated Glaze users encode the same type.
 export namespace opensf::json::wire
 {
+    using glz::string_literal;
+
     template<auto Getter, class T>
     struct output
     {

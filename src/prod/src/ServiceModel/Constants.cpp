@@ -63,11 +63,9 @@ namespace ServiceModel
     Common::WStringLiteral const Constants::PartitionId(L"PartitionId");
     Common::WStringLiteral const Constants::ActivationId(L"ActivationId");
     Common::WStringLiteral const Constants::ServiceName(L"ServiceName");
-    Common::WStringLiteral const Constants::Address(L"Address");
     Common::WStringLiteral const Constants::CodePackageName(L"CodePackageName");
     Common::WStringLiteral const Constants::ServiceTypeName(L"ServiceTypeName");
     Common::WStringLiteral const Constants::CodePackageInstanceId(L"CodePackageInstanceId");
-    Common::WStringLiteral const Constants::ServiceGroupMemberDescription(L"ServiceGroupMemberDescription");
     Common::WStringLiteral const Constants::CodeVersion(L"CodeVersion");
     Common::WStringLiteral const Constants::ConfigVersion(L"ConfigVersion");
     Common::WStringLiteral const Constants::Details(L"Details");
@@ -75,25 +73,9 @@ namespace ServiceModel
     Common::WStringLiteral const Constants::IgnoreExpiredEvents(L"IgnoreExpiredEvents");
     Common::WStringLiteral const Constants::ApplicationName(L"ApplicationName");
     Common::WStringLiteral const Constants::InitializationData(L"InitializationData");
-    Common::WStringLiteral const Constants::PartitionDescription(L"PartitionDescription");
-    Common::WStringLiteral const Constants::TargetReplicaSetSize(L"TargetReplicaSetSize");
-    Common::WStringLiteral const Constants::MinReplicaSetSize(L"MinReplicaSetSize");
-    Common::WStringLiteral const Constants::HasPersistedState(L"HasPersistedState");
-    Common::WStringLiteral const Constants::InstanceCount(L"InstanceCount");
-    Common::WStringLiteral const Constants::PlacementConstraints(L"PlacementConstraints");
-    Common::WStringLiteral const Constants::CorrelationScheme(L"CorrelationScheme");
-    Common::WStringLiteral const Constants::ServiceLoadMetrics(L"ServiceLoadMetrics");
     Common::WStringLiteral const Constants::DefaultMoveCost(L"DefaultMoveCost");
-    Common::WStringLiteral const Constants::IsDefaultMoveCostSpecified(L"IsDefaultMoveCostSpecified");
     Common::WStringLiteral const Constants::ServicePackageActivationMode(L"ServicePackageActivationMode");
-    Common::WStringLiteral const Constants::ServicePlacementPolicies(L"ServicePlacementPolicies");
     Common::WStringLiteral const Constants::Flags(L"Flags");
-    Common::WStringLiteral const Constants::ReplicaRestartWaitDurationSeconds(L"ReplicaRestartWaitDurationSeconds");
-    Common::WStringLiteral const Constants::QuorumLossWaitDurationSeconds(L"QuorumLossWaitDurationSeconds");
-    Common::WStringLiteral const Constants::StandByReplicaKeepDurationSeconds(L"StandByReplicaKeepDurationSeconds");
-    Common::WStringLiteral const Constants::ReplicaRestartWaitDurationInMilliseconds(L"ReplicaRestartWaitDurationInMilliseconds");
-    Common::WStringLiteral const Constants::QuorumLossWaitDurationInMilliseconds(L"QuorumLossWaitDurationInMilliseconds");
-    Common::WStringLiteral const Constants::StandByReplicaKeepDurationInMilliseconds(L"StandByReplicaKeepDurationInMilliseconds");
     Common::WStringLiteral const Constants::Id(L"Id");
     Common::WStringLiteral const Constants::IpAddressOrFQDN(L"IpAddressOrFQDN");
     Common::WStringLiteral const Constants::Type(L"Type");
@@ -113,15 +95,12 @@ namespace ServiceModel
     Common::WStringLiteral const Constants::CurrentUpgradeDomainDuration(L"CurrentUpgradeDomainDuration");
     Common::WStringLiteral const Constants::UpgradeDomainDurationInMilliseconds(L"UpgradeDomainDurationInMilliseconds");
     Common::WStringLiteral const Constants::MaxPercentPartitionsUnhealthy(L"MaxPercentPartitionsUnhealthy");
-    Common::WStringLiteral const Constants::RepartitionDescription(L"RepartitionDescription");
     Common::WStringLiteral const Constants::PartitionKind(L"PartitionKind");
     Common::WStringLiteral const Constants::NamesToAdd(L"NamesToAdd");
     Common::WStringLiteral const Constants::NamesToRemove(L"NamesToRemove");
-    Common::WStringLiteral const Constants::PartitionInformation(L"PartitionInformation");
     Common::WStringLiteral const Constants::InQuorumLoss(L"InQuorumLoss");
     Common::WStringLiteral const Constants::DomainName(L"DomainName");
     Common::WStringLiteral const Constants::NodeName(L"NodeName");
-    Common::WStringLiteral const Constants::NodeId(L"NodeId");
     Common::WStringLiteral const Constants::NodeInstanceId(L"NodeInstanceId");
     WStringLiteral const Constants::HttpVerb(L"HttpVerb");
     GlobalWString const StringConstants::HttpVerb = make_global<std::wstring>(Constants::HttpVerb.cbegin());
@@ -139,7 +118,6 @@ namespace ServiceModel
     GlobalWString const StringConstants::HttpRequestBody = make_global<std::wstring>(Constants::HttpRequestBody.cbegin());
     Common::WStringLiteral const Constants::CreateFabricDump(L"CreateFabricDump");
     Common::WStringLiteral const Constants::UseServiceFabricReplicatedStore(L"UseServiceFabricReplicatedStore");
-    Common::WStringLiteral const Constants::LoadMetrics(L"LoadMetrics");
     Common::WStringLiteral const Constants::ServiceGroupTypeDescription(L"ServiceGroupTypeDescription");
     Common::WStringLiteral const Constants::ReplicaRestartWaitDurationInMilliSeconds(L"ReplicaRestartWaitDurationInMilliSeconds");
     Common::WStringLiteral const Constants::Manifest(L"Manifest");
@@ -214,7 +192,6 @@ namespace ServiceModel
     Common::WStringLiteral const Constants::NodeHealthStateChunks(L"NodeHealthStateChunks");
     Common::WStringLiteral const Constants::Metadata(L"Metadata");
     Common::WStringLiteral const Constants::ServiceDnsName(L"ServiceDnsName");
-    Common::WStringLiteral const Constants::ScalingPolicies(L"ScalingPolicies");
     Common::WStringLiteral const Constants::Action(L"Action");
     Common::WStringLiteral const Constants::LoadMetricReports(L"LoadMetricReports");
     Common::WStringLiteral const Constants::ContinuationToken(L"ContinuationToken");
@@ -316,8 +293,6 @@ namespace ServiceModel
     Common::WStringLiteral const Constants::UseOnlyPrimaryLoad(L"UseOnlyPrimaryLoad");
     Common::WStringLiteral const Constants::ScaleIntervalInSeconds(L"ScaleIntervalInSeconds");
     Common::WStringLiteral const Constants::ScaleIncrement(L"ScaleIncrement");
-    Common::WStringLiteral const Constants::ScalingTrigger(L"ScalingTrigger");
-    Common::WStringLiteral const Constants::ScalingMechanism(L"ScalingMechanism");
 
 
     WStringLiteral const Constants::LastReplicationOperationReceivedTimeUtc(L"LastReplicationOperationReceivedTimeUtc");
@@ -351,11 +326,6 @@ namespace ServiceModel
     WStringLiteral const Constants::PackageSharingScope(L"PackageSharingScope");
     WStringLiteral const Constants::SharedPackageName(L"SharedPackageName");
     WStringLiteral const Constants::PackageSharingPolicy(L"PackageSharingPolicy");
-    WStringLiteral const Constants::FMVersion(L"FMVersion");
-    WStringLiteral const Constants::StoreVersion(L"StoreVersion");
-    WStringLiteral const Constants::GenerationNumber(L"GenerationNumber");
-    WStringLiteral const Constants::Generation(L"Generation");
-    WStringLiteral const Constants::Endpoints(L"Endpoints");
     WStringLiteral const Constants::PreviousRspVersion(L"PreviousRspVersion");
 
     Common::WStringLiteral const Constants::Scope(L"Scope");

@@ -7,11 +7,12 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <tuple>
 #include "Common/ByteBufferTypes.h"
 
 namespace Naming
 {
-    class ServiceUpdateDescription : public Common::IFabricJsonSerializable, public Serialization::FabricSerializable
+    class ServiceUpdateDescription : public Serialization::FabricSerializable
     {
         DEFAULT_MOVE_AND_COPY( ServiceUpdateDescription )
         
@@ -167,27 +168,6 @@ namespace Naming
             scalingPolicies_,
             initializationData_);
 
-        void JsonProperties(Common::JsonFields & fields) override
-        {
-            fields.Enum(ServiceModel::Constants::ServiceKind, serviceKind_);
-            fields.Field(ServiceModel::Constants::Flags, updateFlags_);
-            fields.Field(ServiceModel::Constants::LoadMetrics, metrics_);
-            fields.Field(ServiceModel::Constants::PlacementConstraints, placementConstraints_);
-            fields.Field(ServiceModel::Constants::CorrelationScheme, serviceCorrelations_);
-            fields.Field(ServiceModel::Constants::ServicePlacementPolicies, placementPolicies_);
-            fields.Field(ServiceModel::Constants::InstanceCount, targetReplicaSetSize_, serviceKind_ == FABRIC_SERVICE_KIND_STATELESS);
-            fields.Field(ServiceModel::Constants::TargetReplicaSetSize, targetReplicaSetSize_, serviceKind_ == FABRIC_SERVICE_KIND_STATEFUL);
-            fields.Field(ServiceModel::Constants::MinReplicaSetSize, minReplicaSetSize_, serviceKind_ == FABRIC_SERVICE_KIND_STATEFUL);
-            fields.Field(ServiceModel::Constants::ReplicaRestartWaitDurationInMilliseconds, replicaRestartWaitDuration_, serviceKind_ == FABRIC_SERVICE_KIND_STATEFUL);
-            fields.Field(ServiceModel::Constants::QuorumLossWaitDurationInMilliseconds, quorumLossWaitDuration_, serviceKind_ == FABRIC_SERVICE_KIND_STATEFUL);
-            fields.Field(ServiceModel::Constants::StandByReplicaKeepDurationInMilliseconds, standByReplicaKeepDuration_, serviceKind_ == FABRIC_SERVICE_KIND_STATEFUL);
-            fields.Field(ServiceModel::Constants::RepartitionDescription, repartitionDescription_);
-            fields.Field(ServiceModel::Constants::ScalingPolicies, scalingPolicies_);
-            //
-            // Updating initialization data is currently not exposed via the public API
-            //
-        }
-
     private:
         struct Flags
         {
@@ -241,6 +221,34 @@ namespace Naming
 
         std::shared_ptr<RepartitionDescription> repartitionDescription_;
         std::vector<Reliability::ServiceScalingPolicyDescription> scalingPolicies_;
+        // Updating initialization data is not exposed via the public API.
         std::shared_ptr<std::vector<std::byte>> initializationData_;
+
+        static constexpr auto isStateful = [](auto const & model) { return model.serviceKind_ == FABRIC_SERVICE_KIND_STATEFUL; };
+        static constexpr auto isStateless = [](auto const & model) { return model.serviceKind_ == FABRIC_SERVICE_KIND_STATELESS; };
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "ServiceKind", Common::JsonWireMember<&ServiceUpdateDescription::serviceKind_>{},
+            "Flags", Common::JsonWireMember<&ServiceUpdateDescription::updateFlags_>{},
+            "LoadMetrics", &ServiceUpdateDescription::metrics_,
+            "PlacementConstraints", &ServiceUpdateDescription::placementConstraints_,
+            "CorrelationScheme", &ServiceUpdateDescription::serviceCorrelations_,
+            "ServicePlacementPolicies", &ServiceUpdateDescription::placementPolicies_,
+            "InstanceCount", Common::JsonConditionalMember<&ServiceUpdateDescription::targetReplicaSetSize_, isStateless>{},
+            "TargetReplicaSetSize", Common::JsonConditionalMember<&ServiceUpdateDescription::targetReplicaSetSize_, isStateful>{},
+            "MinReplicaSetSize", Common::JsonConditionalMember<&ServiceUpdateDescription::minReplicaSetSize_, isStateful>{},
+            "ReplicaRestartWaitDurationInMilliseconds", Common::JsonConditionalMember<&ServiceUpdateDescription::replicaRestartWaitDuration_, isStateful>{},
+            "QuorumLossWaitDurationInMilliseconds", Common::JsonConditionalMember<&ServiceUpdateDescription::quorumLossWaitDuration_, isStateful>{},
+            "StandByReplicaKeepDurationInMilliseconds", Common::JsonConditionalMember<&ServiceUpdateDescription::standByReplicaKeepDuration_, isStateful>{},
+            "RepartitionDescription", Common::JsonConditionalMember<&ServiceUpdateDescription::repartitionDescription_,
+                [](auto const & model) { return model.repartitionDescription_ != nullptr; }>{},
+            "ScalingPolicies", &ServiceUpdateDescription::scalingPolicies_};
+
+        auto json_input()
+        {
+            return Common::JsonAliasInput<ServiceUpdateDescription, &ServiceUpdateDescription::targetReplicaSetSize_,
+                "TargetReplicaSetSize">{*this, {}};
+        }
     };
 }

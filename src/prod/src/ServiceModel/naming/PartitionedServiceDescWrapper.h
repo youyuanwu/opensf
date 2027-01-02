@@ -6,10 +6,11 @@
 #pragma once
 
 #include <cstdint>
+#include <tuple>
 
 namespace ServiceModel
 {
-    class PartitionedServiceDescWrapper : public Common::IFabricJsonSerializable
+    class PartitionedServiceDescWrapper
     {
         DENY_COPY(PartitionedServiceDescWrapper)
     public:
@@ -42,7 +43,7 @@ namespace ServiceModel
             std::wstring const& serviceDnsName,
             std::vector<Reliability::ServiceScalingPolicyDescription> const & scalingPolicies);
        
-        ~PartitionedServiceDescWrapper() {};
+        virtual ~PartitionedServiceDescWrapper() = default;
 
         PartitionedServiceDescWrapper & operator = (PartitionedServiceDescWrapper && other) = default;
         PartitionedServiceDescWrapper(PartitionedServiceDescWrapper && other) = default;
@@ -98,7 +99,7 @@ namespace ServiceModel
         std::int32_t const& get_MinReplicaSize() const { return minReplicaSetSize_; }
         bool const& get_HasPersistedState() const { return hasPersistedState_; }
         std::wstring const & get_PlacementConstraints() const { return placementConstraints_; }
-        FABRIC_STATEFUL_SERVICE_FAILOVER_SETTINGS_FLAGS get_Flags() const { return flags_; }
+        FABRIC_STATEFUL_SERVICE_FAILOVER_SETTINGS_FLAGS get_Flags() const { return static_cast<FABRIC_STATEFUL_SERVICE_FAILOVER_SETTINGS_FLAGS>(flags_); }
         std::uint32_t get_ReplicaRestartWaitDurationSeconds() const { return replicaRestartWaitDurationSeconds_; }
         std::uint32_t get_QuorumLossWaitDurationSeconds() const { return quorumLossWaitDurationSeconds_; }
         std::uint32_t get_StandByReplicaKeepDurationSeconds() const { return standByReplicaKeepDurationSeconds_; }
@@ -126,33 +127,6 @@ namespace ServiceModel
             return placementPolicies_;
         }
 
-        void JsonProperties(Common::JsonFields & fields) override
-        {
-            fields.Enum(ServiceModel::Constants::ServiceKind, serviceKind_);
-            fields.Field(ServiceModel::Constants::ApplicationName, applicationName_);
-            fields.Field(ServiceModel::Constants::ServiceName, serviceName_);
-            fields.Field(ServiceModel::Constants::ServiceTypeName, serviceTypeName_);
-            fields.Field(ServiceModel::Constants::InitializationData, initializationData_);
-            fields.Field(ServiceModel::Constants::PartitionDescription, partitionDescription_);
-            fields.Field(ServiceModel::Constants::TargetReplicaSetSize, targetReplicaSetSize_, serviceKind_ == FABRIC_SERVICE_KIND_STATEFUL);
-            fields.Field(ServiceModel::Constants::MinReplicaSetSize, minReplicaSetSize_, serviceKind_ == FABRIC_SERVICE_KIND_STATEFUL);
-            fields.Field(ServiceModel::Constants::HasPersistedState, hasPersistedState_, serviceKind_ == FABRIC_SERVICE_KIND_STATEFUL);
-            fields.Field(ServiceModel::Constants::InstanceCount, instanceCount_, serviceKind_ == FABRIC_SERVICE_KIND_STATELESS);
-            fields.Field(ServiceModel::Constants::PlacementConstraints, placementConstraints_);
-            fields.Field(ServiceModel::Constants::CorrelationScheme, correlations_);
-            fields.Field(ServiceModel::Constants::ServiceLoadMetrics, metrics_);
-            fields.Field(ServiceModel::Constants::ServicePlacementPolicies, placementPolicies_);
-            fields.Field(ServiceModel::Constants::Flags, (std::int32_t&)flags_, serviceKind_ == FABRIC_SERVICE_KIND_STATEFUL);
-            fields.Field(ServiceModel::Constants::ReplicaRestartWaitDurationSeconds, replicaRestartWaitDurationSeconds_, (serviceKind_ == FABRIC_SERVICE_KIND_STATEFUL && hasPersistedState_ && ((flags_ & FABRIC_STATEFUL_SERVICE_SETTINGS_REPLICA_RESTART_WAIT_DURATION) != 0)));
-            fields.Field(ServiceModel::Constants::QuorumLossWaitDurationSeconds, quorumLossWaitDurationSeconds_, (serviceKind_ == FABRIC_SERVICE_KIND_STATEFUL && hasPersistedState_ && ((flags_ & FABRIC_STATEFUL_SERVICE_SETTINGS_QUORUM_LOSS_WAIT_DURATION) != 0)));
-            fields.Field(ServiceModel::Constants::StandByReplicaKeepDurationSeconds, standByReplicaKeepDurationSeconds_, (serviceKind_ == FABRIC_SERVICE_KIND_STATEFUL && hasPersistedState_ && ((flags_ & FABRIC_STATEFUL_SERVICE_SETTINGS_STANDBY_REPLICA_KEEP_DURATION) != 0)));
-            fields.Enum(ServiceModel::Constants::DefaultMoveCost, defaultMoveCost_);
-            fields.Field(ServiceModel::Constants::IsDefaultMoveCostSpecified, isDefaultMoveCostSpecified_);
-            fields.Enum(ServiceModel::Constants::ServicePackageActivationMode, servicePackageActivationMode_);
-            fields.Field(ServiceModel::Constants::ServiceDnsName, serviceDnsName_);
-            fields.Field(ServiceModel::Constants::ScalingPolicies, scalingPolicies_);
-        }
-
     protected: // TODO: Are all these below need to be protected??
 
         Common::ErrorCode TraceAndGetErrorDetails(Common::ErrorCodeValue::Enum errorCode, std::wstring && msg);
@@ -171,10 +145,10 @@ namespace ServiceModel
         std::int32_t minReplicaSetSize_;
         bool hasPersistedState_;
 
-        FABRIC_STATEFUL_SERVICE_FAILOVER_SETTINGS_FLAGS flags_;
-        std::uint32_t replicaRestartWaitDurationSeconds_;
-        std::uint32_t quorumLossWaitDurationSeconds_;
-        std::uint32_t standByReplicaKeepDurationSeconds_;
+        std::int32_t flags_;
+        std::uint32_t replicaRestartWaitDurationSeconds_{};
+        std::uint32_t quorumLossWaitDurationSeconds_{};
+        std::uint32_t standByReplicaKeepDurationSeconds_{};
 
         std::wstring placementConstraints_;
         std::vector<Reliability::ServiceCorrelationDescription> correlations_;
@@ -193,5 +167,42 @@ namespace ServiceModel
             ::FABRIC_PARTITION_SCHEME partitionScheme,
             void * partitionDescription, 
             ServiceModel::ServiceTypeIdentifier const & typeIdentifier);
+
+        static constexpr auto isStateful = [](auto const & model) { return model.serviceKind_ == FABRIC_SERVICE_KIND_STATEFUL; };
+        static constexpr auto isStateless = [](auto const & model) { return model.serviceKind_ == FABRIC_SERVICE_KIND_STATELESS; };
+
+        template<auto Flag>
+        static constexpr auto hasSetting = [](auto const & model) {
+            return isStateful(model) && model.hasPersistedState_ && (model.flags_ & Flag) != 0;
+        };
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "ServiceKind", Common::JsonWireMember<&PartitionedServiceDescWrapper::serviceKind_>{},
+            "ApplicationName", &PartitionedServiceDescWrapper::applicationName_,
+            "ServiceName", &PartitionedServiceDescWrapper::serviceName_,
+            "ServiceTypeName", &PartitionedServiceDescWrapper::serviceTypeName_,
+            "InitializationData", Common::JsonWireMember<&PartitionedServiceDescWrapper::initializationData_>{},
+            "PartitionDescription", &PartitionedServiceDescWrapper::partitionDescription_,
+            "TargetReplicaSetSize", Common::JsonConditionalMember<&PartitionedServiceDescWrapper::targetReplicaSetSize_, isStateful>{},
+            "MinReplicaSetSize", Common::JsonConditionalMember<&PartitionedServiceDescWrapper::minReplicaSetSize_, isStateful>{},
+            "HasPersistedState", Common::JsonConditionalMember<&PartitionedServiceDescWrapper::hasPersistedState_, isStateful>{},
+            "InstanceCount", Common::JsonConditionalMember<&PartitionedServiceDescWrapper::instanceCount_, isStateless>{},
+            "PlacementConstraints", &PartitionedServiceDescWrapper::placementConstraints_,
+            "CorrelationScheme", &PartitionedServiceDescWrapper::correlations_,
+            "ServiceLoadMetrics", &PartitionedServiceDescWrapper::metrics_,
+            "ServicePlacementPolicies", &PartitionedServiceDescWrapper::placementPolicies_,
+            "Flags", Common::JsonConditionalMember<&PartitionedServiceDescWrapper::flags_, isStateful>{},
+            "ReplicaRestartWaitDurationSeconds", Common::JsonConditionalMember<&PartitionedServiceDescWrapper::replicaRestartWaitDurationSeconds_,
+                hasSetting<FABRIC_STATEFUL_SERVICE_SETTINGS_REPLICA_RESTART_WAIT_DURATION>>{},
+            "QuorumLossWaitDurationSeconds", Common::JsonConditionalMember<&PartitionedServiceDescWrapper::quorumLossWaitDurationSeconds_,
+                hasSetting<FABRIC_STATEFUL_SERVICE_SETTINGS_QUORUM_LOSS_WAIT_DURATION>>{},
+            "StandByReplicaKeepDurationSeconds", Common::JsonConditionalMember<&PartitionedServiceDescWrapper::standByReplicaKeepDurationSeconds_,
+                hasSetting<FABRIC_STATEFUL_SERVICE_SETTINGS_STANDBY_REPLICA_KEEP_DURATION>>{},
+            "DefaultMoveCost", Common::JsonWireMember<&PartitionedServiceDescWrapper::defaultMoveCost_>{},
+            "IsDefaultMoveCostSpecified", &PartitionedServiceDescWrapper::isDefaultMoveCostSpecified_,
+            "ServicePackageActivationMode", Common::JsonWireMember<&PartitionedServiceDescWrapper::servicePackageActivationMode_>{},
+            "ServiceDnsName", &PartitionedServiceDescWrapper::serviceDnsName_,
+            "ScalingPolicies", &PartitionedServiceDescWrapper::scalingPolicies_};
     };
 }

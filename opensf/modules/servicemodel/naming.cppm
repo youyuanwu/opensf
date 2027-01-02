@@ -58,6 +58,8 @@ export namespace ServiceModel
     namespace ServicePackageActivationMode
     {
         using ::ServiceModel::ServicePackageActivationMode::Enum;
+        using ::ServiceModel::ServicePackageActivationMode::EnumFromString;
+        using ::ServiceModel::ServicePackageActivationMode::EnumToString;
         using ::ServiceModel::ServicePackageActivationMode::FromPublicApi;
         using ::ServiceModel::ServicePackageActivationMode::ToPublicApi;
         using ::ServiceModel::ServicePackageActivationMode::SharedProcess;

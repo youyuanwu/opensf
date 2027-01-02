@@ -7,6 +7,7 @@
 
 #include <cstdint>
 #include <string>
+#include <tuple>
 #include "Common/FabricSerialization.h"
 #include "Common/Serializable.h"
 import opensf.common.json;
@@ -27,7 +28,6 @@ namespace Reliability
     // previous generation interfere with the new generation.
     class GenerationNumber 
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
     {
     public:
         GenerationNumber();
@@ -57,16 +57,15 @@ namespace Reliability
 
         void FillEventData(Common::TraceEventContext & context) const;
 
-        void JsonProperties(Common::JsonFields & fields) override
-        {
-            fields.Field(ServiceModel::Constants::Generation, generation_);
-            fields.Field(ServiceModel::Constants::NodeId, owner_);
-        }
-
         FABRIC_FIELDS_02(generation_, owner_);
 
     private:
         std::int64_t generation_;
         Federation::NodeId owner_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "Generation", Common::JsonWireMember<&GenerationNumber::generation_>{},
+            "NodeId", Common::JsonWireMember<&GenerationNumber::owner_>{}};
     };
 }

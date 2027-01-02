@@ -339,17 +339,11 @@ namespace Common
         {
             if (!reading_)
             {
-                auto text = flags_ & DateTimeInIsoFormat ? field.ToIsoString() :
-                    StringUtility::ToWString<std::int64_t>(field.TotalMilliseconds());
-                return Transfer(value, text);
+                auto text = JsonWireCodec<TimeSpan>::Write(field, flags_);
+                return text && Transfer(value, *text);
             }
             std::wstring text;
-            if (!Transfer(value, text)) { return false; }
-            if (text.empty() || TimeSpan::TryFromIsoString(text, field)) { return true; }
-            std::int64_t millis{};
-            if (!StringUtility::TryFromWString(text, millis)) { return false; }
-            field = TimeSpan::FromMilliseconds(static_cast<double>(millis));
-            return true;
+            return Transfer(value, text) && JsonWireCodec<TimeSpan>::Read(std::move(text), field);
         }
 
         template<class T>

@@ -100,10 +100,8 @@ public: \
         static Common::WStringLiteral const PartitionId;
         static Common::WStringLiteral const ActivationId;
         static Common::WStringLiteral const ServiceName;
-        static Common::WStringLiteral const Address;
         static Common::WStringLiteral const CodePackageName;
         static Common::WStringLiteral const ServiceTypeName;
-        static Common::WStringLiteral const ServiceGroupMemberDescription;
         static Common::WStringLiteral const CodeVersion;
         static Common::WStringLiteral const ConfigVersion;
         static Common::WStringLiteral const Details;
@@ -111,25 +109,9 @@ public: \
         static Common::WStringLiteral const IgnoreExpiredEvents;
         static Common::WStringLiteral const ApplicationName;
         static Common::WStringLiteral const InitializationData;
-        static Common::WStringLiteral const PartitionDescription;
-        static Common::WStringLiteral const TargetReplicaSetSize;
-        static Common::WStringLiteral const MinReplicaSetSize;
-        static Common::WStringLiteral const HasPersistedState;
-        static Common::WStringLiteral const InstanceCount;
-        static Common::WStringLiteral const PlacementConstraints;
-        static Common::WStringLiteral const CorrelationScheme;
-        static Common::WStringLiteral const ServiceLoadMetrics;
         static Common::WStringLiteral const DefaultMoveCost;
-        static Common::WStringLiteral const IsDefaultMoveCostSpecified;
         static Common::WStringLiteral const ServicePackageActivationMode;
-        static Common::WStringLiteral const ServicePlacementPolicies;
         static Common::WStringLiteral const Flags;
-        static Common::WStringLiteral const ReplicaRestartWaitDurationSeconds;
-        static Common::WStringLiteral const QuorumLossWaitDurationSeconds;
-        static Common::WStringLiteral const StandByReplicaKeepDurationSeconds;
-        static Common::WStringLiteral const ReplicaRestartWaitDurationInMilliseconds;
-        static Common::WStringLiteral const QuorumLossWaitDurationInMilliseconds;
-        static Common::WStringLiteral const StandByReplicaKeepDurationInMilliseconds;
         static Common::WStringLiteral const Id;
         static Common::WStringLiteral const IpAddressOrFQDN;
         static Common::WStringLiteral const Type;
@@ -149,15 +131,12 @@ public: \
         static Common::WStringLiteral const CurrentUpgradeDomainDuration;
         static Common::WStringLiteral const UpgradeDomainDurationInMilliseconds;
         static Common::WStringLiteral const MaxPercentPartitionsUnhealthy;
-        static Common::WStringLiteral const RepartitionDescription;
         static Common::WStringLiteral const PartitionKind;
         static Common::WStringLiteral const NamesToAdd;
         static Common::WStringLiteral const NamesToRemove;
-        static Common::WStringLiteral const PartitionInformation;
         static Common::WStringLiteral const InQuorumLoss;
         static Common::WStringLiteral const DomainName;
         static Common::WStringLiteral const NodeName;
-        static Common::WStringLiteral const NodeId;
         static Common::WStringLiteral const NodeInstanceId;
         static Common::WStringLiteral const UriPath;
         static Common::WStringLiteral const HttpVerb;
@@ -166,7 +145,6 @@ public: \
         static Common::WStringLiteral const HttpContentEncoding;
         static Common::WStringLiteral const CreateFabricDump;
         static Common::WStringLiteral const UseServiceFabricReplicatedStore;
-        static Common::WStringLiteral const LoadMetrics;
         static Common::WStringLiteral const ServiceGroupTypeDescription;
         static Common::WStringLiteral const ReplicaRestartWaitDurationInMilliSeconds;
         static Common::WStringLiteral const Manifest;
@@ -242,7 +220,6 @@ public: \
         static Common::WStringLiteral const NodeHealthStateChunks;
         static Common::WStringLiteral const Metadata;
         static Common::WStringLiteral const ServiceDnsName;
-        static Common::WStringLiteral const ScalingPolicies;
         static Common::WStringLiteral const Action;
         static Common::WStringLiteral const LoadMetricReports;
         static Common::WStringLiteral const NodeCapacities;
@@ -273,11 +250,6 @@ public: \
         static Common::WStringLiteral const PackageSharingScope;
         static Common::WStringLiteral const SharedPackageName;
         static Common::WStringLiteral const PackageSharingPolicy;
-        static Common::WStringLiteral const FMVersion;
-        static Common::WStringLiteral const StoreVersion;
-        static Common::WStringLiteral const GenerationNumber;
-        static Common::WStringLiteral const Generation;
-        static Common::WStringLiteral const Endpoints;
         static Common::WStringLiteral const PreviousRspVersion;
         static Common::WStringLiteral const ContinuationToken;
         static Common::WStringLiteral const MaxResults;
@@ -393,8 +365,6 @@ public: \
         static Common::WStringLiteral const UseOnlyPrimaryLoad;
         static Common::WStringLiteral const ScaleIntervalInSeconds;
         static Common::WStringLiteral const ScaleIncrement;
-        static Common::WStringLiteral const ScalingTrigger;
-        static Common::WStringLiteral const ScalingMechanism;
 
         // Replicator Query Specific
 

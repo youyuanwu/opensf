@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <tuple>
 #include "Common/Win32Types.h"
 
 namespace ServiceModel
@@ -26,15 +27,14 @@ namespace ServiceModel
         Common::SfResult ToPartitionedServiceDescWrapper();
         Common::SfResult FromPartitionedServiceDescWrapper(CServiceGroupDescription &cServiceGroupDescription);
 
-        void JsonProperties(Common::JsonFields & fields) override
-        {
-            __super::JsonProperties(fields);
-            fields.Field(ServiceModel::Constants::ServiceGroupMemberDescription, serviceGroupMemberDescriptions_);
-        }
-
     private:
         std::vector<ServiceGroupMemberDescriptionAdaptor> serviceGroupMemberDescriptions_;
 
         Common::SfResult MemberDescriptionToPartitionedServiceDescWrapper(/* [in] */ CServiceGroupMemberDescription &cServiceGroupMemberDescription, size_t index);
+
+    public:
+        static constexpr auto json_fields = std::tuple_cat(
+            PartitionedServiceDescWrapper::json_fields,
+            std::tuple{"ServiceGroupMemberDescription", &ServiceGroupDescriptionAdaptor::serviceGroupMemberDescriptions_});
     };
 }
