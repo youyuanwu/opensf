@@ -3,8 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "LeaseTypes.h"
 #include "Common/ThreadRandom.h"
+#include "LeaseTypes.h"
 #include <cassert>
 
 import std;

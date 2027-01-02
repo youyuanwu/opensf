@@ -23,7 +23,9 @@ set( SOURCES
 
 add_library(objects_KtlLoggerUser OBJECT ${SOURCES})
 if(BUILD_SF_NATIVE)
-    add_library(KtlPhysicalLogModules OBJECT)
+    # Header-only SF consumers also need the physical module initializer,
+    # without pulling in the concrete logger implementation.
+    add_library(KtlPhysicalLogModules STATIC)
     target_sources(KtlPhysicalLogModules PUBLIC FILE_SET CXX_MODULES
         BASE_DIRS "${ktl_modules}"
         FILES "${ktl_modules}/ktl/physical_log.cppm"
@@ -32,7 +34,8 @@ if(BUILD_SF_NATIVE)
               "${ktl_modules}/ktl/physical_log/container.cppm"
               "${ktl_modules}/ktl/physical_log/manager.cppm")
     set_target_properties(KtlPhysicalLogModules PROPERTIES
-        CXX_SCAN_FOR_MODULES ON CXX_COMPILER_LAUNCHER "")
+        CXX_SCAN_FOR_MODULES ON CXX_COMPILER_LAUNCHER ""
+        ARCHIVE_OUTPUT_DIRECTORY "${LIBRARY_OUTPUT_DIR}")
     target_link_libraries(KtlPhysicalLogModules PUBLIC ktl_headers)
 
     # Only the implementation and the disk-layout test can import the record format.

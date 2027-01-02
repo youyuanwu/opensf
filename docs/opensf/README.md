@@ -174,7 +174,11 @@ compile options to the modules a target consumes. To share one compiled
 interface across targets, [ImportStd.cmake](../../opensf/cmake/ImportStd.cmake)
 applies legacy delayed parsing per source. Set `OPENSF_EAGER_TEMPLATES ON`
 for a native target or directory subtree, or use the source `COMPILE_OPTIONS` property
-for individual exceptions. Targets providing module interfaces
+for individual exceptions. When mixing KTL imports with libc++ headers,
+prefer eager parsing. Consumers that still require delayed parsing (notably
+TStore) must include their standard headers before importing KTL. Likewise,
+include `Common/ThreadRandom.h` before module imports that expose libc++ RNG types.
+Targets providing module interfaces
 bypass the compiler launcher so Clang always
 produces the compiled module interface (`.pcm`) alongside each object.
 
@@ -2691,8 +2695,9 @@ For the physical logger, link `KtlLoggerUser` and
 `import opensf.ktl.physical_log;`. The [public module](../../opensf/modules/ktl/physical_log.cppm)
 exports log IDs, record metadata, `RvdLogManager`, `RvdLog`, `RvdLogStream`
 and path helpers. It is separate from the `opensf.ktl` aggregate so base
-runtime consumers do not depend on logging. `KtlPhysicalLogModules` provides
-the interfaces to SF object targets without linking the logger implementation.
+runtime consumers do not depend on logging. `KtlPhysicalLogModules` is a
+separate archive so consumers of `KtlLoggerModules` link the physical module
+initializer without linking the concrete logger implementation.
 
 The [disk format](../../opensf/modules/ktl/physical_log/format.cppm) belongs
 to `KtlPhysicalLogFormat`, linked privately by the logger and `KLogPathTest`.

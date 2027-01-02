@@ -5,7 +5,6 @@
 
 #include <cstdlib>
 #include <cstring>
-#include <ktl.h>
 #include "Common/DbgHelper.h"
 #include <stddef.h>
 #include "Common/AssertWF.h"
@@ -18,6 +17,7 @@
 #include <cxxabi.h>
 
 import std;
+import opensf.ktl.scope_exit;
 import opensf.common.tracing;
 import opensf.os.diagnostics;
 import opensf.os.error;
@@ -32,7 +32,7 @@ std::string DbgHelper::CxaDemangle(const char* mangledName)
     int status;
     std::size_t length = 0;
     char* demangled = abi::__cxa_demangle(mangledName, 0, &length, &status);
-    KFinally([=] { if (demangled) free(demangled); });
+    ktl::ScopeExit releaseName([=] { free(demangled); });
 
     if (status == 0)
     {
@@ -108,7 +108,7 @@ ErrorCode BackTrace::ResolveSymbols()
         return ErrorCode::FromErrno(errNo);
     }
 
-    KFinally([=] { free(symbols); }); 
+    ktl::ScopeExit releaseSymbols([=] { free(symbols); });
 
     std::map<std::string, std::vector<void*>> moduleMap; // group addresses by module
     for(int i = 0; i < count; ++i)

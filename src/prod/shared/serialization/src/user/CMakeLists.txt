@@ -22,7 +22,7 @@ add_library(objects_serialization OBJECT ${LINUX_SOURCES})
 add_library(${lib_Serialization} STATIC $<TARGET_OBJECTS:objects_serialization>)
 
 if(BUILD_SF_NATIVE)
-    set_property(TARGET objects_serialization PROPERTY CXX_SCAN_FOR_MODULES ON)
+    set_target_properties(objects_serialization PROPERTIES CXX_SCAN_FOR_MODULES ON OPENSF_EAGER_TEMPLATES ON)
     target_include_directories(objects_serialization PRIVATE "${CMAKE_SOURCE_DIR}/opensf/include")
     target_link_libraries(objects_serialization PRIVATE ${Ktlcore})
 endif()

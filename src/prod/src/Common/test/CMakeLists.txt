@@ -80,7 +80,9 @@ if(BUILD_SF_NATIVE)
     find_package(OpenSSL 3 REQUIRED)
     add_sf_test(Common.Test LOAD_CONFIG ${COMMON_TEST_SOURCES} ../KtlProxyAsyncOperation.Test.cpp)
     opensf_eager_sources(../ApiMonitoring.MonitoringComponent.Test.cpp
-        ../AsyncOperation.Test.cpp ../Config.Test.cpp ../CryptoUtility.Test.cpp ../MovePointer.test.cpp
+        ../AsyncOperation.Test.cpp ../CertDirMonitor.Test.cpp ../Config.Test.cpp ../CryptoUtility.Test.cpp
+        ../FabricSerializationHelper.test.cpp ../FileChangeMonitor.Test.cpp ../KtlProxyAsyncOperation.Test.cpp
+        ../MovePointer.test.cpp
         ../JsonSerialization.Test.cpp ../Uri.Test.cpp ../NamingUri.Test.cpp ../VersionRangeCollection.test.cpp)
     target_link_libraries(Common.Test PRIVATE opensf::common_com_module opensf::os_module)
     # backtrace_symbols needs the test frame, not the private UTF-16 runtime.

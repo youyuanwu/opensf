@@ -11,6 +11,7 @@
 #include "Transport/ClientRoleHeader.h"
 
 import std;
+import opensf.ktl.memory;
 import opensf.common.tracing;
 
 using namespace Transport;

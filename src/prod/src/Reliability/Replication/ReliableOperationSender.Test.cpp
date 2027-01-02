@@ -3,11 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/ThreadRandom.h"
 #include "SenderTypes.h"
 #include <cstdint>
 #include "OperationTypes.h"
 #include "Common/Random.h"
-#include "Common/ThreadRandom.h"
 #include "ComTestStateProvider.h"
 #include "ComTestOperation.h"
 

@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/ThreadRandom.h"
 #include "UpgradeContextTypes.h"
 #include "FederationTypes.h"
 #include "MessageTypes.h"
@@ -11,7 +12,6 @@
 #include "client/HealthReportingTypes.h"
 #include "QueueTypes.h"
 #include <opensf/once_callback.h>
-#include "Common/ThreadRandom.h"
 #include "Reliability/Failover/common/NodeActivateRequestMessageBody.h"
 #include "ServiceModel/federation/NodeIdGenerator.h"
 #include "Reliability/LoadBalancing/NodeDescription.h"

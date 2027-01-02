@@ -509,12 +509,16 @@ def check_dependencies(build, objects, pal_counts, native_values, serialization_
         batch = names[start:start + 64]
         output = subprocess.check_output(["ninja", "-t", "deps", *batch], cwd=build, text=True)
         pending = set(batch)
-        for record in output.strip().split("\n\n"):
+        # Ninja omits the blank separator after "deps not found". A new
+        # unindented header always starts a new object, even in partial builds.
+        for record in re.split(r"\n+(?=\S)", output.strip()):
             header, *dependencies = record.splitlines()
             obj = header.split(": ", 1)[0]
             pending.discard(obj)
             if not header.endswith("(VALID)"):
                 yield f"{obj}: missing or stale Ninja dependencies"
+                if header.endswith(": deps not found"):
+                    continue
             target, source, forbidden, sdk_include = objects[obj]
             native_files.add(source)
             if target in KTL_PORTABLE_TARGETS and not source.endswith(("/IUnknown.Linux.cpp", "/wc16.c")):

@@ -126,7 +126,7 @@ export namespace Transport
 
         inline void RequireSsl(Enum provider)
         {
-            ktl::Invariant(provider == Ssl, "provider == Ssl");
+            (ktl::Invariant)(provider == Ssl, "provider == Ssl");
         }
     }
 }

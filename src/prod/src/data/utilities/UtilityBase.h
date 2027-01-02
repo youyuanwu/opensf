@@ -1,5 +1,22 @@
 #pragma once
 
+// TStore and its providers still need delayed parsing. Parse their libc++
+// headers before importing KTL so Clang doesn't redefine the templates.
+#include <algorithm>
+#include <cmath>
+#include <condition_variable>
+#include <exception>
+#include <functional>
+#include <iterator>
+#include <map>
+#include <memory>
+#include <set>
+#include <shared_mutex>
+#include <thread>
+#include <unordered_map>
+#include <unordered_set>
+#include <vector>
+
 #include <ktl.h>
 import opensf.ktl.tasks;
 #include "Common/AssertWF.h"

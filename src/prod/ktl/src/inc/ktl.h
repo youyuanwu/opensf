@@ -117,7 +117,7 @@ import opensf.ktl;
 #endif
 
 // Preserve expression text and overloaded operator! for legacy conditions.
-#define KFatal(_exp) ::ktl::Invariant(!!(_exp), #_exp)
+#define KFatal(_exp) (::ktl::Invariant)(!!(_exp), #_exp)
 #define KInvariant(_exp) KFatal(_exp)
 
 #ifndef K_UseResumable

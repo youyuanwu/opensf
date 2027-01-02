@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/ThreadRandom.h"
 #include "GatewayTypes.h"
 #include "Common/CompletedAsyncOperation.h"
 #include "Common/ComponentRoot.h"
@@ -13,7 +14,6 @@
 #include "Common/FabricEnvironment.h"
 #include "Common/File.h"
 #include "Common/Path.h"
-#include "Common/ThreadRandom.h"
 #include "Common/Socket.h"
 #include "Common/Timer.h"
 #include "Transport/SecurityUtil.h"

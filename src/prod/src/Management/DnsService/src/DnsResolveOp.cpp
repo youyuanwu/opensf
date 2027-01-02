@@ -3,9 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/ThreadRandom.h"
 #include "DnsServiceTypes.h"
 #include "DnsResolveOp.h"
-#include "Common/ThreadRandom.h"
 
 import std;
 import opensf.asio;

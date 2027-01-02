@@ -9,6 +9,7 @@
 
 import std;
 import opensf.common.tracing;
+import opensf.ktl.scope_exit;
 
 using namespace Common;
 using namespace Federation;
@@ -198,7 +199,7 @@ void InfrastructureTestUtility::ExecuteUnderLockAndCommit(
 {
     auto & store = utContext_.FaultInjectedLfumStore;
     auto initial = store.PersistenceResult;
-    KFinally([&]() { store.EnableFaultInjection(initial); });
+    ktl::ScopeExit restore([&] { store.EnableFaultInjection(initial); });
 
     PersistenceResult::Set(persistenceResult, store);
 

@@ -19,10 +19,7 @@ if(BUILD_SF_NATIVE)
     set_target_properties(KtlLoggerModules PROPERTIES
         OPENSF_SDK_FREE TRUE CXX_SCAN_FOR_MODULES ON CXX_COMPILER_LAUNCHER ""
         ARCHIVE_OUTPUT_DIRECTORY "${LIBRARY_OUTPUT_DIR}")
-    # Import the physical interfaces without archiving their objects a second time.
-    add_library(KtlPhysicalLogImports INTERFACE)
-    target_link_libraries(KtlPhysicalLogImports INTERFACE KtlPhysicalLogModules)
-    target_link_libraries(KtlLoggerModules PUBLIC KtlPhysicalLogImports)
+    target_link_libraries(KtlLoggerModules PUBLIC KtlPhysicalLogModules)
 
     add_library(KtlLoggerShimInternals OBJECT)
     target_sources(KtlLoggerShimInternals PUBLIC FILE_SET CXX_MODULES

@@ -1,6 +1,5 @@
 #pragma once
 
-import opensf.ktl.runtime;
 #include "SharedLogSettingsTypes.h"
 #include "Common/AsyncFabricComponent.h"
 #include "Common/AsyncOperation.h"
@@ -11,4 +10,5 @@ import opensf.ktl.runtime;
 #include "Common/TimeoutHelper.h"
 #include "ServiceModel/ServiceModelConfig.h"
 #include "KtlLoggerConfig.h"
+import opensf.ktl.runtime;
 #include "KtlLoggerNode.h"
