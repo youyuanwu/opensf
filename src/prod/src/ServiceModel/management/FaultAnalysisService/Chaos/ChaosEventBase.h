@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 
 namespace Management
 {
@@ -54,8 +56,7 @@ namespace Management
 
             void JsonProperties(Common::JsonFields & fields) override
             {
-                fields.Enum(ServiceModel::Constants::Kind, kind_);
-                fields.Field(ServiceModel::Constants::TimeStampUtc, timeStampUtc_);
+                fields.Reflect(*this, json_base_fields);
             }
 
             JSON_TYPE_ACTIVATOR_METHOD(ChaosEventBase, FABRIC_CHAOS_EVENT_KIND, kind_, CreateSPtr)
@@ -63,6 +64,10 @@ namespace Management
         protected:
             FABRIC_CHAOS_EVENT_KIND kind_;
             Common::DateTime timeStampUtc_;
+
+            static constexpr auto json_base_fields = std::tuple{
+                "Kind", Common::JsonWireMember<&ChaosEventBase::kind_>{},
+                "TimeStampUtc", Common::JsonWireMember<&ChaosEventBase::timeStampUtc_>{}};
         };
 
         typedef std::shared_ptr<ChaosEventBase> ChaosEventBaseSPtr;

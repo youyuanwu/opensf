@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Management
 {
     namespace FaultAnalysisService
@@ -31,13 +33,17 @@ namespace Management
 
             void JsonProperties(Common::JsonFields & fields) override
             {
-                __super::JsonProperties(fields);
-                fields.Field(ServiceModel::Constants::ChaosParameters, chaosParametersUPtr_);
+                fields.Reflect(*this, json_fields);
             }
 
         private:
 
             std::unique_ptr<ChaosParameters> chaosParametersUPtr_;
+
+        public:
+            static constexpr auto json_fields = std::tuple_cat(json_base_fields, std::tuple{
+                "ChaosParameters", Common::JsonConditionalMember<&StartedEvent::chaosParametersUPtr_,
+                    [](auto const & model) { return model.chaosParametersUPtr_ != nullptr; }>{}});
         };
 
         DEFINE_CHAOS_EVENT_ACTIVATOR(StartedEvent, FABRIC_CHAOS_EVENT_KIND_STARTED)

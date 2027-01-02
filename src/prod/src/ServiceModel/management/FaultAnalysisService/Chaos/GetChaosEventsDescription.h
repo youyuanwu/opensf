@@ -4,6 +4,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Management
 {
     namespace FaultAnalysisService
@@ -45,15 +47,21 @@ namespace Management
 
             void JsonProperties(Common::JsonFields & fields) override
             {
-                fields.Field(ServiceModel::Constants::ChaosEventsFilter, filterSPtr_);
-                fields.Field(ServiceModel::Constants::QueryPagingDescription, queryPagingDescriptionSPtr_);
-                fields.Field(ServiceModel::Constants::ClientType, clientType_);
+                fields.Reflect(*this, json_fields);
             }
 
         private:
             std::shared_ptr<ChaosEventsFilter> filterSPtr_;
             std::shared_ptr<ServiceModel::QueryPagingDescription> queryPagingDescriptionSPtr_;
             std::wstring clientType_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "Filter", Common::JsonConditionalMember<&GetChaosEventsDescription::filterSPtr_,
+                    [](auto const & model) { return model.filterSPtr_ != nullptr; }>{},
+                "QueryPagingDescription", Common::JsonConditionalMember<&GetChaosEventsDescription::queryPagingDescriptionSPtr_,
+                    [](auto const & model) { return model.queryPagingDescriptionSPtr_ != nullptr; }>{},
+                "ClientType", &GetChaosEventsDescription::clientType_};
         };
     }
 }

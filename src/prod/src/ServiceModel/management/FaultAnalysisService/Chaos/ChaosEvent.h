@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Management
 {
     namespace FaultAnalysisService
@@ -41,11 +43,16 @@ namespace Management
 
             void JsonProperties(Common::JsonFields & fields) override
             {
-                fields.Field(ServiceModel::Constants::ChaosEvent, chaosEvent_);
+                fields.Reflect(*this, json_fields);
             }
 
         private:
             ChaosEventBaseSPtr chaosEvent_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "ChaosEvent", Common::JsonConditionalMember<&ChaosEvent::chaosEvent_,
+                    [](auto const & model) { return model.chaosEvent_ != nullptr; }>{}};
         };
     }
 }

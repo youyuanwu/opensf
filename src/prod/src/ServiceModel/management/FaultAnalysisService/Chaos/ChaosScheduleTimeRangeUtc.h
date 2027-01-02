@@ -4,6 +4,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Management
 {
     namespace FaultAnalysisService
@@ -35,14 +37,18 @@ namespace Management
 
             void JsonProperties(Common::JsonFields & fields) override
             {
-                fields.Field(ServiceModel::Constants::StartTime, startTime_);
-                fields.Field(ServiceModel::Constants::EndTime, endTime_);
+                fields.Reflect(*this, json_fields);
             }
 
         private:
 
             ChaosScheduleTimeUtc startTime_;
             ChaosScheduleTimeUtc endTime_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "StartTime", &ChaosScheduleTimeRangeUtc::startTime_,
+                "EndTime", &ChaosScheduleTimeRangeUtc::endTime_};
         };
     }
 }

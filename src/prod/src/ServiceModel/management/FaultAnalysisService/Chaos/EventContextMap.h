@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Management
 {
     namespace FaultAnalysisService
@@ -35,11 +37,15 @@ namespace Management
 
             void JsonProperties(Common::JsonFields & fields) override
             {
-                fields.SimpleMap(ServiceModel::Constants::Map, map_);
+                fields.Reflect(*this, json_fields);
             }
 
         private:
             std::map<std::wstring, std::wstring> map_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "Map", Common::JsonSimpleMapMember<&EventContextMap::map_, [](auto const &) { return true; }>{}};
         };
     }
 }

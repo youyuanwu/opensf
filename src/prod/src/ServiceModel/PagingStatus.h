@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     class PagingStatus;
@@ -49,11 +51,15 @@ namespace ServiceModel
 
         void JsonProperties(Common::JsonFields & fields) override
         {
-            fields.Field(Constants::ContinuationToken, continuationToken_);
+            fields.Reflect(*this, json_fields);
         }
 
     private:
         std::wstring continuationToken_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "ContinuationToken", &PagingStatus::continuationToken_};
     };
 }
 

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 #include "Management/FaultAnalysisService/FaultAnalysisServiceConfig.h"
 
 namespace Management
@@ -38,14 +40,18 @@ namespace Management
 
             void JsonProperties(Common::JsonFields & fields) override
             {
-                fields.Field(ServiceModel::Constants::NodeTypeInclusionList, nodeTypeInclusionList_);
-                fields.Field(ServiceModel::Constants::ApplicationInclusionList, applicationInclusionList_);
+                fields.Reflect(*this, json_fields);
             }
 
         private:
 
             Common::StringCollection nodeTypeInclusionList_;
             Common::StringCollection applicationInclusionList_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "NodeTypeInclusionList", &ChaosTargetFilter::nodeTypeInclusionList_,
+                "ApplicationInclusionList", &ChaosTargetFilter::applicationInclusionList_};
         };
     }
 }

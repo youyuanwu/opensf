@@ -5,6 +5,7 @@
 #pragma once
 
 #include <cstdint>
+#include <tuple>
 
 namespace Management
 {
@@ -37,14 +38,18 @@ namespace Management
 
             void JsonProperties(Common::JsonFields & fields) override
             {
-                fields.Field(ServiceModel::Constants::Hour, hour_);
-                fields.Field(ServiceModel::Constants::Minute, minute_);
+                fields.Reflect(*this, json_fields);
             }
 
         private:
 
             std::uint32_t hour_;
             std::uint32_t minute_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "Hour", Common::JsonWireMember<&ChaosScheduleTimeUtc::hour_>{},
+                "Minute", Common::JsonWireMember<&ChaosScheduleTimeUtc::minute_>{}};
         };
     }
 }

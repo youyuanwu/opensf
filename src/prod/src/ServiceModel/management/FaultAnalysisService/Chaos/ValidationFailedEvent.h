@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Management
 {
     namespace FaultAnalysisService
@@ -36,12 +38,15 @@ namespace Management
 
             void JsonProperties(Common::JsonFields & fields) override
             {
-                __super::JsonProperties(fields);
-                fields.Field(ServiceModel::Constants::Reason, reason_);
+                fields.Reflect(*this, json_fields);
             }
 
         private:
             std::wstring reason_;
+
+        public:
+            static constexpr auto json_fields = std::tuple_cat(json_base_fields, std::tuple{
+                "Reason", &ValidationFailedEvent::reason_});
         };
 
         DEFINE_CHAOS_EVENT_ACTIVATOR(ValidationFailedEvent, FABRIC_CHAOS_EVENT_KIND_VALIDATION_FAILED)

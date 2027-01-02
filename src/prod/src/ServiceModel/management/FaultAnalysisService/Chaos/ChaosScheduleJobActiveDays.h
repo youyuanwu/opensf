@@ -4,6 +4,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Management
 {
     namespace FaultAnalysisService
@@ -55,13 +57,7 @@ namespace Management
 
             void JsonProperties(Common::JsonFields & fields) override
             {
-                fields.Field(ServiceModel::Constants::Sunday, sunday_);
-                fields.Field(ServiceModel::Constants::Monday, monday_);
-                fields.Field(ServiceModel::Constants::Tuesday, tuesday_);
-                fields.Field(ServiceModel::Constants::Wednesday, wednesday_);
-                fields.Field(ServiceModel::Constants::Thursday, thursday_);
-                fields.Field(ServiceModel::Constants::Friday, friday_);
-                fields.Field(ServiceModel::Constants::Saturday, saturday_);
+                fields.Reflect(*this, json_fields);
             }
 
         private:
@@ -73,6 +69,16 @@ namespace Management
             bool thursday_;
             bool friday_;
             bool saturday_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "Sunday", &ChaosScheduleJobActiveDays::sunday_,
+                "Monday", &ChaosScheduleJobActiveDays::monday_,
+                "Tuesday", &ChaosScheduleJobActiveDays::tuesday_,
+                "Wednesday", &ChaosScheduleJobActiveDays::wednesday_,
+                "Thursday", &ChaosScheduleJobActiveDays::thursday_,
+                "Friday", &ChaosScheduleJobActiveDays::friday_,
+                "Saturday", &ChaosScheduleJobActiveDays::saturday_};
         };
     }
 }

@@ -6,6 +6,7 @@
 #pragma once
 
 #include <cstdint>
+#include <tuple>
 
 namespace Management
 {
@@ -66,15 +67,7 @@ namespace Management
 
             void JsonProperties(Common::JsonFields & fields) override
             {
-                fields.Field(ServiceModel::Constants::MaxClusterStabilizationTimeoutInSeconds, maxClusterStabilizationTimeoutInSeconds_);
-                fields.Field(ServiceModel::Constants::MaxConcurrentFaults, maxConcurrentFaults_);
-                fields.Field(ServiceModel::Constants::WaitTimeBetweenIterationsInSeconds, waitTimeBetweenIterationsInSeconds_);
-                fields.Field(ServiceModel::Constants::WaitTimeBetweenFaultsInSeconds, waitTimeBetweenFaultsInSeconds_);
-                fields.Field(ServiceModel::Constants::TimeToRunInSeconds, timeToRunInSeconds_);
-                fields.Field(ServiceModel::Constants::EnableMoveReplicaFaults, enableMoveReplicaFaults_);
-                fields.Field(ServiceModel::Constants::ClusterHealthPolicy, healthPolicy_);
-                fields.Field(ServiceModel::Constants::Context, eventContextMap_);
-                fields.Field(ServiceModel::Constants::ChaosTargetFilter, chaosTargetFilter_);
+                fields.Reflect(*this, json_fields);
             }
 
         private:
@@ -88,6 +81,20 @@ namespace Management
             std::shared_ptr<ServiceModel::ClusterHealthPolicy> healthPolicy_;
             EventContextMap eventContextMap_;
             std::shared_ptr<ChaosTargetFilter> chaosTargetFilter_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "MaxClusterStabilizationTimeoutInSeconds", Common::JsonWireMember<&ChaosParameters::maxClusterStabilizationTimeoutInSeconds_>{},
+                "MaxConcurrentFaults", Common::JsonWireMember<&ChaosParameters::maxConcurrentFaults_>{},
+                "WaitTimeBetweenIterationsInSeconds", Common::JsonWireMember<&ChaosParameters::waitTimeBetweenIterationsInSeconds_>{},
+                "WaitTimeBetweenFaultsInSeconds", Common::JsonWireMember<&ChaosParameters::waitTimeBetweenFaultsInSeconds_>{},
+                "TimeToRunInSeconds", Common::JsonWireMember<&ChaosParameters::timeToRunInSeconds_>{},
+                "EnableMoveReplicaFaults", &ChaosParameters::enableMoveReplicaFaults_,
+                "ClusterHealthPolicy", Common::JsonConditionalMember<&ChaosParameters::healthPolicy_,
+                    [](auto const & model) { return model.healthPolicy_ != nullptr; }>{},
+                "Context", &ChaosParameters::eventContextMap_,
+                "ChaosTargetFilter", Common::JsonConditionalMember<&ChaosParameters::chaosTargetFilter_,
+                    [](auto const & model) { return model.chaosTargetFilter_ != nullptr; }>{}};
         };
     }
 }

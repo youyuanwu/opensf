@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Management
 {
     namespace FaultAnalysisService
@@ -44,10 +46,7 @@ namespace Management
 
             void JsonProperties(Common::JsonFields & fields) override
             {
-                fields.Field(ServiceModel::Constants::StartDate, startDate_);
-                fields.Field(ServiceModel::Constants::ExpiryDate, expiryDate_);
-                fields.Field(ServiceModel::Constants::ChaosParametersMap, chaosParametersMap_);
-                fields.Field(ServiceModel::Constants::Jobs, jobs_);
+                fields.Reflect(*this, json_fields);
             }
 
         private:
@@ -56,6 +55,13 @@ namespace Management
             Common::DateTime expiryDate_;
             std::map<std::wstring, ChaosParameters> chaosParametersMap_;
             std::vector<ChaosScheduleJob> jobs_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "StartDate", Common::JsonWireMember<&ChaosSchedule::startDate_>{},
+                "ExpiryDate", Common::JsonWireMember<&ChaosSchedule::expiryDate_>{},
+                "ChaosParametersDictionary", Common::JsonWireMember<&ChaosSchedule::chaosParametersMap_>{},
+                "Jobs", &ChaosSchedule::jobs_};
         };
     }
 }

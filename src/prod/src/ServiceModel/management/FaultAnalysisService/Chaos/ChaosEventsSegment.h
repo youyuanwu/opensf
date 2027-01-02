@@ -4,6 +4,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Management
 {
     namespace FaultAnalysisService
@@ -35,14 +37,18 @@ namespace Management
 
             void JsonProperties(Common::JsonFields & fields) override
             {
-                fields.Field(ServiceModel::Constants::ContinuationToken, continuationToken_);
-                fields.Field(ServiceModel::Constants::History, history_);
+                fields.Reflect(*this, json_fields);
             }
 
         private:
 
             std::wstring continuationToken_;
             std::vector<ChaosEvent> history_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "ContinuationToken", &ChaosEventsSegment::continuationToken_,
+                "History", &ChaosEventsSegment::history_};
         };
     }
 }
