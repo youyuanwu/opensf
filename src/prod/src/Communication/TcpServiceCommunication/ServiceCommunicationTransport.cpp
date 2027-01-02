@@ -686,7 +686,10 @@ ErrorCode ServiceCommunicationTransport::Create(ServiceCommunicationTransportSet
     auto securitysettings = settings->get_SecuritySetting();
     securitysettings.SetDefaultRemoteRole(RoleMask::User); //when client role is not enabled, all clients are treated as non-admin client for message size limit checking
     auto serviceCommunicationTransportSptr = std::shared_ptr<ServiceCommunicationTransport>(new ServiceCommunicationTransport(std::move(settings), address));
-    auto error = serviceCommunicationTransportSptr->transport_->SetSecurity(securitysettings);
+    auto const & datagram = serviceCommunicationTransportSptr->transport_;
+    auto error = serviceCommunicationTransportSptr->settings_->UseSscTls()
+        ? datagram->SetSscSecurity(securitysettings)
+        : datagram->SetSecurity(securitysettings);
     if (error.IsSuccess())
     {
         transportSPtr = serviceCommunicationTransportSptr;

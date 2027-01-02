@@ -22,6 +22,7 @@ namespace Communication
             , public Api::IServiceCommunicationTransport
         {
             DENY_COPY(ServiceCommunicationTransport);
+            friend class TcpServiceCommunicationTests;
 
         public:
             static Common::ErrorCode Create(ServiceCommunicationTransportSettingsUPtr  && settings,

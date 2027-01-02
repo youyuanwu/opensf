@@ -91,7 +91,8 @@ add_library(${lib_Transport} STATIC $<TARGET_OBJECTS:objects_Transport>)
 
 if(BUILD_SF_NATIVE)
     set_property(TARGET objects_Transport PROPERTY CXX_COMPILER_LAUNCHER "")
-    target_sources(objects_Transport PRIVATE ../InternalEvents.cpp)
+    target_sources(objects_Transport PRIVATE ../InternalEvents.cpp ../SecurityContextSsc.cpp)
+    set_property(SOURCE ../TcpDatagramTransport.cpp APPEND PROPERTY COMPILE_DEFINITIONS OPENSF_HAS_SSC_TLS)
     target_sources(objects_Transport PRIVATE FILE_SET CXX_MODULES
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
         FILES "${CMAKE_SOURCE_DIR}/opensf/modules/transport/memory.cppm"
@@ -115,10 +116,12 @@ if(BUILD_SF_NATIVE)
             "${CMAKE_SOURCE_DIR}/opensf/modules/transport/events.cppm"
             "${CMAKE_SOURCE_DIR}/opensf/modules/transport/messages.cppm")
     target_link_libraries(SfTransportModules PUBLIC SfComponentModules SfServiceModelModules)
-    target_link_libraries(objects_Transport PRIVATE ServiceModel SfTransportModules opensf::net_tcp_module opensf::os_module)
-    target_link_libraries(${lib_Transport} PUBLIC ServiceModel SfTransportModules PRIVATE opensf::net_tcp_module)
+    target_link_libraries(objects_Transport PRIVATE ServiceModel SfTransportModules opensf::net_tcp_module opensf::os_module
+        opensf::transport_tls_module opensf::transport_authorization_module)
+    target_link_libraries(${lib_Transport} PUBLIC ServiceModel SfTransportModules PRIVATE opensf::net_tcp_module
+        opensf::transport_tls_module opensf::transport_authorization_module)
     set_property(TARGET objects_Transport PROPERTY CXX_SCAN_FOR_MODULES ON)
-    opensf_eager_sources(../FabricActivityHeader.cpp)
+    opensf_eager_sources(../FabricActivityHeader.cpp ../SecurityContextSsc.cpp)
 else()
     target_sources(objects_Transport PRIVATE ../stdafx.cpp)
     add_precompiled_header(objects_Transport ../stdafx.h)

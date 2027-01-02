@@ -2,6 +2,7 @@
 
 import std;
 import ssc.tls;
+import opensf.transport.authorization;
 import opensf.transport.credentials;
 import opensf.transport.tls;
 
@@ -67,6 +68,90 @@ namespace
                 to_server.empty() && to_client.empty()) return true;
         }
         throw std::runtime_error("TLS negotiation stalled");
+    }
+
+    bool negotiate_frames(tls::frame_adapter & client, tls::frame_adapter & server)
+    {
+        auto request = checked(client.negotiate({}));
+        expect(request.token.size() > 2u && !request.complete) << fatal;
+        auto fragment = checked(server.negotiate(ssc::byte_view(request.token).first(2)));
+        expect(fragment.token.empty() && !fragment.complete);
+        auto reply = checked(server.negotiate(ssc::byte_view(request.token).subspan(2)));
+        for (int flight = 0; flight < 16; ++flight)
+        {
+            auto next = client.negotiate(reply.token);
+            if (!next)
+            {
+                auto peer = client.peer();
+                if (peer && !peer->accepted) return false;
+            }
+            request = checked(std::move(next));
+            if (reply.complete) return request.complete && request.token.empty();
+            reply = checked(server.negotiate(request.token));
+            if (request.complete)
+            {
+                expect(reply.complete) << fatal;
+                // A TLS 1.3 server may finish by issuing post-handshake tickets.
+                if (!reply.token.empty())
+                {
+                    auto ticket = checked(client.decrypt(reply.token));
+                    expect(ticket.consumed == reply.token.size() && ticket.plaintext.empty() && !ticket.control_pending);
+                }
+                return true;
+            }
+        }
+        throw std::runtime_error("Framed TLS negotiation stalled");
+    }
+
+    void check_frame_adapter(creds::rotation const & source, client_options client_policy, server_options server_policy)
+    {
+        tls::frame_adapter client(checked(tls::session::create(source, client_policy)));
+        tls::frame_adapter server(checked(tls::session::create(source, server_policy)));
+        ssc::bytes frame(65537);
+        for (std::size_t i = 0; i < frame.size(); ++i) frame[i] = std::byte(i % 251);
+        expect(!client.encrypt_frame(frame) && !server.decrypt(frame) && !client.take_control());
+        expect(negotiate_frames(client, server)) << fatal;
+        expect(client.peer().value().accepted && server.peer().value().accepted);
+        expect(!client.encrypt_frame({}));
+
+        auto first = checked(client.encrypt_frame(frame));
+        auto second = checked(client.encrypt_frame(ssc::byte_view(frame).first(17)));
+        first.insert(first.end(), second.begin(), second.end());
+        auto header = checked(server.decrypt(ssc::byte_view(first).first(3)));
+        expect(header.consumed == 3u && header.plaintext.empty());
+        auto rest = checked(server.decrypt(ssc::byte_view(first).subspan(3)));
+        expect(rest.consumed + 3 == first.size() && !rest.closed && !rest.control_pending);
+        auto expected = frame;
+        expected.insert(expected.end(), frame.begin(), frame.begin() + 17);
+        expect(std::ranges::equal(rest.plaintext, expected));
+
+        auto response = checked(server.encrypt_frame(expected));
+        std::barrier start(2);
+        auto sending = std::async(std::launch::async, [&]
+        {
+            start.arrive_and_wait();
+            return checked(client.encrypt_frame(frame));
+        });
+        start.arrive_and_wait();
+        expect(std::ranges::equal(checked(client.decrypt(response)).plaintext, expected));
+        expect(std::ranges::equal(checked(server.decrypt(sending.get())).plaintext, frame));
+
+        auto closed = checked(server.decrypt(checked(client.shutdown())));
+        expect(closed.closed && closed.control_pending && closed.plaintext.empty());
+        expect(checked(client.shutdown()).empty());
+        expect(!server.encrypt_frame(frame));
+        auto alert = checked(server.take_control());
+        expect(!alert.empty() && checked(server.take_control()).empty() && checked(server.shutdown()).empty());
+        auto done = checked(client.decrypt(alert));
+        expect(done.closed && !done.control_pending);
+
+        tls::frame_adapter sender(checked(tls::session::create(source, client_policy)));
+        tls::frame_adapter receiver(checked(tls::session::create(source, server_policy)));
+        expect(negotiate_frames(sender, receiver)) << fatal;
+        auto damaged = checked(sender.encrypt_frame(frame));
+        damaged.back() ^= std::byte{1};
+        expect(!receiver.decrypt(damaged));
+        expect(!receiver.encrypt_frame(frame) && !receiver.decrypt({}) && !receiver.take_control());
     }
 }
 
@@ -137,14 +222,58 @@ void opensf::tests::check_sessions(ssc::provider_context const & provider, ssc::
     expect(wrong.peer() && !wrong.peer()->accepted &&
         wrong.peer()->errors == ssc::tls::ssl_policy_errors::remote_certificate_name_mismatch);
 
+    using opensf::transport::authorization::pin_thumbprints;
+    using errors = ssc::tls::ssl_policy_errors;
+    auto server_pin = checked(leaf.legacy_sha1_thumbprint());
+    auto client_pin = checked(outbound.legacy_sha1_thumbprint());
+    auto strict = checked(pin_thumbprints({{client_pin, false}, {server_pin, true}}));
+    auto untrusted = checked(tls::session::create(source, client_options{"api.example.test", {}, strict}));
+    auto responder = checked(tls::session::create(source, server_options{}));
+    expect(!handshake(untrusted, responder)) << fatal;
+    expect(untrusted.peer() && untrusted.peer()->errors == errors::remote_certificate_chain_errors &&
+        untrusted.peer()->stages.callback == ssc::tls::validation_stage_status::failed);
+
+    auto client_only = checked(pin_thumbprints({{client_pin, false}}));
+    auto denied = checked(tls::session::create(source, client_options{"api.example.test", trust(leaf), client_only}));
+    auto trusted = checked(tls::session::create(source, server_options{}));
+    expect(!handshake(denied, trusted)) << fatal;
+    expect(denied.peer() && denied.peer()->errors == errors::none && !denied.peer()->accepted && !denied.send(message));
+
+    auto server_only = checked(pin_thumbprints({{server_pin, false}}));
+    check_frame_adapter(source, client_options{"127.0.0.1", {}, server_only}, server_options{true, {}, client_only});
+
+    tls::frame_adapter rejected_client(checked(tls::session::create(source,
+        client_options{"api.example.test", trust(leaf), client_only})));
+    tls::frame_adapter unpinned_server(checked(tls::session::create(source, server_options{})));
+    expect(!negotiate_frames(rejected_client, unpinned_server));
+    expect(!rejected_client.peer().value().accepted && !rejected_client.encrypt_frame(message));
+
+    x509::chain_policy future(provider);
+    future.verification_time = checked(leaf.not_after()) + std::chrono::days{1};
+    auto expired = checked(tls::session::create(source, client_options{"api.example.test", future, server_only}));
+    auto current = checked(tls::session::create(source, server_options{}));
+    expect(!handshake(expired, current)) << fatal;
+    using flags = x509::chain_status_flags;
+    expect(expired.peer() && expired.peer()->chain &&
+        (expired.peer()->chain->status & flags::not_time_valid) != flags::none);
+
+    {
+        auto client = checked(tls::session::create(source, client_options{"127.0.0.1", {}, server_only}));
+        auto listener = checked(tls::session::create(source, server_options{true, {}, client_only}));
+        expect(handshake(client, listener)) << fatal;
+        expect(client.peer()->errors == (errors::remote_certificate_chain_errors | errors::remote_certificate_name_mismatch));
+        expect(listener.peer()->errors == errors::remote_certificate_chain_errors);
+        expect(!client.peer()->chain->trusted && !listener.peer()->chain->trusted);
+        checked(client.send(ssc::byte_view(message).first(32)));
+        expect(std::ranges::equal(checked(listener.receive(drain(client))).plaintext, ssc::byte_view(message).first(32)));
+    }
+
     int calls = 0;
     client_options exception{"wrong.example.test", trust(leaf)};
     exception.remote_certificate_validation_callback = [&](ssc::tls::peer_validation_context const & peer)
     {
         ++calls;
-        return peer.errors == ssc::tls::ssl_policy_errors::remote_certificate_name_mismatch &&
-            peer.chain && peer.chain->trusted && peer.certificate &&
-            std::ranges::equal(peer.certificate->raw_data(), leaf.raw_data());
+        return strict(peer);
     };
     auto pinned = checked(tls::session::create(source, std::move(exception)));
     auto accepted = checked(tls::session::create(source, server_options{}));

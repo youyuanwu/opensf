@@ -46,11 +46,6 @@ SecurityContextSsl::SecurityContextSsl(
     }
 }
 
-bool SecurityContextSsl::Supports(SecurityProvider::Enum provider)
-{
-    return provider == SecurityProvider::Ssl || provider == SecurityProvider::Claims;
-}
-
 SecurityStatus SecurityContextSsl::CheckClientAuthHeader(MessageUPtr const & inputMessage)
 {
     if (!inbound_ || !transportSecurity_->Settings().ClaimBasedClientAuthEnabled() || NegotiationStarted())
@@ -392,22 +387,24 @@ SecurityStatus SecurityContextSsl::ProcessClaimsMessage(MessageUPtr & message)
 
 #ifdef PLATFORM_UNIX
 
-ErrorCode SecurityContextSsl::Encrypt(void const* buffer, std::size_t len)
+ErrorCode SecurityContextSsl::EncryptFrame(ByteBuffer2 const & plaintext, ByteBuffer2 & encrypted)
 {
     std::size_t written = 0;
-    if (SSL_write_ex(ssl_.get(), buffer, len, &written) != 1 || written != len)
+    if (SSL_write_ex(ssl_.get(), plaintext.data(), plaintext.size(), &written) != 1 || written != plaintext.size())
     {
         auto error = cryptUtil_.GetOpensslErr();
-        WriteWarning(TraceType, id_, "SSL_write_ex failed after {0} of {1} bytes: {2}", written, len, error);
+        WriteWarning(TraceType, id_, "SSL_write_ex failed after {0} of {1} bytes: {2}", written, plaintext.size(), error);
         return error;
     }
 
-    return ErrorCodeValue::Success;
-}
+    if (!BIO_ctrl_pending(outBio_))
+    {
+        WriteWarning(TraceType, id_, "SSL_write_ex produced no ciphertext for {0} bytes", written);
+        return ErrorCodeValue::OperationFailed;
+    }
 
-ByteBuffer2 SecurityContextSsl::EncryptFinal()
-{
-    return BioMemToByteBuffer2(outBio_);
+    encrypted = BioMemToByteBuffer2(outBio_);
+    return ErrorCodeValue::Success;
 }
 
 SecurityStatus SecurityContextSsl::DecodeMessage(MessageUPtr & message)
@@ -739,18 +736,6 @@ SecurityStatus SecurityContextSsl::AuthorizeRemoteEnd()
         transportSecurity_->Settings().IsClientRoleInEffect(), roleMask_);
 
     return SEC_E_OK; 
-}
-
-SecurityStatus SecurityContextSsl::EncodeMessage(MessageUPtr & message)
-{
-    Assert::CodingError("NotImplemented");
-    return Common::HResultValues::OperationFailed;
-}
-
-SecurityStatus SecurityContextSsl::EncodeMessage(TcpFrameHeader const &, Message &, ByteBuffer2 &)
-{
-    Assert::CodingError("NotImplemented");
-    return Common::HResultValues::OperationFailed;
 }
 
 bool SecurityContextSsl::AccessCheck(AccessControl::FabricAcl const & acl, std::uint32_t desiredAccess) const

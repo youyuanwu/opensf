@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Transport/ComponentImports.h"
+#include "Transport/TransportSecurity.h"
 import opensf.fabricruntime.contracts;
 #include "ServiceCommunicationTransportSettings.h"
 
@@ -199,8 +200,18 @@ bool ServiceCommunicationTransportSettings::operator == (ServiceCommunicationTra
     if (operationTimeout_ != otherSettings.OperationTimeout){
         return false;
     }
-    if (securitySettings_ != otherSettings.SecuritySetting){
+    if (useSscTls_ != otherSettings.useSscTls_ || securitySettings_ != otherSettings.SecuritySetting){
         return false;
+    }
+    if (useSscTls_)
+    {
+        // Reusing a listener skips SetSscSecurity. Legacy thumbprint equality compares only the digest.
+        auto const & other = otherSettings.SecuritySetting;
+        if (!TransportSecurity::SupportsSscTls(securitySettings_) || !TransportSecurity::SupportsSscTls(other))
+            return false;
+        if (!std::ranges::equal(securitySettings_.RemoteCertThumbprints().Value(), other.RemoteCertThumbprints().Value(),
+            std::ranges::equal_to{}, &Thumbprint::CertChainShouldBeVerified, &Thumbprint::CertChainShouldBeVerified))
+            return false;
     }
     if (maxConcurrentCalls_ != otherSettings.MaxConcurrentCalls){
         return false;

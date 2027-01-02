@@ -25,6 +25,7 @@ namespace Communication
             using Common::TextTraceComponent<Common::TraceTaskCodes::FabricTransport>::WriteError;
 
             DENY_COPY(ServiceCommunicationListener);
+            friend class TcpServiceCommunicationTests;
 
             STATEMACHINE_STATES_03(Created, Opened,Closed);
             STATEMACHINE_TRANSITION(Opened,Created);

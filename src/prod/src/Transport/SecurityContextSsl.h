@@ -19,15 +19,7 @@ namespace Transport
             std::wstring const & targetName,
             ListenInstance localListenInstance);
 
-        static bool Supports(SecurityProvider::Enum provider);
-
         SecurityStatus AuthorizeRemoteEnd() override;
-
-        SecurityStatus EncodeMessage(/* [in][out] */ MessageUPtr & message) override;
-        SecurityStatus EncodeMessage(
-            TcpFrameHeader const & frameHeader,
-            Message & message,
-            Common::ByteBuffer2 & encrypted) override;
 
         SecurityStatus DecodeMessage(/* [in][out] */ MessageUPtr & message) override;
         SecurityStatus DecodeMessage(Common::bique<std::byte> & receiveQueue, Common::bique<std::byte> & decrypted) override;
@@ -40,6 +32,12 @@ namespace Transport
         virtual bool AccessCheck(AccessControl::FabricAcl const & acl, std::uint32_t desiredAccess) const override;
 
 #ifndef PLATFORM_UNIX
+        SecurityStatus EncodeMessage(/* [in][out] */ MessageUPtr & message) override;
+        SecurityStatus EncodeMessage(
+            TcpFrameHeader const & frameHeader,
+            Message & message,
+            Common::ByteBuffer2 & encrypted) override;
+
         static void TraceCertificate(
             std::wstring const & traceId,
             PCCERT_CONTEXT certContext,
@@ -59,8 +57,9 @@ namespace Transport
         static SecurityStatus Test_VerifyCertificate(/* [in] */ PCCERT_CONTEXT certContext, std::wstring const & commonNameToMatch);
 
 #else
-        Common::ErrorCode Encrypt(void const* buffer, std::size_t len);
-        Common::ByteBuffer2 EncryptFinal();
+        Common::ErrorCode EncryptFrame(
+            Common::ByteBuffer2 const & plaintext,
+            Common::ByteBuffer2 & encrypted) override;
 #endif
 
         SecurityStatus ProcessClaimsMessage(MessageUPtr & message) override;

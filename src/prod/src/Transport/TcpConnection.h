@@ -225,6 +225,7 @@ namespace Transport
         bool receiveDrained_ = false;
         bool incomingDataAllowed_ = true;
         bool sendShutdownDone_ = false;
+        bool sendTlsShutdown_ = false;
         bool shouldTraceInboundActivity_ = false;
         bool allowThrottleReplyMessage_ = false;
         bool expectRemoteListenInstance_ = true;

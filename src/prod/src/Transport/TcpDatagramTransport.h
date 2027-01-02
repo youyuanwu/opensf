@@ -74,6 +74,7 @@ namespace Transport
 
         TransportSecuritySPtr Security() const override;
         Common::ErrorCode SetSecurity(SecuritySettings const & securitySettings);
+        Common::ErrorCode SetSscSecurity(SecuritySettings const & securitySettings) override;
 
         void SetFrameHeaderErrorChecking(bool enabled) override;
         void SetMessageErrorChecking(bool enabled) override;
@@ -161,6 +162,7 @@ namespace Transport
 
     private:
         void Initialize();
+        Common::ErrorCode ApplySecurity(SecuritySettings const & settings, TransportSecuritySPtr security);
 
         void SetMessageHandler_CallerHoldingLock(MessageHandler const & handler);
 

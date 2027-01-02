@@ -24,6 +24,7 @@ export namespace opensf::transport::tls
         ~session();
 
         [[nodiscard]] phase status() const noexcept;
+        [[nodiscard]] std::optional<std::chrono::sys_seconds> local_expiration() const noexcept;
         [[nodiscard]] ssc::tls::peer_validation_result const * peer() const & noexcept;
         ssc::tls::peer_validation_result const * peer() const && = delete;
         [[nodiscard]] ssc::byte_view pending_output() const & noexcept;
@@ -37,5 +38,42 @@ export namespace opensf::transport::tls
         struct state;
         explicit session(std::unique_ptr<state> value);
         std::unique_ptr<state> state_;
+    };
+
+    struct negotiation
+    {
+        ssc::bytes token;
+        bool complete = false;
+    };
+
+    struct decoded
+    {
+        std::size_t consumed = 0;
+        ssc::bytes plaintext;
+        bool control_pending = false;
+        bool closed = false;
+    };
+
+    class frame_adapter
+    {
+    public:
+        explicit frame_adapter(session connection);
+
+        [[nodiscard]] ssc::result<negotiation> negotiate(ssc::byte_view token);
+        [[nodiscard]] ssc::result<decoded> decrypt(ssc::byte_view input);
+        [[nodiscard]] std::optional<ssc::tls::peer_validation_result> peer() const;
+
+        // Call these in send-queue order. A frame can pick up a pending control record first.
+        [[nodiscard]] ssc::result<ssc::bytes> encrypt_frame(ssc::byte_view plaintext);
+        [[nodiscard]] ssc::result<ssc::bytes> take_control();
+        [[nodiscard]] ssc::result<ssc::bytes> shutdown();
+
+    private:
+        [[nodiscard]] ssc::result<void> drain(ssc::bytes & output);
+        [[nodiscard]] std::unexpected<ssc::error> fail(ssc::error error);
+
+        mutable std::mutex mutex_;
+        session connection_;
+        bool failed_ = false;
     };
 }

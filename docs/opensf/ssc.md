@@ -11,26 +11,30 @@ loading on Windows and Linux.
 Linux compatibility tests compare these reads with legacy Common. The
 [credential module](../../opensf/modules/transport/credentials.cppm) prepares
 and rotates native bindings. [TLS sessions](../../opensf/modules/transport/tls.cppm)
-exchange records in memory on both platforms. Production certificate handling
-and TLS still use the legacy paths. Gated Transport integration is next.
+exchange records in memory on both platforms. [Certificate admission](#fabric-thumbprint-admission)
+supports explicit leaf thumbprints. Linux [TCP loopback](#live-integration-checks)
+now exercises SSC and legacy endpoints. Existing callers still use legacy TLS
+unless they explicitly opt in.
 
 ## Decision: separate certificate policy, credentials, TLS and sockets
 
 Build transport credentials as an independent C++23 module backed by SSC,
 not as another layer inside [SecurityCredentials](../../src/prod/src/Transport/SecurityCredentials.cpp).
 **Many connections can share a credential generation. Each connection owns
-one TLS session.** Neither needs to own a socket. Integrate with the existing
-Transport first, then change the socket implementation without replacing
-the credential or TLS modules.
+one TLS session.** Neither needs to own a socket. Keep the shared Asio
+[TCP connection](../../src/prod/src/Transport/TcpConnection.cpp), including
+DNS, I/O, queues and framing. Replace the TLS implementation behind the
+existing Fabric negotiation protocol, not the socket layer.
 
 ```text
-Transport connection
+Transport connection (target integration)
+    |-- opensf.transport.authorization        Fabric certificate callback
     |-- opensf.transport.tls                  one session per connection
     |       |-- opensf.transport.credentials  retained generation per role
     |       |       |-- opensf.common.certificates --> ssc.x509
     |       |       `-- ssc.tls + native binding
     |       `-- SSC verification context + native TLS record operations
-    `-- TCP I/O adapter                       existing Transport, later opensf.os.socket
+    `-- existing Asio TCP                     socket lifetime and I/O
 ```
 
 | Owner | Responsibility |
@@ -39,7 +43,8 @@ Transport connection
 | `opensf.common.certificates` | Resolve Fabric store and file conventions, match selectors, order public results and load identities separately from discovery. No TLS roles or credential fallback. |
 | `opensf.transport.credentials` | Acquire usable identities per role, apply Fabric primary/secondary policy, publish immutable generations and report refresh results. No connections, timers or socket handles. |
 | `opensf.transport.tls` | Drive one handshake and record stream, apply the connection's certificate decision and return evidence. No store scans, socket calls or role assignment. |
-| Transport and its I/O adapter | Own connections, byte queues, scheduling, health reports, Fabric framing, claims and role authorization. The adapter moves encrypted bytes and owns socket lifetime. |
+| `opensf.transport.authorization` | Decide certificate admission from typed Fabric policy and SSC evidence. No socket access, claims or role assignment. |
+| Existing Transport | Own connections, byte queues, scheduling, health reports, Fabric framing, claims and role authorization. |
 | Legacy compatibility code | Translate existing Fabric settings, errors and ownership conventions at the boundary. The new modules must not depend on legacy Common or Transport. |
 
 For example, a caller that already has a certificate reads `not_after()`
@@ -127,6 +132,8 @@ or `SSC_ENABLE_TLS_SCHANNEL` on Windows. Neither changes the live TCP path.
 Link `opensf::transport_credentials_module` and import
 `opensf.transport.credentials`. Session consumers link
 `opensf::transport_tls_module` and import `opensf.transport.tls`.
+For Fabric admission, link `opensf::transport_authorization_module` and
+import `opensf.transport.authorization` independently of the session.
 [CMake](../../opensf/CMakeLists.txt) selects the native adapter for the
 [internal binding module](../../opensf/modules/transport/binding.cppm) and a
 private `:records` partition for [OpenSSL](../../opensf/transport/posix/Records.cppm)
@@ -245,8 +252,8 @@ cd out/build/linux-dev/src/prod/src/Common/test
 
 ## Transport implementation plan
 
-Each phase has a testable outcome. Only phase 6 changes which implementation
-serves live traffic. Do not first rewrite metadata extraction inside the old
+Each phase has a testable outcome. Phase 8 is the first to change which
+implementation serves live traffic. Do not rewrite metadata extraction inside the old
 `AcquireSsl` path, or route the migration through FileStoreService accounts.
 
 | Phase | Deliverable | Required evidence |
@@ -256,9 +263,10 @@ serves live traffic. Do not first rewrite metadata extraction inside the old
 | 3. Credentials (implemented) | Prepare role-specific bindings and select primary and secondary credentials. | Test both roles, validity boundaries, equal expiries, unusable renewals and fallback with a fixed clock. No socket required. |
 | 4. Rotation and health (implemented) | Publish replacements for new connections; return status and diagnostics to the caller. | Test unchanged, replaced, failed, expired and withdrawn generations while an earlier generation remains in use. |
 | 5. TLS sessions (implemented) | Exchange handshake and record bytes entirely in memory. | Test server authentication and mutual TLS, rejected peers, fragmented input, pending output, application data and clean shutdown on both backends. |
-| 6. Existing Transport (next) | Adapt a supported X.509 configuration to the new credentials and session behind the existing TCP listener and client. | Run the [live integration checks](#live-integration-checks) in both modes. Do not change framing or socket I/O in this phase. |
-| 7. Socket integration | Drive the same session through the new socket I/O adapter. | Repeat the same exchanges under short reads, partial writes, backpressure, cancellation and disconnects. |
-| 8. Retirement | Remove migrated SSL paths once no caller or supported configuration requires them. | Inventory remaining dependencies and prove upgrade and rollback compatibility. Windows Negotiate is not part of this replacement. |
+| 6. Certificate admission (initial subset implemented) | Apply explicit Fabric thumbprint rules in the SSC callback. | Reject wrong pins, missing certificates, incomplete checks and disallowed chain failures. Preserve observed errors for accepted peers. |
+| 7. Transport adapter (implemented on Linux) | `SecurityContextSsc` bridges Fabric negotiation bodies, complete frames and receive queues to the serialized SSC session. | Preserve legacy TCP and lease framing, ownership, byte counts and final-token ordering. Stress short writes, backpressure and cancellation before broader activation. |
+| 8. Gated activation (Linux opt-in implemented) | Mutual X.509 with explicit pins and frame encryption in TCP and native TCP service communication. Reuse Transport's existing refresh and health scheduling. | [Live checks](#live-integration-checks) cover all four TCP pairings, certificate renewal across connections and a service request/reply. |
+| 9. Coverage and retirement | Extend policy coverage and remove only migrated SSL paths. | Compare names paired with issuers, implicit peers, revocation, admin checks, claims and renewal. Prove upgrade and rollback compatibility. Windows Negotiate is out of scope. |
 
 ### Identity loading
 
@@ -361,9 +369,9 @@ The rotation starts empty. It owns no watcher, timer or worker thread.
   includes the exact margin boundary. No active role returns `not_found`.
   Report refresh errors separately: a previous credential may still be healthy.
 
-At live integration, let the existing [certificate monitor](../../src/prod/src/Transport/TcpDatagramTransport.cpp)
-schedule refresh and [TransportSecurity](../../src/prod/src/Transport/TransportSecurity.cpp)
-apply health-report intervals. Compare partial-role fallback and equal-expiry
+The existing [certificate monitor](../../src/prod/src/Transport/TcpDatagramTransport.cpp)
+schedules refresh and [TransportSecurity](../../src/prod/src/Transport/TransportSecurity.cpp)
+applies health-report intervals. Compare partial-role fallback and equal-expiry
 ordering with [legacy acquisition](../../src/prod/src/Transport/SecurityCredentials.cpp)
 before enabling a configuration. Refresh issuer restrictions separately;
 a configured rule with no matching issuers must not become unrestricted.
@@ -407,19 +415,135 @@ distinct client and server leaves, one-way and mutual authentication,
 fragmentation, coalesced records, withdrawal during a connection, rejected
 names, callback evidence, damaged records and clean shutdown.
 
-At integration, inspect the outer Fabric `ClientAuthHeader` before choosing
-inbound policy, as [SecurityContextSsl](../../src/prod/src/Transport/SecurityContextSsl.cpp)
-does today. Certificate admission does not grant claims or Fabric roles.
-Keep queues, timeouts, partial socket writes and socket close in Transport.
-Later replace only the I/O adapter; [opensf.os.socket](../../opensf/modules/os/socket.cppm)
-currently provides ownership and controls, not a complete asynchronous transport.
+### Fabric thumbprint admission
+
+The [authorization module](../../opensf/modules/transport/authorization.cppm)
+returns an owned SSC `remote_certificate_validation_callback` from
+`pin_thumbprints(pins)`. Supply a nonempty list of exact 20-byte legacy
+SHA-1 leaf identifiers, each with its own `require_chain` flag. Conflicting
+rules for one leaf and malformed pins are configuration errors. A provider
+error propagates; a policy denial returns `false`.
+
+This is **thumbprint-only** authentication. In the Linux
+[legacy verifier](../../src/prod/src/Common/CryptoUtility.Linux.cpp) a
+thumbprint match precedes name matching. The pin identifies the peer, not
+the TCP hostname. SSC still checks the target and records any mismatch.
+Do not use this callback when hostname matching is also required.
+
+- Translate [Fabric thumbprint metadata](../../src/prod/src/Common/Thumbprint.cpp)
+  explicitly: `?true` requires a trusted path; an unsuffixed pin does not.
+  The typed API defaults to requiring trust. Even a trusted path must match a pin.
+- With `require_chain = false`, the only supported path exception is
+  `untrusted_root` alone, as for a pinned self-signed loopback leaf.
+  Unlike legacy Linux, partial chains and CRL-offline exceptions are not
+  supported. Never drop a configured check when selecting a backend.
+- Require a presented certificate, the matching path leaf and successful
+  purpose validation. Reject incomplete validation, failed requested
+  revocation checks and any other chain error. The callback decides admission
+  without changing SSC's chain trust, errors or matched target indices.
+
+### Existing Transport adapter
+
+On Linux, [TCP](../../src/prod/src/Transport/TcpSendBuffer.cpp) assembles
+the frame header, Fabric headers and body. [Lease](../../src/prod/src/Transport/LTSendBuffer.cpp)
+assembles its own header and body only. Both call
+[`SecurityContext::EncryptFrame`](../../src/prod/src/Transport/SecurityContext.h)
+once per protected frame. Success requires nonempty, owned ciphertext for
+the complete frame, even across multiple TLS records. Only then does the
+sender replace the plaintext byte count and queue the encrypted buffer.
+The [legacy OpenSSL context](../../src/prod/src/Transport/SecurityContextSsl.cpp)
+remains the default for TCP and the only backend for encrypted lease traffic.
+Windows continues to use the existing message encoders.
+
+Preserve the [receive queue](../../src/prod/src/Transport/TcpReceiveBuffer.cpp)
+and Fabric negotiation messages: these are not raw TLS sockets. Inspect the
+outer `ClientAuthHeader` before choosing inbound policy. Enqueue the final
+handshake token before enabling encryption. Certificate admission alone does
+not authorize dispatch, grant roles or satisfy claims.
+
+The [frame adapter](../../opensf/transport/FrameAdapter.cpp) owns a fresh
+`tls::session` per connection. Its mutex serializes Asio's independent read
+and write paths. All results own their bytes; `peer()` returns a snapshot.
+The SSC admission callback runs during negotiation and must not reenter the
+adapter or Transport. Schedule sends and dispatch messages **after** the
+adapter call returns.
+
+1. Call `negotiate({})` for the initial client token. Pass incoming Fabric
+   negotiation bodies to `negotiate(token)`. It accepts fragments and
+   coalesced handshake records. Queue each nonempty result as a Fabric
+   negotiation body, including a final token returned with `complete = true`.
+   Extra bytes after handshake completion inside that body are an error.
+2. `encrypt_frame` accepts a complete nonempty serialized frame and returns
+   its ordered ciphertext across as many TLS records as necessary. A failed
+   operation never publishes a partial frame.
+3. Feed raw encrypted input to `decrypt` after negotiation. Advance by
+   `consumed`, append `plaintext` to the framing queue, and retain any suffix.
+   An incomplete record or TLS 1.3 ticket need not produce plaintext.
+4. On `control_pending`, schedule `take_control()` under the same send-queue
+   ordering as `encrypt_frame` and `shutdown`, then resume unconsumed input.
+   A concurrent send may already have prepended the control bytes, in which
+   case `take_control()` returns empty. Send control output as raw TLS, never
+   as another Fabric message. Drain the reply even when `closed` is true.
+   Transport still handles partial socket writes, timeouts and close.
+
+The [Linux context](../../src/prod/src/Transport/SecurityContextSsc.cpp) uses
+the original TCP host or IP as the SSC target, not a Windows SPN. It wraps
+handshake output in Fabric negotiation messages and leaves header checks,
+authorization acknowledgements and dispatch ordering to Transport. It takes
+the expiry from the exact generation retained by the session. The send pump
+queues control records separately from Fabric frames and drains `close_notify`
+before a local graceful socket half-close. Aborts do not wait for TLS shutdown.
+The [adapter tests](../../opensf/tests/common/Tls.Test.cpp) also cover concurrent
+reads and writes, damaged ciphertext and simultaneous shutdown handling.
 
 ### Live integration checks
 
-Start with the Linux [secured TCP service case](../../src/prod/src/Communication/TcpServiceCommunication/tcpserviceommunication.test.cpp).
-It opens a loopback listener and client, pins a temporary certificate,
-exchanges a request and reply, and closes the listener. This is a verified
-**legacy baseline**, not proof that SSC serves traffic. The default
+On native Linux call `TcpDatagramTransport::SetSscSecurity(settings)` instead
+of `SetSecurity(settings)` before starting the listener or client. Check the
+returned error before starting. This is an endpoint-level opt-in, not a global
+switch or a new wire provider. There is no retry on the legacy backend.
+
+- Use `X509`, `EncryptAndSign`, the standard TCP buffer factory, a primary
+  `LocalMachine` thumbprint locator and a nonempty remote thumbprint list.
+  Empty store name or `My` selects `X509Folder`; a directory path selects
+  that store directly. Supply combined PEM identities. A listener needs
+  usable client and server credentials; a client-only endpoint needs just
+  the client role.
+- An optional second local thumbprint supplies a fallback per role. With
+  `Security/UseSecondaryIfNewer` enabled, a later expiry wins even while
+  the primary remains usable. Health reporting uses the earlier expiry of
+  the selected client and server identities. Local rollover never changes
+  the remote pin policy: provision both pins on peers during overlap.
+- Nonzero chain flags, name/issuer rules, self-generated
+  credentials, peer mode, claims and role-based client admission are outside
+  this subset. Unsupported settings fail rather than silently relaxing policy.
+- The [TCP loopback suite](../../opensf/tests/transport/TcpLoopback.Test.cpp)
+  uses distinct disposable identities and a multi-record request/reply. It
+  checks each endpoint's accepted SSC handshake count for legacy/legacy,
+  SSC/legacy, legacy/SSC and SSC/SSC. It checks denial before dispatch on
+  wrong client and server pins and on an untrusted `?true` pin. A failed
+  store rescan leaves the previously published generation usable. Renewal
+  tests trigger the monitor's refresh operation after primary removal or
+  introduction of a newer secondary. The original client keeps exchanging
+  messages without another handshake, and a new client accepts only the
+  replacement leaf.
+
+```sh
+cmake --build --preset linux-dev --target OpenSF.TcpLoopback.Test
+ctest --preset linux-dev -R '^OpenSF\.TcpLoopback\.Test$' --output-on-failure
+```
+
+For native TCP service communication, pass `useSscTls = true` as the final
+[transport settings](../../src/prod/src/Communication/TcpServiceCommunication/ServiceCommunicationTransportSettings.h)
+constructor argument on each participating client or listener. The default
+and both public API conversions retain legacy behavior. The listener factory
+will not reuse a shared port across different backends, incompatible SSC
+policies or different `?true` requirements on the same pin.
+
+The Linux [secured TCP service cases](../../src/prod/src/Communication/TcpServiceCommunication/tcpserviceommunication.test.cpp)
+open a loopback listener and client, pin a temporary certificate, exchange
+a request and reply, check each endpoint's SSC handshake count and close the
+listener. The default
 [onebox](../../opensf/onebox/onebox.py) uses a local `file:` image store and
 does not activate FileStoreService certificate accounts.
 
@@ -427,14 +551,11 @@ does not activate FileStoreService certificate accounts.
 cmake --build --preset linux-dev --target TcpServiceCommunication.Test
 cd out/build/linux-dev/src/prod/src/Communication/TcpServiceCommunication/test
 ../../../../../../test/TcpServiceCommunication.Test TcpServiceCommunicationTestsSuite/TransportSecuredSettingsTest
+../../../../../../test/TcpServiceCommunication.Test TcpServiceCommunicationTestsSuite/SscTransportSecuredSettingsTest
 ```
 
-For phase 6, gate the new path explicitly and verify which implementation
-handled each endpoint. Compare legacy, mixed and new endpoints. Include a
-rejected pin and a renewal where an existing connection continues and a
-reconnect uses the replacement. Preserve the test's actual pinning policy;
-if it cannot be represented yet, keep that configuration on the legacy path.
-Never retry rejected authentication on another backend. Use an X.509-enabled
+Keep configurations that cannot be represented on the legacy path. Never
+retry rejected authentication on another backend. Use an X.509-enabled
 [FabricGateway](../../src/prod/src/FabricGateway/FabricGateway.cpp) as the
 next service-level check; its default configuration does not exercise TLS.
 

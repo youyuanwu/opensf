@@ -39,7 +39,8 @@ namespace Communication
                 Transport::SecuritySettings securitySettings,
                 Common::TimeSpan operationTimeout,
                 Common::TimeSpan keepAliveTimeout,
-                Common::TimeSpan connectTimeout)
+                Common::TimeSpan connectTimeout,
+                bool useSscTls = false)
                 : maxMessageSize_(maxMessageSize)
                 , maxConcurrentCalls_(maxConcurrentCalls)
                 , securitySettings_(securitySettings)
@@ -47,6 +48,7 @@ namespace Communication
                 , keepAliveTimeout_(keepAliveTimeout)
                 , maxQueueSize_(maxQueueSize)
                 , connectTimeout_(connectTimeout)
+                , useSscTls_(useSscTls)
             {
             }
 
@@ -81,6 +83,7 @@ namespace Communication
 
             __declspec(property(get = get_SecuritySetting)) Transport::SecuritySettings const & SecuritySetting;
             Transport::SecuritySettings const & get_SecuritySetting() const { return securitySettings_; }
+            bool UseSscTls() const { return useSscTls_; }
 
         private:
             static Common::ErrorCode Validate(
@@ -93,6 +96,7 @@ namespace Communication
             Common::TimeSpan operationTimeout_;
             Common::TimeSpan keepAliveTimeout_;
             Common::TimeSpan connectTimeout_;
+            bool useSscTls_ = false;
         };
     }
 }

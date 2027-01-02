@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <atomic>
 #include <cstddef>
 #include <cstdint>
 #include "Transport/ClaimsHandlers.h"
@@ -18,9 +19,24 @@ namespace Common
 
 namespace Transport
 {
+    class ListenInstance;
+
+    struct TlsProvider
+    {
+        virtual ~TlsProvider() = default;
+        virtual Common::ErrorCode Refresh(bool & changed) = 0;
+        virtual SecurityContextSPtr CreateContext(IConnectionSPtr const & connection,
+            TransportSecuritySPtr const & security, std::wstring const & address, ListenInstance const & instance) = 0;
+
+        Common::DateTime expiration;
+        std::wstring thumbprint;
+        std::atomic_uint64_t accepted{0};
+    };
+
     class TransportSecurity : public Common::TextTraceComponent<Common::TraceTaskCodes::Transport>
     {
         friend class TcpDatagramTransport;
+        friend class SecurityContext;
         friend class SecureTransportTests;
         friend class IpcTestBase;
         DENY_COPY(TransportSecurity);
@@ -104,6 +120,9 @@ namespace Transport
         ClaimsHandler ClaimsHandlerFunc() const;
 
         bool IsClientOnly() const;
+        static bool SupportsSscTls(SecuritySettings const & settings);
+        bool UsesSscTls() const { return tlsProvider_ != nullptr; }
+        std::uint64_t SscHandshakeCount() const { return tlsProvider_ ? tlsProvider_->accepted.load() : 0; }
 
         static std::uint32_t GetCredentialRefreshCount();
 
@@ -129,6 +148,7 @@ namespace Transport
         void CopyNonSecuritySettings(TransportSecurity const & other);
 
         void ReportCertHealthIfNeeded_LockHeld(bool newCredentialLoaded);
+        Common::ErrorCode RefreshSscCredentials();
 
         void Test_SetHeaderProtectionLevel(ProtectionLevel::Enum value);
         void Test_SetBodyProtectionLevel(ProtectionLevel::Enum value);
@@ -153,6 +173,7 @@ namespace Transport
         Common::SecurityDescriptorSPtr connectionAuthSecurityDescriptor_; // For incoming connection authorization
 
         MUTABLE_RWLOCK(TransportSecurity, credentialLock_);
+        std::unique_ptr<TlsProvider> tlsProvider_;
         std::vector<SecurityCredentialsSPtr> credentials_; // SSL/TLS client credentials or Windows dual-purpose credentials
         std::vector<SecurityCredentialsSPtr> svrCredentials_; // SSL/TLS server credentials
         static std::uint32_t credentialRefreshCount_;
