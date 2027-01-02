@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include <ktl.h>
-#include <ktrace.h>
 #include "minmax.h"
 import opensf.ktl.instrumentation;
 

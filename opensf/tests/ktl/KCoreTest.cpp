@@ -19,7 +19,6 @@ extern "C" const IID IID_IUnknown;
 #pragma GCC poison NTSTATUS NT_SUCCESS NT_ERROR
 #pragma GCC poison UNICODE_STRING PUNICODE_STRING EVENT_TYPE NotificationEvent SynchronizationEvent
 #include <ktl.h>
-#include <ktrace.h>
 
 import std;
 import opensf.os.system;

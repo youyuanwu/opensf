@@ -4,7 +4,7 @@
 // ------------------------------------------------------------
 
 #include "ktlloggerktl.h"
-#include <ktrace.h>
+import opensf.ktl.trace;
 #include "Common/BoundedString.h"
 
 import std;

@@ -1,11 +1,9 @@
 #include <cerrno>
-#include <ktl.h>
-#include <ktrace.h>
-#include <CommandLineParser.h>
 #include "KtlTestDirectory.h"
 
 import std;
-import opensf.ktl.file_status;
+import opensf.ktl;
+import opensf.ktl.test_support;
 import opensf.win32.errors;
 import opensf.os.environment;
 import opensf.os.error;
@@ -25,23 +23,23 @@ static void CheckFileErrors()
     using opensf::os::windows_error_code;
 
     // Win32 access denied and Linux EIO both have value 5.
-    expect(to_status(windows_error_code(win::AccessDenied)) == STATUS_ACCESS_DENIED) << fatal;
-    expect(to_status(std::make_error_code(std::errc::io_error)) == STATUS_UNEXPECTED_IO_ERROR) << fatal;
+    expect(to_status(windows_error_code(win::AccessDenied)) == ktl::status::access_denied) << fatal;
+    expect(to_status(std::make_error_code(std::errc::io_error)) == ktl::status::unexpected_io_error) << fatal;
 #ifdef EDQUOT
-    expect(to_status({EDQUOT, std::generic_category()}) == STATUS_QUOTA_EXCEEDED) << fatal;
-    expect(to_status({EDQUOT, std::system_category()}) == STATUS_QUOTA_EXCEEDED) << fatal;
+    expect(to_status({EDQUOT, std::generic_category()}) == ktl::status::quota_exceeded) << fatal;
+    expect(to_status({EDQUOT, std::system_category()}) == ktl::status::quota_exceeded) << fatal;
 #endif
-    expect(to_status(std::make_error_code(std::errc::no_space_on_device)) == STATUS_DISK_FULL) << fatal;
-    expect(to_status(std::make_error_code(std::errc::illegal_byte_sequence)) == STATUS_REQUEST_OUT_OF_SEQUENCE) << fatal;
-    expect(to_status(std::make_error_code(std::errc::invalid_seek)) == STATUS_NONEXISTENT_SECTOR) << fatal;
+    expect(to_status(std::make_error_code(std::errc::no_space_on_device)) == ktl::status::disk_full) << fatal;
+    expect(to_status(std::make_error_code(std::errc::illegal_byte_sequence)) == ktl::status::request_out_of_sequence) << fatal;
+    expect(to_status(std::make_error_code(std::errc::invalid_seek)) == ktl::status::nonexistent_sector) << fatal;
     constexpr int diskQuotaExceeded = 1295;
-    expect(to_status(windows_error_code(diskQuotaExceeded)) == STATUS_QUOTA_EXCEEDED) << fatal;
-    expect(to_status(windows_error_code(win::DiskFull)) == STATUS_DISK_FULL) << fatal;
-    expect(to_status(windows_error_code(win::SharingViolation)) == STATUS_SHARING_VIOLATION) << fatal;
-    expect(to_status(windows_error_code(win::PathNotFound)) == STATUS_OBJECT_PATH_NOT_FOUND) << fatal;
-    expect(to_status(windows_error_code(win::FileNotFound)) == STATUS_OBJECT_NAME_NOT_FOUND) << fatal;
-    expect(to_status(windows_error_code(win::OperationAborted)) == STATUS_CANCELLED) << fatal;
-    expect(to_status(std::make_error_code(std::io_errc::stream)) == STATUS_INTERNAL_ERROR) << fatal;
+    expect(to_status(windows_error_code(diskQuotaExceeded)) == ktl::status::quota_exceeded) << fatal;
+    expect(to_status(windows_error_code(win::DiskFull)) == ktl::status::disk_full) << fatal;
+    expect(to_status(windows_error_code(win::SharingViolation)) == ktl::status::sharing_violation) << fatal;
+    expect(to_status(windows_error_code(win::PathNotFound)) == ktl::status::object_path_not_found) << fatal;
+    expect(to_status(windows_error_code(win::FileNotFound)) == ktl::status::object_name_not_found) << fatal;
+    expect(to_status(windows_error_code(win::OperationAborted)) == ktl::status::cancelled) << fatal;
+    expect(to_status(std::make_error_code(std::io_errc::stream)) == ktl::status::internal_error) << fatal;
 }
 
 static void CheckUnicode()
@@ -89,7 +87,7 @@ extern "C" void __wrap_LttngTraceWrapper(
 {
     if (task == "KTL"sv && event == "Debug.PrintfInformational"sv && level == levelInfo)
     {
-        KInvariant(*reinterpret_cast<const char16_t*>(id) == 0);
+        ktl::Invariant(*reinterpret_cast<const char16_t*>(id) == 0, "Expected an empty trace ID");
         informationalEvent = reinterpret_cast<const char16_t*>(data);
     }
 }
@@ -101,9 +99,9 @@ static void CheckBoundedText()
     std::string longMessage(1024, 'x');
     auto argument = [&] { ++evaluations; return longMessage.c_str(); };
     informationalEvent.clear();
-    TRACE_EID_DBG_PRINTF(argument());
+    if (KEID_DBG_PRINTF.enabled()) { KTraceWrite(&KEID_DBG_PRINTF, argument()); }
     expect(evaluations == 0) << fatal;
-    TRACE_EID_DBG_PRINTF_INFORMATIONAL(argument());
+    if (KEID_DBG_PRINTF_INFORMATIONAL.enabled()) { KTraceWrite(&KEID_DBG_PRINTF_INFORMATIONAL, argument()); }
     expect(evaluations == OPENSF_KTL_LTTNG) << fatal;
     expect(informationalEvent == std::u16string(OPENSF_KTL_LTTNG ? 1023 : 0, u'x')) << fatal;
 
@@ -127,26 +125,43 @@ static void CheckBoundedText()
 
 static void CheckArguments(KAllocator& allocator)
 {
+    auto const before = allocator.GetAllocsRemaining();
     CmdLineParser parser(allocator);
-    WCHAR option[] = L"-name";
-    WCHAR value[] = L"\"two words\"";
-    WCHAR* args[] = {option, value};
+    wchar_t option[] = L"-name";
+    wchar_t value[] = L"\"two words\"";
+    wchar_t* args[] = {option, value};
     expect(parser.Parse(2, args) && parser.ParameterCount() == 1) << fatal;
     auto parameter = parser.GetParam(0);
     expect(parameter->_Name == L"name"sv && parameter->_ValueCount == 1) << fatal;
     expect(parameter->_Values[0] == L"two words"sv) << fatal;
+    expect(parser.GetParam(1) == nullptr && parser.GetParam(MaxParameters) == nullptr);
     parser.Reset();
+    expect(allocator.GetAllocsRemaining() == before);
     auto oversized = L"-name " + std::wstring(MaxTokenBuffer + 1, L'x');
     expect(!parser.Parse(oversized.data())) << fatal;
+    std::uint32_t position;
+    wchar_t const* message;
+    expect(parser.GetErrorInfo(&position, &message) && message == L"Parameter value too long"sv);
+    parser.Reset();
+    expect(!parser.GetErrorInfo(&position, &message) && !message && position == 0);
+    expect(parser.Parse(L"/_name2 'one two' three -flag")) << fatal;
+    parameter = parser.GetParam(0);
+    expect(parser.ParameterCount() == 2 && parameter && parameter->_ValueCount == 2) << fatal;
+    expect(parameter->_Name == L"_name2"sv && parameter->_Values[0] == L"one two"sv && parameter->_Values[1] == L"three"sv);
+    parser.Reset();
+    expect(!parser.Parse(L"-name 'unterminated"));
+    expect(parser.GetErrorInfo(&position, &message) && position == 19 && message == L"Unterminated string"sv);
+    parser.Reset();
+    expect(allocator.GetAllocsRemaining() == before);
 }
 
 static void CheckTraceFile()
 {
     KtlTestDirectory directory;
     auto original = std::filesystem::current_path();
-    KFinally([&] { std::filesystem::current_path(original); });
+    ktl::ScopeExit restore([&] { std::filesystem::current_path(original); });
     std::filesystem::current_path(directory.file("."));
-    expect(KtlTraceRegister() == STATUS_SUCCESS) << fatal;
+    expect(KtlTraceRegister() == ktl::status::success) << fatal;
     // The main thread can have the same ID as the process.
     std::uint64_t threadId;
     std::thread worker([&] {

@@ -2,7 +2,6 @@
 
 #include <ktl.h>
 import opensf.ktl.tasks;
-#include <ktrace.h>
 #include "Common/Random.h"
 #include "Common/Stopwatch.h"
 #include "LogManagerTypes.h"

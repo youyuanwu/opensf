@@ -4,7 +4,7 @@
 // ------------------------------------------------------------
 
 #include "FakePhysicalLog.h"
-#include <ktrace.h>
+import opensf.ktl.trace;
 
 using namespace Data::Log;
 

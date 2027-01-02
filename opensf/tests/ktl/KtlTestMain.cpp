@@ -1,12 +1,11 @@
 #include <cstdio>
-#ifdef OPENSF_KTL_TEST_TRACE
-#include <CommandLineParser.h>
-#endif
-
 import std;
 import boost.ut;
 import opensf.ktl.runtime;
 import opensf.ktl.scope_exit;
+#ifdef OPENSF_KTL_TEST_TRACE
+import opensf.ktl.test_support;
+#endif
 
 std::span<char const* const> KtlTestArguments;
 

@@ -1,7 +1,6 @@
 #pragma once
 
 #include <ktl.h>
-#include <ktrace.h>
 #include "SharedLogSettingsTypes.h"
 #include "Common/AsyncFabricComponent.h"
 #include "Common/AsyncOperation.h"

@@ -1235,6 +1235,12 @@ Construct a new fixture inside each case, not during registration.
 `LOAD_TRACING` also loads trace settings. Use `CUSTOM_MAIN` for executables
 with their own `main()`. The KTL suites use their own [runner](../../opensf/tests/ktl/KtlTestMain.cpp)
 to initialize KTL before running the selected cases and shut it down afterward.
+The traced runner and `KText` import the test-only
+[opensf.ktl.test_support](../../opensf/tests/ktl/TestSupport.cppm) module
+from `KmUnitUser` for file tracing and command-line parsing. The inherited
+suites use KTL modules and standard types, not the console harness headers.
+`KStringView` instantiates its shared cases for `char` and `wchar_t` in one
+translation unit.
 Use `ctest --preset linux-dev -N` to list the test names.
 
 [Common's atomic shims](../../src/prod/src/Common/Atomics.h)
@@ -2215,8 +2221,9 @@ and callback registration. Checkpoints and errors capture the caller's
 function, line and file through default arguments. The separate `ktltrace`
 library owns [event descriptors](../../opensf/modules/ktl/trace/events.cppm)
 and the selected provider without depending on the Full runtime. Check
-`event.enabled()` before evaluating arguments to `KTraceWrite`. `ktrace.h`
-retains the legacy lazy event and debug entry/exit macros.
+`event.enabled()` before evaluating arguments to `KTraceWrite`. The native
+loggers use the trace module. Legacy callers that need the lazy event or
+debug entry/exit macros must include `ktrace.h` explicitly.
 
 KTL selects its event provider at build time. Linux defaults to LTTng with
 the original event groups and UTF-16 payloads. Configure with
@@ -2237,9 +2244,9 @@ It rejects SDK include paths, headers and module mappings
 in `ktlcore`, `ktlfull`, `KtlLoggerUser`, `KtlLoggerShimUnify` and its test,
 `opensf_utf16`, `SfWideString` and the selected KTL trace provider. It also
 guards the standalone UTF-16, timer awaitable, threading, volume namespace,
-block file and log path tests. The inherited KTL cases and SDK interop tests
-import `opensf.win32.scalars`, `opensf.win32.errors` or `opensf.win32.records`
-as needed, without adding the SDK include directory. The KTL trace helper uses
+block file and log path tests, both KTL runners and all inherited KTL suites.
+Only the `KCore` and `KText` SDK comparisons need `opensf.win32.scalars` and
+`opensf.win32.errors`, respectively. The KTL trace helper uses
 `opensf.os.process` for trace IDs and `opensf.os.system` for local timestamps.
 Suites sharing `ktl.trace` use the `ktl_trace` CTest resource lock.
 `KText` checks a private trace file.

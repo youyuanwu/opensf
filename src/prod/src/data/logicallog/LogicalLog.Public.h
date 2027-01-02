@@ -10,7 +10,6 @@
 #endif
 #include <ktl.h>
 import opensf.ktl.tasks;
-#include <ktrace.h>
 #include "../../ktllogger/ktlloggerX.h"
 #include "../../ktllogger/sys/inc/KLogicalLog.h"
 #include "../../ktllogger/sys/inc/ktllogger.h"

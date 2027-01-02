@@ -12,11 +12,9 @@ Abstract:
 
 --*/
 #include <cinttypes>
-#include <ktl.h>
-#include <ktrace.h>
-#include "KThreadPoolTests.h"
 
 import std;
+import opensf.ktl;
 import opensf.os.process;
 import boost.ut;
 
@@ -28,13 +26,11 @@ class TestWorkItem : public KThreadPool::WorkItem {
 
     public:
 
-        NOFAIL
         TestWorkItem(
             );
 
-        VOID
-        Execute(
-            );
+        void
+        Execute() override;
 
         bool
         Wait(
@@ -53,7 +49,7 @@ TestWorkItem::TestWorkItem(
     _RefCount = 6;
 }
 
-VOID
+void
 TestWorkItem::Execute(
     )
 {
@@ -63,30 +59,38 @@ TestWorkItem::Execute(
 
     switch (r) {
         case 0:
-            KFatal(!system.DefaultSystemThreadPool().IsCurrentThreadOwned());
-            KFatal(system.DefaultThreadPool().IsCurrentThreadOwned());
+            ktl::Invariant(!system.DefaultSystemThreadPool().IsCurrentThreadOwned(),
+                "!system.DefaultSystemThreadPool().IsCurrentThreadOwned()");
+            ktl::Invariant(system.DefaultThreadPool().IsCurrentThreadOwned(),
+                "system.DefaultThreadPool().IsCurrentThreadOwned()");
             _Event.SetEvent();
             break;
 
         case 1:
-            KFatal(!system.DefaultThreadPool().IsCurrentThreadOwned());
+            ktl::Invariant(!system.DefaultThreadPool().IsCurrentThreadOwned(),
+                "!system.DefaultThreadPool().IsCurrentThreadOwned()");
             system.DefaultThreadPool().QueueWorkItem(*this);
             break;
 
         case 2:
-            KFatal(!system.DefaultThreadPool().IsCurrentThreadOwned());
+            ktl::Invariant(!system.DefaultThreadPool().IsCurrentThreadOwned(),
+                "!system.DefaultThreadPool().IsCurrentThreadOwned()");
             system.DefaultSystemThreadPool().QueueWorkItem(*this);
             break;
 
         case 3:
-            KFatal(!system.DefaultSystemThreadPool().IsCurrentThreadOwned());
-            KFatal(system.DefaultThreadPool().IsCurrentThreadOwned());
+            ktl::Invariant(!system.DefaultSystemThreadPool().IsCurrentThreadOwned(),
+                "!system.DefaultSystemThreadPool().IsCurrentThreadOwned()");
+            ktl::Invariant(system.DefaultThreadPool().IsCurrentThreadOwned(),
+                "system.DefaultThreadPool().IsCurrentThreadOwned()");
             system.DefaultSystemThreadPool().QueueWorkItem(*this);
             break;
 
         case 4:
-            KFatal(!system.DefaultSystemThreadPool().IsCurrentThreadOwned());
-            KFatal(system.DefaultThreadPool().IsCurrentThreadOwned());
+            ktl::Invariant(!system.DefaultSystemThreadPool().IsCurrentThreadOwned(),
+                "!system.DefaultSystemThreadPool().IsCurrentThreadOwned()");
+            ktl::Invariant(system.DefaultThreadPool().IsCurrentThreadOwned(),
+                "system.DefaultThreadPool().IsCurrentThreadOwned()");
             system.DefaultThreadPool().QueueWorkItem(*this);
             break;
 
@@ -95,7 +99,7 @@ TestWorkItem::Execute(
             break;
 
         default:
-            KFatal(false);
+            ktl::Invariant(false, "false");
             break;
 
     }
@@ -116,7 +120,7 @@ void TestSwitchPools()
     TestWorkItem testWorkItem;
     TestWorkItem testWorkItem2;
 
-    KTestPrintf("Starting KThreadPoolTest test\n");
+    std::printf("Starting KThreadPoolTest test\n");
 
     //
     // The regular and system thread pool are already created as part of KtlSystem.  Just use those and make sure
@@ -176,15 +180,15 @@ public:
         if (_DepthDone > 2)
         {
             // Prove we are still executing on the same thread and at the same stack depth
-            KInvariant(std::this_thread::get_id() == g_ThreadId);
-            KInvariant(bigStackObj == g_TestAddr);
+            ktl::Invariant(std::this_thread::get_id() == g_ThreadId, "std::this_thread::get_id() == g_ThreadId");
+            ktl::Invariant(bigStackObj == g_TestAddr, "bigStackObj == g_TestAddr");
         }
 
         if (_DepthToDo != _DepthDone)
         {
             NestedWorkItem::SPtr  child;
 
-            child = _new(KTL_TAG_TEST, _ThreadPool.GetThisKtlSystem().GlobalPagedAllocator()) 
+            child = new (KTL_TAG_TEST, _ThreadPool.GetThisKtlSystem().GlobalPagedAllocator())
                 NestedWorkItem(_ThreadPool, _DepthToDo, _DepthDone + 1, _CompEvent);
 
             // Keep ref on child for itself
@@ -211,13 +215,13 @@ TestNestedWorkItems()
 
     auto Test = [&](KThreadPool& ThreadPool, char const* TestName)
     {
-        KTestPrintf("Starting: %s\n", TestName);
+        std::printf("Starting: %s\n", TestName);
         constexpr std::uint32_t depthToTest = 1024;
         KEvent              childrenPending(false);
 
         NestedWorkItem::g_NumberDone = 0;
 
-        NestedWorkItem::SPtr child = _new(KTL_TAG_TEST, allocator) NestedWorkItem(ThreadPool, depthToTest, 1, childrenPending);
+        NestedWorkItem::SPtr child = new (KTL_TAG_TEST, allocator) NestedWorkItem(ThreadPool, depthToTest, 1, childrenPending);
 
         ThreadPool.QueueWorkItem(*(NestedWorkItem*)child.Detach(), true);
         childrenPending.WaitUntilSet();
@@ -269,7 +273,7 @@ public:
 
         DetachingWorkItem::SPtr  child;
 
-        child = _new(KTL_TAG_TEST, _ThreadPool.GetThisKtlSystem().GlobalPagedAllocator()) 
+        child = new (KTL_TAG_TEST, _ThreadPool.GetThisKtlSystem().GlobalPagedAllocator())
             DetachingWorkItem(_ThreadPool, childDone, _LastDoneEvent);
 
         // Keep ref on child for itself
@@ -277,9 +281,9 @@ public:
 
         if ((myOrder & 0x01) == 0)
         {
-            KInvariant(_ThreadPool.IsCurrentThreadOwned());
+            ktl::Invariant(_ThreadPool.IsCurrentThreadOwned(), "_ThreadPool.IsCurrentThreadOwned()");
             _ThreadPool.DetachCurrentThread();      // Let the children go
-            KInvariant(!_ThreadPool.IsCurrentThreadOwned());
+            ktl::Invariant(!_ThreadPool.IsCurrentThreadOwned(), "!_ThreadPool.IsCurrentThreadOwned()");
             childDone.acquire();
 
             if (myOrder == 0)
@@ -308,14 +312,14 @@ TestDetachThread()
     KAllocator&         allocator = KtlSystem::GlobalNonPagedAllocator();
     KThreadPool&        threadPool = allocator.GetKtlSystem().DefaultSystemThreadPool();
 
-    KTestPrintf("Starting: KThreadPoolTest: TestDetachThread\n");
+    std::printf("Starting: KThreadPoolTest: TestDetachThread\n");
     std::binary_semaphore childrenPending{0};
 
     DetachingWorkItem::g_NumberDone = 0;
     KEvent lastDone;
 
 
-    DetachingWorkItem::SPtr    child = _new(KTL_TAG_TEST, allocator) DetachingWorkItem(threadPool, childrenPending, lastDone);
+    DetachingWorkItem::SPtr    child = new (KTL_TAG_TEST, allocator) DetachingWorkItem(threadPool, childrenPending, lastDone);
 
     threadPool.QueueWorkItem(*(DetachingWorkItem*)child.Detach(), true);
     childrenPending.acquire();
@@ -324,7 +328,6 @@ TestDetachThread()
 }
 
 //** Test coroutine form of ParameterizedWorkItem
-#if defined(K_UseResumable)
 
 ktl::Awaitable<bool> TestParameterizedWorkItemAsync(KtlSystem& System)
 {
@@ -350,11 +353,10 @@ ktl::Awaitable<bool> TestParameterizedWorkItemAsync(KtlSystem& System)
     auto const minEndTimeExpected = std::chrono::steady_clock::now() + std::chrono::milliseconds(20);
 
     threadPool.QueueWorkItem(workItem);
-    NTSTATUS status = co_await waitContext->StartWaitUntilSetAsync(nullptr);
+    ktl::StatusCode status = co_await waitContext->StartWaitUntilSetAsync(nullptr);
     co_return ktl::status::succeeded(status) && std::chrono::steady_clock::now() >= minEndTimeExpected;
 }
 
-#endif
 
 void TestParameterizedWorkItem()
 {
@@ -397,14 +399,14 @@ void TestCoreLoading()
         {
             if (tls_TestCoreLoadingCount == 0)
             {
-                KTestPrintf("TestCoreLoading: Thread Start: %" PRIu64 "\n", opensf::os::thread_id());
+                std::printf("TestCoreLoading: Thread Start: %" PRIu64 "\n", opensf::os::thread_id());
             }
             tls_TestCoreLoadingCount++;
             ++TotalTestCoreLoadingThreadCount;
 
             if (TestCoreLoadingDone)
             {
-                KTestPrintf("TestCoreLoading: Thread Stop: %" PRIu64 "; Count: %" PRIu64 "\n",
+                std::printf("TestCoreLoading: Thread Stop: %" PRIu64 "; Count: %" PRIu64 "\n",
                             opensf::os::thread_id(), tls_TestCoreLoadingCount);
             }
             else
@@ -424,14 +426,14 @@ void TestCoreLoading()
     }
 
     std::this_thread::sleep_for(std::chrono::seconds(1));               // let all threads display their entre'
-    KTestPrintf("TestCoreLoading: Observe CPU loading for next 3mins - all cores should be 100%% loaded\n");
+    std::printf("TestCoreLoading: Observe CPU loading for next 3mins - all cores should be 100%% loaded\n");
     std::this_thread::sleep_for(std::chrono::minutes(3));
     TestCoreLoadingDone = true;
     std::this_thread::sleep_for(std::chrono::seconds(1));
 
     _deleteArray<MyWorkItemType>(workItems);
 
-    KTestPrintf("TestCoreLoading: %" PRIu64 " IOCP events processed over 3mins\n", TotalTestCoreLoadingThreadCount.load());
+    std::printf("TestCoreLoading: %" PRIu64 " IOCP events processed over 3mins\n", TotalTestCoreLoadingThreadCount.load());
 }
 
 namespace
@@ -440,12 +442,10 @@ namespace
     {
         using boost::ut::operator""_test;
         "KThreadPool/ParameterizedWorkItem"_test = [] { TestParameterizedWorkItem(); };
-#if defined(K_UseResumable)
         "KThreadPool/ParameterizedWorkItemAsync"_test = []
         {
             expect(ktl::SyncAwait(TestParameterizedWorkItemAsync(KtlSystem::GetDefaultKtlSystem())));
         };
-#endif
         "KThreadPool/SwitchPools"_test = [] { TestSwitchPools(); };
         "KThreadPool/Detach"_test = [] { TestDetachThread(); };
         "KThreadPool/NestedWorkItems"_test = [] { TestNestedWorkItems(); };

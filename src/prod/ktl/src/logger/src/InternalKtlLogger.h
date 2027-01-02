@@ -15,7 +15,6 @@
 #pragma once
 
 #include <ktl.h>
-#include <ktrace.h>
 import opensf.ktl.instrumentation;
 #include <cstddef>
 #include <mutex>

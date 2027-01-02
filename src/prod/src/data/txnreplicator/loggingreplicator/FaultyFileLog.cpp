@@ -6,7 +6,7 @@
 #include "AllocationTags.h"
 #include "data/logicallog/FileLogicalLog.h"
 #include "data/utilities/UtilityBase.h"
-#include <ktrace.h>
+import opensf.ktl.trace;
 #ifdef PLATFORM_UNIX
 namespace Data::Utilities { class PartitionedReplicaId; }
 #else

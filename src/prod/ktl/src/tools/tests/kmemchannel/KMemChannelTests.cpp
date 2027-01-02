@@ -11,11 +11,9 @@ Abstract:
     This file contains test case implementations.
 
 --*/
-#include <ktl.h>
-#include <ktrace.h>
-#include "KMemChannelTests.h"
 
 import std;
+import opensf.ktl;
 import boost.ut;
 
 using boost::ut::expect;
@@ -46,9 +44,9 @@ std::uint32_t BoundedRandNz(std::uint32_t Min, std::uint32_t Max)
     return Try;
 }
 
-NTSTATUS RandomReadWrite()
+ktl::StatusCode RandomReadWrite()
 {
-    NTSTATUS Result;
+    ktl::StatusCode Result;
 
     std::uint32_t randBlockSize = BoundedRandNz(9000);
 
@@ -73,43 +71,43 @@ NTSTATUS RandomReadWrite()
 
         if (TotalRead != sizeof(Val))
         {
-            return STATUS_UNSUCCESSFUL;
+            return ktl::status::unsuccessful;
         }
 
         if (Val != i)
         {
-            return STATUS_UNSUCCESSFUL;
+            return ktl::status::unsuccessful;
         }
     }
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 
-NTSTATUS Test1()
+ktl::StatusCode Test1()
 {
 //    srand(time(NULL));
 
     for (int i = 0; i < 1000; i++)
     {
-        NTSTATUS Res = RandomReadWrite();
+        ktl::StatusCode Res = RandomReadWrite();
         if (!ktl::status::succeeded(Res))
         {
-            KTestPrintf("FAIL: Test1() random iteration %d\n", i);
+            std::printf("FAIL: Test1() random iteration %d\n", i);
             return Res;
         }
     }
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 //
 // This tests concentratest on testing seek
 
-NTSTATUS Test2()
+ktl::StatusCode Test2()
 {
     KMemChannel Ch(KtlSystem::GlobalNonPagedAllocator(), 7 * sizeof(std::uint32_t));
-    NTSTATUS Result;
+    ktl::StatusCode Result;
 
     std::uint32_t ArrayLength = 512;
     for (std::uint32_t i = 0; i < ArrayLength; i++)
@@ -132,12 +130,12 @@ NTSTATUS Test2()
 
         if (TotalRead != sizeof(Val))
         {
-            return STATUS_UNSUCCESSFUL;
+            return ktl::status::unsuccessful;
         }
 
         if (Val != i)
         {
-            return STATUS_UNSUCCESSFUL;
+            return ktl::status::unsuccessful;
         }
     }
 
@@ -161,12 +159,12 @@ NTSTATUS Test2()
 
         if (TotalRead != sizeof(Val))
         {
-            return STATUS_UNSUCCESSFUL;
+            return ktl::status::unsuccessful;
         }
 
         if (Val != i)
         {
-            return STATUS_UNSUCCESSFUL;
+            return ktl::status::unsuccessful;
         }
 
         // Do a seek after the current position
@@ -179,7 +177,7 @@ NTSTATUS Test2()
 
 
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 
@@ -189,7 +187,7 @@ NTSTATUS Test2()
 // read that back and make sure all the data is intact
 //
 
-NTSTATUS Test3_b(
+ktl::StatusCode Test3_b(
     std::uint32_t InitSize,
     std::uint32_t MinGrowBy,
     std::uint32_t MaxGrowBy,
@@ -224,7 +222,7 @@ NTSTATUS Test3_b(
 
     if (TotalRead != TotalSize)
     {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
     }
 
     Ch2.ResetCursor();  // Back to the beginning
@@ -237,12 +235,12 @@ NTSTATUS Test3_b(
 
         if (Check != sizeof(Val))
         {
-            return STATUS_UNSUCCESSFUL;
+            return ktl::status::unsuccessful;
         }
 
         if (Val != i)
         {
-            return STATUS_UNSUCCESSFUL;
+            return ktl::status::unsuccessful;
         }
     }
 
@@ -250,11 +248,11 @@ NTSTATUS Test3_b(
     Ch2.Reset();
     Sz = Ch2.Size();
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 
-NTSTATUS Test3()
+ktl::StatusCode Test3()
 {
     for (std::uint32_t Limit = 32; Limit < 20000; Limit += 16)
     {
@@ -265,19 +263,19 @@ NTSTATUS Test3()
         std::uint32_t MinGrowBy2 = BoundedRandNz(55, 127);
         std::uint32_t MaxGrowBy2 = BoundedRandNz(128, 1200);
 
-        NTSTATUS Result = Test3_b(InitSize, MinGrowBy, MaxGrowBy, InitSize2, MinGrowBy2, MaxGrowBy2, Limit);
+        ktl::StatusCode Result = Test3_b(InitSize, MinGrowBy, MaxGrowBy, InitSize2, MinGrowBy2, MaxGrowBy2, Limit);
         if (!ktl::status::succeeded(Result))
         {
-            KTestPrintf("Failure in Test3()\n");
+            std::printf("Failure in Test3()\n");
             return Result;
         }
     }
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 
-NTSTATUS Test4_b(std::uint32_t NUM_ELEMENTS, std::uint32_t channelSize)
+ktl::StatusCode Test4_b(std::uint32_t NUM_ELEMENTS, std::uint32_t channelSize)
 {
     //
     KMemChannel Ch1(KtlSystem::GlobalNonPagedAllocator(), channelSize);
@@ -291,7 +289,7 @@ NTSTATUS Test4_b(std::uint32_t NUM_ELEMENTS, std::uint32_t channelSize)
     Ch1.SetCursor(0, KMemChannel::eFromBegin);
 
     std::uint32_t Ch1Size = Ch1.Size();
-    NTSTATUS status = Ch2.TakeBlocks(Ch1);
+    ktl::StatusCode status = Ch2.TakeBlocks(Ch1);
     if (!ktl::status::succeeded(status)) { return status; }
 
 
@@ -303,12 +301,12 @@ NTSTATUS Test4_b(std::uint32_t NUM_ELEMENTS, std::uint32_t channelSize)
 
         if (Check != sizeof(Val))
         {
-                return STATUS_UNSUCCESSFUL;
+                return ktl::status::unsuccessful;
         }
 
         if (Val != i)
         {
-            return STATUS_UNSUCCESSFUL;
+            return ktl::status::unsuccessful;
         }
     }
 
@@ -329,25 +327,25 @@ NTSTATUS Test4_b(std::uint32_t NUM_ELEMENTS, std::uint32_t channelSize)
     std::uint32_t Sz = Ch2.Size();
     if (Sz != Ch1Size)
     {
-        KTestPrintf("Channel2 size is not the same as Channel 1\n");
-        return STATUS_UNSUCCESSFUL;
+        std::printf("Channel2 size is not the same as Channel 1\n");
+        return ktl::status::unsuccessful;
     }
 
     if (Sz != CheckSizeOn2)
     {
-        KTestPrintf("Raw block get returns different size than Size()\n");
-        return STATUS_UNSUCCESSFUL;
+        std::printf("Raw block get returns different size than Size()\n");
+        return ktl::status::unsuccessful;
     }
 
     Ch2.Reset();
     Sz = Ch2.Size();
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
-NTSTATUS Test4()
+ktl::StatusCode Test4()
 {
-    NTSTATUS Res;
+    ktl::StatusCode Res;
 
     for (std::uint32_t i = 1; i < 4000; i++)
     {
@@ -356,22 +354,22 @@ NTSTATUS Test4()
         Res = Test4_b(i, ChSize);
         if (!ktl::status::succeeded(Res))
         {
-            KTestPrintf("Failure\n");
+            std::printf("Failure\n");
             return Res;
         }
     }
 
-    KTestPrintf("Test4() SUCCESS\n");
-    return STATUS_SUCCESS;
+    std::printf("Test4() SUCCESS\n");
+    return ktl::status::success;
 }
 
 // Seek to EOF and write test
 
-NTSTATUS Test5()
+ktl::StatusCode Test5()
 {
-    NTSTATUS Res;
+    ktl::StatusCode Res;
 
-    KTestPrintf("Begin Test5()\n");
+    std::printf("Begin Test5()\n");
 
     KMemChannel Ch(KtlSystem::GlobalNonPagedAllocator(), 64, 64, 64);
 
@@ -380,7 +378,7 @@ NTSTATUS Test5()
         Ch.Write(sizeof(i), &i);
     }
 
-    KTestPrintf("Size is %u\n", Ch.Size());
+    std::printf("Size is %u\n", Ch.Size());
 
     // Seek back to beginning
     std::uint32_t CursorPosition = 999999;
@@ -389,34 +387,34 @@ NTSTATUS Test5()
     Res = Ch.SetCursor(0, KMemChannel::eFromBegin);
     if (!ktl::status::succeeded(Res))
     {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
     }
 
     CursorPosition = Ch.GetCursor();
 
     if (CursorPosition != 0)
     {
-        KTestPrintf("Cursor position is wrong\n");
-        return STATUS_UNSUCCESSFUL;
+        std::printf("Cursor position is wrong\n");
+        return ktl::status::unsuccessful;
     }
 
     Res = Ch.Read(sizeof(Test), &Test);
     if (!ktl::status::succeeded(Res))
     {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
     }
 
     if (Test != 0)
     {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
     }
 
     CursorPosition = Ch.GetCursor();
 
     if (CursorPosition != 4)
     {
-        KTestPrintf("Cursor position is wrong\n");
-        return STATUS_UNSUCCESSFUL;
+        std::printf("Cursor position is wrong\n");
+        return ktl::status::unsuccessful;
     }
 
     // Now try to read the next element
@@ -425,20 +423,20 @@ NTSTATUS Test5()
     Res = Ch.Read(sizeof(Test), &Test);
     if (!ktl::status::succeeded(Res))
     {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
     }
 
     if (Test != 1)
     {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
     }
 
     CursorPosition = Ch.GetCursor();
 
     if (CursorPosition != 8)
     {
-        KTestPrintf("Cursor position is wrong\n");
-        return STATUS_UNSUCCESSFUL;
+        std::printf("Cursor position is wrong\n");
+        return ktl::status::unsuccessful;
     }
 
     // Seek to end
@@ -446,63 +444,63 @@ NTSTATUS Test5()
     Res = Ch.SetCursor(0, KMemChannel::eBeforeEnd);
     if (!ktl::status::succeeded(Res))
     {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
     }
 
     CursorPosition = Ch.GetCursor();
 
     if (CursorPosition != 64)
     {
-        KTestPrintf("Cursor position is wrong\n");
-        return STATUS_UNSUCCESSFUL;
+        std::printf("Cursor position is wrong\n");
+        return ktl::status::unsuccessful;
     }
 
     Test = 199;
     Res = Ch.Write(sizeof(Test), &Test);
     if (!ktl::status::succeeded(Res))
     {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
     }
 
     CursorPosition = Ch.GetCursor();
 
     if (CursorPosition != 68)
     {
-        KTestPrintf("Cursor position is wrong\n");
-        return STATUS_UNSUCCESSFUL;
+        std::printf("Cursor position is wrong\n");
+        return ktl::status::unsuccessful;
     }
 
     Res = Ch.SetCursor(4, KMemChannel::eBeforeEnd);
     if (!ktl::status::succeeded(Res))
     {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
     }
 
     CursorPosition = Ch.GetCursor();
 
     if (CursorPosition != 64)
     {
-        KTestPrintf("Cursor position is wrong\n");
-        return STATUS_UNSUCCESSFUL;
+        std::printf("Cursor position is wrong\n");
+        return ktl::status::unsuccessful;
     }
 
     Res = Ch.Read(sizeof(Test), &Test);
     if (!ktl::status::succeeded(Res))
     {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
     }
 
     if (Test != 199)
     {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
     }
 
     CursorPosition = Ch.GetCursor();
 
     if (CursorPosition != 68)
     {
-        KTestPrintf("Cursor position is wrong\n");
-        return STATUS_UNSUCCESSFUL;
+        std::printf("Cursor position is wrong\n");
+        return ktl::status::unsuccessful;
     }
 
     Ch.SetCursor(0, KMemChannel::eFromBegin);
@@ -511,8 +509,8 @@ NTSTATUS Test5()
 
     if (CursorPosition != 0)
     {
-        KTestPrintf("Cursor position is wrong\n");
-        return STATUS_UNSUCCESSFUL;
+        std::printf("Cursor position is wrong\n");
+        return ktl::status::unsuccessful;
     }
 
     for (std::uint32_t i = 0; i < 17; i++)
@@ -521,11 +519,11 @@ NTSTATUS Test5()
         Res = Ch.Read(sizeof(Test1), &Test1);
         if (!ktl::status::succeeded(Res))
         {
-            KTestPrintf("Failed to read element %u\n", i);
+            std::printf("Failed to read element %u\n", i);
         }
         else
         {
-            KTestPrintf("Test = %u\n", Test1);
+            std::printf("Test = %u\n", Test1);
         }
     }
 
@@ -535,20 +533,20 @@ NTSTATUS Test5()
     Res = Ch.Read(sizeof(Test), &Test);
     if (Ch.Eof())
     {
-        KTestPrintf("End of file\n");
+        std::printf("End of file\n");
     }
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 
 // Comprehensive random seek & write and test
 //
-NTSTATUS Test6b(std::uint32_t ChannelCfg, std::uint32_t Limit)
+ktl::StatusCode Test6b(std::uint32_t ChannelCfg, std::uint32_t Limit)
 {
-    KTestPrintf("Start Test6b()\n");
+    std::printf("Start Test6b()\n");
 
-    NTSTATUS Res;
+    ktl::StatusCode Res;
 
     std::vector<std::uint32_t> Tracker(Limit);
 
@@ -572,8 +570,8 @@ NTSTATUS Test6b(std::uint32_t ChannelCfg, std::uint32_t Limit)
         Res = Ch.SetCursor(SeekPos, KMemChannel::eFromBegin);
         if (!ktl::status::succeeded(Res))
         {
-            KTestPrintf("Failed to seek\n");
-            return STATUS_UNSUCCESSFUL;
+            std::printf("Failed to seek\n");
+            return ktl::status::unsuccessful;
         }
 
         // Write a random value
@@ -582,16 +580,16 @@ NTSTATUS Test6b(std::uint32_t ChannelCfg, std::uint32_t Limit)
         Res = Ch.Write(sizeof(Val), &Val);
         if (!ktl::status::succeeded(Res))
         {
-            KTestPrintf("Failed to write\n");
-            return STATUS_UNSUCCESSFUL;
+            std::printf("Failed to write\n");
+            return ktl::status::unsuccessful;
         }
 
         // Record it
         Tracker[SeekPos/4] = Val;
-        //KTestPrintf("Writing [array=%d/Seekpos=%d]  Value = %d\n", ArrayPos, SeekPos, Val);
+        //std::printf("Writing [array=%d/Seekpos=%d]  Value = %d\n", ArrayPos, SeekPos, Val);
     }
 
-    KTestPrintf("Verifying...\n");
+    std::printf("Verifying...\n");
 
     // Now verify
 
@@ -602,37 +600,37 @@ NTSTATUS Test6b(std::uint32_t ChannelCfg, std::uint32_t Limit)
         Res = Ch.SetCursor(SeekPos, KMemChannel::eFromBegin);
         if (!ktl::status::succeeded(Res))
         {
-            KTestPrintf("Failed to seek\n");
-            return STATUS_UNSUCCESSFUL;
+            std::printf("Failed to seek\n");
+            return ktl::status::unsuccessful;
         }
 
         std::uint32_t Val = 0xFFFFFFFF;
         Ch.Read(sizeof(Val), &Val);
 
-        //KTestPrintf("Value retrieved at [array=%d / seekpost=%d] is %d and tracker as %d\n", i, SeekPos, Val, Tracker[i]);
+        //std::printf("Value retrieved at [array=%d / seekpost=%d] is %d and tracker as %d\n", i, SeekPos, Val, Tracker[i]);
 
         if (Val != Tracker[i])
         {
-            KTestPrintf("Failed to match at iteration %u\n", i);
-            return STATUS_UNSUCCESSFUL;
+            std::printf("Failed to match at iteration %u\n", i);
+            return ktl::status::unsuccessful;
         }
     }
 
-    KTestPrintf("Test6b() completed successfully\n");
+    std::printf("Test6b() completed successfully\n");
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
-NTSTATUS Test6()
+ktl::StatusCode Test6()
 {
-    KTestPrintf("Test6()\n");
+    std::printf("Test6()\n");
 
     for (std::uint32_t Cfg = 32 ; Cfg < 4096; Cfg += 127)
     {
         for (std::uint32_t Limit = 32; Limit < 10000; Limit += 992)
         {
-            KTestPrintf("Iteration cfg = %u Limit = %u\n", Cfg, Limit);
-            NTSTATUS Result = Test6b(Cfg, Limit);
+            std::printf("Iteration cfg = %u Limit = %u\n", Cfg, Limit);
+            ktl::StatusCode Result = Test6b(Cfg, Limit);
             if (!ktl::status::succeeded(Result))
             {
                 return Result;
@@ -640,11 +638,11 @@ NTSTATUS Test6()
         }
     }
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 
-NTSTATUS Test7()
+ktl::StatusCode Test7()
 {
     KMemChannel Ch(KtlSystem::GlobalNonPagedAllocator());
 
@@ -652,10 +650,10 @@ NTSTATUS Test7()
 
     Ch.Write(sizeof(Val1), &Val1);
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
-NTSTATUS Test8()
+ktl::StatusCode Test8()
 {
     // Validate basic latching and error re-issue
     // Validate Reset() after latch
@@ -664,26 +662,26 @@ NTSTATUS Test8()
         KMemChannel     ch(KtlSystem::GlobalNonPagedAllocator(), 100, 0, 0);
         std::byte       data[100]{};
 
-        NTSTATUS    status = ch.Write(sizeof(data), &data[0]);
+        ktl::StatusCode    status = ch.Write(sizeof(data), &data[0]);
         expect(ktl::status::succeeded(status)) << fatal;
 
         status = ch.Write(1, &data[0]);
-        expect(status == STATUS_INSUFFICIENT_RESOURCES) << fatal;
+        expect(status == ktl::status::insufficient_resources) << fatal;
 
         // Prove status is latched
-        expect(ch.Status() == STATUS_INSUFFICIENT_RESOURCES) << fatal;
+        expect(ch.Status() == ktl::status::insufficient_resources) << fatal;
         status = ch.Write(1, &data[0]);
-        expect(status == STATUS_INSUFFICIENT_RESOURCES) << fatal;
+        expect(status == ktl::status::insufficient_resources) << fatal;
         status = ch.Read(1, &data[0]);
-        expect(status == STATUS_INSUFFICIENT_RESOURCES) << fatal;
+        expect(status == ktl::status::insufficient_resources) << fatal;
 
         // Prove Reset() unlatches
         ch.Reset();
-        expect(ch.Status() == STATUS_SUCCESS) << fatal;
+        expect(ch.Status() == ktl::status::success) << fatal;
 
         // Prove out of data (non error) behavior
         status = ch.Read(1, &data[0]);
-        expect(status == STATUS_END_OF_MEDIA) << fatal;
+        expect(status == ktl::status::end_of_media) << fatal;
 
         // Prove fixed size read behavior - including latching on short read
         ch.SetReadFullRequired(true);
@@ -697,7 +695,7 @@ NTSTATUS Test8()
 
         // Cover partial read-path failure with ReadFullRequired 
         ch.Reset();
-        expect(ch.Status() == STATUS_SUCCESS) << fatal;
+        expect(ch.Status() == ktl::status::success) << fatal;
         ch.SetReadFullRequired(true);
         status = ch.Write(50, &data[0]);
         expect(ktl::status::succeeded(status)) << fatal;
@@ -710,7 +708,7 @@ NTSTATUS Test8()
         expect(ch.Status() == K_STATUS_COULD_NOT_READ_STREAM) << fatal;
     }
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 namespace

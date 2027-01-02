@@ -8,7 +8,6 @@
 #endif
 
 #include <ktl.h>
-#include <ktrace.h>
 #include "minmax.h"
 
 #include "KtlPhysicalLog.h"

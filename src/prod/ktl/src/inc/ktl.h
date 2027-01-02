@@ -164,5 +164,3 @@ using std::suspend_never;
 #define KCoService$TaskEntry(Deferred) __KService$VoidEntry(Deferred);
 #define KCoService$ApiEntry(Deferred) __KService$ApiEntry(co_return {(ktl::StatusCode)K_STATUS_API_CLOSED}, Deferred);
 
-#include <ktrace.h>
-

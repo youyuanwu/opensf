@@ -14,7 +14,7 @@
 
 #include "InternalKtlLogger.h"
 
-#include "ktrace.h"
+import opensf.ktl.trace;
 #include <cstdlib>
 
 import std;

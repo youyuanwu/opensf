@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include <ktl.h>
-#include <ktrace.h>
 
 #include "ktlloggerX.h"
 #include "ktllogger/ktlloggerktl.h"

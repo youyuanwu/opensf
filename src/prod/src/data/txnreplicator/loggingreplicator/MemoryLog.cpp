@@ -6,7 +6,7 @@
 #include "MemoryLog.h"
 #include "MemoryLogReadStream.h"
 #include "AllocationTags.h"
-#include <ktrace.h>
+import opensf.ktl.trace;
 
 import std;
 import opensf.common.tracing;

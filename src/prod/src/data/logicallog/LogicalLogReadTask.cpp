@@ -4,7 +4,7 @@
 // ------------------------------------------------------------
 
 #include "LogicalLogReadTask.h"
-#include <ktrace.h>
+import opensf.ktl.trace;
 
 import std;
 
