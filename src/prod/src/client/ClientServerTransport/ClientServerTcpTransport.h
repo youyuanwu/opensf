@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <atomic>
 #include <cstdint>
 
 namespace Client
@@ -22,7 +23,8 @@ namespace Client
             std::wstring const &owner,
             int maxMessageSize,
             Common::TimeSpan keepAliveInterval,
-            Common::TimeSpan connectionIdleTimeout);
+            Common::TimeSpan connectionIdleTimeout,
+            bool useSscTls = false);
 
         explicit ClientServerTcpTransport(
             Common::ComponentRoot const &root,
@@ -30,6 +32,7 @@ namespace Client
             Transport::IDatagramTransportSPtr const &transport);
 
         Common::ErrorCode SetSecurity(Transport::SecuritySettings const & securitySettings);
+        std::shared_ptr<Transport::TransportSecurity const> Test_GetSecurity() const { return transport_->Security(); }
 
         Common::ErrorCode SetKeepAliveTimeout(Common::TimeSpan const &);
 
@@ -89,5 +92,7 @@ namespace Client
         Common::TimeSpan keepAliveInterval_;
         Common::TimeSpan connectionIdleTimeout_;
         bool externalTransport_;
+        bool const useSscTls_ = false;
+        std::atomic_bool sscConfigured_{false};
     };
 }

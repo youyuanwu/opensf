@@ -3,9 +3,10 @@
 #include "Common/Thumbprint.h"
 #include "Common/X509FindValue.h"
 #include <openssl/x509.h>
-#include "CertificateFixture.h"
 
 import std;
+import boost.ut;
+import opensf.tests.certificates;
 import opensf.common.certificates;
 import opensf.common.strings;
 

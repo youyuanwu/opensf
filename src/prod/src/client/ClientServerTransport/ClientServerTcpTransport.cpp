@@ -27,12 +27,14 @@ ClientServerTcpTransport::ClientServerTcpTransport(
     std::wstring const &owner,
     int maxMessageSize,
     TimeSpan keepAliveInterval,
-    TimeSpan connectionIdleTimeout)
+    TimeSpan connectionIdleTimeout,
+    bool useSscTls)
     : ClientServerTransport(root)
     , traceContext_(traceContext)
     , keepAliveInterval_(keepAliveInterval)
     , connectionIdleTimeout_(connectionIdleTimeout)
     , externalTransport_(false)
+    , useSscTls_(useSscTls)
 {
     transport_ = DatagramTransportFactory::CreateTcpClient(traceContext_, owner);
     transport_->SetMaxOutgoingFrameSize(maxMessageSize);
@@ -64,6 +66,12 @@ ClientServerTcpTransport::ClientServerTcpTransport(
 
 ErrorCode ClientServerTcpTransport::OnOpen()
 {
+    if (useSscTls_ && !sscConfigured_)
+    {
+        WriteWarning(TraceType, traceContext_, "SSC requires X.509 credentials before opening FabricClient");
+        return ErrorCodeValue::InvalidCredentials;
+    }
+
     if (requestReply_) requestReply_->Open();
 
     if (externalTransport_) { return ErrorCodeValue::Success; }
@@ -144,7 +152,11 @@ void ClientServerTcpTransport::RemoveConnectionFaultHandler()
 
 ErrorCode ClientServerTcpTransport::SetSecurity(SecuritySettings const & securitySettings)
 {
-    return transport_->SetSecurity(securitySettings);
+    if (!useSscTls_) return transport_->SetSecurity(securitySettings);
+
+    auto error = transport_->SetSscSecurity(securitySettings);
+    if (error.IsSuccess()) sscConfigured_ = true;
+    return error;
 }
 
 ErrorCode ClientServerTcpTransport::SetKeepAliveTimeout(TimeSpan const &keepAlive)

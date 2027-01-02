@@ -1,4 +1,4 @@
-"""Read-only smoke test for the EchoService sample on a running onebox."""
+"""Read-only smoke test for EchoService on a running onebox."""
 
 import socket
 import unittest

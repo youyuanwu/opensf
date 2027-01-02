@@ -75,7 +75,7 @@ if(BUILD_SF_NATIVE)
     target_sources(objects_Client PRIVATE FILE_SET CXX_MODULES
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
         FILES "${CMAKE_SOURCE_DIR}/opensf/modules/client/config.cppm")
-    target_link_libraries(objects_Client PRIVATE ClientServerTransport)
+    target_link_libraries(objects_Client PRIVATE ClientServerTransport opensf::os_module)
     target_link_libraries(${lib_Client} PUBLIC ClientServerTransport)
 else()
     add_precompiled_header(objects_Client ../stdafx.h)

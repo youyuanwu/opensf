@@ -735,7 +735,8 @@ ClientConnectionManager::ClientConnectionManager(
     INotificationClientSettingsUPtr && settings,
     std::vector<std::wstring> && gatewayAddresses,
     INamingMessageProcessorSPtr const &namingMessageProcessorSPtr,
-    Common::ComponentRoot const & root)
+    Common::ComponentRoot const & root,
+    bool useSscTls)
     : RootedObject(root)
     , FabricComponent()
     , traceId_(traceId)
@@ -781,7 +782,8 @@ ClientConnectionManager::ClientConnectionManager(
             L"FabricClient", 
             ServiceModelConfig::GetConfig().MaxMessageSize,
             (*settings_)->KeepAliveInterval,
-            TimeSpan::Zero); // connection idle timeout
+            TimeSpan::Zero, // connection idle timeout
+            useSscTls);
     }
 }
 

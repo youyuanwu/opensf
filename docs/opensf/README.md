@@ -2959,6 +2959,7 @@ import opensf.net;
 | `opensf::fabrictypes_internal_module` | `opensf.fabrictypes.internal` | `FabricTypes_.h` declarations and the public SDK module |
 | `opensf::stdexec_module` | `opensf.stdexec` | Sender concepts, algorithms, cancellation, `exec::task` and schedulers |
 | `opensf::asio_module` | `opensf.asio` | IPv4 parsing and formatting, TCP and UDP sockets and endpoints, buffers, async reads and writes, timers and experimental channels |
+| `opensf::cli11_module` | `opensf.cli11` | CLI11 command-line parsing for Linux tools and tests |
 | `opensf::async_module` | `opensf.async` | COM Begin/End adapters, re-exporting COM and stdexec |
 | `opensf::client_module` | `opensf.client` | Fabric client and node lists, re-exporting async |
 | `opensf::runtime_module` | `opensf.runtime` | Runtime, service adapters and key-value store, re-exporting async |
@@ -2970,6 +2971,12 @@ import opensf.net;
 standalone Asio and NVIDIA stdexec used by OpenSF, not the full libraries.
 Use these imports **instead of** including the corresponding OpenSF, Asio,
 `stdexec/` or `exec/` headers in the same translation unit.
+
+For Linux command-line tools, link `opensf::cli11_module` and use
+`import opensf.cli11;` instead of including `CLI/CLI.hpp`. The
+[module](../../opensf/modules/cli11.cppm) exposes the CLI11 names used by
+[sfctl](../../opensf/cli/main.cpp) and the [FabricClient tests](../../opensf/tests/common/FabricClient.Test.cpp).
+Use `app.parse` and catch `CLI::ParseError` directly; macros are not exported.
 
 [`opensf.fabrictypes`](../../opensf/modules/fabrictypes.cppm) re-exports the
 generated SDK declarations directly. Named modules do not export macros,
@@ -3282,18 +3289,20 @@ out/build/linux-dev/test/OpenSF.FabricClient.Test --onebox
 
 ## Onebox end-to-end tests
 
-Run the [Python suite](../../opensf/tests/hosting/test_onebox.py) as a non-root
-user on Linux with Python 3.9+ and a configured `linux-dev` build. It uses
-the standard library's `unittest`; no Python packages are needed.
+Run the [three-node samples](../../opensf/tests/onebox/test_onebox.py) and
+[single-node SSC gateway](../../opensf/tests/onebox/test_onebox_ssc.py) suites
+as a non-root user on Linux with Python 3.9+ and a configured `linux-dev`
+build. Both use the standard library's `unittest`. Run them sequentially:
+they share `out/onebox` and loopback ports. Neither runs `FabricNode.Test`.
 
 ```sh
-cmake --build --preset linux-dev --target FabricHost Fabric sfctl EchoService CounterService OpenSF.FabricClient.Test
-python3 -m unittest discover -v -s opensf/tests/hosting -p test_onebox.py
+cmake --build --preset linux-dev --target FabricHost Fabric sfctl EchoService CounterService OpenSF.FabricClient.Test OpenSF.OneboxCertificates
+python3 -m unittest discover -v -s opensf/tests/onebox -p 'test_onebox*.py'
 ```
 
-The suite needs `out/onebox` to be absent and loopback ports 19000-19008
-to be free. It refuses to reuse or clean an existing onebox, even a stopped
-one. It starts three nodes, uploads, provisions and creates both sample
+The [shared fixture](../../opensf/tests/onebox/onebox_fixture.py) refuses
+to reuse or clean an existing onebox, even a stopped one. The sample suite
+needs loopback ports 19000-19008 free. It starts three nodes, uploads, provisions and creates both sample
 applications, then checks:
 
 - Live FabricClient node queries and TCP Echo replies, including binary data
@@ -3302,9 +3311,9 @@ applications, then checks:
   with two ready secondaries on distinct nodes.
 - Persistence of a committed increment across a full onebox restart.
 
-The suite stops and cleans its cluster on completion or test failure.
-Use `python3 opensf/tests/hosting/test_onebox.py -v -k restart` to select
-the restart case. Set `OPENSF_BUILD_DIR` to use another build tree from
+Each suite stops and cleans its cluster on completion or test failure.
+Use `python3 opensf/tests/onebox/test_onebox.py -v -k counter_survives_restart`
+to select the counter restart case. Set `OPENSF_BUILD_DIR` to use another build tree from
 this checkout. The launcher and the individual live checks below honor
 the same setting. Use those individual checks for an existing deployment.
 
@@ -3326,7 +3335,7 @@ Use `setup` without `--nodes` for a single node. The [launcher](../../opensf/one
 generates configuration in `out/onebox/`. It runs `FabricHost` in console mode
 with `--skipfabricsetup`; the host supervises one or three `Fabric` processes
 and handles activator IPC. No system install, managed deployer or Docker is
-required. The cluster uses unauthenticated loopback TCP. Node 0 listens on
+required. By default the cluster uses unauthenticated loopback TCP. Node 0 listens on
 `127.0.0.1:19000`, with Federation and Lease on the next two ports. Each
 additional node advances all three ports by three (gateways 19003 and 19006).
 
@@ -3360,6 +3369,57 @@ normal Linux hosting requires an application group or `sfuser` and the default
 onebox, stop it, add the setting to the existing `[Hosting]` sections in the
 host and all node configurations, and start it again.
 
+### Onebox with an SSC gateway
+
+For a disposable end-to-end check, run these commands as a non-root user
+with `out/onebox` absent and ports 19000-19002 free. KTL requires a Linux
+runtime that permits `io_uring_setup`.
+
+```sh
+cmake --build --preset linux-dev --target FabricHost Fabric sfctl OpenSF.OneboxCertificates
+python3 opensf/tests/onebox/test_onebox_ssc.py -v
+```
+
+The [certificate generator](../../opensf/tests/onebox/Certificates.cpp) only
+generates disposable gateway, user and admin identities. The [Python test](../../opensf/tests/onebox/test_onebox_ssc.py)
+starts FabricHost and one Fabric process. It invokes `sfctl` once per
+operation, checking that the user can read but gets `E_ACCESSDENIED` on
+create. The admin creates the name. After a full host restart the user
+reads the persisted name, the admin deletes it and the user verifies its
+absence. No log parsing is needed.
+
+To configure an existing set of development identities instead, use:
+
+```sh
+python3 opensf/onebox/onebox.py setup --ssc-gateway \
+  "$GATEWAY_STORE" "$GATEWAY_PIN" "$USER_PIN" "$ADMIN_PIN"
+python3 opensf/onebox/onebox.py start
+```
+
+Supply a private directory containing the gateway's combined unencrypted
+PEM certificate and key, followed by three distinct 40-hex-digit SHA-1
+thumbprints. Keep the client keys separate. The launcher stores only the
+gateway directory path and pins in the node configuration, so keep the
+directory available across restarts. To use `sfctl`, provide the client
+identity directory, its thumbprint and the allowed gateway thumbprint together:
+
+```sh
+cli=out/build/linux-dev/bin/sfctl
+OPENSF_FABRIC_CLIENT_USE_SSC_TLS=true "$cli" name exists fabric:/Example \
+  --identity "$USER_STORE" --client-thumbprint "$USER_PIN" --gateway-thumbprint "$GATEWAY_PIN"
+```
+
+The [FabricClient factory](ssc.md#linux-fabricclient) reads the environment
+variable at client creation. It selects the backend, not the role. The
+gateway assigns the role from the authenticated certificate. Keep private
+keys in the identity directory, not in arguments or environment variables.
+
+This option is for a single node on a trusted development machine. It
+secures only the client-facing gateway, not Federation, Lease, internal
+IPC, the file image store or application endpoints. It does not install
+certificates or change system trust. `clean` does not remove an external
+credential directory.
+
 ### Query the onebox and upload a package
 
 The [native OpenSF CLI](../../opensf/cli/) uses `libFabricClient.so`, not
@@ -3376,9 +3436,18 @@ cli=out/build/linux-dev/bin/sfctl
 "$cli" app types
 ```
 
-Queries use the first gateway at `127.0.0.1:19000`. Read-only queries allow
+Use `sfctl --help` or `sfctl app create --help` for CLI11-generated usage.
+The gateway defaults to `127.0.0.1:19000`; override it with `--gateway host:port`.
+The X.509 options above apply to all client connections. Read-only queries allow
 up to 15 seconds for service primaries to recover. `app list` reports
 application instances, not uploaded packages or process readiness.
+
+`name exists`, `name create` and `name delete` each take one Fabric URI.
+They print JSON with an unsigned 32-bit `hresult` and, for successful
+`exists`, a boolean `exists`. A missing name is a successful read:
+`{"hresult":0,"exists":false}`. Exit status is 0 for success, 1 for
+operation failure and 2 for CLI syntax errors. Diagnostics go to stderr.
+Writes are not retried.
 
 After onebox `setup`, `app upload` uses `CopyApplicationPackage` to copy
 a directory containing `ApplicationManifest.xml` into the shared local
@@ -3417,12 +3486,12 @@ while the partition is still `NotReady` and resolution returns the old
 address. Wait for a `Ready` replica and resolve again, rather than retrying
 application creation.
 
-The [smoke test](../../opensf/tests/hosting/check_echo.py) queries this
+The [smoke test](../../opensf/tests/onebox/check_echo.py) queries this
 deployment, matches its replica address and package PID to the local process,
 and checks multiple TCP replies including a 128 KiB binary payload:
 
 ```sh
-python3 opensf/tests/hosting/check_echo.py
+python3 opensf/tests/onebox/check_echo.py
 "$cli" app delete fabric:/Echo
 ```
 
@@ -3448,12 +3517,12 @@ cli=out/build/linux-dev/bin/sfctl
 "$cli" app upload out/build/linux-dev/samples/CounterPackage Counter-v1
 "$cli" app provision Counter-v1
 "$cli" app create fabric:/Counter CounterApp 1.0
-python3 opensf/tests/hosting/check_counter.py --expect 0 --increment
+python3 opensf/tests/onebox/check_counter.py --expect 0 --increment
 python3 opensf/onebox/onebox.py restart
-python3 opensf/tests/hosting/check_counter.py --expect 1
+python3 opensf/tests/onebox/check_counter.py --expect 1
 ```
 
-The [live check](../../opensf/tests/hosting/check_counter.py) waits for one
+The [live check](../../opensf/tests/onebox/check_counter.py) waits for one
 ready primary and two ready active secondaries on distinct nodes. It checks
 the resolved address against the primary and prints the partition, node and
 code package PID. Only the primary listens. To check failover on a disposable
@@ -3501,7 +3570,7 @@ three-node onebox and override the default count of one:
 "$cli" app create fabric:/Echo EchoApp 1.0 EchoInstanceCount=2
 partition=$("$cli" partition list fabric:/Echo/EchoService | awk 'NR == 2 {print $1}')
 "$cli" replica list "$partition"  # wait for two Ready instances
-python3 opensf/tests/hosting/check_echo.py
+python3 opensf/tests/onebox/check_echo.py
 "$cli" app delete fabric:/Echo
 "$cli" app unprovision EchoApp 1.0
 "$cli" app types
@@ -3736,6 +3805,15 @@ or [implicit peer trust](ssc.md#linux-implicit-peer-trust). Non-peer listeners
 can enforce [certificate client roles](ssc.md#linux-certificate-client-roles).
 The default backend is unchanged.
 
+With `BUILD_TESTING`, Windows and Linux tests import
+[`opensf.tests.certificates`](../../opensf/modules/tests/certificates.cppm)
+for SDK-free temporary stores, certificate issuance and key files. The Linux
+TCP and gateway suites import
+[`opensf.tests.transport.certificates`](../../opensf/modules/tests/transport/certificates.cppm)
+instead. It re-exports the portable fixtures and builds `SecuritySettings`
+using `opensf.servicemodel.security`, without importing Common components
+into header-based callers.
+
 `linux-dev` and `linux-release` use the pinned `third_party/vcpkg` submodule
 by default. CMake initializes it if missing, bootstraps vcpkg and installs
 [vcpkg.json](../../vcpkg.json) into the build directory. The first configure
@@ -3747,8 +3825,8 @@ instead of the registry port's Boost.Asio feature. It uses vcpkg's `asio`
 package and backports the [standalone error-code fix](https://github.com/NVIDIA/stdexec/commit/1805010cc075c8ac360e0c19b8d00709e0e8dea6).
 It also applies stdexec's [Clang pack-indexing workaround](https://github.com/llvm/llvm-project/issues/214780)
 to headers included by OpenSF modules, not just stdexec's own module.
-The Linux `tests` feature adds `bext-ut` and CLI11 for
-the test executables; configure with `-DBUILD_TESTING=OFF` to omit both.
+Linux builds use vcpkg's CLI11 for `sfctl` even with `BUILD_TESTING=OFF`.
+The `tests` feature adds `bext-ut` for test executables.
 
 `opensf.guid` uses the header-only `stduuid` port.
 OpenSSL, zlib, libssh2, libxml2, ICU and LTTng come from the
@@ -3808,6 +3886,11 @@ preserve the alignment of the following object: optimized node startup
 uses aligned stores when constructing the KTL logger's async operation.
 
 ## Client and image storage
+
+The native address-vector client factory supports [per-client SSC TLS](ssc.md#linux-fabricclient)
+on Linux. Set X.509 credentials before the first request. The default
+factory behavior is unchanged when `OPENSF_FABRIC_CLIENT_USE_SSC_TLS` is unset.
+The COM interfaces are unchanged.
 
 Native `ClientServerTransport` (41 sources), `Client` (63 sources) and
 `Client.Test` build without PCHs. The transport owns
@@ -3973,7 +4056,9 @@ TCP ping reply against the node instance, Unicode name and listener address,
 then forwards a `NameExists` request to a test IPC handler and verifies the
 error returned to the client. The [SSC gateway case](ssc.md#linux-fabricgateway)
 uses an X.509 listener, exercises user and admin access over TCP and verifies
-the backend after a live policy update. These cases close the gateway and
+the backend after a live policy update. The native FabricClient case checks
+gateway certificate rejection, recovery and client identity replacement
+with SSC on both ends. These cases close the gateway and
 IPC channel without starting FabricHost or a full FabricNode.
 
 ```sh

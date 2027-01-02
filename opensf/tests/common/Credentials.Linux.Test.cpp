@@ -1,6 +1,6 @@
-#include "CertificateFixture.h"
-
 import std;
+import boost.ut;
+import opensf.tests.certificates;
 import ssc.tls;
 import opensf.common.certificates;
 import opensf.transport.credentials;

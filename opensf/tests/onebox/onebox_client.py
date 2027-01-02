@@ -1,16 +1,48 @@
-"""CLI and process checks shared by the live onebox sample tests."""
+"""CLI and process checks for live onebox tests."""
 
 import csv
+import json
 import os
 from pathlib import Path
 import subprocess
 import time
 
+from onebox_fixture import BUILD, ROOT
 
-REPO = Path(__file__).resolve().parents[3]
-BUILD = Path(os.environ.get("OPENSF_BUILD_DIR", REPO / "out/build/linux-dev")).absolute()
-ROOT = REPO / "out/onebox"
 CLI = BUILD / "bin/sfctl"
+
+
+class FabricError(RuntimeError):
+    def __init__(self, hresult, message):
+        self.hresult = hresult
+        super().__init__(f"0x{hresult:08X}: {message}")
+
+
+class NamingClient:
+    def __init__(self, directory, thumbprint, gateway_thumbprint):
+        self.credentials = ["--identity", directory, "--client-thumbprint", thumbprint,
+                            "--gateway-thumbprint", gateway_thumbprint]
+
+    def _invoke(self, operation, name):
+        result = subprocess.run([CLI, "name", operation, name, *self.credentials],
+                                env={**os.environ, "OPENSF_FABRIC_CLIENT_USE_SSC_TLS": "true"},
+                                text=True, capture_output=True, timeout=45)
+        if result.returncode not in (0, 1) or not result.stdout:
+            result.check_returncode()
+        response = json.loads(result.stdout)
+        if response["hresult"]:
+            raise FabricError(response["hresult"], result.stderr.strip())
+        result.check_returncode()
+        return response
+
+    def name_exists(self, name):
+        return self._invoke("exists", name)["exists"]
+
+    def create_name(self, name):
+        self._invoke("create", name)
+
+    def delete_name(self, name):
+        self._invoke("delete", name)
 
 
 def query(*args, timeout=25):

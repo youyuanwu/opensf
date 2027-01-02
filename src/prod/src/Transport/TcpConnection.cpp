@@ -2020,7 +2020,11 @@ void TcpConnection::OnNegotiationMessageReceived(MessageUPtr && message)
 
     if (FAILED(status))
     {
-        AbortWithRetryableError();
+        // SSC can reject the peer inside the handshake, before OnSessionSecured.
+        if (!securityContext_->ConnectionAuthorizationPending() && securityContext_->ConnectionAuthorizationFailed())
+            Abort(securityContext_->FaultToReport());
+        else
+            AbortWithRetryableError();
     }
 }
 

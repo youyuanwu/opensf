@@ -1,13 +1,12 @@
-#pragma once
-
-// Callers supply their own Transport declarations (module or header based).
-#include "../common/CertificateFixture.h"
+export module opensf.tests.transport.certificates;
 
 import std;
 import boost.ut;
 import opensf.common.strings;
+import opensf.servicemodel.security;
+export import opensf.tests.certificates;
 
-namespace opensf::tests
+export namespace opensf::tests
 {
     struct tcp_identities
     {

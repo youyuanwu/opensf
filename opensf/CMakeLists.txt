@@ -84,6 +84,12 @@ target_sources(OpenSFTcpServer PUBLIC FILE_SET CXX_MODULES
     FILES "${CMAKE_CURRENT_SOURCE_DIR}/modules/samples/tcpserver.cppm")
 target_link_libraries(OpenSFTcpServer PUBLIC opensf::net_module)
 
+if(BUILD_TESTING)
+    opensf_module(tests.certificates OpenSFTestModules ssc::x509_modules)
+    set_target_properties(opensf_tests_certificates_module PROPERTIES
+        CXX_SCAN_FOR_MODULES ON OPENSF_SDK_FREE TRUE INCLUDE_DIRECTORIES "")
+endif()
+
 if(WIN32)
     if(BUILD_TESTING)
         # Only expose the KTL test ABI. The full compatibility SDK shadows the CRT's sal.h.
@@ -140,10 +146,17 @@ foreach(target IN ITEMS opensf_async_module opensf_client_module opensf_runtime_
     target_link_libraries(${target} PRIVATE opensf::win32_scalars_module opensf::win32_errors_module)
 endforeach()
 
+find_package(CLI11 CONFIG REQUIRED)
+opensf_module(cli11)
+set_target_properties(opensf_cli11_module PROPERTIES
+    CXX_SCAN_FOR_MODULES ON OPENSF_SDK_FREE TRUE INCLUDE_DIRECTORIES "")
+target_link_libraries(opensf_cli11_module PRIVATE CLI11::CLI11)
+
 add_subdirectory(cli)
 add_subdirectory(samples/EchoService)
 add_subdirectory(samples/CounterService)
 
 if(BUILD_TESTING)
+    opensf_module(tests.transport.certificates opensf::tests_certificates_module ServiceModel)
     add_subdirectory(tests)
 endif()

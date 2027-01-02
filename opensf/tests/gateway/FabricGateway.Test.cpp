@@ -14,15 +14,19 @@
 #include "Naming/EntreeServiceToProxyIpcChannel.h"
 #include "Naming/IGatewayManager.h"
 #include "Naming/TestGatewayManager.h"
+#include "Naming/GatewayClientTypes.h"
+#include "Naming/MessageTypes.h"
+#include "client/FabricClientTypes.h"
 #include "systemservices/ServiceDirectMessagingAgentMessage.h"
 #include "Transport/TransportSecurity.h"
-#include "../transport/TcpCertificateFixture.h"
 
 import std;
 import boost.ut;
 import opensf.common.strings;
 import opensf.common.tracing;
 import opensf.ktl.scope_exit;
+import opensf.os.environment;
+import opensf.tests.transport.certificates;
 
 namespace FabricGatewayTests
 {
@@ -103,6 +107,113 @@ namespace FabricGatewayTests
         parameter.Value = std::move(value);
         settings->Set(L"FabricGateway", std::move(parameter));
         Config::SetConfigStore(settings);
+    }
+
+    struct NativeClient
+    {
+        Api::IClientSettingsPtr settings;
+        Api::IPropertyManagementClientPtr names;
+        std::shared_ptr<Client::ClientServerTcpTransport> tcp;
+
+        NativeClient(std::wstring const & address, std::optional<bool> useSscTls)
+        {
+            Api::IClientFactoryPtr factory;
+            auto endpoint = address.c_str();
+            auto error = useSscTls ? Client::ClientFactory::CreateClientFactory({address}, factory, *useSscTls)
+                                   : Client::ClientFactory::CreateClientFactory(1, &endpoint, factory);
+            expect(error.IsSuccess()) << fatal;
+            expect(factory->CreateSettingsClient(settings).IsSuccess()) << fatal;
+            expect(factory->CreatePropertyManagementClient(names).IsSuccess()) << fatal;
+            auto client = dynamic_cast<Client::FabricClientImpl *>(settings.get());
+            expect(client != nullptr) << fatal;
+            tcp = std::dynamic_pointer_cast<Client::ClientServerTcpTransport>(client->Connection->Transport);
+            expect(tcp != nullptr) << fatal;
+        }
+
+        ErrorCode Read()
+        {
+            auto operation = Wait([&](AsyncCallback const & callback) {
+                return names->BeginNameExists(NamingUri(L"/GatewayTest"), TimeSpan::FromSeconds(6), callback, nullptr);
+            });
+            bool found = false;
+            auto error = names->EndNameExists(operation, found);
+            if (error.IsSuccess()) expect(found) << fatal;
+            return error;
+        }
+
+        ErrorCode Create()
+        {
+            auto operation = Wait([&](AsyncCallback const & callback) {
+                return names->BeginCreateName(NamingUri(L"/GatewayTest"), TimeSpan::FromSeconds(6), callback, nullptr);
+            });
+            return names->EndCreateName(operation);
+        }
+    };
+
+    static void CheckNativeClient(Naming::EntreeServiceToProxyIpcChannel & ipc,
+        TransportSecurity const & server, std::wstring const & address, opensf::tests::tcp_identities const & certs,
+        std::wstring const & listener, std::wstring const & caller, std::wstring const & replacement)
+    {
+        auto forwarded = std::make_shared<std::atomic_uint>(0);
+        expect(ipc.RegisterMessageHandler(Actor::NamingGateway,
+            [forwarded](MessageUPtr & message, TimeSpan, AsyncCallback const & callback, AsyncOperationSPtr const & parent)
+            {
+                ++*forwarded;
+                NamingUri name;
+                auto result = ErrorCodeValue::InvalidMessage;
+                if (message->GetBody(name) && name == NamingUri(L"/GatewayTest"))
+                {
+                    if (message->Action == *NamingTcpMessage::NameExistsAction) result = ErrorCodeValue::Success;
+                    if (message->Action == *NamingTcpMessage::CreateNameAction) result = ErrorCodeValue::NameAlreadyExists;
+                }
+                return AsyncOperation::CreateAndStart<CompletedAsyncOperation>(result, callback, parent);
+            },
+            [](AsyncOperationSPtr const & operation, MessageUPtr & reply)
+            {
+                auto error = CompletedAsyncOperation::End(operation);
+                if (error.IsSuccess())
+                    reply = Naming::NamingMessage::GetNameExistsReply({true, Naming::UserServiceState::None});
+                return error;
+            })) << fatal;
+
+        NativeClient client(address, true);
+        expect(client.settings->SetSecurity(certs.settings(caller, caller)).IsSuccess()) << fatal;
+        auto rejected = client.Read();
+        expect(rejected.IsError(ErrorCodeValue::ServerAuthenticationFailed))
+            << formatString("Wrong server pin: {0}", rejected) << fatal;
+        expect(client.tcp->Test_GetSecurity()->SscHandshakeCount() == 0u);
+        expect(forwarded->load() == 0u);
+
+        expect(client.settings->SetSecurity(certs.settings(caller, listener)).IsSuccess()) << fatal;
+        auto read = client.Read();
+        expect(read.IsSuccess()) << formatString("NameExists: {0}", read) << fatal;
+        expect(client.Create().IsError(ErrorCodeValue::AccessDenied)) << fatal;
+        expect(forwarded->load() == 1u);
+        auto initial = client.tcp->Test_GetSecurity();
+        expect(initial->SscHandshakeCount() == 1u && server.SscHandshakeCount() == 1u);
+        expect(client.settings->SetSecurity(SecuritySettings()).IsError(ErrorCodeValue::InvalidCredentials));
+        expect(client.tcp->Test_GetSecurity() == initial);
+
+        NativeClient legacy(address, false);
+        expect(legacy.settings->SetSecurity(certs.settings(caller, listener)).IsSuccess()) << fatal;
+        expect(legacy.Read().IsSuccess()) << fatal;
+        expect(!legacy.tcp->Test_GetSecurity()->UsesSscTls());
+
+        auto & config = SecurityConfig::GetConfig();
+        auto savedDelay = config.MaxSessionRefreshDelay;
+        config.MaxSessionRefreshDelay = TimeSpan::Zero;
+        ktl::ScopeExit restoreDelay([&] { config.MaxSessionRefreshDelay = savedDelay; });
+        expect(client.settings->SetSecurity(certs.settings(replacement, listener)).IsSuccess()) << fatal;
+        auto updated = client.tcp->Test_GetSecurity();
+        expect(updated != initial && updated->UsesSscTls()) << fatal;
+        auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(8);
+        while (!updated->SscHandshakeCount() && std::chrono::steady_clock::now() < deadline)
+            std::this_thread::sleep_for(std::chrono::milliseconds(20));
+        expect(updated->SscHandshakeCount() == 1u) << fatal;
+        expect(client.Create().IsError(ErrorCodeValue::NameAlreadyExists)) << fatal;
+        expect(forwarded->load() == 3u);
+        expect(server.SscHandshakeCount() == 3u);
+        expect(ipc.UnregisterMessageHandler(Actor::NamingGateway)) << fatal;
     }
 }
 
@@ -253,7 +364,37 @@ int main()
         expect(ipc.Close().IsSuccess()) << fatal;
     };
 
-    "SscGatewayEnforcesCertificateRolesAcrossSecurityUpdates"_test = []
+    "SscFabricClientRequiresCredentialsBeforeOpening"_test = []
+    {
+        NativeClient client(L"127.0.0.1:0", true);
+        expect(client.settings->SetSecurity(SecuritySettings()).IsError(ErrorCodeValue::InvalidCredentials));
+        expect(client.Read().IsError(ErrorCodeValue::InvalidCredentials));
+    };
+
+    "ExternalClientReadsBackendAtCreationNotWhenSettingCredentials"_test = []
+    {
+        namespace os = opensf::os;
+        std::string const key = "OPENSF_FABRIC_CLIENT_USE_SSC_TLS";
+        auto previous = os::getenv(key);
+        ktl::ScopeExit restoreEnvironment([&] { expect(!(previous ? os::setenv(key, *previous) : os::unsetenv(key))); });
+        auto address = L"127.0.0.1:19000";
+        expect(!os::setenv(key, "true")) << fatal;
+        NativeClient secure(address, std::nullopt);
+        expect(!os::setenv(key, "false")) << fatal;
+        NativeClient legacy(address, std::nullopt);
+        expect(!os::setenv(key, "invalid")) << fatal;
+        Api::IClientFactoryPtr invalid;
+        expect(Client::ClientFactory::CreateClientFactory(1, &address, invalid).IsError(ErrorCodeValue::InvalidConfiguration));
+
+        opensf::tests::tcp_identities certs;
+        auto pin = certs.add("client.pem");
+        expect(secure.settings->SetSecurity(certs.settings(pin, pin)).IsSuccess()) << fatal;
+        expect(legacy.settings->SetSecurity(certs.settings(pin, pin)).IsSuccess()) << fatal;
+        expect(secure.tcp->Test_GetSecurity()->UsesSscTls());
+        expect(!legacy.tcp->Test_GetSecurity()->UsesSscTls());
+    };
+
+    auto runGateway = [](bool nativeClient)
     {
         auto const timeout = TimeSpan::FromSeconds(10);
         auto savedStore = Config::Test_DefaultConfigStore();
@@ -274,10 +415,11 @@ int main()
         opensf::tests::tcp_identities certs;
         auto listener = certs.add("gateway.pem");
         auto caller = certs.add("client.pem");
+        auto replacement = nativeClient ? certs.add("replacement.pem", 2050) : L"";
         security.ServerAuthCredentialType = L"X509";
         security.ClientRoleEnabled = true;
         security.ClientCertThumbprints = caller;
-        security.AdminClientCertThumbprints = L"";
+        security.AdminClientCertThumbprints = replacement;
 
         auto config = std::make_shared<FabricNodeConfig>();
         std::uint16_t port;
@@ -300,6 +442,18 @@ int main()
         ktl::ScopeExit abortGateway([&] { gateway->Abort(); });
         auto initial = gateway->Test_GetClientSecurity();
         expect(initial->UsesSscTls() && initial->Settings().IsClientRoleInEffect()) << fatal;
+        auto closeGateway = [&]
+        {
+            auto close = Wait([&](AsyncCallback const & callback) { return gateway->BeginClose(timeout, callback); });
+            expect(gateway->EndClose(close).IsSuccess()) << fatal;
+            expect(ipc.Close().IsSuccess()) << fatal;
+        };
+        if (nativeClient)
+        {
+            CheckNativeClient(ipc, *initial, address, certs, listener, caller, replacement);
+            closeGateway();
+            return;
+        }
 
         auto forwarded = std::make_shared<std::atomic_uint>(0);
         expect(ipc.RegisterMessageHandler(Actor::NamingGateway,
@@ -338,8 +492,8 @@ int main()
             expect(updated->SscHandshakeCount() == 1u);
         }
         expect(ipc.UnregisterMessageHandler(Actor::NamingGateway)) << fatal;
-        auto close = Wait([&](AsyncCallback const & callback) { return gateway->BeginClose(timeout, callback); });
-        expect(gateway->EndClose(close).IsSuccess()) << fatal;
-        expect(ipc.Close().IsSuccess()) << fatal;
+        closeGateway();
     };
+    "SscGatewayEnforcesCertificateRolesAcrossSecurityUpdates"_test = [runGateway] { runGateway(false); };
+    "SscFabricClientAuthenticatesAndReplacesCredentials"_test = [runGateway] { runGateway(true); };
 }

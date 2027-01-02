@@ -185,7 +185,7 @@ jobs:
             out/build/linux-dev/native-tests.tar.zst
             opensf/onebox/onebox.py
             opensf/onebox/templates/Fabric.cfg.in
-            opensf/tests/hosting/*.py
+            opensf/tests/onebox/*.py
           compression-level: 0
           if-no-files-found: error
           retention-days: 1
@@ -267,8 +267,13 @@ jobs:
       - *install-test-runtime
       - *download-test-bundle
       - *restore-test-tree
-      - name: Run three-node onebox tests
+      - name: Run three-node onebox samples
         timeout-minutes: 12
         env:
           LD_LIBRARY_PATH: ${{ github.workspace }}/out/build/linux-dev/lib
-        run: python3 -m unittest discover -v -s opensf/tests/hosting -p test_onebox.py
+        run: python3 opensf/tests/onebox/test_onebox.py -v
+      - name: Run single-node SSC gateway tests
+        timeout-minutes: 6
+        env:
+          LD_LIBRARY_PATH: ${{ github.workspace }}/out/build/linux-dev/lib
+        run: python3 opensf/tests/onebox/test_onebox_ssc.py -v
