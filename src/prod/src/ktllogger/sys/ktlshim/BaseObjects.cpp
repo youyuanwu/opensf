@@ -12,222 +12,61 @@
 
 --*/
 
-#include "../inc/ktllogger.h"
+import opensf.ktl.logger;
 
+KtlLogManager::KtlLogManager() = default;
+KtlLogManager::~KtlLogManager() = default;
+KtlLogManager::AsyncCreateLogContainer::AsyncCreateLogContainer() = default;
+KtlLogManager::AsyncCreateLogContainer::~AsyncCreateLogContainer() = default;
+KtlLogManager::AsyncOpenLogContainer::AsyncOpenLogContainer() = default;
+KtlLogManager::AsyncOpenLogContainer::~AsyncOpenLogContainer() = default;
+KtlLogManager::AsyncDeleteLogContainer::AsyncDeleteLogContainer() = default;
+KtlLogManager::AsyncDeleteLogContainer::~AsyncDeleteLogContainer() = default;
+KtlLogManager::AsyncEnumerateLogContainers::AsyncEnumerateLogContainers() = default;
+KtlLogManager::AsyncEnumerateLogContainers::~AsyncEnumerateLogContainers() = default;
+KtlLogManager::AsyncConfigureContext::AsyncConfigureContext() = default;
+KtlLogManager::AsyncConfigureContext::~AsyncConfigureContext() = default;
 
-KtlLogManager::KtlLogManager()
-{
-}
+KtlLogContainer::KtlLogContainer() = default;
+KtlLogContainer::~KtlLogContainer() = default;
+KtlLogContainer::AsyncCreateLogStreamContext::AsyncCreateLogStreamContext() = default;
+KtlLogContainer::AsyncCreateLogStreamContext::~AsyncCreateLogStreamContext() = default;
+KtlLogContainer::AsyncDeleteLogStreamContext::AsyncDeleteLogStreamContext() = default;
+KtlLogContainer::AsyncDeleteLogStreamContext::~AsyncDeleteLogStreamContext() = default;
+KtlLogContainer::AsyncOpenLogStreamContext::AsyncOpenLogStreamContext() = default;
+KtlLogContainer::AsyncOpenLogStreamContext::~AsyncOpenLogStreamContext() = default;
+KtlLogContainer::AsyncAssignAliasContext::AsyncAssignAliasContext() = default;
+KtlLogContainer::AsyncAssignAliasContext::~AsyncAssignAliasContext() = default;
+KtlLogContainer::AsyncRemoveAliasContext::AsyncRemoveAliasContext() = default;
+KtlLogContainer::AsyncRemoveAliasContext::~AsyncRemoveAliasContext() = default;
+KtlLogContainer::AsyncResolveAliasContext::AsyncResolveAliasContext() = default;
+KtlLogContainer::AsyncResolveAliasContext::~AsyncResolveAliasContext() = default;
+KtlLogContainer::AsyncEnumerateStreamsContext::AsyncEnumerateStreamsContext() = default;
+KtlLogContainer::AsyncEnumerateStreamsContext::~AsyncEnumerateStreamsContext() = default;
 
-KtlLogManager::~KtlLogManager()
-{
-}
-
-KtlLogManager::AsyncCreateLogContainer::AsyncCreateLogContainer()
-{
-}
-
-KtlLogManager::AsyncCreateLogContainer::~AsyncCreateLogContainer()
-{
-}
-
-KtlLogManager::AsyncOpenLogContainer::AsyncOpenLogContainer()
-{
-}
-
-KtlLogManager::AsyncOpenLogContainer::~AsyncOpenLogContainer()
-{
-}
-
-KtlLogManager::AsyncDeleteLogContainer::AsyncDeleteLogContainer()
-{
-}
-
-KtlLogManager::AsyncDeleteLogContainer::~AsyncDeleteLogContainer()
-{
-}
-
-KtlLogManager::AsyncEnumerateLogContainers::AsyncEnumerateLogContainers()
-{
-}
-
-KtlLogManager::AsyncEnumerateLogContainers::~AsyncEnumerateLogContainers()
-{
-}
-
-KtlLogManager::AsyncConfigureContext::AsyncConfigureContext()
-{
-}
-
-KtlLogManager::AsyncConfigureContext::~AsyncConfigureContext()
-{
-}
-
-KtlLogContainer::KtlLogContainer()
-{
-}
-
-KtlLogContainer::~KtlLogContainer()
-{
-}
-
-KtlLogContainer::AsyncCreateLogStreamContext::AsyncCreateLogStreamContext()
-{
-}
-
-KtlLogContainer::AsyncCreateLogStreamContext::~AsyncCreateLogStreamContext()
-{
-}
-
-KtlLogContainer::AsyncDeleteLogStreamContext::AsyncDeleteLogStreamContext()
-{
-}
-
-KtlLogContainer::AsyncDeleteLogStreamContext::~AsyncDeleteLogStreamContext()
-{
-}
-
-KtlLogContainer::AsyncOpenLogStreamContext::AsyncOpenLogStreamContext()
-{
-}
-
-KtlLogContainer::AsyncOpenLogStreamContext::~AsyncOpenLogStreamContext()
-{
-}
-
-KtlLogContainer::AsyncAssignAliasContext::AsyncAssignAliasContext()
-{
-}
-
-KtlLogContainer::AsyncAssignAliasContext::~AsyncAssignAliasContext()
-{
-}
-
-KtlLogContainer::AsyncRemoveAliasContext::AsyncRemoveAliasContext()
-{
-}
-
-KtlLogContainer::AsyncRemoveAliasContext::~AsyncRemoveAliasContext()
-{
-}
-
-KtlLogContainer::AsyncResolveAliasContext::AsyncResolveAliasContext()
-{
-}
-
-KtlLogContainer::AsyncResolveAliasContext::~AsyncResolveAliasContext()
-{
-}
-
-KtlLogContainer::AsyncEnumerateStreamsContext::AsyncEnumerateStreamsContext()
-{
-}
-
-KtlLogContainer::AsyncEnumerateStreamsContext::~AsyncEnumerateStreamsContext()
-{
-}
-
-KtlLogStream::KtlLogStream()
-{
-}
-
-KtlLogStream::~KtlLogStream()
-{
-}
-
-KtlLogStream::AsyncQueryRecordRangeContext::AsyncQueryRecordRangeContext()
-{
-}
-
-KtlLogStream::AsyncQueryRecordRangeContext::~AsyncQueryRecordRangeContext()
-{
-}
-
-KtlLogStream::AsyncQueryRecordContext::AsyncQueryRecordContext()
-{
-}
-
-KtlLogStream::AsyncQueryRecordContext::~AsyncQueryRecordContext()
-{
-}
-
-KtlLogStream::AsyncQueryRecordsContext::AsyncQueryRecordsContext()
-{
-}
-
-KtlLogStream::AsyncQueryRecordsContext::~AsyncQueryRecordsContext()
-{
-}
-
-KtlLogStream::AsyncWriteContext::AsyncWriteContext()
-{
-}
-
-KtlLogStream::AsyncWriteContext::~AsyncWriteContext()
-{
-}
-
-KtlLogStream::AsyncReservationContext::AsyncReservationContext()
-{
-}
-
-KtlLogStream::AsyncReservationContext::~AsyncReservationContext()
-{
-}
-
-KtlLogStream::AsyncReadContext::AsyncReadContext()
-{
-}
-
-KtlLogStream::AsyncReadContext::~AsyncReadContext()
-{
-}
-
-KtlLogStream::AsyncMultiRecordReadContext::AsyncMultiRecordReadContext()
-{
-}
-
-KtlLogStream::AsyncMultiRecordReadContext::~AsyncMultiRecordReadContext()
-{
-}
-
-KtlLogStream::AsyncTruncateContext::AsyncTruncateContext()
-{
-}
-
-KtlLogStream::AsyncTruncateContext::~AsyncTruncateContext()
-{
-}
-
-KtlLogStream::AsyncStreamNotificationContext::AsyncStreamNotificationContext()
-{
-}
-
-KtlLogStream::AsyncStreamNotificationContext::~AsyncStreamNotificationContext()
-{
-}
-
-KtlLogStream::AsyncWriteMetadataContext::AsyncWriteMetadataContext()
-{
-}
-
-KtlLogStream::AsyncWriteMetadataContext::~AsyncWriteMetadataContext()
-{
-}
-
-KtlLogStream::AsyncReadMetadataContext::AsyncReadMetadataContext()
-{
-}
-
-KtlLogStream::AsyncReadMetadataContext::~AsyncReadMetadataContext()
-{
-}
-
-KtlLogStream::AsyncIoctlContext::AsyncIoctlContext()
-{
-}
-
-KtlLogStream::AsyncIoctlContext::~AsyncIoctlContext()
-{
-}
-
+KtlLogStream::KtlLogStream() = default;
+KtlLogStream::~KtlLogStream() = default;
+KtlLogStream::AsyncQueryRecordRangeContext::AsyncQueryRecordRangeContext() = default;
+KtlLogStream::AsyncQueryRecordRangeContext::~AsyncQueryRecordRangeContext() = default;
+KtlLogStream::AsyncQueryRecordContext::AsyncQueryRecordContext() = default;
+KtlLogStream::AsyncQueryRecordContext::~AsyncQueryRecordContext() = default;
+KtlLogStream::AsyncQueryRecordsContext::AsyncQueryRecordsContext() = default;
+KtlLogStream::AsyncQueryRecordsContext::~AsyncQueryRecordsContext() = default;
+KtlLogStream::AsyncWriteContext::AsyncWriteContext() = default;
+KtlLogStream::AsyncWriteContext::~AsyncWriteContext() = default;
+KtlLogStream::AsyncReservationContext::AsyncReservationContext() = default;
+KtlLogStream::AsyncReservationContext::~AsyncReservationContext() = default;
+KtlLogStream::AsyncReadContext::AsyncReadContext() = default;
+KtlLogStream::AsyncReadContext::~AsyncReadContext() = default;
+KtlLogStream::AsyncMultiRecordReadContext::AsyncMultiRecordReadContext() = default;
+KtlLogStream::AsyncMultiRecordReadContext::~AsyncMultiRecordReadContext() = default;
+KtlLogStream::AsyncTruncateContext::AsyncTruncateContext() = default;
+KtlLogStream::AsyncTruncateContext::~AsyncTruncateContext() = default;
+KtlLogStream::AsyncStreamNotificationContext::AsyncStreamNotificationContext() = default;
+KtlLogStream::AsyncStreamNotificationContext::~AsyncStreamNotificationContext() = default;
+KtlLogStream::AsyncWriteMetadataContext::AsyncWriteMetadataContext() = default;
+KtlLogStream::AsyncWriteMetadataContext::~AsyncWriteMetadataContext() = default;
+KtlLogStream::AsyncReadMetadataContext::AsyncReadMetadataContext() = default;
+KtlLogStream::AsyncReadMetadataContext::~AsyncReadMetadataContext() = default;
+KtlLogStream::AsyncIoctlContext::AsyncIoctlContext() = default;
+KtlLogStream::AsyncIoctlContext::~AsyncIoctlContext() = default;

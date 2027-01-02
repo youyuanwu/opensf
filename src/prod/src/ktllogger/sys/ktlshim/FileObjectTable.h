@@ -60,7 +60,6 @@ class FileObjectTable : public KObject<FileObjectTable>, public KShared<FileObje
             /* [in][optional] */ OverlayManager* OM = NULL
         );
 
-#if defined(K_UseResumable)
         static ktl::Awaitable<ktl::StatusCode> CreateAndRegisterOverlayManagerAsync(
             /* [in] */ KAllocator& Allocator,
             /* [in] */ std::uint32_t AllocationTag
@@ -70,7 +69,6 @@ class FileObjectTable : public KObject<FileObjectTable>, public KShared<FileObje
             /* [in] */ KAllocator& Allocator,
             /* [in][optional] */ OverlayManager* OM = NULL
         );
-#endif
         static ktl::StatusCode CreateAndRegisterOverlayManagerInternal(
             /* [in] */ KAllocator& Allocator,
             /* [in] */ std::uint32_t AllocationTag,

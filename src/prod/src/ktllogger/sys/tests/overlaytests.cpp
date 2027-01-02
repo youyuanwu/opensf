@@ -14,7 +14,7 @@
 #include <ktl.h>
 #include <ktrace.h>
 #include <KtlLogShimKernel.h>
-#include <KLogicalLog.h>
+import opensf.ktl.logical_log;
 
 #include "MockRvdLogStream.h"
 

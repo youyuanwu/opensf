@@ -305,11 +305,7 @@ void
 KtlLogStreamKernel::AsyncQueryRecordContextKernel::StartQueryRecord(
     /* [in] */ KtlLogAsn RecordAsn,
     /* [out][optional] */ std::uint64_t* const Version,
-#ifdef USE_RVDLOGGER_OBJECTS
     /* [out][optional] */ RvdLogStream::RecordDisposition* const Disposition,
-#else
-    /* [out][optional] */ KtlLogStream::RecordDisposition* const Disposition,
-#endif
     /* [out][optional] */ std::uint32_t* const IoBufferSize,
     /* [out][optional] */ std::uint64_t* const DebugInfo,
     /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
@@ -438,11 +434,7 @@ void
 KtlLogStreamKernel::AsyncQueryRecordsContextKernel::StartQueryRecords(
     /* [in] */ KtlLogAsn LowestAsn,
     /* [in] */ KtlLogAsn HighestAsn,
-#ifdef USE_RVDLOGGER_OBJECTS
     /* [in] */ KArray<RvdLogStream::RecordMetadata>& ResultsArray,
-#else
-    /* [in] */ KArray<RecordMetadata>& ResultsArray,
-#endif
     /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
     /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
     )
@@ -819,7 +811,6 @@ KtlLogStreamKernel::AsyncWriteContextKernel::StartWrite(
     Start(ParentAsyncContext, CallbackPtr);
 }
 
-#if defined(K_UseResumable)
 ktl::Awaitable<ktl::StatusCode>
 KtlLogStreamKernel::AsyncWriteContextKernel::WriteAsync(
     /* [in] */ KtlLogAsn RecordAsn,
@@ -879,7 +870,6 @@ KtlLogStreamKernel::AsyncWriteContextKernel::WriteAsync(
     status = co_await awaiter;
     co_return status;
 }
-#endif
 
 void
 KtlLogStreamKernel::AsyncWriteContextKernel::OnReuse(
@@ -1397,7 +1387,6 @@ KtlLogStreamKernel::AsyncReadContextKernel::StartReadContaining(
     Start(ParentAsyncContext, CallbackPtr); 
 }
 
-#if defined(K_UseResumable)
 ktl::Awaitable<ktl::StatusCode>
 KtlLogStreamKernel::AsyncReadContextKernel::ReadContainingAsync(
     /* [in] */ KtlLogAsn ContainingRecordAsn,
@@ -1423,7 +1412,6 @@ KtlLogStreamKernel::AsyncReadContextKernel::ReadContainingAsync(
     status = co_await awaiter;
     co_return status;
 }
-#endif
 
 void
 KtlLogStreamKernel::AsyncReadContextKernel::OnReuse(
@@ -1597,7 +1585,6 @@ KtlLogStreamKernel::AsyncMultiRecordReadContextKernel::StartRead(
     Start(ParentAsyncContext, CallbackPtr); 
 }
 
-#if defined(K_UseResumable)
 ktl::Awaitable<ktl::StatusCode>
 KtlLogStreamKernel::AsyncMultiRecordReadContextKernel::ReadAsync(
     /* [in] */ KtlLogAsn RecordAsn,
@@ -1616,7 +1603,6 @@ KtlLogStreamKernel::AsyncMultiRecordReadContextKernel::ReadAsync(
     status = co_await awaiter;
     co_return status;
 }
-#endif
 
 void
 KtlLogStreamKernel::AsyncMultiRecordReadContextKernel::OnReuse(
@@ -2240,7 +2226,6 @@ KtlLogStreamKernel::AsyncIoctlContextKernel::StartIoctl(
     Start(ParentAsyncContext, CallbackPtr); 
 }
 
-#if defined(K_UseResumable)
 ktl::Awaitable<ktl::StatusCode>
 KtlLogStreamKernel::AsyncIoctlContextKernel::IoctlAsync(
     /* [in] */ std::uint32_t ControlCode,
@@ -2261,7 +2246,6 @@ KtlLogStreamKernel::AsyncIoctlContextKernel::IoctlAsync(
     status = co_await awaiter;
     co_return status;
 }
-#endif
 
 void
 KtlLogStreamKernel::AsyncIoctlContextKernel::OnReuse(
@@ -2535,7 +2519,6 @@ KtlLogStreamKernel::AsyncCloseContextKernel::OperationCompletion(
     FSMContinue(Async.Status());
 }
 
-#if defined(K_UseResumable)
 ktl::Awaitable<ktl::StatusCode>
 KtlLogStreamKernel::AsyncCloseContextKernel::CloseAsync(
     /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext
@@ -2547,7 +2530,6 @@ KtlLogStreamKernel::AsyncCloseContextKernel::CloseAsync(
     status = co_await awaiter;
     co_return status;
 }
-#endif
 
 void
 KtlLogStreamKernel::AsyncCloseContextKernel::OnReuse(
@@ -2638,7 +2620,6 @@ KtlLogStreamKernel::StartClose(
 #endif
 }
 
-#if defined(K_UseResumable)
 ktl::Awaitable<ktl::StatusCode>
 KtlLogStreamKernel::CloseAsync(/* [in][optional] */ KAsyncContextBase* const ParentAsyncContext)
 {
@@ -2654,7 +2635,6 @@ KtlLogStreamKernel::CloseAsync(/* [in][optional] */ KAsyncContextBase* const Par
     closeContext->_LogStream = this;
     co_return co_await closeContext->CloseAsync(ParentAsyncContext);
 }
-#endif
 
 //
 // StreamNotification

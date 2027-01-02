@@ -11,6 +11,9 @@ static_assert(!std::same_as<OverlayManagerBase::AsyncCreateLog, RvdLogManager::A
 static_assert(!std::same_as<OverlayLogBase::AsyncOpenLogStreamContext, RvdLog::AsyncOpenLogStreamContext>);
 static_assert(!std::same_as<OverlayStreamBase::AsyncReadContext, RvdLogStream::AsyncReadContext>);
 
+void CheckRecordQueries(KtlLogStream& stream, KAllocator& allocator);
+void CheckLogicalRecord(KAllocator& allocator);
+
 static void CheckIdOrder()
 {
     // Data2 outweighs Data1 in the first native word; the second word breaks ties.
@@ -144,6 +147,7 @@ static void CheckContainerAndNotifications(KtlLogManager& manager, KAllocator& a
         std::uint32_t maxMetadata = 0;
         expect(SyncAwait(open->OpenLogStreamAsync(KtlLogStreamId(id), &maxMetadata, stream, nullptr)) == STATUS_SUCCESS) << fatal;
         expect(maxMetadata == 65536);
+        CheckRecordQueries(*stream, allocator);
         KtlLogStream::AsyncReadContext::SPtr read;
         expect(stream->CreateAsyncReadContext(read) == STATUS_SUCCESS) << fatal;
         KIoBuffer::SPtr metadata, data;
@@ -205,6 +209,7 @@ namespace
     {
         using namespace boost::ut;
         "KtlLoggerShimUnify/IdOrder"_test = [] { CheckIdOrder(); };
+        "KtlLoggerShimUnify/LogicalRecord"_test = [] { CheckLogicalRecord(KtlSystem::GlobalNonPagedAllocator()); };
         "KtlLoggerShimUnify/ContainerLifecycle"_test = [] { CheckManager(KtlSystem::GlobalNonPagedAllocator()); };
     };
 }

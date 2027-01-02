@@ -16,7 +16,7 @@
 
 #if defined(UDRIVER) || defined(UPASSTHROUGH)
 
-#include <ktllogger.h>
+import opensf.ktl.logger;
 #include "KtlLoggerTests.h"
 #include <KtlLogShimKernel.h>
 

@@ -506,7 +506,6 @@ ktl::StatusCode FileObjectTable::CreateAndRegisterOverlayManager(
     return(STATUS_SUCCESS);
 }
 
-#if defined(K_UseResumable)
 ktl::Awaitable<ktl::StatusCode> FileObjectTable::CreateAndRegisterOverlayManagerAsync(
     /* [in] */ KAllocator& Allocator,
     /* [in] */ std::uint32_t AllocationTag
@@ -560,7 +559,6 @@ ktl::Awaitable<ktl::StatusCode> FileObjectTable::CreateAndRegisterOverlayManager
 
     co_return status;    
 }
-#endif
 
 #define OVERLAY_MANAGER L"OVERLAY_MANAGER"
 
@@ -728,7 +726,6 @@ ktl::StatusCode FileObjectTable::StopAndUnregisterOverlayManager(
     return(status);
 }
 
-#if defined(K_UseResumable)
 ktl::Awaitable<ktl::StatusCode> FileObjectTable::StopAndUnregisterOverlayManagerAsync(
     /* [in] */ KAllocator& Allocator,
     /* [in][optional] */ OverlayManager* OM
@@ -809,7 +806,6 @@ ktl::Awaitable<ktl::StatusCode> FileObjectTable::StopAndUnregisterOverlayManager
     
     co_return status;
 }
-#endif
 
 void FileObjectTable::LookupOverlayManager(
     /* [in] */ KAllocator& Allocator,

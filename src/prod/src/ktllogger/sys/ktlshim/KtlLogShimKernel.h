@@ -7,9 +7,7 @@
 #include "minmax.h"
 import opensf.ktl.instrumentation;
 
-import opensf.ktl.physical_log;
-#include "../inc/ktllogger.h"
-#include "../inc/KLogicalLog.h"
+import opensf.ktl.logical_log;
 
 #if defined(UDRIVER) || defined(KDRIVER)
 #include "DevIoUmKm.h"

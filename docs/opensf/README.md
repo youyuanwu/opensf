@@ -2708,6 +2708,19 @@ with a damaged trailing master block. Keep on-disk layout checks in
 [KLogPathTest.cpp](../../opensf/tests/ktl/KLogPathTest.cpp), not in public
 consumers or the shim.
 
+For the in-process shim, link `KtlLoggerShimUnify` and
+`import opensf.ktl.logger;` for the manager, container and stream APIs.
+The [shim contracts](../../opensf/modules/ktl/logger.cppm) always include
+both callback and coroutine methods. They use physical log IDs, ASNs and
+query result types without per-consumer preprocessor switches.
+`import opensf.ktl.logical_log;` also exposes the
+[logical record helpers](../../opensf/modules/ktl/logical_log.cppm) for
+metadata, segmented data and record verification. SF object targets that
+only need module visibility use `KtlLoggerModules`. Neither the runtime
+nor the physical logger depends on these shim modules. The
+[import-only test](../../opensf/tests/ktl/KLoggerModule.Test.cpp) checks
+record queries after reopen and verification across multiple I/O elements.
+
 The `ktlcore`, `ktlfull` and `KtlLoggerUser` targets build without Common
 or the SF logger shims. `ktlfull` links `ktlcore` rather than archiving
 the same objects twice. `KtlLoggerUser` links `ktlfull`, which uses

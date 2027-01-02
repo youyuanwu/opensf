@@ -10,7 +10,7 @@
 #include <ktl.h>
 #include <ktrace.h>
 
-#include <ktllogger.h>
+import opensf.ktl.logger;
 #include "InternalKtlLogger.h"
 #include "KtlLogShimKernel.h"
 #include <windows.h>

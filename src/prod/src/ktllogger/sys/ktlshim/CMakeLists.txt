@@ -10,13 +10,28 @@ endif()
 add_subdirectory(unify)
 
 if(BUILD_SF_NATIVE)
-    target_link_libraries(objects_KtlLoggerShimUnify PRIVATE KtlLoggerUser)
-    target_link_libraries(KtlLoggerShimUnify PUBLIC KtlLoggerUser)
+    # A standalone archive keeps the Full providers in Ninja's graph even
+    # when the physical interfaces were built in a previous invocation.
+    add_library(KtlLoggerModules STATIC)
+    target_sources(KtlLoggerModules PUBLIC FILE_SET CXX_MODULES
+        BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
+        FILES "${CMAKE_SOURCE_DIR}/opensf/modules/ktl/logger.cppm"
+              "${CMAKE_SOURCE_DIR}/opensf/modules/ktl/logical_log.cppm")
+    set_target_properties(KtlLoggerModules PROPERTIES
+        OPENSF_SDK_FREE TRUE CXX_SCAN_FOR_MODULES ON CXX_COMPILER_LAUNCHER ""
+        ARCHIVE_OUTPUT_DIRECTORY "${LIBRARY_OUTPUT_DIR}")
+    # Import the physical interfaces without archiving their objects a second time.
+    add_library(KtlPhysicalLogImports INTERFACE)
+    target_link_libraries(KtlPhysicalLogImports INTERFACE KtlPhysicalLogModules)
+    target_link_libraries(KtlLoggerModules PUBLIC KtlPhysicalLogImports)
+    target_link_libraries(objects_KtlLoggerShimUnify PRIVATE KtlLoggerModules)
+    target_link_libraries(KtlLoggerShimUnify PUBLIC KtlLoggerModules KtlLoggerUser)
     set_target_properties(objects_KtlLoggerShimUnify
         PROPERTIES OPENSF_SDK_FREE TRUE CXX_SCAN_FOR_MODULES ON)
 
     if(BUILD_TESTING)
-        add_executable(KtlLoggerShimUnifyTest "${OPENSF_TEST_DIR}/ktl/KLoggerShimTest.cpp")
+        add_executable(KtlLoggerShimUnifyTest "${OPENSF_TEST_DIR}/ktl/KLoggerShimTest.cpp"
+            "${OPENSF_TEST_DIR}/ktl/KLoggerModule.Test.cpp")
         set_target_properties(KtlLoggerShimUnifyTest PROPERTIES
             CXX_SCAN_FOR_MODULES ON
             OPENSF_SDK_FREE TRUE

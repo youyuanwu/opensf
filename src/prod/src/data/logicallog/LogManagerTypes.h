@@ -5,7 +5,7 @@ import opensf.ktl.tasks;
 #include "Common/AsyncOperation.h"
 #include "Common/TextTraceComponent.h"
 #include "ktllogger/KtlLoggerPointers.h"
-#include "ktllogger/sys/inc/ktllogger.h"
+import opensf.ktl.logger;
 #include "ILogManagerHandle.h"
 
 namespace Data::Utilities { class PartitionedReplicaId; }

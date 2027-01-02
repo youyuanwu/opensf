@@ -4,8 +4,6 @@ if(NOT BUILD_SF_NATIVE)
     include_directories("../../../../../ktl/src/logger/src")
 endif()
 
-include_directories("../../inc")
-
 set( SOURCES
   ../BaseObjects.cpp
   ../coalescerecords.cpp

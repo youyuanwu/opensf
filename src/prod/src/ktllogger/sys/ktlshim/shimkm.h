@@ -603,7 +603,6 @@ class KtlLogStreamKernel : public KtlLogStream
                     /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
                     /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override;
 
-#if defined(K_UseResumable)
                 ktl::Awaitable<ktl::StatusCode>
                 WriteAsync(
                     /* [in] */ KtlLogAsn RecordAsn,
@@ -625,7 +624,6 @@ class KtlLogStreamKernel : public KtlLogStream
                     /* [out] */ std::uint64_t& LogSize,
                     /* [out] */ std::uint64_t& LogSpaceRemaining,
                     /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext) override;
-#endif
 
             protected:
                 void
@@ -736,7 +734,6 @@ class KtlLogStreamKernel : public KtlLogStream
                     /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
                     /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override ;
 
-#if defined(K_UseResumable)
                 // Only included here to satisfy the compiler when compiling UDRIVER project.  Should never be called today.
                 // TODO: when kernel supports coroutines, actually implement this
                 ktl::Awaitable<ktl::StatusCode>
@@ -748,7 +745,6 @@ class KtlLogStreamKernel : public KtlLogStream
                     /* [out] */ KIoBuffer::SPtr& MetaDataBuffer,
                     /* [out] */ KIoBuffer::SPtr& IoBuffer,
                     /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext) override;
-#endif
                 
             protected:
                 void
@@ -821,7 +817,6 @@ class KtlLogStreamKernel : public KtlLogStream
                     /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
                     /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override ;
 
-#if defined(K_UseResumable)
                 // Only included here to satisfy the compiler when compiling UDRIVER project.  Should never be called today.
                 // TODO: when kernel supports coroutines, actually implement this
                 ktl::Awaitable<ktl::StatusCode>
@@ -830,7 +825,6 @@ class KtlLogStreamKernel : public KtlLogStream
                     /* [in][out] */ KIoBuffer& MetaDataBuffer,
                     /* [in][out] */ KIoBuffer& IoBuffer,
                     /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext) override;
-#endif
                 
             protected:
                 void
@@ -894,11 +888,7 @@ class KtlLogStreamKernel : public KtlLogStream
             StartQueryRecord(
                 /* [in] */ KtlLogAsn RecordAsn,
                 /* [out][optional] */ std::uint64_t* const Version,
-#ifdef USE_RVDLOGGER_OBJECTS
                 /* [out][optional] */ RvdLogStream::RecordDisposition* const Disposition,
-#else
-                /* [out][optional] */ KtlLogStream::RecordDisposition* const Disposition,
-#endif
                 /* [out][optional] */ std::uint32_t* const IoBufferSize,
                 /* [out][optional] */ std::uint64_t* const DebugInfo,
                 /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
@@ -933,11 +923,7 @@ class KtlLogStreamKernel : public KtlLogStream
                 //              
                 KtlLogAsn _RecordAsn;
                 std::uint64_t* _Version;
-#ifdef USE_RVDLOGGER_OBJECTS
                 RvdLogStream::RecordDisposition* _Disposition;
-#else
-                KtlLogStream::RecordDisposition* _Disposition;
-#endif
                 std::uint32_t* _IoBufferSize;
                 std::uint64_t* _DebugInfo;
                 
@@ -965,11 +951,7 @@ class KtlLogStreamKernel : public KtlLogStream
             StartQueryRecords(
                 /* [in] */ KtlLogAsn LowestAsn,
                 /* [in] */ KtlLogAsn HighestAsn,
-#ifdef USE_RVDLOGGER_OBJECTS
                 /* [in] */ KArray<RvdLogStream::RecordMetadata>& ResultsArray,
-#else
-                /* [in] */ KArray<RecordMetadata>& ResultsArray,
-#endif
                 /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
                 /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override;
 
@@ -1003,11 +985,7 @@ class KtlLogStreamKernel : public KtlLogStream
                 //
                 KtlLogAsn _LowestAsn;
                 KtlLogAsn _HighestAsn;
-#ifdef USE_RVDLOGGER_OBJECTS
                 KArray<RvdLogStream::RecordMetadata>* _ResultsArray;
-#else
-                KArray<RecordMetadata>* _ResultsArray;     
-#endif
 
                 //
                 // Members needed for functionality
@@ -1228,7 +1206,6 @@ class KtlLogStreamKernel : public KtlLogStream
                     /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
                     /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override ;
 
-#if defined(K_UseResumable)
                 // Only included here to satisfy the compiler when compiling UDRIVER project.  Should never be called today.
                 // TODO: when kernel supports coroutines, actually implement this
                 ktl::Awaitable<ktl::StatusCode>
@@ -1238,7 +1215,6 @@ class KtlLogStreamKernel : public KtlLogStream
                     /* [out] */ std::uint32_t& Result,
                     /* [out] */ KBuffer::SPtr& OutBuffer,
                     /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext) override;
-#endif
 
             protected:
                 void
@@ -1326,12 +1302,10 @@ class KtlLogStreamKernel : public KtlLogStream
                 );              
 #endif
                 
-#if defined(K_UseResumable)   
                 ktl::Awaitable<ktl::StatusCode>
                 CloseAsync(
                     /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext
                     );
-#endif
                 
             private:
                 enum { Initial, StartOperationDrain, CloseOverlayStream, Completed, CompletedWithError } _State;
@@ -1392,12 +1366,10 @@ class KtlLogStreamKernel : public KtlLogStream
             /* [in][optional] */ CloseCompletionCallback CloseCallbackPtr
         ) override;
         
-#if defined(K_UseResumable)
         // Only included here to satisfy the compiler when compiling UDRIVER project.  Should never be called today.
         // TODO: when kernel supports coroutines, actually implement this
         ktl::Awaitable<ktl::StatusCode>
         CloseAsync(/* [in][optional] */ KAsyncContextBase* const ParentAsyncContext) override;
-#endif
 
         AsyncCloseContextKernel::SPtr& GetAutoCloseContext()
         {
@@ -1628,7 +1600,6 @@ class KtlLogContainerKernel : public KtlLogContainer
                     /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
                     /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override ;
                     
-#if defined(K_UseResumable)
             // Only included here to satisfy the compiler when compiling UDRIVER project.  Should never be called today.
             // TODO: when kernel supports coroutines, actually implement this
             ktl::Awaitable<ktl::StatusCode>
@@ -1636,7 +1607,6 @@ class KtlLogContainerKernel : public KtlLogContainer
                 /* [in] */ KString::CSPtr& Alias,
                 /* [in] */ KtlLogStreamId LogStreamId,
                 /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext) override;
-#endif
                 
             protected:
                 void
@@ -1702,14 +1672,12 @@ class KtlLogContainerKernel : public KtlLogContainer
                     /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
                     /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override ;
                     
-#if defined(K_UseResumable)
                 // Only included here to satisfy the compiler when compiling UDRIVER project.  Should never be called today.
                 // TODO: when kernel supports coroutines, actually implement this
                 ktl::Awaitable<ktl::StatusCode>
                 RemoveAliasAsync(
                     /* [in] */ KString::CSPtr& Alias,
                     /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext) override;
-#endif
                 
             protected:
                 void
@@ -1775,7 +1743,6 @@ class KtlLogContainerKernel : public KtlLogContainer
                     /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
                     /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override ;
                     
-#if defined(K_UseResumable)
             // Only included here to satisfy the compiler when compiling UDRIVER project.  Should never be called today.
             // TODO: when kernel supports coroutines, actually implement this
             ktl::Awaitable<ktl::StatusCode>
@@ -1783,7 +1750,6 @@ class KtlLogContainerKernel : public KtlLogContainer
                 /* [in] */ KString::CSPtr& Alias,
                 /* [out] */ KtlLogStreamId* LogStreamId,
                 /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext) override;
-#endif
                 
             protected:
                 void
@@ -1880,7 +1846,6 @@ class KtlLogContainerKernel : public KtlLogContainer
                     /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
                     /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override ;
 
-#if defined(K_UseResumable)
                 // Only included here to satisfy the compiler when compiling UDRIVER project.  Should never be called today.
                 // TODO: when kernel supports coroutines, actually implement this
                 ktl::Awaitable<ktl::StatusCode>
@@ -1896,7 +1861,6 @@ class KtlLogContainerKernel : public KtlLogContainer
                     /* [in] */ std::uint32_t Flags,
                     /* [out] */ KtlLogStream::SPtr& LogStream,
                     /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext) override;
-#endif
                 
             protected:
                 void
@@ -1977,14 +1941,12 @@ class KtlLogContainerKernel : public KtlLogContainer
                     /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
                     /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override;
 
-#if defined(K_UseResumable)
                 // Only included here to satisfy the compiler when compiling UDRIVER project.  Should never be called today.
                 // TODO: when kernel supports coroutines, actually implement this
                 ktl::Awaitable<ktl::StatusCode>
                 DeleteLogStreamAsync(
                     /* [in] */ const KtlLogStreamId& LogStreamId,
                     /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext) override;
-#endif
                 
             protected:
                 void
@@ -2051,7 +2013,6 @@ class KtlLogContainerKernel : public KtlLogContainer
                     /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
                     /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override;
 
-#if defined(K_UseResumable)
                 // Only included here to satisfy the compiler when compiling UDRIVER project.  Should never be called today.
                 // TODO: when kernel supports coroutines, actually implement this
                 ktl::Awaitable<ktl::StatusCode>
@@ -2060,7 +2021,6 @@ class KtlLogContainerKernel : public KtlLogContainer
                     /* [out] */ std::uint32_t* MaximumMetaDataSize,
                     /* [out] */ KtlLogStream::SPtr& LogStream,
                     /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext) override;
-#endif
                 
             protected:
                 void
@@ -2129,12 +2089,10 @@ class KtlLogContainerKernel : public KtlLogContainer
                     /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
                     /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override;
                     
-#if defined(K_UseResumable)
                 ktl::Awaitable<ktl::StatusCode>
                 EnumerateStreamsAsync(
                     /* [out] */ KArray<KtlLogStreamId>& LogStreamIds,
                     /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext) override;
-#endif
                 
             protected:
                 void
@@ -2218,12 +2176,10 @@ class KtlLogContainerKernel : public KtlLogContainer
                     /* [in][optional] */ CloseCompletionCallback CloseCallbackPtr
                     );
 #endif              
-#if defined(K_UseResumable)
                 ktl::Awaitable<ktl::StatusCode>
                 CloseAsync(
                     /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext
                     );
-#endif
 
             protected:
                 void
@@ -2283,10 +2239,8 @@ class KtlLogContainerKernel : public KtlLogContainer
             /* [in][optional] */ CloseCompletionCallback CloseCallbackPtr
         ) override;
 
-#if defined(K_UseResumable)
         ktl::Awaitable<ktl::StatusCode>
         CloseAsync(/* [in][optional] */ KAsyncContextBase* const ParentAsyncContext) override;
-#endif
 
         AsyncCloseContextKernel::SPtr& GetAutoCloseContext()
         {
@@ -2381,23 +2335,19 @@ class KtlLogManagerKernel : public KtlLogManager
             /* [in][optional] */ OpenCompletionCallback OpenCallbackPtr,
             /* [in][optional] */ KAsyncGlobalContext* const GlobalContextOverride = nullptr) override;
 
-#if defined(K_UseResumable)
         ktl::Awaitable<ktl::StatusCode>
         OpenLogManagerAsync(
             /* [in][optional] */ KAsyncContextBase* const ParentAsync,
             /* [in][optional] */ KAsyncGlobalContext* const GlobalContextOverride = nullptr) override;
-#endif
 
         ktl::StatusCode
         StartCloseLogManager(
             /* [in][optional] */ KAsyncContextBase* const ParentAsync,
             /* [in][optional] */ CloseCompletionCallback CloseCallbackPtr) override;
         
-#if defined(K_UseResumable)
         ktl::Awaitable<ktl::StatusCode>
         CloseLogManagerAsync(
             /* [in][optional] */ KAsyncContextBase* const ParentAsync) override;
-#endif
 
 #if defined(UPASSTHROUGH)
         ktl::Task OpenTask();
@@ -2457,7 +2407,6 @@ class KtlLogManagerKernel : public KtlLogManager
                     /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
                     /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override ;
 
-#if defined(K_UseResumable)
                 ktl::Awaitable<ktl::StatusCode>
                 CreateLogContainerAsync(
                     /* [in] */ KGuid const& DiskId,
@@ -2499,7 +2448,6 @@ class KtlLogManagerKernel : public KtlLogManager
                     /* [in] */ std::uint32_t Flags,
                     /* [out] */ KtlLogContainer::SPtr& LogContainer,
                     /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext) override;
-#endif
 
             protected:
                 void
@@ -2571,7 +2519,6 @@ class KtlLogManagerKernel : public KtlLogManager
                 /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
                 /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override ;
                 
-#if defined(K_UseResumable)
             // Only included here to satisfy the compiler when compiling UDRIVER project.  Should never be called today.
             // TODO: when kernel supports coroutines, actually implement this
             ktl::Awaitable<ktl::StatusCode>
@@ -2580,7 +2527,6 @@ class KtlLogManagerKernel : public KtlLogManager
                 /* [in] */ const KtlLogContainerId& LogContainerId,
                 /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
                 /* [out] */ KtlLogContainer::SPtr& LogContainer) override;
-#endif
 
             void
             StartOpenLogContainer(
@@ -2590,7 +2536,6 @@ class KtlLogManagerKernel : public KtlLogManager
                 /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
                 /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override ;
 
-#if defined(K_UseResumable)
             // Only included here to satisfy the compiler when compiling UDRIVER project.  Should never be called today.
             // TODO: when kernel supports coroutines, actually implement this
             ktl::Awaitable<ktl::StatusCode>
@@ -2599,7 +2544,6 @@ class KtlLogManagerKernel : public KtlLogManager
                 /* [in] */ const KtlLogContainerId& LogContainerId,
                 /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
                 /* [out] */ KtlLogContainer::SPtr& LogContainer) override;
-#endif
             
             protected:
                 void
@@ -2679,7 +2623,6 @@ class KtlLogManagerKernel : public KtlLogManager
                 /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
                 /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override ;
                 
-#if defined(K_UseResumable)
             // Only included here to satisfy the compiler when compiling UDRIVER project.  Should never be called today.
             // TODO: when kernel supports coroutines, actually implement this
             ktl::Awaitable<ktl::StatusCode>
@@ -2687,7 +2630,6 @@ class KtlLogManagerKernel : public KtlLogManager
                 /* [in] */ KString const & Path,
                 /* [in] */ const KtlLogContainerId& LogContainerId,
                 /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext) override;
-#endif   
             
             protected:
                 void
@@ -3665,11 +3607,7 @@ class RequestMarshallerKernel : public RequestMarshaller
         KtlLogAsn _Asn;
         
         std::uint64_t _Version;
-#ifdef USE_RVDLOGGER_OBJECTS
         RvdLogStream::RecordDisposition _Disposition;
-#else
-        KtlLogStream::RecordDisposition _Disposition;
-#endif
         std::uint32_t _IoBufferSize;
         std::uint64_t _DebugInfo;
 
@@ -3679,11 +3617,7 @@ class RequestMarshallerKernel : public RequestMarshaller
 //      KtlLogAsn _LowestAsn;
 //      KtlLogAsn _HighestAsn;
         
-#ifdef USE_RVDLOGGER_OBJECTS
         KArray<RvdLogStream::RecordMetadata> _ResultsArray;
-#else
-        KArray<RecordMetadata> _ResultsArray;
-#endif
 
         //
         // LogStream::Write

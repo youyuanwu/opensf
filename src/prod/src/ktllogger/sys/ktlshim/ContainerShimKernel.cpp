@@ -396,7 +396,6 @@ KtlLogContainerKernel::AsyncCreateLogStreamContextKernel::StartCreateLogStream(
     Start(ParentAsyncContext, CallbackPtr);
 }
 
-#if defined(K_UseResumable)
 ktl::Awaitable<ktl::StatusCode>
 KtlLogContainerKernel::AsyncCreateLogStreamContextKernel::CreateLogStreamAsync(
     /* [in] */ const KtlLogStreamId& LogStreamId,
@@ -432,7 +431,6 @@ KtlLogContainerKernel::AsyncCreateLogStreamContextKernel::CreateLogStreamAsync(
     status = co_await awaiter;
     co_return status;
 }
-#endif
 
 void
 KtlLogContainerKernel::AsyncCreateLogStreamContextKernel::OnReuse(
@@ -585,7 +583,6 @@ KtlLogContainerKernel::AsyncDeleteLogStreamContextKernel::StartDeleteLogStream(
     Start(ParentAsyncContext, CallbackPtr);
 }
 
-#if defined(K_UseResumable)
 ktl::Awaitable<ktl::StatusCode>
 KtlLogContainerKernel::AsyncDeleteLogStreamContextKernel::DeleteLogStreamAsync(
     /* [in] */ const KtlLogStreamId& LogStreamId,
@@ -600,7 +597,6 @@ KtlLogContainerKernel::AsyncDeleteLogStreamContextKernel::DeleteLogStreamAsync(
     status = co_await awaiter;
     co_return status;
 }
-#endif
 
 void
 KtlLogContainerKernel::AsyncDeleteLogStreamContextKernel::OnReuse(
@@ -793,7 +789,6 @@ KtlLogContainerKernel::AsyncOpenLogStreamContextKernel::StartOpenLogStream(
     Start(ParentAsyncContext, CallbackPtr);
 }
 
-#if defined(K_UseResumable)
 ktl::Awaitable<ktl::StatusCode>
 KtlLogContainerKernel::AsyncOpenLogStreamContextKernel::OpenLogStreamAsync(
     /* [in] */ const KtlLogStreamId& LogStreamId,
@@ -812,7 +807,6 @@ KtlLogContainerKernel::AsyncOpenLogStreamContextKernel::OpenLogStreamAsync(
     status = co_await awaiter;
     co_return status;
 }
-#endif
 
 void
 KtlLogContainerKernel::AsyncOpenLogStreamContextKernel::OnReuse(
@@ -1037,7 +1031,6 @@ KtlLogContainerKernel::AsyncCloseContextKernel::StartClose(
     Start(ParentAsyncContext, CallbackPtr);
 }
 
-#if defined(K_UseResumable)
 ktl::Awaitable<ktl::StatusCode>
 KtlLogContainerKernel::AsyncCloseContextKernel::CloseAsync(
     /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext
@@ -1051,7 +1044,6 @@ KtlLogContainerKernel::AsyncCloseContextKernel::CloseAsync(
     status = co_await awaiter;
     co_return status;
 }
-#endif
 
 void
 KtlLogContainerKernel::AsyncCloseContextKernel::OperationCompletion(
@@ -1166,7 +1158,6 @@ KtlLogContainerKernel::StartClose(
 #endif
 }
 
-#if defined(K_UseResumable)
 ktl::Awaitable<ktl::StatusCode>
 KtlLogContainerKernel::CloseAsync(
     /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext
@@ -1185,7 +1176,6 @@ KtlLogContainerKernel::CloseAsync(
 
     co_return co_await closeContext->CloseAsync(ParentAsyncContext);
 }
-#endif
 
 void
 KtlLogContainerKernel::AsyncAssignAliasContextKernel::OnCompleted(
@@ -1281,7 +1271,6 @@ KtlLogContainerKernel::AsyncAssignAliasContextKernel::StartAssignAlias(
     Start(ParentAsyncContext, CallbackPtr);
 }
 
-#if defined(K_UseResumable)
 ktl::Awaitable<ktl::StatusCode>
 KtlLogContainerKernel::AsyncAssignAliasContextKernel::AssignAliasAsync(
     /* [in] */ KString::CSPtr& Alias,
@@ -1298,7 +1287,6 @@ KtlLogContainerKernel::AsyncAssignAliasContextKernel::AssignAliasAsync(
     status = co_await awaiter;
     co_return status;
 }
-#endif
 
 void
 KtlLogContainerKernel::AsyncAssignAliasContextKernel::OnReuse(
@@ -1447,7 +1435,6 @@ KtlLogContainerKernel::AsyncRemoveAliasContextKernel::StartRemoveAlias(
     Start(ParentAsyncContext, CallbackPtr);
 }
 
-#if defined(K_UseResumable)
 ktl::Awaitable<ktl::StatusCode>
 KtlLogContainerKernel::AsyncRemoveAliasContextKernel::RemoveAliasAsync(
     /* [in] */ KString::CSPtr& Alias,
@@ -1462,7 +1449,6 @@ KtlLogContainerKernel::AsyncRemoveAliasContextKernel::RemoveAliasAsync(
     status = co_await awaiter;
     co_return status;
 }
-#endif
 
 void
 KtlLogContainerKernel::AsyncRemoveAliasContextKernel::OnReuse(
@@ -1597,7 +1583,6 @@ KtlLogContainerKernel::AsyncResolveAliasContextKernel::StartResolveAlias(
     Start(ParentAsyncContext, CallbackPtr);
 }
 
-#if defined(K_UseResumable)
 ktl::Awaitable<ktl::StatusCode>
 KtlLogContainerKernel::AsyncResolveAliasContextKernel::ResolveAliasAsync(
     /* [in] */ KString::CSPtr & Alias,
@@ -1614,7 +1599,6 @@ KtlLogContainerKernel::AsyncResolveAliasContextKernel::ResolveAliasAsync(
     status = co_await awaiter;
     co_return status;
 }
-#endif
 
 void
 KtlLogContainerKernel::AsyncResolveAliasContextKernel::OnReuse(
@@ -1756,7 +1740,6 @@ KtlLogContainerKernel::AsyncEnumerateStreamsContextKernel::StartEnumerateStreams
     Start(ParentAsyncContext, CallbackPtr);
 }
 
-#if defined(K_UseResumable)
 ktl::Awaitable<ktl::StatusCode>
 KtlLogContainerKernel::AsyncEnumerateStreamsContextKernel::EnumerateStreamsAsync(
     /* [out] */ KArray<KtlLogStreamId>& LogStreamIds,
@@ -1771,7 +1754,6 @@ KtlLogContainerKernel::AsyncEnumerateStreamsContextKernel::EnumerateStreamsAsync
     status = co_await awaiter;
     co_return status;
 }
-#endif
 
 void
 KtlLogContainerKernel::AsyncEnumerateStreamsContextKernel::OnReuse(

@@ -22,8 +22,7 @@
 #include <ktl.h>
 #include <ktrace.h>
 
-#include <ktllogger.h>
-#include <KLogicalLog.h>
+import opensf.ktl.logical_log;
 
 #include "KtlLoggerTests.h"
 

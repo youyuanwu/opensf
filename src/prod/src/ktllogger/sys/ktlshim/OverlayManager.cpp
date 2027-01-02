@@ -30,7 +30,6 @@ OverlayManager::OverlayManager(
    _ContainersTable(*this,
                     GetThisAllocator(),
                     GetThisAllocationTag()),
-   _GateList(FIELD_OFFSET(GateTableEntry, Link)),
    _ActiveCount(0),
    _PinnedIoBufferUsage(0),
 #if DBG
@@ -696,7 +695,7 @@ OverlayManager::CreateOrGetLogStreamGate(
             return(status);
         }
 
-        gateTableEntry = _new(GetThisAllocationTag(), GetThisAllocator()) GateTableEntry();
+        gateTableEntry = new (GetThisAllocationTag(), GetThisAllocator()) GateTableEntry();
         if (! gateTableEntry)
         {
             status = STATUS_INSUFFICIENT_RESOURCES;
@@ -706,7 +705,7 @@ OverlayManager::CreateOrGetLogStreamGate(
 
         gateTableEntry->DiskId = DiskId;
         gateTableEntry->Gate = gate;
-        _GateList.InsertHead(gateTableEntry);
+        _GateList.InsertHead(gateTableEntry, &GateTableEntry::Link);
 
         //
         // Activate gate but have the deactivation completion callback

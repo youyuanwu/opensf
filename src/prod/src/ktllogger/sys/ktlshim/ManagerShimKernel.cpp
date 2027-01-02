@@ -155,11 +155,10 @@ KtlLogManager::CreateInproc(
 {
     ktl::StatusCode status;
     KtlLogManagerKernel::SPtr logManKernel;
-    OverlayManager::SPtr overlayManager;
 
     Result = nullptr;
     
-    logManKernel = _new(AllocationTag, Allocator) KtlLogManagerKernel();
+    logManKernel = new (AllocationTag, Allocator) KtlLogManagerKernel();
     if (! logManKernel)
     {
         status = STATUS_INSUFFICIENT_RESOURCES;
@@ -173,7 +172,7 @@ KtlLogManager::CreateInproc(
         return(status);
     }
 
-    Result = logManKernel.RawPtr();
+    Result.Attach(logManKernel.Detach());
     return(status);
 }
 
@@ -255,7 +254,6 @@ KtlLogManagerKernel::StartOpenLogManager(
     return(status);
 }
 
-#if defined(K_UseResumable)
 ktl::Awaitable<ktl::StatusCode>
 KtlLogManagerKernel::OpenLogManagerAsync(
     /* [in][optional] */ KAsyncContextBase* const ParentAsync,
@@ -279,7 +277,6 @@ KtlLogManagerKernel::OpenLogManagerAsync(
     status = co_await *awaiter;
     co_return status;
 }
-#endif
 
 
 ktl::StatusCode
@@ -299,7 +296,6 @@ KtlLogManagerKernel::StartCloseLogManager(
     return(status);
 }
 
-#if defined(K_UseResumable)
 ktl::Awaitable<ktl::StatusCode>
 KtlLogManagerKernel::CloseLogManagerAsync(
     /* [in][optional] */ KAsyncContextBase* const ParentAsync
@@ -322,7 +318,6 @@ KtlLogManagerKernel::CloseLogManagerAsync(
     status = co_await *awaiter;
     co_return status;
 }
-#endif
                 
 //
 // CreateLogContainer
@@ -520,7 +515,6 @@ KtlLogManagerKernel::AsyncCreateLogContainerKernel::StartCreateLogContainer(
     Start(ParentAsyncContext, CallbackPtr);
 }
 
-#if defined(K_UseResumable)
 ktl::Awaitable<ktl::StatusCode>
 KtlLogManagerKernel::AsyncCreateLogContainerKernel::CreateLogContainerAsync(
     /* [in] */ KGuid const& DiskId,
@@ -634,7 +628,6 @@ KtlLogManagerKernel::AsyncCreateLogContainerKernel::CreateLogContainerAsync(
     status = co_await awaiter;
     co_return status;
 }
-#endif
 
 void
 KtlLogManagerKernel::AsyncCreateLogContainerKernel::OnReuse(
@@ -856,7 +849,6 @@ KtlLogManagerKernel::AsyncOpenLogContainerKernel::StartOpenLogContainer(
     Start(ParentAsyncContext, CallbackPtr);
 }
 
-#if defined(K_UseResumable)
 ktl::Awaitable<ktl::StatusCode>
 KtlLogManagerKernel::AsyncOpenLogContainerKernel::OpenLogContainerAsync(
     /* [in] */ const KGuid& DiskId,
@@ -876,7 +868,6 @@ KtlLogManagerKernel::AsyncOpenLogContainerKernel::OpenLogContainerAsync(
     status = co_await awaiter;
     co_return status;
 }
-#endif
 
 void
 KtlLogManagerKernel::AsyncOpenLogContainerKernel::StartOpenLogContainer(
@@ -897,7 +888,6 @@ KtlLogManagerKernel::AsyncOpenLogContainerKernel::StartOpenLogContainer(
     Start(ParentAsyncContext, CallbackPtr);
 }
 
-#if defined(K_UseResumable)
 ktl::Awaitable<ktl::StatusCode>
 KtlLogManagerKernel::AsyncOpenLogContainerKernel::OpenLogContainerAsync(
     /* [in] */ KString const & Path,
@@ -919,7 +909,6 @@ KtlLogManagerKernel::AsyncOpenLogContainerKernel::OpenLogContainerAsync(
     status = co_await awaiter;
     co_return status;
 }
-#endif
 
 void
 KtlLogManagerKernel::AsyncOpenLogContainerKernel::OnReuse(
@@ -1164,7 +1153,6 @@ KtlLogManagerKernel::AsyncDeleteLogContainerKernel::StartDeleteLogContainer(
 }
 
 
-#if defined(K_UseResumable)
 ktl::Awaitable<ktl::StatusCode>
 KtlLogManagerKernel::AsyncDeleteLogContainerKernel::DeleteLogContainerAsync(
     /* [in] */ KString const & Path,
@@ -1183,7 +1171,6 @@ KtlLogManagerKernel::AsyncDeleteLogContainerKernel::DeleteLogContainerAsync(
     status = co_await awaiter;
     co_return status;
 }
-#endif  
 
 void
 KtlLogManagerKernel::AsyncDeleteLogContainerKernel::OnReuse(

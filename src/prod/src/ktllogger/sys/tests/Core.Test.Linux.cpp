@@ -12,7 +12,7 @@
 
 #include <ktl.h>
 #include <ktrace.h>
-#include <ktllogger.h>
+import opensf.ktl.logger;
 
 #include "RvdLoggerTests.h"
 #include "KtlLoggerTests.h"

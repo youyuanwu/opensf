@@ -45,7 +45,8 @@ MIDL_HEADERS = tuple("/" + header for header in PROVIDER_HEADERS.values())
 RAW_IDL_HEADERS = tuple("/prebuilt/" + directory + "/" + header
                         for directory in ("sdk", "internal") for header in PROVIDER_HEADERS.values())
 KTL_BASE_TARGETS = {"KtlFoundation", "ktlcore", "objects_ktlfull", "objects_ktlfile", "objects_ktltrace"}
-KTL_RUNTIME_TARGETS = KTL_BASE_TARGETS | {"KtlPhysicalLogModules", "KtlPhysicalLogFormat", "objects_KtlLoggerUser"}
+KTL_PHYSICAL_TARGETS = {"KtlPhysicalLogModules", "KtlPhysicalLogFormat", "objects_KtlLoggerUser"}
+KTL_RUNTIME_TARGETS = KTL_BASE_TARGETS | KTL_PHYSICAL_TARGETS | {"KtlLoggerModules"}
 KTL_NATIVE_TESTS = {
     "KmUnitUser", "KtlTestMain", "KtlTraceTestMain", "KThreadPoolTest", "KTimerTest",
     "KBufferUserTests.exe", "KChecksumUserTests.exe", "KNodeTableUserTests.exe",
@@ -238,6 +239,7 @@ FORBIDDEN = PCH_FILES + UMBRELLAS + (
     "/ktl/src/logger/inc/PhysLogStream.h", "/ktl/src/logger/inc/PhysLogContainer.h",
     "/ktl/src/logger/inc/PhysLogManager.h",
     "/InternalKtlLogger.h", "/KtlLogRecovery.h",
+    "/ktllogger/sys/inc/ktllogger.h", "/ktllogger/sys/inc/KLogicalLog.h",
     "/ktl/src/tools/tests/kstringview/KStringViewTests.proto.cpp",
     "/ktl/src/inc/kbitmap.h", "/ktl/src/inc/klookaside.h", "/ktl/src/inc/kdgrammeta.h", "/ktl/src/inc/KTextFile.h",
     "/ktl/src/inc/kcachedblockfile.h", "/ktl/src/inc/kreadcache.h", "/ktl/src/inc/krangelock.h",
@@ -350,6 +352,9 @@ def check_map(build, obj, tracked_imports, target, module_files):
     internal = files.keys() & INTERNAL_IDL
     if target in KTL_BASE_TARGETS and "opensf.ktl.physical_log" in files:
         yield f"{obj}: the base KTL runtime must not import the physical logger"
+    if target in KTL_BASE_TARGETS | KTL_PHYSICAL_TARGETS and files.keys() & {
+            "opensf.ktl.logger", "opensf.ktl.logical_log"}:
+        yield f"{obj}: KTL runtime and physical logging must not import the shim"
     if target != "objects_KtlLoggerUser":
         private_log = {name for name in files if name.startswith("opensf.ktl.physical_log.")}
         if target == "KtlPhysicalLogFormat" or (target == "KLogPathTest" and obj.endswith("/KLogPathTest.cpp.o")):
@@ -628,8 +633,12 @@ def main():
             forbidden += ("/ktl/src/inc/ktrace.h",)
         if (target in KTL_HEADER_FREE_TARGETS or target == "OpenSF.KtlCore.Test"
                 or obj.endswith(("/ktl/KTextModule.Test.cpp.o", "/ktl/KDomModule.Test.cpp.o",
-                                 "/ktl/KRuntimeModule.Test.cpp.o"))):
+                                 "/ktl/KRuntimeModule.Test.cpp.o", "/ktl/KLoggerModule.Test.cpp.o",
+                                 "/ktlshim/BaseObjects.cpp.o", "/ktlshim/LLRecord.cpp.o",
+                                 "/logicallog/LogicalLogReadTask.cpp.o"))):
             forbidden += ("/ktl.h",)
+        if obj.endswith("/ktl/KLoggerModule.Test.cpp.o"):
+            forbidden += ("/KtlLogShimKernel.h", "/ktlshim/GlobalObj.h", "/ktlshim/shimkm.h")
         if target in KTL_LIBRARY_TARGETS or target == "objects_KtlLoggerShimUnify":
             if "-fdelayed-template-parsing" in command:
                 errors.append(f"{obj}: KTL and logger libraries must parse templates eagerly")
@@ -741,7 +750,7 @@ def main():
             forbidden += ("/compat/sdk/rpc.h", "/FabricRuntime.h", "/FabricRuntime_.h",
                           "/Common/ComPointer.h", "/api/wrappers/ComSharedLogSettingsResult.h")
         if store_settings:
-            forbidden += ("/ktllogger/SharedLogSettingsTypes.h", "/ktllogger/sys/inc/ktllogger.h")
+            forbidden += ("/ktllogger/SharedLogSettingsTypes.h",)
         if target == "objects_FileStoreService" and source.name != "FileStoreServiceFactory.cpp":
             forbidden += ("/FabricRuntime.h", "/FabricRuntime_.h", "/Store/KeyValueReplicaTypes.h",
                           "/FileStoreService/FileReplicaTypes.h", "/FileStoreService/FileStoreServiceFactory.h")

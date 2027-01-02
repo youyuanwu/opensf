@@ -5,7 +5,7 @@ import opensf.ktl.tasks;
 #include "Common/Random.h"
 #include "Common/Stopwatch.h"
 #include "LogManagerTypes.h"
-#include "ktllogger/sys/inc/KLogicalLog.h"
+import opensf.ktl.logical_log;
 #include "data/utilities/PartitionedReplicaTraceComponent.h"
 
 namespace Data::Log { using ::_delete; }

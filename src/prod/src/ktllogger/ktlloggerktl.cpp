@@ -11,8 +11,6 @@ import std;
 
 using namespace KtlLogger;
 
-const std::uint32_t KtlLogContainer::MaxAliasLength;
-
 //
 // KtlLoggerInitializationContext
 //

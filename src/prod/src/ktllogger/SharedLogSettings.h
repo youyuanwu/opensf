@@ -8,7 +8,7 @@
 #include <memory>
 #include "Common/FabricSerialization.h"
 #include "Common/macro.h"
-#include "ktllogger/sys/inc/ktllogger.h"
+import opensf.ktl.logger;
 
 namespace Common { class ErrorCode; class TextWriter; class FormatOptions; }
 namespace TxnReplicator { class KtlLoggerSharedLogSettings; }

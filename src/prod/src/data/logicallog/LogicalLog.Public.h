@@ -11,8 +11,7 @@
 #include <ktl.h>
 import opensf.ktl.tasks;
 #include "../../ktllogger/ktlloggerX.h"
-#include "../../ktllogger/sys/inc/KLogicalLog.h"
-#include "../../ktllogger/sys/inc/ktllogger.h"
+import opensf.ktl.logical_log;
 #include "../utilities/Data.Utilities.Public.h"
 
 namespace Data

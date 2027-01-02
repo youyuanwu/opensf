@@ -6,7 +6,7 @@
 #pragma once
 
 #include <ktl.h>
-#include "./sys/inc/ktllogger.h"
+import opensf.ktl.logger;
 
 namespace KtlLogger
 {
