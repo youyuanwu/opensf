@@ -2,22 +2,21 @@
 
     (c) 2011 by Microsoft Corp. All Rights Reserved.
 
-    RvdLog and RvdLogStream Recovery defintions
+    RvdLog and RvdLogStream Recovery definitions
 
     History:
       PengLi/richhas        4-Sep-2011         Initial version.
 
 --*/
 
-
-#pragma once
-
-#include <cstddef>
-#include "InternalKtlLogger.h"
+export module opensf.ktl.physical_log.recovery;
+import std;
+export import opensf.ktl.physical_log.indexes;
+export import opensf.ktl.blockdevice;
 
 //** Common base class for both Log file-level and stream-level derivation classes
 //
-class RvdLogRecoveryBase : public KAsyncContextBase
+export class RvdLogRecoveryBase : public KAsyncContextBase
 {
     // BUG, richhas, xxxxxx, Add Raw surface scan structure verify.
 protected:
@@ -72,7 +71,7 @@ protected:
     virtual void
     PhysicalStartReadFailed(
         ktl::StatusCode Status,
-        KBlockDevice::SPtr& BlockDevice, 
+        KBlockDevice::SPtr& BlockDevice,
         std::uint64_t FileOffset,
         std::uint32_t ReadSize,
         std::uint32_t LineNumber)
@@ -87,7 +86,7 @@ protected:
     virtual void
     PhysicalReadFailed(
         ktl::StatusCode Status,
-        KBlockDevice::SPtr& BlockDevice, 
+        KBlockDevice::SPtr& BlockDevice,
         std::uint64_t FileOffset,
         std::uint32_t ReadSize,
         std::uint32_t LineNumber)
@@ -141,16 +140,16 @@ protected:
 //** Log file recovery class
 //
 // This class performs the verification and recovery on a physical log file. This process, if successful,
-// results in capturing the state of the physical log contents (free space, lowest and highest LSNs...), 
+// results in capturing the state of the physical log contents (free space, lowest and highest LSNs...),
 // including the extend of each resident stream up to the latest physical checkpoint written into the log.
 // This recovered state provides enough information to re-open a log file and to support the stream-level
 // recovery and verification logic provided the RvdLogStreamRecovery class.
 //
 // The process of recovery is started via the StartRecovery() method and once that async operation completes
-// successfully, the SnapLogState() method can be used to retrieve the recovered physical log file state; 
+// successfully, the SnapLogState() method can be used to retrieve the recovered physical log file state;
 // support the stream-level of revovery, verification.
 //
-class RvdLogRecovery : public RvdLogRecoveryBase
+export class RvdLogRecovery : public RvdLogRecoveryBase
 {
     // BUG, richhas, xxxxxx, Add Raw surface scan structure verify.
 protected:
@@ -164,15 +163,15 @@ public:
 
     static const std::uint32_t _MaxNonContiguousReadBuffers = 64;
     static const std::uint32_t _MinNonContiguousReadBufferLength = 256 * 1024;
-    
-    
+
+
     void
     //* Start the physical log recovery.
     //
     // Parameters:
     //      BlockDevice         -   Device I/O abstraction thru which the log file contents will be read.
     //      LogId               -   Unique ID of the log that is to be recovered.
-    //      
+    //
     StartRecovery(
         /* [in] */ KBlockDevice::SPtr BlockDevice,
         /* [in] */ RvdLogId& LogId,
@@ -245,9 +244,9 @@ protected:
     virtual void
     LsnOrderingFailed(
         std::uint64_t RecordFileOffset,
-        RvdLogLsn RecordLsn, 
-        RvdLogLsn RecordNextLsn, 
-        RvdLogLsn ExpectedNextLsn, 
+        RvdLogLsn RecordLsn,
+        RvdLogLsn RecordNextLsn,
+        RvdLogLsn ExpectedNextLsn,
         std::uint32_t LineNumber)
     {
         static_cast<void>(LineNumber);
@@ -557,7 +556,7 @@ private:
     bool HasValidRecordHeader(
         /* [in] */ std::uint64_t ChunckNumber,
         /* [in] */ KIoBuffer& Chunck);
-    
+
     void
     FirstChunckReadComplete(/* [in][optional] */ KAsyncContextBase* const Parent, /* [in] */ KAsyncContextBase& CompletedContext);
 
@@ -610,7 +609,7 @@ private:
         /* [in][out] */ std::uint32_t& InElementOffset,
         /* [in][out] */ std::byte*& InElementPointer
         );
-        
+
     void
     SearchFinalHighLsnReadComplete(/* [in][optional] */ KAsyncContextBase* const Parent, /* [in] */ KAsyncContextBase& CompletedContext);
 
@@ -651,7 +650,7 @@ private:
     void
     CompleteWithEmptyLogIndication();
 
-    std::uint64_t __inline
+    std::uint64_t inline
     ToFileOffsetFromChunk(std::uint64_t ChunkNumber)
     {
         return (ChunkNumber * _Config.GetMaxQueuedWriteDepth()) + RvdDiskLogConstants::BlockSize;
@@ -725,13 +724,13 @@ private:
 //** Log file stream recovery class
 //
 // This class performs the verification and recovery on a stream in a log file. This process, if successful,
-// results in capturing the state of the log stream contents (e.g. all records, truncation point, last cp...). 
+// results in capturing the state of the log stream contents (e.g. all records, truncation point, last cp...).
 // This recovered state provides enough information to re-open a log stream.
 //
 // The process of recovery is started via the StartRecovery() method and once that async operation completes
-// successfully, the UpdateSnappedLogState() method can be used to retrieve the recovered log stream state. 
+// successfully, the UpdateSnappedLogState() method can be used to retrieve the recovered log stream state.
 //
-class RvdLogStreamRecovery : public RvdLogRecoveryBase
+export class RvdLogStreamRecovery : public RvdLogRecoveryBase
 {
 protected:
     friend void ::_delete<RvdLogStreamRecovery>(RvdLogStreamRecovery*);
@@ -755,7 +754,7 @@ public:
     //      LogSignature        -   Unique log file signature.
     //      ForStream           -   Initial stream extent information - typically recovered via RvdLogRecovery or
     //                              a previously opened stream in a running system.
-    //      
+    //
     StartRecovery(
         /* [in] */ KBlockDevice::SPtr BlockDevice,
         /* [in] */ RvdLogConfig& Config,
@@ -763,7 +762,7 @@ public:
         /* [in] */ std::uint64_t LogFileLsnSpace,
         /* [in] */ RvdLogLsn LogLowestLsn,
         /* [in] */ RvdLogLsn LogNextLsnToWrite,
-        /* [in][size_is(NUMBER_SIGNATURE_ULONGS)] */ std::uint32_t LogSignature[RvdDiskLogConstants::SignatureULongs],
+        /* [in][size_is(RvdDiskLogConstants::SignatureULongs)] */ std::uint32_t LogSignature[RvdDiskLogConstants::SignatureULongs],
         /* [in] */ RvdLogStreamInformation& ForStream,
         /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
         /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr);
@@ -825,17 +824,17 @@ protected:
 
     virtual void
     ReportLogStreamRecovered(
-        RvdLogStreamId& StreamId, 
-        RvdLogStreamType& StreamType, 
+        RvdLogStreamId& StreamId,
+        RvdLogStreamType& StreamType,
         std::uint32_t LsnCount,
-        RvdLogLsn LowestLsn, 
-        RvdLogLsn HighestLsn, 
-        RvdLogLsn NextLsn, 
-        RvdLogLsn HighestStreamCheckPoint, 
+        RvdLogLsn LowestLsn,
+        RvdLogLsn HighestLsn,
+        RvdLogLsn NextLsn,
+        RvdLogLsn HighestStreamCheckPoint,
         std::uint32_t AsnCount,
-        RvdLogAsn LowestAsn, 
-        RvdLogAsn HighestAsn, 
-        RvdLogAsn TruncationAsn, 
+        RvdLogAsn LowestAsn,
+        RvdLogAsn HighestAsn,
+        RvdLogAsn TruncationAsn,
         RvdLogLsn TruncationLsn)
     {
         static_cast<void>(TruncationLsn);
@@ -858,7 +857,7 @@ private:
 
     void
     ContinueRecoveryOfStream();
-    
+
     void
     ReadStreamRecordComplete(KAsyncContextBase* const Parent, KAsyncContextBase& CompletedContext);
 

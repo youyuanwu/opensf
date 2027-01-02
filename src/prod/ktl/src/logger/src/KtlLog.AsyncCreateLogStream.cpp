@@ -12,8 +12,7 @@
 
 --*/
 
-#include "InternalKtlLogger.h"
-
+module opensf.ktl.physical_log.internal;
 import std;
 
 //** AsyncCreateLogStreamContext Implementation
@@ -187,7 +186,7 @@ AsyncCreateLogStreamContextImp::GateAcquireComplete(std::uint8_t IsAcquired, KAs
     }
 
     // We can continue with the creation of the stream
-    KAssert(_StreamInfoPtr->State == LogStreamDescriptor::OpenState::Closed);
+    ktl::DebugAssert([&] { return _StreamInfoPtr->State == LogStreamDescriptor::OpenState::Closed; });
     _StreamInfoPtr->State = LogStreamDescriptor::OpenState::Opened;
 
     if (_LogStreamId != RvdDiskLogConstants::CheckpointStreamId())

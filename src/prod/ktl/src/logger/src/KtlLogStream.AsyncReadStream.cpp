@@ -12,8 +12,7 @@
 
 --*/
 
-#include "InternalKtlLogger.h"
-
+module opensf.ktl.physical_log.internal;
 import std;
 
 // BUG, richhas, xxxxx, add detection for STATUS_DELETE_PENDING 
@@ -145,7 +144,7 @@ RvdLogStreamImp::AsyncReadStream::StartRead(
     /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _RecordAsn = RecordAsn;
-    _OptResultRecordAsn = NULL;
+    _OptResultRecordAsn = nullptr;
     _OptResultVersion = Version;
     _ResultMetaDataBuffer = &MetaDataBuffer;
     _ResultIoBuffer = &IoBuffer;
@@ -311,7 +310,7 @@ RvdLogStreamImp::AsyncReadStream::OnStart()
     //
     // Return ASN actually read
     //
-    if (_OptResultRecordAsn != NULL)
+    if (_OptResultRecordAsn != nullptr)
     {
         *_OptResultRecordAsn = _RecordAsn;
     }
@@ -392,7 +391,7 @@ public:
     {
         _CurrentKIoBuffer = KIoBuffer0();
         _CurrentElement = _CurrentKIoBuffer->First();
-        KInvariant(_CurrentElement != nullptr);
+        ktl::Invariant(_CurrentElement != nullptr, "_CurrentElement != nullptr");
         _CurrentElementSize = _CurrentElement->QuerySize();
         _CurrentOffset = 0;
         _CurrentElementRemainingSize = _CurrentElementSize;
@@ -403,7 +402,7 @@ public:
     {
         while ((By > 0) && (_CurrentElement != nullptr))
         {
-            std::uint32_t todo = __min(By, _CurrentElementRemainingSize);
+            std::uint32_t todo = std::min(By, _CurrentElementRemainingSize);
             By -= todo;
             _CurrentOffset += todo;
             _CurrentElementRemainingSize -= todo;
@@ -497,7 +496,7 @@ RvdLogStreamImp::AsyncReadStream::HeaderReadCompletion(
 {
     static_cast<void>(Parent);
 
-    KAssert(_NumberOfReads > 0);
+    ktl::DebugAssert([&] { return _NumberOfReads > 0; });
     _NumberOfReads--;
 
     ktl::StatusCode status = CompletingSubOp.Status();
@@ -524,7 +523,7 @@ RvdLogStreamImp::AsyncReadStream::HeaderReadCompletion(
     }
 
     // Do basic header validation
-    KAssert(_WorkingIoBuffer0->QuerySize() >= RvdLogUserRecordHeader::ComputeSizeOnDisk(0));
+    ktl::DebugAssert([&] { return _WorkingIoBuffer0->QuerySize() >= RvdLogUserRecordHeader::ComputeSizeOnDisk(0); });
     _HeaderBuffer = _WorkingIoBuffer0->First();
     _UserRecordHeader = (RvdLogUserRecordHeader*)_HeaderBuffer->GetBuffer();
 
@@ -580,7 +579,7 @@ RvdLogStreamImp::AsyncReadStream::HeaderReadCompletion(
     {
         std::uint32_t todo;
         void* nextSrcPtr = bufferCursor.GetCurrentSegmentAddress(todo);
-        todo = __min(todo, sizeToChksum);
+        todo = std::min(todo, sizeToChksum);
 
         partialMetadataAndHeaderChecksum = KChecksum::Crc64(nextSrcPtr, todo, partialMetadataAndHeaderChecksum);
         sizeToChksum -= todo;
@@ -588,7 +587,7 @@ RvdLogStreamImp::AsyncReadStream::HeaderReadCompletion(
         {
             if (!bufferCursor.SeekForward(todo))
             {
-                KInvariant(false);
+                ktl::Invariant(false, "false");
             }
         }
         else
@@ -657,7 +656,7 @@ RvdLogStreamImp::AsyncReadStream::HeaderReadCompletion(
     {
         std::uint32_t todo;
         void* srcUserMetaDataPtr = bufferCursor.GetCurrentSegmentAddress(todo);
-        todo = __min(todo, sizeOfUserMetaData);
+        todo = std::min(todo, sizeOfUserMetaData);
 
         if (todo > 0)
         {
@@ -668,7 +667,7 @@ RvdLogStreamImp::AsyncReadStream::HeaderReadCompletion(
         sizeOfUserMetaData -= todo;
         if (!bufferCursor.SeekForward(todo))
         {
-            KInvariant(false);
+            ktl::Invariant(false, "false");
         }
     }
 
@@ -688,7 +687,7 @@ RvdLogStreamImp::AsyncReadStream::HeaderReadCompletion(
     {
         std::uint32_t               currentSegmentSize;
         KIoBufferElement*   currentElement = &(bufferCursor.GetCurrentSegmentElement(currentSegmentSize));
-        currentSegmentSize = __min(currentSegmentSize, ioBufferSize);
+        currentSegmentSize = std::min(currentSegmentSize, ioBufferSize);
 
         KIoBufferElement::SPtr nextElementToAdd;
         status = KIoBufferElement::CreateReference(
@@ -711,7 +710,7 @@ RvdLogStreamImp::AsyncReadStream::HeaderReadCompletion(
         (*_ResultIoBuffer)->AddIoBufferElement(*nextElementToAdd);
         if (!bufferCursor.SeekForward(currentSegmentSize))
         {
-            KInvariant(false);
+            ktl::Invariant(false, "false");
         }
         ioBufferSize -= currentSegmentSize;
     }

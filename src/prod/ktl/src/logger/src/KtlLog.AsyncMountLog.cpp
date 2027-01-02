@@ -12,11 +12,9 @@
 
 --*/
 
-#include "InternalKtlLogger.h"
-#include "KtlLogRecovery.h"
-import opensf.ktl.trace;
-
+module opensf.ktl.physical_log.internal;
 import std;
+import opensf.ktl.physical_log.recovery;
 
 //** Concrete RvdLog file recovery state class
 class RvdLogManagerImp::RvdOnDiskLog::AsyncMountLog::Recovery : public RvdLogRecovery
@@ -682,8 +680,8 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncMountLog::GateAcquireComplete(
     // First open as a non-sparse file and check the masterblock to see if it is sparse and if so
     // then reopen it.
     //
-    KAssert(_Owner->_Streams.IsEmpty());
-    KAssert(!_Owner->_IsOpen);
+    ktl::DebugAssert([&] { return _Owner->_Streams.IsEmpty(); });
+    ktl::DebugAssert([&] { return !_Owner->_IsOpen; });
 
     status = KBlockDevice::CreateDiskBlockDevice(
         _Owner->_DiskId,
@@ -714,7 +712,7 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncMountLog::LogFileCheckCreationFlags(
 {
     static_cast<void>(Parent);
 
-    KAssert(!_Owner->_IsOpen);
+    ktl::DebugAssert([&] { return !_Owner->_IsOpen; });
     ktl::StatusCode status = CompletingSubOp.Status();
     if (!ktl::status::succeeded(status))
     {
@@ -751,7 +749,7 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncMountLog::LogFileReadMasterBlock(
 {
     static_cast<void>(Parent);
 
-    KAssert(!_Owner->_IsOpen);
+    ktl::DebugAssert([&] { return !_Owner->_IsOpen; });
     ktl::StatusCode status = CompletingSubOp.Status();
     if (!ktl::status::succeeded(status))
     {
@@ -821,7 +819,7 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncMountLog::LogFileOpenComplete(
 {
     static_cast<void>(Parent);
     
-    KAssert(!_Owner->_IsOpen);
+    ktl::DebugAssert([&] { return !_Owner->_IsOpen; });
     ktl::StatusCode status = CompletingSubOp.Status();
     if (!ktl::status::succeeded(status))
     {
@@ -830,7 +828,7 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncMountLog::LogFileOpenComplete(
         return;
     }
 
-    KAssert(_Owner->_BlockDevice);
+    ktl::DebugAssert([&] { return _Owner->_BlockDevice != nullptr; });
 
     _RecoveryState = new (KTL_TAG_LOGGER, GetThisAllocator()) Recovery(_Owner);
     if (_RecoveryState == nullptr)
@@ -904,4 +902,3 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncMountLog::RecoveryComplete(
     _Owner->_IsOpen = true;
     DoComplete(ktl::status::success);
 }
-

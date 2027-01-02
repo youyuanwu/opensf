@@ -2689,13 +2689,24 @@ and path helpers. It is separate from the `opensf.ktl` aggregate so base
 runtime consumers do not depend on logging. `KtlPhysicalLogModules` provides
 the interfaces to SF object targets without linking the logger implementation.
 
+The [disk format](../../opensf/modules/ktl/physical_log/format.cppm) belongs
+to `KtlPhysicalLogFormat`, linked privately by the logger and `KLogPathTest`.
+The [indexes and snapshots](../../opensf/modules/ktl/physical_log/indexes.cppm)
+build on that format. Both [recovery](../../opensf/modules/ktl/physical_log/recovery.cppm)
+and the [concrete logger](../../opensf/modules/ktl/physical_log/internal.cppm)
+use those indexes; recovery does not depend on the concrete manager or streams.
+These three modules are private to `objects_KtlLoggerUser`. Only the mount
+and stream-open implementations need to import recovery.
+
 The physical and overlay classes specialize the same stream, container and
 manager contracts with different bases. Their async contexts are distinct;
 their record metadata and read types are shared. The
 [public API test](../../opensf/tests/ktl/KPhysicalLogModule.Test.cpp) writes a
-record, reopens the log, retries a failed stream open and reads through a
-second handle. Keep on-disk layout checks and recovery details out of public
-consumers and the shim.
+record, reopens the log, rejects the reserved checkpoint stream, retries a
+failed stream open and reads through a second handle. It also checks recovery
+with a damaged trailing master block. Keep on-disk layout checks in
+[KLogPathTest.cpp](../../opensf/tests/ktl/KLogPathTest.cpp), not in public
+consumers or the shim.
 
 The `ktlcore`, `ktlfull` and `KtlLoggerUser` targets build without Common
 or the SF logger shims. `ktlfull` links `ktlcore` rather than archiving

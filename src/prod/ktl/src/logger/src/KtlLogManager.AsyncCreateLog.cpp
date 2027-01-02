@@ -12,8 +12,7 @@
 
 --*/
 
-#include "InternalKtlLogger.h"
-
+module opensf.ktl.physical_log.internal;
 import std;
 
 //** CreateLog
@@ -200,7 +199,7 @@ RvdLogManagerImp::AsyncCreateLogImp::StartCreateLog(
     _CreationFlags = CreationFlags;
     _ResultLogPtr = &Result;
     Result.Reset();
-    KAssert(!_OnDiskLog);
+    ktl::DebugAssert([&] { return !_OnDiskLog; });
 
     Start(ParentAsyncContext, CallbackPtr);
 }
@@ -244,7 +243,7 @@ RvdLogManagerImp::AsyncCreateLogImp::StartCreateLog(
     _LogSize = LogSize;
     _ResultLogPtr = &Result;
     Result.Reset();
-    KAssert(!_OnDiskLog);
+    ktl::DebugAssert([&] { return !_OnDiskLog; });
 
     Start(ParentAsyncContext, CallbackPtr);
 }
@@ -289,7 +288,7 @@ RvdLogManagerImp::AsyncCreateLogImp::StartCreateLog(
     _LogSize = LogSize;
     _ResultLogPtr = &Result;
     Result.Reset();
-    KAssert(!_OnDiskLog);
+    ktl::DebugAssert([&] { return !_OnDiskLog; });
 
     Start(ParentAsyncContext, CallbackPtr);
 }
@@ -335,7 +334,7 @@ RvdLogManagerImp::AsyncCreateLogImp::StartCreateLog(
     _CreationFlags = CreationFlags;
     _ResultLogPtr = &Result;
     Result.Reset();
-    KAssert(!_OnDiskLog);
+    ktl::DebugAssert([&] { return !_OnDiskLog; });
 
     Start(ParentAsyncContext, CallbackPtr);
 }

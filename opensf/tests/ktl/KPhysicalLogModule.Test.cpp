@@ -98,6 +98,10 @@ void CheckPhysicalLog(KAllocator& allocator, std::filesystem::path const& file, 
         RvdLog::AsyncOpenLogStreamContext::SPtr open;
         RvdLogStream::SPtr stream;
         expect(ktl::status::succeeded(log->CreateAsyncOpenLogStreamContext(open))) << fatal;
+        RvdLogStreamId checkpoint{KGuid{0xc9dc46e5, 0xb669, 0x4a25, 0xa9, 0xe2, 0x0d, 0xff, 0x3d, 0x95, 0xc1, 0x63}};
+        open->StartOpenLogStream(checkpoint, stream, nullptr, done);
+        expect(done.WaitForCompletion() == ktl::status::not_found && !stream) << fatal;
+        open->Reuse();
         guid.CreateNew();
         open->StartOpenLogStream(RvdLogStreamId(guid), stream, nullptr, done);
         expect(done.WaitForCompletion() == ktl::status::object_name_not_found && !stream) << fatal;
@@ -131,6 +135,22 @@ void CheckPhysicalLog(KAllocator& allocator, std::filesystem::path const& file, 
         RvdLogAsn low, high, truncated;
         expect(stream->QueryRecordRange(&low, &high, &truncated) == ktl::status::success) << fatal;
         expect(low.Get() == 7 && high == low && truncated == low) << fatal;
+    }
+    checkAndClose();
+    {
+        // Damage only the trailing master block. Recovery must use the intact first copy.
+        std::fstream container(file, std::ios::binary | std::ios::in | std::ios::out);
+        container.exceptions(std::ios::badbit | std::ios::failbit);
+        container.seekg(-1, std::ios::end);
+        auto last = container.get();
+        container.seekp(-1, std::ios::end);
+        container.put(static_cast<char>(last ^ 1));
+        container.close();
+
+        RvdLogManager::AsyncOpenLog::SPtr open;
+        expect(ktl::status::succeeded(manager->CreateAsyncOpenLogContext(open))) << fatal;
+        open->StartOpenLog(path, log, nullptr, done);
+        expect(done.WaitForCompletion() == ktl::status::success) << fatal;
     }
     checkAndClose();
     {

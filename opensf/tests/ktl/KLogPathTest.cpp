@@ -1,10 +1,11 @@
 #include <cstddef>
 #include <cstdint>
-#include <InternalKtlLogger.h>
 #include "KtlTestDirectory.h"
 
 import std;
 import boost.ut;
+import opensf.ktl.physical_log.format;
+import opensf.ktl.system;
 
 using boost::ut::expect;
 using boost::ut::fatal;
@@ -12,6 +13,9 @@ using boost::ut::fatal;
 static_assert(sizeof(RvdLogRecordHeader) == 128 && offsetof(RvdLogRecordHeader, LogId) == 32 &&
               offsetof(RvdLogRecordHeader, ThisBlockChecksum) == 120);
 static_assert(sizeof(RvdLogUserRecordHeader) == 168);
+static_assert(sizeof(RvdLogUserStreamCheckPointRecordHeader) == 168);
+static_assert(sizeof(RvdLogPhysicalCheckpointRecord) == 136 && sizeof(RvdLogStreamInformation) == 56);
+static_assert(sizeof(RvdLogMasterBlock) == 1160 && sizeof(RvdLogOnDiskConfig) == 16);
 static_assert(sizeof(AsnLsnMappingEntry) == 32 && offsetof(AsnLsnMappingEntry, RecordLsn) == 16);
 static_assert(sizeof(RvdLogLsnEntry) == 16 && offsetof(RvdLogLsnEntry, HeaderAndMetaDataSize) == 8);
 

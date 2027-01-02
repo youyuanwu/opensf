@@ -12,11 +12,9 @@
 
 --*/
 
-#include "InternalKtlLogger.h"
-#include "KtlLogRecovery.h"
-import opensf.ktl.trace;
-
+module opensf.ktl.physical_log.internal;
 import std;
+import opensf.ktl.physical_log.recovery;
 
 //*** AsyncOpenLogStreamContext
 class AsyncOpenLogStreamContextImp : public RvdLog::AsyncOpenLogStreamContext
@@ -433,7 +431,7 @@ AsyncOpenLogStreamContextImp::GateAcquireComplete(std::uint8_t IsAcquired, KAsyn
     }
 
     // We can continue with the opening of the stream
-    KAssert(_StreamInfoPtr->State == LogStreamDescriptor::OpenState::Closed);
+    ktl::DebugAssert([&] { return _StreamInfoPtr->State == LogStreamDescriptor::OpenState::Closed; });
 
     _RecoveryState = new (KTL_TAG_LOGGER, GetThisAllocator()) Recovery(_Log.RawPtr());
     if (_RecoveryState == nullptr)
@@ -493,8 +491,8 @@ AsyncOpenLogStreamContextImp::RecoveryComplete(
     KUniquePtr<RvdLogLsnEntryTracker> lsnIndex(recoveredLsnIndex);
     KUniquePtr<RvdAsnIndex> asnIndex(recoveredAsnIndex);
 
-    KAssert(_StreamInfoPtr->Info.LogStreamId == recoveredInfo.LogStreamId);
-    KAssert(_StreamInfoPtr->Info.LogStreamType == recoveredInfo.LogStreamType);
+    ktl::DebugAssert([&] { return _StreamInfoPtr->Info.LogStreamId == recoveredInfo.LogStreamId; });
+    ktl::DebugAssert([&] { return _StreamInfoPtr->Info.LogStreamType == recoveredInfo.LogStreamType; });
 
     _StreamInfoPtr->Info.LowestLsn = recoveredInfo.LowestLsn;
     _StreamInfoPtr->Info.HighestLsn = recoveredInfo.HighestLsn;
@@ -503,7 +501,7 @@ AsyncOpenLogStreamContextImp::RecoveryComplete(
     _StreamInfoPtr->TruncationPoint = truncationPoint;
     _StreamInfoPtr->LastCheckPointLsn = highestCheckPointLsn;
 
-    KAssert(_StreamInfoPtr->LsnTruncationPointForStream.IsNull());
+    ktl::DebugAssert([&] { return _StreamInfoPtr->LsnTruncationPointForStream.IsNull(); });
     if (recoveredInfo.LowestLsn >= RvdLogLsn::Min())
     {
         _StreamInfoPtr->LsnTruncationPointForStream = recoveredInfo.LowestLsn.Get() - 1;
@@ -515,8 +513,10 @@ AsyncOpenLogStreamContextImp::RecoveryComplete(
         DoComplete(status);
         return;
     }
-    KAssert(((_StreamInfoPtr->LsnIndex.QueryNumberOfRecords() == 0) && _StreamInfoPtr->HighestLsn.IsNull()) || 
-            (_StreamInfoPtr->HighestLsn == recoveredInfo.HighestLsn));
+    ktl::DebugAssert([&] {
+        return ((_StreamInfoPtr->LsnIndex.QueryNumberOfRecords() == 0) && _StreamInfoPtr->HighestLsn.IsNull()) ||
+            (_StreamInfoPtr->HighestLsn == recoveredInfo.HighestLsn);
+    });
 
     status = _StreamInfoPtr->AsnIndex.Load(*asnIndex);
     if (!ktl::status::succeeded(status))
@@ -525,7 +525,7 @@ AsyncOpenLogStreamContextImp::RecoveryComplete(
         return;
     }
 
-    KAssert(_StreamInfoPtr->MaxAsnWritten.IsNull());
+    ktl::DebugAssert([&] { return _StreamInfoPtr->MaxAsnWritten.IsNull(); });
     if (_StreamInfoPtr->AsnIndex.GetNumberOfEntries() > 0)
     {
         _StreamInfoPtr->MaxAsnWritten = _StreamInfoPtr->AsnIndex.UnsafeLast()->GetAsn();

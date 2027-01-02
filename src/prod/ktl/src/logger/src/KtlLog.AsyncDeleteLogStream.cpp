@@ -12,8 +12,7 @@
 
 --*/
 
-#include "InternalKtlLogger.h"
-
+module opensf.ktl.physical_log.internal;
 import std;
 
 //** AsyncDeleteLogStreamContext Implementation
@@ -136,7 +135,7 @@ AsyncDeleteLogStreamContextImp::OnStart()
 
     // At this point access to *_LogStreamInfoPtr is guaranteed - take an async 
     // lock and check for proper _OpenStatus state on the other side of the acquire
-    KAssert(_LogStreamInfoPtr != nullptr);
+    ktl::DebugAssert([&] { return _LogStreamInfoPtr != nullptr; });
     AcquireLock(
         _LogStreamInfoPtr->OpenCloseDeleteLock, 
         KAsyncContextBase::LockAcquiredCallback(this, &AsyncDeleteLogStreamContextImp::GateAcquireComplete));
@@ -188,10 +187,10 @@ AsyncDeleteLogStreamContextImp::GateAcquireComplete(
         return;
     }
 
-    KAssert((_LogStream == nullptr) || (_LogStreamInfoPtr->State == LogStreamDescriptor::OpenState::Opened));
-    KAssert((_LogStream != nullptr) || (_LogStreamInfoPtr->State == LogStreamDescriptor::OpenState::Deleting));
+    ktl::DebugAssert([&] { return (_LogStream == nullptr) || (_LogStreamInfoPtr->State == LogStreamDescriptor::OpenState::Opened); });
+    ktl::DebugAssert([&] { return (_LogStream != nullptr) || (_LogStreamInfoPtr->State == LogStreamDescriptor::OpenState::Deleting); });
 
-    KAssert(_LogStreamId != RvdDiskLogConstants::CheckpointStreamId());
+    ktl::DebugAssert([&] { return _LogStreamId != RvdDiskLogConstants::CheckpointStreamId(); });
 
     // Trigger a CP write via a truncate to reflect that the stream being deleted - this form of write op is not bound
     // to an RvdLogStreamImp owner.
@@ -238,7 +237,7 @@ AsyncDeleteLogStreamContextImp::CheckpointWriteCompletion(
 {
     static_cast<void>(Parent);
 
-    KAssert(&CompletingSubOp == _TruncateAndCheckpointOp.RawPtr());
+    ktl::DebugAssert([&] { return &CompletingSubOp == _TruncateAndCheckpointOp.RawPtr(); });
     ktl::StatusCode status = CompletingSubOp.Status();
     if (!ktl::status::succeeded(status))
     {
@@ -330,4 +329,3 @@ AsyncDeleteLogStreamContextImp::ContinueAfterStreamUse()
     Complete(ktl::status::success);
     this->Release();    // Undo #1 above in AsyncDeleteLogStreamContextImp::FinishStreamDelete()
 }
-

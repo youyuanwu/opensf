@@ -12,9 +12,9 @@
 
 --*/
 
-#include "InternalKtlLogger.h"
-
+module opensf.ktl.physical_log.internal;
 import std;
+import opensf.ktl.volume;
 
 //** Delete Implementation
 ktl::StatusCode
@@ -134,7 +134,7 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncDeleteLog::LogFileDeleteComplete(
 {
     static_cast<void>(Parent);
     
-    KAssert(!_Owner->_IsOpen);
-    KAssert(!_Owner->_BlockDevice);
+    ktl::DebugAssert([&] { return !_Owner->_IsOpen; });
+    ktl::DebugAssert([&] { return !_Owner->_BlockDevice; });
     DoComplete(CompletingSubOp.Status());
 }

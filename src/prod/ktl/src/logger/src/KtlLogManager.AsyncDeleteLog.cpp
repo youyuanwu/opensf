@@ -12,8 +12,7 @@
 
 --*/
 
-#include "InternalKtlLogger.h"
-
+module opensf.ktl.physical_log.internal;
 import std;
 
 //** DeleteLog
@@ -107,7 +106,7 @@ RvdLogManagerImp::AsyncDeleteLogImp::StartDeleteLog(
 
     _DiskId = DiskId;
     _LogId = LogId;
-    KAssert(!_OnDiskLog);
+    ktl::DebugAssert([&] { return !_OnDiskLog; });
 
     Start(ParentAsyncContext, CallbackPtr);
 }
@@ -121,7 +120,7 @@ RvdLogManagerImp::AsyncDeleteLogImp::StartDeleteLog(
     _DoingDeleteByName = true;
 
     _PathStatus = ktl::log::copy_path(FullyQualifiedLogFilePath, _FilePath);
-    KAssert(!_OnDiskLog);
+    ktl::DebugAssert([&] { return !_OnDiskLog; });
 
     Start(ParentAsyncContext, CallbackPtr);
 }
@@ -254,4 +253,3 @@ RvdLogManagerImp::AsyncDeleteLogImp::DeleteCompletionCallback(
     
     DoComplete(CompletingSubOp.Status());
 }
-

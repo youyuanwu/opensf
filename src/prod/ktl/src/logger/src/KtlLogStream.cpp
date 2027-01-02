@@ -12,21 +12,13 @@
 
 --*/
 
-#include "InternalKtlLogger.h"
-
-import opensf.ktl.trace;
-
+module opensf.ktl.physical_log.internal;
 import std;
 
 //** RvdLogStream base class ctor and dtor.
 //
-RvdLogStream::RvdLogStream()
-{
-}
-
-RvdLogStream::~RvdLogStream()
-{
-}
+extern "C++" RvdLogStream::RvdLogStream() = default;
+extern "C++" RvdLogStream::~RvdLogStream() = default;
 
 //** RvdLogStreamImp
 RvdLogStreamImp::RvdLogStreamImp(
@@ -73,7 +65,7 @@ RvdLogStreamImp::~RvdLogStreamImp()
         _Log->StreamClosed(_LogStreamDescriptor, _ThisInstanceId);
     }
     
-    KInvariant(_TruncationCompletionEvent == nullptr);
+    ktl::Invariant(_TruncationCompletionEvent == nullptr, "_TruncationCompletionEvent == nullptr");
 }
 
 std::int64_t
@@ -248,8 +240,8 @@ RvdLogStreamImp::DeleteRecord(
 ktl::StatusCode
 RvdLogStreamImp::SetTruncationCompletionEvent(/* [in][optional] */ KAsyncEvent* const EventToSignal)
 {
-    K_LOCK_BLOCK(_ThisLock)
     {
+        std::lock_guard guard(_ThisLock);
         if ((_TruncationCompletionEvent != nullptr) && (EventToSignal != nullptr))
         {
             return ktl::status::object_name_collision;
@@ -272,7 +264,7 @@ RvdLogStreamImp::InitiateTruncationWrite(
         AddRef();               // #1 used to protect the truncation completion callback
         
 #ifdef EXTRA_TRACING
-        KDbgCheckpointWDataInformational(GetRvdLogStreamActivityId(), "TRUNC** start truncation op", ktl::status::success,
+        KDbgCheckpointWDataInformational(static_cast<KActivityId>(_LogStreamDescriptor.Info.LogStreamId.Get().Data1), "TRUNC** start truncation op", ktl::status::success,
                             (std::uint64_t)this,
                             (std::uint64_t)_LogStreamDescriptor.LsnTruncationPointForStream.Get(),
                             (std::uint64_t)0,
@@ -290,7 +282,7 @@ RvdLogStreamImp::InitiateTruncationWrite(
         // Continues @ OnTruncationComplete
     } else {
 #ifdef EXTRA_TRACING
-        KDbgCheckpointWDataInformational(GetRvdLogStreamActivityId(), "TRUNC** truncation already in progress", ktl::status::success,
+        KDbgCheckpointWDataInformational(static_cast<KActivityId>(_LogStreamDescriptor.Info.LogStreamId.Get().Data1), "TRUNC** truncation already in progress", ktl::status::success,
                             (std::uint64_t)this,
                             (std::uint64_t)_LogStreamDescriptor.LsnTruncationPointForStream.Get(),
                             (std::uint64_t)0,
@@ -317,7 +309,7 @@ RvdLogStreamImp::TruncateBelowVersion(
         Truncate(NewTruncationPoint, NewTruncationPoint);
     } else {
 #ifdef EXTRA_TRACING
-        KDbgCheckpointWDataInformational(GetRvdLogStreamActivityId(), "TRUNC** skip truncation due to higher version", ktl::status::success,
+        KDbgCheckpointWDataInformational(static_cast<KActivityId>(_LogStreamDescriptor.Info.LogStreamId.Get().Data1), "TRUNC** skip truncation due to higher version", ktl::status::success,
                             (std::uint64_t)this,
                             (std::uint64_t)NewTruncationPoint.Get(),
                             (std::uint64_t)Version,
@@ -346,12 +338,12 @@ RvdLogStreamImp::Truncate(
     // amount of free LSN space such that as the free space moves toward 0 the Meter is biased more 
     // and more (exponentially) toward producing a 1.
     // 
-    KAssert(NewTruncationPoint >= PreferredTruncationPoint);
+    ktl::DebugAssert([&] { return NewTruncationPoint >= PreferredTruncationPoint; });
 
     //
     // Ensure this is not called after the RvdLogStreamImp has been destructed
     //
-    KInvariant(this->_RefCount != 0);
+    ktl::Invariant(this->_RefCount != 0, "this->_RefCount != 0");
 
     if (_LogStreamDescriptor.Truncate(NewTruncationPoint))
     {
@@ -368,8 +360,8 @@ RvdLogStreamImp::OnTruncationComplete(
 {
     static_cast<void>(Parent);
 
-    K_LOCK_BLOCK(_ThisLock)
     {
+        std::lock_guard guard(_ThisLock);
         if (_TruncationCompletionEvent != nullptr)
         {
             _TruncationCompletionEvent->SetEvent();
@@ -383,7 +375,8 @@ RvdLogStreamImp::OnTruncationComplete(
 
     CompletingSubOp.Reuse();
 
-    KInvariant(_LogStreamDescriptor.StreamTruncateWriteOpsRequested > 0);
+    ktl::Invariant(_LogStreamDescriptor.StreamTruncateWriteOpsRequested > 0,
+        "_LogStreamDescriptor.StreamTruncateWriteOpsRequested > 0");
     if (--_LogStreamDescriptor.StreamTruncateWriteOpsRequested > 0)
     {
         // More work to to do - reduce StreamTruncateWriteOpsRequested to 1
@@ -413,4 +406,3 @@ RvdLogStreamImp::GetPhysicalExtent(/* [out] */ RvdLogLsn& Lowest, /* [out] */ Rv
     Lowest = _LogStreamDescriptor.Info.LowestLsn;
     Highest = _LogStreamDescriptor.Info.NextLsn;
 }
-

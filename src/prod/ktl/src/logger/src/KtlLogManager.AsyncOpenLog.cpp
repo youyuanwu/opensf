@@ -12,8 +12,7 @@
 
 --*/
 
-#include "InternalKtlLogger.h"
-
+module opensf.ktl.physical_log.internal;
 import std;
 
 //** OpenLog
@@ -116,7 +115,7 @@ RvdLogManagerImp::AsyncOpenLogImp::StartOpenLog(
     _LogId = LogId;
     _ResultLogPtr = &ResultLog;
     ResultLog.Reset();
-    KAssert(!_OnDiskLog);
+    ktl::DebugAssert([&] { return !_OnDiskLog; });
 
     Start(ParentAsyncContext, CallbackPtr);
 }
@@ -132,7 +131,7 @@ RvdLogManagerImp::AsyncOpenLogImp::StartOpenLog(
     _PathStatus = ktl::log::copy_path(FullyQualifiedLogFilePath, _FilePath);
     _ResultLogPtr = &ResultLog;
     ResultLog.Reset();
-    KAssert(!_OnDiskLog);
+    ktl::DebugAssert([&] { return !_OnDiskLog; });
 
     Start(ParentAsyncContext, CallbackPtr);
 }
@@ -291,4 +290,3 @@ RvdLogManagerImp::AsyncOpenLogImp::MountCompletionCallback(
     _ResultLogPtr->Attach(_OnDiskLog.Detach());
     DoComplete(ktl::status::success);
 }
-

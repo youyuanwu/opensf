@@ -12,8 +12,7 @@
 
 --*/
 
-#include "InternalKtlLogger.h"
-
+module opensf.ktl.physical_log.internal;
 import std;
 
 //** QueryLogId
@@ -171,4 +170,3 @@ RvdLogManagerImp::AsyncQueryLogIdImp::ParseFileCompletion(
 
 	DoComplete(status);
 }
-

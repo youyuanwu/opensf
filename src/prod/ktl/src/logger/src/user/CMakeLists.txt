@@ -1,5 +1,6 @@
 set( SOURCES
   ../InternalKtlLogger.cpp
+  ../KtlLogIndexes.cpp
   ../KtlLogManager.cpp
   ../KtlLogManager.AsyncEnumerateLogs.cpp
   ../KtlLogManager.AsyncCreateLog.cpp
@@ -33,12 +34,25 @@ if(BUILD_SF_NATIVE)
     set_target_properties(KtlPhysicalLogModules PROPERTIES
         CXX_SCAN_FOR_MODULES ON CXX_COMPILER_LAUNCHER "")
     target_link_libraries(KtlPhysicalLogModules PUBLIC ktl_headers)
-    set_property(TARGET objects_KtlLoggerUser PROPERTY CXX_SCAN_FOR_MODULES ON)
-    target_link_libraries(objects_KtlLoggerUser PRIVATE KtlPhysicalLogModules opensf::os_module)
+
+    # Only the implementation and the disk-layout test can import the record format.
+    add_library(KtlPhysicalLogFormat OBJECT ../KtlLogFormat.cpp)
+    target_sources(KtlPhysicalLogFormat PUBLIC FILE_SET CXX_MODULES
+        BASE_DIRS "${ktl_modules}"
+        FILES "${ktl_modules}/ktl/physical_log/format.cppm")
+    target_link_libraries(KtlPhysicalLogFormat PUBLIC KtlPhysicalLogModules PRIVATE opensf::os_module)
+    target_sources(objects_KtlLoggerUser PRIVATE FILE_SET log_internal TYPE CXX_MODULES
+        BASE_DIRS "${ktl_modules}"
+        FILES "${ktl_modules}/ktl/physical_log/indexes.cppm"
+              "${ktl_modules}/ktl/physical_log/internal.cppm"
+              "${ktl_modules}/ktl/physical_log/recovery.cppm")
+    set_target_properties(KtlPhysicalLogFormat objects_KtlLoggerUser PROPERTIES
+        CXX_SCAN_FOR_MODULES ON CXX_COMPILER_LAUNCHER "")
+    target_link_libraries(objects_KtlLoggerUser PRIVATE KtlPhysicalLogFormat opensf::os_module)
 endif()
 add_library(${lib_KtlLoggerUser} STATIC $<TARGET_OBJECTS:objects_KtlLoggerUser>)
 if(BUILD_SF_NATIVE)
-    target_link_libraries(${lib_KtlLoggerUser} PUBLIC KtlPhysicalLogModules)
+    target_link_libraries(${lib_KtlLoggerUser} PUBLIC KtlPhysicalLogModules PRIVATE KtlPhysicalLogFormat)
 endif()
 
 set_target_properties(${lib_KtlLoggerUser} PROPERTIES

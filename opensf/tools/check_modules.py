@@ -45,16 +45,16 @@ MIDL_HEADERS = tuple("/" + header for header in PROVIDER_HEADERS.values())
 RAW_IDL_HEADERS = tuple("/prebuilt/" + directory + "/" + header
                         for directory in ("sdk", "internal") for header in PROVIDER_HEADERS.values())
 KTL_BASE_TARGETS = {"KtlFoundation", "ktlcore", "objects_ktlfull", "objects_ktlfile", "objects_ktltrace"}
-KTL_RUNTIME_TARGETS = KTL_BASE_TARGETS | {"KtlPhysicalLogModules", "objects_KtlLoggerUser"}
+KTL_RUNTIME_TARGETS = KTL_BASE_TARGETS | {"KtlPhysicalLogModules", "KtlPhysicalLogFormat", "objects_KtlLoggerUser"}
 KTL_NATIVE_TESTS = {
     "KmUnitUser", "KtlTestMain", "KtlTraceTestMain", "KThreadPoolTest", "KTimerTest",
     "KBufferUserTests.exe", "KChecksumUserTests.exe", "KNodeTableUserTests.exe",
     "KHashTableUserTests.exe", "KMemChannelUserTests.exe", "KStringViewUserTests.exe",
     "KUriUserTests.exe", "KVariantUserTests.exe", "KVolumeNamespaceUserTests.exe",
     "KTimerAwaitableTest", "KThreadingTest", "KVolumeNamespaceTest", "KBlockFileTest",
-    "KVolumeNamespaceLinuxTest", "KBlockFileLinuxTest",
+    "KVolumeNamespaceLinuxTest", "KBlockFileLinuxTest", "KLogPathTest",
 }
-KTL_HEADER_FREE_TARGETS = (KTL_RUNTIME_TARGETS - {"objects_KtlLoggerUser"}) | KTL_NATIVE_TESTS | {"KTextTest"}
+KTL_HEADER_FREE_TARGETS = KTL_RUNTIME_TARGETS | KTL_NATIVE_TESTS | {"KTextTest"}
 KTL_LEGACY = re.compile(r'/(?:ktl/src|ktllogger/sys)/legacy(?:/|[\s"]|$)')
 KTL_PORTABLE_TARGETS = (KTL_RUNTIME_TARGETS - {"objects_ktltrace"}) | {
     "objects_KtlLoggerShimUnify", "OpenSFWorkerPool", "OpenSFTimerService", "opensf_utf16"}
@@ -70,7 +70,7 @@ SDK_FREE_TARGETS = {*KTL_LIBRARY_TARGETS, "OpenSF.Utf16.Test", "OpenSF.Synchroni
                     "objects_LogicalLogNative", "OpenSF.LogicalLog.Test",
                     "objects_data_utilities_native", "objects_txnreplicator_common_native",
                     "objects_statemanager_native", "objects_LoggingReplicatorNative",
-                    *KTL_NATIVE_TESTS, "KLogPathTest",
+                    *KTL_NATIVE_TESTS,
                     "objects_serialization", "SerializationRoundTrip"}
 SDK_MODULES_ONLY_TARGETS = {"objects_LogicalLog", "objects_data_utilities_formatting", "objects_LogRecordLib",
                            "objects_txnreplicator_common_transactions", "objects_statemanager_metadata",
@@ -237,6 +237,7 @@ FORBIDDEN = PCH_FILES + UMBRELLAS + (
     "/ktl/src/logger/inc/KtlPhysicalLog.h", "/ktl/src/logger/inc/KtlLogPath.h",
     "/ktl/src/logger/inc/PhysLogStream.h", "/ktl/src/logger/inc/PhysLogContainer.h",
     "/ktl/src/logger/inc/PhysLogManager.h",
+    "/InternalKtlLogger.h", "/KtlLogRecovery.h",
     "/ktl/src/tools/tests/kstringview/KStringViewTests.proto.cpp",
     "/ktl/src/inc/kbitmap.h", "/ktl/src/inc/klookaside.h", "/ktl/src/inc/kdgrammeta.h", "/ktl/src/inc/KTextFile.h",
     "/ktl/src/inc/kcachedblockfile.h", "/ktl/src/inc/kreadcache.h", "/ktl/src/inc/krangelock.h",
@@ -349,6 +350,12 @@ def check_map(build, obj, tracked_imports, target, module_files):
     internal = files.keys() & INTERNAL_IDL
     if target in KTL_BASE_TARGETS and "opensf.ktl.physical_log" in files:
         yield f"{obj}: the base KTL runtime must not import the physical logger"
+    if target != "objects_KtlLoggerUser":
+        private_log = {name for name in files if name.startswith("opensf.ktl.physical_log.")}
+        if target == "KtlPhysicalLogFormat" or (target == "KLogPathTest" and obj.endswith("/KLogPathTest.cpp.o")):
+            private_log.discard("opensf.ktl.physical_log.format")
+        if private_log:
+            yield f"{obj}: private physical log modules exposed to consumer: {sorted(private_log)}"
     if target != "objects_ktlfull":
         private_ktl = files.keys() & {"opensf.ktl.file_backend", "opensf.ktl.numbers", "opensf.ktl.win_error"}
         if private_ktl:
@@ -617,14 +624,11 @@ def main():
             forbidden += ("/ktl/src/inc/itransport.h", "/ktl/src/inc/kmessageport.h")
         if target in KTL_HEADER_FREE_TARGETS:
             forbidden += ("/ktl/src/tools/inc/KmUser.h", "/ktl/src/tools/inc/CommandLineParser.h")
-        if (target in ("KtlPhysicalLogModules", "objects_KtlLoggerShimUnify", "KtlLoggerShimUnifyTest")
-                or obj.endswith("/ktl/KPhysicalLogModule.Test.cpp.o")):
-            forbidden += ("/InternalKtlLogger.h", "/KtlLogRecovery.h")
         if target in SDK_FREE_TARGETS or target in ("KCoreTest", "KTextTest"):
             forbidden += ("/ktl/src/inc/ktrace.h",)
         if (target in KTL_HEADER_FREE_TARGETS or target == "OpenSF.KtlCore.Test"
                 or obj.endswith(("/ktl/KTextModule.Test.cpp.o", "/ktl/KDomModule.Test.cpp.o",
-                                 "/ktl/KRuntimeModule.Test.cpp.o", "/ktl/KPhysicalLogModule.Test.cpp.o"))):
+                                 "/ktl/KRuntimeModule.Test.cpp.o"))):
             forbidden += ("/ktl.h",)
         if target in KTL_LIBRARY_TARGETS or target == "objects_KtlLoggerShimUnify":
             if "-fdelayed-template-parsing" in command:

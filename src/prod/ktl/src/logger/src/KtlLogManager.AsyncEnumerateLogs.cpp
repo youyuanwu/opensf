@@ -9,8 +9,9 @@
 
 --*/
 
-#include "InternalKtlLogger.h"
-
+module opensf.ktl.physical_log.internal;
+import std;
+import opensf.ktl.volume;
 
 //** EnumerateLogs
 class RvdLogManagerImp::AsyncEnumerateLogsImp : public RvdLogManager::AsyncEnumerateLogs
