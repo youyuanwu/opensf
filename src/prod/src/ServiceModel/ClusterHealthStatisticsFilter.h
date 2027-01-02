@@ -36,11 +36,6 @@ namespace ServiceModel
 
         Common::ErrorCode Validate() const;
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_CHAIN()
-            SERIALIZABLE_PROPERTY(Constants::IncludeSystemApplicationHealthStatistics, includeSystemApplicationHealthStatistics_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
-
     private:
         bool includeSystemApplicationHealthStatistics_;
     };

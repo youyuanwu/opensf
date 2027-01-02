@@ -60,6 +60,71 @@ namespace
             expect(restored.SequenceNumber == sequence);
         };
 
+        "HealthAdapters/QueryMasksKeepTheirUnsignedJsonContract"_test = []
+        {
+            auto check = []<class Filter>()
+            {
+                Filter filter(0xffffffffu);
+                expect(filter.ToString() == LR"({"HealthStateFilter":4294967295})");
+                expect(Filter::FromString(LR"({"HealthStateFilter":"12","Extra":[1]})", filter).IsSuccess());
+                expect(filter.HealthStateFilter == 12u);
+                expect(Filter::FromString(LR"({"HealthStateFilter":null})", filter).IsSuccess());
+                expect(filter.HealthStateFilter == 12u);
+                expect(Filter::FromString(LR"({"HealthStateFilter":0})", filter).IsSuccess());
+                expect(filter.HealthStateFilter == 0u);
+            };
+            check.operator()<HealthEventsFilter>();
+            check.operator()<ApplicationHealthStatesFilter>();
+            check.operator()<DeployedApplicationHealthStatesFilter>();
+            check.operator()<DeployedServicePackageHealthStatesFilter>();
+            check.operator()<NodeHealthStatesFilter>();
+            check.operator()<PartitionHealthStatesFilter>();
+            check.operator()<ReplicaHealthStatesFilter>();
+            check.operator()<ServiceHealthStatesFilter>();
+        };
+
+        "HealthAdapters/MaskParsingChecksRangeBeforeNarrowing"_test = []
+        {
+            HealthEventsFilter filter;
+            for (auto text : {LR"({"HealthStateFilter":-1})", LR"({"HealthStateFilter":4294967296})",
+                     LR"({"HealthStateFilter":"bad"})", LR"({"HealthStateFilter":true})"})
+            {
+                expect(HealthEventsFilter::FromString(text, filter).IsError(ErrorCodeValue::SerializationError));
+            }
+            expect(HealthEventsFilter::FromString(LR"({"HealthStateFilter":3.75})", filter).IsSuccess());
+            expect(filter.HealthStateFilter == 3u);
+            expect(HealthEventsFilter::FromString(LR"({"HealthStateFilter":""})", filter).IsSuccess());
+            expect(filter.HealthStateFilter == 0u);
+        };
+
+        "HealthAdapters/QueryStatisticsKeepExplicitBooleans"_test = []
+        {
+            auto check = []<class Filter>()
+            {
+                Filter filter(true);
+                expect(filter.ToString() == LR"({"ExcludeHealthStatistics":true})");
+                expect(Filter::FromString(LR"({"Extra":1})", filter).IsSuccess());
+                expect(filter.ExcludeHealthStatistics);
+                expect(Filter::FromString(LR"({"ExcludeHealthStatistics":false})", filter).IsSuccess());
+                expect(!filter.ExcludeHealthStatistics);
+                expect(Filter::FromString(LR"({"ExcludeHealthStatistics":1})", filter).IsError(ErrorCodeValue::SerializationError));
+            };
+            check.operator()<ApplicationHealthStatisticsFilter>();
+            check.operator()<DeployedApplicationHealthStatisticsFilter>();
+            check.operator()<PartitionHealthStatisticsFilter>();
+            check.operator()<ServiceHealthStatisticsFilter>();
+
+            ClusterHealthStatisticsFilter cluster(false, true);
+            expect(cluster.ToString() ==
+                LR"({"ExcludeHealthStatistics":false,"IncludeSystemApplicationHealthStatistics":true})");
+            expect(ClusterHealthStatisticsFilter::FromString(
+                LR"({"ExcludeHealthStatistics":true,"IncludeSystemApplicationHealthStatistics":null})", cluster).IsSuccess());
+            expect(cluster.ExcludeHealthStatistics && cluster.IncludeSystemApplicationHealthStatistics);
+            expect(ClusterHealthStatisticsFilter::FromString(
+                LR"({"IncludeSystemApplicationHealthStatistics":false})", cluster).IsSuccess());
+            expect(cluster.ExcludeHealthStatistics && !cluster.IncludeSystemApplicationHealthStatistics);
+        };
+
         "HealthAdapters/ChunkQueryRejectsDuplicateNodes"_test = []
         {
             FABRIC_NODE_HEALTH_STATE_FILTER nodes[] = {{0, L"node", nullptr}, {0, L"node", nullptr}};

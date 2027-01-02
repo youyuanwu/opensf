@@ -5,7 +5,6 @@
 
 import std;
 import opensf.common.error;
-import opensf.common.json;
 import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
@@ -47,19 +46,12 @@ ErrorCode ApplicationHealthStatisticsFilter::FromPublicApi(FABRIC_APPLICATION_HE
 
 std::wstring ApplicationHealthStatisticsFilter::ToString() const
 {
-    std::wstring objectString;
-    auto error = opensf::serialize_json(const_cast<ApplicationHealthStatisticsFilter&>(*this), objectString);
-    if (!error.IsSuccess())
-    {
-        return std::wstring();
-    }
-
-    return objectString;
+    return ToJsonString();
 }
 
 ErrorCode ApplicationHealthStatisticsFilter::FromString(
     std::wstring const & str,
     /* [out] */ ApplicationHealthStatisticsFilter & filter)
 {
-    return opensf::deserialize_json(filter, str);
+    return filter.FromJsonString(str);
 }

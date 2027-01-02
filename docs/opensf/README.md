@@ -577,6 +577,11 @@ list conversions so Clang parses the templates before other lists use them.
 `ServiceModel::HealthStateFilterMask` and health counters use `std::uint32_t`.
 Convert to SDK fields in the public API adapters. Use `opensf::invalid_replica_id`
 for the SDK sentinel without including the generated header for its macro.
+Health Manager's query arguments use `opensf.json`. `HealthEventsFilter`
+and the seven `*HealthStatesFilter` types share `HealthStateFilterHelper`'s
+numeric conversion. Statistics filters preserve explicit `false` and leave
+missing or null fields unchanged. The singular `*HealthStateFilter` types
+belong to nested chunk queries and still use `opensf.common.json`.
 The events module instantiates each health trace writer arity so importers
 do not need `Common/TraceEventWriter.h` with Clang's delayed parsing.
 The health module owns the filter-list JSON and duplicate-check container

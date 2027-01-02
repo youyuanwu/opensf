@@ -5,12 +5,26 @@
 
 import std;
 import opensf.common.error;
-import opensf.common.json;
+import opensf.common.strings;
 import opensf.fabrictypes;
+import opensf.json;
 import opensf.servicemodel.health;
 
 using namespace Common;
 using namespace ServiceModel;
+
+namespace ServiceModel
+{
+    struct HealthMaskJson
+    {
+        HealthStateFilterMask HealthStateFilter;
+    };
+
+    struct HealthMaskInput
+    {
+        std::optional<std::variant<double, std::wstring>> HealthStateFilter;
+    };
+}
 
 HealthEventsFilter::HealthEventsFilter()
     : healthStateFilter_(0)
@@ -83,21 +97,47 @@ ErrorCode HealthEventsFilter::FromPublicApi(FABRIC_HEALTH_EVENTS_FILTER const & 
     return ErrorCode::Success();
 }
 
+std::wstring HealthStateFilterHelper::ToJsonString(HealthStateFilterMask mask)
+{
+    return opensf::json::write_legacy_utf16(HealthMaskJson{mask}).value_or(L"");
+}
+
+ErrorCode HealthStateFilterHelper::FromJsonString(std::wstring const & str, HealthStateFilterMask & mask)
+{
+    auto input = opensf::json::read_legacy_object<HealthMaskInput>(str);
+    if (!input) { return ErrorCodeValue::SerializationError; }
+    if (!input->HealthStateFilter) { return ErrorCode::Success(); }
+
+    // The SF reader accepts quoted numbers and checks the double before narrowing.
+    double number = 0;
+    auto const & field = *input->HealthStateFilter;
+    if (auto text = std::get_if<std::wstring>(&field))
+    {
+        if (!text->empty() && !StringUtility::TryFromWString(*text, number))
+        {
+            return ErrorCodeValue::SerializationError;
+        }
+    }
+    else
+    {
+        number = std::get<double>(field);
+    }
+    if (!(number >= 0 && number <= std::numeric_limits<HealthStateFilterMask>::max()))
+    {
+        return ErrorCodeValue::SerializationError;
+    }
+    mask = static_cast<HealthStateFilterMask>(number);
+    return ErrorCode::Success();
+}
+
 std::wstring HealthEventsFilter::ToString() const
 {
-    std::wstring objectString;
-    auto error = opensf::serialize_json(const_cast<HealthEventsFilter&>(*this), objectString);
-    if (!error.IsSuccess())
-    {
-        return std::wstring();
-    }
-
-    return objectString;
+    return HealthStateFilterHelper::ToJsonString(healthStateFilter_);
 }
 
 ErrorCode HealthEventsFilter::FromString(
     std::wstring const & str,
     /* [out] */ HealthEventsFilter & eventsFilter)
 {
-    return opensf::deserialize_json(eventsFilter, str);
+    return HealthStateFilterHelper::FromJsonString(str, eventsFilter.healthStateFilter_);
 }

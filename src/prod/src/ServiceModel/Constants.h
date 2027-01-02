@@ -286,8 +286,6 @@ public: \
         static Common::WStringLiteral const HealthStateCount;
         static Common::WStringLiteral const HealthStatistics;
         static Common::WStringLiteral const HealthStateCountList;
-        static Common::WStringLiteral const ExcludeHealthStatistics;
-        static Common::WStringLiteral const IncludeSystemApplicationHealthStatistics;
         static Common::WStringLiteral const ServiceAggregatedHealthStates;
         static Common::WStringLiteral const DeployedApplicationsAggregatedHealthStates;
         static Common::WStringLiteral const PartitionAggregatedHealthState;

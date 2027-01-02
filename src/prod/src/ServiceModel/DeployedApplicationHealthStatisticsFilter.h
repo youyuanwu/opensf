@@ -28,10 +28,6 @@ namespace ServiceModel
         static Common::ErrorCode FromString(
             std::wstring const & str,
             /* [out] */ DeployedApplicationHealthStatisticsFilter & filter);
-
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_CHAIN()
-        END_JSON_SERIALIZABLE_PROPERTIES()
     };
 
     using DeployedApplicationHealthStatisticsFilterUPtr = std::unique_ptr<DeployedApplicationHealthStatisticsFilter>;

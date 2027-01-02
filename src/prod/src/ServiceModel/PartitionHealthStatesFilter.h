@@ -9,7 +9,6 @@ namespace ServiceModel
 {
     class PartitionHealthStatesFilter
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
     {
         DENY_COPY(PartitionHealthStatesFilter)
 
@@ -36,10 +35,6 @@ namespace ServiceModel
             /* [out] */ PartitionHealthStatesFilter & filter);
         
         FABRIC_FIELDS_01(healthStateFilter_);
-
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::HealthStateFilter, healthStateFilter_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
 
     private:
         HealthStateFilterMask healthStateFilter_;

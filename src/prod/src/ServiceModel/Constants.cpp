@@ -258,8 +258,6 @@ namespace ServiceModel
     Common::WStringLiteral const Constants::HealthStateCount(L"HealthStateCount");
     Common::WStringLiteral const Constants::HealthStatistics(L"HealthStatistics");
     Common::WStringLiteral const Constants::HealthStateCountList(L"HealthStateCountList");
-    Common::WStringLiteral const Constants::ExcludeHealthStatistics(L"ExcludeHealthStatistics");
-    Common::WStringLiteral const Constants::IncludeSystemApplicationHealthStatistics(L"IncludeSystemApplicationHealthStatistics");
     Common::WStringLiteral const Constants::ServiceAggregatedHealthStates(L"ServiceHealthStates");
     Common::WStringLiteral const Constants::DeployedApplicationsAggregatedHealthStates(L"DeployedApplicationHealthStates");
     Common::WStringLiteral const Constants::PartitionAggregatedHealthState(L"PartitionHealthStates");
