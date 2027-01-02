@@ -8,59 +8,16 @@ import std;
 import opensf.ktl.trace;
 
 std::mutex      FileObjectTable::gs_CreateStopOverlayManagerLock;
+static constexpr wchar_t overlayManagerName[] = L"OVERLAY_MANAGER";
    
 ktl::StatusCode FileObjectTable::CreateAndRegisterOverlayManager(
     /* [in] */ KAllocator& Allocator,
     /* [in] */ std::uint32_t AllocationTag
 )
 {
-    ktl::StatusCode status;
     OverlayManager::SPtr overlayManager;
-    
-    KDbgCheckpointWData(0, "CreateAndRegisterOverlayManager", ktl::status::success,
-                        (std::uint64_t)0, (std::uint64_t)&Allocator.GetKtlSystem(), (std::uint64_t)0, 0);
-    
-    status = CreateAndRegisterOverlayManagerInternal(Allocator, AllocationTag, overlayManager);
-    if (status == ktl::status::object_name_collision)
-    {
-        //
-        // Already registered
-        //
-        return(ktl::status::success);
-    }
-    
-    if (! ktl::status::succeeded(status))
-    {
-        KTraceFailedAsyncRequest(status, nullptr, (std::uint64_t)&Allocator.GetKtlSystem(), (std::uint64_t)0);
-        return(status);
-    }
-
-    //
-    // Try to start the overlay manager
-    //
-    KServiceSynchronizer        serviceSync;
-    status = overlayManager->StartServiceOpen(nullptr,       // ParentAsync
-                                              serviceSync.OpenCompletionCallback(),
-                                              nullptr);      // GlobalContextOverride
-    if (! ktl::status::succeeded(status))
-    {
-        KTraceFailedAsyncRequest(status, nullptr, (std::uint64_t)overlayManager.RawPtr(), (std::uint64_t)0);
-        return(status);
-    }
-
-    ktl::Invariant(! overlayManager->GetThisKtlSystem().DefaultThreadPool().IsCurrentThreadOwned(),
-        "! overlayManager->GetThisKtlSystem().DefaultThreadPool().IsCurrentThreadOwned()");
-    status = serviceSync.WaitForCompletion();
-    if (! ktl::status::succeeded(status))
-    {
-        KTraceFailedAsyncRequest(status, nullptr, (std::uint64_t)overlayManager.RawPtr(), (std::uint64_t)0);
-        return(status);
-    }
-
-    KDbgCheckpointWData(0, "CreateAndRegisterOverlayManager created", ktl::status::success,
-                        (std::uint64_t)overlayManager.RawPtr(), (std::uint64_t)&Allocator.GetKtlSystem(), (std::uint64_t)0, 0);
-    
-    return(ktl::status::success);
+    auto registration = CreateAndRegisterOverlayManagerAsync(Allocator, AllocationTag, overlayManager);
+    return registration ? ktl::SyncAwait(registration) : ktl::status::insufficient_resources;
 }
 
 ktl::Awaitable<ktl::StatusCode> FileObjectTable::CreateAndRegisterOverlayManagerAsync(
@@ -69,65 +26,61 @@ ktl::Awaitable<ktl::StatusCode> FileObjectTable::CreateAndRegisterOverlayManager
     /* [out] */ OverlayManager::SPtr& Result
 )
 {
-    ktl::StatusCode status;
     OverlayManager::SPtr overlayManager;
-
-    status = CreateAndRegisterOverlayManagerInternal(Allocator, AllocationTag, overlayManager);
+    KAsyncEvent::WaitContext::SPtr wait;
+    auto status = CreateAndRegisterOverlayManagerInternal(Allocator, AllocationTag, overlayManager, wait);
     if (status == ktl::status::object_name_collision)
     {
-        //
-        // Wait for the overlay manager to be fully opened
-        //
-        KAsyncEvent::WaitContext::SPtr waitContext;
+        status = wait ? co_await ktl::kasync::InplaceStartAwaiter(*wait, nullptr, nullptr) : ktl::status::success;
+        if (ktl::status::succeeded(status)) { status = overlayManager->_RegistrationStatus; }
+    }
+    else if (ktl::status::succeeded(status))
+    {
+        ktl::kservice::OpenAwaiter::SPtr awaiter;
+        status = ktl::kservice::OpenAwaiter::Create(Allocator, AllocationTag, *overlayManager, awaiter);
+        if (ktl::status::succeeded(status)) { status = co_await *awaiter; }
 
-        status = overlayManager->CreateOpenWaitContext(waitContext);
-        if (! ktl::status::succeeded(status))
+        // Only the registering caller publishes the result. Retire a failed
+        // generation before waking its waiters so a retry can start immediately.
         {
-            co_return status;
+            std::lock_guard guard(gs_CreateStopOverlayManagerLock);
+            overlayManager->_RegistrationStatus = status;
+            if (!ktl::status::succeeded(status))
+            {
+                Allocator.GetKtlSystem().UnregisterGlobalObject(overlayManagerName);
+            }
         }
-
-        status = co_await waitContext->StartWaitUntilSetAsync(nullptr);
-        if (ktl::status::succeeded(status)) { Result = std::move(overlayManager); }
-        co_return status;
+        overlayManager->_OpenWaitEvent.SetEvent();
     }
-    
-    if (! ktl::status::succeeded(status))
+    else
     {
         co_return status;
     }
 
-    ktl::kservice::OpenAwaiter::SPtr awaiter;
-    status = ktl::kservice::OpenAwaiter::Create(
-        Allocator,
-        AllocationTag,
-        *overlayManager, 
-        awaiter,
-        nullptr);
-
-    if (!ktl::status::succeeded(status))
+    if (ktl::status::succeeded(status))
     {
-        KTraceFailedAsyncRequest(status, nullptr, (std::uint64_t)overlayManager.RawPtr(), (std::uint64_t)0);
-        co_return status;
+        Result = std::move(overlayManager);
     }
-
-    status = co_await *awaiter;
-    if (ktl::status::succeeded(status)) { Result = std::move(overlayManager); }
+    else
+    {
+        overlayManager->DecrementUsageCount();
+        KTraceFailedAsyncRequest(status, nullptr, (std::uint64_t)overlayManager.RawPtr(), 0);
+    }
     co_return status;
 }
-
-static constexpr wchar_t overlayManagerName[] = L"OVERLAY_MANAGER";
 
 ktl::StatusCode FileObjectTable::CreateAndRegisterOverlayManagerInternal(
     /* [in] */ KAllocator& Allocator,
     /* [in] */ std::uint32_t AllocationTag,
-    /* [out] */ OverlayManager::SPtr &OM
+    /* [out] */ OverlayManager::SPtr &OM,
+    /* [out] */ KAsyncEvent::WaitContext::SPtr& Wait
 )
 {
     ktl::StatusCode status = ktl::status::success;
     //
     // Create and register the overlay manager
     //
-    KtlLogManager::MemoryThrottleLimits memoryThrottleLimits;
+    KtlLogManager::MemoryThrottleLimits memoryThrottleLimits{};
     KtlLogManager::AcceleratedFlushLimits accelerateFlushLimits;
 
     //
@@ -180,6 +133,13 @@ ktl::StatusCode FileObjectTable::CreateAndRegisterOverlayManagerInternal(
                 KTraceFailedAsyncRequest(ktl::status::object_type_mismatch, nullptr, (std::uint64_t)&Allocator.GetKtlSystem(), 0);
                 return ktl::status::object_type_mismatch;
             }
+            if (overlayManager->_RegistrationStatus == ktl::status::pending)
+            {
+                // Reserve the wait before counting this caller. No allocation
+                // can then fail between taking a usage and waiting for open.
+                auto waitStatus = overlayManager->_OpenWaitEvent.CreateWaitContext(AllocationTag, Allocator, Wait);
+                if (!ktl::status::succeeded(waitStatus)) { return waitStatus; }
+            }
         }
         else if (!ktl::status::succeeded(status))
         {
@@ -187,12 +147,7 @@ ktl::StatusCode FileObjectTable::CreateAndRegisterOverlayManagerInternal(
             return status;
         }
     
-        //
-        // Only the first should return STATUS_SUCCESS as that will start
-        // the OverlayManager service
-        //
-        std::int32_t count = overlayManager->IncrementUsageCount();
-        status = (count == 1) ? ktl::status::success : ktl::status::object_name_collision;
+        overlayManager->IncrementUsageCount();
     }
     
     OM = std::move(overlayManager);
@@ -249,6 +204,7 @@ ktl::StatusCode FileObjectTable::StopAndUnregisterOverlayManager(
         if (! ktl::status::succeeded(status))
         {
             KTraceFailedAsyncRequest(status, nullptr, (std::uint64_t)overlayManager.RawPtr(), (std::uint64_t)0);
+            return status;
         }
 
         status = serviceSync.WaitForCompletion();

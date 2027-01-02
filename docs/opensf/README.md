@@ -1999,9 +1999,10 @@ cannot be copied or moved, and runs on normal return or exception unwinding.
 
 For runtime type checks, `import opensf.ktl.rtti;` from `KtlFoundation`.
 The [RTTI interface](../../opensf/modules/ktl/rtti.cppm) provides `KRTT`
-and `is_type<T>` for raw and shared pointers. The checks use C++ RTTI, so
-new derived types need no macro. `ktl.h` retains `K_RUNTIME_TYPED` for
-legacy classes that implement the virtual `IsType` contract.
+and `is_type<T>` for raw and shared pointers. Mutable objects use the
+legacy virtual `IsType` contract when the requested type declares its own
+`_TypeInquiry_` (including `K_RUNTIME_TYPED` classes). Const objects and
+types without their own inquiry use C++ RTTI. Null pointers never match.
 
 For allocator and ownership code, `import opensf.ktl.memory;` from
 `KtlFoundation`. The [memory interface](../../opensf/modules/ktl/memory.cppm)
@@ -2010,6 +2011,9 @@ allocation, `KObject`, `KSharedPtr`, `KUniquePtr` and weak references.
 The concrete system allocators remain in `ktlcore`. With an existing
 `KAllocator& allocator`, use `new(tag, allocator) T(...)` for KTL-managed
 objects. Pair it with the matching KTL owner, not ordinary `delete`.
+Tagged scalar and array allocation is nonthrowing: allocation failure
+returns null without running a constructor. If construction throws, the
+matching placement delete releases the tagged storage.
 The [ownership test](../../opensf/tests/ktl/KMemory.Test.cpp) exercises
 these APIs with no headers. `kpointer.h` retains the `_new` and shared
 interface macros for callers still using `ktl.h`; imports do not export macros.
@@ -4640,6 +4644,8 @@ metadata after closing and reopening a sparse log. Use `bool` for internal
 flags, but keep the build, flush-mode and memory-pressure flags in query
 records as `std::uint8_t`. The logical log and the overlay share the
 product build in `KLogicalLogInformation::CurrentBuildInformation`.
+Concurrent opens share one overlay startup result. A failed registration
+is removed before its waiters are notified, so a retry can start immediately.
 
 `objects_KtlLoggerInit` provides `opensf.ktllogger.initialization` to the SF
 node and `KtlLoggerInit` test on top of the public in-process logger API.
@@ -4650,6 +4656,8 @@ errors to HRESULTs for tracing. Once the manager opens, initialization
 applies memory, accelerated flush and shared log settings in order and closes
 the manager even on configuration failure. Invalid throttle settings are not
 retried as older driver requests and do not change a shared allocator's limit.
+If close cannot start, its error is returned. Once close starts, the
+callback traces cleanup failures but preserves the configuration result.
 
 `LogicalLog` builds without SDK headers. `objects_LogicalLogNative` contains
 the file-backed log, stream and read helpers, fake handles and log enums.

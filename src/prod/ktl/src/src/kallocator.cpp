@@ -65,9 +65,15 @@ KAllocatorSupport::GetArrayElementCount(/* [in] */ void* Obj)
 }
 
 void
-operator delete(/* [in] */ void *, /* [in] */ std::uint32_t, /* [in] */ KAllocator&)
+operator delete(void* memory, std::uint32_t, KAllocator&) noexcept
 {
-    // KTL allocations are released through _delete.
+    KAllocatorSupport::Free(memory);
+}
+
+void
+operator delete[](void* memory, std::uint32_t, KAllocator&) noexcept
+{
+    KAllocatorSupport::Free(memory);
 }
 
 // BUG: This method s/b be forced inline for perf reasons in retail build BUT there is a bug in the VS c++ where
@@ -82,7 +88,9 @@ KAllocatorSupport::Allocate(
 	/* [in] */ std::uint32_t NumberOfElements)
 {
 	if (Size > SIZE_MAX - sizeof(Preamble)) { return nullptr; }
-	void* base = Allocator.AllocWithTag(sizeof(Preamble) + Size, Tag);
+	void* base;
+	try { base = Allocator.AllocWithTag(sizeof(Preamble) + Size, Tag); }
+	catch (std::bad_alloc const&) { return nullptr; }
 
 	if (base == nullptr)
 	{

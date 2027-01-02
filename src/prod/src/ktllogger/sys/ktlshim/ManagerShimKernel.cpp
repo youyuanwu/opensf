@@ -72,13 +72,17 @@ void
 KtlLogManagerKernel::OnServiceOpen(
     )
 {
-    OpenTask();
+    if (!OpenTask().IsTaskStarted())
+    {
+        CompleteOpen(ktl::status::insufficient_resources);
+    }
 }
 
 ktl::Task KtlLogManagerKernel::OpenTask()
 {
-    auto status = co_await FileObjectTable::CreateAndRegisterOverlayManagerAsync(
+    auto registration = FileObjectTable::CreateAndRegisterOverlayManagerAsync(
         GetThisAllocator(), GetThisAllocationTag(), _OverlayManager);
+    auto status = registration ? co_await registration : ktl::status::insufficient_resources;
 
     if (! ktl::status::succeeded(status))
     {

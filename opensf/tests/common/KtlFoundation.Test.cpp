@@ -60,6 +60,27 @@ int main()
         expect(!is_type<Leaf>(pointer));
     };
 
+    "LegacyRuntimeInquiryControlsMutablePointers"_test = []
+    {
+        struct Legacy : KRTT, KSharedBase
+        {
+            const char* _TypeInquiry_() { return "Legacy"; }
+            bool IsType(TypeAddr type) override
+            {
+                return (enabled && type == static_cast<TypeAddr>(&Legacy::_TypeInquiry_)) || KRTT::IsType(type);
+            }
+            void OnDelete() override {}
+            bool enabled = false;
+        } value;
+        KSharedPtr<Legacy> pointer(&value);
+        KRTT* base = &value;
+        expect(!is_type<Legacy>(base) && !is_type<Legacy>(pointer));
+        value.enabled = true;
+        expect(is_type<Legacy>(base) && is_type<Legacy>(pointer));
+        pointer.Reset();
+        expect(!is_type<Legacy>(pointer));
+    };
+
     "ScopeExitOwnsMoveOnlyCleanupUntilReturn"_test = []
     {
         std::promise<int> result;

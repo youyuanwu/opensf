@@ -2467,10 +2467,12 @@ export class FileObjectTable
             /* [in] */ KAllocator& Allocator,
             /* [in][optional] */ OverlayManager* OM = nullptr
         );
+    private:
         static ktl::StatusCode CreateAndRegisterOverlayManagerInternal(
             /* [in] */ KAllocator& Allocator,
             /* [in] */ std::uint32_t AllocationTag,
-            /* [out] */ OverlayManager::SPtr &OM
+            /* [out] */ OverlayManager::SPtr &OM,
+            /* [out] */ KAsyncEvent::WaitContext::SPtr& Wait
         );
 
         static void LookupOverlayManager(

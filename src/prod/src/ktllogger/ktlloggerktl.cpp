@@ -105,7 +105,9 @@ void KtlLoggerInitializationContext::OnManagerCompletion(
     if (!ktl::status::succeeded(status)) TraceFailure(status);
     if (stage_ == Stage::Close)
     {
-        Complete(ktl::status::succeeded(finalStatus_) ? status : finalStatus_);
+        // Once close was accepted, its callback is diagnostic only. SF reports
+        // the configuration result even if asynchronous cleanup failed.
+        Complete(finalStatus_);
         return;
     }
     if (!ktl::status::succeeded(status))
@@ -168,7 +170,7 @@ void KtlLoggerInitializationContext::Close(ktl::StatusCode status)
     if (!ktl::status::succeeded(closeStatus))
     {
         TraceFailure(closeStatus);
-        Complete(ktl::status::succeeded(finalStatus_) ? closeStatus : finalStatus_);
+        Complete(closeStatus);
     }
 }
 

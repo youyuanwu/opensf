@@ -116,18 +116,6 @@ OverlayManager::StartServiceClose(
     return(status);
 }        
 
-ktl::StatusCode OverlayManager::CreateOpenWaitContext(
-    /* [out] */ KAsyncEvent::WaitContext::SPtr & WaitContext
-    )
-{
-    ktl::StatusCode status;
-
-    status = _OpenWaitEvent.CreateWaitContext(GetThisAllocationTag(),
-                                               GetThisAllocator(),
-                                               WaitContext);
-    return(status);
-}
-
 void
 OverlayManager::OnServiceOpen(
     )
@@ -192,8 +180,6 @@ OverlayManager::OnServiceOpen(
 
     _ObjectState = Opened;
     CompleteOpen(ktl::status::success);
-
-    _OpenWaitEvent.SetEvent();  
 }
 
 void

@@ -262,6 +262,57 @@ static void CheckSharedManager(KAllocator& allocator)
     expect(!system.GetGlobalObjectSharedBase(L"OVERLAY_MANAGER"));
 }
 
+static void CheckFailedRegistration(KAllocator& allocator)
+{
+    struct FailingAllocator final : KtlCoreNonPageAlignedAllocator
+    {
+        FailingAllocator() : KtlCoreNonPageAlignedAllocator(nullptr) {}
+        KtlSystem& GetKtlSystem() override { return KtlSystem::GetDefaultKtlSystem(); }
+
+        void* AllocWithTag(std::size_t size, std::uint32_t tag) override
+        {
+            if (tag == KTL_TAG_ASYNC_SERVICE && failStart.exchange(false)) { return nullptr; }
+            if (tag == KTL_TAG_TEST && size == KAllocatorSupport::AllocationBlockOverhead + sizeof(ThrottledKIoBufferAllocator))
+            {
+                opening.SetEvent();
+                resume.WaitUntilSet();
+                return nullptr;
+            }
+            return KtlCoreNonPageAlignedAllocator::AllocWithTag(size, tag);
+        }
+
+        std::atomic<bool> failStart{true};
+        KEvent opening;
+        KEvent resume;
+    };
+
+    // Keep the allocator alive through the service's final callback unwind.
+    static FailingAllocator failing;
+    auto& system = allocator.GetKtlSystem();
+    expect(FileObjectTable::CreateAndRegisterOverlayManager(failing, KTL_TAG_TEST) == ktl::status::insufficient_resources);
+    expect(!system.GetGlobalObjectSharedBase(L"OVERLAY_MANAGER"));
+
+    auto first = std::async(std::launch::async, [&] {
+        return FileObjectTable::CreateAndRegisterOverlayManager(failing, KTL_TAG_TEST);
+    });
+    auto const opening = failing.opening.WaitUntilSet(5000);
+    if (!opening) { failing.resume.SetEvent(); }
+    expect(opening) << fatal;
+
+    OverlayManager::SPtr joined;
+    auto second = FileObjectTable::CreateAndRegisterOverlayManagerAsync(allocator, KTL_TAG_TEST, joined);
+    bool const waiting = !second.IsReady();
+    failing.resume.SetEvent();
+    expect(waiting);
+    expect(first.get() == ktl::status::insufficient_resources);
+    expect(ktl::SyncAwait(second) == ktl::status::insufficient_resources && !joined);
+    expect(!system.GetGlobalObjectSharedBase(L"OVERLAY_MANAGER"));
+
+    expect(FileObjectTable::CreateAndRegisterOverlayManager(allocator, KTL_TAG_TEST) == ktl::status::success) << fatal;
+    expect(FileObjectTable::StopAndUnregisterOverlayManager(allocator) == ktl::status::success);
+    expect(!system.GetGlobalObjectSharedBase(L"OVERLAY_MANAGER"));
+}
+
 static void CheckManager(KAllocator& allocator)
 {
     KtlLogManager::SPtr manager;
@@ -299,6 +350,7 @@ namespace
         "KtlLoggerShimUnify/IdOrder"_test = [] { CheckIdOrder(); };
         "KtlLoggerShimUnify/TableOwnership"_test = [] { CheckTableOwnership(KtlSystem::GlobalNonPagedAllocator()); };
         "KtlLoggerShimUnify/SharedManager"_test = [] { CheckSharedManager(KtlSystem::GlobalNonPagedAllocator()); };
+        "KtlLoggerShimUnify/FailedRegistration"_test = [] { CheckFailedRegistration(KtlSystem::GlobalNonPagedAllocator()); };
         "KtlLoggerShimUnify/LogicalRecord"_test = [] { CheckLogicalRecord(KtlSystem::GlobalNonPagedAllocator()); };
         "KtlLoggerShimUnify/ServiceQueue"_test = [] { CheckServiceQueue(KtlSystem::GlobalNonPagedAllocator()); };
         "KtlLoggerShimUnify/MetadataCopies"_test = [] {

@@ -17,6 +17,7 @@ import opensf.ktl.trace;
 export class KtlLogStreamKernel;
 export class OverlayLog;
 export class OverlayManager;
+export class FileObjectTable;
 export class LogStreamOpenGateContext;
 
 export class ThrottledKIoBufferAllocator : public KObject<ThrottledKIoBufferAllocator>, public KShared<ThrottledKIoBufferAllocator>
@@ -6324,10 +6325,6 @@ export class OverlayManager : public OverlayManagerBase
             return(count);
         }
 
-        ktl::StatusCode CreateOpenWaitContext(
-            /* [out] */ KAsyncEvent::WaitContext::SPtr & WaitContext
-            );
-
         RvdLogManager::SPtr GetBaseLogManager()
         {
             return(_BaseLogManager);
@@ -6351,8 +6348,9 @@ export class OverlayManager : public OverlayManagerBase
         std::atomic<std::int32_t> _PinMemoryFailureCount;
 #endif
 
+        friend class FileObjectTable;
         std::atomic<std::int32_t> _UsageCount;
-
+        ktl::StatusCode _RegistrationStatus = ktl::status::pending;
         KAsyncEvent _OpenWaitEvent;
 
 };

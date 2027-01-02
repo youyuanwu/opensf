@@ -17,6 +17,7 @@
 --*/
 
 export module opensf.ktl.rtti;
+import std;
 export import opensf.ktl.memory;
 
 export class KRTT
@@ -28,7 +29,16 @@ public:
     virtual bool IsType(TypeAddr candidate) { return candidate == &KRTT::_TypeInquiry_; }
 };
 
-// Importers need no per-class macro or unique member-function addresses.
+// Only a class's own inquiry identifies it. A macro-free subclass inherits
+// its base's inquiry, which would otherwise match every sibling as well.
+export template <class T, class U>
+    requires (!std::is_const_v<U> && std::derived_from<U, KRTT> &&
+              requires { { &T::_TypeInquiry_ } -> std::same_as<const char* (T::*)()>; })
+bool is_type(U* candidate)
+{
+    return candidate && static_cast<KRTT*>(candidate)->IsType(static_cast<KRTT::TypeAddr>(&T::_TypeInquiry_));
+}
+
 export template <class T>
 bool is_type(KRTT const* candidate) noexcept
 {
@@ -36,7 +46,7 @@ bool is_type(KRTT const* candidate) noexcept
 }
 
 export template <class T, class U>
-bool is_type(KSharedPtr<U> const& candidate) noexcept
+bool is_type(KSharedPtr<U> const& candidate) noexcept(noexcept(is_type<T>(candidate.RawPtr())))
 {
     return is_type<T>(candidate.RawPtr());
 }

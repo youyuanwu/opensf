@@ -85,10 +85,9 @@ public:
     static std::uint32_t GetAllocationTag(/* [in] */ void const * ApplicationObject);
 
 private:
-    friend void* operator new(/* [in] */ std::size_t Size, /* [in] */ std::uint32_t Tag, /* [in] */ KAllocator& Allocator);
-    friend void* operator new[](/* [in] */ std::size_t Size, /* [in] */ std::uint32_t Tag, /* [in] */ KAllocator& Allocator);
+    friend void* operator new(std::size_t Size, std::uint32_t Tag, KAllocator& Allocator) noexcept;
+    friend void* operator new[](std::size_t Size, std::uint32_t Tag, KAllocator& Allocator) noexcept;
 
-    friend void operator delete(/* [in] */ void*, /* [in] */ std::uint32_t Tag, /* [in] */ KAllocator& Allocator);
     template<typename T> friend void _deleteArray(T* HeapArrayObj);
     template<typename T> friend T* _newArray(/* [in] */ std::uint32_t Tag, /* [in] */ KAllocator& Allocator, /* [in] */ std::uint32_t Dim0Limit);
 
@@ -166,19 +165,20 @@ KAllocatorSupport::Free(/* [in] */ void* Mem)
 
 
 export {
-// Tagged placement new stores the allocator preamble consumed by _delete.
-inline void* operator new(/* [in] */ std::size_t Size, /* [in] */ std::uint32_t Tag, /* [in] */ KAllocator& Allocator)
+// A nonthrowing allocation function makes the new-expression skip construction on null.
+inline void* operator new(std::size_t Size, std::uint32_t Tag, KAllocator& Allocator) noexcept
 {
     return KAllocatorSupport::Allocate(Allocator, Size, Tag, __builtin_return_address(0));
 }
 
-inline void* operator new[](/* [in] */ std::size_t Size, /* [in] */ std::uint32_t Tag, /* [in] */ KAllocator& Allocator)
+inline void* operator new[](std::size_t Size, std::uint32_t Tag, KAllocator& Allocator) noexcept
 {
     return KAllocatorSupport::Allocate(Allocator, Size, Tag, __builtin_return_address(0));
 }
 
-// Simple operator placement delete for matching operator placement new
-void operator delete(/* [in] */ void *, /* [in] */ std::uint32_t, /* [in] */ KAllocator&);
+// Only called when a constructor throws; ordinary KTL owners use _delete.
+void operator delete(void* memory, std::uint32_t, KAllocator&) noexcept;
+void operator delete[](void* memory, std::uint32_t, KAllocator&) noexcept;
 
 
 //* Deallocate block allocated via _new

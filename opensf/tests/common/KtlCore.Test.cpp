@@ -47,6 +47,36 @@ int main()
         expect(paged.GetAllocsRemaining() == before);
     };
 
+    "TaggedAllocationFailureSkipsConstruction"_test = []
+    {
+        struct FailingAllocator : KtlCoreNonPageAlignedAllocator
+        {
+            FailingAllocator() : KtlCoreNonPageAlignedAllocator(nullptr) {}
+            void* AllocWithTag(std::size_t, std::uint32_t) override { return nullptr; }
+        } allocator;
+        struct Probe
+        {
+            explicit Probe(unsigned& count) { ++count; }
+        };
+        unsigned count = 0;
+        expect(new (KTL_TAG_TEST, allocator) Probe(count) == nullptr);
+        expect(new (KTL_TAG_TEST, allocator) Probe[2]{Probe(count), Probe(count)} == nullptr);
+        expect(count == 0);
+    };
+
+    "TaggedConstructionFailureReleasesStorage"_test = []
+    {
+        struct Failure {};
+        struct Probe
+        {
+            Probe() { throw Failure{}; }
+        };
+        KtlCoreNonPageAlignedAllocator allocator(nullptr);
+        expect(throws<Failure>([&] { new (KTL_TAG_TEST, allocator) Probe; }));
+        expect(throws<Failure>([&] { new (KTL_TAG_TEST, allocator) Probe[2]; }));
+        expect(allocator.GetAllocsRemaining() == 0);
+    };
+
     "CoreUtfPreservesEmbeddedNullsAndSurrogatePairs"_test = []
     {
         constexpr std::string_view bytes("A\0\xf0\x9f\x8c\x8d", 6);
