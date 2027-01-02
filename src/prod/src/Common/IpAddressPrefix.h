@@ -123,8 +123,6 @@ namespace Common {
             return this->address;
         }
 
-        void GetV4MaskAsString( std::wstring& buffer ) const;
-
         void AdjustFixedPrefixForTunnel(Common::Endpoint const & tunnelAddr, Common::IPPrefix const & v4Prefix);
 
         //

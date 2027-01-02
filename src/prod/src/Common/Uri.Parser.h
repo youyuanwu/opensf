@@ -101,8 +101,6 @@ namespace Common
         bool MatchFragment(iterator start, /* [out] */ iterator & end);
         bool MatchPctEncoded(iterator start, /* [out] */ iterator & end);
         bool MatchUnreserved(iterator start, /* [out] */ iterator & end);
-        bool MatchReserved(iterator start, /* [out] */ iterator & end);
-        bool MatchGenDelims(iterator start, /* [out] */ iterator & end);
         bool MatchSubDelims(iterator start, /* [out] */ iterator & end);
         bool MatchWhitespace(iterator start, /* [out] */ iterator & end);
         bool MatchAlpha(iterator start, /* [out] */ iterator & end);

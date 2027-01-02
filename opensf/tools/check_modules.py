@@ -600,7 +600,7 @@ def main():
         if target in IDL_PROVIDERS:
             forbidden += ("/ktl.h", "/KComAdapter.h", "/Common/ComPointer.h")
         if target == "opensf_common_com_module":
-            forbidden += ("/ktl.h", "/Common/InternalComContracts.h", "/compat/sdk/windows.h")
+            forbidden += ("/ktl.h", "/compat/sdk/windows.h")
         if obj in tracked_imports["opensf.common.com"]:
             forbidden += ("/Common/ComPointer.h", "/Common/ComUnknownBase.h", "/Common/ComUnknownBaseDeclaration.h",
                           "/Common/ComUtility.h", "/Common/ComCompletedAsyncOperationContext.h",

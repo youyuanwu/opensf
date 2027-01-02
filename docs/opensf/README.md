@@ -1618,7 +1618,7 @@ Use `opensf::win32::InvalidHandleValue` for the handle sentinel and
 Header-based adapters use `Common/ComContracts.h` for async callbacks,
 contexts and string results. Module consumers that need the internal
 string-map or last-error interfaces import `opensf.fabriccommon.internal`
-directly instead of including `Common/InternalComContracts.h`.
+directly.
 
 Keep `windows.h` independent of file and process records. `Common/Path.h`,
 `Common/Directory.h` and `Common/File.h` work without SDK headers in the

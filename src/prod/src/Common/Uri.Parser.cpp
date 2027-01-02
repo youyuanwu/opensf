@@ -139,7 +139,6 @@ namespace Common
     //
 
     wchar_t const * UnreservedChars = L"-._~";
-    wchar_t const * GenDelimsChars = L":/?#[]@";
     wchar_t const * SubDelimsChars = L"!$&'()*+,;={}";
     wchar_t const * WhitespaceChars = L" \t\r\n";
 
@@ -676,19 +675,6 @@ namespace Common
         return (MatchAlpha(start, /*out*/end) ||
                 MatchChar(start, decDigit_, /*out*/end) ||
                 MatchChar(start, UnreservedChars, /*out*/end));
-    }
-
-    //    reserved      = gen-delims / sub-delims
-    bool Uri::Parser::MatchReserved(iterator start, /* [out] */ iterator & end)
-    {
-        return (MatchGenDelims(start, /*out*/end) ||
-                MatchSubDelims(start, /*out*/end));
-    }
-
-    //    gen-delims    = ":" / "/" / "?" / "#" / "[" / "]" / "@"
-    bool Uri::Parser::MatchGenDelims(iterator start, /* [out] */ iterator & end)
-    {
-        return MatchChar(start, GenDelimsChars, /*out*/end);
     }
 
     //    sub-delims    = "!" / "$" / "&" / "'" / "(" / ")"

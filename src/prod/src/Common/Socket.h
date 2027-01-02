@@ -20,7 +20,6 @@ namespace Common
     {
     public:
         static bool Startup();
-        static bool IsAFSupported (AddressFamily::Enum);
         static bool IsIPv6Supported ();
         static bool IsIPv4Supported ();
     };

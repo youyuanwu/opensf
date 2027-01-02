@@ -395,12 +395,6 @@ ULONG GetTcp6Table2(/* [out] */ PMIB_TCP6TABLE2 TcpTable, /* [in][out] */ PULONG
     return GetTcpTableImpl<MIB_TCP6TABLE2, MIB_TCP6ROW2>("/proc/net/tcp6", TcpTable, SizePointer, Order);
 }
 
-std::string TestPortHelper::GetNetStatTcp()
-{
-    auto output = opensf::os::capture_process(std::vector<std::string>{"netstat", "-a", "-t", "-p"});
-    return output ? std::move(output->out) : std::string{};
-}
-
 std::string TestPortHelper::GetTcpPortOwnerInfo(std::uint16_t port)
 {
     std::string owner;
@@ -433,11 +427,6 @@ ErrorCode TestPortHelper::GetTcpPortOwnerInfo(std::uint16_t port, std::string & 
 ErrorCode TestPortHelper::GetTcpPortOwnerInfo(std::uint16_t port, std::wstring & ownerInfo)
 {
     return GetTcpPortOwnerInfoImpl<MIB_TCPTABLE2, MIB_TCPROW2>(::GetTcpTable2, port, ownerInfo);
-}
-
-ErrorCode TestPortHelper::GetTcp6PortOwnerInfo(std::uint16_t port, std::wstring & ownerInfo)
-{
-    return GetTcpPortOwnerInfoImpl<MIB_TCP6TABLE2, MIB_TCP6ROW2>(::GetTcp6Table2, port, ownerInfo);
 }
 
 #endif

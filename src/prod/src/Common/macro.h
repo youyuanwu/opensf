@@ -31,9 +31,6 @@
 #define TO_WSTRING_I( x ) L##x
 #define TO_WSTRING( x ) TO_WSTRING_I( x )
 
-#define CPPBOOL(b) ( (b) ? true : false)
-#define WINBOOL(b) ( (b) ? TRUE : FALSE)
-
 #define FAIL_IF_RESERVED_FIELD_NOT_NULL(x) if (x->Reserved != NULL) \
     {\
         return Common::ComUtility::OnPublicApiReturn(\
@@ -48,7 +45,6 @@
 #define CODING_ERROR_ASSERT(expr) ASSERT_IFNOT(expr, COMMON_STRINGIFY(expr) " is false")
 #define Invariant(expr) CODING_ERROR_ASSERT(expr)
 #define Invariant2(expr, ...) { if (!(expr)) { Common::Assert::CodingError(__VA_ARGS__); } }
-#define TRACE_AND_ASSERT(writer, type, id, ...) { writer(type, id, __VA_ARGS__); Common::Assert::CodingError(__VA_ARGS__); }
 #define TRACE_LEVEL_AND_ASSERT(writer, type, ...) { writer(type, __VA_ARGS__); Common::Assert::CodingError(__VA_ARGS__); }
 #define TRACE_ERROR_AND_ASSERT(type, ...) TRACE_LEVEL_AND_ASSERT(WriteError, type, __VA_ARGS__);
 

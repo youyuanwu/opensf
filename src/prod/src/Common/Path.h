@@ -125,10 +125,6 @@ namespace Common
         // (3) if probe failed, gets the executable path, probes and returns.
         static void MakeAbsolute(std::wstring & file);
 
-        static bool IsRemotePath(std::wstring const & path);
-
-        static char GetPathSeparatorChar();
-
         static std::wstring GetPathSeparatorWstr();
 
         static std::wstring GetPathGlobalNamespaceWstr();

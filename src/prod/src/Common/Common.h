@@ -148,7 +148,6 @@
 #include "Common/ConfigGroup.h"
 #include "Common/ComponentConfig.h"
 
-#include "Common/SingletonConfig.h"
 #include "Common/FileConfigStore.h"
 #include "Common/CommonConfig.h"
 #include "Common/ConfigParameterOverride.h"

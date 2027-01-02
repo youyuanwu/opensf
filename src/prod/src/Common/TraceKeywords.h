@@ -57,5 +57,4 @@ namespace Common
     }
 
 #define TRACE_KEYWORDS2(x,y) (Common::TraceKeywords::Enum)(Common::TraceKeywords::x | Common::TraceKeywords::y)
-#define TRACE_KEYWORDS3(x,y,z) (Common::TraceKeywords::Enum)(Common::TraceKeywords::x | Common::TraceKeywords::y | Common::TraceKeywords::z)
 }

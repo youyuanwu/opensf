@@ -924,30 +924,6 @@ namespace Common
 
 namespace Common
 {
-    struct BiqueStream : public ByteStream<BiqueStream>
-    {
-        BiqueStream( Common::bique<std::byte> & b ) : q_( b ) {}
-
-        void WriteBytes( void const * buf, size_t size ) 
-        {
-            //Log.WriteLine("writing {0} bytes", size); 
-            std::byte const * begin = reinterpret_cast<std::byte const*>( buf );
-            q_.insert( q_.end(), begin, begin + size );
-        }
-        void ReadBytes( void * buf, size_t size ) 
-        {
-            //Log.WriteLine("reading {0} bytes", size); 
-            std::byte * begin = reinterpret_cast<std::byte*>( buf );
-
-            q_.pop_front_n( size, begin );
-        }
-        bool empty() { return q_.empty(); }
-    private:
-        DENY_COPY_ASSIGNMENT( BiqueStream );
-
-        Common::bique<std::byte> & q_;
-    };
-
     struct BiqueRangeReadStream : public ByteStream<BiqueRangeReadStream>
     {
         typedef bique<std::byte> container;
