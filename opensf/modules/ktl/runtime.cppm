@@ -2,7 +2,7 @@
 
     (c) 2011 by Microsoft Corp. All Rights Reserved.
 
-    KtlSystem.h
+    opensf.ktl.runtime
 
     Description:
         Types and definition published by the KtlSystemBase class
@@ -12,10 +12,12 @@
 
 --*/
 
-#pragma once
-#include <mutex>
+export module opensf.ktl.runtime;
+import std;
+export import opensf.ktl.text;
 
-#include <ktl.h>
+// Core forward-declares KtlSystemBase for its allocator contracts.
+export extern "C++" {
 
 //* KtlSysBaseNonPageAlignedAllocator
 class KtlSysBaseNonPageAlignedAllocator : public KtlCoreNonPageAlignedAllocator
@@ -23,13 +25,7 @@ class KtlSysBaseNonPageAlignedAllocator : public KtlCoreNonPageAlignedAllocator
 public:
     using KtlCoreNonPageAlignedAllocator::KtlCoreNonPageAlignedAllocator;
 
-    ~KtlSysBaseNonPageAlignedAllocator() override
-    {
-        if (GetKtlSystem().GetStrictAllocationChecks())
-        {
-            KInvariant(GetAllocsRemaining() == 0);
-        }
-    }
+    ~KtlSysBaseNonPageAlignedAllocator() override;
 };
 
 //* KtlSysBasePageAlignedAllocator
@@ -37,7 +33,7 @@ class KtlSysBasePageAlignedAllocator : public KtlCorePageAlignedAllocator
 {
 public:
     KtlSysBasePageAlignedAllocator(KtlSystemBase* const System);
-    virtual ~KtlSysBasePageAlignedAllocator();
+    ~KtlSysBasePageAlignedAllocator() override;
 };
 
 //* KtlSystemBase
@@ -46,9 +42,9 @@ class KtlSystemBase : public KtlSystem
 public:
     // BUG, richhas, xxxxx, allow the various heaps to be limited in size; default to unlimited
     // BUG, richhas, xxxxx, allow the various thread pool threads to be limited; default to thread pool limits
-    FAILABLE KtlSystemBase(/* [in] */ const opensf::guid& InstanceId, std::uint32_t ThreadPoolThreadLimit = 0);
+    KtlSystemBase(/* [in] */ const opensf::guid& InstanceId, std::uint32_t ThreadPoolThreadLimit = 0);
 
-    ~KtlSystemBase();
+    ~KtlSystemBase() override;
 
     void
     Activate(/* [in] */ std::uint32_t MaxActiveDurationInMsecs) override; // keeps thread until error or safe to start using the environment
@@ -184,7 +180,7 @@ protected:
 private:
 	friend KtlSystem;
 
-    KtlSystemBase();
+    KtlSystemBase() = delete;
 
     void
     DumpDebugInfo();
@@ -262,7 +258,8 @@ class KtlSystemChild;
 
 class KtlSystemChildCleanup : public KThreadPool::WorkItem
 {
-    K_DENY_COPY(KtlSystemChildCleanup);
+    KtlSystemChildCleanup(KtlSystemChildCleanup const&) = delete;
+    KtlSystemChildCleanup& operator=(KtlSystemChildCleanup const&) = delete;
 
 public:
 
@@ -278,20 +275,20 @@ public:
 
 protected:
 
-    friend void _delete<KtlSystemChildCleanup>(KtlSystemChildCleanup* HeapObj);
+    friend void ::_delete<KtlSystemChildCleanup>(KtlSystemChildCleanup* HeapObj);
     friend class KThreadPool;
 
     //
     // Disallow stack construction.
     // The cleanup object's lifetime is much longer than a function call.
     //
-    KtlSystemChildCleanup();
-    virtual ~KtlSystemChildCleanup();
+    KtlSystemChildCleanup() = delete;
+    ~KtlSystemChildCleanup() override;
 
     //
     // KThreadPool::WorkItem method
     //
-    void Execute();
+    void Execute() override;
 
     //
     // Notify the derived class that the child KTL system has been deactivated and is going to be deleted.
@@ -327,7 +324,6 @@ public:
         /* [in] */ std::uint32_t MaxDeactiveDurationInMsecs
         )> ShutdownCallback;
 
-    FAILABLE
     KtlSystemChild(
         /* [in] */ opensf::guid& InstanceId,
         /* [in] */ ShutdownCallback Callback
@@ -336,7 +332,7 @@ public:
         SetTypeTag(ThisTypeTag);
     }
 
-    virtual ~KtlSystemChild() {}
+    ~KtlSystemChild() override = default;
 
     void
     Shutdown(
@@ -355,3 +351,4 @@ public:
 protected:
     ShutdownCallback _ShutdownCallback;
 };
+}

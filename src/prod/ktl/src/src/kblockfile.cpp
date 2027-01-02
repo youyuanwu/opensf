@@ -26,12 +26,12 @@ module;
 #include <KtlAbi.h>
 #include <ktlcommon.h>
 #include <kpointer.h>
-#include <ktrace.h>
-#include <kinstrumentop.h>
 
 module opensf.ktl.blockfile;
 import std;
 import opensf.ktl.file_backend;
+import opensf.ktl.instrumentation;
+import opensf.ktl.trace;
 import opensf.os.system;
 
 using namespace ktl;

@@ -104,6 +104,8 @@ target_sources(objects_ktlfull PUBLIC FILE_SET CXX_MODULES
           "${ktl_modules}/ktl/blockfile.cppm" "${ktl_modules}/ktl/blockdevice.cppm"
           "${ktl_modules}/ktl/stream.cppm" "${ktl_modules}/ktl/filestream.cppm"
           "${ktl_modules}/ktl/system.cppm" "${ktl_modules}/ktl/buffers.cppm"
+          "${ktl_modules}/ktl/runtime.cppm" "${ktl_modules}/ktl/instrumentation.cppm"
+          "${ktl_modules}/ktl/trace.cppm"
           "${ktl_modules}/ktl/buffers/checksum.cppm" "${ktl_modules}/ktl/buffers/io.cppm"
           "${ktl_modules}/ktl/text.cppm" "${ktl_modules}/ktl/text/strings.cppm"
           "${ktl_modules}/ktl/text/datetime.cppm" "${ktl_modules}/ktl/uri.cppm"
@@ -122,13 +124,13 @@ endif()
 add_library(${lib_ktlfull} STATIC $<TARGET_OBJECTS:objects_ktlfile>
                                   $<TARGET_OBJECTS:objects_ktlfull>)
 
-target_link_libraries(objects_ktlfull PUBLIC ${lib_ktlcore} PRIVATE opensf::os_module opensf::utf16)
+target_link_libraries(objects_ktlfull PUBLIC ${lib_ktlcore} ktltrace PRIVATE opensf::os_module opensf::utf16)
 set_target_properties(opensf_utf16 objects_ktlfile
     objects_ktlfull PROPERTIES CXX_SCAN_FOR_MODULES ON)
 foreach(target objects_ktlfull ${lib_ktlcore} ${lib_ktlfull})
     target_link_libraries(${target} PRIVATE Threads::Threads)
 endforeach()
 target_link_libraries(${lib_ktlfull} PUBLIC ktl_headers)
-target_link_libraries(${lib_ktlfull} PRIVATE opensf::os_module OpenSFWorkerPool OpenSFTimerService ktltrace)
+target_link_libraries(${lib_ktlfull} PRIVATE opensf::os_module OpenSFWorkerPool OpenSFTimerService)
 set_target_properties(${lib_ktlfull} PROPERTIES
     ARCHIVE_OUTPUT_DIRECTORY ${LIBRARY_OUTPUT_DIR})

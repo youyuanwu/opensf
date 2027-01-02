@@ -2,7 +2,7 @@
 
     (c) 2016 by Microsoft Corp. All Rights Reserved.
 
-    kinstrumentop.h
+    opensf.ktl.instrumentation
 
     Description:
       Kernel Template Library (KTL): Operation instrumentation framework
@@ -14,7 +14,7 @@
           * Min, max and average time for an operation over a period
           * Min, max and average size for an operation over a period
           * Min, max and average time between operations over a period
-      
+
       The component calls BeginOperation() right before the operation
       is started and then EndOperation() right when the operation is
       completed. KInstrumentedComponent will keep track of the
@@ -34,28 +34,36 @@
 
 --*/
 
-#pragma once
+export module opensf.ktl.instrumentation;
+import std;
+export import opensf.ktl.memory;
 
-#include <atomic>
-#include <chrono>
-
-class KInstrumentedComponent : public KShared<KInstrumentedComponent>, public KObject<KInstrumentedComponent>
+export class KInstrumentedComponent final : public KShared<KInstrumentedComponent>, public KObject<KInstrumentedComponent>
 {
-    K_FORCE_SHARED(KInstrumentedComponent);
+    friend class KShared<KInstrumentedComponent>;
+    friend void ::_delete<KInstrumentedComponent>(KInstrumentedComponent*);
+    KInstrumentedComponent();
+    KInstrumentedComponent(KInstrumentedComponent const&) = delete;
+    KInstrumentedComponent& operator=(KInstrumentedComponent const&) = delete;
+    ~KInstrumentedComponent();
     using Clock = std::chrono::steady_clock;
-    
+
     public:
+        static constexpr bool KIsSharedClassImp = true;
+        using SPtr = KSharedPtr<KInstrumentedComponent>;
+        using CSPtr = KSharedPtr<KInstrumentedComponent const>;
+
         static ktl::StatusCode Create(/* [out] */ KInstrumentedComponent::SPtr& IC,
                                /* [in] */ KAllocator& Allocator,
                                /* [in] */ std::uint32_t AllocationTag
             );
-        
+
         static const std::uint32_t DefaultReportFrequency = 60 * 1000;   // every minute
-        
+
         ktl::StatusCode SetComponentName(
             /* [in] */ std::wstring_view Component
             );
-        
+
         ktl::StatusCode SetComponentName(
             /* [in] */ std::wstring_view ComponentPrefix,
             /* [in] */ opensf::guid Guid
@@ -73,24 +81,8 @@ class KInstrumentedComponent : public KShared<KInstrumentedComponent>, public KO
         {
             _ReportFrequency = ReportFrequency;
         }
-        
-        inline void Report()
-        {
-            KDbgPrintfInformational("%s: %d Operations, %lld Total Size, %lld Min Size, %lld Max Size, %lld Total ms, %lld Min ms, %lld Max ms, %lld Between Total ms, %lld Between Min ms, %lld Between Max ms",
-                                    _ComponentName.c_str(),
-                                    _OperationCount.load(),
-                                    _OperationTotalSize.load(),
-                                    _OperationMinSize,
-                                    _OperationMaxSize,
-                                    _OperationTotalTime.load(),
-                                    _OperationMinTime,
-                                    _OperationMaxTime,
-                                    _BetweenOperationTotalTime.load(),
-                                    _BetweenOperationMinTime,
-                                    _BetweenOperationMaxTime                                                                        
-                                   );
-            _LastReportTime = Clock::now();
-        }
+
+        void Report();
 
         inline void StartSampling()
         {
@@ -100,18 +92,18 @@ class KInstrumentedComponent : public KShared<KInstrumentedComponent>, public KO
         inline void Reset()
         {
             _OperationTotalTime = 0;
-            _OperationMinTime = UINT64_MAX;
+            _OperationMinTime = std::numeric_limits<std::uint64_t>::max();
             _OperationMaxTime = 0;
             _OperationCount = 0;
             _OperationTotalSize = 0;
-            _OperationMinSize = UINT64_MAX;
+            _OperationMinSize = std::numeric_limits<std::uint64_t>::max();
             _OperationMaxSize = 0;
             _LastOperationTime = Clock::time_point{};
             _BetweenOperationTotalTime = 0;
-            _BetweenOperationMinTime = UINT64_MAX;
-            _BetweenOperationMaxTime = 0;                                                       
+            _BetweenOperationMinTime = std::numeric_limits<std::uint64_t>::max();
+            _BetweenOperationMaxTime = 0;
         }
-        
+
         inline void ResetSample()
         {
             //
@@ -151,16 +143,16 @@ class KInstrumentedComponent : public KShared<KInstrumentedComponent>, public KO
             BetweenOperationMinTime = _BetweenOperationMinTime;
             BetweenOperationMaxTime = _BetweenOperationMaxTime;
         }
-    
-        __inline void AccountForOperationStart()
+
+        void AccountForOperationStart()
         {
             auto const now = Clock::now();
             auto const last = _LastOperationTime.exchange(now);
             auto const between = last == Clock::time_point{} || now <= last ? 0 :
                 std::chrono::duration_cast<std::chrono::milliseconds>(now - last).count();
-            
+
             _BetweenOperationTotalTime += between;
-            
+
             if (between < _BetweenOperationMinTime)
             {
                 _BetweenOperationMinTime = between;
@@ -171,7 +163,7 @@ class KInstrumentedComponent : public KShared<KInstrumentedComponent>, public KO
                 _BetweenOperationMaxTime = between;
             }
         }
-        
+
         inline void AccountForOperationEnd(
             /* [in] */ std::uint64_t OperationTime,
             /* [in] */ std::uint64_t OperationSize
@@ -183,9 +175,9 @@ class KInstrumentedComponent : public KShared<KInstrumentedComponent>, public KO
             }
 
             ++_OperationCount;
-            
+
             _OperationTotalTime += OperationTime;
-            
+
             if (OperationTime < _OperationMinTime)
             {
                 _OperationMinTime = OperationTime;
@@ -195,7 +187,7 @@ class KInstrumentedComponent : public KShared<KInstrumentedComponent>, public KO
             {
                 _OperationMaxTime = OperationTime;
             }
-            
+
             _OperationTotalSize += OperationSize;
 
             if (OperationSize < _OperationMinSize)
@@ -215,11 +207,11 @@ class KInstrumentedComponent : public KShared<KInstrumentedComponent>, public KO
                 ResetSample();
             }
         }
-        
+
     private:
         std::string _ComponentName;
         std::uint64_t _ReportFrequency;          // Use MAX_ULONGLONG to disable reporting
-        
+
         Clock::time_point _LastReportTime{};
 
         std::atomic<Clock::time_point> _SampleStartTime{};
@@ -238,7 +230,7 @@ class KInstrumentedComponent : public KShared<KInstrumentedComponent>, public KO
         volatile std::uint64_t _BetweenOperationMaxTime;
 };
 
-class KInstrumentedOperation
+export class KInstrumentedOperation
 {
     public:
         KInstrumentedOperation();
@@ -251,7 +243,7 @@ class KInstrumentedOperation
         {
             _InstrumentedComponent = &InstrumentedComponent;
         }
-        
+
         inline void BeginOperation(
             )
         {
@@ -270,5 +262,5 @@ class KInstrumentedOperation
 
     private:
         std::chrono::steady_clock::time_point _StartTime{};
-        KInstrumentedComponent::SPtr _InstrumentedComponent;        
+        KInstrumentedComponent::SPtr _InstrumentedComponent;
 };

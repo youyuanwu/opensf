@@ -32,21 +32,13 @@
 
 --*/
 
-#include <opensf/detail/guid_text.h>
-#include <ktl.h>
-#include <ktrace.h>
-#include <kinstrumentop.h>
-
+module opensf.ktl.instrumentation;
 import std;
+import opensf.ktl.trace;
+import opensf.ktl.utf;
 
-KInstrumentedOperation::~KInstrumentedOperation()
-{
-    _InstrumentedComponent = nullptr;
-}
-
-KInstrumentedOperation::KInstrumentedOperation()
-{
-}
+KInstrumentedOperation::~KInstrumentedOperation() = default;
+KInstrumentedOperation::KInstrumentedOperation() = default;
 
 KInstrumentedOperation::KInstrumentedOperation(
     /* [in] */ KInstrumentedComponent& InstrumentedComponent
@@ -65,7 +57,7 @@ ktl::StatusCode KInstrumentedComponent::Create(
     ktl::StatusCode status;
     KInstrumentedComponent::SPtr ic;
 
-    ic = _new(AllocationTag, Allocator) KInstrumentedComponent();
+    ic = new (AllocationTag, Allocator) KInstrumentedComponent();
     if (ic == nullptr)
     {
         return(ktl::status::insufficient_resources);
@@ -91,9 +83,26 @@ KInstrumentedComponent::KInstrumentedComponent(
     )
 {
     SetConstructorStatus(SetComponentName(L"Unspecified"));
-    SetReportFrequency(UINT64_MAX);
+    SetReportFrequency(std::numeric_limits<std::uint64_t>::max());
     Reset();
     StartSampling();
+}
+
+void KInstrumentedComponent::Report()
+{
+    KDbgPrintfInformational("%s: %d Operations, %lld Total Size, %lld Min Size, %lld Max Size, "
+        "%lld Total ms, %lld Min ms, %lld Max ms, %lld Between Total ms, %lld Between Min ms, %lld Between Max ms",
+        _ComponentName.c_str(), _OperationCount.load(),
+        static_cast<long long>(_OperationTotalSize.load()),
+        static_cast<long long>(_OperationMinSize),
+        static_cast<long long>(_OperationMaxSize),
+        static_cast<long long>(_OperationTotalTime.load()),
+        static_cast<long long>(_OperationMinTime),
+        static_cast<long long>(_OperationMaxTime),
+        static_cast<long long>(_BetweenOperationTotalTime.load()),
+        static_cast<long long>(_BetweenOperationMinTime),
+        static_cast<long long>(_BetweenOperationMaxTime));
+    _LastReportTime = Clock::now();
 }
 
 namespace

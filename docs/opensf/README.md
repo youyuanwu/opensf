@@ -2011,6 +2011,15 @@ through a Full system allocator: they use its page allocator, not the standalone
 Core singleton. The `KBuffer` and `KChecksum` test cases use only imports;
 the shared test runner supplies runtime startup and shutdown.
 
+To construct a separate KTL system, `import opensf.ktl.runtime;`. The
+[runtime module](../../opensf/modules/ktl/runtime.cppm) provides `KtlSystemBase`,
+its allocators, `KtlSystemChild` and `KtlSystemChildCleanup`. It keeps the
+global C++ identity of `KtlSystemBase` used by Core and Common. Allocate a
+child and its cleanup work item from the parent heap. `Shutdown()` queues
+cleanup on the parent system pool; the parent must outlive that work.
+The [runtime tests](../../opensf/tests/ktl/KRuntimeModule.Test.cpp) exercise
+the system registry, named objects, child teardown and operation reports.
+
 `opensf.ktl.types` exports `KGuid` and `KStrongType` and re-exports
 `opensf.guid`. Inherit the value constructor with `using KStrongType::KStrongType;`
 in strong ID types. `KGuid` retains C++ language linkage so Common can
@@ -2168,6 +2177,19 @@ snapshot a live cursor instead of copying it while another thread updates it.
 `SetIfLarger` uses `std::atomic_ref` and advances only for a strictly larger
 value.
 
+For operation sampling, `import opensf.ktl.instrumentation;` and link
+`ktlfull`. [KInstrumentedComponent](../../opensf/modules/ktl/instrumentation.cppm)
+collects sizes and elapsed milliseconds. Its owner is responsible for
+synchronizing updates and resets. `Report()` emits an informational trace.
+
+`import opensf.ktl.trace;` for the [trace functions](../../opensf/modules/ktl/trace.cppm)
+and callback registration. Checkpoints and errors capture the caller's
+function, line and file through default arguments. The separate `ktltrace`
+library owns [event descriptors](../../opensf/modules/ktl/trace/events.cppm)
+and the selected provider without depending on the Full runtime. Check
+`event.enabled()` before evaluating arguments to `KTraceWrite`. `ktrace.h`
+retains the legacy lazy event and debug entry/exit macros.
+
 KTL selects its event provider at build time. Linux defaults to LTTng with
 the original event groups and UTF-16 payloads. Configure with
 `-DOPENSF_KTL_LTTNG=OFF` to build KTL without LTTng. Disabled event macros
@@ -2176,9 +2198,11 @@ still work. This option does not disable FabricCommon's own LTTng probes or
 remove the dependency from a full SF build. Truncated
 printf traces deliver the terminated prefix and return the original
 insufficient-buffer HRESULT (`0x8007007a`), not a KTL buffer status. Console
-mirroring requires both `DEBUGOUT_TO_CONSOLE` and `KDbgMirrorToDebugger`.
+mirroring requires both `DEBUGOUT_TO_CONSOLE` when compiling the trace
+implementation and `KDbgMirrorToDebugger` at runtime.
 
-`check_modules.py` rejects SDK include paths, headers and module mappings
+`check_modules.py` rejects `ktl.h` and `ktrace.h` dependencies throughout
+the Full implementation and its trace provider. It rejects SDK include paths, headers and module mappings
 in `ktlcore`, `ktlfull`, `KtlLoggerUser`, `KtlLoggerShimUnify` and its test,
 `opensf_utf16`, `SfWideString` and the selected KTL trace provider. It also
 guards the standalone UTF-16, timer awaitable, threading, volume namespace,

@@ -29,6 +29,8 @@ using boost::ut::expect;
 using boost::ut::fatal;
 
 void CheckModuleOwnership(KAllocator& allocator);
+void CheckRuntime();
+void CheckInstrumentation();
 void CheckModuleText(KAllocator& allocator);
 void CheckClocks();
 void CheckParsedUri(KAllocator& allocator);
@@ -568,6 +570,8 @@ namespace
         "KCore/NodeLists"_test = [] { CheckNodeLists(KtlSystem::GlobalNonPagedAllocator()); };
         "KCore/Queues"_test = [] { CheckQueues(); };
         "KCore/Allocators"_test = [] { CheckAllocators(KtlSystem::GetDefaultKtlSystem()); };
+        "KCore/Runtime"_test = [] { CheckRuntime(); };
+        "KCore/Instrumentation"_test = [] { CheckInstrumentation(); };
         "KCore/ModuleOwnership"_test = [] { CheckModuleOwnership(KtlSystem::GlobalNonPagedAllocator()); };
         "KCore/ModuleText"_test = [] { CheckModuleText(KtlSystem::GlobalNonPagedAllocator()); };
         "KCore/BufferAndReferences"_test = [] { CheckBufferAndReferences(KtlSystem::GlobalNonPagedAllocator()); };

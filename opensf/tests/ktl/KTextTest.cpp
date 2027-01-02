@@ -113,15 +113,15 @@ static void CheckBoundedText()
         trace = message;
         level = severity;
     });
-    __KDbgCheckpoint(42UL, "text", "fn", 7, "file");
+    KDbgCheckpoint(42UL, "text", "fn", 7, "file");
     expect(trace == "Checkpoint Id: 42 Message: text\n  Function: fn Line: 7\n  File: file\n");
     expect(level == levelNoise);
-    expect(__KDbgPrintfInformational("progress: %d%% \xff", 75) == opensf::win32::Ok);
+    expect(KDbgPrintfInformational("progress: %d%% \xff", 75) == opensf::win32::Ok);
     expect(trace == "progress: 75% \xff" && level == levelInfo);
     expect(informationalEvent == (OPENSF_KTL_LTTNG ? u"progress: 75% ?" : u""));
     std::string message(511, 'x');
-    expect(__KDbgPrintf("%s", message.c_str()) == opensf::win32::Ok && trace == message);
-    expect(__KDbgPrintf("%s!", message.c_str()) == opensf::win32::FromWin32(opensf::win32::InsufficientBuffer) && trace == message);
+    expect(KDbgPrintf("%s", message.c_str()) == opensf::win32::Ok && trace == message);
+    expect(KDbgPrintf("%s!", message.c_str()) == opensf::win32::FromWin32(opensf::win32::InsufficientBuffer) && trace == message);
     RegisterKtlTraceCallback(nullptr);
 }
 

@@ -6,7 +6,7 @@
 #include <ktl.h>
 #include <ktrace.h>
 #include "minmax.h"
-#include <kinstrumentop.h>
+import opensf.ktl.instrumentation;
 
 #include "KtlPhysicalLog.h"
 #include <KtlLogPath.h>

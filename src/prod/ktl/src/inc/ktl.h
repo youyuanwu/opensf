@@ -93,6 +93,7 @@ import opensf.ktl.filestream;
 import opensf.ktl.queues;
 import opensf.ktl.quota;
 import opensf.ktl.rtti;
+import opensf.ktl.runtime;
 import opensf.ktl.timer;
 import opensf.ktl.volume;
 
@@ -141,7 +142,6 @@ using std::suspend_never;
 #define KCoService$ApiEntry(Deferred) __KService$ApiEntry(co_return {(ktl::StatusCode)K_STATUS_API_CLOSED}, Deferred);
 
 #include <ktrace.h>
-#include <KtlSystem.h>
 
 #pragma warning(pop)
 

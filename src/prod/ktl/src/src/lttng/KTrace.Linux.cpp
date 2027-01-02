@@ -1,8 +1,9 @@
-#include <KTraceEvents.h>
+module;
 #include "TraceWrapper.Linux.h"
 
 #include <cstdarg>
 
+module opensf.ktl.trace.events;
 import std;
 
 const unsigned ktl::detail::trace_groups = 0x1a8u;

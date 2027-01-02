@@ -1,11 +1,11 @@
 module;
 #include "KtlFile.h"
 #include "KtlAsyncFile.h"
-#include <ktrace.h>
 
 module opensf.ktl.file_backend;
 import std;
 import opensf.ktl.blockfile;
+import opensf.ktl.trace;
 import opensf.os.block_file;
 import opensf.os.system;
 

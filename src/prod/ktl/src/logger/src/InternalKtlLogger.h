@@ -16,7 +16,7 @@
 
 #include <ktl.h>
 #include <ktrace.h>
-#include <kinstrumentop.h>
+import opensf.ktl.instrumentation;
 #include <cstddef>
 #include <mutex>
 #include <unordered_map>

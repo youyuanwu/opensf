@@ -15,10 +15,24 @@
 
 --*/
 
-#include <ktl.h>
-#include <ktrace.h>
+module;
+#include <cstddef>
+#include <cstring>
+#define OPENSF_KTL_ABI
+#include <ktlcommon.h>
 
+module opensf.ktl.runtime;
 import std;
+import opensf.ktl.trace;
+
+extern "C++" {
+KtlSysBaseNonPageAlignedAllocator::~KtlSysBaseNonPageAlignedAllocator()
+{
+    if (GetKtlSystem().GetStrictAllocationChecks())
+    {
+        KInvariant(GetAllocsRemaining() == 0);
+    }
+}
 
 //** KtlSysBasePageAlignedAllocator
 KtlSysBasePageAlignedAllocator::KtlSysBasePageAlignedAllocator(KtlSystemBase* const System)
@@ -40,7 +54,7 @@ std::atomic<std::int32_t> KtlSystemBase::CountOfSystemInstances{0};
 KtlSystemBase::KtlSystemBase(const opensf::guid& InstanceId, std::uint32_t ThreadPoolThreadLimit)
     :   _InstanceId(InstanceId),
         _ObjectCompare(&ObjectEntryKey::Compare),
-        _ObjectTable(FIELD_OFFSET(ObjectEntryKey, TableEntry), _ObjectCompare)
+        _ObjectTable(offsetof(ObjectEntryKey, TableEntry), _ObjectCompare)
 {
     ++CountOfSystemInstances;
 
@@ -48,28 +62,28 @@ KtlSystemBase::KtlSystemBase(const opensf::guid& InstanceId, std::uint32_t Threa
     _AllocationChecksOn = true;
     _IsSystemThreadPoolDefault = true;
 
-    _NonPagedThreadPoolAllocator = _new(KTL_TAG_BASE, _SystemHeap) KtlSysBaseNonPageAlignedAllocator(this);
+    _NonPagedThreadPoolAllocator = new (KTL_TAG_BASE, _SystemHeap) KtlSysBaseNonPageAlignedAllocator(this);
     if (_NonPagedThreadPoolAllocator == nullptr)
     {
         SetConstructorStatus(ktl::status::insufficient_resources);
         return;
     }
 
-    _NonPagedAllocator = _new(KTL_TAG_BASE, _SystemHeap) KtlSysBaseNonPageAlignedAllocator(this);
+    _NonPagedAllocator = new (KTL_TAG_BASE, _SystemHeap) KtlSysBaseNonPageAlignedAllocator(this);
     if (_NonPagedAllocator == nullptr)
     {
         SetConstructorStatus(ktl::status::insufficient_resources);
         return;
     }
 
-    _PagedAllocator = _new(KTL_TAG_BASE, _SystemHeap) KtlSysBaseNonPageAlignedAllocator(this);
+    _PagedAllocator = new (KTL_TAG_BASE, _SystemHeap) KtlSysBaseNonPageAlignedAllocator(this);
     if (_PagedAllocator == nullptr)
     {
         SetConstructorStatus(ktl::status::insufficient_resources);
         return;
     }
 
-    _RawPageAlignedAllocator = _new(KTL_TAG_BASE, _SystemHeap) KtlSysBasePageAlignedAllocator(this);
+    _RawPageAlignedAllocator = new (KTL_TAG_BASE, _SystemHeap) KtlSysBasePageAlignedAllocator(this);
     if (_RawPageAlignedAllocator == nullptr)
     {
         SetConstructorStatus(ktl::status::insufficient_resources);
@@ -326,7 +340,7 @@ KtlSystemBase::RegisterGlobalObject(
     ktl::StatusCode status;
     bool b = false;
 
-    objectEntry = _new(KTL_TAG_BASE, NonPagedAllocator()) ObjectEntry(NonPagedAllocator());
+    objectEntry = new (KTL_TAG_BASE, NonPagedAllocator()) ObjectEntry(NonPagedAllocator());
 
     if (!objectEntry)
     {
@@ -365,7 +379,7 @@ KtlSystemBase::UnregisterGlobalObject(
     /* [in][string] */ const wchar_t* ObjectName
     )
 {
-    ObjectEntry* p = NULL;
+    ObjectEntry* p = nullptr;
     ObjectEntryKey key;
 
     key.String = ObjectName;
@@ -391,7 +405,7 @@ KtlSystemBase::GetGlobalObjectSharedBase(
     /* [in][string] */ const wchar_t* ObjectName
     )
 {
-    ObjectEntry* p = NULL;
+    ObjectEntry* p = nullptr;
     ObjectEntryKey key;
     KSharedBase::SPtr object;
 
@@ -403,7 +417,7 @@ KtlSystemBase::GetGlobalObjectSharedBase(
 
         if (!p)
         {
-            return NULL;
+            return nullptr;
         }
 
         object = p->Object;
@@ -451,11 +465,11 @@ KtlSystemBase::DumpDebugInfo()
         }
     };
 
-    KDbgPrintf("KtlSystemBase::DumpDebugInfo: Instance@: 0x%016I64X: Id: %s; Status(): 0x%08X; "
+    KDbgPrintf("KtlSystemBase::DumpDebugInfo: Instance@: 0x%016llX: Id: %s; Status(): 0x%08X; "
                "_IsActive: %c; _AllocationChecksOn: %c\n",
-        this,
-        &asciiIdStr[0],
-        Status(),
+        static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(this)),
+        reinterpret_cast<const char*>(asciiIdStr),
+        static_cast<unsigned>(Status()),
         Boolean::ToUCHAR(_IsActive),
         Boolean::ToUCHAR(_AllocationChecksOn));
 
@@ -484,10 +498,10 @@ KtlSystemBase::DumpDebugInfo()
     AllocatorDesc*          ad = &allocatorDescs[0];
     while (ad->_Allocator != nullptr)
     {
-        KDbgPrintf("\t%s@:  0x%016I64X: Allocations: %I64u; _IsLocked: %c\n",
+        KDbgPrintf("\t%s@:  0x%016llX: Allocations: %llu; _IsLocked: %c\n",
             ad->_Description,
-            ad->_Allocator,
-            ad->_Allocator->GetAllocsRemaining(),
+            static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(ad->_Allocator)),
+            static_cast<unsigned long long>(ad->_Allocator->GetAllocsRemaining()),
             Boolean::ToUCHAR(ad->_Allocator->GetIsLocked()));
 
         ad->_Allocator->DebugDump();
@@ -646,7 +660,7 @@ KtlSystemBase::ObjectEntryKey::Compare(
     /* [in] */ ObjectEntryKey& Second
     )
 {
-    return wcscmp(First.String, Second.String);
+    return std::wcscmp(First.String, Second.String);
 }
 
 //* KtlSystem imp
@@ -777,4 +791,5 @@ void KtlSystemChildCleanup::Execute()
 }
 
 const KTagType KtlSystemChild::ThisTypeTag = "SysChild";
+}
 

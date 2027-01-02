@@ -5,11 +5,11 @@
 module;
 #include <KtlAbi.h>
 #include <ktlcommon.h>
-#include <ktrace.h>
 
 module opensf.ktl.filestream;
 import std;
 import opensf.ktl.utf;
+import opensf.ktl.trace;
 
 using namespace ktl;
 using namespace ktl::io;

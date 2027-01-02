@@ -32,11 +32,11 @@ module;
 #include <ktlcommon.h>
 #include <kpointer.h>
 #include <kfinally.h>
-#include <ktrace.h>
 
 module opensf.ktl.blockdevice;
 import std;
 import opensf.ktl.volume;
+import opensf.ktl.trace;
 
 //
 // A block device implemented on top of a KBlockFile object.

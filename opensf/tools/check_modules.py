@@ -223,6 +223,7 @@ FORBIDDEN = PCH_FILES + UMBRELLAS + (
     "/ktl/src/inc/kblockfile.h", "/ktl/src/inc/KBlockDevice.h", "/ktl/src/inc/kvolumenamespace.h",
     "/ktl/src/inc/kstream.h", "/ktl/src/inc/kfilestream.h", "/ktl/src/inc/KtlFileStatus.h",
     "/ktl/src/src/BlockFileBackend.h",
+    "/ktl/src/inc/KtlSystem.h", "/ktl/src/inc/kinstrumentop.h", "/ktl/src/inc/KTraceEvents.h",
     "/ktl/src/inc/kbitmap.h", "/ktl/src/inc/klookaside.h", "/ktl/src/inc/kdgrammeta.h", "/ktl/src/inc/KTextFile.h",
     "/ktl/src/inc/kcachedblockfile.h", "/ktl/src/inc/kreadcache.h", "/ktl/src/inc/krangelock.h",
     "/ktlshim/KtlLogMarshal.h", "/ktlshim/DevIoUmKm.h", "/ktlshim/KtlLogShimUser.h",
@@ -591,22 +592,14 @@ def main():
         seen.add(target)
         if target in KTL_LIBRARY_TARGETS:
             forbidden += ("/ktl/src/inc/itransport.h", "/ktl/src/inc/kmessageport.h")
-        if (target in ("ktlcore", "OpenSF.KtlCore.Test", "KBufferUserTests.exe", "KChecksumUserTests.exe",
+        if target in ("objects_ktlfull", "objects_ktltrace"):
+            forbidden += ("/ktl/src/inc/ktrace.h",)
+        if (target in ("ktlcore", "objects_ktlfull", "objects_ktltrace", "OpenSF.KtlCore.Test",
+                       "KBufferUserTests.exe", "KChecksumUserTests.exe",
                        "KTimerTest", "KTimerAwaitableTest", "KThreadingTest", "KBlockFileTest",
                        "KBlockFileLinuxTest", "KVolumeNamespaceTest", "KVolumeNamespaceLinuxTest")
                 or obj.endswith(("/ktl/KTextModule.Test.cpp.o", "/ktl/KDomModule.Test.cpp.o",
-                                 "/ktl/KAsyncModule.Test.cpp.o", "/ktl/KCoroutineModule.Test.cpp.o"))
-                or target == "objects_ktlfull" and obj.endswith((".cppm.o", "/kbuffer.cpp.o", "/kiobuffer.cpp.o",
-                                                               "/kchecksum.cpp.o", "/kstringview.cpp.o", "/kwstring.cpp.o",
-                                                               "/kuri.cpp.o", "/KDom.cpp.o", "/kdompath.cpp.o",
-                                                               "/kvariant.cpp.o", "/KXmlParser.cpp.o", "/kthreadpool.cpp.o",
-                                                               "/KAsyncContext.cpp.o", "/KResumable.cpp.o",
-                                                               "/KAsyncEvent.cpp.o", "/ksynchronizer.cpp.o",
-                                                               "/KTimer.cpp.o", "/KAsyncService.cpp.o",
-                                                               "/KQuotaGate.cpp.o", "/KTpl.cpp.o",
-                                                               "/kblockfile.cpp.o", "/KBlockDevice.cpp.o",
-                                                               "/kvolumenamespace.cpp.o", "/kfilestream.cpp.o",
-                                                               "/BlockFileBackend.cpp.o", "/KtlFileStatus.cpp.o"))):
+                                 "/ktl/KRuntimeModule.Test.cpp.o"))):
             forbidden += ("/ktl.h",)
         if target in KTL_LIBRARY_TARGETS or target == "objects_KtlLoggerShimUnify":
             if "-fdelayed-template-parsing" in command:

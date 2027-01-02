@@ -21,12 +21,7 @@ module;
 module opensf.ktl.text;
 import std;
 import opensf.ktl.numbers;
-
-// The legacy trace macros require the full asynchronous context definition.
-namespace ktl::detail
-{
-    extern "C++" void trace_out_of_memory(StatusCode status, const char* function, int line, const char* file);
-}
+import opensf.ktl.trace;
 
 namespace
 {
@@ -701,7 +696,7 @@ KBasicBufferString<TChar>::KBasicBufferString(
 
     if (! ktl::status::succeeded(status))
     {
-        ktl::detail::trace_out_of_memory(status, __FUNCTION__, __LINE__, __FILE__);
+        KTraceOutOfMemory(0, status, nullptr, 0, 0);
         this->SetConstructorStatus(status);
         return;
     }
@@ -738,7 +733,7 @@ KBasicSharedBufferString<TChar>::Create(
     if (! sharedString)
     {
         ktl::StatusCode status = ktl::status::insufficient_resources;
-        ktl::detail::trace_out_of_memory(status, __FUNCTION__, __LINE__, __FILE__);
+        KTraceOutOfMemory(0, status, nullptr, 0, 0);
         return status;
     }
 
@@ -773,7 +768,7 @@ KBasicSharedBufferString<TChar>::Create(
     if (! sharedString)
     {
         ktl::StatusCode status = ktl::status::insufficient_resources;
-        ktl::detail::trace_out_of_memory(status, __FUNCTION__, __LINE__, __FILE__);
+        KTraceOutOfMemory(0, status, nullptr, 0, 0);
         return status;
     }
     if (! ktl::status::succeeded(sharedString->Status()))

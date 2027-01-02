@@ -14,8 +14,12 @@
 
 --*/
 
-#include <ktl.h>
+module;
+#include <cstring>
+#define OPENSF_KTL_ABI
+#include <ktlcommon.h>
 
+module opensf.ktl.runtime;
 import std;
 
 //
@@ -32,15 +36,12 @@ public:
         /* [out] */ KtlSystemImp*& ResultSystem
         );
     
-    FAILABLE
     KtlSystemImp()
         :   KtlSystemBase(KGuid())
     {
     }
 
-    ~KtlSystemImp()
-    {
-    }
+    ~KtlSystemImp() override = default;
 
     void Delete(/* [in] */ std::uint32_t TimeoutInMs = 5000);
 
@@ -98,6 +99,7 @@ KtlSystemImp::Delete(
     delete this;
 }
 
+extern "C++" {
 ktl::StatusCode
 KtlSystem::Initialize(
     /* [in] */ bool EnableVNetworking,
@@ -147,5 +149,6 @@ KtlSystem::GetDefaultKtlSystem()
 {
     KAssert(GrandFatheredKtlSystemSingleton != nullptr);
     return *GrandFatheredKtlSystemSingleton;
+}
 }
 
