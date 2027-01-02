@@ -108,7 +108,7 @@ void ClusterLoadInformationQueryResult::WriteTo(Common::TextWriter& w, Common::F
 std::wstring ClusterLoadInformationQueryResult::ToString() const
 {    
     std::wstring objectString;
-    auto error = opensf::serialize_json(const_cast<ClusterLoadInformationQueryResult&>(*this), objectString);
+    auto error = opensf::serialize_json(*this, objectString);
     if (!error.IsSuccess())
     {
         return std::wstring();

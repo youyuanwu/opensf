@@ -5,11 +5,12 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     class UnplacedReplicaInformationQueryResult
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
     {
     public:
         UnplacedReplicaInformationQueryResult();
@@ -31,13 +32,6 @@ namespace ServiceModel
 
         Common::ErrorCode FromPublicApi(/* [in] */ FABRIC_UNPLACED_REPLICA_INFORMATION const& );
 
-        void JsonProperties(Common::JsonFields & fields) override
-        {
-            fields.Field(Constants::ServiceName, serviceName_);
-            fields.Field(Constants::PartitionId, partitionId_);
-            fields.Field(Constants::UnplacedReplicaDetails, unplacedReplicaDetails_);
-        }
-
         void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
         std::wstring ToString() const;
 
@@ -48,5 +42,11 @@ namespace ServiceModel
         Common::Guid partitionId_;
         std::vector<std::wstring> unplacedReplicaDetails_;
 
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "ServiceName", &UnplacedReplicaInformationQueryResult::serviceName_,
+            "PartitionId", Common::JsonWireMember<&UnplacedReplicaInformationQueryResult::partitionId_>{},
+            "UnplacedReplicaDetails", &UnplacedReplicaInformationQueryResult::unplacedReplicaDetails_};
     };
 }

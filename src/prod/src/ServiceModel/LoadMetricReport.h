@@ -3,13 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once 
+#pragma once
+
+#include <tuple>
 
 namespace ServiceModel
 {
     class LoadMetricReport
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
     {
         DEFAULT_COPY_CONSTRUCTOR(LoadMetricReport)
         DEFAULT_COPY_ASSIGNMENT(LoadMetricReport)
@@ -51,19 +52,18 @@ namespace ServiceModel
             lastReportedTime_,
             currentValue_);
 
-        void JsonProperties(Common::JsonFields & fields) override
-        {
-            fields.Field(Constants::Name, name_);
-            fields.Field(Constants::Value, value_);
-            fields.Field(Constants::LastReportedUtc, lastReportedTime_);
-            fields.Field(Constants::CurrentValue, currentValue_);
-        }
-
     private:
         std::wstring name_;
         unsigned int value_;
         double currentValue_;
         Common::DateTime lastReportedTime_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "Name", &LoadMetricReport::name_,
+            "Value", Common::JsonWireMember<&LoadMetricReport::value_>{},
+            "LastReportedUtc", Common::JsonWireMember<&LoadMetricReport::lastReportedTime_>{},
+            "CurrentValue", Common::JsonWireMember<&LoadMetricReport::currentValue_>{}};
     };
 }
 

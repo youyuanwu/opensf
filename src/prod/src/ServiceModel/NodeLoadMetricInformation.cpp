@@ -153,7 +153,7 @@ void NodeLoadMetricInformation::WriteTo(Common::TextWriter& w, Common::FormatOpt
 std::wstring NodeLoadMetricInformation::ToString() const
 {
     std::wstring objectString;
-    auto error = opensf::serialize_json(const_cast<NodeLoadMetricInformation&>(*this), objectString);
+    auto error = opensf::serialize_json(*this, objectString);
     if (!error.IsSuccess())
     {
         return std::wstring();

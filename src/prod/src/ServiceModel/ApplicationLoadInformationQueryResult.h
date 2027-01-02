@@ -3,13 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once 
+#pragma once
+
+#include <tuple>
 
 namespace ServiceModel
 {
     class ApplicationLoadInformationQueryResult
       : public Serialization::FabricSerializable
-      , public Common::IFabricJsonSerializable
     {
     public:
         ApplicationLoadInformationQueryResult();
@@ -63,15 +64,6 @@ namespace ServiceModel
             nodeCount_,
             applicationLoadMetricInformation_)
 
-        void JsonProperties(Common::JsonFields & fields) override
-        {
-            fields.Field(Constants::ApplicationName, applicationName_);
-            fields.Field(Constants::MinimumNodes, minimumNodes_);
-            fields.Field(Constants::MaximumNodes, maximumNodes_);
-            fields.Field(Constants::NodeCount, nodeCount_);
-            fields.Field(Constants::ApplicationLoadMetricInformation, applicationLoadMetricInformation_);
-        }
-
     private:
 
         std::wstring applicationName_;
@@ -79,6 +71,14 @@ namespace ServiceModel
         unsigned int maximumNodes_;
         unsigned int nodeCount_;
         std::vector<ServiceModel::ApplicationLoadMetricInformation> applicationLoadMetricInformation_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "ApplicationName", &ApplicationLoadInformationQueryResult::applicationName_,
+            "MinimumNodes", Common::JsonWireMember<&ApplicationLoadInformationQueryResult::minimumNodes_>{},
+            "MaximumNodes", Common::JsonWireMember<&ApplicationLoadInformationQueryResult::maximumNodes_>{},
+            "NodeCount", Common::JsonWireMember<&ApplicationLoadInformationQueryResult::nodeCount_>{},
+            "ApplicationLoadMetricInformation", &ApplicationLoadInformationQueryResult::applicationLoadMetricInformation_};
     };
 
 }

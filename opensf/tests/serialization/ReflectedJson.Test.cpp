@@ -19,6 +19,18 @@ namespace
     using boost::ut::fatal;
     using boost::ut::operator""_test;
 
+    struct QueryEnvelope : IFabricJsonSerializable
+    {
+        NodeDeactivationQueryResult Deactivation;
+        std::vector<LoadMetricReport> Reports;
+
+        void JsonProperties(JsonFields & fields) override
+        {
+            fields.Field(L"Deactivation", Deactivation);
+            fields.Field(L"Reports", Reports);
+        }
+    };
+
     boost::ut::suite<"ReflectedJson"> const tests = []
     {
         "ReflectedJson/EndpointFormsShareFirstValueAndEscaping"_test = []
@@ -106,6 +118,76 @@ namespace
             ContainerInfoData parsed;
             expect(opensf::deserialize_json(parsed, bytes).IsSuccess()) << fatal;
             expect(parsed.Content == L"/\U0001f30d");
+        };
+
+        "ReflectedJson/LoadReportsPreserveTimestampFlagsAndNumbers"_test = []
+        {
+            ReplicaLoadInformationQueryResult result;
+            expect(opensf::deserialize_json(result,
+                LR"({"PartitionId":"12345678-1234-1234-1234-123456789abc","ReplicaOrInstanceId":"9007199254740993",)"
+                LR"("ReportedLoad":[{"Name":"cpu","Value":"42.75","CurrentValue":"2.5","LastReportedUtc":"116444736000000000"}]})")
+                .IsSuccess()) << fatal;
+            std::wstring text;
+            expect(opensf::serialize_json(result, text, JsonSerializerFlags::DateTimeInIsoFormat).IsSuccess()) << fatal;
+            expect(text.contains(LR"("ReplicaOrInstanceId":"9007199254740993")"));
+            expect(text.contains(LR"("Value":42,"LastReportedUtc":"1970-01-01T00:00:00.000Z","CurrentValue":2.5)"));
+            ReplicaLoadInformationQueryResult restored;
+            expect(opensf::deserialize_json(restored, text).IsSuccess()) << fatal;
+            expect(restored.ToString().contains(LR"("LastReportedUtc":"116444736000000000")"));
+            LoadMetricReport report;
+            for (auto invalid : {LR"({"CurrentValue":"nan"})", LR"({"CurrentValue":true})",
+                                 LR"({"Value":-1})", LR"({"LastReportedUtc":"invalid"})"})
+            {
+                expect(!opensf::deserialize_json(report, invalid).IsSuccess());
+            }
+            LoadMetricReport nonfinite(L"cpu", 0, std::numeric_limits<double>::infinity(), DateTime::Zero);
+            text = L"unchanged";
+            expect(!opensf::serialize_json(nonfinite, text).IsSuccess());
+            expect(text == L"unchanged");
+        };
+
+        "ReflectedJson/ApplicationLoadRetainsQuotedCapacities"_test = []
+        {
+            ApplicationLoadInformationQueryResult result;
+            expect(opensf::deserialize_json(result,
+                LR"({"ApplicationName":"fabric:/a","MinimumNodes":"1","MaximumNodes":4,"NodeCount":2,)"
+                LR"("ApplicationLoadMetricInformation":[{"Name":"cpu","ReservationCapacity":"-1","ApplicationCapacity":"9007199254740993","ApplicationLoad":"3"}]})")
+                .IsSuccess()) << fatal;
+            std::vector<std::byte> bytes;
+            expect(FabricSerializer::Serialize(&result, bytes).IsSuccess()) << fatal;
+            ApplicationLoadInformationQueryResult restored;
+            expect(FabricSerializer::Deserialize(restored, bytes).IsSuccess()) << fatal;
+            auto text = restored.ToString();
+            expect(text.contains(LR"("MinimumNodes":1,"MaximumNodes":4,"NodeCount":2)"));
+            expect(text.contains(LR"("ReservationCapacity":"-1","ApplicationCapacity":"9007199254740993","ApplicationLoad":"3")"));
+        };
+
+        "ReflectedJson/DeactivationPreservesEnumFlagsAndSafetyChecks"_test = []
+        {
+            constexpr auto flags = static_cast<JsonSerializerFlags>(
+                JsonSerializerFlags::EnumInStringFormat | JsonSerializerFlags::DateTimeInIsoFormat);
+            constexpr auto input =
+                LR"({"NodeDeactivationIntent":"Restart","NodeDeactivationStatus":"Completed","NodeDeactivationTask":[)"
+                LR"({"NodeDeactivationTaskId":{"Id":"task","NodeDeactivationTaskType":"Repair"},"NodeDeactivationIntent":"Pause"}],)"
+                LR"("PendingSafetyChecks":[{"SafetyCheck":{"Kind":"EnsureSeedNodeQuorum"}},)"
+                LR"({"SafetyCheck":{"Kind":"EnsurePartitionQuorum","PartitionId":"12345678-1234-1234-1234-123456789abc"}}]})";
+            NodeDeactivationQueryResult result;
+            expect(opensf::deserialize_json(result, input).IsSuccess()) << fatal;
+            std::wstring text;
+            expect(opensf::serialize_json(result, text, flags).IsSuccess()) << fatal;
+            expect(text == input);
+            std::wstring numeric;
+            expect(opensf::serialize_json(result, numeric).IsSuccess()) << fatal;
+            expect(numeric.contains(LR"("NodeDeactivationIntent":2)"));
+            expect(numeric.contains(LR"("Kind":2,"PartitionId":)"));
+            QueryEnvelope parent;
+            expect(opensf::deserialize_json(parent, L"{\"Deactivation\":" + numeric + L"}").IsSuccess()) << fatal;
+            parent.Reports.emplace_back(L"mem", 1, 1.5, DateTime::FromUnixTime(0, 0));
+            expect(opensf::serialize_json(parent, text, flags).IsSuccess()) << fatal;
+            expect(text.contains(input));
+            expect(text.contains(LR"("LastReportedUtc":"1970-01-01T00:00:00.000Z")"));
+            expect(!opensf::deserialize_json(result, LR"({"NodeDeactivationStatus":"future"})").IsSuccess());
+            expect(!opensf::deserialize_json(result, LR"({"PendingSafetyChecks":[false]})").IsSuccess());
         };
     };
 }

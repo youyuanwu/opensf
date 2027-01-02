@@ -3,7 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once 
+#pragma once
+
+#include <tuple>
 
 #include <cstdint>
 
@@ -11,7 +13,6 @@ namespace ServiceModel
 {
     class NodeLoadMetricInformation 
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
     {
     public:
         NodeLoadMetricInformation();
@@ -68,20 +69,6 @@ namespace ServiceModel
         void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
         std::wstring ToString() const;
 
-        void JsonProperties(Common::JsonFields & fields) override
-        {
-            fields.Field(Constants::Name, name_);
-            fields.Field(Constants::NodeCapacity, nodeCapacity_);
-            fields.Field(Constants::NodeLoad, nodeLoad_);
-            fields.Field(Constants::NodeRemainingCapacity, nodeRemainingCapacity_);
-            fields.Field(Constants::IsCapacityViolation, isCapacityViolation_);
-            fields.Field(Constants::NodeBufferedCapacity, nodeBufferedCapacity_);
-            fields.Field(Constants::NodeRemainingBufferedCapacity, nodeRemainingBufferedCapacity_);
-            fields.Field(Constants::CurrentNodeLoad, currentNodeLoad_);
-            fields.Field(Constants::NodeCapacityRemaining, nodeCapacityRemaining_);
-            fields.Field(Constants::BufferedNodeCapacityRemaining, bufferedNodeCapacityRemaining_);
-        }
-
         FABRIC_FIELDS_10(name_,
         nodeCapacity_,
         nodeLoad_,
@@ -104,6 +91,19 @@ namespace ServiceModel
         double currentNodeLoad_;
         double nodeCapacityRemaining_;
         double bufferedNodeCapacityRemaining_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "Name", &NodeLoadMetricInformation::name_,
+            "NodeCapacity", Common::JsonWireMember<&NodeLoadMetricInformation::nodeCapacity_>{},
+            "NodeLoad", Common::JsonWireMember<&NodeLoadMetricInformation::nodeLoad_>{},
+            "NodeRemainingCapacity", Common::JsonWireMember<&NodeLoadMetricInformation::nodeRemainingCapacity_>{},
+            "IsCapacityViolation", &NodeLoadMetricInformation::isCapacityViolation_,
+            "NodeBufferedCapacity", Common::JsonWireMember<&NodeLoadMetricInformation::nodeBufferedCapacity_>{},
+            "NodeRemainingBufferedCapacity", Common::JsonWireMember<&NodeLoadMetricInformation::nodeRemainingBufferedCapacity_>{},
+            "CurrentNodeLoad", Common::JsonWireMember<&NodeLoadMetricInformation::currentNodeLoad_>{},
+            "NodeCapacityRemaining", Common::JsonWireMember<&NodeLoadMetricInformation::nodeCapacityRemaining_>{},
+            "BufferedNodeCapacityRemaining", Common::JsonWireMember<&NodeLoadMetricInformation::bufferedNodeCapacityRemaining_>{}};
     };
 }
 

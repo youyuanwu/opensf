@@ -20,7 +20,7 @@ namespace opensf
     {
         if constexpr (reflected_json<T>)
         {
-            return json::write_wire(object);
+            return json::write_wire(object, flags);
         }
         else
         {

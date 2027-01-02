@@ -3,7 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once 
+#pragma once
+
+#include <tuple>
 
 #include <cstdint>
 
@@ -11,7 +13,6 @@ namespace ServiceModel
 {
     class ReplicaLoadInformationQueryResult
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
     {
     public:
         ReplicaLoadInformationQueryResult();
@@ -33,13 +34,6 @@ namespace ServiceModel
 
         Common::ErrorCode FromPublicApi(/* [in] */ FABRIC_REPLICA_LOAD_INFORMATION const& );
              
-        void JsonProperties(Common::JsonFields & fields) override
-        {
-            fields.Field(Constants::PartitionId, partitionId_);
-            fields.Field(Constants::ReplicaOrInstanceId, replicaOrInstanceId_);
-            fields.Field(Constants::ReportedLoad, loadMetricReports_);
-        }
-
         void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
         std::wstring ToString() const;
 
@@ -49,5 +43,11 @@ namespace ServiceModel
         Common::Guid partitionId_;
         std::int64_t replicaOrInstanceId_;
         std::vector<ServiceModel::LoadMetricReport> loadMetricReports_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "PartitionId", Common::JsonWireMember<&ReplicaLoadInformationQueryResult::partitionId_>{},
+            "ReplicaOrInstanceId", Common::JsonWireMember<&ReplicaLoadInformationQueryResult::replicaOrInstanceId_>{},
+            "ReportedLoad", &ReplicaLoadInformationQueryResult::loadMetricReports_};
     };
 }

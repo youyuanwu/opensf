@@ -102,7 +102,7 @@ Common::ErrorCode NodeDeactivationTaskId::FromPublicApi(/* [in] */ FABRIC_NODE_D
 void NodeDeactivationTaskId::WriteTo(Common::TextWriter & w, Common::FormatOptions const&) const
 {
     std::wstring objectString;
-    auto error = opensf::serialize_json(const_cast<NodeDeactivationTaskId&>(*this), objectString);
+    auto error = opensf::serialize_json(*this, objectString);
     if (error.IsSuccess())
     {
         w.Write(objectString);
@@ -177,7 +177,7 @@ Common::ErrorCode NodeDeactivationTask::FromPublicApi(/* [in] */ FABRIC_NODE_DEA
 void NodeDeactivationTask::WriteTo(Common::TextWriter & w, Common::FormatOptions const&) const
 {
     std::wstring objectString;
-    auto error = opensf::serialize_json(const_cast<NodeDeactivationTask&>(*this), objectString);
+    auto error = opensf::serialize_json(*this, objectString);
     if (error.IsSuccess())
     {
         w.Write(objectString);
@@ -279,7 +279,7 @@ Common::ErrorCode NodeDeactivationQueryResult::FromPublicApi(/* [in] */ FABRIC_N
 void NodeDeactivationQueryResult::WriteTo(Common::TextWriter & w, Common::FormatOptions const&) const
 {
     std::wstring objectString;
-    auto error = opensf::serialize_json(const_cast<NodeDeactivationQueryResult&>(*this), objectString);
+    auto error = opensf::serialize_json(*this, objectString);
     if (error.IsSuccess())
     {
         w.Write(objectString);

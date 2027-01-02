@@ -120,7 +120,7 @@ void UnplacedReplicaInformationQueryResult::WriteTo(Common::TextWriter& w, Commo
 std::wstring UnplacedReplicaInformationQueryResult::ToString() const
 {
     std::wstring objectString;
-    auto error = opensf::serialize_json(const_cast<UnplacedReplicaInformationQueryResult&>(*this), objectString);
+    auto error = opensf::serialize_json(*this, objectString);
     if (!error.IsSuccess())
     {
         return std::wstring();

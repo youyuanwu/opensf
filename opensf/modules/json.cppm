@@ -17,6 +17,11 @@ namespace opensf::json
 
     struct wire_write_options : write_options {};
 
+    struct wire_write_context : glz::context
+    {
+        unsigned flags{};
+    };
+
     struct legacy_object_options : glz::opts
     {
         bool skip_null_members_on_read = true;
@@ -77,7 +82,18 @@ struct glz::to<glz::JSON, opensf::json::wire::converted<Codec, T>>
     template<auto Options>
     static void op(auto const& member, auto& context, auto& buffer, auto& index)
     {
-        glz::serialize<glz::JSON>::op<Options>(Codec::Write(member.field), context, buffer, index);
+        if constexpr (requires { Codec::Write(member.field, 0u); })
+        {
+            unsigned flags{};
+            if constexpr (requires { context.flags; }) { flags = context.flags; }
+            auto output = Codec::Write(member.field, flags);
+            if (!output) { context.error = glz::error_code::syntax_error; return; }
+            glz::serialize<glz::JSON>::op<Options>(*output, context, buffer, index);
+        }
+        else
+        {
+            glz::serialize<glz::JSON>::op<Options>(Codec::Write(member.field), context, buffer, index);
+        }
     }
 };
 
@@ -205,11 +221,13 @@ namespace opensf::json
     }
 
     export template<class T>
-    [[nodiscard]] std::expected<std::wstring, error> write_wire(T const& value)
+    [[nodiscard]] std::expected<std::wstring, error> write_wire(T const& value, unsigned flags = 0)
     {
-        auto bytes = glz::write<wire_write_options{}>(value);
-        if (!bytes) { return std::unexpected(bytes.error()); }
-        return legacy_text(*bytes);
+        std::string bytes;
+        wire_write_context context{};
+        context.flags = flags;
+        if (auto result = glz::write<wire_write_options{}>(value, bytes, context)) { return std::unexpected(result); }
+        return legacy_text(bytes);
     }
 
     // SF contracts can choose keys at runtime, inherit fields and activate a

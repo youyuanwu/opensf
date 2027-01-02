@@ -68,7 +68,7 @@ void NodeLoadInformationQueryResult::WriteTo(Common::TextWriter& w, Common::Form
 std::wstring NodeLoadInformationQueryResult::ToString() const
 {    
     std::wstring objectString;
-    auto error = opensf::serialize_json(const_cast<NodeLoadInformationQueryResult&>(*this), objectString);
+    auto error = opensf::serialize_json(*this, objectString);
     if (!error.IsSuccess())
     {
         return std::wstring();

@@ -2262,6 +2262,8 @@ namespace Common
         //
         auto error = opensf::serialize_json(loadMetricInformation, data);
         expect(error.IsSuccess()) << fatal;
+        expect(data.contains(LR"("MinNodeLoadId":{"Id":")" + loadMetricInformation.MinNodeLoadNodeId.ToString() + L"\"}"));
+        expect(data.contains(LR"("MaxNodeLoadId":{"Id":")" + loadMetricInformation.MaxNodeLoadNodeId.ToString() + L"\"}"));
 
         LoadMetricInformation loadMetricInformationDeserialized;
         error = opensf::deserialize_json(loadMetricInformationDeserialized, data);
@@ -2271,6 +2273,7 @@ namespace Common
         // Validate the deserialized data.
         //
         expect(StringUtility::AreEqualCaseInsensitive(loadMetricInformation.ToString(), loadMetricInformationDeserialized.ToString())) << fatal;
+        expect(!opensf::deserialize_json(loadMetricInformationDeserialized, LR"({"MinNodeLoadId":{"Id":"not-hex"}})").IsSuccess());
     }
 
     void Cases::NodeLoadInformationTest()

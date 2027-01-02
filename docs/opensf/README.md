@@ -377,19 +377,27 @@ Native JSON contract inventory:
 | Area | Glaze binding |
 | --- | --- |
 | Process debug settings, query names, endpoints, NAT, image builder, container maps, container responses, image tags, health masks and statistics | Reflected aggregates and the compatibility helpers above |
-| Simple queries, service endpoints, network policies, health policies and chunk filters | Direct Glaze bindings listed below |
+| Simple queries, load reports, node deactivation, service endpoints, network policies, health policies and chunk filters | Direct Glaze bindings listed below |
 | Other ServiceModel queries, health results and evaluations, ModelV2, Naming, upgrades, Chaos and reliability | `Common::JsonFields` with ordered fields, inherited contracts and `Kind` activation |
 | Other Hosting container and network payloads, management and repair requests, gateway and native interop fixtures | The same field binding with SF names, maps and serializer flags |
 
 The SF entry points above also accept models with `static constexpr bool
 json_reflected = true` for aggregates, or a `static constexpr auto json_fields`
 tuple of alternating wire names and member pointers for non-aggregates.
-Use these for fixed schemas that do not need runtime flags or polymorphism.
-Glaze reads and writes the members directly without a `JsonFields` object tree.
+Use these for fixed schemas. Glaze reads and writes the members directly;
+the per-write context carries the caller's date and enum flags through nested
+objects without changing the format of other requests.
 
 - Queries: `ApplicationTypeQueryContinuationToken`, `InternalDeletedApplicationsQueryObject`,
   `PackageSharingPolicyQueryObject`, `PackageSharingPolicyList` and `ContainerInfoData`.
   The package-sharing reader also accepts quoted numeric scopes.
+- Load: application, cluster and node load results and metrics, partition and
+  replica load results, `LoadMetricReport` and `UnplacedReplicaInformationQueryResult`.
+  Capacities and replica IDs use decimal strings. Node IDs retain their
+  `{"Id":"..."}` envelope, and `DateTimeInIsoFormat` switches tick strings to ISO dates.
+- Node deactivation: `NodeDeactivationTaskId`, `NodeDeactivationTask` and
+  `NodeDeactivationQueryResult` honor `EnumInStringFormat` even inside a node
+  query. Only `PendingSafetyChecks` needs dynamic `Kind` activation.
 - Endpoints: FabricTypeHost, Reliable Collection Service, DNS,
   `ExtractedEndpointList` and `ServiceEndpointsList` share
   [ServiceEndpoints](../../src/prod/src/ServiceModel/ServiceEndpoints.h).
@@ -405,8 +413,8 @@ Glaze reads and writes the members directly without a `JsonFields` object tree.
   metadata standalone and inside dynamic requests.
 
 Use `Common::JsonWireMember<&Model::member>{}` instead of a bare member
-pointer for quoted 64-bit replica IDs, GUIDs, checked masks and percentages,
-and policy maps. Policy maps accept objects or `Key`/`Value` arrays, keep the
+pointer for quoted signed 64-bit integers, GUIDs, node IDs, checked numbers,
+dates, SDK enums and policy maps. Policy maps accept objects or `Key`/`Value` arrays, keep the
 first duplicate and emit arrays. `ClusterHealthPolicy::json_skip` suppresses
 the application-type map on output when `EnableApplicationTypeHealthEvaluation`
 is off, without restricting input.

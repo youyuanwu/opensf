@@ -3,13 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once 
+#pragma once
+
+#include <tuple>
 
 namespace ServiceModel
 {
     class ClusterLoadInformationQueryResult
       : public Serialization::FabricSerializable
-      , public Common::IFabricJsonSerializable
     {
     public:
         ClusterLoadInformationQueryResult();
@@ -50,17 +51,16 @@ namespace ServiceModel
             lastBalancingEndTimeUtc_,
             loadMetricInformation_)
 
-        void JsonProperties(Common::JsonFields & fields) override
-        {
-            fields.Field(Constants::LastBalancingStartTimeUtc, lastBalancingStartTimeUtc_);
-            fields.Field(Constants::LastBalancingEndTimeUtc, lastBalancingEndTimeUtc_);
-            fields.Field(Constants::LoadMetricInformation, loadMetricInformation_);
-        }
-
     private:
         Common::DateTime lastBalancingStartTimeUtc_;
         Common::DateTime lastBalancingEndTimeUtc_;
         std::vector<ServiceModel::LoadMetricInformation> loadMetricInformation_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "LastBalancingStartTimeUtc", Common::JsonWireMember<&ClusterLoadInformationQueryResult::lastBalancingStartTimeUtc_>{},
+            "LastBalancingEndTimeUtc", Common::JsonWireMember<&ClusterLoadInformationQueryResult::lastBalancingEndTimeUtc_>{},
+            "LoadMetricInformation", &ClusterLoadInformationQueryResult::loadMetricInformation_};
     };
 
 }

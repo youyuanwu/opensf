@@ -3,7 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once 
+#pragma once
+
+#include <tuple>
 
 #include <cstdint>
 
@@ -11,7 +13,6 @@ namespace ServiceModel
 {
     class ApplicationLoadMetricInformation 
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
     {
     public:
         ApplicationLoadMetricInformation();
@@ -44,14 +45,6 @@ namespace ServiceModel
         void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
         std::wstring ToString() const;
 
-        void JsonProperties(Common::JsonFields & fields) override
-        {
-            fields.Field(Constants::Name, name_);
-            fields.Field(Constants::ReservationCapacity, reservationCapacity_);
-            fields.Field(Constants::ApplicationCapacity, applicationCapacity_);
-            fields.Field(Constants::ApplicationLoad, applicationLoad_);
-        }
-
         FABRIC_FIELDS_04(name_,
             reservationCapacity_,
             applicationCapacity_,
@@ -62,6 +55,13 @@ namespace ServiceModel
         std::int64_t reservationCapacity_;
         std::int64_t applicationCapacity_;
         std::int64_t applicationLoad_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "Name", &ApplicationLoadMetricInformation::name_,
+            "ReservationCapacity", Common::JsonWireMember<&ApplicationLoadMetricInformation::reservationCapacity_>{},
+            "ApplicationCapacity", Common::JsonWireMember<&ApplicationLoadMetricInformation::applicationCapacity_>{},
+            "ApplicationLoad", Common::JsonWireMember<&ApplicationLoadMetricInformation::applicationLoad_>{}};
     };
 }
 

@@ -110,7 +110,7 @@ void ReplicaLoadInformationQueryResult::WriteTo(Common::TextWriter& w, Common::F
 std::wstring ReplicaLoadInformationQueryResult::ToString() const
 {
     std::wstring objectString;
-    auto error = opensf::serialize_json(const_cast<ReplicaLoadInformationQueryResult&>(*this), objectString);
+    auto error = opensf::serialize_json(*this, objectString);
     if (!error.IsSuccess())
     {
         return std::wstring();

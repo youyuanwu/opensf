@@ -138,6 +138,17 @@ namespace Common
                 if constexpr (std::is_member_object_pointer_v<Member>) { return model.*member; }
                 else { return model.*Member::pointer; }
             }();
+            using FieldType = std::remove_cvref_t<decltype(field)>;
+            if constexpr (std::is_enum_v<FieldType>)
+            {
+                if (!reading_ && (flags_ & EnumInStringFormat))
+                {
+                    std::wstring text;
+                    if (!EnumToWString(field, text).IsSuccess()) { valid_ = false; return; }
+                    Bind(name, text, Format::Default);
+                    return;
+                }
+            }
             if (reading_ || !IsNull(field)) { Bind(name, field, Format::Default); }
         }
 
@@ -303,16 +314,11 @@ namespace Common
         {
             if (!reading_)
             {
-                auto text = flags_ & DateTimeInIsoFormat ? field.ToIsoString() : StringUtility::ToWString(field.get_Ticks());
-                return Transfer(value, text);
+                auto text = JsonWireCodec<DateTime>::Write(field, flags_);
+                return text && Transfer(value, *text);
             }
             std::wstring text;
-            if (!Transfer(value, text)) { return false; }
-            if (!text.empty() && DateTime::TryParse(text, field)) { return true; }
-            std::int64_t ticks{};
-            if (!text.empty() && !StringUtility::TryFromWString(text, ticks)) { return false; }
-            field = DateTime(ticks);
-            return true;
+            return Transfer(value, text) && JsonWireCodec<DateTime>::Read(text, field);
         }
 
         bool Transfer(Value & value, TimeSpan & field, Format = {})
@@ -449,5 +455,31 @@ namespace Common
         JsonSerializerFlags flags_;
         bool reading_;
         bool valid_ = true;
+    };
+
+    // A fixed query can contain a polymorphic list (e.g. pending safety
+    // checks). Only those entries need the runtime Kind activator.
+    template<class T> requires std::derived_from<T, IFabricJsonSerializable>
+    struct JsonWireCodec<std::vector<T>>
+    {
+        using Input = opensf::json::wire::value;
+        static bool Read(Input && input, std::vector<T> & values)
+        {
+            return JsonFields::Read(input, values, JsonSerializerFlags::Default);
+        }
+        static std::optional<Input> Write(std::vector<T> const & values, unsigned flags)
+        {
+            Input result;
+            auto & array = result.data.emplace<Input::array_t>();
+            array.reserve(values.size());
+            for (auto item : values)
+            {
+                if (!JsonFields::Write(array.emplace_back(), item, static_cast<JsonSerializerFlags>(flags)))
+                {
+                    return std::nullopt;
+                }
+            }
+            return result;
+        }
     };
 }

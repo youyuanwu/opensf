@@ -7,9 +7,12 @@
 #include <utility>
 #include <variant>
 #include <vector>
+#include "Common/DateTime.h"
 #include "Common/Guid.h"
 #include "Common/JsonUInt32.h"
+#include "Common/Serializable.h"
 #include "Common/StringUtility.h"
+#include "ServiceModel/federation/NodeId.h"
 
 import opensf.json;
 
@@ -41,6 +44,78 @@ namespace Common
         using Input = std::wstring;
         static bool Read(Input const & text, Guid & value) { return Guid::TryParse(text, value); }
         static std::wstring Write(Guid const & value) { return value.ToString(); }
+    };
+
+    template<> struct JsonWireCodec<double>
+    {
+        using Input = JsonNumberInput;
+        static bool Read(Input const & input, double & value) { return TryReadJsonNumber(input, value); }
+        static std::optional<double> Write(double value, unsigned)
+        {
+            if (!std::isfinite(value)) { return std::nullopt; }
+            return value;
+        }
+    };
+
+    template<> struct JsonWireCodec<Federation::NodeId>
+    {
+        struct Input { std::optional<std::wstring> Id; };
+        struct Output { std::wstring Id; };
+        static bool Read(Input const & input, Federation::NodeId & value)
+        {
+            if (input.Id) { return Federation::NodeId::TryParse(*input.Id, value); }
+            value = Federation::NodeId{};
+            return true;
+        }
+        static Output Write(Federation::NodeId const & value) { return {value.ToString()}; }
+    };
+
+    template<> struct JsonWireCodec<DateTime>
+    {
+        using Input = std::wstring;
+        static bool Read(Input const & text, DateTime & value)
+        {
+            if (!text.empty() && DateTime::TryParse(text, value)) { return true; }
+            std::int64_t ticks{};
+            if (!text.empty() && !TryParseInt64(text, ticks)) { return false; }
+            value = DateTime(ticks);
+            return true;
+        }
+        static std::optional<std::wstring> Write(DateTime value, unsigned flags)
+        {
+            return flags & DateTimeInIsoFormat ? value.ToIsoString() : StringUtility::ToWString(value.get_Ticks());
+        }
+    };
+
+    template<class T> requires std::is_enum_v<T>
+    struct JsonWireCodec<T>
+    {
+        using Input = JsonNumberInput;
+        using Output = std::variant<std::int32_t, std::wstring>;
+        static bool Read(Input const & input, T & value)
+        {
+            std::int32_t number{};
+            if (auto text = std::get_if<std::wstring>(&input))
+            {
+                if (WStringToEnum(*text, value).IsSuccess()) { return true; }
+                if (!StringUtility::TryFromWString(*text, number)) { return false; }
+            }
+            else
+            {
+                double raw = std::get<double>(input);
+                if (!(raw >= INT32_MIN && raw <= INT32_MAX)) { return false; }
+                number = static_cast<std::int32_t>(raw);
+            }
+            value = static_cast<T>(number);
+            return true;
+        }
+        static std::optional<Output> Write(T value, unsigned flags)
+        {
+            if (!(flags & EnumInStringFormat)) { return static_cast<std::int32_t>(value); }
+            std::wstring text;
+            if (!EnumToWString(value, text).IsSuccess()) { return std::nullopt; }
+            return text;
+        }
     };
 
     // Policy maps are written as Key/Value arrays. Object input must also
