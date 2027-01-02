@@ -297,7 +297,10 @@ namespace Common
             using T = std::remove_reference_t<decltype((model.*Member))>;
             using Value = std::remove_cv_t<T>;
             using Codec = std::conditional_t<std::same_as<Value, bool> || std::same_as<Value, std::wstring> ||
-                std::same_as<Value, std::vector<std::wstring>> ||
+                std::same_as<Value, std::vector<std::wstring>> || requires {
+                    requires std::same_as<Value, std::vector<typename Value::value_type>>;
+                    Value::value_type::json_fields;
+                } ||
                 requires { Value::json_fields; }, void, JsonWireCodec<Value>>;
             return opensf::json::wire::converted<Codec, T>{model.*Member};
         }

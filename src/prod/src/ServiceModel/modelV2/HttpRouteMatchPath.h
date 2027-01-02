@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     namespace ModelV2
@@ -27,9 +29,7 @@ namespace ServiceModel
 
             void JsonProperties(Common::JsonFields & fields) override
             {
-                fields.Field(L"value", value_);
-                fields.Field(L"rewrite", rewrite_);
-                fields.Enum(L"type", type_);
+                fields.Reflect(*this, json_fields);
             }
 
             FABRIC_FIELDS_03(value_, rewrite_, type_);
@@ -50,6 +50,11 @@ namespace ServiceModel
             std::wstring value_;
             std::wstring rewrite_;
             PathMatchType::Enum type_;
+
+            static constexpr auto json_fields = std::tuple{
+                "value", &HttpRouteMatchPath::value_,
+                "rewrite", &HttpRouteMatchPath::rewrite_,
+                "type", Common::JsonWireMember<&HttpRouteMatchPath::type_>{}};
         };
     }
 }

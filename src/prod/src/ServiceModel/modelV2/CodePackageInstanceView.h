@@ -5,6 +5,7 @@
 #pragma once
 
 #include <cstdint>
+#include <tuple>
 
 namespace ServiceModel
 {
@@ -29,8 +30,7 @@ namespace ServiceModel
 
             void JsonProperties(Common::JsonFields & fields) override
             {
-                fields.Field(ServiceModel::Constants::state, state_);
-                fields.Field(ServiceModel::Constants::exitCode, exitCode_);
+                fields.Reflect(*this, json_fields);
             }
 
             BEGIN_DYNAMIC_SIZE_ESTIMATION()
@@ -45,6 +45,11 @@ namespace ServiceModel
         private:
             std::wstring state_;
             std::uint32_t exitCode_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "state", &InstanceState::state_,
+                "exitCode", Common::JsonWireMember<&InstanceState::exitCode_>{}};
         };
  
         class CodePackageInstanceView
@@ -60,9 +65,7 @@ namespace ServiceModel
 
             void JsonProperties(Common::JsonFields & fields) override
             {
-                fields.Field(ServiceModel::Constants::restartCount, restartCount_);
-                fields.Field(ServiceModel::Constants::currentState, currentState_);
-                fields.Field(ServiceModel::Constants::previousState, previousState_);
+                fields.Reflect(*this, json_fields);
             }
 
             FABRIC_FIELDS_03(restartCount_, currentState_, previousState_);
@@ -77,6 +80,12 @@ namespace ServiceModel
             int restartCount_;
             InstanceState currentState_;
             InstanceState previousState_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "restartCount", Common::JsonWireMember<&CodePackageInstanceView::restartCount_>{},
+                "currentState", &CodePackageInstanceView::currentState_,
+                "previousState", &CodePackageInstanceView::previousState_};
         };
     }
 }

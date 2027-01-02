@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     namespace ModelV2
@@ -21,8 +23,7 @@ namespace ServiceModel
 
             void JsonProperties(Common::JsonFields & fields) override
             {
-                fields.Enum(Constants::KindLowerCase, networkType_);
-                fields.Field(Constants::NetworkAddressPrefixCamelCase, networkAddressPrefix_);
+                fields.Reflect(*this, json_fields);
             }
 
             FABRIC_FIELDS_02(networkType_, networkAddressPrefix_);
@@ -40,6 +41,10 @@ namespace ServiceModel
 
             FABRIC_NETWORK_TYPE networkType_ = FABRIC_NETWORK_TYPE_INVALID;
             std::wstring networkAddressPrefix_;
+
+            static constexpr auto json_fields = std::tuple{
+                "kind", Common::JsonWireMember<&NetworkProperties::networkType_>{},
+                "networkAddressPrefix", &NetworkProperties::networkAddressPrefix_};
         };
 
         class NetworkResourceDescription
@@ -67,8 +72,7 @@ namespace ServiceModel
 
             void JsonProperties(Common::JsonFields & fields) override
             {
-                __super::JsonProperties(fields);
-                fields.Field(Constants::properties, Properties);
+                fields.Reflect(*this, json_fields);
             }
 
             BEGIN_DYNAMIC_SIZE_ESTIMATION()
@@ -79,6 +83,9 @@ namespace ServiceModel
 
         public:
             NetworkProperties Properties;
+
+            static constexpr auto json_fields = std::tuple_cat(ResourceDescription::json_fields, std::tuple{
+                "properties", &NetworkResourceDescription::Properties});
         };
     }
 }

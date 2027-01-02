@@ -4,6 +4,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     namespace ModelV2
@@ -24,8 +26,7 @@ namespace ServiceModel
 
             void JsonProperties(Common::JsonFields & fields) override
             {
-                fields.Field(ServiceModel::Constants::memoryInGB, memoryInGB_);
-                fields.Field(ServiceModel::Constants::cpu, cpu_);
+                fields.Reflect(*this, json_fields);
             }
 
             __declspec(property(get=get_MemoryInGB)) double MemoryInGB;
@@ -46,6 +47,11 @@ namespace ServiceModel
         private:
             double memoryInGB_;
             double cpu_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "memoryInGB", Common::JsonWireMember<&CodePackageResources::memoryInGB_>{},
+                "cpu", Common::JsonWireMember<&CodePackageResources::cpu_>{}};
         };
 
 
@@ -64,8 +70,7 @@ namespace ServiceModel
 
             void JsonProperties(Common::JsonFields & fields) override
             {
-                fields.Field(ServiceModel::Constants::resourcesRequests, resourceRequests_);
-                fields.Field(ServiceModel::Constants::resourcesLimits, resourceLimitsPtr_, resourceLimitsPtr_ != nullptr);
+                fields.Reflect(*this, json_fields);
             }
 
             Common::ErrorCode TryValidate(std::wstring const &traceId) const override;
@@ -80,6 +85,12 @@ namespace ServiceModel
         private:
             CodePackageResources resourceRequests_;
             std::shared_ptr<CodePackageResources> resourceLimitsPtr_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "requests", &CodePackageResourceDescription::resourceRequests_,
+                "limits", Common::JsonConditionalMember<&CodePackageResourceDescription::resourceLimitsPtr_,
+                    [](auto const & model) { return model.resourceLimitsPtr_ != nullptr; }>{}};
         };
     }
 }

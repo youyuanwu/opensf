@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     namespace ModelV2
@@ -27,9 +29,7 @@ namespace ServiceModel
 
             void JsonProperties(Common::JsonFields & fields) override
             {
-                fields.Field(L"name", name_);
-                fields.Field(L"port", listenPort_);
-                fields.Field(L"destination", destination_);
+                fields.Reflect(*this, json_fields);
             }
 
             FABRIC_FIELDS_03(name_, listenPort_, destination_);
@@ -50,6 +50,11 @@ namespace ServiceModel
             std::wstring name_;
             unsigned int listenPort_;
             GatewayDestination destination_;
+
+            static constexpr auto json_fields = std::tuple{
+                "name", &TcpConfig::name_,
+                "port", Common::JsonWireMember<&TcpConfig::listenPort_>{},
+                "destination", &TcpConfig::destination_};
         };
     }
 }

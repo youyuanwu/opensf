@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     namespace ModelV2
@@ -42,11 +44,7 @@ namespace ServiceModel
 
             void JsonProperties(Common::JsonFields & fields) override
             {
-                fields.Field(ServiceModel::Constants::osType, osType_);
-                fields.Field(L"codePackages", codePackages_);
-                fields.Field(ServiceModel::Constants::autoScalingPolicies, autoScalingPolicies_);
-                fields.Field(L"networkRefs", networkRefs_);
-                fields.Field(L"diagnostics", diagnostics_);
+                fields.Reflect(*this, json_fields);
             }
 
             FABRIC_FIELDS_05(osType_, codePackages_, networkRefs_, diagnostics_, autoScalingPolicies_);
@@ -70,6 +68,15 @@ namespace ServiceModel
             std::vector<AutoScalingPolicy> autoScalingPolicies_;
             std::vector<NetworkRef> networkRefs_;
             std::shared_ptr<DiagnosticsRef> diagnostics_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "osType", &ServicePropertiesBase::osType_,
+                "codePackages", &ServicePropertiesBase::codePackages_,
+                "autoScalingPolicies", &ServicePropertiesBase::autoScalingPolicies_,
+                "networkRefs", &ServicePropertiesBase::networkRefs_,
+                "diagnostics", Common::JsonConditionalMember<&ServicePropertiesBase::diagnostics_,
+                    [](auto const & model) { return model.diagnostics_ != nullptr; }>{}};
         };
     }
 }

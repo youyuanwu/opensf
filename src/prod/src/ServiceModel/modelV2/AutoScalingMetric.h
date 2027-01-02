@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     namespace ModelV2
@@ -49,7 +51,7 @@ namespace ServiceModel
 
             void JsonProperties(Common::JsonFields & fields) override
             {
-                fields.Enum(ServiceModel::Constants::autoScalingMetricKind, kind_);
+                fields.Reflect(*this, json_base_fields);
             }
 
             BEGIN_DYNAMIC_SIZE_ESTIMATION()
@@ -61,6 +63,9 @@ namespace ServiceModel
 
         protected:
             AutoScalingMetricKind::Enum kind_;
+
+            static constexpr auto json_base_fields = std::tuple{
+                "kind", Common::JsonWireMember<&AutoScalingMetric::kind_>{}};
         };
     }
 }

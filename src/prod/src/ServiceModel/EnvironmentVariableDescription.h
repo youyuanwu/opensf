@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include <tuple>
+
 namespace ServiceModel
 {
 	struct EnvironmentVariablesDescription;
@@ -30,8 +32,7 @@ namespace ServiceModel
 
         void JsonProperties(Common::JsonFields & fields) override
         {
-            fields.Field(Constants::nameCamelCase, Name);
-            fields.Field(Constants::valueCamelCase, Value);
+            fields.Reflect(*this, json_fields);
         }
 
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
@@ -54,6 +55,11 @@ namespace ServiceModel
 
         void ReadFromXml(Common::XmlReaderUPtr const &);
         Common::ErrorCode WriteToXml(Common::XmlWriterUPtr const &);
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "name", &EnvironmentVariableDescription::Name,
+            "value", &EnvironmentVariableDescription::Value};
     };
 }
 

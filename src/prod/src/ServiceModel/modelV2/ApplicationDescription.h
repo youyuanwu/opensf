@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     namespace ModelV2
@@ -17,10 +19,7 @@ namespace ServiceModel
 
             void JsonProperties(Common::JsonFields & fields) override
             {
-                fields.Field(L"description", description_);
-                fields.Field(L"debugParams", debugParams_);
-                fields.Field(L"services", Services, (Services.size() != 0));
-                fields.Field(L"diagnostics", diagnostics_);
+                fields.Reflect(*this, json_fields);
             }
 
             FABRIC_FIELDS_04(description_, Services, debugParams_, diagnostics_);
@@ -43,6 +42,14 @@ namespace ServiceModel
             std::wstring debugParams_;
             std::vector<ContainerServiceDescription> Services;
             std::shared_ptr<DiagnosticsDescription2> diagnostics_;
+
+            static constexpr auto json_fields = std::tuple{
+                "description", &ApplicationProperties::description_,
+                "debugParams", &ApplicationProperties::debugParams_,
+                "services", Common::JsonConditionalMember<&ApplicationProperties::Services,
+                    [](auto const & model) { return !model.Services.empty(); }>{},
+                "diagnostics", Common::JsonConditionalMember<&ApplicationProperties::diagnostics_,
+                    [](auto const & model) { return model.diagnostics_ != nullptr; }>{}};
         };
 
         class ApplicationDescription
@@ -80,8 +87,7 @@ namespace ServiceModel
 
             void JsonProperties(Common::JsonFields & fields) override
             {
-                __super::JsonProperties(fields);
-                fields.Field(Constants::properties, Properties);
+                fields.Reflect(*this, json_fields);
             }
 
             BEGIN_DYNAMIC_SIZE_ESTIMATION() 
@@ -94,6 +100,9 @@ namespace ServiceModel
         public:
             Common::NamingUri ApplicationUri;
             ApplicationProperties Properties; 
+
+            static constexpr auto json_fields = std::tuple_cat(ResourceDescription::json_fields, std::tuple{
+                "properties", &ApplicationDescription::Properties});
         };
     }
 }

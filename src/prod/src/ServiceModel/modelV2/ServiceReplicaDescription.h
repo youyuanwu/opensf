@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     namespace ModelV2
@@ -23,8 +25,7 @@ namespace ServiceModel
 
             void JsonProperties(Common::JsonFields & fields) override
             {
-                __super::JsonProperties(fields);
-                fields.Field(L"replicaName", replicaName_);
+                fields.Reflect(*this, json_fields);
             }
 
             FABRIC_FIELDS_01(replicaName_);
@@ -35,6 +36,10 @@ namespace ServiceModel
 
         protected:
             std::wstring replicaName_;
+
+        public:
+            static constexpr auto json_fields = std::tuple_cat(ServicePropertiesBase::json_fields, std::tuple{
+                "replicaName", &ServiceReplicaDescription::replicaName_});
         };
     }
 }

@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include <tuple>
+
 namespace ServiceModel
 {
     namespace ModelV2
@@ -27,8 +29,7 @@ namespace ServiceModel
 
             void JsonProperties(Common::JsonFields & fields) override
             {
-                fields.Field(L"name", applicationName_);
-                fields.Field(L"properties", properties_);
+                fields.Reflect(*this, json_fields);
             }
 
             BEGIN_DYNAMIC_SIZE_ESTIMATION()
@@ -78,12 +79,7 @@ namespace ServiceModel
 
                     void JsonProperties(Common::JsonFields & fields) override
                     {
-                        fields.Field(L"description", description_);
-                        fields.Field(L"serviceNames", serviceNames_, (serviceNames_.size() != 0));
-                        fields.Enum(L"healthState", HealthState);
-                        fields.Field(Constants::statusDetails, statusDetails_, !statusDetails_.empty());
-                        fields.Enum(Constants::status, status_);
-                        fields.Field(Constants::unhealthyEvaluation, UnhealthyEvaluation, !UnhealthyEvaluation.empty());
+                        fields.Reflect(*this, json_fields);
                     }
     
                     BEGIN_DYNAMIC_SIZE_ESTIMATION()
@@ -112,12 +108,29 @@ namespace ServiceModel
                     std::vector<std::wstring> serviceNames_;
                     std::wstring statusDetails_;
                     ServiceModel::SingleInstanceDeploymentStatus::Enum status_;
+
+                public:
+                    static constexpr auto json_fields = std::tuple{
+                        "description", &ApplicationProperties::description_,
+                        "serviceNames", Common::JsonConditionalMember<&ApplicationProperties::serviceNames_,
+                            [](auto const & model) { return !model.serviceNames_.empty(); }>{},
+                        "healthState", Common::JsonWireMember<&ApplicationProperties::HealthState>{},
+                        "statusDetails", Common::JsonConditionalMember<&ApplicationProperties::statusDetails_,
+                            [](auto const & model) { return !model.statusDetails_.empty(); }>{},
+                        "status", Common::JsonWireMember<&ApplicationProperties::status_>{},
+                        "unhealthyEvaluation", Common::JsonConditionalMember<&ApplicationProperties::UnhealthyEvaluation,
+                            [](auto const & model) { return !model.UnhealthyEvaluation.empty(); }>{}};
             };
 
             Common::NamingUri applicationUri_;
             std::wstring applicationName_;
             std::wstring deploymentName_;
             ApplicationProperties properties_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "name", &ApplicationDescriptionQueryResult::applicationName_,
+                "properties", &ApplicationDescriptionQueryResult::properties_};
         };
 
         QUERY_JSON_LIST(ApplicationDescriptionQueryResultList, ApplicationDescriptionQueryResult)

@@ -377,8 +377,8 @@ Native JSON contract inventory:
 | Area | Glaze binding |
 | --- | --- |
 | Process debug settings, query names, endpoints, NAT, image builder, container maps, container responses, image tags, health masks and statistics | Reflected aggregates and the compatibility helpers above |
-| Application, service, replica, load, node, deployment and network queries, provisioning, package transfers, repairs, upgrades, gateway payloads, fault analysis, Chaos, secrets, resource claims, volumes, naming properties and pages, service endpoints, network policies, health policies, filters, events and results | Direct Glaze bindings listed below |
-| Other ServiceModel queries, polymorphic health evaluations, other ModelV2 payloads, polymorphic naming operations and values, upgrade safety checks, Chaos event and volume provider activation and reliability | `Common::JsonFields` with ordered fields, inherited contracts and `Kind` activation |
+| Application, service, replica, load, node, deployment and network queries, provisioning, package transfers, repairs, upgrades, gateway payloads, fault analysis, Chaos, secrets, resource claims, ModelV2, naming properties and pages, service endpoints, network policies, health policies, filters, events and results | Direct Glaze bindings listed below |
+| Other ServiceModel queries, polymorphic health evaluations, naming operations and values, upgrade safety checks, Chaos event, volume provider and autoscaling activation, and reliability | `Common::JsonFields` with ordered fields, inherited contracts and `Kind` activation |
 | Other Hosting container and network payloads, management requests, gateway and native interop fixtures | The same field binding with SF names, maps and serializer flags |
 
 The SF entry points above also accept models with `static constexpr bool
@@ -478,6 +478,12 @@ objects without changing the format of other requests.
   query results and container references retain the lowercase `kind` selector
   and distinct scoped and standalone disk provider enums. See the
   [resource cases](../../opensf/tests/serialization/ResourceJson.Test.cpp).
+- ModelV2: gateway, network, application and container descriptions and query
+  results share inherited fields. Empty route lists are omitted, but network
+  `endpointRefs` remains an array. Autoscaling triggers use `Kind`; metrics and
+  mechanisms use `kind`. The Azure diagnostics subtype preserves the five
+  fields emitted by both the base and derived records. See the
+  [ModelV2 cases](../../opensf/tests/serialization/ModelV2Json.Test.cpp).
 - Upgrades: application and fabric descriptions and updates emit rolling policy
   fields only for `Rolling`. `RollingUpgradeMonitoringPolicy` honors enum and
   duration flags. `RollingUpgradeUpdateDescription` uses pointer presence to

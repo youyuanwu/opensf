@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     namespace ModelV2
@@ -42,10 +44,7 @@ namespace ServiceModel
 
             void JsonProperties(Common::JsonFields & fields) override
             {
-                __super::JsonProperties(fields);
-                fields.Field(ServiceModel::Constants::autoScalingMinInstanceCount, minCount_);
-                fields.Field(ServiceModel::Constants::autoScalingMaxInstanceCount, maxCount_);
-                fields.Field(ServiceModel::Constants::autoScaleIncrement, scaleIncrement_);
+                fields.Reflect(*this, json_fields);
             }
 
             virtual Common::ErrorCode Validate() const;
@@ -55,6 +54,12 @@ namespace ServiceModel
             int minCount_;
             int maxCount_;
             int scaleIncrement_;
+
+        public:
+            static constexpr auto json_fields = std::tuple_cat(AutoScalingMechanism::json_base_fields, std::tuple{
+                "minCount", Common::JsonWireMember<&AddRemoveReplicaScalingMechanism::minCount_>{},
+                "maxCount", Common::JsonWireMember<&AddRemoveReplicaScalingMechanism::maxCount_>{},
+                "scaleIncrement", Common::JsonWireMember<&AddRemoveReplicaScalingMechanism::scaleIncrement_>{}});
         };
     }
 }

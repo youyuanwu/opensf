@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     namespace ModelV2
@@ -27,8 +29,7 @@ namespace ServiceModel
 
             void JsonProperties(Common::JsonFields & fields) override
             {
-                fields.Field(ServiceModel::Constants::nameCamelCase, name_);
-                fields.Field(ServiceModel::Constants::port, port_);
+                fields.Reflect(*this, json_fields);
             }
 
             Common::ErrorCode TryValidate(std::wstring const &traceId) const override;
@@ -45,6 +46,11 @@ namespace ServiceModel
             std::wstring name_;
             int port_;
             bool useDynamicHostPort_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "name", &ContainerEndpointDescription::name_,
+                "port", Common::JsonWireMember<&ContainerEndpointDescription::port_>{}};
         };
     }
 }

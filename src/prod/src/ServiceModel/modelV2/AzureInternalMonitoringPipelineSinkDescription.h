@@ -5,6 +5,9 @@
 
 #pragma once
 
+#include <optional>
+#include <tuple>
+
 namespace ServiceModel
 {
     namespace ModelV2
@@ -38,12 +41,7 @@ namespace ServiceModel
 
             void JsonProperties(Common::JsonFields & fields) override
             {
-                __super::JsonProperties(fields);
-                fields.Field(L"accountName", accountName_);
-                fields.Field(L"namespace", namespace_);
-                fields.Field(L"maConfigUrl", maConfigUrl_);
-                fields.Field(L"fluentdConfigUrl", fluentdConfigUrl_);
-                fields.Field(L"autoKeyConfigUrl", autoKeyConfigUrl_);
+                fields.Reflect(*this, json_fields);
             }
 
             FABRIC_FIELDS_05(accountName_, namespace_, maConfigUrl_, fluentdConfigUrl_, autoKeyConfigUrl_);
@@ -68,6 +66,44 @@ namespace ServiceModel
             std::wstring maConfigUrl_;
             std::wstring fluentdConfigUrl_;
             std::wstring autoKeyConfigUrl_;
+
+        private:
+            // The legacy writer emits both sets of fields. Each input key
+            // updates both copies, while absent keys leave them independent.
+            struct Input
+            {
+                AzureInternalMonitoringPipelineSink & sink;
+                std::optional<std::wstring> account, ns, ma, fluentd, autoKey;
+
+                static constexpr auto json_fields = std::tuple{
+                    "kind", [](auto & input) -> auto & { return input.sink.kind_; },
+                    "name", [](auto & input) -> auto & { return input.sink.name_; },
+                    "description", [](auto & input) -> auto & { return input.sink.description_; },
+                    "accountName", &Input::account,
+                    "namespace", &Input::ns,
+                    "maConfigUrl", &Input::ma,
+                    "fluentdConfigUrl", &Input::fluentd,
+                    "autoKeyConfigUrl", &Input::autoKey};
+
+                void apply()
+                {
+                    if (account) { sink.accountName_ = sink.DiagnosticsSinkBase::accountName_ = *account; }
+                    if (ns) { sink.namespace_ = sink.DiagnosticsSinkBase::namespace_ = *ns; }
+                    if (ma) { sink.maConfigUrl_ = sink.DiagnosticsSinkBase::maConfigUrl_ = *ma; }
+                    if (fluentd) { sink.fluentdConfigUrl_ = sink.DiagnosticsSinkBase::fluentdConfigUrl_ = *fluentd; }
+                    if (autoKey) { sink.autoKeyConfigUrl_ = sink.DiagnosticsSinkBase::autoKeyConfigUrl_ = *autoKey; }
+                }
+            };
+
+        public:
+            auto json_input() { return Input{*this, {}, {}, {}, {}, {}}; }
+
+            static constexpr auto json_fields = std::tuple_cat(DiagnosticsSinkBase::json_fields, std::tuple{
+                "accountName", &AzureInternalMonitoringPipelineSink::accountName_,
+                "namespace", &AzureInternalMonitoringPipelineSink::namespace_,
+                "maConfigUrl", &AzureInternalMonitoringPipelineSink::maConfigUrl_,
+                "fluentdConfigUrl", &AzureInternalMonitoringPipelineSink::fluentdConfigUrl_,
+                "autoKeyConfigUrl", &AzureInternalMonitoringPipelineSink::autoKeyConfigUrl_});
         };
 
         DEFINE_DIAGNOSTICS_SINK_ACTIVATOR(AzureInternalMonitoringPipelineSink, DiagnosticsSinkKind::Enum::AzureInternalMonitoringPipeline)

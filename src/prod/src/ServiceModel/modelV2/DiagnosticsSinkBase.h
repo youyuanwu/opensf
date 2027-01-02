@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     namespace ModelV2
@@ -45,14 +47,7 @@ namespace ServiceModel
 
             void JsonProperties(Common::JsonFields & fields) override
             {
-                fields.Field(L"kind", kind_);
-                fields.Field(L"name", name_);
-                fields.Field(L"description", description_);
-                fields.Field(L"accountName", accountName_);
-                fields.Field(L"namespace", namespace_);
-                fields.Field(L"maConfigUrl", maConfigUrl_);
-                fields.Field(L"fluentdConfigUrl", fluentdConfigUrl_);
-                fields.Field(L"autoKeyConfigUrl", autoKeyConfigUrl_);
+                fields.Reflect(*this, json_fields);
             }
 
 			//JSON_TYPE_ACTIVATOR_METHOD(DiagnosticsSinkBase, DiagnosticsSinkKind::Enum, kind_, CreateSPtr)
@@ -88,6 +83,17 @@ namespace ServiceModel
 			std::wstring maConfigUrl_;
 			std::wstring fluentdConfigUrl_;
 			std::wstring autoKeyConfigUrl_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "kind", &DiagnosticsSinkBase::kind_,
+                "name", &DiagnosticsSinkBase::name_,
+                "description", &DiagnosticsSinkBase::description_,
+                "accountName", &DiagnosticsSinkBase::accountName_,
+                "namespace", &DiagnosticsSinkBase::namespace_,
+                "maConfigUrl", &DiagnosticsSinkBase::maConfigUrl_,
+                "fluentdConfigUrl", &DiagnosticsSinkBase::fluentdConfigUrl_,
+                "autoKeyConfigUrl", &DiagnosticsSinkBase::autoKeyConfigUrl_};
         };
 
 

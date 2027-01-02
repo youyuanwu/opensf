@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include <tuple>
+
 namespace ServiceModel
 {
     namespace ModelV2
@@ -28,8 +30,7 @@ namespace ServiceModel
 
             void JsonProperties(Common::JsonFields & fields) override
             {
-                fields.Field(L"name", networkName_);
-                fields.Field(L"properties", properties_);
+                fields.Reflect(*this, json_fields);
             }
 
             BEGIN_DYNAMIC_SIZE_ESTIMATION()
@@ -76,10 +77,7 @@ namespace ServiceModel
 
                     void JsonProperties(Common::JsonFields & fields) override
                     {
-                        fields.Enum(Constants::KindLowerCase, networkType_);
-                        fields.Field(Constants::NetworkAddressPrefixCamelCase, networkAddressPrefix_);
-                        fields.Enum(Constants::status, networkStatus_);
-                        fields.Field(Constants::statusDetails, networkStatusDetails_);
+                        fields.Reflect(*this, json_fields);
                     }
     
                     BEGIN_DYNAMIC_SIZE_ESTIMATION()
@@ -116,10 +114,22 @@ namespace ServiceModel
                     std::wstring networkAddressPrefix_;
                     FABRIC_NETWORK_STATUS networkStatus_ = FABRIC_NETWORK_STATUS_INVALID;
                     std::wstring networkStatusDetails_;
+
+                public:
+                    static constexpr auto json_fields = std::tuple{
+                        "kind", Common::JsonWireMember<&NetworkProperties::networkType_>{},
+                        "networkAddressPrefix", &NetworkProperties::networkAddressPrefix_,
+                        "status", Common::JsonWireMember<&NetworkProperties::networkStatus_>{},
+                        "statusDetails", &NetworkProperties::networkStatusDetails_};
             };
             
             std::wstring networkName_;
             NetworkProperties properties_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "name", &NetworkResourceDescriptionQueryResult::networkName_,
+                "properties", &NetworkResourceDescriptionQueryResult::properties_};
         };
 
         QUERY_JSON_LIST(NetworkResourceDescriptionQueryResultList, NetworkResourceDescriptionQueryResult)

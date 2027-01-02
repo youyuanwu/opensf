@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     namespace ModelV2
@@ -25,11 +27,7 @@ namespace ServiceModel
 
             void JsonProperties(Common::JsonFields & fields) override
             {
-                __super::JsonProperties(fields);
-                fields.Field(L"description", description_);
-                fields.Field(L"replicaCount", replicaCount_);
-                fields.Enum(L"healthState", HealthState);
-                fields.Enum(L"status", Status);
+                fields.Reflect(*this, json_fields);
             }
 
             FABRIC_FIELDS_04(description_, replicaCount_, HealthState, Status);
@@ -51,6 +49,13 @@ namespace ServiceModel
         private:
             std::wstring description_;
             int replicaCount_ = 1;
+
+        public:
+            static constexpr auto json_fields = std::tuple_cat(ServicePropertiesBase::json_fields, std::tuple{
+                "description", &ContainerServiceProperties::description_,
+                "replicaCount", Common::JsonWireMember<&ContainerServiceProperties::replicaCount_>{},
+                "healthState", Common::JsonWireMember<&ContainerServiceProperties::HealthState>{},
+                "status", Common::JsonWireMember<&ContainerServiceProperties::Status>{}});
         };
 
         class ContainerServiceDescription
@@ -75,8 +80,7 @@ namespace ServiceModel
 
             void JsonProperties(Common::JsonFields & fields) override
             {
-                __super::JsonProperties(fields);
-                fields.Field(Constants::properties, Properties);
+                fields.Reflect(*this, json_fields);
             }
 
             BEGIN_DYNAMIC_SIZE_ESTIMATION()
@@ -87,6 +91,9 @@ namespace ServiceModel
 
         public:
             ContainerServiceProperties Properties;
+
+            static constexpr auto json_fields = std::tuple_cat(ResourceDescription::json_fields, std::tuple{
+                "properties", &ContainerServiceDescription::Properties});
         };
     }
 }

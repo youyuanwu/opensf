@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     namespace ModelV2
@@ -18,14 +20,7 @@ namespace ServiceModel
         public:
             void JsonProperties(Common::JsonFields & fields) override
             {
-                fields.Field(L"description", description_);
-                fields.Field(L"sourceNetwork", sourceNetwork_);
-                fields.Field(L"destinationNetwork", destinationNetwork_);
-                fields.Enum(Constants::status, status_);
-                fields.Field(L"statusDetails", statusDetails_);
-                fields.Field(L"tcp", tcp_, (tcp_.size() != 0));
-                fields.Field(L"http", http_, (http_.size() != 0));
-                fields.Field(L"ipAddress", ipAddress_);
+                fields.Reflect(*this, json_fields);
             }
 
                 FABRIC_FIELDS_08(description_, sourceNetwork_, destinationNetwork_, status_, statusDetails_, tcp_, http_, ipAddress_);
@@ -56,6 +51,18 @@ namespace ServiceModel
             std::vector<TcpConfig> tcp_;
             std::vector<HttpConfig> http_;
             std::wstring ipAddress_;
+
+            static constexpr auto json_fields = std::tuple{
+                "description", &GatewayProperties::description_,
+                "sourceNetwork", &GatewayProperties::sourceNetwork_,
+                "destinationNetwork", &GatewayProperties::destinationNetwork_,
+                "status", Common::JsonWireMember<&GatewayProperties::status_>{},
+                "statusDetails", &GatewayProperties::statusDetails_,
+                "tcp", Common::JsonConditionalMember<&GatewayProperties::tcp_,
+                    [](auto const & model) { return !model.tcp_.empty(); }>{},
+                "http", Common::JsonConditionalMember<&GatewayProperties::http_,
+                    [](auto const & model) { return !model.http_.empty(); }>{},
+                "ipAddress", &GatewayProperties::ipAddress_};
         };
 
         class GatewayResourceDescription
@@ -97,8 +104,7 @@ namespace ServiceModel
 
             void JsonProperties(Common::JsonFields & fields) override
             {
-                __super::JsonProperties(fields);
-                fields.Field(Constants::properties, Properties);
+                fields.Reflect(*this, json_fields);
             }
 
             BEGIN_DYNAMIC_SIZE_ESTIMATION()
@@ -113,6 +119,9 @@ namespace ServiceModel
 
         public:
             GatewayProperties Properties;
+
+            static constexpr auto json_fields = std::tuple_cat(ResourceDescription::json_fields, std::tuple{
+                "properties", &GatewayResourceDescription::Properties});
         };
         QUERY_JSON_LIST(GatewayResourceDescriptionList, GatewayResourceDescription)
     }

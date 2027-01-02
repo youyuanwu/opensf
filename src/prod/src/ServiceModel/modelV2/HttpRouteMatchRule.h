@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     namespace ModelV2
@@ -24,8 +26,7 @@ namespace ServiceModel
 
             void JsonProperties(Common::JsonFields & fields) override
             {
-                fields.Field(L"path", routeMatchPath_);
-                fields.Field(L"headers", routeMatchHeaders_, (routeMatchHeaders_.size() != 0));
+                fields.Reflect(*this, json_fields);
             }
 
             FABRIC_FIELDS_02(routeMatchPath_, routeMatchHeaders_);
@@ -44,6 +45,11 @@ namespace ServiceModel
 
             HttpRouteMatchPath routeMatchPath_;
             std::vector<HttpRouteMatchHeader> routeMatchHeaders_;
+
+            static constexpr auto json_fields = std::tuple{
+                "path", &HttpRouteMatchRule::routeMatchPath_,
+                "headers", Common::JsonConditionalMember<&HttpRouteMatchRule::routeMatchHeaders_,
+                    [](auto const & model) { return !model.routeMatchHeaders_.empty(); }>{}};
         };
     }
 }

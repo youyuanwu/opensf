@@ -4,6 +4,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     namespace ModelV2
@@ -22,8 +24,7 @@ namespace ServiceModel
 
             void JsonProperties(Common::JsonFields & fields) override
             {
-                fields.Field(ServiceModel::Constants::nameCamelCase, Name);
-                fields.Field(ServiceModel::Constants::valueCamelCase, Value);
+                fields.Reflect(*this, json_fields);
             }
 
             BEGIN_DYNAMIC_SIZE_ESTIMATION()
@@ -36,6 +37,10 @@ namespace ServiceModel
         public:
             std::wstring Name;
             std::wstring Value;
+
+            static constexpr auto json_fields = std::tuple{
+                "name", &SettingDescription::Name,
+                "value", &SettingDescription::Value};
         };
     }
 }

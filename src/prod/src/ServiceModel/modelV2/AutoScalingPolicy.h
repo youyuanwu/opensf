@@ -4,6 +4,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     namespace ModelV2
@@ -19,9 +21,7 @@ namespace ServiceModel
 
             void JsonProperties(Common::JsonFields & fields) override
             {
-                fields.Field(ServiceModel::Constants::autoScalingName, autoScalingName_);
-                fields.Field(ServiceModel::Constants::autoScalingTrigger, autoScalingTrigger_);
-                fields.Field(ServiceModel::Constants::autoScalingMechanism, autoScalingMechanism_);
+                fields.Reflect(*this, json_fields);
             }
 
             FABRIC_FIELDS_03(autoScalingName_, autoScalingTrigger_, autoScalingMechanism_);
@@ -38,6 +38,14 @@ namespace ServiceModel
             std::wstring autoScalingName_;
             AutoScalingTriggerSPtr autoScalingTrigger_;
             AutoScalingMechanismSPtr autoScalingMechanism_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "name", &AutoScalingPolicy::autoScalingName_,
+                "trigger", Common::JsonConditionalMember<&AutoScalingPolicy::autoScalingTrigger_,
+                    [](auto const & model) { return model.autoScalingTrigger_ != nullptr; }>{},
+                "mechanism", Common::JsonConditionalMember<&AutoScalingPolicy::autoScalingMechanism_,
+                    [](auto const & model) { return model.autoScalingMechanism_ != nullptr; }>{}};
         };
     }
 }

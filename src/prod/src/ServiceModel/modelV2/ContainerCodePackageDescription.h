@@ -4,6 +4,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     namespace ModelV2
@@ -32,21 +34,7 @@ namespace ServiceModel
 
             void JsonProperties(Common::JsonFields & fields) override
             {
-                fields.Field(ServiceModel::Constants::nameCamelCase, name_);
-                fields.Field(ServiceModel::Constants::image, image_);
-                fields.Field(L"imageRegistryCredential", imageRegistryCredential_);
-                fields.Field(L"entryPoint", entryPoint_, !entryPoint_.empty());
-                fields.Field(L"commands", commands_, !commands_.empty());
-                fields.Field(L"reliableCollectionsRefs", reliableCollectionsRefs_, reliableCollectionsRefs_.size() != 0); // TEMPORARY -- for //BUILD demo
-                fields.Field(L"volumeRefs", volumeRefs_, !volumeRefs_.empty());
-                fields.Field(L"volumes", volumes_, !volumes_.empty());
-                fields.Field(L"endpoints", endpoints_, !endpoints_.empty());
-                fields.Field(ServiceModel::Constants::environmentVariables, environmentVariables_, !environmentVariables_.empty());
-                fields.Field(L"settings", settings_, !settings_.empty());
-                fields.Field(ServiceModel::Constants::resources, resources_);
-                fields.Field(L"instanceView", instanceViewPtr_, instanceViewPtr_ != nullptr);
-                fields.Field(L"diagnostics", diagnostics_, diagnostics_ != nullptr);
-                fields.Field(L"labels", labels_, !labels_.empty());
+                fields.Reflect(*this, json_fields);
             }
 
             FABRIC_FIELDS_15(name_, image_, imageRegistryCredential_, entryPoint_, commands_, volumeRefs_, volumes_, endpoints_, environmentVariables_, resources_, instanceViewPtr_, settings_, diagnostics_, reliableCollectionsRefs_, labels_);
@@ -87,6 +75,35 @@ namespace ServiceModel
             std::shared_ptr<CodePackageInstanceView> instanceViewPtr_;
             std::shared_ptr<DiagnosticsRef> diagnostics_;
             std::vector<ContainerLabel> labels_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "name", &ContainerCodePackageDescription::name_,
+                "image", &ContainerCodePackageDescription::image_,
+                "imageRegistryCredential", &ContainerCodePackageDescription::imageRegistryCredential_,
+                "entryPoint", Common::JsonConditionalMember<&ContainerCodePackageDescription::entryPoint_,
+                    [](auto const & model) { return !model.entryPoint_.empty(); }>{},
+                "commands", Common::JsonConditionalMember<&ContainerCodePackageDescription::commands_,
+                    [](auto const & model) { return !model.commands_.empty(); }>{},
+                "reliableCollectionsRefs", Common::JsonConditionalMember<&ContainerCodePackageDescription::reliableCollectionsRefs_,
+                    [](auto const & model) { return !model.reliableCollectionsRefs_.empty(); }>{},
+                "volumeRefs", Common::JsonConditionalMember<&ContainerCodePackageDescription::volumeRefs_,
+                    [](auto const & model) { return !model.volumeRefs_.empty(); }>{},
+                "volumes", Common::JsonConditionalMember<&ContainerCodePackageDescription::volumes_,
+                    [](auto const & model) { return !model.volumes_.empty(); }>{},
+                "endpoints", Common::JsonConditionalMember<&ContainerCodePackageDescription::endpoints_,
+                    [](auto const & model) { return !model.endpoints_.empty(); }>{},
+                "environmentVariables", Common::JsonConditionalMember<&ContainerCodePackageDescription::environmentVariables_,
+                    [](auto const & model) { return !model.environmentVariables_.empty(); }>{},
+                "settings", Common::JsonConditionalMember<&ContainerCodePackageDescription::settings_,
+                    [](auto const & model) { return !model.settings_.empty(); }>{},
+                "resources", &ContainerCodePackageDescription::resources_,
+                "instanceView", Common::JsonConditionalMember<&ContainerCodePackageDescription::instanceViewPtr_,
+                    [](auto const & model) { return model.instanceViewPtr_ != nullptr; }>{},
+                "diagnostics", Common::JsonConditionalMember<&ContainerCodePackageDescription::diagnostics_,
+                    [](auto const & model) { return model.diagnostics_ != nullptr; }>{},
+                "labels", Common::JsonConditionalMember<&ContainerCodePackageDescription::labels_,
+                    [](auto const & model) { return !model.labels_.empty(); }>{}};
         };
     }
 }

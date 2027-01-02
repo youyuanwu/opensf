@@ -4,6 +4,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     namespace ModelV2
@@ -19,8 +21,7 @@ namespace ServiceModel
         public:
             void JsonProperties(Common::JsonFields & fields) override
             {
-                fields.Field(ServiceModel::Constants::nameCamelCase, name_);
-                fields.Field(ServiceModel::Constants::doNotPersistState, doNotPersistState_);
+                fields.Reflect(*this, json_fields);
             }
 
             FABRIC_FIELDS_02(name_, doNotPersistState_);
@@ -38,6 +39,10 @@ namespace ServiceModel
             std::wstring name_;
             bool doNotPersistState_ { false };
 
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "name", &ReliableCollectionsRef::name_,
+                "doNotPersistState", &ReliableCollectionsRef::doNotPersistState_};
         };
     }
 }

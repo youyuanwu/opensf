@@ -4,6 +4,8 @@
 // ------------------------------------------------------------
 
 #pragma once
+
+#include <tuple>
 namespace ServiceModel
 {
     namespace ModelV2
@@ -35,8 +37,7 @@ namespace ServiceModel
 
             void JsonProperties(Common::JsonFields & fields) override
             {
-                __super::JsonProperties(fields);
-                fields.Field(ServiceModel::Constants::autoScalingMetricName, name_);
+                fields.Reflect(*this, json_fields);
             }
 
             BEGIN_DYNAMIC_SIZE_ESTIMATION()
@@ -49,6 +50,10 @@ namespace ServiceModel
             FABRIC_FIELDS_01(name_);
         private:
             std::wstring name_;
+
+        public:
+            static constexpr auto json_fields = std::tuple_cat(AutoScalingMetric::json_base_fields, std::tuple{
+                "name", &AutoScalingResourceMetric::name_});
         };
     }
 }
