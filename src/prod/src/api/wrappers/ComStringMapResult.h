@@ -31,7 +31,7 @@ namespace Api
     private:
         std::map<std::wstring, std::wstring> map_;
         Common::ScopedHeap heap_;
-        Common::ReferencePointer<FABRIC_STRING_PAIR_LIST> result_;
+        FABRIC_STRING_PAIR_LIST * result_ = nullptr;
         Common::RwLock lock_;
     };
 }

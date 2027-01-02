@@ -32,5 +32,5 @@ FABRIC_MOVE_PRIMARY_RESULT * STDMETHODCALLTYPE ComFabricMovePrimaryResult::get_R
     auto movePrimaryResultPtr = heap_.AddItem<FABRIC_MOVE_PRIMARY_RESULT>();
     result->ToPublicApi(heap_, *movePrimaryResultPtr);
 
-    return movePrimaryResultPtr.GetRawPointer();
+    return movePrimaryResultPtr;
 }

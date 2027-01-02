@@ -32,12 +32,12 @@ ComInternalQueryResult::ComInternalQueryResult(QueryResult && nativeResult)
 
 const FABRIC_QUERY_RESULT * STDMETHODCALLTYPE ComInternalQueryResult::get_Result(void)
 {
-    return queryResult_.GetRawPointer();        
+    return queryResult_;
 }
 
 const FABRIC_PAGING_STATUS *STDMETHODCALLTYPE ComInternalQueryResult::get_PagingStatus()
 {
-    return pagingStatus_.GetRawPointer();
+    return pagingStatus_;
 }
 
 

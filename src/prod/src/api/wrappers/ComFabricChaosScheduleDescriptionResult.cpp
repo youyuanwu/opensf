@@ -32,5 +32,5 @@ FABRIC_CHAOS_SCHEDULE_DESCRIPTION * STDMETHODCALLTYPE ComFabricChaosScheduleDesc
     auto chaosScheduleDescriptionPtr = heap_.AddItem<FABRIC_CHAOS_SCHEDULE_DESCRIPTION>();
     description->ToPublicApi(heap_, *chaosScheduleDescriptionPtr);
 
-    return chaosScheduleDescriptionPtr.GetRawPointer();
+    return chaosScheduleDescriptionPtr;
 }

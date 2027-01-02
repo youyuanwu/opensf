@@ -112,9 +112,9 @@ void ServiceQueryResult::ToPublicApi(
         auto publicStatelessServiceEx2 = heap.AddItem<FABRIC_STATELESS_SERVICE_QUERY_RESULT_ITEM_EX2>();
         publicStatelessServiceEx2->IsServiceGroup = isServiceGroup_;
 
-        publicStatelessServiceEx1->Reserved = publicStatelessServiceEx2.GetRawPointer();
-        publicStatelessService->Reserved = publicStatelessServiceEx1.GetRawPointer();
-        publicServiceQueryResult.Value = publicStatelessService.GetRawPointer();
+        publicStatelessServiceEx1->Reserved = publicStatelessServiceEx2;
+        publicStatelessService->Reserved = publicStatelessServiceEx1;
+        publicServiceQueryResult.Value = publicStatelessService;
     }
     else if (serviceKind_ == FABRIC_SERVICE_KIND_STATEFUL)
     {
@@ -131,9 +131,9 @@ void ServiceQueryResult::ToPublicApi(
         auto publicStatelessServiceEx2 = heap.AddItem<FABRIC_STATELESS_SERVICE_QUERY_RESULT_ITEM_EX2>();
         publicStatelessServiceEx2->IsServiceGroup = isServiceGroup_;
 
-        publicStatefulServiceEx1->Reserved = publicStatelessServiceEx2.GetRawPointer();
-        publicStatefulService->Reserved = publicStatefulServiceEx1.GetRawPointer();
-        publicServiceQueryResult.Value = publicStatefulService.GetRawPointer();
+        publicStatefulServiceEx1->Reserved = publicStatelessServiceEx2;
+        publicStatefulService->Reserved = publicStatefulServiceEx1;
+        publicServiceQueryResult.Value = publicStatefulService;
     }
 }
 

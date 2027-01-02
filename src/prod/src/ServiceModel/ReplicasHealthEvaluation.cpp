@@ -57,7 +57,7 @@ ErrorCode ReplicasHealthEvaluation::ToPublicApi(
         heap, 
         unhealthyEvaluations_, 
         *publicUnhealthyEvaluations);
-    publicReplicasHealthEvaluation->UnhealthyEvaluations = publicUnhealthyEvaluations.GetRawPointer();
+    publicReplicasHealthEvaluation->UnhealthyEvaluations = publicUnhealthyEvaluations;
 
     publicReplicasHealthEvaluation->MaxPercentUnhealthyReplicasPerPartition = maxPercentUnhealthyReplicasPerPartition_;
 
@@ -66,7 +66,7 @@ ErrorCode ReplicasHealthEvaluation::ToPublicApi(
     publicReplicasHealthEvaluation->AggregatedHealthState = aggregatedHealthState_;
 
     publicHealthEvaluation.Kind = FABRIC_HEALTH_EVALUATION_KIND_REPLICAS;
-    publicHealthEvaluation.Value = publicReplicasHealthEvaluation.GetRawPointer();
+    publicHealthEvaluation.Value = publicReplicasHealthEvaluation;
     return ErrorCode::Success();
 }
 

@@ -102,7 +102,7 @@ void ServiceGroupTypeMemberDescription::ToPublicApi(/* [in] */ Common::ScopedHea
     ToPublicApiListWithNullableItems(heap, LoadMetrics, *loadMetricsList);
 
     publicDescription.ServiceTypeName = name;
-    publicDescription.LoadMetrics = loadMetricsList.GetRawPointer();
+    publicDescription.LoadMetrics = loadMetricsList;
 }
 
 void ServiceGroupTypeMemberDescription::ReadFromXml(Common::XmlReaderUPtr const & xmlReader)
@@ -645,8 +645,8 @@ void ServiceGroupTypeDescription::ToPublicApi(/* [in] */ Common::ScopedHeap & he
 
     publicDescription.UseImplicitFactory = this->UseImplicitFactory;
 
-    publicDescription.Description = description.GetRawPointer();
-    publicDescription.Members = memberList.GetRawPointer();
+    publicDescription.Description = description;
+    publicDescription.Members = memberList;
 }
 
 void ServiceGroupTypeDescription::CombineLoadBalancingMetrics(Common::XmlReaderUPtr const & xmlReader)

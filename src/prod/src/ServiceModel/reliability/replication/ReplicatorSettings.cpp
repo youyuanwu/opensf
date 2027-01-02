@@ -191,10 +191,10 @@ ErrorCode ReplicatorSettings::FromPublicApi(
 {
     auto created = std::unique_ptr<ReplicatorSettings>(new ReplicatorSettings());
 
-    ReferencePointer<FABRIC_REPLICATOR_SETTINGS_EX1> ex1Settings;
-    ReferencePointer<FABRIC_REPLICATOR_SETTINGS_EX2> ex2Settings;
-    ReferencePointer<FABRIC_REPLICATOR_SETTINGS_EX3> ex3Settings;
-    ReferencePointer<FABRIC_REPLICATOR_SETTINGS_EX4> ex4Settings;
+    FABRIC_REPLICATOR_SETTINGS_EX1 * ex1Settings = nullptr;
+    FABRIC_REPLICATOR_SETTINGS_EX2 * ex2Settings = nullptr;
+    FABRIC_REPLICATOR_SETTINGS_EX3 * ex3Settings = nullptr;
+    FABRIC_REPLICATOR_SETTINGS_EX4 * ex4Settings = nullptr;
 
     // validate ex1 settings 
     if (IsReplicatorEx1FlagsUsed(replicatorSettings.Flags))
@@ -533,11 +533,10 @@ void ReplicatorSettings::ToPublicApi(
     /* [in] */ ScopedHeap & heap,
     /* [out] */ FABRIC_REPLICATOR_SETTINGS & replicatorSettings) const
 {
-    ReferencePointer<FABRIC_REPLICATOR_SETTINGS_EX1> ex1Settings;
-    ReferencePointer<FABRIC_REPLICATOR_SETTINGS_EX2> ex2Settings;
-    ReferencePointer<FABRIC_REPLICATOR_SETTINGS_EX3> ex3Settings;
-    ReferencePointer<FABRIC_REPLICATOR_SETTINGS_EX4> ex4Settings;
-    ReferencePointer<FABRIC_SECURITY_CREDENTIALS> securitySettings;
+    FABRIC_REPLICATOR_SETTINGS_EX1 * ex1Settings = nullptr;
+    FABRIC_REPLICATOR_SETTINGS_EX2 * ex2Settings = nullptr;
+    FABRIC_REPLICATOR_SETTINGS_EX3 * ex3Settings = nullptr;
+    FABRIC_REPLICATOR_SETTINGS_EX4 * ex4Settings = nullptr;
 
     replicatorSettings.Reserved = nullptr;
 
@@ -577,8 +576,8 @@ void ReplicatorSettings::ToPublicApi(
     }
     if (flags_ & FABRIC_REPLICATOR_SECURITY)
     {
-        securitySettings = heap.AddItem<FABRIC_SECURITY_CREDENTIALS>();
-        replicatorSettings.SecurityCredentials = securitySettings.GetRawPointer();
+        auto securitySettings = heap.AddItem<FABRIC_SECURITY_CREDENTIALS>();
+        replicatorSettings.SecurityCredentials = securitySettings;
         securitySettings_.ToPublicApi(heap, *securitySettings);
     }
     
@@ -587,7 +586,7 @@ void ReplicatorSettings::ToPublicApi(
     {
         ex1Settings = heap.AddItem<FABRIC_REPLICATOR_SETTINGS_EX1>();
         ex1Settings->Reserved = nullptr;
-        replicatorSettings.Reserved = ex1Settings.GetRawPointer();
+        replicatorSettings.Reserved = ex1Settings;
 
         if (flags_ & FABRIC_REPLICATOR_REPLICATION_QUEUE_MAX_MEMORY_SIZE)
         {
@@ -610,12 +609,12 @@ void ReplicatorSettings::ToPublicApi(
         {
             ex1Settings = heap.AddItem<FABRIC_REPLICATOR_SETTINGS_EX1>();
             ex1Settings->Reserved = nullptr;
-            replicatorSettings.Reserved = ex1Settings.GetRawPointer();
+            replicatorSettings.Reserved = ex1Settings;
         }
 
         ex2Settings = heap.AddItem<FABRIC_REPLICATOR_SETTINGS_EX2>();
         ex2Settings->Reserved = nullptr;
-        ex1Settings->Reserved = ex2Settings.GetRawPointer();
+        ex1Settings->Reserved = ex2Settings;
 
         ex2Settings->UseStreamFaultsAndEndOfStreamOperationAck = useStreamFaultsAndEndOfStreamOperationAck_;
     }
@@ -627,19 +626,19 @@ void ReplicatorSettings::ToPublicApi(
         {
             ex1Settings = heap.AddItem<FABRIC_REPLICATOR_SETTINGS_EX1>();
             ex1Settings->Reserved = nullptr;
-            replicatorSettings.Reserved = ex1Settings.GetRawPointer();
+            replicatorSettings.Reserved = ex1Settings;
         }
 
         if (!ex2Settings)
         {
             ex2Settings = heap.AddItem<FABRIC_REPLICATOR_SETTINGS_EX2>();
             ex2Settings->Reserved = nullptr;
-            ex1Settings->Reserved = ex2Settings.GetRawPointer();
+            ex1Settings->Reserved = ex2Settings;
         }
 
         ex3Settings = heap.AddItem<FABRIC_REPLICATOR_SETTINGS_EX3>();
         ex3Settings->Reserved = nullptr;
-        ex2Settings->Reserved = ex3Settings.GetRawPointer();
+        ex2Settings->Reserved = ex3Settings;
 
         if (flags_ & FABRIC_REPLICATOR_SECONDARY_REPLICATION_QUEUE_INITIAL_SIZE)
         {
@@ -678,26 +677,26 @@ void ReplicatorSettings::ToPublicApi(
         {
             ex1Settings = heap.AddItem<FABRIC_REPLICATOR_SETTINGS_EX1>();
             ex1Settings->Reserved = nullptr;
-            replicatorSettings.Reserved = ex1Settings.GetRawPointer();
+            replicatorSettings.Reserved = ex1Settings;
         }
 
         if (!ex2Settings)
         {
             ex2Settings = heap.AddItem<FABRIC_REPLICATOR_SETTINGS_EX2>();
             ex2Settings->Reserved = nullptr;
-            ex1Settings->Reserved = ex2Settings.GetRawPointer();
+            ex1Settings->Reserved = ex2Settings;
         }
 
         if (!ex3Settings)
         {
             ex3Settings = heap.AddItem<FABRIC_REPLICATOR_SETTINGS_EX3>();
             ex3Settings->Reserved = nullptr;
-            ex2Settings->Reserved = ex3Settings.GetRawPointer();
+            ex2Settings->Reserved = ex3Settings;
         }
         
         ex4Settings = heap.AddItem<FABRIC_REPLICATOR_SETTINGS_EX4>();
         ex4Settings->Reserved = nullptr;
-        ex3Settings->Reserved = ex4Settings.GetRawPointer();
+        ex3Settings->Reserved = ex4Settings;
 
         if (flags_ & FABRIC_REPLICATOR_LISTEN_ADDRESS)
         {

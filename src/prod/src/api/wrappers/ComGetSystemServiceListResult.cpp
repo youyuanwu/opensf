@@ -34,6 +34,6 @@ namespace Api
 
     const FABRIC_SERVICE_QUERY_RESULT_LIST *STDMETHODCALLTYPE ComGetSystemServiceListResult::get_SystemServiceList(void)
     {
-        return systemServiceList_.GetRawPointer();
+        return systemServiceList_;
     }
 }

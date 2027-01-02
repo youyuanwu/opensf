@@ -29,5 +29,5 @@ ComGetApplicationNameResult::~ComGetApplicationNameResult()
 
 const FABRIC_APPLICATION_NAME_QUERY_RESULT * STDMETHODCALLTYPE ComGetApplicationNameResult::get_ApplicationName()
 {
-    return applicationName_.GetRawPointer();
+    return applicationName_;
 }

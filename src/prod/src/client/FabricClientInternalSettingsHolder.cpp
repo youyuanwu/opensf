@@ -35,6 +35,7 @@ FabricClientInternalSettingsHolder & FabricClientInternalSettingsHolder::operato
 {
     if (this != &other)
     {
+        ASSERT_IF(client_ || !other.client_, "Expected an unset destination and a valid source client");
         client_ = other.client_;
         settings_ = std::move(other.settings_);
     }

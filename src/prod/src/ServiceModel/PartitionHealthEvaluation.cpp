@@ -57,10 +57,10 @@ ErrorCode PartitionHealthEvaluation::ToPublicApi(
         unhealthyEvaluations_, 
         *publicHealthEvaluationList);
     if (!error.IsSuccess()) { return error; }
-    publicPartitionHealthEvaluation->UnhealthyEvaluations = publicHealthEvaluationList.GetRawPointer();
+    publicPartitionHealthEvaluation->UnhealthyEvaluations = publicHealthEvaluationList;
     
     publicHealthEvaluation.Kind = FABRIC_HEALTH_EVALUATION_KIND_PARTITION;
-    publicHealthEvaluation.Value = publicPartitionHealthEvaluation.GetRawPointer();
+    publicHealthEvaluation.Value = publicPartitionHealthEvaluation;
     return ErrorCode::Success();
 }
 

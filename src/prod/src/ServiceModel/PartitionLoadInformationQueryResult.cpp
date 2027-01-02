@@ -80,8 +80,8 @@ void PartitionLoadInformationQueryResult::ToPublicApi(
     auto secondaryLoadsList = heap.AddItem<::FABRIC_LOAD_METRIC_REPORT_LIST>();
     ToPublicApiArray(heap, secondaryLoadMetricReports_, secondaryLoadsList->Count, secondaryLoadsList->Items);
 
-    queryResult.PrimaryLoadMetricReports = primaryLoadsList.GetRawPointer();
-    queryResult.SecondaryLoadMetricReports = secondaryLoadsList.GetRawPointer();
+    queryResult.PrimaryLoadMetricReports = primaryLoadsList;
+    queryResult.SecondaryLoadMetricReports = secondaryLoadsList;
 }
 
 ErrorCode PartitionLoadInformationQueryResult::FromPublicApi(/* [in] */ FABRIC_PARTITION_LOAD_INFORMATION const& queryResult)

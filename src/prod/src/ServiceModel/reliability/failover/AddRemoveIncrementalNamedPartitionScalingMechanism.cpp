@@ -82,7 +82,7 @@ void AddRemoveIncrementalNamedPartitionScalingMechanism::ToPublicApi(
     arMechanism->ScaleIncrement = scaleIncrement_;
 
     scalingMechanism.ScalingMechanismKind = FABRIC_SCALING_MECHANISM_KIND_ADD_REMOVE_INCREMENTAL_NAMED_PARTITION;
-    scalingMechanism.ScalingMechanismDescription = arMechanism.GetRawPointer();
+    scalingMechanism.ScalingMechanismDescription = arMechanism;
 }
 
 Common::ErrorCode AddRemoveIncrementalNamedPartitionScalingMechanism::FromPublicApi(

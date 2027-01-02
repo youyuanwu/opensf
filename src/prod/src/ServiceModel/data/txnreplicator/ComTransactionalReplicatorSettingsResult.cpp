@@ -27,7 +27,7 @@ TxnReplicator::ComTransactionalReplicatorSettingsResult::~ComTransactionalReplic
 
 const TRANSACTIONAL_REPLICATOR_SETTINGS * TxnReplicator::ComTransactionalReplicatorSettingsResult::get_TransactionalReplicatorSettings()
 {
-    return settings_.GetRawPointer();
+    return settings_;
 }
 
 Common::SfResult TxnReplicator::ComTransactionalReplicatorSettingsResult::ReturnTransactionalReplicatorSettingsResult(

@@ -41,15 +41,15 @@ void ServiceTypeQueryResult::ToPublicApi(
 
     auto publicServiceTypeDescription = heap.AddItem<FABRIC_SERVICE_TYPE_DESCRIPTION>();
     serviceTypeDescription_.ToPublicApi(heap,*publicServiceTypeDescription);
-    publicServiceTypeQueryResult.ServiceTypeDescription = publicServiceTypeDescription.GetRawPointer();
+    publicServiceTypeQueryResult.ServiceTypeDescription = publicServiceTypeDescription;
 
     auto publicServiceTypeQueryResultEx1 = heap.AddItem<FABRIC_SERVICE_TYPE_QUERY_RESULT_ITEM_EX1>();
-    publicServiceTypeQueryResult.Reserved = publicServiceTypeQueryResultEx1.GetRawPointer();
+    publicServiceTypeQueryResult.Reserved = publicServiceTypeQueryResultEx1;
 
     publicServiceTypeQueryResultEx1->ServiceManifestName = heap.AddString(serviceManifestName_);
 
     auto publicServiceTypeQueryResultEx2 = heap.AddItem<FABRIC_SERVICE_TYPE_QUERY_RESULT_ITEM_EX2>();
-    publicServiceTypeQueryResultEx1->Reserved = publicServiceTypeQueryResultEx2.GetRawPointer();
+    publicServiceTypeQueryResultEx1->Reserved = publicServiceTypeQueryResultEx2;
     publicServiceTypeQueryResultEx2->IsServiceGroup = isServiceGroup_;
 }
 

@@ -21,7 +21,7 @@ namespace Api
 
     private:
         Common::ScopedHeap heap_;
-        Common::ReferencePointer<FABRIC_NAMED_PROPERTY_METADATA> buffer_;
+        FABRIC_NAMED_PROPERTY_METADATA * buffer_ = nullptr;
     };
 
     typedef Common::ComPointer<ComNamedPropertyMetadata> ComNamedPropertyMetadataCPtr;

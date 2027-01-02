@@ -411,11 +411,11 @@ void SecurityUserDescription::ToPublicApi(
     publicDescription.Sid = heap.AddString(iter->second);
 
     auto parentSystemGroupList = heap.AddItem<FABRIC_STRING_LIST>();
-    StringList::ToPublicAPI(heap, ParentSystemGroups, parentSystemGroupList);
-    publicDescription.ParentSystemGroups = parentSystemGroupList.GetRawPointer();
+    StringList::ToPublicAPI(heap, ParentSystemGroups, *parentSystemGroupList);
+    publicDescription.ParentSystemGroups = parentSystemGroupList;
 
     auto parentApplicationGroupsList = heap.AddItem<FABRIC_STRING_LIST>();
-    StringList::ToPublicAPI(heap, ParentApplicationGroups, parentApplicationGroupsList);
-    publicDescription.ParentApplicationGroups = parentApplicationGroupsList.GetRawPointer();
+    StringList::ToPublicAPI(heap, ParentApplicationGroups, *parentApplicationGroupsList);
+    publicDescription.ParentApplicationGroups = parentApplicationGroupsList;
 }
 

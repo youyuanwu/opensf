@@ -292,7 +292,6 @@ export namespace Common
     using ::Common::Random;
     using ::Common::ReaderQueue;
     using ::Common::RealConsole;
-    using ::Common::ReferencePointer;
     using ::Common::RegistryKey;
     using ::Common::ResourceHolder;
     using ::Common::RootedObject;

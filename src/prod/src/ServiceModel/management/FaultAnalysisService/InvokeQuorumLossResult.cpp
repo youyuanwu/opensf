@@ -50,6 +50,6 @@ void InvokeQuorumLossResult::ToPublicApi(/* [in] */ ScopedHeap & heap, /* [out] 
     publicResult.ErrorCode = errorCode_;
     auto publicSelectedPartitionPtr = heap.AddItem<FABRIC_SELECTED_PARTITION>();
     selectedPartition_->ToPublicApi(heap, *publicSelectedPartitionPtr);
-    publicResult.SelectedPartition = publicSelectedPartitionPtr.GetRawPointer();
+    publicResult.SelectedPartition = publicSelectedPartitionPtr;
 }
 

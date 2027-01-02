@@ -41,11 +41,11 @@ namespace Api
 
     const FABRIC_SERVICE_PARTITION_QUERY_RESULT_LIST *STDMETHODCALLTYPE ComGetPartitionListResult::get_PartitionList(void)
     {
-        return partitionList_.GetRawPointer();
+        return partitionList_;
     }
 
     const FABRIC_PAGING_STATUS *STDMETHODCALLTYPE ComGetPartitionListResult::get_PagingStatus()
     {
-        return pagingStatus_.GetRawPointer();
+        return pagingStatus_;
     }
 }

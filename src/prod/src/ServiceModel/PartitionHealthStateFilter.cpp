@@ -111,6 +111,6 @@ Common::ErrorCode PartitionHealthStateFilter::ToPublicApi(
         return error;
     }
 
-    publicFilter.ReplicaFilters = publicReplicaFilters.GetRawPointer();
+    publicFilter.ReplicaFilters = publicReplicaFilters;
     return ErrorCode::Success();
 }

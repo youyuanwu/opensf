@@ -89,7 +89,7 @@ ErrorCode TestErrorEvent::ToPublicApi(
     publicTestErrorEvent->Reason = heap.AddString(reason_);
 
     result.Kind = FABRIC_CHAOS_EVENT_KIND_TEST_ERROR;
-    result.Value = publicTestErrorEvent.GetRawPointer();
+    result.Value = publicTestErrorEvent;
 
     return ErrorCode::Success();
 }

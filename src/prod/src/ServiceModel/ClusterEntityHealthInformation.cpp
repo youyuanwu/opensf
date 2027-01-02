@@ -43,7 +43,7 @@ ErrorCode ClusterEntityHealthInformation::ToPublicApi(
     clusterHealthReport->HealthInformation = healthInformation;
 
     healthReport.Kind = kind_;
-    healthReport.Value = clusterHealthReport.GetRawPointer();
+    healthReport.Value = clusterHealthReport;
     return ErrorCode::Success();
 }
 

@@ -69,7 +69,7 @@ ErrorCode ServiceHealthStateChunk::ToPublicApi(
             return error;
         }
 
-        publicServiceHealthStateChunk.PartitionHealthStateChunks = publicInner.GetRawPointer();
+        publicServiceHealthStateChunk.PartitionHealthStateChunks = publicInner;
     }
 
     return ErrorCode::Success();

@@ -35,8 +35,8 @@ namespace Api
         virtual FABRIC_MESSAGE_BUFFER * Get_Headers();
 
     private:
-        Common::ReferencePointer<FABRIC_MESSAGE_BUFFER> body_;
-        Common::ReferencePointer<FABRIC_MESSAGE_BUFFER>  headers_;
+        FABRIC_MESSAGE_BUFFER * body_ = nullptr;
+        FABRIC_MESSAGE_BUFFER * headers_ = nullptr;
         std::vector<std::byte> bodyBytes_;
         Common::ScopedHeap heap_;
         void SetBodyBuffer(std::vector<Common::const_buffer> const & body, std::size_t size);

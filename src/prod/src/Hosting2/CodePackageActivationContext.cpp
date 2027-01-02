@@ -3,11 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/AssertWF.h"
 #include "Common/TimeSpan.h"
 #include "Common/ComponentRoot.h"
 #include "Common/Global.h"
 #include "Common/ProcessTerminationService.h"
-#include "Common/ReferencePointer.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringUtility.h"
 #include "Hosting2/Constants.h"
@@ -265,6 +265,7 @@ ErrorCode CodePackageActivationContext::EnsureData()
     applicationTypeName_ = applicationPackageDescription.ApplicationTypeName;
     applicationName_ = applicationPackageDescription.ApplicationName;
 
+    ASSERT_IF(endpointResourceList_, "Code package activation context already initialized");
     endpointResourceList_ = heap_.AddItem<FABRIC_ENDPOINT_RESOURCE_DESCRIPTION_LIST>();
     EndpointDescription::ToPublicApi(heap_, serviceManifest_->Resources.Endpoints, *endpointResourceList_);
 
@@ -617,13 +618,12 @@ Common::ErrorCode CodePackageActivationContext::GetDirectory(
 
 void CodePackageActivationContext::RegisterITentativeCodePackageActivationContext(
     std::wstring const& sourceId,
-    ITentativeCodePackageActivationContext const & source)
+    ITentativeCodePackageActivationContext & source)
 {
     AcquireWriteLock lock(handlersLock_);
     auto iter = sourcePointers_.find(sourceId);
     ASSERT_IFNOT(iter == sourcePointers_.end(), "Source {0} already exists", sourceId);
-    ReferencePointer<ITentativeCodePackageActivationContext> sourcePointer = ReferencePointer<ITentativeCodePackageActivationContext>(const_cast<ITentativeCodePackageActivationContext *>(&source));
-    sourcePointers_.insert(std::make_pair(sourceId, sourcePointer));
+    sourcePointers_.emplace(sourceId, &source);
 }
 
 void CodePackageActivationContext::UnregisterITentativeCodePackageActivationContext(
@@ -806,16 +806,15 @@ namespace Hosting2
             Common::ComPointer<ITentativeCodePackageActivationContext> comSource;
 
             std::wstring sourceId = (*iter)->SourceId;
-            Common::ReferencePointer<ITentativeCodePackageActivationContext> snap;
             {
                 Common::AcquireReadLock lock(handlersLock_);
                 auto sourceIter = sourcePointers_.find(sourceId);
                 if (sourceIter != sourcePointers_.end())
                 {
-                    snap = sourceIter->second;
-                    if (snap.GetRawPointer() != NULL && snap->TryAddRef() > 0u)
+                    auto * source = sourceIter->second;
+                    if (source && source->TryAddRef() > 0u)
                     {
-                        comSource.SetNoAddRef(snap.GetRawPointer());
+                        comSource.SetNoAddRef(source);
                     }
                 }
             }
@@ -827,19 +826,19 @@ namespace Hosting2
                     if (iter2->OldPackage.GetRawPointer() == NULL)
                     {
                         handler->OnPackageAdded(
-                            snap.GetRawPointer(),
+                            comSource.GetRawPointer(),
                             iter2->NewPackage.GetRawPointer());
                     }
                     else if (iter2->NewPackage.GetRawPointer() == NULL)
                     {
                         handler->OnPackageRemoved(
-                            snap.GetRawPointer(),
+                            comSource.GetRawPointer(),
                             iter2->OldPackage.GetRawPointer());
                     }
                     else
                     {
                         handler->OnPackageModified(
-                            snap.GetRawPointer(),
+                            comSource.GetRawPointer(),
                             iter2->OldPackage.GetRawPointer(),
                             iter2->NewPackage.GetRawPointer());
                     }

@@ -1078,15 +1078,15 @@ HRESULT Data::Interop::LoadReplicatorSettingsFromConfigPackage(
             // See RDBug 13677805 for more details. http://vstfrd:8080/Azure/RD/_workitems?id=13677805&_a=edit&fullScreen=false
             std::wstring serviceListenAddress = codePackageActivationContext6CPtr->get_ServiceListenAddress();
 
-            Common::ReferencePointer<FABRIC_REPLICATOR_SETTINGS> heapFabricReplicatorSettings = heap.AddItem<FABRIC_REPLICATOR_SETTINGS>();
-            Common::ReferencePointer<FABRIC_REPLICATOR_SETTINGS_EX1> heapFabricReplicatorSettingsEx1 = heap.AddItem<FABRIC_REPLICATOR_SETTINGS_EX1>();
-            Common::ReferencePointer<FABRIC_REPLICATOR_SETTINGS_EX2> heapFabricReplicatorSettingsEx2 = heap.AddItem<FABRIC_REPLICATOR_SETTINGS_EX2>();
-            Common::ReferencePointer<FABRIC_REPLICATOR_SETTINGS_EX3> heapFabricReplicatorSettingsEx3 = heap.AddItem<FABRIC_REPLICATOR_SETTINGS_EX3>();
-            Common::ReferencePointer<FABRIC_REPLICATOR_SETTINGS_EX4> heapFabricReplicatorSettingsEx4 = heap.AddItem<FABRIC_REPLICATOR_SETTINGS_EX4>();
-            heapFabricReplicatorSettings->Reserved = heapFabricReplicatorSettingsEx1.GetRawPointer();
-            heapFabricReplicatorSettingsEx1->Reserved = heapFabricReplicatorSettingsEx2.GetRawPointer();
-            heapFabricReplicatorSettingsEx2->Reserved = heapFabricReplicatorSettingsEx3.GetRawPointer();
-            heapFabricReplicatorSettingsEx3->Reserved = heapFabricReplicatorSettingsEx4.GetRawPointer();
+            auto heapFabricReplicatorSettings = heap.AddItem<FABRIC_REPLICATOR_SETTINGS>();
+            auto heapFabricReplicatorSettingsEx1 = heap.AddItem<FABRIC_REPLICATOR_SETTINGS_EX1>();
+            auto heapFabricReplicatorSettingsEx2 = heap.AddItem<FABRIC_REPLICATOR_SETTINGS_EX2>();
+            auto heapFabricReplicatorSettingsEx3 = heap.AddItem<FABRIC_REPLICATOR_SETTINGS_EX3>();
+            auto heapFabricReplicatorSettingsEx4 = heap.AddItem<FABRIC_REPLICATOR_SETTINGS_EX4>();
+            heapFabricReplicatorSettings->Reserved = heapFabricReplicatorSettingsEx1;
+            heapFabricReplicatorSettingsEx1->Reserved = heapFabricReplicatorSettingsEx2;
+            heapFabricReplicatorSettingsEx2->Reserved = heapFabricReplicatorSettingsEx3;
+            heapFabricReplicatorSettingsEx3->Reserved = heapFabricReplicatorSettingsEx4;
             
             std::wstring listenHostAndPort;
             StringWriter(listenHostAndPort).Write("{0}:{1}", serviceListenAddress, replicatorPort);
@@ -1101,7 +1101,7 @@ HRESULT Data::Interop::LoadReplicatorSettingsFromConfigPackage(
             LPCWSTR replicatorPublishAddress = heap.AddString(publishHostAndPort);            
             heapFabricReplicatorSettingsEx4->ReplicatorPublishAddress = replicatorPublishAddress;
             heapFabricReplicatorSettings->Flags |= FABRIC_REPLICATOR_SETTINGS_FLAGS::FABRIC_REPLICATOR_PUBLISH_ADDRESS;
-            *fabricReplicatorSettings = heapFabricReplicatorSettings.GetRawPointer();
+            *fabricReplicatorSettings = heapFabricReplicatorSettings;
 
             std::wstring replicatorAddressTrace;
             replicatorAddressTrace.append(wformatString(
@@ -1250,7 +1250,7 @@ HRESULT Data::Interop::LoadReplicatorSettingsFromConfigPackage(
             fabricSecurityCredentials = configSettingsResult.replicatorSecurityCredentialsResult->get_SecurityCredentials();
 
             // Create new FABRIC_REPLICATOR_SETTINGS instance;
-            Common::ReferencePointer<FABRIC_REPLICATOR_SETTINGS> heapFabricReplicatorSettings = heap.AddItem<FABRIC_REPLICATOR_SETTINGS>();
+            auto heapFabricReplicatorSettings = heap.AddItem<FABRIC_REPLICATOR_SETTINGS>();
             // If we already have valid fabric replication setting object then update it
             if (*fabricReplicatorSettings != nullptr)
             {
@@ -1266,7 +1266,7 @@ HRESULT Data::Interop::LoadReplicatorSettingsFromConfigPackage(
                 heapFabricReplicatorSettings->Flags = FABRIC_REPLICATOR_SETTINGS_FLAGS::FABRIC_REPLICATOR_SECURITY;
                 heapFabricReplicatorSettings->SecurityCredentials = fabricSecurityCredentials;
             }
-            *fabricReplicatorSettings = heapFabricReplicatorSettings.GetRawPointer();
+            *fabricReplicatorSettings = heapFabricReplicatorSettings;
         }
         else
         {
@@ -1290,11 +1290,10 @@ void ReplicatorSettingsToPublicApiSettings(
     /* [in][out] */ TRANSACTIONAL_REPLICATOR_SETTINGS* transactionalReplicatorSettings,
     /* [in][out] */ KTLLOGGER_SHARED_LOG_SETTINGS* ktlLoggerSharedLogSettings)
 {
-    Common::ReferencePointer<FABRIC_REPLICATOR_SETTINGS_EX1> ex1Settings;
-    Common::ReferencePointer<FABRIC_REPLICATOR_SETTINGS_EX2> ex2Settings;
-    Common::ReferencePointer<FABRIC_REPLICATOR_SETTINGS_EX3> ex3Settings;
-    Common::ReferencePointer<FABRIC_REPLICATOR_SETTINGS_EX4> ex4Settings;
-    Common::ReferencePointer<FABRIC_SECURITY_CREDENTIALS> securitySettings;
+    FABRIC_REPLICATOR_SETTINGS_EX1 * ex1Settings = nullptr;
+    FABRIC_REPLICATOR_SETTINGS_EX2 * ex2Settings = nullptr;
+    FABRIC_REPLICATOR_SETTINGS_EX3 * ex3Settings = nullptr;
+    FABRIC_REPLICATOR_SETTINGS_EX4 * ex4Settings = nullptr;
 
     if (replicatorSettings == nullptr)
         return;
@@ -1348,7 +1347,7 @@ void ReplicatorSettingsToPublicApiSettings(
         {
             ex1Settings = heap.AddItem<FABRIC_REPLICATOR_SETTINGS_EX1>();
             ex1Settings->Reserved = nullptr;
-            fabricReplicatorSettings->Reserved = ex1Settings.GetRawPointer();
+            fabricReplicatorSettings->Reserved = ex1Settings;
         }
 
         if (replicatorSettings->Flags & TxnReplicator_Settings_Flags::SecondaryClearAcknowledgedOperations)
@@ -1366,9 +1365,9 @@ void ReplicatorSettingsToPublicApiSettings(
         if (replicatorSettings->Flags >= TxnReplicator_Settings_Flags::InitialPrimaryReplicationQueueSize)
         {
             ex2Settings = heap.AddItem<FABRIC_REPLICATOR_SETTINGS_EX2>();
-            ex1Settings->Reserved = ex2Settings.GetRawPointer();
+            ex1Settings->Reserved = ex2Settings;
             ex3Settings = heap.AddItem<FABRIC_REPLICATOR_SETTINGS_EX3>();
-            ex2Settings->Reserved = ex3Settings.GetRawPointer();
+            ex2Settings->Reserved = ex3Settings;
             ex3Settings->Reserved = nullptr;
         }
 
@@ -1412,7 +1411,7 @@ void ReplicatorSettingsToPublicApiSettings(
         {
             ex4Settings = heap.AddItem<FABRIC_REPLICATOR_SETTINGS_EX4>();
             ex4Settings->Reserved = nullptr;
-            ex3Settings->Reserved = ex4Settings.GetRawPointer();
+            ex3Settings->Reserved = ex4Settings;
         }
 
         if (replicatorSettings->Flags & TxnReplicator_Settings_Flags::ReplicatorListenAddress)
@@ -1629,9 +1628,9 @@ extern "C" HRESULT GetTxnReplicator(
     } 
     else 
     { 
-        Common::ReferencePointer<FABRIC_REPLICATOR_SETTINGS> _fabricReplicatorSettings = heap.AddItem<FABRIC_REPLICATOR_SETTINGS>();
-        Common::ReferencePointer<TRANSACTIONAL_REPLICATOR_SETTINGS> _transactionReplicatorSettings = heap.AddItem<TRANSACTIONAL_REPLICATOR_SETTINGS>();
-        Common::ReferencePointer<KTLLOGGER_SHARED_LOG_SETTINGS> _ktlLoggerSharedLogSettings = heap.AddItem<KTLLOGGER_SHARED_LOG_SETTINGS>();
+        auto _fabricReplicatorSettings = heap.AddItem<FABRIC_REPLICATOR_SETTINGS>();
+        auto _transactionReplicatorSettings = heap.AddItem<TRANSACTIONAL_REPLICATOR_SETTINGS>();
+        auto _ktlLoggerSharedLogSettings = heap.AddItem<KTLLOGGER_SHARED_LOG_SETTINGS>();
 
         // Initialize before calling ReplicatorSettingsToPublicApiSettings
         _fabricReplicatorSettings->Flags = FABRIC_REPLICATOR_SETTINGS_FLAGS::FABRIC_REPLICATOR_SETTINGS_NONE;
@@ -1642,13 +1641,13 @@ extern "C" HRESULT GetTxnReplicator(
         ReplicatorSettingsToPublicApiSettings(
             heap, 
             replicatorSettings, 
-            _fabricReplicatorSettings.GetRawPointer(), 
-            _transactionReplicatorSettings.GetRawPointer(), 
-            _ktlLoggerSharedLogSettings.GetRawPointer());
+            _fabricReplicatorSettings,
+            _transactionReplicatorSettings,
+            _ktlLoggerSharedLogSettings);
 
-        fabricReplicatorSettings = _fabricReplicatorSettings.GetRawPointer();
-        transactionalReplicatorSettings = _transactionReplicatorSettings.GetRawPointer();
-        ktlLoggerSharedLogSettings = _ktlLoggerSharedLogSettings.GetRawPointer();
+        fabricReplicatorSettings = _fabricReplicatorSettings;
+        transactionalReplicatorSettings = _transactionReplicatorSettings;
+        ktlLoggerSharedLogSettings = _ktlLoggerSharedLogSettings;
     }
 
     hr = GetTxnReplicatorInternal(
@@ -1719,16 +1718,16 @@ extern "C" HRESULT PrimaryReplicator_UpdateReplicatorSettings(
     if (fabricTransactionalReplicator == nullptr)
         return Common::HResultValues::InvalidArgument;
 
-    Common::ReferencePointer<FABRIC_REPLICATOR_SETTINGS> fabricReplicatorSettings = heap.AddItem<FABRIC_REPLICATOR_SETTINGS>();
+    auto fabricReplicatorSettings = heap.AddItem<FABRIC_REPLICATOR_SETTINGS>();
     // Initialize before calling ReplicatorSettingsToPublicApiSettings
     fabricReplicatorSettings->Flags = FABRIC_REPLICATOR_SETTINGS_FLAGS::FABRIC_REPLICATOR_SETTINGS_NONE;
 
     ReplicatorSettingsToPublicApiSettings(
         heap,
         replicatorSettings,
-        fabricReplicatorSettings.GetRawPointer(),
+        fabricReplicatorSettings,
         nullptr,
         nullptr);
 
-    return fabricTransactionalReplicator->UpdateReplicatorSettings(fabricReplicatorSettings.GetRawPointer());
+    return fabricTransactionalReplicator->UpdateReplicatorSettings(fabricReplicatorSettings);
 }

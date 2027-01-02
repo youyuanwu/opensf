@@ -33,6 +33,6 @@ namespace Api
 
     const FABRIC_APPLICATION_TYPE_QUERY_RESULT_LIST *STDMETHODCALLTYPE ComGetApplicationTypeListResult::get_ApplicationTypeList(void)
     {
-        return applicationTypeList_.GetRawPointer();
+        return applicationTypeList_;
     }
 }

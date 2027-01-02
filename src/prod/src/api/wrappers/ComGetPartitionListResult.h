@@ -40,8 +40,8 @@ namespace Api
         const FABRIC_PAGING_STATUS *STDMETHODCALLTYPE get_PagingStatus(void);
 
     private:
-        Common::ReferencePointer<FABRIC_SERVICE_PARTITION_QUERY_RESULT_LIST> partitionList_;
-        Common::ReferencePointer<FABRIC_PAGING_STATUS> pagingStatus_;
+        FABRIC_SERVICE_PARTITION_QUERY_RESULT_LIST * partitionList_ = nullptr;
+        FABRIC_PAGING_STATUS * pagingStatus_ = nullptr;
         Common::ScopedHeap heap_;
     };
 

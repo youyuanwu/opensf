@@ -206,33 +206,33 @@ void ServicePlacementPolicyDescription::ToPublicApi(/* [in] */ ScopedHeap & heap
         {
             auto domainValue = heap.AddItem<FABRIC_PLACEMENT_POLICY_INVALID_DOMAIN_DESCRIPTION>();
             domainValue->InvalidFaultDomain = heap.AddString(get_DomainName());
-            policyDesc.Value = domainValue.GetRawPointer();
+            policyDesc.Value = domainValue;
             break;
         }
     case FABRIC_PLACEMENT_POLICY_REQUIRED_DOMAIN:
         {
             auto domainValue = heap.AddItem<FABRIC_PLACEMENT_POLICY_REQUIRED_DOMAIN_DESCRIPTION>();
             domainValue->RequiredFaultDomain = heap.AddString(get_DomainName());
-            policyDesc.Value = domainValue.GetRawPointer();
+            policyDesc.Value = domainValue;
             break;
         }
     case FABRIC_PLACEMENT_POLICY_PREFERRED_PRIMARY_DOMAIN:
         {
             auto domainValue = heap.AddItem<FABRIC_PLACEMENT_POLICY_PREFERRED_PRIMARY_DOMAIN_DESCRIPTION>();
             domainValue->PreferredPrimaryFaultDomain = heap.AddString(get_DomainName());
-            policyDesc.Value = domainValue.GetRawPointer();
+            policyDesc.Value = domainValue;
             break;
         }
     case FABRIC_PLACEMENT_POLICY_REQUIRED_DOMAIN_DISTRIBUTION:
         {
             auto domainValue = heap.AddItem<FABRIC_PLACEMENT_POLICY_REQUIRED_DOMAIN_DISTRIBUTION_DESCRIPTION>();
-            policyDesc.Value = domainValue.GetRawPointer();
+            policyDesc.Value = domainValue;
             break;
         }
     case FABRIC_PLACEMENT_POLICY_NONPARTIALLY_PLACE_SERVICE:
         {
             auto domainValue = heap.AddItem<FABRIC_PLACEMENT_POLICY_NONPARTIALLY_PLACE_SERVICE_DESCRIPTION>();
-            policyDesc.Value = domainValue.GetRawPointer();
+            policyDesc.Value = domainValue;
             break;
         }
 

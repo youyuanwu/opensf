@@ -74,6 +74,6 @@ void StartNodeStatus::ToPublicApi(
 
         nodeResult_->ToPublicApi(heap, *resultPtr);
 
-        publicResult.NodeResult = resultPtr.GetRawPointer();
+        publicResult.NodeResult = resultPtr;
     }
 }

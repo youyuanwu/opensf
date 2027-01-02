@@ -97,10 +97,10 @@ ErrorCode DeployedServicePackageEntityHealthInformation::ToPublicApi(
 
     healthReportEx1->ServicePackageActivationId = heap.AddString(servicePackageActivationId_);
     healthReportEx1->Reserved = nullptr;
-    deployedServicePackageHealthReport->Reserved = healthReportEx1.GetRawPointer();
+    deployedServicePackageHealthReport->Reserved = healthReportEx1;
 
     healthReport.Kind = kind_;
-    healthReport.Value = deployedServicePackageHealthReport.GetRawPointer();
+    healthReport.Value = deployedServicePackageHealthReport;
     
     return ErrorCode::Success();
 }

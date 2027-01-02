@@ -33,5 +33,5 @@ FABRIC_UPGRADE_ORCHESTRATION_SERVICE_STATE * STDMETHODCALLTYPE ComFabricUpgradeO
     auto statePtr = heap_.AddItem<FABRIC_UPGRADE_ORCHESTRATION_SERVICE_STATE>();
 	result->ToPublicApi(heap_, *statePtr);
 
-    return statePtr.GetRawPointer();
+    return statePtr;
 }

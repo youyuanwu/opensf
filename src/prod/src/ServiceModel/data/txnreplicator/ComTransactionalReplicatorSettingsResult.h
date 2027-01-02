@@ -30,6 +30,6 @@ namespace TxnReplicator
 
     private:
         Common::ScopedHeap heap_;
-        Common::ReferencePointer<TRANSACTIONAL_REPLICATOR_SETTINGS> settings_;
+        TRANSACTIONAL_REPLICATOR_SETTINGS * settings_ = nullptr;
     };
 }

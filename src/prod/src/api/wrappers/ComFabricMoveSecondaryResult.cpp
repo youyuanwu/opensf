@@ -32,5 +32,5 @@ FABRIC_MOVE_SECONDARY_RESULT * STDMETHODCALLTYPE ComFabricMoveSecondaryResult::g
     auto moveSecondaryResultPtr = heap_.AddItem<FABRIC_MOVE_SECONDARY_RESULT>();
     result->ToPublicApi(heap_, *moveSecondaryResultPtr);
 
-    return moveSecondaryResultPtr.GetRawPointer();
+    return moveSecondaryResultPtr;
 }

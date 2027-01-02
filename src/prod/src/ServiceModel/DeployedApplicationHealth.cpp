@@ -72,7 +72,7 @@ Common::ErrorCode DeployedApplicationHealth::ToPublicApi(
         events_, 
         *publicEventsList);
     if (!error.IsSuccess()) { return error; }
-    publicDeployedApplicationHealth.HealthEvents = publicEventsList.GetRawPointer();
+    publicDeployedApplicationHealth.HealthEvents = publicEventsList;
 
     // Deployed service packages
     auto publicDeployedServicePackagesList = heap.AddItem<FABRIC_DEPLOYED_SERVICE_PACKAGE_HEALTH_STATE_LIST>();
@@ -81,7 +81,7 @@ Common::ErrorCode DeployedApplicationHealth::ToPublicApi(
         deployedServicePackagesAggregatedHealthStates_, 
         *publicDeployedServicePackagesList);
     if (!error.IsSuccess()) { return error; }
-    publicDeployedApplicationHealth.DeployedServicePackageHealthStates = publicDeployedServicePackagesList.GetRawPointer();
+    publicDeployedApplicationHealth.DeployedServicePackageHealthStates = publicDeployedServicePackagesList;
 
     // Evaluation reasons
     auto publicHealthEvaluationList = heap.AddItem<FABRIC_HEALTH_EVALUATION_LIST>();
@@ -92,7 +92,7 @@ Common::ErrorCode DeployedApplicationHealth::ToPublicApi(
     if (!error.IsSuccess()) { return error; }
 
     auto ex1 = heap.AddItem<FABRIC_DEPLOYED_APPLICATION_HEALTH_EX1>();
-    ex1->UnhealthyEvaluations = publicHealthEvaluationList.GetRawPointer();
+    ex1->UnhealthyEvaluations = publicHealthEvaluationList;
        
     // Health Statistics
     if (healthStats_)
@@ -101,12 +101,12 @@ Common::ErrorCode DeployedApplicationHealth::ToPublicApi(
         auto publicHealthStats = heap.AddItem<FABRIC_HEALTH_STATISTICS>();
         error = healthStats_->ToPublicApi(heap, *publicHealthStats);
         if (!error.IsSuccess()) { return error; }
-        ex2->HealthStatistics = publicHealthStats.GetRawPointer();
+        ex2->HealthStatistics = publicHealthStats;
 
-        ex1->Reserved = ex2.GetRawPointer();
+        ex1->Reserved = ex2;
     }
 
-    publicDeployedApplicationHealth.Reserved = ex1.GetRawPointer();
+    publicDeployedApplicationHealth.Reserved = ex1;
 
     return ErrorCode::Success();
 }

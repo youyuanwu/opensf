@@ -34,6 +34,6 @@ namespace Api
 
     private:
         Common::ScopedHeap heap_;
-        Common::ReferencePointer<FABRIC_APPLICATION_HEALTH> applicationHealth_;
+        FABRIC_APPLICATION_HEALTH * applicationHealth_ = nullptr;
     };
 }

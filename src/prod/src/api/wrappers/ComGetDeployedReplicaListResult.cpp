@@ -33,6 +33,6 @@ namespace Api
 
     const FABRIC_DEPLOYED_SERVICE_REPLICA_QUERY_RESULT_LIST *STDMETHODCALLTYPE ComGetDeployedReplicaListResult::get_DeployedReplicaList(void)
     {
-        return deployedReplicaList_.GetRawPointer();
+        return deployedReplicaList_;
     }
 }

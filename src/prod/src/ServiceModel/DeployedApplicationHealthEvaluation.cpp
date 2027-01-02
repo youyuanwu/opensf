@@ -61,10 +61,10 @@ ErrorCode DeployedApplicationHealthEvaluation::ToPublicApi(
         unhealthyEvaluations_, 
         *publicHealthEvaluationList);
     if (!error.IsSuccess()) { return error; }
-    publicDeployedApplicationHealthEvaluation->UnhealthyEvaluations = publicHealthEvaluationList.GetRawPointer();
+    publicDeployedApplicationHealthEvaluation->UnhealthyEvaluations = publicHealthEvaluationList;
     
     publicHealthEvaluation.Kind = FABRIC_HEALTH_EVALUATION_KIND_DEPLOYED_APPLICATION;
-    publicHealthEvaluation.Value = publicDeployedApplicationHealthEvaluation.GetRawPointer();
+    publicHealthEvaluation.Value = publicDeployedApplicationHealthEvaluation;
     return ErrorCode::Success();
 }
 

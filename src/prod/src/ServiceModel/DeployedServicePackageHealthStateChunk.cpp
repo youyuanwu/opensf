@@ -63,7 +63,7 @@ ErrorCode DeployedServicePackageHealthStateChunk::ToPublicApi(
 
     healthStateChunkEx1->ServicePackageActivationId = heap.AddString(servicePackageActivationId_);
     healthStateChunkEx1->Reserved = nullptr;
-    publicDeployedServicePackageHealthStateChunk.Reserved = healthStateChunkEx1.GetRawPointer();
+    publicDeployedServicePackageHealthStateChunk.Reserved = healthStateChunkEx1;
 
     return ErrorCode::Success();
 }

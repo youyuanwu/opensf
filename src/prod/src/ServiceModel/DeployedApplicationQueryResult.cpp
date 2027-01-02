@@ -63,9 +63,9 @@ void DeployedApplicationQueryResult::ToPublicApi(
 
     auto publicDeployedApplicationQueryResultEx2 = heap.AddItem<FABRIC_DEPLOYED_APPLICATION_QUERY_RESULT_ITEM_EX2>();
     publicDeployedApplicationQueryResultEx2->HealthState = healthState_;
-    publicDeployedApplicationQueryResultEx->Reserved = publicDeployedApplicationQueryResultEx2.GetRawPointer();
+    publicDeployedApplicationQueryResultEx->Reserved = publicDeployedApplicationQueryResultEx2;
 
-    publicDeployedApplicationQueryResult.Reserved = publicDeployedApplicationQueryResultEx.GetRawPointer();
+    publicDeployedApplicationQueryResult.Reserved = publicDeployedApplicationQueryResultEx;
 }
 
 void DeployedApplicationQueryResult::WriteTo(Common::TextWriter& w, Common::FormatOptions const &) const

@@ -93,10 +93,10 @@ void AverageServiceLoadScalingTrigger::ToPublicApi(
     auto averageSrvLoadLoad2 = heap.AddItem<FABRIC_SCALING_TRIGGER_AVERAGE_SERVICE_LOAD_EX1>();
     averageSrvLoadLoad2->UseOnlyPrimaryLoad = useOnlyPrimaryLoad_;
 
-    averageSrvLoadLoad->Reserved = averageSrvLoadLoad2.GetRawPointer();
+    averageSrvLoadLoad->Reserved = averageSrvLoadLoad2;
 
     scalingPolicy.ScalingTriggerKind = FABRIC_SCALING_TRIGGER_KIND_AVERAGE_SERVICE_LOAD;
-    scalingPolicy.ScalingTriggerDescription = averageSrvLoadLoad.GetRawPointer();
+    scalingPolicy.ScalingTriggerDescription = averageSrvLoadLoad;
 }
 
 Common::ErrorCode AverageServiceLoadScalingTrigger::FromPublicApi(

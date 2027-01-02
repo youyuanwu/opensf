@@ -39,6 +39,6 @@ namespace Transport
 
     private:
         Common::ScopedHeap heap_;
-        Common::ReferencePointer<FABRIC_SECURITY_CREDENTIALS> credentials_;
+        FABRIC_SECURITY_CREDENTIALS * credentials_ = nullptr;
     };
 }

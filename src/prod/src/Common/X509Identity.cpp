@@ -5,6 +5,7 @@
 
 #include "Common/X509Identity.h"
 #include <stddef.h>
+#include "Common/AssertWF.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/macro.h"

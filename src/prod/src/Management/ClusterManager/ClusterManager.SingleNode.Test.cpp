@@ -1484,11 +1484,11 @@ void Cases::ApplicationDescriptionWrapperUnitTest()
         parameters);
 
     ScopedHeap heap;
-    auto * publicDescription = heap.AddItem<FABRIC_APPLICATION_DESCRIPTION>().GetRawPointer();
+    auto * publicDescription = heap.AddItem<FABRIC_APPLICATION_DESCRIPTION>();
     publicDescription->ApplicationName = appName.c_str();
     publicDescription->ApplicationTypeName = appType.c_str();
     publicDescription->ApplicationTypeVersion = appVersion.c_str();
-    publicDescription->ApplicationParameters = heap.AddItem<FABRIC_APPLICATION_PARAMETER_LIST>().GetRawPointer();
+    publicDescription->ApplicationParameters = heap.AddItem<FABRIC_APPLICATION_PARAMETER_LIST>();
 
     auto * publicParamList = const_cast<FABRIC_APPLICATION_PARAMETER_LIST *>(publicDescription->ApplicationParameters);
     publicParamList->Count = static_cast<ULONG>(parameters.size());

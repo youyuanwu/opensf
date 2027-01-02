@@ -59,7 +59,7 @@ Common::ErrorCode ReplicaAggregatedHealthState::ToPublicApi(
             replica->PartitionId = partitionId_.AsGUID();
             replica->AggregatedHealthState = aggregatedHealthState_;
 
-            publicReplicaHealth.Value = replica.GetRawPointer();
+            publicReplicaHealth.Value = replica;
             break;
         }
     case FABRIC_SERVICE_KIND_STATELESS:
@@ -69,7 +69,7 @@ Common::ErrorCode ReplicaAggregatedHealthState::ToPublicApi(
             instance->PartitionId = partitionId_.AsGUID();
             instance->AggregatedHealthState = aggregatedHealthState_;
 
-            publicReplicaHealth.Value = instance.GetRawPointer();
+            publicReplicaHealth.Value = instance;
             break;
         }
     default:

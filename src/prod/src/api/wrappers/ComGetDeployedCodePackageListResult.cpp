@@ -33,6 +33,6 @@ namespace Api
 
     const FABRIC_DEPLOYED_CODE_PACKAGE_QUERY_RESULT_LIST *STDMETHODCALLTYPE ComGetDeployedCodePackageListResult::get_DeployedCodePackageList(void)
     {
-        return deployedCodePackageList_.GetRawPointer();
+        return deployedCodePackageList_;
     }
 }

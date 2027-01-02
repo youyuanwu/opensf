@@ -112,7 +112,7 @@ void InstanceCountScalingMechanism::ToPublicApi(
     arMechanism->ScaleIncrement = scaleIncrement_;
 
     scalingMechanism.ScalingMechanismKind = FABRIC_SCALING_MECHANISM_KIND_SCALE_PARTITION_INSTANCE_COUNT;
-    scalingMechanism.ScalingMechanismDescription = arMechanism.GetRawPointer();
+    scalingMechanism.ScalingMechanismDescription = arMechanism;
 }
 
 Common::ErrorCode InstanceCountScalingMechanism::FromPublicApi(

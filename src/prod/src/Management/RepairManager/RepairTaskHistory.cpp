@@ -82,13 +82,13 @@ void RepairTaskHistory::ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [ou
     result.RestoringUtcTimestamp = Common::DateTimeInterop::ToFileTime(restoringUtcTimestamp_);
     result.CompletedUtcTimestamp = Common::DateTimeInterop::ToFileTime(completedUtcTimestamp_);
 
-    ReferencePointer<FABRIC_REPAIR_TASK_HISTORY_EX1> ex1 = heap.AddItem<FABRIC_REPAIR_TASK_HISTORY_EX1>();
+    auto ex1 = heap.AddItem<FABRIC_REPAIR_TASK_HISTORY_EX1>();
     ex1->PreparingHealthCheckStartUtcTimestamp = Common::DateTimeInterop::ToFileTime(preparingHealthCheckStartUtcTimestamp_);
     ex1->PreparingHealthCheckEndUtcTimestamp = Common::DateTimeInterop::ToFileTime(preparingHealthCheckEndUtcTimestamp_);
     ex1->RestoringHealthCheckStartUtcTimestamp = Common::DateTimeInterop::ToFileTime(restoringHealthCheckStartUtcTimestamp_);
     ex1->RestoringHealthCheckEndUtcTimestamp = Common::DateTimeInterop::ToFileTime(restoringHealthCheckEndUtcTimestamp_);
 
-    result.Reserved = ex1.GetRawPointer();    
+    result.Reserved = ex1;
 }
 
 void RepairTaskHistory::WriteTo(Common::TextWriter& w, Common::FormatOptions const &) const

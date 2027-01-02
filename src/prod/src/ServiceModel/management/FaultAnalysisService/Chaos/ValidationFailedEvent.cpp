@@ -87,7 +87,7 @@ ErrorCode ValidationFailedEvent::ToPublicApi(
     publicValidationFailedEvent->Reason = heap.AddString(reason_);
 
     result.Kind = FABRIC_CHAOS_EVENT_KIND_VALIDATION_FAILED;
-    result.Value = publicValidationFailedEvent.GetRawPointer();
+    result.Value = publicValidationFailedEvent;
 
     return ErrorCodeValue::Success;
 }

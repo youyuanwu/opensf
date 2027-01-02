@@ -1587,7 +1587,7 @@ FABRIC_REPLICATOR_SETTINGS const * TSReplicatedStore::CreateReplicatorSettings(
         }
     }
 
-    return resultSettings.GetRawPointer();
+    return resultSettings;
 }
 
 ErrorCode TSReplicatedStore::CreateKey(std::wstring const & type, std::wstring const & key, /* [out] */ KString::SPtr & result)

@@ -77,13 +77,13 @@ Common::ErrorCode ReplicaHealth::ToPublicApi(
             replica->ReplicaId = replicaId_;
             replica->PartitionId = partitionId_.AsGUID();
             replica->AggregatedHealthState = aggregatedHealthState_;
-            replica->HealthEvents = publicEventsList.GetRawPointer();
+            replica->HealthEvents = publicEventsList;
 
             auto publicReplicaHealthEx1 = heap.AddItem<FABRIC_STATEFUL_SERVICE_REPLICA_HEALTH_EX1>();
-            publicReplicaHealthEx1->UnhealthyEvaluations = publicHealthEvaluationList.GetRawPointer();
-            replica->Reserved = publicReplicaHealthEx1.GetRawPointer();
+            publicReplicaHealthEx1->UnhealthyEvaluations = publicHealthEvaluationList;
+            replica->Reserved = publicReplicaHealthEx1;
 
-            publicReplicaHealth.Value = replica.GetRawPointer();
+            publicReplicaHealth.Value = replica;
             break;
         }
     case FABRIC_SERVICE_KIND::FABRIC_SERVICE_KIND_STATELESS:
@@ -92,13 +92,13 @@ Common::ErrorCode ReplicaHealth::ToPublicApi(
             instance->InstanceId = replicaId_;
             instance->PartitionId = partitionId_.AsGUID();
             instance->AggregatedHealthState = aggregatedHealthState_;
-            instance->HealthEvents = publicEventsList.GetRawPointer();
+            instance->HealthEvents = publicEventsList;
 
             auto publicInstanceHealthEx1 = heap.AddItem<FABRIC_STATELESS_SERVICE_INSTANCE_HEALTH_EX1>();
-            publicInstanceHealthEx1->UnhealthyEvaluations = publicHealthEvaluationList.GetRawPointer();
-            instance->Reserved = publicInstanceHealthEx1.GetRawPointer();
+            publicInstanceHealthEx1->UnhealthyEvaluations = publicHealthEvaluationList;
+            instance->Reserved = publicInstanceHealthEx1;
 
-            publicReplicaHealth.Value = instance.GetRawPointer();
+            publicReplicaHealth.Value = instance;
             break;
         }
     default:

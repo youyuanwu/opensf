@@ -63,7 +63,7 @@ ErrorCode ChaosScheduleJob::ToPublicApi(
 
     auto publicActiveDaysPtr = heap.AddItem<FABRIC_CHAOS_SCHEDULE_JOB_ACTIVE_DAYS>();
     daysUPtr_->ToPublicApi(heap, *publicActiveDaysPtr);
-    result.Days = publicActiveDaysPtr.GetRawPointer();
+    result.Days = publicActiveDaysPtr;
 
     auto publicActiveTimes = heap.AddItem<FABRIC_CHAOS_SCHEDULE_TIME_RANGE_UTC_LIST>();
     auto error = PublicApiHelper::ToPublicApiList<ChaosScheduleTimeRangeUtc, FABRIC_CHAOS_SCHEDULE_TIME_RANGE_UTC, FABRIC_CHAOS_SCHEDULE_TIME_RANGE_UTC_LIST>(
@@ -76,6 +76,6 @@ ErrorCode ChaosScheduleJob::ToPublicApi(
         return error;
     }
 
-    result.Times = publicActiveTimes.GetRawPointer();
+    result.Times = publicActiveTimes;
     return ErrorCodeValue::Success;
 }

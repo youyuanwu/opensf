@@ -57,7 +57,7 @@ ErrorCode NodesHealthEvaluation::ToPublicApi(
         heap, 
         unhealthyEvaluations_, 
         *publicUnhealthyEvaluations);
-    publicNodesHealthEvaluation->UnhealthyEvaluations = publicUnhealthyEvaluations.GetRawPointer();
+    publicNodesHealthEvaluation->UnhealthyEvaluations = publicUnhealthyEvaluations;
 
     publicNodesHealthEvaluation->MaxPercentUnhealthyNodes = maxPercentUnhealthyNodes_;
 
@@ -66,7 +66,7 @@ ErrorCode NodesHealthEvaluation::ToPublicApi(
     publicNodesHealthEvaluation->TotalCount = totalCount_;
 
     publicHealthEvaluation.Kind = FABRIC_HEALTH_EVALUATION_KIND_NODES;
-    publicHealthEvaluation.Value = publicNodesHealthEvaluation.GetRawPointer();
+    publicHealthEvaluation.Value = publicNodesHealthEvaluation;
     return ErrorCode::Success();
 }
 

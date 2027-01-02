@@ -33,6 +33,6 @@ namespace Api
 
     const FABRIC_PROVISIONED_CODE_VERSION_QUERY_RESULT_LIST *STDMETHODCALLTYPE ComGetProvisionedFabricCodeVersionListResult::get_ProvisionedCodeVersionList(void)
     {
-        return codeVersionList_.GetRawPointer();
+        return codeVersionList_;
     }
 }

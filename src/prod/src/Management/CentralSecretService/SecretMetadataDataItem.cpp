@@ -6,6 +6,7 @@
 #include "SecretStoreTypes.h"
 
 import std;
+import opensf.common.strings;
 import opensf.common.tracing;
 
 using namespace Common;

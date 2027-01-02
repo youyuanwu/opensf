@@ -31,5 +31,5 @@ ComPartitionHealthResult::~ComPartitionHealthResult()
 
 const FABRIC_PARTITION_HEALTH * STDMETHODCALLTYPE ComPartitionHealthResult::get_PartitionHealth()
 {
-    return partitionHealth_.GetRawPointer();
+    return partitionHealth_;
 }

@@ -23,5 +23,5 @@ const FABRIC_KEY_VALUE_STORE_REPLICA_SETTINGS * ComKeyValueStoreReplicaSettingsR
     auto publicSettings = heap_.AddItem<FABRIC_KEY_VALUE_STORE_REPLICA_SETTINGS>();
     impl_->ToPublicApi(heap_, *publicSettings);
 
-    return publicSettings.GetRawPointer();
+    return publicSettings;
 }

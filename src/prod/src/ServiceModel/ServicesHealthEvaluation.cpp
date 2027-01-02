@@ -62,14 +62,14 @@ ErrorCode ServicesHealthEvaluation::ToPublicApi(
         heap,
         unhealthyEvaluations_,
         *publicUnhealthyEvaluations);
-    publicServicesHealthEvaluation->UnhealthyEvaluations = publicUnhealthyEvaluations.GetRawPointer();
+    publicServicesHealthEvaluation->UnhealthyEvaluations = publicUnhealthyEvaluations;
 
     publicServicesHealthEvaluation->MaxPercentUnhealthyServices = maxPercentUnhealthyServices_;
     publicServicesHealthEvaluation->AggregatedHealthState = aggregatedHealthState_;
     publicServicesHealthEvaluation->TotalCount = totalCount_;
 
     publicHealthEvaluation.Kind = FABRIC_HEALTH_EVALUATION_KIND_SERVICES;
-    publicHealthEvaluation.Value = publicServicesHealthEvaluation.GetRawPointer();
+    publicHealthEvaluation.Value = publicServicesHealthEvaluation;
     return ErrorCode::Success();
 }
 

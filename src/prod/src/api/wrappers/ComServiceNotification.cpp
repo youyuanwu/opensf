@@ -38,23 +38,23 @@ const FABRIC_SERVICE_NOTIFICATION * STDMETHODCALLTYPE ComServiceNotification::ge
     {
         AcquireReadLock lock(lock_);
 
-        if (notification_.GetRawPointer())
+        if (notification_)
         {
-            return notification_.GetRawPointer();
+            return notification_;
         }
     }
 
     {
         AcquireWriteLock lock(lock_);
 
-        if (!notification_.GetRawPointer())
+        if (!notification_)
         {
             notification_ = heap_.AddItem<FABRIC_SERVICE_NOTIFICATION>();
 
-            impl_->GetNotification(heap_, *(notification_.GetRawPointer()));
+            impl_->GetNotification(heap_, *notification_);
         }
 
-        return notification_.GetRawPointer();
+        return notification_;
     }
 }
 

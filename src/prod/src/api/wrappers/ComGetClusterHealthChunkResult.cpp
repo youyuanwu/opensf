@@ -31,5 +31,5 @@ ComGetClusterHealthChunkResult::~ComGetClusterHealthChunkResult()
 
 const FABRIC_CLUSTER_HEALTH_CHUNK * STDMETHODCALLTYPE ComGetClusterHealthChunkResult::get_ClusterHealthChunk()
 {
-    return clusterHealthChunk_.GetRawPointer();
+    return clusterHealthChunk_;
 }

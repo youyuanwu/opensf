@@ -32,5 +32,5 @@ FABRIC_CHAOS_DESCRIPTION * STDMETHODCALLTYPE ComFabricChaosDescriptionResult::ge
     auto chaosDescriptionPtr = heap_.AddItem<FABRIC_CHAOS_DESCRIPTION>();
     chaosDescription->ToPublicApi(heap_, *chaosDescriptionPtr);
 
-    return chaosDescriptionPtr.GetRawPointer();
+    return chaosDescriptionPtr;
 }

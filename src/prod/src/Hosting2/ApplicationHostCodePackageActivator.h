@@ -49,7 +49,7 @@ namespace Hosting2
 
         void RegisterComCodePackageActivator(
             std::wstring const& sourceId,
-            ITentativeApplicationHostCodePackageActivator const & comActivator);
+            ITentativeApplicationHostCodePackageActivator & comActivator);
 
         void UnregisterComCodePackageActivator(std::wstring const& sourceId);
 
@@ -90,6 +90,6 @@ namespace Hosting2
         Common::RwLock eventHandlersLock_;
         std::vector<std::shared_ptr<EventHandlerInfo>> eventHandlers_;
         std::uint64_t handlerIdTracker_;
-        std::map<std::wstring, Common::ReferencePointer<ITentativeApplicationHostCodePackageActivator>> comSourcePointers_;
+        std::map<std::wstring, ITentativeApplicationHostCodePackageActivator *> comSourcePointers_;
     };
 }

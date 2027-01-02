@@ -61,7 +61,7 @@ Common::ErrorCode NodeHealth::ToPublicApi(
         events_, 
         *publicHealthEventList);
     if (!error.IsSuccess()) { return error; }
-    publicNodeHealth.HealthEvents = publicHealthEventList.GetRawPointer();
+    publicNodeHealth.HealthEvents = publicHealthEventList;
 
     // Evaluation reasons
     auto publicHealthEvaluationList = heap.AddItem<FABRIC_HEALTH_EVALUATION_LIST>();
@@ -72,8 +72,8 @@ Common::ErrorCode NodeHealth::ToPublicApi(
     if (!error.IsSuccess()) { return error; }
 
     auto publicNodeHealthEx1 = heap.AddItem<FABRIC_NODE_HEALTH_EX1>();
-    publicNodeHealthEx1->UnhealthyEvaluations = publicHealthEvaluationList.GetRawPointer();
-    publicNodeHealth.Reserved = publicNodeHealthEx1.GetRawPointer();
+    publicNodeHealthEx1->UnhealthyEvaluations = publicHealthEvaluationList;
+    publicNodeHealth.Reserved = publicNodeHealthEx1;
 
     return ErrorCode::Success();
 }

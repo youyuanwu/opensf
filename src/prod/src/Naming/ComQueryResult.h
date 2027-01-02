@@ -25,6 +25,6 @@ namespace Naming
 
     private:
         Common::ScopedHeap heap_;
-        Common::ReferencePointer<FABRIC_QUERY_RESULT> queryResult_;
+        FABRIC_QUERY_RESULT * queryResult_ = nullptr;
     };
 }

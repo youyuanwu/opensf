@@ -69,7 +69,7 @@ ErrorCode DeployedApplicationHealthStateChunk::ToPublicApi(
             return error;
         }
 
-        publicDeployedApplicationHealthStateChunk.DeployedServicePackageHealthStateChunks = publicInner.GetRawPointer();
+        publicDeployedApplicationHealthStateChunk.DeployedServicePackageHealthStateChunks = publicInner;
     }
 
     return ErrorCode::Success();

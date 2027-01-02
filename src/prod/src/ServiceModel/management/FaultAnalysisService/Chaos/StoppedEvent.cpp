@@ -90,7 +90,7 @@ ErrorCode StoppedEvent::ToPublicApi(
     publicStoppedEvent->Reason = heap.AddString(reason_);
 
     result.Kind = FABRIC_CHAOS_EVENT_KIND_STOPPED;
-    result.Value = publicStoppedEvent.GetRawPointer();
+    result.Value = publicStoppedEvent;
 
     return ErrorCode::Success();
 }

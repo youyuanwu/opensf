@@ -63,7 +63,7 @@ namespace Naming
         // Reserved is set to nullptr by default by ScopedHeap
         if (!this->CustomTypeId.empty())
         {
-            auto extended = heap.AddItem<FABRIC_NAMED_PROPERTY_METADATA_EX1>().GetRawPointer();
+            auto extended = heap.AddItem<FABRIC_NAMED_PROPERTY_METADATA_EX1>();
             extended->CustomTypeId = heap.AddString(this->CustomTypeId);
             metadataResult.Reserved = extended;
         }

@@ -106,7 +106,7 @@ ErrorCode ChaosSchedule::ToPublicApi(
 
             auto publicChaosParametersPtr = heap.AddItem<FABRIC_CHAOS_PARAMETERS>();
             itr->second.ToPublicApi(heap, *publicChaosParametersPtr);
-            publicParametersArray[i].Parameters = publicChaosParametersPtr.GetRawPointer();
+            publicParametersArray[i].Parameters = publicChaosParametersPtr;
 
             ++i;
         }
@@ -115,7 +115,7 @@ ErrorCode ChaosSchedule::ToPublicApi(
         publicChaosParametersMap->Items = publicParametersArray.data();
     }
 
-    result.ChaosParametersMap = publicChaosParametersMap.GetRawPointer();
+    result.ChaosParametersMap = publicChaosParametersMap;
 
     auto publicJobsList = heap.AddItem<FABRIC_CHAOS_SCHEDULE_JOB_LIST>();
     auto error = PublicApiHelper::ToPublicApiList<ChaosScheduleJob, FABRIC_CHAOS_SCHEDULE_JOB, FABRIC_CHAOS_SCHEDULE_JOB_LIST>(
@@ -128,7 +128,7 @@ ErrorCode ChaosSchedule::ToPublicApi(
         return error;
     }
 
-    result.Jobs = publicJobsList.GetRawPointer();
+    result.Jobs = publicJobsList;
 
     return ErrorCodeValue::Success;
 }

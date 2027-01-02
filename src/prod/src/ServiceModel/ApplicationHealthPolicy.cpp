@@ -244,12 +244,12 @@ void ApplicationHealthPolicy::ToPublicApi(
 
     // DefaultServiceHealthPolicy
     auto defaultServiceTypeHealthPolicy = heap.AddItem<FABRIC_SERVICE_TYPE_HEALTH_POLICY>();
-    publicAppHealthPolicy.DefaultServiceTypeHealthPolicy = defaultServiceTypeHealthPolicy.GetRawPointer();
+    publicAppHealthPolicy.DefaultServiceTypeHealthPolicy = defaultServiceTypeHealthPolicy;
     this->DefaultServiceTypeHealthPolicy.ToPublicApi(heap, *defaultServiceTypeHealthPolicy);
 
     // ServiceHealthPolicy Map
     auto publicServiceTypeHealthPolicies = heap.AddItem<FABRIC_SERVICE_TYPE_HEALTH_POLICY_MAP>();
-    publicAppHealthPolicy.ServiceTypeHealthPolicyMap = publicServiceTypeHealthPolicies.GetRawPointer();
+    publicAppHealthPolicy.ServiceTypeHealthPolicyMap = publicServiceTypeHealthPolicies;
     publicServiceTypeHealthPolicies->Count = CheckedPublicApiCount(ServiceTypeHealthPolicies.size());
     
     if (publicServiceTypeHealthPolicies->Count > 0)
@@ -276,7 +276,7 @@ void ApplicationHealthPolicy::ToPublicApiMapItem(
 {
     auto applicationHealthPolicy = heap.AddItem<FABRIC_APPLICATION_HEALTH_POLICY>();
     this->ToPublicApi(heap, *applicationHealthPolicy);
-    publicApplicationHealthPolicyItem.HealthPolicy = applicationHealthPolicy.GetRawPointer();
+    publicApplicationHealthPolicyItem.HealthPolicy = applicationHealthPolicy;
     publicApplicationHealthPolicyItem.ApplicationName = heap.AddString(applicationName);
 }
 

@@ -81,10 +81,10 @@ ErrorCode StartedEvent::ToPublicApi(
 
     auto publicChaosParametersPtr = heap.AddItem<FABRIC_CHAOS_PARAMETERS>();
     chaosParametersUPtr_->ToPublicApi(heap, *publicChaosParametersPtr);
-    startedEventResult->ChaosParameters = publicChaosParametersPtr.GetRawPointer();
+    startedEventResult->ChaosParameters = publicChaosParametersPtr;
 
     result.Kind = FABRIC_CHAOS_EVENT_KIND_STARTED;
-    result.Value = startedEventResult.GetRawPointer();
+    result.Value = startedEventResult;
 
     return ErrorCode::Success();
 }

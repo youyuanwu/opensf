@@ -113,7 +113,7 @@ void GetChaosReportDescription::ToPublicApi(
 {
     auto publicReportFilterPtr = heap.AddItem<FABRIC_CHAOS_REPORT_FILTER>();
     filterSPtr_->ToPublicApi(heap, *publicReportFilterPtr);
-    result.Filter = publicReportFilterPtr.GetRawPointer();
+    result.Filter = publicReportFilterPtr;
 
     result.ContinuationToken = heap.AddString(continuationToken_);
 
@@ -128,5 +128,5 @@ void GetChaosReportDescription::ToPublicApi(
         clientTypeEx1->ClientType = nullptr;
     }
 
-    result.Reserved = clientTypeEx1.GetRawPointer();
+    result.Reserved = clientTypeEx1;
 }

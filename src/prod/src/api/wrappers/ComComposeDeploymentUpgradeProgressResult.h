@@ -31,6 +31,6 @@ namespace Api
 
     private:
         Common::ScopedHeap heap_;
-        Common::ReferencePointer<FABRIC_COMPOSE_DEPLOYMENT_UPGRADE_PROGRESS> upgradeProgress_;
+        FABRIC_COMPOSE_DEPLOYMENT_UPGRADE_PROGRESS * upgradeProgress_ = nullptr;
     };
 }

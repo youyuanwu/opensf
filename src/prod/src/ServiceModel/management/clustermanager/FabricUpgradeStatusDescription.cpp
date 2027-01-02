@@ -316,7 +316,7 @@ void FabricUpgradeStatusDescription::ToPublicApi(
 
         upgradeDescription_->ToPublicApi(heap, *descriptionPtr);
 
-        progressResult.UpgradeDescription = descriptionPtr.GetRawPointer();
+        progressResult.UpgradeDescription = descriptionPtr;
     }
 
     progressResult.UpgradeState = this->ToPublicUpgradeState();
@@ -332,7 +332,7 @@ void FabricUpgradeStatusDescription::ToPublicApi(
     domainListPtr->Count = static_cast<std::uint32_t>(domains.size());
     domainListPtr->Items = domains.data();
 
-    progressResult.UpgradeDomains = domainListPtr.GetRawPointer();
+    progressResult.UpgradeDomains = domainListPtr;
 
     progressResult.UpgradeDurationInSeconds = static_cast<std::uint32_t>(upgradeDuration_.TotalSeconds());
 
@@ -345,7 +345,7 @@ void FabricUpgradeStatusDescription::ToPublicApi(
         *publicHealthEvaluationsPtr); 
     if (error.IsSuccess())
     {
-        progressResult.UnhealthyEvaluations = publicHealthEvaluationsPtr.GetRawPointer();
+        progressResult.UnhealthyEvaluations = publicHealthEvaluationsPtr;
     }
     else
     {
@@ -356,7 +356,7 @@ void FabricUpgradeStatusDescription::ToPublicApi(
 
     auto upgradeDomainProgressPtr = heap.AddItem<FABRIC_UPGRADE_DOMAIN_PROGRESS>();
     currentUpgradeDomainProgress_.ToPublicApi(heap, *upgradeDomainProgressPtr);
-    progressResult.CurrentUpgradeDomainProgress = upgradeDomainProgressPtr.GetRawPointer();
+    progressResult.CurrentUpgradeDomainProgress = upgradeDomainProgressPtr;
 
     auto progressResultEx1Ptr = heap.AddItem<FABRIC_UPGRADE_PROGRESS_EX1>();
     progressResultEx1Ptr->StartTimestampUtc = Common::DateTimeInterop::ToFileTime(commonUpgradeContextData_.StartTime);
@@ -367,8 +367,8 @@ void FabricUpgradeStatusDescription::ToPublicApi(
     {
         auto upgradeProgressAtFailurePtr = heap.AddItem<FABRIC_UPGRADE_DOMAIN_PROGRESS>();
         commonUpgradeContextData_.UpgradeProgressAtFailure.ToPublicApi(heap, *upgradeProgressAtFailurePtr);
-        progressResultEx1Ptr->UpgradeDomainProgressAtFailure = upgradeProgressAtFailurePtr.GetRawPointer();
+        progressResultEx1Ptr->UpgradeDomainProgressAtFailure = upgradeProgressAtFailurePtr;
     }
 
-    progressResult.Reserved = progressResultEx1Ptr.GetRawPointer();
+    progressResult.Reserved = progressResultEx1Ptr;
 }

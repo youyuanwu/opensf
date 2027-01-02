@@ -13,7 +13,6 @@
 #include <string>
 #include <vector>
 #include "Common/macro.h"
-#include "Common/ReferencePointer.h"
 #include "Common/RwLock.h"
 
 namespace Common
@@ -34,10 +33,10 @@ namespace Common
         ~ScopedHeap();
 
         template<class TItem>
-        ReferencePointer<TItem> AddItem()
+        TItem * AddItem()
         {
-            return ReferencePointer<TItem>(static_cast<TItem *>(AllocateAligned(sizeof(TItem), alignof(TItem))));
-        }   
+            return static_cast<TItem *>(AllocateAligned(sizeof(TItem), alignof(TItem)));
+        }
 
         template<class TItem>
         std::span<TItem> AddArray(std::size_t count)

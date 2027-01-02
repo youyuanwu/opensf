@@ -122,7 +122,7 @@ void ConfigParameter::ToPublicApi(/* [in] */ ScopedHeap & heap, /* [out] */ FABR
     auto ex1 = heap.AddItem<FABRIC_CONFIGURATION_PARAMETER_EX1>();
     ex1->Type = heap.AddString(this->Type);
 
-    publicParameter.Reserved = ex1.GetRawPointer();
+    publicParameter.Reserved = ex1;
 }
 
 void ConfigParameter::clear()

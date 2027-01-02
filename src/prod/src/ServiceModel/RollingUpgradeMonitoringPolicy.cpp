@@ -80,7 +80,7 @@ void RollingUpgradeMonitoringPolicy::ToPublicApi(
     description.UpgradeTimeoutInSeconds = ToPublicTimeInSeconds(upgradeTimeout_);
     description.UpgradeDomainTimeoutInSeconds = ToPublicTimeInSeconds(upgradeDomainTimeout_);
 
-    auto ex1Ptr = heap.AddItem<FABRIC_ROLLING_UPGRADE_MONITORING_POLICY_EX1>().GetRawPointer();
+    auto ex1Ptr = heap.AddItem<FABRIC_ROLLING_UPGRADE_MONITORING_POLICY_EX1>();
 
     ex1Ptr->HealthCheckStableDurationInSeconds = ToPublicTimeInSeconds(healthCheckStableDuration_);
 

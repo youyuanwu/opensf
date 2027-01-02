@@ -126,11 +126,11 @@ ErrorCode UpgradeDomainDeltaNodesCheckHealthEvaluation::ToPublicApi(
             Trace.WriteInfo(TraceSource, "UnhealthyEvaluations::ToPublicApi error: {0}", error);
             return error;
         }
-        publicUDDeltaNodesCheckHealthEvaluation->UnhealthyEvaluations = publicHealthEvaluationList.GetRawPointer();
+        publicUDDeltaNodesCheckHealthEvaluation->UnhealthyEvaluations = publicHealthEvaluationList;
     }
 
     publicHealthEvaluation.Kind = FABRIC_HEALTH_EVALUATION_KIND_UPGRADE_DOMAIN_DELTA_NODES_CHECK;
-    publicHealthEvaluation.Value = publicUDDeltaNodesCheckHealthEvaluation.GetRawPointer();
+    publicHealthEvaluation.Value = publicUDDeltaNodesCheckHealthEvaluation;
 
     return ErrorCode::Success();
 }

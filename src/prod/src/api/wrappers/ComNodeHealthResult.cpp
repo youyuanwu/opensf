@@ -31,5 +31,5 @@ ComNodeHealthResult::~ComNodeHealthResult()
 
 const FABRIC_NODE_HEALTH * STDMETHODCALLTYPE ComNodeHealthResult::get_NodeHealth()
 {
-    return nodeHealth_.GetRawPointer();
+    return nodeHealth_;
 }

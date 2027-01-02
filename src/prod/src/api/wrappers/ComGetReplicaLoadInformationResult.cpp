@@ -27,6 +27,6 @@ namespace Api
 
     const FABRIC_REPLICA_LOAD_INFORMATION *STDMETHODCALLTYPE ComGetReplicaLoadInformationResult::get_ReplicaLoadInformation(void)
     {
-        return replicaLoadInformation_.GetRawPointer();
+        return replicaLoadInformation_;
     }
 }

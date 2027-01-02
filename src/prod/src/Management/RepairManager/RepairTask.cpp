@@ -258,7 +258,7 @@ void RepairTask::ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ F
     {
         auto scope = heap.AddItem<FABRIC_REPAIR_SCOPE_IDENTIFIER>();
         scope_->ToPublicApi(heap, *scope);
-        result.Scope = scope.GetRawPointer();
+        result.Scope = scope;
     }
 
     result.TaskId = heap.AddString(taskId_);
@@ -276,38 +276,38 @@ void RepairTask::ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ F
     {
         auto target = heap.AddItem<FABRIC_REPAIR_TARGET_DESCRIPTION>();
         target_->ToPublicApi(heap, *target);
-        result.Target = target.GetRawPointer();
+        result.Target = target;
     }
 
     auto executorState = heap.AddItem<FABRIC_REPAIR_EXECUTOR_STATE>();
     executorState->Executor = heap.AddString(executor_);
     executorState->ExecutorData = heap.AddString(executorData_);
-    result.ExecutorState = executorState.GetRawPointer();
+    result.ExecutorState = executorState;
 
     result.Impact = NULL;
     if (impact_)
     {
         auto impact = heap.AddItem<FABRIC_REPAIR_IMPACT_DESCRIPTION>();
         impact_->ToPublicApi(heap, *impact);
-        result.Impact = impact.GetRawPointer();
+        result.Impact = impact;
     }
 
     auto resultInfo = heap.AddItem<FABRIC_REPAIR_RESULT_DESCRIPTION>();
     resultInfo->ResultStatus = RepairTaskResult::ToPublicApi(result_);
     resultInfo->ResultCode = resultCode_;
     resultInfo->ResultDetails = heap.AddString(resultDetails_);
-    result.Result = resultInfo.GetRawPointer();
+    result.Result = resultInfo;
 
     auto history = heap.AddItem<FABRIC_REPAIR_TASK_HISTORY>();
     history_.ToPublicApi(heap, *history);
-    result.History = history.GetRawPointer();
+    result.History = history;
 
     auto ex1 = heap.AddItem<FABRIC_REPAIR_TASK_EX1>();
     ex1->PreparingHealthCheckState = RepairTaskHealthCheckState::ToPublicApi(preparingHealthCheckState_);
     ex1->RestoringHealthCheckState = RepairTaskHealthCheckState::ToPublicApi(restoringHealthCheckState_);
     ex1->PerformPreparingHealthCheck = performPreparingHealthCheck_;
     ex1->PerformRestoringHealthCheck = performRestoringHealthCheck_;
-    result.Reserved = ex1.GetRawPointer();
+    result.Reserved = ex1;
 }
 
 void RepairTask::WriteTaskInfo(std::wstring const & prefix) const

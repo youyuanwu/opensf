@@ -57,10 +57,10 @@ ErrorCode NodeHealthEvaluation::ToPublicApi(
         unhealthyEvaluations_,
         *publicHealthEvaluationList);
     if (!error.IsSuccess()) { return error; }
-    publicNodeHealthEvaluation->UnhealthyEvaluations = publicHealthEvaluationList.GetRawPointer();
+    publicNodeHealthEvaluation->UnhealthyEvaluations = publicHealthEvaluationList;
 
     publicHealthEvaluation.Kind = FABRIC_HEALTH_EVALUATION_KIND_NODE;
-    publicHealthEvaluation.Value = publicNodeHealthEvaluation.GetRawPointer();
+    publicHealthEvaluation.Value = publicNodeHealthEvaluation;
     return ErrorCode::Success();
 }
 

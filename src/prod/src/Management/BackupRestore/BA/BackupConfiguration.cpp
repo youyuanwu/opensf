@@ -28,7 +28,7 @@ Common::ErrorCode BackupConfiguration::ToPublicApi(
     fabricBackupConfiguration.OperationTimeoutMilliseconds = operationTimeoutMilliseconds_;
     error = backupStoreInfo_.ToPublicApi(heap, *storeInfo);
 
-    fabricBackupConfiguration.StoreInformation = storeInfo.GetRawPointer();
+    fabricBackupConfiguration.StoreInformation = storeInfo;
     fabricBackupConfiguration.Reserved = NULL;
 
     return ErrorCodeValue::Success;

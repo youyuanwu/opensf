@@ -23,5 +23,5 @@ const FABRIC_REPLICA_STATUS_QUERY_RESULT * ComStatefulServiceReplicaStatusResult
 {
     auto result = heap_.AddItem<FABRIC_REPLICA_STATUS_QUERY_RESULT>();
     impl_->GetResult(heap_, *result);
-    return result.GetRawPointer();
+    return result;
 }

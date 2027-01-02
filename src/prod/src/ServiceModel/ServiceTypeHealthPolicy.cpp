@@ -209,7 +209,7 @@ void ServiceTypeHealthPolicy::ToPublicApiMapItem(
 {
     auto serviceTypeHealthPolicy = heap.AddItem<FABRIC_SERVICE_TYPE_HEALTH_POLICY>();
     this->ToPublicApi(heap, *serviceTypeHealthPolicy);
-    publicServiceTypeHealthPolicyItem.ServiceTypeHealthPolicy = serviceTypeHealthPolicy.GetRawPointer();
+    publicServiceTypeHealthPolicyItem.ServiceTypeHealthPolicy = serviceTypeHealthPolicy;
     publicServiceTypeHealthPolicyItem.ServiceTypeName = heap.AddString(serviceTypeName);
 }
 

@@ -50,8 +50,8 @@ namespace Api
 
         IResolvedServicePartitionResultPtr impl_;
         Common::ScopedHeap heap_;
-        Common::ReferencePointer<FABRIC_RESOLVED_SERVICE_PARTITION> partition_;
-        Common::ReferencePointer<FABRIC_RESOLVED_SERVICE_ENDPOINT> mainEndpoint_;
+        FABRIC_RESOLVED_SERVICE_PARTITION * partition_ = nullptr;
+        FABRIC_RESOLVED_SERVICE_ENDPOINT * mainEndpoint_ = nullptr;
         Common::RwLock lock_;
     };
 }

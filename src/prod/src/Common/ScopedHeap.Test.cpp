@@ -40,6 +40,18 @@ namespace Common
     {
         using boost::ut::operator""_test;
         "TestScopedHeapSuite/CheckLifetime"_test = [] { Cases().CheckLifetime(); };
+        "TestScopedHeapSuite/BorrowedItemSurvivesHeapGrowth"_test = []
+        {
+            struct alignas(64) Item { std::uint64_t value; };
+            ScopedHeap heap;
+            heap.AddItem<std::byte>();
+            Item * item = heap.AddItem<Item>();
+            boost::ut::expect(item != nullptr && reinterpret_cast<std::uintptr_t>(item) % alignof(Item) == 0) << boost::ut::fatal;
+            boost::ut::expect(item->value == 0);
+            item->value = 42;
+            heap.AddArray<std::byte>(16000);
+            boost::ut::expect(item->value == 42);
+        };
         "TestScopedHeapSuite/AlignedArraysSurviveHeapGrowth"_test = []
         {
             ScopedHeap heap;
@@ -101,7 +113,7 @@ namespace Common
         description->ApplicationName = heap.AddString(appName);
         description->ApplicationTypeName = heap.AddString(appTypeName);
         description->ApplicationTypeVersion = heap.AddString(appTypeVersion);
-        description->ApplicationParameters = parameterList.GetRawPointer();
+        description->ApplicationParameters = parameterList;
 
         if ((description->ApplicationName == nullptr) ||
             (description->ApplicationTypeName == nullptr) ||
@@ -126,23 +138,20 @@ namespace Common
             }
         }
 
-        // This is the value that would be returned by the ComObject containing heap.
-        auto rawDescription = description.GetRawPointer();
-        ASSERT_IFNOT(rawDescription != nullptr, "rawDescription is null");
-        ASSERT_IFNOT(rawDescription->Reserved == nullptr, "Reserved must be zero-initialized");
-        ASSERT_IFNOT(rawDescription->ApplicationName == appName, "mismatch: appName");
-        ASSERT_IFNOT(rawDescription->ApplicationTypeName == appTypeName, "mismatch: appTypeName");
-        ASSERT_IFNOT(rawDescription->ApplicationTypeVersion == appTypeVersion, "mismatch: appTypeVersion");
+        ASSERT_IFNOT(description->Reserved == nullptr, "Reserved must be zero-initialized");
+        ASSERT_IFNOT(description->ApplicationName == appName, "mismatch: appName");
+        ASSERT_IFNOT(description->ApplicationTypeName == appTypeName, "mismatch: appTypeName");
+        ASSERT_IFNOT(description->ApplicationTypeVersion == appTypeVersion, "mismatch: appTypeVersion");
 
-        ASSERT_IFNOT(rawDescription->ApplicationParameters->Count == count, "mismatch: count");
+        ASSERT_IFNOT(description->ApplicationParameters->Count == count, "mismatch: count");
         for (size_t i=0; i<count; i++)
         {
             ASSERT_IFNOT(
-                rawDescription->ApplicationParameters->Items[i].Name == GenerateName(i),
+                description->ApplicationParameters->Items[i].Name == GenerateName(i),
                 "mismatch: name {0}",
                 i);
             ASSERT_IFNOT(
-                rawDescription->ApplicationParameters->Items[i].Value == GenerateValue(i),
+                description->ApplicationParameters->Items[i].Value == GenerateValue(i),
                 "mismatch: value {0}",
                 i);
         }

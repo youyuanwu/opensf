@@ -58,7 +58,7 @@ ErrorCode UDNodesHealthEvaluation::ToPublicApi(
         heap,
         unhealthyEvaluations_,
         *publicUnhealthyEvaluations);
-    publicUDNodesHealthEvaluation->UnhealthyEvaluations = publicUnhealthyEvaluations.GetRawPointer();
+    publicUDNodesHealthEvaluation->UnhealthyEvaluations = publicUnhealthyEvaluations;
 
     publicUDNodesHealthEvaluation->MaxPercentUnhealthyNodes = maxPercentUnhealthyNodes_;
 
@@ -67,7 +67,7 @@ ErrorCode UDNodesHealthEvaluation::ToPublicApi(
     publicUDNodesHealthEvaluation->TotalCount = totalCount_;
 
     publicHealthEvaluation.Kind = FABRIC_HEALTH_EVALUATION_KIND_UPGRADE_DOMAIN_NODES;
-    publicHealthEvaluation.Value = publicUDNodesHealthEvaluation.GetRawPointer();
+    publicHealthEvaluation.Value = publicUDNodesHealthEvaluation;
     return ErrorCode::Success();
 }
 

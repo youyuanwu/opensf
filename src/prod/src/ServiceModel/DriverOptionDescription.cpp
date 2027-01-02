@@ -129,7 +129,7 @@ ErrorCode DriverOptionDescription::ToPublicApi(
     auto ex1 = heap.AddItem<FABRIC_CONTAINER_DRIVER_OPTION_DESCRIPTION_EX1>();
     ex1->Type = heap.AddString(this->Type);
 
-    fabricDriverOptionDesc.Reserved = ex1.GetRawPointer();
+    fabricDriverOptionDesc.Reserved = ex1;
 
     return ErrorCode::Success();
 }

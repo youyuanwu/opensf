@@ -21,11 +21,11 @@ namespace Api
         , heap_()
     {
         NodeLoadInformation_ = heap_.AddItem<FABRIC_NODE_LOAD_INFORMATION>();
-        NodeLoadInformation.ToPublicApi(heap_, *NodeLoadInformation_.GetRawPointer());
+        NodeLoadInformation.ToPublicApi(heap_, *NodeLoadInformation_);
     }
 
     const FABRIC_NODE_LOAD_INFORMATION *STDMETHODCALLTYPE ComGetNodeLoadInformationResult::get_NodeLoadInformation (void)
     {
-        return NodeLoadInformation_.GetRawPointer();
+        return NodeLoadInformation_;
     }
 }

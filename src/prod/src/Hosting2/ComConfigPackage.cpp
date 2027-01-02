@@ -45,7 +45,7 @@ ComConfigPackage::~ComConfigPackage()
 
 const FABRIC_CONFIGURATION_PACKAGE_DESCRIPTION * ComConfigPackage::get_Description(void)
 {
-    return configPackageDescription_.GetRawPointer();
+    return configPackageDescription_;
 }
 
 wchar_t const * ComConfigPackage::get_Path()
@@ -55,7 +55,7 @@ wchar_t const * ComConfigPackage::get_Path()
 
 const FABRIC_CONFIGURATION_SETTINGS * ComConfigPackage::get_Settings(void)
 {
-    return configSettings_.GetRawPointer();
+    return configSettings_;
 }
 
 SfResult ComConfigPackage::GetSection(
@@ -67,7 +67,7 @@ SfResult ComConfigPackage::GetSection(
         return ComUtility::OnPublicApiReturn(HResultValues::ArgumentNull);
     }
 
-    return FindSection(configSettings_.GetRawPointer(), sectionName, bufferedValue);
+    return FindSection(configSettings_, sectionName, bufferedValue);
 }
 
 SfResult ComConfigPackage::GetValue(
@@ -82,7 +82,7 @@ SfResult ComConfigPackage::GetValue(
     }
 
     const FABRIC_CONFIGURATION_SECTION * section;
-    auto hr = FindSection(configSettings_.GetRawPointer(), sectionName, &section);
+    auto hr = FindSection(configSettings_, sectionName, &section);
     if (hr < 0)
     {
         return hr;
@@ -112,7 +112,7 @@ SfResult ComConfigPackage::GetValues(
     }
 
     const FABRIC_CONFIGURATION_SECTION * section;
-    auto hr = FindSection(configSettings_.GetRawPointer(), sectionName, &section);
+    auto hr = FindSection(configSettings_, sectionName, &section);
     if (hr < 0)
     {
         return hr;
@@ -144,7 +144,7 @@ SfResult ComConfigPackage::GetValues(
         i++;
     }
 
-    *bufferedValue = parameterList.GetRawPointer();
+    *bufferedValue = parameterList;
 
     return HResultValues::Success;
 }

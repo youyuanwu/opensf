@@ -49,7 +49,7 @@ namespace Naming
         auto serviceDescription = heap.AddItem<FABRIC_SERVICE_DESCRIPTION>();
         serviceDescriptor_.ToPublicApi(heap, *serviceDescription);
 
-        serviceGroupDescription.Description = serviceDescription.GetRawPointer();
+        serviceGroupDescription.Description = serviceDescription;
 
         // service member descriptions
         auto const & memberData = serviceGroupDescription_.ServiceGroupMemberData;

@@ -32,11 +32,11 @@ namespace Hosting2
         // 
         const FABRIC_HOSTING_SETTINGS * STDMETHODCALLTYPE get_Result() override
         {
-            return settings_.GetRawPointer();
+            return settings_;
         }
 
     private:
         Common::ScopedHeap heap_;
-        Common::ReferencePointer<FABRIC_HOSTING_SETTINGS> settings_;
+        FABRIC_HOSTING_SETTINGS * settings_ = nullptr;
     };
 }

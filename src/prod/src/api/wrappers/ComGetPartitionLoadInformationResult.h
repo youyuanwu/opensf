@@ -33,7 +33,7 @@ namespace Api
         const FABRIC_PARTITION_LOAD_INFORMATION *STDMETHODCALLTYPE get_PartitionLoadInformation( void);
 
     private:
-        Common::ReferencePointer<FABRIC_PARTITION_LOAD_INFORMATION> partitionLoadInformation_;
+        FABRIC_PARTITION_LOAD_INFORMATION * partitionLoadInformation_ = nullptr;
         Common::ScopedHeap heap_;
     };
 

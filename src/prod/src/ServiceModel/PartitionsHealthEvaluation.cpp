@@ -57,14 +57,14 @@ ErrorCode PartitionsHealthEvaluation::ToPublicApi(
         heap,
         unhealthyEvaluations_,
         *publicUnhealthyEvaluations);
-    publicPartitionsHealthEvaluation->UnhealthyEvaluations = publicUnhealthyEvaluations.GetRawPointer();
+    publicPartitionsHealthEvaluation->UnhealthyEvaluations = publicUnhealthyEvaluations;
 
     publicPartitionsHealthEvaluation->TotalCount = totalCount_;
     publicPartitionsHealthEvaluation->MaxPercentUnhealthyPartitionsPerService = maxPercentUnhealthyPartitionsPerService_;
     publicPartitionsHealthEvaluation->AggregatedHealthState = aggregatedHealthState_;
 
     publicHealthEvaluation.Kind = FABRIC_HEALTH_EVALUATION_KIND_PARTITIONS;
-    publicHealthEvaluation.Value = publicPartitionsHealthEvaluation.GetRawPointer();
+    publicHealthEvaluation.Value = publicPartitionsHealthEvaluation;
     return ErrorCode::Success();
 }
 

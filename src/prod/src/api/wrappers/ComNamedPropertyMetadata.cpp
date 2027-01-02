@@ -23,5 +23,5 @@ ComNamedPropertyMetadata::ComNamedPropertyMetadata(NamePropertyMetadataResult co
 
 const FABRIC_NAMED_PROPERTY_METADATA * STDMETHODCALLTYPE ComNamedPropertyMetadata::get_Metadata(void)
 {
-    return buffer_.GetRawPointer();
+    return buffer_;
 }

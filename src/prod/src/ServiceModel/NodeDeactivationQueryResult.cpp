@@ -156,7 +156,7 @@ ErrorCode NodeDeactivationTask::ToPublicApi(
     auto publicNodeDeactivationTaskId = heap.AddItem<FABRIC_NODE_DEACTIVATION_TASK_ID>();
     taskId_.ToPublicApi(heap, *publicNodeDeactivationTaskId);
 
-    publicNodeDeactivationTask.TaskId = publicNodeDeactivationTaskId.GetRawPointer();
+    publicNodeDeactivationTask.TaskId = publicNodeDeactivationTaskId;
     publicNodeDeactivationTask.Intent = intent_;
     publicNodeDeactivationTask.Reserved = nullptr;
 
@@ -247,7 +247,7 @@ ErrorCode NodeDeactivationQueryResult::ToPublicApi(
         tasks_,
         *publicTaskList);
     if (!error.IsSuccess()) { return error; }
-    publicNodeDeactivationQueryResult.Tasks = publicTaskList.GetRawPointer();
+    publicNodeDeactivationQueryResult.Tasks = publicTaskList;
 
     auto ex1 = heap.AddItem<FABRIC_NODE_DEACTIVATION_QUERY_RESULT_ITEM_EX1>();
     auto publicPendingSafetyCheckList = heap.AddItem<FABRIC_SAFETY_CHECK_LIST>();
@@ -256,10 +256,10 @@ ErrorCode NodeDeactivationQueryResult::ToPublicApi(
         pendingSafetyChecks_,
         *publicPendingSafetyCheckList);
     if (!error.IsSuccess()) { return error; }
-    ex1->PendingSafetyChecks = publicPendingSafetyCheckList.GetRawPointer();
+    ex1->PendingSafetyChecks = publicPendingSafetyCheckList;
 
     ex1->Reserved = nullptr;
-    publicNodeDeactivationQueryResult.Reserved = ex1.GetRawPointer();
+    publicNodeDeactivationQueryResult.Reserved = ex1;
 
     return error;
 }

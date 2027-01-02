@@ -33,7 +33,7 @@ namespace Api
         const FABRIC_APPLICATION_TYPE_QUERY_RESULT_LIST *STDMETHODCALLTYPE get_ApplicationTypeList( void);
 
     private:
-        Common::ReferencePointer<FABRIC_APPLICATION_TYPE_QUERY_RESULT_LIST> applicationTypeList_;
+        FABRIC_APPLICATION_TYPE_QUERY_RESULT_LIST * applicationTypeList_ = nullptr;
         Common::ScopedHeap heap_;
     };
 

@@ -362,14 +362,14 @@ void DllHostHostedDllDescription::ToPublicApi(/* [in] */ ScopedHeap & heap, /* [
         {
             auto description = heap.AddItem<FABRIC_DLLHOST_HOSTED_UNMANAGED_DLL_DESCRIPTION>();
             this->Unmanaged.ToPublicApi(heap, *description);
-            publicDescription.Value = description.GetRawPointer();
+            publicDescription.Value = description;
         }
         break;
     case DllHostHostedDllKind::Managed:
         {
             auto description = heap.AddItem<FABRIC_DLLHOST_HOSTED_MANAGED_DLL_DESCRIPTION>();
             this->Managed.ToPublicApi(heap, *description);
-            publicDescription.Value = description.GetRawPointer();
+            publicDescription.Value = description;
         }
         break;
     default:
@@ -607,7 +607,7 @@ void DllHostEntryPointDescription::ToPublicApi(/* [in] */ ScopedHeap & heap, /* 
 {
     auto descriptionList = heap.AddItem<FABRIC_DLLHOST_HOSTED_DLL_DESCRIPTION_LIST>();
     publicDescription.IsolationPolicyType = CodePackageIsolationPolicyType::ToPublicApi(this->IsolationPolicyType);    
-    publicDescription.HostedDlls = descriptionList.GetRawPointer();
+    publicDescription.HostedDlls = descriptionList;
     publicDescription.HostedDlls->Count = (std::uint32_t)this->HostedDlls.size();
 
     if (publicDescription.HostedDlls->Count > 0)

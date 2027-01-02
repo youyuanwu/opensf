@@ -23,5 +23,5 @@ const KTLLOGGER_SHARED_LOG_SETTINGS * ComSharedLogSettingsResult::get_Settings()
     auto publicSettings = heap_.AddItem<KTLLOGGER_SHARED_LOG_SETTINGS>();
     impl_->ToPublicApi(heap_, *publicSettings);
 
-    return publicSettings.GetRawPointer();
+    return publicSettings;
 }

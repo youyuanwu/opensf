@@ -61,7 +61,7 @@ ErrorCode NodeTransitionResult::ToPublicApi(/* [in] */ Common::ScopedHeap & heap
     
     auto publicNodeResultPtr = heap.AddItem<FABRIC_NODE_RESULT>();
     nodeResult_->ToPublicApi(heap, *publicNodeResultPtr);
-    publicResult.NodeResult = publicNodeResultPtr.GetRawPointer();
+    publicResult.NodeResult = publicNodeResultPtr;
 
     publicResult.ErrorCode = errorCode_;
 

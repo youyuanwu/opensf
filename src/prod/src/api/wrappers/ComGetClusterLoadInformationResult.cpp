@@ -21,11 +21,11 @@ namespace Api
         , heap_()
     {
         clusterLoadInformation_ = heap_.AddItem<FABRIC_CLUSTER_LOAD_INFORMATION>();
-        clusterLoadInformation.ToPublicApi(heap_, *clusterLoadInformation_.GetRawPointer());
+        clusterLoadInformation.ToPublicApi(heap_, *clusterLoadInformation_);
     }
 
     const FABRIC_CLUSTER_LOAD_INFORMATION *STDMETHODCALLTYPE ComGetClusterLoadInformationResult::get_ClusterLoadInformation (void)
     {
-        return clusterLoadInformation_.GetRawPointer();
+        return clusterLoadInformation_;
     }
 }

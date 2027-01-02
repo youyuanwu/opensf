@@ -65,7 +65,7 @@ ErrorCode ComProxyClientConnectionEventHandler::OnClaimsRetrieval(
     metadata->ToPublicApi(heap_, *publicMetadata);
 
     ComPointer<IFabricStringResult> result;
-    hr = comImpl2->OnClaimsRetrieval(publicMetadata.GetRawPointer(), result.InitializationAddress());
+    hr = comImpl2->OnClaimsRetrieval(publicMetadata, result.InitializationAddress());
     if (!SUCCEEDED(hr)) { return ErrorCode::FromHResult(hr, true); } // capture managed exception stack
 
     hr = StringUtility::LpcwstrToWstring(result->get_String(), true, token);

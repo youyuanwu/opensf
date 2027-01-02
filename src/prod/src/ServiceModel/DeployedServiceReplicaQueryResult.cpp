@@ -88,13 +88,13 @@ void DeployedServiceReplicaQueryResult::ToPublicApi(
     {
         auto statefulService = heap.AddItem<FABRIC_DEPLOYED_STATEFUL_SERVICE_REPLICA_QUERY_RESULT_ITEM>();
         ToPublicApi(heap, *statefulService);
-        publicDeployedServiceReplica.Value = statefulService.GetRawPointer();
+        publicDeployedServiceReplica.Value = statefulService;
     }
     else if(serviceResultKind_ == FABRIC_SERVICE_KIND_STATELESS)
     {
         auto statelessService = heap.AddItem<FABRIC_DEPLOYED_STATELESS_SERVICE_INSTANCE_QUERY_RESULT_ITEM>();
         ToPublicApi(heap, *statelessService);
-        publicDeployedServiceReplica.Value = statelessService.GetRawPointer();
+        publicDeployedServiceReplica.Value = statelessService;
     }
 }
 
@@ -127,11 +127,11 @@ void DeployedServiceReplicaQueryResult::ToPublicApi(
 
     auto reconfigurationInformation = heap.AddItem<FABRIC_RECONFIGURATION_INFORMATION_QUERY_RESULT>();
     reconfigurationInformation_.ToPublicApi(heap, *reconfigurationInformation);
-    extended3->ReconfigurationInformation = reconfigurationInformation.GetRawPointer();
+    extended3->ReconfigurationInformation = reconfigurationInformation;
 
-    extended2->Reserved = extended3.GetRawPointer();
-    extended1->Reserved = extended2.GetRawPointer();
-    statefulService.Reserved = extended1.GetRawPointer();
+    extended2->Reserved = extended3;
+    extended1->Reserved = extended2;
+    statefulService.Reserved = extended1;
 }
 
 void DeployedServiceReplicaQueryResult::ToPublicApi(
@@ -160,9 +160,9 @@ void DeployedServiceReplicaQueryResult::ToPublicApi(
         auto extended3 = heap.AddItem<FABRIC_DEPLOYED_STATELESS_SERVICE_INSTANCE_QUERY_RESULT_ITEM_EX3>();
         extended3->HostProcessId = hostProcessId_;
 
-        extended2->Reserved = extended3.GetRawPointer();
-        extended1->Reserved = extended2.GetRawPointer();
-        statelessService.Reserved = extended1.GetRawPointer();
+        extended2->Reserved = extended3;
+        extended1->Reserved = extended2;
+        statelessService.Reserved = extended1;
 }
 
 void DeployedServiceReplicaQueryResult::WriteTo(Common::TextWriter& w, Common::FormatOptions const &) const

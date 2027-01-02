@@ -31,5 +31,5 @@ ComReplicaHealthResult::~ComReplicaHealthResult()
 
 const FABRIC_REPLICA_HEALTH * STDMETHODCALLTYPE ComReplicaHealthResult::get_ReplicaHealth()
 {
-    return replicaHealth_.GetRawPointer();
+    return replicaHealth_;
 }

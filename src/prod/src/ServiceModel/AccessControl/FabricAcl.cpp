@@ -65,7 +65,7 @@ void FabricAce::ToPublic(ScopedHeap & heap, FABRIC_SECURITY_ACE & fabricAce) con
 {
     fabricAce.AceType = (FABRIC_SECURITY_ACE_TYPE)type_;
     auto refPtr = heap.AddItem<FABRIC_SECURITY_PRINCIPAL_IDENTIFIER>();
-    fabricAce.Principal = refPtr.GetRawPointer();
+    fabricAce.Principal = refPtr;
     principal_->ToPublic(heap, *refPtr);
     fabricAce.AccessMask = accessMask_;
     fabricAce.Reserved = nullptr;

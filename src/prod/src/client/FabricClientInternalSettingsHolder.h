@@ -38,7 +38,7 @@ namespace Client
         virtual FabricClientInternalSettings * operator -> () const;
 
     private:
-        Common::ReferencePointer<FabricClientImpl> client_;
+        FabricClientImpl * client_ = nullptr;
         // Copy of the latest settings taken under the lock of the owner;
         // As long as the settings are not marked as stale,
         // there is no need to get the settings from owner again, which avoids taking the owner lock.

@@ -31,5 +31,5 @@ ComApplicationHealthResult::~ComApplicationHealthResult()
 
 const FABRIC_APPLICATION_HEALTH * STDMETHODCALLTYPE ComApplicationHealthResult::get_ApplicationHealth()
 {
-    return applicationHealth_.GetRawPointer();
+    return applicationHealth_;
 }

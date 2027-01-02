@@ -34,7 +34,7 @@ void InfrastructureTaskQueryResult::ToPublicApi(
     /* [in] */ Common::ScopedHeap & heap,
     /* [out] */ FABRIC_INFRASTRUCTURE_TASK_QUERY_RESULT_ITEM & result) const
 {
-    result.Description = heap.AddItem<FABRIC_INFRASTRUCTURE_TASK_DESCRIPTION>().GetRawPointer();
+    result.Description = heap.AddItem<FABRIC_INFRASTRUCTURE_TASK_DESCRIPTION>();
     description_->ToPublicApi(heap, *result.Description); 
 
     result.State = InfrastructureTaskState::ToPublicApi(state_);

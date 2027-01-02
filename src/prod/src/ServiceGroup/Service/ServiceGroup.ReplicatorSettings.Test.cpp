@@ -189,7 +189,7 @@ namespace ServiceGroupTests
                 i++;
             }
 
-            *bufferedValue = parameterList.GetRawPointer();
+            *bufferedValue = parameterList;
 
             return S_OK;
         }
@@ -288,7 +288,7 @@ namespace ServiceGroupTests
             }
 
             endpointList->Items = endpoints.data();
-            endpointList_ = endpointList.GetRawPointer();
+            endpointList_ = endpointList;
 
             return endpointList_;
         }
@@ -1091,6 +1091,22 @@ namespace ServiceGroupTests
         "ReplicatorSettingsTestSuite/CreateWithSecuritySettingsWithIssuerStores"_test = [] { Cases().CreateWithSecuritySettingsWithIssuerStores(); };
         "ReplicatorSettingsTestSuite/CreateWithInvalidSecuritySettings"_test = [] { Cases().CreateWithInvalidSecuritySettings(); };
         "ReplicatorSettingsTestSuite/CreateWithSettings"_test = [] { Cases().CreateWithSettings(); };
+        "ReplicatorSettingsTestSuite/OnlyEx3Settings"_test = []
+        {
+            auto config = make_com<DummyConfig>(L"ReplicatorSettings");
+            config->AddValue(ReplicatorSettingsNames::InitialPrimaryReplicationQueueSize, L"38");
+            ReplicatorSettings settings(Guid::NewGuid());
+            expect(SUCCEEDED(settings.ReadFromConfigurationPackage(config.GetRawPointer(), config.GetRawPointer()))) << fatal;
+            auto result = settings.GetRawPointer();
+            expect(result != nullptr && result->Reserved != nullptr) << fatal;
+            auto ex1 = static_cast<FABRIC_REPLICATOR_SETTINGS_EX1 *>(result->Reserved);
+            expect(ex1->MaxReplicationMessageSize == 0u && ex1->Reserved != nullptr) << fatal;
+            auto ex2 = static_cast<FABRIC_REPLICATOR_SETTINGS_EX2 *>(ex1->Reserved);
+            expect(!ex2->UseStreamFaultsAndEndOfStreamOperationAck && ex2->Reserved != nullptr) << fatal;
+            auto ex3 = static_cast<FABRIC_REPLICATOR_SETTINGS_EX3 *>(ex2->Reserved);
+            expect(ex3->InitialPrimaryReplicationQueueSize == 38u);
+            expect(ex3->Reserved == nullptr);
+        };
         "ReplicatorSettingsTestSuite/UnsignedIntervalBounds"_test = []
         {
             for (auto text : {L"-1", L"4294967296"})

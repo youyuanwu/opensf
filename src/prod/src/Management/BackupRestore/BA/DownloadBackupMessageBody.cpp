@@ -35,10 +35,10 @@ Common::ErrorCode DownloadBackupMessageBody::ToPublicApi(__in Common::ScopedHeap
     ErrorCode error(ErrorCodeValue::Success);
 
     auto bkpLocationList = heap.AddItem<FABRIC_STRING_LIST>();
-    StringList::ToPublicAPI(heap, backupLocationList_, bkpLocationList);
+    StringList::ToPublicAPI(heap, backupLocationList_, *bkpLocationList);
 
     downloadInfo.DestinationRootPath = heap.AddString(destinationRootPath_);
-    downloadInfo.BackupLocations = bkpLocationList.GetRawPointer();
+    downloadInfo.BackupLocations = bkpLocationList;
 
     error = storeInfo_.ToPublicApi(heap, storeInfo);
     return error;

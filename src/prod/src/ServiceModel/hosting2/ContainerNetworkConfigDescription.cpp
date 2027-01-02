@@ -62,7 +62,7 @@ ErrorCode ContainerNetworkConfigDescription::ToPublicApi(
     {
         return error;
     }
-    fabricContainerNetworkConfig.OverlayNetworkResources = overlayNetworkResources.GetRawPointer();
+    fabricContainerNetworkConfig.OverlayNetworkResources = overlayNetworkResources;
 
     auto portBindings = heap.AddItem<FABRIC_STRING_PAIR_LIST>();
     error = PublicApiHelper::ToPublicApiStringPairList(heap, this->PortBindings, *portBindings);
@@ -70,7 +70,7 @@ ErrorCode ContainerNetworkConfigDescription::ToPublicApi(
     {
         return error;
     }
-    fabricContainerNetworkConfig.PortBindings = portBindings.GetRawPointer();
+    fabricContainerNetworkConfig.PortBindings = portBindings;
 
     fabricContainerNetworkConfig.NetworkType = NetworkType::ToPublicApi(this->NetworkType);
     fabricContainerNetworkConfig.NodeId = heap.AddString(this->NodeId);

@@ -28,5 +28,5 @@ const FABRIC_GATEWAY_INFORMATION * STDMETHODCALLTYPE ComGatewayInformationResult
     auto publicInformation = heap_.AddItem<FABRIC_GATEWAY_INFORMATION>();
     impl_.ToPublicApi(heap_, *publicInformation);
 
-    return publicInformation.GetRawPointer();
+    return publicInformation;
 }

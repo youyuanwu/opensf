@@ -190,28 +190,28 @@ ErrorCode ProcessDebugParameters::ToPublicApi(
     {
         return error;
     }
-    debugParameters.EnvVars = envVars.GetRawPointer();
+    debugParameters.EnvVars = envVars;
 
     auto entryPoints = heap.AddItem<FABRIC_STRING_LIST>();
-    StringList::ToPublicAPI(heap, this->ContainerEntryPoints, entryPoints);
-    debugParameters.ContainerEntryPoints = entryPoints.GetRawPointer();
+    StringList::ToPublicAPI(heap, this->ContainerEntryPoints, *entryPoints);
+    debugParameters.ContainerEntryPoints = entryPoints;
 
     auto mountedVolumes = heap.AddItem<FABRIC_STRING_LIST>();
-    StringList::ToPublicAPI(heap, this->ContainerMountedVolumes, mountedVolumes);
-    debugParameters.ContainerMountedVolumes = mountedVolumes.GetRawPointer();
+    StringList::ToPublicAPI(heap, this->ContainerMountedVolumes, *mountedVolumes);
+    debugParameters.ContainerMountedVolumes = mountedVolumes;
 
     auto containerEnvBlock = heap.AddItem<FABRIC_STRING_LIST>();
-    StringList::ToPublicAPI(heap, this->ContainerEnvironmentBlock, containerEnvBlock);
-    debugParameters.ContainerEnvironmentBlock = containerEnvBlock.GetRawPointer();
+    StringList::ToPublicAPI(heap, this->ContainerEnvironmentBlock, *containerEnvBlock);
+    debugParameters.ContainerEnvironmentBlock = containerEnvBlock;
 
     auto debugParametersEx1 = heap.AddItem<FABRIC_PROCESS_DEBUG_PARAMETERS_EX1>();
     
     auto containerLabels = heap.AddItem<FABRIC_STRING_LIST>();
-    StringList::ToPublicAPI(heap, this->ContainerLabels, containerLabels);
-    debugParametersEx1->ContainerLabels = containerLabels.GetRawPointer();
+    StringList::ToPublicAPI(heap, this->ContainerLabels, *containerLabels);
+    debugParametersEx1->ContainerLabels = containerLabels;
     debugParametersEx1->Reserved = nullptr;
 
-    debugParameters.Reserved = debugParametersEx1.GetRawPointer();
+    debugParameters.Reserved = debugParametersEx1;
 
     return ErrorCode::Success();
 }

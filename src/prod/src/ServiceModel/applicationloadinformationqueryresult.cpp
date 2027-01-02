@@ -93,7 +93,7 @@ void ApplicationLoadInformationQueryResult::ToPublicApi(
     auto applicationLoadMetricInformationList = heap.AddItem<::FABRIC_APPLICATION_LOAD_METRIC_INFORMATION_LIST>();
     ToPublicApiArray(heap, applicationLoadMetricInformation_,
         applicationLoadMetricInformationList->Count, applicationLoadMetricInformationList->LoadMetrics);
-    publicApplicationLoadInformationQueryResult.ApplicationLoadMetricInformation = applicationLoadMetricInformationList.GetRawPointer();
+    publicApplicationLoadInformationQueryResult.ApplicationLoadMetricInformation = applicationLoadMetricInformationList;
 
     publicApplicationLoadInformationQueryResult.Reserved = nullptr;
 }

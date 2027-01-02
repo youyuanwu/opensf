@@ -34,6 +34,6 @@ namespace Api
 
     private:
         Common::ScopedHeap heap_;
-        Common::ReferencePointer<FABRIC_PARTITION_HEALTH> partitionHealth_;
+        FABRIC_PARTITION_HEALTH * partitionHealth_ = nullptr;
     };
 }

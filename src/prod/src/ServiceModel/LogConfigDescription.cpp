@@ -127,7 +127,7 @@ ErrorCode LogConfigDescription::ToPublicApi(
     {
         return error;
     }
-    fabricLogConfigDesc.DriverOpts = driverOptions.GetRawPointer();
+    fabricLogConfigDesc.DriverOpts = driverOptions;
 
     fabricLogConfigDesc.Reserved = nullptr;
 

@@ -49,7 +49,7 @@ ErrorCode ServiceEntityHealthInformation::ToPublicApi(
     serviceHealthReport->HealthInformation = commonHealthInformation;
 
     healthReport.Kind = kind_;
-    healthReport.Value = serviceHealthReport.GetRawPointer();
+    healthReport.Value = serviceHealthReport;
     return ErrorCode::Success();
 }
 

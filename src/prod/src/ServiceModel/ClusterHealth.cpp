@@ -66,7 +66,7 @@ Common::ErrorCode ClusterHealth::ToPublicApi(
         nodesAggregatedHealthStates_,
         *publicNodesList);
     if (!error.IsSuccess()) { return error; }
-    ex1->NodeHealthStates = publicNodesList.GetRawPointer();
+    ex1->NodeHealthStates = publicNodesList;
 
     // Applications
     auto publicApplicationsList = heap.AddItem<FABRIC_APPLICATION_HEALTH_STATE_LIST>();
@@ -75,7 +75,7 @@ Common::ErrorCode ClusterHealth::ToPublicApi(
         applicationsAggregatedHealthStates_,
         *publicApplicationsList);
     if (!error.IsSuccess()) { return error; }
-    ex1->ApplicationHealthStates = publicApplicationsList.GetRawPointer();
+    ex1->ApplicationHealthStates = publicApplicationsList;
 
     // Events
     auto publicEventsList = heap.AddItem<FABRIC_HEALTH_EVENT_LIST>();
@@ -84,7 +84,7 @@ Common::ErrorCode ClusterHealth::ToPublicApi(
         events_, 
         *publicEventsList);
     if (!error.IsSuccess()) { return error; }
-    ex1->HealthEvents = publicEventsList.GetRawPointer();
+    ex1->HealthEvents = publicEventsList;
 
     // Evaluation reasons
     auto publicHealthEvaluationList = heap.AddItem<FABRIC_HEALTH_EVALUATION_LIST>();
@@ -95,7 +95,7 @@ Common::ErrorCode ClusterHealth::ToPublicApi(
     if (!error.IsSuccess()) { return error; }
 
     auto ex2 = heap.AddItem<FABRIC_CLUSTER_HEALTH_EX2>();
-    ex2->UnhealthyEvaluations = publicHealthEvaluationList.GetRawPointer();
+    ex2->UnhealthyEvaluations = publicHealthEvaluationList;
 
     // Health Statistics
     if (healthStats_)
@@ -105,14 +105,14 @@ Common::ErrorCode ClusterHealth::ToPublicApi(
         error = healthStats_->ToPublicApi(heap, *publicHealthStats);
         if (!error.IsSuccess()) { return error; }
 
-        ex3->HealthStatistics = publicHealthStats.GetRawPointer();
+        ex3->HealthStatistics = publicHealthStats;
 
-        ex2->Reserved = ex3.GetRawPointer();
+        ex2->Reserved = ex3;
     }
 
-    ex1->Reserved = ex2.GetRawPointer();
+    ex1->Reserved = ex2;
     
-    publicClusterHealth.Reserved = ex1.GetRawPointer();
+    publicClusterHealth.Reserved = ex1;
 
     return ErrorCode::Success();
 }

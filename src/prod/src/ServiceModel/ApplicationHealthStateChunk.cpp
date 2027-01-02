@@ -75,7 +75,7 @@ ErrorCode ApplicationHealthStateChunk::ToPublicApi(
             return error;
         }
 
-        publicApplicationHealthStateChunk.ServiceHealthStateChunks = publicInner.GetRawPointer();
+        publicApplicationHealthStateChunk.ServiceHealthStateChunks = publicInner;
     }
 
     // DeployedApplicationHealthStateChunks
@@ -88,12 +88,12 @@ ErrorCode ApplicationHealthStateChunk::ToPublicApi(
             return error;
         }
 
-        publicApplicationHealthStateChunk.DeployedApplicationHealthStateChunks = publicInner.GetRawPointer();
+        publicApplicationHealthStateChunk.DeployedApplicationHealthStateChunks = publicInner;
     }
 
     auto ex1 = heap.AddItem<FABRIC_APPLICATION_HEALTH_STATE_CHUNK_EX1>();
     ex1->ApplicationTypeName = heap.AddString(applicationTypeName_);
-    publicApplicationHealthStateChunk.Reserved = ex1.GetRawPointer();
+    publicApplicationHealthStateChunk.Reserved = ex1;
     
     return ErrorCode::Success();
 }

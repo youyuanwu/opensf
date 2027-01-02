@@ -32,5 +32,5 @@ FABRIC_CHAOS_EVENTS_SEGMENT * STDMETHODCALLTYPE ComFabricChaosEventsSegmentResul
     auto chaosEventsSegmentPtr = heap_.AddItem<FABRIC_CHAOS_EVENTS_SEGMENT>();
     eventsSegment->ToPublicApi(heap_, *chaosEventsSegmentPtr);
 
-    return chaosEventsSegmentPtr.GetRawPointer();
+    return chaosEventsSegmentPtr;
 }

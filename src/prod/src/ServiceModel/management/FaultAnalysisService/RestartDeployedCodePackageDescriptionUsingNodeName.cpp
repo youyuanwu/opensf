@@ -132,5 +132,5 @@ void RestartDeployedCodePackageDescriptionUsingNodeName::ToPublicApi(
     ex1->ServicePackageActivationId = heap.AddString(servicePackageActivationId_);
     ex1->Reserved = nullptr;
 
-    result.Reserved = ex1.GetRawPointer();
+    result.Reserved = ex1;
 }

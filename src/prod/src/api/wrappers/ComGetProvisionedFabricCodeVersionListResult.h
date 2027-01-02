@@ -33,7 +33,7 @@ namespace Api
         const FABRIC_PROVISIONED_CODE_VERSION_QUERY_RESULT_LIST *STDMETHODCALLTYPE get_ProvisionedCodeVersionList( void);
 
     private:
-        Common::ReferencePointer<FABRIC_PROVISIONED_CODE_VERSION_QUERY_RESULT_LIST> codeVersionList_;
+        FABRIC_PROVISIONED_CODE_VERSION_QUERY_RESULT_LIST * codeVersionList_ = nullptr;
         Common::ScopedHeap heap_;
     };
 

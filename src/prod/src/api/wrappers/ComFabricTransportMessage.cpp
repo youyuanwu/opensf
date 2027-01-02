@@ -62,7 +62,7 @@ void ComFabricTransportMessage:: GetHeaderAndBodyBuffer(
 	ULONG * msgBufferCount,
 	const FABRIC_TRANSPORT_MESSAGE_BUFFER ** msgBuffers) 
 {
-	*headerBuffer = header_.GetRawPointer();
+	*headerBuffer = header_;
 	*msgBufferCount = static_cast<ULONG>(this->bodybuffer_.size());
 	*msgBuffers = this->bodybuffer_.data();
 }

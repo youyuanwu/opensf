@@ -33,7 +33,7 @@ namespace Api
         const FABRIC_APPLICATION_LOAD_INFORMATION *STDMETHODCALLTYPE get_ApplicationLoadInformation( void);
 
     private:
-        Common::ReferencePointer<FABRIC_APPLICATION_LOAD_INFORMATION> applicationLoadInformation_;
+        FABRIC_APPLICATION_LOAD_INFORMATION * applicationLoadInformation_ = nullptr;
         Common::ScopedHeap heap_;
     };
 

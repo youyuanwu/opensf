@@ -27,6 +27,6 @@ namespace Api
 
     const FABRIC_PARTITION_LOAD_INFORMATION *STDMETHODCALLTYPE ComGetPartitionLoadInformationResult::get_PartitionLoadInformation(void)
     {
-        return partitionLoadInformation_.GetRawPointer();
+        return partitionLoadInformation_;
     }
 }

@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/AssertWF.h"
 #include "Common/ScopedHeap.h"
 #include "Common/Throw.h"
 #include "Common/Win32Types.h"
@@ -29,6 +30,7 @@ namespace Naming
             return Common::HResultValues::ArgumentNull;
         }
 
+        ASSERT_IF(serviceDescription_, "Service group description already initialized");
         serviceDescription_ = heap_.AddItem<FABRIC_SERVICE_DESCRIPTION>();
 
         // create the description for the service group service
@@ -60,7 +62,7 @@ namespace Naming
 
         std::set<NamingUri> serviceInstanceNames;
 
-        *serviceDescription_.GetRawPointer() = *description.Description;
+        *serviceDescription_ = *description.Description;
 
         switch (description.Description->Kind)
         {
@@ -69,7 +71,7 @@ namespace Naming
                 auto statelessServiceDescription = heap_.AddItem<FABRIC_STATELESS_SERVICE_DESCRIPTION>();
 
                 if (!description.Description->Value) return Common::HResultValues::ArgumentNull;
-                *statelessServiceDescription.GetRawPointer() =
+                *statelessServiceDescription =
                     *static_cast<FABRIC_STATELESS_SERVICE_DESCRIPTION const *>(description.Description->Value);
 
                 initializationData = statelessServiceDescription->InitializationData;
@@ -89,7 +91,7 @@ namespace Naming
 
                 serviceGroupDescription_.HasPersistedState = false;
 
-                serviceDescription_->Value = statelessServiceDescription.GetRawPointer();
+                serviceDescription_->Value = statelessServiceDescription;
             }
             break;
 
@@ -98,7 +100,7 @@ namespace Naming
                 auto statefulServiceDescription = heap_.AddItem<FABRIC_STATEFUL_SERVICE_DESCRIPTION>();
 
                 if (!description.Description->Value) return Common::HResultValues::ArgumentNull;
-                *statefulServiceDescription.GetRawPointer() =
+                *statefulServiceDescription =
                     *static_cast<FABRIC_STATEFUL_SERVICE_DESCRIPTION const *>(description.Description->Value);
 
                 initializationData = statefulServiceDescription->InitializationData;
@@ -120,7 +122,7 @@ namespace Naming
 
                 serviceGroupDescription_.HasPersistedState = statefulServiceDescription->HasPersistedState;
 
-                serviceDescription_->Value = statefulServiceDescription.GetRawPointer();
+                serviceDescription_->Value = statefulServiceDescription;
             }
             break;
 
@@ -369,6 +371,6 @@ namespace Naming
 
     FABRIC_SERVICE_DESCRIPTION * ServiceGroupServiceDescription::GetRawPointer()
     {
-        return serviceDescription_.GetRawPointer();
+        return serviceDescription_;
     }
 } 

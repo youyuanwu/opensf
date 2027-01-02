@@ -33,7 +33,7 @@ namespace Api
         const FABRIC_SERVICE_GROUP_MEMBER_QUERY_RESULT_LIST *STDMETHODCALLTYPE get_ServiceGroupMemberList(void);
 
     private:
-        Common::ReferencePointer<FABRIC_SERVICE_GROUP_MEMBER_QUERY_RESULT_LIST> serviceGroupMemberList_;
+        FABRIC_SERVICE_GROUP_MEMBER_QUERY_RESULT_LIST * serviceGroupMemberList_ = nullptr;
         Common::ScopedHeap heap_;
     };
 

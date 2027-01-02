@@ -1210,7 +1210,7 @@ ErrorCode HealthReport::ToPublicApi(
         return ErrorCode(ErrorCodeValue::InvalidState);
     }
 
-    error = entityInformation_->ToPublicApi(heap, commonHealthInformation.GetRawPointer(), healthReport);
+    error = entityInformation_->ToPublicApi(heap, commonHealthInformation, healthReport);
     return error;
 }
 

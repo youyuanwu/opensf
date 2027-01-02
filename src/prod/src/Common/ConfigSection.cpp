@@ -167,7 +167,7 @@ void ConfigSection::ToPublicApi(/* [in] */ ScopedHeap & heap, /* [out] */ FABRIC
     publicSection.Name = heap.AddString(this->Name);
 
     auto publicParameterList = heap.AddItem<FABRIC_CONFIGURATION_PARAMETER_LIST>();
-    publicSection.Parameters = publicParameterList.GetRawPointer();
+    publicSection.Parameters = publicParameterList;
 
     auto parameterCount = this->Parameters.size();
     publicParameterList->Count = static_cast<decltype(publicParameterList->Count)>(parameterCount);

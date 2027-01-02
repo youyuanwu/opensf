@@ -116,13 +116,13 @@ void GetChaosEventsDescription::ToPublicApi(
 {
     auto publicEventsSegmentFilterPtr = heap.AddItem<FABRIC_CHAOS_EVENTS_SEGMENT_FILTER>();
     filterSPtr_->ToPublicApi(heap, *publicEventsSegmentFilterPtr);
-    result.Filter = publicEventsSegmentFilterPtr.GetRawPointer();
+    result.Filter = publicEventsSegmentFilterPtr;
 
     auto publicQueryPagingDescription = heap.AddItem<FABRIC_QUERY_PAGING_DESCRIPTION>();
 
     queryPagingDescriptionSPtr_->ToPublicApi(heap, *publicQueryPagingDescription);
 
-    result.PagingDescription  = publicQueryPagingDescription.GetRawPointer();
+    result.PagingDescription  = publicQueryPagingDescription;
 
     auto clientTypeEx1 = heap.AddItem<FABRIC_CHAOS_CLIENT_TYPE>();
 
@@ -135,5 +135,5 @@ void GetChaosEventsDescription::ToPublicApi(
         clientTypeEx1->ClientType = nullptr;
     }
 
-    result.Reserved = clientTypeEx1.GetRawPointer();
+    result.Reserved = clientTypeEx1;
 }

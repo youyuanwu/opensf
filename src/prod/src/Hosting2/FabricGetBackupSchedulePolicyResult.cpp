@@ -33,5 +33,5 @@ const FABRIC_BACKUP_POLICY * FabricGetBackupSchedulePolicyResult::get_BackupSche
 {
     auto policy = heap_.AddItem<FABRIC_BACKUP_POLICY>();
     backupPolicy_.ToPublicApi(heap_, *policy);
-    return policy.GetRawPointer();
+    return policy;
 }

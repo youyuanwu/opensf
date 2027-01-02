@@ -33,7 +33,7 @@ namespace Api
         const FABRIC_REPLICA_LOAD_INFORMATION *STDMETHODCALLTYPE get_ReplicaLoadInformation( void);
 
     private:
-        Common::ReferencePointer<FABRIC_REPLICA_LOAD_INFORMATION> replicaLoadInformation_;
+        FABRIC_REPLICA_LOAD_INFORMATION * replicaLoadInformation_ = nullptr;
         Common::ScopedHeap heap_;
     };
 

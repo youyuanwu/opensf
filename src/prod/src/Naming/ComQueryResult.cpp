@@ -19,6 +19,6 @@ namespace Naming
 
     const FABRIC_QUERY_RESULT * STDMETHODCALLTYPE ComQueryResult::get_Result(void)
     {
-        return queryResult_.GetRawPointer();        
+        return queryResult_;
     }
 }

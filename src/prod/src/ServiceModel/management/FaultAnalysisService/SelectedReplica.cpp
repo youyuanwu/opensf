@@ -93,6 +93,6 @@ void SelectedReplica::ToPublicApi(__in ScopedHeap & heap, __out FABRIC_SELECTED_
 
         selectedPartition_->ToPublicApi(heap, *resultPtr);
 
-        result.SelectedPartition = resultPtr.GetRawPointer();
+        result.SelectedPartition = resultPtr;
     }
 }

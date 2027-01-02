@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/Guid.h"
-#include "Common/ReferencePointer.h"
 #include "Common/StringUtility.h"
 #include "Common/Win32Types.h"
 
@@ -80,22 +79,22 @@ wchar_t const * ComCodePackageActivationContext::get_ServicePublishAddress(void)
 
 const FABRIC_ENDPOINT_RESOURCE_DESCRIPTION_LIST * ComCodePackageActivationContext::get_ServiceEndpointResources(void)
 {
-    return codePackageActivationContextSPtr_->EndpointResourceList.GetRawPointer();
+    return codePackageActivationContextSPtr_->EndpointResourceList;
 }
 
 const FABRIC_SERVICE_TYPE_DESCRIPTION_LIST * ComCodePackageActivationContext::get_ServiceTypes(void)
 {
-    return codePackageActivationContextSPtr_->ServiceTypesList.GetRawPointer();
+    return codePackageActivationContextSPtr_->ServiceTypesList;
 }
 
 const FABRIC_SERVICE_GROUP_TYPE_DESCRIPTION_LIST * ComCodePackageActivationContext::get_ServiceGroupTypes(void)
 {
-    return codePackageActivationContextSPtr_->ServiceGroupTypesList.GetRawPointer();
+    return codePackageActivationContextSPtr_->ServiceGroupTypesList;
 }
 
 const FABRIC_APPLICATION_PRINCIPALS_DESCRIPTION * ComCodePackageActivationContext::get_ApplicationPrincipals(void)
 {
-    return codePackageActivationContextSPtr_->ApplicationPrincipals.GetRawPointer();
+    return codePackageActivationContextSPtr_->ApplicationPrincipals;
 }
 
 SfResult ComCodePackageActivationContext::GetCodePackageNames(

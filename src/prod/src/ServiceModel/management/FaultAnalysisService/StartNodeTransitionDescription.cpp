@@ -148,7 +148,7 @@ void StartNodeTransitionDescription::ToPublicApi(/* [in] */ Common::ScopedHeap &
     {
         auto startDescription = heap.AddItem<FABRIC_NODE_START_DESCRIPTION>();
         result.NodeTransitionType = FABRIC_NODE_TRANSITION_TYPE_START;
-        result.Value = startDescription.GetRawPointer();
+        result.Value = startDescription;
 
         startDescription->OperationId = operationId_.AsGUID();
         startDescription->NodeName = heap.AddString(nodeName_);
@@ -159,7 +159,7 @@ void StartNodeTransitionDescription::ToPublicApi(/* [in] */ Common::ScopedHeap &
     {
         auto stopDescription = heap.AddItem<FABRIC_NODE_STOP_DESCRIPTION>();
         result.NodeTransitionType = FABRIC_NODE_TRANSITION_TYPE_STOP;
-        result.Value = stopDescription.GetRawPointer();
+        result.Value = stopDescription;
 
         stopDescription->OperationId = operationId_.AsGUID();
         stopDescription->NodeName = heap.AddString(nodeName_);

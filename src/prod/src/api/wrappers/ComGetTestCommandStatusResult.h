@@ -28,7 +28,7 @@ namespace Api
         const TEST_COMMAND_QUERY_RESULT_LIST *STDMETHODCALLTYPE get_Result( void);
 
     private:
-        Common::ReferencePointer<TEST_COMMAND_QUERY_RESULT_LIST> result_;
+        TEST_COMMAND_QUERY_RESULT_LIST * result_ = nullptr;
 
         Common::ScopedHeap heap_;
     };

@@ -27,6 +27,6 @@ namespace Api
 
     const FABRIC_UNPLACED_REPLICA_INFORMATION *STDMETHODCALLTYPE ComGetUnplacedReplicaInformationResult::get_UnplacedReplicaInformation(void)
     {
-        return unplacedReplicaInformation_.GetRawPointer();
+        return unplacedReplicaInformation_;
     }
 }

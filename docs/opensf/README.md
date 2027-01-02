@@ -986,9 +986,12 @@ sources that import only through a header.
 For `ToPublicApi` adapters, include `Common/ScopedHeap.h` and import
 `opensf.fabrictypes` for the SDK result structures. The heap header does
 not supply Windows types, SAL annotations or formatting conversions. Keep
-the heap alive while the caller reads its strings and arrays. `AddArray<T>`
-returns a zero-initialized, heap-backed `std::span<T>`. Use `.data()` at the
-SDK boundary. An explicit zero-length allocation has a non-null pointer;
+the heap alive while the caller reads its items, strings and arrays.
+`AddItem<T>` returns a borrowed `T *` to aligned, zeroed storage for an SDK
+structure. Pass `*item` to output references and `item` to pointer fields;
+never delete it. `AddArray<T>` returns a zero-initialized, heap-backed
+`std::span<T>`. Use `.data()` at the SDK boundary. An explicit zero-length
+allocation has a non-null pointer;
 use a default span when the API requires null for an empty list. `AddString`
 copies the full UTF-16 string and terminator; only `AddString(s, true)`
 returns null for an empty string.

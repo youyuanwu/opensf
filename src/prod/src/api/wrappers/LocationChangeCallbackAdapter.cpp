@@ -57,7 +57,7 @@ LocationChangeCallbackAdapter::LocationChangeCallbackAdapter(
     , lock_()
     , name_(std::move(name))
     , key_(partitionKey)
-    , comSourceWPtr_(ReferencePointer<ITentativeFabricServiceClient>(&owner))
+    , comSourceWPtr_(&owner)
     , isCancelled_(false)
     , comCallback_(std::move(comCallback))
     , owner_(owner)
@@ -110,14 +110,14 @@ void LocationChangeCallbackAdapter::OnServiceLocationChanged(LONGLONG id, IResol
         {
             return;
         }
-        comSource.SetNoAddRef(comSourceWPtr_.GetRawPointer());
+        comSource.SetNoAddRef(comSourceWPtr_);
     }
 
     if (error.IsSuccess())
     {
         auto comResult = make_com<ComResolvedServicePartitionResult, IFabricResolvedServicePartitionResult>(result);
         comCallback_->OnChange(
-            comSourceWPtr_.GetRawPointer(),
+            comSource.GetRawPointer(),
             id,
             comResult.GetRawPointer(),
             error.ToHResult());
@@ -125,7 +125,7 @@ void LocationChangeCallbackAdapter::OnServiceLocationChanged(LONGLONG id, IResol
     else
     {
         comCallback_->OnChange(
-            comSourceWPtr_.GetRawPointer(),
+            comSource.GetRawPointer(),
             id,
             NULL,
             error.ToHResult());

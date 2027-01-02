@@ -50,7 +50,7 @@ ComCodePackage::~ComCodePackage()
 
 const FABRIC_CODE_PACKAGE_DESCRIPTION * ComCodePackage::get_Description(void)
 {
-    return codePackageDescription_.GetRawPointer();
+    return codePackageDescription_;
 }
 
 wchar_t const * ComCodePackage::get_Path(void)
@@ -60,10 +60,10 @@ wchar_t const * ComCodePackage::get_Path(void)
 
 const FABRIC_RUNAS_POLICY_DESCRIPTION * ComCodePackage::get_SetupEntryPointRunAsPolicy(void)
 {
-    return setupRunAsPolicy_.GetRawPointer();
+    return setupRunAsPolicy_;
 }
 
 const FABRIC_RUNAS_POLICY_DESCRIPTION * ComCodePackage::get_EntryPointRunAsPolicy(void)
 {
-    return runAsPolicy_.GetRawPointer();
+    return runAsPolicy_;
 }

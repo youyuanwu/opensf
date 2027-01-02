@@ -44,7 +44,7 @@ Common::ErrorCode BackupSchedule::ToPublicApi(
 
     fabricBackupSchedule.RunDays = runDays_;
     fabricBackupSchedule.RunScheduleType = BackupPolicyRunScheduleMode::ToPublic(type_);
-    fabricBackupSchedule.RunTimesList = scheduleList.GetRawPointer();
+    fabricBackupSchedule.RunTimesList = scheduleList;
     fabricBackupSchedule.Reserved = NULL;
 
     return ErrorCodeValue::Success;

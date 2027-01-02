@@ -74,7 +74,7 @@ void DeployedCodePackageQueryResult::ToPublicApi(
 
     auto mainEntryPoint = heap.AddItem<FABRIC_CODE_PACKAGE_ENTRY_POINT>();
     mainEntryPoint_.ToPublicApi(heap, *mainEntryPoint);
-    publicDeployedCodePackageQueryResult.EntryPoint = mainEntryPoint.GetRawPointer();
+    publicDeployedCodePackageQueryResult.EntryPoint = mainEntryPoint;
 
     if (!hasSetupEntryPoint_)
     {
@@ -84,7 +84,7 @@ void DeployedCodePackageQueryResult::ToPublicApi(
     {
         auto setupEntryPoint = heap.AddItem<FABRIC_CODE_PACKAGE_ENTRY_POINT>();
         setupEntryPoint_.ToPublicApi(heap, *setupEntryPoint);
-        publicDeployedCodePackageQueryResult.SetupEntryPoint = setupEntryPoint.GetRawPointer();
+        publicDeployedCodePackageQueryResult.SetupEntryPoint = setupEntryPoint;
     }
     
     auto queryResultEx1 = heap.AddItem<FABRIC_DEPLOYED_CODE_PACKAGE_QUERY_RESULT_ITEM_EX1>();
@@ -93,7 +93,7 @@ void DeployedCodePackageQueryResult::ToPublicApi(
     queryResultEx1->HostType = HostType::ToPublicApi(hostType_);
     queryResultEx1->HostIsolationMode = HostIsolationMode::ToPublicApi(hostIsolationMode_);
     queryResultEx1->Reserved = nullptr;
-    publicDeployedCodePackageQueryResult.Reserved = queryResultEx1.GetRawPointer();
+    publicDeployedCodePackageQueryResult.Reserved = queryResultEx1;
 }
 
 void DeployedCodePackageQueryResult::WriteTo(Common::TextWriter& w, Common::FormatOptions const &) const

@@ -57,7 +57,7 @@ ComSecurityCredentialsResult::~ComSecurityCredentialsResult()
 
 const FABRIC_SECURITY_CREDENTIALS * ComSecurityCredentialsResult::get_SecurityCredentials(void)
 {
-    return credentials_.GetRawPointer();
+    return credentials_;
 }
 
 

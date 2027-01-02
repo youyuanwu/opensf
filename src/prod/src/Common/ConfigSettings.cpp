@@ -156,7 +156,7 @@ void ConfigSettings::ReadFromXml(XmlReaderUPtr const & xmlReader)
 void ConfigSettings::ToPublicApi(/* [in] */ ScopedHeap & heap, /* [out] */ FABRIC_CONFIGURATION_SETTINGS & publicSettings) const
 {
     auto publicSectionList = heap.AddItem<FABRIC_CONFIGURATION_SECTION_LIST>();
-    publicSettings.Sections = publicSectionList.GetRawPointer();
+    publicSettings.Sections = publicSectionList;
 
     auto sectionCount = this->Sections.size();
     publicSectionList->Count = static_cast<decltype(publicSectionList->Count)>(sectionCount);

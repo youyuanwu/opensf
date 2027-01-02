@@ -56,14 +56,14 @@ ErrorCode EventHealthEvaluation::ToPublicApi(
     auto publicUnhealthyEvent = heap.AddItem<FABRIC_HEALTH_EVENT>();
     auto error = unhealthyEvent_.ToPublicApi(heap, *publicUnhealthyEvent);
     if (!error.IsSuccess()) { return error; }
-    publicEventHealthEvaluation->UnhealthyEvent = publicUnhealthyEvent.GetRawPointer();
+    publicEventHealthEvaluation->UnhealthyEvent = publicUnhealthyEvent;
 
     publicEventHealthEvaluation->ConsiderWarningAsError = considerWarningAsError_;
 
     publicEventHealthEvaluation->AggregatedHealthState = aggregatedHealthState_;
 
     publicHealthEvaluation.Kind = FABRIC_HEALTH_EVALUATION_KIND_EVENT;
-    publicHealthEvaluation.Value = publicEventHealthEvaluation.GetRawPointer();
+    publicHealthEvaluation.Value = publicEventHealthEvaluation;
     return ErrorCode::Success();
 }
 

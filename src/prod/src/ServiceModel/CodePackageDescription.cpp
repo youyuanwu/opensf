@@ -342,7 +342,7 @@ void CodePackageDescription::ToPublicApi(
     {
         auto setupEntryPoint = heap.AddItem<FABRIC_EXEHOST_ENTRY_POINT_DESCRIPTION>();
         this->SetupEntryPoint.ToPublicApi(heap, *setupEntryPoint);
-        publicDescription.SetupEntryPoint = setupEntryPoint.GetRawPointer();
+        publicDescription.SetupEntryPoint = setupEntryPoint;
     }
     else
     {
@@ -351,7 +351,7 @@ void CodePackageDescription::ToPublicApi(
 
     auto entryPoint = heap.AddItem<FABRIC_CODE_PACKAGE_ENTRY_POINT_DESCRIPTION>();
     this->EntryPoint.ToPublicApi(heap, *entryPoint);
-    publicDescription.EntryPoint = entryPoint.GetRawPointer();
+    publicDescription.EntryPoint = entryPoint;
 }
 
 void CodePackageDescription::clear()

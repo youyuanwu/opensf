@@ -86,7 +86,7 @@ ErrorCode WaitingEvent::ToPublicApi(
     publicWaitingEvent->Reason = heap.AddString(reason_);
 
     result.Kind = FABRIC_CHAOS_EVENT_KIND_WAITING;
-    result.Value = publicWaitingEvent.GetRawPointer();
+    result.Value = publicWaitingEvent;
 
     return ErrorCode::Success();
 }

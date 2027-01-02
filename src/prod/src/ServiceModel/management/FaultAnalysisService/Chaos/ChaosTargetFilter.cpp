@@ -47,12 +47,12 @@ ErrorCode ChaosTargetFilter::ToPublicApi(
     /* [out] */ FABRIC_CHAOS_TARGET_FILTER & result) const
 {
     auto publicNodeTypeInclusionList = heap.AddItem<FABRIC_STRING_LIST>();
-    StringList::ToPublicAPI(heap, nodeTypeInclusionList_, publicNodeTypeInclusionList);
-    result.NodeTypeInclusionList = publicNodeTypeInclusionList.GetRawPointer();
+    StringList::ToPublicAPI(heap, nodeTypeInclusionList_, *publicNodeTypeInclusionList);
+    result.NodeTypeInclusionList = publicNodeTypeInclusionList;
 
     auto publicApplicationInclusionList = heap.AddItem<FABRIC_STRING_LIST>();
-    StringList::ToPublicAPI(heap, applicationInclusionList_, publicApplicationInclusionList);
-    result.ApplicationInclusionList = publicApplicationInclusionList.GetRawPointer();
+    StringList::ToPublicAPI(heap, applicationInclusionList_, *publicApplicationInclusionList);
+    result.ApplicationInclusionList = publicApplicationInclusionList;
 
     return ErrorCode::Success();
 }

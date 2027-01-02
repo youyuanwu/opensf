@@ -34,7 +34,7 @@ namespace Api
 
     private:
         Common::ScopedHeap heap_;
-        Common::ReferencePointer<FABRIC_QUERY_RESULT> queryResult_;
-        Common::ReferencePointer<FABRIC_PAGING_STATUS> pagingStatus_;
+        FABRIC_QUERY_RESULT * queryResult_ = nullptr;
+        FABRIC_PAGING_STATUS * pagingStatus_ = nullptr;
     };
 }

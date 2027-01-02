@@ -339,14 +339,14 @@ void SecurityGroupDescription::ToPublicApi(
     publicDescription.Sid = heap.AddString(iter->second);
 
     auto domainGroupMembersList = heap.AddItem<FABRIC_STRING_LIST>();
-    StringList::ToPublicAPI(heap, DomainGroupMembers, domainGroupMembersList);
-    publicDescription.DomainGroupMembers = domainGroupMembersList.GetRawPointer();
+    StringList::ToPublicAPI(heap, DomainGroupMembers, *domainGroupMembersList);
+    publicDescription.DomainGroupMembers = domainGroupMembersList;
 
     auto systemGroupMembersList = heap.AddItem<FABRIC_STRING_LIST>();
-    StringList::ToPublicAPI(heap, SystemGroupMembers, systemGroupMembersList);
-    publicDescription.SystemGroupMembers = systemGroupMembersList.GetRawPointer();
+    StringList::ToPublicAPI(heap, SystemGroupMembers, *systemGroupMembersList);
+    publicDescription.SystemGroupMembers = systemGroupMembersList;
 
     auto domainUserMembersList = heap.AddItem<FABRIC_STRING_LIST>();
-    StringList::ToPublicAPI(heap, DomainUserMembers, domainUserMembersList);
-    publicDescription.DomainUserMembers = domainUserMembersList.GetRawPointer();
+    StringList::ToPublicAPI(heap, DomainUserMembers, *domainUserMembersList);
+    publicDescription.DomainUserMembers = domainUserMembersList;
 }

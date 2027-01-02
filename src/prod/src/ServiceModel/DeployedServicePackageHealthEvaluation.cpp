@@ -73,16 +73,16 @@ ErrorCode DeployedServicePackageHealthEvaluation::ToPublicApi(
         return error; 
     }
 
-    publicDeployedServicePackageHealthEvaluation->UnhealthyEvaluations = publicHealthEvaluationList.GetRawPointer();
+    publicDeployedServicePackageHealthEvaluation->UnhealthyEvaluations = publicHealthEvaluationList;
     
     auto healthEvaluationEx1 = heap.AddItem<FABRIC_DEPLOYED_SERVICE_PACKAGE_HEALTH_EVALUATION_EX1>();
 
     healthEvaluationEx1->ServicePackageActivationId = heap.AddString(servicePackageActivationId_);
     healthEvaluationEx1->Reserved = nullptr;
-    publicDeployedServicePackageHealthEvaluation->Reserved = healthEvaluationEx1.GetRawPointer();
+    publicDeployedServicePackageHealthEvaluation->Reserved = healthEvaluationEx1;
 
     publicHealthEvaluation.Kind = FABRIC_HEALTH_EVALUATION_KIND_DEPLOYED_SERVICE_PACKAGE;
-    publicHealthEvaluation.Value = publicDeployedServicePackageHealthEvaluation.GetRawPointer();
+    publicHealthEvaluation.Value = publicDeployedServicePackageHealthEvaluation;
 
     return ErrorCode::Success();
 }

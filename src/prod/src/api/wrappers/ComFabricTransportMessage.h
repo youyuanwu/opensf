@@ -43,7 +43,7 @@ namespace Api
        
     private:
         std::span<FABRIC_TRANSPORT_MESSAGE_BUFFER> bodybuffer_;
-        Common::ReferencePointer<FABRIC_TRANSPORT_MESSAGE_BUFFER>  header_;
+        FABRIC_TRANSPORT_MESSAGE_BUFFER * header_ = nullptr;
         Common::ScopedHeap heap_;
         std::vector<std::byte> headerBytes_;
         Transport::MessageUPtr transportMessage_;

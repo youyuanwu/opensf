@@ -9,7 +9,6 @@
 #include "Common/DateTime.h"
 #include "Common/EnvironmentMap.h"
 #include "Common/FormatHandler.h"
-#include "Common/ReferencePointer.h"
 #include "Common/RootedObject.h"
 #include "Common/ScopedHeap.h"
 
@@ -388,16 +387,14 @@ void ApplicationHostCodePackageActivator::UnregisterCodePackageEventHandler(std:
 
 void ApplicationHostCodePackageActivator::RegisterComCodePackageActivator(
     std::wstring const& sourceId,
-    ITentativeApplicationHostCodePackageActivator const & comActivator)
+    ITentativeApplicationHostCodePackageActivator & comActivator)
 {
     AcquireWriteLock lock(eventHandlersLock_);
 
     auto iter = comSourcePointers_.find(sourceId);
     ASSERT_IFNOT(iter == comSourcePointers_.end(), "ComSource {0} already exists", sourceId);
 
-    auto sourcePointer = ReferencePointer<ITentativeApplicationHostCodePackageActivator>(
-        const_cast<ITentativeApplicationHostCodePackageActivator*>(&comActivator));
-    comSourcePointers_.insert(std::make_pair(sourceId, sourcePointer));
+    comSourcePointers_.emplace(sourceId, &comActivator);
 }
 
 void ApplicationHostCodePackageActivator::UnregisterComCodePackageActivator(
@@ -458,16 +455,15 @@ bool ApplicationHostCodePackageActivator::TryGetComSource(
     std::wstring const & sourceId,
     /* [out] */ ComPointer<ITentativeApplicationHostCodePackageActivator> & comSource)
 {
-    ReferencePointer<ITentativeApplicationHostCodePackageActivator> snap;
     {
         AcquireReadLock lock(eventHandlersLock_);
         auto sourceIter = comSourcePointers_.find(sourceId);
         if (sourceIter != comSourcePointers_.end())
         {
-            snap = sourceIter->second;
-            if (snap.GetRawPointer() != nullptr && snap->TryAddRef() > 0u)
+            auto * source = sourceIter->second;
+            if (source && source->TryAddRef() > 0u)
             {
-                comSource.SetNoAddRef(snap.GetRawPointer());
+                comSource.SetNoAddRef(source);
                 return true;
             }
         }

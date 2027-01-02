@@ -251,25 +251,25 @@ void FabricClientSettings::ToPublicApi(
     ex1->PartitionLocationCacheBucketCount = partitionLocationCacheBucketCount_;
     ex1->HealthReportRetrySendIntervalInSeconds = healthReportRetrySendIntervalInSeconds_;
 
-    settings.Reserved = ex1.GetRawPointer();
+    settings.Reserved = ex1;
 
     auto ex2 = heap.AddItem<FABRIC_CLIENT_SETTINGS_EX2>();
 
     ex2->NotificationGatewayConnectionTimeoutInSeconds = notificationGatewayConnectionTimeoutInSeconds_;
     ex2->NotificationCacheUpdateTimeoutInSeconds = notificationCacheUpdateTimeoutInSeconds_;
 
-    ex1->Reserved = ex2.GetRawPointer();
+    ex1->Reserved = ex2;
 
     auto ex3 = heap.AddItem<FABRIC_CLIENT_SETTINGS_EX3>();
 
     ex3->AuthTokenBufferSize = authTokenBufferSize_;
 
-    ex2->Reserved = ex3.GetRawPointer();
+    ex2->Reserved = ex3;
 
     auto ex4 = heap.AddItem<FABRIC_CLIENT_SETTINGS_EX4>();
 
     ex4->ConnectionIdleTimeoutInSeconds = connectionIdleTimeoutInSeconds_;
 
-    ex3->Reserved = ex4.GetRawPointer();
+    ex3->Reserved = ex4;
 
 }

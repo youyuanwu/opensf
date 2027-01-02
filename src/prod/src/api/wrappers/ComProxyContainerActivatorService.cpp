@@ -440,10 +440,10 @@ protected:
         ScopedHeap heap;
         auto fabricImageList = heap.AddItem<FABRIC_STRING_LIST>();
 
-        StringList::ToPublicAPI(heap, images_, fabricImageList);
+        StringList::ToPublicAPI(heap, images_, *fabricImageList);
 
         return comImpl_.BeginDeleteImages(
-            fabricImageList.GetRawPointer(),
+            fabricImageList,
             this->GetDWORDTimeout(),
             callback,
             context);
@@ -504,8 +504,8 @@ protected:
         fabricUpdateRouteArgs.CgroupName = heap.AddString(this->updateRoutesRequest_.CgroupName);
 
         auto gatewayIpAddresses = heap.AddItem<FABRIC_STRING_LIST>();
-        StringList::ToPublicAPI(heap, this->updateRoutesRequest_.GatewayIpAddresses, gatewayIpAddresses);
-        fabricUpdateRouteArgs.GatewayIpAddresses = gatewayIpAddresses.GetRawPointer();
+        StringList::ToPublicAPI(heap, this->updateRoutesRequest_.GatewayIpAddresses, *gatewayIpAddresses);
+        fabricUpdateRouteArgs.GatewayIpAddresses = gatewayIpAddresses;
 
         return comImpl_.BeginContainerUpdateRoutes(
             &fabricUpdateRouteArgs,

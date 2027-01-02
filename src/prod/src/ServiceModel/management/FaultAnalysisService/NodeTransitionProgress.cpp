@@ -73,7 +73,7 @@ void NodeTransitionProgress::ToPublicApi(
     {
         auto resultPtr = heap.AddItem<FABRIC_NODE_TRANSITION_RESULT>();
         result_->ToPublicApi(heap, *resultPtr);
-        progress.Result = resultPtr.GetRawPointer();
+        progress.Result = resultPtr;
     }
 
     progress.State = TestCommandProgressState::ToPublicApi(state_);

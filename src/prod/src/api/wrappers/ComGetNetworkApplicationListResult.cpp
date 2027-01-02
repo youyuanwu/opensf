@@ -41,11 +41,11 @@ namespace Api
 
     const FABRIC_NETWORK_APPLICATION_QUERY_RESULT_LIST *STDMETHODCALLTYPE ComGetNetworkApplicationListResult::get_NetworkApplicationList()
     {
-        return networkApplicationList_.GetRawPointer();
+        return networkApplicationList_;
     }
 
     const FABRIC_PAGING_STATUS *STDMETHODCALLTYPE ComGetNetworkApplicationListResult::get_PagingStatus()
     {
-        return pagingStatus_.GetRawPointer();
+        return pagingStatus_;
     }
 }

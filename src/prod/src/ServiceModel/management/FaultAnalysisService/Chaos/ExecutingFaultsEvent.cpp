@@ -96,12 +96,12 @@ ErrorCode ExecutingFaultsEvent::ToPublicApi(
 
     // list of faults
     auto faultList = heap.AddItem<FABRIC_STRING_LIST>();
-    StringList::ToPublicAPI(heap, faults_, faultList);
-    publicExecutingFaultsEvent->Faults = faultList.GetRawPointer();
+    StringList::ToPublicAPI(heap, faults_, *faultList);
+    publicExecutingFaultsEvent->Faults = faultList;
 
     result.Kind = FABRIC_CHAOS_EVENT_KIND_EXECUTING_FAULTS;
 
-    result.Value = publicExecutingFaultsEvent.GetRawPointer();
+    result.Value = publicExecutingFaultsEvent;
 
     return ErrorCode::Success();
 }

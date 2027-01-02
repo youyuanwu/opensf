@@ -73,7 +73,7 @@ void InvokeDataLossProgress::ToPublicApi(
     {
         auto resultPtr = heap.AddItem<FABRIC_PARTITION_DATA_LOSS_RESULT>();
         result_->ToPublicApi(heap, *resultPtr);
-        progress.Result = resultPtr.GetRawPointer();
+        progress.Result = resultPtr;
     }
 
     progress.State = TestCommandProgressState::ToPublicApi(state_);

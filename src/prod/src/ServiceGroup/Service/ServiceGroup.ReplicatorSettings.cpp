@@ -331,6 +331,7 @@ HRESULT ReplicatorSettings::ReadFromConfigurationPackage(/* [in] */ IFabricConfi
 
 		if (flags_ != 0)
 		{
+			ASSERT_IF(settings_, "Replicator settings already initialized");
 			settings_ = heap_.AddItem<FABRIC_REPLICATOR_SETTINGS>();
 			ToPublicApi(heap_, *settings_);
 
@@ -379,8 +380,8 @@ void ReplicatorSettings::ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [o
 
 	if ((flags_ & FABRIC_REPLICATOR_SECURITY) == FABRIC_REPLICATOR_SECURITY)
 	{
-		Common::ReferencePointer<FABRIC_SECURITY_CREDENTIALS> securityCredentials = heap.AddItem<FABRIC_SECURITY_CREDENTIALS>();
-		replicatorSettings.SecurityCredentials = securityCredentials.GetRawPointer();
+		auto securityCredentials = heap.AddItem<FABRIC_SECURITY_CREDENTIALS>();
+		replicatorSettings.SecurityCredentials = securityCredentials;
 		securitySettings_.ToPublicApi(heap, *securityCredentials);
 	}
 	else
@@ -388,98 +389,55 @@ void ReplicatorSettings::ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [o
 		replicatorSettings.SecurityCredentials = NULL;
 	}
 
-	if (Reliability::ReplicationComponent::ReplicatorSettings::IsReplicatorEx1FlagsUsed(flags_))
+	using Settings = Reliability::ReplicationComponent::ReplicatorSettings;
+	bool const useEx1 = Settings::IsReplicatorEx1FlagsUsed(flags_);
+	bool const useEx2 = Settings::IsReplicatorEx2FlagsUsed(flags_);
+	bool const useEx3 = Settings::IsReplicatorEx3FlagsUsed(flags_);
+	bool const useEx4 = Settings::IsReplicatorEx4FlagsUsed(flags_);
+
+	// Later extensions are reached through the Reserved fields of earlier ones.
+	if (!useEx1 && !useEx2 && !useEx3 && !useEx4) { return; }
+	auto ex1 = heap.AddItem<FABRIC_REPLICATOR_SETTINGS_EX1>();
+	replicatorSettings.Reserved = ex1;
+	if (useEx1)
 	{
-		ex1Settings_ = heap.AddItem<FABRIC_REPLICATOR_SETTINGS_EX1>();
-
-		ex1Settings_->MaxReplicationQueueMemorySize = maxReplicationQueueMemorySize_;
-		ex1Settings_->SecondaryClearAcknowledgedOperations = secondaryClearAcknowledgedOperations_;
-		ex1Settings_->MaxReplicationMessageSize = maxReplicationMessageSize_;
-		ex1Settings_->Reserved = NULL;
-
-		replicatorSettings.Reserved = ex1Settings_.GetRawPointer();
+		ex1->MaxReplicationQueueMemorySize = maxReplicationQueueMemorySize_;
+		ex1->SecondaryClearAcknowledgedOperations = secondaryClearAcknowledgedOperations_;
+		ex1->MaxReplicationMessageSize = maxReplicationMessageSize_;
 	}
 
-	if (Reliability::ReplicationComponent::ReplicatorSettings::IsReplicatorEx2FlagsUsed(flags_))
+	if (!useEx2 && !useEx3 && !useEx4) { return; }
+	auto ex2 = heap.AddItem<FABRIC_REPLICATOR_SETTINGS_EX2>();
+	ex1->Reserved = ex2;
+	if (useEx2)
 	{
-		// If only ex2 settings are used, we still need to allocate ex1 struct
-		if (ex1Settings_.GetRawPointer() == nullptr)
-		{
-			ex1Settings_ = heap.AddItem<FABRIC_REPLICATOR_SETTINGS_EX1>();
-			replicatorSettings.Reserved = ex1Settings_.GetRawPointer();
-		}
-
-		ex2Settings_ = heap.AddItem<FABRIC_REPLICATOR_SETTINGS_EX2>();
-
-		ex2Settings_->UseStreamFaultsAndEndOfStreamOperationAck = useStreamFaultsAndEndOfStreamOperationAck_;
-		ex2Settings_->Reserved = NULL;
-
-		ex1Settings_->Reserved = ex2Settings_.GetRawPointer();
+		ex2->UseStreamFaultsAndEndOfStreamOperationAck = useStreamFaultsAndEndOfStreamOperationAck_;
 	}
 
-	if (Reliability::ReplicationComponent::ReplicatorSettings::IsReplicatorEx3FlagsUsed(flags_))
+	if (!useEx3 && !useEx4) { return; }
+	auto ex3 = heap.AddItem<FABRIC_REPLICATOR_SETTINGS_EX3>();
+	ex2->Reserved = ex3;
+	if (useEx3)
 	{
-		// If only ex3 settings are used, we still need to allocate ex1 and ex2 struct if they are null
-		if (ex1Settings_.GetRawPointer() == nullptr)
-		{
-			ex1Settings_ = heap.AddItem<FABRIC_REPLICATOR_SETTINGS_EX1>();
-			replicatorSettings.Reserved = ex1Settings_.GetRawPointer();
-		}
-
-		if (ex2Settings_.GetRawPointer() == nullptr)
-		{
-			ex2Settings_ = heap.AddItem<FABRIC_REPLICATOR_SETTINGS_EX2>();
-			ex1Settings_->Reserved = ex2Settings_.GetRawPointer();
-		}
-
-		ex3Settings_ = heap.AddItem<FABRIC_REPLICATOR_SETTINGS_EX3>();
-		ex3Settings_->InitialSecondaryReplicationQueueSize = initialSecondaryReplicationQueueSize_;
-		ex3Settings_->MaxSecondaryReplicationQueueSize = maxSecondaryReplicationQueueSize_;
-		ex3Settings_->MaxSecondaryReplicationQueueMemorySize = maxSecondaryReplicationQueueMemorySize_;
-		ex3Settings_->InitialPrimaryReplicationQueueSize = initialPrimaryReplicationQueueSize_;
-		ex3Settings_->MaxPrimaryReplicationQueueSize = maxPrimaryReplicationQueueSize_;
-		ex3Settings_->MaxPrimaryReplicationQueueMemorySize = maxPrimaryReplicationQueueMemorySize_;
-		ex3Settings_->PrimaryWaitForPendingQuorumsTimeoutMilliseconds = primaryWaitForPendingQuorumsTimeoutMilliseconds_;
-
-		ex3Settings_->Reserved = NULL;
-
-		ex2Settings_->Reserved = ex3Settings_.GetRawPointer();
+		ex3->InitialSecondaryReplicationQueueSize = initialSecondaryReplicationQueueSize_;
+		ex3->MaxSecondaryReplicationQueueSize = maxSecondaryReplicationQueueSize_;
+		ex3->MaxSecondaryReplicationQueueMemorySize = maxSecondaryReplicationQueueMemorySize_;
+		ex3->InitialPrimaryReplicationQueueSize = initialPrimaryReplicationQueueSize_;
+		ex3->MaxPrimaryReplicationQueueSize = maxPrimaryReplicationQueueSize_;
+		ex3->MaxPrimaryReplicationQueueMemorySize = maxPrimaryReplicationQueueMemorySize_;
+		ex3->PrimaryWaitForPendingQuorumsTimeoutMilliseconds = primaryWaitForPendingQuorumsTimeoutMilliseconds_;
 	}
 
-	if (Reliability::ReplicationComponent::ReplicatorSettings::IsReplicatorEx4FlagsUsed(flags_))
-	{
-		// If only ex4 settings are used, we still need to allocate ex1 and ex2 and ex3 struct if they are null
-		if (ex1Settings_.GetRawPointer() == nullptr)
-		{
-			ex1Settings_ = heap.AddItem<FABRIC_REPLICATOR_SETTINGS_EX1>();
-			replicatorSettings.Reserved = ex1Settings_.GetRawPointer();
-		}
-
-		if (ex2Settings_.GetRawPointer() == nullptr)
-		{
-			ex2Settings_ = heap.AddItem<FABRIC_REPLICATOR_SETTINGS_EX2>();
-			ex1Settings_->Reserved = ex2Settings_.GetRawPointer();
-		}
-
-		if (ex3Settings_.GetRawPointer() == nullptr)
-		{
-			ex3Settings_ = heap.AddItem<FABRIC_REPLICATOR_SETTINGS_EX3>();
-			ex2Settings_->Reserved = ex3Settings_.GetRawPointer();
-		}
-
-		ex4Settings_ = heap.AddItem<FABRIC_REPLICATOR_SETTINGS_EX4>();
-		ex4Settings_->ReplicatorListenAddress = heap.AddString(replicatorListenAddress_);
-		ex4Settings_->ReplicatorPublishAddress = heap.AddString(replicatorPublishAddress_);
-
-		ex4Settings_->Reserved = NULL;
-
-		ex3Settings_->Reserved = ex4Settings_.GetRawPointer();
-	}
+	if (!useEx4) { return; }
+	auto ex4 = heap.AddItem<FABRIC_REPLICATOR_SETTINGS_EX4>();
+	ex3->Reserved = ex4;
+	ex4->ReplicatorListenAddress = heap.AddString(replicatorListenAddress_);
+	ex4->ReplicatorPublishAddress = heap.AddString(replicatorPublishAddress_);
 }
 
 FABRIC_REPLICATOR_SETTINGS * ReplicatorSettings::GetRawPointer()
 {
-	return settings_.GetRawPointer();
+	return settings_;
 }
 
 Common::ErrorCode ReplicatorSettings::ReadSettingsValue(

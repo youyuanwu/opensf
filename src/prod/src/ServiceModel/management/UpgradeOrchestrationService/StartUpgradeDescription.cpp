@@ -199,10 +199,10 @@ void StartUpgradeDescription::ToPublicApi(/* [in] */ Common::ScopedHeap & heap, 
         auto policyDescriptionEx = heap.AddItem<FABRIC_START_UPGRADE_DESCRIPTION_EX1>();
 
         auto publicAppHealthPolicyMap = heap.AddItem<FABRIC_APPLICATION_HEALTH_POLICY_MAP>();
-        policyDescriptionEx->ApplicationHealthPolicyMap = publicAppHealthPolicyMap.GetRawPointer();
+        policyDescriptionEx->ApplicationHealthPolicyMap = publicAppHealthPolicyMap;
         applicationHealthPolicies_.ToPublicApi(heap, *publicAppHealthPolicyMap);
 
-        result.Reserved = policyDescriptionEx.GetRawPointer();
+        result.Reserved = policyDescriptionEx;
     }
 }
 

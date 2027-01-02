@@ -549,10 +549,10 @@ bool TestFabricClientUpgrade::CreateApplication(StringCollection const & params)
             }
 
             metricList->Capacities = metrics.data();
-            applicationCapacityDescription->Metrics = metricList.GetRawPointer();
+            applicationCapacityDescription->Metrics = metricList;
         }
         
-        applicationDescriptionEx1->ApplicationCapacity = applicationCapacityDescription.GetRawPointer();
+        applicationDescriptionEx1->ApplicationCapacity = applicationCapacityDescription;
     }
 
     wstring errorString;
@@ -582,8 +582,8 @@ bool TestFabricClientUpgrade::CreateApplication(StringCollection const & params)
     applicationDescription.ApplicationName = heap.AddString(name.Name);
     applicationDescription.ApplicationTypeName = type.c_str();
     applicationDescription.ApplicationTypeVersion = version.c_str();
-    applicationDescription.ApplicationParameters = applicationParametersCollection.GetRawPointer();
-    applicationDescription.Reserved = applicationDescriptionEx1.GetRawPointer();
+    applicationDescription.ApplicationParameters = applicationParametersCollection;
+    applicationDescription.Reserved = applicationDescriptionEx1;
     CreateApplicationImpl(applicationDescription, expectedError);
 
     if(expectedError == S_OK || updateApplicationMapOnError)
@@ -723,7 +723,7 @@ bool TestFabricClientUpgrade::UpdateApplication(StringCollection const & params)
             }
 
             metricList->Capacities = metrics.data();
-            updateDescription.Metrics = metricList.GetRawPointer();
+            updateDescription.Metrics = metricList;
         }
     }
 
@@ -842,7 +842,7 @@ bool TestFabricClientUpgrade::UpgradeApplication(StringCollection const & params
     FABRIC_APPLICATION_UPGRADE_DESCRIPTION upgradeDescription = {0};
     upgradeDescription.ApplicationName = appName.c_str();
     upgradeDescription.TargetApplicationTypeVersion = targetVersion.c_str();
-    upgradeDescription.ApplicationParameters = applicationParametersCollection.GetRawPointer();
+    upgradeDescription.ApplicationParameters = applicationParametersCollection;
     upgradeDescription.UpgradeKind = upgradeKind;
 
     FABRIC_ROLLING_UPGRADE_POLICY_DESCRIPTION policyDescription;
@@ -3654,9 +3654,9 @@ void TestFabricClientUpgrade::ProvisionApplicationTypeImpl(
     description->BuildPath = applicationBuildPath.c_str();
     description->Async = (isAsync ? TRUE : FALSE);
     auto desc1 = heap.AddItem<FABRIC_PROVISION_APPLICATION_TYPE_DESCRIPTION_EX1>();
-    memset(desc1.GetRawPointer(), 0, sizeof(FABRIC_PROVISION_APPLICATION_TYPE_DESCRIPTION_EX1));
+    memset(desc1, 0, sizeof(FABRIC_PROVISION_APPLICATION_TYPE_DESCRIPTION_EX1));
     desc1->ApplicationPackageCleanupPolicy = Management::ClusterManager::ApplicationPackageCleanupPolicy::ToPublicApi(applicationPackageCleanupPolicy);
-    description->Reserved = desc1.GetRawPointer();
+    description->Reserved = desc1;
 
 
     Random r;
@@ -3670,7 +3670,7 @@ void TestFabricClientUpgrade::ProvisionApplicationTypeImpl(
             [&](DWORD const timeout, ComPointer<ComCallbackWaiter> const & callback, ComPointer<IFabricAsyncOperationContext> & context) -> HRESULT
         {
             return managementClient->BeginProvisionApplicationType2(
-                description.GetRawPointer(),
+                description,
                 timeout,
                 callback.GetRawPointer(),
                 context.InitializationAddress());
@@ -3687,7 +3687,7 @@ void TestFabricClientUpgrade::ProvisionApplicationTypeImpl(
         // Use newer versions, with hierarchy
         FABRIC_PROVISION_APPLICATION_TYPE_DESCRIPTION_BASE descriptionBase;
         descriptionBase.Kind = FABRIC_PROVISION_APPLICATION_TYPE_KIND_IMAGE_STORE_PATH;
-        descriptionBase.Value = description.GetRawPointer();
+        descriptionBase.Value = description;
 
         // There is a possibility that application package could be deleted by previous provision for retry scenario
         HRESULT acceptableErrorOnRetry = FABRIC_E_APPLICATION_TYPE_ALREADY_EXISTS;
@@ -3738,7 +3738,7 @@ void TestFabricClientUpgrade::ProvisionApplicationTypeImpl(
     
     FABRIC_PROVISION_APPLICATION_TYPE_DESCRIPTION_BASE descriptionBase;
     descriptionBase.Kind = FABRIC_PROVISION_APPLICATION_TYPE_KIND_EXTERNAL_STORE;
-    descriptionBase.Value = description.GetRawPointer();
+    descriptionBase.Value = description;
 
     TestFabricClient::PerformFabricClientOperation(
         L"ProvisionApplicationType",

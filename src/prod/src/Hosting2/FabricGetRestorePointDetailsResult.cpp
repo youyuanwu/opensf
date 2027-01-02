@@ -34,5 +34,5 @@ const FABRIC_RESTORE_POINT_DETAILS * FabricGetRestorePointDetailsResult::get_Res
 {
     auto rpDetails = heap_.AddItem<FABRIC_RESTORE_POINT_DETAILS>();
     restorePointDetails_.ToPublicApi(heap_, *rpDetails);
-    return rpDetails.GetRawPointer();
+    return rpDetails;
 }

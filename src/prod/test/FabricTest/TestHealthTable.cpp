@@ -362,7 +362,7 @@ void TestEntity::Report(TestWatchDog & watchDog)
     }
     
     ScopedHeap heap;
-    ReferencePointer<FABRIC_HEALTH_INFORMATION> healthInformation = heap.AddItem<FABRIC_HEALTH_INFORMATION>();
+    auto healthInformation = heap.AddItem<FABRIC_HEALTH_INFORMATION>();
     healthInformation->Description = heap.AddString(desc);
     healthInformation->SourceId = heap.AddString(watchDog.SourceId);
     healthInformation->Property = heap.AddString(property);
@@ -376,7 +376,7 @@ void TestEntity::Report(TestWatchDog & watchDog)
 
     TestSession::WriteNoise(TraceSource, id_, "reporting: {0} {1} {2} {3} {4} {5}", watchDog.SourceId, property, state, ttl, sequenceNumber, removeWhenExpired);
 
-    FABRIC_HEALTH_REPORT report = CreateReport(heap, healthInformation.GetRawPointer());
+    FABRIC_HEALTH_REPORT report = CreateReport(heap, healthInformation);
     watchDog.Report(report);
 }
 
@@ -1094,7 +1094,7 @@ public:
         ScopedHeap heap;
         auto nodeHealthPolicy = heap.AddItem<FABRIC_CLUSTER_HEALTH_POLICY>();
         policy.ToPublicApi(heap, *nodeHealthPolicy);
-        return healthClient->BeginGetNodeHealth(nodeName_.c_str(), nodeHealthPolicy.GetRawPointer(), static_cast<DWORD>(timeout.TotalMilliseconds()), callback, context);
+        return healthClient->BeginGetNodeHealth(nodeName_.c_str(), nodeHealthPolicy, static_cast<DWORD>(timeout.TotalMilliseconds()), callback, context);
     }
 
     virtual HRESULT EndTestQuery(
@@ -1154,7 +1154,7 @@ private:
         nodeHealthInformation->HealthInformation = commonHealthInformation;
     
         FABRIC_HEALTH_REPORT result;
-        result.Value = nodeHealthInformation.GetRawPointer();
+        result.Value = nodeHealthInformation;
         result.Kind = FABRIC_HEALTH_REPORT_KIND_NODE;
 
         return result;
@@ -1253,7 +1253,7 @@ public:
         ScopedHeap heap;
         auto applicationHealthPolicy = heap.AddItem<FABRIC_APPLICATION_HEALTH_POLICY>();
         policy.ToPublicApi(heap, *applicationHealthPolicy);
-        return healthClient->BeginGetServiceHealth(id_.c_str(), applicationHealthPolicy.GetRawPointer(), static_cast<DWORD>(timeout.TotalMilliseconds()), callback, context);
+        return healthClient->BeginGetServiceHealth(id_.c_str(), applicationHealthPolicy, static_cast<DWORD>(timeout.TotalMilliseconds()), callback, context);
     }
 
     virtual HRESULT EndTestQuery(
@@ -1320,7 +1320,7 @@ private:
         serviceInformation->HealthInformation = commonHealthInformation;
     
         FABRIC_HEALTH_REPORT result;
-        result.Value = serviceInformation.GetRawPointer();
+        result.Value = serviceInformation;
         result.Kind = FABRIC_HEALTH_REPORT_KIND_SERVICE;
 
         return result;
@@ -1383,7 +1383,7 @@ public:
         ScopedHeap heap;
         auto applicationHealthPolicy = heap.AddItem<FABRIC_APPLICATION_HEALTH_POLICY>();
         policy.ToPublicApi(heap, *applicationHealthPolicy);
-        return healthClient->BeginGetPartitionHealth(partitionId_.AsGUID(), applicationHealthPolicy.GetRawPointer(), static_cast<DWORD>(timeout.TotalMilliseconds()), callback, context);
+        return healthClient->BeginGetPartitionHealth(partitionId_.AsGUID(), applicationHealthPolicy, static_cast<DWORD>(timeout.TotalMilliseconds()), callback, context);
     }
 
     virtual HRESULT EndTestQuery(
@@ -1449,7 +1449,7 @@ private:
         partitionHealthReport->HealthInformation = commonHealthInformation;
     
         FABRIC_HEALTH_REPORT result;
-        result.Value = partitionHealthReport.GetRawPointer();
+        result.Value = partitionHealthReport;
         result.Kind = FABRIC_HEALTH_REPORT_KIND_PARTITION;
 
         return result;
@@ -1549,14 +1549,14 @@ public:
 
         auto applicationHealthPolicy = heap.AddItem<FABRIC_APPLICATION_HEALTH_POLICY>();
         policy.ToPublicApi(heap, *applicationHealthPolicy);
-        healthQueryDescription->HealthPolicy = applicationHealthPolicy.GetRawPointer();
+        healthQueryDescription->HealthPolicy = applicationHealthPolicy;
 
         auto healthQueryDescriptionEx1 = heap.AddItem<FABRIC_DEPLOYED_SERVICE_PACKAGE_HEALTH_QUERY_DESCRIPTION_EX1>();
         healthQueryDescriptionEx1->ServicePackageActivationId = heap.AddString(servicePackageActivationId_);
-        healthQueryDescription->Reserved = healthQueryDescriptionEx1.GetRawPointer();
+        healthQueryDescription->Reserved = healthQueryDescriptionEx1;
 
         return healthClient->BeginGetDeployedServicePackageHealth2(
-            healthQueryDescription.GetRawPointer(),
+            healthQueryDescription,
             static_cast<DWORD>(timeout.TotalMilliseconds()), 
             callback, 
             context);
@@ -1621,10 +1621,10 @@ private:
 
         auto ex1 = heap.AddItem<FABRIC_DEPLOYED_SERVICE_PACKAGE_HEALTH_REPORT_EX1>();
         ex1->ServicePackageActivationId = heap.AddString(servicePackageActivationId_);
-        deployedServicePackageHealthInformation->Reserved = ex1.GetRawPointer();
+        deployedServicePackageHealthInformation->Reserved = ex1;
     
         FABRIC_HEALTH_REPORT result;
-        result.Value = deployedServicePackageHealthInformation.GetRawPointer();
+        result.Value = deployedServicePackageHealthInformation;
         result.Kind = FABRIC_HEALTH_REPORT_KIND_DEPLOYED_SERVICE_PACKAGE;
 
         return result;
@@ -1722,7 +1722,7 @@ public:
         ScopedHeap heap;
         auto applicationHealthPolicy = heap.AddItem<FABRIC_APPLICATION_HEALTH_POLICY>();
         policy.ToPublicApi(heap, *applicationHealthPolicy);
-        return healthClient->BeginGetReplicaHealth(partitionId_.AsGUID(), replicaId_, applicationHealthPolicy.GetRawPointer(), static_cast<DWORD>(timeout.TotalMilliseconds()), callback, context);
+        return healthClient->BeginGetReplicaHealth(partitionId_.AsGUID(), replicaId_, applicationHealthPolicy, static_cast<DWORD>(timeout.TotalMilliseconds()), callback, context);
     }
 
     virtual HRESULT EndTestQuery(
@@ -1786,7 +1786,7 @@ private:
             replicaHealthReport->InstanceId = replicaId_;
             replicaHealthReport->HealthInformation = commonHealthInformation;
     
-            result.Value = replicaHealthReport.GetRawPointer();
+            result.Value = replicaHealthReport;
             result.Kind = FABRIC_HEALTH_REPORT_KIND_STATELESS_SERVICE_INSTANCE;
         }
         else
@@ -1796,7 +1796,7 @@ private:
             replicaHealthReport->ReplicaId = replicaId_;
             replicaHealthReport->HealthInformation = commonHealthInformation;
     
-            result.Value = replicaHealthReport.GetRawPointer();
+            result.Value = replicaHealthReport;
             result.Kind = FABRIC_HEALTH_REPORT_KIND_STATEFUL_SERVICE_REPLICA;
         }
 
@@ -1888,7 +1888,7 @@ public:
         ScopedHeap heap;
         auto applicationHealthPolicy = heap.AddItem<FABRIC_APPLICATION_HEALTH_POLICY>();
         policy.ToPublicApi(heap, *applicationHealthPolicy);
-        return healthClient->BeginGetDeployedApplicationHealth(appName_.c_str(), nodeName_.c_str(), applicationHealthPolicy.GetRawPointer(), static_cast<DWORD>(timeout.TotalMilliseconds()), callback, context);
+        return healthClient->BeginGetDeployedApplicationHealth(appName_.c_str(), nodeName_.c_str(), applicationHealthPolicy, static_cast<DWORD>(timeout.TotalMilliseconds()), callback, context);
     }
 
     virtual HRESULT EndTestQuery(
@@ -1966,7 +1966,7 @@ private:
         deployedApplicationHealthInformation->HealthInformation = commonHealthInformation;
     
         FABRIC_HEALTH_REPORT result;
-        result.Value = deployedApplicationHealthInformation.GetRawPointer();
+        result.Value = deployedApplicationHealthInformation;
         result.Kind = FABRIC_HEALTH_REPORT_KIND_DEPLOYED_APPLICATION;
 
         return result;
@@ -2055,7 +2055,7 @@ public:
         ScopedHeap heap;
         auto applicationHealthPolicy = heap.AddItem<FABRIC_APPLICATION_HEALTH_POLICY>();
         policy.ToPublicApi(heap, *applicationHealthPolicy);
-        return healthClient->BeginGetApplicationHealth(id_.c_str(), applicationHealthPolicy.GetRawPointer(), static_cast<DWORD>(timeout.TotalMilliseconds()), callback, context);
+        return healthClient->BeginGetApplicationHealth(id_.c_str(), applicationHealthPolicy, static_cast<DWORD>(timeout.TotalMilliseconds()), callback, context);
     }
 
     virtual HRESULT EndTestQuery(
@@ -2227,7 +2227,7 @@ private:
         applicationInformation->HealthInformation = commonHealthInformation;
     
         FABRIC_HEALTH_REPORT result;
-        result.Value = applicationInformation.GetRawPointer();
+        result.Value = applicationInformation;
         result.Kind = FABRIC_HEALTH_REPORT_KIND_APPLICATION;
 
         return result;
@@ -2283,7 +2283,7 @@ public:
         ScopedHeap heap;
         auto clusterHealthPolicy = heap.AddItem<FABRIC_CLUSTER_HEALTH_POLICY>();
         policy.ToPublicApi(heap, *clusterHealthPolicy);
-        return healthClient->BeginGetClusterHealth(clusterHealthPolicy.GetRawPointer(), static_cast<DWORD>(timeout.TotalMilliseconds()), callback, context);
+        return healthClient->BeginGetClusterHealth(clusterHealthPolicy, static_cast<DWORD>(timeout.TotalMilliseconds()), callback, context);
     }
 
     virtual HRESULT EndTestQuery(

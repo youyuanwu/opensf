@@ -165,7 +165,7 @@ Common::ErrorCode ApplicationHealthStateFilter::ToPublicApi(
         return error;
     }
 
-    publicFilter.ServiceFilters = publicServiceFilters.GetRawPointer();
+    publicFilter.ServiceFilters = publicServiceFilters;
 
     auto publicDeployedApplicationFilters = heap.AddItem<FABRIC_DEPLOYED_APPLICATION_HEALTH_STATE_FILTER_LIST>();
     error = PublicApiHelper::ToPublicApiList<DeployedApplicationHealthStateFilter, FABRIC_DEPLOYED_APPLICATION_HEALTH_STATE_FILTER, FABRIC_DEPLOYED_APPLICATION_HEALTH_STATE_FILTER_LIST>(
@@ -178,13 +178,13 @@ Common::ErrorCode ApplicationHealthStateFilter::ToPublicApi(
         return error;
     }
 
-    publicFilter.DeployedApplicationFilters = publicDeployedApplicationFilters.GetRawPointer();
+    publicFilter.DeployedApplicationFilters = publicDeployedApplicationFilters;
 
     if (!applicationTypeNameFilter_.empty())
     {
         auto ex1 = heap.AddItem<FABRIC_APPLICATION_HEALTH_STATE_FILTER_EX1>();
         ex1->ApplicationTypeNameFilter = heap.AddString(applicationTypeNameFilter_);
-        publicFilter.Reserved = ex1.GetRawPointer();
+        publicFilter.Reserved = ex1;
     }
 
     return ErrorCode::Success();

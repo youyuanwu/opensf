@@ -25,6 +25,6 @@ namespace Api
 
     const FABRIC_SERVICE_GROUP_DESCRIPTION * STDMETHODCALLTYPE ComServiceGroupDescriptionResult::get_Description(void)
     {
-        return description_.GetRawPointer();
+        return description_;
     }
 }

@@ -126,7 +126,7 @@ namespace Store
         {
             auto publicSharedLogSettings = heap.AddItem<KTLLOGGER_SHARED_LOG_SETTINGS>();
             sharedLogSettings_->ToPublicApi(heap, *publicSharedLogSettings);
-            publicSettings.SharedLogSettings = publicSharedLogSettings.GetRawPointer();
+            publicSettings.SharedLogSettings = publicSharedLogSettings;
         }
         else
         {
