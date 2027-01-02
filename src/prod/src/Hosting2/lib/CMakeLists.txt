@@ -175,9 +175,6 @@ set( LINUX_SOURCES
     ../MultiCodePackageApplicationHostProxy.cpp
     ../NatIPAM.cpp
     ../NatIpAddressProvider.cpp
-    ../NetworkConfig.cpp
-    ../NetworkIPAM.cpp
-    ../NetworkIPAMConfig.cpp
     ../NetworkPluginProcessManager.cpp
     ../NetworkContextType.cpp
     ../NetworkInventoryAgent.cpp

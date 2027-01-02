@@ -14,6 +14,8 @@ namespace opensf::json
         bool skip_null_members_on_read = true;
         bool validate_skipped = true;
     };
+
+    inline constexpr legacy_object_options legacy_options{{.null_terminated = false, .error_on_unknown_keys = false}};
 }
 
 // Treat wide map keys as JSON strings rather than quoting serialized JSON.
@@ -21,6 +23,16 @@ template<>
 struct glz::meta<std::wstring>
 {
     using mimic = std::string;
+};
+
+template<class T> requires (T::json_omit_empty)
+struct glz::meta<T>
+{
+    static constexpr bool skip_if(auto const& field, std::string_view, glz::meta_context)
+    {
+        if constexpr (requires { field.empty(); }) { return field.empty(); }
+        return false;
+    }
 };
 
 template<>
@@ -94,11 +106,47 @@ namespace opensf::json
         return glz::write<write_options{}>(value);
     }
 
-    template<class T, auto Options>
+    std::expected<std::wstring, error> legacy_text(std::string_view bytes)
+    {
+        auto text = utf16::from_utf8(bytes);
+        if (!text) { return std::unexpected(error{.ec = error_code::invalid_utf8}); }
+
+        // Older SF readers require supplementary characters as two \uXXXX escapes.
+        std::wstring result;
+        result.reserve(text->size());
+        for (auto c : *text)
+        {
+            if ((c & 0xf800) == 0xd800)
+            {
+                result += L"\\u";
+                for (int shift = 12; shift >= 0; shift -= 4)
+                {
+                    result += L"0123456789abcdef"[(c >> shift) & 0xf];
+                }
+            }
+            else
+            {
+                if (c == L'/') { result += L'\\'; }
+                result += c;
+            }
+        }
+        return result;
+    }
+
+    export template<class T>
+    [[nodiscard]] std::expected<std::wstring, error> write_legacy_utf16(T const& value)
+    {
+        auto bytes = write(value);
+        if (!bytes) { return std::unexpected(bytes.error()); }
+        return legacy_text(*bytes);
+    }
+
+    template<class T, auto Options, class Context = glz::context>
     std::expected<T, error> read_as(auto document)
     {
         T value{};
-        if (auto result = glz::read<Options>(value, document))
+        Context context{};
+        if (auto result = glz::read<Options>(value, document, context))
         {
             return std::unexpected(result);
         }
@@ -115,7 +163,16 @@ namespace opensf::json
     export template<class T>
     [[nodiscard]] std::expected<T, error> read_legacy_object(std::span<std::byte const> bytes)
     {
-        constexpr legacy_object_options options{{.null_terminated = false, .error_on_unknown_keys = false}};
-        return read_as<T, options>(bytes);
+        return read_as<T, legacy_options>(bytes);
+    }
+
+    export template<class T>
+    [[nodiscard]] std::expected<T, error> read_legacy_object(std::wstring_view text)
+    {
+        if (text.contains(L'\0')) { return std::unexpected(error{.ec = error_code::syntax_error}); }
+        auto bytes = utf16::to_utf8(text);
+        if (!bytes) { return std::unexpected(error{.ec = error_code::unicode_escape_conversion_failure}); }
+        // Glaze's streaming context rejects fields that would borrow the temporary UTF-8 buffer.
+        return read_as<T, legacy_options, glz::streaming_context>(std::string_view(*bytes));
     }
 }

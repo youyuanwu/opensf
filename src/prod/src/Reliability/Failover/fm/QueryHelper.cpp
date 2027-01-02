@@ -23,6 +23,7 @@
 
 import std;
 import opensf.common.tracing;
+import opensf.json;
 
 using namespace Common;
 using namespace Reliability;
@@ -1451,10 +1452,10 @@ ErrorCode FMQueryHelper::GetReplicaListByServiceNames(QueryArgumentMap const & q
         filterReplicaId = queryArgs.TryGetValue(QueryResourceProperties::Replica::InstanceId, desiredReplicaId);
     }
 
-    NamesArgument serviceNames;
-    auto error = JsonHelper::Deserialize(serviceNames, serviceNamesString);
-    if (!error.IsSuccess())
+    auto serviceNames = opensf::json::read_legacy_object<NamesArgument>(serviceNamesString);
+    if (!serviceNames)
     {
+        ErrorCode error(ErrorCodeValue::SerializationError);
         fm_.WriteInfo(Constants::QuerySource,
             "{0}: ReplicasByService Error when deserializing service names {1}",
             activityId,
@@ -1464,12 +1465,12 @@ ErrorCode FMQueryHelper::GetReplicaListByServiceNames(QueryArgumentMap const & q
 
     ListPager<ReplicasByServiceQueryResult> replicasByService;
 
-    for (auto const &serviceName : serviceNames.Names)
+    for (auto const &serviceName : serviceNames->Names)
     {
         ReplicasByServiceQueryResult replicasByServiceResult(serviceName);
 
         // Get replicas in all partitions in the service.
-        error = fm_.ServiceCacheObj.IterateOverFailoverUnits(
+        auto error = fm_.ServiceCacheObj.IterateOverFailoverUnits(
             serviceName,
             [](FailoverUnitId const&) -> bool
             {

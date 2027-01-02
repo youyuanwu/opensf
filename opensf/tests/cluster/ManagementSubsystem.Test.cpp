@@ -4,17 +4,43 @@
 #include "Hosting2/HostingInterfaceTypes.h"
 #include "Management/ManagementSubsystem/ManagementSubsystem.h"
 #include "ServiceModel/QueryResponseTypes.h"
+#include "ServiceModel/Query/NamesArgument.h"
+#include "Management/ClusterManager/ContainerGroupConfig.h"
 #include "Management/healthmanager/HealthCount.h"
 #include "Management/CentralSecretService/SecretStoreTypes.h"
 
 import std;
 import boost.ut;
 import opensf.common.tracing;
+import opensf.json;
 
 int main()
 {
     using namespace boost::ut;
     using namespace Management;
+
+    "ReplicaQueryNamesRoundTripThroughLegacyUtf16"_test = []
+    {
+        Query::NamesArgument names{{L"fabric:/app/worker", L"fabric:/\U0001f30d"}};
+        auto json = opensf::json::write_legacy_utf16(names);
+        expect(json.has_value()) << fatal;
+        expect(*json == LR"({"Names":["fabric:\/app\/worker","fabric:\/\ud83c\udf0d"]})");
+        auto parsed = opensf::json::read_legacy_object<Query::NamesArgument>(*json);
+        expect(parsed.has_value() && std::ranges::equal(parsed->Names, names.Names));
+        auto empty = opensf::json::read_legacy_object<Query::NamesArgument>(LR"({"Names":[],"Extra":1})");
+        expect(empty.has_value() && empty->Names.empty());
+        expect(!opensf::json::read_legacy_object<Query::NamesArgument>(LR"({"Names":"svc"})").has_value());
+    };
+
+    "ImageBuilderGenerationConfigKeepsFieldNamesAndTypes"_test = []
+    {
+        ClusterManager::ContainerGroupConfig config{false, 0, 15, L"plugin", L"3", L"default"};
+        auto json = opensf::json::write(config);
+        expect(json.has_value()) << fatal;
+        expect(*json == R"({"RemoveServiceFabricRuntimeAccess":false,"ReplicaRestartWaitDurationSeconds":0,)"
+            R"("QuorumLossWaitDurationSeconds":15,"AzureFilePluginName":"plugin",)"
+            R"("ContainersRetentionCount":"3","IsolationLevel":"default"})");
+    };
 
     "SecretVersionsKeepTheirTenDigitStoreRepresentation"_test = []
     {

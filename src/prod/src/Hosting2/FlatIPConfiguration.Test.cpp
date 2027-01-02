@@ -12,6 +12,7 @@ import std;
 import boost.ut;
 import opensf.hosting.addresses;
 import opensf.hosting.nat;
+import opensf.json;
 
 using boost::ut::expect;
 using boost::ut::fatal;
@@ -169,11 +170,16 @@ void Cases::InputToleranceTest()
 
 void Cases::NatNetworkJson()
 {
-    NetworkConfig network(L"test", L"nat", true,
-        NetworkIPAM({NetworkIPAMConfig(L"10.0.0.0/24", L"10.0.0.1")}));
-    std::wstring json;
-    expect(Common::JsonHelper::Serialize(network, json).IsSuccess()) << fatal;
-    expect(json == LR"({"Name":"test","Driver":"nat","CheckDuplicate":true,"Ipam":{"Config":[{"Subnet":"10.0.0.0\/24","Gateway":"10.0.0.1"}]}})") << fatal;
+    NetworkConfig network{L"test", L"nat", true, NetworkIPAM{{NetworkIPAMConfig{L"10.0.0.0/24", L"10.0.0.1"}}}};
+    auto json = opensf::json::write_legacy_utf16(network);
+    expect(json.has_value()) << fatal;
+    expect(*json == LR"({"Name":"test","Driver":"nat","CheckDuplicate":true,"Ipam":{"Config":[{"Subnet":"10.0.0.0\/24","Gateway":"10.0.0.1"}]}})") << fatal;
+
+    NetworkConfig partial{};
+    expect(opensf::json::write_legacy_utf16(partial) == LR"({"CheckDuplicate":false,"Ipam":{}})");
+    partial.Ipam.Config.push_back({L"10.0.0.0/24", L""});
+    expect(opensf::json::write_legacy_utf16(partial) ==
+        LR"({"CheckDuplicate":false,"Ipam":{"Config":[{"Subnet":"10.0.0.0\/24"}]}})");
 }
 
 void Cases::NetworkAddressRoundTrip()

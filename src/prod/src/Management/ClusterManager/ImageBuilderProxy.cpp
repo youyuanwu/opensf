@@ -24,6 +24,7 @@
 import std;
 import opensf.common.tracing;
 import opensf.common.xml;
+import opensf.json;
 
 using namespace Common;
 using namespace Naming;
@@ -1165,6 +1166,30 @@ public:
     }
 
 protected:
+    ErrorCode AddGenerationConfig(std::wstring & cmdLineArgs)
+    {
+        auto const & settings = ManagementConfig::GetConfig();
+        auto json = opensf::json::write(ContainerGroupConfig{
+            .RemoveServiceFabricRuntimeAccess = settings.RemoveServiceFabricRuntimeAccess,
+            .ReplicaRestartWaitDurationSeconds = settings.CG_ReplicaRestartWaitDurationSeconds,
+            .QuorumLossWaitDurationSeconds = settings.CG_QuorumLossWaitDurationSeconds,
+            .AzureFilePluginName = settings.AzureFileVolumePluginName,
+            .ContainersRetentionCount = settings.CG_ContainersRetentionCount,
+            .IsolationLevel = settings.CG_IsolationLevel});
+        if (!json)
+        {
+            this->Owner.WriteInfo(TraceComponent, "{0}+{1} error serializing ContainerGroupConfig {2}",
+                ImageBuilderAsyncOperationBase::TraceId, this->ActivityId, ErrorCodeValue::SerializationError);
+            return ErrorCodeValue::SerializationError;
+        }
+
+        auto filename = File::GetTempFileNameW(buildPath_);
+        auto error = this->Owner.WriteToFile(filename, std::as_bytes(std::span(*json)));
+        if (!error.IsSuccess()) { return error; }
+        this->Owner.AddImageBuilderArgument(cmdLineArgs, ImageBuilderProxy::GenerationConfig, filename);
+        return ErrorCode::Success();
+    }
+
     void OnRunImageBuilderComplete(AsyncOperationSPtr const & operation, bool expectedCompletedSynchronously)
     {
         if (operation->CompletedSynchronously != expectedCompletedSynchronously) { return; }
@@ -1276,30 +1301,13 @@ private:
             SingleInstanceApplicationDescriptionString,
             tempFilename);
 
-        ByteBufferUPtr configBuffer;
-        ClusterManager::ContainerGroupConfig config;
-        error = JsonHelper::Serialize(config, configBuffer);
-        if (!error.IsSuccess())
-        {
-            this->Owner.WriteInfo(
-                TraceComponent,
-                "{0}+{1} error serializing ContainerGroupConfig {2}",
-                ImageBuilderAsyncOperationBase::TraceId,
-                this->ActivityId,
-                error);
-            this->TryComplete(thisSPtr, std::move(error));
-            return;
-        }
-
-        tempFilename = File::GetTempFileNameW(buildPath_);
-        error = this->Owner.WriteToFile(tempFilename, *configBuffer);
+        error = AddGenerationConfig(cmdLineArgs);
         if (!error.IsSuccess())
         {
             this->TryComplete(thisSPtr, std::move(error));
             return;
         }
 
-        this->Owner.AddImageBuilderArgument(cmdLineArgs, ImageBuilderProxy::GenerationConfig, tempFilename);
         this->Owner.AddImageBuilderArgument(cmdLineArgs, AppName, appName_.ToString());
         this->Owner.AddImageBuilderArgument(cmdLineArgs, AppTypeName, typeName_.Value);
         this->Owner.AddImageBuilderArgument(cmdLineArgs, AppTypeVersion, typeVersion_.Value);
@@ -1488,30 +1496,13 @@ private:
             SingleInstanceApplicationDescriptionString,
             tempFilename);
 
-        ByteBufferUPtr configBuffer;
-        ClusterManager::ContainerGroupConfig config;
-        error = JsonHelper::Serialize(config, configBuffer);
-        if (!error.IsSuccess())
-        {
-            this->Owner.WriteInfo(
-                TraceComponent,
-                "{0}+{1} error serializing ContainerGroupConfig {2}",
-                ImageBuilderAsyncOperationBase::TraceId,
-                this->ActivityId,
-                error);
-            TryComplete(thisSPtr, error);
-            return;
-        }
-
-        tempFilename = File::GetTempFileNameW(buildPath_);
-        error = this->Owner.WriteToFile(tempFilename, *configBuffer);
+        error = AddGenerationConfig(cmdLineArgs);
         if (!error.IsSuccess())
         {
             TryComplete(thisSPtr, error);
             return;
         }
 
-        this->Owner.AddImageBuilderArgument(cmdLineArgs, ImageBuilderProxy::GenerationConfig, tempFilename);
         this->Owner.AddImageBuilderArgument(cmdLineArgs, AppName, appName_.ToString());
         this->Owner.AddImageBuilderArgument(cmdLineArgs, AppTypeName, typeName_.Value);
         this->Owner.AddImageBuilderArgument(cmdLineArgs, CurrentTypeVersion, currentTypeVersion_.Value);
@@ -4143,7 +4134,7 @@ ErrorCode ImageBuilderProxy::ReadFromFile(
 
 ErrorCode ImageBuilderProxy::WriteToFile(
     /* [in] */ std::wstring const &fileName,
-    /* [in] */ Common::ByteBuffer const &bytes)
+    /* [in] */ std::span<std::byte const> bytes)
 {
     if (bytes.size() > INT_MAX) { return ErrorCodeValue::EntryTooLarge; }
     auto written = File::write_file(fileName, bytes);

@@ -335,11 +335,19 @@ to and from UTF-16, including surrogate pairs. Both functions return
 leaves missing fields at their initialized values. See
 [OpenSF.Json.Test](../../opensf/tests/common/Json.Test.cpp).
 
-Hosting reads the optional process debug file with
-`opensf::json::read_legacy_object<Hosting2::ProcessDebugParametersJson>`.
-This reads the first object from a byte span, skips unknown and null fields,
-and accepts numbers for wide strings as the old reader did. Only a successful
-read replaces `ExePath` and `Arguments`. Use `read` for new formats.
+For migrated SF objects, `opensf::json::write_legacy_utf16` escapes slashes
+and supplementary characters for older readers. `read_legacy_object<T>`
+reads the first object from a byte span or UTF-16 string, skips unknown and
+null fields, and accepts numbers for wide strings as the old reader did.
+Use owning fields in `T` because UTF-16 input is transcoded. Query and FM
+exchange `NamesArgument` this way. Hosting reads its optional process debug
+file directly from bytes and replaces `ExePath` and `Arguments` only on
+success. Use `read` and `write` for new formats.
+
+The image builder takes `ContainerGroupConfig` as UTF-8 JSON. Creation
+and upgrade populate the same aggregate from management settings, including
+the `ReplicaRestartWaitDurationSeconds` and `QuorumLossWaitDurationSeconds`
+keys expected by the managed image builder.
 
 For existing SF wire contracts, use `import opensf.common.json;` for `opensf::serialize_json` and
 `opensf::deserialize_json` on `IFabricJsonSerializable` objects and UTF-16
@@ -926,9 +934,10 @@ the activity and version types without KTL serialization headers.
 
 The [address module](../../opensf/modules/hosting/addresses.cppm) owns the
 IPv4, CIDR and MAC helpers used by the flat and overlay address pools.
-The [NAT module](../../opensf/modules/hosting/nat.cppm) owns the three
-nested network configuration types and their JSON fields. Hosting and its
-tests share these interfaces. The private
+The [NAT module](../../opensf/modules/hosting/nat.cppm) owns three nested
+aggregates. Their `static constexpr bool json_omit_empty = true` tells
+`opensf.json` to omit empty strings and containers but retain `CheckDuplicate`
+even when false and `Ipam` even when empty. The private
 [network module](../../opensf/modules/hosting/network.cppm) supplies the
 flat IP XML reader, overlay JSON payloads and IPAM timer dependencies.
 The reservation pools use native containers without XML or JSON headers.
