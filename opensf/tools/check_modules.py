@@ -55,7 +55,8 @@ KTL_NATIVE_TESTS = {
     "KTimerAwaitableTest", "KThreadingTest", "KVolumeNamespaceTest", "KBlockFileTest",
     "KVolumeNamespaceLinuxTest", "KBlockFileLinuxTest", "KLogPathTest",
 }
-KTL_HEADER_FREE_TARGETS = KTL_RUNTIME_TARGETS | KTL_NATIVE_TESTS | {"KTextTest"}
+KTL_HEADER_FREE_TARGETS = KTL_RUNTIME_TARGETS | KTL_NATIVE_TESTS | {
+    "KTextTest", "objects_KtlLoggerShimUnify", "KtlLoggerShimUnifyTest"}
 KTL_LEGACY = re.compile(r'/(?:ktl/src|ktllogger/sys)/legacy(?:/|[\s"]|$)')
 KTL_PORTABLE_TARGETS = (KTL_RUNTIME_TARGETS - {"objects_ktltrace"}) | {
     "objects_KtlLoggerShimUnify", "OpenSFWorkerPool", "OpenSFTimerService", "opensf_utf16"}
@@ -241,6 +242,8 @@ FORBIDDEN = PCH_FILES + UMBRELLAS + (
     "/InternalKtlLogger.h", "/KtlLogRecovery.h",
     "/ktllogger/sys/inc/ktllogger.h", "/ktllogger/sys/inc/KLogicalLog.h",
     "/ktlshim/servicewrapper.h", "/ktlshim/MBInfoAccess.h",
+    "/ktlshim/KtlLogShimKernel.h", "/ktlshim/GlobalObj.h", "/ktlshim/shimkm.h",
+    "/ktlshim/FileObjectTable.h", "/ktlshim/minmax.h",
     "/ktl/src/tools/tests/kstringview/KStringViewTests.proto.cpp",
     "/ktl/src/inc/kbitmap.h", "/ktl/src/inc/klookaside.h", "/ktl/src/inc/kdgrammeta.h", "/ktl/src/inc/KTextFile.h",
     "/ktl/src/inc/kcachedblockfile.h", "/ktl/src/inc/kreadcache.h", "/ktl/src/inc/krangelock.h",
@@ -637,16 +640,10 @@ def main():
             forbidden += ("/ktl/src/tools/inc/KmUser.h", "/ktl/src/tools/inc/CommandLineParser.h")
         if target in SDK_FREE_TARGETS or target in ("KCoreTest", "KTextTest"):
             forbidden += ("/ktl/src/inc/ktrace.h",)
-        shim_module_unit = target == "objects_KtlLoggerShimUnify" and obj.endswith((
-            "/BaseObjects.cpp.o", "/LLRecord.cpp.o", "/servicewrapper.cpp.o", "/MBInfoAccess.cpp.o"))
-        shim_module_test = target == "KtlLoggerShimUnifyTest" and obj.endswith((
-            "/KLoggerModule.Test.cpp.o", "/KLoggerInternals.Test.cpp.o"))
-        if (target in KTL_HEADER_FREE_TARGETS or target == "OpenSF.KtlCore.Test" or shim_module_unit or shim_module_test
+        if (target in KTL_HEADER_FREE_TARGETS or target == "OpenSF.KtlCore.Test"
                 or obj.endswith(("/ktl/KTextModule.Test.cpp.o", "/ktl/KDomModule.Test.cpp.o",
                                  "/ktl/KRuntimeModule.Test.cpp.o", "/logicallog/LogicalLogReadTask.cpp.o"))):
             forbidden += ("/ktl.h",)
-        if shim_module_unit or shim_module_test or target in ("KtlLoggerShimInternals", "objects_KtlLoggerNode"):
-            forbidden += ("/KtlLogShimKernel.h", "/ktlshim/GlobalObj.h", "/ktlshim/shimkm.h")
         if target in KTL_LIBRARY_TARGETS or target == "objects_KtlLoggerShimUnify":
             if "-fdelayed-template-parsing" in command:
                 errors.append(f"{obj}: KTL and logger libraries must parse templates eagerly")

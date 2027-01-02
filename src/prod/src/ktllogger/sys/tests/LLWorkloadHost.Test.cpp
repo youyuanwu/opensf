@@ -23,7 +23,7 @@ import opensf.ktl.logical_log;
 #include "llworkload.h"
 
 #ifdef UDRIVER
-#include "..\..\ktlshim\ktllogshimkernel.h"
+import opensf.ktl.logger.shim;
 #endif
 
 using namespace WEX::Logging;

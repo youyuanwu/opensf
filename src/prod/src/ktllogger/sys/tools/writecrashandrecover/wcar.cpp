@@ -12,7 +12,7 @@
 
 import opensf.ktl.logical_log;
 #ifdef UDRIVER
-#include "KtlLogShimKernel.h"
+import opensf.ktl.logger.shim;
 #endif
 
 #include <windows.h>

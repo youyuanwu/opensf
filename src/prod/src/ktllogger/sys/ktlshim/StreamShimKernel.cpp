@@ -3,13 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#ifdef UNIFY
-#define UPASSTHROUGH 1
-#endif
-
-#include "KtlLogShimKernel.h"
-
+module opensf.ktl.logger.shim;
 import std;
+import opensf.ktl.trace;
 
 //************************************************************************************
 //
@@ -28,12 +24,7 @@ KtlLogStreamKernel::KtlLogStreamKernel(
 
     _BaseLogStream = nullptr;
     _DiskId = DiskId;
-#if defined(UDRIVER) || defined(KDRIVER)
-    _ObjectId = 0;
-#endif
-#ifdef UPASSTHROUGH
     _ReservationSpaceHeld = 0;  
-#endif
     _IsClosed = false;
     
     _LogContainer = &LogContainer;
@@ -95,14 +86,13 @@ void
 KtlLogStreamKernel::QueryLogStreamId(/* [out] */ KtlLogStreamId& LogStreamId
     )
 {
-    KInvariant(_BaseLogStream != nullptr);
+    ktl::Invariant(_BaseLogStream != nullptr, "_BaseLogStream != nullptr");
 
     //
     // Returned cached value for log stream id
     //
     LogStreamId = _LogStreamId;
 }
-
 
 std::uint32_t KtlLogStreamKernel::QueryReservedMetadataSize(
     )
@@ -123,24 +113,12 @@ void
 KtlLogStreamKernel::AsyncQueryRecordRangeContextKernel::OnCompleted(
     )
 {
-#ifdef UPASSTHROUGH
     if (_IsOnActiveList)
     {
         bool b = _LogStream->RemoveActiveContext(_ActiveContext);
-        KInvariant(b);
+        ktl::Invariant(b, "b");
     }
-#endif
     
-#if defined(UDRIVER) || defined(KDRIVER)
-    //
-    // Remove the ref to the log stream here so that destructor for
-    // log stream will be run as part of the request completion
-    // instead of when this context is destructed. This is needed so
-    // that we can be sure that the log stream is cleaned up before
-    // the request completes
-    //
-    _LogStream = nullptr;
-#endif
 }
 
 void
@@ -149,7 +127,6 @@ KtlLogStreamKernel::AsyncQueryRecordRangeContextKernel::OnStart(
 {
     ktl::StatusCode status;
 
-#ifdef UPASSTHROUGH
     _IsOnActiveList = false;
     status = _LogStream->AddActiveContext(_ActiveContext);
     if (! ktl::status::succeeded(status))
@@ -159,7 +136,6 @@ KtlLogStreamKernel::AsyncQueryRecordRangeContextKernel::OnStart(
         return;
     }
     _IsOnActiveList = true;
-#endif
     
     status = _LogStream->_BaseLogStream->QueryRecordRange(_LowestAsn,
                                                           _HighestAsn,
@@ -194,7 +170,8 @@ void
 KtlLogStreamKernel::AsyncQueryRecordRangeContextKernel::OnReuse(
     )
 {
-    KInvariant( ! _LogStream->_ContextList.IsOnList(&_ActiveContext));
+    ktl::Invariant(! _LogStream->_ContextList.IsOnList(&_ActiveContext),
+        "! _LogStream->_ContextList.IsOnList(&_ActiveContext)");
 }
 
 void
@@ -220,12 +197,12 @@ KtlLogStreamKernel::CreateAsyncQueryRecordRangeContext(
     ktl::StatusCode status;
     KtlLogStreamKernel::AsyncQueryRecordRangeContextKernel::SPtr context;
 
-    KInvariant(_BaseLogStream != nullptr);
+    ktl::Invariant(_BaseLogStream != nullptr, "_BaseLogStream != nullptr");
     
-    context = _new(GetThisAllocationTag(), GetThisAllocator()) AsyncQueryRecordRangeContextKernel();
+    context = new (GetThisAllocationTag(), GetThisAllocator()) AsyncQueryRecordRangeContextKernel();
     if (context == nullptr)
     {
-        status = STATUS_INSUFFICIENT_RESOURCES;
+        status = ktl::status::insufficient_resources;
         KTraceOutOfMemory( 0, status, _BaseLogStream.RawPtr(), GetThisAllocationTag(), 0);
         return(status);
     }
@@ -238,9 +215,9 @@ KtlLogStreamKernel::CreateAsyncQueryRecordRangeContext(
 
     context->_LogStream = this;
 
-    Context = context.RawPtr();
+    Context.Attach(context.Detach());
     
-    return(STATUS_SUCCESS); 
+    return(ktl::status::success);
 }
 
 //
@@ -250,24 +227,12 @@ void
 KtlLogStreamKernel::AsyncQueryRecordContextKernel::OnCompleted(
     )
 {
-#ifdef UPASSTHROUGH
     if (_IsOnActiveList)
     {
         bool b = _LogStream->RemoveActiveContext(_ActiveContext);
-        KInvariant(b);
+        ktl::Invariant(b, "b");
     }
-#endif
     
-#if defined(UDRIVER) || defined(KDRIVER)
-    //
-    // Remove the ref to the log stream here so that destructor for
-    // log stream will be run as part of the request completion
-    // instead of when this context is destructed. This is needed so
-    // that we can be sure that the log stream is cleaned up before
-    // the request completes
-    //
-    _LogStream = nullptr;
-#endif
 }
 
 void
@@ -276,7 +241,6 @@ KtlLogStreamKernel::AsyncQueryRecordContextKernel::OnStart(
 {
     ktl::StatusCode status;
 
-#ifdef UPASSTHROUGH
     _IsOnActiveList = false;
     status = _LogStream->AddActiveContext(_ActiveContext);
     if (! ktl::status::succeeded(status))
@@ -286,7 +250,6 @@ KtlLogStreamKernel::AsyncQueryRecordContextKernel::OnStart(
         return;
     }
     _IsOnActiveList = true;
-#endif
     
     status = _LogStream->_BaseLogStream->QueryRecord(_RecordAsn,
                                                      _Version,
@@ -325,7 +288,8 @@ void
 KtlLogStreamKernel::AsyncQueryRecordContextKernel::OnReuse(
     )
 {
-    KInvariant( ! _LogStream->_ContextList.IsOnList(&_ActiveContext));
+    ktl::Invariant(! _LogStream->_ContextList.IsOnList(&_ActiveContext),
+        "! _LogStream->_ContextList.IsOnList(&_ActiveContext)");
 }
 
 void
@@ -350,12 +314,12 @@ KtlLogStreamKernel::CreateAsyncQueryRecordContext(/* [out] */ AsyncQueryRecordCo
     ktl::StatusCode status;
     KtlLogStreamKernel::AsyncQueryRecordContextKernel::SPtr context;
 
-    KInvariant(_BaseLogStream != nullptr);
+    ktl::Invariant(_BaseLogStream != nullptr, "_BaseLogStream != nullptr");
     
-    context = _new(GetThisAllocationTag(), GetThisAllocator()) AsyncQueryRecordContextKernel();
+    context = new (GetThisAllocationTag(), GetThisAllocator()) AsyncQueryRecordContextKernel();
     if (context == nullptr)
     {
-        status = STATUS_INSUFFICIENT_RESOURCES;
+        status = ktl::status::insufficient_resources;
         KTraceOutOfMemory( 0, status, _BaseLogStream.RawPtr(), GetThisAllocationTag(), 0);
         return(status);
     }
@@ -368,9 +332,9 @@ KtlLogStreamKernel::CreateAsyncQueryRecordContext(/* [out] */ AsyncQueryRecordCo
 
     context->_LogStream = this;
 
-    Context = context.RawPtr();
+    Context.Attach(context.Detach());
     
-    return(STATUS_SUCCESS); 
+    return(ktl::status::success);
 }
 
 //
@@ -380,24 +344,12 @@ void
 KtlLogStreamKernel::AsyncQueryRecordsContextKernel::OnCompleted(
     )
 {
-#ifdef UPASSTHROUGH
     if (_IsOnActiveList)
     {
         bool b = _LogStream->RemoveActiveContext(_ActiveContext);
-        KInvariant(b);
+        ktl::Invariant(b, "b");
     }
-#endif
     
-#if defined(UDRIVER) || defined(KDRIVER)
-    //
-    // Remove the ref to the log stream here so that destructor for
-    // log stream will be run as part of the request completion
-    // instead of when this context is destructed. This is needed so
-    // that we can be sure that the log stream is cleaned up before
-    // the request completes
-    //
-    _LogStream = nullptr;
-#endif
 }
 
 void
@@ -406,7 +358,6 @@ KtlLogStreamKernel::AsyncQueryRecordsContextKernel::OnStart(
 {
     ktl::StatusCode status;
 
-#ifdef UPASSTHROUGH
     _IsOnActiveList = false;
     status = _LogStream->AddActiveContext(_ActiveContext);
     if (! ktl::status::succeeded(status))
@@ -416,7 +367,6 @@ KtlLogStreamKernel::AsyncQueryRecordsContextKernel::OnStart(
         return;
     }
     _IsOnActiveList = true;
-#endif
     
     status = _LogStream->_BaseLogStream->QueryRecords(_LowestAsn,
                                                       _HighestAsn,
@@ -450,7 +400,8 @@ void
 KtlLogStreamKernel::AsyncQueryRecordsContextKernel::OnReuse(
     )
 {
-    KInvariant( ! _LogStream->_ContextList.IsOnList(&_ActiveContext));
+    ktl::Invariant(! _LogStream->_ContextList.IsOnList(&_ActiveContext),
+        "! _LogStream->_ContextList.IsOnList(&_ActiveContext)");
 }
 
 void
@@ -475,12 +426,12 @@ KtlLogStreamKernel::CreateAsyncQueryRecordsContext(/* [out] */ AsyncQueryRecords
     ktl::StatusCode status;
     KtlLogStreamKernel::AsyncQueryRecordsContextKernel::SPtr context;
 
-    KInvariant(_BaseLogStream != nullptr);
+    ktl::Invariant(_BaseLogStream != nullptr, "_BaseLogStream != nullptr");
     
-    context = _new(GetThisAllocationTag(), GetThisAllocator()) AsyncQueryRecordsContextKernel();
+    context = new (GetThisAllocationTag(), GetThisAllocator()) AsyncQueryRecordsContextKernel();
     if (context == nullptr)
     {
-        status = STATUS_INSUFFICIENT_RESOURCES;
+        status = ktl::status::insufficient_resources;
         KTraceOutOfMemory( 0, status, _BaseLogStream.RawPtr(), GetThisAllocationTag(), 0);
         return(status);
     }
@@ -493,9 +444,9 @@ KtlLogStreamKernel::CreateAsyncQueryRecordsContext(/* [out] */ AsyncQueryRecords
 
     context->_LogStream = this;
 
-    Context = context.RawPtr();
+    Context.Attach(context.Detach());
     
-    return(STATUS_SUCCESS); 
+    return(ktl::status::success);
 }
 
 //
@@ -506,24 +457,12 @@ void
 KtlLogStreamKernel::AsyncWriteContextKernel::OnCompleted(
     )
 {
-#ifdef UPASSTHROUGH
     if (_IsOnActiveList)
     {
         bool b = _LogStream->RemoveActiveContext(_ActiveContext);
-        KInvariant(b);
+        ktl::Invariant(b, "b");
     }
-#endif
 
-#if defined(UDRIVER) || defined(KDRIVER)
-    //
-    // Remove the ref to the log stream here so that destructor for
-    // log stream will be run as part of the request completion
-    // instead of when this context is destructed. This is needed so
-    // that we can be sure that the log stream is cleaned up before
-    // the request completes
-    //
-    _LogStream = nullptr;
-#endif
     _BaseAsyncWrite = nullptr;
 }
 
@@ -546,14 +485,12 @@ KtlLogStreamKernel::AsyncWriteContextKernel::WriteCompleted(
         // TODO: For now fire any truncation needed events, in the future we
         // will need to fire at the appropriate %
         //
-        if (status == STATUS_LOG_FULL)
+        if (status == ktl::status::log_full)
         {
             _LogStream->CheckThresholdContexts(100);
         }
     } else {
-#ifdef UPASSTHROUGH
         _LogStream->AdjustReservationSpace(-1 * _ReservationSpace);
-#endif
     }
     
     _WriteOperation.EndOperation(size);
@@ -567,7 +504,6 @@ KtlLogStreamKernel::AsyncWriteContextKernel::OnStart(
 {
     ktl::StatusCode status;
     
-#ifdef UPASSTHROUGH
     _IsOnActiveList = false;
     status = _LogStream->AddActiveContext(_ActiveContext);
     if (! ktl::status::succeeded(status))
@@ -577,9 +513,7 @@ KtlLogStreamKernel::AsyncWriteContextKernel::OnStart(
         return;
     }
     _IsOnActiveList = true;
-#endif  
 
-#ifdef UPASSTHROUGH
     //
     // If write uses reservation space, verify that reservation space is available
     //
@@ -590,9 +524,7 @@ KtlLogStreamKernel::AsyncWriteContextKernel::OnStart(
         Complete(status);
         return;
     }
-#endif
 
-#ifdef UPASSTHROUGH
     //
     // Create a new KIoBuffer that is used only on the "kernel" side
     //
@@ -615,7 +547,6 @@ KtlLogStreamKernel::AsyncWriteContextKernel::OnStart(
     }
 
     _IoBuffer = copyIoBuffer;
-#endif
     
     //
     // Copy metadata from its KIoBuffer into a KBuffer as the
@@ -634,7 +565,7 @@ KtlLogStreamKernel::AsyncWriteContextKernel::OnStart(
         // Caller did not pass a metadata buffer large enough
         // for our header so fail this request
         //
-        status = STATUS_BUFFER_TOO_SMALL;
+        status = ktl::status::buffer_too_small;
         KTraceFailedAsyncRequest(status, this, 0, 0);
         Complete(status);
         return;
@@ -646,7 +577,7 @@ KtlLogStreamKernel::AsyncWriteContextKernel::OnStart(
         // Caller did not pass a value for the actual metadata size
         // that is less than or equal to the metadata buffer size
         //
-        status = STATUS_INVALID_PARAMETER;
+        status = ktl::status::invalid_parameter;
         KTraceFailedAsyncRequest(status, this, 0, 0);
         Complete(status);
         return;     
@@ -655,8 +586,8 @@ KtlLogStreamKernel::AsyncWriteContextKernel::OnStart(
     std::uint32_t bytesToSkip = _LogStream->_CoreLoggerMetadataOverhead;
     if (metaDataSize < bytesToSkip)
     {
-        KInvariant(false);
-        Complete(STATUS_INTEGER_OVERFLOW);
+        ktl::Invariant(false, "false");
+        Complete(ktl::status::integer_overflow);
         return;
     }
     status = KBuffer::Create(metaDataSize - bytesToSkip,
@@ -733,7 +664,7 @@ KtlLogStreamKernel::AsyncWriteContextKernel::OnStart(
 
     if (_LogSize != nullptr)
     {
-        KAssert(_LogSpaceRemaining != nullptr);
+        ktl::DebugAssert([&] { return _LogSpaceRemaining != nullptr; });
 
         _BaseAsyncWrite->StartReservedWrite(_ReservationSpace,
             _RecordAsn,
@@ -834,7 +765,7 @@ KtlLogStreamKernel::AsyncWriteContextKernel::WriteAsync(
     _LogSpaceRemaining = nullptr;
 
     ktl::StatusCode status;
-    ktl::kasync::InplaceStartAwaiter awaiter(*((KAsyncContextBase*)this), ParentAsyncContext, NULL);
+    ktl::kasync::InplaceStartAwaiter awaiter(*this, ParentAsyncContext, nullptr);
 
     status = co_await awaiter;
     co_return status;
@@ -865,7 +796,7 @@ KtlLogStreamKernel::AsyncWriteContextKernel::WriteAsync(
     _LogSpaceRemaining = &LogSpaceRemaining;
 
     ktl::StatusCode status;
-    ktl::kasync::InplaceStartAwaiter awaiter(*((KAsyncContextBase*)this), ParentAsyncContext, NULL);
+    ktl::kasync::InplaceStartAwaiter awaiter(*this, ParentAsyncContext, nullptr);
 
     status = co_await awaiter;
     co_return status;
@@ -875,7 +806,8 @@ void
 KtlLogStreamKernel::AsyncWriteContextKernel::OnReuse(
     )
 {
-    KInvariant( ! _LogStream->_ContextList.IsOnList(&_ActiveContext));
+    ktl::Invariant(! _LogStream->_ContextList.IsOnList(&_ActiveContext),
+        "! _LogStream->_ContextList.IsOnList(&_ActiveContext)");
 }
 
 void
@@ -885,7 +817,6 @@ KtlLogStreamKernel::AsyncWriteContextKernel::OnCancel(
     KTraceCancelCalled(this, false, false, _ActiveContext.GetRequestId());
     _BaseAsyncWrite->Cancel();
 }
-
 
 KtlLogStreamKernel::AsyncWriteContextKernel::AsyncWriteContextKernel()
 {
@@ -902,12 +833,12 @@ KtlLogStreamKernel::CreateAsyncWriteContext(/* [out] */ AsyncWriteContext::SPtr&
     ktl::StatusCode status;
     KtlLogStreamKernel::AsyncWriteContextKernel::SPtr context;
 
-    KInvariant(_BaseLogStream != nullptr);
+    ktl::Invariant(_BaseLogStream != nullptr, "_BaseLogStream != nullptr");
     
-    context = _new(GetThisAllocationTag(), GetThisAllocator()) AsyncWriteContextKernel();
+    context = new (GetThisAllocationTag(), GetThisAllocator()) AsyncWriteContextKernel();
     if (context == nullptr)
     {
-        status = STATUS_INSUFFICIENT_RESOURCES;
+        status = ktl::status::insufficient_resources;
         KTraceOutOfMemory( 0, status, _BaseLogStream.RawPtr(), GetThisAllocationTag(), 0);
         return(status);
     }
@@ -921,9 +852,9 @@ KtlLogStreamKernel::CreateAsyncWriteContext(/* [out] */ AsyncWriteContext::SPtr&
     context->_LogStream = this;
     context->_WriteOperation.SetInstrumentedComponent(*_WriteIC);
     
-    Context = context.RawPtr();
+    Context.Attach(context.Detach());
     
-    return(STATUS_SUCCESS); 
+    return(ktl::status::success);
 }
 
 //
@@ -933,24 +864,12 @@ void
 KtlLogStreamKernel::AsyncReservationContextKernel::OnCompleted(
     )
 {
-#ifdef UPASSTHROUGH
     if (_IsOnActiveList)
     {
         bool b = _LogStream->RemoveActiveContext(_ActiveContext);
-        KInvariant(b);
+        ktl::Invariant(b, "b");
     }
-#endif
     
-#if defined(UDRIVER) || defined(KDRIVER)
-    //
-    // Remove the ref to the log stream here so that destructor for
-    // log stream will be run as part of the request completion
-    // instead of when this context is destructed. This is needed so
-    // that we can be sure that the log stream is cleaned up before
-    // the request completes
-    //
-    _LogStream = nullptr;
-#endif
     _BaseAsyncReservation = nullptr;
 }
 
@@ -968,9 +887,7 @@ KtlLogStreamKernel::AsyncReservationContextKernel::ReservationSizeChanged(
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);       
     } else {
-#ifdef UPASSTHROUGH
         _LogStream->AdjustReservationSpace(_ReservationDelta);      
-#endif
     }
 
     Complete(status);
@@ -982,7 +899,6 @@ KtlLogStreamKernel::AsyncReservationContextKernel::OnStart(
 {
     ktl::StatusCode status;
     
-#ifdef UPASSTHROUGH
     _IsOnActiveList = false;
     status = _LogStream->AddActiveContext(_ActiveContext);
     if (! ktl::status::succeeded(status))
@@ -992,9 +908,7 @@ KtlLogStreamKernel::AsyncReservationContextKernel::OnStart(
         return;
     }
     _IsOnActiveList = true;
-#endif
 
-#ifdef UPASSTHROUGH
     //
     // If contract reservation space, verify that reservation space is available
     //
@@ -1008,7 +922,6 @@ KtlLogStreamKernel::AsyncReservationContextKernel::OnStart(
             return;
         }
     }
-#endif    
     status = _LogStream->_BaseLogStream->CreateUpdateReservationContext(_BaseAsyncReservation);
     if (! ktl::status::succeeded(status))
     {
@@ -1042,12 +955,6 @@ KtlLogStreamKernel::AsyncReservationContextKernel::StartExtendReservation(
     /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
-#if defined(UDRIVER) || defined(KDRIVER)    
-    //
-    // All calls to extend or contract should go through
-    // StartUpdateReservation()
-    KInvariant(false);
-#endif
 
     StartUpdateReservation((std::int64_t)ReservationSize, ParentAsyncContext, CallbackPtr);
 }
@@ -1059,12 +966,6 @@ KtlLogStreamKernel::AsyncReservationContextKernel::StartContractReservation(
     /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
-#if defined(UDRIVER) || defined(KDRIVER)    
-    //
-    // All calls to extend or contract should go through
-    // StartUpdateReservation()
-    KInvariant(false);
-#endif
     std::int64_t reservationSize = -1 * ((std::int64_t)ReservationSize);
     StartUpdateReservation(reservationSize, ParentAsyncContext, CallbackPtr);   
 }
@@ -1073,7 +974,8 @@ void
 KtlLogStreamKernel::AsyncReservationContextKernel::OnReuse(
     )
 {
-    KInvariant( ! _LogStream->_ContextList.IsOnList(&_ActiveContext));
+    ktl::Invariant(! _LogStream->_ContextList.IsOnList(&_ActiveContext),
+        "! _LogStream->_ContextList.IsOnList(&_ActiveContext)");
 }
 
 void
@@ -1083,7 +985,6 @@ KtlLogStreamKernel::AsyncReservationContextKernel::OnCancel(
     KTraceCancelCalled(this, false, false, _ActiveContext.GetRequestId());
     _BaseAsyncReservation->Cancel();
 }
-
 
 KtlLogStreamKernel::AsyncReservationContextKernel::AsyncReservationContextKernel()
 {
@@ -1100,12 +1001,12 @@ KtlLogStreamKernel::CreateAsyncReservationContext(/* [out] */ AsyncReservationCo
     ktl::StatusCode status;
     KtlLogStreamKernel::AsyncReservationContextKernel::SPtr context;
 
-    KInvariant(_BaseLogStream != nullptr);
+    ktl::Invariant(_BaseLogStream != nullptr, "_BaseLogStream != nullptr");
     
-    context = _new(GetThisAllocationTag(), GetThisAllocator()) AsyncReservationContextKernel();
+    context = new (GetThisAllocationTag(), GetThisAllocator()) AsyncReservationContextKernel();
     if (context == nullptr)
     {
-        status = STATUS_INSUFFICIENT_RESOURCES;
+        status = ktl::status::insufficient_resources;
         KTraceOutOfMemory( 0, status, _BaseLogStream.RawPtr(), GetThisAllocationTag(), 0);
         return(status);
     }
@@ -1118,31 +1019,20 @@ KtlLogStreamKernel::CreateAsyncReservationContext(/* [out] */ AsyncReservationCo
     
     context->_LogStream = this;
     
-    Context = context.RawPtr();
+    Context.Attach(context.Detach());
     
-    return(STATUS_SUCCESS); 
+    return(ktl::status::success);
 }
 
 std::uint64_t
 KtlLogStreamKernel::QueryReservationSpace()
 {
     std::uint64_t reservationSpace = 0;
-    
-#if defined(KDRIVER) || defined(UDRIVER)
-    //
-    // This is implemented on the user mode side only
-    //
-    KInvariant(false);
-#endif
 
-#ifdef UPASSTHROUGH
     reservationSpace = _ReservationSpaceHeld;
-#endif
     
     return(reservationSpace);
 }
-
-
 
 //
 // Read Record
@@ -1151,24 +1041,12 @@ void
 KtlLogStreamKernel::AsyncReadContextKernel::OnCompleted(
     )
 {
-#ifdef UPASSTHROUGH
     if (_IsOnActiveList)
     {
         bool b = _LogStream->RemoveActiveContext(_ActiveContext);
-        KInvariant(b);
+        ktl::Invariant(b, "b");
     }
-#endif
 
-#if defined(UDRIVER) || defined(KDRIVER)
-    //
-    // Remove the ref to the log stream here so that destructor for
-    // log stream will be run as part of the request completion
-    // instead of when this context is destructed. This is needed so
-    // that we can be sure that the log stream is cleaned up before
-    // the request completes
-    //
-    _LogStream = nullptr;
-#endif
     _BaseAsyncRead = nullptr;
 }
 
@@ -1203,10 +1081,10 @@ KtlLogStreamKernel::AsyncReadContextKernel::ReadCompleted(
     //
     std::uint32_t bytesToSkip = _LogStream->_CoreLoggerMetadataOverhead;
 
-    if (metaDataSize > UINT32_MAX - bytesToSkip)
+    if (metaDataSize > std::numeric_limits<std::uint32_t>::max() - bytesToSkip)
     {
-        KInvariant(false);
-        Complete(STATUS_INTEGER_OVERFLOW);
+        ktl::Invariant(false, "false");
+        Complete(ktl::status::integer_overflow);
         return;
     }
     status = KIoBuffer::CreateSimple(metaDataSize + bytesToSkip,
@@ -1250,7 +1128,7 @@ KtlLogStreamKernel::AsyncReadContextKernel::ReadCompleted(
         return;
     }
 
-    Complete(STATUS_SUCCESS);
+    Complete(ktl::status::success);
 }
 
 void
@@ -1259,9 +1137,9 @@ KtlLogStreamKernel::AsyncReadContextKernel::OnStart(
 {
     ktl::StatusCode status;
     
-    KInvariant(_ReadType != RvdLogStream::AsyncReadContext::ReadTypeNotSpecified);
+    ktl::Invariant(_ReadType != RvdLogStream::AsyncReadContext::ReadTypeNotSpecified,
+        "_ReadType != RvdLogStream::AsyncReadContext::ReadTypeNotSpecified");
 
-#ifdef UPASSTHROUGH
     _IsOnActiveList = false;
     status = _LogStream->AddActiveContext(_ActiveContext);
     if (! ktl::status::succeeded(status))
@@ -1271,7 +1149,6 @@ KtlLogStreamKernel::AsyncReadContextKernel::OnStart(
         return;
     }
     _IsOnActiveList = true;
-#endif  
         
     status = _LogStream->_BaseLogStream->CreateAsyncReadContext(_BaseAsyncRead);
     if (! ktl::status::succeeded(status))
@@ -1281,7 +1158,6 @@ KtlLogStreamKernel::AsyncReadContextKernel::OnStart(
         return;
     }
 
-    
     KAsyncContextBase::CompletionCallback completion(this, &KtlLogStreamKernel::AsyncReadContextKernel::ReadCompleted);
     _BaseAsyncRead->StartRead(_RecordAsn,
                                 _ReadType,
@@ -1306,7 +1182,7 @@ KtlLogStreamKernel::AsyncReadContextKernel::StartRead(
 {
     _ReadType = RvdLogStream::AsyncReadContext::ReadExactRecord;
     _RecordAsn = RecordAsn;
-    _ActualReadAsnPtr = NULL;
+    _ActualReadAsnPtr = nullptr;
     _Version = Version;
     _MetaDataLength = &MetaDataLength,
     _MetaDataBuffer = &MetaDataBuffer;
@@ -1407,7 +1283,7 @@ KtlLogStreamKernel::AsyncReadContextKernel::ReadContainingAsync(
     _IoBuffer = &IoBuffer;
 
     ktl::StatusCode status;
-    ktl::kasync::InplaceStartAwaiter awaiter(*((KAsyncContextBase*)this), ParentAsyncContext, NULL);
+    ktl::kasync::InplaceStartAwaiter awaiter(*this, ParentAsyncContext, nullptr);
 
     status = co_await awaiter;
     co_return status;
@@ -1417,7 +1293,8 @@ void
 KtlLogStreamKernel::AsyncReadContextKernel::OnReuse(
     )
 {
-    KInvariant( ! _LogStream->_ContextList.IsOnList(&_ActiveContext));
+    ktl::Invariant(! _LogStream->_ContextList.IsOnList(&_ActiveContext),
+        "! _LogStream->_ContextList.IsOnList(&_ActiveContext)");
     _ReadType = RvdLogStream::AsyncReadContext::ReadTypeNotSpecified;
 }
 
@@ -1444,12 +1321,12 @@ KtlLogStreamKernel::CreateAsyncReadContext(/* [out] */ AsyncReadContext::SPtr& C
     ktl::StatusCode status;
     KtlLogStreamKernel::AsyncReadContextKernel::SPtr context;
 
-    KInvariant(_BaseLogStream != nullptr);
+    ktl::Invariant(_BaseLogStream != nullptr, "_BaseLogStream != nullptr");
     
-    context = _new(GetThisAllocationTag(), GetThisAllocator()) AsyncReadContextKernel();
+    context = new (GetThisAllocationTag(), GetThisAllocator()) AsyncReadContextKernel();
     if (context == nullptr)
     {
-        status = STATUS_INSUFFICIENT_RESOURCES;
+        status = ktl::status::insufficient_resources;
         KTraceOutOfMemory( 0, status, _BaseLogStream.RawPtr(), GetThisAllocationTag(), 0);
         return(status);
     }
@@ -1462,9 +1339,9 @@ KtlLogStreamKernel::CreateAsyncReadContext(/* [out] */ AsyncReadContext::SPtr& C
 
     context->_LogStream = this;
     
-    Context = context.RawPtr();
+    Context.Attach(context.Detach());
     
-    return(STATUS_SUCCESS); 
+    return(ktl::status::success);
 }
 
 //
@@ -1474,24 +1351,12 @@ void
 KtlLogStreamKernel::AsyncMultiRecordReadContextKernel::OnCompleted(
     )
 {
-#ifdef UPASSTHROUGH
     if (_IsOnActiveList)
     {
         bool b = _LogStream->RemoveActiveContext(_ActiveContext);
-        KInvariant(b);
+        ktl::Invariant(b, "b");
     }
-#endif
 
-#if defined(UDRIVER) || defined(KDRIVER)
-    //
-    // Remove the ref to the log stream here so that destructor for
-    // log stream will be run as part of the request completion
-    // instead of when this context is destructed. This is needed so
-    // that we can be sure that the log stream is cleaned up before
-    // the request completes
-    //
-    _LogStream = nullptr;
-#endif
     _BaseAsyncRead = nullptr;
 }
 
@@ -1507,7 +1372,7 @@ KtlLogStreamKernel::AsyncMultiRecordReadContextKernel::ReadCompleted(
     
     if (! ktl::status::succeeded(status))
     {
-        if (status == STATUS_NOT_FOUND)
+        if (status == ktl::status::not_found)
         {
             KDbgCheckpointWDataInformational(KLoggerUtilities::ActivityIdFromStreamId(_LogStream->_LogStreamId),
                                 "AsyncMultiRecordReadContextUser", status, (std::uint64_t)this, _RecordAsn.Get(), 0, 0);
@@ -1519,7 +1384,7 @@ KtlLogStreamKernel::AsyncMultiRecordReadContextKernel::ReadCompleted(
         return;
     }
 
-    Complete(STATUS_SUCCESS);
+    Complete(ktl::status::success);
 }
 
 void
@@ -1528,7 +1393,6 @@ KtlLogStreamKernel::AsyncMultiRecordReadContextKernel::OnStart(
 {
     ktl::StatusCode status;
 
-#ifdef UPASSTHROUGH
     _IsOnActiveList = false;
     status = _LogStream->AddActiveContext(_ActiveContext);
     if (! ktl::status::succeeded(status))
@@ -1545,12 +1409,11 @@ KtlLogStreamKernel::AsyncMultiRecordReadContextKernel::OnStart(
     if ((_MetaDataBuffer->QueryNumberOfIoBufferElements() != 1) ||
         (_IoBuffer->QueryNumberOfIoBufferElements() > 1))
     {
-        status = STATUS_INVALID_PARAMETER;
+        status = ktl::status::invalid_parameter;
         KTraceFailedAsyncRequest(status, this, 0, 0);
         Complete(status);
         return;
     }
-#endif
     
     status = _LogStream->_BaseLogStream->CreateAsyncMultiRecordReadContextOverlay(_BaseAsyncRead);
     if (! ktl::status::succeeded(status))
@@ -1560,7 +1423,6 @@ KtlLogStreamKernel::AsyncMultiRecordReadContextKernel::OnStart(
         return;
     }
 
-    
     KAsyncContextBase::CompletionCallback completion(this, &KtlLogStreamKernel::AsyncMultiRecordReadContextKernel::ReadCompleted);
     _BaseAsyncRead->StartRead(_RecordAsn,
                                 *_MetaDataBuffer,
@@ -1594,7 +1456,7 @@ KtlLogStreamKernel::AsyncMultiRecordReadContextKernel::ReadAsync(
     )
 {
     ktl::StatusCode status;
-    ktl::kasync::InplaceStartAwaiter awaiter(*((KAsyncContextBase*)this), ParentAsyncContext, NULL);
+    ktl::kasync::InplaceStartAwaiter awaiter(*this, ParentAsyncContext, nullptr);
 
     _RecordAsn = RecordAsn;
     _MetaDataBuffer = &MetaDataBuffer;
@@ -1608,7 +1470,8 @@ void
 KtlLogStreamKernel::AsyncMultiRecordReadContextKernel::OnReuse(
     )
 {
-    KInvariant( ! _LogStream->_ContextList.IsOnList(&_ActiveContext));
+    ktl::Invariant(! _LogStream->_ContextList.IsOnList(&_ActiveContext),
+        "! _LogStream->_ContextList.IsOnList(&_ActiveContext)");
 }
 
 void
@@ -1634,12 +1497,12 @@ KtlLogStreamKernel::CreateAsyncMultiRecordReadContext(/* [out] */ AsyncMultiReco
     ktl::StatusCode status;
     KtlLogStreamKernel::AsyncMultiRecordReadContextKernel::SPtr context;
 
-    KInvariant(_BaseLogStream != nullptr);
+    ktl::Invariant(_BaseLogStream != nullptr, "_BaseLogStream != nullptr");
     
-    context = _new(GetThisAllocationTag(), GetThisAllocator()) AsyncMultiRecordReadContextKernel();
+    context = new (GetThisAllocationTag(), GetThisAllocator()) AsyncMultiRecordReadContextKernel();
     if (context == nullptr)
     {
-        status = STATUS_INSUFFICIENT_RESOURCES;
+        status = ktl::status::insufficient_resources;
         KTraceOutOfMemory( 0, status, _BaseLogStream.RawPtr(), GetThisAllocationTag(), 0);
         return(status);
     }
@@ -1652,9 +1515,9 @@ KtlLogStreamKernel::CreateAsyncMultiRecordReadContext(/* [out] */ AsyncMultiReco
 
     context->_LogStream = this;
     
-    Context = context.RawPtr();
+    Context.Attach(context.Detach());
     
-    return(STATUS_SUCCESS); 
+    return(ktl::status::success);
 }
 
 //
@@ -1664,31 +1527,18 @@ void
 KtlLogStreamKernel::AsyncTruncateContextKernel::OnCompleted(
     )
 {
-#ifdef UPASSTHROUGH
     if (_IsOnActiveList)
     {
         bool b = _LogStream->RemoveActiveContext(_ActiveContext);
-        KInvariant(b);
+        ktl::Invariant(b, "b");
     }
-#endif
 
-#if defined(UDRIVER) || defined(KDRIVER)
-    //
-    // Remove the ref to the log stream here so that destructor for
-    // log stream will be run as part of the request completion
-    // instead of when this context is destructed. This is needed so
-    // that we can be sure that the log stream is cleaned up before
-    // the request completes
-    //
-    _LogStream = nullptr;
-#endif
 }
 
 void
 KtlLogStreamKernel::AsyncTruncateContextKernel::OnStart(
     )
 {
-#ifdef UPASSTHROUGH
     _IsOnActiveList = false;
     ktl::StatusCode status = _LogStream->AddActiveContext(_ActiveContext);
     if (! ktl::status::succeeded(status))
@@ -1698,12 +1548,11 @@ KtlLogStreamKernel::AsyncTruncateContextKernel::OnStart(
         return;
     }
     _IsOnActiveList = true;
-#endif
     
     _LogStream->_BaseLogStream->Truncate(_TruncationPoint,
                                          _PreferredTruncationPoint);
     
-    Complete(STATUS_SUCCESS);
+    Complete(ktl::status::success);
 }
 
 void
@@ -1726,18 +1575,16 @@ KtlLogStreamKernel::AsyncTruncateContextKernel::Truncate(
     /* [in] */ KtlLogAsn PreferredTruncationPoint
     )
 {
-#if defined(UDRIVER) || defined(KDRIVER)
-    KInvariant(false);
-#endif
 
-    StartTruncate(TruncationPoint, PreferredTruncationPoint, nullptr, nullptr);     
+    StartTruncate(TruncationPoint, PreferredTruncationPoint, nullptr, nullptr);
 }
 
 void
 KtlLogStreamKernel::AsyncTruncateContextKernel::OnReuse(
     )
 {
-    KInvariant( ! _LogStream->_ContextList.IsOnList(&_ActiveContext));
+    ktl::Invariant(! _LogStream->_ContextList.IsOnList(&_ActiveContext),
+        "! _LogStream->_ContextList.IsOnList(&_ActiveContext)");
 }
 
 void
@@ -1763,12 +1610,12 @@ KtlLogStreamKernel::CreateAsyncTruncateContext(
     ktl::StatusCode status;
     KtlLogStreamKernel::AsyncTruncateContextKernel::SPtr context;
 
-    KInvariant(_BaseLogStream != nullptr);
+    ktl::Invariant(_BaseLogStream != nullptr, "_BaseLogStream != nullptr");
     
-    context = _new(GetThisAllocationTag(), GetThisAllocator()) AsyncTruncateContextKernel();
+    context = new (GetThisAllocationTag(), GetThisAllocator()) AsyncTruncateContextKernel();
     if (context == nullptr)
     {
-        status = STATUS_INSUFFICIENT_RESOURCES;
+        status = ktl::status::insufficient_resources;
         KTraceOutOfMemory( 0, status, _BaseLogStream.RawPtr(), GetThisAllocationTag(), 0);
         return(status);
     }
@@ -1781,9 +1628,9 @@ KtlLogStreamKernel::CreateAsyncTruncateContext(
 
     context->_LogStream = this;
     
-    Context = context.RawPtr();
+    Context.Attach(context.Detach());
     
-    return(STATUS_SUCCESS); 
+    return(ktl::status::success);
 }
 
 //
@@ -1804,30 +1651,28 @@ KtlLogStreamKernel::GenerateMetadataFileName(
     // Filename expected to be of the form:
     //    "\GLOBAL??\Volume{78572cc3-1981-11e2-be6c-806e6f6e6963}\RvdLog\Log{39a26fb9-eaf6-49d8-8432-cf6d9fb9b5e2}.log"
 
-
     guidString = KString::Create(GetThisAllocator(),
                                     40);                   // Guid length
     if (! guidString)
     {
-        KTraceOutOfMemory( 0, STATUS_INSUFFICIENT_RESOURCES, 0, 0, 0);
-        return(STATUS_INSUFFICIENT_RESOURCES);
+        KTraceOutOfMemory( 0, ktl::status::insufficient_resources, 0, 0, 0);
+        return(ktl::status::insufficient_resources);
     }
 
     b = guidString->FromGUID(_DiskId);
     if (! b)
     {
-        return(STATUS_UNSUCCESSFUL);
+        return(ktl::status::unsuccessful);
     }
 
     b = guidString->SetNullTerminator();
     if (! b)
     {
-        return(STATUS_UNSUCCESSFUL);
+        return(ktl::status::unsuccessful);
     }   
         
     FileName = L"\\GLOBAL??\\Volume";
     FileName += static_cast<opensf::utf16::code_unit*>(*guidString);
-
 
     QueryLogStreamId(logStreamId);
     logStreamGuid = logStreamId.GetReference();
@@ -1835,13 +1680,13 @@ KtlLogStreamKernel::GenerateMetadataFileName(
     b = guidString->FromGUID(logStreamGuid);
     if (! b)
     {
-        return(STATUS_UNSUCCESSFUL);
+        return(ktl::status::unsuccessful);
     }
 
     b = guidString->SetNullTerminator();
     if (! b)
     {
-        return(STATUS_UNSUCCESSFUL);
+        return(ktl::status::unsuccessful);
     }   
     
     FileName += L"\\RvdLog\\Stream";
@@ -1859,24 +1704,12 @@ void
 KtlLogStreamKernel::AsyncWriteMetadataContextKernel::OnCompleted(
     )
 {
-#ifdef UPASSTHROUGH
     if (_IsOnActiveList)
     {
         bool b = _LogStream->RemoveActiveContext(_ActiveContext);
-        KInvariant(b);
+        ktl::Invariant(b, "b");
     }
-#endif
 
-#if defined(UDRIVER) || defined(KDRIVER)
-    //
-    // Remove the ref to the log stream here so that destructor for
-    // log stream will be run as part of the request completion
-    // instead of when this context is destructed. This is needed so
-    // that we can be sure that the log stream is cleaned up before
-    // the request completes
-    //
-    _LogStream = nullptr;
-#endif
 }
 
 void
@@ -1907,7 +1740,6 @@ KtlLogStreamKernel::AsyncWriteMetadataContextKernel::OnStart(
 {
     KAsyncContextBase::CompletionCallback completion(this, &KtlLogStreamKernel::AsyncWriteMetadataContextKernel::WriteMetadataCompleted);
 
-#ifdef UPASSTHROUGH
     _IsOnActiveList = false;
     ktl::StatusCode status = _LogStream->AddActiveContext(_ActiveContext);
     if (! ktl::status::succeeded(status))
@@ -1917,7 +1749,6 @@ KtlLogStreamKernel::AsyncWriteMetadataContextKernel::OnStart(
         return;
     }
     _IsOnActiveList = true;
-#endif
     
     _AsyncWriteFileContext->StartWriteMetadata(_MetadataBuffer,
                                                this,
@@ -1941,7 +1772,8 @@ void
 KtlLogStreamKernel::AsyncWriteMetadataContextKernel::OnReuse(
     )
 {
-    KInvariant( ! _LogStream->_ContextList.IsOnList(&_ActiveContext));
+    ktl::Invariant(! _LogStream->_ContextList.IsOnList(&_ActiveContext),
+        "! _LogStream->_ContextList.IsOnList(&_ActiveContext)");
     _AsyncWriteFileContext->Reuse();
 }
 
@@ -1952,7 +1784,6 @@ KtlLogStreamKernel::AsyncWriteMetadataContextKernel::OnCancel(
     KTraceCancelCalled(this, false, false, _ActiveContext.GetRequestId());
     _AsyncWriteFileContext->Cancel();
 }
-
 
 KtlLogStreamKernel::AsyncWriteMetadataContextKernel::AsyncWriteMetadataContextKernel()
 {
@@ -1970,12 +1801,12 @@ KtlLogStreamKernel::CreateAsyncWriteMetadataContext(
     ktl::StatusCode status;
     KtlLogStreamKernel::AsyncWriteMetadataContextKernel::SPtr context;
 
-    KInvariant(_BaseLogStream != nullptr);
+    ktl::Invariant(_BaseLogStream != nullptr, "_BaseLogStream != nullptr");
     
-    context = _new(GetThisAllocationTag(), GetThisAllocator()) AsyncWriteMetadataContextKernel();
+    context = new (GetThisAllocationTag(), GetThisAllocator()) AsyncWriteMetadataContextKernel();
     if (context == nullptr)
     {
-        status = STATUS_INSUFFICIENT_RESOURCES;
+        status = ktl::status::insufficient_resources;
         KTraceOutOfMemory( 0, status, _BaseLogStream.RawPtr(), GetThisAllocationTag(), 0);
         return(status);
     }
@@ -1994,9 +1825,9 @@ KtlLogStreamKernel::CreateAsyncWriteMetadataContext(
     
     context->_LogStream = this;
     
-    Context = context.RawPtr();
+    Context.Attach(context.Detach());
     
-    return(STATUS_SUCCESS); 
+    return(ktl::status::success);
 }
 
 //
@@ -2006,24 +1837,12 @@ void
 KtlLogStreamKernel::AsyncReadMetadataContextKernel::OnCompleted(
     )
 {
-#ifdef UPASSTHROUGH
     if (_IsOnActiveList)
     {
         bool b = _LogStream->RemoveActiveContext(_ActiveContext);
-        KInvariant(b);
+        ktl::Invariant(b, "b");
     }
-#endif
     
-#if defined(UDRIVER) || defined(KDRIVER)
-    //
-    // Remove the ref to the log stream here so that destructor for
-    // log stream will be run as part of the request completion
-    // instead of when this context is destructed. This is needed so
-    // that we can be sure that the log stream is cleaned up before
-    // the request completes
-    //
-    _LogStream = nullptr;
-#endif
 }
 
 void
@@ -2047,7 +1866,6 @@ KtlLogStreamKernel::AsyncReadMetadataContextKernel::OnStart(
 {
     KAsyncContextBase::CompletionCallback completion(this, &KtlLogStreamKernel::AsyncReadMetadataContextKernel::ReadMetadataCompleted);
         
-#ifdef UPASSTHROUGH
     _IsOnActiveList = false;
     ktl::StatusCode status = _LogStream->AddActiveContext(_ActiveContext);
     if (! ktl::status::succeeded(status))
@@ -2057,7 +1875,6 @@ KtlLogStreamKernel::AsyncReadMetadataContextKernel::OnStart(
         return;
     }
     _IsOnActiveList = true;
-#endif
     
     _AsyncReadFileContext->StartReadMetadata(*_MetadataBuffer,
                                              this,
@@ -2081,7 +1898,8 @@ void
 KtlLogStreamKernel::AsyncReadMetadataContextKernel::OnReuse(
     )
 {
-    KInvariant( ! _LogStream->_ContextList.IsOnList(&_ActiveContext));
+    ktl::Invariant(! _LogStream->_ContextList.IsOnList(&_ActiveContext),
+        "! _LogStream->_ContextList.IsOnList(&_ActiveContext)");
     _AsyncReadFileContext->Reuse();
 }
 
@@ -2109,12 +1927,12 @@ KtlLogStreamKernel::CreateAsyncReadMetadataContext(
     ktl::StatusCode status;
     KtlLogStreamKernel::AsyncReadMetadataContextKernel::SPtr context;
 
-    KInvariant(_BaseLogStream != nullptr);
+    ktl::Invariant(_BaseLogStream != nullptr, "_BaseLogStream != nullptr");
     
-    context = _new(GetThisAllocationTag(), GetThisAllocator()) AsyncReadMetadataContextKernel();
+    context = new (GetThisAllocationTag(), GetThisAllocator()) AsyncReadMetadataContextKernel();
     if (context == nullptr)
     {
-        status = STATUS_INSUFFICIENT_RESOURCES;
+        status = ktl::status::insufficient_resources;
         KTraceOutOfMemory( 0, status, _BaseLogStream.RawPtr(), GetThisAllocationTag(), 0);
         return(status);
     }
@@ -2133,9 +1951,9 @@ KtlLogStreamKernel::CreateAsyncReadMetadataContext(
     
     context->_LogStream = this;
     
-    Context = context.RawPtr();
+    Context.Attach(context.Detach());
     
-    return(STATUS_SUCCESS); 
+    return(ktl::status::success);
 }
 
 //
@@ -2145,25 +1963,12 @@ void
 KtlLogStreamKernel::AsyncIoctlContextKernel::OnCompleted(
     )
 {    
-#ifdef UPASSTHROUGH
     if (_IsOnActiveList)
     {
         bool b = _LogStream->RemoveActiveContext(_ActiveContext);
-        KInvariant(b);
+        ktl::Invariant(b, "b");
     }
-#endif
-    
-#if defined(UDRIVER) || defined(KDRIVER)
-    //
-    // Remove the ref to the log stream here so that destructor for
-    // log stream will be run as part of the request completion
-    // instead of when this context is destructed. This is needed so
-    // that we can be sure that the log stream is cleaned up before
-    // the request completes
-    //
-    _LogStream = nullptr;
-#endif
-    
+
     _InBuffer = nullptr;
 }
 
@@ -2188,7 +1993,6 @@ KtlLogStreamKernel::AsyncIoctlContextKernel::OnStart(
 {
     KAsyncContextBase::CompletionCallback completion(this, &KtlLogStreamKernel::AsyncIoctlContextKernel::IoctlCompleted);
         
-#ifdef UPASSTHROUGH
     _IsOnActiveList = false;
     ktl::StatusCode status = _LogStream->AddActiveContext(_ActiveContext);
     if (! ktl::status::succeeded(status))
@@ -2198,7 +2002,6 @@ KtlLogStreamKernel::AsyncIoctlContextKernel::OnStart(
         return;
     }
     _IsOnActiveList = true;
-#endif
     
     _AsyncIoctlContext->StartIoctl(_ControlCode,
                                       _InBuffer.RawPtr(),
@@ -2241,7 +2044,7 @@ KtlLogStreamKernel::AsyncIoctlContextKernel::IoctlAsync(
     _OutBuffer = &OutBuffer;
     
     ktl::StatusCode status;
-    ktl::kasync::InplaceStartAwaiter awaiter(*((KAsyncContextBase*)this), ParentAsyncContext, NULL);
+    ktl::kasync::InplaceStartAwaiter awaiter(*this, ParentAsyncContext, nullptr);
     
     status = co_await awaiter;
     co_return status;
@@ -2251,7 +2054,8 @@ void
 KtlLogStreamKernel::AsyncIoctlContextKernel::OnReuse(
     )
 {
-    KInvariant( ! _LogStream->_ContextList.IsOnList(&_ActiveContext));
+    ktl::Invariant(! _LogStream->_ContextList.IsOnList(&_ActiveContext),
+        "! _LogStream->_ContextList.IsOnList(&_ActiveContext)");
     _AsyncIoctlContext->Reuse();
 }
 
@@ -2279,12 +2083,12 @@ KtlLogStreamKernel::CreateAsyncIoctlContext(
     ktl::StatusCode status;
     KtlLogStreamKernel::AsyncIoctlContextKernel::SPtr context;
 
-    KInvariant(_BaseLogStream != nullptr);
+    ktl::Invariant(_BaseLogStream != nullptr, "_BaseLogStream != nullptr");
     
-    context = _new(GetThisAllocationTag(), GetThisAllocator()) AsyncIoctlContextKernel();
+    context = new (GetThisAllocationTag(), GetThisAllocator()) AsyncIoctlContextKernel();
     if (context == nullptr)
     {
-        status = STATUS_INSUFFICIENT_RESOURCES;
+        status = ktl::status::insufficient_resources;
         KTraceOutOfMemory( 0, status, _BaseLogStream.RawPtr(), GetThisAllocationTag(), 0);
         return(status);
     }
@@ -2303,12 +2107,10 @@ KtlLogStreamKernel::CreateAsyncIoctlContext(
     
     context->_LogStream = this;
     
-    Context = context.RawPtr();
+    Context.Attach(context.Detach());
     
-    return(STATUS_SUCCESS); 
+    return(ktl::status::success);
 }
-
-   
 
 //
 // Close Stream
@@ -2317,20 +2119,9 @@ void
 KtlLogStreamKernel::AsyncCloseContextKernel::OnCompleted(
     )
 {
-#if defined(UDRIVER) || defined(KDRIVER)
-    //
-    // Remove the ref to the log stream here so that destructor for
-    // log stream will be run as part of the request completion
-    // instead of when this context is destructed. This is needed so
-    // that we can be sure that the log stream is cleaned up before
-    // the request completes
-    //
-    _LogStream = nullptr;
-#endif
     
     _BaseAsyncCloseStream = nullptr;
     
-#ifdef UPASSTHROUGH
     if (_CloseCallbackPtr)
     {
         _CloseCallbackPtr(_ParentAsyncContext,
@@ -2340,7 +2131,6 @@ KtlLogStreamKernel::AsyncCloseContextKernel::OnCompleted(
     
     _LogStream->_LogContainer->RemoveActiveContext(_LogStream->_ActiveContext);
     _LogStream->_IsOnContainerActiveList = false;
-#endif
 }
 
 void
@@ -2372,8 +2162,8 @@ KtlLogStreamKernel::AsyncCloseContextKernel::FSMContinue(
             // Take lock here to ensure that no new requests get added to the
             // stream after marking the stream as closed
             //
-            K_LOCK_BLOCK(_LogStream->_ThisLock)
             {
+                std::lock_guard guard(_LogStream->_ThisLock);
                 if (_LogStream->_IsClosed)
                 {
                     //
@@ -2381,11 +2171,7 @@ KtlLogStreamKernel::AsyncCloseContextKernel::FSMContinue(
                     // is nothing to do
                     //
                     _State = Completed;
-#if UPASSTHROUGH
-                    Complete(STATUS_OBJECT_NO_LONGER_EXISTS);
-#else
-                    Complete(STATUS_SUCCESS);
-#endif
+                    Complete(ktl::status::object_no_longer_exists);
                     return;
                 }
                 
@@ -2395,9 +2181,7 @@ KtlLogStreamKernel::AsyncCloseContextKernel::FSMContinue(
                 //
                 _LogStream->_IsClosed = true;
 
-#ifdef UPASSTHROUGH
                 _LogStream->_ReservationSpaceHeld = 0;
-#endif
                 //
                 // Set flag so that when list is empty the event is signalled.
                 // Functionality for Close is to wait for all operations to be
@@ -2410,13 +2194,6 @@ KtlLogStreamKernel::AsyncCloseContextKernel::FSMContinue(
             // Cancel all of the outstanding threshold contexts
             //
             _LogStream->CancelAllThresholdContexts();
-
-#if 0
-            if (_Abort)
-            {
-                // TODO: abort all other requests
-            }
-#endif
 
             _WaitContext->StartWaitUntilSet(this,
                                             completion);
@@ -2448,7 +2225,7 @@ KtlLogStreamKernel::AsyncCloseContextKernel::FSMContinue(
                                                            this,
                                                            completion);
             } else {
-                Status = STATUS_OBJECT_NO_LONGER_EXISTS;
+                Status = ktl::status::object_no_longer_exists;
                 KTraceFailedAsyncRequest(Status, this, _State, 0);
                 _State = CompletedWithError;
                 Complete(Status);
@@ -2460,19 +2237,18 @@ KtlLogStreamKernel::AsyncCloseContextKernel::FSMContinue(
 
         case CloseOverlayStream:
         {
-            Complete(STATUS_SUCCESS);
+            Complete(ktl::status::success);
             break;
         }
 
-        
         default:
         {
-            KInvariant(false);
+            ktl::Invariant(false, "false");
             
             KTraceFailedAsyncRequest(Status, this, _State, 0);
             
             _State = CompletedWithError;
-            Complete(STATUS_UNSUCCESSFUL);
+            Complete(ktl::status::unsuccessful);
             return;
         }
     }           
@@ -2484,7 +2260,7 @@ KtlLogStreamKernel::AsyncCloseContextKernel::OnStart(
 {
     _State = Initial;
     
-    FSMContinue(STATUS_SUCCESS);
+    FSMContinue(ktl::status::success);
 }
 
 void
@@ -2496,7 +2272,6 @@ KtlLogStreamKernel::AsyncCloseContextKernel::StartClose(
     Start(ParentAsyncContext, CallbackPtr); 
 }
 
-#ifdef UPASSTHROUGH
 void
 KtlLogStreamKernel::AsyncCloseContextKernel::StartClose(
     /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
@@ -2505,9 +2280,8 @@ KtlLogStreamKernel::AsyncCloseContextKernel::StartClose(
 {
     _CloseCallbackPtr = CloseCallbackPtr;
     _ParentAsyncContext = ParentAsyncContext;
-    Start(ParentAsyncContext, nullptr); 
+    Start(ParentAsyncContext, nullptr);
 }
-#endif
 
 void
 KtlLogStreamKernel::AsyncCloseContextKernel::OperationCompletion(
@@ -2525,7 +2299,7 @@ KtlLogStreamKernel::AsyncCloseContextKernel::CloseAsync(
     )
 {
     ktl::StatusCode status;
-    ktl::kasync::InplaceStartAwaiter awaiter(*((KAsyncContextBase*)this), ParentAsyncContext, NULL);
+    ktl::kasync::InplaceStartAwaiter awaiter(*this, ParentAsyncContext, nullptr);
 
     status = co_await awaiter;
     co_return status;
@@ -2547,10 +2321,8 @@ KtlLogStreamKernel::AsyncCloseContextKernel::OnCancel(
 
 KtlLogStreamKernel::AsyncCloseContextKernel::AsyncCloseContextKernel()
 {
-#ifdef UPASSTHROUGH
-    _CloseCallbackPtr = NULL;
-    _ParentAsyncContext = NULL;
-#endif
+    _CloseCallbackPtr = nullptr;
+    _ParentAsyncContext = nullptr;
 }
 
 KtlLogStreamKernel::AsyncCloseContextKernel::~AsyncCloseContextKernel()
@@ -2564,10 +2336,10 @@ KtlLogStreamKernel::CreateAsyncCloseContext(/* [out] */ AsyncCloseContextKernel:
     ktl::StatusCode status;
     KtlLogStreamKernel::AsyncCloseContextKernel::SPtr context;
 
-    context = _new(GetThisAllocationTag(), GetThisAllocator()) AsyncCloseContextKernel();
+    context = new (GetThisAllocationTag(), GetThisAllocator()) AsyncCloseContextKernel();
     if (context == nullptr)
     {
-        status = STATUS_INSUFFICIENT_RESOURCES;
+        status = ktl::status::insufficient_resources;
         KTraceOutOfMemory( 0, status, _BaseLogStream.RawPtr(), GetThisAllocationTag(), 0);
         return(status);
     }
@@ -2588,7 +2360,7 @@ KtlLogStreamKernel::CreateAsyncCloseContext(/* [out] */ AsyncCloseContextKernel:
 
     Context = std::move(context);
     
-    return(STATUS_SUCCESS); 
+    return(ktl::status::success);
 }
 
 ktl::StatusCode
@@ -2597,7 +2369,6 @@ KtlLogStreamKernel::StartClose(
     /* [in][optional] */ CloseCompletionCallback CloseCallbackPtr
 )
 {
-#ifdef UPASSTHROUGH
     ktl::StatusCode status;
     KtlLogStreamKernel::AsyncCloseContextKernel::SPtr closeContext;
 
@@ -2610,14 +2381,6 @@ KtlLogStreamKernel::StartClose(
     }
     
     return(status);
-#endif
-#if defined(UDRIVER) || defined(KDRIVER)
-    static_cast<void>(ParentAsyncContext);
-    static_cast<void>(CloseCallbackPtr);
-    
-    KInvariant(false);
-    return(STATUS_SUCCESS);
-#endif
 }
 
 ktl::Awaitable<ktl::StatusCode>
@@ -2645,15 +2408,15 @@ KtlLogStreamKernel::AddActiveContext(
 )
 {
     std::lock_guard guard(_ThisLock);
-    KInvariant(!_ContextList.IsOnList(&Context));
+    ktl::Invariant(!_ContextList.IsOnList(&Context), "!_ContextList.IsOnList(&Context)");
     if (_IsClosed)
     {
 #ifdef VERBOSE
         KDbgCheckpointWData(KLoggerUtilities::ActivityIdFromStreamId(_LogStreamId),
-                            "Stream Already Closed", STATUS_OBJECT_NO_LONGER_EXISTS,
+                            "Stream Already Closed", ktl::status::object_no_longer_exists,
                             Context.GetRequestId(), (std::uint64_t)this, (std::uint64_t)&Context, 0);
 #endif
-        return STATUS_OBJECT_NO_LONGER_EXISTS;
+        return ktl::status::object_no_longer_exists;
     }
     return _ContextList.Add(&Context);
 }
@@ -2682,7 +2445,7 @@ KtlLogStreamKernel::CheckThresholdContexts(
         {
             AsyncStreamNotificationContextKernel::SPtr pending = notification;
             bool removed = _ContextList.Remove(context);
-            KInvariant(removed);
+            ktl::Invariant(removed, "removed");
 #ifdef VERBOSE
             KDbgCheckpointWData(KLoggerUtilities::ActivityIdFromStreamId(_LogStreamId),
                                 "Threshold context completing", CompletionStatus,
@@ -2699,23 +2462,13 @@ KtlLogStreamKernel::CancelAllThresholdContexts(
     )
 {
     CheckThresholdContexts(100,                 // 100% - all get triggered
-                           STATUS_CANCELLED);   // Complete with STATUS_CANCELLED
+                           ktl::status::cancelled);   // Complete with STATUS_CANCELLED
 }
 
 void
 KtlLogStreamKernel::AsyncStreamNotificationContextKernel::OnCompleted(
     )
 {
-#if defined(UDRIVER) || defined(KDRIVER)
-    //
-    // Remove the ref to the log stream here so that destructor for
-    // log stream will be run as part of the request completion
-    // instead of when this context is destructed. This is needed so
-    // that we can be sure that the log stream is cleaned up before
-    // the request completes
-    //
-    _LogStream = nullptr;
-#endif
 }
 
 void
@@ -2729,14 +2482,14 @@ KtlLogStreamKernel::AsyncStreamNotificationContextKernel::OnStart(
     //
     if (_ThresholdType != KtlLogStream::AsyncStreamNotificationContext::LogSpaceUtilization)
     {
-        status = STATUS_INVALID_PARAMETER;
+        status = ktl::status::invalid_parameter;
         KTraceFailedAsyncRequest(status, this, _ThresholdType, _ThresholdValue);
         Complete(status);
         return;
     } else {
         if (_ThresholdValue > 100)
         {
-            status = STATUS_INVALID_PARAMETER;
+            status = ktl::status::invalid_parameter;
             KTraceFailedAsyncRequest(status, this, _ThresholdType, _ThresholdValue);
             Complete(status);
             return;
@@ -2757,7 +2510,7 @@ KtlLogStreamKernel::AsyncStreamNotificationContextKernel::OnStart(
 
     if (percentageUsed >= _ThresholdValue)
     {
-        status = STATUS_SUCCESS;
+        status = ktl::status::success;
 #ifdef VERBOSE
         KDbgCheckpointWData(KLoggerUtilities::ActivityIdFromStreamId(_LogStreamId),
                             "Complete Log Usage notification immediately", status, (std::uint64_t)this, _ThresholdValue, percentageUsed, 0);
@@ -2792,7 +2545,8 @@ void
 KtlLogStreamKernel::AsyncStreamNotificationContextKernel::OnReuse(
     )
 {
-    KInvariant( ! _LogStream->_ContextList.IsOnList(&_ActiveContext));
+    ktl::Invariant(! _LogStream->_ContextList.IsOnList(&_ActiveContext),
+        "! _LogStream->_ContextList.IsOnList(&_ActiveContext)");
 }
 
 void
@@ -2804,7 +2558,7 @@ KtlLogStreamKernel::AsyncStreamNotificationContextKernel::OnCancel(
     // KTL dispatches OnCancel after OnStart. Only the list removal winner completes the wait.
     if (_LogStream->RemoveActiveContext(_ActiveContext))
     {
-        Complete(STATUS_CANCELLED);
+        Complete(ktl::status::cancelled);
     }
 }
 
@@ -2823,12 +2577,12 @@ KtlLogStreamKernel::CreateAsyncStreamNotificationContext(/* [out] */ AsyncStream
     ktl::StatusCode status;
     KtlLogStreamKernel::AsyncStreamNotificationContextKernel::SPtr context;
 
-    KInvariant(_BaseLogStream != nullptr);
+    ktl::Invariant(_BaseLogStream != nullptr, "_BaseLogStream != nullptr");
     
-    context = _new(GetThisAllocationTag(), GetThisAllocator()) AsyncStreamNotificationContextKernel();
+    context = new (GetThisAllocationTag(), GetThisAllocator()) AsyncStreamNotificationContextKernel();
     if (context == nullptr)
     {
-        status = STATUS_INSUFFICIENT_RESOURCES;
+        status = ktl::status::insufficient_resources;
         KTraceOutOfMemory( 0, status, _BaseLogStream.RawPtr(), GetThisAllocationTag(), 0);
         return(status);
     }
@@ -2841,8 +2595,7 @@ KtlLogStreamKernel::CreateAsyncStreamNotificationContext(/* [out] */ AsyncStream
 
     context->_LogStream = this;
 
-    Context = context.RawPtr();
+    Context.Attach(context.Detach());
     
-    return(STATUS_SUCCESS); 
+    return(ktl::status::success);
 }
-

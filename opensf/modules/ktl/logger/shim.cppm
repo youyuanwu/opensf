@@ -3,416 +3,38 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once
-#include <mutex>
+export module opensf.ktl.logger.shim;
+import std;
+export import :overlay;
+import opensf.ktl.trace;
 
-class FileObjectTable;
-
-class KtlLogManagerKernel;
-class KtlLogContainerKernel;
-class KtlLogStreamKernel;
-
-template <class T, class KeyType>
-class ActiveListNoSpinlock
-{
-    public:
-        ActiveListNoSpinlock(std::uint32_t LinkOffset) :
-                _List(LinkOffset),
-                _EmptyEvent(true,         // Manual Reset
-                            false),       // Initial state
-                _EmptyAsyncEvent(true,    // Manual Reset
-                                 false),  // Initial state
-                _SignalWhenEmpty(false)
-        {
-        }
-
-        ~ActiveListNoSpinlock()
-        {
-        }
-
-        ktl::StatusCode CreateWaitContext(
-            /* [in] */ KAllocator& Allocator,
-            /* [in] */ std::uint32_t AllocationTag,
-            /* [out] */ KAsyncEvent::WaitContext::SPtr& WaitContext
-            )
-        {
-            ktl::StatusCode status;
-            
-            status = _EmptyAsyncEvent.CreateWaitContext(AllocationTag, Allocator, WaitContext);
-            
-            return(status);
-        }
-        
-        ktl::StatusCode Add(
-            /* [in] */ T* Entry
-        )
-        {
-            ktl::StatusCode status;
-            
-            if (! _SignalWhenEmpty)
-            {            
-                _List.AppendTail(Entry);
-                status = STATUS_SUCCESS;
-            } else {
-                status = STATUS_FILE_CLOSED;
-            }
-            
-            return(status);
-        }
-
-        bool Remove(
-            /* [in] */ T* Entry
-        )
-        {
-            bool b = false;
-            
-            b = (_List.Remove(Entry) != NULL);
-
-            if (b)
-            {
-                if (_SignalWhenEmpty && (_List.IsEmpty()))
-                {
-                    _EmptyEvent.SetEvent();
-                    _EmptyAsyncEvent.SetEvent();
-                }
-            }
-            
-            return(b);
-        }
-
-        T* RemoveHead(
-        )
-        {
-            T* entry = NULL;
-            
-            entry = _List.RemoveHead();
-
-            if (_SignalWhenEmpty && (_List.IsEmpty()))
-            {
-                _EmptyEvent.SetEvent();
-                _EmptyAsyncEvent.SetEvent();
-            }
-            
-            return(entry);
-        }
-
-        T*
-        PeekHead(
-            )
-        {
-            return(_List.PeekHead());
-        }
-
-        T*
-        Next(
-            T* Previous
-            )
-        {
-            T* entry = _List.Successor(Previous);
-            return(entry);
-        }
-
-        T*
-        Find(
-            KeyType* Key
-        )
-        {
-            T* entry = NULL;
-
-            entry = _List.PeekHead();
-            while (entry)
-            {
-                if (entry->IsMyKey(*Key))
-                {
-                    return(entry);
-                }
-
-                entry = _List.Successor(entry);
-            }
-            
-            return(NULL);
-        }
-        
-        bool IsListEmpty(
-        )
-        {
-            bool b = false;
-            
-            b = _List.IsEmpty();
-            
-            return(b);
-        }
-        
-        bool IsOnList(
-          /* [in] */ T* Entry
-        )
-        {
-            bool b = false;
-            
-            b = _List.IsOnList(Entry);
-            
-            return(b);
-        }
-        
-        void WaitForEmpty(
-        )
-        {
-            KInvariant(_SignalWhenEmpty == true);
-
-            if (_List.IsEmpty())
-            {
-                return;
-            }
-
-            _EmptyEvent.WaitUntilSet();
-        }
-
-        void SignalWhenEmpty(
-        )
-        {
-            _SignalWhenEmpty = true;
-            
-            if (_List.IsEmpty())
-            {
-                _EmptyEvent.SetEvent();
-                _EmptyAsyncEvent.SetEvent();
-            }
-        }
-        
-    protected:
-        KNodeList<T> _List;
-        KEvent _EmptyEvent;
-        KAsyncEvent _EmptyAsyncEvent;
-        bool _SignalWhenEmpty;
-};
-
-template <class T, class KeyType>
-class ActiveList : public ActiveListNoSpinlock<T, KeyType>
-{
-    public:
-        ActiveList(std::uint32_t LinkOffset) :
-            ActiveListNoSpinlock<T, KeyType>(LinkOffset)
-        {
-        }
-
-        ~ActiveList()
-        {
-        }
-
-        ktl::StatusCode Add(
-            /* [in] */ T* Entry
-        )
-        {
-            ktl::StatusCode status = STATUS_SUCCESS;
-            
-            K_LOCK_BLOCK(_Lock)
-            {
-                status = __super::Add(Entry);
-            }
-
-            return(status);
-        }
-
-        bool Remove(
-            /* [in] */ T* Entry
-        )
-        {
-            bool b = false;
-            
-            K_LOCK_BLOCK(_Lock)
-            {
-                b = __super::Remove(Entry);
-            }
-            return(b);
-        }
-
-        T* RemoveHead(
-        )
-        {
-            T* entry = NULL;
-            
-            K_LOCK_BLOCK(_Lock)
-            {
-                entry = __super::RemoveHead();
-            }
-            
-            return(entry);
-        }
-
-        T*
-        PeekHead(
-            )
-        {
-            T* entry = NULL;
-            
-            K_LOCK_BLOCK(_Lock)
-            {
-                entry = __super::PeekHead();
-            }
-            
-            return(entry);
-        }
-
-        T*
-        Next(
-            T* Previous
-            )
-        {
-            T* entry = NULL;
-            
-            K_LOCK_BLOCK(_Lock)
-            {
-                entry = __super::Next(Previous);
-            }
-            
-            return(entry);
-        }
-
-        T*
-        Find(
-            KeyType* Key
-        )
-        {
-            T* entry = NULL;
-
-            K_LOCK_BLOCK(_Lock)
-            {
-                entry = __super::Find(Key);
-            }
-            
-            return(entry);
-        }
-        
-        bool IsListEmpty(
-        )
-        {
-            bool b = false;
-            
-            K_LOCK_BLOCK(_Lock)
-            {
-                b = __super::IsListEmpty();
-            }
-            
-            return(b);
-        }
-        
-        bool IsOnList(
-          /* [in] */ T* Entry
-        )
-        {
-            bool b = false;
-            
-            K_LOCK_BLOCK(_Lock)
-            {
-                b = __super::IsOnList(Entry);
-            }
-            
-            return(b);
-        }
-        
-        void WaitForEmpty(
-        )
-        {
-            KInvariant((this->_SignalWhenEmpty) == true);
-
-            K_LOCK_BLOCK(_Lock)
-            {
-                if (__super::IsListEmpty())
-                {
-                    return;
-                }
-            }
-
-            this->_EmptyEvent.WaitUntilSet();
-        }
-
-        void SignalWhenEmpty(
-        )
-        {
-            K_LOCK_BLOCK(_Lock)
-            {
-                __super::SignalWhenEmpty();
-            }
-        }
-        
-    private:
-        std::mutex _Lock;
-};
-
-//
-// This class allows contexts to be kept on an ActiveList and managed
-// by the active list
-//
-class RequestMarshallerKernel;
-
-class ActiveContext
-{
-public:
-    ActiveContext() = default;
-    explicit ActiveContext(KtlLogStream::AsyncStreamNotificationContext& notification)
-        : _Notification(&notification) {}
-
-    static const std::uint32_t _LinkOffset;
-    KtlLogStream::AsyncStreamNotificationContext* Notification() const { return _Notification; }
-
-#if defined(UDRIVER) || defined(KDRIVER)
-    void SetMarshaller(RequestMarshallerKernel& marshaller) { _Marshaller = &marshaller; }
-    std::uint64_t GetRequestId() const;
-#else
-    constexpr std::uint64_t GetRequestId() const { return 0; }
-#endif
-        
-private:
-    KListEntry _ListEntry;
-    // Only notification waits point back to their enclosing operation.
-    KtlLogStream::AsyncStreamNotificationContext* const _Notification = nullptr;
-#if defined(UDRIVER) || defined(KDRIVER)
-    RequestMarshallerKernel* _Marshaller = nullptr;
-#endif
-};
+export class KtlLogManagerKernel;
 
 //************************************************************************************
 //
 // KtlLogStream Implementation
 //
 //************************************************************************************
-class KtlLogStreamKernel : public KtlLogStream
+export class KtlLogStreamKernel : public KtlLogStream
 {
-    K_FORCE_SHARED(KtlLogStreamKernel);
-
-    friend FileObjectTable;
-    friend KtlLogContainerKernel;
-    friend RequestMarshallerKernel;
+    private:
+        friend void ::_delete<KtlLogStreamKernel>(KtlLogStreamKernel*);
+        KtlLogStreamKernel();
+        ~KtlLogStreamKernel() override;
 
     public:
+        using SPtr = KSharedPtr<KtlLogStreamKernel>;
+        using CSPtr = KSharedPtr<KtlLogStreamKernel const>;
+
+        friend KtlLogContainerKernel;
+
         KtlLogStreamKernel(
             /* [in] */ KtlLogContainerKernel& LogContainer,
             /* [in] */ KGuid DiskId,
             /* [in] */ std::uint32_t CoreLoggerMetadataOverhead
-                           
+
         );
 
-#if defined(UDRIVER) || defined(KDRIVER)
-        RequestMarshaller::OBJECT_TYPE GetObjectType()
-        {
-            return(RequestMarshaller::LogStream);
-        }
-
-        void SetObjectId(
-            std::uint64_t ObjectId
-            )
-        {
-            KInvariant(_ObjectId == 0);
-            _ObjectId = ObjectId;
-        }
-        
-        std::uint64_t GetObjectId()
-        {
-            KInvariant(_ObjectId != 0);
-            return(_ObjectId);
-        }
-#endif
-        
         KtlLogStreamId GetLogStreamId()
         {
             return(_LogStreamId);
@@ -422,7 +44,7 @@ class KtlLogStreamKernel : public KtlLogStream
         {
             return(_BaseLogStream.RawPtr());
         }
-        
+
         friend OverlayStream;
 
     public:
@@ -431,18 +53,22 @@ class KtlLogStreamKernel : public KtlLogStream
         void
         QueryLogStreamId(/* [out] */ KtlLogStreamId& LogStreamId) override;
 
-
         std::uint32_t
         QueryReservedMetadataSize() override ;
 
         class AsyncQueryRecordRangeContextKernel : public AsyncQueryRecordRangeContext
         {
-            K_FORCE_SHARED(AsyncQueryRecordRangeContextKernel);
+            private:
+                friend void ::_delete<AsyncQueryRecordRangeContextKernel>(AsyncQueryRecordRangeContextKernel*);
+                AsyncQueryRecordRangeContextKernel();
+                ~AsyncQueryRecordRangeContextKernel() override;
 
-            friend KtlLogStreamKernel;
-            friend RequestMarshallerKernel;
-            
             public:
+                using SPtr = KSharedPtr<AsyncQueryRecordRangeContextKernel>;
+                using CSPtr = KSharedPtr<AsyncQueryRecordRangeContextKernel const>;
+
+                friend KtlLogStreamKernel;
+
                 void
                 StartQueryRecordRange(
                     /* [out][optional] */ KtlLogAsn* const LowestAsn,
@@ -472,35 +98,38 @@ class KtlLogStreamKernel : public KtlLogStream
                 //
                 // General members
                 //
-                KtlLogStreamKernel::SPtr _LogStream;         
+                KtlLogStreamKernel::SPtr _LogStream;
                 ActiveContext _ActiveContext;
-                
+
                 //
                 // Parameters to api
                 //
                 KtlLogAsn* _LowestAsn;
                 KtlLogAsn* _HighestAsn;
                 KtlLogAsn* _LogTruncationAsn;
-                                
+
                 //
                 // Members needed for functionality
                 //
-#ifdef UPASSTHROUGH
                 bool _IsOnActiveList;
-#endif
         };
 
         ktl::StatusCode
         CreateAsyncQueryRecordRangeContext(/* [out] */ AsyncQueryRecordRangeContext::SPtr& Context) override ;
-        
+
         class AsyncReservationContextKernel : public AsyncReservationContext
         {
-            K_FORCE_SHARED_WITH_INHERITANCE(AsyncReservationContextKernel);
+            protected:
+                friend void ::_delete<AsyncReservationContextKernel>(AsyncReservationContextKernel*);
+                AsyncReservationContextKernel();
+                ~AsyncReservationContextKernel() override;
 
-            friend KtlLogStreamKernel;
-            friend RequestMarshallerKernel;
-            
             public:
+                using SPtr = KSharedPtr<AsyncReservationContextKernel>;
+                using CSPtr = KSharedPtr<AsyncReservationContextKernel const>;
+
+                friend KtlLogStreamKernel;
+
                 void
                 StartExtendReservation(
                     /* [in] */ std::uint64_t ReservationSize,
@@ -518,7 +147,7 @@ class KtlLogStreamKernel : public KtlLogStream
                     /* [in] */ std::int64_t ReservationDelta,
                     /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
                     /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr);
-                
+
             protected:
                 void
                 OnStart(
@@ -541,44 +170,47 @@ class KtlLogStreamKernel : public KtlLogStream
                     /* [in][optional] */ KAsyncContextBase* const ParentAsync,
                     /* [in] */ KAsyncContextBase& Async
                     );
-                
+
             private:
                 //
                 // General members
                 //
-                KtlLogStreamKernel::SPtr _LogStream;         
+                KtlLogStreamKernel::SPtr _LogStream;
                 ActiveContext _ActiveContext;
-                
+
                 //
                 // Parameters to api
                 //
                 std::int64_t _ReservationDelta;
-                
+
                 //
                 // Members needed for functionality
                 //
                 OverlayStream::AsyncReservationContext::SPtr _BaseAsyncReservation;
-#ifdef UPASSTHROUGH
                 bool _IsOnActiveList;
-#endif
         };
 
         friend KtlLogStreamKernel::AsyncReservationContextKernel;
-        
+
         ktl::StatusCode
         CreateAsyncReservationContext(/* [out] */ AsyncReservationContext::SPtr& Context) override ;
 
         std::uint64_t
         QueryReservationSpace() override;
-        
+
         class AsyncWriteContextKernel : public AsyncWriteContext
         {
-            K_FORCE_SHARED_WITH_INHERITANCE(AsyncWriteContextKernel);
+            protected:
+                friend void ::_delete<AsyncWriteContextKernel>(AsyncWriteContextKernel*);
+                AsyncWriteContextKernel();
+                ~AsyncWriteContextKernel() override;
 
-            friend KtlLogStreamKernel;
-            friend RequestMarshallerKernel;
-    
             public:
+                using SPtr = KSharedPtr<AsyncWriteContextKernel>;
+                using CSPtr = KSharedPtr<AsyncWriteContextKernel const>;
+
+                friend KtlLogStreamKernel;
+
                 void
                 StartWrite(
                     /* [in] */ KtlLogAsn RecordAsn,
@@ -643,20 +275,20 @@ class KtlLogStreamKernel : public KtlLogStream
                     ) override ;
 
             private:
-                
+
                 void WriteCompleted(
                     /* [in][optional] */ KAsyncContextBase* const ParentAsync,
                     /* [in] */ KAsyncContextBase& Async
                     );
-                
+
             private:
                 //
                 // General members
                 //
-                KtlLogStreamKernel::SPtr _LogStream;         
+                KtlLogStreamKernel::SPtr _LogStream;
                 ActiveContext _ActiveContext;
 				KInstrumentedOperation _WriteOperation;
-                
+
                 //
                 // Parameters to api
                 //
@@ -672,25 +304,28 @@ class KtlLogStreamKernel : public KtlLogStream
                 //
                 // Members needed for functionality
                 //
-                OverlayStream::AsyncWriteContext::SPtr _BaseAsyncWrite;              
-#ifdef UPASSTHROUGH
+                OverlayStream::AsyncWriteContext::SPtr _BaseAsyncWrite;
                 bool _IsOnActiveList;
-#endif
         };
 
         friend KtlLogStreamKernel::AsyncWriteContextKernel;
 
         ktl::StatusCode
         CreateAsyncWriteContext(/* [out] */ AsyncWriteContext::SPtr& Context) override ;
-        
+
         class AsyncReadContextKernel : public AsyncReadContext
         {
-            K_FORCE_SHARED_WITH_INHERITANCE(AsyncReadContextKernel);
+            protected:
+                friend void ::_delete<AsyncReadContextKernel>(AsyncReadContextKernel*);
+                AsyncReadContextKernel();
+                ~AsyncReadContextKernel() override;
 
-            friend KtlLogStreamKernel;
-            friend RequestMarshallerKernel;
-            
             public:
+                using SPtr = KSharedPtr<AsyncReadContextKernel>;
+                using CSPtr = KSharedPtr<AsyncReadContextKernel const>;
+
+                friend KtlLogStreamKernel;
+
                 void
                 StartRead(
                     /* [in] */ KtlLogAsn RecordAsn,
@@ -734,8 +369,6 @@ class KtlLogStreamKernel : public KtlLogStream
                     /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
                     /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override ;
 
-                // Only included here to satisfy the compiler when compiling UDRIVER project.  Should never be called today.
-                // TODO: when kernel supports coroutines, actually implement this
                 ktl::Awaitable<ktl::StatusCode>
                 ReadContainingAsync(
                     /* [in] */ KtlLogAsn ContainingRecordAsn,
@@ -745,7 +378,7 @@ class KtlLogStreamKernel : public KtlLogStream
                     /* [out] */ KIoBuffer::SPtr& MetaDataBuffer,
                     /* [out] */ KIoBuffer::SPtr& IoBuffer,
                     /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext) override;
-                
+
             protected:
                 void
                 OnStart(
@@ -772,9 +405,9 @@ class KtlLogStreamKernel : public KtlLogStream
                 //
                 // General members
                 //
-                KtlLogStreamKernel::SPtr _LogStream;         
+                KtlLogStreamKernel::SPtr _LogStream;
                 ActiveContext _ActiveContext;
-                
+
                 //
                 // Parameters to api
                 //
@@ -790,10 +423,8 @@ class KtlLogStreamKernel : public KtlLogStream
                 //
                 RvdLogStream::AsyncReadContext::ReadType _ReadType;
                 KBuffer::SPtr _MetaDataKBuffer;
-                OverlayStream::AsyncReadContext::SPtr _BaseAsyncRead;                
-#ifdef UPASSTHROUGH
+                OverlayStream::AsyncReadContext::SPtr _BaseAsyncRead;
                 bool _IsOnActiveList;
-#endif
         };
 
         friend KtlLogStreamKernel::AsyncReadContextKernel;
@@ -803,12 +434,17 @@ class KtlLogStreamKernel : public KtlLogStream
 
         class AsyncMultiRecordReadContextKernel : public AsyncMultiRecordReadContext
         {
-            K_FORCE_SHARED_WITH_INHERITANCE(AsyncMultiRecordReadContextKernel);
+            protected:
+                friend void ::_delete<AsyncMultiRecordReadContextKernel>(AsyncMultiRecordReadContextKernel*);
+                AsyncMultiRecordReadContextKernel();
+                ~AsyncMultiRecordReadContextKernel() override;
 
-            friend KtlLogStreamKernel;
-            friend RequestMarshallerKernel;
-            
             public:
+                using SPtr = KSharedPtr<AsyncMultiRecordReadContextKernel>;
+                using CSPtr = KSharedPtr<AsyncMultiRecordReadContextKernel const>;
+
+                friend KtlLogStreamKernel;
+
                 void
                 StartRead(
                     /* [in] */ KtlLogAsn RecordAsn,
@@ -817,15 +453,13 @@ class KtlLogStreamKernel : public KtlLogStream
                     /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
                     /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override ;
 
-                // Only included here to satisfy the compiler when compiling UDRIVER project.  Should never be called today.
-                // TODO: when kernel supports coroutines, actually implement this
                 ktl::Awaitable<ktl::StatusCode>
                 ReadAsync(
                     /* [in] */ KtlLogAsn RecordAsn,
                     /* [in][out] */ KIoBuffer& MetaDataBuffer,
                     /* [in][out] */ KIoBuffer& IoBuffer,
                     /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext) override;
-                
+
             protected:
                 void
                 OnStart(
@@ -852,9 +486,9 @@ class KtlLogStreamKernel : public KtlLogStream
                 //
                 // General members
                 //
-                KtlLogStreamKernel::SPtr _LogStream;         
+                KtlLogStreamKernel::SPtr _LogStream;
                 ActiveContext _ActiveContext;
-                
+
                 //
                 // Parameters to api
                 //
@@ -865,25 +499,28 @@ class KtlLogStreamKernel : public KtlLogStream
                 //
                 // Members needed for functionality
                 //
-                OverlayStream::AsyncMultiRecordReadContextOverlay::SPtr _BaseAsyncRead;                
-#ifdef UPASSTHROUGH
+                OverlayStream::AsyncMultiRecordReadContextOverlay::SPtr _BaseAsyncRead;
                 bool _IsOnActiveList;
-#endif
         };
 
         friend KtlLogStreamKernel::AsyncMultiRecordReadContextKernel;
 
         ktl::StatusCode
         CreateAsyncMultiRecordReadContext(/* [out] */ KtlLogStream::AsyncMultiRecordReadContext::SPtr& Context) override;
-        
+
         class AsyncQueryRecordContextKernel : public AsyncQueryRecordContext
         {
-            K_FORCE_SHARED(AsyncQueryRecordContextKernel);
+            private:
+                friend void ::_delete<AsyncQueryRecordContextKernel>(AsyncQueryRecordContextKernel*);
+                AsyncQueryRecordContextKernel();
+                ~AsyncQueryRecordContextKernel() override;
 
-            friend KtlLogStreamKernel;
-            friend RequestMarshallerKernel;
-            
-        public:
+            public:
+                using SPtr = KSharedPtr<AsyncQueryRecordContextKernel>;
+                using CSPtr = KSharedPtr<AsyncQueryRecordContextKernel const>;
+
+                friend KtlLogStreamKernel;
+
             void
             StartQueryRecord(
                 /* [in] */ KtlLogAsn RecordAsn,
@@ -915,38 +552,40 @@ class KtlLogStreamKernel : public KtlLogStream
                 //
                 // General members
                 //
-                KtlLogStreamKernel::SPtr _LogStream;         
+                KtlLogStreamKernel::SPtr _LogStream;
                 ActiveContext _ActiveContext;
-                
+
                 //
                 // Parameters to api
-                //              
+                //
                 KtlLogAsn _RecordAsn;
                 std::uint64_t* _Version;
                 RvdLogStream::RecordDisposition* _Disposition;
                 std::uint32_t* _IoBufferSize;
                 std::uint64_t* _DebugInfo;
-                
+
                 //
                 // Members needed for functionality
                 //
-#ifdef UPASSTHROUGH
                 bool _IsOnActiveList;
-#endif
         };
 
         ktl::StatusCode
         CreateAsyncQueryRecordContext(/* [out] */ AsyncQueryRecordContext::SPtr& Context) override ;
-                
 
         class AsyncQueryRecordsContextKernel : public AsyncQueryRecordsContext
         {
-            K_FORCE_SHARED(AsyncQueryRecordsContextKernel);
+            private:
+                friend void ::_delete<AsyncQueryRecordsContextKernel>(AsyncQueryRecordsContextKernel*);
+                AsyncQueryRecordsContextKernel();
+                ~AsyncQueryRecordsContextKernel() override;
 
-            friend RequestMarshallerKernel;
-            friend KtlLogStreamKernel;
-            
-        public:
+            public:
+                using SPtr = KSharedPtr<AsyncQueryRecordsContextKernel>;
+                using CSPtr = KSharedPtr<AsyncQueryRecordsContextKernel const>;
+
+                friend KtlLogStreamKernel;
+
             void
             StartQueryRecords(
                 /* [in] */ KtlLogAsn LowestAsn,
@@ -954,7 +593,6 @@ class KtlLogStreamKernel : public KtlLogStream
                 /* [in] */ KArray<RvdLogStream::RecordMetadata>& ResultsArray,
                 /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
                 /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override;
-
 
             protected:
                 void
@@ -972,14 +610,14 @@ class KtlLogStreamKernel : public KtlLogStream
                 void
                 OnCancel(
                     ) override ;
-                
+
             private:
                 //
                 // General members
                 //
-                KtlLogStreamKernel::SPtr _LogStream;         
+                KtlLogStreamKernel::SPtr _LogStream;
                 ActiveContext _ActiveContext;
-                
+
                 //
                 // Parameters to api
                 //
@@ -990,23 +628,25 @@ class KtlLogStreamKernel : public KtlLogStream
                 //
                 // Members needed for functionality
                 //
-#ifdef UPASSTHROUGH
                 bool _IsOnActiveList;
-#endif
         };
 
         ktl::StatusCode
         CreateAsyncQueryRecordsContext(/* [out] */ AsyncQueryRecordsContext::SPtr& Context) override ;
 
-        
         class AsyncTruncateContextKernel : public AsyncTruncateContext
         {
-            K_FORCE_SHARED_WITH_INHERITANCE(AsyncTruncateContextKernel);
+            protected:
+                friend void ::_delete<AsyncTruncateContextKernel>(AsyncTruncateContextKernel*);
+                AsyncTruncateContextKernel();
+                ~AsyncTruncateContextKernel() override;
 
-            friend KtlLogStreamKernel;
-            friend RequestMarshallerKernel;
-            
             public:
+                using SPtr = KSharedPtr<AsyncTruncateContextKernel>;
+                using CSPtr = KSharedPtr<AsyncTruncateContextKernel const>;
+
+                friend KtlLogStreamKernel;
+
                 void
                 Truncate(
                     /* [in] */ KtlLogAsn TruncationPoint,
@@ -1018,7 +658,7 @@ class KtlLogStreamKernel : public KtlLogStream
                     /* [in] */ KtlLogAsn PreferredTruncationPoint,
                     /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
                     /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr);
-                
+
             protected:
                 void
                 OnStart(
@@ -1040,9 +680,9 @@ class KtlLogStreamKernel : public KtlLogStream
                 //
                 // General members
                 //
-                KtlLogStreamKernel::SPtr _LogStream;         
+                KtlLogStreamKernel::SPtr _LogStream;
                 ActiveContext _ActiveContext;
-                
+
                 //
                 // Parameters to api
                 //
@@ -1052,25 +692,27 @@ class KtlLogStreamKernel : public KtlLogStream
                 //
                 // Members needed for functionality
                 //
-#ifdef UPASSTHROUGH
                 bool _IsOnActiveList;
-#endif
         };
 
         friend KtlLogStreamKernel::AsyncTruncateContextKernel;
-        
+
         ktl::StatusCode
         CreateAsyncTruncateContext(/* [out] */ AsyncTruncateContext::SPtr& Context) override;
 
-        
         class AsyncWriteMetadataContextKernel : public AsyncWriteMetadataContext
         {
-            K_FORCE_SHARED_WITH_INHERITANCE(AsyncWriteMetadataContextKernel);
+            protected:
+                friend void ::_delete<AsyncWriteMetadataContextKernel>(AsyncWriteMetadataContextKernel*);
+                AsyncWriteMetadataContextKernel();
+                ~AsyncWriteMetadataContextKernel() override;
 
-            friend KtlLogStreamKernel;
-            friend RequestMarshallerKernel;
-            
             public:
+                using SPtr = KSharedPtr<AsyncWriteMetadataContextKernel>;
+                using CSPtr = KSharedPtr<AsyncWriteMetadataContextKernel const>;
+
+                friend KtlLogStreamKernel;
+
                 void
                 StartWriteMetadata(
                     /* [in] */ const KIoBuffer::SPtr& MetadataBuffer,
@@ -1104,9 +746,9 @@ class KtlLogStreamKernel : public KtlLogStream
                 //
                 // General members
                 //
-                KtlLogStreamKernel::SPtr _LogStream;         
+                KtlLogStreamKernel::SPtr _LogStream;
                 ActiveContext _ActiveContext;
-                
+
                 //
                 // Parameters to api
                 //
@@ -1116,24 +758,27 @@ class KtlLogStreamKernel : public KtlLogStream
                 // Members needed for functionality
                 //
                 OverlayStream::AsyncWriteMetadataContextOverlay::SPtr _AsyncWriteFileContext;
-#ifdef UPASSTHROUGH
                 bool _IsOnActiveList;
-#endif
         };
 
         friend KtlLogStreamKernel::AsyncWriteMetadataContextKernel;
-        
+
         ktl::StatusCode
         CreateAsyncWriteMetadataContext(/* [out] */ AsyncWriteMetadataContext::SPtr& Context) override;
 
         class AsyncReadMetadataContextKernel : public AsyncReadMetadataContext
         {
-            K_FORCE_SHARED_WITH_INHERITANCE(AsyncReadMetadataContextKernel);
+            protected:
+                friend void ::_delete<AsyncReadMetadataContextKernel>(AsyncReadMetadataContextKernel*);
+                AsyncReadMetadataContextKernel();
+                ~AsyncReadMetadataContextKernel() override;
 
-            friend KtlLogStreamKernel;
-            friend RequestMarshallerKernel;
-            
             public:
+                using SPtr = KSharedPtr<AsyncReadMetadataContextKernel>;
+                using CSPtr = KSharedPtr<AsyncReadMetadataContextKernel const>;
+
+                friend KtlLogStreamKernel;
+
                 void
                 StartReadMetadata(
                     /* [out] */ KIoBuffer::SPtr& MetadataBuffer,
@@ -1167,9 +812,9 @@ class KtlLogStreamKernel : public KtlLogStream
                 //
                 // General members
                 //
-                KtlLogStreamKernel::SPtr _LogStream;         
+                KtlLogStreamKernel::SPtr _LogStream;
                 ActiveContext _ActiveContext;
-                
+
                 //
                 // Parameters to api
                 //
@@ -1179,24 +824,27 @@ class KtlLogStreamKernel : public KtlLogStream
                 // Members needed for functionality
                 //
                 OverlayStream::AsyncReadMetadataContextOverlay::SPtr _AsyncReadFileContext;
-#ifdef UPASSTHROUGH
                 bool _IsOnActiveList;
-#endif
         };
 
         friend KtlLogStreamKernel::AsyncReadMetadataContextKernel;
-        
+
         ktl::StatusCode
         CreateAsyncReadMetadataContext(/* [out] */ AsyncReadMetadataContext::SPtr& Context) override ;
 
         class AsyncIoctlContextKernel : public AsyncIoctlContext
         {
-            K_FORCE_SHARED_WITH_INHERITANCE(AsyncIoctlContextKernel);
+            protected:
+                friend void ::_delete<AsyncIoctlContextKernel>(AsyncIoctlContextKernel*);
+                AsyncIoctlContextKernel();
+                ~AsyncIoctlContextKernel() override;
 
-            friend KtlLogStreamKernel;
-            friend RequestMarshallerKernel;
-            
             public:
+                using SPtr = KSharedPtr<AsyncIoctlContextKernel>;
+                using CSPtr = KSharedPtr<AsyncIoctlContextKernel const>;
+
+                friend KtlLogStreamKernel;
+
                 void
                 StartIoctl(
                     /* [in] */ std::uint32_t ControlCode,
@@ -1206,8 +854,6 @@ class KtlLogStreamKernel : public KtlLogStream
                     /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
                     /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override ;
 
-                // Only included here to satisfy the compiler when compiling UDRIVER project.  Should never be called today.
-                // TODO: when kernel supports coroutines, actually implement this
                 ktl::Awaitable<ktl::StatusCode>
                 IoctlAsync(
                     /* [in] */ std::uint32_t ControlCode,
@@ -1243,9 +889,9 @@ class KtlLogStreamKernel : public KtlLogStream
                 //
                 // General members
                 //
-                KtlLogStreamKernel::SPtr _LogStream;         
+                KtlLogStreamKernel::SPtr _LogStream;
                 ActiveContext _ActiveContext;
-                
+
                 //
                 // Parameters to api
                 //
@@ -1258,62 +904,63 @@ class KtlLogStreamKernel : public KtlLogStream
                 // Members needed for functionality
                 //
                 OverlayStream::AsyncIoctlContextOverlay::SPtr _AsyncIoctlContext;
-#ifdef UPASSTHROUGH
                 bool _IsOnActiveList;
-#endif
-                
+
         };
 
         friend KtlLogStreamKernel::AsyncIoctlContextKernel;
-        
+
         ktl::StatusCode
         CreateAsyncIoctlContext(/* [out] */ AsyncIoctlContext::SPtr& Context) override ;
-   
+
         class AsyncCloseContextKernel : public KAsyncContextBase
         {
-            K_FORCE_SHARED_WITH_INHERITANCE(AsyncCloseContextKernel);
+            protected:
+                friend void ::_delete<AsyncCloseContextKernel>(AsyncCloseContextKernel*);
+                AsyncCloseContextKernel();
+                ~AsyncCloseContextKernel() override;
 
-            friend KtlLogStreamKernel;
-            friend RequestMarshallerKernel;
-            
             public:
+                using SPtr = KSharedPtr<AsyncCloseContextKernel>;
+                using CSPtr = KSharedPtr<AsyncCloseContextKernel const>;
+
+                friend KtlLogStreamKernel;
+
                 void BindToParent(
                     /* [in] */ KtlLogStreamKernel& LogStream
                     )
                 {
-                    KInvariant(_LogStream == nullptr);
+                    ktl::Invariant(_LogStream == nullptr, "_LogStream == nullptr");
                     _LogStream = &LogStream;
                 }
-                
+
                 KtlLogStreamKernel::SPtr GetLogStream()
                 {
                     return(_LogStream);
                 }
-                
+
                 void
                 StartClose(
                     /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
                     /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr);
 
-#ifdef UPASSTHROUGH
                 void StartClose(
                     /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
                     /* [in][optional] */ CloseCompletionCallback CloseCallbackPtr
-                );              
-#endif
-                
+                );
+
                 ktl::Awaitable<ktl::StatusCode>
                 CloseAsync(
                     /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext
                     );
-                
+
             private:
                 enum { Initial, StartOperationDrain, CloseOverlayStream, Completed, CompletedWithError } _State;
-                
+
                 void FSMContinue(
                     /* [in] */ ktl::StatusCode Status
                     );
-                
+
                 void OperationCompletion(
                     /* [in][optional] */ KAsyncContextBase* const ParentAsync,
                     /* [in] */ KAsyncContextBase& Async
@@ -1343,31 +990,27 @@ class KtlLogStreamKernel : public KtlLogStream
                 KtlLogStreamKernel::SPtr _LogStream;
                 KAsyncEvent::WaitContext::SPtr _WaitContext;
                 OverlayLog::AsyncCloseLogStreamContextOverlay::SPtr _BaseAsyncCloseStream;
-                
+
                 //
                 // Parameters to api
                 //
-#ifdef UPASSTHROUGH
                 CloseCompletionCallback _CloseCallbackPtr;
-                KAsyncContextBase* _ParentAsyncContext;             
-#endif
+                KAsyncContextBase* _ParentAsyncContext;
                 //
                 // Members needed for functionality
                 //
         };
 
         friend KtlLogStreamKernel::AsyncCloseContextKernel;
-        
+
         ktl::StatusCode
         CreateAsyncCloseContext(/* [out] */ AsyncCloseContextKernel::SPtr& Context);
-        
+
         ktl::StatusCode StartClose(
             /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
             /* [in][optional] */ CloseCompletionCallback CloseCallbackPtr
         ) override;
-        
-        // Only included here to satisfy the compiler when compiling UDRIVER project.  Should never be called today.
-        // TODO: when kernel supports coroutines, actually implement this
+
         ktl::Awaitable<ktl::StatusCode>
         CloseAsync(/* [in][optional] */ KAsyncContextBase* const ParentAsyncContext) override;
 
@@ -1378,12 +1021,17 @@ class KtlLogStreamKernel : public KtlLogStream
 
         class AsyncStreamNotificationContextKernel : public AsyncStreamNotificationContext
         {
-            K_FORCE_SHARED_WITH_INHERITANCE(AsyncStreamNotificationContextKernel);
+            protected:
+                friend void ::_delete<AsyncStreamNotificationContextKernel>(AsyncStreamNotificationContextKernel*);
+                AsyncStreamNotificationContextKernel();
+                ~AsyncStreamNotificationContextKernel() override;
 
-            friend KtlLogStreamKernel;
-            friend RequestMarshallerKernel;
-            
             public:
+                using SPtr = KSharedPtr<AsyncStreamNotificationContextKernel>;
+                using CSPtr = KSharedPtr<AsyncStreamNotificationContextKernel const>;
+
+                friend KtlLogStreamKernel;
+
                 void
                 StartWaitForNotification(
                     /* [in] */ ThresholdTypeEnum ThresholdType,
@@ -1411,7 +1059,7 @@ class KtlLogStreamKernel : public KtlLogStream
             private:
                 //
                 // General members
-                //                
+                //
                 KtlLogStreamKernel::SPtr _LogStream;
                 ActiveContext _ActiveContext{*this};
 
@@ -1427,35 +1075,33 @@ class KtlLogStreamKernel : public KtlLogStream
         };
 
         friend KtlLogStreamKernel::AsyncStreamNotificationContextKernel;
-        
+
         ktl::StatusCode
         CreateAsyncStreamNotificationContext(/* [out] */ AsyncStreamNotificationContext::SPtr& Context) override;
 
-        
     private:
-#ifdef UPASSTHROUGH
         ktl::StatusCode
         AdjustReservationSpace(/* [in] */ std::int64_t ReservationDelta)
         {
-            K_LOCK_BLOCK(_Lock)
             {
+                std::lock_guard guard(_Lock);
                 if ((ReservationDelta < 0) && (_ReservationSpaceHeld < (-1 * ReservationDelta)))
                 {
                     //
                     // Assert if removing more than is being held
                     //
-                    return(STATUS_INVALID_PARAMETER);
+                    return(ktl::status::invalid_parameter);
                 }
 
                 _ReservationSpaceHeld += ReservationDelta;
             }
-            return(STATUS_SUCCESS);
+            return(ktl::status::success);
         }
 
         bool IsReservationSpaceAvailable(/* [in] */ std::int64_t ReservationSpace)
         {
-            K_LOCK_BLOCK(_Lock)
             {
+                std::lock_guard guard(_Lock);
                 if (ReservationSpace > _ReservationSpaceHeld)
                 {
                     return(false);
@@ -1464,8 +1110,7 @@ class KtlLogStreamKernel : public KtlLogStream
 
             return(true);
         }
-#endif
-        
+
         ktl::StatusCode GenerateMetadataFileName(
             /* [out] */ KWString& FileName
             );
@@ -1504,35 +1149,30 @@ class KtlLogStreamKernel : public KtlLogStream
         //
         void CheckThresholdContexts(
             /* [in] */ std::uint32_t Percentage,
-            /* [in] */ ktl::StatusCode CompletionStatus = STATUS_SUCCESS
+            /* [in] */ ktl::StatusCode CompletionStatus = ktl::status::success
         );
-                    
+
     private:
         KtlLogStreamId _LogStreamId;        // Cached value of the log stream id
         KGuid _DiskId;                      // Disk Id on which the stream lies
         OverlayStream::SPtr _BaseLogStream;
-#if defined(UDRIVER) || defined(KDRIVER)
-        std::uint64_t _ObjectId;
-#endif
-        
-#ifdef UPASSTHROUGH
+
         std::mutex _Lock;
         std::int64_t _ReservationSpaceHeld;
-#endif
 
-        KSharedPtr<KtlLogContainerKernel> _LogContainer;        
+        KSharedPtr<KtlLogContainerKernel> _LogContainer;
         ActiveContext _ActiveContext;
 
         KListEntry _OverlayStreamEntry;
-        
+
         ActiveListNoSpinlock<ActiveContext, std::uint64_t> _ContextList;
         std::mutex _ThisLock;
         bool _IsClosed;
         bool _IsOnContainerActiveList;
-        
+
         std::uint32_t _CoreLoggerMetadataOverhead;
-        
-        AsyncCloseContextKernel::SPtr _AutoCloseContext;        
+
+        AsyncCloseContextKernel::SPtr _AutoCloseContext;
 		KInstrumentedComponent::SPtr _WriteIC;
 };
 
@@ -1542,56 +1182,44 @@ class KtlLogStreamKernel : public KtlLogStream
 //
 //************************************************************************************
 
-class KtlLogContainerKernel : public KtlLogContainer
+export class KtlLogContainerKernel : public KtlLogContainer
 {
-    K_FORCE_SHARED(KtlLogContainerKernel);
+    private:
+        friend void ::_delete<KtlLogContainerKernel>(KtlLogContainerKernel*);
+        KtlLogContainerKernel();
+        ~KtlLogContainerKernel() override;
 
-    friend FileObjectTable;
-    friend KtlLogManagerKernel;
-    
     public:
+        using SPtr = KSharedPtr<KtlLogContainerKernel>;
+        using CSPtr = KSharedPtr<KtlLogContainerKernel const>;
+
+        friend KtlLogManagerKernel;
+
         KtlLogContainerKernel(
             /* [in] */ KtlLogContainerId LogContainerId,
             /* [in] */ KGuid DiskId
-        );                         
+        );
 
-#if defined(UDRIVER) || defined(KDRIVER)
-        RequestMarshaller::OBJECT_TYPE GetObjectType()
-        {
-            return(RequestMarshaller::LogContainer);
-        }
-        
-        void SetObjectId(
-            std::uint64_t ObjectId
-            )
-        {
-            KInvariant(_ObjectId == 0);
-            _ObjectId = ObjectId;
-        }
-        
-        std::uint64_t GetObjectId()
-        {
-            KInvariant(_ObjectId != 0);
-            return(_ObjectId);
-        }
-#endif
-        
-    public:     
+    public:
         bool IsFunctional() override;
 
         KtlLogContainerId& GetLogContainerId()
         {
             return(_LogContainerId);
         }
-        
+
         class AsyncAssignAliasContextKernel : public AsyncAssignAliasContext
         {
-            K_FORCE_SHARED(AsyncAssignAliasContextKernel);
+            private:
+                friend void ::_delete<AsyncAssignAliasContextKernel>(AsyncAssignAliasContextKernel*);
+                AsyncAssignAliasContextKernel();
+                ~AsyncAssignAliasContextKernel() override;
 
-            friend KtlLogContainerKernel;
-            friend RequestMarshallerKernel;
-            
             public:
+                using SPtr = KSharedPtr<AsyncAssignAliasContextKernel>;
+                using CSPtr = KSharedPtr<AsyncAssignAliasContextKernel const>;
+
+                friend KtlLogContainerKernel;
 
                 void
                 StartAssignAlias(
@@ -1599,15 +1227,13 @@ class KtlLogContainerKernel : public KtlLogContainer
                     /* [in] */ KtlLogStreamId LogStreamId,
                     /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
                     /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override ;
-                    
-            // Only included here to satisfy the compiler when compiling UDRIVER project.  Should never be called today.
-            // TODO: when kernel supports coroutines, actually implement this
+
             ktl::Awaitable<ktl::StatusCode>
             AssignAliasAsync(
                 /* [in] */ KString::CSPtr& Alias,
                 /* [in] */ KtlLogStreamId LogStreamId,
                 /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext) override;
-                
+
             protected:
                 void
                 OnStart(
@@ -1624,7 +1250,7 @@ class KtlLogContainerKernel : public KtlLogContainer
                 void
                 OnCancel(
                     ) override ;
-                
+
             private:
                 void AliasAssigned(
                     /* [in][optional] */ KAsyncContextBase* const ParentAsync,
@@ -1635,9 +1261,9 @@ class KtlLogContainerKernel : public KtlLogContainer
                 //
                 // General members
                 //
-                KtlLogContainerKernel::SPtr _LogContainer;         
+                KtlLogContainerKernel::SPtr _LogContainer;
                 ActiveContext _ActiveContext;
-                
+
                 //
                 // Parameters to api
                 //
@@ -1648,11 +1274,9 @@ class KtlLogContainerKernel : public KtlLogContainer
                 // Members needed for functionality
                 //
                 OverlayLog::AliasOperationContext::SPtr _AsyncAliasOperation;
-#ifdef UPASSTHROUGH
                 bool _IsOnActiveList;
-#endif
         };
-        
+
         friend KtlLogContainerKernel::AsyncAssignAliasContextKernel;
 
         ktl::StatusCode
@@ -1660,25 +1284,28 @@ class KtlLogContainerKernel : public KtlLogContainer
 
         class AsyncRemoveAliasContextKernel : public AsyncRemoveAliasContext
         {
-            K_FORCE_SHARED(AsyncRemoveAliasContextKernel);
+            private:
+                friend void ::_delete<AsyncRemoveAliasContextKernel>(AsyncRemoveAliasContextKernel*);
+                AsyncRemoveAliasContextKernel();
+                ~AsyncRemoveAliasContextKernel() override;
 
-            friend KtlLogContainerKernel;
-            friend RequestMarshallerKernel;
-            
             public:
+                using SPtr = KSharedPtr<AsyncRemoveAliasContextKernel>;
+                using CSPtr = KSharedPtr<AsyncRemoveAliasContextKernel const>;
+
+                friend KtlLogContainerKernel;
+
                 void
                 StartRemoveAlias(
                     /* [in] */ KString::CSPtr& Alias,
                     /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
                     /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override ;
-                    
-                // Only included here to satisfy the compiler when compiling UDRIVER project.  Should never be called today.
-                // TODO: when kernel supports coroutines, actually implement this
+
                 ktl::Awaitable<ktl::StatusCode>
                 RemoveAliasAsync(
                     /* [in] */ KString::CSPtr& Alias,
                     /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext) override;
-                
+
             protected:
                 void
                 OnStart(
@@ -1695,7 +1322,7 @@ class KtlLogContainerKernel : public KtlLogContainer
                 void
                 OnCancel(
                     ) override ;
-                
+
             private:
                 void AliasRemoved(
                     /* [in][optional] */ KAsyncContextBase* const ParentAsync,
@@ -1706,9 +1333,9 @@ class KtlLogContainerKernel : public KtlLogContainer
                 //
                 // General members
                 //
-                KtlLogContainerKernel::SPtr _LogContainer;         
+                KtlLogContainerKernel::SPtr _LogContainer;
                 ActiveContext _ActiveContext;
-                
+
                 //
                 // Parameters to api
                 //
@@ -1718,39 +1345,40 @@ class KtlLogContainerKernel : public KtlLogContainer
                 // Members needed for functionality
                 //
                 OverlayLog::AliasOperationContext::SPtr _AsyncAliasOperation;
-#ifdef UPASSTHROUGH
                 bool _IsOnActiveList;
-#endif
         };
 
         friend KtlLogContainerKernel::AsyncRemoveAliasContextKernel;
-        
+
         ktl::StatusCode
         CreateAsyncRemoveAliasContext(/* [out] */ AsyncRemoveAliasContext::SPtr& Context) override ;
-        
+
         class AsyncResolveAliasContextKernel : public AsyncResolveAliasContext
         {
-            K_FORCE_SHARED(AsyncResolveAliasContextKernel);
+            private:
+                friend void ::_delete<AsyncResolveAliasContextKernel>(AsyncResolveAliasContextKernel*);
+                AsyncResolveAliasContextKernel();
+                ~AsyncResolveAliasContextKernel() override;
 
-            friend KtlLogContainerKernel;
-            friend RequestMarshallerKernel;
-            
             public:
+                using SPtr = KSharedPtr<AsyncResolveAliasContextKernel>;
+                using CSPtr = KSharedPtr<AsyncResolveAliasContextKernel const>;
+
+                friend KtlLogContainerKernel;
+
                 void
                 StartResolveAlias(
                     /* [in] */ KString::CSPtr& Alias,
                     /* [out] */ KtlLogStreamId* LogStreamId,
                     /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
                     /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override ;
-                    
-            // Only included here to satisfy the compiler when compiling UDRIVER project.  Should never be called today.
-            // TODO: when kernel supports coroutines, actually implement this
+
             ktl::Awaitable<ktl::StatusCode>
             ResolveAliasAsync(
                 /* [in] */ KString::CSPtr& Alias,
                 /* [out] */ KtlLogStreamId* LogStreamId,
                 /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext) override;
-                
+
             protected:
                 void
                 OnStart(
@@ -1767,42 +1395,43 @@ class KtlLogContainerKernel : public KtlLogContainer
                 void
                 OnCancel(
                     ) override ;
-                
+
             private:
                 //
                 // General members
                 //
-                KtlLogContainerKernel::SPtr _LogContainer;         
+                KtlLogContainerKernel::SPtr _LogContainer;
                 ActiveContext _ActiveContext;
-                
+
                 //
                 // Parameters to api
                 //
                 KString::CSPtr _Alias;
                 KtlLogStreamId* _LogStreamId;
-                
+
                 //
                 // Members needed for functionality
                 //
-#ifdef UPASSTHROUGH
                 bool _IsOnActiveList;
-#endif
         };
-        
+
         friend KtlLogContainerKernel::AsyncAssignAliasContextKernel;
-        
+
         ktl::StatusCode
         CreateAsyncResolveAliasContext(/* [out] */ AsyncResolveAliasContext::SPtr& Context) override ;
-        
-        
+
         class AsyncCreateLogStreamContextKernel : public AsyncCreateLogStreamContext
         {
-            K_FORCE_SHARED(AsyncCreateLogStreamContextKernel);
+            private:
+                friend void ::_delete<AsyncCreateLogStreamContextKernel>(AsyncCreateLogStreamContextKernel*);
+                AsyncCreateLogStreamContextKernel();
+                ~AsyncCreateLogStreamContextKernel() override;
 
-            friend KtlLogContainerKernel;
-            friend RequestMarshallerKernel;
-            
             public:
+                using SPtr = KSharedPtr<AsyncCreateLogStreamContextKernel>;
+                using CSPtr = KSharedPtr<AsyncCreateLogStreamContextKernel const>;
+
+                friend KtlLogContainerKernel;
 
                 void
                 StartCreateLogStream(
@@ -1846,8 +1475,6 @@ class KtlLogContainerKernel : public KtlLogContainer
                     /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
                     /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override ;
 
-                // Only included here to satisfy the compiler when compiling UDRIVER project.  Should never be called today.
-                // TODO: when kernel supports coroutines, actually implement this
                 ktl::Awaitable<ktl::StatusCode>
                 CreateLogStreamAsync(
                     /* [in] */ const KtlLogStreamId& LogStreamId,
@@ -1861,7 +1488,7 @@ class KtlLogContainerKernel : public KtlLogContainer
                     /* [in] */ std::uint32_t Flags,
                     /* [out] */ KtlLogStream::SPtr& LogStream,
                     /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext) override;
-                
+
             protected:
                 void
                 OnStart(
@@ -1878,14 +1505,14 @@ class KtlLogContainerKernel : public KtlLogContainer
                 void
                 OnCancel(
                     ) override ;
-                
+
             private:
                 enum { Initial, CreateStream } _State;
-                
+
                 void LogStreamCreateFSM(
                     /* [in] */ ktl::StatusCode Status
                     );
-                
+
                 void LogStreamCreateCompletion(
                     /* [in][optional] */ KAsyncContextBase* const ParentAsync,
                     /* [in] */ KAsyncContextBase& Async
@@ -1895,9 +1522,9 @@ class KtlLogContainerKernel : public KtlLogContainer
                 //
                 // General members
                 //
-                KtlLogContainerKernel::SPtr _LogContainer;         
+                KtlLogContainerKernel::SPtr _LogContainer;
                 ActiveContext _ActiveContext;
-                
+
                 //
                 // Parameters to api
                 //
@@ -1917,37 +1544,38 @@ class KtlLogContainerKernel : public KtlLogContainer
                 //
                 KtlLogStreamKernel::SPtr _LogStream;
                 OverlayLog::AsyncCreateLogStreamContextOverlay::SPtr _BaseAsyncCreateLogStream;
-#ifdef UPASSTHROUGH
                 bool _IsOnActiveList;
-#endif
         };
 
         friend KtlLogContainerKernel::AsyncCreateLogStreamContextKernel;
-        
+
         ktl::StatusCode
         CreateAsyncCreateLogStreamContext(/* [out] */ AsyncCreateLogStreamContext::SPtr& Context) override;
 
         class AsyncDeleteLogStreamContextKernel : public AsyncDeleteLogStreamContext
         {
-            K_FORCE_SHARED(AsyncDeleteLogStreamContextKernel);
+            private:
+                friend void ::_delete<AsyncDeleteLogStreamContextKernel>(AsyncDeleteLogStreamContextKernel*);
+                AsyncDeleteLogStreamContextKernel();
+                ~AsyncDeleteLogStreamContextKernel() override;
 
-            friend KtlLogContainerKernel;
-            friend RequestMarshallerKernel;
-            
             public:
+                using SPtr = KSharedPtr<AsyncDeleteLogStreamContextKernel>;
+                using CSPtr = KSharedPtr<AsyncDeleteLogStreamContextKernel const>;
+
+                friend KtlLogContainerKernel;
+
                 void
                 StartDeleteLogStream(
                     /* [in] */ const KtlLogStreamId& LogStreamId,
                     /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
                     /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override;
 
-                // Only included here to satisfy the compiler when compiling UDRIVER project.  Should never be called today.
-                // TODO: when kernel supports coroutines, actually implement this
                 ktl::Awaitable<ktl::StatusCode>
                 DeleteLogStreamAsync(
                     /* [in] */ const KtlLogStreamId& LogStreamId,
                     /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext) override;
-                
+
             protected:
                 void
                 OnStart(
@@ -1964,7 +1592,7 @@ class KtlLogContainerKernel : public KtlLogContainer
                 void
                 OnCancel(
                     ) override ;
-                
+
             private:
                 void LogStreamDeleted(
                     /* [in][optional] */ KAsyncContextBase* const ParentAsync,
@@ -1975,9 +1603,9 @@ class KtlLogContainerKernel : public KtlLogContainer
                 //
                 // General members
                 //
-                KtlLogContainerKernel::SPtr _LogContainer;         
+                KtlLogContainerKernel::SPtr _LogContainer;
                 ActiveContext _ActiveContext;
-                
+
                 //
                 // Parameters to api
                 //
@@ -1987,24 +1615,27 @@ class KtlLogContainerKernel : public KtlLogContainer
                 // Members needed for functionality
                 //
                 OverlayLog::AsyncDeleteLogStreamContext::SPtr _BaseAsyncDeleteLogStream;
-#ifdef UPASSTHROUGH
                 bool _IsOnActiveList;
-#endif
         };
 
         friend KtlLogContainerKernel::AsyncDeleteLogStreamContextKernel;
-        
+
         ktl::StatusCode
         CreateAsyncDeleteLogStreamContext(/* [out] */ AsyncDeleteLogStreamContext::SPtr& Context) override;
 
         class AsyncOpenLogStreamContextKernel : public AsyncOpenLogStreamContext
         {
-            K_FORCE_SHARED_WITH_INHERITANCE(AsyncOpenLogStreamContextKernel);
+            protected:
+                friend void ::_delete<AsyncOpenLogStreamContextKernel>(AsyncOpenLogStreamContextKernel*);
+                AsyncOpenLogStreamContextKernel();
+                ~AsyncOpenLogStreamContextKernel() override;
 
-            friend KtlLogContainerKernel;
-            friend RequestMarshallerKernel;
-            
             public:
+                using SPtr = KSharedPtr<AsyncOpenLogStreamContextKernel>;
+                using CSPtr = KSharedPtr<AsyncOpenLogStreamContextKernel const>;
+
+                friend KtlLogContainerKernel;
+
                 void
                 StartOpenLogStream(
                     /* [in] */ const KtlLogStreamId& LogStreamId,
@@ -2013,15 +1644,13 @@ class KtlLogContainerKernel : public KtlLogContainer
                     /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
                     /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override;
 
-                // Only included here to satisfy the compiler when compiling UDRIVER project.  Should never be called today.
-                // TODO: when kernel supports coroutines, actually implement this
                 ktl::Awaitable<ktl::StatusCode>
                 OpenLogStreamAsync(
                     /* [in] */ const KtlLogStreamId& LogStreamId,
                     /* [out] */ std::uint32_t* MaximumMetaDataSize,
                     /* [out] */ KtlLogStream::SPtr& LogStream,
                     /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext) override;
-                
+
             protected:
                 void
                 OnStart(
@@ -2038,7 +1667,7 @@ class KtlLogContainerKernel : public KtlLogContainer
                 void
                 OnCancel(
                     ) override ;
-                
+
             private:
                 void LogStreamOpened(
                     /* [in][optional] */ KAsyncContextBase* const ParentAsync,
@@ -2049,9 +1678,9 @@ class KtlLogContainerKernel : public KtlLogContainer
                 //
                 // General members
                 //
-                KtlLogContainerKernel::SPtr _LogContainer;         
+                KtlLogContainerKernel::SPtr _LogContainer;
                 ActiveContext _ActiveContext;
-                
+
                 //
                 // Parameters to api
                 //
@@ -2064,36 +1693,38 @@ class KtlLogContainerKernel : public KtlLogContainer
                 //
                 KtlLogStreamKernel::SPtr _LogStream;
                 OverlayLog::AsyncOpenLogStreamContextOverlay::SPtr _BaseAsyncOpenLogStream;
-#ifdef UPASSTHROUGH
                 bool _IsOnActiveList;
-#endif
         };
 
         friend KtlLogContainerKernel::AsyncOpenLogStreamContextKernel;
-        
+
         ktl::StatusCode
         CreateAsyncOpenLogStreamContext(/* [out] */ AsyncOpenLogStreamContext::SPtr& Context) override;
 
-
         class AsyncEnumerateStreamsContextKernel : public AsyncEnumerateStreamsContext
         {
-            K_FORCE_SHARED_WITH_INHERITANCE(AsyncEnumerateStreamsContextKernel);
+            protected:
+                friend void ::_delete<AsyncEnumerateStreamsContextKernel>(AsyncEnumerateStreamsContextKernel*);
+                AsyncEnumerateStreamsContextKernel();
+                ~AsyncEnumerateStreamsContextKernel() override;
 
-            friend KtlLogContainerKernel;
-            friend RequestMarshallerKernel;
-            
             public:
+                using SPtr = KSharedPtr<AsyncEnumerateStreamsContextKernel>;
+                using CSPtr = KSharedPtr<AsyncEnumerateStreamsContextKernel const>;
+
+                friend KtlLogContainerKernel;
+
                 void
                 StartEnumerateStreams(
                     /* [out] */ KArray<KtlLogStreamId>& LogStreamIds,
                     /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
                     /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override;
-                    
+
                 ktl::Awaitable<ktl::StatusCode>
                 EnumerateStreamsAsync(
                     /* [out] */ KArray<KtlLogStreamId>& LogStreamIds,
                     /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext) override;
-                
+
             protected:
                 void
                 OnStart(
@@ -2110,7 +1741,7 @@ class KtlLogContainerKernel : public KtlLogContainer
                 void
                 OnCancel(
                     ) override ;
-                
+
             private:
                 void Completion(
                     /* [in][optional] */ KAsyncContextBase* const ParentAsync,
@@ -2121,9 +1752,9 @@ class KtlLogContainerKernel : public KtlLogContainer
                 //
                 // General members
                 //
-                KtlLogContainerKernel::SPtr _LogContainer;         
+                KtlLogContainerKernel::SPtr _LogContainer;
                 ActiveContext _ActiveContext;
-                
+
                 //
                 // Parameters to api
                 //
@@ -2133,49 +1764,50 @@ class KtlLogContainerKernel : public KtlLogContainer
                 // Members needed for functionality
                 //
                 OverlayLog::AsyncEnumerateStreamsContextOverlay::SPtr _BaseAsyncEnumerateLogStreams;
-#ifdef UPASSTHROUGH
                 bool _IsOnActiveList;
-#endif
         };
 
         friend KtlLogContainerKernel::AsyncEnumerateStreamsContextKernel;
-        
+
         ktl::StatusCode
         CreateAsyncEnumerateStreamsContext(/* [out] */ AsyncEnumerateStreamsContext::SPtr& Context) override;
 
-        
         class AsyncCloseContextKernel : public KAsyncContextBase
         {
-            K_FORCE_SHARED_WITH_INHERITANCE(AsyncCloseContextKernel);
+            protected:
+                friend void ::_delete<AsyncCloseContextKernel>(AsyncCloseContextKernel*);
+                AsyncCloseContextKernel();
+                ~AsyncCloseContextKernel() override;
 
-            friend KtlLogContainerKernel;
-            
             public:
+                using SPtr = KSharedPtr<AsyncCloseContextKernel>;
+                using CSPtr = KSharedPtr<AsyncCloseContextKernel const>;
+
+                friend KtlLogContainerKernel;
+
                 void BindToParent(
                     /* [in] */ KtlLogContainerKernel& LogContainer
                     )
                 {
-                    KInvariant(_LogContainer == nullptr);
+                    ktl::Invariant(_LogContainer == nullptr, "_LogContainer == nullptr");
                     _LogContainer = &LogContainer;
                 }
-                
+
                 void OperationCompletion(
                     /* [in][optional] */ KAsyncContextBase* const ParentAsync,
                     /* [in] */ KAsyncContextBase& Async
                     );
-                                
+
                 void
                 StartClose(
                     /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
                     /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr);
 
-#ifdef UPASSTHROUGH
                 void
                 StartClose(
                     /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
                     /* [in][optional] */ CloseCompletionCallback CloseCallbackPtr
                     );
-#endif              
                 ktl::Awaitable<ktl::StatusCode>
                 CloseAsync(
                     /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext
@@ -2201,26 +1833,23 @@ class KtlLogContainerKernel : public KtlLogContainer
             private:
                 enum { Initial, StartOperationDrain, CloseOverlayLog,
                        Completed, CompletedWithError } _State;
-                
+
                 void
                 FSMContinue(
                     /* [in] */ ktl::StatusCode Status
                     );
-                
-                
+
             private:
                 //
                 // General members
                 //
-                KtlLogContainerKernel::SPtr _LogContainer;         
-                
+                KtlLogContainerKernel::SPtr _LogContainer;
+
                 //
                 // Parameters to api
                 //
-#ifdef UPASSTHROUGH
                 CloseCompletionCallback _CloseCallbackPtr;
-                KAsyncContextBase* _ParentAsyncContext;             
-#endif
+                KAsyncContextBase* _ParentAsyncContext;
 
                 //
                 // Members needed for functionality
@@ -2230,10 +1859,10 @@ class KtlLogContainerKernel : public KtlLogContainer
         };
 
         friend KtlLogContainerKernel::AsyncCloseContextKernel;
-        
+
         ktl::StatusCode
         CreateAsyncCloseContext(/* [out] */ AsyncCloseContextKernel::SPtr& Context);
-        
+
         ktl::StatusCode StartClose(
             /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
             /* [in][optional] */ CloseCompletionCallback CloseCallbackPtr
@@ -2275,9 +1904,6 @@ class KtlLogContainerKernel : public KtlLogContainer
         KtlLogContainerId _LogContainerId;
         KGuid _DiskId;         // Disk Id on which the container lies
         OverlayLog::SPtr _BaseLogContainer;
-#if defined(UDRIVER) || defined(KDRIVER)
-        std::uint64_t _ObjectId;
-#endif
 
         std::mutex _ThisLock;
         bool _IsClosed;
@@ -2291,41 +1917,21 @@ class KtlLogContainerKernel : public KtlLogContainer
 // KtlLogManager Implementation
 //
 //************************************************************************************
-class KtlLogManagerKernel : public KtlLogManager
+export class KtlLogManagerKernel : public KtlLogManager
 {
-    K_FORCE_SHARED(KtlLogManagerKernel);
+    private:
+        friend void ::_delete<KtlLogManagerKernel>(KtlLogManagerKernel*);
+        KtlLogManagerKernel();
+        ~KtlLogManagerKernel() override;
 
-    friend KtlLogManager;
-    friend RequestMarshallerKernel;
-    friend FileObjectTable;
-    friend KtlLogStreamKernel;
-    
     public:
-#if defined(KDRIVER) || defined(UDRIVER) || defined(DAEMON)
-        KtlLogManagerKernel(/* [in] */ OverlayManager& GlobalOverlayManager);
-#endif
-        
-#if defined(UDRIVER) || defined(KDRIVER)
-        RequestMarshaller::OBJECT_TYPE GetObjectType()
-        {
-            return(RequestMarshaller::LogManager);
-        }
-        
-        void SetObjectId(
-            std::uint64_t ObjectId
-            )
-        {
-            KInvariant(_ObjectId == 0);
-            _ObjectId = ObjectId;
-        }
-        
-        std::uint64_t GetObjectId()
-        {
-            KInvariant(_ObjectId != 0);
-            return(_ObjectId);
-        }
+        using SPtr = KSharedPtr<KtlLogManagerKernel>;
+        using CSPtr = KSharedPtr<KtlLogManagerKernel const>;
 
-#endif
+        friend KtlLogManager;
+
+        friend KtlLogStreamKernel;
+
         //
         // Service stubs
         //
@@ -2344,23 +1950,27 @@ class KtlLogManagerKernel : public KtlLogManager
         StartCloseLogManager(
             /* [in][optional] */ KAsyncContextBase* const ParentAsync,
             /* [in][optional] */ CloseCompletionCallback CloseCallbackPtr) override;
-        
+
         ktl::Awaitable<ktl::StatusCode>
         CloseLogManagerAsync(
             /* [in][optional] */ KAsyncContextBase* const ParentAsync) override;
 
-#if defined(UPASSTHROUGH)
         ktl::Task OpenTask();
         ktl::Task CloseTask();
-#endif
-        
+
         class AsyncCreateLogContainerKernel : public AsyncCreateLogContainer
         {
-            K_FORCE_SHARED(AsyncCreateLogContainerKernel);
+            private:
+                friend void ::_delete<AsyncCreateLogContainerKernel>(AsyncCreateLogContainerKernel*);
+                AsyncCreateLogContainerKernel();
+                ~AsyncCreateLogContainerKernel() override;
 
-            friend KtlLogManagerKernel;
-            
             public:
+                using SPtr = KSharedPtr<AsyncCreateLogContainerKernel>;
+                using CSPtr = KSharedPtr<AsyncCreateLogContainerKernel const>;
+
+                friend KtlLogManagerKernel;
+
                 void
                 StartCreateLogContainer(
                     /* [in] */ KGuid const& DiskId,
@@ -2465,20 +2075,19 @@ class KtlLogManagerKernel : public KtlLogManager
                 void
                 OnCancel(
                     ) override ;
-                
+
             private:
                 void LogContainerCreated(
                     /* [in][optional] */ KAsyncContextBase* const ParentAsync,
                     /* [in] */ KAsyncContextBase& Async
                     );
 
-
             private:
                 //
                 // General members
                 //
-                KtlLogManagerKernel::SPtr _LogManager;         
-                
+                KtlLogManagerKernel::SPtr _LogManager;
+
                 //
                 // Parameters to api
                 //
@@ -2499,18 +2108,23 @@ class KtlLogManagerKernel : public KtlLogManager
         };
 
         friend KtlLogManagerKernel::AsyncCreateLogContainerKernel;
-    
+
         ktl::StatusCode
         CreateAsyncCreateLogContainerContext(/* [out] */ AsyncCreateLogContainer::SPtr& Context) override ;
 
-        
         class AsyncOpenLogContainerKernel : public AsyncOpenLogContainer
         {
-            K_FORCE_SHARED(AsyncOpenLogContainerKernel);
+            private:
+                friend void ::_delete<AsyncOpenLogContainerKernel>(AsyncOpenLogContainerKernel*);
+                AsyncOpenLogContainerKernel();
+                ~AsyncOpenLogContainerKernel() override;
 
-            friend KtlLogManagerKernel;
-            
-        public:
+            public:
+                using SPtr = KSharedPtr<AsyncOpenLogContainerKernel>;
+                using CSPtr = KSharedPtr<AsyncOpenLogContainerKernel const>;
+
+                friend KtlLogManagerKernel;
+
             void
             StartOpenLogContainer(
                 /* [in] */ const KGuid& DiskId,
@@ -2518,9 +2132,7 @@ class KtlLogManagerKernel : public KtlLogManager
                 /* [out] */ KtlLogContainer::SPtr& LogContainer,
                 /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
                 /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override ;
-                
-            // Only included here to satisfy the compiler when compiling UDRIVER project.  Should never be called today.
-            // TODO: when kernel supports coroutines, actually implement this
+
             ktl::Awaitable<ktl::StatusCode>
             OpenLogContainerAsync(
                 /* [in] */ const KGuid& DiskId,
@@ -2536,15 +2148,13 @@ class KtlLogManagerKernel : public KtlLogManager
                 /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
                 /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override ;
 
-            // Only included here to satisfy the compiler when compiling UDRIVER project.  Should never be called today.
-            // TODO: when kernel supports coroutines, actually implement this
             ktl::Awaitable<ktl::StatusCode>
             OpenLogContainerAsync(
                 /* [in] */ KString const & Path,
                 /* [in] */ const KtlLogContainerId& LogContainerId,
                 /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
                 /* [out] */ KtlLogContainer::SPtr& LogContainer) override;
-            
+
             protected:
                 void
                 OnStart(
@@ -2557,12 +2167,12 @@ class KtlLogManagerKernel : public KtlLogManager
                 void
                 OnCancel(
                     ) override ;
-                
+
             private:
                 void DoComplete(
                     /* [in] */ ktl::StatusCode status
                     );
-                        
+
                 void OpenLogContainerCompletion(
                     /* [in][optional] */ KAsyncContextBase* const ParentAsync,
                     /* [in] */ KAsyncContextBase& Async
@@ -2572,13 +2182,13 @@ class KtlLogManagerKernel : public KtlLogManager
                 void OpenLogContainerFSM(
                     /* [in] */ ktl::StatusCode Status
                     );
-                
+
             private:
                 //
                 // General members
                 //
-                KtlLogManagerKernel::SPtr _LogManager;         
-                
+                KtlLogManagerKernel::SPtr _LogManager;
+
                 //
                 // Parameters to api
                 //
@@ -2594,43 +2204,45 @@ class KtlLogManagerKernel : public KtlLogManager
                 OverlayManager::AsyncOpenLogOverlay::SPtr _BaseAsyncOpenLogContainer;
                 OverlayManager::AsyncQueryLogIdOverlay::SPtr _BaseAsyncQueryLogIdContainer;
         };
-        
+
         friend KtlLogManagerKernel::AsyncOpenLogContainerKernel;
 
         ktl::StatusCode
         CreateAsyncOpenLogContainerContext(/* [out] */ AsyncOpenLogContainer::SPtr& Context) override ;
 
-
         class AsyncDeleteLogContainerKernel : public AsyncDeleteLogContainer
         {
-            K_FORCE_SHARED(AsyncDeleteLogContainerKernel);
+            private:
+                friend void ::_delete<AsyncDeleteLogContainerKernel>(AsyncDeleteLogContainerKernel*);
+                AsyncDeleteLogContainerKernel();
+                ~AsyncDeleteLogContainerKernel() override;
 
-            friend KtlLogManagerKernel;
-            
-        public:
-            
+            public:
+                using SPtr = KSharedPtr<AsyncDeleteLogContainerKernel>;
+                using CSPtr = KSharedPtr<AsyncDeleteLogContainerKernel const>;
+
+                friend KtlLogManagerKernel;
+
             void
             StartDeleteLogContainer(
                 /* [in] */ const KGuid& DiskId,
                 /* [in] */ const KtlLogContainerId& LogContainerId,
                 /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
                 /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override ;
-            
+
             void
             StartDeleteLogContainer(
                 /* [in] */ KString const & Path,
                 /* [in] */ const KtlLogContainerId& LogContainerId,
                 /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
                 /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override ;
-                
-            // Only included here to satisfy the compiler when compiling UDRIVER project.  Should never be called today.
-            // TODO: when kernel supports coroutines, actually implement this
+
             ktl::Awaitable<ktl::StatusCode>
             DeleteLogContainerAsync(
                 /* [in] */ KString const & Path,
                 /* [in] */ const KtlLogContainerId& LogContainerId,
                 /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext) override;
-            
+
             protected:
                 void
                 OnStart(
@@ -2643,12 +2255,12 @@ class KtlLogManagerKernel : public KtlLogManager
                 void
                 OnCancel(
                     ) override ;
-                
+
             private:
                 void DoComplete(
                     /* [in] */ ktl::StatusCode status
                     );
-                        
+
                 void DeleteLogContainerCompletion(
                     /* [in][optional] */ KAsyncContextBase* const ParentAsync,
                     /* [in] */ KAsyncContextBase& Async
@@ -2663,8 +2275,8 @@ class KtlLogManagerKernel : public KtlLogManager
                 //
                 // General members
                 //
-                KtlLogManagerKernel::SPtr _LogManager;         
-                
+                KtlLogManagerKernel::SPtr _LogManager;
+
                 //
                 // Parameters to api
                 //
@@ -2678,7 +2290,7 @@ class KtlLogManagerKernel : public KtlLogManager
                 OverlayManager::AsyncDeleteLog::SPtr _BaseAsyncDeleteLogContainer;
                 OverlayManager::AsyncQueryLogIdOverlay::SPtr _BaseAsyncQueryLogIdContainer;
         };
-        
+
         friend KtlLogManagerKernel::AsyncDeleteLogContainerKernel;
 
         ktl::StatusCode
@@ -2686,19 +2298,24 @@ class KtlLogManagerKernel : public KtlLogManager
 
         class AsyncEnumerateLogContainersKernel : public AsyncEnumerateLogContainers
         {
-            K_FORCE_SHARED(AsyncEnumerateLogContainersKernel);
+            private:
+                friend void ::_delete<AsyncEnumerateLogContainersKernel>(AsyncEnumerateLogContainersKernel*);
+                AsyncEnumerateLogContainersKernel();
+                ~AsyncEnumerateLogContainersKernel() override;
 
-            friend KtlLogManagerKernel;
-            
-        public:
-            
+            public:
+                using SPtr = KSharedPtr<AsyncEnumerateLogContainersKernel>;
+                using CSPtr = KSharedPtr<AsyncEnumerateLogContainersKernel const>;
+
+                friend KtlLogManagerKernel;
+
             void
             StartEnumerateLogContainers(
                 /* [in] */ const KGuid& DiskId,
                 /* [out] */ KArray<KtlLogContainerId>& LogIdArray,
                 /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
                 /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override ;
-            
+
             protected:
                 void
                 OnStart(
@@ -2711,7 +2328,7 @@ class KtlLogManagerKernel : public KtlLogManager
                 void
                 OnCancel(
                     ) override ;
-                
+
             private:
                 void LogContainersEnumerated(
                     /* [in][optional] */ KAsyncContextBase* const ParentAsync,
@@ -2722,8 +2339,8 @@ class KtlLogManagerKernel : public KtlLogManager
                 //
                 // General members
                 //
-                KtlLogManagerKernel::SPtr _LogManager;         
-                
+                KtlLogManagerKernel::SPtr _LogManager;
+
                 //
                 // Parameters to api
                 //
@@ -2736,21 +2353,25 @@ class KtlLogManagerKernel : public KtlLogManager
                 KtlLogContainerKernel::SPtr _LogContainer;
                 OverlayManager::AsyncEnumerateLogsOverlay::SPtr _BaseAsyncEnumerateLogs;
         };
-        
+
         friend KtlLogManagerKernel::AsyncEnumerateLogContainersKernel;
 
         ktl::StatusCode
         CreateAsyncEnumerateLogContainersContext(/* [out] */ AsyncEnumerateLogContainers::SPtr& Context) override;
 
-        
         class AsyncConfigureContextKernel : public AsyncConfigureContext
         {
-            K_FORCE_SHARED_WITH_INHERITANCE(AsyncConfigureContextKernel);
+            protected:
+                friend void ::_delete<AsyncConfigureContextKernel>(AsyncConfigureContextKernel*);
+                AsyncConfigureContextKernel();
+                ~AsyncConfigureContextKernel() override;
 
-            friend KtlLogManagerKernel;
-            friend RequestMarshallerKernel;
-            
             public:
+                using SPtr = KSharedPtr<AsyncConfigureContextKernel>;
+                using CSPtr = KSharedPtr<AsyncConfigureContextKernel const>;
+
+                friend KtlLogManagerKernel;
+
                 void
                 StartConfigure(
                     /* [in] */ std::uint32_t Code,
@@ -2783,8 +2404,8 @@ class KtlLogManagerKernel : public KtlLogManager
                 //
                 // General members
                 //
-                KtlLogManagerKernel::SPtr _LogManager;         
-                
+                KtlLogManagerKernel::SPtr _LogManager;
+
                 //
                 // Parameters to api
                 //
@@ -2800,12 +2421,10 @@ class KtlLogManagerKernel : public KtlLogManager
         };
 
         friend KtlLogManagerKernel::AsyncConfigureContextKernel;
-        
+
         ktl::StatusCode
         CreateAsyncConfigureContext(/* [out] */ AsyncConfigureContext::SPtr& Context) override ;
-        
 
-        
     protected:
         using KAsyncContextBase::Cancel;
 
@@ -2815,877 +2434,50 @@ class KtlLogManagerKernel : public KtlLogManager
 
     public:
         static constexpr std::wstring_view _LogContainerType = L"Winfab Logical Log";
-        
+
     private:
         ktl::StatusCode _FinalStatus;
-#if defined(UDRIVER) || defined(KDRIVER)
-        std::uint64_t _ObjectId;
-#endif
-        
+
         OverlayManager::SPtr _OverlayManager;
 
-#if defined(UDRIVER) || defined(KDRIVER)
-    // TODO: FOR DEBUGGING PURPOSES, REMOVE WHEN FIXED
-    public:     
-        FileObjectTable* _FileObjectTable;
-        bool _CleanupCalled;
-    // TODO: FOR DEBUGGING PURPOSES, REMOVE WHEN FIXED
-#endif
 };
 
-#if defined(UDRIVER) || defined(KDRIVER)
-class KtlLogObjectHolder
+export class FileObjectTable
 {
+    FileObjectTable() = delete;
+
     public:
-        KtlLogObjectHolder() :
-                _ObjectPtr(nullptr),
-                _ObjectType(RequestMarshaller::NullObject),
-                _ObjectId(0)
-        {
-        }
-                
-        ~KtlLogObjectHolder()
-        {
-        }
-        
-        KtlLogManager* GetLogManager()
-        {
-            KInvariant((_ObjectType == RequestMarshaller::LogManager));
-            return(static_cast<KtlLogManager*>(_ObjectPtr.RawPtr()));
-        }
-        
-        KtlLogContainer* GetLogContainer()
-        {
-            KInvariant((_ObjectType == RequestMarshaller::LogContainer));
-            return(static_cast<KtlLogContainer*>(_ObjectPtr.RawPtr()));
-        }
-        
-        KtlLogStream* GetLogStream()
-        {
-            KInvariant((_ObjectType == RequestMarshaller::LogStream));
-            return(static_cast<KtlLogStream*>(_ObjectPtr.RawPtr()));
-        }
-
-        void* GetObjectPointer()
-        {
-            return(_ObjectPtr.RawPtr());
-        }
-
-        RequestMarshaller::OBJECT_TYPE GetObjectType()
-        {
-            return(_ObjectType);
-        }
-
-        std::uint64_t GetObjectId()
-        {
-            return(_ObjectId);
-        }
-
-        void SetObjectId(
-            std::uint64_t ObjectId
-        )
-        {
-            _ObjectId = ObjectId;
-        }
-
-        void ResetCloseContext(
-        )
-        {
-            _CloseContext = nullptr;
-        }
-        
-        void ClearObject(
-        )
-        {
-            //
-            // Force close any log containers or log streams
-            //
-            if (_ObjectType == RequestMarshaller::LogContainer)
-            {
-                if (_CloseContext)
-                {
-                    KtlLogContainerKernel::AsyncCloseContextKernel::SPtr closeContext;
-                    closeContext = down_cast<KtlLogContainerKernel::AsyncCloseContextKernel>(_CloseContext);
-                    
-                    KDbgPrintfInformational("ClearContainerObject %p\n", closeContext.RawPtr());
-                    
-                    closeContext->StartClose(nullptr,
-                                             nullptr);
-                    _CloseContext = nullptr;
-                }
-            }
-
-            if (_ObjectType == RequestMarshaller::LogStream)
-            {
-                if (_CloseContext)
-                {
-                    
-                    KtlLogStreamKernel::AsyncCloseContextKernel::SPtr closeContext;
-                    closeContext = down_cast<KtlLogStreamKernel::AsyncCloseContextKernel>(_CloseContext);
-                    
-                    KDbgPrintfInformational("ClearStreamObject %x %p\n", closeContext->GetLogStream() ? closeContext->GetLogStream()->GetLogStreamId().Get().Data1 : 0,
-                                             closeContext.RawPtr());
-
-                    closeContext->StartClose(nullptr,
-                                             nullptr);
-                    _CloseContext = nullptr;
-                }
-            }
-
-            _ObjectPtr = nullptr;
-        }
-        
-        void SetObject(
-            /* [in] */ RequestMarshaller::OBJECT_TYPE ObjectType,
-            /* [in] */ std::uint64_t ObjectId,
-            /* [in] */ KSharedBase* ObjectPtr,
-            /* [in] */ KSharedBase::SPtr& CloseContext
-        )                          
-        {
-            KInvariant(_ObjectType == RequestMarshaller::NullObject);
-            KInvariant(_ObjectPtr == nullptr);
-            
-            KInvariant((ObjectType == RequestMarshaller::NullObject) ||
-                    (ObjectType == RequestMarshaller::LogManager) ||
-                    (ObjectType == RequestMarshaller::LogContainer) ||
-                    (ObjectType == RequestMarshaller::LogStream));
-    
-            
-            _ObjectId = ObjectId;
-            _ObjectType = ObjectType;
-            _ObjectPtr = ObjectPtr;
-            _CloseContext = CloseContext;
-        }
-        
-    private:
-        RequestMarshaller::OBJECT_TYPE _ObjectType;
-        std::uint64_t _ObjectId;
-        KSharedBase::SPtr _ObjectPtr;
-        KSharedBase::SPtr _CloseContext;
-};
-
-class FileObjectTable;
-
-class KIoBufferElementKernel : public KIoBufferElement
-{
-    K_FORCE_SHARED(KIoBufferElementKernel);
-
-    friend FileObjectTable;
-    
-    public:
-        static ktl::StatusCode Create(
-            /* [in] */ FileObjectTable& FOT,
-            /* [in] */ bool IsReadOnly,
-#ifdef UDRIVER
-            /* [in] */ KIoBufferElement& IoBufferElementUser,
-#endif
-            /* [in] */ void* Src,
-            /* [in] */ std::uint32_t Size,
-            /* [out] */ KIoBufferElement::SPtr& IoBufferElement,
-            /* [in] */ KAllocator& Allocator,
-            /* [in] */ std::uint32_t AllocationTag = KTL_TAG_IO_BUFFER
-        );
-            
-    private:
-        KListEntry _ListEntry;
-        KSharedPtr<FileObjectTable> _FOT;
-#ifdef UDRIVER
-        KIoBufferElement::SPtr _IoBufferElementUser;
-#endif
-#ifdef KDRIVER
-        PMDL _Mdl;
-#endif
-
-};
-#endif   
-
-#include "FileObjectTable.h"
-
-
-#if defined(UDRIVER) || defined(KDRIVER)
-//
-// This is a struct that is used by the top layer to dispatch
-// requests received from user mode. 
-//
-class RequestMarshallerKernel : public RequestMarshaller
-{
-    K_FORCE_SHARED(RequestMarshallerKernel);
-
-    friend FileObjectTable;
-    
-    public:
-
-        static ktl::StatusCode Create(
-            /* [out] */ RequestMarshallerKernel::SPtr& Result,
+        static ktl::StatusCode CreateAndRegisterOverlayManager(
             /* [in] */ KAllocator& Allocator,
             /* [in] */ std::uint32_t AllocationTag
         );
 
-    public:     
-        ktl::StatusCode ReadKIoBuffer(
-            /* [out] */ KIoBuffer::SPtr& IoBuffer,
-            /* [in] */ bool IsReadOnly
+        static ktl::StatusCode StopAndUnregisterOverlayManager(
+            /* [in] */ KAllocator& Allocator,
+            /* [in][optional] */ OverlayManager* OM = nullptr
         );
 
-        ktl::StatusCode ReadKIoBufferElement(
-            /* [out] */ KIoBufferElement::SPtr& IoBufferElement,
-            /* [in] */ bool IsReadOnly
-            );
-        
-        ktl::StatusCode WriteObject(
-            /* [in] */ OBJECT_TYPE ObjectType,
-            /* [in] */ std::uint64_t ObjectId
+        static ktl::Awaitable<ktl::StatusCode> CreateAndRegisterOverlayManagerAsync(
+            /* [in] */ KAllocator& Allocator,
+            /* [in] */ std::uint32_t AllocationTag,
+            /* [out] */ OverlayManager::SPtr& Result
         );
 
-        ktl::StatusCode WriteKIoBuffer(
-            /* [in] */ KIoBuffer& IoBuffer
+        static ktl::Awaitable<ktl::StatusCode> StopAndUnregisterOverlayManagerAsync(
+            /* [in] */ KAllocator& Allocator,
+            /* [in][optional] */ OverlayManager* OM = nullptr
         );
-        
-        ktl::StatusCode WriteKIoBufferPreAlloc(
-            /* [in] */ KIoBuffer& IoBuffer,
-            /* [in] */ KIoBuffer& UserIoBuffer
-        );
-
-        ktl::StatusCode InitializeRequestFromUser(
-            /* [in] */ FileObjectTable::SPtr& FOT,
-            /* [out] */ KtlLogObjectHolder& Object
-            );
-
-        ktl::StatusCode VerifyOutBufferSize(
-            /* [in] */ std::uint32_t OutBufferSizeNeeded
+        static ktl::StatusCode CreateAndRegisterOverlayManagerInternal(
+            /* [in] */ KAllocator& Allocator,
+            /* [in] */ std::uint32_t AllocationTag,
+            /* [out] */ OverlayManager::SPtr &OM
         );
 
-        void SetOutBufferSizeNeeded(
-            /* [in] */ std::uint32_t OutBufferSizeNeeded
-        )
-        {
-            _WriteIndex = OutBufferSizeNeeded;
-        }
-                                     
-        
-        void FormatCreateObjectResponseToUser(
-            /* [in] */ OBJECT_TYPE ObjectType,
-            /* [in] */ std::uint64_t ObjectId
-            );            
-
-        void FormatResponseToUser(
-            );            
-        
-        void Reset(
+        static void LookupOverlayManager(
+            /* [in] */ KAllocator& Allocator,
+            /* [out] */ OverlayManager::SPtr& GlobalOverlayManager
         );
 
-        ktl::StatusCode MarshallRequest(
-            /* [in] */ void* WdfRequest,
-            /* [in] */ FileObjectTable::SPtr& FOT,
-            /* [in] */ DevIoControlKernel::SPtr& DevIoCtl,
-            /* [out] */ bool* CompleteRequest,
-            /* [out] */ std::uint32_t* OutBufferSize
-            );
+        static std::mutex      gs_CreateStopOverlayManagerLock;
 
-        ktl::StatusCode PerformRequest(
-            /* [in] */ FileObjectTable::SPtr& FOT,
-            /* [in] */ DevIoControlKernel::SPtr& DevIoCtl
-            );
-
-        void FormatOutputBuffer(
-            /* [out] */ std::uint32_t& OutBufferSize,
-            /* [in][out] */ ktl::StatusCode& Status
-        );
-        
-        void PerformCancel(
-            );
-        
-        static void Cleanup(
-            /* [in] */ FileObjectTable& FOT
-#ifdef UDRIVER
-          , /* [in] */ KAllocator& Allocator
-#endif
-            );
-
-        RequestMarshaller::OBJECT_METHOD GetObjectMethod()
-        {
-            return(_ObjectMethod);
-        }
-
-        std::uint64_t GetRequestId()
-        {
-            return(_RequestId);
-        }
-        
-    private:
-
-        void
-        CloseLogManagerCompletion(
-            /* [in][optional] */ KAsyncContextBase* const ParentAsync,
-            /* [in] */ KAsyncServiceBase& Async,
-            /* [in] */ ktl::StatusCode Status
-            );
-        
-        void CreateLogManagerCompletion(
-            /* [in][optional] */ KAsyncContextBase* const ParentAsync,
-            /* [in] */ KAsyncServiceBase& Async,
-            /* [in] */ ktl::StatusCode Status
-            );
-
-        ktl::StatusCode CreateLogManagerMethod(
-            );
-
-        ktl::StatusCode CreateLogManagerCancel(
-            );
-
-        void CreateLogContainerCompletion(
-            /* [in][optional] */ KAsyncContextBase* const ParentAsync,
-            /* [in] */ KAsyncContextBase& Async
-            );
-
-        ktl::StatusCode CreateLogContainerMethod(
-        );
-
-        ktl::StatusCode CreateLogContainerMarshall(
-        );
-        
-        void OpenLogContainerCompletion(
-            /* [in][optional] */ KAsyncContextBase* const ParentAsync,
-            /* [in] */ KAsyncContextBase& Async
-            );
-
-        ktl::StatusCode OpenLogContainerMethod(
-         );
-
-        ktl::StatusCode OpenLogContainerMarshall(
-         );
-
-        void DeleteLogContainerCompletion(
-            /* [in][optional] */ KAsyncContextBase* const ParentAsync,
-            /* [in] */ KAsyncContextBase& Async
-            );
-
-        ktl::StatusCode DeleteLogContainerMethod(
-            );
-
-        ktl::StatusCode DeleteLogContainerMarshall(
-            );
-        
-        void EnumerateLogContainersCompletion(
-            /* [in][optional] */ KAsyncContextBase* const ParentAsync,
-            /* [in] */ KAsyncContextBase& Async
-            );
-
-        ktl::StatusCode EnumerateLogContainersMethod(
-            );
-
-        ktl::StatusCode EnumerateLogContainersMarshall(
-            );
-
-        void ConfigureLogManagerCompletion(
-            /* [in][optional] */ KAsyncContextBase* const ParentAsync,
-            /* [in] */ KAsyncContextBase& Async
-            );
-
-        ktl::StatusCode ConfigureLogManagerMethod(
-            );
-
-        ktl::StatusCode ConfigureLogManagerMarshall(
-            );
-
-        
-        ktl::StatusCode
-        LogManagerObjectMethodRequest(
-            /* [in] */ OBJECT_METHOD ObjectMethod
-            );
-
-        void CreateLogStreamCompletion(
-            /* [in][optional] */ KAsyncContextBase* const ParentAsync,
-            /* [in] */ KAsyncContextBase& Async
-            );
-
-        ktl::StatusCode CreateLogStreamMethod(
-            );
-
-        ktl::StatusCode CreateLogStreamMarshall(
-            );
-
-        void DeleteLogStreamCompletion(
-            /* [in][optional] */ KAsyncContextBase* const ParentAsync,
-            /* [in] */ KAsyncContextBase& Async
-            );
-
-        ktl::StatusCode DeleteLogStreamMethod(
-            );
-
-        ktl::StatusCode DeleteLogStreamMarshall(
-            );
-
-        void OpenLogStreamCompletion(
-            /* [in][optional] */ KAsyncContextBase* const ParentAsync,
-            /* [in] */ KAsyncContextBase& Async
-            );
-
-        ktl::StatusCode OpenLogStreamMethod(
-            );
-
-        ktl::StatusCode OpenLogStreamMarshall(
-            );
-
-        void CloseContainerCompletion(
-            /* [in][optional] */ KAsyncContextBase* const ParentAsync,
-            /* [in] */ KAsyncContextBase& Async
-            );
-
-        ktl::StatusCode CloseContainerMethod(
-            );
-
-        ktl::StatusCode CloseContainerMarshall(
-            );
-
-        void AssignAliasCompletion(
-            /* [in][optional] */ KAsyncContextBase* const ParentAsync,
-            /* [in] */ KAsyncContextBase& Async
-            );
-
-        ktl::StatusCode AssignAliasMethod(
-            );
-
-        ktl::StatusCode AssignAliasMarshall(
-            );
-
-        void RemoveAliasCompletion(
-            /* [in][optional] */ KAsyncContextBase* const ParentAsync,
-            /* [in] */ KAsyncContextBase& Async
-            );
-        
-        ktl::StatusCode RemoveAliasMethod(
-            );
-        
-        ktl::StatusCode RemoveAliasMarshall(
-            );
-        
-        void ResolveAliasCompletion(
-            /* [in][optional] */ KAsyncContextBase* const ParentAsync,
-            /* [in] */ KAsyncContextBase& Async
-            );
-                
-        ktl::StatusCode ResolveAliasMethod(
-            );
-                
-        ktl::StatusCode ResolveAliasMarshall(
-            );
-                
-        void EnumerateStreamsCompletion(
-            /* [in][optional] */ KAsyncContextBase* const ParentAsync,
-            /* [in] */ KAsyncContextBase& Async
-            );
-                
-        ktl::StatusCode EnumerateStreamsMethod(
-            );
-                
-        ktl::StatusCode EnumerateStreamsMarshall(
-            );
-                
-        ktl::StatusCode
-        LogContainerObjectMethodRequest(
-            /* [in] */ OBJECT_METHOD ObjectMethod
-            );
-
-
-        void QueryRecordRangeCompletion(
-            /* [in][optional] */ KAsyncContextBase* const ParentAsync,
-            /* [in] */ KAsyncContextBase& Async
-            );
-
-        ktl::StatusCode QueryRecordRangeMethod(
-            );
-
-        ktl::StatusCode QueryRecordRangeMarshall(
-            );
-
-        void QueryRecordCompletion(
-            /* [in][optional] */ KAsyncContextBase* const ParentAsync,
-            /* [in] */ KAsyncContextBase& Async
-            );
-
-        ktl::StatusCode QueryRecordMethod(
-            );
-
-        ktl::StatusCode QueryRecordMarshall(
-            );
-
-        void QueryRecordsCompletion(
-            /* [in][optional] */ KAsyncContextBase* const ParentAsync,
-            /* [in] */ KAsyncContextBase& Async
-            );
-
-        ktl::StatusCode QueryRecordsMethod(
-            );
-
-        ktl::StatusCode QueryRecordsMarshall(
-            );
-
-        void WriteCompletion(
-            /* [in][optional] */ KAsyncContextBase* const ParentAsync,
-            /* [in] */ KAsyncContextBase& Async
-            );
-
-        ktl::StatusCode WriteMethod(
-            );
-
-        ktl::StatusCode WriteMarshall(
-            );
-
-        void ReadCompletion(
-            /* [in][optional] */ KAsyncContextBase* const ParentAsync,
-            /* [in] */ KAsyncContextBase& Async
-            );
-
-        ktl::StatusCode ReadMethod(
-            );
-
-        ktl::StatusCode ReadMarshall(
-            );
-
-        void MultiRecordReadCompletion(
-            /* [in][optional] */ KAsyncContextBase* const ParentAsync,
-            /* [in] */ KAsyncContextBase& Async
-            );
-
-        ktl::StatusCode MultiRecordReadMethod(
-            );
-
-        ktl::StatusCode MultiRecordReadMarshall(
-            );
-
-        void TruncateCompletion(
-            /* [in][optional] */ KAsyncContextBase* const ParentAsync,
-            /* [in] */ KAsyncContextBase& Async
-            );
-
-        ktl::StatusCode TruncateMethod(
-            );
-
-        ktl::StatusCode TruncateMarshall(
-            );
-
-        void WriteMetadataCompletion(
-            /* [in][optional] */ KAsyncContextBase* const ParentAsync,
-            /* [in] */ KAsyncContextBase& Async
-            );
-
-        ktl::StatusCode WriteMetadataMethod(
-            );
-
-        ktl::StatusCode WriteMetadataMarshall(
-            );
-
-        void ReservationCompletion(
-            /* [in][optional] */ KAsyncContextBase* const ParentAsync,
-            /* [in] */ KAsyncContextBase& Async
-            );
-
-        ktl::StatusCode ReservationMethod(
-            );
-
-        ktl::StatusCode ReservationMarshall(
-            );
-
-        void ReadMetadataCompletion(
-            /* [in][optional] */ KAsyncContextBase* const ParentAsync,
-            /* [in] */ KAsyncContextBase& Async
-            );
-        
-        ktl::StatusCode ReadMetadataMethod(
-            );
-        
-        ktl::StatusCode ReadMetadataMarshall(
-            );
-        
-        void IoctlCompletion(
-            /* [in][optional] */ KAsyncContextBase* const ParentAsync,
-            /* [in] */ KAsyncContextBase& Async
-            );
-        
-        ktl::StatusCode IoctlMethod(
-            );
-        
-        ktl::StatusCode IoctlMarshall(
-            );
-        
-        void CloseStreamCompletion(
-            /* [in][optional] */ KAsyncContextBase* const ParentAsync,
-            /* [in] */ KAsyncContextBase& Async
-            );
-
-        ktl::StatusCode CloseStreamMethod(
-            );
-
-        ktl::StatusCode CloseStreamMarshall(
-            );
-
-        void StreamNotificationCompletion(
-            /* [in][optional] */ KAsyncContextBase* const ParentAsync,
-            /* [in] */ KAsyncContextBase& Async
-            );
-
-        ktl::StatusCode StreamNotificationMethod(
-            );
-
-        ktl::StatusCode StreamNotificationMarshall(
-            );
-
-        ktl::StatusCode
-        LogStreamObjectMethodRequest(
-            /* [in] */ OBJECT_METHOD ObjectMethod
-            );
-                
-        ktl::StatusCode CreateObjectRequest(
-            );
-        
-        ktl::StatusCode DeleteObjectMethod(
-            );
-        
-        ktl::StatusCode DeleteObjectRequest(
-            );
-        
-        ktl::StatusCode ObjectMethodRequest(
-            );
-
-        ktl::StatusCode
-        SingleContextCancel(
-            );      
-        
-        void CompleteRequest(
-            /* [in] */ ktl::StatusCode Status
-            );
-
-        typedef KDelegate<ktl::StatusCode(
-            )> ObjectMethodCallback;
-
-        typedef KDelegate<ktl::StatusCode(
-            )> ObjectCancelCallback;
-
-    public:
-
-        bool IsMyKey(
-            /* [in] */ std::uint64_t& Key
-            )
-        {
-            return(_RequestId == Key);
-        }
-        
-    private:
-        //
-        // General members
-        //
-        void* _WdfRequest;
-        KListEntry _ListEntry;
-        std::uint64_t _RequestId;
-        RequestMarshallerKernel::ObjectCancelCallback _ObjectCancelCallback;
-        RequestMarshaller::OBJECT_METHOD _ObjectMethod;
-
-        //
-        // Parameters to api
-        //
-        FileObjectTable::SPtr _FOT;
-        DevIoControlKernel::SPtr _DevIoCtl;
-        
-        //
-        // Members needed for functionality
-        //        
-        RequestMarshaller::REQUEST_BUFFER* _Request;
-        
-        KtlLogObjectHolder _ParentObject;
-
-        KtlLogManagerKernel::SPtr _LogManager;
-        KtlLogContainerKernel::SPtr _LogContainer;
-        KtlLogStreamKernel::SPtr _LogStream;
-
-
-        FileObjectEntry::SPtr _FileObjectEntry;
-        
-        //
-        // Parameters to the various methods that need to be invoked
-        //
-        KAsyncContextBase::SPtr _Context;       
-        ObjectMethodCallback _ObjectMethodCallback;
-
-
-        // CONSIDER: Unionize these parameters
-        
-        //
-        // CreateLogManager
-        //
-        OBJECT_TYPEANDID _ObjectTypeAndId;
-
-        //
-        // DeleteObject
-        //
-
-        //
-        // CreateLogContainer
-        //
-        KGuid _DiskId;
-        KtlLogContainerId _LogContainerId;
-        std::int64_t _LogSize;
-        std::uint32_t _MaximumRecordSize;
-        std::uint32_t _MaximumNumberStreams;
-        std::uint32_t _Flags;
-
-        //
-        // OpenLogContainer
-        //
-//      KGuid _DiskId;
-//      KtlLogContainerId _LogContainerId;
-        
-        //
-        // DeleteLogContainer
-        //
-//      KGuid _DiskId;
-//      KtlLogContainerId _LogContainerId;
-
-        //
-        // EnumerateLogContainers
-        //
-//      KGuid _DiskId;
-        KArray<KtlLogContainerId> _LogIdArray;
-
-        //
-        // ConfigureLogManager
-        //
-        std::uint32_t _Code;
-        KBuffer::SPtr _InBuffer;
-        std::uint32_t _Result;
-        KBuffer::SPtr _OutBuffer;
-        
-        //
-        // CreateLogStream
-        //
-        KtlLogStreamId _LogStreamId;
-        KtlLogStreamType _LogStreamType;
-        KString::CSPtr _Alias;
-        KString::CSPtr _Path;
-        std::uint32_t _MaximumMetaDataLength;
-        std::int64_t _MaximumStreamSize;
-//        ULONG _MaximumRecordSize;
-//      DWORD _Flags;
-        KBuffer::SPtr _SecurityDescriptor;
-        
-        //
-        // DeleteLogStream
-        //
-//      KtlLogStreamId _LogStreamId;
-
-        //
-        // AssignAlias
-        //
-//      KtlLogStreamId _LogStreamId;
-//      KString::CSPtr _Alias;
-
-        //
-        // RemoveAlias
-        //
-//      KString::CSPtr _Alias;
-
-        //
-        // ResolveAlias
-        //
-//      KString::CSPtr _Alias;
-
-        //
-        // EnumerateStreams
-        //
-        KArray<KtlLogStreamId> _LogStreamIdArray;
-
-        //
-        // LogStream::QueryRecordRange
-        //
-        KtlLogAsn _LowestAsn;
-        KtlLogAsn _HighestAsn;
-        KtlLogAsn _LogTruncationAsn;
-
-        //
-        // LogStream::QueryRecord
-        //
-        KtlLogAsn _Asn;
-        
-        std::uint64_t _Version;
-        RvdLogStream::RecordDisposition _Disposition;
-        std::uint32_t _IoBufferSize;
-        std::uint64_t _DebugInfo;
-
-        //
-        // LogStream::QueryRecords
-        //
-//      KtlLogAsn _LowestAsn;
-//      KtlLogAsn _HighestAsn;
-        
-        KArray<RvdLogStream::RecordMetadata> _ResultsArray;
-
-        //
-        // LogStream::Write
-        //
-        KtlLogAsn _RecordAsn;
-//      ULONGLONG _Version;
-        std::uint32_t _MetaDataLength;
-        std::uint64_t _ReservationSpace;
-        KIoBuffer::SPtr _MetaDataBuffer;
-        KIoBuffer::SPtr _IoBuffer;
-        KIoBuffer::SPtr _PreAllocMetaDataBuffer;
-        KIoBuffer::SPtr _PreAllocIoBuffer;
-        std::uint64_t _CurrentLogSize;
-        std::uint64_t _CurrentLogSpaceRemaining;
-
-        //
-        // LogStream::Reservation
-        //
-        std::int64_t _ReservationDelta;
-        
-        //
-        // LogStream::Read
-        //
-        RvdLogStream::AsyncReadContext::ReadType _ReadType;
-//      KtlLogAsn _RecordAsn;
-        KtlLogAsn _ActualAsn;
-//      ULONGLONG _Version;
-//      ULONG _MetaDataLength;
-//        KIoBuffer::SPtr _MetaDataBuffer;
-//        KIoBuffer::SPtr _IoBuffer;
-
-        //
-        // LogStream::MultiRecordRead
-        //
-        //        KtlLogAsn _RecordAsn;
-        //        KIoBuffer::SPtr _MetaDataBuffer;
-        //        KIoBuffer::SPtr _IoBuffer;
-
-
-        //
-        // LogStream:Truncate
-        //
-        KtlLogAsn _TruncateAsn;
-        KtlLogAsn _PreferredTruncateAsn;
-
-        //
-        // WriteMetadata
-        //
-//      KIoBuffer::SPtr _MetaDataBuffer;
-
-        //
-        // ReadMetadata
-        //
-//      KIoBuffer::SPtr _PreAllocMetaDataBuffer;
-//      KIoBuffer::SPtr _MetaDataBuffer;
-
-        //
-        // Ioctl
-        //
-        std::uint32_t _ControlCode;
-//        KBuffer::SPtr _InBuffer;
-//        ULONG _Result;
-//        KBuffer::SPtr _OutBuffer;
-        
-        //
-        // StreamNotification
-        //
-        KtlLogStream::AsyncStreamNotificationContext::ThresholdTypeEnum _ThresholdType;
-        std::uint64_t _ThresholdValue;
 };
-#endif

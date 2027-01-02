@@ -7,9 +7,8 @@
 
 #include "AllocationTags.h"
 
-// Internal logger dependencies for UDRIVER/UPASSTHROUGH configurations
-#if defined(UDRIVER) || defined(UPASSTHROUGH)
-#include "../../ktllogger/sys/ktlshim/KtlLogShimKernel.h"
+#if defined(UDRIVER)
+import opensf.ktl.logger.shim;
 #endif
 
 // Public headers and their dependencies.

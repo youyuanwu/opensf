@@ -3,13 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#ifdef UNIFY
-#define UPASSTHROUGH 1
-#endif
-
-#include "KtlLogShimKernel.h"
-
+module opensf.ktl.logger.shim;
 import std;
+import opensf.ktl.trace;
+import opensf.ktl.volume;
 
 OverlayLogFreeService::~OverlayLogFreeService()
 {
@@ -65,7 +62,7 @@ OverlayLogFreeService::AsyncInitializeContainerContext::OnCompleted(
     if (_BaseLogContainer)
     {
         status = _BaseLogContainer->SetShutdownEvent(nullptr);
-        KInvariant(ktl::status::succeeded(status));
+        ktl::Invariant(ktl::status::succeeded(status), "ktl::status::succeeded(status)");
         _BaseLogContainer = nullptr;
     }
 }
@@ -83,14 +80,14 @@ OverlayLogFreeService::AsyncInitializeContainerContext::FSMContinue(
                         (std::uint64_t)0,
                         (std::uint64_t)0);
 
-    if ((Status == STATUS_ACCESS_DENIED) &&
+    if ((Status == ktl::status::access_denied) &&
         ((_State == MarkContainerReadyMetadata) || (_State == MarkContainerReady)))
     {
         //
         // If one of the renames fail with STATUS_ACCESS_DENIED then
         // remap to a more accurate error.
         //
-        Status = STATUS_OBJECT_NAME_COLLISION;
+        Status = ktl::status::object_name_collision;
     }
           
     if ((! ktl::status::succeeded(Status)) && (_State != DeleteTempContainer) && (_State != DeleteTempMBInfo))
@@ -111,7 +108,7 @@ OverlayLogFreeService::AsyncInitializeContainerContext::FSMContinue(
                 catch (const std::bad_alloc&)
                 {
                     _State = CompletedWithError;
-                    Complete(STATUS_INSUFFICIENT_RESOURCES);
+                    Complete(ktl::status::insufficient_resources);
                     return;
                 }
             }
@@ -181,7 +178,7 @@ OverlayLogFreeService::AsyncInitializeContainerContext::FSMContinue(
             catch (const std::bad_alloc&)
             {
                 _State = CompletedWithError;
-                Complete(STATUS_INSUFFICIENT_RESOURCES);
+                Complete(ktl::status::insufficient_resources);
                 return;
             }
 
@@ -247,7 +244,7 @@ DeleteTempMBInfo:
             // destructor.
             //
             Status = _BaseLogContainer->SetShutdownEvent(&_BaseLogShutdownEvent);
-            KInvariant(ktl::status::succeeded(Status));
+            ktl::Invariant(ktl::status::succeeded(Status), "ktl::status::succeeded(Status)");
                         
             _LCMBInfo->Reuse();
             _LCMBInfo->StartInitializeMetadataBlock(this,
@@ -298,7 +295,7 @@ DeleteTempMBInfo:
                 catch (const std::bad_alloc&)
                 {
                     _State = CompletedWithError;
-                    Complete(STATUS_INSUFFICIENT_RESOURCES);
+                    Complete(ktl::status::insufficient_resources);
                     return;
                 }
 
@@ -315,7 +312,6 @@ DeleteTempMBInfo:
                     Complete(Status);
                     return;
                 }
-
 
                 break;
             }
@@ -349,14 +345,14 @@ DeleteTempMBInfo:
         {
 MarkContainerReady:         
             _State = Completed;
-            Complete(STATUS_SUCCESS);
+            Complete(ktl::status::success);
             break;
             
         }
 
         default:
         {
-            KInvariant(false);
+            ktl::Invariant(false, "false");
         }
     }    
 }
@@ -385,9 +381,9 @@ void
 OverlayLogFreeService::AsyncInitializeContainerContext::OnStart(
     )
 {
-    KInvariant(_State == Initial);
+    ktl::Invariant(_State == Initial, "_State == Initial");
     
-    FSMContinue(STATUS_SUCCESS);   
+    FSMContinue(ktl::status::success);
 }
 
 void
@@ -461,10 +457,10 @@ OverlayLogFreeService::CreateAsyncInitializeContainerContext(
     ktl::StatusCode status;
     OverlayLogFreeService::AsyncInitializeContainerContext::SPtr context;
 
-    context = _new(GetThisAllocationTag(), GetThisAllocator()) AsyncInitializeContainerContext(*this);
+    context = new (GetThisAllocationTag(), GetThisAllocator()) AsyncInitializeContainerContext(*this);
     if (context == nullptr)
     {
-        status = STATUS_INSUFFICIENT_RESOURCES;
+        status = ktl::status::insufficient_resources;
         KTraceOutOfMemory( 0, status, context.RawPtr(), GetThisAllocationTag(), 0);
         return(status);
     }
@@ -475,9 +471,9 @@ OverlayLogFreeService::CreateAsyncInitializeContainerContext(
         return(status);
     }
 
-    Context = context.RawPtr();
+    Context.Attach(context.Detach());
     
-    return(STATUS_SUCCESS); 
+    return(ktl::status::success);
 }
 
 //
@@ -503,7 +499,6 @@ OverlayLogFreeService::OperationCreateCompletion(
     
     op->CompleteOpAndStartNext(status);
 }
-
 
 void
 OverlayLogFreeService::OnOperationCreate(
@@ -578,7 +573,7 @@ OverlayLogFreeService::AsyncDeleteContainerContext::DoComplete(
     
     _BaseLogManager = nullptr;
     _LCMBInfo = nullptr;
-    _DeleteLogContext = nullptr;    
+    _DeleteLogContext = nullptr;
     _OpenBaseLog = nullptr;
     _BaseSharedLog = nullptr;
     _BaseSharedLogShutdownWait = nullptr;
@@ -618,7 +613,6 @@ OverlayLogFreeService::AsyncDeleteContainerContext::LCEntryCallback(
     SharedLCMBInfoAccess::SharedLCEntry& entry = Async.GetEntry();
     OverlayStreamFreeService::AsyncDeleteStreamContext::SPtr deleteStreamContext;
 
-
     status = OverlayStreamFreeService::CreateAsyncDeleteStreamContext(deleteStreamContext,
                                                                       GetThisAllocator(),
                                                                       GetThisAllocationTag());
@@ -641,8 +635,8 @@ OverlayLogFreeService::AsyncDeleteContainerContext::LCEntryCallback(
         path = KString::Create(&entry.PathToDedicatedContainer[0], GetThisAllocator());
         if (! path)
         {
-            KTraceOutOfMemory( 0, STATUS_INSUFFICIENT_RESOURCES, 0, 0, 0);
-            return(STATUS_INSUFFICIENT_RESOURCES);
+            KTraceOutOfMemory( 0, ktl::status::insufficient_resources, 0, 0, 0);
+            return(ktl::status::insufficient_resources);
         }
     }
     
@@ -659,19 +653,18 @@ OverlayLogFreeService::AsyncDeleteContainerContext::LCEntryCallback(
     ++_DeleteStreamAsyncCount;
     KAsyncContextBase::CompletionCallback completion(this, &OverlayLogFreeService::AsyncDeleteContainerContext::DeleteStreamCompletion);
     deleteStreamContext->StartDeleteStream(*_BaseLogManager,
-                                           NULL,            // No shared rvdlog ptr
-                                           NULL,            // No shared LCMBInfo ptr
+                                           nullptr,            // No shared rvdlog ptr
+                                           nullptr,            // No shared LCMBInfo ptr
                                            _DiskId,
                                            path.RawPtr(),
                                            entry.LogStreamId,
                                            entry.Index,
                                            entry.MaxLLMetadataSize,
-                                           NULL,               // No parent async
+                                           nullptr,               // No parent async
                                            completion);
 
-    return(STATUS_SUCCESS);
+    return(ktl::status::success);
 }
-
 
 void
 OverlayLogFreeService::AsyncDeleteContainerContext::FSMContinue(
@@ -693,7 +686,6 @@ OverlayLogFreeService::AsyncDeleteContainerContext::FSMContinue(
         return;
     }
     
-#pragma warning(disable:4127)   // C4127: conditional expression is constant    
     while (true)
     {
         switch (_State)
@@ -832,7 +824,7 @@ OverlayLogFreeService::AsyncDeleteContainerContext::FSMContinue(
                 //
                 _State = CloseBaseContainer;                
                 Status = _BaseSharedLog->SetShutdownEvent(&_BaseSharedLogShutdownEvent);
-                KInvariant(ktl::status::succeeded(Status));
+                ktl::Invariant(ktl::status::succeeded(Status), "ktl::status::succeeded(Status)");
 
 #if DBG
                 bool freed;
@@ -902,13 +894,13 @@ OverlayLogFreeService::AsyncDeleteContainerContext::FSMContinue(
                 //
                 // All done
                 //
-                DoComplete(STATUS_SUCCESS);
+                DoComplete(ktl::status::success);
                 return;
             }
 
             default:
             {
-                KInvariant(false);
+                ktl::Invariant(false, "false");
             }
         }
     }
@@ -938,9 +930,9 @@ void
 OverlayLogFreeService::AsyncDeleteContainerContext::OnStart(
     )
 {
-    KInvariant(_State == Initial);
+    ktl::Invariant(_State == Initial, "_State == Initial");
 
-    FSMContinue(STATUS_SUCCESS);   
+    FSMContinue(ktl::status::success);
 }
 
 void
@@ -988,10 +980,10 @@ OverlayLogFreeService::CreateAsyncDeleteContainerContext(
     ktl::StatusCode status;
     OverlayLogFreeService::AsyncDeleteContainerContext::SPtr context;
 
-    context = _new(GetThisAllocationTag(), GetThisAllocator()) AsyncDeleteContainerContext(*this);
+    context = new (GetThisAllocationTag(), GetThisAllocator()) AsyncDeleteContainerContext(*this);
     if (context == nullptr)
     {
-        status = STATUS_INSUFFICIENT_RESOURCES;
+        status = ktl::status::insufficient_resources;
         KTraceOutOfMemory( 0, status, context.RawPtr(), GetThisAllocationTag(), 0);
         return(status);
     }
@@ -1002,9 +994,9 @@ OverlayLogFreeService::CreateAsyncDeleteContainerContext(
         return(status);
     }
 
-    Context = context.RawPtr();
+    Context.Attach(context.Detach());
     
-    return(STATUS_SUCCESS); 
+    return(ktl::status::success);
 }
 
 //
@@ -1091,4 +1083,3 @@ OverlayLogFreeService::OperationOpen::OperationOpen(
     _Path(Path)
 {
 }
-

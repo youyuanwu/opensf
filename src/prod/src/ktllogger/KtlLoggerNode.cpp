@@ -19,7 +19,7 @@ using namespace KtlLogger;
 using namespace TxnReplicator;
 
 #if defined(UDRIVER)
-#include "KtlLogShimKernel.h"
+import opensf.ktl.logger.shim;
 #endif
 
 class KtlLoggerNode::InitializeKtlLoggerAsyncOperation : public KtlProxyAsyncOperation

@@ -37,7 +37,7 @@ using namespace WEX::TestExecution;
 
 #ifdef UDRIVER
 #include "KtlLogShimUser.h"
-#include "KtlLogShimKernel.h"
+import opensf.ktl.logger.shim;
 
 VOID
 ForceCloseTest(

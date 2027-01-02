@@ -3,13 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#ifdef UNIFY
-#define UPASSTHROUGH 1
-#endif
+module;
+#include <cstddef>
 
-#include "KtlLogShimKernel.h"
-
+module opensf.ktl.logger.shim;
 import std;
+import opensf.ktl.trace;
+import opensf.ktl.scope_exit;
+import opensf.ktl.volume;
 
 #define VERBOSE 1
 
@@ -18,7 +19,7 @@ import std;
 //
 OverlayManager::~OverlayManager()
 {
-    KInvariant(GetPinnedIoBufferUsage() == 0);
+    ktl::Invariant(GetPinnedIoBufferUsage() == 0, "GetPinnedIoBufferUsage() == 0");
 }
 
 OverlayManager::OverlayManager(
@@ -35,12 +36,8 @@ OverlayManager::OverlayManager(
 #if DBG
    _PinMemoryFailureCount(0),
 #endif
-#if defined(UDRIVER) || defined(UPASSTHROUGH)
     _UsageCount(0),
-#endif
-#if defined(UPASSTHROUGH)
     _OpenWaitEvent(true, false),
-#endif  
    _ObjectState(Closed),
    _State(Created)
 {
@@ -73,11 +70,11 @@ OverlayManager::Create(
     ktl::StatusCode status;
     OverlayManager::SPtr context;
 
-    context = _new(AllocationTag, Allocator) OverlayManager(MemoryThrottleLimits, AcceleratedFlushLimits);
+    context = new (AllocationTag, Allocator) OverlayManager(MemoryThrottleLimits, AcceleratedFlushLimits);
     if (context == nullptr)
     {
-        status = STATUS_INSUFFICIENT_RESOURCES;
-        KTraceOutOfMemory( 0, status, NULL, AllocationTag, 0);
+        status = ktl::status::insufficient_resources;
+        KTraceOutOfMemory( 0, status, nullptr, AllocationTag, 0);
         return(status);
     }
 
@@ -87,9 +84,9 @@ OverlayManager::Create(
         return(status);
     }
 
-    Context = context.RawPtr();
+    Context.Attach(context.Detach());
     
-    return(STATUS_SUCCESS); 
+    return(ktl::status::success);
 }
 
 ktl::StatusCode
@@ -119,7 +116,6 @@ OverlayManager::StartServiceClose(
     return(status);
 }        
 
-#if defined(UPASSTHROUGH)
 ktl::StatusCode OverlayManager::CreateOpenWaitContext(
     /* [out] */ KAsyncEvent::WaitContext::SPtr & WaitContext
     )
@@ -131,7 +127,6 @@ ktl::StatusCode OverlayManager::CreateOpenWaitContext(
                                                WaitContext);
     return(status);
 }
-#endif      
 
 void
 OverlayManager::OnServiceOpen(
@@ -139,7 +134,7 @@ OverlayManager::OnServiceOpen(
 {
     ktl::StatusCode status;
 
-    KInvariant(_ObjectState == Closed);
+    ktl::Invariant(_ObjectState == Closed, "_ObjectState == Closed");
     
     //
     // Ensure that all in flight operations finish before close started
@@ -161,7 +156,6 @@ OverlayManager::OnServiceOpen(
         return;
     }
 
-    
     //
     // Register verification callback for winfab logical log records
     // and Activate the underlying log manager
@@ -188,7 +182,7 @@ OverlayManager::OnServiceOpen(
     status = _BaseLogManager->Activate(this,
                                        completion);
 
-    KInvariant(status == STATUS_PENDING);
+    ktl::Invariant(status == ktl::status::pending, "status == STATUS_PENDING");
 
     if (! ktl::status::succeeded(status))
     {
@@ -197,11 +191,9 @@ OverlayManager::OnServiceOpen(
     }
 
     _ObjectState = Opened;
-    CompleteOpen(STATUS_SUCCESS);
+    CompleteOpen(ktl::status::success);
 
-#if defined(UPASSTHROUGH)
     _OpenWaitEvent.SetEvent();  
-#endif
 }
 
 void
@@ -209,7 +201,7 @@ OverlayManager::QueueDeactivated(
     /* [in] */ ServiceWrapper&
     )
 {
-    CloseServiceFSM(STATUS_SUCCESS);
+    CloseServiceFSM(ktl::status::success);
 }
 
 void
@@ -269,7 +261,7 @@ OverlayManager::CloseServiceFSM(
     {
         case CloseInitial:
         {
-            KInvariant(_ObjectState == Opened);
+            ktl::Invariant(_ObjectState == Opened, "_ObjectState == Opened");
 
             _ThrottledAllocator->Shutdown();
             _ThrottledAllocator = nullptr;
@@ -390,9 +382,9 @@ CloseContainersCode:
                 
         default:
         {
-            KInvariant(false);
+            ktl::Invariant(false, "false");
 
-            Status = STATUS_UNSUCCESSFUL;
+            Status = ktl::status::unsuccessful;
             KTraceFailedAsyncRequest(Status, this, _State, 0);
             
             DoCompleteClose(Status);
@@ -417,13 +409,13 @@ OverlayManager::OnServiceClose(
     )
 {
     _State = CloseInitial;
-    CloseServiceFSM(STATUS_SUCCESS);
+    CloseServiceFSM(ktl::status::success);
 }
 
 void
 OverlayManager::OnServiceReuse()
 {
-    KInvariant(false);
+    ktl::Invariant(false, "false");
     _BaseLogManager->Reuse();
     
 }
@@ -437,9 +429,9 @@ OverlayManager::TryAcquireRequestRef()
     acquired = TryAcquireServiceActivity();
     if (acquired)
     {
-        status = STATUS_SUCCESS;
+        status = ktl::status::success;
     } else {
-        status = STATUS_OBJECT_NO_LONGER_EXISTS;
+        status = ktl::status::object_no_longer_exists;
     }
 
     return(status);
@@ -456,17 +448,16 @@ OverlayManager::Activate(
     /* [in][optional] */ KAsyncContextBase* const,
     /* [in][optional] */ KAsyncContextBase::CompletionCallback)
 {
-    KInvariant(false);
+    ktl::Invariant(false, "false");
     
-    return(STATUS_UNSUCCESSFUL);
+    return(ktl::status::unsuccessful);
 }
 
 void
 OverlayManager::Deactivate()
 {
-    KInvariant(false);
+    ktl::Invariant(false, "false");
 }
-
 
 //
 // KQuotaGate management
@@ -551,13 +542,13 @@ LogStreamOpenGateContext::FSMContinue(
             //
             // Quanta acquired from the gate, we can proceed
             //
-            Complete(STATUS_SUCCESS);
+            Complete(ktl::status::success);
             break;
         }
         
         default:
         {
-            KInvariant(false);
+            ktl::Invariant(false, "false");
         }
     }    
 }
@@ -566,7 +557,7 @@ void
 LogStreamOpenGateContext::OnStart(
     )
 {
-    FSMContinue(STATUS_SUCCESS);
+    FSMContinue(ktl::status::success);
 }
 
 void
@@ -586,8 +577,8 @@ void
 LogStreamOpenGateContext::OnReuse(
     )
 {
-    KInvariant(_Gate == nullptr);
-    KInvariant(_QuotaAcquireContext == nullptr);
+    ktl::Invariant(_Gate == nullptr, "_Gate == nullptr");
+    ktl::Invariant(_QuotaAcquireContext == nullptr, "_QuotaAcquireContext == nullptr");
 }
 
 void
@@ -595,12 +586,11 @@ LogStreamOpenGateContext::ReleaseGate(
     /* [in] */ OverlayStream&
 )
 {
-    KInvariant(_Gate);
+    ktl::Invariant(static_cast<bool>(_Gate), "_Gate");
 
     _Gate->ReleaseQuanta(1);
     _Gate = nullptr;
 }
-
 
 void
 LogStreamOpenGateContext::OnCancel(
@@ -630,10 +620,10 @@ OverlayManager::CreateLogStreamOpenGateContext(
     ktl::StatusCode status;
     LogStreamOpenGateContext::SPtr context;
     
-    context = _new(GetThisAllocationTag(), GetThisAllocator()) LogStreamOpenGateContext(*this);
+    context = new (GetThisAllocationTag(), GetThisAllocator()) LogStreamOpenGateContext(*this);
     if (context == nullptr)
     {
-        status = STATUS_INSUFFICIENT_RESOURCES;
+        status = ktl::status::insufficient_resources;
         KTraceOutOfMemory( 0, status, this, GetThisAllocationTag(), 0);
         return(status);
     }
@@ -644,9 +634,9 @@ OverlayManager::CreateLogStreamOpenGateContext(
         return(status);
     }
     
-    Context = context.RawPtr();
+    Context.Attach(context.Detach());
     
-    return(STATUS_SUCCESS); 
+    return(ktl::status::success);
 }
 
 ktl::StatusCode
@@ -660,23 +650,23 @@ OverlayManager::CreateOrGetLogStreamGate(
     KQuotaGate::SPtr gate;
 
     opensf::guid nullGuid = { 0 };
-    KInvariant(DiskId != nullGuid);
+    ktl::Invariant(DiskId != nullGuid, "DiskId != nullGuid");
     
-    status = STATUS_NOT_FOUND;
+    status = ktl::status::not_found;
     Gate = nullptr;
     
-    K_LOCK_BLOCK(_GateTableSpinLock)
     {
+        std::lock_guard guard(_GateTableSpinLock);
         //
         // See if there is an already existing gate for this diskid
         //
         gateTableEntry = _GateList.PeekHead();
-        while (gateTableEntry != NULL)
+        while (gateTableEntry != nullptr)
         {
             if (gateTableEntry->DiskId == DiskId)
             {
                 Gate = gateTableEntry->Gate;
-                return(STATUS_SUCCESS);
+                return(ktl::status::success);
             }
 
             gateTableEntry = _GateList.Successor(gateTableEntry);
@@ -691,15 +681,15 @@ OverlayManager::CreateOrGetLogStreamGate(
                                     gate);
         if (! ktl::status::succeeded(status))
         {
-            KTraceOutOfMemory( 0, status, NULL, GetThisAllocationTag(), 0);
+            KTraceOutOfMemory( 0, status, nullptr, GetThisAllocationTag(), 0);
             return(status);
         }
 
         gateTableEntry = new (GetThisAllocationTag(), GetThisAllocator()) GateTableEntry();
         if (! gateTableEntry)
         {
-            status = STATUS_INSUFFICIENT_RESOURCES;
-            KTraceOutOfMemory( 0, status, NULL, GetThisAllocationTag(), 0);
+            status = ktl::status::insufficient_resources;
+            KTraceOutOfMemory( 0, status, nullptr, GetThisAllocationTag(), 0);
             return(status);
         }
 
@@ -717,7 +707,7 @@ OverlayManager::CreateOrGetLogStreamGate(
                        this,
                        completion);
         Gate = gate;
-        status = STATUS_SUCCESS;
+        status = ktl::status::success;
     }
     
     return(status);
@@ -729,9 +719,9 @@ std::uint32_t OverlayManager::DeactivateAllLogStreamGates(
     std::uint32_t gateCount = 0;
     GateTableEntry* gateTableEntry;
 
-    K_LOCK_BLOCK(_GateTableSpinLock)
     {
-        while ((gateTableEntry = _GateList.RemoveHead()) != NULL)
+        std::lock_guard guard(_GateTableSpinLock);
+        while ((gateTableEntry = _GateList.RemoveHead()) != nullptr)
         {
             gateTableEntry->Gate->Deactivate();
             _delete(gateTableEntry);
@@ -742,7 +732,6 @@ std::uint32_t OverlayManager::DeactivateAllLogStreamGates(
     return(gateCount);
 }
 
-
 ktl::StatusCode
 OverlayManager::FindLogStreamGate(
     /* [in] */ KGuid& DiskId,
@@ -752,18 +741,18 @@ OverlayManager::FindLogStreamGate(
     ktl::StatusCode status;
     GateTableEntry* gateTableEntry;
 
-    status = STATUS_NOT_FOUND;
+    status = ktl::status::not_found;
     Gate = nullptr;
     
-    K_LOCK_BLOCK(_GateTableSpinLock)
     {
+        std::lock_guard guard(_GateTableSpinLock);
         gateTableEntry = _GateList.PeekHead();
-        while (gateTableEntry != NULL)
+        while (gateTableEntry != nullptr)
         {
             if (gateTableEntry->DiskId == DiskId)
             {
                 Gate = gateTableEntry->Gate;
-                return(STATUS_SUCCESS);
+                return(ktl::status::success);
             }
         }
     }
@@ -862,12 +851,12 @@ OverlayManager::CreateAsyncEnumerateLogsContext(
     {
         return(status);
     }
-    KFinally([&] { ReleaseRequestRef(); });
+    ktl::ScopeExit cleanup([&] { ReleaseRequestRef(); });
     
-    context = _new(GetThisAllocationTag(), GetThisAllocator()) AsyncEnumerateLogsOverlay(*this);
+    context = new (GetThisAllocationTag(), GetThisAllocator()) AsyncEnumerateLogsOverlay(*this);
     if (context == nullptr)
     {
-        status = STATUS_INSUFFICIENT_RESOURCES;
+        status = ktl::status::insufficient_resources;
         KTraceOutOfMemory( 0, status, this, GetThisAllocationTag(), 0);
         return(status);
     }
@@ -878,11 +867,10 @@ OverlayManager::CreateAsyncEnumerateLogsContext(
         return(status);
     }
 
-    Context = context.RawPtr();
+    Context.Attach(context.Detach());
     
-    return(STATUS_SUCCESS); 
+    return(ktl::status::success);
 }
-
 
 //
 // Create log
@@ -972,7 +960,7 @@ OverlayManager::AsyncCreateLogOverlay::FSMContinue(
             //
             _OCReferenced = true;
 
-            _OCOperation = _new(GetThisAllocationTag(), GetThisAllocator())
+            _OCOperation = new (GetThisAllocationTag(), GetThisAllocator())
                 OverlayLogFreeService::OperationCreate(*_OC,
                                                         _DiskId,
                                                         _Path.RawPtr(),
@@ -984,7 +972,7 @@ OverlayManager::AsyncCreateLogOverlay::FSMContinue(
 
             if (! _OCOperation)
             {
-                Status = STATUS_INSUFFICIENT_RESOURCES;             
+                Status = ktl::status::insufficient_resources;
                 KTraceFailedAsyncRequest(Status, this, _State, 0);
                 DoComplete(Status);
                 return;
@@ -1041,13 +1029,13 @@ OverlayManager::AsyncCreateLogOverlay::FSMContinue(
             _State = Completed;         
             _OCReferenced = false;    // Keep this on the list
             *_LogPtr = down_cast<OverlayLog>(_OC->GetUnderlyingService());
-            DoComplete(STATUS_SUCCESS);
+            DoComplete(ktl::status::success);
             break;
         }
 
         default:
         {
-            KInvariant(false);
+            ktl::Invariant(false, "false");
         }
     }    
 }
@@ -1073,7 +1061,7 @@ OverlayManager::AsyncCreateLogOverlay::OnStart(
     _State = Initial;
     _OCReferenced = false;
     
-    FSMContinue(STATUS_SUCCESS);
+    FSMContinue(ktl::status::success);
 }
 
 void
@@ -1142,12 +1130,12 @@ OverlayManager::CreateAsyncCreateLogContext(
     {
         return(status);
     }
-    KFinally([&] { ReleaseRequestRef(); });
+    ktl::ScopeExit cleanup([&] { ReleaseRequestRef(); });
 
-    context = _new(GetThisAllocationTag(), GetThisAllocator()) AsyncCreateLogOverlay(*this);
+    context = new (GetThisAllocationTag(), GetThisAllocator()) AsyncCreateLogOverlay(*this);
     if (context == nullptr)
     {
-        status = STATUS_INSUFFICIENT_RESOURCES;
+        status = ktl::status::insufficient_resources;
         KTraceOutOfMemory( 0, status, this, GetThisAllocationTag(), 0);
         return(status);
     }
@@ -1158,9 +1146,9 @@ OverlayManager::CreateAsyncCreateLogContext(
         return(status);
     }
 
-    Context = context.RawPtr();
+    Context.Attach(context.Detach());
     
-    return(STATUS_SUCCESS); 
+    return(ktl::status::success);
 }
 
 //
@@ -1212,7 +1200,6 @@ OverlayManager::AsyncOpenLogOverlay::DoComplete(
     Complete(Status);
 }
 
-
 void
 OverlayManager::AsyncOpenLogOverlay::FSMContinue(
     /* [in] */ ktl::StatusCode Status
@@ -1250,13 +1237,13 @@ OverlayManager::AsyncOpenLogOverlay::FSMContinue(
 
             _OCReferenced = true;
 
-            _OCOperation = _new(GetThisAllocationTag(), GetThisAllocator()) OverlayLogFreeService::OperationOpen(
+            _OCOperation = new (GetThisAllocationTag(), GetThisAllocator()) OverlayLogFreeService::OperationOpen(
                                                                                *_OC,
                                                                                _DiskId,
                                                                                _Path.RawPtr());
             if (! _OCOperation)
             {
-                Status = STATUS_INSUFFICIENT_RESOURCES;
+                Status = ktl::status::insufficient_resources;
                 KTraceFailedAsyncRequest(Status, this, _State, 0);
                 DoComplete(Status);
                 return;
@@ -1297,13 +1284,13 @@ OverlayManager::AsyncOpenLogOverlay::FSMContinue(
             // Log opened successfully
             //
             *_LogPtr = down_cast<OverlayLog>(_OC->GetUnderlyingService());
-            DoComplete(STATUS_SUCCESS);
+            DoComplete(ktl::status::success);
             break;
         }
 
         default:
         {
-            KInvariant(false);
+            ktl::Invariant(false, "false");
         }
     }    
 }
@@ -1329,7 +1316,7 @@ OverlayManager::AsyncOpenLogOverlay::OnStart(
     _State = Initial;
     _OCReferenced = false;
     
-    FSMContinue(STATUS_SUCCESS);
+    FSMContinue(ktl::status::success);
 }
 
 void
@@ -1357,7 +1344,6 @@ void OverlayManager::AsyncOpenLogOverlay::OperationCompletion(
 {
     FSMContinue(Async.Status());
 }
-            
 
 OverlayManager::AsyncOpenLogOverlay::~AsyncOpenLogOverlay(
     )
@@ -1389,12 +1375,12 @@ OverlayManager::CreateAsyncOpenLogContext(
     {
         return(status);
     }
-    KFinally([&] { ReleaseRequestRef(); });
+    ktl::ScopeExit cleanup([&] { ReleaseRequestRef(); });
     
-    context = _new(GetThisAllocationTag(), GetThisAllocator()) AsyncOpenLogOverlay(*this);
+    context = new (GetThisAllocationTag(), GetThisAllocator()) AsyncOpenLogOverlay(*this);
     if (context == nullptr)
     {
-        status = STATUS_INSUFFICIENT_RESOURCES;
+        status = ktl::status::insufficient_resources;
         KTraceOutOfMemory( 0, status, this, GetThisAllocationTag(), 0);
         return(status);
     }
@@ -1405,9 +1391,9 @@ OverlayManager::CreateAsyncOpenLogContext(
         return(status);
     }
 
-    Context = context.RawPtr();
+    Context.Attach(context.Detach());
     
-    return(STATUS_SUCCESS); 
+    return(ktl::status::success);
 }
 
 //
@@ -1425,7 +1411,6 @@ OverlayManager::AsyncQueryLogIdOverlay::DoComplete(
     
     Complete(Status);
 }
-
 
 void
 OverlayManager::AsyncQueryLogIdOverlay::FSMContinue(
@@ -1462,13 +1447,13 @@ OverlayManager::AsyncQueryLogIdOverlay::FSMContinue(
 
         case QueryLogId:
         {           
-            DoComplete(STATUS_SUCCESS);
+            DoComplete(ktl::status::success);
             break;
         }
 
         default:
         {
-            KInvariant(false);
+            ktl::Invariant(false, "false");
         }
     }    
 }
@@ -1494,7 +1479,7 @@ OverlayManager::AsyncQueryLogIdOverlay::OnStart(
         
     _State = Initial;
     
-    FSMContinue(STATUS_SUCCESS);
+    FSMContinue(ktl::status::success);
 }
 
 void
@@ -1518,7 +1503,6 @@ void OverlayManager::AsyncQueryLogIdOverlay::OperationCompletion(
 {
     FSMContinue(Async.Status());
 }
-            
 
 OverlayManager::AsyncQueryLogIdOverlay::~AsyncQueryLogIdOverlay(
     )
@@ -1550,12 +1534,12 @@ OverlayManager::CreateAsyncQueryLogIdContext(
     {
         return(status);
     }
-    KFinally([&] { ReleaseRequestRef(); });
+    ktl::ScopeExit cleanup([&] { ReleaseRequestRef(); });
     
-    context = _new(GetThisAllocationTag(), GetThisAllocator()) AsyncQueryLogIdOverlay(*this);
+    context = new (GetThisAllocationTag(), GetThisAllocator()) AsyncQueryLogIdOverlay(*this);
     if (context == nullptr)
     {
-        status = STATUS_INSUFFICIENT_RESOURCES;
+        status = ktl::status::insufficient_resources;
         KTraceOutOfMemory( 0, status, this, GetThisAllocationTag(), 0);
         return(status);
     }
@@ -1566,11 +1550,10 @@ OverlayManager::CreateAsyncQueryLogIdContext(
         return(status);
     }
 
-    Context = context.RawPtr();
+    Context.Attach(context.Detach());
     
-    return(STATUS_SUCCESS); 
+    return(ktl::status::success);
 }
-
 
 //
 // Close Log
@@ -1616,7 +1599,6 @@ OverlayManager::AsyncCloseLogOverlay::DoComplete(
     Complete(Status);
 }
 
-
 void
 OverlayManager::AsyncCloseLogOverlay::FSMContinue(
     /* [in] */ ktl::StatusCode Status
@@ -1626,7 +1608,7 @@ OverlayManager::AsyncCloseLogOverlay::FSMContinue(
 
     if (! ktl::status::succeeded(Status))
     {
-        if ((_State == CloseLog) && (Status == STATUS_OBJECT_NO_LONGER_EXISTS))
+        if ((_State == CloseLog) && (Status == ktl::status::object_no_longer_exists))
         {
             //
             // This is the case where a log was deleted while it was
@@ -1663,7 +1645,7 @@ OverlayManager::AsyncCloseLogOverlay::FSMContinue(
                 DoComplete(Status);
                 return;
             }
-            KInvariant(! addedToList);
+            ktl::Invariant(! addedToList, "! addedToList");
 
             _OCReferenced = true;
             Status = ServiceWrapper::Operation::Create(_OCOperation,
@@ -1725,7 +1707,7 @@ OverlayManager::AsyncCloseLogOverlay::FSMContinue(
 
         default:
         {
-            KInvariant(false);
+            ktl::Invariant(false, "false");
         }
     }    
 }
@@ -1751,7 +1733,7 @@ OverlayManager::AsyncCloseLogOverlay::OnStart(
     _State = Initial;
     _OCReferenced = false;
     
-    FSMContinue(STATUS_SUCCESS);
+    FSMContinue(ktl::status::success);
 }
 
 void
@@ -1773,7 +1755,6 @@ void OverlayManager::AsyncCloseLogOverlay::OperationCompletion(
 {
     FSMContinue(Async.Status());
 }
-            
 
 OverlayManager::AsyncCloseLogOverlay::~AsyncCloseLogOverlay(
     )
@@ -1805,12 +1786,12 @@ OverlayManager::CreateAsyncCloseLogContext(
     {
         return(status);
     }
-    KFinally([&] { ReleaseRequestRef(); });
+    ktl::ScopeExit cleanup([&] { ReleaseRequestRef(); });
     
-    context = _new(GetThisAllocationTag(), GetThisAllocator()) AsyncCloseLogOverlay(*this);
+    context = new (GetThisAllocationTag(), GetThisAllocator()) AsyncCloseLogOverlay(*this);
     if (context == nullptr)
     {
-        status = STATUS_INSUFFICIENT_RESOURCES;
+        status = ktl::status::insufficient_resources;
         KTraceOutOfMemory( 0, status, this, GetThisAllocationTag(), 0);
         return(status);
     }
@@ -1821,11 +1802,10 @@ OverlayManager::CreateAsyncCloseLogContext(
         return(status);
     }
 
-    Context = context.RawPtr();
+    Context.Attach(context.Detach());
     
-    return(STATUS_SUCCESS); 
+    return(ktl::status::success);
 }
-
 
 //
 // AllocateKIoBuffer
@@ -1855,7 +1835,7 @@ ThrottledKIoBufferAllocator::ThrottledKIoBufferAllocator(
 
 ThrottledKIoBufferAllocator::~ThrottledKIoBufferAllocator()
 {
-    KInvariant(GetCurrentAllocations() == 0);
+    ktl::Invariant(GetCurrentAllocations() == 0, "GetCurrentAllocations() == 0");
 }
 
 ktl::StatusCode
@@ -1869,12 +1849,12 @@ ThrottledKIoBufferAllocator::CreateThrottledKIoBufferAllocator(
     ktl::StatusCode status;
     ThrottledKIoBufferAllocator::SPtr context;
 
-    context = _new(AllocationTag, Allocator) ThrottledKIoBufferAllocator(MemoryThrottleLimits);
+    context = new (AllocationTag, Allocator) ThrottledKIoBufferAllocator(MemoryThrottleLimits);
     
     if (context == nullptr)
     {
-        status = STATUS_INSUFFICIENT_RESOURCES;
-        KTraceOutOfMemory( 0, status, NULL, 0, 0);
+        status = ktl::status::insufficient_resources;
+        KTraceOutOfMemory( 0, status, nullptr, 0, 0);
         return(status);
     }
 
@@ -1888,9 +1868,9 @@ ThrottledKIoBufferAllocator::CreateThrottledKIoBufferAllocator(
                       MemoryThrottleLimits.WriteBufferMemoryPoolMax,
                       MemoryThrottleLimits.WriteBufferMemoryPoolPerStream);
     
-    Context = context.RawPtr();
+    Context.Attach(context.Detach());
     
-    return(STATUS_SUCCESS); 
+    return(ktl::status::success);
 }
 
 void ThrottledKIoBufferAllocator::SetLimit(
@@ -1949,7 +1929,7 @@ void ThrottledKIoBufferAllocator::RemoveFromLimit(
 {
     if (GetTotalAllocationLimit() != KtlLogManager::MemoryThrottleLimits::_NoLimit)
     {
-        KInvariant(Limit <= GetTotalAllocationLimit());
+        ktl::Invariant(Limit <= GetTotalAllocationLimit(), "Limit <= GetTotalAllocationLimit()");
         _TotalAllocationLimit.fetch_sub(Limit);
         //
         // Allocator may be running above the new limit but won't be
@@ -1980,7 +1960,7 @@ void ThrottledKIoBufferAllocator::ProcessFreedMemory()
             status = AllocateIfPossible(true,      // Insert at head of list
                                         *waitingAlloc);
             
-            if (status != STATUS_PENDING)
+            if (status != ktl::status::pending)
             {
                 //
                 // alloc was either successful or failed. Since it was actionable then 
@@ -1999,14 +1979,14 @@ void ThrottledKIoBufferAllocator::ProcessFreedMemory()
             //
             // if list is empty then nothing to do
             //
-            status = STATUS_PENDING;
+            status = ktl::status::pending;
         }
-    } while (status != STATUS_PENDING);
+    } while (status != ktl::status::pending);
 }
 
 void ThrottledKIoBufferAllocator::ProcessTimedOutRequests()
 {
-    ktl::StatusCode status = STATUS_SUCCESS;
+    ktl::StatusCode status = ktl::status::success;
     ThrottledKIoBufferAllocator::AsyncAllocateKIoBufferContext::SPtr waitingAlloc;
     ThrottledKIoBufferAllocator::AsyncAllocateKIoBufferContext::SPtr nextAlloc;
 
@@ -2015,8 +1995,8 @@ void ThrottledKIoBufferAllocator::ProcessTimedOutRequests()
         using namespace std::chrono;
         auto const now = floor<milliseconds>(steady_clock::now());
         
-        K_LOCK_BLOCK(_Lock)
         {
+            std::lock_guard guard(_Lock);
             waitingAlloc = _WaitingAllocsList.PeekHead();
             while (waitingAlloc)
             {
@@ -2039,7 +2019,7 @@ void ThrottledKIoBufferAllocator::ProcessTimedOutRequests()
                     //
                     // Allocation has timed out, complete with failure
                     //
-                    status = STATUS_INSUFFICIENT_RESOURCES;
+                    status = ktl::status::insufficient_resources;
                     KDbgCheckpointWDataInformational(waitingAlloc->GetActivityId(), "ThrottledKIoBufferAllocator OutOfRetries", status,
                         (std::uint64_t)waitingAlloc.RawPtr(),
                         (std::uint64_t)waitingAlloc->GetSize(),
@@ -2054,7 +2034,6 @@ void ThrottledKIoBufferAllocator::ProcessTimedOutRequests()
         }
     }
 }
-
 
 void ThrottledKIoBufferAllocator::AddToList(
     /* [in] */ bool InsertHead,
@@ -2091,13 +2070,13 @@ ThrottledKIoBufferAllocator::AsyncAllocateKIoBufferContext::SPtr ThrottledKIoBuf
 {
     ThrottledKIoBufferAllocator::AsyncAllocateKIoBufferContext::SPtr alloc;
 
-    K_LOCK_BLOCK(_Lock)
     {
+        std::lock_guard guard(_Lock);
         alloc = _WaitingAllocsList.RemoveHead();
         if (alloc)
         {
 #if VERBOSE
-            KDbgCheckpointWData(alloc->GetActivityId(), "ThrottledKIoBufferAllocator RemoveFromList", STATUS_SUCCESS,
+            KDbgCheckpointWData(alloc->GetActivityId(), "ThrottledKIoBufferAllocator RemoveFromList", ktl::status::success,
                 (std::uint64_t)alloc.RawPtr(),
                 (std::uint64_t)alloc->GetSize(),
                 (std::uint64_t)GetCurrentAllocations(),
@@ -2116,7 +2095,7 @@ ThrottledKIoBufferAllocator::FreeKIoBuffer(
     )
 {
     
-    KInvariant(GetCurrentAllocations() >= Size);
+    ktl::Invariant(GetCurrentAllocations() >= Size, "GetCurrentAllocations() >= Size");
     _CurrentAllocations.fetch_sub(Size);
 
     //
@@ -2126,15 +2105,13 @@ ThrottledKIoBufferAllocator::FreeKIoBuffer(
     ProcessFreedMemory();
 }
 
-#pragma warning(disable:4702)
-
 ktl::StatusCode
 ThrottledKIoBufferAllocator::AllocateIfPossible(
     /* [in] */ bool RetryAlloc,
     /* [in] */ AsyncAllocateKIoBufferContext& Alloc
 )
 {
-    ktl::StatusCode status = STATUS_PENDING;
+    ktl::StatusCode status = ktl::status::pending;
     AsyncAllocateKIoBufferContext::SPtr alloc = &Alloc;
 
     if (GetTotalAllocationLimit() != KtlLogManager::MemoryThrottleLimits::_NoLimit)
@@ -2144,7 +2121,7 @@ ThrottledKIoBufferAllocator::AllocateIfPossible(
         //
         if (GetTotalAllocationLimit() < alloc->GetSize())
         {
-            status = STATUS_INVALID_BUFFER_SIZE;
+            status = ktl::status::invalid_buffer_size;
             KTraceFailedAsyncRequest(status, alloc.RawPtr(), alloc->GetSize(), GetTotalAllocationLimit());
             return(status);
         }
@@ -2152,8 +2129,8 @@ ThrottledKIoBufferAllocator::AllocateIfPossible(
         //
         // Is there enough allocation for our request
         //
-        K_LOCK_BLOCK(_Lock)
         {
+            std::lock_guard guard(_Lock);
             if ((alloc->GetSize() <= GetFreeAllocation()) &&
                 ((RetryAlloc) ||
                  ((! RetryAlloc) && (_WaitingAllocsList.Count() == 0))))
@@ -2175,12 +2152,12 @@ ThrottledKIoBufferAllocator::AllocateIfPossible(
                 //
                 
 #if VERBOSE
-                KDbgCheckpointWDataInformational(alloc->GetActivityId(), "ThrottledKIoBufferAllocator AddToAlloclist", STATUS_SUCCESS,
+                KDbgCheckpointWDataInformational(alloc->GetActivityId(), "ThrottledKIoBufferAllocator AddToAlloclist", ktl::status::success,
                     (std::uint64_t)alloc.RawPtr(),
                     (std::uint64_t)alloc->GetSize(),
                     (std::uint64_t)GetCurrentAllocations(),
                     (std::uint64_t)GetTotalAllocationLimit());
-                KDbgCheckpointWDataInformational(alloc->GetActivityId(), "ThrottledKIoBufferAllocator AddToAlloclist2", STATUS_SUCCESS,
+                KDbgCheckpointWDataInformational(alloc->GetActivityId(), "ThrottledKIoBufferAllocator AddToAlloclist2", ktl::status::success,
                     (std::uint64_t)alloc.RawPtr(),
                     (std::uint64_t)alloc->GetSize(),
                     (std::uint64_t)alloc->GetTimeout(),
@@ -2190,7 +2167,7 @@ ThrottledKIoBufferAllocator::AllocateIfPossible(
                 AddToList(RetryAlloc, Alloc);
                 // NOTE: once placed back on the list, another thread
                 //       may complete it
-                return(STATUS_PENDING);
+                return(ktl::status::pending);
             }
         }
     } else {
@@ -2254,8 +2231,8 @@ ThrottledKIoBufferAllocator::AllocateIfPossible(
     {
         KTraceOutOfMemory(alloc->GetActivityId(), status, alloc.RawPtr(), alloc->GetSize(), GetCurrentAllocations());
         
-        K_LOCK_BLOCK(_Lock)   
         {
+            std::lock_guard guard(_Lock);
             _CurrentAllocations.fetch_sub(alloc->GetSize());
 
             //
@@ -2270,7 +2247,7 @@ ThrottledKIoBufferAllocator::AllocateIfPossible(
                 (std::uint64_t)alloc->GetSize(),
                 (std::uint64_t)GetCurrentAllocations(),
                 (std::uint64_t)GetTotalAllocationLimit());
-            KDbgCheckpointWDataInformational(alloc->GetActivityId(), "ThrottledKIoBufferAllocator AddToAlloclistB2", STATUS_SUCCESS,
+            KDbgCheckpointWDataInformational(alloc->GetActivityId(), "ThrottledKIoBufferAllocator AddToAlloclistB2", ktl::status::success,
                 (std::uint64_t)alloc.RawPtr(),
                 (std::uint64_t)alloc->GetSize(),
                 (std::uint64_t)alloc->GetTimeout(),
@@ -2280,12 +2257,10 @@ ThrottledKIoBufferAllocator::AllocateIfPossible(
             // NOTE: once placed back on the list, another thread
             //       may complete it
         }        
-        return(STATUS_PENDING);
+        return(ktl::status::pending);
     }
     return(status);
 }
-
-#pragma warning(default:4702)
 
 void ThrottledKIoBufferAllocator::TimerCompletion(
     /* [in][optional] */ KAsyncContextBase* const,
@@ -2296,7 +2271,7 @@ void ThrottledKIoBufferAllocator::TimerCompletion(
 
     _TimerRunning = false;
     
-    if (status != STATUS_CANCELLED)
+    if (status != ktl::status::cancelled)
     {
         //
         // Try to satisfy waiting requests
@@ -2314,8 +2289,8 @@ void ThrottledKIoBufferAllocator::TimerCompletion(
         // flush
         
         bool startTimer = false;
-        K_LOCK_BLOCK(_Lock)
         {
+            std::lock_guard guard(_Lock);
             startTimer = RestartTimerIfNeeded();
         }
 
@@ -2332,7 +2307,7 @@ void ThrottledKIoBufferAllocator::TimerCompletion(
         // might no longer exist
         //
         KDbgPrintfInformational("Timer Cancelled");
-        KInvariant(_ShuttingDown);
+        ktl::Invariant(static_cast<bool>(_ShuttingDown), "_ShuttingDown");
         Release();
     }
 }
@@ -2357,8 +2332,8 @@ void ThrottledKIoBufferAllocator::Shutdown()
     //
     // Take refcount so this will live until the timer is cancelled
     //
-    K_LOCK_BLOCK(_Lock)
     {
+        std::lock_guard guard(_Lock);
         _ShuttingDown = true;
         if (_TimerRunning)
         {
@@ -2375,7 +2350,6 @@ ThrottledKIoBufferAllocator::AsyncAllocateKIoBufferContext::DoComplete(
 {
     Complete(Status);
 }
-
 
 void
 ThrottledKIoBufferAllocator::AsyncAllocateKIoBufferContext::FSMContinue(
@@ -2415,7 +2389,7 @@ ThrottledKIoBufferAllocator::AsyncAllocateKIoBufferContext::FSMContinue(
             
             Status =  _OM->AllocateIfPossible(false,    // Insert at end of list
                                               *this);
-            if (Status != STATUS_PENDING)
+            if (Status != ktl::status::pending)
             {
                 if (! ktl::status::succeeded(Status))
                 {
@@ -2428,7 +2402,7 @@ ThrottledKIoBufferAllocator::AsyncAllocateKIoBufferContext::FSMContinue(
         
         default:
         {
-            KInvariant(false);
+            ktl::Invariant(false, "false");
         }
     }    
 }
@@ -2447,7 +2421,7 @@ ThrottledKIoBufferAllocator::AsyncAllocateKIoBufferContext::OnStart(
 {
     _State = Initial;
     
-    FSMContinue(STATUS_SUCCESS);
+    FSMContinue(ktl::status::success);
 }
 
 void
@@ -2462,9 +2436,8 @@ ThrottledKIoBufferAllocator::AsyncAllocateKIoBufferContext::StartAllocateKIoBuff
     //
     // Size must be a multiple of 4K
     //
-    KInvariant((Size % 0x1000) == 0);
-    
-    
+    ktl::Invariant((Size % 0x1000) == 0, "(Size % 0x1000) == 0");
+
     _Size = (std::int32_t)Size;
     _IoBufferPtr = &IoBuffer;
     *_IoBufferPtr = nullptr;
@@ -2481,7 +2454,6 @@ ThrottledKIoBufferAllocator::AsyncAllocateKIoBufferContext::OperationCompletion(
 {
     FSMContinue(Async.Status());
 }
-            
 
 ThrottledKIoBufferAllocator::AsyncAllocateKIoBufferContext::~AsyncAllocateKIoBufferContext(
     )
@@ -2508,10 +2480,10 @@ ThrottledKIoBufferAllocator::CreateAsyncAllocateKIoBufferContext(
     ktl::StatusCode status;
     ThrottledKIoBufferAllocator::AsyncAllocateKIoBufferContext::SPtr context;
 
-    context = _new(GetThisAllocationTag(), GetThisAllocator()) AsyncAllocateKIoBufferContext(*this);
+    context = new (GetThisAllocationTag(), GetThisAllocator()) AsyncAllocateKIoBufferContext(*this);
     if (context == nullptr)
     {
-        status = STATUS_INSUFFICIENT_RESOURCES;
+        status = ktl::status::insufficient_resources;
         KTraceOutOfMemory( 0, status, this, GetThisAllocationTag(), 0);
         return(status);
     }
@@ -2522,9 +2494,9 @@ ThrottledKIoBufferAllocator::CreateAsyncAllocateKIoBufferContext(
         return(status);
     }
 
-    Context = context.RawPtr();
+    Context.Attach(context.Detach());
     
-    return(STATUS_SUCCESS); 
+    return(ktl::status::success);
 }
 
 //
@@ -2544,7 +2516,6 @@ OverlayManager::CreateAsyncAllocateKIoBufferContext(
 {
     return(_ThrottledAllocator->CreateAsyncAllocateKIoBufferContext(Context));
 }
-
 
 //
 // ConfigureContext
@@ -2590,7 +2561,7 @@ OverlayManager::AsyncConfigureContextOverlay::FSMContinue(
             //
             // assume that the control is not valid
             //
-            Status = STATUS_INVALID_PARAMETER;
+            Status = ktl::status::invalid_parameter;
             
             switch (_Code)
             {
@@ -2599,7 +2570,7 @@ OverlayManager::AsyncConfigureContextOverlay::FSMContinue(
                     // Validate the compatibility request, but Unify never remaps caller-supplied logs.
                     if (! _InBuffer || (_InBuffer->QuerySize() < sizeof(KtlLogManager::SharedLogContainerSettings)))
                     {
-                        Status = STATUS_INVALID_PARAMETER;
+                        Status = ktl::status::invalid_parameter;
                         KTraceFailedAsyncRequest(Status, this, _State, _InBuffer ? _InBuffer->QuerySize() : (std::uint64_t)-1);
 
                         DoComplete(Status);
@@ -2613,7 +2584,7 @@ OverlayManager::AsyncConfigureContextOverlay::FSMContinue(
                     //
                     if (settings->LogSize < KtlLogManager::SharedLogContainerSettings::_DefaultLogSizeMin)
                     {
-                        Status = STATUS_INVALID_PARAMETER;
+                        Status = ktl::status::invalid_parameter;
                         KTraceFailedAsyncRequest(Status, this,
                                                  settings->LogSize,
                                                  0);
@@ -2625,7 +2596,7 @@ OverlayManager::AsyncConfigureContextOverlay::FSMContinue(
                     if ((settings->MaximumNumberStreams < KtlLogManager::SharedLogContainerSettings::_DefaultMaximumNumberStreamsMin) ||
                         (settings->MaximumNumberStreams > KtlLogManager::SharedLogContainerSettings::_DefaultMaximumNumberStreamsMax))
                     {
-                        Status = STATUS_INVALID_PARAMETER;
+                        Status = ktl::status::invalid_parameter;
                         KTraceFailedAsyncRequest(Status, this,
                                                  settings->MaximumNumberStreams,
                                                  0);
@@ -2636,7 +2607,7 @@ OverlayManager::AsyncConfigureContextOverlay::FSMContinue(
 
                     if (settings->MaximumRecordSize != 0)
                     {
-                        Status = STATUS_INVALID_PARAMETER;
+                        Status = ktl::status::invalid_parameter;
                         KTraceFailedAsyncRequest(Status, this,
                                                  settings->MaximumRecordSize,
                                                  0);
@@ -2648,7 +2619,7 @@ OverlayManager::AsyncConfigureContextOverlay::FSMContinue(
                     if ((settings->Flags != 0) &&
                         (settings->Flags != KtlLogManager::FlagSparseFile))
                     {
-                        Status = STATUS_INVALID_PARAMETER;
+                        Status = ktl::status::invalid_parameter;
                         KTraceFailedAsyncRequest(Status, this,
                                                  settings->Flags,
                                                  0);
@@ -2660,7 +2631,7 @@ OverlayManager::AsyncConfigureContextOverlay::FSMContinue(
                     KGuid guidNull(0x00000000,0x0000,0x0000,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00);
                     if ((settings->DiskId != guidNull) && (*settings->Path != 0))
                     {
-                        Status = STATUS_INVALID_PARAMETER;
+                        Status = ktl::status::invalid_parameter;
                         KTraceFailedAsyncRequest(Status, this,
                                                  settings->DiskId.Data1,
                                                  0);
@@ -2672,7 +2643,7 @@ OverlayManager::AsyncConfigureContextOverlay::FSMContinue(
                     if (((settings->LogContainerId.Get() == guidNull) && (*settings->Path != 0)) ||
                         ((settings->LogContainerId.Get() != guidNull) && (*settings->Path == 0)))
                     {
-                        Status = STATUS_INVALID_PARAMETER;
+                        Status = ktl::status::invalid_parameter;
                         KTraceFailedAsyncRequest(Status, this,
                                                  settings->DiskId.Data1,
                                                  0);
@@ -2688,7 +2659,7 @@ OverlayManager::AsyncConfigureContextOverlay::FSMContinue(
                                                GetThisAllocator());
                         if (path == nullptr)
                         {
-                            Status = STATUS_INSUFFICIENT_RESOURCES;
+                            Status = ktl::status::insufficient_resources;
                             KTraceFailedAsyncRequest(Status, this,
                                                      settings->DiskId.Data1,
                                                      0);
@@ -2712,19 +2683,19 @@ OverlayManager::AsyncConfigureContextOverlay::FSMContinue(
                         }
                     }
                     
-                    Status = STATUS_SUCCESS;
+                    Status = ktl::status::success;
                     break;
                 }
 
                 case KtlLogManager::ConfigureMemoryThrottleLimits:
                 {
-                    sizeExpected = FIELD_OFFSET(KtlLogManager::MemoryThrottleLimits, MaximumDestagingWriteOutstanding);
+                    sizeExpected = offsetof(KtlLogManager::MemoryThrottleLimits, MaximumDestagingWriteOutstanding);
                     goto DoConfigureMemoryThrottleLimits;
                 }
                 
                 case KtlLogManager::ConfigureMemoryThrottleLimits2:
                 {
-                    sizeExpected = FIELD_OFFSET(KtlLogManager::MemoryThrottleLimits, SharedLogThrottleLimit);
+                    sizeExpected = offsetof(KtlLogManager::MemoryThrottleLimits, SharedLogThrottleLimit);
                     goto DoConfigureMemoryThrottleLimits;
                 }
                 
@@ -2740,7 +2711,7 @@ DoConfigureMemoryThrottleLimits:
                     
                     if (! _InBuffer || (_InBuffer->QuerySize() < sizeExpected))
                     {
-                        Status = STATUS_INVALID_PARAMETER;
+                        Status = ktl::status::invalid_parameter;
                         KTraceFailedAsyncRequest(Status, this, _State, _InBuffer ? _InBuffer->QuerySize() : (std::uint64_t)-1);
 
                         DoComplete(Status);
@@ -2755,7 +2726,7 @@ DoConfigureMemoryThrottleLimits:
                     if ((limits->PeriodicFlushTimeInSec < KtlLogManager::MemoryThrottleLimits::_DefaultPeriodicFlushTimeInSecMin) ||
                         (limits->PeriodicFlushTimeInSec > KtlLogManager::MemoryThrottleLimits::_DefaultPeriodicFlushTimeInSecMax))
                     {
-                        Status = STATUS_INVALID_PARAMETER;
+                        Status = ktl::status::invalid_parameter;
                         KTraceFailedAsyncRequest(Status, this,
                                                  limits->PeriodicFlushTimeInSec,
                                                  0);
@@ -2767,7 +2738,7 @@ DoConfigureMemoryThrottleLimits:
                     if ((limits->PeriodicTimerIntervalInSec < KtlLogManager::MemoryThrottleLimits::_DefaultPeriodicTimerIntervalInSecMin) ||
                         (limits->PeriodicTimerIntervalInSec > KtlLogManager::MemoryThrottleLimits::_DefaultPeriodicTimerIntervalInSecMax))
                     {
-                        Status = STATUS_INVALID_PARAMETER;
+                        Status = ktl::status::invalid_parameter;
                         KTraceFailedAsyncRequest(Status, this,
                                                  limits->PeriodicTimerIntervalInSec,
                                                  0);
@@ -2779,7 +2750,7 @@ DoConfigureMemoryThrottleLimits:
                     if ((limits->AllocationTimeoutInMs != KtlLogManager::MemoryThrottleLimits::_UseDefaultAllocationTimeoutInMs) &&
                         (limits->AllocationTimeoutInMs > KtlLogManager::MemoryThrottleLimits::_DefaultAllocationTimeoutInMsMax))
                     {
-                        Status = STATUS_INVALID_PARAMETER;
+                        Status = ktl::status::invalid_parameter;
                         KTraceFailedAsyncRequest(Status, this,
                                                  limits->AllocationTimeoutInMs,
                                                  0);
@@ -2791,7 +2762,7 @@ DoConfigureMemoryThrottleLimits:
                     if ((limits->PinnedMemoryLimit != KtlLogManager::MemoryThrottleLimits::_NoLimit) &&
                         (limits->PinnedMemoryLimit < KtlLogManager::MemoryThrottleLimits::_PinnedMemoryLimitMin))
                     {
-                        Status = STATUS_INVALID_PARAMETER;
+                        Status = ktl::status::invalid_parameter;
                         KTraceFailedAsyncRequest(Status, this,
                                                  limits->PinnedMemoryLimit,
                                                  0);
@@ -2804,7 +2775,7 @@ DoConfigureMemoryThrottleLimits:
                     {
                         if (limits->WriteBufferMemoryPoolMin < KtlLogManager::MemoryThrottleLimits::_DefaultWriteBufferMemoryPoolMinMin)
                         {
-                            Status = STATUS_INVALID_PARAMETER;
+                            Status = ktl::status::invalid_parameter;
                             KTraceFailedAsyncRequest(Status, this,
                                                      limits->WriteBufferMemoryPoolMin,
                                                      0);
@@ -2816,7 +2787,7 @@ DoConfigureMemoryThrottleLimits:
                         if ((limits->WriteBufferMemoryPoolMax != KtlLogManager::MemoryThrottleLimits::_NoLimit) && 
                             (limits->WriteBufferMemoryPoolMin > limits->WriteBufferMemoryPoolMax))
                         {
-                            Status = STATUS_INVALID_PARAMETER;
+                            Status = ktl::status::invalid_parameter;
                             KTraceFailedAsyncRequest(Status, this,
                                                      limits->WriteBufferMemoryPoolMin,
                                                      limits->WriteBufferMemoryPoolMax);
@@ -2825,7 +2796,7 @@ DoConfigureMemoryThrottleLimits:
                             return;
                         }
                     } else if (limits->WriteBufferMemoryPoolMax != KtlLogManager::MemoryThrottleLimits::_NoLimit) {
-                        Status = STATUS_INVALID_PARAMETER;
+                        Status = ktl::status::invalid_parameter;
                         KTraceFailedAsyncRequest(Status, this,
                                                  limits->WriteBufferMemoryPoolMin,
                                                  limits->WriteBufferMemoryPoolMax);
@@ -2837,7 +2808,7 @@ DoConfigureMemoryThrottleLimits:
                     if ((limits->WriteBufferMemoryPoolPerStream != 0) &&
                         (limits->WriteBufferMemoryPoolPerStream < KtlLogManager::MemoryThrottleLimits::_DefaultWriteBufferMemoryPoolPerStreamMin))
                     {
-                        Status = STATUS_INVALID_PARAMETER;
+                        Status = ktl::status::invalid_parameter;
                         KTraceFailedAsyncRequest(Status, this,
                                                  limits->WriteBufferMemoryPoolPerStream,
                                                  KtlLogManager::MemoryThrottleLimits::_DefaultWriteBufferMemoryPoolPerStreamMin);
@@ -2876,7 +2847,7 @@ DoConfigureMemoryThrottleLimits:
 
                     if ((sharedLogThrottleLimit == 0) || (sharedLogThrottleLimit > 100))
                     {
-                        Status = STATUS_INVALID_PARAMETER;
+                        Status = ktl::status::invalid_parameter;
                         KTraceFailedAsyncRequest(Status, this,
                                                  sharedLogThrottleLimit,
                                                  0);
@@ -2884,15 +2855,14 @@ DoConfigureMemoryThrottleLimits:
                         DoComplete(Status);
                         return;
                     }
-                    
 
-                    KDbgCheckpointWDataInformational(GetActivityId(), "SetMemoryThrottleLimits", STATUS_SUCCESS,
+                    KDbgCheckpointWDataInformational(GetActivityId(), "SetMemoryThrottleLimits", ktl::status::success,
                         (std::uint64_t)limits->WriteBufferMemoryPoolMin,
                         (std::uint64_t)limits->WriteBufferMemoryPoolMax,
                         (std::uint64_t)limits->PeriodicFlushTimeInSec * 0x100000000 + limits->PeriodicTimerIntervalInSec,
                         (std::uint64_t)limits->WriteBufferMemoryPoolPerStream);
 
-                    KDbgCheckpointWDataInformational(GetActivityId(), "SetMemoryThrottleLimits2", STATUS_SUCCESS,
+                    KDbgCheckpointWDataInformational(GetActivityId(), "SetMemoryThrottleLimits2", ktl::status::success,
                         (std::uint64_t)limits->AllocationTimeoutInMs,
                         (std::uint64_t)limits->PinnedMemoryLimit,
                         (std::uint64_t)maximumDestagingWriteOutstanding,
@@ -2913,7 +2883,7 @@ DoConfigureMemoryThrottleLimits:
                     _OM->_MemoryThrottleLimits.MaximumDestagingWriteOutstanding = maximumDestagingWriteOutstanding;
                     _OM->_MemoryThrottleLimits.SharedLogThrottleLimit = sharedLogThrottleLimit;
                     
-                    Status = STATUS_SUCCESS;
+                    Status = ktl::status::success;
                     break;
                 }
 
@@ -2924,14 +2894,13 @@ DoConfigureMemoryThrottleLimits:
 
                     if (! _OutBuffer)
                     {
-                        Status = STATUS_INVALID_PARAMETER;
+                        Status = ktl::status::invalid_parameter;
                         KTraceFailedAsyncRequest(Status, this, _State, _InBuffer ? _InBuffer->QuerySize() : (std::uint64_t)-1);
 
                         DoComplete(Status);
                         return;
                     }
 
-                    
                     Status = KBuffer::Create(sizeof(KtlLogManager::MemoryThrottleUsage),
                                              outBuffer,
                                              GetThisAllocator());
@@ -2951,7 +2920,7 @@ DoConfigureMemoryThrottleLimits:
                     outStruct->PinnedMemoryAllocations = _OM->GetPinnedIoBufferUsage();
 
                     *_OutBuffer = outBuffer;
-                    Status = STATUS_SUCCESS;
+                    Status = ktl::status::success;
                     break;
                 }
 
@@ -2963,14 +2932,13 @@ DoConfigureMemoryThrottleLimits:
 
                     if (! _OutBuffer)
                     {
-                        Status = STATUS_INVALID_PARAMETER;
+                        Status = ktl::status::invalid_parameter;
                         KTraceFailedAsyncRequest(Status, this, _State, _InBuffer ? _InBuffer->QuerySize() : (std::uint64_t)-1);
 
                         DoComplete(Status);
                         return;
                     }
 
-                    
                     Status = KBuffer::Create(sizeof(KtlLogManager::MemoryThrottleUsage),
                                              outBuffer,
                                              GetThisAllocator());
@@ -2986,7 +2954,7 @@ DoConfigureMemoryThrottleLimits:
                     outStruct->PinMemoryFailureCount = _OM->GetPinMemoryFailureCount();
 
                     *_OutBuffer = outBuffer;
-                    Status = STATUS_SUCCESS;
+                    Status = ktl::status::success;
                     break;
                 }
 #endif
@@ -3000,7 +2968,7 @@ DoConfigureMemoryThrottleLimits:
 
                     if (! _InBuffer || (_InBuffer->QuerySize() < sizeof(KtlLogManager::AcceleratedFlushLimits)))
                     {
-                        Status = STATUS_INVALID_PARAMETER;
+                        Status = ktl::status::invalid_parameter;
                         KTraceFailedAsyncRequest(Status, this, _State, _InBuffer ? _InBuffer->QuerySize() : (std::uint64_t)-1);
 
                         DoComplete(Status);
@@ -3016,7 +2984,7 @@ DoConfigureMemoryThrottleLimits:
                         ((settings->AccelerateFlushActiveTimerInMs < KtlLogManager::AcceleratedFlushLimits::AccelerateFlushActiveTimerInMsMin) ||
                          (settings->AccelerateFlushActiveTimerInMs > KtlLogManager::AcceleratedFlushLimits::AccelerateFlushActiveTimerInMsMax)))
                     {
-                        Status = STATUS_INVALID_PARAMETER;
+                        Status = ktl::status::invalid_parameter;
                         KTraceFailedAsyncRequest(Status, this,
                                                  settings->AccelerateFlushActiveTimerInMs,
                                                  0);
@@ -3028,7 +2996,7 @@ DoConfigureMemoryThrottleLimits:
                     if ((settings->AccelerateFlushPassiveTimerInMs < KtlLogManager::AcceleratedFlushLimits::AccelerateFlushPassiveTimerInMsMin) ||
                         (settings->AccelerateFlushPassiveTimerInMs > KtlLogManager::AcceleratedFlushLimits::AccelerateFlushPassiveTimerInMsMax))
                     {
-                        Status = STATUS_INVALID_PARAMETER;
+                        Status = ktl::status::invalid_parameter;
                         KTraceFailedAsyncRequest(Status, this,
                                                  settings->AccelerateFlushPassiveTimerInMs,
                                                  0);
@@ -3043,7 +3011,7 @@ DoConfigureMemoryThrottleLimits:
                         (settings->AccelerateFlushPassivePercent < KtlLogManager::AcceleratedFlushLimits::AccelerateFlushPassivePercentMin) ||
                         (settings->AccelerateFlushPassivePercent > KtlLogManager::AcceleratedFlushLimits::AccelerateFlushPassivePercentMax))
                     {
-                        Status = STATUS_INVALID_PARAMETER;
+                        Status = ktl::status::invalid_parameter;
                         KTraceFailedAsyncRequest(Status, this,
                                                  settings->AccelerateFlushActivePercent,
                                                  settings->AccelerateFlushPassivePercent);
@@ -3052,10 +3020,9 @@ DoConfigureMemoryThrottleLimits:
                         return;
                     }
 
-                    
                     _OM->_AcceleratedFlushLimits = *settings;
 
-                    Status = STATUS_SUCCESS;
+                    Status = ktl::status::success;
                     break;
                 }
                 
@@ -3072,7 +3039,7 @@ DoConfigureMemoryThrottleLimits:
         
         default:
         {
-            KInvariant(false);
+            ktl::Invariant(false, "false");
         }
     }    
 }
@@ -3097,7 +3064,7 @@ OverlayManager::AsyncConfigureContextOverlay::OnStart(
     
     _State = Initial;
     
-    FSMContinue(STATUS_SUCCESS);
+    FSMContinue(ktl::status::success);
 }
 
 void
@@ -3158,12 +3125,12 @@ OverlayManager::CreateAsyncConfigureContext(
     {
         return(status);
     }
-    KFinally([&] { ReleaseRequestRef(); });
+    ktl::ScopeExit cleanup([&] { ReleaseRequestRef(); });
     
-    context = _new(GetThisAllocationTag(), GetThisAllocator()) AsyncConfigureContextOverlay(*this);
+    context = new (GetThisAllocationTag(), GetThisAllocator()) AsyncConfigureContextOverlay(*this);
     if (context == nullptr)
     {
-        status = STATUS_INSUFFICIENT_RESOURCES;
+        status = ktl::status::insufficient_resources;
         KTraceOutOfMemory( 0, status, this, GetThisAllocationTag(), 0);
         return(status);
     }
@@ -3176,7 +3143,7 @@ OverlayManager::CreateAsyncConfigureContext(
 
     Context = std::move(context);
     
-    return(STATUS_SUCCESS); 
+    return(ktl::status::success);
 }
 
 //
@@ -3260,16 +3227,16 @@ OverlayManager::AsyncDeleteLogOverlay::FSMContinue(
 
             _OCReferenced = true;
             
-            _OCOperation = _new(GetThisAllocationTag(), GetThisAllocator())
+            _OCOperation = new (GetThisAllocationTag(), GetThisAllocator())
                                              OverlayLogFreeService::OperationDelete(*_OC,
                                                                                     _DiskId,
                                                                                     _Path.RawPtr());
             
             if (! _OCOperation)
             {
-                Status = STATUS_INSUFFICIENT_RESOURCES;
+                Status = ktl::status::insufficient_resources;
                 KTraceFailedAsyncRequest(Status, this, _State, 0);
-                KTraceOutOfMemory( 0, STATUS_INSUFFICIENT_RESOURCES, 0, 0, 0);
+                KTraceOutOfMemory( 0, ktl::status::insufficient_resources, 0, 0, 0);
                 DoComplete(Status);
                 return;
             }
@@ -3315,13 +3282,13 @@ OverlayManager::AsyncDeleteLogOverlay::FSMContinue(
 
         case DeleteLog:
         {
-            DoComplete(STATUS_SUCCESS);
+            DoComplete(ktl::status::success);
             break;
         }
 
         default:
         {
-            KInvariant(false);
+            ktl::Invariant(false, "false");
         }
     }    
 }
@@ -3346,7 +3313,7 @@ OverlayManager::AsyncDeleteLogOverlay::OnStart(
     
     _State = Initial;
     
-    FSMContinue(STATUS_SUCCESS);
+    FSMContinue(ktl::status::success);
 }
 
 void
@@ -3403,12 +3370,12 @@ OverlayManager::CreateAsyncDeleteLogContext(
     {
         return(status);
     }
-    KFinally([&] { ReleaseRequestRef(); });
+    ktl::ScopeExit cleanup([&] { ReleaseRequestRef(); });
     
-    context = _new(GetThisAllocationTag(), GetThisAllocator()) AsyncDeleteLogOverlay(*this);
+    context = new (GetThisAllocationTag(), GetThisAllocator()) AsyncDeleteLogOverlay(*this);
     if (context == nullptr)
     {
-        status = STATUS_INSUFFICIENT_RESOURCES;
+        status = ktl::status::insufficient_resources;
         KTraceOutOfMemory( 0, status, this, GetThisAllocationTag(), 0);
         return(status);
     }
@@ -3419,9 +3386,9 @@ OverlayManager::CreateAsyncDeleteLogContext(
         return(status);
     }
 
-    Context = context.RawPtr();
+    Context.Attach(context.Detach());
     
-    return(STATUS_SUCCESS); 
+    return(ktl::status::success);
 }
 
 //
@@ -3433,9 +3400,9 @@ OverlayManager::RegisterVerificationCallback(
     /* [in] */ RvdLogManager::VerificationCallback
     )
 {
-    KInvariant(false);
+    ktl::Invariant(false, "false");
     
-    return(STATUS_UNSUCCESSFUL);
+    return(ktl::status::unsuccessful);
 }
 
 RvdLogManager::VerificationCallback
@@ -3443,9 +3410,9 @@ OverlayManager::UnRegisterVerificationCallback(
     /* [in] */ const RvdLogStreamType&
     )
 {
-    KInvariant(false);
+    ktl::Invariant(false, "false");
     
-    return(NULL);
+    return(nullptr);
 }
 
 RvdLogManager::VerificationCallback
@@ -3453,7 +3420,7 @@ OverlayManager::QueryVerificationCallback(
     /* [in] */ const RvdLogStreamType&
     )
 {    
-    KInvariant(false);
+    ktl::Invariant(false, "false");
     
-    return(NULL);
+    return(nullptr);
 }

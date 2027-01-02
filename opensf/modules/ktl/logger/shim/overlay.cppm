@@ -3,513 +3,37 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once
+export module opensf.ktl.logger.shim:overlay;
+import std;
+export import :tables;
+export import opensf.ktl.logger.service;
+export import opensf.ktl.logger.metadata;
+export import opensf.ktl.logical_log;
+export import opensf.ktl.instrumentation;
+export import opensf.ktl.quota;
+export import opensf.ktl.timer;
+import opensf.ktl.trace;
 
-#include <cstddef>
-#include <array>
-#include <bit>
-#include <mutex>
-#include <optional>
+export class KtlLogStreamKernel;
+export class OverlayLog;
+export class OverlayManager;
+export class LogStreamOpenGateContext;
 
-#include <atomic>
-#include <chrono>
-import opensf.ktl.logger.service;
-import opensf.ktl.logger.metadata;
-
-namespace ktl::log
+export class ThrottledKIoBufferAllocator : public KObject<ThrottledKIoBufferAllocator>, public KShared<ThrottledKIoBufferAllocator>
 {
-    inline std::int32_t compare_ids(opensf::guid const& left, opensf::guid const& right)
-    {
-        // The overlay orders IDs by two native-endian words, not GUID fields.
-        using Words = std::array<std::uint64_t, 2>;
-        auto order = std::bit_cast<Words>(left) <=> std::bit_cast<Words>(right);
-        return order < 0 ? -1 : order > 0 ? 1 : 0;
-    }
-}
-
-// CONSIDER: Figure out a way to make OverlayStream and OverlayContainer
-// proper derivations from RvdLog counterparts
-
-// CONSIDER: Change the GlobalTable template to be based on a
-// KNodeHashTable and have need no allocations when adding and removing
-// from the tables. Also place the hashing function in the table and
-// not in the objects that are placed in the table
-
-//
-// Generic template of a class that supports a global table of objects
-// using a scalar key.
-//
-template <class T, class Key>
-class GlobalTable : public KObject<GlobalTable<T, Key>>
-{
-    public:
-        GlobalTable<T, Key>(
-            /* [in] */ KAllocator& Allocator,
-            /* [in] */ std::uint32_t AllocationTag
-        );
-
-        ~GlobalTable<T, Key>();
-
-        ktl::StatusCode AddObject(
-            /* [in] */ KSharedPtr<T>& Object,
-            /* [in] */ Key& ObjectKey
-        );
-
-        ktl::StatusCode AddObjectNoLock(
-            /* [in] */ KSharedPtr<T>& Object,
-            /* [in] */ const Key& ObjectKey
-        );
-
-        ktl::StatusCode AddOrUpdateObject(
-            /* [in] */ KSharedPtr<T>& Object,
-            /* [in] */ Key& ObjectKey
-        );
-
-        ktl::StatusCode AddOrUpdateObjectNoLock(
-            /* [in] */ KSharedPtr<T>& Object,
-            /* [in] */ Key& ObjectKey
-        );
-
-        ktl::StatusCode RemoveObject(
-            /* [out] */ KSharedPtr<T>& Object,
-            /* [in] */ Key& ObjectKey
-        );
-
-        ktl::StatusCode RemoveObjectNoLock(
-            /* [out] */ KSharedPtr<T>& Object,
-            /* [in] */ const Key& ObjectKey
-        );
-        ktl::StatusCode LookupObject(
-            /* [out] */ KSharedPtr<T>& Object,
-            /* [in] */ Key& ObjectKey
-        );
-        ktl::StatusCode LookupObjectNoLock(
-            /* [out] */ KSharedPtr<T>& Object,
-            /* [in] */ const Key& ObjectKey
-        );
-
-        ktl::StatusCode GetFirstObject(
-            /* [out] */ KSharedPtr<T>& Object,
-            /* [out] */ Key& ObjectKey,
-            /* [out] */ void*& Index
-        );
-
-        ktl::StatusCode GetFirstObjectNoLock(
-            /* [out] */ KSharedPtr<T>& Object,
-            /* [out] */ Key& ObjectKey,
-            /* [out] */ void*& Index
-        );
-
-        ktl::StatusCode GetNextObject(
-            /* [in][out] */ void*& Index,
-            /* [out] */ KSharedPtr<T>& Object
-        );
-
-        ktl::StatusCode GetNextObjectNoLock(
-            /* [in][out] */ void*& Index,
-            /* [out] */ KSharedPtr<T>& Object
-        );
-
-        void Clear(
-        );
-
-        std::mutex& GetLock()
-        {
-            return(_Lock);
-        }
-
-        class Entry : public KObject<Entry>
-        {
-            friend class GlobalTable<T, Key>;
-
-            public:
-                Entry();
-                ~Entry();
-
-                static std::int32_t
-                Comparator(Entry& Left, Entry& Right)
-                {
-                    // -1 if Left < Right
-                    // +1 if Left > Right
-                    //  0 if Left == Right
-                    return(T::CompareRoutine(Left._ObjectKey, Right._ObjectKey));
-                };
-
-            private:
-                KTableEntry _TableEntry;
-                Key _ObjectKey;
-                KSharedPtr<T> _Object;
-        };
-
-        friend Entry;
-
-    protected:
-        KAllocator& _Allocator;
-        std::uint32_t _AllocationTag;
-
     private:
-        Entry _LookupKey;
-        KNodeTable<Entry> _Table;
-        std::mutex _Lock;
-};
-
-
-template <class T, class Key>
-GlobalTable<T,Key>::Entry::Entry()
-{
-}
-
-template <class T, class Key>
-GlobalTable<T,Key>::Entry::~Entry()
-{
-}
-
-
-template <class T, class Key> GlobalTable<T,Key>::GlobalTable(
-    /* [in] */ KAllocator& Allocator,
-    /* [in] */ std::uint32_t AllocationTag
-    ) :
-    _Allocator(Allocator),
-    _AllocationTag(AllocationTag),
-    _Table(ktl::LinkOffset(&_LookupKey, &Entry::_TableEntry),
-           typename KNodeTable<Entry>::CompareFunction(&Entry::Comparator))
-{
-}
-
-template <class T, class Key> GlobalTable<T,Key>::~GlobalTable<T, Key>()
-{
-    KInvariant(_Table.Count() == 0);
-}
-
-template <class T, class Key>
-ktl::StatusCode GlobalTable<T,Key>::AddObjectNoLock(
-    /* [in] */ KSharedPtr<T>& Object,
-    /* [in] */ const Key& ObjectKey
-)
-{
-    ktl::StatusCode status;
-
-    Entry* entry = _new(_AllocationTag, _Allocator) Entry();
-
-    if (! entry)
-    {
-        status = STATUS_INSUFFICIENT_RESOURCES;
-        KTraceOutOfMemory( 0, STATUS_INSUFFICIENT_RESOURCES, 0, 0, 0);
-        return(status);
-    }
-
-    status = entry->Status();
-    if (! ktl::status::succeeded(status))
-    {
-        return(status);
-    }
-
-    entry->_Object = Object;
-    entry->_ObjectKey = ObjectKey;
-
-    if (! _Table.Insert(*entry))
-    {
-        //
-        // Entry already exists - this shouldn't happen
-        //
-        KInvariant(false);
-    }
-
-    return(STATUS_SUCCESS);
-}
-
-template <class T, class Key>
-ktl::StatusCode GlobalTable<T,Key>::AddObject(
-    /* [in] */ KSharedPtr<T>& Object,
-    /* [in] */ Key& ObjectKey
-)
-{
-    ktl::StatusCode status;
-
-    K_LOCK_BLOCK(_Lock)
-    {
-        status = AddObjectNoLock(Object,
-                                 ObjectKey);
-    }
-
-    return(status);
-}
-
-template <class T, class Key>
-ktl::StatusCode GlobalTable<T,Key>::AddOrUpdateObjectNoLock(
-    /* [in] */ KSharedPtr<T>& Object,
-    /* [in] */ Key& ObjectKey
-)
-{
-    ktl::StatusCode status;
-    Entry* entry;
-
-    _LookupKey._ObjectKey = ObjectKey;
-    entry = _Table.Lookup(_LookupKey);
-    if (entry != NULL)
-    {
-        //
-        // Update existing object
-        //
-        entry->_Object = Object;
-        return(STATUS_SUCCESS);
-    } else {
-        //
-        // Add a new object
-        //
-        entry = _new(_AllocationTag, _Allocator) Entry();
-
-        if (! entry)
-        {
-            status = STATUS_INSUFFICIENT_RESOURCES;
-            return(status);
-        }
-
-        status = entry->Status();
-        if (! ktl::status::succeeded(status))
-        {
-            return(status);
-        }
-
-        entry->_Object = Object;
-        entry->_ObjectKey = ObjectKey;
-
-        if (! _Table.Insert(*entry))
-        {
-            //
-            // Entry already exists - this shouldn't happen
-            //
-            KInvariant(false);
-        }
-    }
-
-    return(STATUS_SUCCESS);
-}
-
-template <class T, class Key>
-ktl::StatusCode GlobalTable<T,Key>::AddOrUpdateObject(
-    /* [in] */ KSharedPtr<T>& Object,
-    /* [in] */ Key& ObjectKey
-)
-{
-    ktl::StatusCode status = STATUS_SUCCESS;
-
-    K_LOCK_BLOCK(_Lock)
-    {
-        status = AddOrUpdateObjectNoLock(Object,
-                                         ObjectKey);
-    }
-
-    return(status);
-}
-
-
-template <class T, class Key>
-ktl::StatusCode GlobalTable<T,Key>::RemoveObjectNoLock(
-    /* [out] */ KSharedPtr<T>& Object,
-    /* [in] */ const Key& ObjectKey
-)
-{
-    Entry* entry = NULL;
-
-    _LookupKey._ObjectKey = ObjectKey;
-
-    entry = _Table.Lookup(_LookupKey);
-
-    if (entry == NULL)
-    {
-        return(STATUS_NOT_FOUND);
-    }
-
-    _Table.Remove(*entry);
-
-
-    Object = entry->_Object;
-
-    //
-    // Release the reference taken when the entry was added to the
-    // table.
-    //
-    _delete(entry);
-
-    return(STATUS_SUCCESS);
-}
-
-template <class T, class Key>
-ktl::StatusCode GlobalTable<T,Key>::RemoveObject(
-    /* [out] */ KSharedPtr<T>& Object,
-    /* [in] */ Key& ObjectKey
-)
-{
-    ktl::StatusCode status = STATUS_SUCCESS;
-
-    K_LOCK_BLOCK(_Lock)
-    {
-        status = RemoveObjectNoLock(Object, ObjectKey);
-    }
-
-    return(status);
-}
-
-template <class T, class Key>
-ktl::StatusCode GlobalTable<T,Key>::LookupObjectNoLock(
-    /* [out] */ KSharedPtr<T>& Object,
-    /* [in] */ const Key& ObjectKey
-)
-{
-    Entry* entry;
-
-    _LookupKey._ObjectKey = ObjectKey;
-
-    entry = _Table.Lookup(_LookupKey);
-
-    if (entry == NULL)
-    {
-        return(STATUS_NOT_FOUND);
-    }
-
-    Object = entry->_Object;
-
-    return(STATUS_SUCCESS);
-}
-
-template <class T, class Key>
-ktl::StatusCode GlobalTable<T,Key>::LookupObject(
-    /* [out] */ KSharedPtr<T>& Object,
-    /* [in] */ Key& ObjectKey
-)
-{
-    ktl::StatusCode status = STATUS_SUCCESS;
-
-    K_LOCK_BLOCK(_Lock)
-    {
-        status = LookupObjectNoLock(Object,
-                                    ObjectKey);
-    }
-
-    return(status);
-}
-
-template <class T, class Key>
-ktl::StatusCode GlobalTable<T,Key>::GetFirstObjectNoLock(
-    /* [out] */ KSharedPtr<T>& Object,
-    /* [out] */ Key& ObjectKey,
-    /* [out] */ void*& Index
-)
-{
-    Entry* entry;
-
-    entry = _Table.First();
-
-    if (entry == NULL)
-    {
-        return(STATUS_NOT_FOUND);
-    }
-
-    Object = entry->_Object;
-    ObjectKey = entry->_ObjectKey;
-    Index = (void*)entry;
-
-    return(STATUS_SUCCESS);
-}
-
-template <class T, class Key>
-ktl::StatusCode GlobalTable<T,Key>::GetFirstObject(
-    /* [out] */ KSharedPtr<T>& Object,
-    /* [out] */ Key& ObjectKey,
-    /* [out] */ void*& Index
-)
-{
-    ktl::StatusCode status = STATUS_SUCCESS;
-
-    K_LOCK_BLOCK(_Lock)
-    {
-        status = GetFirstObjectNoLock(Object, ObjectKey, Index);
-    }
-
-    return(status);
-}
-
-template <class T, class Key>
-ktl::StatusCode GlobalTable<T,Key>::GetNextObjectNoLock(
-    /* [in][out] */ void*& Index,
-    /* [out] */ KSharedPtr<T>& Object
-)
-{
-    KInvariant(Index != NULL);
-
-    Entry* entry = (Entry*)Index;
-
-    entry = _Table.Next(*entry);
-
-    if (entry == NULL)
-    {
-        return(STATUS_NOT_FOUND);
-    }
-
-    Object = entry->_Object;
-    Index = (void*)entry;
-
-    return(STATUS_SUCCESS);
-}
-
-template <class T, class Key>
-ktl::StatusCode GlobalTable<T,Key>::GetNextObject(
-    /* [in][out] */ void*& Index,
-    /* [out] */ KSharedPtr<T>& Object
-)
-{
-    ktl::StatusCode status = STATUS_SUCCESS;
-
-    K_LOCK_BLOCK(_Lock)
-    {
-        status = GetNextObjectNoLock(Index, Object);
-    }
-
-    return(status);
-}
-
-template <class T, class Key>
-void GlobalTable<T,Key>::Clear(
-)
-{
-    Entry* entry = NULL;
-
-    //
-    // Walk the table and remove each entry as we need to remove the
-    // reference to each of them so they are freed. Entries cannot be
-    // cleared while holding the spinlock as the destructor may invoke
-    // a Zw api that should be called at passive level
-    //
-    do
-    {
-        K_LOCK_BLOCK(_Lock)
-        {
-            entry = _Table.First();
-            if (entry != NULL)
-            {
-                _Table.Remove(*entry);
-            }
-        }
-
-        if (entry != NULL)
-        {
-            entry->_Object = nullptr;
-            _delete(entry);
-        }
-    } while (entry != NULL);
-}
-
-class KtlLogStreamKernel;
-class OverlayLog;
-class OverlayManager;
-class LogStreamOpenGateContext;
-
-class ThrottledKIoBufferAllocator : public KObject<ThrottledKIoBufferAllocator>, public KShared<ThrottledKIoBufferAllocator>
-{
-    K_FORCE_SHARED(ThrottledKIoBufferAllocator);
+        friend class KShared<ThrottledKIoBufferAllocator>;
+        friend void ::_delete<ThrottledKIoBufferAllocator>(ThrottledKIoBufferAllocator*);
+        ThrottledKIoBufferAllocator();
+        ~ThrottledKIoBufferAllocator();
+        ThrottledKIoBufferAllocator(ThrottledKIoBufferAllocator const&) = delete;
+        ThrottledKIoBufferAllocator& operator=(ThrottledKIoBufferAllocator const&) = delete;
 
     public:
+        static constexpr bool KIsSharedClassImp = true;
+        using SPtr = KSharedPtr<ThrottledKIoBufferAllocator>;
+        using CSPtr = KSharedPtr<ThrottledKIoBufferAllocator const>;
+
     ThrottledKIoBufferAllocator(
         /* [in] */ KtlLogManager::MemoryThrottleLimits& MemoryThrottleLimits
        );
@@ -521,15 +45,20 @@ class ThrottledKIoBufferAllocator : public KObject<ThrottledKIoBufferAllocator>,
         /* [in] */ std::uint32_t AllocationTag,
         /* [out] */ ThrottledKIoBufferAllocator::SPtr& Context);
 
-
     public:
     class AsyncAllocateKIoBufferContext : public KAsyncContextBase
     {
-        K_FORCE_SHARED(AsyncAllocateKIoBufferContext);
-
-        friend ThrottledKIoBufferAllocator;
+        private:
+            friend void ::_delete<AsyncAllocateKIoBufferContext>(AsyncAllocateKIoBufferContext*);
+            AsyncAllocateKIoBufferContext();
+            ~AsyncAllocateKIoBufferContext() override;
 
         public:
+            using SPtr = KSharedPtr<AsyncAllocateKIoBufferContext>;
+            using CSPtr = KSharedPtr<AsyncAllocateKIoBufferContext const>;
+
+            friend ThrottledKIoBufferAllocator;
+
             AsyncAllocateKIoBufferContext(
                 /* [in] */ ThrottledKIoBufferAllocator& OM
             );
@@ -544,7 +73,7 @@ class ThrottledKIoBufferAllocator : public KObject<ThrottledKIoBufferAllocator>,
             //
             // Accessors
             //
-            static const std::uint32_t _AllocationExtentSize = 64 * 1024;
+            static constexpr std::uint32_t _AllocationExtentSize = 64 * 1024;
             static inline std::uint32_t GetAllocationExtentSize()
             {
                 return(_AllocationExtentSize);
@@ -682,17 +211,17 @@ class ThrottledKIoBufferAllocator : public KObject<ThrottledKIoBufferAllocator>,
     {
         return _TotalAllocationLimit.load();
     }
-    
+
     void SetAllocationTimeoutInMs(std::uint32_t AllocationTimeoutInMs)
     {
         _AllocationTimeoutInMs = AllocationTimeoutInMs;
     }
-    
+
     void Shutdown();
 
     // If there is an entry on the list then the timer will fire so
     // that the entry has a chance to be satisfied
-    static const std::uint32_t _PingTimerInMs = 1000;
+    static constexpr std::uint32_t _PingTimerInMs = 1000;
 
     private:
         ktl::StatusCode AllocateIfPossible(
@@ -722,7 +251,7 @@ class ThrottledKIoBufferAllocator : public KObject<ThrottledKIoBufferAllocator>,
         {
             return(_AllocationTimeoutInMs);
         }
-        
+
     private:
         std::uint32_t _AllocationTimeoutInMs;
         std::atomic<std::int64_t> _TotalAllocationLimit;
@@ -737,13 +266,22 @@ class ThrottledKIoBufferAllocator : public KObject<ThrottledKIoBufferAllocator>,
         std::atomic<std::int64_t> _CurrentAllocations;
 };
 
-class OverlayStreamBase : public ktl::log::StreamContract<WrappedServiceBase> {};
+export class OverlayStreamBase : public ktl::log::StreamContract<WrappedServiceBase> {};
 
-class OverlayStream;
+export class OverlayStream;
 
-class OverlayGlobalContext : public KAsyncGlobalContext
+export class OverlayGlobalContext : public KAsyncGlobalContext
 {
-    K_FORCE_SHARED(OverlayGlobalContext);
+    private:
+        friend void ::_delete<OverlayGlobalContext>(OverlayGlobalContext*);
+        OverlayGlobalContext();
+        ~OverlayGlobalContext() override;
+
+    public:
+        using SPtr = KSharedPtr<OverlayGlobalContext>;
+        using CSPtr = KSharedPtr<OverlayGlobalContext const>;
+
+    private:
 
 public:
     OverlayGlobalContext(
@@ -757,11 +295,17 @@ public:
         /* [out] */ OverlayGlobalContext::SPtr& GlobalContext);
 };
 
-class OverlayStream : public OverlayStreamBase
+export class OverlayStream : public OverlayStreamBase
 {
-    K_FORCE_SHARED(OverlayStream);
+    private:
+        friend void ::_delete<OverlayStream>(OverlayStream*);
+        OverlayStream();
+        ~OverlayStream() override;
 
     public:
+        using SPtr = KSharedPtr<OverlayStream>;
+        using CSPtr = KSharedPtr<OverlayStream const>;
+
         OverlayStream(
             /* [in] */ OverlayLog& OverlayLog,
             /* [in] */ RvdLogManager& BaseLogManager,
@@ -826,7 +370,7 @@ class OverlayStream : public OverlayStreamBase
         {
             return(_ObjectState == Closed);
         }
-        
+
         inline KtlLogStreamId GetStreamId()
         {
             return(_StreamId);
@@ -841,7 +385,7 @@ class OverlayStream : public OverlayStreamBase
         {
             return(_BaseSharedLog);
         }
-        
+
         inline std::uint32_t GetMaxRecordSize()
         {
             return(_MaxRecordSize);
@@ -888,7 +432,7 @@ class OverlayStream : public OverlayStreamBase
 
         inline void ResetIsNextRecordFirstWrite()
         {
-            KInvariant(_IsNextRecordFirstWrite);
+            ktl::Invariant(static_cast<bool>(_IsNextRecordFirstWrite), "_IsNextRecordFirstWrite");
             _IsNextRecordFirstWrite = false;
         }
 
@@ -1026,7 +570,7 @@ class OverlayStream : public OverlayStreamBase
         // where the shared or dedicated log is delayed to force
         // completions at different times.
         //
-        static const std::uint32_t DebugDelayTimeInMs = 250;
+        static constexpr std::uint32_t DebugDelayTimeInMs = 250;
 
         ktl::StatusCode ComputeLogPercentageUsed(/* [out] */ std::uint32_t& PercentageUsed);
 
@@ -1111,8 +655,8 @@ class OverlayStream : public OverlayStreamBase
 
         inline void UpdateSharedTruncationVersion(/* [in] */ std::uint64_t Version)
         {
-            K_LOCK_BLOCK(_SharedTruncationValuesLock)
             {
+                std::lock_guard guard(_SharedTruncationValuesLock);
                 if (_SharedTruncationVersion < Version)
                 {
                     _SharedTruncationVersion = Version;
@@ -1125,7 +669,7 @@ class OverlayStream : public OverlayStreamBase
         );
 
         void ResetTruncateCompletedEvent();
-        
+
         inline KLogicalLogInformation::StreamBlockHeader* GetRecoveredLogicalLogHeader()
         {
             return(&_RecoveredLogicalLogHeader);
@@ -1141,7 +685,6 @@ class OverlayStream : public OverlayStreamBase
             return(_PeriodicTimerIntervalInSec);
         }
 
-#if defined(UDRIVER) || defined(UPASSTHROUGH)
         inline void SetPeriodicFlushTimeInSec(/* [in] */ std::uint32_t Time)
         {
             _PeriodicFlushTimeInSec = Time;
@@ -1161,7 +704,6 @@ class OverlayStream : public OverlayStreamBase
         {
             return(_PeriodicTimerTestDelayInSec);
         }
-#endif
 
     private:
 
@@ -1176,9 +718,15 @@ class OverlayStream : public OverlayStreamBase
 
         class AsyncCopySharedToDedicatedContext : public KAsyncContextBase
         {
-            K_FORCE_SHARED(AsyncCopySharedToDedicatedContext);
+            private:
+                friend void ::_delete<AsyncCopySharedToDedicatedContext>(AsyncCopySharedToDedicatedContext*);
+                AsyncCopySharedToDedicatedContext();
+                ~AsyncCopySharedToDedicatedContext() override;
 
             public:
+                using SPtr = KSharedPtr<AsyncCopySharedToDedicatedContext>;
+                using CSPtr = KSharedPtr<AsyncCopySharedToDedicatedContext const>;
+
             AsyncCopySharedToDedicatedContext(
                 /* [in] */ OverlayStream& OStream,
                 /* [in] */ RvdLogStream& SharedLogStream,
@@ -1247,9 +795,15 @@ class OverlayStream : public OverlayStreamBase
 
         class AsyncCopySharedToBackupContext : public KAsyncContextBase
         {
-            K_FORCE_SHARED(AsyncCopySharedToBackupContext);
+            private:
+                friend void ::_delete<AsyncCopySharedToBackupContext>(AsyncCopySharedToBackupContext*);
+                AsyncCopySharedToBackupContext();
+                ~AsyncCopySharedToBackupContext() override;
 
             public:
+                using SPtr = KSharedPtr<AsyncCopySharedToBackupContext>;
+                using CSPtr = KSharedPtr<AsyncCopySharedToBackupContext const>;
+
                 AsyncCopySharedToBackupContext(
                     /* [in] */ OverlayStream& OStream,
                     /* [in] */ RvdLogManager& LogManager,
@@ -1311,12 +865,12 @@ class OverlayStream : public OverlayStreamBase
                 RvdLogManager::AsyncCreateLog::SPtr _CreateLog;
                 RvdLog::AsyncOpenLogStreamContext::SPtr _OpenStream;
                 RvdLog::AsyncCreateLogStreamContext::SPtr _CreateStream;
-                
+
                 RvdLog::SPtr _BackupLogContainer;
                 RvdLogStream::SPtr  _BackupLogStream;
                 RvdLogStream::AsyncReadContext::SPtr _SharedRead;
                 RvdLogStream::AsyncWriteContext::SPtr _BackupWrite;
-                
+
                 RvdLogAsn _CopyAsn;
                 std::uint64_t _CopyVersion;
                 KBuffer::SPtr _CopyMetadataBuffer;
@@ -1328,7 +882,7 @@ class OverlayStream : public OverlayStreamBase
         CreateAsyncCopySharedToBackupContext(
             /* [out] */ AsyncCopySharedToBackupContext::SPtr& Context
             );
-        
+
     public:
         //
         // Unit test support routines
@@ -1386,7 +940,6 @@ class OverlayStream : public OverlayStreamBase
             _State = NewState;
         }
 
-
         void
         DoCompleteOpen(
             /* [in] */ ktl::StatusCode Status
@@ -1424,9 +977,15 @@ class OverlayStream : public OverlayStreamBase
     public:
         class AsyncWriteMetadataContextOverlay : public KAsyncContextBase
         {
-            K_FORCE_SHARED(AsyncWriteMetadataContextOverlay);
+            private:
+                friend void ::_delete<AsyncWriteMetadataContextOverlay>(AsyncWriteMetadataContextOverlay*);
+                AsyncWriteMetadataContextOverlay();
+                ~AsyncWriteMetadataContextOverlay() override;
 
             public:
+                using SPtr = KSharedPtr<AsyncWriteMetadataContextOverlay>;
+                using CSPtr = KSharedPtr<AsyncWriteMetadataContextOverlay const>;
+
                 AsyncWriteMetadataContextOverlay(
                     /* [in] */ OverlayStream& OStream
                     );
@@ -1489,12 +1048,17 @@ class OverlayStream : public OverlayStreamBase
         ktl::StatusCode
         CreateAsyncWriteMetadataContext(/* [out] */ AsyncWriteMetadataContextOverlay::SPtr& Context);
 
-
         class AsyncReadMetadataContextOverlay : public KAsyncContextBase
         {
-            K_FORCE_SHARED(AsyncReadMetadataContextOverlay);
+            private:
+                friend void ::_delete<AsyncReadMetadataContextOverlay>(AsyncReadMetadataContextOverlay*);
+                AsyncReadMetadataContextOverlay();
+                ~AsyncReadMetadataContextOverlay() override;
 
             public:
+                using SPtr = KSharedPtr<AsyncReadMetadataContextOverlay>;
+                using CSPtr = KSharedPtr<AsyncReadMetadataContextOverlay const>;
+
                 AsyncReadMetadataContextOverlay(
                     /* [in] */ OverlayStream& OStream
                     );
@@ -1560,9 +1124,15 @@ class OverlayStream : public OverlayStreamBase
 
         class AsyncIoctlContextOverlay : public KAsyncContextBase
         {
-            K_FORCE_SHARED(AsyncIoctlContextOverlay);
+            private:
+                friend void ::_delete<AsyncIoctlContextOverlay>(AsyncIoctlContextOverlay*);
+                AsyncIoctlContextOverlay();
+                ~AsyncIoctlContextOverlay() override;
 
             public:
+                using SPtr = KSharedPtr<AsyncIoctlContextOverlay>;
+                using CSPtr = KSharedPtr<AsyncIoctlContextOverlay const>;
+
                 AsyncIoctlContextOverlay(
                     /* [in] */ OverlayStream& OStream,
                     /* [in] */ RvdLog& DedicatedLogContainer
@@ -1630,8 +1200,6 @@ class OverlayStream : public OverlayStreamBase
         ktl::StatusCode
         CreateAsyncIoctlContext(/* [out] */ AsyncIoctlContextOverlay::SPtr& Context);
 
-
-
     //
     // Interface to the stream should match that of the core logger
     //
@@ -1657,20 +1225,29 @@ class OverlayStream : public OverlayStreamBase
         SetTruncationCompletionEvent(/* [in][optional] */ KAsyncEvent* const EventToSignal) override
         {
             static_cast<void>(EventToSignal);
-            KInvariant(false);
-            return(STATUS_SUCCESS);
+            ktl::Invariant(false, "false");
+            return(ktl::status::success);
         }
-        
-        
+
         class AsyncDestagingWriteContextOverlay;
 
         class CoalesceRecords : public KObject<CoalesceRecords>, public KShared<CoalesceRecords>
         {
-            K_FORCE_SHARED(CoalesceRecords);
+            private:
+                friend class KShared<CoalesceRecords>;
+                friend void ::_delete<CoalesceRecords>(CoalesceRecords*);
+                CoalesceRecords();
+                ~CoalesceRecords();
+                CoalesceRecords(CoalesceRecords const&) = delete;
+                CoalesceRecords& operator=(CoalesceRecords const&) = delete;
 
-            friend OverlayStream;
+            public:
+                static constexpr bool KIsSharedClassImp = true;
+                using SPtr = KSharedPtr<CoalesceRecords>;
+                using CSPtr = KSharedPtr<CoalesceRecords const>;
 
-        public:
+                friend OverlayStream;
+
             class AsyncAppendOrFlushContext;
 
             CoalesceRecords(
@@ -1687,12 +1264,10 @@ class OverlayStream : public OverlayStreamBase
             //
             // Accessors
             //
-#if defined(UDRIVER) || defined(UPASSTHROUGH)
             void DisablePeriodicFlush()
             {
                 _PeriodicFlushInProgress = -1;
             }
-#endif
 
             inline const KActivityId GetActivityId()
             {
@@ -1716,12 +1291,12 @@ class OverlayStream : public OverlayStreamBase
                 _PeriodicFlushContext = PeriodicFlushContext;
             }
 
-            __inline KTimer* GetPeriodicTimerContext()
+            inline KTimer* GetPeriodicTimerContext()
             {
                 return(_FlushTimer.RawPtr());
             }
 
-            __inline OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext* GetPeriodicFlushContext()
+            inline OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext* GetPeriodicFlushContext()
             {
                 return(_PeriodicFlushContext.RawPtr());
             }
@@ -1751,16 +1326,22 @@ class OverlayStream : public OverlayStreamBase
                 {
                     _CloseFlushContext->SetDedicatedLogStream(Stream);
                 }
-            }        
+            }
 
         public:
             class AsyncFlushingRecordsContext : public KAsyncContextBase
             {
-                K_FORCE_SHARED(AsyncFlushingRecordsContext);
+                private:
+                    friend void ::_delete<AsyncFlushingRecordsContext>(AsyncFlushingRecordsContext*);
+                    AsyncFlushingRecordsContext();
+                    ~AsyncFlushingRecordsContext() override;
 
-                friend CoalesceRecords;
+                public:
+                    using SPtr = KSharedPtr<AsyncFlushingRecordsContext>;
+                    using CSPtr = KSharedPtr<AsyncFlushingRecordsContext const>;
 
-            public:
+                    friend CoalesceRecords;
+
                 AsyncFlushingRecordsContext(
                     /* [in] */ OverlayStream& OS,
                     /* [in] */ OverlayStream::CoalesceRecords& CR,
@@ -1822,7 +1403,6 @@ class OverlayStream : public OverlayStreamBase
                     /* [in] */ std::uint64_t ReserveToUse,
                     /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
                     /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr);
-
 
             protected:
                 void
@@ -1903,12 +1483,18 @@ class OverlayStream : public OverlayStreamBase
             //
             class AsyncAppendOrFlushContext : public KAsyncContextBase
             {
-                K_FORCE_SHARED(AsyncAppendOrFlushContext);
+                private:
+                    friend void ::_delete<AsyncAppendOrFlushContext>(AsyncAppendOrFlushContext*);
+                    AsyncAppendOrFlushContext();
+                    ~AsyncAppendOrFlushContext() override;
 
-                friend CoalesceRecords;
-                friend AsyncFlushingRecordsContext;
+                public:
+                    using SPtr = KSharedPtr<AsyncAppendOrFlushContext>;
+                    using CSPtr = KSharedPtr<AsyncAppendOrFlushContext const>;
 
-            public:
+                    friend CoalesceRecords;
+                    friend AsyncFlushingRecordsContext;
+
                 AsyncAppendOrFlushContext(
                     /* [in] */ OverlayStream& OS,
                     /* [in] */ CoalesceRecords& CR,
@@ -1943,7 +1529,7 @@ class OverlayStream : public OverlayStreamBase
                 {
                     return(_AppendState == AppendState::AppendUnassigned);
                 }
-                
+
                 inline bool IsAppendContext()
                 {
                     return(_AppendState == AppendState::AppendInitial);
@@ -1991,7 +1577,6 @@ class OverlayStream : public OverlayStreamBase
                 void
                     OnStart(
                     ) override;
-
 
             protected:
                 void
@@ -2060,7 +1645,7 @@ class OverlayStream : public OverlayStreamBase
                 KSharedPtr<AsyncDestagingWriteContextOverlay> _DestagingWriteContext;
 
                 // TODO: Move this into a config or make it a percentage
-                static const std::uint32_t _MaxBytesPaddingWhenUnderPressure = 32;
+                static constexpr std::uint32_t _MaxBytesPaddingWhenUnderPressure = 32;
 
                 // Flush
                 bool _IsClosing;
@@ -2087,11 +1672,17 @@ class OverlayStream : public OverlayStreamBase
 
             class AsyncReadContextCoalesce : public AsyncReadContext
             {
-                K_FORCE_SHARED(AsyncReadContextCoalesce);
-
-                friend CoalesceRecords;
+                private:
+                    friend void ::_delete<AsyncReadContextCoalesce>(AsyncReadContextCoalesce*);
+                    AsyncReadContextCoalesce();
+                    ~AsyncReadContextCoalesce() override;
 
                 public:
+                    using SPtr = KSharedPtr<AsyncReadContextCoalesce>;
+                    using CSPtr = KSharedPtr<AsyncReadContextCoalesce const>;
+
+                    friend CoalesceRecords;
+
                     AsyncReadContextCoalesce(
                         /* [in] */ OverlayStream& OS,
                         /* [in] */ CoalesceRecords& CR
@@ -2185,19 +1776,24 @@ class OverlayStream : public OverlayStreamBase
             ktl::StatusCode
             CreateAsyncReadContext(/* [out] */ AsyncReadContextCoalesce::SPtr& Context);
 
-
             //
             class AsyncFlushAllRecordsForClose : public KAsyncContextBase
             {
-                K_FORCE_SHARED(AsyncFlushAllRecordsForClose);
+                private:
+                    friend void ::_delete<AsyncFlushAllRecordsForClose>(AsyncFlushAllRecordsForClose*);
+                    AsyncFlushAllRecordsForClose();
+                    ~AsyncFlushAllRecordsForClose() override;
 
-                friend CoalesceRecords;
-                
                 public:
+                    using SPtr = KSharedPtr<AsyncFlushAllRecordsForClose>;
+                    using CSPtr = KSharedPtr<AsyncFlushAllRecordsForClose const>;
+
+                    friend CoalesceRecords;
+
                     AsyncFlushAllRecordsForClose(
                         /* [in] */ OverlayStream& OS,
                         /* [in] */ CoalesceRecords& CR
-                        );                                            
+                        );
 
                 protected:
                     void
@@ -2253,12 +1849,10 @@ class OverlayStream : public OverlayStreamBase
             void FlushAllRecordsForClose(
                 // ParentAsync is always OverlayStream object to ensure proper ordering
                 /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr);
-            
-#if defined(UDRIVER) || defined(UPASSTHROUGH)
+
             void ForcePeriodicFlush(
                 // ParentAsync is always OverlayStream object to ensure proper ordering
                 /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr);
-#endif
             void RestartPeriodicTimer();
 
             std::uint32_t ComputeIoBufferNeeded(
@@ -2400,7 +1994,7 @@ class OverlayStream : public OverlayStreamBase
                 // ParentAsync is always OverlayStream object to ensure proper ordering
                 /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr)
             {
-                _CloseFlushContext->StartFlush(_IsClosing, CallbackPtr);                
+                _CloseFlushContext->StartFlush(_IsClosing, CallbackPtr);
             }
 
             inline bool IsFlushingRecordsEmpty()
@@ -2418,13 +2012,13 @@ class OverlayStream : public OverlayStreamBase
                 )
             {
                 ktl::StatusCode status;
-                
+
                 status = _FlushingRecordsFlushed.CreateWaitContext(GetThisAllocationTag(),
                                                                    GetThisAllocator(),
                                                                    Wait);
                 return(status);
             }
-            
+
             void InsertCurrentFlushingRecordsContext();
 
             void RemoveFlushingRecordsContext(
@@ -2441,7 +2035,7 @@ class OverlayStream : public OverlayStreamBase
                 /* [out] */ KBuffer::SPtr& MetaDataBuffer,
                 /* [out] */ KIoBuffer::SPtr& IoBuffer
             );
-            
+
             void StartPeriodicFlush();
 
         private:
@@ -2487,7 +2081,6 @@ class OverlayStream : public OverlayStreamBase
                 /* [in][optional] */ KAsyncContextBase* const ParentAsync,
                 /* [in] */ KAsyncContextBase& Async
                 );
-
 
         private:
             OverlayStream::SPtr _OverlayStream;
@@ -2546,7 +2139,6 @@ class OverlayStream : public OverlayStreamBase
     public:
         inline CoalesceRecords::SPtr GetCoalesceRecords() { return _CoalesceRecords; };
 
-
         class AsyncWriteContextOverlay;
     public:
         //
@@ -2555,12 +2147,18 @@ class OverlayStream : public OverlayStreamBase
         //
         class AsyncDestagingWriteContextOverlay : public KAsyncContextBase
         {
-            K_FORCE_SHARED(AsyncDestagingWriteContextOverlay);
-
-            friend OverlayStream;
-            friend OverlayLog;
+            private:
+                friend void ::_delete<AsyncDestagingWriteContextOverlay>(AsyncDestagingWriteContextOverlay*);
+                AsyncDestagingWriteContextOverlay();
+                ~AsyncDestagingWriteContextOverlay() override;
 
             public:
+                using SPtr = KSharedPtr<AsyncDestagingWriteContextOverlay>;
+                using CSPtr = KSharedPtr<AsyncDestagingWriteContextOverlay const>;
+
+                friend OverlayStream;
+                friend OverlayLog;
+
                 static ktl::StatusCode Create(
                     /* [out] */ AsyncDestagingWriteContextOverlay::SPtr& Context,
                     /* [in] */ KAllocator& Allocator,
@@ -2611,7 +2209,7 @@ class OverlayStream : public OverlayStreamBase
                 {
                     _TruncateOnDedicatedCompletion = DoTruncate;
                 }
-                                
+
                 inline RvdLogAsn GetRecordAsn()
                 {
                     return(_RecordAsn);
@@ -2723,7 +2321,7 @@ class OverlayStream : public OverlayStreamBase
                     /* [in][optional] */ KAsyncContextBase* const ParentAsync,
                     /* [in] */ KAsyncContextBase& Async
                     );
-                
+
                 bool
                 ShouldSendToSharedStream(
                     );
@@ -2774,9 +2372,9 @@ class OverlayStream : public OverlayStreamBase
                 ktl::StatusCode _DedicatedCompletionStatus;
                 KSharedPtr<AsyncWriteContextOverlay> _CallerAsync;
                 KTimer::SPtr _SharedLogFullTimer;
-                static const std::uint32_t _SharedLogFullRetryTimerInMs = 3 * 1000;
+                static constexpr std::uint32_t _SharedLogFullRetryTimerInMs = 3 * 1000;
                 std::uint32_t _SharedLogFullRetries;
-                
+
                 KTableEntry _DedicatedTableEntry;
                 KTableEntry _SharedTableEntry;
 
@@ -2852,7 +2450,6 @@ class OverlayStream : public OverlayStreamBase
             /* [in] */ RvdLogAsn Asn
             );
 
-
         void FreeKIoBuffer(
             /* [in] */ KActivityId ActivityId,
             /* [in] */ std::uint32_t Size);
@@ -2867,12 +2464,18 @@ class OverlayStream : public OverlayStreamBase
             return &_OutstandingSharedWriteTable.value();
         }
 
-    public:     
+    public:
         class AsyncWriteContextOverlay : public AsyncWriteContext
         {
-            K_FORCE_SHARED(AsyncWriteContextOverlay);
+            private:
+                friend void ::_delete<AsyncWriteContextOverlay>(AsyncWriteContextOverlay*);
+                AsyncWriteContextOverlay();
+                ~AsyncWriteContextOverlay() override;
 
             public:
+                using SPtr = KSharedPtr<AsyncWriteContextOverlay>;
+                using CSPtr = KSharedPtr<AsyncWriteContextOverlay const>;
+
                 AsyncWriteContextOverlay(
                     /* [in] */ OverlayStream& OStream
                     );
@@ -3016,9 +2619,15 @@ class OverlayStream : public OverlayStreamBase
 
         class AsyncReadContextOverlay : public AsyncReadContext
         {
-            K_FORCE_SHARED(AsyncReadContextOverlay);
+            private:
+                friend void ::_delete<AsyncReadContextOverlay>(AsyncReadContextOverlay*);
+                AsyncReadContextOverlay();
+                ~AsyncReadContextOverlay() override;
 
             public:
+                using SPtr = KSharedPtr<AsyncReadContextOverlay>;
+                using CSPtr = KSharedPtr<AsyncReadContextOverlay const>;
+
                 AsyncReadContextOverlay(
                     /* [in] */ OverlayStream& OStream,
                     /* [in][optional] */ OverlayStream::CoalesceRecords* CoalesceRecords,
@@ -3148,12 +2757,17 @@ class OverlayStream : public OverlayStreamBase
         ktl::StatusCode
         CreateAsyncReadContext(/* [out] */ AsyncReadContext::SPtr& Context) override ;
 
-
         class AsyncMultiRecordReadContextOverlay : public KAsyncContextBase
         {
-            K_FORCE_SHARED(AsyncMultiRecordReadContextOverlay);
+            private:
+                friend void ::_delete<AsyncMultiRecordReadContextOverlay>(AsyncMultiRecordReadContextOverlay*);
+                AsyncMultiRecordReadContextOverlay();
+                ~AsyncMultiRecordReadContextOverlay() override;
 
-        public:
+            public:
+                using SPtr = KSharedPtr<AsyncMultiRecordReadContextOverlay>;
+                using CSPtr = KSharedPtr<AsyncMultiRecordReadContextOverlay const>;
+
             AsyncMultiRecordReadContextOverlay(
                 /* [in] */ OverlayStream& OStream,
                 /* [in] */ RvdLog& DedicatedLogContainer
@@ -3210,7 +2824,7 @@ class OverlayStream : public OverlayStreamBase
             //
             // General members
             //
-            static const std::uint32_t _MinimumFirstReadCompleteSize = ((128 * 1024) - 0x110);   // TODO: Pick a number
+            static constexpr std::uint32_t _MinimumFirstReadCompleteSize = ((128 * 1024) - 0x110);   // TODO: Pick a number
             OverlayStream::SPtr _OverlayStream;
             RvdLog::SPtr _DedicatedLogContainer;
 
@@ -3297,9 +2911,15 @@ class OverlayStream : public OverlayStreamBase
 
         class AsyncReservationContextOverlay : public AsyncReservationContext
         {
-            K_FORCE_SHARED(AsyncReservationContextOverlay);
+            private:
+                friend void ::_delete<AsyncReservationContextOverlay>(AsyncReservationContextOverlay*);
+                AsyncReservationContextOverlay();
+                ~AsyncReservationContextOverlay() override;
 
             public:
+                using SPtr = KSharedPtr<AsyncReservationContextOverlay>;
+                using CSPtr = KSharedPtr<AsyncReservationContextOverlay const>;
+
                 AsyncReservationContextOverlay(
                     /* [in] */ OverlayStream& OStream
                     );
@@ -3378,9 +2998,7 @@ class OverlayStream : public OverlayStreamBase
         std::uint32_t _PeriodicFlushTimeInSec;
         std::uint32_t _PeriodicTimerIntervalInSec;
 
-#if defined(UDRIVER) || defined(UPASSTHROUGH)
         std::uint32_t _PeriodicTimerTestDelayInSec;
-#endif
 
         bool _IsStreamForLogicalLog;
         KtlLogAsn _LogicalLogTailOffset;
@@ -3416,7 +3034,7 @@ class OverlayStream : public OverlayStreamBase
         std::atomic<std::int64_t> _ApplicationBytesWritten{0};
         std::atomic<std::int64_t> _SharedBytesWritten{0};
         std::atomic<std::int64_t> _DedicatedBytesWritten{0};
-        
+
         //
         // Write processor values
         //
@@ -3444,20 +3062,18 @@ class OverlayStream : public OverlayStreamBase
         std::optional<KNodeTable<AsyncDestagingWriteContextOverlay>> _OutstandingSharedWriteTable;
         AsyncDestagingWriteContextOverlay::SPtr _WriteTableLookupKey;
 
-
         // Throttling
         std::int32_t _StreamAllocation;
         std::int64_t _SharedLogQuota;
         std::atomic<std::int64_t> _DedicatedWriteBytesOutstanding;
         std::int64_t _DedicatedWriteBytesOutstandingThreshold;   // TODO: Make configurable
-        
-        
+
         KNodeList<AsyncDestagingWriteContextOverlay> _ThrottledWritesList;
         std::mutex _ThrottleWriteLock;
         std::uint32_t _ThrottledAllocatorBytes;
 
         KAsyncEvent _SharedTruncationEvent;
-        
+
         //
         // Open work
         //
@@ -3471,27 +3087,33 @@ class OverlayStream : public OverlayStreamBase
         RvdLogStream::AsyncReadContext::SPtr _TailReadContext;
         KBuffer::SPtr _TailMetadataBuffer;
         KIoBuffer::SPtr _TailIoBuffer;
-        
+
         RvdLogStream::AsyncReadContext::SPtr _LastReadContext;
         KBuffer::SPtr _LastMetadataBuffer;
         KIoBuffer::SPtr _LastIoBuffer;
         std::uint64_t _LastVersion;
         RvdLogAsn _LastDedicatedAsn;
         RvdLogAsn _FirstSharedAsn;
-        
+
         KLogicalLogInformation::StreamBlockHeader _RecoveredLogicalLogHeader{};
         bool _GateAcquired;
         KSharedPtr<LogStreamOpenGateContext> _OpenGateContext;
 };
 
-class OverlayLog;
-class OverlayLogFreeService;
+export class OverlayLog;
+export class OverlayLogFreeService;
 
-class OverlayStreamFreeService : public ServiceWrapper
+export class OverlayStreamFreeService : public ServiceWrapper
 {
-    K_FORCE_SHARED(OverlayStreamFreeService);
+    private:
+        friend void ::_delete<OverlayStreamFreeService>(OverlayStreamFreeService*);
+        OverlayStreamFreeService();
+        ~OverlayStreamFreeService() override;
 
     public:
+        using SPtr = KSharedPtr<OverlayStreamFreeService>;
+        using CSPtr = KSharedPtr<OverlayStreamFreeService const>;
+
         OverlayStreamFreeService(
             /* [in] */ KtlLogStreamId& StreamId,
             /* [in] */ KGuid DiskId,
@@ -3526,7 +3148,6 @@ class OverlayStreamFreeService : public ServiceWrapper
         DecrementOnListCount(
             );
 
-
         //
         // Accessors
         //
@@ -3553,8 +3174,8 @@ class OverlayStreamFreeService : public ServiceWrapper
 
         inline void SetLCMBEntryIndex(std::uint32_t Index)
         {
-            KInvariant(_LCMBEntryIndex == (std::uint32_t)-1);
-            KInvariant(Index != (std::uint32_t)-1);
+            ktl::Invariant(_LCMBEntryIndex == (std::uint32_t)-1, "_LCMBEntryIndex == (std::uint32_t)-1");
+            ktl::Invariant(Index != (std::uint32_t)-1, "Index != (std::uint32_t)-1");
             _LCMBEntryIndex = Index;
         }
 
@@ -3576,21 +3197,21 @@ class OverlayStreamFreeService : public ServiceWrapper
 
         inline std::uint32_t GetMaxRecordSize()
         {
-            KInvariant(_MaxRecordSize != (std::uint32_t)-1);
+            ktl::Invariant(_MaxRecordSize != (std::uint32_t)-1, "_MaxRecordSize != (std::uint32_t)-1");
 
             return(_MaxRecordSize);
         }
 
         inline std::int64_t GetStreamSize()
         {
-            KInvariant(_StreamSize != (std::uint32_t)-1);
+            ktl::Invariant(_StreamSize != (std::uint32_t)-1, "_StreamSize != (std::uint32_t)-1");
 
             return(_StreamSize);
         }
 
         inline std::uint32_t GetStreamMetadataSize()
         {
-            KInvariant(_StreamMetadataSize != (std::uint32_t)-1);
+            ktl::Invariant(_StreamMetadataSize != (std::uint32_t)-1, "_StreamMetadataSize != (std::uint32_t)-1");
 
             return(_StreamMetadataSize);
         }
@@ -3618,11 +3239,17 @@ class OverlayStreamFreeService : public ServiceWrapper
         //
         class AsyncInitializeStreamContext : public KAsyncContextBase
         {
-            K_FORCE_SHARED(AsyncInitializeStreamContext);
-
-            friend OverlayStreamFreeService;
+            private:
+                friend void ::_delete<AsyncInitializeStreamContext>(AsyncInitializeStreamContext*);
+                AsyncInitializeStreamContext();
+                ~AsyncInitializeStreamContext() override;
 
             public:
+                using SPtr = KSharedPtr<AsyncInitializeStreamContext>;
+                using CSPtr = KSharedPtr<AsyncInitializeStreamContext const>;
+
+                friend OverlayStreamFreeService;
+
                 AsyncInitializeStreamContext(
                     /* [in] */ OverlayStreamFreeService& OS
                 );
@@ -3747,11 +3374,17 @@ class OverlayStreamFreeService : public ServiceWrapper
         //
         class AsyncDeleteStreamContext : public KAsyncContextBase
         {
-            K_FORCE_SHARED(AsyncDeleteStreamContext);
-
-            friend OverlayStreamFreeService;
+            private:
+                friend void ::_delete<AsyncDeleteStreamContext>(AsyncDeleteStreamContext*);
+                AsyncDeleteStreamContext();
+                ~AsyncDeleteStreamContext() override;
 
             public:
+                using SPtr = KSharedPtr<AsyncDeleteStreamContext>;
+                using CSPtr = KSharedPtr<AsyncDeleteStreamContext const>;
+
+                friend OverlayStreamFreeService;
+
                 AsyncDeleteStreamContext(
                     /* [in] */ OverlayStreamFreeService& OS
                 );
@@ -3885,11 +3518,17 @@ class OverlayStreamFreeService : public ServiceWrapper
 
         class OperationCreate : public ServiceWrapper::Operation
         {
-            K_FORCE_SHARED(OperationCreate);
-
-            friend OverlayStreamFreeService;
+            private:
+                friend void ::_delete<OperationCreate>(OperationCreate*);
+                OperationCreate();
+                ~OperationCreate() override;
 
             public:
+                using SPtr = KSharedPtr<OperationCreate>;
+                using CSPtr = KSharedPtr<OperationCreate const>;
+
+                friend OverlayStreamFreeService;
+
                 OperationCreate(
                     /* [in] */ OverlayStreamFreeService& OS,
                     /* [in] */ RvdLogManager& BaseLogManager,
@@ -3917,11 +3556,17 @@ class OverlayStreamFreeService : public ServiceWrapper
 
         class OperationOpen : public ServiceWrapper::Operation
         {
-            K_FORCE_SHARED(OperationOpen);
-
-            friend OverlayStreamFreeService;
+            private:
+                friend void ::_delete<OperationOpen>(OperationOpen*);
+                OperationOpen();
+                ~OperationOpen() override;
 
             public:
+                using SPtr = KSharedPtr<OperationOpen>;
+                using CSPtr = KSharedPtr<OperationOpen const>;
+
+                friend OverlayStreamFreeService;
+
                 OperationOpen(
                     /* [in] */ OverlayStreamFreeService& OS,
                     /* [in] */ OverlayLog& OverlayLog,
@@ -3960,11 +3605,17 @@ class OverlayStreamFreeService : public ServiceWrapper
 
         class OperationDelete : public ServiceWrapper::Operation
         {
-            K_FORCE_SHARED(OperationDelete);
-
-            friend OverlayStreamFreeService;
+            private:
+                friend void ::_delete<OperationDelete>(OperationDelete*);
+                OperationDelete();
+                ~OperationDelete() override;
 
             public:
+                using SPtr = KSharedPtr<OperationDelete>;
+                using CSPtr = KSharedPtr<OperationDelete const>;
+
+                friend OverlayStreamFreeService;
+
                 OperationDelete(
                     /* [in] */ OverlayStreamFreeService& OS,
                     /* [in] */ RvdLogManager& BaseLogManager,
@@ -4008,7 +3659,7 @@ class OverlayStreamFreeService : public ServiceWrapper
         // This is the maximum number of streams that can be created
         // within a dedicated log.
         //
-        static const std::uint32_t _DedicatedLogContainerStreamCount = 4;
+        static constexpr std::uint32_t _DedicatedLogContainerStreamCount = 4;
 
         //
         // Event that limits only one thread from performing Create, Open or Delete at a time
@@ -4022,8 +3673,7 @@ class OverlayStreamFreeService : public ServiceWrapper
         KAsyncServiceBase::CloseCompletionCallback _CloseCompletion;
 };
 
-
-class GlobalStreamsTable : public GlobalTable<OverlayStreamFreeService, KtlLogStreamId>
+export class GlobalStreamsTable : public GlobalTable<OverlayStreamFreeService, KtlLogStreamId>
 {
     public:
         GlobalStreamsTable(
@@ -4032,7 +3682,6 @@ class GlobalStreamsTable : public GlobalTable<OverlayStreamFreeService, KtlLogSt
         );
 
         ~GlobalStreamsTable();
-
 
         ktl::StatusCode
         CreateOrGetOverlayStream(
@@ -4068,11 +3717,21 @@ class GlobalStreamsTable : public GlobalTable<OverlayStreamFreeService, KtlLogSt
 //
 // Support for log stream aliases
 //
-class AliasToStreamEntry : public KShared<AliasToStreamEntry>, public KObject<AliasToStreamEntry>
+export class AliasToStreamEntry : public KShared<AliasToStreamEntry>, public KObject<AliasToStreamEntry>
 {
-    K_FORCE_SHARED(AliasToStreamEntry);
+    private:
+        friend class KShared<AliasToStreamEntry>;
+        friend void ::_delete<AliasToStreamEntry>(AliasToStreamEntry*);
+        AliasToStreamEntry();
+        ~AliasToStreamEntry();
+        AliasToStreamEntry(AliasToStreamEntry const&) = delete;
+        AliasToStreamEntry& operator=(AliasToStreamEntry const&) = delete;
 
     public:
+        static constexpr bool KIsSharedClassImp = true;
+        using SPtr = KSharedPtr<AliasToStreamEntry>;
+        using CSPtr = KSharedPtr<AliasToStreamEntry const>;
+
         AliasToStreamEntry(
             /* [in] */ KtlLogStreamId& LogStreamId
         );
@@ -4101,7 +3760,7 @@ class AliasToStreamEntry : public KShared<AliasToStreamEntry>, public KObject<Al
         KtlLogStreamId _StreamId;
 };
 
-class ContainerAliasToStreamTable : public GlobalTable<AliasToStreamEntry, KString::CSPtr>
+export class ContainerAliasToStreamTable : public GlobalTable<AliasToStreamEntry, KString::CSPtr>
 {
     public:
         ContainerAliasToStreamTable(
@@ -4110,17 +3769,23 @@ class ContainerAliasToStreamTable : public GlobalTable<AliasToStreamEntry, KStri
         );
 
         ~ContainerAliasToStreamTable();
-
-    private:
-        void Clear();
-
 };
 
-class StreamToAliasEntry : public KShared<StreamToAliasEntry>, public KObject<StreamToAliasEntry>
+export class StreamToAliasEntry : public KShared<StreamToAliasEntry>, public KObject<StreamToAliasEntry>
 {
-    K_FORCE_SHARED(StreamToAliasEntry);
+    private:
+        friend class KShared<StreamToAliasEntry>;
+        friend void ::_delete<StreamToAliasEntry>(StreamToAliasEntry*);
+        StreamToAliasEntry();
+        ~StreamToAliasEntry();
+        StreamToAliasEntry(StreamToAliasEntry const&) = delete;
+        StreamToAliasEntry& operator=(StreamToAliasEntry const&) = delete;
 
     public:
+        static constexpr bool KIsSharedClassImp = true;
+        using SPtr = KSharedPtr<StreamToAliasEntry>;
+        using CSPtr = KSharedPtr<StreamToAliasEntry const>;
+
         StreamToAliasEntry(
             /* [in] */ KString const & Alias
         );
@@ -4137,7 +3802,7 @@ class StreamToAliasEntry : public KShared<StreamToAliasEntry>, public KObject<St
             // -1 if Left < Right
             // +1 if Left > Right
             //  0 if Left == Right
-            int result = memcmp(&Left, &Right, sizeof(KtlLogStreamId));
+            int result = std::memcmp(&Left, &Right, sizeof(KtlLogStreamId));
 
             if (result < 0)
             {
@@ -4161,7 +3826,7 @@ class StreamToAliasEntry : public KShared<StreamToAliasEntry>, public KObject<St
         KString::CSPtr _Alias;
 };
 
-class ContainerStreamToAliasTable : public GlobalTable<StreamToAliasEntry, KtlLogStreamId>
+export class ContainerStreamToAliasTable : public GlobalTable<StreamToAliasEntry, KtlLogStreamId>
 {
     public:
         ContainerStreamToAliasTable(
@@ -4170,12 +3835,7 @@ class ContainerStreamToAliasTable : public GlobalTable<StreamToAliasEntry, KtlLo
         );
 
         ~ContainerStreamToAliasTable();
-
-    private:
-        void Clear();
-
 };
-
 
 //
 // OverlayLog is the object that provides a forwarding interface layer
@@ -4183,16 +3843,22 @@ class ContainerStreamToAliasTable : public GlobalTable<StreamToAliasEntry, KtlLo
 // opening the service accesses the RvdLog and metadata while closing
 // the service closes access to them.
 //
-class GlobalContainersTable;
-class KtlLogContainerKernel;
+export class GlobalContainersTable;
+export class KtlLogContainerKernel;
 
-class OverlayLogBase : public ktl::log::ContainerContract<WrappedServiceBase> {};
+export class OverlayLogBase : public ktl::log::ContainerContract<WrappedServiceBase> {};
 
-class OverlayLog : public OverlayLogBase
+export class OverlayLog : public OverlayLogBase
 {
-    K_FORCE_SHARED(OverlayLog);
+    private:
+        friend void ::_delete<OverlayLog>(OverlayLog*);
+        OverlayLog();
+        ~OverlayLog() override;
 
     public:
+        using SPtr = KSharedPtr<OverlayLog>;
+        using CSPtr = KSharedPtr<OverlayLog const>;
+
         OverlayLog(
             /* [in] */ OverlayManager& OM,
             /* [in] */ RvdLogManager& LogManager,
@@ -4212,7 +3878,7 @@ class OverlayLog : public OverlayLogBase
 
         ktl::StatusCode
         CommonConstructor();
-        
+
     //
     // Methods needed to satisfy WrappedServiceBase
     //
@@ -4272,7 +3938,7 @@ class OverlayLog : public OverlayLogBase
         {
             return(_LogInstrumentedComponent);
         }
-        
+
     //
     // Service management definitions
     //
@@ -4322,7 +3988,7 @@ class OverlayLog : public OverlayLogBase
         {
             return(_IsAccelerateInActiveMode);
         }
-        
+
         bool
         IsUnderThrottleLimit(
             /* [out] */ std::uint64_t& TotalSpace,
@@ -4358,14 +4024,14 @@ class OverlayLog : public OverlayLogBase
         TruncateCompletedCompletion(
             /* [in][optional] */ KAsyncContextBase* const ParentAsync,
             /* [in] */ KAsyncContextBase& Async
-        );      
-        
+        );
+
         std::uint32_t
         WaitingThrottledCount()
         {
             return(_ThrottledWritesList.Count());
-        }               
-        
+        }
+
     private:
 
         void
@@ -4460,9 +4126,9 @@ class OverlayLog : public OverlayLogBase
         ThrottledKIoBufferAllocator::SPtr _ThrottledAllocator;
 
         std::uint64_t _ThrottleThreshold;
-        
+
         KInstrumentedComponent::SPtr _LogInstrumentedComponent;
-        
+
     public:
         // Make this public for the convenience of the OverlayLogTest
         GlobalStreamsTable _StreamsTable;
@@ -4482,7 +4148,7 @@ class OverlayLog : public OverlayLogBase
         std::uint32_t _AccelerateFlushPassiveTimerInMs;
         std::uint32_t _AccelerateFlushActivePercent;
         std::uint32_t _AccelerateFlushPassivePercent;
-        
+
         std::uint32_t _AccelerateFlushTimerInMs;
         std::uint64_t _AcceleratedFlushActiveThreshold;
         std::uint64_t _AcceleratedFlushPassiveThreshold;
@@ -4493,8 +4159,7 @@ class OverlayLog : public OverlayLogBase
         std::chrono::steady_clock::time_point _AcceleratedFlushInProgressTimestamp{};
         KtlLogStreamId _AcceleratedFlushInProgressStreamId;
         std::atomic<std::int32_t> _ActiveFlushCount;
-                
-        
+
     //
     // Interface to the container should match that of the core logger
     //
@@ -4528,7 +4193,7 @@ class OverlayLog : public OverlayLogBase
             /* [out] */ std::int64_t& HighestLsn,
             /* [out] */ RvdLogStreamId& LowestLsnStreamId
             ) override ;
-        
+
         void
         QueryCacheSize(/* [out][optional] */ std::int64_t* const ReadCacheSizeLimit, /* [out][optional] */ std::int64_t* const ReadCacheUsage) override ;
 
@@ -4537,9 +4202,15 @@ class OverlayLog : public OverlayLogBase
 
         class AsyncCreateLogStreamContextOverlay : public AsyncCreateLogStreamContext
         {
-            K_FORCE_SHARED(AsyncCreateLogStreamContextOverlay);
+            private:
+                friend void ::_delete<AsyncCreateLogStreamContextOverlay>(AsyncCreateLogStreamContextOverlay*);
+                AsyncCreateLogStreamContextOverlay();
+                ~AsyncCreateLogStreamContextOverlay() override;
 
             public:
+                using SPtr = KSharedPtr<AsyncCreateLogStreamContextOverlay>;
+                using CSPtr = KSharedPtr<AsyncCreateLogStreamContextOverlay const>;
+
                 AsyncCreateLogStreamContextOverlay(
                     /* [in] */ OverlayLog& OContainer
                     );
@@ -4638,12 +4309,17 @@ class OverlayLog : public OverlayLogBase
         ktl::StatusCode
         CreateAsyncCreateLogStreamContext(/* [out] */ AsyncCreateLogStreamContext::SPtr& Context) override ;
 
-
         class AsyncDeleteLogStreamContextOverlay : public AsyncDeleteLogStreamContext
         {
-            K_FORCE_SHARED(AsyncDeleteLogStreamContextOverlay);
+            private:
+                friend void ::_delete<AsyncDeleteLogStreamContextOverlay>(AsyncDeleteLogStreamContextOverlay*);
+                AsyncDeleteLogStreamContextOverlay();
+                ~AsyncDeleteLogStreamContextOverlay() override;
 
             public:
+                using SPtr = KSharedPtr<AsyncDeleteLogStreamContextOverlay>;
+                using CSPtr = KSharedPtr<AsyncDeleteLogStreamContextOverlay const>;
+
                 AsyncDeleteLogStreamContextOverlay(
                     /* [in] */ OverlayLog& OContainer
                     );
@@ -4709,12 +4385,17 @@ class OverlayLog : public OverlayLogBase
         ktl::StatusCode
         CreateAsyncDeleteLogStreamContext(/* [out] */ AsyncDeleteLogStreamContext::SPtr& Context) override ;
 
-
         class AsyncOpenLogStreamContextOverlay : public AsyncOpenLogStreamContext
         {
-            K_FORCE_SHARED(AsyncOpenLogStreamContextOverlay);
+            private:
+                friend void ::_delete<AsyncOpenLogStreamContextOverlay>(AsyncOpenLogStreamContextOverlay*);
+                AsyncOpenLogStreamContextOverlay();
+                ~AsyncOpenLogStreamContextOverlay() override;
 
             public:
+                using SPtr = KSharedPtr<AsyncOpenLogStreamContextOverlay>;
+                using CSPtr = KSharedPtr<AsyncOpenLogStreamContextOverlay const>;
+
                 AsyncOpenLogStreamContextOverlay(
                     /* [in] */ OverlayLog& OContainer
                     );
@@ -4732,7 +4413,6 @@ class OverlayLog : public OverlayLogBase
                     /* [out] */ RvdLogStream::SPtr& LogStream,
                     /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
                     /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override ;
-
 
             protected:
                 void
@@ -4789,7 +4469,16 @@ class OverlayLog : public OverlayLogBase
 
         class AsyncEnumerateStreamsContextOverlay : public KAsyncContextBase
         {
-            K_FORCE_SHARED(AsyncEnumerateStreamsContextOverlay);
+            private:
+                friend void ::_delete<AsyncEnumerateStreamsContextOverlay>(AsyncEnumerateStreamsContextOverlay*);
+                AsyncEnumerateStreamsContextOverlay();
+                ~AsyncEnumerateStreamsContextOverlay() override;
+
+            public:
+                using SPtr = KSharedPtr<AsyncEnumerateStreamsContextOverlay>;
+                using CSPtr = KSharedPtr<AsyncEnumerateStreamsContextOverlay const>;
+
+            private:
 
             friend OverlayLog;
 
@@ -4874,12 +4563,17 @@ class OverlayLog : public OverlayLogBase
         ktl::StatusCode
         SetShutdownEvent(/* [in][optional] */ KAsyncEvent* const EventToSignal) override ;
 
-
         class AsyncCloseLogStreamContextOverlay : public KAsyncContextBase
         {
-            K_FORCE_SHARED(AsyncCloseLogStreamContextOverlay);
+            private:
+                friend void ::_delete<AsyncCloseLogStreamContextOverlay>(AsyncCloseLogStreamContextOverlay*);
+                AsyncCloseLogStreamContextOverlay();
+                ~AsyncCloseLogStreamContextOverlay() override;
 
             public:
+                using SPtr = KSharedPtr<AsyncCloseLogStreamContextOverlay>;
+                using CSPtr = KSharedPtr<AsyncCloseLogStreamContextOverlay const>;
+
                 AsyncCloseLogStreamContextOverlay(
                     /* [in] */ OverlayLog& OContainer
                 );
@@ -4943,15 +4637,20 @@ class OverlayLog : public OverlayLogBase
         ktl::StatusCode
         CreateAsyncCloseLogStreamContext(/* [out] */ AsyncCloseLogStreamContextOverlay::SPtr& Context);
 
-
         //
         // Support for aliases
         //
         class AliasOperationContext : public KAsyncContextBase
         {
-            K_FORCE_SHARED(AliasOperationContext);
+            private:
+                friend void ::_delete<AliasOperationContext>(AliasOperationContext*);
+                AliasOperationContext();
+                ~AliasOperationContext() override;
 
             public:
+                using SPtr = KSharedPtr<AliasOperationContext>;
+                using CSPtr = KSharedPtr<AliasOperationContext const>;
+
                 AliasOperationContext(
                     /* [in] */ OverlayLog& OC
                 );
@@ -5053,12 +4752,17 @@ class OverlayLog : public OverlayLogBase
             );
 };
 
-
-class OverlayLogFreeService : public ServiceWrapper
+export class OverlayLogFreeService : public ServiceWrapper
 {
-    K_FORCE_SHARED(OverlayLogFreeService);
+    private:
+        friend void ::_delete<OverlayLogFreeService>(OverlayLogFreeService*);
+        OverlayLogFreeService();
+        ~OverlayLogFreeService() override;
 
     public:
+        using SPtr = KSharedPtr<OverlayLogFreeService>;
+        using CSPtr = KSharedPtr<OverlayLogFreeService const>;
+
         OverlayLogFreeService(
             /* [in] */ OverlayManager& OM,
             /* [in] */ RvdLogManager& BaseLogManager,
@@ -5089,11 +4793,17 @@ class OverlayLogFreeService : public ServiceWrapper
 
         class OperationOpen : public ServiceWrapper::Operation
         {
-            K_FORCE_SHARED(OperationOpen);
-
-            friend OverlayLogFreeService;
+            private:
+                friend void ::_delete<OperationOpen>(OperationOpen*);
+                OperationOpen();
+                ~OperationOpen() override;
 
             public:
+                using SPtr = KSharedPtr<OperationOpen>;
+                using CSPtr = KSharedPtr<OperationOpen const>;
+
+                friend OverlayLogFreeService;
+
                 OperationOpen(
                     /* [in] */ OverlayLogFreeService& OC,
                     /* [in] */ KGuid& DiskId,
@@ -5114,7 +4824,6 @@ class OverlayLogFreeService : public ServiceWrapper
                 KGuid _DiskId;
                 KString::CSPtr _Path;
         };
-
 
         //
         // Accessors
@@ -5146,11 +4855,17 @@ class OverlayLogFreeService : public ServiceWrapper
         //
         class AsyncInitializeContainerContext : public KAsyncContextBase
         {
-            K_FORCE_SHARED(AsyncInitializeContainerContext);
-
-            friend OverlayLogFreeService;
+            private:
+                friend void ::_delete<AsyncInitializeContainerContext>(AsyncInitializeContainerContext*);
+                AsyncInitializeContainerContext();
+                ~AsyncInitializeContainerContext() override;
 
             public:
+                using SPtr = KSharedPtr<AsyncInitializeContainerContext>;
+                using CSPtr = KSharedPtr<AsyncInitializeContainerContext const>;
+
+                friend OverlayLogFreeService;
+
                 AsyncInitializeContainerContext(
                     /* [in] */ OverlayLogFreeService& OC
                 );
@@ -5246,11 +4961,17 @@ class OverlayLogFreeService : public ServiceWrapper
         //
         class AsyncDeleteContainerContext : public KAsyncContextBase
         {
-            K_FORCE_SHARED(AsyncDeleteContainerContext);
-
-            friend OverlayLogFreeService;
+            private:
+                friend void ::_delete<AsyncDeleteContainerContext>(AsyncDeleteContainerContext*);
+                AsyncDeleteContainerContext();
+                ~AsyncDeleteContainerContext() override;
 
             public:
+                using SPtr = KSharedPtr<AsyncDeleteContainerContext>;
+                using CSPtr = KSharedPtr<AsyncDeleteContainerContext const>;
+
+                friend OverlayLogFreeService;
+
                 AsyncDeleteContainerContext(
                     /* [in] */ OverlayLogFreeService& OC
                 );
@@ -5346,7 +5067,6 @@ class OverlayLogFreeService : public ServiceWrapper
             /* [out] */ AsyncDeleteContainerContext::SPtr& Context
             );
 
-
     //
     // Free Service mangement definitions
     //
@@ -5376,11 +5096,17 @@ class OverlayLogFreeService : public ServiceWrapper
 
         class OperationCreate : public ServiceWrapper::Operation
         {
-            K_FORCE_SHARED(OperationCreate);
-
-            friend OverlayLogFreeService;
+            private:
+                friend void ::_delete<OperationCreate>(OperationCreate*);
+                OperationCreate();
+                ~OperationCreate() override;
 
             public:
+                using SPtr = KSharedPtr<OperationCreate>;
+                using CSPtr = KSharedPtr<OperationCreate const>;
+
+                friend OverlayLogFreeService;
+
                 OperationCreate(/* [in] */ OverlayLogFreeService& OC,
                                 /* [in] */ KGuid& DiskId,
                                 /* [in][optional] */ KString const * const Path,
@@ -5403,11 +5129,17 @@ class OverlayLogFreeService : public ServiceWrapper
 
         class OperationDelete : public ServiceWrapper::Operation
         {
-            K_FORCE_SHARED(OperationDelete);
-
-            friend OverlayLogFreeService;
+            private:
+                friend void ::_delete<OperationDelete>(OperationDelete*);
+                OperationDelete();
+                ~OperationDelete() override;
 
             public:
+                using SPtr = KSharedPtr<OperationDelete>;
+                using CSPtr = KSharedPtr<OperationDelete const>;
+
+                friend OverlayLogFreeService;
+
                 OperationDelete(/* [in] */ OverlayLogFreeService& OC,
                                 /* [in] */ KGuid DiskId,
                                 /* [in][optional] */ KString const * const Path
@@ -5433,7 +5165,7 @@ class OverlayLogFreeService : public ServiceWrapper
         std::atomic<std::uint32_t> _OnListCount;
 };
 
-class GlobalContainersTable : public GlobalTable<OverlayLogFreeService, KtlLogContainerId>
+export class GlobalContainersTable : public GlobalTable<OverlayLogFreeService, KtlLogContainerId>
 {
     public:
         GlobalContainersTable(
@@ -5475,17 +5207,19 @@ class GlobalContainersTable : public GlobalTable<OverlayLogFreeService, KtlLogCo
         OverlayManager& _OverlayManager;
 };
 
+export class OverlayManagerBase : public ktl::log::ManagerContract<KAsyncServiceBase> {};
 
-
-class OverlayManagerBase : public ktl::log::ManagerContract<KAsyncServiceBase> {};
-
-
-
-class LogStreamOpenGateContext : public KAsyncContextBase
+export class LogStreamOpenGateContext : public KAsyncContextBase
 {
-    K_FORCE_SHARED(LogStreamOpenGateContext);
+    private:
+        friend void ::_delete<LogStreamOpenGateContext>(LogStreamOpenGateContext*);
+        LogStreamOpenGateContext();
+        ~LogStreamOpenGateContext() override;
 
     public:
+        using SPtr = KSharedPtr<LogStreamOpenGateContext>;
+        using CSPtr = KSharedPtr<LogStreamOpenGateContext const>;
+
         LogStreamOpenGateContext(
             /* [in] */ OverlayManager& OM
         );
@@ -5548,11 +5282,17 @@ class LogStreamOpenGateContext : public KAsyncContextBase
         KQuotaGate::SPtr _Gate;
 };
 
-class OverlayManager : public OverlayManagerBase
+export class OverlayManager : public OverlayManagerBase
 {
-    K_FORCE_SHARED(OverlayManager);
+    private:
+        friend void ::_delete<OverlayManager>(OverlayManager*);
+        OverlayManager();
+        ~OverlayManager() override;
 
     public:
+        using SPtr = KSharedPtr<OverlayManager>;
+        using CSPtr = KSharedPtr<OverlayManager const>;
+
         OverlayManager(
             /* [in] */ KtlLogManager::MemoryThrottleLimits& MemoryThrottleLimits,
             /* [in] */ KtlLogManager::AcceleratedFlushLimits& AcceleratedFlushLimits
@@ -5684,9 +5424,15 @@ class OverlayManager : public OverlayManagerBase
 
         class AsyncEnumerateLogsOverlay : public AsyncEnumerateLogs
         {
-            K_FORCE_SHARED(AsyncEnumerateLogsOverlay);
+            private:
+                friend void ::_delete<AsyncEnumerateLogsOverlay>(AsyncEnumerateLogsOverlay*);
+                AsyncEnumerateLogsOverlay();
+                ~AsyncEnumerateLogsOverlay() override;
 
             public:
+                using SPtr = KSharedPtr<AsyncEnumerateLogsOverlay>;
+                using CSPtr = KSharedPtr<AsyncEnumerateLogsOverlay const>;
+
                 AsyncEnumerateLogsOverlay(
                     /* [in] */ OverlayManager& OM
                 );
@@ -5729,7 +5475,6 @@ class OverlayManager : public OverlayManagerBase
                 KGuid _DiskId;
                 KArray<RvdLogId>* _LogIdArray;
 
-
                 //
                 // Members needed for functionality
                 //
@@ -5739,12 +5484,17 @@ class OverlayManager : public OverlayManagerBase
         ktl::StatusCode
         CreateAsyncEnumerateLogsContext(/* [out] */ AsyncEnumerateLogs::SPtr& Context) override;
 
-
         class AsyncCreateLogOverlay : public AsyncCreateLog
         {
-            K_FORCE_SHARED(AsyncCreateLogOverlay);
+            private:
+                friend void ::_delete<AsyncCreateLogOverlay>(AsyncCreateLogOverlay*);
+                AsyncCreateLogOverlay();
+                ~AsyncCreateLogOverlay() override;
 
             public:
+                using SPtr = KSharedPtr<AsyncCreateLogOverlay>;
+                using CSPtr = KSharedPtr<AsyncCreateLogOverlay const>;
+
                 AsyncCreateLogOverlay(
                     /* [in] */ OverlayManager& OM
                 );
@@ -5785,7 +5535,7 @@ class OverlayManager : public OverlayManagerBase
                     // Callers should use one that returns
                     // OverlayLog
                     //
-                    KInvariant(false);
+                    ktl::Invariant(false, "false");
                 }
 
                 void
@@ -5814,7 +5564,7 @@ class OverlayManager : public OverlayManagerBase
                     // Callers should use one that returns
                     // OverlayLog
                     //
-                    KInvariant(false);
+                    ktl::Invariant(false, "false");
                 }
 
                 void
@@ -5843,7 +5593,7 @@ class OverlayManager : public OverlayManagerBase
                     // Callers should use one that returns
                     // OverlayLog
                     //
-                    KInvariant(false);
+                    ktl::Invariant(false, "false");
                 }
 
                 void
@@ -5874,7 +5624,7 @@ class OverlayManager : public OverlayManagerBase
                     // Callers should use one that returns
                     // OverlayLog
                     //
-                    KInvariant(false);
+                    ktl::Invariant(false, "false");
                 }
 
                 void
@@ -5905,9 +5655,8 @@ class OverlayManager : public OverlayManagerBase
                     // Callers should use one that returns
                     // OverlayLog
                     //
-                    KInvariant(false);
+                    ktl::Invariant(false, "false");
                 }
-
 
             protected:
                 void
@@ -5950,7 +5699,7 @@ class OverlayManager : public OverlayManagerBase
                 // General members
                 //
                 OverlayManager::SPtr _OM;
-                static const std::uint32_t _DefaultMaxNumberStreams = 1024; // Should match RvdLogOnDiskConfig::_DefaultMaxNumberOfStreams
+                static constexpr std::uint32_t _DefaultMaxNumberStreams = 1024; // Should match RvdLogOnDiskConfig::_DefaultMaxNumberOfStreams
 
                 //
                 // Parameters to api
@@ -5977,12 +5726,17 @@ class OverlayManager : public OverlayManagerBase
         ktl::StatusCode
         CreateAsyncCreateLogContext(/* [out] */ AsyncCreateLog::SPtr& Context) override ;
 
-
         class AsyncOpenLogOverlay : public AsyncOpenLog
         {
-            K_FORCE_SHARED(AsyncOpenLogOverlay);
+            private:
+                friend void ::_delete<AsyncOpenLogOverlay>(AsyncOpenLogOverlay*);
+                AsyncOpenLogOverlay();
+                ~AsyncOpenLogOverlay() override;
 
             public:
+                using SPtr = KSharedPtr<AsyncOpenLogOverlay>;
+                using CSPtr = KSharedPtr<AsyncOpenLogOverlay const>;
+
                 AsyncOpenLogOverlay(
                     /* [in] */ OverlayManager& OM
                 );
@@ -6014,7 +5768,7 @@ class OverlayManager : public OverlayManagerBase
                     // Callers should use one that returns
                     // OverlayContainer
                     //
-                    KInvariant(false);
+                    ktl::Invariant(false, "false");
                 }
 
                 void
@@ -6033,7 +5787,7 @@ class OverlayManager : public OverlayManagerBase
                     // Callers should use one that returns
                     // OverlayContainer
                     //
-                    KInvariant(false);
+                    ktl::Invariant(false, "false");
                 }
 
             protected:
@@ -6098,12 +5852,17 @@ class OverlayManager : public OverlayManagerBase
         ktl::StatusCode
         CreateAsyncOpenLogContext(/* [out] */ AsyncOpenLog::SPtr& Context) override ;
 
-
         class AsyncQueryLogIdOverlay : public AsyncQueryLogId
         {
-            K_FORCE_SHARED(AsyncQueryLogIdOverlay);
+            private:
+                friend void ::_delete<AsyncQueryLogIdOverlay>(AsyncQueryLogIdOverlay*);
+                AsyncQueryLogIdOverlay();
+                ~AsyncQueryLogIdOverlay() override;
 
             public:
+                using SPtr = KSharedPtr<AsyncQueryLogIdOverlay>;
+                using CSPtr = KSharedPtr<AsyncQueryLogIdOverlay const>;
+
                 AsyncQueryLogIdOverlay(
                     /* [in] */ OverlayManager& OM
                 );
@@ -6114,7 +5873,7 @@ class OverlayManager : public OverlayManagerBase
                 /* [out] */ RvdLogId& LogId,
                 /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
                 /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override ;
-                
+
             protected:
                 void
                 OnStart(
@@ -6169,9 +5928,15 @@ class OverlayManager : public OverlayManagerBase
 
         class AsyncCloseLogOverlay : public KAsyncContextBase
         {
-            K_FORCE_SHARED(AsyncCloseLogOverlay);
+            private:
+                friend void ::_delete<AsyncCloseLogOverlay>(AsyncCloseLogOverlay*);
+                AsyncCloseLogOverlay();
+                ~AsyncCloseLogOverlay() override;
 
             public:
+                using SPtr = KSharedPtr<AsyncCloseLogOverlay>;
+                using CSPtr = KSharedPtr<AsyncCloseLogOverlay const>;
+
                 AsyncCloseLogOverlay(
                     /* [in] */ OverlayManager& OM
                 );
@@ -6241,12 +6006,17 @@ class OverlayManager : public OverlayManagerBase
         ktl::StatusCode
         CreateAsyncCloseLogContext(/* [out] */ AsyncCloseLogOverlay::SPtr& Context);
 
-
         class AsyncDeleteLogOverlay : public AsyncDeleteLog
         {
-            K_FORCE_SHARED(AsyncDeleteLogOverlay);
+            private:
+                friend void ::_delete<AsyncDeleteLogOverlay>(AsyncDeleteLogOverlay*);
+                AsyncDeleteLogOverlay();
+                ~AsyncDeleteLogOverlay() override;
 
             public:
+                using SPtr = KSharedPtr<AsyncDeleteLogOverlay>;
+                using CSPtr = KSharedPtr<AsyncDeleteLogOverlay const>;
+
                 AsyncDeleteLogOverlay(
                     /* [in] */ OverlayManager& OM
                 );
@@ -6263,7 +6033,7 @@ class OverlayManager : public OverlayManagerBase
                     static_cast<void>(ParentAsyncContext);
                     static_cast<void>(CallbackPtr);
 
-                    KInvariant(false);
+                    ktl::Invariant(false, "false");
                 }
 
                 void
@@ -6276,7 +6046,7 @@ class OverlayManager : public OverlayManagerBase
                     static_cast<void>(ParentAsyncContext);
                     static_cast<void>(CallbackPtr);
 
-                    KInvariant(false);
+                    ktl::Invariant(false, "false");
                 }
 
                 void
@@ -6286,7 +6056,6 @@ class OverlayManager : public OverlayManagerBase
                     /* [in] */ const RvdLogId& LogId,
                     /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
                     /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr);
-
 
             protected:
                 void
@@ -6351,9 +6120,15 @@ class OverlayManager : public OverlayManagerBase
 
         class AsyncConfigureContextOverlay : public KAsyncContextBase
         {
-            K_FORCE_SHARED(AsyncConfigureContextOverlay);
+            private:
+                friend void ::_delete<AsyncConfigureContextOverlay>(AsyncConfigureContextOverlay*);
+                AsyncConfigureContextOverlay();
+                ~AsyncConfigureContextOverlay() override;
 
             public:
+                using SPtr = KSharedPtr<AsyncConfigureContextOverlay>;
+                using CSPtr = KSharedPtr<AsyncConfigureContextOverlay const>;
+
                 AsyncConfigureContextOverlay(
                     /* [in] */ OverlayManager& OM
                     );
@@ -6419,7 +6194,6 @@ class OverlayManager : public OverlayManagerBase
         ktl::StatusCode
         CreateAsyncConfigureContext(/* [out] */ AsyncConfigureContextOverlay::SPtr& Context);
 
-
         ktl::StatusCode
         RegisterVerificationCallback(
             /* [in] */ const RvdLogStreamType& LogStreamType,
@@ -6478,7 +6252,7 @@ class OverlayManager : public OverlayManagerBase
         {
             return(_MemoryThrottleLimits.SharedLogThrottleLimit);
         }
-        
+
 #if DBG
         inline void IncrementPinMemoryFailureCount()
         {
@@ -6496,7 +6270,7 @@ class OverlayManager : public OverlayManagerBase
             )
         {
             std::int64_t pinnedIoBufferUsage = (_PinnedIoBufferUsage += IoBufferElementSize);
-            KInvariant(pinnedIoBufferUsage >= 0);
+            ktl::Invariant(pinnedIoBufferUsage >= 0, "pinnedIoBufferUsage >= 0");
             return(pinnedIoBufferUsage);
         }
 
@@ -6505,7 +6279,7 @@ class OverlayManager : public OverlayManagerBase
             )
         {
             std::int64_t pinnedIoBufferUsage = (_PinnedIoBufferUsage -= IoBufferElementSize);
-            KInvariant(pinnedIoBufferUsage >= 0);
+            ktl::Invariant(pinnedIoBufferUsage >= 0, "pinnedIoBufferUsage >= 0");
             return(pinnedIoBufferUsage);
         }
 
@@ -6525,7 +6299,7 @@ class OverlayManager : public OverlayManagerBase
             {
                 return(false);
             }
-            
+
             return GetPinnedIoBufferUsage() >= GetPinnedIoBufferLimit();
         }
 
@@ -6534,7 +6308,6 @@ class OverlayManager : public OverlayManagerBase
             return(&_AcceleratedFlushLimits);
         }
 
-#if defined(UDRIVER) || defined(UPASSTHROUGH)
         std::int32_t IncrementUsageCount()
         {
             std::int32_t count;
@@ -6550,24 +6323,21 @@ class OverlayManager : public OverlayManagerBase
             count = --_UsageCount;
             return(count);
         }
-#endif
 
-#if defined(UPASSTHROUGH)
         ktl::StatusCode CreateOpenWaitContext(
             /* [out] */ KAsyncEvent::WaitContext::SPtr & WaitContext
             );
-#endif      
-                
+
         RvdLogManager::SPtr GetBaseLogManager()
         {
             return(_BaseLogManager);
         }
-        
+
     private:
         GlobalContainersTable _ContainersTable;
         RvdLogManager::SPtr _BaseLogManager;
         std::int32_t _ActiveCount;
-                
+
         OverlayLogFreeService::SPtr _LastOverlayLogFS;
         ServiceWrapper::Operation::SPtr _CloseOperation;
         ktl::StatusCode _FinalStatus;
@@ -6575,20 +6345,14 @@ class OverlayManager : public OverlayManagerBase
         ThrottledKIoBufferAllocator::SPtr _ThrottledAllocator;
         KtlLogManager::MemoryThrottleLimits _MemoryThrottleLimits;
         KtlLogManager::AcceleratedFlushLimits _AcceleratedFlushLimits;
-        
+
         std::atomic<std::int64_t> _PinnedIoBufferUsage;
 #if DBG
         std::atomic<std::int32_t> _PinMemoryFailureCount;
 #endif
 
-#if defined(UDRIVER) || defined(UPASSTHROUGH)
         std::atomic<std::int32_t> _UsageCount;
-#endif
 
-#if defined(UPASSTHROUGH)
         KAsyncEvent _OpenWaitEvent;
-#endif
-        
+
 };
-
-

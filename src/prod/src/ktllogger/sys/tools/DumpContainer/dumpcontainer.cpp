@@ -12,7 +12,7 @@
 
 import opensf.ktl.logger;
 #include "InternalKtlLogger.h"
-#include "KtlLogShimKernel.h"
+import opensf.ktl.logger.shim;
 #include <windows.h>
 
 #include "records.h"

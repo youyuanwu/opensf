@@ -20855,7 +20855,7 @@ OpenSpecificStreamTest(
 #endif
 
 #if defined(UDRIVER) || defined(UPASSTHROUGH)
-#include "../../ktlshim/KtlLogShimKernel.h"
+import opensf.ktl.logger.shim;
 #endif
 
 VOID SetupTests(

@@ -2728,7 +2728,16 @@ waiter before invoking the callback, which can activate a new queue generation.
 Metadata blocks have two copies; opening selects the newest valid generation.
 The [internal tests](../../opensf/tests/ktl/KLoggerInternals.Test.cpp) check
 callback reactivation, fallback after one damaged copy and rejection of two
-damaged copies. Neither private module is part of the public logger API.
+damaged copies.
+
+The [in-process shim](../../opensf/modules/ktl/logger/shim.cppm) shares one
+module with the [overlay](../../opensf/modules/ktl/logger/shim/overlay.cppm)
+and [tables](../../opensf/modules/ktl/logger/shim/tables.cppm) partitions.
+This lets the overlay hold stream registrations while the concrete stream
+and container classes refer back to the overlay. `KtlLoggerShimInternals`
+owns those interfaces too. Keep them out of public consumers: link
+`KtlLoggerShimUnify`, not the private provider. The native shim and its
+tests use no textual KTL headers or driver-selection macros.
 
 The `ktlcore`, `ktlfull` and `KtlLoggerUser` targets build without Common
 or the SF logger shims. `ktlfull` links `ktlcore` rather than archiving

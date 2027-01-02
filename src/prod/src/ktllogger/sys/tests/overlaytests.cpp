@@ -13,7 +13,7 @@
 #include <stdlib.h>
 #include <ktl.h>
 #include <ktrace.h>
-#include <KtlLogShimKernel.h>
+import opensf.ktl.logger.shim;
 import opensf.ktl.logical_log;
 
 #include "MockRvdLogStream.h"

@@ -1,6 +1,5 @@
-add_definitions(-DUNIFY)
 if(NOT BUILD_SF_NATIVE)
-    add_definitions(-DKTL_BUILD)
+    add_definitions(-DKTL_BUILD -DUNIFY)
     include_directories("../../../../../ktl/src/logger/src")
 endif()
 

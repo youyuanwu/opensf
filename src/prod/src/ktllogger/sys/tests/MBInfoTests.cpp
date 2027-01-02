@@ -18,7 +18,7 @@
 
 import opensf.ktl.logger;
 #include "KtlLoggerTests.h"
-#include <KtlLogShimKernel.h>
+import opensf.ktl.logger.shim;
 
 #if !defined(PLATFORM_UNIX)
 #include "WexTestClass.h"
