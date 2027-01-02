@@ -1,3 +1,4 @@
+#include <CLI/CLI.hpp>
 #include <cstdio>
 #include <filesystem>
 #include <functional>
@@ -17,31 +18,18 @@ import std;
 import opensf.fabricclient;
 import opensf.common.tracing;
 
-namespace
+namespace fs = std::filesystem;
+using Common::ComPointer;
+using Common::StringUtility;
+
+class Commands
 {
-    namespace fs = std::filesystem;
-    using Common::ComPointer;
-    using Common::StringUtility;
-    using namespace std::string_view_literals;
+    std::string gateway_ = "127.0.0.1:19000";
+    std::string identity_;
+    std::string clientPin_;
+    std::string gatewayPin_;
 
-    constexpr char Usage[] =
-        "Usage: sfctl node list\n"
-        "       sfctl cluster health\n"
-        "       sfctl app list\n"
-        "       sfctl app types\n"
-        "       sfctl app upload <package-directory> <store-name>\n"
-        "       sfctl app remove-upload <store-name>\n"
-        "       sfctl app provision <store-name>\n"
-        "       sfctl app unprovision <type> <version>\n"
-        "       sfctl app create <fabric-uri> <type> <version> [Name=Value ...]\n"
-        "       sfctl app delete <fabric-uri>\n"
-        "       sfctl service list <fabric-uri>\n"
-        "       sfctl service resolve <service-uri>\n"
-        "       sfctl partition list <service-uri>\n"
-        "       sfctl replica list <partition-id>\n"
-        "       sfctl code-package list <node-name> <application-uri>\n";
-
-    bool Check(HRESULT hr, char const * operation)
+    static bool Check(HRESULT hr, char const * operation)
     {
         if (SUCCEEDED(hr))
         {
@@ -59,10 +47,41 @@ namespace
     }
 
     template<class Interface>
+    HRESULT Open(ComPointer<Interface> & client, REFIID iid)
+    {
+        auto address = StringUtility::Utf8ToUtf16(gateway_);
+        LPCWSTR addresses[] = {address.c_str()};
+        auto hr = FabricCreateClient(1, addresses, iid, client.VoidInitializationAddress());
+        if (FAILED(hr) || identity_.empty()) return hr;
+
+        ComPointer<IFabricClientSettings> settings;
+        hr = client->QueryInterface(IID_IFabricClientSettings, settings.VoidInitializationAddress());
+        if (FAILED(hr)) return hr;
+
+        auto store = StringUtility::Utf8ToUtf16(fs::absolute(identity_).string());
+        auto local = StringUtility::Utf8ToUtf16(clientPin_);
+        auto remote = StringUtility::Utf8ToUtf16(gatewayPin_);
+        LPCWSTR pins[] = {remote.c_str()};
+        FABRIC_X509_CREDENTIALS_EX2 ex2{};
+        ex2.RemoteCertThumbprintCount = 1;
+        ex2.RemoteCertThumbprints = pins;
+        FABRIC_X509_CREDENTIALS_EX1 ex1{};
+        ex1.Reserved = &ex2;
+        FABRIC_X509_CREDENTIALS x509{};
+        x509.FindType = FABRIC_X509_FIND_TYPE_FINDBYTHUMBPRINT;
+        x509.FindValue = local.data();
+        x509.StoreLocation = FABRIC_X509_STORE_LOCATION_LOCALMACHINE;
+        x509.StoreName = store.c_str();
+        x509.ProtectionLevel = FABRIC_PROTECTION_LEVEL_ENCRYPTANDSIGN;
+        x509.Reserved = &ex1;
+        FABRIC_SECURITY_CREDENTIALS credentials{FABRIC_SECURITY_CREDENTIAL_KIND_X509, &x509};
+        return settings->SetSecurityCredentials(&credentials);
+    }
+
+    template<class Interface>
     bool Connect(ComPointer<Interface> & client, REFIID iid)
     {
-        LPCWSTR addresses[] = { L"127.0.0.1:19000" };
-        return Check(FabricCreateClient(1, addresses, iid, client.VoidInitializationAddress()), "FabricCreateClient");
+        return Check(Open(client, iid), "FabricCreateClient");
     }
 
     template<class Client>
@@ -92,9 +111,7 @@ namespace
         return (client.GetRawPointer()->*end)(context.GetRawPointer(), outputs...);
     }
 
-    template<class Client, class Result>
-    bool Query(ComPointer<Client> const & client, auto begin, auto end, auto description,
-        ComPointer<Result> & result)
+    HRESULT Read(auto read)
     {
         // During primary recovery the gateway maps NotPrimary to E_ABORT. Only retry reads.
         Common::TimeoutHelper deadline(Common::TimeSpan::FromSeconds(15));
@@ -103,20 +120,62 @@ namespace
             auto timeoutMs = static_cast<DWORD>(deadline.GetRemainingTime().TotalPositiveMilliseconds());
             if (timeoutMs == 0)
             {
-                return Check(FABRIC_E_TIMEOUT, "Query");
+                return FABRIC_E_TIMEOUT;
             }
-            auto hr = Invoke(client, begin, end, description, timeoutMs, result.InitializationAddress());
+            auto hr = read(timeoutMs);
             if (hr != E_ABORT && hr != FABRIC_E_NOT_PRIMARY && hr != FABRIC_E_SERVICE_OFFLINE &&
                 hr != FABRIC_E_HEALTH_ENTITY_NOT_FOUND)
             {
-                return Check(hr, "Query");
+                return hr;
             }
             if (deadline.GetRemainingTime().TotalMilliseconds() <= 250)
             {
-                return Check(hr, "Query");
+                return hr;
             }
             std::this_thread::sleep_for(std::chrono::milliseconds(250));
         }
+    }
+
+    template<class Client, class Result>
+    bool Query(ComPointer<Client> const & client, auto begin, auto end, auto description,
+        ComPointer<Result> & result)
+    {
+        return Check(Read([&](DWORD timeoutMs) {
+            return Invoke(client, begin, end, description, timeoutMs, result.InitializationAddress());
+        }), "Query");
+    }
+
+    enum class NameAction { Exists, Create, Delete };
+
+    bool Name(NameAction action, std::wstring const & uri)
+    {
+        using Properties = IFabricPropertyManagementClient;
+        ComPointer<Properties> client;
+        auto hr = Open(client, IID_IFabricPropertyManagementClient);
+        BOOLEAN exists = 0;
+        if (SUCCEEDED(hr))
+        {
+            switch (action)
+            {
+            case NameAction::Exists:
+                hr = Read([&](DWORD timeoutMs) {
+                    return Invoke(client, &Properties::BeginNameExists, &Properties::EndNameExists,
+                        uri.c_str(), timeoutMs, &exists);
+                });
+                break;
+            case NameAction::Create:
+                hr = Invoke(client, &Properties::BeginCreateName, &Properties::EndCreateName, uri.c_str(), 30000);
+                break;
+            case NameAction::Delete:
+                hr = Invoke(client, &Properties::BeginDeleteName, &Properties::EndDeleteName, uri.c_str(), 30000);
+                break;
+            }
+        }
+        std::cout << "{\"hresult\":" << static_cast<std::uint32_t>(hr);
+        if (SUCCEEDED(hr) && action == NameAction::Exists)
+            std::cout << ",\"exists\":" << (exists ? "true" : "false");
+        std::cout << "}\n";
+        return Check(hr, "Naming");
     }
 
     bool ListNodes()
@@ -253,12 +312,12 @@ namespace
     }
 
     bool CreateApplication(std::wstring const & name, std::wstring const & type, std::wstring const & version,
-        int count, char ** arguments)
+        std::vector<std::string> const & arguments)
     {
         std::map<std::wstring, std::wstring> parameters;
-        for (int i = 0; i < count; ++i)
+        for (auto const & text : arguments)
         {
-            auto argument = StringUtility::Utf8ToUtf16(arguments[i]);
+            auto argument = StringUtility::Utf8ToUtf16(text);
             auto equals = argument.find(L'=');
             if (equals == 0 || equals == std::wstring::npos ||
                 !parameters.emplace(argument.substr(0, equals), argument.substr(equals + 1)).second)
@@ -576,84 +635,105 @@ namespace
         std::cout << "Uploaded " << destination.string() << '\n';
         return true;
     }
-}
+
+public:
+    int Run(int argc, char ** argv)
+    {
+        CLI::App app{"OpenSF native client"};
+        app.require_subcommand(1, 1);
+        app.add_option("--gateway", gateway_, "Gateway host:port")->capture_default_str();
+        auto identity = app.add_option("--identity", identity_, "Combined PEM identity directory")
+            ->check(CLI::ExistingDirectory);
+        auto thumbprint = [](std::string const & pin) -> std::string {
+            if (pin.size() == 40 && pin.find_first_not_of("0123456789abcdefABCDEF") == std::string::npos) return {};
+            return "Expected a 40-digit hexadecimal SHA-1 thumbprint";
+        };
+        auto local = app.add_option("--client-thumbprint", clientPin_, "Local identity thumbprint")->check(thumbprint);
+        auto remote = app.add_option("--gateway-thumbprint", gatewayPin_, "Allowed gateway thumbprint")->check(thumbprint);
+        identity->needs(local)->needs(remote);
+        local->needs(identity);
+        remote->needs(identity);
+
+        std::function<bool()> run;
+        auto group = [&](char const * name) {
+            return app.add_subcommand(name)->require_subcommand(1, 1)->fallthrough();
+        };
+        auto command = [&](CLI::App * parent, char const * name, std::function<bool()> action) {
+            auto leaf = parent->add_subcommand(name)->fallthrough();
+            // Do not issue writes until the entire command line has been validated.
+            leaf->callback([&run, action = std::move(action)] { run = action; });
+            return leaf;
+        };
+        auto wide = [](std::string const & text) { return StringUtility::Utf8ToUtf16(text); };
+        std::string uri, type, version, storeName, directory, partition, node;
+        std::vector<std::string> parameters;
+        command(group("node"), "list", [&] { return ListNodes(); });
+        command(group("cluster"), "health", [&] { return ClusterHealth(); });
+
+        auto names = group("name");
+        for (auto [verb, action] : {std::pair{"exists", NameAction::Exists}, {"create", NameAction::Create},
+                                   {"delete", NameAction::Delete}})
+        {
+            command(names, verb, [&, action] { return Name(action, wide(uri)); })
+                ->add_option("fabric-uri", uri)->required();
+        }
+
+        auto apps = group("app");
+        command(apps, "list", [&] { return ListApplications(); });
+        command(apps, "types", [&] { return ListApplicationTypes(); });
+        auto upload = command(apps, "upload", [&] {
+            return WithStore(storeName, [&](auto const & store, auto const & name) { return Upload(store, name, directory); });
+        });
+        upload->add_option("package-directory", directory)->required();
+        upload->add_option("store-name", storeName)->required();
+        command(apps, "remove-upload", [&] {
+            return WithStore(storeName, [&](auto const & store, auto const & name) { return RemoveUpload(store, name); });
+        })->add_option("store-name", storeName)->required();
+        command(apps, "provision", [&] {
+            return WithStore(storeName, [&](auto const &, auto const & name) { return Provision(name); });
+        })->add_option("store-name", storeName)->required();
+        auto unprovision = command(apps, "unprovision", [&] { return Unprovision(wide(type), wide(version)); });
+        unprovision->add_option("type", type)->required();
+        unprovision->add_option("version", version)->required();
+        auto create = command(apps, "create", [&] {
+            return CreateApplication(wide(uri), wide(type), wide(version), parameters);
+        });
+        create->add_option("fabric-uri", uri)->required();
+        create->add_option("type", type)->required();
+        create->add_option("version", version)->required();
+        create->add_option("parameters", parameters, "Name=Value ...");
+        command(apps, "delete", [&] { return DeleteApplication(wide(uri)); })->add_option("fabric-uri", uri)->required();
+
+        auto services = group("service");
+        command(services, "list", [&] { return ListServices(wide(uri)); })->add_option("fabric-uri", uri)->required();
+        command(services, "resolve", [&] { return ResolveService(wide(uri)); })->add_option("service-uri", uri)->required();
+        command(group("partition"), "list", [&] { return ListPartitions(wide(uri)); })->add_option("service-uri", uri)->required();
+        command(group("replica"), "list", [&] { return ListReplicas(wide(partition)); })->add_option("partition-id", partition)->required();
+        auto packages = command(group("code-package"), "list", [&] { return ListCodePackages(wide(node), wide(uri)); });
+        packages->add_option("node-name", node)->required();
+        packages->add_option("application-uri", uri)->required();
+
+        try
+        {
+            app.parse(argc, argv);
+        }
+        catch (CLI::ParseError const & error)
+        {
+            return app.exit(error) == 0 ? 0 : 2;
+        }
+        return run() ? 0 : 1;
+    }
+};
 
 int main(int argc, char ** argv)
 {
-    if (argc == 2 && argv[1] == "--help"sv)
-    {
-        std::cout << Usage;
-        return 0;
-    }
-    if (argc == 3 && argv[1] == "node"sv && argv[2] == "list"sv)
-    {
-        return ListNodes() ? 0 : 1;
-    }
-    if (argc == 3 && argv[1] == "cluster"sv && argv[2] == "health"sv)
-    {
-        return ClusterHealth() ? 0 : 1;
-    }
-    if (argc == 3 && argv[1] == "app"sv && argv[2] == "list"sv)
-    {
-        return ListApplications() ? 0 : 1;
-    }
-    if (argc == 3 && argv[1] == "app"sv && argv[2] == "types"sv)
-    {
-        return ListApplicationTypes() ? 0 : 1;
-    }
     try
     {
-        if (argc >= 6 && argv[1] == "app"sv && argv[2] == "create"sv)
-        {
-            return CreateApplication(StringUtility::Utf8ToUtf16(argv[3]), StringUtility::Utf8ToUtf16(argv[4]),
-                StringUtility::Utf8ToUtf16(argv[5]), argc - 6, argv + 6) ? 0 : 1;
-        }
-        if (argc == 4 && argv[1] == "app"sv && argv[2] == "delete"sv)
-        {
-            return DeleteApplication(StringUtility::Utf8ToUtf16(argv[3])) ? 0 : 1;
-        }
-        if (argc == 4 && argv[1] == "service"sv && argv[2] == "list"sv)
-        {
-            return ListServices(StringUtility::Utf8ToUtf16(argv[3])) ? 0 : 1;
-        }
-        if (argc == 4 && argv[1] == "service"sv && argv[2] == "resolve"sv)
-        {
-            return ResolveService(StringUtility::Utf8ToUtf16(argv[3])) ? 0 : 1;
-        }
-        if (argc == 4 && argv[1] == "partition"sv && argv[2] == "list"sv)
-        {
-            return ListPartitions(StringUtility::Utf8ToUtf16(argv[3])) ? 0 : 1;
-        }
-        if (argc == 4 && argv[1] == "replica"sv && argv[2] == "list"sv)
-        {
-            return ListReplicas(StringUtility::Utf8ToUtf16(argv[3])) ? 0 : 1;
-        }
-        if (argc == 5 && argv[1] == "code-package"sv && argv[2] == "list"sv)
-        {
-            return ListCodePackages(StringUtility::Utf8ToUtf16(argv[3]), StringUtility::Utf8ToUtf16(argv[4])) ? 0 : 1;
-        }
-        if (argc == 4 && argv[1] == "app"sv && argv[2] == "provision"sv)
-        {
-            return WithStore(argv[3], [](auto const &, auto const & name) { return Provision(name); }) ? 0 : 1;
-        }
-        if (argc == 5 && argv[1] == "app"sv && argv[2] == "unprovision"sv)
-        {
-            return Unprovision(StringUtility::Utf8ToUtf16(argv[3]), StringUtility::Utf8ToUtf16(argv[4])) ? 0 : 1;
-        }
-        if (argc == 4 && argv[1] == "app"sv && argv[2] == "remove-upload"sv)
-        {
-            return WithStore(argv[3], RemoveUpload) ? 0 : 1;
-        }
-        if (argc == 5 && argv[1] == "app"sv && argv[2] == "upload"sv)
-        {
-            return WithStore(argv[4], [&](auto const & store, auto const & name) {
-                return Upload(store, name, argv[3]);
-            }) ? 0 : 1;
-        }
+        return Commands().Run(argc, argv);
     }
     catch (fs::filesystem_error const & error)
     {
-        std::cerr << "Image store operation failed: " << error.what() << '\n';
+        std::cerr << "File operation failed: " << error.what() << '\n';
         return 1;
     }
     catch (std::range_error const & error)
@@ -661,6 +741,4 @@ int main(int argc, char ** argv)
         std::cerr << "Invalid UTF-8 in command argument: " << error.what() << '\n';
         return 1;
     }
-    std::cerr << Usage;
-    return 2;
 }

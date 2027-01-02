@@ -26,6 +26,7 @@ import boost.ut;
 import opensf.common.strings;
 import opensf.common.tracing;
 import opensf.ktl.scope_exit;
+import opensf.os.environment;
 
 namespace FabricGatewayTests
 {
@@ -114,10 +115,13 @@ namespace FabricGatewayTests
         Api::IPropertyManagementClientPtr names;
         std::shared_ptr<Client::ClientServerTcpTransport> tcp;
 
-        NativeClient(std::wstring const & address, bool useSscTls)
+        NativeClient(std::wstring const & address, std::optional<bool> useSscTls)
         {
             Api::IClientFactoryPtr factory;
-            expect(Client::ClientFactory::CreateClientFactory({address}, factory, useSscTls).IsSuccess()) << fatal;
+            auto endpoint = address.c_str();
+            auto error = useSscTls ? Client::ClientFactory::CreateClientFactory({address}, factory, *useSscTls)
+                                   : Client::ClientFactory::CreateClientFactory(1, &endpoint, factory);
+            expect(error.IsSuccess()) << fatal;
             expect(factory->CreateSettingsClient(settings).IsSuccess()) << fatal;
             expect(factory->CreatePropertyManagementClient(names).IsSuccess()) << fatal;
             auto client = dynamic_cast<Client::FabricClientImpl *>(settings.get());
@@ -198,7 +202,7 @@ namespace FabricGatewayTests
         auto & config = SecurityConfig::GetConfig();
         auto savedDelay = config.MaxSessionRefreshDelay;
         config.MaxSessionRefreshDelay = TimeSpan::Zero;
-        KFinally([&] { config.MaxSessionRefreshDelay = savedDelay; });
+        ktl::ScopeExit restoreDelay([&] { config.MaxSessionRefreshDelay = savedDelay; });
         expect(client.settings->SetSecurity(certs.settings(replacement, listener)).IsSuccess()) << fatal;
         auto updated = client.tcp->Test_GetSecurity();
         expect(updated != initial && updated->UsesSscTls()) << fatal;
@@ -365,6 +369,29 @@ int main()
         NativeClient client(L"127.0.0.1:0", true);
         expect(client.settings->SetSecurity(SecuritySettings()).IsError(ErrorCodeValue::InvalidCredentials));
         expect(client.Read().IsError(ErrorCodeValue::InvalidCredentials));
+    };
+
+    "ExternalClientReadsBackendAtCreationNotWhenSettingCredentials"_test = []
+    {
+        namespace os = opensf::os;
+        std::string const key = "OPENSF_FABRIC_CLIENT_USE_SSC_TLS";
+        auto previous = os::getenv(key);
+        ktl::ScopeExit restoreEnvironment([&] { expect(!(previous ? os::setenv(key, *previous) : os::unsetenv(key))); });
+        auto address = L"127.0.0.1:19000";
+        expect(!os::setenv(key, "true")) << fatal;
+        NativeClient secure(address, std::nullopt);
+        expect(!os::setenv(key, "false")) << fatal;
+        NativeClient legacy(address, std::nullopt);
+        expect(!os::setenv(key, "invalid")) << fatal;
+        Api::IClientFactoryPtr invalid;
+        expect(Client::ClientFactory::CreateClientFactory(1, &address, invalid).IsError(ErrorCodeValue::InvalidConfiguration));
+
+        opensf::tests::tcp_identities certs;
+        auto pin = certs.add("client.pem");
+        expect(secure.settings->SetSecurity(certs.settings(pin, pin)).IsSuccess()) << fatal;
+        expect(legacy.settings->SetSecurity(certs.settings(pin, pin)).IsSuccess()) << fatal;
+        expect(secure.tcp->Test_GetSecurity()->UsesSscTls());
+        expect(!legacy.tcp->Test_GetSecurity()->UsesSscTls());
     };
 
     auto runGateway = [](bool nativeClient)

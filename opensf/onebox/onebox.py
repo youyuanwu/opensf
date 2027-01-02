@@ -6,6 +6,7 @@ import configparser
 import fcntl
 import os
 from pathlib import Path
+import re
 import select
 import shutil
 import signal
@@ -36,7 +37,7 @@ def settings():
     return config
 
 
-def setup(count):
+def setup(count, ssc_gateway=None):
     if ROOT.exists():
         raise RuntimeError(f"{ROOT} already exists. Use start to reuse it, or stop and clean first.")
     if any(c in str(ROOT) for c in "=;\n\r"):
@@ -54,6 +55,26 @@ def setup(count):
     node["Votes"] = {str(i): f"SeedNode,{IP}:{port(i) + 1}" for i in range(count)}
     store = ROOT / "ImageStore"
     node["Management"] = {"ImageStoreConnectionString": f"file:{store}"}
+
+    if ssc_gateway:
+        if count != 1:
+            raise ValueError("--ssc-gateway requires a single node")
+        store_path, gateway, user, admin = ssc_gateway
+        gateway_store = Path(store_path).resolve(strict=True)
+        if not gateway_store.is_dir() or any(c in str(gateway_store) for c in "=;#\n\r"):
+            raise ValueError("Expected a gateway certificate directory without '=', ';', '#' or line breaks")
+        pins = (gateway, user, admin)
+        if not all(re.fullmatch(r"[0-9a-fA-F]{40}", pin) for pin in pins) or len(set(map(str.lower, pins))) != 3:
+            raise ValueError("Expected three distinct 40-digit hexadecimal thumbprints for gateway, user and admin")
+        # Keep the non-root node's transport locks out of the shared /tmp/.service.fabric directory.
+        node["Common"] = {"ObjectFolder": str(ROOT / "Objects")}
+        node["FabricGateway"]["UseSscTls"] = "true"
+        node["Security"] = {
+            "ServerAuthCredentialType": "X509",
+            "ClientRoleEnabled": "true",
+            "ClientCertThumbprints": user,
+            "AdminClientCertThumbprints": admin,
+        }
 
     host = settings()
     host["Hosting"] = node["Hosting"]
@@ -77,6 +98,9 @@ def setup(count):
             "RuntimeServiceAddress": f"{IP}:0",
             "GatewayIpcAddress": f"{IP}:0",
         }
+        if ssc_gateway:
+            node["FabricNode"]["ServerAuthX509StoreName"] = str(gateway_store)
+            node["FabricNode"]["ServerAuthX509FindValue"] = gateway
         config = directory / "Fabric.cfg"
         with config.open("w") as stream:
             node.write(stream)
@@ -221,8 +245,10 @@ def start(count, marker):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("setup", help="generate cluster configuration").add_argument(
-        "--nodes", type=int, choices=(1, 3), default=1)
+    configure = commands.add_parser("setup", help="generate cluster configuration")
+    configure.add_argument("--nodes", type=int, choices=(1, 3), default=1)
+    configure.add_argument("--ssc-gateway", nargs=4, metavar=("STORE", "GATEWAY", "USER", "ADMIN"),
+                           help="single-node SSC gateway: server PEM directory and three SHA-1 thumbprints")
     commands.add_parser("start", help="launch FabricHost and wait for the node gateways and Failover Manager")
     commands.add_parser("status", help="show the host, node PIDs and gateway availability")
     commands.add_parser("stop", help="shut down the host and nodes, retaining data")
@@ -237,7 +263,7 @@ def main():
         if ROOT.is_symlink() or MARKER.is_symlink():
             raise RuntimeError("Refusing to use a symlinked onebox")
         if args.command == "setup":
-            setup(args.nodes)
+            setup(args.nodes, args.ssc_gateway)
             return
         if not MARKER.is_file():
             raise RuntimeError("No configured onebox. Run: python3 opensf/onebox/onebox.py setup")

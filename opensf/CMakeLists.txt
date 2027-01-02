@@ -140,6 +140,7 @@ foreach(target IN ITEMS opensf_async_module opensf_client_module opensf_runtime_
     target_link_libraries(${target} PRIVATE opensf::win32_scalars_module opensf::win32_errors_module)
 endforeach()
 
+find_package(CLI11 CONFIG REQUIRED)
 add_subdirectory(cli)
 add_subdirectory(samples/EchoService)
 add_subdirectory(samples/CounterService)

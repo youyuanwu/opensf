@@ -2,6 +2,10 @@
   "name": "opensf",
   "dependencies": [
     {
+      "name": "cli11",
+      "platform": "linux"
+    },
+    {
       "name": "liburing",
       "platform": "linux"
     },
@@ -23,8 +27,7 @@
     "tests": {
       "description": "Unit tests for the OpenSF C++ SDK",
       "dependencies": [
-        "bext-ut",
-        "cli11"
+        "bext-ut"
       ]
     }
   }

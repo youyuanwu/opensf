@@ -2,16 +2,12 @@
 
 import os
 import subprocess
-import sys
 import unittest
 
 import check_counter
 import check_echo
-from onebox_client import BUILD, CLI, REPO, ROOT, query, rows, wait_for
-
-
-def launch(*args):
-    subprocess.run([sys.executable, REPO / "opensf/onebox/onebox.py", *args], check=True)
+from onebox_client import CLI, query, rows, wait_for
+from onebox_fixture import BUILD, DisposableOnebox
 
 
 def three_nodes_up():
@@ -19,22 +15,16 @@ def three_nodes_up():
     return {n["NAME"] for n in nodes if n["STATUS"] == "Up"} == {"nodeid:0", "nodeid:1", "nodeid:2"}
 
 
-class OneboxTest(check_echo.EchoTest, check_counter.CounterTest):
+class OneboxTest(DisposableOnebox, check_echo.EchoTest, check_counter.CounterTest):
     @classmethod
     def setUpClass(cls):
-        for binary in (BUILD / "bin/Fabric", BUILD / "bin/FabricHost", CLI,
-                       BUILD / "test/OpenSF.FabricClient.Test",
+        for binary in (CLI, BUILD / "test/OpenSF.FabricClient.Test",
                        BUILD / "samples/EchoPackage/Echo/Code/EchoService",
                        BUILD / "samples/CounterPackage/Counter/Code/CounterService"):
             if not os.access(binary, os.X_OK):
                 raise FileNotFoundError(f"Build the onebox test prerequisites first: {binary}")
 
-        # setup refuses an existing cluster. Never register cleanup before it succeeds.
-        launch("setup", "--nodes", "3")
-        cls.marker = (ROOT / ".opensf-onebox").open()
-        cls.addClassCleanup(cls.marker.close)
-        cls.addClassCleanup(cls.stop_and_clean)
-        cls.run_launcher("start")
+        cls.setup_onebox("--nodes", "3")
         wait_for("all three onebox nodes", three_nodes_up)
         wait_for("Cluster Manager", lambda: query("app", "types"))
         for name in ("Echo", "Counter"):
@@ -43,17 +33,6 @@ class OneboxTest(check_echo.EchoTest, check_counter.CounterTest):
             query("app", "upload", package, store)
             query("app", "provision", store, timeout=90)
             query("app", "create", f"fabric:/{name}", f"{name}App", "1.0", timeout=90)
-
-    @classmethod
-    def run_launcher(cls, command):
-        if not os.path.samefile(cls.marker.fileno(), cls.marker.name):
-            raise RuntimeError(f"Refusing to {command} a different onebox")
-        launch(command)
-
-    @classmethod
-    def stop_and_clean(cls):
-        cls.run_launcher("stop")
-        cls.run_launcher("clean")
 
     def test_native_client(self):
         subprocess.run([BUILD / "test/OpenSF.FabricClient.Test", "--onebox"], check=True, timeout=60)

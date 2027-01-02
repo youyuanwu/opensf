@@ -1,4 +1,4 @@
-"""Verify the deployed three-replica counter. Never retry a write."""
+"""Verify the three-replica counter on a running onebox. Never retry a write."""
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor

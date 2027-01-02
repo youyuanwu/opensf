@@ -579,8 +579,20 @@ Common::ErrorCode OpenSscClient(
 The [TCP client](../../src/prod/src/client/ClientServerTransport/ClientServerTcpTransport.cpp)
 requires a successful SSC configuration before opening. Otherwise it fails
 with `InvalidCredentials` before sending a gateway ping. Omitting the flag
-keeps the legacy default. This is not a process-wide switch and does not
-change COM clients, local factories, pass-through or borrowed transports.
+keeps the legacy default for the native address-vector overload.
+
+For address-based COM clients, `FabricCreateClient`, `FabricCreateClient2`
+and `FabricCreateClient3` read `OPENSF_FABRIC_CLIENT_USE_SSC_TLS` on **each
+creation**. `true` or `1` selects SSC; unset, `false` or `0` selects legacy
+TLS. Boolean words are case-insensitive. Other values fail creation with
+`InvalidConfiguration`. Changes do not affect existing clients, including
+when they receive new credentials. Explicit native factory choices, local
+factories, pass-through and borrowed transports are unaffected.
+
+Set `IFabricClientSettings::SetSecurityCredentials` before the first
+operation. The [sfctl example](README.md#onebox-with-an-ssc-gateway) sets
+the variable for a single invocation and supplies X.509 credentials via
+this interface. The environment variable never contains key material.
 
 The [connection manager](../../src/prod/src/client/ClientConnectionManager.cpp)
 retains its existing retry, ping and security update logic. A rejected
@@ -635,6 +647,12 @@ After promoting the certificate through a configuration update, a fresh
 connection forwards `CreateName`. The handler returns `ServiceTooBusy`
 to prove dispatch without changing any names. Both listener generations
 must record an accepted SSC handshake.
+
+The [single-node onebox test](README.md#onebox-with-an-ssc-gateway)
+goes beyond the IPC fixture: it uses a real FabricHost, Fabric process and
+Naming store, verifies user and admin operations with per-client SSC TLS,
+then checks that the name survives a host restart. Cluster-internal
+transport security is unchanged.
 
 ### Existing Transport adapter
 

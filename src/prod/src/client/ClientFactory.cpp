@@ -10,6 +10,8 @@
 
 import std;
 import opensf.common.tracing;
+import opensf.common.strings;
+import opensf.os.environment;
 
 using Naming::INamingMessageProcessorSPtr;
 using namespace Common;
@@ -70,11 +72,26 @@ ErrorCode ClientFactory::CreateClientFactory(
 
     if (!error.IsSuccess()) { return error; }
 
+    // Snapshot the choice once for this address-based COM client, not on credential refresh.
+    bool useSscTls = false;
+    auto value = opensf::os::getenv("OPENSF_FABRIC_CLIENT_USE_SSC_TLS");
+    if (value)
+    {
+        useSscTls = *value == "1" || StringUtility::AreEqualCaseInsensitive(*value, "true");
+        if (!useSscTls && *value != "0" && !StringUtility::AreEqualCaseInsensitive(*value, "false"))
+            return ErrorCode(ErrorCodeValue::InvalidConfiguration, L"OPENSF_FABRIC_CLIENT_USE_SSC_TLS must be true, false, 1 or 0");
+    }
+    else if (value.error() != std::errc::no_such_file_or_directory)
+    {
+        return ErrorCode(ErrorCodeValue::InvalidConfiguration, L"Cannot read OPENSF_FABRIC_CLIENT_USE_SSC_TLS");
+    }
+
     return CreateClientFactory(
         std::make_shared<FabricClientImpl>(
             std::move(connectionStringList),
             notificationHandler,
-            connectionHandler),
+            connectionHandler,
+            useSscTls),
         clientFactoryPtr);
 }
 

@@ -93,8 +93,6 @@ endif()
 target_sources(Client.Test PRIVATE filestore/NativeRecords.Test.cpp)
 target_link_libraries(Client.Test PRIVATE SfApiModules)
 
-find_package(CLI11 CONFIG REQUIRED)
-
 add_opensf_test(Com 60 opensf::com_module FabricUUID opensf::win32_scalars_module)
 add_opensf_test(AsyncCom 60 opensf::async_module FabricUUID opensf::win32_scalars_module opensf::win32_errors_module)
 add_opensf_test(AsyncContext 30 opensf::async_module opensf::win32_scalars_module)
@@ -153,7 +151,7 @@ set_tests_properties(FederationLoopback.Test PROPERTIES WORKING_DIRECTORY "${PRO
 
 add_sf_test(FabricGateway.Test CUSTOM_MAIN gateway/FabricGateway.Test.cpp
     CONFIG gateway/FabricGateway.Test.exe.cfg RESCAN ${SF_NAMING_TEST_ARCHIVES})
-target_link_libraries(FabricGateway.Test PRIVATE ssc::x509_modules)
+target_link_libraries(FabricGateway.Test PRIVATE ssc::x509_modules opensf::os_module)
 set_tests_properties(FabricGateway.Test PROPERTIES WORKING_DIRECTORY "${PROJECT_BINARY_DIR}/src/FabricGateway")
 
 add_sf_test(Testability.Test CUSTOM_MAIN testability/TestabilitySubsystem.Test.cpp
@@ -164,6 +162,7 @@ set_tests_properties(OpenSF.TcpLoopback.Test OpenSF.ComTransaction.Test
     PROPERTIES RESOURCE_LOCK FederationTestPorts)
 
 add_subdirectory(cluster)
+add_subdirectory(onebox)
 
 # CTest names can refer to other targets, e.g. the logger shim libraries.
 get_property(test_targets GLOBAL PROPERTY SF_TEST_TARGETS)
@@ -171,7 +170,7 @@ get_property(test_programs GLOBAL PROPERTY SF_TEST_PROGRAMS)
 get_property(test_files GLOBAL PROPERTY SF_TEST_FILES)
 
 # The onebox runner also needs the host, CLI and deployable samples (not the test/EchoPackage fixture).
-list(APPEND test_targets FabricHost sfctl EchoService CounterService)
+list(APPEND test_targets FabricHost sfctl EchoService CounterService OpenSF.OneboxCertificates)
 foreach(sample IN ITEMS Echo Counter)
     set(package "${CMAKE_BINARY_DIR}/samples/${sample}Package")
     list(APPEND test_files "${package}/ApplicationManifest.xml" "${package}/${sample}/ServiceManifest.xml")
