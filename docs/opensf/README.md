@@ -309,7 +309,33 @@ integers and SDK `LONG` or `ULONG`. Choose the stream field by signedness,
 not by OS. On Windows, read into the stream's exact integer type and copy
 to the SDK field only after checking for errors and end of scope.
 
-Use `import opensf.common.json;` for `opensf::serialize_json` and
+For new aggregate models, link `opensf::json_module` and import
+[opensf.json](../../opensf/modules/json.cppm). Glaze uses the public field
+names as JSON keys. Define reflected types at namespace scope with external
+linkage (not in an anonymous namespace) for Clang 21.
+
+```cpp
+import std;
+import opensf.json;
+
+struct Endpoint
+{
+    std::wstring Name;
+    std::uint16_t Port;
+};
+
+auto bytes = opensf::json::write(Endpoint{L"web", 8080});
+auto endpoint = opensf::json::read<Endpoint>(R"({"Name":"web","Port":8080})");
+```
+
+Documents are UTF-8. The module converts `std::wstring` values and map keys
+to and from UTF-16, including surrogate pairs. Both functions return
+`std::expected` with `opensf::json::error` on failure (`ec` and byte count
+`count`). Reading accepts one complete document, rejects unknown keys and
+leaves missing fields at their initialized values. See
+[OpenSF.Json.Test](../../opensf/tests/common/Json.Test.cpp).
+
+For existing SF wire contracts, use `import opensf.common.json;` for `opensf::serialize_json` and
 `opensf::deserialize_json` on `IFabricJsonSerializable` objects and UTF-16
 strings. These call the existing JSON serializer with the supplied flags. See the
 [endpoint round trip](../../opensf/tests/serialization/ModelV2RoundTrip.cpp).
@@ -2639,7 +2665,7 @@ For a standalone CMake installation in its default location, run:
 This builds `KtlFoundation.lib`, `ktlcore.lib`, `ktlfull.lib`, `KtlLoggerUser.lib`,
 `KtlLoggerShimUnify.lib` and `Serialization.lib` in `out\build\windows-ktl\lib`.
 CTest runs 18 portable KTL suites, `KtlLoggerShimUnify`, `KtlLoggerInit`, four shared
-`opensf.os` suites, `OpenSF.Os.Windows.Test`, `OpenSF.Utf16.Test`,
+`opensf.os` suites, `OpenSF.Os.Windows.Test`, `OpenSF.Utf16.Test`, `OpenSF.Json.Test`,
 `OpenSF.Guid.Test`, `OpenSF.KtlFoundation.Test`, `OpenSF.KtlCore.Test`,
 `OpenSF.Certificates.Test`, `OpenSF.Synchronization.Test`, `OpenSF.Net.Test`
 and `SerializationRoundTrip`. Run the serializer alone with

@@ -1,6 +1,7 @@
 {
   "name": "opensf",
   "dependencies": [
+    "glaze",
     {
       "name": "cli11",
       "platform": "linux"

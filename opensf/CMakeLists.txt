@@ -1,5 +1,6 @@
 find_package(stdexec 0.11 CONFIG REQUIRED)
 find_package(asio CONFIG REQUIRED)
+find_package(glaze CONFIG REQUIRED)
 find_package(stduuid CONFIG REQUIRED)
 
 function(opensf_module name)
@@ -60,6 +61,11 @@ opensf_module(guid)
 set_target_properties(opensf_guid_module PROPERTIES
     CXX_SCAN_FOR_MODULES ON INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR}/include")
 target_link_libraries(opensf_guid_module PRIVATE stduuid)
+
+opensf_module(json)
+set_target_properties(opensf_json_module PROPERTIES
+    CXX_SCAN_FOR_MODULES ON INCLUDE_DIRECTORIES "" OPENSF_SDK_FREE TRUE)
+target_link_libraries(opensf_json_module PRIVATE glaze::glaze opensf::utf16)
 
 add_library(OpenSFWorkerPool STATIC threadpool/WorkerPool.cpp)
 add_library(OpenSFTimerService STATIC threadpool/TimerService.cpp)

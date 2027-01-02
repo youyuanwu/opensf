@@ -1,6 +1,7 @@
 {
   "name": "opensf-windows-ktl",
   "dependencies": [
+    "glaze",
     "llfio",
     "reproc",
     {

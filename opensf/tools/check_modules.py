@@ -64,6 +64,7 @@ KTL_LIBRARY_TARGETS = {*KTL_RUNTIME_TARGETS, "opensf_utf16", "SfWideString",
                        "OpenSFWorkerPool", "OpenSFTimerService", "opensf_stdexec_module",
                        "opensf_asio_module", "opensf_guid_module", "opensf_os_system_module", "opensf_os_module"}
 SDK_FREE_TARGETS = {*KTL_LIBRARY_TARGETS, "OpenSF.Utf16.Test", "OpenSF.Synchronization.Test", "objects_KtlLoggerInit",
+                    "opensf_json_module", "OpenSF.Json.Test",
                     "OpenSF.Guid.Test", "OpenSF.KtlFoundation.Test", "OpenSF.KtlCore.Test",
                     "opensf_cli11_module", "opensf_common_certificates_module", "OpenSF.Certificates.Test",
                     "opensf_tests_certificates_module", "OpenSF.OneboxCertificates",
