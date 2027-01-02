@@ -18,38 +18,6 @@ struct FabricSerializationTraits<TYPE>      \
     static const bool IsBlittable = true;   \
 };                                          \
 
-#define FABRIC_SERIALIZE_AS_(USER_TYPE, PRIMITIVE_TYPE)                                         \
-template <> struct FabricSerializableTraits<USER_TYPE>                                          \
-{                                                                                               \
-    static const bool IsSerializable = true;                                                    \
-                                                                                                \
-    static Serialization::Status FabricSerialize(FabricSerializationHelper * helper, USER_TYPE & t) \
-    {                                                                                           \
-        return helper->Write(static_cast<PRIMITIVE_TYPE>(t));                                   \
-    }                                                                                           \
-                                                                                                \
-    static Serialization::Status FabricDeserialize(FabricSerializationHelper * helper, USER_TYPE & t) \
-    {                                                                                           \
-        PRIMITIVE_TYPE temp;                                                                    \
-        Serialization::Status _status = helper->Read(temp);                                      \
-        CheckReadFieldSuccess(_status);                                                          \
-        t = static_cast<USER_TYPE>(temp);                                                       \
-        return _status;                                                                          \
-    }                                                                                           \
-};                                                                                              \
-
-#define FABRIC_SERIALIZE_AS_CHAR(USER_TYPE) FABRIC_SERIALIZE_AS_(USER_TYPE, Serialization::Char);
-#define FABRIC_SERIALIZE_AS_UCHAR(USER_TYPE) FABRIC_SERIALIZE_AS_(USER_TYPE, Serialization::UChar);
-
-#define FABRIC_SERIALIZE_AS_SHORT(USER_TYPE) FABRIC_SERIALIZE_AS_(USER_TYPE, Serialization::Int16);
-#define FABRIC_SERIALIZE_AS_USHORT(USER_TYPE) FABRIC_SERIALIZE_AS_(USER_TYPE, Serialization::UInt16);
-
-#define FABRIC_SERIALIZE_AS_LONG(USER_TYPE) FABRIC_SERIALIZE_AS_(USER_TYPE, Serialization::Int32);
-#define FABRIC_SERIALIZE_AS_ULONG(USER_TYPE) FABRIC_SERIALIZE_AS_(USER_TYPE, Serialization::UInt32);
-
-#define FABRIC_SERIALIZE_AS_LONG64(USER_TYPE) FABRIC_SERIALIZE_AS_(USER_TYPE, Serialization::Int64);
-#define FABRIC_SERIALIZE_AS_ULONG64(USER_TYPE) FABRIC_SERIALIZE_AS_(USER_TYPE, Serialization::UInt64);
-
 #define FABRIC_SERIALIZE_AS_BYTEARRAY(USER_TYPE)                                                \
 DEFINE_AS_BLITTABLE(USER_TYPE)                                                                  \
 template <> struct FabricSerializableTraits<USER_TYPE>                                          \

@@ -174,8 +174,6 @@ inline Common::ErrorCode EnumFromString(std::wstring const &enumString, /* [out]
     return Common::WStringToEnumHelper(enumString, enumVal, EnumToStringSerializer::Get());        \
 }
 
-#define DEFINE_ENUM_JSON_SERIALIZER(EnumName)
-
 #define BEGIN_DEFINE_IDL_ENUM_JSON_SERIALIZER(EnumName)                 \
     template<>                                                          \
     struct EnumJsonSerializer<EnumName>                                 \
