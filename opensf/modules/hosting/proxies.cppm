@@ -51,8 +51,6 @@ export namespace Common
     namespace ActivityType { using ::Common::ActivityType::Enum; }
     using ::Common::AsyncFabricComponent;
     using ::Common::AsyncManualResetEvent;
-    using ::Common::ByteBuffer;
-    using ::Common::ByteBufferUPtr;
     using ::Common::CertContextUPtr;
     using ::Common::ComProxyConfigStore;
     using ::Common::CryptoUtility;
@@ -315,12 +313,6 @@ export namespace Hosting2
     inline void ReadActivatorAddress(std::wstring const & variable, std::wstring & address)
     {
         Common::Environment::GetEnvironmentVariableW(variable, address, Common::NOTHROW());
-    }
-
-    inline Common::ErrorCode ReadProcessDebugParameters(
-        ProcessDebugParametersJson & parameters, Common::ByteBufferUPtr const & json)
-    {
-        return Common::JsonHelper::Deserialize(parameters, json);
     }
 
     inline Common::ErrorCode ReadContainerLogOptions(

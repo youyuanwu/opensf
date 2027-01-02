@@ -70,4 +70,11 @@ int main()
         expect(!json::read<Endpoint>(input).has_value());
         expect(!json::read<Endpoint>(R"({"Name":"svc")").has_value());
     };
+
+    "JsonNormalReadsRejectLegacyObjectCoercions"_test = []
+    {
+        expect(!json::read<Endpoint>(R"({"Unknown":1})").has_value());
+        expect(!json::read<Endpoint>(R"({"Name":null})").has_value());
+        expect(!json::read<Endpoint>(R"({"Name":42})").has_value());
+    };
 }

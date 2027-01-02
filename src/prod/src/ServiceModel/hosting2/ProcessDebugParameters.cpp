@@ -5,7 +5,6 @@
 
 #include "Common/EnvironmentMap.h"
 #include "Common/ScopedHeap.h"
-#include "Common/StringLiteral.h"
 #include "ServiceModel/PublicApiHelper.h"
 
 import std;
@@ -214,15 +213,4 @@ ErrorCode ProcessDebugParameters::ToPublicApi(
     debugParameters.Reserved = debugParametersEx1;
 
     return ErrorCode::Success();
-}
-
-Common::WStringLiteral const ProcessDebugParametersJson::ExePathParameter(L"ExePath");
-Common::WStringLiteral const ProcessDebugParametersJson::ArgumentsParameter(L"Arguments");
-
-ProcessDebugParametersJson::ProcessDebugParametersJson() : ExePath(), Arguments()
-{
-}
-
-ProcessDebugParametersJson::~ProcessDebugParametersJson()
-{
 }

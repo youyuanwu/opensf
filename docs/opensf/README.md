@@ -335,6 +335,12 @@ to and from UTF-16, including surrogate pairs. Both functions return
 leaves missing fields at their initialized values. See
 [OpenSF.Json.Test](../../opensf/tests/common/Json.Test.cpp).
 
+Hosting reads the optional process debug file with
+`opensf::json::read_legacy_object<Hosting2::ProcessDebugParametersJson>`.
+This reads the first object from a byte span, skips unknown and null fields,
+and accepts numbers for wide strings as the old reader did. Only a successful
+read replaces `ExePath` and `Arguments`. Use `read` for new formats.
+
 For existing SF wire contracts, use `import opensf.common.json;` for `opensf::serialize_json` and
 `opensf::deserialize_json` on `IFabricJsonSerializable` objects and UTF-16
 strings. These call the existing JSON serializer with the supplied flags. See the

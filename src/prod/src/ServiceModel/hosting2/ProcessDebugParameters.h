@@ -89,24 +89,9 @@ namespace Hosting2
         std::vector<std::wstring> containerLabels_;
     };
 
-    class ProcessDebugParametersJson
-        : public Common::IFabricJsonSerializable
+    struct ProcessDebugParametersJson
     {
-    public:
-        ProcessDebugParametersJson();
-
-        ~ProcessDebugParametersJson();
-
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(ProcessDebugParametersJson::ExePathParameter, ExePath)
-            SERIALIZABLE_PROPERTY(ProcessDebugParametersJson::ArgumentsParameter, Arguments)
-            END_JSON_SERIALIZABLE_PROPERTIES()
-
-    public:
         std::wstring ExePath;
         std::wstring Arguments;
- 
-        static Common::WStringLiteral const ExePathParameter;
-        static Common::WStringLiteral const ArgumentsParameter;
     };
 }
