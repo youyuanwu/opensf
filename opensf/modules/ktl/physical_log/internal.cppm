@@ -202,7 +202,7 @@ private:
         std::vector<KeyedDiskLogWRef>                _OnDiskLogObjectArray;
         struct StreamTypeHash
         {
-            size_t operator()(opensf::guid const& id) const { return K_DefaultHashFunction(id); }
+            std::size_t operator()(opensf::guid const& id) const { return K_DefaultHashFunction(id); }
         };
         std::unordered_map<opensf::guid, VerificationCallback, StreamTypeHash> _callbacks;
 };
