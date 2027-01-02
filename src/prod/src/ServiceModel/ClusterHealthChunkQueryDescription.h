@@ -5,11 +5,12 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     // Used inside the message body for REST GetClusterHealthChunk commands
     class ClusterHealthChunkQueryDescription
-        : public Common::IFabricJsonSerializable
     {
         DENY_COPY(ClusterHealthChunkQueryDescription)
 
@@ -19,7 +20,7 @@ namespace ServiceModel
         ClusterHealthChunkQueryDescription(ClusterHealthChunkQueryDescription && other) = default;
         ClusterHealthChunkQueryDescription & operator = (ClusterHealthChunkQueryDescription && other) = default;
 
-        virtual ~ClusterHealthChunkQueryDescription();
+        ~ClusterHealthChunkQueryDescription();
 
         __declspec(property(get=get_HealthPolicy, put=set_HealthPolicy)) ClusterHealthPolicyUPtr const & HealthPolicy;
         ClusterHealthPolicyUPtr const & get_HealthPolicy() const { return healthPolicy_; }
@@ -41,14 +42,6 @@ namespace ServiceModel
             /* [in][out] */ ClusterHealthChunkQueryDescription & queryDescription);
 
         Common::ErrorCode FromPublicApi(FABRIC_CLUSTER_HEALTH_CHUNK_QUERY_DESCRIPTION const & publicClusterHealthChunkQueryDescription);
-
-        void JsonProperties(Common::JsonFields & fields) override
-        {
-            fields.Field(Constants::NodeFilters, nodeFilters_);
-            fields.Field(Constants::ApplicationFilters, applicationFilters_);
-            fields.Field(Constants::ClusterHealthPolicy, healthPolicy_);
-            fields.Field(Constants::ApplicationHealthPolicies, applicationHealthPolicies_);
-        }
 
         void MoveToQueryArguments(/* [in][out] */ QueryArgumentMap & argMap);
 
@@ -83,6 +76,13 @@ namespace ServiceModel
         ApplicationHealthPolicyMap applicationHealthPolicies_;
         ApplicationHealthStateFilterList applicationFilters_;
         NodeHealthStateFilterList nodeFilters_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "NodeFilters", &ClusterHealthChunkQueryDescription::nodeFilters_,
+            "ApplicationFilters", &ClusterHealthChunkQueryDescription::applicationFilters_,
+            "ClusterHealthPolicy", &ClusterHealthChunkQueryDescription::healthPolicy_,
+            "ApplicationHealthPolicies", &ClusterHealthChunkQueryDescription::applicationHealthPolicies_};
     };
 }
 

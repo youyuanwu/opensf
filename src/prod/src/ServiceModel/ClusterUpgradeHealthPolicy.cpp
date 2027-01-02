@@ -21,8 +21,7 @@ using namespace ServiceModel;
 StringLiteral const TraceSource("ClusterUpgradeHealthPolicy");
 
 ClusterUpgradeHealthPolicy::ClusterUpgradeHealthPolicy()
-    : Common::IFabricJsonSerializable()
-    , Serialization::FabricSerializable()
+    : Serialization::FabricSerializable()
     , maxPercentDeltaUnhealthyNodes_(0)
     , maxPercentUpgradeDomainDeltaUnhealthyNodes_(0)
 {
@@ -31,8 +30,7 @@ ClusterUpgradeHealthPolicy::ClusterUpgradeHealthPolicy()
 ClusterUpgradeHealthPolicy::ClusterUpgradeHealthPolicy(
     std::uint8_t maxPercentDeltaUnhealthyNodes,
     std::uint8_t maxPercentUpgradeDomainDeltaUnhealthyNodes)
-    : Common::IFabricJsonSerializable()
-    , Serialization::FabricSerializable()
+    : Serialization::FabricSerializable()
     , maxPercentDeltaUnhealthyNodes_(maxPercentDeltaUnhealthyNodes)
     , maxPercentUpgradeDomainDeltaUnhealthyNodes_(maxPercentUpgradeDomainDeltaUnhealthyNodes)
 {
@@ -63,7 +61,7 @@ bool ClusterUpgradeHealthPolicy::operator != (ClusterUpgradeHealthPolicy const &
 std::wstring ClusterUpgradeHealthPolicy::ToString() const
 {
     std::wstring objectString;
-    auto error = opensf::serialize_json(const_cast<ClusterUpgradeHealthPolicy&>(*this), objectString);
+    auto error = opensf::serialize_json(*this, objectString);
     if (!error.IsSuccess())
     {
         Trace.WriteInfo(TraceSource, "Error serializing ClusterUpgradeHealthPolicy to JSON: {0}", error);

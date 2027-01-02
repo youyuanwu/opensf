@@ -57,7 +57,6 @@ public: \
         //
         static Common::WStringLiteral const Name;
         static Common::WStringLiteral const DeploymentName;
-        static Common::WStringLiteral const HealthStateFilter;
         static Common::WStringLiteral const TypeName;
         static Common::WStringLiteral const TypeVersion;
         static Common::WStringLiteral const ParameterList;
@@ -255,8 +254,6 @@ public: \
         static Common::WStringLiteral const MaxPercentUnhealthyPartitionsPerService;
         static Common::WStringLiteral const MaxPercentUnhealthyReplicasPerPartition;
         static Common::WStringLiteral const MaxPercentUnhealthyDeployedApplications;
-        static Common::WStringLiteral const DefaultServiceTypeHealthPolicy;
-        static Common::WStringLiteral const ServiceTypeHealthPolicyMap;
         static Common::WStringLiteral const MaxPercentUnhealthyNodes;
         static Common::WStringLiteral const MaxPercentUnhealthyApplications;
         static Common::WStringLiteral const TotalCount;
@@ -292,31 +289,16 @@ public: \
         static Common::WStringLiteral const NodeAggregatedHealthStates;
         static Common::WStringLiteral const ApplicationAggregatedHealthStates;
         static Common::WStringLiteral const SystemApplicationAggregatedHealthState;
-        static Common::WStringLiteral const ServiceManifestNameFilter;
-        static Common::WStringLiteral const ServicePackageActivationIdFilter;
-        static Common::WStringLiteral const ApplicationNameFilter;
-        static Common::WStringLiteral const ApplicationTypeNameFilter;
         static Common::WStringLiteral const ApplicationDefinitionKind;
         static Common::WStringLiteral const ApplicationTypeDefinitionKind;
         static Common::WStringLiteral const DeployedServicePackagesFilter;
-        static Common::WStringLiteral const NodeNameFilter;
-        static Common::WStringLiteral const ReplicaOrInstanceIdFilter;
-        static Common::WStringLiteral const PartitionIdFilter;
         static Common::WStringLiteral const ReplicasFilter;
         static Common::WStringLiteral const PartitionsFilter;
-        static Common::WStringLiteral const ServiceNameFilter;
         static Common::WStringLiteral const DeployedApplicationsFilter;
         static Common::WStringLiteral const ServicesFilter;
         static Common::WStringLiteral const ApplicationsFilter;
         static Common::WStringLiteral const HealthPolicy;
         static Common::WStringLiteral const NodesFilter;
-        static Common::WStringLiteral const DeployedServicePackageFilters;
-        static Common::WStringLiteral const ReplicaFilters;
-        static Common::WStringLiteral const PartitionFilters;
-        static Common::WStringLiteral const DeployedApplicationFilters;
-        static Common::WStringLiteral const ServiceFilters;
-        static Common::WStringLiteral const ApplicationFilters;
-        static Common::WStringLiteral const NodeFilters;
         static Common::WStringLiteral const ReplicaHealthStateChunks;
         static Common::WStringLiteral const PartitionHealthStateChunks;
         static Common::WStringLiteral const DeployedServicePackageHealthStateChunks;
@@ -413,7 +395,6 @@ public: \
         static Common::WStringLiteral const ContinuationToken;
         static Common::WStringLiteral const MaxResults;
         static Common::WStringLiteral const Items;
-        static Common::WStringLiteral const ApplicationTypeHealthPolicyMap;
         static Common::WStringLiteral const ApplicationCapacity;
         static Common::WStringLiteral const MinimumNodes;
         static Common::WStringLiteral const MaximumNodes;

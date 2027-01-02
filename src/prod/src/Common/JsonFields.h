@@ -7,12 +7,14 @@
 #include <memory>
 #include <string>
 #include <string_view>
+#include <tuple>
 #include <utility>
 #include <vector>
 #include "Common/ByteBufferTypes.h"
 #include "Common/DateTime.h"
 #include "Common/FabricConfigVersion.h"
 #include "Common/Guid.h"
+#include "Common/JsonWire.h"
 #include "Common/LargeInteger.h"
 #include "Common/NamingUri.h"
 #include "Common/Serializable.h"
@@ -96,15 +98,21 @@ namespace Common
             if (!valid_ || (!reading_ && (!include || IsNull(field)))) { return; }
             auto key = opensf::json::wire::to_utf8({name.begin(), name.size()});
             if (!key) { valid_ = false; return; }
+            Bind(std::move(*key), field, format);
+        }
+
+        template<class T>
+        void Bind(std::string key, T & field, Format format)
+        {
             auto & object = document_.get_object();
             if (!reading_)
             {
-                valid_ = Transfer(object[std::move(*key)], field, format);
+                valid_ = Transfer(object[std::move(key)], field, format);
                 return;
             }
             for (auto & [entry, value] : object)
             {
-                if (entry == *key && !value.is_null() && !Transfer(value, field, format))
+                if (entry == key && !value.is_null() && !Transfer(value, field, format))
                 {
                     valid_ = false;
                     return;
@@ -116,13 +124,37 @@ namespace Common
         template<class T> static bool IsNull(std::shared_ptr<T> const & p) { return !p; }
         template<class T> static bool IsNull(std::unique_ptr<T> const & p) { return !p; }
 
-        template<class T> requires requires (T & model, JsonFields & fields) { model.JsonProperties(fields); }
+        // Dynamic parents (e.g. upgrades) use the same names and members as
+        // the direct Glaze binding, with the existing SF scalar conversions.
+        template<class T, class Member>
+        void ReflectedField(T & model, char const * name, Member member)
+        {
+            if (!valid_) { return; }
+            if constexpr (requires { T::json_skip(name); })
+            {
+                if (!reading_ && T::json_skip(name)) { return; }
+            }
+            auto & field = [&]() -> auto & {
+                if constexpr (std::is_member_object_pointer_v<Member>) { return model.*member; }
+                else { return model.*Member::pointer; }
+            }();
+            if (reading_ || !IsNull(field)) { Bind(name, field, Format::Default); }
+        }
+
+        template<class T> requires (requires (T & model, JsonFields & fields) { model.JsonProperties(fields); } ||
+                                    requires { T::json_fields; })
         bool Transfer(Value & value, T & model, Format = {})
         {
             if (reading_ && !value.is_object()) { return false; }
             if (!reading_) { value.data.emplace<Object>(); }
             JsonFields fields(value, flags_, reading_);
-            model.JsonProperties(fields);
+            if constexpr (requires { T::json_fields; })
+            {
+                [&]<std::size_t... I>(std::index_sequence<I...>) {
+                    (fields.ReflectedField(model, std::get<2 * I>(T::json_fields), std::get<2 * I + 1>(T::json_fields)), ...);
+                }(std::make_index_sequence<std::tuple_size_v<decltype(T::json_fields)> / 2>{});
+            }
+            else { model.JsonProperties(fields); }
             return fields.valid_;
         }
 

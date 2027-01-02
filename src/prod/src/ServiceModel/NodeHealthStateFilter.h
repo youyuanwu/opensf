@@ -5,11 +5,12 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     class NodeHealthStateFilter
-        : public Common::IFabricJsonSerializable
-        , public Serialization::FabricSerializable
+        : public Serialization::FabricSerializable
     {
         DENY_COPY(NodeHealthStateFilter)
 
@@ -44,15 +45,14 @@ namespace ServiceModel
 
         FABRIC_FIELDS_02(healthStateFilter_, nodeNameFilter_);
 
-        void JsonProperties(Common::JsonFields & fields) override
-        {
-            fields.Field(Constants::HealthStateFilter, healthStateFilter_);
-            fields.Field(Constants::NodeNameFilter, nodeNameFilter_);
-        }
-
     private:
         HealthStateFilterMask healthStateFilter_;
         std::wstring nodeNameFilter_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "HealthStateFilter", Common::JsonWireMember<&NodeHealthStateFilter::healthStateFilter_>{},
+            "NodeNameFilter", &NodeHealthStateFilter::nodeNameFilter_};
     };
 
     using NodeHealthStateFilterList = std::vector<NodeHealthStateFilter>;

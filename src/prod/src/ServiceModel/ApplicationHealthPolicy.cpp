@@ -181,7 +181,7 @@ void ApplicationHealthPolicy::WriteTo(TextWriter & w, FormatOptions const &) con
 std::wstring ApplicationHealthPolicy::ToString() const
 {
     std::wstring objectString;
-    auto error = opensf::serialize_json(const_cast<ApplicationHealthPolicy&>(*this), objectString);
+    auto error = opensf::serialize_json(*this, objectString);
     if (!error.IsSuccess())
     {
         return std::wstring();

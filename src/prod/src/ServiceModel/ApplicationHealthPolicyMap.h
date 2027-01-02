@@ -3,13 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once 
+#pragma once
+
+#include <tuple>
 
 namespace ServiceModel
 {
     struct ApplicationHealthPolicyMap 
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
     {
     public:
         ApplicationHealthPolicyMap();
@@ -49,15 +50,14 @@ namespace ServiceModel
         bool operator == (ApplicationHealthPolicyMap const & other) const;
         bool operator != (ApplicationHealthPolicyMap const & other) const;
 
-        void JsonProperties(Common::JsonFields & fields) override
-        {
-            fields.Field(Constants::ApplicationHealthPolicyMap, map_);
-        }
-
         FABRIC_FIELDS_01(map_);
 
     private:
         std::map<std::wstring, ApplicationHealthPolicy> map_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "ApplicationHealthPolicyMap", Common::JsonWireMember<&ApplicationHealthPolicyMap::map_>{}};
     };
 
     using ApplicationHealthPolicyMapUPtr = std::unique_ptr<ApplicationHealthPolicyMap>;

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 #include <cstdint>
 
 namespace ServiceModel
@@ -12,7 +14,6 @@ namespace ServiceModel
     struct ApplicationHealthPolicy;
     struct ServiceTypeHealthPolicy 
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
     {
     public:
         ServiceTypeHealthPolicy();
@@ -51,13 +52,6 @@ namespace ServiceModel
 
         void clear();
 
-        void JsonProperties(Common::JsonFields & fields) override
-        {
-            fields.Field(Constants::MaxPercentUnhealthyServices, MaxPercentUnhealthyServices);
-            fields.Field(Constants::MaxPercentUnhealthyPartitionsPerService, MaxPercentUnhealthyPartitionsPerService);
-            fields.Field(Constants::MaxPercentUnhealthyReplicasPerPartition, MaxPercentUnhealthyReplicasPerPartition);
-        }
-
         FABRIC_FIELDS_03(MaxPercentUnhealthyServices, MaxPercentUnhealthyPartitionsPerService, MaxPercentUnhealthyReplicasPerPartition);
 
     public:
@@ -70,6 +64,12 @@ namespace ServiceModel
 
         void ReadFromXml(Common::XmlReaderUPtr const &);
 		Common::ErrorCode WriteToXml(Common::XmlWriterUPtr const &, bool isDefault, std::wstring const & name = L"");
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "MaxPercentUnhealthyServices", Common::JsonWireMember<&ServiceTypeHealthPolicy::MaxPercentUnhealthyServices>{},
+            "MaxPercentUnhealthyPartitionsPerService", Common::JsonWireMember<&ServiceTypeHealthPolicy::MaxPercentUnhealthyPartitionsPerService>{},
+            "MaxPercentUnhealthyReplicasPerPartition", Common::JsonWireMember<&ServiceTypeHealthPolicy::MaxPercentUnhealthyReplicasPerPartition>{}};
     };
 
     typedef std::map<std::wstring, ServiceTypeHealthPolicy> ServiceTypeHealthPolicyMap;

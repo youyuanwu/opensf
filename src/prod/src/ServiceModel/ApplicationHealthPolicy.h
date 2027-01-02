@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 #include <cstdint>
 
 namespace ServiceModel
@@ -16,7 +18,6 @@ namespace ServiceModel
     struct ApplicationPoliciesDescription;
     struct ApplicationHealthPolicy 
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
     {
     public:
         ApplicationHealthPolicy();
@@ -58,14 +59,6 @@ namespace ServiceModel
 
         void clear();
 
-        void JsonProperties(Common::JsonFields & fields) override
-        {
-            fields.Field(Constants::ConsiderWarningAsError, ConsiderWarningAsError);
-            fields.Field(Constants::MaxPercentUnhealthyDeployedApplications, MaxPercentUnhealthyDeployedApplications);
-            fields.Field(Constants::DefaultServiceTypeHealthPolicy, DefaultServiceTypeHealthPolicy);
-            fields.Field(Constants::ServiceTypeHealthPolicyMap, ServiceTypeHealthPolicies);
-        }
-
         FABRIC_FIELDS_04(ConsiderWarningAsError, MaxPercentUnhealthyDeployedApplications, DefaultServiceTypeHealthPolicy, ServiceTypeHealthPolicies);
 
     private:
@@ -81,6 +74,12 @@ namespace ServiceModel
         std::uint8_t MaxPercentUnhealthyDeployedApplications;
         ServiceTypeHealthPolicy DefaultServiceTypeHealthPolicy;
         ServiceTypeHealthPolicyMap ServiceTypeHealthPolicies;
+
+        static constexpr auto json_fields = std::tuple{
+            "ConsiderWarningAsError", &ApplicationHealthPolicy::ConsiderWarningAsError,
+            "MaxPercentUnhealthyDeployedApplications", Common::JsonWireMember<&ApplicationHealthPolicy::MaxPercentUnhealthyDeployedApplications>{},
+            "DefaultServiceTypeHealthPolicy", &ApplicationHealthPolicy::DefaultServiceTypeHealthPolicy,
+            "ServiceTypeHealthPolicyMap", Common::JsonWireMember<&ApplicationHealthPolicy::ServiceTypeHealthPolicies>{}};
     };
 }
      

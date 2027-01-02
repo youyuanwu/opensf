@@ -62,7 +62,7 @@ void ServiceTypeHealthPolicy::WriteTo(TextWriter & w, FormatOptions const &) con
 std::wstring ServiceTypeHealthPolicy::ToString() const
 {
     std::wstring objectString;
-    auto error = opensf::serialize_json(const_cast<ServiceTypeHealthPolicy&>(*this), objectString);
+    auto error = opensf::serialize_json(*this, objectString);
     if (!error.IsSuccess())
     {
         return std::wstring();

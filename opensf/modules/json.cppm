@@ -39,6 +39,46 @@ template<class T> requires requires { T::json_fields; }
 struct glz::meta<T>
 {
     static constexpr auto value = std::apply([](auto... fields) { return glz::object(fields...); }, T::json_fields);
+
+    static bool skip_if(auto const&, std::string_view key, glz::meta_context)
+        requires requires { T::json_skip(key); }
+    {
+        return T::json_skip(key);
+    }
+};
+
+// A member getter can opt into a wire representation without changing the
+// model's storage or changing how unrelated Glaze users encode the same type.
+export namespace opensf::json::wire
+{
+    template<class Codec, class T>
+    struct converted
+    {
+        T& field;
+    };
+}
+
+template<class Codec, class T>
+struct glz::from<glz::JSON, opensf::json::wire::converted<Codec, T>>
+{
+    template<auto Options>
+    static void op(auto&& member, auto& context, auto& it, auto end)
+    {
+        typename Codec::Input input{};
+        glz::parse<glz::JSON>::op<Options>(input, context, it, end);
+        if (glz::parse_failed(context.error)) { return; }
+        if (!Codec::Read(std::move(input), member.field)) { context.error = glz::error_code::syntax_error; }
+    }
+};
+
+template<class Codec, class T>
+struct glz::to<glz::JSON, opensf::json::wire::converted<Codec, T>>
+{
+    template<auto Options>
+    static void op(auto const& member, auto& context, auto& buffer, auto& index)
+    {
+        glz::serialize<glz::JSON>::op<Options>(Codec::Write(member.field), context, buffer, index);
+    }
 };
 
 template<class T> requires (T::json_omit_empty || requires (std::string_view key) { T::json_key(key); })
@@ -177,7 +217,7 @@ namespace opensf::json
     // receiving model decides how to merge them.
     namespace wire
     {
-        template<class T>
+        export template<class T>
         struct members
         {
             using key_type = std::string;

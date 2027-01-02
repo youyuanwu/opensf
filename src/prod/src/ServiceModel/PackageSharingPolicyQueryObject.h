@@ -35,14 +35,13 @@ namespace ServiceModel
         FABRIC_FIELDS_02(packageName_, sharingScope_)
 
     private:
-        friend class PackageSharingPolicyList;
         std::wstring packageName_;
         std::uint32_t sharingScope_;
 
     public:
         static constexpr auto json_fields = std::tuple{
             "SharedPackageName", &PackageSharingPolicyQueryObject::packageName_,
-            "PackageSharingScope", &PackageSharingPolicyQueryObject::sharingScope_};
+            "PackageSharingScope", Common::JsonWireMember<&PackageSharingPolicyQueryObject::sharingScope_>{}};
     };
  /*   DEFINE_USER_ARRAY_UTILITY(PackageSharingPolicyQueryObject);*/
 }

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <concepts>
 #include <cstdint>
 #include <limits>
 #include <optional>
@@ -9,21 +10,28 @@
 
 namespace Common
 {
-    using JsonUInt32Input = std::optional<std::variant<double, std::wstring>>;
+    using JsonNumberInput = std::variant<double, std::wstring>;
+    using JsonUInt32Input = std::optional<JsonNumberInput>;
 
     // SF accepts quoted numbers, checks the range before truncation and keeps
     // the destination unchanged for missing or null fields.
-    inline bool TryReadJsonUInt32(JsonUInt32Input const & input, std::uint32_t & value)
+    template<std::unsigned_integral T>
+        requires (sizeof(T) <= sizeof(std::uint32_t))
+    bool TryReadJsonUnsigned(JsonNumberInput const & input, T & value)
     {
-        if (!input) { return true; }
         double number{};
-        if (auto text = std::get_if<std::wstring>(&*input))
+        if (auto text = std::get_if<std::wstring>(&input))
         {
             if (!text->empty() && !TryParseDouble(*text, number)) { return false; }
         }
-        else { number = std::get<double>(*input); }
-        if (!(number >= 0 && number <= (std::numeric_limits<std::uint32_t>::max)())) { return false; }
-        value = static_cast<std::uint32_t>(number);
+        else { number = std::get<double>(input); }
+        if (!(number >= 0 && number <= (std::numeric_limits<T>::max)())) { return false; }
+        value = static_cast<T>(number);
         return true;
+    }
+
+    inline bool TryReadJsonUInt32(JsonUInt32Input const & input, std::uint32_t & value)
+    {
+        return !input || TryReadJsonUnsigned(*input, value);
     }
 }

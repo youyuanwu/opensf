@@ -20,8 +20,7 @@ using namespace ServiceModel;
 StringLiteral const TraceSource("PartitionHealthStateFilter");
 
 PartitionHealthStateFilter::PartitionHealthStateFilter()
-    : Common::IFabricJsonSerializable()
-    , Serialization::FabricSerializable()
+    : Serialization::FabricSerializable()
     , healthStateFilter_(0)
     , partitionIdFilter_(Guid::Empty())
     , replicaFilters_()
@@ -30,8 +29,7 @@ PartitionHealthStateFilter::PartitionHealthStateFilter()
 
 PartitionHealthStateFilter::PartitionHealthStateFilter(
     HealthStateFilterMask healthStateFilter)
-    : Common::IFabricJsonSerializable()
-    , Serialization::FabricSerializable()
+    : Serialization::FabricSerializable()
     , healthStateFilter_(healthStateFilter)
     , partitionIdFilter_(Guid::Empty())
     , replicaFilters_()
@@ -45,7 +43,7 @@ PartitionHealthStateFilter::~PartitionHealthStateFilter()
 std::wstring PartitionHealthStateFilter::ToJsonString() const
 {
     std::wstring objectString;
-    auto error = opensf::serialize_json(const_cast<PartitionHealthStateFilter&>(*this), objectString);
+    auto error = opensf::serialize_json(*this, objectString);
     if (!error.IsSuccess())
     {
          return std::wstring();

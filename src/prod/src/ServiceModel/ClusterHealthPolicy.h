@@ -5,6 +5,9 @@
 
 #pragma once
 
+#include <string_view>
+#include <tuple>
+
 #include <cstdint>
 
 namespace ServiceModel
@@ -13,7 +16,6 @@ namespace ServiceModel
 
     class ClusterHealthPolicy 
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
     {
     public:
         ClusterHealthPolicy();
@@ -58,14 +60,6 @@ namespace ServiceModel
         std::wstring ToString() const;
         static Common::ErrorCode FromString(std::wstring const &, /* [out] */ ClusterHealthPolicy &);
         
-        void JsonProperties(Common::JsonFields & fields) override
-        {
-            fields.Field(Constants::ConsiderWarningAsError, considerWarningAsError_);
-            fields.Field(Constants::MaxPercentUnhealthyNodes, maxPercentUnhealthyNodes_);
-            fields.Field(Constants::MaxPercentUnhealthyApplications, maxPercentUnhealthyApplications_);
-            fields.Field(Constants::ApplicationTypeHealthPolicyMap, applicationTypeMap_, Common::CommonConfig::GetConfig().EnableApplicationTypeHealthEvaluation);
-        }
-
         FABRIC_FIELDS_04(considerWarningAsError_, maxPercentUnhealthyNodes_, maxPercentUnhealthyApplications_, applicationTypeMap_);
 
     private:
@@ -73,6 +67,18 @@ namespace ServiceModel
         std::uint8_t maxPercentUnhealthyNodes_;
         std::uint8_t maxPercentUnhealthyApplications_;
         ApplicationTypeHealthPolicyMap applicationTypeMap_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "ConsiderWarningAsError", &ClusterHealthPolicy::considerWarningAsError_,
+            "MaxPercentUnhealthyNodes", Common::JsonWireMember<&ClusterHealthPolicy::maxPercentUnhealthyNodes_>{},
+            "MaxPercentUnhealthyApplications", Common::JsonWireMember<&ClusterHealthPolicy::maxPercentUnhealthyApplications_>{},
+            "ApplicationTypeHealthPolicyMap", Common::JsonWireMember<&ClusterHealthPolicy::applicationTypeMap_>{}};
+
+        static bool json_skip(std::string_view key)
+        {
+            return key == "ApplicationTypeHealthPolicyMap" && !Common::CommonConfig::GetConfig().get_EnableApplicationTypeHealthEvaluation();
+        }
     };
 
     typedef std::shared_ptr<ClusterHealthPolicy> ClusterHealthPolicySPtr;

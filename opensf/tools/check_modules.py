@@ -801,7 +801,7 @@ def main():
         if source.as_posix().endswith("/common/json.cppm"):
             forbidden += ("/ktl.h", "/ktl/src/inc/kstatus.h", "/Common/ComPointer.h", "/Common/ComUnknownBase.h")
         else:
-            forbidden += ("/Common/JsonFields.h", "/Common/EnumJsonSerializer.h")
+            forbidden += ("/Common/JsonFields.h", "/Common/JsonWire.h", "/Common/EnumJsonSerializer.h")
         forbidden += ("/Common/File.Linux.h",)
         if not source.as_posix().endswith(XML_IMPLEMENTATIONS):
             forbidden += ("/Common/XmlReader.h", "/Common/XmlWriter.h")

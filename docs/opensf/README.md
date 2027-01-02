@@ -377,8 +377,8 @@ Native JSON contract inventory:
 | Area | Glaze binding |
 | --- | --- |
 | Process debug settings, query names, endpoints, NAT, image builder, container maps, container responses, image tags, health masks and statistics | Reflected aggregates and the compatibility helpers above |
-| Simple queries, service endpoints and network policies | Direct Glaze bindings listed below |
-| Other ServiceModel queries, health chunks and evaluations, ModelV2, Naming, upgrades, Chaos and reliability | `Common::JsonFields` with ordered fields, inherited contracts and `Kind` activation |
+| Simple queries, service endpoints, network policies, health policies and chunk filters | Direct Glaze bindings listed below |
+| Other ServiceModel queries, health results and evaluations, ModelV2, Naming, upgrades, Chaos and reliability | `Common::JsonFields` with ordered fields, inherited contracts and `Kind` activation |
 | Other Hosting container and network payloads, management and repair requests, gateway and native interop fixtures | The same field binding with SF names, maps and serializer flags |
 
 The SF entry points above also accept models with `static constexpr bool
@@ -398,6 +398,18 @@ Glaze reads and writes the members directly without a `JsonFields` object tree.
   `ContainerNetworkPolicyDescription` and `NetworkPoliciesDescription` retain
   their XML and binary contracts. See the
   [wire-format cases](../../opensf/tests/serialization/ReflectedJson.Test.cpp).
+- Health: the seven `*HealthStateFilter` types, `HealthStateFilterList`,
+  `ClusterHealthChunkQueryDescription`, `ServiceTypeHealthPolicy`,
+  `ApplicationHealthPolicy`, `ApplicationHealthPolicyMap`, `ClusterHealthPolicy`,
+  `ClusterHealthPolicies` and `ClusterUpgradeHealthPolicy` use the same field
+  metadata standalone and inside dynamic requests.
+
+Use `Common::JsonWireMember<&Model::member>{}` instead of a bare member
+pointer for quoted 64-bit replica IDs, GUIDs, checked masks and percentages,
+and policy maps. Policy maps accept objects or `Key`/`Value` arrays, keep the
+first duplicate and emit arrays. `ClusterHealthPolicy::json_skip` suppresses
+the application-type map on output when `EnableApplicationTypeHealthEvaluation`
+is off, without restricting input.
 
 For a model that needs runtime field names or polymorphism, include
 `Common/Serializable.h` and import `opensf.common.json` before its definition.
@@ -613,7 +625,7 @@ Health Manager's query arguments use `opensf.json`. `HealthEventsFilter`
 and the seven `*HealthStatesFilter` types share `HealthStateFilterHelper`'s
 numeric conversion. Statistics filters preserve explicit `false` and leave
 missing or null fields unchanged. The singular `*HealthStateFilter` types
-belong to nested chunk queries and use the Glaze field binding in `opensf.common.json`.
+belong to nested chunk queries and bind their existing fields directly to Glaze.
 The events module instantiates each health trace writer arity so importers
 do not need `Common/TraceEventWriter.h` with Clang's delayed parsing.
 The health module owns the filter-list JSON and duplicate-check container

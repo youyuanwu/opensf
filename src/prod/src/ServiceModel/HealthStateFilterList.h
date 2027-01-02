@@ -5,12 +5,13 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     template <class TServiceModelEntry, class TPublicApi, class TPublicApiList>
     class HealthStateFilterList
-        : public Common::IFabricJsonSerializable
-        , public Serialization::FabricSerializable
+        : public Serialization::FabricSerializable
     {
         DENY_COPY(HealthStateFilterList)
 
@@ -47,7 +48,7 @@ namespace ServiceModel
         std::wstring ToJsonString() const
         {
             std::wstring objectString;
-            auto error = opensf::serialize_json(const_cast<HealthStateFilterList&>(*this), objectString);
+            auto error = opensf::serialize_json(*this, objectString);
             if (!error.IsSuccess())
             {
                 return std::wstring();
@@ -74,13 +75,12 @@ namespace ServiceModel
 
         FABRIC_FIELDS_01(items_)
 
-        void JsonProperties(Common::JsonFields & fields) override
-        {
-            fields.Field(Constants::Items, items_);
-        }
-
     private:
         std::vector<TServiceModelEntry> items_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "Items", &HealthStateFilterList::items_};
     };
 }
 
