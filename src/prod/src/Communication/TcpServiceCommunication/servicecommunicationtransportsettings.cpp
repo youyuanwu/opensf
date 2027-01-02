@@ -205,8 +205,9 @@ bool ServiceCommunicationTransportSettings::operator == (ServiceCommunicationTra
     }
     if (useSscTls_)
     {
-        // Reusing a listener skips SetSscSecurity. Legacy thumbprint equality compares only the digest.
+        // Reuse skips SetSscSecurity. Legacy equality omits peer mode and thumbprint chain flags.
         auto const & other = otherSettings.SecuritySetting;
+        if (securitySettings_.IsRemotePeer() != other.IsRemotePeer()) return false;
         if (!TransportSecurity::SupportsSscTls(securitySettings_) || !TransportSecurity::SupportsSscTls(other))
             return false;
         if (!std::ranges::equal(securitySettings_.RemoteCertThumbprints().Value(), other.RemoteCertThumbprints().Value(),

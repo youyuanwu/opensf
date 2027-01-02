@@ -249,6 +249,50 @@ int main(int argc, char ** argv)
         expect(!retained(peer).value());
     };
 
+    "LinuxPeerIdentityComparesKeyValueNotFullSpki"_test = []
+    {
+        auto provider = ssc::provider_context::create().value();
+        auto leaf = issue(provider, 2040);
+        auto key = leaf.public_key().value();
+        auto der = leaf.export_der();
+        auto spki = std::ranges::search(der, key.export_subject_public_key_info());
+        auto parameters = std::ranges::search(spki, key.encoded_parameters().value().value());
+        expect(!parameters.empty()) << fatal;
+        // Change only the curve OID. This fixture is for field comparison, not certificate validation.
+        parameters.back() ^= std::byte{1};
+        auto other = x509::certificate_loader::load(provider, der).value();
+        expect(opensf::transport::authorization::match_peer_key_value(leaf, other).value());
+    };
+
+    "ImplicitPeersStillRequireCompletedValidationAndAnEligiblePath"_test = []
+    {
+        using opensf::transport::authorization::certificate_policy;
+        using errors = ssc::tls::ssl_policy_errors;
+        using flags = x509::chain_status_flags;
+        using enum ssc::tls::validation_stage_status;
+        auto provider = ssc::provider_context::create().value();
+        auto leaf = issue(provider, 2040);
+        auto policy = certificate_policy::create({}, {}, opensf::transport::authorization::match_peer_key_value).value();
+        auto allow = policy.server_options(leaf).remote_certificate_validation_callback;
+        x509::chain_result chain;
+        chain.elements = {{leaf}};
+        chain.status = flags::untrusted_root;
+        ssc::tls::peer_validation_context peer{&leaf, &chain, errors::remote_certificate_chain_errors, {failed, passed}, {}};
+        expect(allow(peer).value());
+        expect(!policy.server_options(issue(provider, 2040)).remote_certificate_validation_callback(peer).value());
+        expect(!policy.server_options().remote_certificate_validation_callback(peer));
+        peer.stages.purpose = failed;
+        expect(!allow(peer).value());
+        peer.stages.purpose = passed;
+        peer.stages.revocation = incomplete;
+        expect(!allow(peer).value());
+        peer.stages.revocation = not_requested;
+        chain.status = flags::untrusted_root | flags::not_time_valid;
+        expect(!allow(peer).value());
+        chain.status = flags::partial_chain;
+        expect(!allow(peer).value());
+    };
+
     "FabricPinsNeverOverrideOtherCertificateFailures"_test = []
     {
         using opensf::transport::authorization::pin_thumbprints;

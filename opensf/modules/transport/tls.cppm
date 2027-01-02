@@ -19,6 +19,8 @@ export namespace opensf::transport::tls
     {
     public:
         [[nodiscard]] static ssc::result<session> create(credentials::rotation const & source, options policy);
+        [[nodiscard]] static ssc::result<session> create(credentials::rotation const & source, ssc::tls::role usage,
+            std::function<options(ssc::x509::certificate const &)> const & make_options);
         session(session &&) noexcept;
         session & operator=(session &&) noexcept;
         ~session();

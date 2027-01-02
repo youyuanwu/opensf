@@ -3427,7 +3427,8 @@ The [transport implementation plan](ssc.md#transport-implementation-plan)
 keeps Asio TCP and Fabric framing. Reusable credentials, per-connection TLS
 and [Fabric thumbprint admission](ssc.md#fabric-thumbprint-admission) are
 independent modules. Linux TCP supports [explicit SSC opt-in](ssc.md#live-integration-checks)
-for mutual authentication by leaf pin or [trusted name and issuer](ssc.md#fabric-name-and-issuer-admission).
+for mutual authentication by leaf pin, [trusted name and issuer](ssc.md#fabric-name-and-issuer-admission)
+or [implicit peer trust](ssc.md#linux-implicit-peer-trust).
 The default backend is unchanged.
 
 `linux-dev` and `linux-release` use the pinned `third_party/vcpkg` submodule

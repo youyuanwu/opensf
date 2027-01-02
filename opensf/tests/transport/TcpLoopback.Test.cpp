@@ -30,9 +30,14 @@ namespace
         {
             using namespace ssc::crypto;
             auto key = private_key::generate_ec(provider, ec_curve::nist_p256, key_export_policy::exportable).value();
+            return add(path, key, expiryYear);
+        }
+
+        std::wstring add(char const * path, ssc::crypto::private_key const & key, int expiryYear)
+        {
             auto cert = opensf::tests::issue_identity(key, expiryYear);
             opensf::tests::write_key(store.directory / path, key, cert.export_pem().value());
-            return StringUtility::Utf8ToUtf16(to_hex(cert.legacy_sha1_thumbprint().value()));
+            return StringUtility::Utf8ToUtf16(ssc::crypto::to_hex(cert.legacy_sha1_thumbprint().value()));
         }
 
         SecuritySettings settings(std::wstring const & local, std::wstring const & remote,
@@ -133,6 +138,40 @@ namespace
         {
             expect(client->Security()->SscHandshakeCount() == (sscClient ? 1u : 0u));
             expect(server->Security()->SscHandshakeCount() == (sscServer ? 1u : 0u));
+        }
+    }
+
+    void peer_round_trip(bool useSsc, bool reuseKey, bool enabled, bool explicitPins)
+    {
+        using namespace ssc::crypto;
+        auto & config = Common::SecurityConfig::GetConfig();
+        auto saved = config.ImplicitPeerTrustEnabled;
+        config.ImplicitPeerTrustEnabled = true;
+        auto restore = Common::OnScopeExit([&] { config.ImplicitPeerTrustEnabled = saved; });
+
+        identities certs;
+        auto key = private_key::generate_ec(certs.provider, ec_curve::nist_p256, key_export_policy::exportable).value();
+        auto listener = certs.add("listener.pem", key, 2040);
+        auto caller = reuseKey ? certs.add("renewed.pem", key, 2050) : certs.add("rotated.pem", 2050);
+        expect(!std::ranges::equal(listener, caller)) << fatal;
+        auto server = TcpDatagramTransport::Create(L"127.0.0.1:0");
+        auto client = TcpDatagramTransport::Create(L"127.0.0.1:0");
+        auto configure = [&](auto const & transport, SecuritySettings settings)
+        {
+            settings.EnablePeerToPeerMode();
+            auto error = useSsc ? transport->SetSscSecurity(settings) : transport->SetSecurity(settings);
+            expect(error.IsSuccess()) << fatal;
+        };
+        configure(server, certs.settings(listener, explicitPins ? caller : L""));
+        // The inactive secondary has the remote key and must never grant membership.
+        configure(client, certs.settings(caller, explicitPins ? listener : L"", listener));
+        config.ImplicitPeerTrustEnabled = enabled;
+        bool admit = (reuseKey && enabled) || explicitPins;
+        round_trip(server, client, L"Peer", admit ? rejection::none : rejection::wrong_server_pin);
+        if (admit)
+        {
+            expect(server->Security()->SscHandshakeCount() == (useSsc ? 1u : 0u));
+            expect(client->Security()->SscHandshakeCount() == (useSsc ? 1u : 0u));
         }
     }
 
@@ -395,6 +434,17 @@ int main()
     "SscRejectsWrongServerPin"_test = [] { secure_round_trip(true, true, rejection::wrong_server_pin); };
     "SscRejectsWrongClientPin"_test = [] { secure_round_trip(true, true, rejection::wrong_client_pin); };
     "SscRequiresTrustedChainWhenRequested"_test = [] { secure_round_trip(true, true, rejection::untrusted); };
+    "LegacyAndSscImplicitPeersAcceptRenewalWithTheSameKey"_test = []
+    {
+        peer_round_trip(false, true, true, false);
+        peer_round_trip(true, true, true, false);
+    };
+    "SscPeerRejectsRotatedKeyEvenIfSecondaryMatches"_test = [] { peer_round_trip(true, false, true, false); };
+    "SscPeerHonorsDynamicDisableAndExplicitPins"_test = []
+    {
+        peer_round_trip(true, true, false, false);
+        peer_round_trip(true, false, false, true);
+    };
     "LegacyAndSscUseClientCnUnlessServerEkuIsPresent"_test = []
     {
         for (bool useSsc : {false, true})

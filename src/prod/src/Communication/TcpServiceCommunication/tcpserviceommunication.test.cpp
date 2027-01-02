@@ -598,6 +598,9 @@ namespace Communication
                     expect(conflict.IsError(ErrorCodeValue::AddressAlreadyInUse)) << fatal;
                 };
                 checkConflict(tlsSettings_, false);
+                auto peerMode = tlsSettings_;
+                peerMode.EnablePeerToPeerMode();
+                checkConflict(peerMode, true);
                 auto strict = tlsSettings_;
                 if (useNames)
                 {

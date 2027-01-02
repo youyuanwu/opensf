@@ -173,6 +173,17 @@ void opensf::tests::check_sessions(ssc::provider_context const & provider, ssc::
     client_policy.additional_target_hosts = {"api.example.test"};
     expect(!tls::session::create(source, client_policy));
     checked(source.refresh({identities}));
+    auto retained_server = checked(tls::session::create(source, server_options{true, trust(outbound)}));
+    auto retained_client = checked(tls::session::create(source, ssc::tls::role::client, [&](auto const & local)
+    {
+        expect(std::ranges::equal(local.raw_data(), outbound.raw_data()));
+        source.withdraw();
+        return client_policy;
+    }));
+    expect(handshake(retained_client, retained_server)) << fatal;
+    expect(std::ranges::equal(retained_server.peer()->certificate->raw_data(), outbound.raw_data()));
+    checked(source.refresh({identities}));
+    expect(!tls::session::create(source, ssc::tls::role::server, [&](auto const &) { return client_policy; }));
     ssc::bytes message(20000, std::byte{42});
     for (bool mutual : {false, true})
     {

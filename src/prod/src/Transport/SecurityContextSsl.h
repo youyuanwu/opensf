@@ -150,6 +150,12 @@ namespace Transport
         SecurityStatus Decrypt(void* buffer, std::size_t capacity, /* [out] */ std::size_t & read);
         static constexpr std::size_t DecryptedPendingMax();
 
+        struct SslDeleter
+        {
+            void operator()(SSL* ssl) const { SSL_free(ssl); }
+        };
+        using SslUPtr = std::unique_ptr<SSL, SslDeleter>;
+
         Common::LinuxCryptUtil cryptUtil_;
         BIO* inBio_ = nullptr;
         BIO* outBio_ = nullptr;

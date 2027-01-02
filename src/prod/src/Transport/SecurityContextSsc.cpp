@@ -36,6 +36,12 @@ namespace
             std::string(error.operation), error.code.message(), error.native_code));
     }
 
+    ssc::result<bool> MatchPeerKey(ssc::x509::certificate const & local, ssc::x509::certificate const & remote)
+    {
+        if (!SecurityConfig::GetConfig().ImplicitPeerTrustEnabled) return false;
+        return auth::match_peer_key_value(local, remote);
+    }
+
     using IssuerStores = std::map<std::string, std::set<std::string>>;
 
     struct PeerPolicy
@@ -86,7 +92,8 @@ namespace
             }
             names.push_back(std::move(rule));
         }
-        auto admission = auth::certificate_policy::create(std::move(pins), std::move(names));
+        auto admission = auth::certificate_policy::create(std::move(pins), std::move(names),
+            settings.IsRemotePeer() ? MatchPeerKey : nullptr);
         if (!admission) return std::unexpected(admission.error());
         return PeerPolicy{std::move(*admission), std::move(stores)};
     }
@@ -170,15 +177,10 @@ namespace
 
         void OnInitialize() override
         {
-            tls::options options;
-            if (inbound_)
-            {
-                options = policy_->server_options();
-            }
-            else
+            std::wstring host;
+            if (!inbound_)
             {
                 Endpoint endpoint;
-                std::wstring host;
                 std::uint16_t port;
                 if (TcpTransportUtility::TryParseEndpointString(targetName_, endpoint).IsSuccess())
                     host = endpoint.GetIpString();
@@ -187,9 +189,13 @@ namespace
                     WriteError(TraceType, id_, "Invalid SSC target address: {0}", targetName_);
                     return;
                 }
-                options = policy_->client_options(StringUtility::Utf16ToUtf8(host));
             }
-            auto session = tls::session::create(source_, std::move(options));
+            auto usage = inbound_ ? ssc::tls::role::server : ssc::tls::role::client;
+            auto session = tls::session::create(source_, usage, [&](auto const & local) -> tls::options
+            {
+                if (inbound_) return policy_->server_options(local);
+                return policy_->client_options(StringUtility::Utf16ToUtf8(host), local);
+            });
             if (!session)
             {
                 Fail(session.error());
@@ -336,7 +342,7 @@ static bool SupportsSscSettings(SecuritySettings const & settings)
 
     return settings.SecurityProvider() == SecurityProvider::Ssl &&
         settings.ProtectionLevel() == ProtectionLevel::EncryptAndSign && settings.FramingProtectionEnabled() &&
-        !settings.IsRemotePeer() && !settings.IsClientRoleInEffect() && !settings.ClaimBasedClientAuthEnabled() &&
+        !settings.IsClientRoleInEffect() && !settings.ClaimBasedClientAuthEnabled() &&
         settings.AdminClientCertThumbprints().Value().empty() && settings.AdminClientX509Names().IsEmpty() &&
         !settings.X509CertChainFlags() &&
         !settings.IsSelfGeneratedCert() && settings.X509StoreLocation() == X509StoreLocation::LocalMachine;
@@ -363,7 +369,7 @@ ErrorCode TcpDatagramTransport::SetSscSecurity(SecuritySettings const & settings
         return ErrorCodeValue::InvalidCredentials;
     }
 
-    auto provider = ssc::provider_context::create(ssc::provider::openssl);
+    auto provider = ssc::provider_context::create();
     if (!provider) return SscError(provider.error());
     auto query = [](X509FindValue const & value)
     {

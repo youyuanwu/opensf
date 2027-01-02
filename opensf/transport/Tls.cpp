@@ -45,8 +45,21 @@ namespace opensf::transport::tls
     ssc::result<session> session::create(credentials::rotation const & source, options policy)
     {
         auto client = std::holds_alternative<ssc::tls::ssl_client_authentication_options>(policy);
-        auto retained = source.current(client ? ssc::tls::role::client : ssc::tls::role::server);
+        return create(source, client ? ssc::tls::role::client : ssc::tls::role::server,
+            [&](auto const &) { return std::move(policy); });
+    }
+
+    ssc::result<session> session::create(credentials::rotation const & source, ssc::tls::role usage,
+        std::function<options(ssc::x509::certificate const &)> const & make_options)
+    {
+        if (!make_options) return std::unexpected(ssc::error{ssc::errc::invalid_argument, "TLS options factory"});
+        auto retained = source.current(usage);
         if (!retained) return std::unexpected(retained.error());
+        // One lookup binds the peer policy and the native session to the same credential across refresh.
+        auto policy = make_options((*retained)->identity);
+        bool client = usage == ssc::tls::role::client;
+        if (client != std::holds_alternative<ssc::tls::ssl_client_authentication_options>(policy))
+            return std::unexpected(ssc::error{ssc::errc::invalid_argument, "TLS options role mismatch"});
         auto const & binding = credentials::binding_access::get(*(*retained)->prepared);
         auto context = std::visit([&](auto & value) { return binding.begin_verification(std::move(value)); }, policy);
         if (!context) return std::unexpected(context.error());

@@ -1257,10 +1257,7 @@ ErrorCode LinuxCryptUtil::ComputeHmac(ByteBuffer const& data, ByteBuffer const& 
         return ErrorCode(ErrorCodeValue::OperationFailed, L"ComputeHmac: missing key");
     }
 
-    auto provider = ssc::provider_context::create(ssc::provider::openssl);
-    if (!provider) return SscCryptoError("ComputeHmac", provider.error());
-
-    auto digest = ssc::crypto::hmac_sha512(*provider, key, data);
+    auto digest = ssc::crypto::hmac_sha512(key, data);
     if (!digest) return SscCryptoError("ComputeHmac", digest.error());
 
     output = std::move(*digest);
@@ -1269,10 +1266,7 @@ ErrorCode LinuxCryptUtil::ComputeHmac(ByteBuffer const& data, ByteBuffer const& 
 
 ErrorCode LinuxCryptUtil::ComputeHash(ByteBuffer const & input, ByteBuffer & output) const
 {
-    auto provider = ssc::provider_context::create(ssc::provider::openssl);
-    if (!provider) return SscCryptoError("ComputeHash", provider.error());
-
-    auto digest = ssc::crypto::hash(*provider, ssc::crypto::hash_algorithm::sha256, input);
+    auto digest = ssc::crypto::hash(ssc::crypto::hash_algorithm::sha256, input);
     if (!digest) return SscCryptoError("ComputeHash", digest.error());
 
     output = std::move(digest->value);

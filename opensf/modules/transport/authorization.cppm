@@ -16,6 +16,25 @@ export namespace opensf::transport::authorization
         std::vector<ssc::bytes> issuer_thumbprints;
     };
 
+    // Linux Fabric compares just the subjectPublicKey bits, not the algorithm or parameters.
+    [[nodiscard]] ssc::result<bool> match_peer_key_value(
+        ssc::x509::certificate const & local, ssc::x509::certificate const & remote)
+    {
+        auto value = [](ssc::x509::certificate const & certificate) -> ssc::result<ssc::bytes>
+        {
+            auto key = certificate.public_key();
+            if (!key) return std::unexpected(key.error());
+            return key->encoded_key_value();
+        };
+        auto local_key = value(local);
+        if (!local_key) return std::unexpected(local_key.error());
+        auto remote_key = value(remote);
+        if (!remote_key) return std::unexpected(remote_key.error());
+        if (local_key->empty() || remote_key->empty())
+            return std::unexpected(ssc::error{ssc::crypto::key_errc::invalid_key_encoding, "empty peer public key"});
+        return *local_key == *remote_key;
+    }
+
     class issuer_keys
     {
     public:
@@ -52,13 +71,16 @@ export namespace opensf::transport::authorization
     class certificate_policy
     {
     public:
+        using peer_match = ssc::result<bool> (*)(ssc::x509::certificate const & local, ssc::x509::certificate const & remote);
+
         [[nodiscard]] static ssc::result<certificate_policy> create(
-            std::vector<thumbprint_pin> pins, std::vector<name_rule> names)
+            std::vector<thumbprint_pin> pins, std::vector<name_rule> names, peer_match match = nullptr)
         {
-            if (pins.empty() && names.empty())
+            if (pins.empty() && names.empty() && !match)
                 return std::unexpected(ssc::error{ssc::errc::invalid_argument, "empty certificate policy"});
 
             certificate_policy policy;
+            policy.peer_match_ = match;
             for (auto & pin : pins)
             {
                 if (pin.legacy_sha1.size() != 20)
@@ -85,17 +107,20 @@ export namespace opensf::transport::authorization
             issuer_keys_ = std::make_shared<issuer_keys const>(std::move(keys));
         }
 
-        [[nodiscard]] ssc::tls::ssl_client_authentication_options client_options(std::string host) const
+        [[nodiscard]] ssc::tls::ssl_client_authentication_options client_options(
+            std::string host, std::optional<ssc::x509::certificate> local = {}) const
         {
             ssc::tls::ssl_client_authentication_options options{std::move(host), {},
-                [policy = *this](auto const & peer) { return policy.admit(peer, false); }};
+                [policy = *this, local = std::move(local)](auto const & peer) { return policy.admit(peer, false, local); }};
             for (auto index : dns_rules_) options.additional_target_hosts.push_back(names_[index].name);
             return options;
         }
 
-        [[nodiscard]] ssc::tls::ssl_server_authentication_options server_options() const
+        [[nodiscard]] ssc::tls::ssl_server_authentication_options server_options(
+            std::optional<ssc::x509::certificate> local = {}) const
         {
-            return {true, {}, [policy = *this](auto const & peer) { return policy.admit(peer, true); }};
+            return {true, {}, [policy = *this, local = std::move(local)](auto const & peer)
+                { return policy.admit(peer, true, local); }};
         }
 
     private:
@@ -119,7 +144,8 @@ export namespace opensf::transport::authorization
             }
         }
 
-        [[nodiscard]] ssc::result<bool> admit(ssc::tls::peer_validation_context const & peer, bool inbound) const
+        [[nodiscard]] ssc::result<bool> admit(ssc::tls::peer_validation_context const & peer, bool inbound,
+            std::optional<ssc::x509::certificate> const & local) const
         {
             using errors = ssc::tls::ssl_policy_errors;
             using flags = ssc::x509::chain_status_flags;
@@ -136,15 +162,23 @@ export namespace opensf::transport::authorization
             auto expected = stages.name == failed ? errors::remote_certificate_name_mismatch : errors::none;
             bool trusted = peer.chain->trusted && stages.path == passed &&
                 peer.chain->status == flags::none && peer.errors == expected;
+            bool untrusted_root = !peer.chain->trusted && stages.path == failed &&
+                peer.chain->status == flags::untrusted_root &&
+                peer.errors == (expected | errors::remote_certificate_chain_errors);
+            if (!trusted && !untrusted_root) return false;
+            if (peer_match_)
+            {
+                if (!local) return std::unexpected(ssc::error{ssc::errc::invalid_state, "missing local peer identity"});
+                auto match = peer_match_(*local, *peer.certificate);
+                if (!match || *match) return match;
+            }
             if (!pins_.empty())
             {
                 auto digest = peer.certificate->legacy_sha1_thumbprint();
                 if (!digest) return std::unexpected(digest.error());
                 auto rule = pins_.find(*digest);
                 if (rule != pins_.end())
-                    return trusted || (!rule->second && !peer.chain->trusted && stages.path == failed &&
-                        peer.chain->status == flags::untrusted_root &&
-                        peer.errors == (expected | errors::remote_certificate_chain_errors));
+                    return trusted || !rule->second;
             }
             if (!trusted || names_.empty() || (inbound ? stages.name != not_requested : stages.name != passed))
                 return false;
@@ -222,6 +256,7 @@ export namespace opensf::transport::authorization
         std::vector<name_rule> names_;
         std::vector<std::size_t> dns_rules_;
         std::shared_ptr<issuer_keys const> issuer_keys_;
+        peer_match peer_match_ = nullptr;
     };
 
     [[nodiscard]] ssc::result<ssc::tls::remote_certificate_validation_callback>
