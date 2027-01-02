@@ -13,6 +13,8 @@ static_assert(!std::same_as<OverlayStreamBase::AsyncReadContext, RvdLogStream::A
 
 void CheckRecordQueries(KtlLogStream& stream, KAllocator& allocator);
 void CheckLogicalRecord(KAllocator& allocator);
+void CheckServiceQueue(KAllocator& allocator);
+void CheckMetadataCopies(KAllocator& allocator, std::filesystem::path file, std::wstring_view path);
 
 static void CheckIdOrder()
 {
@@ -210,6 +212,11 @@ namespace
         using namespace boost::ut;
         "KtlLoggerShimUnify/IdOrder"_test = [] { CheckIdOrder(); };
         "KtlLoggerShimUnify/LogicalRecord"_test = [] { CheckLogicalRecord(KtlSystem::GlobalNonPagedAllocator()); };
+        "KtlLoggerShimUnify/ServiceQueue"_test = [] { CheckServiceQueue(KtlSystem::GlobalNonPagedAllocator()); };
+        "KtlLoggerShimUnify/MetadataCopies"_test = [] {
+            KtlTestDirectory directory;
+            CheckMetadataCopies(KtlSystem::GlobalNonPagedAllocator(), directory.file("metadata"), directory.path("metadata"));
+        };
         "KtlLoggerShimUnify/ContainerLifecycle"_test = [] { CheckManager(KtlSystem::GlobalNonPagedAllocator()); };
     };
 }

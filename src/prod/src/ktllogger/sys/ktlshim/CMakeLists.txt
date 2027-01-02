@@ -24,13 +24,23 @@ if(BUILD_SF_NATIVE)
     add_library(KtlPhysicalLogImports INTERFACE)
     target_link_libraries(KtlPhysicalLogImports INTERFACE KtlPhysicalLogModules)
     target_link_libraries(KtlLoggerModules PUBLIC KtlPhysicalLogImports)
-    target_link_libraries(objects_KtlLoggerShimUnify PRIVATE KtlLoggerModules)
-    target_link_libraries(KtlLoggerShimUnify PUBLIC KtlLoggerModules KtlLoggerUser)
+
+    add_library(KtlLoggerShimInternals OBJECT)
+    target_sources(KtlLoggerShimInternals PUBLIC FILE_SET CXX_MODULES
+        BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
+        FILES "${CMAKE_SOURCE_DIR}/opensf/modules/ktl/logger/service.cppm"
+              "${CMAKE_SOURCE_DIR}/opensf/modules/ktl/logger/metadata.cppm")
+    set_target_properties(KtlLoggerShimInternals PROPERTIES
+        OPENSF_SDK_FREE TRUE CXX_SCAN_FOR_MODULES ON CXX_COMPILER_LAUNCHER "")
+    target_link_libraries(KtlLoggerShimInternals PUBLIC KtlLoggerModules)
+    target_link_libraries(objects_KtlLoggerShimUnify PRIVATE KtlLoggerShimInternals)
+    target_link_libraries(KtlLoggerShimUnify PUBLIC KtlLoggerModules KtlLoggerUser PRIVATE KtlLoggerShimInternals)
     set_target_properties(objects_KtlLoggerShimUnify
         PROPERTIES OPENSF_SDK_FREE TRUE CXX_SCAN_FOR_MODULES ON)
 
     if(BUILD_TESTING)
         add_executable(KtlLoggerShimUnifyTest "${OPENSF_TEST_DIR}/ktl/KLoggerShimTest.cpp"
+            "${OPENSF_TEST_DIR}/ktl/KLoggerInternals.Test.cpp"
             "${OPENSF_TEST_DIR}/ktl/KLoggerModule.Test.cpp")
         set_target_properties(KtlLoggerShimUnifyTest PROPERTIES
             CXX_SCAN_FOR_MODULES ON
@@ -38,7 +48,7 @@ if(BUILD_SF_NATIVE)
             INCLUDE_DIRECTORIES "$<TARGET_PROPERTY:objects_KtlLoggerShimUnify,INCLUDE_DIRECTORIES>"
             RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/test")
         target_compile_definitions(KtlLoggerShimUnifyTest PRIVATE UPASSTHROUGH)
-        target_link_libraries(KtlLoggerShimUnifyTest PRIVATE KtlLoggerShimUnify KtlTestMain)
+        target_link_libraries(KtlLoggerShimUnifyTest PRIVATE KtlLoggerShimUnify KtlLoggerShimInternals KtlTestMain)
         set_property(GLOBAL APPEND PROPERTY SF_TEST_TARGETS KtlLoggerShimUnifyTest)
         add_test(NAME KtlLoggerShimUnify COMMAND KtlLoggerShimUnifyTest)
         set_tests_properties(KtlLoggerShimUnify PROPERTIES TIMEOUT 30)

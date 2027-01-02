@@ -18,7 +18,7 @@ using namespace Common;
 using namespace KtlLogger;
 using namespace TxnReplicator;
 
-#if defined(UDRIVER) || defined(UPASSTHROUGH)
+#if defined(UDRIVER)
 #include "KtlLogShimKernel.h"
 #endif
 

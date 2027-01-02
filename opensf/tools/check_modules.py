@@ -46,7 +46,7 @@ RAW_IDL_HEADERS = tuple("/prebuilt/" + directory + "/" + header
                         for directory in ("sdk", "internal") for header in PROVIDER_HEADERS.values())
 KTL_BASE_TARGETS = {"KtlFoundation", "ktlcore", "objects_ktlfull", "objects_ktlfile", "objects_ktltrace"}
 KTL_PHYSICAL_TARGETS = {"KtlPhysicalLogModules", "KtlPhysicalLogFormat", "objects_KtlLoggerUser"}
-KTL_RUNTIME_TARGETS = KTL_BASE_TARGETS | KTL_PHYSICAL_TARGETS | {"KtlLoggerModules"}
+KTL_RUNTIME_TARGETS = KTL_BASE_TARGETS | KTL_PHYSICAL_TARGETS | {"KtlLoggerModules", "KtlLoggerShimInternals"}
 KTL_NATIVE_TESTS = {
     "KmUnitUser", "KtlTestMain", "KtlTraceTestMain", "KThreadPoolTest", "KTimerTest",
     "KBufferUserTests.exe", "KChecksumUserTests.exe", "KNodeTableUserTests.exe",
@@ -240,6 +240,7 @@ FORBIDDEN = PCH_FILES + UMBRELLAS + (
     "/ktl/src/logger/inc/PhysLogManager.h",
     "/InternalKtlLogger.h", "/KtlLogRecovery.h",
     "/ktllogger/sys/inc/ktllogger.h", "/ktllogger/sys/inc/KLogicalLog.h",
+    "/ktlshim/servicewrapper.h", "/ktlshim/MBInfoAccess.h",
     "/ktl/src/tools/tests/kstringview/KStringViewTests.proto.cpp",
     "/ktl/src/inc/kbitmap.h", "/ktl/src/inc/klookaside.h", "/ktl/src/inc/kdgrammeta.h", "/ktl/src/inc/KTextFile.h",
     "/ktl/src/inc/kcachedblockfile.h", "/ktl/src/inc/kreadcache.h", "/ktl/src/inc/krangelock.h",
@@ -355,6 +356,11 @@ def check_map(build, obj, tracked_imports, target, module_files):
     if target in KTL_BASE_TARGETS | KTL_PHYSICAL_TARGETS and files.keys() & {
             "opensf.ktl.logger", "opensf.ktl.logical_log"}:
         yield f"{obj}: KTL runtime and physical logging must not import the shim"
+    if target not in ("KtlLoggerShimInternals", "objects_KtlLoggerShimUnify") and not (
+            target == "KtlLoggerShimUnifyTest" and obj.endswith(("/KLoggerShimTest.cpp.o", "/KLoggerInternals.Test.cpp.o"))):
+        private_shim = {name for name in files if name.startswith("opensf.ktl.logger.")}
+        if private_shim:
+            yield f"{obj}: private shim modules exposed to consumer: {sorted(private_shim)}"
     if target != "objects_KtlLoggerUser":
         private_log = {name for name in files if name.startswith("opensf.ktl.physical_log.")}
         if target == "KtlPhysicalLogFormat" or (target == "KLogPathTest" and obj.endswith("/KLogPathTest.cpp.o")):
@@ -631,13 +637,15 @@ def main():
             forbidden += ("/ktl/src/tools/inc/KmUser.h", "/ktl/src/tools/inc/CommandLineParser.h")
         if target in SDK_FREE_TARGETS or target in ("KCoreTest", "KTextTest"):
             forbidden += ("/ktl/src/inc/ktrace.h",)
-        if (target in KTL_HEADER_FREE_TARGETS or target == "OpenSF.KtlCore.Test"
+        shim_module_unit = target == "objects_KtlLoggerShimUnify" and obj.endswith((
+            "/BaseObjects.cpp.o", "/LLRecord.cpp.o", "/servicewrapper.cpp.o", "/MBInfoAccess.cpp.o"))
+        shim_module_test = target == "KtlLoggerShimUnifyTest" and obj.endswith((
+            "/KLoggerModule.Test.cpp.o", "/KLoggerInternals.Test.cpp.o"))
+        if (target in KTL_HEADER_FREE_TARGETS or target == "OpenSF.KtlCore.Test" or shim_module_unit or shim_module_test
                 or obj.endswith(("/ktl/KTextModule.Test.cpp.o", "/ktl/KDomModule.Test.cpp.o",
-                                 "/ktl/KRuntimeModule.Test.cpp.o", "/ktl/KLoggerModule.Test.cpp.o",
-                                 "/ktlshim/BaseObjects.cpp.o", "/ktlshim/LLRecord.cpp.o",
-                                 "/logicallog/LogicalLogReadTask.cpp.o"))):
+                                 "/ktl/KRuntimeModule.Test.cpp.o", "/logicallog/LogicalLogReadTask.cpp.o"))):
             forbidden += ("/ktl.h",)
-        if obj.endswith("/ktl/KLoggerModule.Test.cpp.o"):
+        if shim_module_unit or shim_module_test or target in ("KtlLoggerShimInternals", "objects_KtlLoggerNode"):
             forbidden += ("/KtlLogShimKernel.h", "/ktlshim/GlobalObj.h", "/ktlshim/shimkm.h")
         if target in KTL_LIBRARY_TARGETS or target == "objects_KtlLoggerShimUnify":
             if "-fdelayed-template-parsing" in command:

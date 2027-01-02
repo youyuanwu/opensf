@@ -7,8 +7,9 @@ set( LINUX_SOURCES
 )
 
 include_directories("..")
-include_directories("../sys/inc")
-include_directories("../sys/ktlshim")
+if(NOT BUILD_SF_NATIVE)
+    include_directories("../sys/ktlshim")
+endif()
 include_directories("../..")
 include_directories("../pch")
 

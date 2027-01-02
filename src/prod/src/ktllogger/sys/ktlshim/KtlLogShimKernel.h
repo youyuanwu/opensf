@@ -14,8 +14,6 @@ import opensf.ktl.logical_log;
 #include "KtlLogMarshal.h"
 #endif
 
-#include "MBInfoAccess.h"
-#include "servicewrapper.h"
 #include "GlobalObj.h"
 
 #include "shimkm.h"

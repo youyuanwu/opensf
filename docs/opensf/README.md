@@ -2721,6 +2721,15 @@ nor the physical logger depends on these shim modules. The
 [import-only test](../../opensf/tests/ktl/KLoggerModule.Test.cpp) checks
 record queries after reopen and verification across multiple I/O elements.
 
+`KtlLoggerShimInternals` supplies the [service queue](../../opensf/modules/ktl/logger/service.cppm)
+and [metadata storage](../../opensf/modules/ktl/logger/metadata.cppm) only to
+the shim and its internal tests. Deactivation retires the previous queue
+waiter before invoking the callback, which can activate a new queue generation.
+Metadata blocks have two copies; opening selects the newest valid generation.
+The [internal tests](../../opensf/tests/ktl/KLoggerInternals.Test.cpp) check
+callback reactivation, fallback after one damaged copy and rejection of two
+damaged copies. Neither private module is part of the public logger API.
+
 The `ktlcore`, `ktlfull` and `KtlLoggerUser` targets build without Common
 or the SF logger shims. `ktlfull` links `ktlcore` rather than archiving
 the same objects twice. `KtlLoggerUser` links `ktlfull`, which uses

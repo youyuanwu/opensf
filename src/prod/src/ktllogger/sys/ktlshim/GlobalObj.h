@@ -13,7 +13,8 @@
 
 #include <atomic>
 #include <chrono>
-#include "servicewrapper.h"
+import opensf.ktl.logger.service;
+import opensf.ktl.logger.metadata;
 
 namespace ktl::log
 {
