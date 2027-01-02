@@ -3,13 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once 
+#pragma once
+
+#include <tuple>
 
 namespace Store
 {
     class MigrationQueryResult 
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
     {
     public:
         
@@ -50,17 +51,16 @@ namespace Store
 
         FABRIC_FIELDS_03( currentPhase_, state_, nextPhase_ )
 
-        void JsonProperties(Common::JsonFields & fields) override
-        {
-            fields.Enum(ServiceModel::Constants::CurrentPhase, currentPhase_);
-            fields.Enum(ServiceModel::Constants::State, state_);
-            fields.Enum(ServiceModel::Constants::NextPhase, nextPhase_);
-        }
-
     private:
         MigrationPhase::Enum currentPhase_;
         MigrationState::Enum state_;
         MigrationPhase::Enum nextPhase_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "CurrentPhase", Common::JsonWireMember<&MigrationQueryResult::currentPhase_>{},
+            "State", Common::JsonWireMember<&MigrationQueryResult::state_>{},
+            "NextPhase", Common::JsonWireMember<&MigrationQueryResult::nextPhase_>{}};
     };
 
     using MigrationQueryResultSPtr = std::shared_ptr<MigrationQueryResult>;

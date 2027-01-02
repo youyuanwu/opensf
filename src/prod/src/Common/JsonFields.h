@@ -136,7 +136,7 @@ namespace Common
             }
             if constexpr (requires { Member::include(model); })
             {
-                if (!reading_ && !Member::include(model)) { return; }
+                if (!Member::selected(model) || (!reading_ && !Member::include(model))) { return; }
             }
             auto & field = [&]() -> auto & {
                 if constexpr (std::is_member_object_pointer_v<Member>) { return model.*member; }
@@ -461,8 +461,27 @@ namespace Common
         bool valid_ = true;
     };
 
-    // A fixed query can contain a polymorphic list (e.g. pending safety
-    // checks). Only those entries need the runtime Kind activator.
+    // A fixed query can contain a polymorphic status or a list of safety checks.
+    // Only those entries need the runtime Kind activator.
+    template<class T> requires std::derived_from<T, IFabricJsonSerializable>
+    struct JsonWireCodec<std::shared_ptr<T>>
+    {
+        using Input = opensf::json::wire::value;
+        static bool Read(Input && input, std::shared_ptr<T> & value)
+        {
+            return JsonFields::Read(input, value, JsonSerializerFlags::Default);
+        }
+        static std::optional<Input> Write(std::shared_ptr<T> const & value, unsigned flags)
+        {
+            Input result;
+            if (!value || !JsonFields::Write(result, *value, static_cast<JsonSerializerFlags>(flags)))
+            {
+                return std::nullopt;
+            }
+            return result;
+        }
+    };
+
     template<class T> requires std::derived_from<T, IFabricJsonSerializable>
     struct JsonWireCodec<std::vector<T>>
     {

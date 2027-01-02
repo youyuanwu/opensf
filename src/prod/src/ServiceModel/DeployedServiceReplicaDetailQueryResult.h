@@ -3,15 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once 
+#pragma once
 
 #include <cstdint>
+#include <tuple>
 
 namespace ServiceModel
 {
     class DeployedServiceReplicaDetailQueryResult
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
     {
         DEFAULT_COPY_CONSTRUCTOR(DeployedServiceReplicaDetailQueryResult)
     
@@ -79,25 +79,6 @@ namespace ServiceModel
             replicaStatus_,
             deployedServiceReplicaQueryResult_)
 
-        void JsonProperties(Common::JsonFields & fields) override
-        {
-            fields.Enum(Constants::ServiceKind, kind_);
-            fields.Field(Constants::ServiceName, serviceName_);
-            fields.Field(Constants::PartitionId, partitionId_);
-            fields.Enum(Constants::CurrentServiceOperation, currentServiceOperation_);
-            fields.Field(Constants::CurrentServiceOperationStartTimeUtc, currentServiceOperationStartTime_);
-            fields.Field(Constants::ReportedLoad, reportedLoad_);
-            fields.Field(Constants::InstanceId, instanceId_, kind_ == FABRIC_SERVICE_KIND_STATELESS);
-            fields.Field(Constants::ReplicaId, replicaId_, kind_ == FABRIC_SERVICE_KIND_STATEFUL);
-            fields.Enum(Constants::CurrentReplicatorOperation, currentReplicatorOperation_, kind_ == FABRIC_SERVICE_KIND_STATEFUL);
-            fields.Enum(Constants::ReadStatus, readStatus_, kind_ == FABRIC_SERVICE_KIND_STATEFUL);
-            fields.Enum(Constants::WriteStatus, writeStatus_, kind_ == FABRIC_SERVICE_KIND_STATEFUL);
-            fields.Field(Constants::ReplicatorStatus, replicatorStatus_, replicatorStatus_ != nullptr);
-            fields.Field(Constants::ReplicaStatus, replicaStatus_, replicaStatus_ != nullptr);
-            fields.Field(Constants::DeployedServiceReplica, deployedServiceReplicaQueryResult_, kind_ == FABRIC_SERVICE_KIND_STATEFUL);
-            fields.Field(Constants::DeployedServiceReplicaInstance, deployedServiceReplicaQueryResult_, kind_ == FABRIC_SERVICE_KIND_STATELESS);
-        }
-
     private:
         FABRIC_SERVICE_KIND kind_;
 
@@ -122,5 +103,30 @@ namespace ServiceModel
         ReplicaStatusQueryResultSPtr replicaStatus_;
 
         DeployedServiceReplicaQueryResultSPtr deployedServiceReplicaQueryResult_;
+
+        static constexpr auto isStateless = [](auto const & model) { return model.kind_ == FABRIC_SERVICE_KIND_STATELESS; };
+        static constexpr auto isStateful = [](auto const & model) { return model.kind_ == FABRIC_SERVICE_KIND_STATEFUL; };
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "ServiceKind", Common::JsonWireMember<&DeployedServiceReplicaDetailQueryResult::kind_>{},
+            "ServiceName", &DeployedServiceReplicaDetailQueryResult::serviceName_,
+            "PartitionId", Common::JsonWireMember<&DeployedServiceReplicaDetailQueryResult::partitionId_>{},
+            "CurrentServiceOperation", Common::JsonWireMember<&DeployedServiceReplicaDetailQueryResult::currentServiceOperation_>{},
+            "CurrentServiceOperationStartTimeUtc", Common::JsonWireMember<&DeployedServiceReplicaDetailQueryResult::currentServiceOperationStartTime_>{},
+            "ReportedLoad", &DeployedServiceReplicaDetailQueryResult::reportedLoad_,
+            "InstanceId", Common::JsonConditionalMember<&DeployedServiceReplicaDetailQueryResult::instanceId_, isStateless>{},
+            "ReplicaId", Common::JsonConditionalMember<&DeployedServiceReplicaDetailQueryResult::replicaId_, isStateful>{},
+            "CurrentReplicatorOperation", Common::JsonConditionalMember<&DeployedServiceReplicaDetailQueryResult::currentReplicatorOperation_, isStateful>{},
+            "ReadStatus", Common::JsonConditionalMember<&DeployedServiceReplicaDetailQueryResult::readStatus_, isStateful>{},
+            "WriteStatus", Common::JsonConditionalMember<&DeployedServiceReplicaDetailQueryResult::writeStatus_, isStateful>{},
+            "ReplicatorStatus", Common::JsonConditionalMember<&DeployedServiceReplicaDetailQueryResult::replicatorStatus_,
+                [](auto const & model) { return model.replicatorStatus_ != nullptr; }>{},
+            "ReplicaStatus", Common::JsonConditionalMember<&DeployedServiceReplicaDetailQueryResult::replicaStatus_,
+                [](auto const & model) { return model.replicaStatus_ != nullptr; }>{},
+            "DeployedServiceReplica", Common::JsonConditionalMember<&DeployedServiceReplicaDetailQueryResult::deployedServiceReplicaQueryResult_,
+                [](auto const & model) { return isStateful(model) && model.deployedServiceReplicaQueryResult_; }>{},
+            "DeployedServiceReplicaInstance", Common::JsonConditionalMember<&DeployedServiceReplicaDetailQueryResult::deployedServiceReplicaQueryResult_,
+                [](auto const & model) { return isStateless(model) && model.deployedServiceReplicaQueryResult_; }>{}};
     };
 }

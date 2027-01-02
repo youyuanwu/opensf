@@ -3,15 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once 
+#pragma once
 
 #include <cstdint>
+#include <tuple>
 
 namespace ServiceModel
 {
     class RemoteReplicatorAcknowledgementDetail
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
     {
     public:
         RemoteReplicatorAcknowledgementDetail();
@@ -41,19 +41,18 @@ namespace ServiceModel
             notReceivedCount_,
             receivedAndNotAppliedCount_);
 
-        void JsonProperties(Common::JsonFields & fields) override
-        {
-            fields.Field(Constants::AverageReceiveDuration, avgReceiveAckDuration_);
-            fields.Field(Constants::AverageApplyDuration, avgApplyAckDuration_);
-            fields.Field(Constants::NotReceivedCount, notReceivedCount_);
-            fields.Field(Constants::ReceivedAndNotAppliedCount, receivedAndNotAppliedCount_);
-        }
-
     private:
         std::int64_t avgReceiveAckDuration_;
         std::int64_t avgApplyAckDuration_;
         FABRIC_SEQUENCE_NUMBER notReceivedCount_;
         FABRIC_SEQUENCE_NUMBER receivedAndNotAppliedCount_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "AverageReceiveDuration", Common::JsonWireMember<&RemoteReplicatorAcknowledgementDetail::avgReceiveAckDuration_>{},
+            "AverageApplyDuration", Common::JsonWireMember<&RemoteReplicatorAcknowledgementDetail::avgApplyAckDuration_>{},
+            "NotReceivedCount", Common::JsonWireMember<&RemoteReplicatorAcknowledgementDetail::notReceivedCount_>{},
+            "ReceivedAndNotAppliedCount", Common::JsonWireMember<&RemoteReplicatorAcknowledgementDetail::receivedAndNotAppliedCount_>{}};
     };
 }
 

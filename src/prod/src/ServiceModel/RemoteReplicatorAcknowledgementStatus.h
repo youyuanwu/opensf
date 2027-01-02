@@ -3,13 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once 
+#pragma once
+
+#include <tuple>
 
 namespace ServiceModel
 {
     class RemoteReplicatorAcknowledgementStatus
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
     {
     public:
         RemoteReplicatorAcknowledgementStatus();
@@ -36,15 +37,14 @@ namespace ServiceModel
             replicationStreamAcknowledgementDetail_,
             copyStreamAcknowledgementDetail_);
 
-        void JsonProperties(Common::JsonFields & fields) override
-        {
-            fields.Field(Constants::ReplicationStreamAcknowledgementDetail, replicationStreamAcknowledgementDetail_);
-            fields.Field(Constants::CopyStreamAcknowledgementDetail, copyStreamAcknowledgementDetail_);
-        }
-
     private:
         RemoteReplicatorAcknowledgementDetail replicationStreamAcknowledgementDetail_;
         RemoteReplicatorAcknowledgementDetail copyStreamAcknowledgementDetail_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "ReplicationStreamAcknowledgementDetail", &RemoteReplicatorAcknowledgementStatus::replicationStreamAcknowledgementDetail_,
+            "CopyStreamAcknowledgementDetail", &RemoteReplicatorAcknowledgementStatus::copyStreamAcknowledgementDetail_};
     };
 }
 

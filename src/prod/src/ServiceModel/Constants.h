@@ -72,8 +72,6 @@ public: \
         static Common::WStringLiteral const Parameters;
         static Common::WStringLiteral const HealthState;
         static Common::WStringLiteral const AggregatedHealthState;
-        static Common::WStringLiteral const PartitionStatus;
-        static Common::WStringLiteral const LastQuorumLossDurationInSeconds;
         static Common::WStringLiteral const ServiceManifestVersion;
         static Common::WStringLiteral const TargetApplicationTypeVersion;
         static Common::WStringLiteral const TargetApplicationParameterList;
@@ -95,14 +93,10 @@ public: \
         static Common::WStringLiteral const MaxPercentNodesUnhealthy;
         static Common::WStringLiteral const MaxPercentDeltaUnhealthyNodes;
         static Common::WStringLiteral const MaxPercentUpgradeDomainDeltaUnhealthyNodes;
-        static Common::WStringLiteral const HostProcessId;
         static Common::WStringLiteral const ServiceKind;
         static Common::WStringLiteral const ReplicaId;
         static Common::WStringLiteral const ReplicaOrInstanceId;
-        static Common::WStringLiteral const ReplicaRole;
-        static Common::WStringLiteral const PreviousConfigurationRole;
         static Common::WStringLiteral const InstanceId;
-        static Common::WStringLiteral const ReplicaStatus;
         static Common::WStringLiteral const ReplicaState;
         static Common::WStringLiteral const PartitionId;
         static Common::WStringLiteral const ActivationId;
@@ -171,7 +165,6 @@ public: \
         static Common::WStringLiteral const PartitionKind;
         static Common::WStringLiteral const NamesToAdd;
         static Common::WStringLiteral const NamesToRemove;
-        static Common::WStringLiteral const ServicePartitionKind;
         static Common::WStringLiteral const PartitionInformation;
         static Common::WStringLiteral const InQuorumLoss;
         static Common::WStringLiteral const DomainName;
@@ -291,14 +284,8 @@ public: \
         static Common::WStringLiteral const UpgradeDomainProgressAtFailure;
         static Common::WStringLiteral const UpgradeStatusDetails;
         static Common::WStringLiteral const ApplicationUpgradeStatusDetails;
-        static Common::WStringLiteral const CurrentServiceOperation;
-        static Common::WStringLiteral const CurrentServiceOperationStartTimeUtc;
-        static Common::WStringLiteral const ReportedLoad;
         static Common::WStringLiteral const LastReportedUtc;
-        static Common::WStringLiteral const CurrentReplicatorOperation;
         static Common::WStringLiteral const CurrentReplicatorOperationStartTimeUtc;
-        static Common::WStringLiteral const ReadStatus;
-        static Common::WStringLiteral const WriteStatus;
         static Common::WStringLiteral const ApplicationTypeName;
         static Common::WStringLiteral const ServicePackageInstanceId;
         static Common::WStringLiteral const ReplicaInstanceId;
@@ -311,10 +298,6 @@ public: \
         static Common::WStringLiteral const Generation;
         static Common::WStringLiteral const Endpoints;
         static Common::WStringLiteral const PreviousRspVersion;
-        static Common::WStringLiteral const CurrentConfigurationEpoch;
-        static Common::WStringLiteral const PrimaryEpoch;
-        static Common::WStringLiteral const ConfigurationVersion;
-        static Common::WStringLiteral const DataLossVersion;
         static Common::WStringLiteral const ContinuationToken;
         static Common::WStringLiteral const MaxResults;
         static Common::WStringLiteral const Items;
@@ -417,12 +400,6 @@ public: \
         static Common::WStringLiteral const Error;
         static Common::WStringLiteral const Code;
         static Common::WStringLiteral const Message;
-        static Common::WStringLiteral const ReconfigurationPhase;
-        static Common::WStringLiteral const ReconfigurationType;
-        static Common::WStringLiteral const ReconfigurationStartTimeUtc;
-        static Common::WStringLiteral const ReconfigurationInformation;
-        static Common::WStringLiteral const DeployedServiceReplica;
-        static Common::WStringLiteral const DeployedServiceReplicaInstance;
 
         //Auto scaling
         static Common::WStringLiteral const MetricName;
@@ -439,7 +416,6 @@ public: \
         static Common::WStringLiteral const ScalingMechanism;
 
         // Replicator Query Specific
-        static Common::WStringLiteral const ReplicatorStatus;
 
         static Common::WStringLiteral const PrimaryReplicatorStatus;
 
@@ -450,28 +426,10 @@ public: \
         static Common::WStringLiteral const LastAcknowledgementSentTimeUtc;
 
         static Common::WStringLiteral const RemoteReplicators;
-        static Common::WStringLiteral const LastReceivedReplicationSequenceNumber;
-        static Common::WStringLiteral const LastAppliedReplicationSequenceNumber;
         static Common::WStringLiteral const IsInBuild;
-        static Common::WStringLiteral const LastReceivedCopySequenceNumber;
-        static Common::WStringLiteral const LastAppliedCopySequenceNumber;
-        static Common::WStringLiteral const LastAcknowledgementProcessedTimeUtc;
 
-        static Common::WStringLiteral const RemoteReplicatorAckStatus;
-        static Common::WStringLiteral const AverageReceiveDuration;
-        static Common::WStringLiteral const AverageApplyDuration;
-        static Common::WStringLiteral const NotReceivedCount;
-        static Common::WStringLiteral const ReceivedAndNotAppliedCount;
-        static Common::WStringLiteral const CopyStreamAcknowledgementDetail;
-        static Common::WStringLiteral const ReplicationStreamAcknowledgementDetail;
 
         static Common::WStringLiteral const ReplicationQueueStatus;
-        static Common::WStringLiteral const QueueUtilizationPercentage;
-        static Common::WStringLiteral const FirstSequenceNumber;
-        static Common::WStringLiteral const CompletedSequenceNumber;
-        static Common::WStringLiteral const CommittedSequenceNumber;
-        static Common::WStringLiteral const LastSequenceNumber;
-        static Common::WStringLiteral const QueueMemorySize;
 
         static Common::WStringLiteral const VersionNumber;
         static Common::WStringLiteral const EpochDataLossNumber;
@@ -575,8 +533,6 @@ public: \
         static Common::WStringLiteral const CopyNotificationCurrentProgress;
         static Common::WStringLiteral const StatusDetails;
         static Common::WStringLiteral const MigrationStatus;
-        static Common::WStringLiteral const CurrentPhase;
-        static Common::WStringLiteral const NextPhase;
         static Common::WStringLiteral const ProviderKind;
 
         //

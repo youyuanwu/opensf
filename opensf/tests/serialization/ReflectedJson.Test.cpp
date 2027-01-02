@@ -409,5 +409,137 @@ namespace
             expect(opensf::serialize_json(code, text).IsSuccess() && text == LR"({"CodeVersion":"1"})");
             expect(opensf::serialize_json(config, text).IsSuccess() && text == LR"({"ConfigVersion":"2"})");
         };
+
+        "ReflectedJson/PartitionsSelectEpochNameAndRangeByKind"_test = []
+        {
+            ServicePartitionQueryResult partition;
+            expect(opensf::deserialize_json(partition,
+                LR"({"PrimaryEpoch":false,"CurrentConfigurationEpoch":{"ConfigurationVersion":"9007199254740993","DataLossVersion":"2"},)"
+                LR"("PartitionInformation":{"LowKey":"-9223372036854775808","HighKey":"9223372036854775807","Name":"unused",)"
+                LR"("ServicePartitionKind":"Int64Range","Id":"12345678-1234-1234-1234-123456789abc"},)"
+                LR"("ServiceKind":"Stateful","TargetReplicaSetSize":"3.5","MinReplicaSetSize":2,"PartitionStatus":"Ready"})")
+                .IsSuccess()) << fatal;
+            std::wstring text;
+            expect(opensf::serialize_json(partition, text, gatewayFlags).IsSuccess()) << fatal;
+            expect(text.contains(LR"("LowKey":"-9223372036854775808","HighKey":"9223372036854775807")"));
+            expect(text.contains(LR"("TargetReplicaSetSize":3,"MinReplicaSetSize":2)"));
+            expect(!text.contains(L"unused") && !text.contains(L"InstanceCount"));
+            expect(text.ends_with(LR"("CurrentConfigurationEpoch":{"ConfigurationVersion":"9007199254740993","DataLossVersion":"2"}})"));
+            partition.SetRenameAsPrimaryEpoch(true);
+            expect(opensf::deserialize_json(partition,
+                LR"({"PrimaryEpoch":{"DataLossVersion":"4"},"CurrentConfigurationEpoch":false})").IsSuccess()) << fatal;
+            expect(opensf::serialize_json(partition, text).IsSuccess()) << fatal;
+            expect(!text.contains(L"CurrentConfigurationEpoch"));
+            expect(text.ends_with(LR"("PrimaryEpoch":{"ConfigurationVersion":"9007199254740993","DataLossVersion":"4"}})"));
+            std::vector<ServicePartitionQueryResult> page(1);
+            page.front().SetRenameAsPrimaryEpoch(true);
+            expect(opensf::deserialize_json(page.front(), text).IsSuccess()) << fatal;
+            std::wstring list;
+            expect(opensf::serialize_json(page, list).IsSuccess() && list == L"[" + text + L"]");
+            expect(!opensf::deserialize_json(partition, LR"({"PrimaryEpoch":false})").IsSuccess());
+            expect(opensf::deserialize_json(partition,
+                LR"({"InstanceCount":"-1.8","ServiceKind":"Stateless","PartitionInformation":{"ServicePartitionKind":"Named"}})")
+                .IsSuccess()) << fatal;
+            expect(opensf::serialize_json(partition, text, gatewayFlags).IsSuccess()) << fatal;
+            expect(text.contains(LR"("Name":"unused"},"InstanceCount":-1)") && !text.contains(L"LowKey"));
+            expect(!text.contains(L"Epoch") && !text.contains(L"ReplicaSetSize"));
+            expect(!opensf::deserialize_json(partition, LR"({"InstanceCount":-2147483648.5})").IsSuccess());
+        };
+
+        "ReflectedJson/DeployedReplicaRetainsOptionalActivationAndReconfiguration"_test = []
+        {
+            DeployedServiceReplicaQueryResult replica;
+            expect(opensf::deserialize_json(replica,
+                LR"({"ServiceKind":"Stateful","ServiceName":"fabric:/svc","ReplicaId":"9007199254740993","InstanceId":"7",)"
+                LR"("ReplicaRole":"Primary","ReplicaStatus":"Ready","HostProcessId":"42","ReconfigurationInformation":{)"
+                LR"("PreviousConfigurationRole":"ActiveSecondary","ReconfigurationPhase":"Two","ReconfigurationType":"SwapPrimary",)"
+                LR"("ReconfigurationStartTimeUtc":"116444736000000000"}})").IsSuccess()) << fatal;
+            std::wstring text;
+            expect(opensf::serialize_json(replica, text, gatewayFlags).IsSuccess()) << fatal;
+            expect(!text.contains(L"ServicePackageActivationId") && !text.contains(L"InstanceId"));
+            expect(text.contains(LR"("ReplicaId":"9007199254740993","ReplicaRole":"Primary")"));
+            expect(text.contains(LR"("ReconfigurationType":"SwapPrimary","ReconfigurationStartTimeUtc":"1970-01-01T00:00:00.000Z")"));
+            expect(opensf::deserialize_json(replica, LR"({"ServicePackageActivationId":"first"})").IsSuccess()) << fatal;
+            auto first = replica.get_ServicePackageActivationIdSPtr();
+            expect(opensf::deserialize_json(replica, LR"({"ServiceKind":"Stateless","ServicePackageActivationId":""})").IsSuccess()) << fatal;
+            expect(first && *first == L"first");
+            expect(opensf::serialize_json(replica, text, gatewayFlags).IsSuccess()) << fatal;
+            expect(text.contains(LR"("ServicePackageActivationId":"","HostProcessId":"42")"));
+            expect(text.contains(LR"("InstanceId":"7")") && !text.contains(L"ReconfigurationInformation"));
+        };
+
+        "ReflectedJson/ReplicaDetailSelectsDeployedItemNameWithoutAliasing"_test = []
+        {
+            DeployedServiceReplicaDetailQueryResult detail;
+            expect(opensf::deserialize_json(detail,
+                LR"({"DeployedServiceReplicaInstance":{"ServiceKind":"Stateless","InstanceId":"3","ReplicaId":"5","ReplicaRole":"None","ReplicaStatus":"Ready",)"
+                LR"("HostProcessId":"7"},"ServiceKind":"Stateless","InstanceId":"3"})").IsSuccess()) << fatal;
+            auto original = detail.get_DeployedServiceReplicaQueryResult();
+            expect(original && original->get_InstanceId() == 3) << fatal;
+            std::wstring text;
+            expect(opensf::serialize_json(detail, text, gatewayFlags).IsSuccess()) << fatal;
+            expect(text.contains(LR"("DeployedServiceReplicaInstance":{"ServiceKind":"Stateless")"));
+            expect(!text.contains(LR"("DeployedServiceReplica":)") && !text.contains(L"ReadStatus"));
+            expect(!text.contains(L"ReplicaId") && !text.contains(L"ReconfigurationInformation"));
+            expect(opensf::deserialize_json(detail,
+                LR"({"ServiceKind":"Stateful","DeployedServiceReplica":{"ServiceKind":"Stateful","ReplicaId":"8","InstanceId":"6",)"
+                LR"("ReplicaRole":"Primary","ReplicaStatus":"Ready","HostProcessId":"9"}})").IsSuccess()) << fatal;
+            expect(detail.get_DeployedServiceReplicaQueryResult() != original && original->get_InstanceId() == 3);
+            expect(opensf::serialize_json(detail, text, gatewayFlags).IsSuccess()) << fatal;
+            expect(text.contains(LR"("DeployedServiceReplica":{"ServiceKind":"Stateful")"));
+            expect(!text.contains(L"DeployedServiceReplicaInstance") && !text.contains(L"InstanceId"));
+        };
+
+        "ReflectedJson/ReplicaDetailsActivateNestedStatusAndQueues"_test = []
+        {
+            DeployedServiceReplicaDetailQueryResult detail;
+            expect(opensf::deserialize_json(detail,
+                LR"({"ServiceKind":"Stateful","ReplicaId":"4","ReadStatus":"Granted","WriteStatus":"NoWriteQuorum",)"
+                LR"("ReplicatorStatus":{"Kind":"Primary","ReplicationQueueStatus":{"QueueUtilizationPercentage":"30.5",)"
+                LR"("QueueMemorySize":"9007199254740993","FirstSequenceNumber":"-1"},"RemoteReplicators":[{"ReplicaId":"12",)"
+                LR"("LastAcknowledgementProcessedTimeUtc":"116444736000000000","RemoteReplicatorAcknowledgementStatus":{)"
+                LR"("ReplicationStreamAcknowledgementDetail":{"AverageApplyDuration":"24","NotReceivedCount":"3"}}}]},)"
+                LR"("ReplicaStatus":{"Kind":"KeyValueStore","DatabaseRowCountEstimate":"13","ProviderKind":"TStore",)"
+                LR"("MigrationStatus":{"CurrentPhase":"Migration","State":"Processing","NextPhase":"TargetDatabaseSwap"}}})")
+                .IsSuccess()) << fatal;
+            std::wstring text;
+            expect(opensf::serialize_json(detail, text, gatewayFlags).IsSuccess()) << fatal;
+            expect(text.contains(LR"("ReadStatus":"Granted","WriteStatus":"NoWriteQuorum")"));
+            expect(text.contains(LR"("Kind":"Primary","ReplicationQueueStatus":{"QueueUtilizationPercentage":30,"QueueMemorySize":"9007199254740993")"));
+            expect(text.contains(LR"("ReplicaId":"12","LastAcknowledgementProcessedTimeUtc":"1970-01-01T00:00:00.000Z")"));
+            expect(text.contains(LR"("AverageApplyDuration":"24","NotReceivedCount":"3")"));
+            expect(text.contains(LR"("Kind":"KeyValueStore","DatabaseRowCountEstimate":"13")"));
+            expect(text.contains(LR"("CurrentPhase":"Migration","State":"Processing","NextPhase":"TargetDatabaseSwap")"));
+            expect(!text.contains(L"DeployedServiceReplica"));
+            expect(!opensf::deserialize_json(detail,
+                LR"({"ReplicatorStatus":{"Kind":"Primary","ReplicationQueueStatus":{"QueueUtilizationPercentage":-1}}})").IsSuccess());
+            expect(opensf::deserialize_json(detail,
+                LR"({"ReplicatorStatus":{"Kind":"IdleSecondary","IsInBuild":true,"CopyQueueStatus":{"LastSequenceNumber":"19"}}})")
+                .IsSuccess()) << fatal;
+            expect(opensf::serialize_json(detail, text, gatewayFlags).IsSuccess()) << fatal;
+            expect(text.contains(LR"("IsInBuild":true,"CopyQueueStatus":{)") && text.contains(LR"("LastSequenceNumber":"19")"));
+        };
+
+        "ReflectedJson/ReplicaStatusLeavesMatchStandaloneAndNestedFormats"_test = []
+        {
+            ReplicatorQueueStatus queue;
+            expect(opensf::deserialize_json(queue,
+                LR"({"QueueMemorySize":"9007199254740993","LastSequenceNumber":"-1","QueueUtilizationPercentage":"42.5"})").IsSuccess()) << fatal;
+            std::wstring text;
+            expect(opensf::serialize_json(queue, text).IsSuccess()) << fatal;
+            expect(text.starts_with(LR"({"QueueUtilizationPercentage":42,"QueueMemorySize":"9007199254740993")"));
+            expect(!opensf::deserialize_json(queue, LR"({"QueueUtilizationPercentage":-1})").IsSuccess());
+            RemoteReplicatorStatus remote;
+            expect(opensf::deserialize_json(remote,
+                LR"({"ReplicaId":"12","LastAcknowledgementProcessedTimeUtc":"116444736000000000","RemoteReplicatorAcknowledgementStatus":{)"
+                LR"("ReplicationStreamAcknowledgementDetail":{"AverageApplyDuration":"24","NotReceivedCount":"3"}}})").IsSuccess()) << fatal;
+            expect(opensf::serialize_json(remote, text, gatewayFlags).IsSuccess()) << fatal;
+            expect(text.contains(LR"("ReplicaId":"12","LastAcknowledgementProcessedTimeUtc":"1970-01-01T00:00:00.000Z")"));
+            expect(text.contains(LR"("AverageApplyDuration":"24","NotReceivedCount":"3")"));
+            Store::MigrationQueryResult migration;
+            constexpr auto input = LR"({"CurrentPhase":"Migration","State":"Processing","NextPhase":"TargetDatabaseSwap"})";
+            expect(opensf::deserialize_json(migration, input).IsSuccess()) << fatal;
+            expect(opensf::serialize_json(migration, text, gatewayFlags).IsSuccess() && text == input);
+        };
     };
 }

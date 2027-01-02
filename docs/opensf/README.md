@@ -396,6 +396,17 @@ objects without changing the format of other requests.
   and the two name queries bind their original members. REST wrappers use
   `std::tuple_cat` to put `Id` before or after the base fields as required.
   `ServiceKind` controls which stateful or stateless fields are written.
+- Partitions: `ServicePartitionQueryResult`, `ServicePartitionInformation` and
+  `Reliability::Epoch` keep range keys and epoch versions as decimal strings.
+  `SetRenameAsPrimaryEpoch` selects `PrimaryEpoch` instead of
+  `CurrentConfigurationEpoch` for both reading and writing.
+- Deployed replicas: `DeployedServiceReplicaQueryResult`,
+  `DeployedServiceReplicaDetailQueryResult` and `ReconfigurationInformation`
+  retain the stateful and stateless response shapes. The `ReplicatorStatus`
+  and `ReplicaStatus` pointers still use `Kind` activation. Their queue,
+  remote replicator, acknowledgement and store migration records use fixed
+  bindings. Reading a replacement pointer leaves other owners of the old
+  object unchanged.
 - Provisioning: `InternalProvisionedApplicationTypeQueryResult` and the provisioned
   Fabric code and config version items retain their package and version keys.
 - Load: application, cluster and node load results and metrics, partition and
@@ -437,7 +448,9 @@ checked numbers, dates, SDK or ServiceModel enums and maps. Policy and parameter
 maps accept objects or `Key`/`Value` arrays, keep the first duplicate and emit arrays.
 `Common::JsonConditionalMember<&Model::member, predicate>{}` evaluates the
 predicate on the model only when writing, including inside a `JsonFields` list.
-Input may supply the member before its discriminator. `ClusterHealthPolicy::json_skip` suppresses
+Input may supply the member before its discriminator. An optional third argument
+selects an API-specific key on both paths, as in the partition epoch binding.
+`ClusterHealthPolicy::json_skip` suppresses
 the application-type map on output when `EnableApplicationTypeHealthEvaluation`
 is off, without restricting input.
 

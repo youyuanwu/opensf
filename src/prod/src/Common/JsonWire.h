@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <map>
+#include <memory>
 #include <string>
 #include <type_traits>
 #include <utility>
@@ -21,12 +22,15 @@ namespace Common
 {
     template<class T> struct JsonWireCodec;
 
-    template<class T> requires (std::same_as<T, bool> || std::same_as<T, std::wstring>)
-    struct JsonWireCodec<T>
+    // Decode into a fresh pointer rather than mutating an existing shared object.
+    template<class T> requires (std::same_as<T, std::wstring> || requires { T::json_fields; })
+    struct JsonWireCodec<std::shared_ptr<T>>
     {
-        using Input = T;
-        static bool Read(Input && input, T & value) { value = std::move(input); return true; }
-        static T const & Write(T const & value) { return value; }
+        using Input = std::shared_ptr<T>;
+        static bool Read(Input && input, Input & value) { value = std::move(input); return true; }
+        // A const shared_ptr still dereferences to T&. Preserve the writer's
+        // const view so nested JsonConditionalMember predicates run.
+        static T const * Write(Input const & value) { return value.get(); }
     };
 
     template<class T> requires std::derived_from<T, Uri>
@@ -43,6 +47,19 @@ namespace Common
         using Input = JsonNumberInput;
         static bool Read(Input const & input, T & value) { return TryReadJsonUnsigned(input, value); }
         static T Write(T value) { return value; }
+    };
+
+    template<> struct JsonWireCodec<std::int32_t>
+    {
+        using Input = JsonNumberInput;
+        static bool Read(Input const & input, std::int32_t & value)
+        {
+            double number{};
+            if (!TryReadJsonNumber(input, number) || number < INT32_MIN || number > INT32_MAX) { return false; }
+            value = static_cast<std::int32_t>(number);
+            return true;
+        }
+        static std::int32_t Write(std::int32_t value) { return value; }
     };
 
     template<class T> requires (std::same_as<T, std::int64_t> || std::same_as<T, std::uint64_t>)
@@ -197,21 +214,31 @@ namespace Common
         constexpr auto operator()(auto & model) const
         {
             using T = std::remove_reference_t<decltype((model.*Member))>;
-            return opensf::json::wire::converted<JsonWireCodec<std::remove_cv_t<T>>, T>{model.*Member};
+            using Value = std::remove_cv_t<T>;
+            using Codec = std::conditional_t<std::same_as<Value, bool> || std::same_as<Value, std::wstring> ||
+                requires { Value::json_fields; }, void, JsonWireCodec<Value>>;
+            return opensf::json::wire::converted<Codec, T>{model.*Member};
         }
     };
 
-    template<auto Member, auto Include>
+    // Include gates output only. Select chooses between API-specific names on both paths.
+    template<auto Member, auto Include, auto Select = nullptr>
     struct JsonConditionalMember : JsonWireMember<Member>
     {
         static constexpr auto include = Include;
+        static constexpr bool selected(auto const & model)
+        {
+            if constexpr (std::same_as<decltype(Select), std::nullptr_t>) { return true; }
+            else { return Select(model); }
+        }
 
         constexpr auto operator()(auto & model) const
         {
             auto field = JsonWireMember<Member>::operator()(model);
+            field.skip = !selected(model);
             if constexpr (std::is_const_v<std::remove_reference_t<decltype(model)>>)
             {
-                field.skip = !include(model);
+                field.skip = field.skip || !include(model);
             }
             return field;
         }

@@ -35,8 +35,6 @@ namespace ServiceModel
     Common::WStringLiteral const Constants::Parameters(L"Parameters");
     Common::WStringLiteral const Constants::HealthState(L"HealthState");
     Common::WStringLiteral const Constants::AggregatedHealthState(L"AggregatedHealthState");
-    Common::WStringLiteral const Constants::PartitionStatus(L"PartitionStatus");
-    Common::WStringLiteral const Constants::LastQuorumLossDurationInSeconds(L"LastQuorumLossDurationInSeconds");
     Common::WStringLiteral const Constants::ServiceManifestVersion(L"ServiceManifestVersion");
     Common::WStringLiteral const Constants::TargetApplicationTypeVersion(L"TargetApplicationTypeVersion");
     Common::WStringLiteral const Constants::TargetApplicationParameterList(L"TargetApplicationParameterList");
@@ -58,14 +56,10 @@ namespace ServiceModel
     Common::WStringLiteral const Constants::MaxPercentNodesUnhealthy(L"MaxPercentNodesUnhealthy");
     Common::WStringLiteral const Constants::MaxPercentDeltaUnhealthyNodes(L"MaxPercentDeltaUnhealthyNodes");
     Common::WStringLiteral const Constants::MaxPercentUpgradeDomainDeltaUnhealthyNodes(L"MaxPercentUpgradeDomainDeltaUnhealthyNodes");
-    Common::WStringLiteral const Constants::HostProcessId(L"HostProcessId");
     Common::WStringLiteral const Constants::ServiceKind(L"ServiceKind");
     Common::WStringLiteral const Constants::ReplicaId(L"ReplicaId");
     Common::WStringLiteral const Constants::ReplicaOrInstanceId(L"ReplicaOrInstanceId");
-    Common::WStringLiteral const Constants::ReplicaRole(L"ReplicaRole");
-    Common::WStringLiteral const Constants::PreviousConfigurationRole(L"PreviousConfigurationRole");
     Common::WStringLiteral const Constants::InstanceId(L"InstanceId");
-    Common::WStringLiteral const Constants::ReplicaStatus(L"ReplicaStatus");
     Common::WStringLiteral const Constants::ReplicaState(L"ReplicaState");
     Common::WStringLiteral const Constants::PartitionId(L"PartitionId");
     Common::WStringLiteral const Constants::ActivationId(L"ActivationId");
@@ -135,7 +129,6 @@ namespace ServiceModel
     Common::WStringLiteral const Constants::PartitionKind(L"PartitionKind");
     Common::WStringLiteral const Constants::NamesToAdd(L"NamesToAdd");
     Common::WStringLiteral const Constants::NamesToRemove(L"NamesToRemove");
-    Common::WStringLiteral const Constants::ServicePartitionKind(L"ServicePartitionKind");
     Common::WStringLiteral const Constants::PartitionInformation(L"PartitionInformation");
     Common::WStringLiteral const Constants::InQuorumLoss(L"InQuorumLoss");
     Common::WStringLiteral const Constants::DomainName(L"DomainName");
@@ -243,10 +236,6 @@ namespace ServiceModel
     Common::WStringLiteral const Constants::Key(L"Key");
     Common::WStringLiteral const Constants::Action(L"Action");
     Common::WStringLiteral const Constants::LoadMetricReports(L"LoadMetricReports");
-    Common::WStringLiteral const Constants::CurrentConfigurationEpoch(L"CurrentConfigurationEpoch");
-    Common::WStringLiteral const Constants::PrimaryEpoch(L"PrimaryEpoch");
-    Common::WStringLiteral const Constants::ConfigurationVersion(L"ConfigurationVersion");
-    Common::WStringLiteral const Constants::DataLossVersion(L"DataLossVersion");
     Common::WStringLiteral const Constants::ContinuationToken(L"ContinuationToken");
     Common::WStringLiteral const Constants::MaxResults(L"MaxResults");
     Common::WStringLiteral const Constants::Items(L"Items");
@@ -349,45 +338,20 @@ namespace ServiceModel
     Common::WStringLiteral const Constants::ScalingTrigger(L"ScalingTrigger");
     Common::WStringLiteral const Constants::ScalingMechanism(L"ScalingMechanism");
 
-    WStringLiteral const Constants::ReplicatorStatus(L"ReplicatorStatus");
 
     WStringLiteral const Constants::LastReplicationOperationReceivedTimeUtc(L"LastReplicationOperationReceivedTimeUtc");
     WStringLiteral const Constants::LastCopyOperationReceivedTimeUtc(L"LastCopyOperationReceivedTimeUtc");
     WStringLiteral const Constants::LastAcknowledgementSentTimeUtc(L"LastAcknowledgementSentTimeUtc");
 
     WStringLiteral const Constants::RemoteReplicators(L"RemoteReplicators");
-    WStringLiteral const Constants::LastReceivedReplicationSequenceNumber(L"LastReceivedReplicationSequenceNumber");
-    WStringLiteral const Constants::LastAppliedReplicationSequenceNumber(L"LastAppliedReplicationSequenceNumber");
     WStringLiteral const Constants::IsInBuild(L"IsInBuild");
-    WStringLiteral const Constants::LastReceivedCopySequenceNumber(L"LastReceivedCopySequenceNumber");
-    WStringLiteral const Constants::LastAppliedCopySequenceNumber(L"LastAppliedCopySequenceNumber");
-    WStringLiteral const Constants::LastAcknowledgementProcessedTimeUtc(L"LastAcknowledgementProcessedTimeUtc");
 
-    WStringLiteral const Constants::RemoteReplicatorAckStatus(L"RemoteReplicatorAcknowledgementStatus");
-    WStringLiteral const Constants::AverageReceiveDuration(L"AverageReceiveDuration");
-    WStringLiteral const Constants::AverageApplyDuration(L"AverageApplyDuration");
-    WStringLiteral const Constants::NotReceivedCount(L"NotReceivedCount");
-    WStringLiteral const Constants::ReceivedAndNotAppliedCount(L"ReceivedAndNotAppliedCount");
-    WStringLiteral const Constants::CopyStreamAcknowledgementDetail(L"CopyStreamAcknowledgementDetail");
-    WStringLiteral const Constants::ReplicationStreamAcknowledgementDetail(L"ReplicationStreamAcknowledgementDetail");
 
     WStringLiteral const Constants::ReplicationQueueStatus(L"ReplicationQueueStatus");
     WStringLiteral const Constants::CopyQueueStatus(L"CopyQueueStatus");
-    WStringLiteral const Constants::QueueUtilizationPercentage(L"QueueUtilizationPercentage");
-    WStringLiteral const Constants::FirstSequenceNumber(L"FirstSequenceNumber");
-    WStringLiteral const Constants::CompletedSequenceNumber(L"CompletedSequenceNumber");
-    WStringLiteral const Constants::CommittedSequenceNumber(L"CommittedSequenceNumber");
-    WStringLiteral const Constants::LastSequenceNumber(L"LastSequenceNumber");
-    WStringLiteral const Constants::QueueMemorySize(L"QueueMemorySize");
 
     WStringLiteral const Constants::LastReportedUtc(L"LastReportedUtc");
-    WStringLiteral const Constants::CurrentServiceOperation(L"CurrentServiceOperation");
-    WStringLiteral const Constants::CurrentServiceOperationStartTimeUtc(L"CurrentServiceOperationStartTimeUtc");
-    WStringLiteral const Constants::ReportedLoad(L"ReportedLoad");
-    WStringLiteral const Constants::CurrentReplicatorOperation(L"CurrentReplicatorOperation");
     WStringLiteral const Constants::CurrentReplicatorOperationStartTimeUtc(L"CurrentReplicatorOperationStartTimeUtc");
-    WStringLiteral const Constants::ReadStatus(L"ReadStatus");
-    WStringLiteral const Constants::WriteStatus(L"WriteStatus");
     WStringLiteral const Constants::ServicePackageInstanceId(L"ServicePackageInstanceId");
     WStringLiteral const Constants::ReplicaInstanceId(L"ReplicaInstanceId");
 
@@ -446,12 +410,6 @@ namespace ServiceModel
     Common::WStringLiteral const Constants::Error(L"Error");
     Common::WStringLiteral const Constants::Code(L"Code");
     Common::WStringLiteral const Constants::Message(L"Message");
-    Common::WStringLiteral const Constants::ReconfigurationPhase(L"ReconfigurationPhase");
-    Common::WStringLiteral const Constants::ReconfigurationType(L"ReconfigurationType");
-    Common::WStringLiteral const Constants::ReconfigurationStartTimeUtc(L"ReconfigurationStartTimeUtc");
-    Common::WStringLiteral const Constants::ReconfigurationInformation(L"ReconfigurationInformation");
-    Common::WStringLiteral const Constants::DeployedServiceReplica(L"DeployedServiceReplica");
-    Common::WStringLiteral const Constants::DeployedServiceReplicaInstance(L"DeployedServiceReplicaInstance");
 
     Common::WStringLiteral const Constants::VersionNumber(L"VersionNumber");
     Common::WStringLiteral const Constants::EpochDataLossNumber(L"EpochDataLossNumber");
@@ -531,8 +489,6 @@ namespace ServiceModel
     Common::WStringLiteral const Constants::CopyNotificationCurrentProgress(L"CopyNotificationCurrentProgress");
     Common::WStringLiteral const Constants::StatusDetails(L"StatusDetails");
     Common::WStringLiteral const Constants::MigrationStatus(L"MigrationStatus");
-    Common::WStringLiteral const Constants::CurrentPhase(L"CurrentPhase");
-    Common::WStringLiteral const Constants::NextPhase(L"NextPhase");
     Common::WStringLiteral const Constants::ProviderKind(L"ProviderKind");
 
     Common::WStringLiteral const Constants::TestCommandState(L"TestCommandState");

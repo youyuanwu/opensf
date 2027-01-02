@@ -76,10 +76,18 @@ struct glz::from<glz::JSON, opensf::json::wire::converted<Codec, T>>
     template<auto Options>
     static void op(auto&& member, auto& context, auto& it, auto end)
     {
-        typename Codec::Input input{};
-        glz::parse<glz::JSON>::op<Options>(input, context, it, end);
-        if (glz::parse_failed(context.error)) { return; }
-        if (!Codec::Read(std::move(input), member.field)) { context.error = glz::error_code::syntax_error; }
+        if (member.skip) { glz::skip_value<glz::JSON>::op<Options>(context, it, end); return; }
+        if constexpr (std::is_void_v<Codec>)
+        {
+            glz::parse<glz::JSON>::op<Options>(member.field, context, it, end);
+        }
+        else
+        {
+            typename Codec::Input input{};
+            glz::parse<glz::JSON>::op<Options>(input, context, it, end);
+            if (glz::parse_failed(context.error)) { return; }
+            if (!Codec::Read(std::move(input), member.field)) { context.error = glz::error_code::syntax_error; }
+        }
     }
 };
 
@@ -89,7 +97,11 @@ struct glz::to<glz::JSON, opensf::json::wire::converted<Codec, T>>
     template<auto Options>
     static void op(auto const& member, auto& context, auto& buffer, auto& index)
     {
-        if constexpr (requires { Codec::Write(member.field, 0u); })
+        if constexpr (std::is_void_v<Codec>)
+        {
+            glz::serialize<glz::JSON>::op<Options>(member.field, context, buffer, index);
+        }
+        else if constexpr (requires { Codec::Write(member.field, 0u); })
         {
             unsigned flags{};
             if constexpr (requires { context.flags; }) { flags = context.flags; }
