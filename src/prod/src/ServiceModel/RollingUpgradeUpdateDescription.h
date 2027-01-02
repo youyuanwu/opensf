@@ -6,12 +6,12 @@
 #pragma once
 
 #include <cstdint>
+#include <tuple>
 
 namespace ServiceModel
 {
     class RollingUpgradeUpdateDescription 
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
     {
     public:
 
@@ -50,19 +50,6 @@ namespace ServiceModel
             FABRIC_ROLLING_UPGRADE_UPDATE_FLAGS const &, 
             FABRIC_ROLLING_UPGRADE_POLICY_DESCRIPTION const &);
 
-        void JsonProperties(Common::JsonFields & fields) override
-        {
-            fields.Field(ServiceModel::Constants::RollingUpgradeMode, rollingUpgradeMode_);
-            fields.Field(ServiceModel::Constants::ForceRestart, forceRestart_);
-            fields.Field(ServiceModel::Constants::ReplicaSetCheckTimeoutInMilliseconds, replicaSetCheckTimeout_);
-            fields.Field(ServiceModel::Constants::FailureAction, failureAction_);
-            fields.Field(ServiceModel::Constants::HealthCheckWaitDurationInMilliseconds, healthCheckWait_);
-            fields.Field(ServiceModel::Constants::HealthCheckStableDurationInMilliseconds, healthCheckStable_);
-            fields.Field(ServiceModel::Constants::HealthCheckRetryTimeoutInMilliseconds, healthCheckRetry_);
-            fields.Field(ServiceModel::Constants::UpgradeTimeoutInMilliseconds, upgradeTimeout_);
-            fields.Field(ServiceModel::Constants::UpgradeDomainTimeoutInMilliseconds, upgradeDomainTimeout_);
-        }
-
         FABRIC_FIELDS_09(
             rollingUpgradeMode_,
             forceRestart_,
@@ -88,6 +75,27 @@ namespace ServiceModel
         std::shared_ptr<Common::TimeSpan> healthCheckRetry_;
         std::shared_ptr<Common::TimeSpan> upgradeTimeout_;
         std::shared_ptr<Common::TimeSpan> upgradeDomainTimeout_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "RollingUpgradeMode", Common::JsonConditionalMember<&RollingUpgradeUpdateDescription::rollingUpgradeMode_,
+                [](auto const & model) { return model.rollingUpgradeMode_ != nullptr; }>{},
+            "ForceRestart", Common::JsonConditionalMember<&RollingUpgradeUpdateDescription::forceRestart_,
+                [](auto const & model) { return model.forceRestart_ != nullptr; }>{},
+            "ReplicaSetCheckTimeoutInMilliseconds", Common::JsonConditionalMember<&RollingUpgradeUpdateDescription::replicaSetCheckTimeout_,
+                [](auto const & model) { return model.replicaSetCheckTimeout_ != nullptr; }>{},
+            "FailureAction", Common::JsonConditionalMember<&RollingUpgradeUpdateDescription::failureAction_,
+                [](auto const & model) { return model.failureAction_ != nullptr; }>{},
+            "HealthCheckWaitDurationInMilliseconds", Common::JsonConditionalMember<&RollingUpgradeUpdateDescription::healthCheckWait_,
+                [](auto const & model) { return model.healthCheckWait_ != nullptr; }>{},
+            "HealthCheckStableDurationInMilliseconds", Common::JsonConditionalMember<&RollingUpgradeUpdateDescription::healthCheckStable_,
+                [](auto const & model) { return model.healthCheckStable_ != nullptr; }>{},
+            "HealthCheckRetryTimeoutInMilliseconds", Common::JsonConditionalMember<&RollingUpgradeUpdateDescription::healthCheckRetry_,
+                [](auto const & model) { return model.healthCheckRetry_ != nullptr; }>{},
+            "UpgradeTimeoutInMilliseconds", Common::JsonConditionalMember<&RollingUpgradeUpdateDescription::upgradeTimeout_,
+                [](auto const & model) { return model.upgradeTimeout_ != nullptr; }>{},
+            "UpgradeDomainTimeoutInMilliseconds", Common::JsonConditionalMember<&RollingUpgradeUpdateDescription::upgradeDomainTimeout_,
+                [](auto const & model) { return model.upgradeDomainTimeout_ != nullptr; }>{}};
     };
 
     using RollingUpgradeUpdateDescriptionSPtr = std::shared_ptr<RollingUpgradeUpdateDescription>;

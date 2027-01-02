@@ -6,12 +6,12 @@
 #pragma once
 
 #include <cstdint>
+#include <tuple>
 
 namespace ServiceModel
 {
     class RollingUpgradeMonitoringPolicy 
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
     {
     public:
         static Common::Global<RollingUpgradeMonitoringPolicy> Default;
@@ -54,16 +54,6 @@ namespace ServiceModel
 
         void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
 
-        void JsonProperties(Common::JsonFields & fields) override
-        {
-            fields.Enum(Constants::FailureAction, failureAction_);
-            fields.Field(Constants::HealthCheckWaitDurationInMilliseconds, healthCheckWaitDuration_);
-            fields.Field(Constants::HealthCheckStableDurationInMilliseconds, healthCheckStableDuration_);
-            fields.Field(Constants::HealthCheckRetryTimeoutInMilliseconds, healthCheckRetryTimeout_);
-            fields.Field(Constants::UpgradeTimeoutInMilliseconds, upgradeTimeout_);
-            fields.Field(Constants::UpgradeDomainTimeoutInMilliseconds, upgradeDomainTimeout_);
-        }
-
         FABRIC_FIELDS_06(
             failureAction_,
             healthCheckWaitDuration_,
@@ -83,5 +73,14 @@ namespace ServiceModel
         Common::TimeSpan healthCheckRetryTimeout_;
         Common::TimeSpan upgradeTimeout_;
         Common::TimeSpan upgradeDomainTimeout_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "FailureAction", Common::JsonWireMember<&RollingUpgradeMonitoringPolicy::failureAction_>{},
+            "HealthCheckWaitDurationInMilliseconds", Common::JsonWireMember<&RollingUpgradeMonitoringPolicy::healthCheckWaitDuration_>{},
+            "HealthCheckStableDurationInMilliseconds", Common::JsonWireMember<&RollingUpgradeMonitoringPolicy::healthCheckStableDuration_>{},
+            "HealthCheckRetryTimeoutInMilliseconds", Common::JsonWireMember<&RollingUpgradeMonitoringPolicy::healthCheckRetryTimeout_>{},
+            "UpgradeTimeoutInMilliseconds", Common::JsonWireMember<&RollingUpgradeMonitoringPolicy::upgradeTimeout_>{},
+            "UpgradeDomainTimeoutInMilliseconds", Common::JsonWireMember<&RollingUpgradeMonitoringPolicy::upgradeDomainTimeout_>{}};
     };
 }

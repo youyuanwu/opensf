@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Reliability
 {
     class UpgradeSafetyCheck;
@@ -14,7 +16,6 @@ namespace Reliability
 
     class UpgradeSafetyCheckWrapper
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
     {
     public:
 
@@ -41,16 +42,16 @@ namespace Reliability
         Common::ErrorCode FromPublicApi(
             FABRIC_UPGRADE_SAFETY_CHECK const &);
 
-        void JsonProperties(Common::JsonFields & fields) override
-        {
-            fields.Field(ServiceModel::Constants::SafetyCheck, safetyCheck_);
-        }
-
         FABRIC_FIELDS_01(safetyCheck_);
 
     private:
 
         UpgradeSafetyCheckSPtr safetyCheck_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "SafetyCheck", Common::JsonConditionalMember<&UpgradeSafetyCheckWrapper::safetyCheck_,
+                [](auto const & model) { return model.safetyCheck_ != nullptr; }>{}};
     };
 
     ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

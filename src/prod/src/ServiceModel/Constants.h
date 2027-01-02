@@ -61,28 +61,20 @@ public: \
         static Common::WStringLiteral const TypeVersion;
         static Common::WStringLiteral const ParameterList;
         static Common::WStringLiteral const ApplicationHealthPolicy;
-        static Common::WStringLiteral const ApplicationHealthPolicyMap;
-        static Common::WStringLiteral const ApplicationHealthPolicies;
         static Common::WStringLiteral const instances;
         static Common::WStringLiteral const instanceNames;
         static Common::WStringLiteral const MaxPercentServicesUnhealthy;
         static Common::WStringLiteral const MaxPercentDeployedApplicationsUnhealthy;
         static Common::WStringLiteral const Value;
         static Common::WStringLiteral const Status;
-        static Common::WStringLiteral const Parameters;
         static Common::WStringLiteral const AggregatedHealthState;
-        static Common::WStringLiteral const TargetApplicationTypeVersion;
         static Common::WStringLiteral const TargetApplicationParameterList;
         static Common::WStringLiteral const UpgradeKind;
-        static Common::WStringLiteral const UpgradeDescription;
-        static Common::WStringLiteral const UpdateDescription;
         static Common::WStringLiteral const RollingUpgradeMode;
         static Common::WStringLiteral const UpgradeReplicaSetCheckTimeoutInSeconds;
-        static Common::WStringLiteral const ReplicaSetCheckTimeoutInMilliseconds;
         static Common::WStringLiteral const ForceRestart;
         static Common::WStringLiteral const MonitoringPolicy;
         static Common::WStringLiteral const ClusterHealthPolicy;
-        static Common::WStringLiteral const EnableDeltaHealthEvaluation;
         static Common::WStringLiteral const ClusterUpgradeHealthPolicy;
         static Common::WStringLiteral const MaxPercentNodesUnhealthyPerUpgradeDomain;
         static Common::WStringLiteral const MaxPercentDeployedApplicationsUnhealthyPerUpgradeDomain;
@@ -100,7 +92,6 @@ public: \
         static Common::WStringLiteral const ServiceTypeName;
         static Common::WStringLiteral const CodeVersion;
         static Common::WStringLiteral const ConfigVersion;
-        static Common::WStringLiteral const Details;
         static Common::WStringLiteral const ConsiderWarningAsError;
         static Common::WStringLiteral const IgnoreExpiredEvents;
         static Common::WStringLiteral const ApplicationName;
@@ -116,22 +107,11 @@ public: \
         static Common::WStringLiteral const NodeDeactivationTaskIdPrefixWindowsAzure;
         static Common::WStringLiteral const UpgradeDomain;
         static Common::WStringLiteral const MaxPercentReplicasUnhealthy;
-        static Common::WStringLiteral const FailureAction;
-        static Common::WStringLiteral const HealthCheckWaitDurationInMilliseconds;
-        static Common::WStringLiteral const HealthCheckStableDurationInMilliseconds;
-        static Common::WStringLiteral const HealthCheckRetryTimeoutInMilliseconds;
-        static Common::WStringLiteral const UpgradeTimeoutInMilliseconds;
-        static Common::WStringLiteral const UpgradeDomainTimeoutInMilliseconds;
-        static Common::WStringLiteral const UpgradeDuration;
-        static Common::WStringLiteral const UpgradeDurationInMilliseconds;
-        static Common::WStringLiteral const CurrentUpgradeDomainDuration;
-        static Common::WStringLiteral const UpgradeDomainDurationInMilliseconds;
         static Common::WStringLiteral const MaxPercentPartitionsUnhealthy;
         static Common::WStringLiteral const PartitionKind;
         static Common::WStringLiteral const NamesToAdd;
         static Common::WStringLiteral const NamesToRemove;
         static Common::WStringLiteral const InQuorumLoss;
-        static Common::WStringLiteral const DomainName;
         static Common::WStringLiteral const NodeName;
         static Common::WStringLiteral const NodeInstanceId;
         static Common::WStringLiteral const UriPath;
@@ -150,15 +130,11 @@ public: \
         static Common::WStringLiteral const ApplicationPackageDownloadUri;
         static Common::WStringLiteral const ApplicationPackageCleanupPolicy;
         static Common::WStringLiteral const Async;
-        static Common::WStringLiteral const NextUpgradeDomain;
         static Common::WStringLiteral const State;
         static Common::WStringLiteral const CodeFilePath;
         static Common::WStringLiteral const ClusterManifestFilePath;
         static Common::WStringLiteral const DeactivationIntent;
         static Common::WStringLiteral const ApplicationTypeVersion;
-        static Common::WStringLiteral const UpgradeDomains;
-        static Common::WStringLiteral const UpgradeState;
-        static Common::WStringLiteral const ProgressStatus;
         static Common::WStringLiteral const CodePackageInstanceId;
         static Common::WStringLiteral const UpgradeDomainName;
         static Common::WStringLiteral const MaxPercentUnhealthyServices;
@@ -192,19 +168,8 @@ public: \
         static Common::WStringLiteral const UnhealthyEvent;
         static Common::WStringLiteral const unhealthyEvaluation;
         static Common::WStringLiteral const UnhealthyEvaluations;
-        static Common::WStringLiteral const ApplicationUnhealthyEvaluations;
-        static Common::WStringLiteral const UpgradePhase;
         static Common::WStringLiteral const SafetyCheckKind;
         static Common::WStringLiteral const SafetyCheck;
-        static Common::WStringLiteral const PendingSafetyChecks;
-        static Common::WStringLiteral const NodeUpgradeProgressList;
-        static Common::WStringLiteral const CurrentUpgradeDomainProgress;
-        static Common::WStringLiteral const StartTimestampUtc;
-        static Common::WStringLiteral const FailureTimestampUtc;
-        static Common::WStringLiteral const FailureReason;
-        static Common::WStringLiteral const UpgradeDomainProgressAtFailure;
-        static Common::WStringLiteral const UpgradeStatusDetails;
-        static Common::WStringLiteral const ApplicationUpgradeStatusDetails;
         static Common::WStringLiteral const LastReportedUtc;
         static Common::WStringLiteral const CurrentReplicatorOperationStartTimeUtc;
         static Common::WStringLiteral const ApplicationTypeName;
@@ -474,21 +439,10 @@ public: \
         //
         // UpgradeOrchestrationService
         //
-        static Common::WStringLiteral const ClusterConfig;
         static Common::WStringLiteral const RollbackOnFailure;
-        static Common::WStringLiteral const HealthCheckRetryTimeout;
-        static Common::WStringLiteral const HealthCheckWaitDurationInSeconds;
-        static Common::WStringLiteral const HealthCheckStableDurationInSeconds;
-        static Common::WStringLiteral const UpgradeDomainTimeoutInSeconds;
-        static Common::WStringLiteral const UpgradeTimeoutInSeconds;
         static Common::WStringLiteral const ClusterConfiguration;
         static Common::WStringLiteral const ServiceState;
 
-        static Common::WStringLiteral const CurrentCodeVersion;
-        static Common::WStringLiteral const CurrentManifestVersion;
-        static Common::WStringLiteral const TargetCodeVersion;
-        static Common::WStringLiteral const TargetManifestVersion;
-        static Common::WStringLiteral const PendingUpgradeType;
 
         static Common::WStringLiteral const NodeResult;
 

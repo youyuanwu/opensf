@@ -21,6 +21,7 @@ using namespace Common;
 using namespace Reliability;
 
 NodeUpgradeProgress::NodeUpgradeProgress()
+    : upgradePhase_(NodeUpgradePhase::Invalid)
 {
 }
 

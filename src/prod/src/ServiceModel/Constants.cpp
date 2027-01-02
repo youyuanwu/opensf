@@ -24,28 +24,20 @@ namespace ServiceModel
     Common::WStringLiteral const Constants::TypeVersion(L"TypeVersion");
     Common::WStringLiteral const Constants::ParameterList(L"ParameterList");
     Common::WStringLiteral const Constants::ApplicationHealthPolicy(L"ApplicationHealthPolicy");
-    Common::WStringLiteral const Constants::ApplicationHealthPolicyMap(L"ApplicationHealthPolicyMap");
-    Common::WStringLiteral const Constants::ApplicationHealthPolicies(L"ApplicationHealthPolicies");
     Common::WStringLiteral const Constants::instances(L"instances");
     Common::WStringLiteral const Constants::instanceNames(L"instanceNames");
     Common::WStringLiteral const Constants::MaxPercentServicesUnhealthy(L"MaxPercentServicesUnhealthy");
     Common::WStringLiteral const Constants::MaxPercentDeployedApplicationsUnhealthy(L"MaxPercentDeployedApplicationsUnhealthy");
     Common::WStringLiteral const Constants::Value(L"Value");
     Common::WStringLiteral const Constants::Status(L"Status");
-    Common::WStringLiteral const Constants::Parameters(L"Parameters");
     Common::WStringLiteral const Constants::AggregatedHealthState(L"AggregatedHealthState");
-    Common::WStringLiteral const Constants::TargetApplicationTypeVersion(L"TargetApplicationTypeVersion");
     Common::WStringLiteral const Constants::TargetApplicationParameterList(L"TargetApplicationParameterList");
     Common::WStringLiteral const Constants::UpgradeKind(L"UpgradeKind");
-    Common::WStringLiteral const Constants::UpgradeDescription(L"UpgradeDescription");
-    Common::WStringLiteral const Constants::UpdateDescription(L"UpdateDescription");
     Common::WStringLiteral const Constants::RollingUpgradeMode(L"RollingUpgradeMode");
     Common::WStringLiteral const Constants::UpgradeReplicaSetCheckTimeoutInSeconds(L"UpgradeReplicaSetCheckTimeoutInSeconds");
-    Common::WStringLiteral const Constants::ReplicaSetCheckTimeoutInMilliseconds(L"ReplicaSetCheckTimeoutInMilliseconds");
     Common::WStringLiteral const Constants::ForceRestart(L"ForceRestart");
     Common::WStringLiteral const Constants::MonitoringPolicy(L"MonitoringPolicy");
     Common::WStringLiteral const Constants::ClusterHealthPolicy(L"ClusterHealthPolicy");
-    Common::WStringLiteral const Constants::EnableDeltaHealthEvaluation(L"EnableDeltaHealthEvaluation");
     Common::WStringLiteral const Constants::ClusterUpgradeHealthPolicy(L"ClusterUpgradeHealthPolicy");
     Common::WStringLiteral const Constants::MaxPercentNodesUnhealthyPerUpgradeDomain(L"MaxPercentNodesUnhealthyPerUpgradeDomain");
     Common::WStringLiteral const Constants::MaxPercentDeployedApplicationsUnhealthyPerUpgradeDomain(L"MaxPercentDeployedApplicationsUnhealthyPerUpgradeDomain");
@@ -64,7 +56,6 @@ namespace ServiceModel
     Common::WStringLiteral const Constants::CodePackageInstanceId(L"CodePackageInstanceId");
     Common::WStringLiteral const Constants::CodeVersion(L"CodeVersion");
     Common::WStringLiteral const Constants::ConfigVersion(L"ConfigVersion");
-    Common::WStringLiteral const Constants::Details(L"Details");
     Common::WStringLiteral const Constants::ConsiderWarningAsError(L"ConsiderWarningAsError");
     Common::WStringLiteral const Constants::IgnoreExpiredEvents(L"IgnoreExpiredEvents");
     Common::WStringLiteral const Constants::ApplicationName(L"ApplicationName");
@@ -80,22 +71,11 @@ namespace ServiceModel
     Common::WStringLiteral const Constants::NodeDeactivationTaskIdPrefixWindowsAzure(L"WindowsAzure");
     Common::WStringLiteral const Constants::UpgradeDomain(L"UpgradeDomain");
     Common::WStringLiteral const Constants::MaxPercentReplicasUnhealthy(L"MaxPercentReplicasUnhealthy");
-    Common::WStringLiteral const Constants::FailureAction(L"FailureAction");
-    Common::WStringLiteral const Constants::HealthCheckWaitDurationInMilliseconds(L"HealthCheckWaitDurationInMilliseconds");
-    Common::WStringLiteral const Constants::HealthCheckStableDurationInMilliseconds(L"HealthCheckStableDurationInMilliseconds");
-    Common::WStringLiteral const Constants::HealthCheckRetryTimeoutInMilliseconds(L"HealthCheckRetryTimeoutInMilliseconds");
-    Common::WStringLiteral const Constants::UpgradeTimeoutInMilliseconds(L"UpgradeTimeoutInMilliseconds");
-    Common::WStringLiteral const Constants::UpgradeDomainTimeoutInMilliseconds(L"UpgradeDomainTimeoutInMilliseconds");
-    Common::WStringLiteral const Constants::UpgradeDuration(L"UpgradeDuration");
-    Common::WStringLiteral const Constants::UpgradeDurationInMilliseconds(L"UpgradeDurationInMilliseconds");
-    Common::WStringLiteral const Constants::CurrentUpgradeDomainDuration(L"CurrentUpgradeDomainDuration");
-    Common::WStringLiteral const Constants::UpgradeDomainDurationInMilliseconds(L"UpgradeDomainDurationInMilliseconds");
     Common::WStringLiteral const Constants::MaxPercentPartitionsUnhealthy(L"MaxPercentPartitionsUnhealthy");
     Common::WStringLiteral const Constants::PartitionKind(L"PartitionKind");
     Common::WStringLiteral const Constants::NamesToAdd(L"NamesToAdd");
     Common::WStringLiteral const Constants::NamesToRemove(L"NamesToRemove");
     Common::WStringLiteral const Constants::InQuorumLoss(L"InQuorumLoss");
-    Common::WStringLiteral const Constants::DomainName(L"DomainName");
     Common::WStringLiteral const Constants::NodeName(L"NodeName");
     Common::WStringLiteral const Constants::NodeInstanceId(L"NodeInstanceId");
     WStringLiteral const Constants::HttpVerb(L"HttpVerb");
@@ -123,15 +103,11 @@ namespace ServiceModel
     Common::WStringLiteral const Constants::Async(L"Async");
     Common::WStringLiteral const Constants::ApplicationPackageCleanupPolicy(L"ApplicationPackageCleanupPolicy");
     Common::WStringLiteral const Constants::ApplicationPackageDownloadUri(L"ApplicationPackageDownloadUri");
-    Common::WStringLiteral const Constants::NextUpgradeDomain(L"NextUpgradeDomain");
     Common::WStringLiteral const Constants::State(L"State");
     Common::WStringLiteral const Constants::CodeFilePath(L"CodeFilePath");
     Common::WStringLiteral const Constants::ClusterManifestFilePath(L"ClusterManifestFilePath");
     Common::WStringLiteral const Constants::DeactivationIntent(L"DeactivationIntent");
     Common::WStringLiteral const Constants::ApplicationTypeVersion(L"ApplicationTypeVersion");
-    Common::WStringLiteral const Constants::UpgradeDomains(L"UpgradeDomains");
-    Common::WStringLiteral const Constants::UpgradeState(L"UpgradeState");
-    Common::WStringLiteral const Constants::ProgressStatus(L"ProgressStatus");
     Common::WStringLiteral const Constants::UpgradeDomainName(L"UpgradeDomainName");
     Common::WStringLiteral const Constants::MaxPercentUnhealthyServices(L"MaxPercentUnhealthyServices");
     Common::WStringLiteral const Constants::MaxPercentUnhealthyPartitionsPerService(L"MaxPercentUnhealthyPartitionsPerService");
@@ -223,19 +199,8 @@ namespace ServiceModel
     Common::WStringLiteral const Constants::UnhealthyEvent(L"UnhealthyEvent");
     Common::WStringLiteral const Constants::unhealthyEvaluation(L"unhealthyEvaluation");
     Common::WStringLiteral const Constants::UnhealthyEvaluations(L"UnhealthyEvaluations");
-    Common::WStringLiteral const Constants::ApplicationUnhealthyEvaluations(L"ApplicationUnhealthyEvaluations");
-    Common::WStringLiteral const Constants::UpgradePhase(L"UpgradePhase");
     Common::WStringLiteral const Constants::SafetyCheckKind(L"SafetyCheckKind");
     Common::WStringLiteral const Constants::SafetyCheck(L"SafetyCheck");
-    Common::WStringLiteral const Constants::PendingSafetyChecks(L"PendingSafetyChecks");
-    Common::WStringLiteral const Constants::NodeUpgradeProgressList(L"NodeUpgradeProgressList");
-    Common::WStringLiteral const Constants::CurrentUpgradeDomainProgress(L"CurrentUpgradeDomainProgress");
-    Common::WStringLiteral const Constants::StartTimestampUtc(L"StartTimestampUtc");
-    Common::WStringLiteral const Constants::FailureTimestampUtc(L"FailureTimestampUtc");
-    Common::WStringLiteral const Constants::FailureReason(L"FailureReason");
-    Common::WStringLiteral const Constants::UpgradeDomainProgressAtFailure(L"UpgradeDomainProgressAtFailure");
-    Common::WStringLiteral const Constants::UpgradeStatusDetails(L"UpgradeStatusDetails");
-    Common::WStringLiteral const Constants::ApplicationUpgradeStatusDetails(L"ApplicationUpgradeStatusDetails");
 
     Common::WStringLiteral const Constants::MetricName(L"MetricName");
     Common::WStringLiteral const Constants::MaxInstanceCount(L"MaxInstanceCount");
@@ -429,21 +394,10 @@ namespace ServiceModel
     //
     // UpgradeOrchestrationService
     //
-    Common::WStringLiteral const Constants::ClusterConfig(L"ClusterConfig");
-    Common::WStringLiteral const Constants::HealthCheckRetryTimeout(L"HealthCheckRetryTimeout");
-    Common::WStringLiteral const Constants::HealthCheckWaitDurationInSeconds(L"HealthCheckWaitDurationInSeconds");
-    Common::WStringLiteral const Constants::HealthCheckStableDurationInSeconds(L"HealthCheckStableDurationInSeconds");
-    Common::WStringLiteral const Constants::UpgradeDomainTimeoutInSeconds(L"UpgradeDomainTimeoutInSeconds");
-    Common::WStringLiteral const Constants::UpgradeTimeoutInSeconds(L"UpgradeTimeoutInSeconds");
     Common::WStringLiteral const Constants::RollbackOnFailure(L"RollbackOnFailure");
     Common::WStringLiteral const Constants::ClusterConfiguration(L"ClusterConfiguration");
     Common::WStringLiteral const Constants::ServiceState(L"ServiceState");
 
-    Common::WStringLiteral const Constants::CurrentCodeVersion(L"CurrentCodeVersion");
-    Common::WStringLiteral const Constants::CurrentManifestVersion(L"CurrentManifestVersion");
-    Common::WStringLiteral const Constants::TargetCodeVersion(L"TargetCodeVersion");
-    Common::WStringLiteral const Constants::TargetManifestVersion(L"TargetManifestVersion");
-    Common::WStringLiteral const Constants::PendingUpgradeType(L"PendingUpgradeType");
 
     Common::WStringLiteral const Constants::NodeResult(L"NodeResult");
 

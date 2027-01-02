@@ -6,6 +6,7 @@
 #pragma once
 
 #include <cstdint>
+#include <tuple>
 
 namespace Management
 {
@@ -13,7 +14,6 @@ namespace Management
     {
         class StartUpgradeDescription
             : public Serialization::FabricSerializable
-            , public Common::IFabricJsonSerializable
         {
         public:
 
@@ -67,21 +67,6 @@ namespace Management
             Common::ErrorCode FromPublicApi(FABRIC_START_UPGRADE_DESCRIPTION const &);
             void ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_START_UPGRADE_DESCRIPTION &) const;
 
-            void JsonProperties(Common::JsonFields & fields) override
-            {
-                fields.Field(ServiceModel::Constants::ClusterConfig, clusterConfig_);
-                fields.Field(ServiceModel::Constants::HealthCheckRetryTimeout, healthCheckRetryTimeout_);
-                fields.Field(ServiceModel::Constants::HealthCheckWaitDurationInSeconds, healthCheckWaitDuration_);
-                fields.Field(ServiceModel::Constants::HealthCheckStableDurationInSeconds, healthCheckStableDuration_);
-                fields.Field(ServiceModel::Constants::UpgradeDomainTimeoutInSeconds, upgradeDomainTimeout_);
-                fields.Field(ServiceModel::Constants::UpgradeTimeoutInSeconds, upgradeTimeout_);
-                fields.Field(ServiceModel::Constants::MaxPercentUnhealthyApplications, maxPercentUnhealthyApplications_);
-                fields.Field(ServiceModel::Constants::MaxPercentUnhealthyNodes, maxPercentUnhealthyNodes_);
-                fields.Field(ServiceModel::Constants::MaxPercentDeltaUnhealthyNodes, maxPercentDeltaUnhealthyNodes_);
-                fields.Field(ServiceModel::Constants::MaxPercentUpgradeDomainDeltaUnhealthyNodes, maxPercentUpgradeDomainDeltaUnhealthyNodes_);
-                fields.Field(ServiceModel::Constants::ApplicationHealthPolicies, applicationHealthPolicies_);
-            }
-
             FABRIC_FIELDS_11(
                 clusterConfig_,
                 healthCheckRetryTimeout_,
@@ -111,6 +96,20 @@ namespace Management
             std::uint32_t ToPublicTimeInSeconds(Common::TimeSpan const & time) const;
 
             ServiceModel::ApplicationHealthPolicyMap applicationHealthPolicies_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "ClusterConfig", &StartUpgradeDescription::clusterConfig_,
+                "HealthCheckRetryTimeout", Common::JsonWireMember<&StartUpgradeDescription::healthCheckRetryTimeout_>{},
+                "HealthCheckWaitDurationInSeconds", Common::JsonWireMember<&StartUpgradeDescription::healthCheckWaitDuration_>{},
+                "HealthCheckStableDurationInSeconds", Common::JsonWireMember<&StartUpgradeDescription::healthCheckStableDuration_>{},
+                "UpgradeDomainTimeoutInSeconds", Common::JsonWireMember<&StartUpgradeDescription::upgradeDomainTimeout_>{},
+                "UpgradeTimeoutInSeconds", Common::JsonWireMember<&StartUpgradeDescription::upgradeTimeout_>{},
+                "MaxPercentUnhealthyApplications", Common::JsonWireMember<&StartUpgradeDescription::maxPercentUnhealthyApplications_>{},
+                "MaxPercentUnhealthyNodes", Common::JsonWireMember<&StartUpgradeDescription::maxPercentUnhealthyNodes_>{},
+                "MaxPercentDeltaUnhealthyNodes", Common::JsonWireMember<&StartUpgradeDescription::maxPercentDeltaUnhealthyNodes_>{},
+                "MaxPercentUpgradeDomainDeltaUnhealthyNodes", Common::JsonWireMember<&StartUpgradeDescription::maxPercentUpgradeDomainDeltaUnhealthyNodes_>{},
+                "ApplicationHealthPolicies", &StartUpgradeDescription::applicationHealthPolicies_};
         };
     }
 }

@@ -377,8 +377,8 @@ Native JSON contract inventory:
 | Area | Glaze binding |
 | --- | --- |
 | Process debug settings, query names, endpoints, NAT, image builder, container maps, container responses, image tags, health masks and statistics | Reflected aggregates and the compatibility helpers above |
-| Application, service, replica, load, node, deployment and network queries, naming properties and pages, service endpoints, network policies, health policies, filters, events and results | Direct Glaze bindings listed below |
-| Other ServiceModel queries, polymorphic health evaluations, ModelV2, polymorphic naming operations and values, upgrades, Chaos and reliability | `Common::JsonFields` with ordered fields, inherited contracts and `Kind` activation |
+| Application, service, replica, load, node, deployment and network queries, upgrades, naming properties and pages, service endpoints, network policies, health policies, filters, events and results | Direct Glaze bindings listed below |
+| Other ServiceModel queries, polymorphic health evaluations, ModelV2, polymorphic naming operations and values, upgrade safety checks, Chaos and reliability | `Common::JsonFields` with ordered fields, inherited contracts and `Kind` activation |
 | Other Hosting container and network payloads, management and repair requests, gateway and native interop fixtures | The same field binding with SF names, maps and serializer flags |
 
 The SF entry points above also accept models with `static constexpr bool
@@ -442,6 +442,17 @@ objects without changing the format of other requests.
   object unchanged.
 - Provisioning: `InternalProvisionedApplicationTypeQueryResult` and the provisioned
   Fabric code and config version items retain their package and version keys.
+- Upgrades: application and fabric descriptions and updates emit rolling policy
+  fields only for `Rolling`. `RollingUpgradeMonitoringPolicy` honors enum and
+  duration flags. `RollingUpgradeUpdateDescription` uses pointer presence to
+  distinguish omitted settings from explicit `false` or zero. Its mode and
+  failure action stay numeric even with `EnumInStringFormat`.
+- Progress: application and fabric gateway responses share `UpgradeDomainStatus`.
+  `ComposeDeploymentUpgradeProgress` binds the failure domain through the
+  upgrade context, separately from the current domain. Domain and node progress
+  bind directly; each pending safety check still uses `Kind` activation.
+  The [upgrade cases](../../opensf/tests/serialization/UpgradeJson.Test.cpp)
+  also cover the orchestration request, state and gateway progress response.
 - Load: application, cluster and node load results and metrics, partition and
   replica load results, `LoadMetricReport` and `UnplacedReplicaInformationQueryResult`.
   Capacities and replica IDs use decimal strings. Node IDs retain their

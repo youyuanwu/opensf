@@ -139,6 +139,12 @@ export namespace Management::ClusterManager
     using ::Management::ClusterManager::VolumeDescriptionVolumeDiskBase;
 }
 
+export namespace Reliability::NodeUpgradePhase
+{
+    using ::Reliability::NodeUpgradePhase::EnumFromString;
+    using ::Reliability::NodeUpgradePhase::EnumToString;
+}
+
 export namespace ServiceModel::ComposeDeploymentUpgradeState
 {
     using ::ServiceModel::ComposeDeploymentUpgradeState::Enum;
@@ -149,6 +155,8 @@ export namespace ServiceModel::MonitoredUpgradeFailureAction
 {
     using ::ServiceModel::MonitoredUpgradeFailureAction::Enum;
     using enum ::ServiceModel::MonitoredUpgradeFailureAction::Enum;
+    using ::ServiceModel::MonitoredUpgradeFailureAction::EnumFromString;
+    using ::ServiceModel::MonitoredUpgradeFailureAction::EnumToString;
     using ::ServiceModel::MonitoredUpgradeFailureAction::WriteToTextWriter;
     using ::ServiceModel::MonitoredUpgradeFailureAction::FromPublicApi;
     using ::ServiceModel::MonitoredUpgradeFailureAction::ToPublicApi;
@@ -159,6 +167,8 @@ export namespace ServiceModel::RollingUpgradeMode
 {
     using ::ServiceModel::RollingUpgradeMode::Enum;
     using enum ::ServiceModel::RollingUpgradeMode::Enum;
+    using ::ServiceModel::RollingUpgradeMode::EnumFromString;
+    using ::ServiceModel::RollingUpgradeMode::EnumToString;
     using ::ServiceModel::RollingUpgradeMode::WriteToTextWriter;
     using ::ServiceModel::RollingUpgradeMode::FromPublicApi;
     using ::ServiceModel::RollingUpgradeMode::ToPublicApi;
@@ -169,6 +179,8 @@ export namespace ServiceModel::UpgradeType
 {
     using ::ServiceModel::UpgradeType::Enum;
     using enum ::ServiceModel::UpgradeType::Enum;
+    using ::ServiceModel::UpgradeType::EnumFromString;
+    using ::ServiceModel::UpgradeType::EnumToString;
     using ::ServiceModel::UpgradeType::WriteToTextWriter;
     using ::ServiceModel::UpgradeType::Trace;
 }

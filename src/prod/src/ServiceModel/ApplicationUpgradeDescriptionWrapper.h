@@ -6,11 +6,11 @@
 #pragma once
 
 #include <cstdint>
+#include <tuple>
 
 namespace ServiceModel
 {
     class ApplicationUpgradeDescriptionWrapper
-        : public Common::IFabricJsonSerializable
     {
     public:
         ApplicationUpgradeDescriptionWrapper();
@@ -49,19 +49,6 @@ namespace ServiceModel
         void set_MonitoringPolicy(RollingUpgradeMonitoringPolicy const & value) { monitoringPolicy_ = value; }
         void set_HealthPolicy(std::shared_ptr<ApplicationHealthPolicy> const & value) { healthPolicy_ = value; }
 
-        void JsonProperties(Common::JsonFields & fields) override
-        {
-            fields.Field(Constants::Name, applicationName_);
-            fields.Field(Constants::TargetApplicationTypeVersion, targetAppTypeVersion_);
-            fields.Field(Constants::Parameters, parameterList_);
-            fields.Enum(Constants::UpgradeKind, upgradeType_);
-            fields.Enum(Constants::RollingUpgradeMode, rollingUpgradeMode_, upgradeType_ == FABRIC_APPLICATION_UPGRADE_KIND_ROLLING);
-            fields.Field(Constants::UpgradeReplicaSetCheckTimeoutInSeconds, replicaSetCheckTimeoutInSeconds_, upgradeType_ == FABRIC_APPLICATION_UPGRADE_KIND_ROLLING);
-            fields.Field(Constants::ForceRestart, forceRestart_, upgradeType_ == FABRIC_APPLICATION_UPGRADE_KIND_ROLLING);
-            fields.Field(Constants::MonitoringPolicy, monitoringPolicy_, upgradeType_ == FABRIC_APPLICATION_UPGRADE_KIND_ROLLING);
-            fields.Field(Constants::ApplicationHealthPolicy, healthPolicy_, upgradeType_ == FABRIC_APPLICATION_UPGRADE_KIND_ROLLING);
-        }
-
     private:
         std::wstring applicationName_;
         std::wstring targetAppTypeVersion_;
@@ -72,5 +59,20 @@ namespace ServiceModel
         bool forceRestart_;
         RollingUpgradeMonitoringPolicy monitoringPolicy_;
         std::shared_ptr<ApplicationHealthPolicy> healthPolicy_;
+
+        static constexpr auto isRolling = [](auto const & model) { return model.upgradeType_ == ServiceModel::UpgradeType::Rolling; };
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "Name", &ApplicationUpgradeDescriptionWrapper::applicationName_,
+            "TargetApplicationTypeVersion", &ApplicationUpgradeDescriptionWrapper::targetAppTypeVersion_,
+            "Parameters", Common::JsonWireMember<&ApplicationUpgradeDescriptionWrapper::parameterList_>{},
+            "UpgradeKind", Common::JsonWireMember<&ApplicationUpgradeDescriptionWrapper::upgradeType_>{},
+            "RollingUpgradeMode", Common::JsonConditionalMember<&ApplicationUpgradeDescriptionWrapper::rollingUpgradeMode_, isRolling>{},
+            "UpgradeReplicaSetCheckTimeoutInSeconds", Common::JsonConditionalMember<&ApplicationUpgradeDescriptionWrapper::replicaSetCheckTimeoutInSeconds_, isRolling>{},
+            "ForceRestart", Common::JsonConditionalMember<&ApplicationUpgradeDescriptionWrapper::forceRestart_, isRolling>{},
+            "MonitoringPolicy", Common::JsonConditionalMember<&ApplicationUpgradeDescriptionWrapper::monitoringPolicy_, isRolling>{},
+            "ApplicationHealthPolicy", Common::JsonConditionalMember<&ApplicationUpgradeDescriptionWrapper::healthPolicy_,
+                [](auto const & model) { return isRolling(model) && model.healthPolicy_ != nullptr; }>{}};
     };
 }

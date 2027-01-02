@@ -12,11 +12,6 @@ using namespace ServiceModel;
 using namespace Naming;
 using namespace HttpGateway;
 
-FabricOrchestrationUpgradeProgress::FabricOrchestrationUpgradeProgress()
-    : upgradeState_(FABRIC_UPGRADE_STATE_INVALID)
-{
-}
-
 ErrorCode FabricOrchestrationUpgradeProgress::FromInternalInterface(IFabricOrchestrationUpgradeStatusResultPtr &resultPtr)
 {
     auto progress = resultPtr->GetProgress();

@@ -5,13 +5,14 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Management
 {
     namespace ClusterManager
     {
         class ApplicationUpgradeUpdateDescription 
             : public Serialization::FabricSerializable
-            , public Common::IFabricJsonSerializable
         {
             DEFAULT_COPY_CONSTRUCTOR(ApplicationUpgradeUpdateDescription)
         public:
@@ -36,14 +37,6 @@ namespace Management
 
             Common::ErrorCode FromPublicApi(FABRIC_APPLICATION_UPGRADE_UPDATE_DESCRIPTION const &);
 
-            void JsonProperties(Common::JsonFields & fields) override
-            {
-                fields.Field(ServiceModel::Constants::Name, applicationName_);
-                fields.Enum(ServiceModel::Constants::UpgradeKind, upgradeType_);
-                fields.Field(ServiceModel::Constants::UpdateDescription, updateDescription_, upgradeType_ == FABRIC_APPLICATION_UPGRADE_KIND_ROLLING);
-                fields.Field(ServiceModel::Constants::ApplicationHealthPolicy, healthPolicy_, upgradeType_ == FABRIC_APPLICATION_UPGRADE_KIND_ROLLING);
-            }
-
             FABRIC_FIELDS_04(
                 applicationName_, 
                 upgradeType_, 
@@ -58,6 +51,17 @@ namespace Management
             ServiceModel::UpgradeType::Enum upgradeType_;
             std::shared_ptr<ServiceModel::RollingUpgradeUpdateDescription> updateDescription_;
             std::shared_ptr<ServiceModel::ApplicationHealthPolicy> healthPolicy_;
+
+            static constexpr auto isRolling = [](auto const & model) { return model.upgradeType_ == ServiceModel::UpgradeType::Rolling; };
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "Name", Common::JsonWireMember<&ApplicationUpgradeUpdateDescription::applicationName_>{},
+                "UpgradeKind", Common::JsonWireMember<&ApplicationUpgradeUpdateDescription::upgradeType_>{},
+                "UpdateDescription", Common::JsonConditionalMember<&ApplicationUpgradeUpdateDescription::updateDescription_,
+                    [](auto const & model) { return isRolling(model) && model.updateDescription_ != nullptr; }>{},
+                "ApplicationHealthPolicy", Common::JsonConditionalMember<&ApplicationUpgradeUpdateDescription::healthPolicy_,
+                    [](auto const & model) { return isRolling(model) && model.healthPolicy_ != nullptr; }>{}};
         };
     }
 }

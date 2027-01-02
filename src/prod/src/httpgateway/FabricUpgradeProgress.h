@@ -5,82 +5,54 @@
 
 #pragma once
 
+#include <tuple>
+#include "httpgateway/UpgradeDomainStatus.h"
+
 namespace HttpGateway
 {
     //
     // This is type used to send the data from the internal interface as JSON stream.
     //
-    class FabricUpgradeProgress : public Common::IFabricJsonSerializable
+    class FabricUpgradeProgress
     {
     public:
-        FabricUpgradeProgress();
+        FabricUpgradeProgress() = default;
         Common::ErrorCode FromInternalInterface(Api::IUpgradeProgressResultPtr &upgDesc);
 
-            void JsonProperties(Common::JsonFields & fields) override
-            {
-                fields.Field(ServiceModel::Constants::CodeVersion, codeVersion_);
-                fields.Field(ServiceModel::Constants::ConfigVersion, configVersion_);
-                fields.Field(ServiceModel::Constants::UpgradeDomains, upgradeDomainStatus_);
-                fields.Enum(ServiceModel::Constants::UpgradeState, upgradeState_);
-                fields.Field(ServiceModel::Constants::NextUpgradeDomain, nextUpgradeDomain_);
-                fields.Enum(ServiceModel::Constants::RollingUpgradeMode, rollingUpgradeMode_);
-                fields.Field(ServiceModel::Constants::UpgradeDescription, upgradeDescription_);
-                fields.Field(ServiceModel::Constants::UpgradeDurationInMilliseconds, upgradeDuration_);
-                fields.Field(ServiceModel::Constants::UpgradeDomainDurationInMilliseconds, upgradeDomainDuration_);
-                fields.Field(ServiceModel::Constants::UnhealthyEvaluations, unhealthyEvaluations_);
-                fields.Field(ServiceModel::Constants::CurrentUpgradeDomainProgress, currentUpgradeDomainProgress_);
-                fields.Field(ServiceModel::Constants::StartTimestampUtc, startTime_);
-                fields.Field(ServiceModel::Constants::FailureTimestampUtc, failureTime_);
-                fields.Enum(ServiceModel::Constants::FailureReason, failureReason_);
-                fields.Field(ServiceModel::Constants::UpgradeDomainProgressAtFailure, upgradeDomainProgressAtFailure_);
-            }
-
     private:
-        class UpgradeDomainStatus;
-
         std::wstring codeVersion_;
         std::wstring configVersion_;
         std::vector<UpgradeDomainStatus> upgradeDomainStatus_;
-        FABRIC_UPGRADE_STATE upgradeState_;
+        FABRIC_UPGRADE_STATE upgradeState_ = FABRIC_UPGRADE_STATE_INVALID;
         std::wstring nextUpgradeDomain_;
-        FABRIC_ROLLING_UPGRADE_MODE rollingUpgradeMode_;
+        FABRIC_ROLLING_UPGRADE_MODE rollingUpgradeMode_ = FABRIC_ROLLING_UPGRADE_MODE_INVALID;
         std::shared_ptr<ServiceModel::FabricUpgradeDescriptionWrapper> upgradeDescription_;
-        Common::TimeSpan upgradeDuration_;
-        Common::TimeSpan upgradeDomainDuration_;
+        Common::TimeSpan upgradeDuration_ = Common::TimeSpan::Zero;
+        Common::TimeSpan upgradeDomainDuration_ = Common::TimeSpan::Zero;
         std::vector<ServiceModel::HealthEvaluation> unhealthyEvaluations_;
         Reliability::UpgradeDomainProgress currentUpgradeDomainProgress_;
-        Common::DateTime startTime_;
-        Common::DateTime failureTime_;
-        FABRIC_UPGRADE_FAILURE_REASON failureReason_;
+        Common::DateTime startTime_ = Common::DateTime::Zero;
+        Common::DateTime failureTime_ = Common::DateTime::Zero;
+        FABRIC_UPGRADE_FAILURE_REASON failureReason_ = FABRIC_UPGRADE_FAILURE_REASON_NONE;
         Reliability::UpgradeDomainProgress upgradeDomainProgressAtFailure_;
 
-        class UpgradeDomainStatus : public Common::IFabricJsonSerializable
-        {
-        public:
-
-            UpgradeDomainStatus() {};
-
-            UpgradeDomainStatus(std::wstring const& domainName, FABRIC_UPGRADE_DOMAIN_STATE const& state)
-                : name_(domainName)
-                , state_(state)
-            {}
-
-            __declspec(property(get=get_Name)) std::wstring &Name;
-            __declspec(property(get=get_State)) FABRIC_UPGRADE_DOMAIN_STATE &State;
-
-            std::wstring const& get_Name() const { return name_; }
-            FABRIC_UPGRADE_DOMAIN_STATE const& get_State() const { return state_; }
-
-            void JsonProperties(Common::JsonFields & fields) override
-            {
-                fields.Field(ServiceModel::Constants::Name, name_);
-                fields.Enum(ServiceModel::Constants::State, state_);
-            }
-
-        private:
-            std::wstring name_;
-            FABRIC_UPGRADE_DOMAIN_STATE state_;
-        };
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "CodeVersion", &FabricUpgradeProgress::codeVersion_,
+            "ConfigVersion", &FabricUpgradeProgress::configVersion_,
+            "UpgradeDomains", &FabricUpgradeProgress::upgradeDomainStatus_,
+            "UpgradeState", Common::JsonWireMember<&FabricUpgradeProgress::upgradeState_>{},
+            "NextUpgradeDomain", &FabricUpgradeProgress::nextUpgradeDomain_,
+            "RollingUpgradeMode", Common::JsonWireMember<&FabricUpgradeProgress::rollingUpgradeMode_>{},
+            "UpgradeDescription", Common::JsonConditionalMember<&FabricUpgradeProgress::upgradeDescription_,
+                [](auto const & model) { return model.upgradeDescription_ != nullptr; }>{},
+            "UpgradeDurationInMilliseconds", Common::JsonWireMember<&FabricUpgradeProgress::upgradeDuration_>{},
+            "UpgradeDomainDurationInMilliseconds", Common::JsonWireMember<&FabricUpgradeProgress::upgradeDomainDuration_>{},
+            "UnhealthyEvaluations", &FabricUpgradeProgress::unhealthyEvaluations_,
+            "CurrentUpgradeDomainProgress", &FabricUpgradeProgress::currentUpgradeDomainProgress_,
+            "StartTimestampUtc", Common::JsonWireMember<&FabricUpgradeProgress::startTime_>{},
+            "FailureTimestampUtc", Common::JsonWireMember<&FabricUpgradeProgress::failureTime_>{},
+            "FailureReason", Common::JsonWireMember<&FabricUpgradeProgress::failureReason_>{},
+            "UpgradeDomainProgressAtFailure", &FabricUpgradeProgress::upgradeDomainProgressAtFailure_};
     };
-
 }

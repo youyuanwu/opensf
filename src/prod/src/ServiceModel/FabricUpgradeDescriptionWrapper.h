@@ -6,6 +6,7 @@
 #pragma once
 
 #include <cstdint>
+#include <tuple>
 
 namespace ServiceModel
 {
@@ -13,7 +14,6 @@ namespace ServiceModel
     // This is the JSON serializable/deserializable wrapper for FabricUpgradeDescription
     //
     class FabricUpgradeDescriptionWrapper
-        : public Common::IFabricJsonSerializable
     {
     public:
         FabricUpgradeDescriptionWrapper();
@@ -58,21 +58,6 @@ namespace ServiceModel
         void set_UpgradeHealthPolicy(std::shared_ptr<ClusterUpgradeHealthPolicy> const & value) { upgradeHealthPolicy_ = value; }
         void set_ApplicationHealthPolicies(ApplicationHealthPolicyMapSPtr const & value) { applicationHealthPolicies_ = value; }
 
-        void JsonProperties(Common::JsonFields & fields) override
-        {
-            fields.Field(Constants::CodeVersion, codeVersion_);
-            fields.Field(Constants::ConfigVersion, configVersion_);
-            fields.Enum(Constants::UpgradeKind, upgradeType_);
-            fields.Enum(Constants::RollingUpgradeMode, rollingUpgradeMode_, upgradeType_ == FABRIC_UPGRADE_KIND_ROLLING);
-            fields.Field(Constants::UpgradeReplicaSetCheckTimeoutInSeconds, replicaSetCheckTimeoutInSeconds_, upgradeType_ == FABRIC_UPGRADE_KIND_ROLLING);
-            fields.Field(Constants::ForceRestart, forceRestart_, upgradeType_ == FABRIC_UPGRADE_KIND_ROLLING);
-            fields.Field(Constants::MonitoringPolicy, monitoringPolicy_, upgradeType_ == FABRIC_UPGRADE_KIND_ROLLING);
-            fields.Field(Constants::ClusterHealthPolicy, healthPolicy_, upgradeType_ == FABRIC_UPGRADE_KIND_ROLLING);
-            fields.Field(Constants::EnableDeltaHealthEvaluation, enableDeltaHealthEvaluation_, upgradeType_ == FABRIC_UPGRADE_KIND_ROLLING);
-            fields.Field(Constants::ClusterUpgradeHealthPolicy, upgradeHealthPolicy_, upgradeType_ == FABRIC_UPGRADE_KIND_ROLLING);
-            fields.Field(Constants::ApplicationHealthPolicyMap, applicationHealthPolicies_, upgradeType_ == FABRIC_UPGRADE_KIND_ROLLING);
-        }
-
     private:
         std::wstring codeVersion_;
         std::wstring configVersion_;
@@ -85,5 +70,24 @@ namespace ServiceModel
         bool enableDeltaHealthEvaluation_;
         std::shared_ptr<ClusterUpgradeHealthPolicy> upgradeHealthPolicy_;
         ApplicationHealthPolicyMapSPtr applicationHealthPolicies_;
+
+        static constexpr auto isRolling = [](auto const & model) { return model.upgradeType_ == FABRIC_UPGRADE_KIND_ROLLING; };
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "CodeVersion", &FabricUpgradeDescriptionWrapper::codeVersion_,
+            "ConfigVersion", &FabricUpgradeDescriptionWrapper::configVersion_,
+            "UpgradeKind", Common::JsonWireMember<&FabricUpgradeDescriptionWrapper::upgradeType_>{},
+            "RollingUpgradeMode", Common::JsonConditionalMember<&FabricUpgradeDescriptionWrapper::rollingUpgradeMode_, isRolling>{},
+            "UpgradeReplicaSetCheckTimeoutInSeconds", Common::JsonConditionalMember<&FabricUpgradeDescriptionWrapper::replicaSetCheckTimeoutInSeconds_, isRolling>{},
+            "ForceRestart", Common::JsonConditionalMember<&FabricUpgradeDescriptionWrapper::forceRestart_, isRolling>{},
+            "MonitoringPolicy", Common::JsonConditionalMember<&FabricUpgradeDescriptionWrapper::monitoringPolicy_, isRolling>{},
+            "ClusterHealthPolicy", Common::JsonConditionalMember<&FabricUpgradeDescriptionWrapper::healthPolicy_,
+                [](auto const & model) { return isRolling(model) && model.healthPolicy_ != nullptr; }>{},
+            "EnableDeltaHealthEvaluation", Common::JsonConditionalMember<&FabricUpgradeDescriptionWrapper::enableDeltaHealthEvaluation_, isRolling>{},
+            "ClusterUpgradeHealthPolicy", Common::JsonConditionalMember<&FabricUpgradeDescriptionWrapper::upgradeHealthPolicy_,
+                [](auto const & model) { return isRolling(model) && model.upgradeHealthPolicy_ != nullptr; }>{},
+            "ApplicationHealthPolicyMap", Common::JsonConditionalMember<&FabricUpgradeDescriptionWrapper::applicationHealthPolicies_,
+                [](auto const & model) { return isRolling(model) && model.applicationHealthPolicies_ != nullptr; }>{}};
     };
 }

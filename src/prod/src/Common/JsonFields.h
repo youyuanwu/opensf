@@ -150,7 +150,8 @@ namespace Common
             }
             auto & field = [&]() -> auto & {
                 if constexpr (std::is_member_object_pointer_v<Member>) { return model.*member; }
-                else { return model.*Member::pointer; }
+                else if constexpr (requires { Member::pointer; }) { return model.*Member::pointer; }
+                else { return member(model); }
             }();
             using FieldType = std::remove_cvref_t<decltype(field)>;
             if constexpr (std::is_enum_v<FieldType>)

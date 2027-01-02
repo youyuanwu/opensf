@@ -38,7 +38,7 @@ namespace Common
         static auto const * Write(Input const & value) { return value.get(); }
     };
 
-    template<class T> requires (std::same_as<T, std::wstring> || requires { T::json_fields; })
+    template<class T> requires (std::same_as<T, bool> || std::same_as<T, std::wstring> || requires { T::json_fields; })
     struct JsonWireCodec<std::shared_ptr<T>> : JsonPointerCodec<std::shared_ptr<T>> {};
 
     template<class T> requires requires { T::json_fields; }
@@ -209,6 +209,27 @@ namespace Common
             std::wstring text;
             if (!EnumToWString(value, text).IsSuccess()) { return std::nullopt; }
             return text;
+        }
+    };
+
+    // Rolling updates use pointer presence as the update flag. Their enum
+    // fields use SF's numeric Field format even when EnumInStringFormat is set.
+    template<class T> requires (std::is_enum_v<T> || std::same_as<T, TimeSpan>)
+    struct JsonWireCodec<std::shared_ptr<T>>
+    {
+        using Input = typename JsonWireCodec<T>::Input;
+        static bool Read(Input && input, std::shared_ptr<T> & value)
+        {
+            auto item = std::make_shared<T>();
+            if (!JsonWireCodec<T>::Read(std::move(input), *item)) { return false; }
+            value = std::move(item);
+            return true;
+        }
+        static auto Write(std::shared_ptr<T> const & value, unsigned flags)
+        {
+            using Output = decltype(JsonWireCodec<T>::Write(*value, flags));
+            if (!value) { return Output{}; }
+            return JsonWireCodec<T>::Write(*value, flags & ~EnumInStringFormat);
         }
     };
 

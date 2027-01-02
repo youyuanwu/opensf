@@ -148,6 +148,8 @@ export namespace Reliability::NodeUpgradePhase
 {
     using ::Reliability::NodeUpgradePhase::Enum;
     using enum ::Reliability::NodeUpgradePhase::Enum;
+    using ::Reliability::NodeUpgradePhase::EnumFromString;
+    using ::Reliability::NodeUpgradePhase::EnumToString;
     using ::Reliability::NodeUpgradePhase::WriteToTextWriter;
 }
 
