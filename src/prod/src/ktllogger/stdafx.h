@@ -6,5 +6,4 @@
 #include <ktl.h>
 
 #include "ktlloggerX.h"
-#include "ktllogger/ktlloggerktl.h"
 #include "Common/KtlSF.Common.h"

@@ -2630,7 +2630,7 @@ For a standalone CMake installation in its default location, run:
 
 This builds `KtlFoundation.lib`, `ktlcore.lib`, `ktlfull.lib`, `KtlLoggerUser.lib`,
 `KtlLoggerShimUnify.lib` and `Serialization.lib` in `out\build\windows-ktl\lib`.
-CTest runs 18 portable KTL suites, `KtlLoggerShimUnify`, four shared
+CTest runs 18 portable KTL suites, `KtlLoggerShimUnify`, `KtlLoggerInit`, four shared
 `opensf.os` suites, `OpenSF.Os.Windows.Test`, `OpenSF.Utf16.Test`,
 `OpenSF.Guid.Test`, `OpenSF.KtlFoundation.Test`, `OpenSF.KtlCore.Test`,
 `OpenSF.Certificates.Test`, `OpenSF.Synchronization.Test`, `OpenSF.Net.Test`
@@ -2649,6 +2649,7 @@ out\build\windows-ktl\test\KCoreTest.exe --list-tests
 out\build\windows-ktl\test\KCoreTest.exe KCore/Queues
 out\build\windows-ktl\test\KStringViewUserTests.exe KStringView/Conversions
 out\build\windows-ktl\test\KtlLoggerShimUnifyTest.exe KtlLoggerShimUnify/ContainerLifecycle
+out\build\windows-ktl\test\KtlLoggerInitTest.exe KtlLoggerInit/ConfigurationErrors
 out\build\windows-ktl\test\SerializationRoundTrip.exe Serialization/WireFormat
 ```
 
@@ -4639,9 +4640,16 @@ metadata after closing and reopening a sparse log. Use `bool` for internal
 flags, but keep the build, flush-mode and memory-pressure flags in query
 records as `std::uint8_t`. The logical log and the overlay share the
 product build in `KLogicalLogInformation::CurrentBuildInformation`.
-`objects_KtlLoggerInit` runs the logger initialization state machine without
-SDK headers or modules. The node adapter checks the work directory capacity
-against `MAX_PATH` and translates path errors to HRESULTs for tracing.
+
+`objects_KtlLoggerInit` provides `opensf.ktllogger.initialization` to the SF
+node and `KtlLoggerInit` test on top of the public in-process logger API.
+It runs without SDK dependencies, private shim imports or KTL headers.
+The initializer checks for a terminator within 1,024 work-directory code
+units before starting asynchronous work. The node translates directory
+errors to HRESULTs for tracing. Once the manager opens, initialization
+applies memory, accelerated flush and shared log settings in order and closes
+the manager even on configuration failure. Invalid throttle settings are not
+retried as older driver requests and do not change a shared allocator's limit.
 
 `LogicalLog` builds without SDK headers. `objects_LogicalLogNative` contains
 the file-backed log, stream and read helpers, fake handles and log enums.

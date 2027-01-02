@@ -20,6 +20,7 @@ if(BUILD_SF_NATIVE)
     # Build the in-process shim before adding Service Fabric's platform and SDK settings.
     set(lib_KtlLoggerShimUnify KtlLoggerShimUnify)
     add_subdirectory(src/ktllogger/sys/ktlshim)
+    add_subdirectory(src/ktllogger/init)
 endif()
 
 set(WARNINGS)

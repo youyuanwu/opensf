@@ -2817,10 +2817,6 @@ DoConfigureMemoryThrottleLimits:
                         return;
                     }                   
                                         
-                    _OM->_ThrottledAllocator->SetLimit(limits->WriteBufferMemoryPoolMin,
-                                                       limits->WriteBufferMemoryPoolMax,
-                                                       limits->WriteBufferMemoryPoolPerStream);
-
                     // TODO: Configure and enforce PinnedMemoryLimit
 
                     std::int64_t maximumDestagingWriteOutstanding;
@@ -2855,6 +2851,10 @@ DoConfigureMemoryThrottleLimits:
                         DoComplete(Status);
                         return;
                     }
+
+                    _OM->_ThrottledAllocator->SetLimit(limits->WriteBufferMemoryPoolMin,
+                                                       limits->WriteBufferMemoryPoolMax,
+                                                       limits->WriteBufferMemoryPoolPerStream);
 
                     KDbgCheckpointWDataInformational(GetActivityId(), "SetMemoryThrottleLimits", ktl::status::success,
                         (std::uint64_t)limits->WriteBufferMemoryPoolMin,

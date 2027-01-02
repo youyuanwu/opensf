@@ -53,13 +53,13 @@ KTL_NATIVE_TESTS = {
     "KHashTableUserTests.exe", "KMemChannelUserTests.exe", "KStringViewUserTests.exe",
     "KUriUserTests.exe", "KVariantUserTests.exe", "KVolumeNamespaceUserTests.exe",
     "KTimerAwaitableTest", "KThreadingTest", "KVolumeNamespaceTest", "KBlockFileTest",
-    "KVolumeNamespaceLinuxTest", "KBlockFileLinuxTest", "KLogPathTest",
+    "KVolumeNamespaceLinuxTest", "KBlockFileLinuxTest", "KLogPathTest", "KtlLoggerInitTest",
 }
 KTL_HEADER_FREE_TARGETS = KTL_RUNTIME_TARGETS | KTL_NATIVE_TESTS | {
-    "KTextTest", "objects_KtlLoggerShimUnify", "KtlLoggerShimUnifyTest"}
+    "KTextTest", "objects_KtlLoggerShimUnify", "KtlLoggerShimUnifyTest", "objects_KtlLoggerInit"}
 KTL_LEGACY = re.compile(r'/(?:ktl/src|ktllogger/sys)/legacy(?:/|[\s"]|$)')
 KTL_PORTABLE_TARGETS = (KTL_RUNTIME_TARGETS - {"objects_ktltrace"}) | {
-    "objects_KtlLoggerShimUnify", "OpenSFWorkerPool", "OpenSFTimerService", "opensf_utf16"}
+    "objects_KtlLoggerShimUnify", "objects_KtlLoggerInit", "OpenSFWorkerPool", "OpenSFTimerService", "opensf_utf16"}
 KTL_LIBRARY_TARGETS = {*KTL_RUNTIME_TARGETS, "opensf_utf16", "SfWideString",
                        "OpenSFWorkerPool", "OpenSFTimerService", "opensf_stdexec_module",
                        "opensf_asio_module", "opensf_guid_module", "opensf_os_system_module", "opensf_os_module"}
@@ -241,6 +241,7 @@ FORBIDDEN = PCH_FILES + UMBRELLAS + (
     "/ktl/src/logger/inc/PhysLogManager.h",
     "/InternalKtlLogger.h", "/KtlLogRecovery.h",
     "/ktllogger/sys/inc/ktllogger.h", "/ktllogger/sys/inc/KLogicalLog.h",
+    "/ktllogger/ktlloggerktl.h",
     "/ktlshim/servicewrapper.h", "/ktlshim/MBInfoAccess.h",
     "/ktlshim/KtlLogShimKernel.h", "/ktlshim/GlobalObj.h", "/ktlshim/shimkm.h",
     "/ktlshim/FileObjectTable.h", "/ktlshim/minmax.h",
@@ -354,6 +355,9 @@ def check_map(build, obj, tracked_imports, target, module_files):
         if previous != path:
             yield f"{obj}: conflicting compiled interfaces for {name}: {previous} and {path}"
     internal = files.keys() & INTERNAL_IDL
+    if "opensf.ktllogger.initialization" in files and target not in (
+            "objects_KtlLoggerInit", "objects_KtlLoggerNode", "KtlLoggerInitTest"):
+        yield f"{obj}: SF logger initialization must stay private to the node and its test"
     if target in KTL_BASE_TARGETS and "opensf.ktl.physical_log" in files:
         yield f"{obj}: the base KTL runtime must not import the physical logger"
     if target in KTL_BASE_TARGETS | KTL_PHYSICAL_TARGETS and files.keys() & {
@@ -644,10 +648,11 @@ def main():
                 or obj.endswith(("/ktl/KTextModule.Test.cpp.o", "/ktl/KDomModule.Test.cpp.o",
                                  "/ktl/KRuntimeModule.Test.cpp.o", "/logicallog/LogicalLogReadTask.cpp.o"))):
             forbidden += ("/ktl.h",)
-        if target in KTL_LIBRARY_TARGETS or target == "objects_KtlLoggerShimUnify":
+        if target in KTL_LIBRARY_TARGETS or target in ("objects_KtlLoggerShimUnify", "objects_KtlLoggerInit"):
             if "-fdelayed-template-parsing" in command:
                 errors.append(f"{obj}: KTL and logger libraries must parse templates eagerly")
         if (target in KTL_RUNTIME_TARGETS or target in ("objects_KtlLoggerShimUnify", "KtlLoggerShimUnifyTest")
+                or target in ("objects_KtlLoggerInit", "KtlLoggerInitTest")
                 or "/ktl/src/tools/" in obj):
             if any(flag in command for flag in ("-DCLANG_5_0_1_PLUS", "-DPLATFORM_UNIX", "-D__LINUX__")):
                 errors.append(f"{obj}: KTL, its tests and Unify must build without legacy compiler and SF platform defines")
