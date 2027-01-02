@@ -344,6 +344,13 @@ exchange `NamesArgument` this way. Hosting reads its optional process debug
 file directly from bytes and replaces `ExePath` and `Arguments` only on
 success. Use `read` and `write` for new formats.
 
+For container options, `read_legacy_string_map<"Config">` accepts both
+`{"Config":{"key":"value"}}` and `{"Config":[{"Key":"key","Value":"value"}]}`.
+Both forms keep the first value for a repeated key. The client uses
+`write_legacy_string_map<"ContainerInfoArgMap">` to emit the object form.
+The [container map tests](../../opensf/tests/hosting/ContainerMaps.Test.cpp)
+also check the log driver's independent single-map binary representation.
+
 The image builder takes `ContainerGroupConfig` as UTF-8 JSON. Creation
 and upgrade populate the same aggregate from management settings, including
 the `ReplicaRestartWaitDurationSeconds` and `QuorumLossWaitDurationSeconds`

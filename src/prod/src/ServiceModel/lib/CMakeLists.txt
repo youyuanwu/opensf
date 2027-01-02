@@ -749,7 +749,7 @@ endif()
 add_library(${lib_ServiceModel} STATIC $<TARGET_OBJECTS:objects_servicemodel>)
 
 if(BUILD_SF_NATIVE)
-    target_link_libraries(objects_servicemodel PRIVATE Common)
+    target_link_libraries(objects_servicemodel PRIVATE Common opensf::json_module)
     add_library(SfServiceModelModules OBJECT)
     target_link_libraries(SfServiceModelModules PUBLIC opensf::fabrictypes_module PRIVATE SfFormatting opensf::common_json_interfaces_module)
     set_property(TARGET SfServiceModelModules PROPERTY CXX_COMPILER_LAUNCHER "")
@@ -812,7 +812,7 @@ if(BUILD_SF_NATIVE)
         ../management/ResourceManager/ResourceTypes.cpp
         PROPERTIES CXX_SCAN_FOR_MODULES OFF)
 
-    target_link_libraries(${lib_ServiceModel} PUBLIC Common)
+    target_link_libraries(${lib_ServiceModel} PUBLIC Common PRIVATE opensf::json_module)
 endif()
 
 set_target_properties(${lib_ServiceModel} PROPERTIES

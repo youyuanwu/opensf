@@ -2351,7 +2351,7 @@ protected:
     void CallContainerApi(ContainerDescription containerDescription, AsyncOperationSPtr const & thisSPtr)
     {
         ServiceModel::ContainerInfoArgMap containerInfoArgMap;
-        auto error = JsonHelper::Deserialize(containerInfoArgMap, containerInfoArgsString_);
+        auto error = containerInfoArgMap.FromJsonString(containerInfoArgsString_);
         TESTASSERT_IF(!error.IsSuccess(), "Deserializing containerInfoArgsString failed - {0}", error);
         if (!error.IsSuccess())
         {
@@ -2398,7 +2398,7 @@ protected:
     void GetContainerLogs(ContainerDescription containerDescriptionObj, bool isServicePackageActivationModeExclusive, AsyncOperationSPtr const & thisSPtr)
     {
         ServiceModel::ContainerInfoArgMap containerInfoArgMap;
-        auto error = JsonHelper::Deserialize(containerInfoArgMap, containerInfoArgsString_);
+        auto error = containerInfoArgMap.FromJsonString(containerInfoArgsString_);
         TESTASSERT_IF(!error.IsSuccess(), "Deserializing containerInfoArgsString failed - {0}", error);
         if (!error.IsSuccess())
         {

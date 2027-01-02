@@ -80,7 +80,7 @@ opensf_eager_sources(ktl/BufferOperations.Test.cpp ktl/ProviderMetadata.Test.cpp
 target_sources(txnreplicator.test PRIVATE ktl/MetadataSnapshots.Test.cpp ktl/LogRecords.Test.cpp
     ktl/TransactionCore.Test.cpp)
 target_sources(Hosting2.Test PRIVATE hosting/SymbolicLinks.Test.cpp hosting/OperationStatusMap.Test.cpp
-    hosting/ProcessDebugParameters.Test.cpp)
+    hosting/ProcessDebugParameters.Test.cpp hosting/ContainerMaps.Test.cpp)
 target_link_libraries(Hosting2.Test PRIVATE opensf::json_module)
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     target_sources(Common.Test PRIVATE common/Certificates.Compatibility.Linux.Test.cpp

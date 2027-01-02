@@ -175,4 +175,64 @@ namespace opensf::json
         // Glaze's streaming context rejects fields that would borrow the temporary UTF-8 buffer.
         return read_as<T, legacy_options, glz::streaming_context>(std::string_view(*bytes));
     }
+
+    using string_map = std::map<std::wstring, std::wstring>;
+
+    struct map_entry
+    {
+        std::wstring Key;
+        std::wstring Value;
+    };
+
+    struct map_object
+    {
+        using key_type = std::wstring;
+        string_map values;
+        std::wstring discarded;
+
+        auto begin() { return values.begin(); }
+        auto end() { return values.end(); }
+
+        // Glaze assigns through operator[]. Validate duplicates but keep the first value.
+        std::wstring& operator[](std::wstring key)
+        {
+            auto [it, inserted] = values.try_emplace(std::move(key));
+            return inserted ? it->second : discarded;
+        }
+    };
+
+    template<glz::string_literal Name>
+    struct map_envelope
+    {
+        std::variant<map_object, std::vector<map_entry>> field;
+
+        struct glaze
+        {
+            static constexpr auto value = glz::object(Name.sv(), &map_envelope::field);
+        };
+    };
+
+    export template<glz::string_literal Name>
+    [[nodiscard]] std::expected<string_map, error> read_legacy_string_map(std::wstring_view text)
+    {
+        auto envelope = read_legacy_object<map_envelope<Name>>(text);
+        if (!envelope) { return std::unexpected(envelope.error()); }
+        if (auto object = std::get_if<map_object>(&envelope->field))
+        {
+            return std::move(object->values);
+        }
+
+        string_map values;
+        for (auto& entry : std::get<std::vector<map_entry>>(envelope->field))
+        {
+            values.try_emplace(std::move(entry.Key), std::move(entry.Value));
+        }
+        return values;
+    }
+
+    export template<glz::string_literal Name>
+    [[nodiscard]] std::expected<std::wstring, error> write_legacy_string_map(string_map const& values)
+    {
+        return write_legacy_utf16(glz::obj{Name.sv(), values});
+    }
 }

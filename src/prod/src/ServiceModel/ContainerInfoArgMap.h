@@ -5,14 +5,16 @@
 
 #pragma once
 
+#include <map>
+#include <string>
+
+namespace Common { class ErrorCode; }
+
 namespace ServiceModel
 {
-    class ContainerInfoArgMap: public Common::IFabricJsonSerializable
+    class ContainerInfoArgMap
     {
     public:
-        ContainerInfoArgMap();
-        ~ContainerInfoArgMap();
-
         void Insert(std::wstring const & key, std::wstring const & value);
 
         std::wstring GetValue(std::wstring const & key);
@@ -21,9 +23,8 @@ namespace ServiceModel
 
         void Erase(std::wstring const & key);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_SIMPLE_MAP(L"ContainerInfoArgMap", containerInfoArgMap_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        Common::ErrorCode ToJsonString(std::wstring & json) const;
+        Common::ErrorCode FromJsonString(std::wstring const & json);
 
     private:
         std::map<std::wstring, std::wstring> containerInfoArgMap_;

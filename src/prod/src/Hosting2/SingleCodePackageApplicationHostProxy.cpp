@@ -719,7 +719,7 @@ private:
 
             ServiceModel::ContainerLogDriverConfigDescription logDriverOpts;
 
-            auto error = ReadContainerLogOptions(logDriverOpts, Hosting2::ContainerLogDriverConfig::GetConfig().Config);
+            auto error = logDriverOpts.FromJsonString(Hosting2::ContainerLogDriverConfig::GetConfig().Config);
 
             if (!error.IsSuccess())
             {

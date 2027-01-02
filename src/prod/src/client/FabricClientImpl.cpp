@@ -3721,7 +3721,7 @@ namespace Client
             codePackageName);
 
         std::wstring containerInfoArgMapString;
-        auto error = JsonHelper::Serialize(containerInfoArgMap, containerInfoArgMapString);
+        auto error = containerInfoArgMap.ToJsonString(containerInfoArgMapString);
         ASSERT_IF(!error.IsSuccess(), "Serializing containerInfoArgMap failed - {0}", error);
 
         argMap.Insert(
@@ -7955,7 +7955,7 @@ namespace Client
             StringUtility::ToWString(codePackageInstance));
 
         std::wstring containerInfoArgMapString;
-        auto error = JsonHelper::Serialize(containerInfoArgMap, containerInfoArgMapString);
+        auto error = containerInfoArgMap.ToJsonString(containerInfoArgMapString);
         TESTASSERT_IF(!error.IsSuccess(), "Serializing containerInfoArgMap failed - {0}", error);
         if (!error.IsSuccess())
         {
@@ -8027,7 +8027,7 @@ namespace Client
             containerInfoType);
 
         std::wstring containerInfoArgMapString;
-        auto error = JsonHelper::Serialize(containerInfoArgMap, containerInfoArgMapString);
+        auto error = containerInfoArgMap.ToJsonString(containerInfoArgMapString);
         ASSERT_IF(!error.IsSuccess(), "Serializing containerInfoArgMap failed - {0}", error);
 
         argMap.Insert(

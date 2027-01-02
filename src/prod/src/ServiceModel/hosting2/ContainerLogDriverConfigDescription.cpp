@@ -4,13 +4,17 @@
 // ------------------------------------------------------------
 
 import std;
+import opensf.common.error;
+import opensf.json;
 import opensf.servicemodel.hosting;
 
 using namespace Common;
 using namespace ServiceModel;
-using namespace Hosting2;
 
-ContainerLogDriverConfigDescription::ContainerLogDriverConfigDescription()
-    : Config()
+ErrorCode ContainerLogDriverConfigDescription::FromJsonString(std::wstring const & json)
 {
+    auto values = opensf::json::read_legacy_string_map<"Config">(json);
+    if (!values) { return ErrorCodeValue::SerializationError; }
+    Config = std::move(*values);
+    return ErrorCode::Success();
 }

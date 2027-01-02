@@ -315,12 +315,6 @@ export namespace Hosting2
         Common::Environment::GetEnvironmentVariableW(variable, address, Common::NOTHROW());
     }
 
-    inline Common::ErrorCode ReadContainerLogOptions(
-        ServiceModel::ContainerLogDriverConfigDescription & options, std::wstring const & json)
-    {
-        return Common::JsonHelper::Deserialize(options, json);
-    }
-
     ApplicationHostProxySPtr CreateInProcessHostProxy(
         HostingSubsystemHolder const & hostingHolder,
         std::wstring const & hostId,
