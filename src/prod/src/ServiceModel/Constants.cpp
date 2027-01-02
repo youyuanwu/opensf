@@ -205,20 +205,11 @@ namespace ServiceModel
     Common::WStringLiteral const Constants::MaximumCapacity(L"MaximumCapacity");
     Common::WStringLiteral const Constants::TotalApplicationCapacity(L"TotalApplicationCapacity");
     Common::WStringLiteral const Constants::RemoveApplicationCapacity(L"RemoveApplicationCapacity");
-    Common::WStringLiteral const Constants::IsConsistent(L"IsConsistent");
-    Common::WStringLiteral const Constants::SubNames(L"SubNames");
     Common::WStringLiteral const Constants::PropertyName(L"PropertyName");
-    Common::WStringLiteral const Constants::TypeId(L"TypeId");
     Common::WStringLiteral const Constants::CustomTypeId(L"CustomTypeId");
-    Common::WStringLiteral const Constants::Parent(L"Parent");
-    Common::WStringLiteral const Constants::SizeInBytes(L"SizeInBytes");
-    Common::WStringLiteral const Constants::Properties(L"Properties");
     Common::WStringLiteral const Constants::Data(L"Data");
     Common::WStringLiteral const Constants::IncludeValue(L"IncludeValue");
     Common::WStringLiteral const Constants::Exists(L"Exists");
-    Common::WStringLiteral const Constants::Operations(L"Operations");
-    Common::WStringLiteral const Constants::ErrorMessage(L"ErrorMessage");
-    Common::WStringLiteral const Constants::OperationIndex(L"OperationIndex");
 
     Common::WStringLiteral const Constants::QueryPagingDescription(L"QueryPagingDescription");
 

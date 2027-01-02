@@ -5,11 +5,12 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Naming
 {
     class EnumerateSubNamesResult 
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
     {
         DECLARE_SERIALIZATION_OVERHEAD_ESTIMATE()
 
@@ -42,15 +43,14 @@ namespace Naming
 
         FABRIC_FIELDS_04(name_, enumerationStatus_, subNames_, continuationToken_);
 
-        void JsonProperties(Common::JsonFields & fields) override
-        {
-            fields.Field(ServiceModel::Constants::SubNames, subNames_);
-        }
-
     private:
         Common::NamingUri name_;
         ::FABRIC_ENUMERATION_STATUS enumerationStatus_;
         std::vector<std::wstring> subNames_;
         EnumerateSubNamesToken continuationToken_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "SubNames", &EnumerateSubNamesResult::subNames_};
     };
 }

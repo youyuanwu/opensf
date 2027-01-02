@@ -5,9 +5,11 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Naming
 {
-    class PropertyDescription : public Common::IFabricJsonSerializable
+    class PropertyDescription
     {
     public:
         PropertyDescription()
@@ -51,16 +53,16 @@ namespace Naming
         std::wstring const & get_CustomTypeId() const { return customTypeId_; }
         PropertyValueDescriptionSPtr const & get_Value() const { return value_; }
 
-        void JsonProperties(Common::JsonFields & fields) override
-        {
-            fields.Field(ServiceModel::Constants::PropertyName, propertyName_);
-            fields.Field(ServiceModel::Constants::CustomTypeId, customTypeId_);
-            fields.Field(ServiceModel::Constants::Value, value_);
-        }
-
     private:
         std::wstring propertyName_;
         std::wstring customTypeId_;
         PropertyValueDescriptionSPtr value_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "PropertyName", &PropertyDescription::propertyName_,
+            "CustomTypeId", &PropertyDescription::customTypeId_,
+            "Value", Common::JsonConditionalMember<&PropertyDescription::value_,
+                [](auto const & model) { return model.value_ != nullptr; }>{}};
     };
 }

@@ -377,8 +377,8 @@ Native JSON contract inventory:
 | Area | Glaze binding |
 | --- | --- |
 | Process debug settings, query names, endpoints, NAT, image builder, container maps, container responses, image tags, health masks and statistics | Reflected aggregates and the compatibility helpers above |
-| Application, service, replica, load, node, deployment and network queries, service endpoints, network policies, health policies and chunk filters | Direct Glaze bindings listed below |
-| Other ServiceModel queries, health results and evaluations, ModelV2, Naming, upgrades, Chaos and reliability | `Common::JsonFields` with ordered fields, inherited contracts and `Kind` activation |
+| Application, service, replica, load, node, deployment and network queries, naming properties and pages, service endpoints, network policies, health policies and chunk filters | Direct Glaze bindings listed below |
+| Other ServiceModel queries, health results and evaluations, ModelV2, polymorphic naming operations and values, upgrades, Chaos and reliability | `Common::JsonFields` with ordered fields, inherited contracts and `Kind` activation |
 | Other Hosting container and network payloads, management and repair requests, gateway and native interop fixtures | The same field binding with SF names, maps and serializer flags |
 
 The SF entry points above also accept models with `static constexpr bool
@@ -420,6 +420,15 @@ objects without changing the format of other requests.
   and `ServiceEndpointInformationWrapper` entries. `Version` remains an escaped
   JSON string containing `ResolvedServicePartitionMetadata`, with quoted
   64-bit versions and a nested `Reliability::GenerationNumber`.
+- Naming: `NameDescription`, `EnumerateSubNamesResult` and `PagedSubNameInfoList`
+  preserve the distinction between a bare result and a page. `PropertyDescription`,
+  `PropertyInfo`, `PagedPropertyInfoList` and both name-property metadata types
+  keep the property name separate from the metadata. `PropertyInfo` omits
+  unrequested values but retains requested empty binary values.
+- Property batches: `PropertyBatchDescription` keeps operation order and uses
+  `Kind` to activate operations and their typed values. `PropertyBatchInfo`
+  writes an object keyed by operation index on success, or `ErrorMessage` and
+  `OperationIndex` on failure. See the [naming cases](../../opensf/tests/serialization/NamingJson.Test.cpp).
 - Partitions: `ServicePartitionQueryResult`, `ServicePartitionInformation` and
   `Reliability::Epoch` keep range keys and epoch versions as decimal strings.
   `SetRenameAsPrimaryEpoch` selects `PrimaryEpoch` instead of
@@ -470,6 +479,8 @@ Use `Common::JsonWireMember<&Model::member>{}` instead of a bare member
 pointer for quoted signed or unsigned 64-bit integers, GUIDs, node IDs, URIs,
 checked numbers, dates, durations, SDK or ServiceModel enums and maps. Policy and parameter
 maps accept objects or `Key`/`Value` arrays, keep the first duplicate and emit arrays.
+`Common::JsonSimpleMapMember<&Model::member, predicate>{}` accepts both input
+forms but writes an object when the predicate holds.
 `Common::JsonConditionalMember<&Model::member, predicate>{}` evaluates the
 predicate on the model only when writing, including inside a `JsonFields` list.
 Input may supply the member before its discriminator. An optional third argument

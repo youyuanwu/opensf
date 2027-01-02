@@ -307,6 +307,28 @@ namespace Common
         }
     };
 
+    // Simple maps accept the same two input shapes as SF maps but emit an object.
+    template<class Map>
+    struct JsonSimpleMapCodec : JsonWireCodec<Map>
+    {
+        static Map const & Write(Map const & map) { return map; }
+    };
+
+    template<auto Member, auto Include>
+    struct JsonSimpleMapMember : JsonConditionalMember<Member, Include>
+    {
+        static constexpr bool simpleMap = true;
+
+        constexpr auto operator()(auto & model) const
+        {
+            using Map = std::remove_reference_t<decltype((model.*Member))>;
+            using Codec = JsonSimpleMapCodec<std::remove_cv_t<Map>>;
+            bool skip = false;
+            if constexpr (std::is_const_v<Map>) { skip = !Include(model); }
+            return opensf::json::wire::converted<Codec, Map>{model.*Member, skip};
+        }
+    };
+
     // JsonFields binds aliases in declaration order. Glaze reads in document
     // order, so defer the preferred key until the rest of the object is read.
     template<class Model, auto Member, opensf::json::wire::string_literal Preferred>

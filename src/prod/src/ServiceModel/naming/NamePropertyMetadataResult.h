@@ -6,6 +6,7 @@
 #pragma once
 
 #include <cstdint>
+#include <tuple>
 
 namespace Naming
 {
@@ -46,19 +47,19 @@ namespace Naming
             DYNAMIC_SIZE_ESTIMATION_MEMBER(name_)
         END_DYNAMIC_SIZE_ESTIMATION()
 
-        void JsonProperties(Common::JsonFields & fields) override
-        {
-            __super::JsonProperties(fields);
-            fields.Field(ServiceModel::Constants::LastModifiedUtcTimestamp, lastModifiedUtc_);
-            fields.Field(ServiceModel::Constants::SequenceNumber, sequenceNumber_);
-            fields.Field(ServiceModel::Constants::Parent, name_);
-        }
-        
     private:
         Common::DateTime lastModifiedUtc_;
         FABRIC_SEQUENCE_NUMBER sequenceNumber_;
         std::uint32_t operationIndex_;
         Common::NamingUri name_;
+
+    public:
+        static constexpr auto json_fields = std::tuple_cat(
+            NamePropertyMetadata::json_fields,
+            std::tuple{
+                "LastModifiedUtcTimestamp", Common::JsonWireMember<&NamePropertyMetadataResult::lastModifiedUtc_>{},
+                "SequenceNumber", Common::JsonWireMember<&NamePropertyMetadataResult::sequenceNumber_>{},
+                "Parent", Common::JsonWireMember<&NamePropertyMetadataResult::name_>{}});
     };
 }
 

@@ -163,7 +163,11 @@ namespace Common
                     return;
                 }
             }
-            if (reading_ || !IsNull(field)) { Bind(name, field, Format::Default); }
+            if (reading_ || !IsNull(field))
+            {
+                constexpr auto format = requires { Member::simpleMap; } ? Format::SimpleMap : Format::Default;
+                Bind(name, field, format);
+            }
         }
 
         template<class T> requires (requires (T & model, JsonFields & fields) { model.JsonProperties(fields); } ||
@@ -465,8 +469,7 @@ namespace Common
         bool valid_ = true;
     };
 
-    // A fixed query can contain a polymorphic status or a list of safety checks.
-    // Only those entries need the runtime Kind activator.
+    // Only polymorphic entries in fixed models need the runtime Kind activator.
     template<class T> requires std::derived_from<T, IFabricJsonSerializable>
     struct JsonWireCodec<std::shared_ptr<T>>
     {
@@ -486,7 +489,9 @@ namespace Common
         }
     };
 
-    template<class T> requires std::derived_from<T, IFabricJsonSerializable>
+    template<class T> requires (std::derived_from<T, IFabricJsonSerializable> ||
+        (std::same_as<T, std::shared_ptr<typename T::element_type>> &&
+         std::derived_from<typename T::element_type, IFabricJsonSerializable>))
     struct JsonWireCodec<std::vector<T>>
     {
         using Input = opensf::json::wire::value;
@@ -501,6 +506,10 @@ namespace Common
             array.reserve(values.size());
             for (auto item : values)
             {
+                if constexpr (!std::derived_from<T, IFabricJsonSerializable>)
+                {
+                    if (!item) { continue; }
+                }
                 if (!JsonFields::Write(array.emplace_back(), item, static_cast<JsonSerializerFlags>(flags)))
                 {
                     return std::nullopt;

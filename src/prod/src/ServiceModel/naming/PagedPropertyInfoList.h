@@ -5,9 +5,11 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Naming
 {
-    class PagedPropertyInfoList : public Common::IFabricJsonSerializable
+    class PagedPropertyInfoList
     {
         DENY_COPY(PagedPropertyInfoList)
 
@@ -27,16 +29,15 @@ namespace Naming
         bool get_IsConsistent() const { return isConsistent_; }
         std::vector<PropertyInfo> const & get_Properties() const { return properties_; }
 
-        void JsonProperties(Common::JsonFields & fields) override
-        {
-            fields.Field(ServiceModel::Constants::ContinuationToken, continuationToken_);
-            fields.Field(ServiceModel::Constants::IsConsistent, isConsistent_);
-            fields.Field(ServiceModel::Constants::Properties, properties_);
-        }
-
     private:
         std::wstring continuationToken_;
         bool isConsistent_;
         std::vector<PropertyInfo> properties_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "ContinuationToken", &PagedPropertyInfoList::continuationToken_,
+            "IsConsistent", &PagedPropertyInfoList::isConsistent_,
+            "Properties", &PagedPropertyInfoList::properties_};
     };
 }

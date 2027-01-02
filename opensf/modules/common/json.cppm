@@ -42,6 +42,7 @@ export namespace Common
     using ::Common::JsonAliasInput;
     using ::Common::JsonConditionalMember;
     using ::Common::JsonOutputMember;
+    using ::Common::JsonSimpleMapMember;
     using ::Common::JsonWireMember;
     using ::Common::JsonSerializerFlags;
 }

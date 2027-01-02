@@ -262,20 +262,11 @@ public: \
         static Common::WStringLiteral const MaximumCapacity;
         static Common::WStringLiteral const TotalApplicationCapacity;
         static Common::WStringLiteral const RemoveApplicationCapacity;
-        static Common::WStringLiteral const IsConsistent;
-        static Common::WStringLiteral const SubNames;
         static Common::WStringLiteral const PropertyName;
-        static Common::WStringLiteral const TypeId;
         static Common::WStringLiteral const CustomTypeId;
-        static Common::WStringLiteral const Parent;
-        static Common::WStringLiteral const SizeInBytes;
-        static Common::WStringLiteral const Properties;
         static Common::WStringLiteral const Data;
         static Common::WStringLiteral const IncludeValue;
         static Common::WStringLiteral const Exists;
-        static Common::WStringLiteral const Operations;
-        static Common::WStringLiteral const ErrorMessage;
-        static Common::WStringLiteral const OperationIndex;
 
         static Common::WStringLiteral const QueryPagingDescription;
 

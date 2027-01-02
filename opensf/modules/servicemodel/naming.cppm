@@ -199,5 +199,7 @@ export namespace Naming::PropertyBatchInfoType
 {
     using ::Naming::PropertyBatchInfoType::Enum;
     using enum ::Naming::PropertyBatchInfoType::Enum;
+    using ::Naming::PropertyBatchInfoType::EnumFromString;
+    using ::Naming::PropertyBatchInfoType::EnumToString;
     using ::Naming::PropertyBatchInfoType::WriteToTextWriter;
 }

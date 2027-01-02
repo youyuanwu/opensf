@@ -6,13 +6,13 @@
 #pragma once
 
 #include <cstdint>
+#include <tuple>
 
 namespace Naming
 {
     class NamePropertyMetadata 
         : public Serialization::FabricSerializable
         , public Common::ISizeEstimator
-        , public Common::IFabricJsonSerializable
     {
     public:
         NamePropertyMetadata();
@@ -49,17 +49,16 @@ namespace Naming
             DYNAMIC_SIZE_ESTIMATION_MEMBER(customTypeId_)
         END_DYNAMIC_SIZE_ESTIMATION()
 
-        void JsonProperties(Common::JsonFields & fields) override
-        {
-            fields.Enum(ServiceModel::Constants::TypeId, typeId_);
-            fields.Field(ServiceModel::Constants::SizeInBytes, sizeInBytes_);
-            fields.Field(ServiceModel::Constants::CustomTypeId, customTypeId_);
-        }
-
     protected:
         std::wstring propertyName_;
         ::FABRIC_PROPERTY_TYPE_ID typeId_;
         std::uint32_t sizeInBytes_;
         std::wstring customTypeId_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "TypeId", Common::JsonWireMember<&NamePropertyMetadata::typeId_>{},
+            "SizeInBytes", Common::JsonWireMember<&NamePropertyMetadata::sizeInBytes_>{},
+            "CustomTypeId", &NamePropertyMetadata::customTypeId_};
     };
 }
