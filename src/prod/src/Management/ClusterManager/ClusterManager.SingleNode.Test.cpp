@@ -16,6 +16,7 @@ import std;
 import boost.ut;
 import opensf.common.com;
 import opensf.common.tracing;
+import opensf.ktl.scope_exit;
 
 using boost::ut::expect;
 using boost::ut::fatal;
@@ -1338,7 +1339,7 @@ void Cases::ImageBuilderProxyTempDirectoryTest()
 
     auto baseDirectory = Path::Combine(Directory::GetCurrentDirectory(), Guid::NewGuid().ToString());
     expect(Directory::Create2(baseDirectory).IsSuccess()) << fatal;
-    KFinally([&] { expect(Directory::Delete(baseDirectory, true).IsSuccess()); });
+    ktl::ScopeExit cleanup([&] { expect(Directory::Delete(baseDirectory, true).IsSuccess()); });
     std::wstring ImageStoreRoot(Path::Combine(baseDirectory, L"CM.Test.ImageStoreRoot"));
     std::wstring OutputPath(Path::Combine(baseDirectory, L"CM.Test.ImageBuilderProxy"));
 

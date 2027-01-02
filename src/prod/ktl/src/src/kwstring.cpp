@@ -22,11 +22,9 @@ Revision History:
 
 --*/
 
-#include "KtlNumber.h"
-#include <opensf/detail/guid_text.h>
-#include <ktl.h>
-
+module opensf.ktl.text;
 import std;
+import opensf.ktl.numbers;
 
 static wchar_t gs_Null = 0;
 
@@ -38,6 +36,7 @@ static auto guid_text(const opensf::guid& guid)
     return wide;
 }
 
+extern "C++" {
 KWString::KWString(/* [in] */ KAllocator&) : KWString() {}
 
 KWString::KWString(
@@ -376,7 +375,7 @@ KWString::Cleanup(
 
 ktl::StatusCode KWString::Assign(std::wstring_view first, std::wstring_view second)
 {
-    constexpr size_t maxChars = opensf::utf16::max_counted_units - 1;
+    constexpr std::size_t maxChars = opensf::utf16::max_counted_units - 1;
     if (first.size() > maxChars || second.size() > maxChars - first.size())
     {
         return ktl::status::integer_overflow;
@@ -456,4 +455,5 @@ Return Value:
     std::array<wchar_t, 64> digits;
     auto length = ktl::detail::format_integer(std::span<wchar_t>(digits), Value, Base);
     return Assign({digits.data(), length});
+}
 }

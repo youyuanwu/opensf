@@ -1,10 +1,7 @@
 // Copyright (c) Microsoft Corporation. All rights reserved.
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 
-#include <cstdint>
-#include <ktl.h>
-#include <cstring>
-
+module opensf.ktl.core;
 import std;
 
 void KMemChannel::Reset()
@@ -49,7 +46,7 @@ ktl::StatusCode KMemChannel::Grow(/* [in] */ std::uint32_t hint)
 ktl::StatusCode KMemChannel::Write(/* [in] */ std::uint32_t count, /* [in][byte_count(count)] */ void const* source)
 {
     if (!ktl::status::succeeded(Status())) { return Status(); }
-    if (count > UINT32_MAX - _cursor) { return Fail(ktl::status::integer_overflow); }
+    if (count > std::numeric_limits<std::uint32_t>::max() - _cursor) { return Fail(ktl::status::integer_overflow); }
     auto input = static_cast<std::byte const*>(source);
     while (count)
     {
@@ -126,7 +123,7 @@ ktl::StatusCode KMemChannel::CaptureBorrowed(std::span<std::byte> bytes)
 {
     if (!ktl::status::succeeded(Status())) { return Status(); }
     if (bytes.empty()) { return Fail(ktl::status::invalid_parameter_1); }
-    if (bytes.size() > UINT32_MAX - _size) { return Fail(ktl::status::integer_overflow); }
+    if (bytes.size() > std::numeric_limits<std::uint32_t>::max() - _size) { return Fail(ktl::status::integer_overflow); }
     if (!_blocks.empty() && _blocks.back().owner) { return Fail(ktl::status::invalid_parameter); }
     try { _blocks.push_back({nullptr, bytes, _size}); }
     catch (std::bad_alloc const&) { return Fail(ktl::status::insufficient_resources); }

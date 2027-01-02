@@ -16,6 +16,12 @@ add_opensf_test(Utf16 15 opensf::utf16)
 set_target_properties(OpenSF.Utf16.Test PROPERTIES INCLUDE_DIRECTORIES "" OPENSF_SDK_FREE TRUE)
 add_opensf_test(Guid 15 opensf::guid_module)
 set_target_properties(OpenSF.Guid.Test PROPERTIES INCLUDE_DIRECTORIES "" OPENSF_SDK_FREE TRUE)
+add_opensf_test(KtlFoundation 15 KtlFoundation)
+set_target_properties(OpenSF.KtlFoundation.Test PROPERTIES
+    INCLUDE_DIRECTORIES "" OPENSF_SDK_FREE TRUE OPENSF_EAGER_TEMPLATES ON)
+add_opensf_test(KtlCore 15 ktlcore)
+set_target_properties(OpenSF.KtlCore.Test PROPERTIES
+    INCLUDE_DIRECTORIES "" OPENSF_SDK_FREE TRUE OPENSF_EAGER_TEMPLATES ON)
 add_opensf_test(Certificates 15 opensf::common_certificates_module)
 target_sources(OpenSF.Certificates.Test PRIVATE "common/Certificates.${CMAKE_SYSTEM_NAME}.Test.cpp")
 set_target_properties(OpenSF.Certificates.Test PROPERTIES
@@ -37,10 +43,9 @@ add_executable(SerializationRoundTrip serialization/SerializationRoundTrip.cpp)
 set_property(TARGET SerializationRoundTrip PROPERTY OPENSF_SDK_FREE TRUE)
 set_property(TARGET SerializationRoundTrip PROPERTY INCLUDE_DIRECTORIES
     "$<TARGET_PROPERTY:objects_serialization,INCLUDE_DIRECTORIES>")
-target_compile_definitions(SerializationRoundTrip PRIVATE KTL_CORE_LIB)
 target_link_libraries(SerializationRoundTrip PRIVATE ${lib_Serialization} OpenSFTestModules)
 set_target_properties(SerializationRoundTrip PROPERTIES
-    CXX_SCAN_FOR_MODULES ON RUNTIME_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}")
+    CXX_SCAN_FOR_MODULES ON OPENSF_EAGER_TEMPLATES ON RUNTIME_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}")
 set_property(GLOBAL APPEND PROPERTY SF_TEST_TARGETS SerializationRoundTrip)
 add_test(NAME SerializationRoundTrip COMMAND SerializationRoundTrip WORKING_DIRECTORY "${PROJECT_BINARY_DIR}")
 
@@ -107,7 +112,7 @@ endif()
 add_sf_test(OpenSF.LogicalLog.Test CUSTOM_MAIN ktl/LogicalLog.Test.cpp
     CONFIG "${PROJECT_SOURCE_DIR}/src/Common/test/Common.Test.exe.cfg" RESCAN LogicalLog KtlLoggerNode data.utilities)
 set_target_properties(OpenSF.LogicalLog.Test PROPERTIES
-    OPENSF_SDK_FREE TRUE
+    OPENSF_SDK_FREE TRUE OPENSF_EAGER_TEMPLATES ON
     INCLUDE_DIRECTORIES "$<TARGET_PROPERTY:objects_LogicalLogNative,INCLUDE_DIRECTORIES>")
 target_include_directories(OpenSF.LogicalLog.Test PRIVATE
     "${PROJECT_SOURCE_DIR}/shared" "${PROJECT_SOURCE_DIR}/shared/serialization/inc")
@@ -128,7 +133,7 @@ endforeach()
 add_sf_test(OpenSF.SerializationFields.Test CUSTOM_MAIN serialization/SerializationFields.Test.cpp
     serialization/HeaderFields.cpp
     CONFIG "${PROJECT_SOURCE_DIR}/src/ServiceModel/test/ServiceModel.Test.exe.cfg")
-opensf_eager_sources(serialization/SerializationFields.Test.cpp)
+opensf_eager_sources(serialization/SerializationFields.Test.cpp serialization/HeaderFields.cpp)
 add_sf_test(OpenSF.ComTransaction.Test CUSTOM_MAIN common/ComTransaction.Test.cpp
     CONFIG "${PROJECT_SOURCE_DIR}/src/client/test/Client.Test.exe.cfg" RESCAN ${SF_CLIENT_ARCHIVES})
 target_link_libraries(OpenSF.ComTransaction.Test PRIVATE SfApiModules opensf::common_com_module)

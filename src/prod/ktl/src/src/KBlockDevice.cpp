@@ -27,22 +27,26 @@ Notes:
 
 --*/
 
-#include "ktl.h"
-#include "ktrace.h"
-
+module opensf.ktl.blockdevice;
 import std;
+import opensf.ktl.scope_exit;
+import opensf.ktl.volume;
+import opensf.ktl.trace;
 
 //
 // A block device implemented on top of a KBlockFile object.
 //
 
 
-class KDiskBlockDevice : public KBlockDevice
+class KDiskBlockDevice final : public KBlockDevice
 {
-    K_FORCE_SHARED(KDiskBlockDevice);
+    friend void ::_delete<KDiskBlockDevice>(KDiskBlockDevice*);
+    ~KDiskBlockDevice() override;
 
 public:
-    FAILABLE
+    using SPtr = KSharedPtr<KDiskBlockDevice>;
+    using CSPtr = KSharedPtr<KDiskBlockDevice const>;
+
     KDiskBlockDevice(
         /* [in] */ const KGuid& DeviceId,
         /* [in] */ std::uint64_t DeviceSize,
@@ -219,11 +223,15 @@ private:
 // This is the async context for the KDiskBlockDevice::Mount() API.
 //
 
-class KDiskBlockDevice::MountContext : public KAsyncContextBase
+class KDiskBlockDevice::MountContext final : public KAsyncContextBase
 {
-    K_FORCE_SHARED(MountContext);
+    friend void ::_delete<MountContext>(MountContext*);
+    ~MountContext() override;
+
 public:
-    NOFAIL
+    using SPtr = KSharedPtr<MountContext>;
+    using CSPtr = KSharedPtr<MountContext const>;
+
     MountContext(
         /* [in] */ KDiskBlockDevice& BlockDevice
         );
@@ -237,10 +245,10 @@ public:
 
 private:
     void
-    OnStart();
+    OnStart() override;
 
     void
-    OnReuse();
+    OnReuse() override;
 
     void
     CreateFileCompletion(
@@ -272,11 +280,15 @@ private:
 //
 // This is the async context for the KDiskBlockDevice::ReadNonContiguous() API
 //
-class KDiskBlockDevice::NonContiguousReadContext : public KAsyncContextBase {
-
-    K_FORCE_SHARED(NonContiguousReadContext);
+class KDiskBlockDevice::NonContiguousReadContext final : public KAsyncContextBase {
+    public:
+        using SPtr = KSharedPtr<NonContiguousReadContext>;
+        using CSPtr = KSharedPtr<NonContiguousReadContext const>;
 
     private:
+        friend void ::_delete<NonContiguousReadContext>(NonContiguousReadContext*);
+        NonContiguousReadContext();
+        ~NonContiguousReadContext() override;
 
         void
         Initialize(
@@ -379,7 +391,7 @@ Return Value:
 --*/
 
 {
-    KAssert(DeviceSize % KBlockDevice::_BlockSize == 0);
+    ktl::DebugAssert([&] { return DeviceSize % KBlockDevice::_BlockSize == 0; });
 
     _Attributes.DeviceId = DeviceId;
     _Attributes.DeviceSize = DeviceSize;
@@ -445,7 +457,7 @@ Return Value:
 --*/
 
 {
-    MountContext::SPtr async = _new(_AllocationTag, GetThisAllocator()) KDiskBlockDevice::MountContext(*this);
+    MountContext::SPtr async = new (_AllocationTag, GetThisAllocator()) MountContext(*this);
     if (!async)
     {
         return ktl::status::insufficient_resources;
@@ -661,7 +673,7 @@ Return Value:
 --*/
 
 {
-    KAssert(Parent == static_cast<KAsyncContextBase*>(this));
+    ktl::DebugAssert([&] { return Parent == static_cast<KAsyncContextBase*>(this); });
 #if !DBG
     static_cast<void>(Parent);
 #endif
@@ -673,7 +685,7 @@ Return Value:
         return;
     }
 
-    KAssert(_File);
+    ktl::DebugAssert([&] { return static_cast<bool>(_File); });
 
     if (!_CreateNew)
     {
@@ -726,7 +738,7 @@ Return Value:
 --*/
 
 {
-    KAssert(Parent == static_cast<KAsyncContextBase*>(this));
+    ktl::DebugAssert([&] { return Parent == static_cast<KAsyncContextBase*>(this); });
 #if !DBG
     static_cast<void>(Parent);
 #endif
@@ -734,7 +746,7 @@ Return Value:
     ktl::StatusCode status = CompletingOperation.Status();
     if (!ktl::status::succeeded(status))
     {
-        KAssert(_CreateNew);
+        ktl::DebugAssert([&] { return static_cast<bool>(_CreateNew); });
         CauseFileDeletion(status);
         return;
     }
@@ -747,8 +759,8 @@ void
 KDiskBlockDevice::MountContext::CauseFileDeletion(ktl::StatusCode StatusToCompleteWith)
 //  Continued from SetFileSizeCompletion() OR CreateFileCompletion()
 {
-    KAssert(!ktl::status::succeeded(StatusToCompleteWith));
-    KAssert(_CreateNew);
+    ktl::DebugAssert([&] { return !ktl::status::succeeded(StatusToCompleteWith); });
+    ktl::DebugAssert([&] { return static_cast<bool>(_CreateNew); });
     _CreationFailureStatus = StatusToCompleteWith;
 
     _File->Close();
@@ -827,7 +839,7 @@ KDiskBlockDevice::NonContiguousReadContext::InitializeForRead(
     _IoBuffer = &IoBuffer;
     _State = Initial;
 
-    KFinally([&] {
+    ktl::ScopeExit resetOnFailure([&] {
         if (! ktl::status::succeeded(status))
         {
             _AggregateIoBuffer = nullptr;
@@ -882,7 +894,7 @@ void
 KDiskBlockDevice::NonContiguousReadContext::OnStart(
     )
 {
-    KInvariant(_State == Initial);
+    ktl::Invariant(_State == Initial, "_State == Initial");
 
     ContinueRoutine(ktl::status::success);
 }
@@ -1037,7 +1049,7 @@ KDiskBlockDevice::NonContiguousReadContext::ContinueRoutine(
 
         default:
         {
-            KInvariant(false);
+            ktl::Invariant(false, "false");
         }
     }
 }
@@ -1250,7 +1262,7 @@ Return Value:
 {
     DeviceObject = nullptr;
 
-    KBlockDevice::SPtr deviceObject = _new(AllocationTag, Allocator) KDiskBlockDevice(
+    KBlockDevice::SPtr deviceObject = new (AllocationTag, Allocator) KDiskBlockDevice(
         DeviceId,
         DeviceSize,
         IsWriteThrough,
@@ -1320,7 +1332,7 @@ Return Value:
 
     KDiskBlockDevice::NonContiguousReadContext::SPtr readContext;
 
-    readContext = _new(AllocationTag, GetThisAllocator()) KDiskBlockDevice::NonContiguousReadContext();
+    readContext = new (AllocationTag, GetThisAllocator()) NonContiguousReadContext();
 
     if (readContext) {
         status = readContext->Status();
@@ -1378,8 +1390,8 @@ Return Value:
     ktl::StatusCode status;
     void* buffer;
 
-    KAssert(Offset % KBlockDevice::_BlockSize == 0);
-    KAssert(Length % KBlockDevice::_BlockSize == 0);
+    ktl::DebugAssert([&] { return Offset % KBlockDevice::_BlockSize == 0; });
+    ktl::DebugAssert([&] { return Length % KBlockDevice::_BlockSize == 0; });
 
     if (Offset > _Attributes.DeviceSize || Length > _Attributes.DeviceSize - Offset)
     {
@@ -1455,9 +1467,9 @@ Return Value:
 {
     ktl::StatusCode status;
 
-    KAssert(Offset % KBlockDevice::_BlockSize == 0);
-    KAssert(ReadLength % KBlockDevice::_BlockSize == 0);
-    KAssert(BufferLength % KBlockDevice::_BlockSize == 0);
+    ktl::DebugAssert([&] { return Offset % KBlockDevice::_BlockSize == 0; });
+    ktl::DebugAssert([&] { return ReadLength % KBlockDevice::_BlockSize == 0; });
+    ktl::DebugAssert([&] { return BufferLength % KBlockDevice::_BlockSize == 0; });
 
     if (ReadLength == 0 || BufferLength == 0 ||
         Offset > _Attributes.DeviceSize || ReadLength > _Attributes.DeviceSize - Offset)
@@ -1476,7 +1488,7 @@ Return Value:
     readContext = down_cast<KDiskBlockDevice::NonContiguousReadContext, KAsyncContextBase>(Async);
     if (! readContext)
     {
-        readContext = _new(GetThisAllocationTag(), GetThisAllocator()) KDiskBlockDevice::NonContiguousReadContext();
+        readContext = new (GetThisAllocationTag(), GetThisAllocator()) NonContiguousReadContext();
 
         if (readContext) {
             status = readContext->Status();
@@ -1612,9 +1624,9 @@ Return Value:
 
     std::uint32_t length = IoBuffer.QuerySize();
 
-    KAssert(Offset % KBlockDevice::_BlockSize == 0);
-    KAssert(length % KBlockDevice::_BlockSize == 0);
-    KAssert(Offset + length <= _Attributes.DeviceSize);
+    ktl::DebugAssert([&] { return Offset % KBlockDevice::_BlockSize == 0; });
+    ktl::DebugAssert([&] { return length % KBlockDevice::_BlockSize == 0; });
+    ktl::DebugAssert([&] { return Offset + length <= _Attributes.DeviceSize; });
 
     #ifdef TRACE_BLOCK_DEVICE_IO
     KDbgPrintf("Device WRITE: Offset = %x, Length = %x\n", Offset, length);

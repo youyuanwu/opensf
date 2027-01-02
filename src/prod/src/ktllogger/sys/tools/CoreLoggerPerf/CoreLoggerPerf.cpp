@@ -9,13 +9,12 @@
 #include <ktl.h>
 #include <ktrace.h>
 
-#include <ktllogger.h>
-#include <klogicallog.h>
+import opensf.ktl.logical_log;
 
 #include "..\tests\closesync.h"
 
 #ifdef UDRIVER
-#include "..\..\ktlshim\ktllogshimkernel.h"
+import opensf.ktl.logger.shim;
 #endif
 
 #define VERIFY_IS_TRUE(cond, msg) if (! (cond)) { printf("Failure %s (0x%x) in %s at line %d\n",  msg, status, __FILE__, __LINE__); ExitProcess(static_cast<UINT>(-1)); }

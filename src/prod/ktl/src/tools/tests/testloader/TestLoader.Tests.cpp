@@ -4,7 +4,7 @@
 #define BOOST_TEST_MODULE TestLoader
 #include <boost/test/unit_test.hpp>
 #include "TestLoader.h"
-#include <KtlUtf.h>
+import opensf.ktl.utf;
 #include <dlfcn.h>
 #include <map>
 #include <boost/property_tree/xml_parser.hpp>

@@ -11,23 +11,19 @@ Abstract:
     This file contains test case implementations.
 
 --*/
-#include <cstddef>
-#include <ktl.h>
-#include <ktrace.h>
-#include "KNodeTableTests.h"
-
 import std;
 import boost.ut;
+import opensf.ktl.collections;
 
 using boost::ut::expect;
 using boost::ut::fatal;
 
 struct Node {
-    ULONG Number;
+    std::uint32_t Number;
     KTableEntry TableEntry;
 };
 
-LONG
+std::int32_t
 Compare(
     /* [in] */ Node& First,
     /* [in] */ Node& Second
@@ -46,17 +42,25 @@ typedef KNodeTable<Node> NumberTable;
 
 namespace
 {
-    void WithEvenNumbers(auto check)
+    struct Fixture
     {
         Node nodes[50];
-        NumberTable table(offsetof(Node, TableEntry), NumberTable::CompareFunction(&Compare));
-        KFinally([&] {
+        NumberTable table{ktl::LinkOffset(nodes, &Node::TableEntry), &Compare};
+
+        ~Fixture()
+        {
             while (auto* node = table.First())
             {
                 table.Remove(*node);
                 expect(table.VerifyTable());
             }
-        });
+        }
+    };
+
+    void WithEvenNumbers(auto check)
+    {
+        Fixture fixture;
+        auto& [nodes, table] = fixture;
         for (unsigned i = 0; i < std::size(nodes); ++i)
         {
             nodes[i].Number = 2 * (i + 1);

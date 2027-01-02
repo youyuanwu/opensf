@@ -3,13 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#ifdef UNIFY
-#define UPASSTHROUGH 1
-#endif
+module;
+#include <cstddef>
 
-#include "KtlLogShimKernel.h"
-
+module opensf.ktl.logger.shim;
 import std;
+import opensf.ktl.trace;
 
 //
 // Streams table
@@ -46,8 +45,8 @@ GlobalStreamsTable::CreateOrGetOverlayStream(
 
     StreamCreated = false;
     
-    K_LOCK_BLOCK(GetLock())
     {
+        std::lock_guard guard(GetLock());
         //
         // While under lock determine if the container
         // object already exists and if so then take a ref
@@ -64,13 +63,13 @@ GlobalStreamsTable::CreateOrGetOverlayStream(
             //
             // TODO: At some point allow read only access to the stream
             //
-            return(STATUS_SHARING_VIOLATION);
-        } else if (status == STATUS_NOT_FOUND) {
+            return(ktl::status::sharing_violation);
+        } else if (status == ktl::status::not_found) {
             //
             // Container doesn't exist so create one and
             // add it to the list while under lock
             //
-            os = _new(_AllocationTag, _Allocator) OverlayStreamFreeService(StreamId,
+            os = new (_AllocationTag, _Allocator) OverlayStreamFreeService(StreamId,
                                                                            DiskId,
                                                                            Path,
                                                                            MaxRecordSize,
@@ -78,8 +77,8 @@ GlobalStreamsTable::CreateOrGetOverlayStream(
                                                                            StreamMetadataSize);
             if (! os)
             {
-                status = STATUS_INSUFFICIENT_RESOURCES;
-                KTraceOutOfMemory( 0, STATUS_INSUFFICIENT_RESOURCES, 0, 0, 0);
+                status = ktl::status::insufficient_resources;
+                KTraceOutOfMemory( 0, ktl::status::insufficient_resources, 0, 0, 0);
                 return(status);
             }
 
@@ -140,7 +139,7 @@ GlobalStreamsTable::CreateOrGetOverlayStream(
     
     OS = std::move(os);
     
-    return(STATUS_SUCCESS);
+    return(ktl::status::success);
 }
 
 ktl::StatusCode
@@ -152,8 +151,8 @@ GlobalStreamsTable::FindOverlayStream(
     ktl::StatusCode status;
     OverlayStreamFreeService::SPtr os;
     
-    K_LOCK_BLOCK(GetLock())
     {
+        std::lock_guard guard(GetLock());
         //
         // While under lock determine if the container
         // object already exists and if so then take a ref
@@ -170,7 +169,7 @@ GlobalStreamsTable::FindOverlayStream(
     
     OS = std::move(os);
     
-    return(STATUS_SUCCESS);
+    return(ktl::status::success);
 }
 
 bool
@@ -181,8 +180,8 @@ GlobalStreamsTable::ReleaseOverlayStream(
     bool RemoveFromList = false;
     OverlayStreamFreeService::SPtr overlayStream = &OS;
     
-    K_LOCK_BLOCK(GetLock())
     {
+        std::lock_guard guard(GetLock());
         RemoveFromList = overlayStream->DecrementOnListCount();
         if (RemoveFromList)
         {
@@ -191,8 +190,8 @@ GlobalStreamsTable::ReleaseOverlayStream(
 
             status = RemoveObjectNoLock(os, overlayStream->GetStreamId());
 #if DBG
-            KAssert(ktl::status::succeeded(status));
-            KAssert(os.RawPtr() == overlayStream.RawPtr());
+            ktl::DebugAssert([&] { return ktl::status::succeeded(status); });
+            ktl::DebugAssert([&] { return os.RawPtr() == overlayStream.RawPtr(); });
 #else
             static_cast<void>(status);
 #endif
@@ -207,10 +206,10 @@ GlobalStreamsTable::GetFirstStream(
     /* [out] */ OverlayStreamFreeService::SPtr& OS
     )
 {
-    ktl::StatusCode status = STATUS_NOT_FOUND;
+    ktl::StatusCode status = ktl::status::not_found;
 
-    K_LOCK_BLOCK(GetLock())
     {
+        std::lock_guard guard(GetLock());
         KtlLogStreamId key;
         void* index;
         
@@ -219,7 +218,6 @@ GlobalStreamsTable::GetFirstStream(
 
     return(status);
 }
-
 
 //
 // Containers table
@@ -251,8 +249,8 @@ GlobalContainersTable::CreateOrGetOverlayContainer(
 
     ContainerCreated = false;
     
-    K_LOCK_BLOCK(GetLock())
     {
+        std::lock_guard guard(GetLock());
         //
         // While under lock determine if the container
         // object already exists and if so then take a ref
@@ -266,19 +264,19 @@ GlobalContainersTable::CreateOrGetOverlayContainer(
             // Container already exists
             //
             oc->IncrementOnListCount();
-        } else if (status == STATUS_NOT_FOUND) {
+        } else if (status == ktl::status::not_found) {
             //
             // Container doesn't exist so create one and
             // add it to the list while under lock
             //
-            oc = _new(_AllocationTag, _Allocator) OverlayLogFreeService(_OverlayManager,
+            oc = new (_AllocationTag, _Allocator) OverlayLogFreeService(_OverlayManager,
                                                                         *_BaseLogManager,
                                                                         DiskId,
                                                                         ContainerId);
             if (! oc)
             {
-                status = STATUS_INSUFFICIENT_RESOURCES;
-                KTraceOutOfMemory( 0, STATUS_INSUFFICIENT_RESOURCES, 0, 0, 0);
+                status = ktl::status::insufficient_resources;
+                KTraceOutOfMemory( 0, ktl::status::insufficient_resources, 0, 0, 0);
                 return(status);
             }
 
@@ -339,7 +337,7 @@ GlobalContainersTable::CreateOrGetOverlayContainer(
     
     OC = std::move(oc);
     
-    return(STATUS_SUCCESS);
+    return(ktl::status::success);
 }
 
 bool
@@ -350,8 +348,8 @@ GlobalContainersTable::ReleaseOverlayContainer(
     bool RemoveFromList = false;
     OverlayLogFreeService::SPtr overlayContainer = &OC;
     
-    K_LOCK_BLOCK(GetLock())
     {
+        std::lock_guard guard(GetLock());
         RemoveFromList = overlayContainer->DecrementOnListCount();
         if (RemoveFromList)
         {
@@ -360,8 +358,8 @@ GlobalContainersTable::ReleaseOverlayContainer(
 
             status = RemoveObjectNoLock(oc, overlayContainer->GetContainerId());
 #if DBG
-            KAssert(ktl::status::succeeded(status));
-            KAssert(oc.RawPtr() == overlayContainer.RawPtr());
+            ktl::DebugAssert([&] { return ktl::status::succeeded(status); });
+            ktl::DebugAssert([&] { return oc.RawPtr() == overlayContainer.RawPtr(); });
 #else
             static_cast<void>(status);
 #endif
@@ -376,10 +374,10 @@ GlobalContainersTable::GetFirstContainer(
     /* [out] */ OverlayLogFreeService::SPtr& OC
     )
 {
-    ktl::StatusCode status = STATUS_NOT_FOUND;
+    ktl::StatusCode status = ktl::status::not_found;
 
-    K_LOCK_BLOCK(GetLock())
     {
+        std::lock_guard guard(GetLock());
         KtlLogContainerId key;
         void* index;
         
@@ -393,11 +391,4 @@ GlobalContainersTable::GetFirstContainer(
     return(status);
 }
 
-const std::uint32_t ActiveContext::_LinkOffset = FIELD_OFFSET(ActiveContext, _ListEntry);
-
-#if defined(UDRIVER) || defined(KDRIVER)
-std::uint64_t ActiveContext::GetRequestId() const
-{
-    return _Marshaller ? _Marshaller->GetRequestId() : 0;
-}
-#endif
+const std::uint32_t ActiveContext::_LinkOffset = offsetof(ActiveContext, _ListEntry);

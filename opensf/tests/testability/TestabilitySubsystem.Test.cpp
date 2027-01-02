@@ -17,6 +17,7 @@
 import std;
 import boost.ut;
 import opensf.common.tracing;
+import opensf.ktl.scope_exit;
 
 int main()
 {
@@ -31,7 +32,7 @@ int main()
     {
         auto const workDir = Path::Combine(Directory::GetCurrentDirectory(), Guid::NewGuid().ToString());
         expect(Directory::Create2(workDir).IsSuccess()) << fatal;
-        KFinally([&] { expect(Directory::Delete(workDir, true).IsSuccess()); });
+        ktl::ScopeExit cleanup([&] { expect(Directory::Delete(workDir, true).IsSuccess()); });
 
         std::uint16_t port;
         TestPortHelper::GetPorts(2, port);
@@ -50,7 +51,7 @@ int main()
         parameters.Federation = std::make_shared<FederationSubsystem>(
             config, FabricCodeVersion(), nullptr, Uri(), Transport::SecuritySettings(), *root);
         auto subsystem = TestabilitySubsystemFactory(parameters);
-        KFinally([&] { subsystem->Abort(); parameters.Federation->Abort(); });
+        ktl::ScopeExit abortSubsystem([&] { subsystem->Abort(); parameters.Federation->Abort(); });
 
         auto const timeout = TimeSpan::FromSeconds(15);
         auto wait = [](auto begin)

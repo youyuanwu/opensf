@@ -24,11 +24,9 @@
 
 --*/
 
-#include "KtlNumber.h"
-#include <ranges>
-#include <ktl.h>
-
+module opensf.ktl.uri;
 import std;
+import opensf.ktl.numbers;
 
 namespace
 {
@@ -423,7 +421,7 @@ ktl::StatusCode KDynUri::GetSuffix(/* [in] */ KDynUri& candidate, /* [out] */ KD
     try
     {
         std::wstring text;
-        for (size_t i = _Segments.size(); i < candidate._Segments.size(); ++i)
+        for (std::size_t i = _Segments.size(); i < candidate._Segments.size(); ++i)
         {
             if (i != _Segments.size()) { text += L'/'; }
             text += candidate._Segments[i];
@@ -470,7 +468,7 @@ KUri::Create(
     /* [out] */ KUri::SPtr& Uri
     )
 {
-    Uri = _new(KTL_TAG_URI, Alloc) KUri(RawString, Alloc);
+    Uri = new (KTL_TAG_URI, Alloc) KUri(RawString, Alloc);
     if (!Uri)
     {
         return ktl::status::insufficient_resources;
@@ -486,7 +484,7 @@ KUri::Create(
     /* [out] */ KUri::CSPtr& Uri
     )
 {
-    Uri = _new(KTL_TAG_URI, Alloc) KUri(RawString, Alloc);
+    Uri = new (KTL_TAG_URI, Alloc) KUri(RawString, Alloc);
     if (!Uri)
     {
         return ktl::status::insufficient_resources;
@@ -502,7 +500,7 @@ KUri::Create(
     /* [out] */ KUri::SPtr& Uri
     )
 {
-    Uri = _new(KTL_TAG_URI, Alloc) KUri(ExistingUri, Alloc);
+    Uri = new (KTL_TAG_URI, Alloc) KUri(ExistingUri, Alloc);
     if (!Uri)
     {
         return ktl::status::insufficient_resources;
@@ -518,7 +516,7 @@ KUri::Create(
     /* [out] */ KUri::CSPtr& Uri
     )
 {
-    Uri = _new(KTL_TAG_URI, Alloc) KUri(ExistingUri, Alloc);
+    Uri = new (KTL_TAG_URI, Alloc) KUri(ExistingUri, Alloc);
     if (!Uri)
     {
         return ktl::status::insufficient_resources;
@@ -533,7 +531,7 @@ KUri::Create(
     /* [out] */ KUri::SPtr& Uri
     )
 {
-    Uri = _new(KTL_TAG_URI, Alloc) KUri(Alloc);
+    Uri = new (KTL_TAG_URI, Alloc) KUri(Alloc);
     if (!Uri)
     {
         return ktl::status::insufficient_resources;

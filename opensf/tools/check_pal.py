@@ -19,8 +19,9 @@ REQUIRED_ARCHIVES = {
     "FabricCommonStatic", "FabricRuntime",
     "Store", "TransactionalReplicator", "data.testcommon", "txnreplicator.common",
 }
+CORE_ONLY_LINKS = {"src/prod/SerializationRoundTrip", "test/OpenSF.KtlCore.Test"}
 REQUIRED_LINKS = {
-    "src/prod/SerializationRoundTrip", "test/KTimerAwaitableTest",
+    *CORE_ONLY_LINKS, "test/KTimerAwaitableTest",
     "test/OpenSF.CommonPrimitives.Test", "test/OpenSF.Os.Test", "test/OpenSF.StructuredTrace.Test",
     "test/OpenSF.Synchronization.Test",
     "lib/libFabricCommon.so", "lib/libFabricRuntime.so",
@@ -85,7 +86,7 @@ def audit(build, snapshot):
             pal_links.add(target)
             errors.append(f"{target}: unexpected libPal.a link")
 
-        if target == "src/prod/SerializationRoundTrip":
+        if target in CORE_ONLY_LINKS:
             libraries = {Path(path).name for path in paths}
             if "libktlcore.a" not in libraries:
                 errors.append(f"{target}: missing ktlcore")

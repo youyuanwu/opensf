@@ -11,15 +11,13 @@ Abstract:
     This file contains test case implementations.
 
 --*/
-#include <ktl.h>
-#include <ktrace.h>
-#include "KBufferTests.h"
-
 import std;
 import boost.ut;
+import opensf.ktl.buffers;
 
 using boost::ut::expect;
 using boost::ut::fatal;
+using ktl::status::succeeded;
 
 namespace
 {
@@ -28,7 +26,7 @@ namespace
     KBuffer::SPtr MakeBuffer()
     {
         KBuffer::SPtr buffer;
-        expect(KBuffer::Create(size, buffer, KtlSystem::GlobalNonPagedAllocator()) == STATUS_SUCCESS) << fatal;
+        expect(KBuffer::Create(size, buffer, KtlSystem::GlobalNonPagedAllocator()) == ktl::status::success) << fatal;
         expect(buffer->QuerySize() == size && buffer->GetBuffer() != nullptr) << fatal;
         std::memset(buffer->GetBuffer(), 0xff, size);
         return buffer;
@@ -41,15 +39,44 @@ namespace
         {
             auto& allocator = KtlSystem::GlobalNonPagedAllocator();
             auto before = KAllocatorSupport::AllocsRemaining();
-            auto* bytes = _new(KTL_TAG_TEST, allocator) std::byte[151];
+            auto* bytes = new (KTL_TAG_TEST, allocator) std::byte[151];
             KUniquePtr<std::byte> block(bytes);
             expect(bytes != nullptr && KAllocatorSupport::AllocsRemaining() == before + 1) << fatal;
             KBuffer::SPtr buffer;
-            expect(KBuffer::Create(block, buffer, allocator) == STATUS_SUCCESS) << fatal;
+            expect(KBuffer::Create(block, buffer, allocator) == ktl::status::success) << fatal;
             expect(!block && buffer->QuerySize() == 151 && buffer->GetBuffer() == bytes);
             expect(KAllocatorSupport::AllocsRemaining() > before);
             buffer.Reset();
             expect(KAllocatorSupport::AllocsRemaining() == before);
+        };
+
+        "KBuffer/SegmentedView"_test = []
+        {
+            auto& allocator = KtlSystem::GlobalNonPagedAllocator();
+            KIoBuffer::SPtr buffer;
+            void* first = nullptr;
+            expect(succeeded(KIoBuffer::CreateSimple(8, buffer, first, allocator))) << fatal;
+            KIoBufferElement::SPtr element;
+            void* second = nullptr;
+            expect(succeeded(KIoBufferElement::CreateNew(8, element, second, allocator))) << fatal;
+            buffer->AddIoBufferElement(*element);
+
+            KIoBufferView::SPtr view;
+            expect(succeeded(KIoBufferView::Create(view, allocator))) << fatal;
+            view->SetView(*buffer, 6, 4);
+            KIoBufferStream stream(*view);
+            element.Reset();
+            buffer.Reset();
+            view.Reset();
+
+            std::uint32_t value = 0x12345678;
+            expect(stream.Put(value)) << fatal;
+            expect(std::memcmp(static_cast<std::byte*>(first) + 6, &value, 2) == 0);
+            expect(std::memcmp(second, reinterpret_cast<std::byte*>(&value) + 2, 2) == 0);
+            expect(stream.GetPosition() == sizeof(value) && !stream.Skip(1));
+            expect(stream.PositionTo(0)) << fatal;
+            std::uint32_t copy = 0;
+            expect(stream.Pull(copy) && copy == value);
         };
 
         "KBuffer/Zero"_test = []

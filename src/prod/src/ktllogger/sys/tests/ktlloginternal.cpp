@@ -15,8 +15,8 @@
 #include <ktrace.h>
 
 #include <KtlLogShimUser.h>
-#include <KtlLogShimKernel.h>
-#include <KLogicalLog.h>
+import opensf.ktl.logger.shim;
+import opensf.ktl.logical_log;
 
 #include "KtlLoggerTests.h"
 

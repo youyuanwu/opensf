@@ -12,8 +12,7 @@
 
 --*/
 
-#include "InternalKtlLogger.h"
-
+module opensf.ktl.physical_log.internal;
 import std;
 
 //** DeleteLog
@@ -72,7 +71,7 @@ private:
 ktl::StatusCode
 RvdLogManagerImp::CreateAsyncDeleteLogContext(/* [out] */ AsyncDeleteLog::SPtr& Context)
 {
-    Context = _new(KTL_TAG_LOGGER, GetThisAllocator()) AsyncDeleteLogImp(this);
+    Context = new (KTL_TAG_LOGGER, GetThisAllocator()) AsyncDeleteLogImp(this);
     if (!Context)
     {
         return ktl::status::insufficient_resources;
@@ -84,14 +83,6 @@ RvdLogManagerImp::CreateAsyncDeleteLogContext(/* [out] */ AsyncDeleteLog::SPtr& 
         Context.Reset();
     }
     return status;    
-}
-
-RvdLogManagerImp::AsyncDeleteLog::AsyncDeleteLog()
-{
-}
-
-RvdLogManagerImp::AsyncDeleteLog::~AsyncDeleteLog()
-{
 }
 
 RvdLogManagerImp::AsyncDeleteLogImp::AsyncDeleteLogImp(RvdLogManagerImp* Owner)
@@ -115,7 +106,7 @@ RvdLogManagerImp::AsyncDeleteLogImp::StartDeleteLog(
 
     _DiskId = DiskId;
     _LogId = LogId;
-    KAssert(!_OnDiskLog);
+    ktl::DebugAssert([&] { return !_OnDiskLog; });
 
     Start(ParentAsyncContext, CallbackPtr);
 }
@@ -129,7 +120,7 @@ RvdLogManagerImp::AsyncDeleteLogImp::StartDeleteLog(
     _DoingDeleteByName = true;
 
     _PathStatus = ktl::log::copy_path(FullyQualifiedLogFilePath, _FilePath);
-    KAssert(!_OnDiskLog);
+    ktl::DebugAssert([&] { return !_OnDiskLog; });
 
     Start(ParentAsyncContext, CallbackPtr);
 }
@@ -262,4 +253,3 @@ RvdLogManagerImp::AsyncDeleteLogImp::DeleteCompletionCallback(
     
     DoComplete(CompletingSubOp.Status());
 }
-

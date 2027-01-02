@@ -5,7 +5,8 @@
 
 #pragma once
 
-#include "ktllogger/sys/inc/ktllogger.h"
+#include <cstdint>
+import opensf.ktl.logger;
 
 namespace Data
 {

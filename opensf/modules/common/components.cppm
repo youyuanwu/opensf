@@ -84,6 +84,7 @@ import std;
 export import opensf.fabrictypes.internal;
 import opensf.common.com;
 import opensf.common.com.config;
+import opensf.ktl.scope_exit;
 
 export using ::ArrayPair;
 export using ::ArrayUtility;
@@ -129,7 +130,7 @@ export namespace Common
     template<class F>
     auto OnScopeExit(F && cleanup)
     {
-        return __MakeKFinally(std::forward<F>(cleanup));
+        return ktl::ScopeExit(std::forward<F>(cleanup));
     }
 
     using ::Common::AccessToken;

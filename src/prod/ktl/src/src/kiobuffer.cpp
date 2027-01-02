@@ -22,17 +22,17 @@ Revision History:
 
 --*/
 
-#include <cstring>
-#include <ktl.h>
+module;
+#include <cstddef>
 
-#include <ktrace.h>
-
+module opensf.ktl.buffers;
 import std;
 import opensf.os.system;
 
 class KIoBufferStandard : public KIoBuffer {
 
-    K_FORCE_SHARED(KIoBufferStandard);
+    KIoBufferStandard();
+    ~KIoBufferStandard() override;
 
     public:
 
@@ -90,7 +90,8 @@ KIoBufferElement::~KIoBufferElement(
         // The allocator must be able to write to the pages when reclaiming them.
         if (_PageAccessChanged)
         {
-            KInvariant(ktl::status::succeeded(SetPageAccess(PageAccess::ReadWrite)));
+            ktl::Invariant(ktl::status::succeeded(SetPageAccess(PageAccess::ReadWrite)),
+                "ktl::status::succeeded(SetPageAccess(PageAccess::ReadWrite))");
         }
         PageAlignedFree(_Buffer, _Size);
         _FreeBuffer = false;
@@ -101,8 +102,8 @@ KIoBufferElement::~KIoBufferElement(
 
     _SourceIoBufferElement = NULL;
 
-    KFatal(!_Link);
-    KFatal(!_InIoBuffer);
+    ktl::Invariant(!_Link, "!_Link");
+    ktl::Invariant(!_InIoBuffer, "!_InIoBuffer");
 }
 
 ktl::StatusCode
@@ -143,7 +144,7 @@ Return Value:
     KIoBufferElement* ioBufferElement;
     ktl::StatusCode status;
 
-    ioBufferElement = _new(AllocationTag, Allocator) KIoBufferElement(Size, AllocationTag);
+    ioBufferElement = new (AllocationTag, Allocator) KIoBufferElement(Size, AllocationTag);
 
     if (!ioBufferElement) {
         return ktl::status::insufficient_resources;
@@ -205,7 +206,7 @@ Return Value:
     KIoBufferElement* ioBufferElement;
     ktl::StatusCode status;
 
-    ioBufferElement = _new(AllocationTag, Allocator) KIoBufferElement(SourceIoBufferElement, Offset, Size);
+    ioBufferElement = new (AllocationTag, Allocator) KIoBufferElement(SourceIoBufferElement, Offset, Size);
 
     if (!ioBufferElement) {
         return ktl::status::insufficient_resources;
@@ -256,7 +257,7 @@ Return Value:
     KIoBufferElement* ioBufferElement;
     ktl::StatusCode status;
 
-    ioBufferElement = _new(AllocationTag, Allocator) KIoBufferElement;
+    ioBufferElement = new (AllocationTag, Allocator) KIoBufferElement;
 
     if (!ioBufferElement) {
         return ktl::status::insufficient_resources;
@@ -333,13 +334,13 @@ Return Value:
     // It is a programming error to call this routine on a non-reference type of KIoBufferElement.
     //
 
-    KFatal(_IsReference);
+    ktl::Invariant(_IsReference, "_IsReference");
 
     //
     // It is a programming error to call this routine when the KIoBufferElement is linked into a KIoBuffer.
     //
 
-    KFatal(!_InIoBuffer);
+    ktl::Invariant(!_InIoBuffer, "!_InIoBuffer");
 
     _Buffer = NULL;
     _Size = 0;
@@ -558,12 +559,12 @@ Return Value:
 
 {
     if (Offset >= SourceIoBufferElement.QuerySize()) {
-        KFatal(false);
+        ktl::Invariant(false, "false");
         return;
     }
 
     if (SourceIoBufferElement.QuerySize() - Offset < Size) {
-        KFatal(false);
+        ktl::Invariant(false, "false");
         return;
     }
 
@@ -582,7 +583,7 @@ Return Value:
     if (!IsViewMode) {
         while (_SourceIoBufferElement->IsReference()) {
             _SourceIoBufferElement = _SourceIoBufferElement->_SourceIoBufferElement;
-            KFatal(_SourceIoBufferElement);
+            ktl::Invariant(static_cast<bool>(_SourceIoBufferElement), "_SourceIoBufferElement");
         }
     }
 }
@@ -658,7 +659,7 @@ Return Value:
     KIoBuffer* ioBuffer;
     ktl::StatusCode status;
 
-    ioBuffer = _new(AllocationTag, Allocator) KIoBufferStandard;
+    ioBuffer = new (AllocationTag, Allocator) KIoBufferStandard;
 
     if (!ioBuffer) {
         return ktl::status::insufficient_resources;
@@ -863,12 +864,12 @@ Return Value:
     KIoBufferElement::SPtr ioBufferElement;
 
     if (SourceStartingOffset > SourceIoBuffer.QuerySize()) {
-        KFatal(false);
+        ktl::Invariant(false, "false");
         return ktl::status::invalid_parameter;
     }
 
     if (SourceIoBuffer.QuerySize() - SourceStartingOffset < Size) {
-        KFatal(false);
+        ktl::Invariant(false, "false");
         return ktl::status::invalid_parameter;
     }
 
@@ -1035,15 +1036,15 @@ Return Value:
 --*/
 
 {
-    KFatal(!IoBufferElement._InIoBuffer);
-    KFatal(!IoBufferElement._Link);
+    ktl::Invariant(!IoBufferElement._InIoBuffer, "!IoBufferElement._InIoBuffer");
+    ktl::Invariant(!IoBufferElement._Link, "!IoBufferElement._Link");
 
     IoBufferElement._InIoBuffer = true;
 
     if (_Last) {
         _Last->_Link = &IoBufferElement;
     } else {
-        KFatal(!_First);
+        ktl::Invariant(!_First, "!_First");
         _First = &IoBufferElement;
     }
 
@@ -1088,10 +1089,10 @@ Return Value:
         _Last = NULL;
     }
 
-    KFatal(_NumberOfIoBufferElements);
+    ktl::Invariant(_NumberOfIoBufferElements, "_NumberOfIoBufferElements");
     _NumberOfIoBufferElements--;
 
-    KFatal(_IoBufferSize >= IoBufferElement->QuerySize());
+    ktl::Invariant(_IoBufferSize >= IoBufferElement->QuerySize(), "_IoBufferSize >= IoBufferElement->QuerySize()");
     _IoBufferSize -= IoBufferElement->QuerySize();
 
     IoBufferElement->_Link = NULL;
@@ -1126,7 +1127,7 @@ KIoBufferStandard::Next(
     /* [in] */ KIoBufferElement& IoBufferElement
     )
 {
-    KFatal(IoBufferElement._InIoBuffer);
+    ktl::Invariant(IoBufferElement._InIoBuffer, "IoBufferElement._InIoBuffer");
     return IoBufferElement._Link.RawPtr();
 }
 
@@ -1222,7 +1223,7 @@ Return Value:
     KIoBufferView* ioBuffer;
     ktl::StatusCode status;
 
-    ioBuffer = _new(AllocationTag, Allocator) KIoBufferView(AllocationTag);
+    ioBuffer = new (AllocationTag, Allocator) KIoBufferView(AllocationTag);
 
     if (!ioBuffer) {
         return ktl::status::insufficient_resources;
@@ -1291,7 +1292,7 @@ Return Value:
     // It is a programming error to give an invalid (offset, size) for this io buffer.
     //
 
-    KFatal(ioBufferElement);
+    ktl::Invariant(static_cast<bool>(ioBufferElement), "ioBufferElement");
 
     firstElementSize = i + size - Offset;
 
@@ -1308,7 +1309,7 @@ Return Value:
     // If the view is entirely covered by this IO buffer element, set _Last to it.
     //
 
-    KFatal(_Size <= Size);
+    ktl::Invariant(_Size <= Size, "_Size <= Size");
 
     if (_Size == Size) {
         _Last->SetReference(*ioBufferElement, Offset - i, firstElementSize);
@@ -1329,7 +1330,7 @@ Return Value:
         }
     }
 
-    KFatal(ioBufferElement);
+    ktl::Invariant(static_cast<bool>(ioBufferElement), "ioBufferElement");
 
     _Last->SetReference(*ioBufferElement, 0, ioBufferElement->QuerySize() - (_Size - Size));
 
@@ -1345,7 +1346,7 @@ KIoBufferView::AddIoBufferElement(
     // It is a programming error to extend a view.
     //
     static_cast<void>(IoBufferElement);
-    KFatal(false);
+    ktl::Invariant(false, "false");
 }
 
 bool
@@ -1358,7 +1359,7 @@ KIoBufferView::RemoveIoBufferElement(
     //
 
     static_cast<void>(IoBufferElement);
-    KFatal(false);
+    ktl::Invariant(false, "false");
 
     return false;
 }
@@ -1399,7 +1400,7 @@ KIoBufferView::Next(/* [in] */ KIoBufferElement& IoBufferElement
     }
 
     if (&IoBufferElement == _First.RawPtr()) {
-        KFatal(_First->_SourceIoBufferElement->_InIoBuffer);
+        ktl::Invariant(_First->_SourceIoBufferElement->_InIoBuffer, "_First->_SourceIoBufferElement->_InIoBuffer");
         ioBufferElement = _IoBuffer->Next(*_First->_SourceIoBufferElement);
     } else {
         ioBufferElement = _IoBuffer->Next(IoBufferElement);
@@ -1450,6 +1451,11 @@ KIoBufferView::Initialize(
 
 
 //*** KIoBufferStream implementation
+KIoBufferStream::KIoBufferStream(KIoBuffer& IoBuffer, std::uint32_t InitialOffset, std::uint32_t IoBufferLimit)
+{
+    ktl::Invariant(Reuse(IoBuffer, InitialOffset, IoBufferLimit), "Reuse(IoBuffer, InitialOffset, IoBufferLimit)");
+}
+
 bool
 KIoBufferStream::PositionTo(std::uint32_t Offset)
 {
@@ -1458,7 +1464,7 @@ KIoBufferStream::PositionTo(std::uint32_t Offset)
         _CurrentElement = _Buffer->First();
         _CurrentElementOffset = 0;
         _Position = 0;
-        _CurrentElementSize = __min(_CurrentElement->QuerySize(), (_MaxPosition + 1));
+        _CurrentElementSize = std::min(_CurrentElement->QuerySize(), _MaxPosition + 1);
         _CurrentElementBufferBase = (std::byte*)_CurrentElement->GetBuffer();
         return Skip(Offset);
     }
@@ -1482,8 +1488,8 @@ KIoBufferStream::Iterate(InterationCallback Callback, std::uint32_t InterationSi
             {
                 std::uint32_t   fragmentSize;
 
-                KAssert(_CurrentElementSize >= _CurrentElementOffset);
-                fragmentSize = __min(InterationSize, (_CurrentElementSize - _CurrentElementOffset));
+                ktl::DebugAssert([&] { return _CurrentElementSize >= _CurrentElementOffset; });
+                fragmentSize = std::min(InterationSize, _CurrentElementSize - _CurrentElementOffset);
                 if (fragmentSize > 0)
                 {
                     ktl::StatusCode status = Callback(_CurrentElementBufferBase + _CurrentElementOffset, fragmentSize);
@@ -1507,7 +1513,7 @@ KIoBufferStream::Iterate(InterationCallback Callback, std::uint32_t InterationSi
                     return ktl::status::access_violation;           // EOS
                 }
 
-                _CurrentElementSize = __min(_CurrentElement->QuerySize(), ((_MaxPosition + 1) - _Position));
+                _CurrentElementSize = std::min(_CurrentElement->QuerySize(), _MaxPosition + 1 - _Position);
                 _CurrentElementBufferBase = (std::byte*)_CurrentElement->GetBuffer();
             }
             else break;

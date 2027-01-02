@@ -4,7 +4,7 @@
 #include <ktl.h>
 #include <ktrace.h>
 
-#include "..\..\inc\KtlPhysicalLog.h"
+import opensf.ktl.physical_log;
 
 ULONG automationBlockSizes[] = { 1, 4, 16, 32, 64, 128, 256, 512, 1024 };
 const ULONG automationBlockCount = (sizeof(automationBlockSizes) / sizeof(ULONG));

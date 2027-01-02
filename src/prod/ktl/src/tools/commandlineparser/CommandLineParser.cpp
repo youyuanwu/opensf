@@ -1,211 +1,109 @@
-// CommandLineParser.cpp : Defines the entry point for the console application.
-//
-
-#pragma once
-#include "CommandLineParser.h"
-
+module opensf.ktl.test_support;
 import std;
+import opensf.ktl.memory;
+import opensf.ktl.trace;
+import opensf.ktl.utf;
 import opensf.os.process;
 import opensf.os.system;
 
-    void Parameter::InsertValue(LPCWSTR Token)
+namespace
+{
+    bool Space(wchar_t c) { return c == L' ' || c == L'\t' || c == L'\r' || c == L'\n'; }
+    bool IdentifierStart(wchar_t c) { return (c >= L'a' && c <= L'z') || (c >= L'A' && c <= L'Z') || c == L'_'; }
+    bool IdentifierChar(wchar_t c) { return IdentifierStart(c) || (c >= L'0' && c <= L'9'); }
+    constexpr auto invalidSwitch = L"Invalid switch character : must be alphanumeric or _";
+}
+
+Parameter::~Parameter()
+{
+    for (std::uint32_t i = 0; i < _ValueCount; ++i) { _deleteArray(const_cast<wchar_t*>(_Values[i])); }
+}
+
+bool Parameter::InsertValue(wchar_t const* token)
+{
+    if (!token || _ValueCount == MaxValuesPerParam) { return false; }
+    if (!*token) { return true; }
+    std::wstring_view value(token);
+    if (value.size() > MaxValueLength) { return false; }
+    auto count = static_cast<std::uint32_t>(value.size() + 1);
+    auto copy = _newArray<wchar_t>(KTL_TAG_CMDLINE, _Allocator, count);
+    if (!copy) { return false; }
+    std::copy_n(token, count, copy);
+    _Values[_ValueCount++] = copy;
+    return true;
+}
+
+bool CmdLineParser::Parse(int argc, wchar_t* argv[])
+{
+    std::wstring command;
+    for (int i = 0; i < argc; ++i)
     {
-        if (!Token || !*Token || _ValueCount == MaxValuesPerParam) { return; }
-        std::wstring_view value(Token);
-        if (value.size() > MaxValueLength) { return; }
-        auto copy = _new(KTL_TAG_CMDLINE, _Allocator) wchar_t[value.size() + 1];
-        if (!copy) { return; }
-        std::copy_n(Token, value.size() + 1, copy);
-        _Values[_ValueCount++] = copy;
+        if (!argv[i]) { _ErrorMsg = L"Null String"; return false; }
+        std::wstring_view argument(argv[i]);
+        if (argument.size() >= 8192) { _ErrorMsg = L"Argument too long"; return false; }
+        command.append(argument);
+        command.push_back(L' ');
     }
+    return Parse(command.c_str());
+}
 
-    CmdLineParser::CmdLineParser(KAllocator& Allocator) 
-        :   _Allocator(Allocator)
-    {
-        Zero();
-    }
-       
-    CmdLineParser::~CmdLineParser() 
-    {
-        Cleanup();
-    }
+void CmdLineParser::Reset()
+{
+    while (_ParamCount) { _Params[--_ParamCount].reset(); }
+    _Src = nullptr;
+    _ErrorMsg = nullptr;
+    _CharPos = 0;
+}
 
+bool CmdLineParser::GetErrorInfo(std::uint32_t* position, wchar_t const** message) const
+{
+    *message = _ErrorMsg;
+    *position = _CharPos;
+    return _ErrorMsg != nullptr;
+}
 
-    // Parse()
-    //
-    // This overload parses the type of command-line received from main()
-    // 
-    BOOLEAN CmdLineParser::Parse(int Argc, /* [in][size_is(Argc)] */ wchar_t* Argv[])
-    {
-        std::wstring command;
-        for (int i = 0; i < Argc; i++)
-        {
-            if (!Argv[i]) { return false; }
-            std::wstring_view argument(Argv[i]);
-            if (argument.size() >= 8192) { return false; }
-            command.append(argument);
-            command.push_back(L' ');
-        }
-        return Parse(command.data());
-    }
-       
-    // Parse()
-    //
-    // This overload parses a raw string.  The string must be
-    // NULL-terminated.
-    //
-    //BOOLEAN Parse(wchar_t* RawString); 
-    
-    // Reset
-    //
-    // Empties the object and readies it for another parsing.
-    //
-    void CmdLineParser::Reset()
-    {
-        Cleanup();
-    }
+bool CmdLineParser::EmitParam()
+{
+    if (_TokenBufferPos > MaxParameterNameLength) { _ErrorMsg = L"Parameter name too long"; return false; }
+    if (_ParamCount == MaxParameters) { _ErrorMsg = L"Too many parameters"; return false; }
+    auto& param = _Params[_ParamCount];
+    param.reset(new (KTL_TAG_CMDLINE, _Allocator) Parameter(_Allocator));
+    if (!param) { _ErrorMsg = L"Parameter allocation failed"; return false; }
+    std::copy_n(_TokenBuffer, _TokenBufferPos + 1, param->_Name);
+    ++_ParamCount;
+    return true;
+}
 
-    // GetErrorInfo
-    //
-    // Used if Parse() return FALSE indicating an error
-    // in the command line.  
-    //
-    // Return value:
-    //   TRUE if there was an error and a message was returned.
-    //       
-    //   FALSE if there was nothing wrong with the command line.
-    //
-    // The message is statically allocated and does not need to be freed.
-    //
-    BOOLEAN CmdLineParser::GetErrorInfo(ULONG *CharPos, /* [out] */ LPWSTR* Message)
-    {
-        *Message = _ErrorMsg;
-        *CharPos = _CharPos;
-        return true;
-    }
+void CmdLineParser::AppendValue(wchar_t c)
+{
+    if (_TokenBufferPos == MaxTokenBuffer - 1) { return; }
+    _TokenBuffer[_TokenBufferPos++] = c;
+    _TokenBuffer[_TokenBufferPos] = 0;
+}
 
-    // Get output from parsing.
-    //
-    // Returns the number of parameter objects.
-    //
-    ULONG CmdLineParser::ParameterCount() { return _ParamCount; }
-       
-    // GetParam()
-    //
-    // Retrieves the parameter at the specified index.
-    // Returns NULL if the Index is invalid.
-    //
-    Parameter* CmdLineParser::GetParam(ULONG Index)
-    {
-        return _Params[Index];
-    }
+bool CmdLineParser::EmitValue()
+{
+    if (_TokenBufferPos > MaxValueLength) { _ErrorMsg = L"Parameter value too long"; return false; }
+    auto& param = _Params[_ParamCount - 1];
+    if (param->_ValueCount == MaxValuesPerParam) { _ErrorMsg = L"Too many values for the parameter"; return false; }
+    if (!param->InsertValue(_TokenBuffer)) { _ErrorMsg = L"Value allocation failed"; return false; }
+    return true;
+}
 
-//private:
+wchar_t CmdLineParser::NextChar()
+{
+    if (!*_Src) { return 0; }
+    ++_CharPos;
+    return *++_Src;
+}
 
-    // Functions
+void CmdLineParser::ResetValueAccumulator()
+{
+    _TokenBufferPos = 0;
+    _TokenBuffer[0] = 0;
+}
 
-    wchar_t   CmdLineParser::PeekChar() { return *_Src; }
-    BOOLEAN   CmdLineParser::EndOfInput() { return *_Src ? false: true; }
-    wchar_t*  CmdLineParser::CurrentLoc() { return _Src; }
-    
-    BOOLEAN CmdLineParser::EmitParam() 
-    {
-        if (_TokenBufferPos > MaxParameterNameLength)
-        {
-            _ErrorMsg = (LPWSTR) _Msg_ParameterNameTooLong;
-            return false;
-        }
-
-        if (_ParamCount == MaxParameters)
-        {
-            _ErrorMsg = (LPWSTR) _Msg_TooManyParameters;
-            return false;
-        }
-        _Params[_ParamCount] = _new(KTL_TAG_CMDLINE, _Allocator) Parameter(_Allocator);
-        if (!_Params[_ParamCount]) { return false; }
-        std::copy_n(_TokenBuffer, _TokenBufferPos + 1, _Params[_ParamCount]->_Name);
-        _ParamCount++;
-        return true;
-    }
-
-
-    void CmdLineParser::Cleanup() 
-    {
-        for (ULONG i = 0; i < MaxParameters; i++)
-        {
-            _delete(_Params[i]);
-        }
-        Zero();
-    }
-
-    void CmdLineParser::Zero()
-    {
-        for (ULONG i = 0; i < MaxParameters; i++)
-        {
-            _Params[i] = nullptr;
-        }
-        _ParamCount = 0;
-        _Src = 0;
-        _ErrorMsg = 0;
-        _CharPos = 0;
-    }
-
-
-    void CmdLineParser::AppendValue(wchar_t c) 
-    {
-       if (_TokenBufferPos == MaxTokenBuffer - 1) { return; }
-       _TokenBuffer[_TokenBufferPos++] = c;
-       _TokenBuffer[_TokenBufferPos] = 0;
-    }
-
-    BOOLEAN CmdLineParser::EmitValue()
-    {
-        if (_TokenBufferPos > MaxValueLength)
-        {
-            _ErrorMsg = (LPWSTR) _Msg_ValueTooLong;
-            return false;
-        }
-
-        if (_Params[_ParamCount-1]->_ValueCount == MaxValuesPerParam)
-        {
-            _ErrorMsg = (LPWSTR) _Msg_TooManyValues;
-            return false;
-        }
-
-        _Params[_ParamCount-1]->InsertValue(_TokenBuffer);
-
-        return true;
-    }
-
-    wchar_t CmdLineParser::NextChar()
-    {
-        if (!*_Src) return 0; // End of input
-        _CharPos++;
-        _Src++;
-        return *_Src;
-    }
-
-
-    void CmdLineParser::ResetValueAccumulator()
-    {
-        _TokenBufferPos = 0;
-        _TokenBuffer[0] = 0;
-    }
-
-
-const wchar_t* CmdLineParser::_Msg_InvalidSwitchIdent   = L"Invalid switch character : must be alphanumeric or _";
-const wchar_t* CmdLineParser::_Msg_MissingSwitchIdent   = L"Missing switch identifier character : must be alphanumeric or _";
-const wchar_t* CmdLineParser::_Msg_ExpectingSwitch      = L"Expecting a parameter switch: - or /";
-const wchar_t* CmdLineParser::_Msg_UnterminatedString   = L"Unterminated string";
-const wchar_t* CmdLineParser::_Msg_NullString           = L"Null String";
-const wchar_t* CmdLineParser::_Msg_TooManyParameters    = L"Too many parameters";
-const wchar_t* CmdLineParser::_Msg_TooManyValues        = L"Too many values for the parameter";
-const wchar_t* CmdLineParser::_Msg_ParameterNameTooLong = L"Parameter name too long";
-const wchar_t* CmdLineParser::_Msg_ValueTooLong         = L"Parameter value too long";
-
-
-
-BOOLEAN CmdLineParser::Parse(/* [in][optional] */ LPWSTR RawString)
+bool CmdLineParser::Parse(wchar_t const* RawString)
 {
     // This parser models a simple DFA, and the enum holds the current 'state'.
     //
@@ -225,12 +123,13 @@ BOOLEAN CmdLineParser::Parse(/* [in][optional] */ LPWSTR RawString)
 
     if (!RawString)
     {
-        _ErrorMsg = (LPWSTR) _Msg_NullString;
+        _ErrorMsg = L"Null String";
         return false;
     }
 
     _Src = RawString;
     _CharPos = 0;
+    _ErrorMsg = nullptr;
 
     while (eState != eError && eState != eDone)
     {
@@ -242,7 +141,7 @@ BOOLEAN CmdLineParser::Parse(/* [in][optional] */ LPWSTR RawString)
                 eState = eDone;
                 continue;
             }
-            if (iswspace(PeekChar()))  
+            if (Space(PeekChar()))
             {
                 NextChar();
                 continue; 
@@ -261,7 +160,7 @@ BOOLEAN CmdLineParser::Parse(/* [in][optional] */ LPWSTR RawString)
             else
             {
                 eState = eError;
-                _ErrorMsg = (LPWSTR) _Msg_ExpectingSwitch;
+                _ErrorMsg = L"Expecting a parameter switch: - or /";
                 continue;
             }
 
@@ -270,13 +169,13 @@ BOOLEAN CmdLineParser::Parse(/* [in][optional] */ LPWSTR RawString)
             if (EndOfInput())
             {
                 eState = eError;
-                _ErrorMsg = (LPWSTR) _Msg_MissingSwitchIdent;
+                _ErrorMsg = L"Missing switch identifier character : must be alphanumeric or _";
                 continue;
             }
-            if (! (iswalpha(PeekChar()) || PeekChar() == '_'))
+            if (!IdentifierStart(PeekChar()))
             {
                 eState = eError;
-                _ErrorMsg = (LPWSTR) _Msg_InvalidSwitchIdent;
+                _ErrorMsg = invalidSwitch;
                 continue;
             }
             eState = eSwitchIdent;
@@ -300,7 +199,7 @@ BOOLEAN CmdLineParser::Parse(/* [in][optional] */ LPWSTR RawString)
                 continue;
             }
             // If still in the ident, add it to the token 
-            if (iswalnum(PeekChar()) || PeekChar() == '_')
+            if (IdentifierChar(PeekChar()))
             {
                 AppendValue(PeekChar());
                 NextChar();
@@ -308,7 +207,7 @@ BOOLEAN CmdLineParser::Parse(/* [in][optional] */ LPWSTR RawString)
             }
             
             // Done with the switch
-            if (iswspace(PeekChar()))
+            if (Space(PeekChar()))
             {
                 // Emit new parameter object
 
@@ -324,7 +223,7 @@ BOOLEAN CmdLineParser::Parse(/* [in][optional] */ LPWSTR RawString)
 
             // Otherwise, some kind of error
             eState = eError;
-            _ErrorMsg = (LPWSTR) _Msg_InvalidSwitchIdent;
+            _ErrorMsg = invalidSwitch;
             continue;
 
         // We have recognized a full switch and its name, but don't know
@@ -345,7 +244,7 @@ BOOLEAN CmdLineParser::Parse(/* [in][optional] */ LPWSTR RawString)
             }
 
             // Still waiting to find out...
-            if (iswspace(PeekChar()))
+            if (Space(PeekChar()))
             {
                 NextChar();
                 continue;  // Still Don't KNow
@@ -388,7 +287,7 @@ BOOLEAN CmdLineParser::Parse(/* [in][optional] */ LPWSTR RawString)
                 eState = eDone;
                 continue;
             }
-            if (iswspace(PeekChar()))
+            if (Space(PeekChar()))
             {
                 if (!EmitValue())
                 {
@@ -407,7 +306,7 @@ BOOLEAN CmdLineParser::Parse(/* [in][optional] */ LPWSTR RawString)
             if (EndOfInput())
             {
                 eState = eError;
-                _ErrorMsg = (LPWSTR) _Msg_UnterminatedString;
+                _ErrorMsg = L"Unterminated string";
                 break;;
             }
 
@@ -430,7 +329,7 @@ BOOLEAN CmdLineParser::Parse(/* [in][optional] */ LPWSTR RawString)
             if (EndOfInput())
             {
                 eState = eError;
-                _ErrorMsg = (LPWSTR) _Msg_UnterminatedString;
+                _ErrorMsg = L"Unterminated string";
                 break;;
             }
 
@@ -473,8 +372,8 @@ BOOLEAN CmdLineParser::Parse(/* [in][optional] */ LPWSTR RawString)
         }
     }
 
-    if (eState == eDone) return true;
-    else return false;
+    _Src = nullptr;
+    return eState == eDone;
 }
 
 
@@ -501,45 +400,45 @@ static constexpr const char* levels[] =
     "Noise"
 };
 
-VOID KtlTraceCallbackRoutine(
-    /* [in] */ LPCWSTR TypeText,
-    /* [in] */ USHORT Level,
-    /* [in] */ LPCSTR Text
+void KtlTraceCallbackRoutine(
+    /* [in] */ wchar_t const* TypeText,
+    /* [in] */ std::uint16_t Level,
+    /* [in] */ char const* Text
    )
 {
     std::lock_guard guard(traceLock);
-    KAssert(traceFile.is_open());
+    ktl::DebugAssert([] { return traceFile.is_open(); });
     std::tm local{};
-    KInvariant(opensf::os::calendar_time(std::time(nullptr), true, local));
+    ktl::Invariant(opensf::os::calendar_time(std::time(nullptr), true, local), "Failed to read local time");
     auto level = Level < std::size(levels) ? levels[Level] : "Unknown";
     std::string line(Text);
     std::replace(line.begin(), line.end(), '\n', ' ');
     traceFile << std::put_time(&local, "%Y-%m-%d %H:%M:%S") << ',' << level << ','
               << opensf::os::thread_id() << ',' << opensf::os::process_id() << ','
               << Utf16To8(TypeText) << ',' << line << std::endl;
-    KInvariant(traceFile.good());
+    ktl::Invariant(traceFile.good(), "Trace write failed");
 }
 
 
-NTSTATUS KtlTraceRegister()
+ktl::StatusCode KtlTraceRegister()
 {
     std::error_code error;
     auto path = std::filesystem::current_path(error) / "ktl.trace";
-    if (error) { return STATUS_UNSUCCESSFUL; }
-    printf("Ktl traces will be saved to %s\n", reinterpret_cast<const char*>(path.u8string().c_str()));
+    if (error) { return ktl::status::unsuccessful; }
+    std::printf("Ktl traces will be saved to %s\n", reinterpret_cast<const char*>(path.u8string().c_str()));
     traceFile.open(path);
     if (!traceFile)
     {
-        return(STATUS_UNSUCCESSFUL);
+        return ktl::status::unsuccessful;
     }
 
     RegisterKtlTraceCallback(KtlTraceCallbackRoutine);
-    return(STATUS_SUCCESS);
+    return ktl::status::success;
 }
 
-VOID KtlTraceUnregister()
+void KtlTraceUnregister()
 {
     RegisterKtlTraceCallback(nullptr);
     traceFile.close();
-    KInvariant(traceFile.good());
+    ktl::Invariant(traceFile.good(), "Trace close failed");
 }

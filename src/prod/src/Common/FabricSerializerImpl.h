@@ -13,6 +13,7 @@
 #include "serialization/inc/Serialization.h"
 
 struct FABRIC_OPERATION_DATA_BUFFER;
+class KBuffer;
 
 namespace Common
 {
@@ -30,7 +31,7 @@ namespace Common
 
     protected:
         // Keep the original symbols, but expose stream ownership only through KtlFabricSerializer.
-        static ErrorCode Serialize(Serialization::IFabricSerializable const * serializable, KBuffer::SPtr & bytes);
+        static ErrorCode Serialize(Serialization::IFabricSerializable const * serializable, KSharedPtr<KBuffer> & bytes);
 
         static SfStatus Serialize(Serialization::IFabricSerializable const * serializable, KBuffer & bytes);
 
@@ -44,7 +45,7 @@ namespace Common
 
         static Serialization::IFabricSerializableStreamUPtr CreateSerializableStream();
 
-        static SfStatus CreateKBufferFromStream(Serialization::IFabricSerializableStream const& stream, KBuffer::SPtr& mergeBuffer);
+        static SfStatus CreateKBufferFromStream(Serialization::IFabricSerializableStream const& stream, KSharedPtr<KBuffer>& mergeBuffer);
 
     private:
         static SfStatus InnerGetOperationBuffersFromSerializableStream(Serialization::IFabricSerializableStreamUPtr const & streamUPtr, std::vector<FABRIC_OPERATION_DATA_BUFFER> & buffers, std::uint32_t & totalSize);

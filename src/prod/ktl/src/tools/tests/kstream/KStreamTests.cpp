@@ -11,7 +11,7 @@
 #include "KStreamTests.h"
 #include <CommandLineParser.h>
 #include <ktlevents.um.h>
-#include <KTpl.h>
+import opensf.ktl.tasks;
 
 #if defined(K_UseResumable)
 

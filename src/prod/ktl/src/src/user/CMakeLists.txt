@@ -4,18 +4,16 @@
 #add_definitions(-DTRACK_ALLOCATIONS)
 
 set( CORE_SOURCES
+    ../KtlTrackedMutex.cpp
+    ../KtlUtf.cpp
     ../kevent.cpp
-    ../kallocator.cpp
     ../KtlCoreAllocator.cpp
-    ../KGuid.cpp
-    ../KPointer.cpp
     ../KtlSystemCoreImp.cpp
     ../kmemchannel.cpp
    )
 
 set( FULL_SOURCES
     ../kbuffer.cpp
-    ../knodetable.cpp
     ../ktlbase.cpp
     ../KtlSystemBase.cpp
     ../kwstring.cpp
@@ -27,6 +25,7 @@ set( FULL_SOURCES
     ../KTrace.cpp
     ../kiobuffer.cpp
     ../KAsyncContext.cpp
+    ../KResumable.cpp
     ../KAsyncEvent.cpp
     ../KAsyncService.cpp
     ../kvolumenamespace.cpp
@@ -78,32 +77,60 @@ if(LINUX)
     target_link_options(SfWideString INTERFACE "LINKER:--exclude-libs,$<TARGET_FILE_NAME:SfWideString>")
     target_link_libraries(opensf_utf16 PUBLIC SfWideString)
 endif()
-add_library(objects_ktlnative OBJECT ../KtlTrackedMutex.cpp ../KtlUtf.cpp)
-target_link_libraries(objects_ktlnative PRIVATE ktl_headers opensf::utf16 Threads::Threads)
-add_library(objects_ktlcore OBJECT ${CORE_SOURCES})
-target_link_libraries(objects_ktlcore PRIVATE ktl_headers opensf::guid_module opensf::os_system_module)
-target_compile_definitions(objects_ktlcore PUBLIC KTL_CORE_LIB)
-add_library(${lib_ktlcore} STATIC $<TARGET_OBJECTS:objects_ktlnative> $<TARGET_OBJECTS:objects_ktlcore>)
-
+add_library(${lib_ktlcore} STATIC ${CORE_SOURCES})
+target_sources(${lib_ktlcore} PUBLIC FILE_SET CXX_MODULES
+    BASE_DIRS "${ktl_modules}"
+    FILES "${ktl_modules}/ktl/core.cppm" "${ktl_modules}/ktl/core/channel.cppm"
+          "${ktl_modules}/ktl/utf.cppm")
+target_link_libraries(${lib_ktlcore} PUBLIC KtlFoundation PRIVATE opensf::utf16 opensf::os_system_module)
 set_target_properties(${lib_ktlcore} PROPERTIES
+    CXX_SCAN_FOR_MODULES ON CXX_COMPILER_LAUNCHER ""
     ARCHIVE_OUTPUT_DIRECTORY ${LIBRARY_OUTPUT_DIR})
 
 ################################### KTL FULL ##################################
 add_library(objects_ktlfile OBJECT ../KtlNativeFile.cpp)
-target_link_libraries(objects_ktlfile PRIVATE ktl_headers opensf::utf16 opensf::os_module)
+target_link_libraries(objects_ktlfile PRIVATE opensf::utf16 opensf::os_module)
 add_library(objects_ktlfull OBJECT ${FULL_SOURCES})
-target_compile_definitions(objects_ktlfull PUBLIC KTL_FULL_LIB)
+target_sources(objects_ktlfull PUBLIC FILE_SET CXX_MODULES
+    BASE_DIRS "${ktl_modules}"
+    FILES "${ktl_modules}/ktl.cppm"
+          "${ktl_modules}/ktl/threadpool.cppm" "${ktl_modules}/ktl/async.cppm"
+          "${ktl_modules}/ktl/coroutines.cppm"
+          "${ktl_modules}/ktl/events.cppm" "${ktl_modules}/ktl/service.cppm"
+          "${ktl_modules}/ktl/timer.cppm" "${ktl_modules}/ktl/tasks.cppm"
+          "${ktl_modules}/ktl/deferred.cppm" "${ktl_modules}/ktl/queues.cppm"
+          "${ktl_modules}/ktl/quota.cppm"
+          "${ktl_modules}/ktl/file_status.cppm" "${ktl_modules}/ktl/volume.cppm"
+          "${ktl_modules}/ktl/blockfile.cppm" "${ktl_modules}/ktl/blockdevice.cppm"
+          "${ktl_modules}/ktl/stream.cppm" "${ktl_modules}/ktl/filestream.cppm"
+          "${ktl_modules}/ktl/system.cppm" "${ktl_modules}/ktl/buffers.cppm"
+          "${ktl_modules}/ktl/runtime.cppm" "${ktl_modules}/ktl/instrumentation.cppm"
+          "${ktl_modules}/ktl/trace.cppm"
+          "${ktl_modules}/ktl/buffers/checksum.cppm" "${ktl_modules}/ktl/buffers/io.cppm"
+          "${ktl_modules}/ktl/text.cppm" "${ktl_modules}/ktl/text/strings.cppm"
+          "${ktl_modules}/ktl/text/datetime.cppm" "${ktl_modules}/ktl/uri.cppm"
+          "${ktl_modules}/ktl/xml.cppm" "${ktl_modules}/ktl/dom.cppm"
+          "${ktl_modules}/ktl/dom/path.cppm" "${ktl_modules}/ktl/dom/output.cppm"
+          "${ktl_modules}/ktl/dom/nodes.cppm" "${ktl_modules}/ktl/dom/variant.cppm"
+    PRIVATE FILE_SET ktl_internal TYPE CXX_MODULES
+    BASE_DIRS "${ktl_modules}"
+    FILES "${ktl_modules}/ktl/numbers.cppm" "${ktl_modules}/ktl/file_backend.cppm"
+          "${ktl_modules}/ktl/win_error.cppm")
+set_property(TARGET objects_ktlfull PROPERTY CXX_COMPILER_LAUNCHER "")
+target_compile_definitions(objects_ktlfull PRIVATE KTL_FULL_LIB)
+if(BUILD_TESTING)
+    target_compile_definitions(objects_ktlfull PRIVATE OPENSF_KTL_COROUTINE_TESTS)
+endif()
 add_library(${lib_ktlfull} STATIC $<TARGET_OBJECTS:objects_ktlfile>
                                   $<TARGET_OBJECTS:objects_ktlfull>)
 
-target_link_libraries(objects_ktlfull PRIVATE ktl_headers opensf::os_module opensf::utf16)
-set_target_properties(opensf_utf16 objects_ktlnative objects_ktlcore objects_ktlfile
+target_link_libraries(objects_ktlfull PUBLIC ${lib_ktlcore} ktltrace PRIVATE opensf::os_module opensf::utf16)
+set_target_properties(opensf_utf16 objects_ktlfile
     objects_ktlfull PROPERTIES CXX_SCAN_FOR_MODULES ON)
-foreach(target objects_ktlcore objects_ktlfull ${lib_ktlcore} ${lib_ktlfull})
+foreach(target objects_ktlfull ${lib_ktlcore} ${lib_ktlfull})
     target_link_libraries(${target} PRIVATE Threads::Threads)
 endforeach()
-target_link_libraries(${lib_ktlcore} PUBLIC ktl_headers PRIVATE opensf::utf16 opensf::guid_module opensf::os_system_module)
-target_link_libraries(${lib_ktlfull} PUBLIC ${lib_ktlcore})
-target_link_libraries(${lib_ktlfull} PRIVATE opensf::os_module OpenSFWorkerPool OpenSFTimerService ktltrace)
+target_link_libraries(${lib_ktlfull} PUBLIC ktl_headers)
+target_link_libraries(${lib_ktlfull} PRIVATE opensf::os_module OpenSFWorkerPool OpenSFTimerService)
 set_target_properties(${lib_ktlfull} PROPERTIES
     ARCHIVE_OUTPUT_DIRECTORY ${LIBRARY_OUTPUT_DIR})

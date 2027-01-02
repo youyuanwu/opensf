@@ -1,5 +1,4 @@
-#include <KtlSystemCoreImp.h>
-
+module opensf.ktl.core;
 import std;
 
 static KtlSystemCoreImp* DefaultKtlSystemCoreImpSingleton = nullptr;
@@ -9,32 +8,19 @@ std::mutex KtlSystemCoreImp::gs_SingletonLock;
 KtlSystemCore&
 KtlSystemCoreImp::GetDefaultKtlSystemCore()
 {
-    KAssert(DefaultKtlSystemCoreImpSingleton != nullptr);
+    ktl::DebugAssert([&] { return DefaultKtlSystemCoreImpSingleton != nullptr; });
     return *DefaultKtlSystemCoreImpSingleton;
 }
 
 KtlSystemCore*
 KtlSystemCoreImp::TryGetDefaultKtlSystemCore()
 {
+    std::lock_guard guard(gs_SingletonLock);
+    if (DefaultKtlSystemCoreImpSingleton) { return DefaultKtlSystemCoreImpSingleton; }
+
     KtlSystemCoreImp* system = nullptr;
-    K_LOCK_BLOCK(KtlSystemCoreImp::gs_SingletonLock)
-    {
-        system = DefaultKtlSystemCoreImpSingleton;
-        if (system)
-        {
-            break;
-        }
-
-        ktl::StatusCode status = KtlSystemCoreImp::Create(system);
-        if (!ktl::status::succeeded(status))
-        {
-            system = nullptr;
-            break;
-        }
-
-        DefaultKtlSystemCoreImpSingleton = system;
-    }
-
+    if (!ktl::status::succeeded(Create(system))) { return nullptr; }
+    DefaultKtlSystemCoreImpSingleton = system;
     return system;
 }
 
@@ -60,42 +46,42 @@ KtlSystemCoreImp::Create(/* [out] */ KtlSystemCoreImp*& ResultSystem)
 KAllocator&
 KtlSystemCoreImp::NonPagedAllocator()
 {
-    KFatal(Status() == ktl::status::success);
+    ktl::Invariant(Status() == ktl::status::success, "Status() == ktl::status::success");
     return *_NonPagedAllocator;
 }
 
 KAllocator&
 KtlSystemCoreImp::PagedAllocator()
 {
-    KFatal(Status() == ktl::status::success);
+    ktl::Invariant(Status() == ktl::status::success, "Status() == ktl::status::success");
     return *_PagedAllocator;
 }
 
 KAllocator&
 KtlSystemCoreImp::PageAlignedRawAllocator()
 {
-    KFatal(Status() == ktl::status::success);
+    ktl::Invariant(Status() == ktl::status::success, "Status() == ktl::status::success");
     return *_RawPageAlignedAllocator;
 }
 
 //** KtlSystemCoreImp Implementation
 KtlSystemCoreImp::KtlSystemCoreImp()
 {
-    _NonPagedAllocator = _new(KTL_TAG_BASE, _SystemHeap) KtlCoreNonPageAlignedAllocator(nullptr);
+    _NonPagedAllocator = new (KTL_TAG_BASE, _SystemHeap) KtlCoreNonPageAlignedAllocator(nullptr);
     if (_NonPagedAllocator == nullptr)
     {
         SetConstructorStatus(ktl::status::insufficient_resources);
         return;
     }
 
-    _PagedAllocator = _new(KTL_TAG_BASE, _SystemHeap) KtlCoreNonPageAlignedAllocator(nullptr);
+    _PagedAllocator = new (KTL_TAG_BASE, _SystemHeap) KtlCoreNonPageAlignedAllocator(nullptr);
     if (_PagedAllocator == nullptr)
     {
         SetConstructorStatus(ktl::status::insufficient_resources);
         return;
     }
 
-    _RawPageAlignedAllocator = _new(KTL_TAG_BASE, _SystemHeap) KtlCorePageAlignedAllocator(nullptr);
+    _RawPageAlignedAllocator = new (KTL_TAG_BASE, _SystemHeap) KtlCorePageAlignedAllocator(nullptr);
     if (_RawPageAlignedAllocator == nullptr)
     {
         SetConstructorStatus(ktl::status::insufficient_resources);

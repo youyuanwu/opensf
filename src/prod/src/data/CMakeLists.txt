@@ -33,8 +33,7 @@ if(BUILD_SF_NATIVE)
 
     function(opensf_replicator_includes target)
         target_include_directories(${target} PRIVATE
-            "${PROJECT_SOURCE_DIR}/shared" "${PROJECT_SOURCE_DIR}/shared/serialization/inc"
-            "${PROJECT_SOURCE_DIR}/ktl/src/logger/inc")
+            "${PROJECT_SOURCE_DIR}/shared" "${PROJECT_SOURCE_DIR}/shared/serialization/inc")
     endfunction()
 
     function(opensf_storage_policy_objects target)
@@ -43,16 +42,20 @@ if(BUILD_SF_NATIVE)
             OPENSF_SDK_MODULES_ONLY FALSE OPENSF_SDK_INTERNAL_TYPES_ONLY TRUE)
     endfunction()
 
-    add_subdirectory(utilities/lib)
-    add_subdirectory(logicallog/lib)
-    add_subdirectory(txnreplicator/common/lib)
-    add_subdirectory(txnreplicator/statemanager/lib)
-    add_subdirectory(txnreplicator/logrecordlib/lib)
-    add_subdirectory(txnreplicator/loggingreplicator/lib)
-    add_subdirectory(txnreplicator/lib)
+    # These consumers mix KTL module imports with textual libc++ headers.
+    foreach(dir IN ITEMS utilities/lib logicallog/lib txnreplicator/common/lib
+            txnreplicator/statemanager/lib txnreplicator/logrecordlib/lib
+            txnreplicator/loggingreplicator/lib txnreplicator/lib)
+        add_subdirectory(${dir})
+        set_property(DIRECTORY ${dir} PROPERTY OPENSF_EAGER_TEMPLATES ON)
+    endforeach()
     add_subdirectory(tstore/lib)
     add_subdirectory(reliableconcurrentqueue/lib)
     add_subdirectory(interop/ReliableCollectionRuntimeImpl/lib)
+    foreach(target IN ITEMS objects_data_utilities_native objects_LogicalLogNative
+            objects_txnreplicator_common_native objects_statemanager_native objects_LoggingReplicatorNative)
+        target_link_libraries(${target} PRIVATE KtlLoggerModules)
+    endforeach()
     foreach(target IN ITEMS data_utilities txnreplicator_common
                             LoggingReplicator TransactionalReplicator
                             ReliableCollectionRuntimeImpl)

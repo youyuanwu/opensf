@@ -8,7 +8,7 @@
 
 #include <atomic>
 #include "ILogicalLogReadStream.h"
-#include <kfilestream.h>
+import opensf.ktl.filestream;
 #include "data/utilities/ReaderWriterAsyncLock.h"
 
 namespace Data

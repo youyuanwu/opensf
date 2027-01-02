@@ -1483,7 +1483,9 @@ namespace LogTests
             //
             // For UDRIVER, need to perform work done in PNP Device Add
             //
-            status = SyncAwait(FileObjectTable::CreateAndRegisterOverlayManagerAsync(underlyingSystem_->NonPagedAllocator(), KTL_TAG_TEST));
+            OverlayManager::SPtr manager;
+            status = SyncAwait(FileObjectTable::CreateAndRegisterOverlayManagerAsync(
+                underlyingSystem_->NonPagedAllocator(), KTL_TAG_TEST, manager));
             VERIFY_STATUS_SUCCESS("FileObjectTable::CreateAndRegisterOverlayManagerAsync", NT_SUCCESS(status));
 #endif
 

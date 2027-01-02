@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/ThreadRandom.h"
 #include "Common/DateTimeInterop.h"
 import opensf.win32.scalars;
 import opensf.win32.certificates;
@@ -29,7 +30,6 @@ import opensf.win32.errors;
 #include "Common/LogLevel.h"
 #include "Common/macro.h"
 #include "Common/Path.h"
-#include "Common/ThreadRandom.h"
 #include "Common/RwLock.h"
 #include "Common/SecureString.h"
 #include "Common/SecurityConfig.h"

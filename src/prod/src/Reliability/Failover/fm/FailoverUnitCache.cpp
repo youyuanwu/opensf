@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/ThreadRandom.h"
 #include "CacheTypes.h"
 #include "ManagerTypes.h"
 #include "QueueTypes.h"
@@ -11,7 +12,6 @@
 #include "StoreTypes.h"
 #include "LoadTypes.h"
 #include "client/HealthReportingTypes.h"
-#include "Common/ThreadRandom.h"
 #include "Common/TraceEventWriter.h"
 #include "Reliability/LoadBalancing/FailoverUnitDescription.h"
 #include "TraceEnums.h"

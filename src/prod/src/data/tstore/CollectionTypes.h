@@ -7,7 +7,7 @@
 #include "data/txnreplicator/statemanager/IStateSerializer.h"
 #include "data/utilities/LockTypes.h"
 #include "data/common/DataCommon.h"
-#include <kPriorityQueue.h>
+import opensf.ktl.collections;
 
 namespace Data
 {

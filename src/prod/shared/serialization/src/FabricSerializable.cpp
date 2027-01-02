@@ -25,7 +25,7 @@ FabricSerializable& FabricSerializable::operator=(/* [in] */ FabricSerializable 
         {
             unknownScopeData_ = other.unknownScopeData_ ? std::make_unique<Scopes>(*other.unknownScopeData_) : nullptr;
         }
-        catch (std::bad_alloc const&) { SetStatus(STATUS_INSUFFICIENT_RESOURCES); }
+        catch (std::bad_alloc const&) { SetStatus(ktl::status::insufficient_resources); }
     }
     return *this;
 }
@@ -39,11 +39,11 @@ bool FabricSerializable::operator==(/* [in] */ FabricSerializable const& other) 
 ktl::StatusCode FabricSerializable::GetTypeInformation(/* [out] */ FabricTypeInformation& typeInformation) const
 {
     typeInformation.Clear();
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
-ktl::StatusCode FabricSerializable::Write(/* [in] */ IFabricSerializableStream*) { return STATUS_SUCCESS; }
-ktl::StatusCode FabricSerializable::Read(/* [in] */ IFabricSerializableStream*) { return STATUS_SUCCESS; }
+ktl::StatusCode FabricSerializable::Write(/* [in] */ IFabricSerializableStream*) { return ktl::status::success; }
+ktl::StatusCode FabricSerializable::Read(/* [in] */ IFabricSerializableStream*) { return ktl::status::success; }
 
 ktl::StatusCode FabricSerializable::GetUnknownData(/* [in] */ std::uint32_t scope, /* [out] */ FabricIOBuffer& data)
 {
@@ -52,19 +52,19 @@ ktl::StatusCode FabricSerializable::GetUnknownData(/* [in] */ std::uint32_t scop
     auto& bytes = (*unknownScopeData_)[scope];
     data.buffer = bytes.data();
     data.length = static_cast<std::uint32_t>(bytes.size());
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 ktl::StatusCode FabricSerializable::SetUnknownData(/* [in] */ std::uint32_t scope, /* [in] */ FabricIOBuffer buffer)
 {
-    if (!buffer.buffer || !buffer.length) { return STATUS_INVALID_PARAMETER; }
+    if (!buffer.buffer || !buffer.length) { return ktl::status::invalid_parameter; }
     try
     {
         std::vector<std::byte> bytes(buffer.buffer, buffer.buffer + buffer.length);
         if (!unknownScopeData_) { unknownScopeData_ = std::make_unique<Scopes>(); }
         if (scope >= unknownScopeData_->size()) { unknownScopeData_->resize(size_t(scope) + 1); }
         (*unknownScopeData_)[scope] = std::move(bytes);
-        return STATUS_SUCCESS;
+        return ktl::status::success;
     }
-    catch (std::bad_alloc const&) { return STATUS_INSUFFICIENT_RESOURCES; }
+    catch (std::bad_alloc const&) { return ktl::status::insufficient_resources; }
 }

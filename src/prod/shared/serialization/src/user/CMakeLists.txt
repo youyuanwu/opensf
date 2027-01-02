@@ -19,12 +19,12 @@ include_directories("../../inc")
 include_directories("../../../../src/inc")
 
 add_library(objects_serialization OBJECT ${LINUX_SOURCES})
-target_compile_definitions(objects_serialization PUBLIC KTL_CORE_LIB)
 add_library(${lib_Serialization} STATIC $<TARGET_OBJECTS:objects_serialization>)
 
 if(BUILD_SF_NATIVE)
-    set_property(TARGET objects_serialization PROPERTY CXX_SCAN_FOR_MODULES ON)
-    target_link_libraries(objects_serialization PRIVATE ktl_headers)
+    set_target_properties(objects_serialization PROPERTIES CXX_SCAN_FOR_MODULES ON OPENSF_EAGER_TEMPLATES ON)
+    target_include_directories(objects_serialization PRIVATE "${CMAKE_SOURCE_DIR}/opensf/include")
+    target_link_libraries(objects_serialization PRIVATE ${Ktlcore})
 endif()
 target_link_libraries(${lib_Serialization} ${Ktlcore})
 set_target_properties(${lib_Serialization} PROPERTIES

@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/ThreadRandom.h"
 #include "ManagerTypes.h"
 #include "CacheTypes.h"
 #include "QueueTypes.h"
@@ -11,7 +12,6 @@
 #include "StoreTypes.h"
 #include "LoadTypes.h"
 #include "Common/JobQueueThreads.h"
-#include "Common/ThreadRandom.h"
 #include "Common/SequenceNumber.h"
 #include "ServiceModel/HealthAttributeNames.h"
 #include "ServiceModel/SystemServiceApplicationNameHelper.h"

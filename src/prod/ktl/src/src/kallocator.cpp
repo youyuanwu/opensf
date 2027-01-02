@@ -12,15 +12,17 @@
 
 --*/
 
-#include <cstdint>
-#include <ktl.h>
+module;
 
+#include <cstdint>
+
+module opensf.ktl.memory;
 import std;
 
 std::atomic<bool> KAllocatorSupport::gs_AllocCountsDisabled{false};
 alignas(16) std::atomic<std::int32_t> KAllocatorSupport::gs_AllocCounts[gs_AllocCountsSize]{};
 
-size_t
+std::size_t
 KAllocatorSupport::GetAllocatedSize(/* [in] */ void* Mem)
 {
     return (static_cast<Preamble*>(Mem) - 1)->AllocatedSize;
@@ -36,7 +38,7 @@ KAllocator&
 KAllocatorSupport::GetAllocator(/* [in] */ void const * ApplicationObject)
 {
     auto result = (static_cast<const Preamble*>(ApplicationObject) - 1)->Allocator;
-    KInvariant(result != nullptr);
+    ktl::Invariant(result != nullptr, "result != nullptr");
     return *result;
 }
 
@@ -47,9 +49,9 @@ KAllocatorSupport::GetAllocationTag(/* [in] */ void const * ApplicationObject)
 }
 
 void
-KAllocatorSupport::AssertValidLength(/* [in] */ void* Obj, /* [in] */ size_t Size)
+KAllocatorSupport::AssertValidLength(/* [in] */ void* Obj, /* [in] */ std::size_t Size)
 {
-    KInvariant(GetAllocatedSize(Obj) == Size);
+    ktl::Invariant(GetAllocatedSize(Obj) == Size, "GetAllocatedSize(Obj) == Size");
 }
 
 std::uint32_t
@@ -57,16 +59,21 @@ KAllocatorSupport::GetArrayElementCount(/* [in] */ void* Obj)
 {
     auto preamble = static_cast<Preamble*>(Obj) - 1;
     std::uint32_t result = preamble->ArrayElementCount;
-    KInvariant(result > 0);
+    ktl::Invariant(result > 0, "result > 0");
 
     return result;
 }
 
 void
-operator delete(/* [in] */ void *, /* [in] */ std::uint32_t, /* [in] */ KAllocator&)
+operator delete(void* memory, std::uint32_t, KAllocator&) noexcept
 {
-    // Must use _delete
-    KInvariant(true);
+    KAllocatorSupport::Free(memory);
+}
+
+void
+operator delete[](void* memory, std::uint32_t, KAllocator&) noexcept
+{
+    KAllocatorSupport::Free(memory);
 }
 
 // BUG: This method s/b be forced inline for perf reasons in retail build BUT there is a bug in the VS c++ where
@@ -75,13 +82,15 @@ operator delete(/* [in] */ void *, /* [in] */ std::uint32_t, /* [in] */ KAllocat
 void*
 KAllocatorSupport::Allocate(
 	/* [in] */ KAllocator& Allocator,
-	/* [in] */ size_t Size,
+	/* [in] */ std::size_t Size,
 	/* [in] */ std::uint32_t Tag,
 	/* [in] */ void* Caller,
 	/* [in] */ std::uint32_t NumberOfElements)
 {
 	if (Size > SIZE_MAX - sizeof(Preamble)) { return nullptr; }
-	void* base = Allocator.AllocWithTag(sizeof(Preamble) + Size, Tag);
+	void* base;
+	try { base = Allocator.AllocWithTag(sizeof(Preamble) + Size, Tag); }
+	catch (std::bad_alloc const&) { return nullptr; }
 
 	if (base == nullptr)
 	{

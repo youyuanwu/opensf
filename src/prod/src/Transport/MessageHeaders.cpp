@@ -9,6 +9,7 @@
 #include "Transport/IdempotentHeader.h"
 
 import std;
+import opensf.ktl.memory;
 import opensf.common.tracing;
 
 using namespace Transport;

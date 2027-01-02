@@ -3,13 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#ifdef UNIFY
-#define UPASSTHROUGH 1
-#endif
-
-#include "KtlLogShimKernel.h"
-
+module opensf.ktl.logger.shim;
 import std;
+import opensf.ktl.trace;
 
 AliasToStreamEntry::AliasToStreamEntry(
     /* [in] */ KtlLogStreamId& LogStreamId
@@ -32,28 +28,6 @@ ContainerAliasToStreamTable::ContainerAliasToStreamTable(
 ContainerAliasToStreamTable::~ContainerAliasToStreamTable()
 {
     Clear();
-}
-
-void
-ContainerAliasToStreamTable::Clear()
-{
-    ktl::StatusCode status = STATUS_SUCCESS;
-    AliasToStreamEntry::SPtr aliasEntry;
-    KString::CSPtr alias;
-    
-    K_LOCK_BLOCK(GetLock())
-    {
-        while (ktl::status::succeeded(status))
-        {
-            void* index;
-            
-            status = GetFirstObjectNoLock(aliasEntry, alias, index);
-            if (ktl::status::succeeded(status))
-            {
-                RemoveObjectNoLock(aliasEntry, alias);
-            }
-        }
-    }
 }
 
 StreamToAliasEntry::StreamToAliasEntry(
@@ -79,41 +53,18 @@ ContainerStreamToAliasTable::~ContainerStreamToAliasTable()
     Clear();
 }
 
-void
-ContainerStreamToAliasTable::Clear()
-{
-    ktl::StatusCode status = STATUS_SUCCESS;
-    StreamToAliasEntry::SPtr aliasEntry;
-    KtlLogStreamId streamId;
-    
-    K_LOCK_BLOCK(GetLock())
-    {
-        while (ktl::status::succeeded(status))
-        {
-            void* index;
-            
-            status = GetFirstObjectNoLock(aliasEntry, streamId, index);
-            if (ktl::status::succeeded(status))
-            {
-                RemoveObjectNoLock(aliasEntry, streamId);
-            }
-        }
-    }
-}
-
-
 ktl::StatusCode
 OverlayLog::LookupAlias(
     /* [in] */ KString const & Alias,
     /* [out] */ KtlLogStreamId& LogStreamId
     )
 {
-    ktl::StatusCode status = STATUS_SUCCESS;
+    ktl::StatusCode status = ktl::status::success;
     AliasToStreamEntry::SPtr aliasEntry;
     KString::CSPtr alias = &Alias;
 
-    K_LOCK_BLOCK(_AliasTablesLock)
     {
+        std::lock_guard guard(_AliasTablesLock);
         status = _AliasToStreamTable.LookupObjectNoLock(aliasEntry,
                                                         alias);
         if (ktl::status::succeeded(status))
@@ -136,11 +87,11 @@ OverlayLog::AddOrUpdateAlias(
     StreamToAliasEntry::SPtr streamToAliasEntry;
     KString::CSPtr alias = &Alias;
 
-    aliasToStreamEntry = _new(GetThisAllocationTag(), GetThisAllocator()) AliasToStreamEntry(LogStreamId);
+    aliasToStreamEntry = new (GetThisAllocationTag(), GetThisAllocator()) AliasToStreamEntry(LogStreamId);
     if (! aliasToStreamEntry)
     {
-        status = STATUS_INSUFFICIENT_RESOURCES;
-        KTraceOutOfMemory( 0, status, NULL, 0, 0);      
+        status = ktl::status::insufficient_resources;
+        KTraceOutOfMemory( 0, status, nullptr, 0, 0);
         return(status);
     }
 
@@ -150,11 +101,11 @@ OverlayLog::AddOrUpdateAlias(
         return(status);
     }
 
-    streamToAliasEntry = _new(GetThisAllocationTag(), GetThisAllocator()) StreamToAliasEntry(Alias);
+    streamToAliasEntry = new (GetThisAllocationTag(), GetThisAllocator()) StreamToAliasEntry(Alias);
     if (! streamToAliasEntry)
     {
-        status = STATUS_INSUFFICIENT_RESOURCES;
-        KTraceOutOfMemory( 0, status, NULL, 0, 0);      
+        status = ktl::status::insufficient_resources;
+        KTraceOutOfMemory( 0, status, nullptr, 0, 0);
         return(status);
     }
 
@@ -167,8 +118,8 @@ OverlayLog::AddOrUpdateAlias(
     //
     // Clean the alias in case it previously pointed to another stream
     //
-    K_LOCK_BLOCK(_AliasTablesLock)
     {
+        std::lock_guard guard(_AliasTablesLock);
         KtlLogStreamId logStreamId;
         RemoveAliasByAliasNoLock(*alias, logStreamId);
 
@@ -190,7 +141,7 @@ OverlayLog::RemoveAliasByAliasNoLock(
     /* [out] */ KtlLogStreamId& StreamId
     )
 {
-    ktl::StatusCode status = STATUS_SUCCESS;
+    ktl::StatusCode status = ktl::status::success;
     AliasToStreamEntry::SPtr aliasToStreamEntry;
     StreamToAliasEntry::SPtr streamToAliasEntry;
     KString::CSPtr alias = &Alias;
@@ -226,10 +177,10 @@ OverlayLog::RemoveAliasByAlias(
     /* [out] */ KtlLogStreamId& StreamId
     )
 {
-    ktl::StatusCode status = STATUS_SUCCESS;
+    ktl::StatusCode status = ktl::status::success;
 
-    K_LOCK_BLOCK(_AliasTablesLock)
     {
+        std::lock_guard guard(_AliasTablesLock);
 		status = RemoveAliasByAliasNoLock(Alias, StreamId);
     }
     
@@ -241,13 +192,13 @@ OverlayLog::RemoveAliasByStreamId(
     /* [in] */ KtlLogStreamId& StreamId
     )
 {
-    ktl::StatusCode status = STATUS_SUCCESS;
+    ktl::StatusCode status = ktl::status::success;
     AliasToStreamEntry::SPtr aliasToStreamEntry;
     StreamToAliasEntry::SPtr streamToAliasEntry;
     KString::CSPtr alias;
 
-    K_LOCK_BLOCK(_AliasTablesLock)
     {
+        std::lock_guard guard(_AliasTablesLock);
         //
         // First remove alias from the stream to alias table
         //
@@ -274,7 +225,6 @@ OverlayLog::RemoveAliasByStreamId(
     return(status); 
 }
 
-
 void
 OverlayLog::AliasOperationContext::OnCompleted(
     )
@@ -288,7 +238,7 @@ void OverlayLog::AliasOperationContext::FSMContinue(
 {
     KAsyncContextBase::CompletionCallback completion(this, &OverlayLog::AliasOperationContext::OperationCompletion);
     KStringView const emptyAlias(L"");
-    KStringView const * alias = NULL;
+    KStringView const * alias = nullptr;
 
     if (! ktl::status::succeeded(Status))
     {
@@ -307,8 +257,7 @@ void OverlayLog::AliasOperationContext::FSMContinue(
             //
             Status = _OverlayLog->RemoveAliasByAlias(*_Alias,
                                                      _StreamId);
-            
-            
+
             if (! ktl::status::succeeded(Status))
             {
                 //
@@ -350,7 +299,7 @@ void OverlayLog::AliasOperationContext::FSMContinue(
             entryIndex = osfs->GetLCMBEntryIndex();
 
             bool freed = _OverlayLog->_StreamsTable.ReleaseOverlayStream(*osfs);
-            KInvariant( ! freed);       
+            ktl::Invariant(! freed, "! freed");
             
             if (_State == InitialAdd)
             {
@@ -358,7 +307,6 @@ void OverlayLog::AliasOperationContext::FSMContinue(
                 // Clean any other aliases pointing to our stream id
                 //
                 Status = _OverlayLog->RemoveAliasByStreamId(_StreamId);
-
 
                 if (! ktl::status::succeeded(Status))
                 {
@@ -387,7 +335,7 @@ void OverlayLog::AliasOperationContext::FSMContinue(
             _State = UpdateAliasEntry;
                                     
             _UpdateLCMBEntry->StartUpdateEntry(_StreamId,
-                                               NULL,                     // No change to container path
+                                               nullptr,                     // No change to container path
                                                alias,          // TODO: Pass KString ??
                                                (SharedLCMBInfoAccess::DispositionFlags)-1,
                                                false,                    // Do not remove alias
@@ -400,13 +348,13 @@ void OverlayLog::AliasOperationContext::FSMContinue(
 
         case UpdateAliasEntry:
         {
-            Complete(STATUS_SUCCESS);
+            Complete(ktl::status::success);
             break;
         }
         
         default:
         {
-            KInvariant(false);
+            ktl::Invariant(false, "false");
         }
     }    
 }
@@ -418,7 +366,7 @@ void OverlayLog::AliasOperationContext::StartUpdateAlias(
     /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
-    KInvariant(_State == Unassigned);
+    ktl::Invariant(_State == Unassigned, "_State == Unassigned");
     
     _State = InitialAdd;
     _Alias = &Alias;
@@ -433,7 +381,7 @@ void OverlayLog::AliasOperationContext::StartRemoveAlias(
     /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
-    KInvariant(_State == Unassigned);
+    ktl::Invariant(_State == Unassigned, "_State == Unassigned");
 
     _State = InitialRemove;
     _Alias = &Alias;
@@ -445,9 +393,10 @@ void
 OverlayLog::AliasOperationContext::OnStart(
     )
 {
-    KInvariant((_State == InitialAdd) || (_State == InitialRemove));
+    ktl::Invariant((_State == InitialAdd) || (_State == InitialRemove),
+        "(_State == InitialAdd) || (_State == InitialRemove)");
 
-    FSMContinue(STATUS_SUCCESS);   
+    FSMContinue(ktl::status::success);
 }
 
 void OverlayLog::AliasOperationContext::OperationCompletion(
@@ -461,8 +410,7 @@ void OverlayLog::AliasOperationContext::OperationCompletion(
 
     FSMContinue(status); 
 }
-                
-                
+
 void
 OverlayLog::AliasOperationContext::OnCancel(
     )
@@ -496,7 +444,6 @@ OverlayLog::AliasOperationContext::~AliasOperationContext()
 {
 }
 
-
 ktl::StatusCode
 OverlayLog::CreateAsyncAliasOperationContext(
     /* [out] */ OverlayLog::AliasOperationContext::SPtr& Context
@@ -505,11 +452,11 @@ OverlayLog::CreateAsyncAliasOperationContext(
     ktl::StatusCode status;
     OverlayLog::AliasOperationContext::SPtr context;
 
-    context = _new(GetThisAllocationTag(), GetThisAllocator()) AliasOperationContext(*this);
+    context = new (GetThisAllocationTag(), GetThisAllocator()) AliasOperationContext(*this);
     if (context == nullptr)
     {
-        status = STATUS_INSUFFICIENT_RESOURCES;
-        KTraceOutOfMemory( 0, status, NULL, 0, 0);
+        status = ktl::status::insufficient_resources;
+        KTraceOutOfMemory( 0, status, nullptr, 0, 0);
         return(status);
     }
 
@@ -521,5 +468,5 @@ OverlayLog::CreateAsyncAliasOperationContext(
 
     Context = std::move(context);
     
-    return(STATUS_SUCCESS); 
+    return(ktl::status::success);
 }

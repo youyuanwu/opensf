@@ -1,9 +1,10 @@
-#include "KtlUtf.h"
+module;
 #include <opensf/utf16.h>
 
+module opensf.ktl.utf;
 import std;
 
-std::optional<size_t> ktl::utf::decode(std::string_view input, std::span<wchar_t> output) noexcept
+std::optional<std::size_t> ktl::utf::decode(std::string_view input, std::span<wchar_t> output) noexcept
 {
     auto written = opensf::utf16::decode(input, output);
     if (!written) { return std::nullopt; }

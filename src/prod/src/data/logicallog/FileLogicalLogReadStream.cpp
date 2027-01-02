@@ -7,7 +7,7 @@
 #include "FileLogicalLog.h"
 #include "Common/AssertWF.h"
 #include "data/utilities/TraceUtilities.h"
-#include <ktrace.h>
+import opensf.ktl.trace;
 
 import std;
 

@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <atomic>
 #include <vector>
 
 namespace Serialization
@@ -55,9 +56,9 @@ namespace Serialization
 
     private:
 
-        FAILABLE FabricStream(std::uint32_t maxGrowBy = 0);
+        FabricStream(std::uint32_t maxGrowBy = 0);
 
-        FAILABLE FabricStream(/* [in] */ KMemChannel::UPtr && byteStream, /* [in] */ std::vector<FabricIOBuffer> && extensionBuffers);
+        FabricStream(/* [in] */ KMemChannel::UPtr && byteStream, /* [in] */ std::vector<FabricIOBuffer> && extensionBuffers);
 
         KMemChannel::UPtr byteStream_;
         std::uint32_t regularDataCursor_;

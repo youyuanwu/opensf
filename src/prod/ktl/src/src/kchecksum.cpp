@@ -21,9 +21,7 @@ Revision History:
 
 --*/
 
-#include <cstdint>
-#include <ktl.h>
-
+module opensf.ktl.buffers;
 import std;
 
 inline std::uint64_t RotateRight64(std::uint64_t Value, int Shift)
@@ -2053,7 +2051,14 @@ struct CsCrc64
             for ( ;  pData < pLast;  pData += CRC_U32OFF)
             {
                 CRC_DO( CRC_DECLAREB,0);
-                if (pLast - pData >= 256) { ktl::detail::prefetch_read(pData + 256); }
+                if (pLast - pData >= 256)
+                {
+#if defined(__aarch64__)
+                    __builtin_prefetch(pData + 256);
+#else
+                    __builtin_prefetch(pData + 256, 0, 2);
+#endif
+                }
 
                 CRC_DO( CRC_FETCH, 0);
                 CRC_DO( CRC_INIT, 7);
@@ -2497,13 +2502,13 @@ Return Value:
     // so this assert is checked only, to find bugs, since a valid 0 can happen in production.
     //
 
-    KAssert(hash);
+    ktl::DebugAssert([&] { return static_cast<bool>(hash); });
 
     //
     // The caller's input must be a multiple of 64 bytes.
     //
 
-    KFatal(Size%64 == 0);
+    ktl::Invariant(Size%64 == 0, "Size%64 == 0");
 
     for (j = 0; j < n; j += 8) {
 

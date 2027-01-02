@@ -12,11 +12,9 @@
 
 --*/
 
-#include "KtlLogRecovery.h"
-
-#include "ktrace.h"
-
+module opensf.ktl.physical_log.recovery;
 import std;
+import opensf.ktl.trace;
 
 //*** RvdLogRecoveryBase implementation
 RvdLogRecoveryBase::RvdLogRecoveryBase()
@@ -605,7 +603,7 @@ RvdLogRecovery::StartNextChunckRead(
 
             topOffset = _AllocatedRanges[_AllocatedRangeIndex].Offset + _AllocatedRanges[_AllocatedRangeIndex].Length;
             readOffset = _AllocatedRanges[_AllocatedRangeIndex].Offset + _ChunckIndexInRange * _Config.GetMaxQueuedWriteDepth();
-            KInvariant(readOffset < topOffset);
+            ktl::Invariant(readOffset < topOffset, "readOffset < topOffset");
         }
         else
         {
@@ -620,7 +618,7 @@ RvdLogRecovery::StartNextChunckRead(
         //
         // Move backward in the allocations
         //
-        KInvariant(_DetermineChunckState == DetermineHighChunck);
+        ktl::Invariant(_DetermineChunckState == DetermineHighChunck, "_DetermineChunckState == DetermineHighChunck");
 
         if (_AllocatedRangeIndex == -1)
         {
@@ -635,7 +633,7 @@ RvdLogRecovery::StartNextChunckRead(
 
         if (readOffset == bottomOffset)
         {
-            KInvariant(_ChunckIndexInRange == 0);
+            ktl::Invariant(_ChunckIndexInRange == 0, "_ChunckIndexInRange == 0");
 
             //
             // Move to the previous allocation for the next read
@@ -644,7 +642,7 @@ RvdLogRecovery::StartNextChunckRead(
             if (_AllocatedRangeIndex != -1)
             {
                 std::uint32_t chuncksInAllocation = (std::uint32_t)(_AllocatedRanges[_AllocatedRangeIndex].Length / _Config.GetMaxQueuedWriteDepth());
-                KInvariant(chuncksInAllocation >= 1);
+                ktl::Invariant(chuncksInAllocation >= 1, "chuncksInAllocation >= 1");
                 _ChunckIndexInRange = chuncksInAllocation - 1;
             }
         }
@@ -653,7 +651,7 @@ RvdLogRecovery::StartNextChunckRead(
             //
             // Move to the previous chunck
             //
-            KInvariant(_ChunckIndexInRange > 0);
+            ktl::Invariant(_ChunckIndexInRange > 0, "_ChunckIndexInRange > 0");
             _ChunckIndexInRange--;
         }
     }
@@ -672,7 +670,7 @@ RvdLogRecovery::StartNextChunckRead(
 
     if (!K_ASYNC_SUCCESS(status))
     {
-        KInvariant(status != ktl::status::no_more_entries);
+        ktl::Invariant(status != ktl::status::no_more_entries, "status != ktl::status::no_more_entries");
 
         PhysicalStartReadFailed(
             status,
@@ -808,13 +806,13 @@ RvdLogRecovery::ChunckReadComplete(/* [in][optional] */ KAsyncContextBase* const
             _AllocatedRangeIndex = _AllocatedRanges.size() - 1;
 
             std::uint32_t chuncksInAllocation = (std::uint32_t)(_AllocatedRanges[_AllocatedRangeIndex].Length / _Config.GetMaxQueuedWriteDepth());
-            KInvariant(chuncksInAllocation >= 1);
+            ktl::Invariant(chuncksInAllocation >= 1, "chuncksInAllocation >= 1");
             _ChunckIndexInRange = chuncksInAllocation - 1;
 
         }
         else
         {
-            KInvariant(_DetermineChunckState == DetermineHighChunck);
+            ktl::Invariant(_DetermineChunckState == DetermineHighChunck, "_DetermineChunckState == DetermineHighChunck");
 
             //
             // We found the high chunk with non-zeros - so now we know our high chunck
@@ -982,7 +980,8 @@ RvdLogRecovery::ReadLowChunckComplete(/* [in][optional] */ KAsyncContextBase* co
         return;
     }
 
-    KInvariant(_IoBuffer0->QuerySize() == _Config.GetMaxQueuedWriteDepth());
+    ktl::Invariant(_IoBuffer0->QuerySize() == _Config.GetMaxQueuedWriteDepth(),
+        "_IoBuffer0->QuerySize() == _Config.GetMaxQueuedWriteDepth()");
     SearchLowChunckRead(false);
 }
 
@@ -997,7 +996,7 @@ RvdLogRecovery::SplitRecordReadComplete(/* [in][optional] */ KAsyncContextBase* 
 
     ktl::StatusCode expected = ktl::status::success;
     _ValidationProcessStatus.compare_exchange_strong(expected, status);
-    KAssert(_ReadOpCount > 0);
+    ktl::DebugAssert([&] { return _ReadOpCount > 0; });
     if (--_ReadOpCount != 0)
     {
         return;
@@ -1010,19 +1009,14 @@ RvdLogRecovery::SplitRecordReadComplete(/* [in][optional] */ KAsyncContextBase* 
         return;
     }
 
-    KInvariant(_IoBuffer0->QueryNumberOfIoBufferElements() == 1);
-    union
-    {
-        RvdLogRecordHeader*     currentRecord;
-        std::byte*                  rawBufferPtr;
-    };
-
-    currentRecord = (RvdLogRecordHeader*)_SplitReadBuffer->GetBuffer();
+    ktl::Invariant(_IoBuffer0->QueryNumberOfIoBufferElements() == 1, "_IoBuffer0->QueryNumberOfIoBufferElements() == 1");
+    auto* currentRecord = static_cast<RvdLogRecordHeader const*>(_SplitReadBuffer->GetBuffer());
+    auto* rawBufferPtr = static_cast<std::byte*>(const_cast<void*>(_SplitReadBuffer->GetBuffer()));
 
     bool readWasWrapped = (_IoBuffer1 != nullptr);
     std::uint32_t                   additionalSizeRead = readWasWrapped ? (_IoBuffer0->QuerySize() + _IoBuffer1->QuerySize())
                                                                 : _IoBuffer0->QuerySize();
-    KAssert(additionalSizeRead < currentRecord->ThisHeaderSize);
+    ktl::DebugAssert([&] { return additionalSizeRead < currentRecord->ThisHeaderSize; });
     std::uint32_t                   ioBuffer0Offset = currentRecord->ThisHeaderSize - additionalSizeRead;
 
     KMemCpySafe(
@@ -1033,7 +1027,7 @@ RvdLogRecovery::SplitRecordReadComplete(/* [in][optional] */ KAsyncContextBase* 
 
     if (readWasWrapped)
     {
-        KInvariant(_IoBuffer1->QueryNumberOfIoBufferElements() == 1);
+        ktl::Invariant(_IoBuffer1->QueryNumberOfIoBufferElements() == 1, "_IoBuffer1->QueryNumberOfIoBufferElements() == 1");
         KMemCpySafe(
             rawBufferPtr + ioBuffer0Offset + _IoBuffer0->QuerySize(),
             _SplitReadBuffer->QuerySize() - (ioBuffer0Offset + _IoBuffer0->QuerySize()),
@@ -1100,7 +1094,7 @@ ktl::StatusCode RvdLogRecovery::GetCurrentChunkRecordAndMetadata(
         }
         RecordHeaderCopy = (RvdLogRecordHeader*)ChunkRecordHeaderAndMetadataBuffer->GetBuffer();
         b = KIoBufferStream::CopyFrom(ChunkIoBuffer, ChunkOffset, sizeNeeded, RecordHeaderCopy);
-        KInvariant(b);
+        ktl::Invariant(b, "b");
     }
     
     return(ktl::status::success);
@@ -1172,7 +1166,7 @@ RvdLogRecovery::SearchLowChunckRead(/* [in] */ bool IsContinuedSplitRead)
         currentChunkOffset = _SavedCurrentChunkOffset;
         foundValidRecord = _SavedFoundValidRecord;
         foundHole = _SavedFoundHole;
-        KAssert(currentChunkRecord->ThisHeaderSize == chunkSizeRead);
+        ktl::DebugAssert([&] { return currentChunkRecord->ThisHeaderSize == chunkSizeRead; });
 
         // Treat as if chunkSizeRead describes the chunk that included the
         // start of the last record plus the split section of that record that
@@ -1254,7 +1248,7 @@ RvdLogRecovery::SearchLowChunckRead(/* [in] */ bool IsContinuedSplitRead)
                 }
 
                 std::uint32_t headerPortionSizeRead = chunkSizeRead - currentChunkOffset;
-                KAssert(headerPortionSizeRead < currentChunkRecord->ThisHeaderSize);
+                ktl::DebugAssert([&] { return headerPortionSizeRead < currentChunkRecord->ThisHeaderSize; });
 
                 // Save what's been read already
                 KMemCpySafe(splitReadBuffer, _SplitReadBuffer->QuerySize(), currentChunkRecord, headerPortionSizeRead);
@@ -1307,19 +1301,19 @@ RvdLogRecovery::SearchLowChunckRead(/* [in] */ bool IsContinuedSplitRead)
                         foundValidRecord = true;
                         _HighestLsnChunkNumber = _LowSearchChunkNumber;
 
-                        KAssert(_HighestLsn < currentChunkRecord->Lsn);
+                        ktl::DebugAssert([&] { return _HighestLsn < currentChunkRecord->Lsn; });
                         _HighestLsn = currentChunkRecord->Lsn;
                         _NextLsnToWrite = currentChunkRecord->Lsn + recordSize;
                         _HighestCompletedLsn = currentChunkRecord->HighestCompletedLsn;
 
                         if (currentChunkRecord->LogStreamId == RvdDiskLogConstants::CheckpointStreamId())
                         {
-                            KAssert(currentChunkRecord->Lsn >= _HighestCheckpointLsn);
+                            ktl::DebugAssert([&] { return currentChunkRecord->Lsn >= _HighestCheckpointLsn; });
                             _HighestCheckpointLsn = currentChunkRecord->Lsn;
                         }
                         else
                         {
-                            KAssert(currentChunkRecord->LastCheckPointLsn >= _HighestCheckpointLsn);
+                            ktl::DebugAssert([&] { return currentChunkRecord->LastCheckPointLsn >= _HighestCheckpointLsn; });
                             _HighestCheckpointLsn = currentChunkRecord->LastCheckPointLsn;
                         }
 
@@ -1358,7 +1352,7 @@ RvdLogRecovery::SearchLowChunckRead(/* [in] */ bool IsContinuedSplitRead)
             // with the last record of the chunk - and as such the RecordHeaderAppearsValid() must
             // have returned true initially (and should have this second time thru) but for some reason
             // it did not.
-            KInvariant(!IsContinuedSplitRead);
+            ktl::Invariant(!IsContinuedSplitRead, "!IsContinuedSplitRead");
         }
 
         // State @ currentChunkRecord (current buffer offset) is not a valid record
@@ -1438,7 +1432,7 @@ RvdLogRecovery::SearchLowChunckRead(/* [in] */ bool IsContinuedSplitRead)
         // but => _HighestLsnChunkNumber.
 
         // Half the search space btw these two points.
-        KAssert(_HighestLsnChunkNumber <= _LowSearchChunkNumber);
+        ktl::DebugAssert([&] { return _HighestLsnChunkNumber <= _LowSearchChunkNumber; });
         std::uint64_t remainingSearchSpace = _LowSearchChunkNumber - _HighestLsnChunkNumber;
         if (remainingSearchSpace > 1)
         {
@@ -1447,7 +1441,7 @@ RvdLogRecovery::SearchLowChunckRead(/* [in] */ bool IsContinuedSplitRead)
 
             _SearchSpaceStep = remainingSearchSpace / 2;
             _LowSearchChunkNumber = _HighestLsnChunkNumber + _SearchSpaceStep;
-            KAssert(_LowSearchChunkNumber < _MaxNumberOfSearchChunks);
+            ktl::DebugAssert([&] { return _LowSearchChunkNumber < _MaxNumberOfSearchChunks; });
 
             ReadLowChunck();
             return;
@@ -1468,10 +1462,10 @@ RvdLogRecovery::SearchLowChunckRead(/* [in] */ bool IsContinuedSplitRead)
                 // There are more chunks in the interval (_LowSearchChunkNumber, _MaxNumberOfSearchChunks-1]
                 // Search next chunk - in binary search fashion - halve the remaining space
                 _SearchSpaceStep = (_MaxNumberOfSearchChunks - _LowSearchChunkNumber) / 2;
-                KAssert((std::int32_t)_SearchSpaceStep > 0);
+                ktl::DebugAssert([&] { return (std::int32_t)_SearchSpaceStep > 0; });
 
                 _LowSearchChunkNumber = _LowSearchChunkNumber + _SearchSpaceStep;
-                KAssert(_LowSearchChunkNumber < _LogFileNumberOfChuncks);
+                ktl::DebugAssert([&] { return _LowSearchChunkNumber < _LogFileNumberOfChuncks; });
 
                 ReadLowChunck();
                 return;
@@ -1505,18 +1499,18 @@ RvdLogRecovery::SearchLowChunckRead(/* [in] */ bool IsContinuedSplitRead)
     // record in the first valid region in that space will be the actual highest LSN that could have been
     // observed by a logger application and thus will become the highest LSN of the recovered log.
 
-    KAssert(_HighestLsn < _NextLsnToWrite);
+    ktl::DebugAssert([&] { return _HighestLsn < _NextLsnToWrite; });
     std::uint64_t   highestLsnRecordSize = _NextLsnToWrite.Get() - _HighestLsn.Get();
-    KAssert(highestLsnRecordSize <= _Config.GetMaxQueuedWriteDepth());
+    ktl::DebugAssert([&] { return highestLsnRecordSize <= _Config.GetMaxQueuedWriteDepth(); });
 
     std::int64_t    sizeOfSpacePreceedingHighLsn = _Config.GetMaxQueuedWriteDepth() - highestLsnRecordSize;
     RvdLogLsn   lowBaseLsnToSearch = (_HighestLsn.Get() < sizeOfSpacePreceedingHighLsn)
                                         ? RvdLogLsn::Min()
                                         : _HighestLsn.Get() - sizeOfSpacePreceedingHighLsn;
 
-    KAssert(_HighestLsn >= lowBaseLsnToSearch);
+    ktl::DebugAssert([&] { return _HighestLsn >= lowBaseLsnToSearch; });
     sizeOfSpacePreceedingHighLsn = _HighestLsn.Get() - lowBaseLsnToSearch.Get();
-    KAssert((sizeOfSpacePreceedingHighLsn % RvdDiskLogConstants::BlockSize) == 0);
+    ktl::DebugAssert([&] { return (sizeOfSpacePreceedingHighLsn % RvdDiskLogConstants::BlockSize) == 0; });
 
     ReportHighestLsnRecordHeaderChunkFound(
         _LowSearchChunkNumber,
@@ -1551,7 +1545,7 @@ RvdLogRecovery::SearchFinalHighLsnReadComplete(/* [in][optional] */ KAsyncContex
     // NOTE: Multiple completions could be in flight for this logical read due to file wrap - see StartMultipartRead()
     ktl::StatusCode expected = ktl::status::success;
     _ValidationProcessStatus.compare_exchange_strong(expected, status);
-    KAssert(_ReadOpCount > 0);
+    ktl::DebugAssert([&] { return _ReadOpCount > 0; });
     if (--_ReadOpCount != 0)
     {
         // More read ops in this logical read
@@ -1566,15 +1560,15 @@ RvdLogRecovery::SearchFinalHighLsnReadComplete(/* [in][optional] */ KAsyncContex
         return;
     }
 
-    KInvariant(_IoBuffer0->QueryNumberOfIoBufferElements() == 1);
+    ktl::Invariant(_IoBuffer0->QueryNumberOfIoBufferElements() == 1, "_IoBuffer0->QueryNumberOfIoBufferElements() == 1");
     ReportSearchingForFinalHighLsn(_FileOffset, _MultipartReadSize, _DidMultipartRead);
 
     // If multiple read ops used for the logical read - glue buffers back together
     if (_IoBuffer1 != nullptr)
     {
-        KInvariant(_IoBuffer1->QueryNumberOfIoBufferElements() == 1);
-        KAssert(_DidMultipartRead);
-        KAssert(_MultipartReadSize == (_IoBuffer0->QuerySize() + _IoBuffer1->QuerySize()));
+        ktl::Invariant(_IoBuffer1->QueryNumberOfIoBufferElements() == 1, "_IoBuffer1->QueryNumberOfIoBufferElements() == 1");
+        ktl::DebugAssert([&] { return _DidMultipartRead; });
+        ktl::DebugAssert([&] { return _MultipartReadSize == (_IoBuffer0->QuerySize() + _IoBuffer1->QuerySize()); });
 
         // We did a split read - build a single memory continous buffer under _IoBuffer0 for the sake
         // of simplicity.
@@ -1607,11 +1601,11 @@ RvdLogRecovery::SearchFinalHighLsnReadComplete(/* [in][optional] */ KAsyncContex
         _IoBuffer1.Reset();
         _IoBuffer0->Clear();
         _IoBuffer0->AddIoBufferElement(*b.RawPtr());
-        KInvariant(_IoBuffer0->QueryNumberOfIoBufferElements() == 1);
+        ktl::Invariant(_IoBuffer0->QueryNumberOfIoBufferElements() == 1, "_IoBuffer0->QueryNumberOfIoBufferElements() == 1");
     }
     else
     {
-        KAssert(_MultipartReadSize == _IoBuffer0->QuerySize());
+        ktl::DebugAssert([&] { return _MultipartReadSize == _IoBuffer0->QuerySize(); });
     }
 
     // The block of file state in _IoBuffer0 is the imd preceeding bytes before the record @_HighestLsn.
@@ -1659,19 +1653,19 @@ RvdLogRecovery::SearchFinalHighLsnReadComplete(/* [in][optional] */ KAsyncContex
                     // Capture limits and "high-water marks".
                     foundValidRecord = true;
 
-                    KAssert(highestLsn < currentRecord->Lsn);
+                    ktl::DebugAssert([&] { return highestLsn < currentRecord->Lsn; });
                     highestLsn = currentRecord->Lsn;
                     nextLsnToWrite = currentRecord->Lsn + recordSize;
                     highestCompletedLsn = currentRecord->HighestCompletedLsn;
 
                     if (currentRecord->LogStreamId == RvdDiskLogConstants::CheckpointStreamId())
                     {
-                        KAssert(currentRecord->Lsn >= highestCheckpointLsn);
+                        ktl::DebugAssert([&] { return currentRecord->Lsn >= highestCheckpointLsn; });
                         highestCheckpointLsn = currentRecord->Lsn;
                     }
                     else
                     {
-                        KAssert(currentRecord->LastCheckPointLsn >= highestCheckpointLsn);
+                        ktl::DebugAssert([&] { return currentRecord->LastCheckPointLsn >= highestCheckpointLsn; });
                         highestCheckpointLsn = currentRecord->LastCheckPointLsn;
                     }
 
@@ -1775,10 +1769,10 @@ RvdLogRecovery::ValidateLogHeadRecords()
     // [_HighestCompletedLsn, _HighestLsn]. The goal is to try and push _HighestCompletedLsn
     // toward _HighestLsn as much as possible to recover as many records as possible after
     // _HighestCompletedLsn-1.
-    KAssert(!_HighestLsn.IsNull());
+    ktl::DebugAssert([&] { return !_HighestLsn.IsNull(); });
     _LowestHeadLsn = (_HighestCompletedLsn.IsNull()) ? RvdLogLsn::Min() : _HighestCompletedLsn;
     _HighestHeadLsn = _HighestLsn;
-    KAssert(_LowestHeadLsn <= _HighestHeadLsn);
+    ktl::DebugAssert([&] { return _LowestHeadLsn <= _HighestHeadLsn; });
 
     StartLowestHeadRecordRead();
 }
@@ -1830,11 +1824,11 @@ RvdLogRecovery::LowestHeadRecordReadComplete(/* [in][optional] */ KAsyncContextB
     }
 
     // Finish validation of the record @_LowestHeadLsn
-    KAssert(_IoBuffer0->QueryNumberOfIoBufferElements() == 1);
+    ktl::DebugAssert([&] { return _IoBuffer0->QueryNumberOfIoBufferElements() == 1; });
 
     RvdLogRecordHeader*     recordHeader = (RvdLogRecordHeader*)_IoBuffer0->First()->GetBuffer();
     std::uint32_t                   recordSize = recordHeader->IoBufferSize + recordHeader->ThisHeaderSize;
-    KAssert(_IoBuffer0->QuerySize() == recordSize);
+    ktl::DebugAssert([&] { return _IoBuffer0->QuerySize() == recordSize; });
 
     // Validate the user portions of the record @_LowestHeadLsn
     void*       metadataPtr = nullptr;
@@ -1912,7 +1906,7 @@ RvdLogRecovery::LowestHeadRecordReadComplete(/* [in][optional] */ KAsyncContextB
         if (recordHeader->IoBufferSize > 0)
         {
             _IoBufferView->SetView(*_IoBuffer0, recordHeader->ThisHeaderSize, recordHeader->IoBufferSize);
-            KAssert(_IoBufferView->First()->GetBuffer() == ioBufferPtr);
+            ktl::DebugAssert([&] { return _IoBufferView->First()->GetBuffer() == ioBufferPtr; });
         }
         else
         {
@@ -1947,7 +1941,7 @@ RvdLogRecovery::LowestHeadRecordReadComplete(/* [in][optional] */ KAsyncContextB
 
     // Record @ _LowestHeadLsn is valid - record new _HighestCompletedLsn and related values;
     // then move to the next record (if any)
-    KAssert(_HighestCompletedLsn <= _LowestHeadLsn);
+    ktl::DebugAssert([&] { return _HighestCompletedLsn <= _LowestHeadLsn; });
 
     _HighestCompletedLsn = _LowestHeadLsn;
     _NextLsnToWrite = _HighestCompletedLsn + recordSize;
@@ -2005,7 +1999,7 @@ RvdLogRecovery::ReadLastCheckpointComplete(/* [in][optional] */ KAsyncContextBas
         return;
     }
 
-    KInvariant(_IoBuffer0->QueryNumberOfIoBufferElements() == 1);
+    ktl::Invariant(_IoBuffer0->QueryNumberOfIoBufferElements() == 1, "_IoBuffer0->QueryNumberOfIoBufferElements() == 1");
     RvdLogPhysicalCheckpointRecord* cpRecord = (RvdLogPhysicalCheckpointRecord*)_IoBuffer0->First()->GetBuffer();
     if ((cpRecord->IoBufferSize != 0) ||
         (cpRecord->NumberOfLogStreams > _Config.GetMaxNumberOfStreams()) ||
@@ -2036,7 +2030,7 @@ RvdLogRecovery::ReadLastCheckpointComplete(/* [in][optional] */ KAsyncContextBas
 
             if (currentInfo.LogStreamId == RvdDiskLogConstants::CheckpointStreamId())
             {
-                KAssert(cpStream == nullptr);
+                ktl::DebugAssert([&] { return cpStream == nullptr; });
                 cpStream = &currentInfo;
             }
 
@@ -2111,12 +2105,12 @@ RvdLogRecovery::ReadLastCheckpointComplete(/* [in][optional] */ KAsyncContextBas
     if (lastRecordIsCheckpoint)
     {
         // Special case: the last record in the log is the highest CP record
-        KAssert(_NextLsnToWrite == cpStream->NextLsn);
-        KAssert(_HighestCompletedLsn == cpRecord->Lsn);
+        ktl::DebugAssert([&] { return _NextLsnToWrite == cpStream->NextLsn; });
+        ktl::DebugAssert([&] { return _HighestCompletedLsn == cpRecord->Lsn; });
     }
     else
     {
-        KAssert(cpStream->NextLsn <= _HighestCompletedLsn);
+        ktl::DebugAssert([&] { return cpStream->NextLsn <= _HighestCompletedLsn; });
         _NextLsnToWrite = cpStream->NextLsn;
     }
 
@@ -2149,7 +2143,7 @@ void
 RvdLogRecovery::ReadNextCompletedLsn()
 // Continued from ReadLastCheckpoint()
 {
-    KAssert(_NextLsnToWrite <= _HighestCompletedLsn);
+    ktl::DebugAssert([&] { return _NextLsnToWrite <= _HighestCompletedLsn; });
 
     _RecordReader->StartRead(
         _NextLsnToWrite,
@@ -2175,7 +2169,7 @@ RvdLogRecovery::ReadNextCompletedLsnCallback(/* [in][optional] */ KAsyncContextB
         return;
     }
 
-    KAssert(_IoBuffer0->QueryNumberOfIoBufferElements() == 1);
+    ktl::DebugAssert([&] { return _IoBuffer0->QueryNumberOfIoBufferElements() == 1; });
     RvdLogRecordHeader* recordHeader = (RvdLogRecordHeader*)_IoBuffer0->First()->GetBuffer();
 
     // Validate and process current record's stream extent info
@@ -2184,7 +2178,7 @@ RvdLogRecovery::ReadNextCompletedLsnCallback(/* [in][optional] */ KAsyncContextB
     {
         if (recordHeader->LogStreamId == _StreamInfos[ix].LogStreamId)
         {
-            KAssert(streamInfo == nullptr);
+            ktl::DebugAssert([&] { return streamInfo == nullptr; });
             streamInfo = &_StreamInfos[ix];
             break;
         }
@@ -2247,14 +2241,14 @@ RvdLogRecovery::AllStreamLimitsRecovered()
 {
     ReportAllStreamLimitsRecovered(_NumberOfStreams, *(&_StreamInfos[0]));
 
-    KInvariant(_LowestLsn < _NextLsnToWrite);
-    KInvariant(_LowestLsn <= _HighestCompletedLsn);
-    KInvariant(_HighestCompletedLsn < _NextLsnToWrite);
-    KInvariant(_HighestCheckpointLsn < _NextLsnToWrite);
-    KInvariant(_HighestCheckpointLsn <= _HighestCompletedLsn);
+    ktl::Invariant(_LowestLsn < _NextLsnToWrite, "_LowestLsn < _NextLsnToWrite");
+    ktl::Invariant(_LowestLsn <= _HighestCompletedLsn, "_LowestLsn <= _HighestCompletedLsn");
+    ktl::Invariant(_HighestCompletedLsn < _NextLsnToWrite, "_HighestCompletedLsn < _NextLsnToWrite");
+    ktl::Invariant(_HighestCheckpointLsn < _NextLsnToWrite, "_HighestCheckpointLsn < _NextLsnToWrite");
+    ktl::Invariant(_HighestCheckpointLsn <= _HighestCompletedLsn, "_HighestCheckpointLsn <= _HighestCompletedLsn");
 
     std::uint64_t spaceUsed = _NextLsnToWrite.Get() - _LowestLsn.Get();
-    KInvariant(spaceUsed <= _LogFileLsnSpace);
+    ktl::Invariant(spaceUsed <= _LogFileLsnSpace, "spaceUsed <= _LogFileLsnSpace");
 
     _LogFileFreeSpace = _LogFileLsnSpace - spaceUsed;
 
@@ -2403,7 +2397,7 @@ RvdLogRecoveryBase::RecordReader::Create(
     /* [in] */ std::uint32_t const AllocationTag,
     /* [in] */ KAllocator& Allocator)
 {
-    Result = _new(AllocationTag, Allocator) RecordReader(FromBlockDevice, Config, LogSpace, LogId, LogSignature);
+    Result = new (AllocationTag, Allocator) RecordReader(FromBlockDevice, Config, LogSpace, LogId, LogSignature);
     if (Result == nullptr)
     {
         return ktl::status::insufficient_resources;
@@ -2569,7 +2563,7 @@ RvdLogRecoveryBase::RecordReader::HeaderReadComplete(/* [in][optional] */ KAsync
     if (firstSegSize != remainingSizeToRead)
     {
         // Wrapping @ EOF
-        KAssert(remainingSizeToRead > firstSegSize);
+        ktl::DebugAssert([&] { return remainingSizeToRead > firstSegSize; });
         secondSegOffset = RvdLogRecordHeader::ToFileAddress(
             _Lsn + RvdDiskLogConstants::BlockSize + firstSegSize,
             _LogSpace,
@@ -2578,7 +2572,7 @@ RvdLogRecoveryBase::RecordReader::HeaderReadComplete(/* [in][optional] */ KAsync
 
         _NumberOfReadsLeft++;
     }
-    KAssert((secondSegSize + firstSegSize) == remainingSizeToRead);
+    ktl::DebugAssert([&] { return (secondSegSize + firstSegSize) == remainingSizeToRead; });
 
     _StatusOfOtherOp = ktl::status::success;
     status = _BlockDevice->Read(
@@ -2596,10 +2590,10 @@ RvdLogRecoveryBase::RecordReader::HeaderReadComplete(/* [in][optional] */ KAsync
     }
 
     // NOTE: the manipulation of _StatusOfOtherOp and _NumberOfReadsLeft below (and in RecordReadComplete() assume only
-    //       one thread at a time will execute with in the current RecordReader instance. The following KInvariant()s assert this.
+    //       one thread at a time will execute with in the current RecordReader instance. The following invariants assert this.
     //
-    KInvariant(this == Parent);
-    KInvariant(IsInApartment());
+    ktl::Invariant(this == Parent, "this == Parent");
+    ktl::Invariant(IsInApartment(), "IsInApartment()");
     if (_NumberOfReadsLeft == 2)
     {
         status = _BlockDevice->Read(
@@ -2628,10 +2622,10 @@ RvdLogRecoveryBase::RecordReader::RecordReadComplete(/* [in][optional] */ KAsync
 // Continued from HeaderReadComplete()
 {
     // NOTE: the manipulation of _StatusOfOtherOp and _NumberOfReadsLeft below (and in HeaderReadComplete() assume only
-    //       one thread at a time will execute with in the current RecordReader instance. The following KInvariant()s assert this.
+    //       one thread at a time will execute with in the current RecordReader instance. The following invariants assert this.
     //
-    KInvariant(this == Parent);
-    KInvariant(IsInApartment());
+    ktl::Invariant(this == Parent, "this == Parent");
+    ktl::Invariant(IsInApartment(), "IsInApartment()");
 
     ktl::StatusCode status = CompletedContext.Status();
     if (!ktl::status::succeeded(status) && (_StatusOfOtherOp == ktl::status::success))
@@ -2640,7 +2634,7 @@ RvdLogRecoveryBase::RecordReader::RecordReadComplete(/* [in][optional] */ KAsync
         return;
     }
 
-    KAssert(_NumberOfReadsLeft > 0);
+    ktl::DebugAssert([&] { return _NumberOfReadsLeft > 0; });
     _NumberOfReadsLeft--;
     if (_NumberOfReadsLeft > 0)
     {
@@ -2680,8 +2674,8 @@ RvdLogRecoveryBase::RecordReader::FinishRecordRead()
             return;
         }
 
-        KInvariant(_IoBuffer1->QueryNumberOfIoBufferElements() == 1);
-        KAssert((_IoBuffer0->QuerySize() + _IoBuffer1->QuerySize()) <= _TotalSizeToRead);
+        ktl::Invariant(_IoBuffer1->QueryNumberOfIoBufferElements() == 1, "_IoBuffer1->QueryNumberOfIoBufferElements() == 1");
+        ktl::DebugAssert([&] { return (_IoBuffer0->QuerySize() + _IoBuffer1->QuerySize()) <= _TotalSizeToRead; });
 
         KMemCpySafe(bPtr, be->QuerySize(), _IoBuffer0->First()->GetBuffer(), _IoBuffer0->QuerySize());
         KMemCpySafe(
@@ -2693,8 +2687,8 @@ RvdLogRecoveryBase::RecordReader::FinishRecordRead()
         if (_IoBuffer2 != nullptr)
         {
             // There are three buffers to be merged
-            KInvariant(_IoBuffer2->QueryNumberOfIoBufferElements() == 1);
-            KAssert((_IoBuffer0->QuerySize() + _IoBuffer1->QuerySize() + _IoBuffer2->QuerySize()) <= _TotalSizeToRead);
+            ktl::Invariant(_IoBuffer2->QueryNumberOfIoBufferElements() == 1, "_IoBuffer2->QueryNumberOfIoBufferElements() == 1");
+            ktl::DebugAssert([&] { return (_IoBuffer0->QuerySize() + _IoBuffer1->QuerySize() + _IoBuffer2->QuerySize()) <= _TotalSizeToRead; });
             KMemCpySafe(
                 ((std::byte*)bPtr) + _IoBuffer0->QuerySize() + _IoBuffer1->QuerySize(),
                 be->QuerySize() - (_IoBuffer0->QuerySize() + _IoBuffer1->QuerySize()),
@@ -2719,7 +2713,7 @@ RvdLogRecoveryBase::RecordReader::FinishRecordRead()
     }
     else
     {
-        KAssert(_IoBuffer0->QuerySize() == RvdDiskLogConstants::BlockSize);
+        ktl::DebugAssert([&] { return _IoBuffer0->QuerySize() == RvdDiskLogConstants::BlockSize; });
 
         // Validate the header and metadata of the record
         RvdLogRecordHeader* recordHeader = (RvdLogRecordHeader*)_IoBuffer0->First()->GetBuffer();
@@ -2857,7 +2851,7 @@ RvdLogRecoveryBase::RecordReader::FinishRecordRead()
             {
                 if (_ValidScannedRegions[ix].Size == 0)
                 {
-                    KAssert(_ValidScannedRegions[ix].NumberOfRecords == 0);
+                    ktl::DebugAssert([&] { return _ValidScannedRegions[ix].NumberOfRecords == 0; });
                     _ValidScannedRegions.Remove(ix);
                     deletionMade = true;
                     break;
@@ -2885,7 +2879,7 @@ RvdLogRecoveryBase::RecordReader::FinishRecordRead()
             if (firstSegmentSize != _ValidScannedRegions[ix].Size)
             {
                 // The valid region wraps the EOF
-                KAssert(firstSegmentSize < _ValidScannedRegions[ix].Size);
+                ktl::DebugAssert([&] { return firstSegmentSize < _ValidScannedRegions[ix].Size; });
                 secondSegmentOffset = RvdLogRecordHeader::ToFileAddressEx(
                     _ValidScannedRegions[ix].StartingLsn + firstSegmentSize,
                     _LogFileLsnSpace,
@@ -2935,18 +2929,18 @@ RvdLogRecoveryBase::RecordReader::FinishRecordRead()
             // valid segment overlaps the end of the invalid region - also must overlap at least to the end
             // of the invalid region
             std::uint64_t   offsetSizeToOverlap = ValidRegionStart - lowOffset;
-            KAssert(InvalidRegion.Size >= offsetSizeToOverlap);
-            KAssert((InvalidRegion.Size - offsetSizeToOverlap) <= ValidRegionSize);
+            ktl::DebugAssert([&] { return InvalidRegion.Size >= offsetSizeToOverlap; });
+            ktl::DebugAssert([&] { return (InvalidRegion.Size - offsetSizeToOverlap) <= ValidRegionSize; });
             InvalidRegion.Size = offsetSizeToOverlap;
             nextHigherOffset = lowOffset + InvalidRegion.Size;
-            KAssert(nextHigherOffset == ValidRegionStart);
+            ktl::DebugAssert([&] { return nextHigherOffset == ValidRegionStart; });
         }
         else if ((validRegionEndOffset >= lowOffset) && (validRegionEndOffset < nextHigherOffset))
         {
             // valid segment overlaps the start of the invalid region - must overlap at least the start
             // of that invalid region
             std::uint64_t overlapSize = (validRegionEndOffset + 1) - lowOffset;
-            KAssert(overlapSize <= InvalidRegion.Size);
+            ktl::DebugAssert([&] { return overlapSize <= InvalidRegion.Size; });
             InvalidRegion.Size -= overlapSize;
             InvalidRegion.StartingOffset += overlapSize;
         }
@@ -3016,7 +3010,7 @@ RvdLogRecoveryBase::RecordReader::FinishRecordRead()
                 if (firstSegmentSize != region.Size)
                 {
                     // The valid region wraps the EOF
-                    KAssert(firstSegmentSize < region.Size);
+                    ktl::DebugAssert([&] { return firstSegmentSize < region.Size; });
                     secondSegmentOffset = RvdLogRecordHeader::ToFileAddressEx(
                         region.StartingLsn + firstSegmentSize,
                         _LogFileLsnSpace,
@@ -3124,7 +3118,7 @@ RvdLogRecoveryBase::RecordReader::FinishRecordRead()
             return;
         }
 
-        KAssert(_IoBuffer0->QueryNumberOfIoBufferElements() == 1);
+        ktl::DebugAssert([&] { return _IoBuffer0->QueryNumberOfIoBufferElements() == 1; });
 
         // At this point the header + metadata has been validated - determine what kind of record we have
         RvdLogRecordHeader*             recordHeader = (RvdLogRecordHeader*)(_IoBuffer0->First()->GetBuffer());

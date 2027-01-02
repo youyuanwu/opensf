@@ -17,7 +17,7 @@
 #include "testFabricAsyncCallbackHelper.h"
 
 #include <ktl.h>
-#include <KTpl.h> 
+import opensf.ktl.tasks;
 #include <KComAdapter.h>
 
 namespace ReplicationUnitTest

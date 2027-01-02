@@ -5,7 +5,7 @@
 
 #include "AllocationTags.h"
 #include "UtilityBase.h"
-#include <kstream.h>
+import opensf.ktl.stream;
 #include "MemoryStream.h"
 
 import std;

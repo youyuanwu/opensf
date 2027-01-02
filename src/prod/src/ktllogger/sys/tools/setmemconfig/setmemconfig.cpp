@@ -10,9 +10,9 @@
 #include <ktl.h>
 #include <ktrace.h>
 
-#include <ktllogger.h>
+import opensf.ktl.logger;
 #include "InternalKtlLogger.h"
-#include "KtlLogShimKernel.h"
+import opensf.ktl.logger.shim;
 #include <windows.h>
 
 #define VERIFY_IS_TRUE(cond, msg) if (! (cond)) { printf("Failure %s in %s at line %d\n",  msg, __FILE__, __LINE__); ExitProcess(static_cast<UINT>(-1)); }

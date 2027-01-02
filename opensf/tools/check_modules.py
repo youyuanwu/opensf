@@ -44,24 +44,35 @@ SDK_MODULE_SOURCES = {
 MIDL_HEADERS = tuple("/" + header for header in PROVIDER_HEADERS.values())
 RAW_IDL_HEADERS = tuple("/prebuilt/" + directory + "/" + header
                         for directory in ("sdk", "internal") for header in PROVIDER_HEADERS.values())
-KTL_RUNTIME_TARGETS = {"objects_ktlnative", "objects_ktlcore", "objects_ktlfull", "objects_ktlfile",
-                       "objects_ktltrace", "objects_KtlLoggerUser"}
+KTL_BASE_TARGETS = {"KtlFoundation", "ktlcore", "objects_ktlfull", "objects_ktlfile", "objects_ktltrace"}
+KTL_PHYSICAL_TARGETS = {"KtlPhysicalLogModules", "KtlPhysicalLogFormat", "objects_KtlLoggerUser"}
+KTL_RUNTIME_TARGETS = KTL_BASE_TARGETS | KTL_PHYSICAL_TARGETS | {"KtlLoggerModules", "KtlLoggerShimInternals"}
+KTL_NATIVE_TESTS = {
+    "KmUnitUser", "KtlTestMain", "KtlTraceTestMain", "KThreadPoolTest", "KTimerTest",
+    "KBufferUserTests.exe", "KChecksumUserTests.exe", "KNodeTableUserTests.exe",
+    "KHashTableUserTests.exe", "KMemChannelUserTests.exe", "KStringViewUserTests.exe",
+    "KUriUserTests.exe", "KVariantUserTests.exe", "KVolumeNamespaceUserTests.exe",
+    "KTimerAwaitableTest", "KThreadingTest", "KVolumeNamespaceTest", "KBlockFileTest",
+    "KVolumeNamespaceLinuxTest", "KBlockFileLinuxTest", "KLogPathTest", "KtlLoggerInitTest",
+}
+KTL_HEADER_FREE_TARGETS = KTL_RUNTIME_TARGETS | KTL_NATIVE_TESTS | {
+    "KTextTest", "objects_KtlLoggerShimUnify", "KtlLoggerShimUnifyTest", "objects_KtlLoggerInit"}
 KTL_LEGACY = re.compile(r'/(?:ktl/src|ktllogger/sys)/legacy(?:/|[\s"]|$)')
 KTL_PORTABLE_TARGETS = (KTL_RUNTIME_TARGETS - {"objects_ktltrace"}) | {
-    "objects_KtlLoggerShimUnify", "OpenSFWorkerPool", "OpenSFTimerService", "opensf_utf16"}
+    "objects_KtlLoggerShimUnify", "objects_KtlLoggerInit", "OpenSFWorkerPool", "OpenSFTimerService", "opensf_utf16"}
 KTL_LIBRARY_TARGETS = {*KTL_RUNTIME_TARGETS, "opensf_utf16", "SfWideString",
                        "OpenSFWorkerPool", "OpenSFTimerService", "opensf_stdexec_module",
                        "opensf_asio_module", "opensf_guid_module", "opensf_os_system_module", "opensf_os_module"}
 SDK_FREE_TARGETS = {*KTL_LIBRARY_TARGETS, "OpenSF.Utf16.Test", "OpenSF.Synchronization.Test", "objects_KtlLoggerInit",
-                    "OpenSF.Guid.Test", "opensf_common_certificates_module", "OpenSF.Certificates.Test",
+                    "OpenSF.Guid.Test", "OpenSF.KtlFoundation.Test", "OpenSF.KtlCore.Test",
+                    "opensf_common_certificates_module", "OpenSF.Certificates.Test",
                     "opensf_transport_authorization_module", "opensf_transport_credentials_module", "OpenSF.Credentials.Test",
                     "opensf_transport_binding_module", "opensf_transport_tls_module",
                     "objects_KtlLoggerShimUnify", "KtlLoggerShimUnifyTest",
                     "objects_LogicalLogNative", "OpenSF.LogicalLog.Test",
                     "objects_data_utilities_native", "objects_txnreplicator_common_native",
                     "objects_statemanager_native", "objects_LoggingReplicatorNative",
-                    "KTimerAwaitableTest", "KThreadingTest", "KVolumeNamespaceTest",
-                    "KBlockFileTest", "KLogPathTest", "KVolumeNamespaceLinuxTest", "KBlockFileLinuxTest",
+                    *KTL_NATIVE_TESTS,
                     "objects_serialization", "SerializationRoundTrip"}
 SDK_MODULES_ONLY_TARGETS = {"objects_LogicalLog", "objects_data_utilities_formatting", "objects_LogRecordLib",
                            "objects_txnreplicator_common_transactions", "objects_statemanager_metadata",
@@ -112,7 +123,7 @@ REQUIRED_TARGETS = {
     "opensf_win32_scalars_module", "opensf_win32_errors_module", "opensf_win32_records_module",
     "opensf_win32_security_module", "opensf_win32_certificates_module",
     "OpenSF.DnsWire.Test", "OpenSF.DnsUdp.Test", "SfFormatting",
-    "objects_KmUnitUser", "OpenSF.Win32Abi.Test",
+    "OpenSF.Win32Abi.Test", "KTextTest",
     *SDK_HEADER_FREE_TARGETS,
     "objects_Common", "objects_Common_Threadpool", "Common.Test", *IDL_PROVIDERS,
     "objects_servicemodel", "ServiceModel.Test", "FabricCommonStatic",
@@ -200,6 +211,41 @@ FORBIDDEN = PCH_FILES + UMBRELLAS + (
     "/compat/sdk/winbase.h", "/compat/sdk/wincon.h", "/compat/sdk/winsvc.h",
     "/ktlevents.um.h", "/ktlpal.h", "/paldef.h", "/palundef.h", "/palhandle.h", "/KInterlocked.h",
     "/KtlRecords.h", "/kavltree.h", "/ksocket.h", "/kserial.h", "/dbghelp.h", "/winsock2.h", "/FileFlags.h",
+    "/ktl/src/inc/KtlStatus.h", "/ktl/src/inc/KGuid.h", "/ktl/src/inc/KTypes.h",
+    "/ktl/src/inc/kallocator.h", "/ktl/src/inc/ktags.h",
+    "/ktl/src/inc/karray.h", "/ktl/src/inc/kdelegate.h", "/ktl/src/inc/KLinkList.h",
+    "/ktl/src/inc/knodelist.h", "/ktl/src/inc/knodetable.h", "/ktl/src/inc/kPriorityQueue.h", "/ktl/src/inc/kqueue.h",
+    "/ktl/src/inc/kevent.h", "/ktl/src/inc/kmemchannel.h",
+    "/ktl/src/inc/KtlCoreAllocator.h", "/ktl/src/inc/KtlSystemCoreImp.h",
+    "/ktl/src/inc/kbuffer.h", "/ktl/src/inc/kiobuffer.h", "/ktl/src/inc/kchecksum.h",
+    "/ktl/src/inc/KtlUtf.h", "/ktl/src/inc/kstringview.h", "/ktl/src/inc/kstringview.proto.h",
+    "/ktl/src/inc/kwstring.h", "/ktl/src/src/kstringview.proto.cpp",
+    "/ktl/src/inc/kuri.h", "/ktl/src/inc/khashtable.h", "/ktl/src/inc/kdatetime.h",
+    "/ktl/src/inc/KtlTime.h", "/ktl/src/src/KtlNumber.h",
+    "/ktl/src/inc/KDom.h", "/ktl/src/inc/kdompath.h", "/ktl/src/inc/kvariant.h",
+    "/ktl/src/inc/KStreams.h", "/ktl/src/inc/KXmlParser.h",
+    "/ktl/src/inc/KtlTrackedMutex.h", "/ktl/src/inc/kthreadpool.h",
+    "/ktl/src/inc/KAsyncContext.h", "/ktl/src/inc/KAsyncLock.h", "/ktl/src/inc/KResumable.h",
+    "/ktl/src/inc/KAsyncEvent.h", "/ktl/src/inc/ksynchronizer.h",
+    "/ktl/src/inc/KTimer.h", "/ktl/src/inc/KAsyncService.h",
+    "/ktl/src/inc/KAsyncQueue.h", "/ktl/src/inc/KQuotaGate.h", "/ktl/src/inc/kdeferredcall.h",
+    "/ktl/src/inc/krtt.h", "/ktl/src/inc/KTpl.h",
+    "/ktl/src/inc/kblockfile.h", "/ktl/src/inc/KBlockDevice.h", "/ktl/src/inc/kvolumenamespace.h",
+    "/ktl/src/inc/kstream.h", "/ktl/src/inc/kfilestream.h", "/ktl/src/inc/KtlFileStatus.h",
+    "/ktl/src/src/BlockFileBackend.h",
+    "/ktl/src/inc/KtlSystem.h", "/ktl/src/inc/kinstrumentop.h", "/ktl/src/inc/KTraceEvents.h",
+    "/ktl/src/inc/kfinally.h", "/ktl/src/inc/KtlWinError.h",
+    "/ktl/src/inc/KtlAbi.h", "/ktl/src/inc/KtlCompiler.h", "/ktl/src/inc/ktlcommon.h",
+    "/ktl/src/logger/inc/KtlPhysicalLog.h", "/ktl/src/logger/inc/KtlLogPath.h",
+    "/ktl/src/logger/inc/PhysLogStream.h", "/ktl/src/logger/inc/PhysLogContainer.h",
+    "/ktl/src/logger/inc/PhysLogManager.h",
+    "/InternalKtlLogger.h", "/KtlLogRecovery.h",
+    "/ktllogger/sys/inc/ktllogger.h", "/ktllogger/sys/inc/KLogicalLog.h",
+    "/ktllogger/ktlloggerktl.h",
+    "/ktlshim/servicewrapper.h", "/ktlshim/MBInfoAccess.h",
+    "/ktlshim/KtlLogShimKernel.h", "/ktlshim/GlobalObj.h", "/ktlshim/shimkm.h",
+    "/ktlshim/FileObjectTable.h", "/ktlshim/minmax.h",
+    "/ktl/src/tools/tests/kstringview/KStringViewTests.proto.cpp",
     "/ktl/src/inc/kbitmap.h", "/ktl/src/inc/klookaside.h", "/ktl/src/inc/kdgrammeta.h", "/ktl/src/inc/KTextFile.h",
     "/ktl/src/inc/kcachedblockfile.h", "/ktl/src/inc/kreadcache.h", "/ktl/src/inc/krangelock.h",
     "/ktlshim/KtlLogMarshal.h", "/ktlshim/DevIoUmKm.h", "/ktlshim/KtlLogShimUser.h",
@@ -309,6 +355,29 @@ def check_map(build, obj, tracked_imports, target, module_files):
         if previous != path:
             yield f"{obj}: conflicting compiled interfaces for {name}: {previous} and {path}"
     internal = files.keys() & INTERNAL_IDL
+    if "opensf.ktllogger.initialization" in files and target not in (
+            "objects_KtlLoggerInit", "objects_KtlLoggerNode", "KtlLoggerInitTest"):
+        yield f"{obj}: SF logger initialization must stay private to the node and its test"
+    if target in KTL_BASE_TARGETS and "opensf.ktl.physical_log" in files:
+        yield f"{obj}: the base KTL runtime must not import the physical logger"
+    if target in KTL_BASE_TARGETS | KTL_PHYSICAL_TARGETS and files.keys() & {
+            "opensf.ktl.logger", "opensf.ktl.logical_log"}:
+        yield f"{obj}: KTL runtime and physical logging must not import the shim"
+    if target not in ("KtlLoggerShimInternals", "objects_KtlLoggerShimUnify") and not (
+            target == "KtlLoggerShimUnifyTest" and obj.endswith(("/KLoggerShimTest.cpp.o", "/KLoggerInternals.Test.cpp.o"))):
+        private_shim = {name for name in files if name.startswith("opensf.ktl.logger.")}
+        if private_shim:
+            yield f"{obj}: private shim modules exposed to consumer: {sorted(private_shim)}"
+    if target != "objects_KtlLoggerUser":
+        private_log = {name for name in files if name.startswith("opensf.ktl.physical_log.")}
+        if target == "KtlPhysicalLogFormat" or (target == "KLogPathTest" and obj.endswith("/KLogPathTest.cpp.o")):
+            private_log.discard("opensf.ktl.physical_log.format")
+        if private_log:
+            yield f"{obj}: private physical log modules exposed to consumer: {sorted(private_log)}"
+    if target != "objects_ktlfull":
+        private_ktl = files.keys() & {"opensf.ktl.file_backend", "opensf.ktl.numbers", "opensf.ktl.win_error"}
+        if private_ktl:
+            yield f"{obj}: private KTL implementation modules exposed to consumer: {sorted(private_ktl)}"
     if target in IDL_PROVIDERS:
         name = IDL_PROVIDERS[target]
         provided = [item["logical-name"] for rule in scan["rules"] for item in rule.get("provides", [])]
@@ -440,12 +509,16 @@ def check_dependencies(build, objects, pal_counts, native_values, serialization_
         batch = names[start:start + 64]
         output = subprocess.check_output(["ninja", "-t", "deps", *batch], cwd=build, text=True)
         pending = set(batch)
-        for record in output.strip().split("\n\n"):
+        # Ninja omits the blank separator after "deps not found". A new
+        # unindented header always starts a new object, even in partial builds.
+        for record in re.split(r"\n+(?=\S)", output.strip()):
             header, *dependencies = record.splitlines()
             obj = header.split(": ", 1)[0]
             pending.discard(obj)
             if not header.endswith("(VALID)"):
                 yield f"{obj}: missing or stale Ninja dependencies"
+                if header.endswith(": deps not found"):
+                    continue
             target, source, forbidden, sdk_include = objects[obj]
             native_files.add(source)
             if target in KTL_PORTABLE_TARGETS and not source.endswith(("/IUnknown.Linux.cpp", "/wc16.c")):
@@ -493,6 +566,12 @@ def check_dependencies(build, objects, pal_counts, native_values, serialization_
                     native_files.add(path.strip())
                 if target in KTL_LIBRARY_TARGETS and ("/src/prod/src/" in path or "/src/prod/shared/" in path):
                     yield f"{obj}: KTL library depends on Service Fabric: {path.strip()}"
+                if (target in KTL_HEADER_FREE_TARGETS and "/ktl/src/inc/" in path
+                        and not (source.endswith("/ktl/status.cppm") and path.endswith("/KtlStatus.def"))):
+                    yield f"{obj}: KTL runtime must not depend on {path.strip()}"
+                if (target in ("objects_serialization", "SerializationRoundTrip")
+                        or obj.endswith("/common/serialization.cppm.o")) and "/ktl/src/inc/" in path:
+                    yield f"{obj}: serialization must import KTL Core instead of including {path.strip()}"
                 if target == "SfComponentModules" and "/Hosting2/" in path:
                     yield f"{obj}: shared component interface depends on Hosting2: {path.strip()}"
                 if transport_provider and "/Transport/" in path:
@@ -565,10 +644,19 @@ def main():
         seen.add(target)
         if target in KTL_LIBRARY_TARGETS:
             forbidden += ("/ktl/src/inc/itransport.h", "/ktl/src/inc/kmessageport.h")
-        if target in KTL_LIBRARY_TARGETS or target == "objects_KtlLoggerShimUnify":
+        if target in KTL_HEADER_FREE_TARGETS:
+            forbidden += ("/ktl/src/tools/inc/KmUser.h", "/ktl/src/tools/inc/CommandLineParser.h")
+        if target in SDK_FREE_TARGETS or target in ("KCoreTest", "KTextTest"):
+            forbidden += ("/ktl/src/inc/ktrace.h",)
+        if (target in KTL_HEADER_FREE_TARGETS or target == "OpenSF.KtlCore.Test"
+                or obj.endswith(("/ktl/KTextModule.Test.cpp.o", "/ktl/KDomModule.Test.cpp.o",
+                                 "/ktl/KRuntimeModule.Test.cpp.o", "/logicallog/LogicalLogReadTask.cpp.o"))):
+            forbidden += ("/ktl.h",)
+        if target in KTL_LIBRARY_TARGETS or target in ("objects_KtlLoggerShimUnify", "objects_KtlLoggerInit"):
             if "-fdelayed-template-parsing" in command:
                 errors.append(f"{obj}: KTL and logger libraries must parse templates eagerly")
         if (target in KTL_RUNTIME_TARGETS or target in ("objects_KtlLoggerShimUnify", "KtlLoggerShimUnifyTest")
+                or target in ("objects_KtlLoggerInit", "KtlLoggerInitTest")
                 or "/ktl/src/tools/" in obj):
             if any(flag in command for flag in ("-DCLANG_5_0_1_PLUS", "-DPLATFORM_UNIX", "-D__LINUX__")):
                 errors.append(f"{obj}: KTL, its tests and Unify must build without legacy compiler and SF platform defines")
@@ -676,7 +764,7 @@ def main():
             forbidden += ("/compat/sdk/rpc.h", "/FabricRuntime.h", "/FabricRuntime_.h",
                           "/Common/ComPointer.h", "/api/wrappers/ComSharedLogSettingsResult.h")
         if store_settings:
-            forbidden += ("/ktllogger/SharedLogSettingsTypes.h", "/ktllogger/sys/inc/ktllogger.h")
+            forbidden += ("/ktllogger/SharedLogSettingsTypes.h",)
         if target == "objects_FileStoreService" and source.name != "FileStoreServiceFactory.cpp":
             forbidden += ("/FabricRuntime.h", "/FabricRuntime_.h", "/Store/KeyValueReplicaTypes.h",
                           "/FileStoreService/FileReplicaTypes.h", "/FileStoreService/FileStoreServiceFactory.h")

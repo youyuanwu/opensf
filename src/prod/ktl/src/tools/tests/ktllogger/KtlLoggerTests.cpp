@@ -26,7 +26,7 @@ Abstract:
 #include "KtlLoggerTests.h"
 #include <CommandLineParser.h>
 
-#include <ktllogger.h>
+import opensf.ktl.logger;
 
 #include "ServiceSync.h"
 

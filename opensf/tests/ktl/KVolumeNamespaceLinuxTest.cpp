@@ -4,6 +4,7 @@
 
 import std;
 import boost.ut;
+import opensf.ktl.volume;
 
 using boost::ut::expect;
 using boost::ut::fatal;
@@ -15,9 +16,9 @@ using ktl::SyncAwait;
 static void CheckNativeFiles(KAllocator& allocator)
 {
     std::wstring path = LR"(dir/file\name)", filename, directory;
-    expect(Volume::SplitAndNormalizeObjectPath(path, path, filename) == STATUS_SUCCESS) << fatal;
+    expect(Volume::SplitAndNormalizeObjectPath(path, path, filename) == ktl::status::success) << fatal;
     expect(path == L"/dir" && filename == LR"(/file\name)") << fatal;
-    expect(Volume::SplitObjectPathInPathAndFilename(filename, directory, filename) == STATUS_SUCCESS) << fatal;
+    expect(Volume::SplitObjectPathInPathAndFilename(filename, directory, filename) == ktl::status::success) << fatal;
     expect(directory == L"/" && filename == LR"(file\name)") << fatal;
 
     KtlTestDirectory root;
@@ -27,9 +28,9 @@ static void CheckNativeFiles(KAllocator& allocator)
     fs::create_directory_symlink("dir", root.file("link"));
     fs::create_symlink("missing", root.file("dangling"));
     Volume::NameArray names;
-    expect(SyncAwait(Volume::QueryFilesAsync(root.path(), names, allocator)) == STATUS_SUCCESS) << fatal;
+    expect(SyncAwait(Volume::QueryFilesAsync(root.path(), names, allocator)) == ktl::status::success) << fatal;
     expect(names.size() == 1 && names[0] == L"file\\name-\U0001f30d") << fatal;
-    expect(SyncAwait(Volume::QueryDirectoriesAsync(root.path(), names, allocator)) == STATUS_SUCCESS) << fatal;
+    expect(SyncAwait(Volume::QueryDirectoriesAsync(root.path(), names, allocator)) == ktl::status::success) << fatal;
     expect(names.size() == 1 && names[0] == L"dir") << fatal;
 
     // Filesystems with wide timestamps can store dates beyond 64-bit Unix nanoseconds.
@@ -38,7 +39,7 @@ static void CheckNativeFiles(KAllocator& allocator)
     struct stat native{};
     expect(stat(file.c_str(), &native) == 0) << fatal;
     Volume::FileMetadata info;
-    expect(SyncAwait(Volume::QueryFullFileAttributesAsync(root.path(file.filename()), allocator, info)) == STATUS_SUCCESS) << fatal;
+    expect(SyncAwait(Volume::QueryFullFileAttributesAsync(root.path(file.filename()), allocator, info)) == ktl::status::success) << fatal;
     expect(info.allocatedBytes == static_cast<std::uint64_t>(native.st_blocks) * 512) << fatal;
     auto matches = [](Volume::FileMetadata::Timestamp value, timespec expected)
     {
@@ -50,14 +51,14 @@ static void CheckNativeFiles(KAllocator& allocator)
     expect(matches(info.lastWrite, native.st_mtim)) << fatal;
     expect(matches(info.lastChange, native.st_ctim)) << fatal;
     KSynchronizer sync;
-    expect(Volume::QueryFullFileAttributes(root.path("link"), allocator, info, sync) == STATUS_PENDING) << fatal;
-    expect(sync.WaitForCompletion() == STATUS_SUCCESS && info.isDirectory) << fatal;
+    expect(Volume::QueryFullFileAttributes(root.path("link"), allocator, info, sync) == ktl::status::pending) << fatal;
+    expect(sync.WaitForCompletion() == ktl::status::success && info.isDirectory) << fatal;
     expect(SyncAwait(Volume::QueryFullFileAttributesAsync(root.path("dangling"), allocator, info))
-        == STATUS_OBJECT_NAME_NOT_FOUND && info.isDirectory) << fatal;
+        == ktl::status::object_name_not_found && info.isDirectory) << fatal;
     expect(SyncAwait(Volume::DeleteFileOrDirectoryAsync(root.path("link"), allocator))
-        == STATUS_SUCCESS && fs::is_directory(root.file("dir"))) << fatal;
+        == ktl::status::success && fs::is_directory(root.file("dir"))) << fatal;
     std::ofstream(root.file("invalid-\xff")) << "data";
-    expect(SyncAwait(Volume::QueryFilesAsync(root.path(), names, allocator)) == STATUS_OBJECT_NAME_INVALID) << fatal;
+    expect(SyncAwait(Volume::QueryFilesAsync(root.path(), names, allocator)) == ktl::status::object_name_invalid) << fatal;
 }
 
 namespace

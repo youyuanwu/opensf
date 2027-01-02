@@ -5,7 +5,6 @@
 
 #include "Common/FabricSerializerImpl.h"
 #include <ktl.h>
-#include <KtlStatus.h>
 #include <stddef.h>
 #include "Common/AssertWF.h"
 #include "serialization/inc/Serialization.h"

@@ -12,15 +12,10 @@
 
 --*/
 
-#include "ktl.h"
-#include "KTpl.h"
-#include <cstdio>
-
+module opensf.ktl.tasks;
 import std;
 import opensf.os.diagnostics;
 import opensf.os.process;
-
-#if defined(K_UseResumable)
 
 using namespace ktl;
 
@@ -33,12 +28,63 @@ namespace
 
 static_assert((sizeof(CancellationToken) == sizeof(CancellationTokenSource::SPtr)), "Unexpected size difference");
 
+Exception::Exception(Exception&& Right) noexcept
+    : _status(Right._status), _stack(std::move(Right._stack)),
+      _stackSize(std::exchange(Right._stackSize, 0)), _innerExceptionPtr(std::move(Right._innerExceptionPtr))
+{}
+
+Exception::Exception(Exception const& Right) noexcept
+    : _status(Right._status), _innerExceptionPtr(Right._innerExceptionPtr)
+{
+    SaveStackTrace(Right._stack.get(), Right._stackSize);
+}
+
+Exception& Exception::operator=(Exception&& Right) noexcept
+{
+    if (this != &Right)
+    {
+        _status = Right._status;
+        _stack = std::move(Right._stack);
+        _stackSize = std::exchange(Right._stackSize, 0);
+        _innerExceptionPtr = std::move(Right._innerExceptionPtr);
+    }
+    return *this;
+}
+
+Exception& Exception::operator=(Exception const& Right) noexcept
+{
+    if (this != &Right) { *this = Exception(Right); }
+    return *this;
+}
+
+void Exception::InvalidException() noexcept
+{
+    ktl::Invariant(false, "false"); // All nested exceptions must derive from ktl::Exception.
+}
+
+Exception Exception::ToException(ktl::ExceptionHandle From)
+{
+    try
+    {
+        std::rethrow_exception(From);
+    }
+    catch (Exception const& ex)
+    {
+        return ex;
+    }
+    catch (...)
+    {
+        InvalidException();
+        throw;
+    }
+}
+
 void Exception::SetDebugInfoProvider(ExceptionDebugInfoProvider& NewProvider) noexcept
 {
     std::lock_guard lock(providerLock);
     if (infoProvider)
     {
-        KInvariant(false);
+        ktl::Invariant(false, "false");
         return;
     }
     infoProvider = &NewProvider;
@@ -123,7 +169,7 @@ bool Exception::ToString(/* [out] */ KDynStringA& Result, /* [in][string] */ con
         }
         catch (...)
         {
-            KInvariant(false); // All nested exceptions must derive from ktl::Exception.
+            InvalidException();
             return false;
         }
     }
@@ -135,7 +181,7 @@ CancellationToken CancellationToken::None = {};
 //* CancellationTokenSource implementation
 ktl::StatusCode CancellationTokenSource::Create(/* [in] */ KAllocator& Allocator, /* [in] */ std::uint32_t Tag, /* [out] */ CancellationTokenSource::SPtr& Result) noexcept
 {
-    Result = _new(Tag, Allocator) CancellationTokenSource();
+    Result = new (Tag, Allocator) CancellationTokenSource();
     if (Result == nullptr)
     {
         return ktl::status::insufficient_resources;
@@ -150,22 +196,17 @@ ktl::StatusCode CancellationTokenSource::Create(/* [in] */ KAllocator& Allocator
     return ktl::status::success;
 }
 
-CancellationTokenSource::CancellationTokenSource() {}
-CancellationTokenSource::~CancellationTokenSource() {}
-
 void CancellationTokenSource::Cancel(ktl::StatusCode Reason) noexcept
 {
-    if (!_cancelWasSet)
-    {
-        // First caller thru #1 wins
+    std::call_once(_cancelOnce, [this, Reason] {
         SetStatus(Reason);
-        _cancelWasSet = true;   // #1
-    }
+        _cancelWasSet.store(true);
+    });
 }
 
 bool CancellationTokenSource::GetIsCancellationRequested() const noexcept
 {
-    return _cancelWasSet;
+    return _cancelWasSet.load();
 }
 
 CancellationToken CancellationTokenSource::GetToken() noexcept
@@ -175,7 +216,7 @@ CancellationToken CancellationTokenSource::GetToken() noexcept
 
 void CancellationTokenSource::ThrowIfCancellationRequested() const
 {
-    if (_cancelWasSet)
+    if (GetIsCancellationRequested())
     {
         throw(ktl::Exception(Status()));
     }
@@ -186,19 +227,73 @@ ktl::StatusCode AwaitableCompletionSource<void>::Create(/* [in] */ KAllocator& A
     return AwaitableCompletionSourceBase::Create<void>(Allocator, Tag, Result);
 }
 
-AwaitableCompletionSource<void>::AwaitableCompletionSource()
-    : AwaitableCompletionSourceBase()
-{}
+void AwaitableCompletionSource<void>::Set()
+{
+    if (!TrySet()) { throw ktl::Exception(K_STATUS_API_CLOSED); }
+}
 
-AwaitableCompletionSource<void>::~AwaitableCompletionSource()
-{}
+bool AwaitableCompletionSource<void>::TrySet() noexcept
+{
+    if (!TrySetState(SetState::Value)) { return false; }
+    _completionSignal.SetEvent();
+    return true;
+}
+
+ktl::Awaitable<void> AwaitableCompletionSource<void>::GetAwaitable()
+{
+    if (IsCompleted()) { co_return ThrowIfFailed(); }
+
+    SPtr keepAlive = this;
+    auto wait = CreateWaitContext();
+    auto status = co_await wait->StartWaitUntilSetAsync(nullptr);
+    if (!ktl::status::succeeded(status)) { throw ktl::Exception(status); }
+    ThrowIfFailed();
+    co_return;
+}
 
 AwaitableCompletionSourceBase::AwaitableCompletionSourceBase()
     : _completionSignal(true)
 {}
 
-AwaitableCompletionSourceBase::~AwaitableCompletionSourceBase()
-{}
+AwaitableCompletionSourceBase::~AwaitableCompletionSourceBase() = default;
 
+KAsyncEvent::WaitContext::SPtr AwaitableCompletionSourceBase::CreateWaitContext()
+{
+    KAsyncEvent::WaitContext::SPtr wait;
+    auto status = _completionSignal.CreateWaitContext(KTL_TAG_Awaitable, GetThisAllocator(), wait);
+    if (!ktl::status::succeeded(status)) { throw ktl::Exception(status); }
+    return wait;
+}
 
-#endif
+void AwaitableCompletionSourceBase::ThrowIfFailed()
+{
+    ktl::Invariant(IsCompleted(), "IsCompleted()");
+    auto state = _setState.load();
+    if (state == SetState::Exception) { std::rethrow_exception(_caughtException); }
+    if (state == SetState::Canceled) { throw ktl::Exception(ktl::status::cancelled); }
+}
+
+void AwaitableCompletionSourceBase::SetException(const ktl::Exception& exception)
+{
+    if (!TrySetException(exception)) { throw ktl::Exception(K_STATUS_API_CLOSED); }
+}
+
+bool AwaitableCompletionSourceBase::TrySetException(const ktl::Exception& exception) noexcept
+{
+    if (!TrySetState(SetState::Exception)) { return false; }
+    _caughtException = std::make_exception_ptr(exception);
+    _completionSignal.SetEvent();
+    return true;
+}
+
+void AwaitableCompletionSourceBase::SetCanceled()
+{
+    if (!TrySetCanceled()) { throw ktl::Exception(K_STATUS_API_CLOSED); }
+}
+
+bool AwaitableCompletionSourceBase::TrySetCanceled() noexcept
+{
+    if (!TrySetState(SetState::Canceled)) { return false; }
+    _completionSignal.SetEvent();
+    return true;
+}

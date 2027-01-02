@@ -11,11 +11,9 @@ Abstract:
     This file contains test case implementations.
 
 --*/
-#include <ktl.h>
-#include <ktrace.h>
-#include "KVariantTests.h"
 
 import std;
+import opensf.ktl;
 import boost.ut;
 
 using boost::ut::expect;
@@ -25,11 +23,11 @@ KAllocator* g_Allocator = nullptr;
 
 
 // {13AE2A2F-D87B-4796-8694-621C3A908D30}
-static const GUID Test_GUID_1 =
+static const opensf::guid Test_GUID_1 =
 { 0x13ae2a2f, 0xd87b, 0x4796, { 0x86, 0x94, 0x62, 0x1c, 0x3a, 0x90, 0x8d, 0x30 } };
 
 // {13AE2A2F-D87B-4796-8694-621C3A908D32}
-static const GUID Test_GUID_2 =
+static const opensf::guid Test_GUID_2 =
 { 0x13ae2a2f, 0xd87b, 0x4796, { 0x86, 0x94, 0x62, 0x1c, 0x3a, 0x90, 0x8d, 0x32 } };
 
 
@@ -37,9 +35,9 @@ static const GUID Test_GUID_2 =
 //
 // Test construction of all types except SPtr-based
 //
-NTSTATUS BasicNumericTests()
+ktl::StatusCode BasicNumericTests()
 {
-    KTestPrintf("Basic numeric tests\n");
+    std::printf("Basic numeric tests\n");
 
     KVariant vEmpty;
     KVariant v1(std::uint32_t{100});
@@ -50,51 +48,51 @@ NTSTATUS BasicNumericTests()
     KVariant v5 = vEmpty;
     if (!v5.IsEmpty())
     {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
     }
 
     v5 = v1;
     if (v5.Type() != KVariant::Type_ULONG || static_cast<std::uint32_t>(v5) != 100)
     {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
     }
 
     v5 = v2;
     if (v5.Type() != KVariant::Type_LONG || static_cast<std::int32_t>(v5) != 200)
     {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
     }
 
     v5 = v3;
     if (v5.Type() != KVariant::Type_LONGLONG || static_cast<std::int64_t>(v5) != 300)
     {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
     }
 
     v5 = v4;
     if (v5.Type() != KVariant::Type_ULONGLONG || static_cast<std::uint64_t>(v5) != 400)
     {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
     }
 
-    KTestPrintf("BasicNumericTests() passed\n");
+    std::printf("BasicNumericTests() passed\n");
 
-    v5 = (GUID) Test_GUID_1;
+    v5 = (opensf::guid) Test_GUID_1;
 
-    if (GUID(v5) == Test_GUID_2)
+    if (opensf::guid(v5) == Test_GUID_2)
     {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
     }
 
-    if (GUID(v5) != Test_GUID_1)
+    if (opensf::guid(v5) != Test_GUID_1)
     {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
     }
 
     v5.Clear();
     if (!v5.IsEmpty())
     {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
     }
 
 
@@ -108,7 +106,7 @@ NTSTATUS BasicNumericTests()
 
     if (b2.Type() != KVariant::Type_BOOLEAN || static_cast<std::uint8_t>(b2) != false)
     {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
     }
 
     KVariant test;
@@ -120,9 +118,9 @@ NTSTATUS BasicNumericTests()
 
     if (b2.Type() != KVariant::Type_BOOLEAN || static_cast<std::uint8_t>(b2) != false)
     {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
     }
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 //
@@ -130,7 +128,7 @@ NTSTATUS BasicNumericTests()
 //
 //  Test all bitwise copy constructors
 //
-NTSTATUS
+ktl::StatusCode
 BasicCopyConstructTests()
 {
     KVariant vEmpty;
@@ -149,7 +147,7 @@ BasicCopyConstructTests()
 
     if (cv0.Type() != KVariant::Type_EMPTY)
     {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
     }
 
     KVariant ce2;
@@ -157,33 +155,33 @@ BasicCopyConstructTests()
     ce2 = cv0;
     if (ce2.Type() != KVariant::Type_EMPTY)
     {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
     }
 
 
     if (cv1.Type() != KVariant::Type_ULONG || static_cast<std::uint32_t>(cv1) != 100)
     {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
     }
 
     if (cv2.Type() != KVariant::Type_LONG || static_cast<std::int32_t>(cv2) != 200)
     {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
     }
 
     if (cv3.Type() != KVariant::Type_LONGLONG || static_cast<std::int64_t>(cv3) != 300)
     {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
     }
 
     if (cv4.Type() != KVariant::Type_ULONGLONG || static_cast<std::uint64_t>(cv4) != 400)
     {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
     }
 
-    if (cv5.Type() != KVariant::Type_GUID || GUID(cv5) != Test_GUID_1)
+    if (cv5.Type() != KVariant::Type_GUID || opensf::guid(cv5) != Test_GUID_1)
     {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
     }
 
     KMemRef mref;
@@ -201,22 +199,22 @@ BasicCopyConstructTests()
 
     if (v10.Type() != KVariant::Type_KMemRef)
     {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
     }
 
     if (KMemRef(v10)._Address != &cv5 || KMemRef(v10)._Param != 99 || KMemRef(v10)._Size != 98)
     {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
     }
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 
 //////////////////////////////////////////////////////////////////////////////////////
 
 
-NTSTATUS
+ktl::StatusCode
 DateTimeTests()
 {
     KDateTime dtStart(KDateTime::Now());
@@ -232,7 +230,7 @@ DateTimeTests()
 
     if (v1.Type() != KVariant::Type_KDateTime)
     {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
     }
 
     KVariant v2;
@@ -242,32 +240,32 @@ DateTimeTests()
 
     if (v2.Type() != KVariant::Type_KDuration)
     {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
     }
 
     if (KDuration(v2) != KDuration(Elapsed))
     {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
     }
 
     KString::SPtr Tmp;
     if (!v2.ToString(*g_Allocator, Tmp))
     {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
     }
 
-    KTestPrintf("Duration string is %s\n", Utf16To8(PWSTR(*Tmp)).c_str());
+    std::printf("Duration string is %s\n", Utf16To8(static_cast<wchar_t*>(*Tmp)).c_str());
 
     if (v1.Type() != KVariant::Type_KDuration)
     {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
     }
 
     v1 = dtStart;
 
     if (KDateTime(v1) != KDateTime(dtStart))
     {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
     }
 
     KVariant dt(Elapsed);
@@ -281,10 +279,10 @@ DateTimeTests()
         KString::SPtr Tmp1;
         if (!dt.ToString(*g_Allocator, Tmp1))
         {
-            return STATUS_UNSUCCESSFUL;
+            return ktl::status::unsuccessful;
         }
 
-        KTestPrintf("Duration string is %s\n", Utf16To8(PWSTR(*Tmp1)).c_str());
+        std::printf("Duration string is %s\n", Utf16To8(static_cast<wchar_t*>(*Tmp1)).c_str());
 
 
         KVariant vReverse = KVariant::Create(
@@ -295,20 +293,20 @@ DateTimeTests()
 
         if (!vReverse)
         {
-            return STATUS_UNSUCCESSFUL;
+            return ktl::status::unsuccessful;
         }
 
         if (KDuration(vReverse) != KDuration(dt))
         {
-            return STATUS_UNSUCCESSFUL;
+            return ktl::status::unsuccessful;
         }
     }
 
-    KTestPrintf("DateTime tests passed\n");
-    return STATUS_SUCCESS;
+    std::printf("DateTime tests passed\n");
+    return ktl::status::success;
 }
 
-NTSTATUS
+ktl::StatusCode
 BasicStringTests()
 {
    // Allocate a KString::SPtr
@@ -329,7 +327,7 @@ BasicStringTests()
 
    if (KString::SPtr(v2)->Compare(KStringView(L"ABCD")) != 0)
    {
-       return STATUS_UNSUCCESSFUL;
+       return ktl::status::unsuccessful;
    }
 
    // Reassign
@@ -346,7 +344,7 @@ BasicStringTests()
 
    if (KString::SPtr(v2)->Compare(KStringView(L"XXXX")) != 0)
    {
-       return STATUS_UNSUCCESSFUL;
+       return ktl::status::unsuccessful;
    }
 
    // Wipe out the string and make it a number
@@ -355,10 +353,10 @@ BasicStringTests()
 
    if (static_cast<std::int32_t>(v1) != std::int32_t{33})
    {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
    }
 
-   KTestPrintf("Basic string tests passed\n");
+   std::printf("Basic string tests passed\n");
 
    // Clone tests
 
@@ -367,12 +365,12 @@ BasicStringTests()
    KVariant s2;
    if (!s1.CloneTo(s2, *g_Allocator))
    {
-      return STATUS_UNSUCCESSFUL;
+      return ktl::status::unsuccessful;
    }
 
    if (KString::SPtr(s2)->Compare(*KString::SPtr(s1)) != 0)
    {
-      return STATUS_UNSUCCESSFUL;
+      return ktl::status::unsuccessful;
    }
 
    KString::SPtr(s2)->ReplaceChar(0, L'X');
@@ -380,7 +378,7 @@ BasicStringTests()
 
    if (KString::SPtr(s2)->Compare(*KString::SPtr(s1)) == 0)
    {
-      return STATUS_UNSUCCESSFUL;
+      return ktl::status::unsuccessful;
    }
 
    KVariant s3;
@@ -389,12 +387,12 @@ BasicStringTests()
 
    if (KString::SPtr(s4)->Compare(KStringView(L"XBCZ")) != 0)
    {
-      return STATUS_UNSUCCESSFUL;
+      return ktl::status::unsuccessful;
    }
 
    if (KString::SPtr(s1)->Compare(KStringView(L"ABCD")) != 0)
    {
-      return STATUS_UNSUCCESSFUL;
+      return ktl::status::unsuccessful;
    }
 
    const opensf::utf16::counted_string& Ustr = (opensf::utf16::counted_string) s1;
@@ -402,7 +400,7 @@ BasicStringTests()
 
    if (x.Compare(KWString(KtlSystem::GlobalNonPagedAllocator(), L"ABCD")) != 0)
    {
-      return STATUS_UNSUCCESSFUL;
+      return ktl::status::unsuccessful;
    }
 
    // KVariant string creation ambiguity
@@ -414,20 +412,20 @@ BasicStringTests()
    KStringView xx = t2;
    if (!xx.IsNullTerminated())
    {
-       return STATUS_UNSUCCESSFUL;
+       return ktl::status::unsuccessful;
    }
    ((KStringView&)t1).ReplaceChar(0, L'x');
 
    if (((KStringView&)t1).Compare(KStringView(L"xbc")) != 0)
    {
-       return STATUS_UNSUCCESSFUL;
+       return ktl::status::unsuccessful;
    }
 
-   return STATUS_SUCCESS;
+   return ktl::status::success;
 }
 
 
-NTSTATUS
+ktl::StatusCode
 ConvertTests()
 {
     {
@@ -436,19 +434,19 @@ ConvertTests()
      std::int64_t v1_b;
      if (!v1_a.Convert(v1_b) || v1_b != 10)
      {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
      }
 
      std::uint64_t v1_c;
      if (!v1_a.Convert(v1_c) || v1_c != 10)
      {
-         return STATUS_UNSUCCESSFUL;
+         return ktl::status::unsuccessful;
      }
 
      std::uint32_t v1_d;
      if (!v1_a.Convert(v1_d) || v1_d != 10)
      {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
      }
     }
 
@@ -458,19 +456,19 @@ ConvertTests()
      std::int32_t v1_b;
      if (!v1_a.Convert(v1_b) || v1_b != 10)
      {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
      }
 
      std::uint64_t v1_c;
      if (!v1_a.Convert(v1_c) || v1_c != 10)
      {
-         return STATUS_UNSUCCESSFUL;
+         return ktl::status::unsuccessful;
      }
 
      std::uint32_t v1_d;
      if (!v1_a.Convert(v1_d) || v1_d != 10)
      {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
      }
     }
 
@@ -480,19 +478,19 @@ ConvertTests()
      std::int32_t v1_b;
      if (!v1_a.Convert(v1_b) || v1_b != 10)
      {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
      }
 
      std::uint64_t v1_c;
      if (!v1_a.Convert(v1_c) || v1_c != 10)
      {
-         return STATUS_UNSUCCESSFUL;
+         return ktl::status::unsuccessful;
      }
 
      std::int64_t v1_d;
      if (!v1_a.Convert(v1_d) || v1_d != 10)
      {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
      }
     }
 
@@ -503,19 +501,19 @@ ConvertTests()
      std::int32_t v1_b;
      if (!v1_a.Convert(v1_b) || v1_b != 10)
      {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
      }
 
      std::int64_t v1_c;
      if (!v1_a.Convert(v1_c) || v1_c != 10)
      {
-         return STATUS_UNSUCCESSFUL;
+         return ktl::status::unsuccessful;
      }
 
      std::uint32_t v1_d;
      if (!v1_a.Convert(v1_d) || v1_d != 10)
      {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
      }
     }
 
@@ -523,12 +521,12 @@ ConvertTests()
     KString::SPtr v2str;
     if (!v2.ToString(*g_Allocator, v2str))
     {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
     }
 
     if (v2str->Compare(KStringView(L"123")) != 0)
     {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
     }
 
 
@@ -547,20 +545,20 @@ ConvertTests()
 
     if (n1 != 123 || n2 != 123 || n3 != 123 || n4 != 123)
     {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
     }
 
     str = KVariant::Create(L"{13AE2A2F-D87B-4796-8694-621C3A908D30}", *g_Allocator);
 
-    GUID g;
+    opensf::guid g;
     if (!str.Convert(g))
     {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
     }
 
     if (g != Test_GUID_1)
     {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
     }
 
     str = KVariant::Create(L"http://www.google.com", *g_Allocator);
@@ -568,39 +566,39 @@ ConvertTests()
     KUri::SPtr Tmp;
     if (!str.Convert(*g_Allocator, Tmp))
     {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
     }
 
     if (!Tmp->IsValid())
     {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
     }
 
     if (Tmp->Get(KUriView::eHost).Compare(KStringView(L"www.google.com")) != 0)
     {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
     }
 
     KBuffer::SPtr Buf;
     if (!str.Convert(*g_Allocator, Buf))
     {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
     }
 
-    KStringView ViewOfBuf((PWCHAR)Buf->GetBuffer(), Buf->QuerySize()/2, (Buf->QuerySize()/2)-1);
+    KStringView ViewOfBuf((wchar_t*)Buf->GetBuffer(), Buf->QuerySize()/2, (Buf->QuerySize()/2)-1);
 
     if (ViewOfBuf.Compare(KStringView(L"http://www.google.com")) != 0)
     {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
     }
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
-NTSTATUS
+ktl::StatusCode
 KBufferTests()
 {
     KBuffer::SPtr Tmp;
-    NTSTATUS Res = KBuffer::Create(1024, Tmp, *g_Allocator);
+    ktl::StatusCode Res = KBuffer::Create(1024, Tmp, *g_Allocator);
 
     if (!ktl::status::succeeded(Res))
     {
@@ -621,17 +619,17 @@ KBufferTests()
     KBuffer::SPtr Buf = (KBuffer::SPtr) z;
 
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 
 }
 
-NTSTATUS
+ktl::StatusCode
 UriTests()
 {
     KUriView v(L"http://google.com");
     KUri::SPtr Tmp;
 
-    NTSTATUS Res = KUri::Create(v, *g_Allocator, Tmp);
+    ktl::StatusCode Res = KUri::Create(v, *g_Allocator, Tmp);
 
     if (!ktl::status::succeeded(Res))
     {
@@ -645,30 +643,30 @@ UriTests()
 
     KUri::SPtr TheUri = (KUri::SPtr) u2;
 
-    KTestPrintf("URI = %s\n", Utf16To8(LPCWSTR(*TheUri)).c_str());
+    std::printf("URI = %s\n", Utf16To8(static_cast<wchar_t const*>(*TheUri)).c_str());
 
     KUriView Test = u2;
 
-    KTestPrintf("URI = %s\n", Utf16To8(LPCWSTR(u2)).c_str());
+    std::printf("URI = %s\n", Utf16To8(static_cast<wchar_t const*>(u2)).c_str());
 
     KVariant x;
     u2.CloneTo(x, *g_Allocator);
     u2.Clear();
 
-    KTestPrintf("URI = %s\n", Utf16To8(LPCWSTR(x)).c_str());
+    std::printf("URI = %s\n", Utf16To8(static_cast<wchar_t const*>(x)).c_str());
 
     KVariant vv = KVariant::Create(KStringView(L"http://www.bing.com"), KVariant::Type_KUri_SPtr, *g_Allocator);
     if (!vv)
     {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
     }
 
-    KTestPrintf("URI = %s\n", Utf16To8(LPCWSTR(vv)).c_str());
+    std::printf("URI = %s\n", Utf16To8(static_cast<wchar_t const*>(vv)).c_str());
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
-NTSTATUS
+ktl::StatusCode
 ToStringTests()
 {
     KVariant v1;
@@ -676,167 +674,167 @@ ToStringTests()
 
     if (!v1.ToString(*g_Allocator, Str))
     {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
     }
     if (Str->Compare(KStringView(L"")) != 0)
     {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
     }
 
     KVariant v2(std::int32_t{12});
     if (!v2.ToString(*g_Allocator, Str))
     {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
     }
 
     if (Str->Compare(KStringView(L"12")) != 0)
     {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
     }
 
     KVariant v3(std::int64_t{-13});
     if (!v3.ToString(*g_Allocator, Str))
     {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
     }
     if (Str->Compare(KStringView(L"-13")) != 0)
     {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
     }
 
     KVariant v4(std::uint32_t{14});
     if (!v4.ToString(*g_Allocator, Str))
     {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
     }
     if (Str->Compare(KStringView(L"14")) != 0)
     {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
     }
 
 
     KVariant v5(std::uint64_t{1500});
     if (!v5.ToString(*g_Allocator, Str))
     {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
     }
     if (Str->Compare(KStringView(L"1500")) != 0)
     {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
     }
 
     KVariant v6(Test_GUID_1);
     if (!v6.ToString(*g_Allocator, Str))
     {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
     }
     if (Str->CompareNoCase(KStringView(L"{13AE2A2F-D87B-4796-8694-621C3A908D30}")) != 0)
     {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
     }
 
     KVariant v7(std::uint8_t{true});
     if (!v7.ToString(*g_Allocator, Str))
     {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
     }
     if (Str->CompareNoCase(KStringView(L"true")) != 0)
     {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
     }
     v7 = std::uint8_t{false};
     if (!v7.ToString(*g_Allocator, Str))
     {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
     }
     if (Str->CompareNoCase(KStringView(L"False")) != 0)
     {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
     }
 
     KDateTime t(KDateTime::Now());
     KVariant vt(t);
     if (!vt.ToString(*g_Allocator, Str))
     {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
     }
-    KTestPrintf("The date is %s\n", Utf16To8(PWSTR(*Str)).c_str());
+    std::printf("The date is %s\n", Utf16To8(static_cast<wchar_t*>(*Str)).c_str());
 
     KString::SPtr Str2;
     if (!vt.ToString(*g_Allocator, Str2))
     {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
     }
-    KTestPrintf("The recreated date is %s\n", Utf16To8(PWSTR(*Str2)).c_str());
+    std::printf("The recreated date is %s\n", Utf16To8(static_cast<wchar_t*>(*Str2)).c_str());
 
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 
 // Basic string tests
 
-NTSTATUS Test2(KAllocator& Alloc)
+ktl::StatusCode Test2(KAllocator& Alloc)
 {
     KVariant v1 = KVariant::Create(KStringView(L"A string"), KVariant::Type_KString_SPtr, Alloc);
-    LPCWSTR Test = L"A string";
+    wchar_t const* Test = L"A string";
     KVariant v2;
     KVariant v3(v1);
 
-    PWSTR pTest = PWSTR(v1);
+    wchar_t* pTest = static_cast<wchar_t*>(v1);
     if (std::wcscmp(Test, pTest) != 0)
     {
-        KTestPrintf("FAILURE: Test2() (a) Basic comparison failed\n");
-        return STATUS_UNSUCCESSFUL;
+        std::printf("FAILURE: Test2() (a) Basic comparison failed\n");
+        return ktl::status::unsuccessful;
     }
 
     v2 = v1;
 
     if (std::wcscmp(Test, v2) != 0)
     {
-        KTestPrintf("FAILURE: Test2() (b) Basic comparison failed\n");
-        return STATUS_UNSUCCESSFUL;
+        std::printf("FAILURE: Test2() (b) Basic comparison failed\n");
+        return ktl::status::unsuccessful;
     }
 
     if (std::wcscmp(Test, v3) != 0)
     {
-        KTestPrintf("FAILURE: Test2() (c) Basic comparison failed\n");
-        return STATUS_UNSUCCESSFUL;
+        std::printf("FAILURE: Test2() (c) Basic comparison failed\n");
+        return ktl::status::unsuccessful;
     }
 
     opensf::utf16::counted_string pu = v3;
 
     if (std::wcscmp(pu.Buffer, Test) != 0)
     {
-        KTestPrintf("FAILURE: Test3() (d) Basic comparison failed\n");
-        return STATUS_UNSUCCESSFUL;
+        std::printf("FAILURE: Test3() (d) Basic comparison failed\n");
+        return ktl::status::unsuccessful;
     }
 
     v3 = std::uint32_t{33};
 
     if (static_cast<std::uint32_t>(v3) != 33)
     {
-        KTestPrintf("FAILURE: Test4() (e) Conversion to new type failed\n");
-        return STATUS_UNSUCCESSFUL;
+        std::printf("FAILURE: Test4() (e) Conversion to new type failed\n");
+        return ktl::status::unsuccessful;
     }
 
     v3 = v2;
 
     if (std::wcscmp(Test, v3) != 0)
     {
-        KTestPrintf("FAILURE: Test2() (f) Conversion back to string failed\n");
-        return STATUS_UNSUCCESSFUL;
+        std::printf("FAILURE: Test2() (f) Conversion back to string failed\n");
+        return ktl::status::unsuccessful;
     }
 
-    KTestPrintf("Test2() Succeeded\n");
-    return STATUS_SUCCESS;
+    std::printf("Test2() Succeeded\n");
+    return ktl::status::success;
 
 }
 
 
-NTSTATUS ExecuteSubtests(KAllocator& Alloc)
+ktl::StatusCode ExecuteSubtests(KAllocator& Alloc)
 {
-    NTSTATUS Result;
+    ktl::StatusCode Result;
 
     Result = Test2(Alloc);
     if (!ktl::status::succeeded(Result))
@@ -844,9 +842,9 @@ NTSTATUS ExecuteSubtests(KAllocator& Alloc)
         return Result;
     }
 
-    KTestPrintf("KVariant tests completed\n");
+    std::printf("KVariant tests completed\n");
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 namespace

@@ -3,16 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#ifdef UNIFY
-#define UPASSTHROUGH 1
-#endif
+module;
+#include <cstddef>
 
-#include <ktl.h>
-#include <ktrace.h>
-
-#include "servicewrapper.h"
-
+module opensf.ktl.logger.service;
 import std;
+import opensf.ktl.trace;
 
 WrappedServiceBase::~WrappedServiceBase()
 {
@@ -24,7 +20,7 @@ WrappedServiceBase::WrappedServiceBase()
 
 ServiceWrapper::ServiceWrapper()
 {
-    KInvariant(false);
+    ktl::Invariant(false, "false");
 }
 
 ServiceWrapper::ServiceWrapper(
@@ -55,9 +51,9 @@ ServiceWrapper::~ServiceWrapper()
     // Proper process is for the underlying service to be closed before
     // the wrapper is destructed
     //
-    KInvariant(_ObjectState == Closed);
-    KInvariant(! _UnderlyingService);
-    KInvariant(_UsageCount == 0);
+    ktl::Invariant(_ObjectState == Closed, "_ObjectState == Closed");
+    ktl::Invariant(! _UnderlyingService, "! _UnderlyingService");
+    ktl::Invariant(_UsageCount == 0, "_UsageCount == 0");
 }
 
 ServiceWrapper::WaitForQueueToDeactiveContext::WaitForQueueToDeactiveContext(
@@ -93,16 +89,16 @@ ServiceWrapper::WaitForQueueToDeactiveContext::DeactivateCompletion(
     static_cast<void>(Async);
     static_cast<void>(ParentAsync);
     
+    // The callback can immediately activate a new generation of the queue.
+    _Service->_DequeueItem.Reset();
     if (_DeactivateQueueCallback)
     {
         _DeactivateQueueCallback(*_Service);
     }
     
-    _Service->_DequeueItem = nullptr;
-    
     _Service = nullptr;
     
-    Complete(STATUS_SUCCESS);
+    Complete(ktl::status::success);
 }
 
 void
@@ -123,12 +119,12 @@ ServiceWrapper::ActivateQueue(
 {
     ktl::StatusCode status;
     
-    _WaitForDeactivate = nullptr;
-    _WaitForDeactivate = _new(GetThisAllocationTag(), GetThisAllocator()) WaitForQueueToDeactiveContext(*this);
-    if (! _WaitForDeactivate)
+    WaitForQueueToDeactiveContext::SPtr wait =
+        new (GetThisAllocationTag(), GetThisAllocator()) WaitForQueueToDeactiveContext(*this);
+    if (!wait)
     {
-        status = STATUS_INSUFFICIENT_RESOURCES;
-        KTraceOutOfMemory( 0, STATUS_INSUFFICIENT_RESOURCES, 0, 0, 0);
+        status = ktl::status::insufficient_resources;
+        KTraceOutOfMemory( 0, ktl::status::insufficient_resources, 0, 0, 0);
         return(status);
     }
 
@@ -139,17 +135,19 @@ ServiceWrapper::ActivateQueue(
     // won't work when the queue is deactivated and then
     // reactivated quickly.
     //
-    KInvariant(_DequeueItem == nullptr);
+    ktl::Invariant(_DequeueItem == nullptr, "_DequeueItem == nullptr");
     status = _OperationQueue->CreateDequeueOperation(_DequeueItem);
     if (! ktl::status::succeeded(status))
     {
         return(status);
     }
 
+    // The wait holds a reference back to this wrapper. Publish it only after allocation succeeds.
+    _WaitForDeactivate = std::move(wait);
     KAsyncContextBase::CompletionCallback deactivateCompletion(_WaitForDeactivate.RawPtr(),
                                                      &ServiceWrapper::WaitForQueueToDeactiveContext::DeactivateCompletion);
 
-    _WaitForDeactivate->Start(NULL, nullptr);
+    _WaitForDeactivate->Start(nullptr, nullptr);
 
     _OperationQueue->Reuse();
     status = _OperationQueue->Activate(_WaitForDeactivate.RawPtr(), deactivateCompletion);
@@ -161,7 +159,7 @@ ServiceWrapper::ActivateQueue(
 
     StartDequeueNextOperation();
     
-    return(STATUS_SUCCESS);
+    return(ktl::status::success);
 }
 
 
@@ -189,7 +187,7 @@ ServiceWrapper::DequeueCompletion(
     status = Async.Status();
     if (! ktl::status::succeeded(status))
     {
-        KInvariant(status == K_STATUS_SHUTDOWN_PENDING);
+        ktl::Invariant(status == K_STATUS_SHUTDOWN_PENDING, "status == K_STATUS_SHUTDOWN_PENDING");
 
         return;
     }
@@ -247,7 +245,7 @@ ServiceWrapper::DequeueCompletion(
 
         default:
         {
-            KInvariant(false);
+            ktl::Invariant(false, "false");
             break;
         }
     }
@@ -262,15 +260,15 @@ ServiceWrapper::OpenCompletion(
 {
     static_cast<void>(Async);
 
-    KInvariant(ParentAsync != NULL);
+    ktl::Invariant(ParentAsync != nullptr, "ParentAsync != NULL");
     Operation* op = (Operation*)ParentAsync;    
 
     //
     // Since we are transitioning from closed to open, the usage count
     // must be 0
     //
-    KInvariant(_ObjectState == Opening);
-    KInvariant(_UsageCount == 0);
+    ktl::Invariant(_ObjectState == Opening, "_ObjectState == Opening");
+    ktl::Invariant(_UsageCount == 0, "_UsageCount == 0");
 
     if (ktl::status::succeeded(Status))
     {
@@ -314,7 +312,7 @@ ktl::StatusCode ServiceWrapper::OperationOpenWorker(
     KDbgCheckpointWDataInformational(
         Op.GetActivityId(),
         "ServiceWrapper::OperationOpenWorker",
-        STATUS_SUCCESS,
+        ktl::status::success,
         (std::uint64_t)_ObjectState,
         (std::uint64_t)this,
         (std::uint64_t)_UsageCount,
@@ -326,8 +324,8 @@ ktl::StatusCode ServiceWrapper::OperationOpenWorker(
         // Service is transitioning from closed to opened so there is
         // work to do to open the service before moving forward
         // 
-        KInvariant(_ObjectState == Closed);
-        KInvariant(! _UnderlyingService);
+        ktl::Invariant(_ObjectState == Closed, "_ObjectState == Closed");
+        ktl::Invariant(! _UnderlyingService, "! _UnderlyingService");
 
         _ObjectState = Opening;
         
@@ -360,11 +358,11 @@ ktl::StatusCode ServiceWrapper::OperationOpenWorker(
         //
         // Service is running and in use, just bump ref count
         //
-        KInvariant(_ObjectState == Opened);
+        ktl::Invariant(_ObjectState == Opened, "_ObjectState == Opened");
         
         _UsageCount++;
         
-        status = STATUS_SUCCESS;
+        status = ktl::status::success;
     }
     
     return(status);
@@ -380,7 +378,7 @@ void ServiceWrapper::OnOperationOpen(
         
     status = OperationOpenWorker(Op, openCompletion);
 
-    if (status != STATUS_PENDING)
+    if (status != ktl::status::pending)
     {
         Op.CompleteOpAndStartNext(status);
     } 
@@ -397,14 +395,14 @@ ServiceWrapper::CloseCompletion(
 
     ServiceWrapper::Operation* op = (ServiceWrapper::Operation*)ParentAsync;
     
-    KInvariant(ParentAsync != NULL);
+    ktl::Invariant(ParentAsync != nullptr, "ParentAsync != NULL");
 
     //
     // Since we are transitioning from open to close, the usage count
     // must be 1
     //
-    KInvariant(_ObjectState == Closing);
-    KInvariant(_UsageCount == 1);
+    ktl::Invariant(_ObjectState == Closing, "_ObjectState == Closing");
+    ktl::Invariant(_UsageCount == 1, "_UsageCount == 1");
 
     if (ktl::status::succeeded(Status))
     {
@@ -475,12 +473,12 @@ ktl::StatusCode ServiceWrapper::OperationCloseWorker(
 {
     ktl::StatusCode status;
     
-    KInvariant(_ObjectState == Opened);
+    ktl::Invariant(_ObjectState == Opened, "_ObjectState == Opened");
     
     KDbgCheckpointWDataInformational(
         Op.GetActivityId(),
         "ServiceWrapper::OperationCloseWorker",
-        STATUS_SUCCESS,
+        ktl::status::success,
         (std::uint64_t)_ObjectState,
         (std::uint64_t)this,
         (std::uint64_t)_UsageCount,
@@ -492,13 +490,13 @@ ktl::StatusCode ServiceWrapper::OperationCloseWorker(
         // Just remove a ref and continue
         //
         _UsageCount--;
-        status = STATUS_SUCCESS;
+        status = ktl::status::success;
     } else {
         //
         // We are transitioning from open to closed
         //
         _ObjectState = Closing;
-        status = OpenToCloseTransitionWorker(STATUS_SUCCESS, Op, CloseCompletion);
+        status = OpenToCloseTransitionWorker(ktl::status::success, Op, CloseCompletion);
     }
     
     return(status);
@@ -513,7 +511,7 @@ void ServiceWrapper::OnOperationClose(
     KDbgCheckpointWDataInformational(
         Op.GetActivityId(),
        "ServiceWrapper::OnOperationClose",
-        STATUS_SUCCESS,
+        ktl::status::success,
         (std::uint64_t)_ObjectState,
         (std::uint64_t)this,
         (std::uint64_t)_UsageCount,
@@ -526,8 +524,8 @@ void ServiceWrapper::OnOperationClose(
         // of our service. Return back an error as it should affect the
         // current instance.
         //
-        status = STATUS_OBJECT_NO_LONGER_EXISTS;
-        KTraceFailedAsyncRequest(status, NULL, (std::uint64_t)this, (std::uint64_t)&Op);
+        status = ktl::status::object_no_longer_exists;
+        KTraceFailedAsyncRequest(status, nullptr, (std::uint64_t)this, (std::uint64_t)&Op);
         Op.CompleteOpAndStartNext(status);
         return;
     }
@@ -546,7 +544,7 @@ void ServiceWrapper::OnOperationClose(
         (std::uint64_t)_UsageCount,
         (std::uint64_t)&Op);
     
-    if (status != STATUS_PENDING)
+    if (status != ktl::status::pending)
     {
         Op.CompleteOpAndStartNext(status);
     } 
@@ -561,7 +559,7 @@ ServiceWrapper::ForceCloseCompletion(
 {
     static_cast<void>(Async);
     
-    KInvariant(ParentAsync != NULL);
+    ktl::Invariant(ParentAsync != nullptr, "ParentAsync != NULL");
 
     ServiceWrapper::Operation& op = *(static_cast<ServiceWrapper::Operation*>(ParentAsync));
     
@@ -583,7 +581,7 @@ ServiceWrapper::ForceCloseCompletion(
         _ObjectState = Closed;
         _UnderlyingService = nullptr;
     } else {
-        KTraceFailedAsyncRequest(Status, NULL, (std::uint64_t)this, (std::uint64_t)&op);
+        KTraceFailedAsyncRequest(Status, nullptr, (std::uint64_t)this, (std::uint64_t)&op);
 
         //
         // Closing the service failed so propagate this back to the
@@ -605,8 +603,8 @@ ServiceWrapper::ForceCloseCompletion(
         //
         // Otherwise we are just shutting down
         //
-        KInvariant(op.GetOperationType() == Operation::Shutdown);
-        op.CompleteOpAndStartNext(STATUS_SUCCESS);
+        ktl::Invariant(op.GetOperationType() == Operation::Shutdown, "op.GetOperationType() == Operation::Shutdown");
+        op.CompleteOpAndStartNext(ktl::status::success);
     }
 }
 
@@ -619,7 +617,7 @@ void ServiceWrapper::OnOperationDeleteOrShutdown(
     KDbgCheckpointWDataInformational(
         Op.GetActivityId(),
         "ServiceWrapper::OnOperationDeleteOrShutdown",
-        STATUS_SUCCESS,
+        ktl::status::success,
         (std::uint64_t)_ObjectState,
         (std::uint64_t)this,
         (std::uint64_t)_UsageCount,
@@ -635,11 +633,11 @@ void ServiceWrapper::OnOperationDeleteOrShutdown(
         KAsyncServiceBase::CloseCompletionCallback forceCloseCompletion(this,
                                                                    &ServiceWrapper::ForceCloseCompletion);
         
-        status = OpenToCloseTransitionWorker(STATUS_SUCCESS, Op, forceCloseCompletion);
+        status = OpenToCloseTransitionWorker(ktl::status::success, Op, forceCloseCompletion);
 
         if (! ktl::status::succeeded(status))
         {
-            KTraceFailedAsyncRequest(status, NULL, (std::uint64_t)this, (std::uint64_t)&Op);
+            KTraceFailedAsyncRequest(status, nullptr, (std::uint64_t)this, (std::uint64_t)&Op);
 
             //
             // Close failed, report it back
@@ -657,7 +655,7 @@ void ServiceWrapper::OnOperationDeleteOrShutdown(
             //
             // Otherwise we are just shutting down
             //
-            KInvariant(Op.GetOperationType() == Operation::Shutdown);
+            ktl::Invariant(Op.GetOperationType() == Operation::Shutdown, "Op.GetOperationType() == Operation::Shutdown");
         }
     }
 }
@@ -669,7 +667,7 @@ void ServiceWrapper::OnOperationCreate(
     //
     // Expect this to be overridden
     //
-    Op.CompleteOpAndStartNext(STATUS_SUCCESS);
+    Op.CompleteOpAndStartNext(ktl::status::success);
 }
 
 void ServiceWrapper::OnOperationDelete(
@@ -679,7 +677,7 @@ void ServiceWrapper::OnOperationDelete(
     //
     // Expect this to be overridden
     //
-    Op.CompleteOpAndStartNext(STATUS_SUCCESS);
+    Op.CompleteOpAndStartNext(ktl::status::success);
 }
 
 void
@@ -691,7 +689,7 @@ ServiceWrapper::RecoveryOpenCompletion(
 {
     static_cast<void>(Async);
 
-    KInvariant(ParentAsync != NULL);
+    ktl::Invariant(ParentAsync != nullptr, "ParentAsync != NULL");
     Operation* op = (Operation*)ParentAsync;
 
     KDbgCheckpointWDataInformational(
@@ -713,7 +711,7 @@ ServiceWrapper::RecoveryOpenCompletion(
 
         Status = OperationCloseWorker(*op, closeCompletion);
 
-        if (Status == STATUS_PENDING)
+        if (Status == ktl::status::pending)
         {
             return;
         } 
@@ -736,7 +734,7 @@ void ServiceWrapper::OuterOperationRecover(
                                 &ServiceWrapper::RecoveryOpenCompletion);
     
     status = OperationOpenWorker(Op, openCompletion);
-    if (status == STATUS_PENDING)
+    if (status == ktl::status::pending)
     {
         return;
     } else if (ktl::status::succeeded(status)) {
@@ -745,7 +743,7 @@ void ServiceWrapper::OuterOperationRecover(
 
         status = OperationCloseWorker(Op, closeCompletion);
 
-        if (status == STATUS_PENDING)
+        if (status == ktl::status::pending)
         {
             return;
         } 
@@ -782,11 +780,11 @@ ktl::StatusCode ServiceWrapper::GlobalContext::Create(
     KActivityId activityId = (KActivityId)Id.Data1;
     ServiceWrapper::GlobalContext::SPtr globalContext;
 
-    globalContext = _new(AllocationTag, Allocator) ServiceWrapper::GlobalContext(activityId);
+    globalContext = new (AllocationTag, Allocator) ServiceWrapper::GlobalContext(activityId);
     if (!globalContext)
     {
-        KTraceOutOfMemory(activityId, STATUS_INSUFFICIENT_RESOURCES, NULL, 0, 0);
-        return(STATUS_INSUFFICIENT_RESOURCES);
+        KTraceOutOfMemory(activityId, ktl::status::insufficient_resources, nullptr, 0, 0);
+        return(ktl::status::insufficient_resources);
     }
 
     if (!ktl::status::succeeded(globalContext->Status()))
@@ -795,7 +793,7 @@ ktl::StatusCode ServiceWrapper::GlobalContext::Create(
     }
 
     GlobalContext = std::move(globalContext);
-    return(STATUS_SUCCESS);
+    return(ktl::status::success);
 }
 
 
@@ -819,11 +817,11 @@ ktl::StatusCode ServiceWrapper::Operation::Create(
     ktl::StatusCode status;
     Operation::SPtr context;
 
-    context = _new(AllocationTag, Allocator) Operation(Service);
+    context = new (AllocationTag, Allocator) Operation(Service);
     if (context == nullptr)
     {
-        status = STATUS_INSUFFICIENT_RESOURCES;
-        KTraceOutOfMemory(0, STATUS_INSUFFICIENT_RESOURCES, 0, 0, 0);
+        status = ktl::status::insufficient_resources;
+        KTraceOutOfMemory(0, ktl::status::insufficient_resources, 0, 0, 0);
         return(status);
     }
 
@@ -833,9 +831,9 @@ ktl::StatusCode ServiceWrapper::Operation::Create(
         return(status);
     }
 
-    Context = context.RawPtr();
+    Context = std::move(context);
     
-    return(STATUS_SUCCESS);     
+    return(ktl::status::success);
 }
 
 void
@@ -854,7 +852,7 @@ ServiceWrapper::Operation::StartAndQueueOperation(
     KDbgCheckpointWDataInformational(
         GetActivityId(),
         "ServiceWrapper::Operation::StartAndQueueOperation",
-        STATUS_SUCCESS,
+        ktl::status::success,
         (std::uint64_t)this,
         (std::uint64_t)_Service.RawPtr(),
         (std::uint64_t)_ClosingService,
@@ -945,6 +943,7 @@ ServiceWrapper::Operation::CompleteOpAndStartNext(
         (std::uint64_t)_ClosingService,
         _Type);
 
+    auto service = _Service;
     Complete(Status);
-    _Service->StartDequeueNextOperation();
+    service->StartDequeueNextOperation();
 }

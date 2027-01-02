@@ -7,8 +7,8 @@
 #include <cstddef>
 #include <cstdint>
 #include <deque>
-#include <KtlStatus.h>
 #include <sys/socket.h>
+import opensf.ktl.status;
 #if !defined(PLATFORM_UNIX)
 #include <KtmW32.h>
 #endif

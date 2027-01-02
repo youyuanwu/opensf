@@ -1,8 +1,6 @@
-#include <KGuid.h>
+module opensf.ktl.types;
 
-import opensf.guid;
-
-void KGuid::CreateNew()
+extern "C++" void KGuid::CreateNew()
 {
     Set(opensf::new_guid());
 }

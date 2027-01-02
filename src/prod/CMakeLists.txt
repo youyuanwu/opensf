@@ -20,6 +20,7 @@ if(BUILD_SF_NATIVE)
     # Build the in-process shim before adding Service Fabric's platform and SDK settings.
     set(lib_KtlLoggerShimUnify KtlLoggerShimUnify)
     add_subdirectory(src/ktllogger/sys/ktlshim)
+    add_subdirectory(src/ktllogger/init)
 endif()
 
 set(WARNINGS)
@@ -239,7 +240,7 @@ if(BUILD_SF_NATIVE)
     set(OPENSF_SDK_DIR "${CMAKE_SOURCE_DIR}/opensf/compat/sdk")
     include_directories(. src shared shared/serialization/inc
         shared/ktlwf/ktlwf/inc shared/ktlwf/com/inc
-        ktl/src/inc ktl/src/logger/inc)
+        ktl/src/inc)
 
     add_subdirectory(src/Common/lib)
     add_subdirectory(src/ServiceModel/lib)

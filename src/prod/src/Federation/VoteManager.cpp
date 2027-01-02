@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/ThreadRandom.h"
 #include "Federation/ComponentImports.h"
 #include "Federation/VoteTypes.h"
 #include "Federation/RoutingTableTypes.h"
@@ -11,7 +12,6 @@
 #include "Federation/SerializableWithActivation.h"
 #include "Federation/VoterStore.h"
 #include "Federation/SendMessageAction.h"
-#include "Common/ThreadRandom.h"
 #include "Federation/SeedNodeProxy.h"
 #include "Federation/SharableProxy.h"
 #include "Federation/WindowsAzureProxy.h"

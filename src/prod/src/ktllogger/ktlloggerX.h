@@ -6,7 +6,7 @@
 // External headers required by ktlloggerNode public headers
 #include "Common/Common.h"
 #include "ServiceModel/ServiceModel.h"
-#include "ktllogger/sys/inc/ktllogger.h"
+import opensf.ktl.logger;
 
 // ktlloggerNode public headers
 #include "ktllogger/Constants.h"

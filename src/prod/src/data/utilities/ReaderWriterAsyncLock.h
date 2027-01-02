@@ -6,7 +6,7 @@
 #pragma once
 #include <mutex>
 #include <ktl.h>
-#include <KTpl.h>
+import opensf.ktl.tasks;
 #include "ThreadSafeSPtrCache.h"
 
 #define READER_WRITER_LOCK_TAG 'lwrA'

@@ -105,7 +105,7 @@ namespace opensf::os
             }
             catch (std::system_error const & error) { throw std::system_error(file_error(error.code())); }
 
-            void advance(std::size_t bytes)
+            bool advance(std::size_t bytes)
             {
                 total += bytes;
                 offset += bytes;
@@ -115,6 +115,7 @@ namespace opensf::os
                     remaining = remaining.subspan(1);
                 }
                 if (bytes) { remaining.front() += bytes; }
+                return bytes != 0;
             }
 
             void issue(auto resume)
@@ -129,7 +130,18 @@ namespace opensf::os
 
             static void run(std::shared_ptr<transfer> const & op, std::error_code error = {}, std::size_t bytes = 0)
             {
-                if (bytes) { op->advance(bytes); }
+                if (bytes)
+                {
+                    bool partialBuffer = op->advance(bytes);
+                    if (reading && partialBuffer && !error)
+                    {
+                        // A short read can end inside a direct-I/O block. Retrying at
+                        // that unaligned offset would turn a successful EOF into EINVAL.
+                        std::lock_guard lock(op->owner->mutex);
+                        auto size = op->stream.size(error);
+                        if (!error && op->offset == size) { op->remaining = {}; }
+                    }
+                }
                 if (error == std::errc::interrupted) { error.clear(); }
                 if (!error && !op->remaining.empty())
                 {

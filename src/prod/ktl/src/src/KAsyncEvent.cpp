@@ -12,20 +12,19 @@
 
 --*/
 
-#include "ktl.h"
-
+module opensf.ktl.events;
 import std;
 
 //** KAsyncEvent implementation
 KAsyncEvent::KAsyncEvent(/* [in] */ bool IsManualReset, /* [in] */ bool InitialState)
-    :   _IsManualReset(IsManualReset),
-        _IsSignaled(InitialState)
+    :   _IsSignaled(InitialState),
+        _IsManualReset(IsManualReset)
 {
 }
 
 KAsyncEvent::~KAsyncEvent()
 {
-    KFatal(_Waiters.Count() == 0);
+    ktl::Invariant(_Waiters.Count() == 0, "_Waiters.Count() == 0");
 }
 
 void
@@ -33,8 +32,8 @@ KAsyncEvent::SetEvent()
 {
     WaitContext* waiter = nullptr;
 
-    K_LOCK_BLOCK(_ThisLock)
     {
+        std::lock_guard guard(_ThisLock);
         if (!_IsSignaled)
         {
             if (_IsManualReset)
@@ -66,8 +65,8 @@ KAsyncEvent::SetEvent()
 void
 KAsyncEvent::ResetEvent()
 {
-    K_LOCK_BLOCK(_ThisLock)
     {
+        std::lock_guard guard(_ThisLock);
         _IsSignaled = false;
     }
 }
@@ -75,12 +74,15 @@ KAsyncEvent::ResetEvent()
 bool
 KAsyncEvent::IsSignaled() const
 {
+    // Service open publishes its completion status through this gate.
+    std::lock_guard guard(_ThisLock);
     return _IsSignaled;
 }
 
 bool
 KAsyncEvent::IsManualResetMode()
 {
+    std::lock_guard guard(_ThisLock);
     return _IsManualReset;
 }
 
@@ -88,8 +90,8 @@ std::uint32_t
 KAsyncEvent::CountOfWaiters()
 {
     std::uint32_t       result = 0;
-    K_LOCK_BLOCK(_ThisLock)
     {
+        std::lock_guard guard(_ThisLock);
         result = _Waiters.Count();
     }
     return result;
@@ -98,11 +100,11 @@ KAsyncEvent::CountOfWaiters()
 void
 KAsyncEvent::Wait(WaitContext* const NewWaiter)
 {
-    KAssert((NewWaiter->_Links.Blink == nullptr) && (NewWaiter->_Links.Flink == nullptr));  // Not on a list
+    ktl::DebugAssert([&] { return (NewWaiter->_Links.Blink == nullptr) && (NewWaiter->_Links.Flink == nullptr); });  // Not on a list
     bool completeNewWaiter = false;
 
-    K_LOCK_BLOCK(_ThisLock)
     {
+        std::lock_guard guard(_ThisLock);
         completeNewWaiter = _IsSignaled;
         if (completeNewWaiter)
         {
@@ -130,24 +132,24 @@ KAsyncEvent::CancelWait(WaitContext* const Waiter)
 {
     WaitContext* waiterRemoved = nullptr;
 
-    K_LOCK_BLOCK(_ThisLock)
     {
+        std::lock_guard guard(_ThisLock);
         waiterRemoved = _Waiters.Remove(Waiter);
     }
 
     if (waiterRemoved != nullptr)
     {
-        KAssert(Waiter == waiterRemoved);
+        ktl::DebugAssert([&] { return Waiter == waiterRemoved; });
         bool completeAccepted = Waiter->Complete(ktl::status::cancelled);
-        KFatal(completeAccepted);
+        ktl::Invariant(completeAccepted, "completeAccepted");
     }
 }
 
 void
 KAsyncEvent::ChangeMode(bool IsManualReset)
 {
-    K_LOCK_BLOCK(_ThisLock)
     {
+        std::lock_guard guard(_ThisLock);
         _IsManualReset = IsManualReset;
     }
 }
@@ -158,7 +160,7 @@ KAsyncEvent::CreateWaitContext(
     /* [in] */ KAllocator& Allocator,
     /* [out] */ WaitContext::SPtr& Context)
 {
-    Context = _new(AllocationTag, Allocator) WaitContext(this);
+    Context = new (AllocationTag, Allocator) WaitContext(this);
     if (!Context)
     {
         return ktl::status::insufficient_resources;
@@ -205,6 +207,47 @@ KAsyncEvent::WaitContext::OnCancel()
 void
 KAsyncEvent::WaitContext::OnReuse()
 {
-    KAssert((_Links.Blink == nullptr) && (_Links.Flink == nullptr));  // Not on a list
+    ktl::DebugAssert([&] { return (_Links.Blink == nullptr) && (_Links.Flink == nullptr); });  // Not on a list
 }
 
+ktl::Awaitable<ktl::StatusCode> KAsyncEvent::WaitContext::StartWaitUntilSetAsync(/* [in][optional] */ KAsyncContextBase* const ParentAsyncContext) noexcept
+{
+    // DEBUG: Trap promise corruption
+    auto& myPromise = *co_await ktl::CorHelper::GetCurrentPromise<ktl::Awaitable<ktl::StatusCode>::promise_type>();
+    auto myState = myPromise.GetState();
+    ktl::Invariant(myState.IsUnusedBitsValid(), "myState.IsUnusedBitsValid()");
+    ktl::Invariant(!myState.IsReady(), "!myState.IsReady()");
+    ktl::Invariant(!myState.IsSuspended(), "!myState.IsSuspended()");
+    ktl::Invariant(!myState.IsFinalHeld(), "!myState.IsFinalHeld()");
+    ktl::Invariant(!myState.IsCalloutOnFinalHeld(), "!myState.IsCalloutOnFinalHeld()");
+
+    ktl::kasync::StartAwaiter::SPtr awaiter;
+
+    ktl::StatusCode status = ktl::kasync::StartAwaiter::Create(
+        GetThisAllocator(),
+        GetThisAllocationTag(),
+        *this,
+        awaiter,
+        ParentAsyncContext,
+        nullptr);
+
+    if (!ktl::status::succeeded(status))
+    {
+        co_return status;
+    }
+
+    // DEBUG: Trap promise corruption
+    myState = myPromise.GetState();
+    ktl::Invariant(myState.IsUnusedBitsValid(), "myState.IsUnusedBitsValid()");
+    ktl::Invariant(!myState.IsReady(), "!myState.IsReady()");
+    ktl::Invariant(!myState.IsFinalHeld(), "!myState.IsFinalHeld()");
+
+    status = co_await *awaiter;
+
+    // DEBUG: Trap promise corruption
+    myState = myPromise.GetState();
+    ktl::Invariant(myState.IsUnusedBitsValid(), "myState.IsUnusedBitsValid()");
+    ktl::Invariant(!myState.IsReady(), "!myState.IsReady()");
+    ktl::Invariant(!myState.IsFinalHeld(), "!myState.IsFinalHeld()");
+    co_return status;
+}

@@ -74,7 +74,7 @@ std::uint32_t ByteCompressor::CompressValue(T value, /* [out][byte_count(MAX_COM
 template <class T>
 ktl::StatusCode ByteCompressor::ReadAndUncompress(Serialization::FabricSerializableStream* stream, /* [out] */ T& value, bool signedRead)
 {       
-    ktl::StatusCode status = STATUS_SUCCESS;
+    ktl::StatusCode status = ktl::status::success;
     const std::uint32_t maxSize = MAX_COMPRESSION_SIZE(sizeof(T));
                    
     std::uint8_t byteValue = 0;

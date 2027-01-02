@@ -22,8 +22,7 @@
 #include <ktl.h>
 #include <ktrace.h>
 
-#include <ktllogger.h>
-#include <KLogicalLog.h>
+import opensf.ktl.logical_log;
 
 #include "KtlLoggerTests.h"
 
@@ -20856,7 +20855,7 @@ OpenSpecificStreamTest(
 #endif
 
 #if defined(UDRIVER) || defined(UPASSTHROUGH)
-#include "../../ktlshim/KtlLogShimKernel.h"
+import opensf.ktl.logger.shim;
 #endif
 
 VOID SetupTests(

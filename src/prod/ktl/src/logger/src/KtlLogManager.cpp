@@ -12,26 +12,20 @@
 
 --*/
 
-#include "InternalKtlLogger.h"
-
+module opensf.ktl.physical_log.internal;
 import std;
 
 //** RvdLogManager implementation
-RvdLogManager::RvdLogManager()
-{
-}
+extern "C++" RvdLogManager::RvdLogManager() = default;
+extern "C++" RvdLogManager::~RvdLogManager() = default;
 
-RvdLogManager::~RvdLogManager()
-{
-}
-
-ktl::StatusCode
+extern "C++" ktl::StatusCode
 RvdLogManager::Create(
     /* [in] */ std::uint32_t AllocationTag,
     /* [in] */ KAllocator& Allocator,
     /* [out] */ RvdLogManager::SPtr& Result)
 {
-    Result = _new(AllocationTag, Allocator) RvdLogManagerImp(32);
+    Result = new (AllocationTag, Allocator) RvdLogManagerImp(32);
     if (Result == nullptr)
     {
         return ktl::status::insufficient_resources;
@@ -57,7 +51,7 @@ RvdLogManagerImp::RvdLogManagerImp(/* [in] */ std::uint32_t MaxNumberOfLogsHint)
 
 RvdLogManagerImp::~RvdLogManagerImp()
 {
-    KInvariant(_ActivityCount == 0);
+    ktl::Invariant(_ActivityCount == 0, "_ActivityCount == 0");
 }
 
 ktl::StatusCode
@@ -80,13 +74,13 @@ RvdLogManagerImp::Activate(
 //  Return:      STATUS_PENDING     - Service is operational
 //
 {
-    KAssert(!_IsActive);
+    ktl::DebugAssert([&] { return !_IsActive; });
     _IsActive = true;
 
     // A ref count representing that this instance is active; the API is "locked"
     // while _ActivityCount == 0  || !_IsActive. So this also unlocks the API.
     std::int32_t expected = 0;
-    KInvariant(_ActivityCount.compare_exchange_strong(expected, 1));
+    ktl::Invariant(_ActivityCount.compare_exchange_strong(expected, 1), "_ActivityCount.compare_exchange_strong(expected, 1)");
 
     Start(ParentAsyncContext, CallbackPtr);
     return ktl::status::pending;
@@ -100,7 +94,7 @@ RvdLogManagerImp::OnStart()
 void
 RvdLogManagerImp::Deactivate()
 {
-    KAssert(_IsActive);
+    ktl::DebugAssert([&] { return _IsActive.load(); });
     _IsActive = false;              // Lock the API
 
     Cancel();
@@ -109,7 +103,7 @@ RvdLogManagerImp::Deactivate()
 void
 RvdLogManagerImp::OnCancel()
 {
-    KInvariant(!_IsActive);             // trap Cancel calls not from Deactivate()
+    ktl::Invariant(!_IsActive, "!_IsActive");             // trap Cancel calls not from Deactivate()
     ReleaseActivity();              // Allow Eventual Complete() call
 }
 
@@ -137,7 +131,7 @@ RvdLogManagerImp::FindOrCreateLog(
 //      STATUS_OBJECT_NAME_COLLISION:   Attempt to Create an existing log
 //
 {
-    KAssert(_ActivityCount > 0);
+    ktl::DebugAssert([&] { return _ActivityCount > 0; });
     ResultRvdLog.Reset();
 
     KGuid               diskId;
@@ -199,7 +193,7 @@ RvdLogManagerImp::FindOrCreateLog(
             // BUG, richhas, xxxxx, limit the number of total logs to be <= MaxNumberOfDisksPerNode*MaxNumberOfLogsPerDisk
 
             // Create new log object
-            logObject = _new(KTL_TAG_LOGGER, GetThisAllocator()) RvdOnDiskLog(this, DiskId, LogId, std::move(fullyQualifiedLogName));
+            logObject = new (KTL_TAG_LOGGER, GetThisAllocator()) RvdOnDiskLog(this, DiskId, LogId, std::move(fullyQualifiedLogName));
             if (!logObject)
             {
                 return ktl::status::insufficient_resources;
@@ -208,7 +202,7 @@ RvdLogManagerImp::FindOrCreateLog(
             // Account for the created RvdOnDiskLog instance. Beyond this point DiskLogDestructed()
             // will be called for the ctor'd RvdOnDiskLog; which in turn calls ReleaseActivity() which
             // closes this call to TryAcquireActivity().
-            KInvariant(TryAcquireActivity());
+            ktl::Invariant(TryAcquireActivity(), "TryAcquireActivity()");
 
             ktl::StatusCode status1 = logObject->Status();
             if (!ktl::status::succeeded(status1))
@@ -222,7 +216,7 @@ RvdLogManagerImp::FindOrCreateLog(
             if (lastFreeElement != -1)
             {
                 // Reuse an empty array slot
-                KAssert(!_OnDiskLogObjectArray[lastFreeElement].WRef);
+                ktl::DebugAssert([&] { return !_OnDiskLogObjectArray[lastFreeElement].WRef; });
                 _OnDiskLogObjectArray[lastFreeElement].WRef = std::move(newDiskLogWRef);
                 _OnDiskLogObjectArray[lastFreeElement].Key = LogId;
             }
@@ -271,4 +265,3 @@ RvdLogManagerImp::QueryVerificationCallback(/* [in] */ const RvdLogStreamType& L
     auto found = _callbacks.find(LogStreamType.Get());
     return found == _callbacks.end() ? VerificationCallback{} : found->second;
 }
-

@@ -10,10 +10,9 @@
 #include <ktl.h>
 #include <ktrace.h>
 
-#include <ktllogger.h>
+import opensf.ktl.logical_log;
 #include "InternalKtlLogger.h"
-#include <KtlLogShimKernel.h>
-#include <KLogicalLog.h>
+import opensf.ktl.logger.shim;
 #include <windows.h>
 
 #define VERIFY_IS_TRUE(__condition, ...) if (! (__condition)) {  printf("[FAIL] File %s Line %d\n", __FILE__, __LINE__); KInvariant(FALSE); };

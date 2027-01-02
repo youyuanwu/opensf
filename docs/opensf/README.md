@@ -174,7 +174,11 @@ compile options to the modules a target consumes. To share one compiled
 interface across targets, [ImportStd.cmake](../../opensf/cmake/ImportStd.cmake)
 applies legacy delayed parsing per source. Set `OPENSF_EAGER_TEMPLATES ON`
 for a native target or directory subtree, or use the source `COMPILE_OPTIONS` property
-for individual exceptions. Targets providing module interfaces
+for individual exceptions. When mixing KTL imports with libc++ headers,
+prefer eager parsing. Consumers that still require delayed parsing (notably
+TStore) must include their standard headers before importing KTL. Likewise,
+include `Common/ThreadRandom.h` before module imports that expose libc++ RNG types.
+Targets providing module interfaces
 bypass the compiler launcher so Clang always
 produces the compiled module interface (`.pcm`) alongside each object.
 
@@ -275,7 +279,8 @@ use `opensf_eager_sources(../MyValue.cpp)` for native template consumers.
 provides the byte-buffer API and size estimation macros without KTL headers.
 For `KBuffer`, owned streams and scatter/gather buffers, include
 [`Common/KtlFabricSerializer.h`](../../src/prod/src/Common/KtlFabricSerializer.h)
-and use `Common::KtlFabricSerializer`. It exposes the original overloads without
+and use `Common::KtlFabricSerializer`. It imports `opensf.ktl.buffers` and
+exposes the original overloads without
 wrapping the buffers or changing their ownership. Keep `FabricSerializerImpl.h`
 and `FabricSerializationHelper.h` private to the provider, implementation
 and raw-header reference tests.
@@ -285,8 +290,9 @@ to the stream's 32-bit byte count. `GetAllBuffers` reports an undersized
 descriptor array with the informational `K_STATUS_BUFFER_TOO_SMALL`. Check
 it before `ktl::status::succeeded` and retain the resized array through the copy.
 
-`Serialization::Status` is the stream alias for `Common::SfStatus`. The module keeps the exact
-KTL scalar types in `Serialization` without exporting global `NTSTATUS`,
+`Serialization::Status` aliases `ktl::StatusCode` to match the virtual stream
+methods. On Windows, `Common::SfStatus` is a different 32-bit type (`long`).
+The module keeps the exact KTL scalar types in `Serialization` without exporting global `NTSTATUS`,
 `ULONG`, or other platform names. `FabricSerializationStatus` uses the original NT severity
 check and KTL scope-end value so an absent trailing field keeps its default.
 `check_modules.py` verifies the field header's module dependency, rejects
@@ -1233,6 +1239,12 @@ Construct a new fixture inside each case, not during registration.
 `LOAD_TRACING` also loads trace settings. Use `CUSTOM_MAIN` for executables
 with their own `main()`. The KTL suites use their own [runner](../../opensf/tests/ktl/KtlTestMain.cpp)
 to initialize KTL before running the selected cases and shut it down afterward.
+The traced runner and `KText` import the test-only
+[opensf.ktl.test_support](../../opensf/tests/ktl/TestSupport.cppm) module
+from `KmUnitUser` for file tracing and command-line parsing. The inherited
+suites use KTL modules and standard types, not the console harness headers.
+`KStringView` instantiates its shared cases for `char` and `wchar_t` in one
+translation unit.
 Use `ctest --preset linux-dev -N` to list the test names.
 
 [Common's atomic shims](../../src/prod/src/Common/Atomics.h)
@@ -1470,7 +1482,10 @@ Writes accept both mutable and const byte spans, so a read buffer list can
 be submitted unchanged for writing. Lists of one or two descriptors fit
 inside the operation; longer lists use separate storage. Each operation
 retains its file. Keep the payload alive until the callback
-receives the error code and byte count. A short read at EOF is successful. Cancellation
+receives the error code and byte count. A short read at EOF is successful.
+When a read stops partway through a buffer, the service checks the open file's
+size before resubmitting. This avoids an unaligned direct-I/O retry at EOF
+without truncating reads that still have data available. Cancellation
 via `std::stop_token` is checked before each transfer, not during a system
 call; a canceled operation may have transferred data. Operations are
 independent: submit `async_flush` after the writes it must cover complete.
@@ -1963,8 +1978,80 @@ backends and checks native objects (including tests) for both references to
 and definitions of [retired symbols](../../opensf/tools/ktl_shims.txt).
 `--snapshot` should be empty. `check_modules.py` also rejects dependencies
 on the retired headers, including `ktlpal.h`, `KInterlocked.h` and `KtlRecords.h`.
-`ktl.h` includes [KtlAbi.h](../../src/prod/ktl/src/inc/KtlAbi.h)
-for status codes, counted UTF-16 and `opensf::guid`. The native GUID
+For status codes and fundamental types, link `KtlFoundation` and import
+[opensf.ktl.status](../../opensf/modules/ktl/status.cppm) and
+[opensf.ktl.types](../../opensf/modules/ktl/types.cppm) as needed. Neither
+the KTL include path nor runtime initialization is required. The
+[standalone test](../../opensf/tests/common/KtlFoundation.Test.cpp) uses
+only imports. `ktlcore` links `KtlFoundation` publicly. `ktl_headers`
+exposes the module interfaces and include paths for consumers still using
+`ktl.h`; link `ktlfull` for the Full runtime implementations.
+
+For the complete base runtime API, link `ktlfull` and `import opensf.ktl;`.
+The [aggregate](../../opensf/modules/ktl.cppm) re-exports the runtime,
+tasks, tracing, instrumentation and file APIs without compatibility macros.
+Import `std` separately. Prefer narrower imports for Foundation and Core
+consumers such as Serialization; they do not need Full or its trace provider.
+The [runtime tests](../../opensf/tests/ktl/KRuntimeModule.Test.cpp) use
+only the aggregate, `std` and the test framework.
+
+For scope cleanup, link `KtlFoundation` and `import opensf.ktl.scope_exit;`.
+Use a named [guard](../../opensf/modules/ktl/scope_exit.cppm), for example
+`ktl::ScopeExit close([&] { file->Close(); });`. It owns the callable,
+cannot be copied or moved, and runs on normal return or exception unwinding.
+`ktl.h` retains the `KFinally(...)` spelling for legacy callers.
+
+For runtime type checks, `import opensf.ktl.rtti;` from `KtlFoundation`.
+The [RTTI interface](../../opensf/modules/ktl/rtti.cppm) provides `KRTT`
+and `is_type<T>` for raw and shared pointers. Mutable objects use the
+legacy virtual `IsType` contract when the requested type declares its own
+`_TypeInquiry_` (including `K_RUNTIME_TYPED` classes). Const objects and
+types without their own inquiry use C++ RTTI. Null pointers never match.
+
+For allocator and ownership code, `import opensf.ktl.memory;` from
+`KtlFoundation`. The [memory interface](../../opensf/modules/ktl/memory.cppm)
+re-exports the status and type modules. It provides `KAllocator`, tagged
+allocation, `KObject`, `KSharedPtr`, `KUniquePtr` and weak references.
+The concrete system allocators remain in `ktlcore`. With an existing
+`KAllocator& allocator`, use `new(tag, allocator) T(...)` for KTL-managed
+objects. Pair it with the matching KTL owner, not ordinary `delete`.
+Tagged scalar and array allocation is nonthrowing: allocation failure
+returns null without running a constructor. If construction throws, the
+matching placement delete releases the tagged storage.
+The [ownership test](../../opensf/tests/ktl/KMemory.Test.cpp) exercises
+these APIs with no headers. `kpointer.h` retains the `_new` and shared
+interface macros for callers still using `ktl.h`; imports do not export macros.
+
+For events, memory channels and concrete allocators, link `ktlcore` and
+`import opensf.ktl.core;`. The [Core interface](../../opensf/modules/ktl/core.cppm)
+re-exports collections and the [channel partition](../../opensf/modules/ktl/core/channel.cppm).
+`KtlSystemCoreImp::TryGetDefaultKtlSystemCore()` provides the standalone
+allocator system without `KtlSystem::Initialize()`; check for null before use.
+The [Core test](../../opensf/tests/common/KtlCore.Test.cpp) uses no KTL
+headers or Full runtime.
+
+For the Full runtime, link `ktlfull` and import
+[opensf.ktl.system](../../opensf/modules/ktl/system.cppm) for `KtlSystem` or
+[opensf.ktl.buffers](../../opensf/modules/ktl/buffers.cppm) for `KBuffer`,
+`KIoBuffer`, `KIoBufferStream`, `KIoBufferView` and `KChecksum`. Buffers
+re-export the system interface, which re-exports Core. Allocate I/O elements
+through a Full system allocator: they use its page allocator, not the standalone
+Core singleton. The `KBuffer` and `KChecksum` test cases use only imports;
+the shared test runner supplies runtime startup and shutdown.
+
+To construct a separate KTL system, `import opensf.ktl.runtime;`. The
+[runtime module](../../opensf/modules/ktl/runtime.cppm) provides `KtlSystemBase`,
+its allocators, `KtlSystemChild` and `KtlSystemChildCleanup`. It keeps the
+global C++ identity of `KtlSystemBase` used by Core and Common. Allocate a
+child and its cleanup work item from the parent heap. `Shutdown()` queues
+cleanup on the parent system pool; the parent must outlive that work.
+The [runtime tests](../../opensf/tests/ktl/KRuntimeModule.Test.cpp) exercise
+the system registry, named objects, child teardown and operation reports.
+
+`opensf.ktl.types` exports `KGuid` and `KStrongType` and re-exports
+`opensf.guid`. Inherit the value constructor with `using KStrongType::KStrongType;`
+in strong ID types. `KGuid` retains C++ language linkage so Common can
+forward-declare it without importing KTL. The native GUID
 retains the `_GUID` tag, 16-byte layout and comparison overloads, so
 `KGuid` and SDK callers share the same base record without conversion.
 Use C++ references and pointers with IDL-style comments instead of SAL
@@ -1980,7 +2067,7 @@ Use standard fixed-width limits instead of adding Windows limit macros.
 Use `void*` for opaque context pointers, typed pointers for buffers and
 `std::uintptr_t` for pointer-sized completion keys.
 
-Use [KtlStatus.h](../../src/prod/ktl/src/inc/KtlStatus.h) for KTL
+Use `import opensf.ktl.status;` for KTL
 completion results. `ktl::StatusCode` is a signed 32-bit value with the
 same ABI as `Common::SfStatus`. `ktl::status::succeeded` includes pending
 and informational results. `ktl::status::is_error` checks the two severity
@@ -1988,16 +2075,18 @@ bits: a warning such as `ktl::status::buffer_overflow` satisfies neither
 predicate. Do not substitute a Boolean `std::error_code` check for either.
 
 The [status table](../../src/prod/ktl/src/inc/KtlStatus.def) supplies
-native names and the unqualified C++ constants used by existing SF callers
-through `kstatus.h`. The [interop test](../../opensf/tests/ktl/KStatusInterop.cpp)
+native names in the module and unqualified `STATUS_*` aliases for existing
+SF callers through [kstatus.h](../../src/prod/ktl/src/inc/kstatus.h).
+The [interop test](../../opensf/tests/ktl/KStatusInterop.cpp)
 checks the original SF encodings, severity classifications and counted-string
 layout independently. Neither production nor test code needs an OpenSF
 `ntstatus.h` or `ntdef.h` shim.
 
 The `ktl_headers` target exports the shared `inc` directory. The old
 `palerr.h` converters and experimental coroutine shim live under `legacy`
-and are not on the native include path. File status conversion uses
-[KtlWinError.h](../../src/prod/ktl/src/inc/KtlWinError.h) for Windows error numbers.
+and are not on the native include path. File status conversion imports
+[Windows error numbers](../../opensf/modules/ktl/win_error.cppm) privately,
+without requiring the SDK or exposing those constants through the aggregate.
 
 The native build rejects `winsock2.h`, `strsafe.h` and `intsafe.h`. Check
 arithmetic at the destination width and use `std::in_range` before narrowing
@@ -2014,8 +2103,18 @@ drivers, marshalling code, destager and Linux log validator live under
 out of native targets and include paths. `check_ktl_shims.py` checks compiled
 sources and `check_modules.py` checks compiler commands and Ninja dependencies.
 
-The DOM owns its UTF-16 byte-order marker: XML streams include it, while
-`KDom::ToString` omits it.
+Link `ktlfull` and `import opensf.ktl.dom;` for `KDom`, its node interfaces,
+`KDomPath`, `KIOutputStream` and `KVariant`. The [DOM module](../../opensf/modules/ktl/dom.cppm)
+keeps [nodes and variants](../../opensf/modules/ktl/dom) in the same module:
+node values are variants, and a variant can own a mutable node. The DOM owns
+its UTF-16 byte-order marker: XML streams include it, while `KDom::ToString`
+omits it. The [import-only tests](../../opensf/tests/ktl/KDomModule.Test.cpp)
+cover this distinction, typed path lookup and independent cloned graphs.
+
+For parser hooks without the DOM, `import opensf.ktl.xml;` directly.
+The [parser](../../opensf/modules/ktl/xml.cppm) needs only the memory module
+and a caller-supplied allocator. The retired async DOM pipe is not part of
+either interface.
 
 The native libraries also omit `KDeferredCall`, `KCoQuotaGate`, `KSharedAsyncLock`,
 `KAsyncContextInterceptor`, `KSPtrBroker` and `KAdaptiveTimerRoot`. `KDeferredJump`,
@@ -2029,11 +2128,84 @@ the standard `unhandled_exception()` hook without a Clang version macro.
 `ktlcore` for direct buffer operations. Neither it nor the SF serializer
 depends on the legacy network serializer.
 
-[KtlCompiler.h](../../src/prod/ktl/src/inc/KtlCompiler.h) isolates return
-address capture, debugger breaks and checksum prefetch hints. Capture the
-return address at the call site so allocation and queue diagnostics still
-identify the caller in unoptimized builds.
+Link `KtlFoundation` and `import opensf.ktl.diagnostics;` for
+[invariant reporting](../../opensf/modules/ktl/diagnostics.cppm). The memory
+module re-exports it. `ktl::Invariant(condition, "description")` captures
+the caller's file and line. `SetKInvariantCallout` exchanges the process-wide
+hook and returns the previous one. Return zero from the hook to continue
+without breaking; do not invoke another invariant from the hook.
+Use `ktl::DebugAssert([&] { return condition; });` for Debug-only checks.
+The predicate is never invoked in Release. Keep work required in all builds,
+such as measuring an incoming string or completing an operation, outside
+Debug assertions. `ktl.h` retains the legacy call-site macros.
+`KMemCpySafe` is a memory module function; it checks capacity and overlap
+in Debug and evaluates each argument once.
 
+Use Clang's `__builtin_return_address(0)` directly where the caller is
+recorded, not in an out-of-line helper. This preserves allocation, reference
+and queue diagnostics even in unoptimized builds. Checksum prefetch hints
+stay local to the checksum implementation.
+
+Link `ktlfull` and `import opensf.ktl.async;` for callback-based operations.
+The [async module](../../opensf/modules/ktl/async.cppm) provides `KActivityId`,
+`KAsyncGlobalContext`, `KAsyncContextBase`, `KAsyncLock` and `KSynchronizer`.
+It re-exports the system and [thread pool](../../opensf/modules/ktl/threadpool.cppm)
+interfaces. The [import-only test](../../opensf/tests/ktl/KAsyncModule.Test.cpp)
+checks lock handoff and context reuse.
+
+When a timed `WaitForCompletion` returns `io_timeout`, check `IsCompleted`
+to distinguish a wait timeout from an operation that completed with that
+status. Keep the synchronizer alive until the callback has run.
+
+For coroutine operations, `import std;` and `import opensf.ktl.coroutines;`.
+The [coroutine module](../../opensf/modules/ktl/coroutines.cppm) re-exports
+the async interface and provides `ktl::Task`, `ktl::Awaitable<T>`,
+`ktl::SyncAwait`, `ktl::EitherReady`, `ktl::KCoLock`, `ktl::CorHelper` and
+the `ktl::kasync` start awaiters. The legacy entry macros remain in `ktl.h`.
+With `BUILD_TESTING=ON`, the module also provides `ktl::coroutine_test`
+frame and race counters, `EitherReady` controls and thread-local allocation
+failure flags. The [import-only test](../../opensf/tests/ktl/KCoroutineModule.Test.cpp)
+checks that allocation failures affect both importer and runtime coroutines
+on the requesting thread, but not a worker. Importer macros cannot configure
+an already compiled promise type.
+
+For task completion, cancellation and exceptions, link `ktlfull` and
+`import opensf.ktl.tasks;`. The [task interface](../../opensf/modules/ktl/tasks.cppm)
+re-exports events, text and RTTI. A `ktl::AwaitableCompletionSource<T>`
+publishes one result to all waiters, including those arriving after completion.
+Use `TrySetResult` (`TrySet` for `void`), `TrySetException` or `TrySetCanceled`
+when multiple writers may compete. The first call to
+`ktl::CancellationTokenSource::Cancel` sets the reason observed by all copies
+of the token. `ThrowIfCancellationRequested()` throws a `ktl::Exception`
+carrying that status.
+
+Use [opensf.ktl.events](../../opensf/modules/ktl/events.cppm) for `KAsyncEvent`
+and its reusable callback and coroutine wait contexts. The event must outlive
+all pending waits. [opensf.ktl.service](../../opensf/modules/ktl/service.cppm)
+re-exports events and provides `KAsyncServiceBase`, `KServiceSynchronizer`
+and the `ktl::kservice` open and close awaiters. The
+[import-only cases](../../opensf/tests/ktl/KServiceModule.Test.cpp) check
+event reset and cancellation, synchronous close rejection and close requests
+queued during a successful or failed open.
+
+For `KAsyncQueue<T, N>` and `KAsyncOrderedGate<T, Key>`, link `ktlfull`
+and `import opensf.ktl.queues;`. Pass the offset of the item's intrusive
+`KListEntry` to `Create`, using `ktl::LinkOffset(&item, &T::link)` on a
+live item. Keep each item alive until it is dequeued, cancelled or dropped.
+Priority zero is highest; items at the same priority are FIFO. Resuming an
+ordered gate waits for the next key, even if later keys are already queued.
+
+[opensf.ktl.quota](../../opensf/modules/ktl/quota.cppm) provides `KQuotaGate`.
+Cancelling the first request lets the next one use any available quota.
+Queue and quota contexts belong to one activation: after shutdown and reuse,
+create new contexts rather than reusing the old ones. Both modules re-export
+coroutine support. [opensf.ktl.deferred](../../opensf/modules/ktl/deferred.cppm)
+needs only the system interface. `KDeferredJump` copies its arguments for
+dispatch; callers still own the target object and any pointees.
+The [import-only tests](../../opensf/tests/ktl/KQueueModule.Test.cpp)
+exercise these contracts.
+
+Use `import opensf.ktl.threadpool;` for pool and work-item contracts alone.
 `KThreadPool` retains the legacy callback signature with an opaque
 `ktl::IoRequest*`, but registration returns `STATUS_NOT_SUPPORTED` and
 unregistration is a no-op. `KBlockFile` packets contain neither driver
@@ -2047,6 +2219,20 @@ snapshot a live cursor instead of copying it while another thread updates it.
 `SetIfLarger` uses `std::atomic_ref` and advances only for a strictly larger
 value.
 
+For operation sampling, `import opensf.ktl.instrumentation;` and link
+`ktlfull`. [KInstrumentedComponent](../../opensf/modules/ktl/instrumentation.cppm)
+collects sizes and elapsed milliseconds. Its owner is responsible for
+synchronizing updates and resets. `Report()` emits an informational trace.
+
+`import opensf.ktl.trace;` for the [trace functions](../../opensf/modules/ktl/trace.cppm)
+and callback registration. Checkpoints and errors capture the caller's
+function, line and file through default arguments. The separate `ktltrace`
+library owns [event descriptors](../../opensf/modules/ktl/trace/events.cppm)
+and the selected provider without depending on the Full runtime. Check
+`event.enabled()` before evaluating arguments to `KTraceWrite`. The native
+loggers use the trace module. Legacy callers that need the lazy event or
+debug entry/exit macros must include `ktrace.h` explicitly.
+
 KTL selects its event provider at build time. Linux defaults to LTTng with
 the original event groups and UTF-16 payloads. Configure with
 `-DOPENSF_KTL_LTTNG=OFF` to build KTL without LTTng. Disabled event macros
@@ -2055,15 +2241,20 @@ still work. This option does not disable FabricCommon's own LTTng probes or
 remove the dependency from a full SF build. Truncated
 printf traces deliver the terminated prefix and return the original
 insufficient-buffer HRESULT (`0x8007007a`), not a KTL buffer status. Console
-mirroring requires both `DEBUGOUT_TO_CONSOLE` and `KDbgMirrorToDebugger`.
+mirroring requires both `DEBUGOUT_TO_CONSOLE` when compiling the trace
+implementation and `KDbgMirrorToDebugger` at runtime.
 
-`check_modules.py` rejects SDK include paths, headers and module mappings
+`check_modules.py` rejects dependencies on the KTL public include directory
+in Foundation, Core, Full and the trace provider. The only exception is
+`KtlStatus.def` in the status module. It also checks that private
+file, error and number modules do not enter consumer module maps.
+It rejects SDK include paths, headers and module mappings
 in `ktlcore`, `ktlfull`, `KtlLoggerUser`, `KtlLoggerShimUnify` and its test,
 `opensf_utf16`, `SfWideString` and the selected KTL trace provider. It also
 guards the standalone UTF-16, timer awaitable, threading, volume namespace,
-block file and log path tests. The inherited KTL cases and SDK interop tests
-import `opensf.win32.scalars`, `opensf.win32.errors` or `opensf.win32.records`
-as needed, without adding the SDK include directory. The KTL trace helper uses
+block file and log path tests, both KTL runners and all inherited KTL suites.
+Only the `KCore` and `KText` SDK comparisons need `opensf.win32.scalars` and
+`opensf.win32.errors`, respectively. The KTL trace helper uses
 `opensf.os.process` for trace IDs and `opensf.os.system` for local timestamps.
 Suites sharing `ktl.trace` use the `ktl_trace` CTest resource lock.
 `KText` checks a private trace file.
@@ -2072,11 +2263,15 @@ aliases, so the native KTL headers must compile without those names.
 
 The [serializer](../../src/prod/shared/serialization/inc/Serialization.h)
 and [round-trip test](../../opensf/tests/serialization/SerializationRoundTrip.cpp)
-compile with `KTL_CORE_LIB` and no SDK include path. `Serialization` links
-`ktlcore`, not `ktlfull`. Its page allocator uses `opensf::os_system_module`,
+use `import opensf.ktl.core;` without KTL or SDK include paths.
+`Serialization` links `ktlcore`, not `ktlfull`. The `KWString` overloads in
+`KSerializationHelper` need the Full definition only when instantiated.
+`check_modules.py` rejects textual KTL dependencies in the serializer,
+round-trip test and Common serialization module.
+The Core page allocator uses `opensf::os_system_module`,
 which provides `opensf.os.system` and `opensf.os.error` without building
 file I/O, process or IPC backends. `check_pal.py` checks the round-trip
-executable's link inputs for full runtime dependencies.
+and standalone Core executables' link inputs for full runtime dependencies.
 
 Keep serialization interfaces in terms of `ktl::StatusCode`, fixed-width integers,
 `opensf::guid` and `opensf::utf16::code_unit`. The stream writes the
@@ -2087,8 +2282,9 @@ integer, empty and nonempty GUIDs, and UTF-16 with an embedded null and a
 surrogate pair.
 
 Use `std::chrono::steady_clock` for elapsed time and deadlines. All allocator
-drains during shutdown share a single deadline. `KDateTime::Now()` uses
-`system_clock` and converts to [100 ns ticks](../../src/prod/ktl/src/inc/KtlTime.h)
+drains during shutdown share a single deadline. `import opensf.ktl.text;`
+provides `KDateTime` and `KDuration`. `KDateTime::Now()` uses
+`system_clock` and converts to [100 ns ticks](../../opensf/modules/ktl/text/datetime.cppm)
 from 1601 UTC for SF timestamps and transaction IDs. Do not compare these
 with monotonic values. Use `std::this_thread::yield()` for contention and
 `sleep_for` for delays. Use `std::mutex` with a scoped lock for exclusion
@@ -2103,7 +2299,20 @@ page so `mprotect` cannot affect another allocation. Windows uses
 `VirtualAlloc` and `VirtualProtect`. Only owning `KIoBufferElement` instances
 can change access, and they restore write access before releasing the pages.
 
-Use standard containers directly for new code. `KArray` remains for fixed
+Use standard containers directly for new code. For the KTL contracts,
+link `KtlFoundation` and `import opensf.ktl.collections;`. The
+[primary interface](../../opensf/modules/ktl/collections.cppm) re-exports
+the memory and raw link modules plus [interface partitions](../../opensf/modules/ktl/collections)
+for arrays, queues, delegates, lists, node tables and hash tables. Import
+the primary module, not individual partitions. The node table implementation
+is part of `KtlFoundation`, so it needs neither `ktlfull` nor runtime startup.
+The default hashes for `KMemRef` and UTF-16 strings come from
+`opensf.ktl.buffers` and `opensf.ktl.text` respectively. Import
+[opensf.ktl.uri](../../opensf/modules/ktl/uri.cppm) for `KUriView`, `KDynUri`
+and `KUri`. It re-exports text and supplies the hash overloads for URI views
+and shared pointers. These hash the complete raw URI, not a normalized path.
+
+`KArray` remains for fixed
 capacities, status returns and existing interface contracts. It uses ordinary
 `std::vector` storage and default-constructed elements; legacy constructor
 arguments no longer select an allocator. Its vector holds `Max()` live
@@ -2187,8 +2396,16 @@ Use `std::wstring_view` for UTF-16 inputs, `std::wstring` for ownership and
 `std::span` for bounded writes. URI parsing stores segment and query views
 into one owned string; DOM paths use `std::views::split` and own the names
 needed by null-terminated QName APIs. Do not retain views across mutation
-or destruction of their owner. Integer conversions use `charconv`; dates
-and durations use `std::format_to` on bounded ASCII storage.
+or destruction of their owner. The private [integer conversion module](../../opensf/modules/ktl/numbers.cppm)
+shares `charconv` parsing between strings, URI ports and DOM indices.
+Dates and durations use `std::format_to` on bounded ASCII storage.
+
+Link `ktlfull` and `import opensf.ktl.text;` for KTL strings. The
+[text module](../../opensf/modules/ktl/text.cppm) re-exports buffers and UTF
+conversion. Its [string templates](../../opensf/modules/ktl/text/strings.cppm)
+provide the original narrow (`A`) and UTF-16 names for borrowed views,
+fixed and growable storage, shared strings and buffer-backed strings.
+Only the UTF-16 specializations accept counted descriptors.
 
 `KString` and `KStringA` retain shared KTL lifetimes but use `std::basic_string`
 for writable storage. The writable extent can be larger than the logical
@@ -2207,8 +2424,9 @@ for SDK-free SF text. `opensf::utf16::code_unit`, `string` and `view` retain
 the 16-bit `wchar_t` ABI. `from_utf8` and `to_utf8` preserve embedded nulls
 and return `std::expected` with `std::errc::illegal_byte_sequence` for
 malformed input. Bounded `decode` reports `std::errc::no_buffer_space`
-without writing half a surrogate pair. The [KTL adapters](../../src/prod/ktl/src/src/KtlUtf.cpp)
-retain their throwing string conversions.
+without writing half a surrogate pair. For the [KTL adapters](../../src/prod/ktl/src/src/KtlUtf.cpp),
+link `ktlcore` and `import opensf.ktl.utf;`. `Utf8To16` and `Utf16To8`
+retain their throwing string conversions without requiring Full.
 
 [Native file operations](../../src/prod/ktl/src/src/KtlNativeFile.cpp) use
 `std::error_code` for filesystem failures and `std::expected` for fallible
@@ -2220,6 +2438,25 @@ number. Preserve the original errno for quota errors; `normalize_system_error`
 folds `EDQUOT` into `ENOSPC` for callers that want disk-full semantics.
 Nonzero KTL statuses such as `ktl::status::pending` are not necessarily
 failures.
+
+For KTL file I/O, link `ktlfull` and import the interfaces you need:
+
+* [opensf.ktl.volume](../../opensf/modules/ktl/volume.cppm) provides `KVolumeNamespace`.
+* [opensf.ktl.blockfile](../../opensf/modules/ktl/blockfile.cppm) provides
+  `KBlockFile` and its reusable operation contexts. The
+  [block device](../../opensf/modules/ktl/blockdevice.cppm) re-exports it
+  through `opensf.ktl.blockdevice`.
+* [opensf.ktl.stream](../../opensf/modules/ktl/stream.cppm) provides
+  `ktl::io::KStream` without file or service dependencies.
+  [opensf.ktl.filestream](../../opensf/modules/ktl/filestream.cppm) adds
+  `ktl::io::KFileStream`. Serialize operations on a given stream and await
+  `CloseAsync()` to flush buffered writes and record the logical EOF.
+* [opensf.ktl.file_status](../../opensf/modules/ktl/file_status.cppm) maps
+  native file errors and transfer results to KTL status codes.
+
+The [stream test](../../opensf/tests/ktl/KFileStreamModule.Test.cpp) uses
+only imports. It retains a stream through its shared interface, writes across
+a block boundary, closes, reopens and reads through the unaligned EOF.
 
 `KVolumeNamespace` accepts UTF-16 views and copies each path into an owned
 `std::filesystem::path` before queuing work. KTL passes UTF-8 on POSIX and
@@ -2252,6 +2489,8 @@ logger retains its existing `RvdLog` interface: `QueryCacheSize` reports zero
 and `SetCacheSize` has no effect.
 
 `KBlockFile` owns a [platform-neutral block-file backend](../../src/prod/ktl/src/src/BlockFileBackend.cpp).
+The [backend module](../../opensf/modules/ktl/file_backend.cppm) is private
+to the runtime; public KTL consumers do not import the OS file services.
 `opensf::os::file` opens the file with direct I/O, optional write-through
 and mode `0700` before umask. The backend passes the open file to
 `async_file_service::bind` without opening a KXM device or token.
@@ -2352,7 +2591,8 @@ process ID once on first use and return a symbol, optional file and line
 from `Resolve`. A null symbol skips the frame. The strings must remain
 valid until the next lookup. KTL serializes callbacks; clear the provider
 before destroying or replacing it.
-`KTimerAwaitable` checks allocation failure, preservation of nested exception
+The [import-only timer and task suite](../../opensf/tests/ktl/KTimerAwaitableTest.cpp)
+checks shared completion, cancellation reasons, preservation of nested exception
 stacks across copies and moves, reset and cancellation races, and independent
 timer expiration while another hook is blocked.
 
@@ -2396,10 +2636,11 @@ For a standalone CMake installation in its default location, run:
 "%ProgramFiles%\CMake\bin\ctest.exe" --preset windows-ktl
 ```
 
-This builds `ktlcore.lib`, `ktlfull.lib`, `KtlLoggerUser.lib`,
+This builds `KtlFoundation.lib`, `ktlcore.lib`, `ktlfull.lib`, `KtlLoggerUser.lib`,
 `KtlLoggerShimUnify.lib` and `Serialization.lib` in `out\build\windows-ktl\lib`.
-CTest runs 18 portable KTL suites, `KtlLoggerShimUnify`, four shared
+CTest runs 18 portable KTL suites, `KtlLoggerShimUnify`, `KtlLoggerInit`, four shared
 `opensf.os` suites, `OpenSF.Os.Windows.Test`, `OpenSF.Utf16.Test`,
+`OpenSF.Guid.Test`, `OpenSF.KtlFoundation.Test`, `OpenSF.KtlCore.Test`,
 `OpenSF.Certificates.Test`, `OpenSF.Synchronization.Test`, `OpenSF.Net.Test`
 and `SerializationRoundTrip`. Run the serializer alone with
 `ctest --preset windows-ktl -R "^SerializationRoundTrip$"`, the OpenSF suites
@@ -2416,6 +2657,7 @@ out\build\windows-ktl\test\KCoreTest.exe --list-tests
 out\build\windows-ktl\test\KCoreTest.exe KCore/Queues
 out\build\windows-ktl\test\KStringViewUserTests.exe KStringView/Conversions
 out\build\windows-ktl\test\KtlLoggerShimUnifyTest.exe KtlLoggerShimUnify/ContainerLifecycle
+out\build\windows-ktl\test\KtlLoggerInitTest.exe KtlLoggerInit/ConfigurationErrors
 out\build\windows-ktl\test\SerializationRoundTrip.exe Serialization/WireFormat
 ```
 
@@ -2449,11 +2691,69 @@ cmake --build --preset linux-dev --target SerializationRoundTrip
 ctest --preset linux-dev -R '^SerializationRoundTrip$'
 ```
 
+For the physical logger, link `KtlLoggerUser` and
+`import opensf.ktl.physical_log;`. The [public module](../../opensf/modules/ktl/physical_log.cppm)
+exports log IDs, record metadata, `RvdLogManager`, `RvdLog`, `RvdLogStream`
+and path helpers. It is separate from the `opensf.ktl` aggregate so base
+runtime consumers do not depend on logging. `KtlPhysicalLogModules` is a
+separate archive so consumers of `KtlLoggerModules` link the physical module
+initializer without linking the concrete logger implementation.
+
+The [disk format](../../opensf/modules/ktl/physical_log/format.cppm) belongs
+to `KtlPhysicalLogFormat`, linked privately by the logger and `KLogPathTest`.
+The [indexes and snapshots](../../opensf/modules/ktl/physical_log/indexes.cppm)
+build on that format. Both [recovery](../../opensf/modules/ktl/physical_log/recovery.cppm)
+and the [concrete logger](../../opensf/modules/ktl/physical_log/internal.cppm)
+use those indexes; recovery does not depend on the concrete manager or streams.
+These three modules are private to `objects_KtlLoggerUser`. Only the mount
+and stream-open implementations need to import recovery.
+
+The physical and overlay classes specialize the same stream, container and
+manager contracts with different bases. Their async contexts are distinct;
+their record metadata and read types are shared. The
+[public API test](../../opensf/tests/ktl/KPhysicalLogModule.Test.cpp) writes a
+record, reopens the log, rejects the reserved checkpoint stream, retries a
+failed stream open and reads through a second handle. It also checks recovery
+with a damaged trailing master block. Keep on-disk layout checks in
+[KLogPathTest.cpp](../../opensf/tests/ktl/KLogPathTest.cpp), not in public
+consumers or the shim.
+
+For the in-process shim, link `KtlLoggerShimUnify` and
+`import opensf.ktl.logger;` for the manager, container and stream APIs.
+The [shim contracts](../../opensf/modules/ktl/logger.cppm) always include
+both callback and coroutine methods. They use physical log IDs, ASNs and
+query result types without per-consumer preprocessor switches.
+`import opensf.ktl.logical_log;` also exposes the
+[logical record helpers](../../opensf/modules/ktl/logical_log.cppm) for
+metadata, segmented data and record verification. SF object targets that
+only need module visibility use `KtlLoggerModules`. Neither the runtime
+nor the physical logger depends on these shim modules. The
+[import-only test](../../opensf/tests/ktl/KLoggerModule.Test.cpp) checks
+record queries after reopen and verification across multiple I/O elements.
+
+`KtlLoggerShimInternals` supplies the [service queue](../../opensf/modules/ktl/logger/service.cppm)
+and [metadata storage](../../opensf/modules/ktl/logger/metadata.cppm) only to
+the shim and its internal tests. Deactivation retires the previous queue
+waiter before invoking the callback, which can activate a new queue generation.
+Metadata blocks have two copies; opening selects the newest valid generation.
+The [internal tests](../../opensf/tests/ktl/KLoggerInternals.Test.cpp) check
+callback reactivation, fallback after one damaged copy and rejection of two
+damaged copies.
+
+The [in-process shim](../../opensf/modules/ktl/logger/shim.cppm) shares one
+module with the [overlay](../../opensf/modules/ktl/logger/shim/overlay.cppm)
+and [tables](../../opensf/modules/ktl/logger/shim/tables.cppm) partitions.
+This lets the overlay hold stream registrations while the concrete stream
+and container classes refer back to the overlay. `KtlLoggerShimInternals`
+owns those interfaces too. Keep them out of public consumers: link
+`KtlLoggerShimUnify`, not the private provider. The native shim and its
+tests use no textual KTL headers or driver-selection macros.
+
 The `ktlcore`, `ktlfull` and `KtlLoggerUser` targets build without Common
 or the SF logger shims. `ktlfull` links `ktlcore` rather than archiving
 the same objects twice. `KtlLoggerUser` links `ktlfull`, which uses
 `OpenSFWorkerPool`, `OpenSFTimerService` and the OS modules. Link these
-targets to get their public headers rather than copying include paths.
+targets to get their module interfaces rather than copying include paths.
 `KtlLoggerShimUnify` links `KtlLoggerUser` and builds without SF platform
 defines on both Windows and Linux. Use a Windows volume with sparse file and
 alternate data stream support (tested on NTFS). The full Service Fabric build
@@ -2511,9 +2811,11 @@ Block-file creation already runs on the blocking system pool and needs no
 extra thread. Dispatch ownership uses `std::thread::id`, not a numeric OS ID.
 
 Use `std::mutex` or `std::shared_mutex` with scoped guards. Only code that
-asserts ownership needs the SDK-free [TrackedMutex](../../src/prod/ktl/src/inc/KtlTrackedMutex.h).
-Existing `K_LOCK_BLOCK` scopes use `std::unique_lock` and retain their
-single-iteration semantics for `break` and `continue`. `KThreadingTest`
+asserts ownership needs `ktl::TrackedMutex` from
+[opensf.ktl.core](../../opensf/modules/ktl/core.cppm).
+The runtime uses scoped `std::lock_guard` or `std::unique_lock` objects.
+Legacy `K_LOCK_BLOCK` scopes in `ktl.h` retain their single-iteration
+semantics for `break` and `continue`, covered by `KCore/LegacyLockBlock`. `KThreadingTest`
 exercises ownership, queue draining and coroutine handoff.
 
 ```sh
@@ -2558,6 +2860,8 @@ queued its completion. Common also checks the generation on the worker,
 before entering user code. `Cancel()` releases the callback and prevents
 future changes. `SetCancelWait()` additionally waits for an active
 nonconcurrent callback unless that callback is cancelling itself.
+Link `ktlfull` and `import opensf.ktl.timer;` for [KTimer](../../opensf/modules/ktl/timer.cppm).
+It re-exports coroutine and callback support without importing services.
 `KTimer` retains its asynchronous context until completion. Nonzero expirations
 queue an embedded work item on the KTL system pool so a blocking expiry hook
 cannot stall the deadline thread. A zero delay still fires inline in `OnStart()`.
@@ -4345,9 +4649,20 @@ metadata after closing and reopening a sparse log. Use `bool` for internal
 flags, but keep the build, flush-mode and memory-pressure flags in query
 records as `std::uint8_t`. The logical log and the overlay share the
 product build in `KLogicalLogInformation::CurrentBuildInformation`.
-`objects_KtlLoggerInit` runs the logger initialization state machine without
-SDK headers or modules. The node adapter checks the work directory capacity
-against `MAX_PATH` and translates path errors to HRESULTs for tracing.
+Concurrent opens share one overlay startup result. A failed registration
+is removed before its waiters are notified, so a retry can start immediately.
+
+`objects_KtlLoggerInit` provides `opensf.ktllogger.initialization` to the SF
+node and `KtlLoggerInit` test on top of the public in-process logger API.
+It runs without SDK dependencies, private shim imports or KTL headers.
+The initializer checks for a terminator within 1,024 work-directory code
+units before starting asynchronous work. The node translates directory
+errors to HRESULTs for tracing. Once the manager opens, initialization
+applies memory, accelerated flush and shared log settings in order and closes
+the manager even on configuration failure. Invalid throttle settings are not
+retried as older driver requests and do not change a shared allocator's limit.
+If close cannot start, its error is returned. Once close starts, the
+callback traces cleanup failures but preserves the configuration result.
 
 `LogicalLog` builds without SDK headers. `objects_LogicalLogNative` contains
 the file-backed log, stream and read helpers, fake handles and log enums.

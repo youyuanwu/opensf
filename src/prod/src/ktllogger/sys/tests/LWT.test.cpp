@@ -9,7 +9,7 @@
 
 #include <ktl.h>
 #include <ktrace.h>
-#include <ktllogger.h>
+import opensf.ktl.logger;
 
 #include "KtlLoggerTests.h"
 #include "LWTTests.h"

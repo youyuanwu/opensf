@@ -12,19 +12,16 @@
 
 --*/
 
-#include "InternalKtlLogger.h"
-
-#include "ktrace.h"
-#include <cstdlib>
-
+module opensf.ktl.physical_log.internal;
 import std;
+import opensf.ktl.volume;
 import opensf.os.file;
 
 //** CreateLog Implementation
 ktl::StatusCode
 RvdLogManagerImp::RvdOnDiskLog::CreateAsyncCreateLog(/* [out] */ AsyncCreateLog::SPtr& Context)
 {
-    Context = _new(KTL_TAG_LOGGER, GetThisAllocator()) AsyncCreateLog(this);
+    Context = new (KTL_TAG_LOGGER, GetThisAllocator()) AsyncCreateLog(this);
     if (!Context)
     {
         return ktl::status::insufficient_resources;
@@ -147,7 +144,7 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::GateAcquireComplete(
         return;
     }
 
-    KAssert(_Owner->_Streams.IsEmpty());
+    ktl::DebugAssert([&] { return _Owner->_Streams.IsEmpty(); });
 
 
     //
@@ -216,7 +213,7 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::OnLogDirCreateComplete(
 {
     ktl::StatusCode status;
 
-    KAssert(!_Owner->_IsOpen);
+    ktl::DebugAssert([&] { return !_Owner->_IsOpen; });
     // BUG, richhas, xxxxx, consider making sure that there is zero chance that an old (deleted)
     //                      log file could be re-allocated into the exactly the file being created
     //                      below. We should make sure that the header of the file is zeroed (or written)
@@ -266,7 +263,7 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::LogFileCreateComplete(
 {
    static_cast<void>(Parent);
 
-    KAssert(!_Owner->_IsOpen);
+    ktl::DebugAssert([&] { return !_Owner->_IsOpen; });
     ktl::StatusCode status = CompletingSubOp.Status();
     if (!ktl::status::succeeded(status))
     {
@@ -275,7 +272,7 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::LogFileCreateComplete(
         return;
     }
 
-    KAssert(_Owner->_BlockDevice);
+    ktl::DebugAssert([&] { return _Owner->_BlockDevice != nullptr; });
     union
     {
         void*               masterBlkBuffer;
@@ -320,7 +317,8 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::LogFileCreateComplete(
         // Once Header::CreationDirectory contains an alias, all attempts will be made to verify its existance
         // with auto-deletion of the corresponding log occuring if it does not exist.
         const auto& path = _Owner->_FullyQualifiedLogName;
-        KInvariant(path.size() < std::size(masterBlk->CreationDirectory));
+        ktl::Invariant(path.size() < std::size(masterBlk->CreationDirectory),
+            "path.size() < std::size(masterBlk->CreationDirectory)");
         std::copy_n(path.c_str(), path.size() + 1, masterBlk->CreationDirectory);
     }
     
@@ -329,7 +327,7 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::LogFileCreateComplete(
     _Owner->_LogFileFreeSpace = _Owner->_LogFileLsnSpace;
     _Owner->_LogFileReservedSpace = 0;
     _Owner->_LogFileMinFreeSpace = _Owner->_Config.GetMinFreeSpace();
-    KAssert(_Owner->_LogFileMinFreeSpace < _Owner->_LogFileFreeSpace);
+    ktl::DebugAssert([&] { return _Owner->_LogFileMinFreeSpace < _Owner->_LogFileFreeSpace; });
 
     std::ranges::copy(_LogType, masterBlk->LogType);
     std::ranges::copy(_LogType, _Owner->_LogType);
@@ -339,7 +337,7 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::LogFileCreateComplete(
     for (int i = 0; i < RvdDiskLogConstants::SignatureULongs; i++) 
     {
         std::srand(seed);
-        seed = std::rand() % INT32_MAX;
+        seed = std::rand() % std::numeric_limits<std::int32_t>::max();
         masterBlk->LogSignature[i] = seed;
         _Owner->_LogSignature[i] = seed;
     }
@@ -478,7 +476,7 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::DoCompleteWithDelete(/* [in] */ 
 //  Complete the current op with Status AFTER the underlying file and optional hardlink is proven to have
 //  been deleted
 {
-    KAssert(_Owner->_BlockDevice);
+    ktl::DebugAssert([&] { return _Owner->_BlockDevice != nullptr; });
     _DoCompleteWithDeleteStatus = Status;
 
     // Cause closure of the underlying file object

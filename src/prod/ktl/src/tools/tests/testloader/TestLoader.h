@@ -2,7 +2,8 @@
 
 #ifdef PLATFORM_UNIX
 
-#include <KtlAbi.h>
+#define OPENSF_KTL_ABI
+import opensf.win32.scalars;
 #include <strsafe.h>
 #include "../../inc/KmUnitDefs.h"
 

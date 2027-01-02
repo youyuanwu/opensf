@@ -63,16 +63,16 @@ ktl::StatusCode FabricSerializableStream::Create(/* [out] */ IFabricSerializable
 
     if (stream)
     {
-        ptr = _new (WF_SERIALIZATION_TAG, FabricSerializationCommon::GetPagedKtlAllocator()) FabricSerializableStream(std::move(stream));
+        ptr = new (WF_SERIALIZATION_TAG, FabricSerializationCommon::GetPagedKtlAllocator()) FabricSerializableStream(std::move(stream));
     }
     else
     {
-        ptr = _new (WF_SERIALIZATION_TAG, FabricSerializationCommon::GetPagedKtlAllocator()) FabricSerializableStream();
+        ptr = new (WF_SERIALIZATION_TAG, FabricSerializationCommon::GetPagedKtlAllocator()) FabricSerializableStream();
     }
 
     if (ptr == nullptr)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     ktl::StatusCode status = ptr->Status();
@@ -101,7 +101,7 @@ FabricSerializableStream::FabricSerializableStream()
 
     if (ktl::status::is_error(status))
     {
-        this->SetConstructorStatus(STATUS_INSUFFICIENT_RESOURCES);
+        this->SetConstructorStatus(ktl::status::insufficient_resources);
     }
     else
     {
@@ -124,7 +124,7 @@ FabricSerializableStream::FabricSerializableStream(IFabricStreamUPtr && stream)
     else
     {
         // TODO: new error code
-        this->SetConstructorStatus(STATUS_INSUFFICIENT_RESOURCES);
+        this->SetConstructorStatus(ktl::status::insufficient_resources);
     }
 }
 
@@ -140,7 +140,7 @@ ktl::StatusCode FabricSerializableStream::QueryInterface(
 {
     *Interface = nullptr;
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 std::uint32_t FabricSerializableStream::Size() const
@@ -174,7 +174,7 @@ ktl::StatusCode FabricSerializableStream::WriteStartType()
 
 ktl::StatusCode FabricSerializableStream::WriteEndType(/* [in][optional] */ FabricCompletionCallback completionCallback, /* [in][optional] */ void * state)
 {
-    ktl::StatusCode status = STATUS_SUCCESS;
+    ktl::StatusCode status = ktl::status::success;
 
     if (completionCallback != nullptr)
     {
@@ -200,7 +200,7 @@ ktl::StatusCode FabricSerializableStream::WriteEndType(/* [in][optional] */ Fabr
 
     if (status == (ktl::StatusCode)K_STATUS_NO_MORE_UNKNOWN_BUFFERS)
     {
-        status = STATUS_SUCCESS;
+        status = ktl::status::success;
     }
     else
     {
@@ -323,7 +323,7 @@ ktl::StatusCode FabricSerializableStream::WriteSerializable(/* [in] */ IFabricSe
 
     if (object == nullptr)
     {
-        return STATUS_INVALID_PARAMETER;
+        return ktl::status::invalid_parameter;
     }
 
     status = this->PushObject(object);
@@ -455,7 +455,7 @@ ktl::StatusCode FabricSerializableStream::ReadSerializable(/* [in] */ IFabricSer
 
     if (object == nullptr)
     {
-        return STATUS_INVALID_PARAMETER;
+        return ktl::status::invalid_parameter;
     }
 
     FabricSerializationTypes::Enum readMetadata;
@@ -533,14 +533,14 @@ ktl::StatusCode FabricSerializableStream::ReadSerializableAsPointer(/* [out] */ 
 {
     if (pointer == nullptr)
     {
-        return STATUS_INVALID_PARAMETER;
+        return ktl::status::invalid_parameter;
     }
 
     *pointer = nullptr;
 
     if (activator == nullptr)
     {
-        return STATUS_INVALID_PARAMETER;
+        return ktl::status::invalid_parameter;
     }
 
     IFabricSerializable * object = nullptr;
@@ -616,7 +616,7 @@ ktl::StatusCode FabricSerializableStream::ReadSerializableAsPointer(/* [out] */ 
             bufferPtr = temporaryBufferUPtr.get();
             if (!bufferPtr)
             {
-                return STATUS_INSUFFICIENT_RESOURCES;
+                return ktl::status::insufficient_resources;
             }
 
         }
@@ -657,7 +657,7 @@ ktl::StatusCode FabricSerializableStream::ReadSerializableInternal(/* [in] */ IF
 
     if (object == nullptr)
     {
-        return STATUS_INVALID_PARAMETER;
+        return ktl::status::invalid_parameter;
     }
         
     //defect 1178748 when V2 stream is de-serialized as V1 for more than 1 times, UnknowData grows each time. 
@@ -824,7 +824,7 @@ ktl::StatusCode FabricSerializableStream::ReadSerializableArrayInternal(IFabricS
     if (FabricSerializationTypes::IsEmpty(readMetadata))
     {
         count = 0;
-        return STATUS_SUCCESS;
+        return ktl::status::success;
     }
 
     std::uint32_t readItemCount;
@@ -1174,7 +1174,7 @@ ktl::StatusCode FabricSerializableStream::ReadPointer(IFabricSerializable ** fie
     if (FabricSerializationTypes::IsEmpty(readMetadata))
     {
         *field = nullptr;
-        return STATUS_SUCCESS;
+        return ktl::status::success;
     }
 
     status = this->ReadSerializableAsPointer(field, activator);
@@ -1279,7 +1279,7 @@ ktl::StatusCode FabricSerializableStream::ReadPointerArrayInternal(IFabricSerial
     if (FabricSerializationTypes::IsEmpty(readMetadata))
     {
         count = 0;
-        return STATUS_SUCCESS;
+        return ktl::status::success;
     }
 
     std::uint32_t readItemCount;
@@ -1430,7 +1430,7 @@ ktl::StatusCode FabricSerializableStream::ReadByteArrayNoCopy(FabricIOBuffer * b
     if (readMetadata == FabricSerializationTypes::MakeEmpty(FabricSerializationTypes::ByteArrayNoCopy))
     {
         count = 0;
-        return STATUS_SUCCESS;
+        return ktl::status::success;
     }
 
     if (readMetadata != FabricSerializationTypes::ByteArrayNoCopy)
@@ -1573,7 +1573,7 @@ ktl::StatusCode FabricSerializableStream::SkipCompressedValue(/* [in] */ std::ui
 {       
     std::uint8_t byteTemp = 0;
 
-    ktl::StatusCode status = STATUS_SUCCESS;
+    ktl::StatusCode status = ktl::status::success;
 
     for (std::uint32_t i = 0; i < maxedSkippedBytes; ++i)
     {
@@ -1676,7 +1676,7 @@ ktl::StatusCode FabricSerializableStream::ReadUnknownData()
     std::unique_ptr<std::byte[]> unknownDataBufferUPtr(new (std::nothrow) std::byte[sizeOfUnknownData]);
     if (!unknownDataBufferUPtr)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     status = this->_stream->ReadBytes(sizeOfUnknownData, unknownDataBufferUPtr.get());
@@ -2021,7 +2021,7 @@ ktl::StatusCode FabricSerializableStream::ReadBlittableArray(T * field, std::uin
     if (FabricSerializationTypes::IsEmpty(readMetadata))
     {
         count = 0;
-        return STATUS_SUCCESS;
+        return ktl::status::success;
     }
 
     std::uint32_t readItemCount;
@@ -2135,7 +2135,7 @@ ktl::StatusCode FabricSerializableStream::ReadCompressableValue(T & field)
     if (FabricSerializationTypes::IsEmpty(readMetadata))
     {
         field = 0;
-        return STATUS_SUCCESS;
+        return ktl::status::success;
     }
 
     return Compressor::template ReadAndUncompress<T>(this, field);
@@ -2247,7 +2247,7 @@ ktl::StatusCode FabricSerializableStream::ReadCompressableArray(T * field, std::
     if (FabricSerializationTypes::IsEmpty(readMetadata))
     {
         count = 0;
-        return STATUS_SUCCESS;
+        return ktl::status::success;
     }
 
     std::uint32_t readItemCount;
@@ -2309,33 +2309,33 @@ ktl::StatusCode FabricSerializableStream::ReadCompressableArray(T * field, std::
 ktl::StatusCode FabricSerializableStream::PushObject(/* [in] */ IFabricSerializable * object)
 {
     try { _objectStack.emplace_back(object); }
-    catch (std::bad_alloc const&) { return STATUS_INSUFFICIENT_RESOURCES; }
-    return STATUS_SUCCESS;
+    catch (std::bad_alloc const&) { return ktl::status::insufficient_resources; }
+    return ktl::status::success;
 }
 
 ktl::StatusCode FabricSerializableStream::PopObject(/* [out] */ IFabricSerializable ** object)
 {
     if (_objectStack.empty())
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     *object = _objectStack.back().object_;
     _objectStack.pop_back();
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 ktl::StatusCode FabricSerializableStream::CurrentObjectContext(/* [out] */ ObjectContext ** context)
 {
     if (_objectStack.empty())
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     *context = &_objectStack.back();
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 ktl::StatusCode FabricSerializableStream::WriteUnknownDataInExtraScopes()
@@ -2377,7 +2377,7 @@ ktl::StatusCode FabricSerializableStream::WriteUnknownDataInExtraScopes()
         }
     }
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 

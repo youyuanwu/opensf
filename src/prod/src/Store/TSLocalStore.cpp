@@ -5,7 +5,7 @@
 
 #include "TSReplicaTypes.h"
 #include "TSLocalStoreTypes.h"
-#include <kstream.h>
+import opensf.ktl.stream;
 #include "Common/BoundedString.h"
 #include "Common/Directory.h"
 #include "Common/FabricEnvironment.h"

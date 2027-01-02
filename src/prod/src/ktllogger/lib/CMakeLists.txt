@@ -1,5 +1,3 @@
-add_definitions(-DUPASSTHROUGH=1)
-
 set( LINUX_SOURCES
     ../KtlLoggerConfig.cpp
     ../KtlLoggerNode.cpp
@@ -7,8 +5,10 @@ set( LINUX_SOURCES
 )
 
 include_directories("..")
-include_directories("../sys/inc")
-include_directories("../sys/ktlshim")
+if(NOT BUILD_SF_NATIVE)
+    add_definitions(-DUPASSTHROUGH=1)
+    include_directories("../sys/ktlshim")
+endif()
 include_directories("../..")
 include_directories("../pch")
 
@@ -16,15 +16,13 @@ add_library(objects_KtlLoggerNode OBJECT ${LINUX_SOURCES})
 if(BUILD_SF_NATIVE)
     set_target_properties(objects_KtlLoggerNode PROPERTIES
         CXX_COMPILER_LAUNCHER "" CXX_SCAN_FOR_MODULES ON)
-    add_library(objects_KtlLoggerInit OBJECT ../ktlloggerktl.cpp)
+    target_link_libraries(objects_KtlLoggerNode PRIVATE objects_KtlLoggerInit)
     add_library(objects_KtlLoggerConstants OBJECT ../Constants.cpp)
-    set_target_properties(objects_KtlLoggerInit PROPERTIES OPENSF_SDK_FREE TRUE CXX_SCAN_FOR_MODULES ON)
     set_target_properties(objects_KtlLoggerConstants PROPERTIES OPENSF_SDK_MODULES_ONLY TRUE CXX_SCAN_FOR_MODULES ON)
-    set_property(TARGET objects_KtlLoggerInit objects_KtlLoggerConstants PROPERTY INCLUDE_DIRECTORIES
+    set_property(TARGET objects_KtlLoggerConstants PROPERTY INCLUDE_DIRECTORIES
         "${CMAKE_SOURCE_DIR}/opensf/include"
         "${PROJECT_SOURCE_DIR}/src"
-        "${PROJECT_SOURCE_DIR}/ktl/src/inc"
-        "${PROJECT_SOURCE_DIR}/ktl/src/logger/inc")
+        "${PROJECT_SOURCE_DIR}/ktl/src/inc")
     target_link_libraries(objects_KtlLoggerConstants PRIVATE SfFormatting)
 else()
     target_sources(objects_KtlLoggerNode PRIVATE ../Constants.cpp ../ktlloggerktl.cpp)

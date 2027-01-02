@@ -12,26 +12,17 @@
 
 --*/
 
-#include "InternalKtlLogger.h"
-#include "KtlLogRecovery.h"
-
-#include "ktrace.h"
-
+module opensf.ktl.physical_log.recovery;
 import std;
+import opensf.ktl.trace;
 
 //*** RvdLogStreamRecovery implementation
 RvdLogStreamRecovery::RvdLogStreamRecovery()
-    :   _AsnIndex(nullptr),
-        _LsnIndex(nullptr),
-        _Config(nullptr)
+    :   _Config(nullptr)
 {
 }
 
-RvdLogStreamRecovery::~RvdLogStreamRecovery()
-{
-    _delete(_AsnIndex);
-    _delete(_LsnIndex);
-}
+RvdLogStreamRecovery::~RvdLogStreamRecovery() = default;
 
 void
 RvdLogStreamRecovery::StartRecovery(
@@ -41,7 +32,7 @@ RvdLogStreamRecovery::StartRecovery(
     /* [in] */ std::uint64_t LogFileLsnSpace,
     /* [in] */ RvdLogLsn LogLowestLsn,
     /* [in] */ RvdLogLsn LogNextLsnToWrite,
-    /* [in][size_is(NUMBER_SIGNATURE_ULONGS)] */ std::uint32_t LogSignature[RvdDiskLogConstants::SignatureULongs],
+    /* [in][size_is(RvdDiskLogConstants::SignatureULongs)] */ std::uint32_t LogSignature[RvdDiskLogConstants::SignatureULongs],
     /* [in] */ RvdLogStreamInformation& ForStream,
     /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
     /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr)
@@ -66,12 +57,10 @@ RvdLogStreamRecovery::GetRecoveredStreamInformation(
         /* [out] */ RvdLogLsn& HighestCheckPointLsn)
 {
     StreamInfo = _StreamInfo;
-    AsnIndex = _AsnIndex;
-    LsnIndex = _LsnIndex;
+    AsnIndex = _AsnIndex.release();
+    LsnIndex = _LsnIndex.release();
     TruncationPoint = _TruncationPoint;
     HighestCheckPointLsn = _StreamHighestCheckPointLsn;
-    _AsnIndex = nullptr;
-    _LsnIndex = nullptr;
 }
 
 void
@@ -101,12 +90,11 @@ RvdLogStreamRecovery::OnStart()
         return;
     }
 
-    KAssert((_AsnIndex == nullptr) && (_LsnIndex == nullptr));
-    _AsnIndex = _new(KTL_TAG_LOGGER, GetThisAllocator()) RvdAsnIndex(GetThisAllocator());
-    _LsnIndex = _new(KTL_TAG_LOGGER, GetThisAllocator()) RvdLogLsnEntryTracker(GetThisAllocator());
+    ktl::DebugAssert([&] { return (_AsnIndex == nullptr) && (_LsnIndex == nullptr); });
+    _AsnIndex.reset(new (KTL_TAG_LOGGER, GetThisAllocator()) RvdAsnIndex(GetThisAllocator()));
+    _LsnIndex.reset(new (KTL_TAG_LOGGER, GetThisAllocator()) RvdLogLsnEntryTracker(GetThisAllocator()));
     if ((_AsnIndex == nullptr) || (_LsnIndex == nullptr))
     {
-        // NOTE: dtor will delete _AsnIndex and _LsnIndex if not null
         MemoryAllocationFailed(__LINE__);
         DoComplete(ktl::status::insufficient_resources);
         return;
@@ -122,19 +110,23 @@ RvdLogStreamRecovery::OnStart()
         return;
     }
 
-    KInvariant(_StreamInfo.LogStreamId != RvdDiskLogConstants::FreeStreamInfoStreamId());
-    KInvariant(_StreamInfo.LogStreamId != RvdDiskLogConstants::InvalidLogStreamId());
-    KInvariant(_StreamInfo.LogStreamType != RvdDiskLogConstants::CheckpointStreamType());
-    KInvariant(_StreamInfo.LogStreamType != RvdDiskLogConstants::DeletingStreamType());
+    ktl::Invariant(_StreamInfo.LogStreamId != RvdDiskLogConstants::FreeStreamInfoStreamId(),
+        "_StreamInfo.LogStreamId != RvdDiskLogConstants::FreeStreamInfoStreamId()");
+    ktl::Invariant(_StreamInfo.LogStreamId != RvdDiskLogConstants::InvalidLogStreamId(),
+        "_StreamInfo.LogStreamId != RvdDiskLogConstants::InvalidLogStreamId()");
+    ktl::Invariant(_StreamInfo.LogStreamType != RvdDiskLogConstants::CheckpointStreamType(),
+        "_StreamInfo.LogStreamType != RvdDiskLogConstants::CheckpointStreamType()");
+    ktl::Invariant(_StreamInfo.LogStreamType != RvdDiskLogConstants::DeletingStreamType(),
+        "_StreamInfo.LogStreamType != RvdDiskLogConstants::DeletingStreamType()");
 
     if (!_StreamInfo.IsEmptyStream() && (_NextStreamLsn >= _StreamInfo.LowestLsn))
     {
-        KAssert(!_NextStreamLsn.IsNull());
-        KInvariant(_StreamInfo.LowestLsn >= _LogLowestLsn);
-        KInvariant(_StreamInfo.NextLsn <= _LogNextLsnToWrite);
-        KInvariant(_StreamInfo.HighestLsn < _LogNextLsnToWrite);
+        ktl::DebugAssert([&] { return !_NextStreamLsn.IsNull(); });
+        ktl::Invariant(_StreamInfo.LowestLsn >= _LogLowestLsn, "_StreamInfo.LowestLsn >= _LogLowestLsn");
+        ktl::Invariant(_StreamInfo.NextLsn <= _LogNextLsnToWrite, "_StreamInfo.NextLsn <= _LogNextLsnToWrite");
+        ktl::Invariant(_StreamInfo.HighestLsn < _LogNextLsnToWrite, "_StreamInfo.HighestLsn < _LogNextLsnToWrite");
 
-        _NumberOfCheckpointSegments = UINT32_MAX;
+        _NumberOfCheckpointSegments = std::numeric_limits<std::uint32_t>::max();
         ContinueRecoveryOfStream();
         return;
     }
@@ -171,7 +163,7 @@ RvdLogStreamRecovery::ReadStreamRecordComplete(KAsyncContextBase* const Parent, 
         return;
     }
 
-    KAssert(_IoBuffer0->QueryNumberOfIoBufferElements() == 1);
+    ktl::DebugAssert([&] { return _IoBuffer0->QueryNumberOfIoBufferElements() == 1; });
     RvdLogUserStreamRecordHeader* recordHeader = (RvdLogUserStreamRecordHeader*)_IoBuffer0->First()->GetBuffer();
 
     if (recordHeader->LogStreamId != _StreamInfo.LogStreamId)
@@ -182,13 +174,13 @@ RvdLogStreamRecovery::ReadStreamRecordComplete(KAsyncContextBase* const Parent, 
     }
 
     _TruncationPoint.SetIfLarger(recordHeader->TruncationPoint);
-    KAssert(_NextStreamLsn == recordHeader->Lsn);   // TODO: Why assert and not a failure ?
+    ktl::DebugAssert([&] { return _NextStreamLsn == recordHeader->Lsn; });   // TODO: Why assert and not a failure ?
 
     switch (recordHeader->RecordType)
     {
         case RvdLogUserStreamRecordHeader::UserRecord:
         {
-            if (_NumberOfCheckpointSegments != UINT32_MAX)
+            if (_NumberOfCheckpointSegments != std::numeric_limits<std::uint32_t>::max())
             {
                 // Should never see a user record once we are scanning a multi-segment CP record
                 InvalidMultiSegmentStreamCheckpointRecord(*recordHeader, __LINE__);
@@ -238,17 +230,19 @@ RvdLogStreamRecovery::ReadStreamRecordComplete(KAsyncContextBase* const Parent, 
             //* Found the most recent user stream check point. This terminates the recovery for this stream.
             RvdLogUserStreamCheckPointRecordHeader* cpRecordHeader = (RvdLogUserStreamCheckPointRecordHeader*)recordHeader;
 
-            if (_NumberOfCheckpointSegments == UINT32_MAX)
+            if (_NumberOfCheckpointSegments == std::numeric_limits<std::uint32_t>::max())
             {
                 // First (highest - s/b) stream CP segment (maybe only 1 if not multi-seg)
                 _NumberOfCheckpointSegments = cpRecordHeader->NumberOfSegments;
-                KAssert(_NumberOfCheckpointSegments > 0);
+                ktl::DebugAssert([&] { return _NumberOfCheckpointSegments > 0; });
                 _NextExpectedCheckpointSegment = _NumberOfCheckpointSegments - 1;
 
                 // Only record lowest multi-seg CP record's LSN - truncating that should have the effect of truncating in the seq
-                KAssert(cpRecordHeader->Lsn.Get() >= ((_NumberOfCheckpointSegments - 1) * 
-                                                      RvdLogUserStreamCheckPointRecordHeader::GetMaxMultiPartRecordSize(*_Config)));
-                KAssert(recordHeader->IoBufferSize == 0);
+                ktl::DebugAssert([&] {
+                    return cpRecordHeader->Lsn.Get() >= ((_NumberOfCheckpointSegments - 1) *
+                        RvdLogUserStreamCheckPointRecordHeader::GetMaxMultiPartRecordSize(*_Config));
+                });
+                ktl::DebugAssert([&] { return recordHeader->IoBufferSize == 0; });
 
                 //
                 // Record the last segment LSN
@@ -291,7 +285,7 @@ RvdLogStreamRecovery::ReadStreamRecordComplete(KAsyncContextBase* const Parent, 
                                      asnMapping < (asnMappings + cpRecordHeader->NumberOfAsnMappingEntries);
                                      asnMapping++)
             {
-                KInvariant(asnMapping->RecordLsn < _LogNextLsnToWrite);
+                ktl::Invariant(asnMapping->RecordLsn < _LogNextLsnToWrite, "asnMapping->RecordLsn < _LogNextLsnToWrite");
 
                 if (asnMapping->RecordLsn >= _StreamInfo.LowestLsn)
                 {
@@ -317,7 +311,7 @@ RvdLogStreamRecovery::ReadStreamRecordComplete(KAsyncContextBase* const Parent, 
                                      lsnMapping >= lsnMappings;
                                      lsnMapping--)
                 {
-                    KInvariant(lsnMapping->Lsn < _LogNextLsnToWrite);
+                    ktl::Invariant(lsnMapping->Lsn < _LogNextLsnToWrite, "lsnMapping->Lsn < _LogNextLsnToWrite");
 
                     if (lsnMapping->Lsn < _StreamInfo.LowestLsn)
                     {
@@ -384,7 +378,7 @@ RvdLogStreamRecovery::ReadStreamRecordComplete(KAsyncContextBase* const Parent, 
         }
         else
         {
-            KAssert(currentAsnEntryPtr->GetAsn() < prevAsn);
+            ktl::DebugAssert([&] { return currentAsnEntryPtr->GetAsn() < prevAsn; });
             if (currentAsnEntryPtr->GetLsn() < lowestLsn)
             {
                 lowestLsn = currentAsnEntryPtr->GetLsn();
@@ -406,7 +400,7 @@ RvdLogStreamRecovery::StreamRecoveryDone()
     
     // Validate the stream's LSN index against its ASN index. There should be an LSN entry for every ASN that's
     // marked as persisted.
-    KAssert(_StreamInfo.LogStreamId != RvdDiskLogConstants::CheckpointStreamId());
+    ktl::DebugAssert([&] { return _StreamInfo.LogStreamId != RvdDiskLogConstants::CheckpointStreamId(); });
 
     // Truncate any record markers that below the truncation point of this current stream
     RvdLogLsn           truncationLsn = _AsnIndex->Truncate(_TruncationPoint, _StreamInfo.HighestLsn);
@@ -443,8 +437,8 @@ RvdLogStreamRecovery::StreamRecoveryDone()
 
     while (currentAsnEntry != nullptr)
     {
-        KAssert(currentAsnEntry->GetDisposition() == RvdLogStream::RecordDisposition::eDispositionPersisted);
-        KAssert(currentAsnEntry->GetAsn() > _TruncationPoint);
+        ktl::DebugAssert([&] { return currentAsnEntry->GetDisposition() == RvdLogStream::RecordDisposition::eDispositionPersisted; });
+        ktl::DebugAssert([&] { return currentAsnEntry->GetAsn() > _TruncationPoint; });
 
         if (!lsns.contains(currentAsnEntry->GetLsn().Get()))
         {
@@ -491,7 +485,7 @@ RvdLogStreamRecovery::AddOrUpdateRvdAsnIndexEntry(
     std::uint32_t IoBufferSize,
     RvdLogLsn Lsn)
 {
-    RvdAsnIndexEntry::SPtr asnEntry = _new(KTL_TAG_LOGGER, GetThisAllocator()) RvdAsnIndexEntry(
+    RvdAsnIndexEntry::SPtr asnEntry = new (KTL_TAG_LOGGER, GetThisAllocator()) RvdAsnIndexEntry(
         Asn,
         AsnVersion,
         IoBufferSize,
@@ -534,4 +528,3 @@ RvdLogStreamRecovery::AddOrUpdateRvdAsnIndexEntry(
 
     return status;
 }
-

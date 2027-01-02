@@ -5,9 +5,7 @@
     ktl.h
 
     Description:
-      Kernel Tempate Library (KTL): Primary header file
-
-      Generic definitions and all other includes
+      Kernel Template Library (KTL): Compatibility macros for legacy callers
 
     History:
       raymcc          16-Aug-2010         Initial version.
@@ -17,22 +15,22 @@
 
 #pragma once
 
-#pragma warning(push)
+#define OPENSF_KTL_ABI
 
-//
-// Disable harmless /W4 warnings
-//
-#pragma warning(disable:4481)   // C4481: nonstandard extension used: override specifier 'override'
-#pragma warning(disable:4239)   // C4239: nonstandard extension used : 'token' : conversion from 'type' to 'type'
-
+#include <atomic>
 #include <cstddef>
+#include <cstdint>
+#include <coroutine>
+#include <limits.h>
+#include <mutex>
+#include <new>
+#include <stdio.h>
+#include <stdlib.h>
 #include <string>
+#include <string.h>
 #include <type_traits>
 #include <utility>
-#include <KtlUtf.h>
-#include <KtlAbi.h>
 #include <wchar.h>
-#include <new>
 
 template <typename T, size_t N> char(*RtlpNumberOf(T(&)[N]))[N];
 
@@ -41,6 +39,23 @@ template <typename T, size_t N> char(*RtlpNumberOf(T(&)[N]))[N];
 #define ARRAYSIZE(A)  RTL_NUMBER_OF_V2(A)
 
 #define FIELD_OFFSET(type, field)  offsetof(type, field)
+
+#ifndef FIELD_SIZE
+#define FIELD_SIZE(type, field) (sizeof(((type *)0)->field))
+#endif
+#ifndef __min
+#define __min(a,b)  (((a) < (b)) ? (a) : (b))
+#endif
+#ifndef __max
+#define __max(a,b)  (((a) > (b)) ? (a) : (b))
+#endif
+
+#define FAILABLE
+#define NOFAIL
+#define K_DENY_ASSIGNMENT(class_name) private: class_name& operator = (class_name const&);
+#define K_DENY_COPY_CONSTRUCTOR(class_name) private: class_name(class_name const&);
+#define K_DENY_COPY(class_name) K_DENY_ASSIGNMENT(class_name); K_DENY_COPY_CONSTRUCTOR(class_name)
+#define K_NO_DYNAMIC_ALLOCATE() private:void *operator new(size_t); private:void operator delete(void*);
 
 namespace KtlIfExistsUtil
 {
@@ -82,458 +97,70 @@ namespace KtlIfExistsUtil
 #define abstract
 #define sealed
 
-#include <ktlcommon.h>
 #include <kstatus.h>
 
-#include <ktags.h>
-#include <kallocator.h>
-#include <KTypes.h>
-
-//
-// The following class can be used to add an 8 character tag to an object. This is
-// especially useful for verifying objects which have been down cast.
-//
-
-typedef char KTagType[9];
-
-const KTagType KDefaultTypeTag = "KObjType";
-
-class KObjectTypeTag : public KStrongType<KObjectTypeTag, std::uint64_t>
-{
-    K_STRONG_TYPE(KObjectTypeTag, std::uint64_t);
-
-public:
-    KObjectTypeTag(/* [in] */ const KTagType& Name)
-    {
-        memcpy(&_Value, Name, sizeof(_Value));
-    }
-};
-
-
-//
-// A KObject object has the commonly used fields such as the "status" field.
-//
-
-template <class T>
-class KObject
-{
-public:
-    ktl::StatusCode Status() const
-    {
-        return _Status;
-    }
-
-    KObject<T>&
-    operator=(/* [in] */ KObject<T> const& Right)
-    {
-        if (this != &Right)
-        {
-            _Status = Right._Status;
-        }
-
-        return *this;
-    }
-
-    KObjectTypeTag GetTypeTag() const
-    {
-        return _TypeTag;
-    }
-
-protected:
-    friend class KObjectMixInBase;
-
-    NOFAIL KObject() : _TypeTag(KDefaultTypeTag), _Status(ktl::status::success) {}
-
-    void SetStatus(/* [in] */ ktl::StatusCode Status)
-    {
-        _Status = Status;
-    }
-
-    void SetConstructorStatus(/* [in] */ ktl::StatusCode Status)
-    {
-        if (!ktl::status::succeeded(Status) && ktl::status::succeeded(_Status))
-        {
-            _Status = Status;
-        }
-    }
-
-    void SetTypeTag(/* [in] */ KObjectTypeTag TypeTag)
-    {
-        _TypeTag = TypeTag;
-    }
-
-private:
-
-    //
-    // Type information of this object.
-    // It is a cheap way to check type safety for down casting.
-    // It is also useful in debugging to determine the real type of a base class object.
-    //
-    // If type T is not derived from KTagBase<>, _TypeTag is set to the default type tag.
-    // Otherwise, _TypeTag is automatically set to the leaf-most type tag during construction
-    // by the KTagBase<> template ctor.
-    //
-
-    KObjectTypeTag _TypeTag;
-
-    ktl::StatusCode    _Status;
-};
-
-//* A special concrete friend class of all KObject<> generated types; allowing access to those
-// types' KObject related behaviors.
-//
-class KObjectMixInBase
-{
-protected:
-    KObjectMixInBase() {}       // Only allow use by derivations
-
-    template <class KObjectDerived> __inline static
-    void FwdSetConstructorStatus(KObjectDerived* thisPtr, ktl::StatusCode Status)
-    {
-        thisPtr->KObject::SetConstructorStatus(Status);
-    }
-
-    template <class KObjectDerived> __inline static
-    void FwdSetTypeTag(KObjectDerived* thisPtr, std::uint64_t TypeTag)
-    {
-        thisPtr->KObject::SetTypeTag(TypeTag);
-    }
-};
-
-#include <kpointer.h>
-#include <krtt.h>
-
-//
-// Use this macro to create an ULONGLONG tag from two 4-char parts.
-//
-// Example to create a tag of "MyType":
-// const ULONGLONG MyTag = K_MAKE_TYPE_TAG('  ep', 'yTyM');
-//
-// MyTag can be used as the template parameter for KTagBase<>.
-//
-
-#define K_MAKE_TYPE_TAG(Tag1, Tag2)    ((std::uint64_t)Tag2 | ((std::uint64_t)Tag1) << 32)
-
-//
-// Template class to automatically set the correct type information during object construction.
-//
-// Example (assuming the tag values are already created, e.g. via the K_MAKE_TYPE_TAG() macro):
-//
-//  class Base : public KObject<Base>, public KTagBase<Base, BaseTypeTag>
-//  { ... }
-//
-//  class Derived1 : public Base
-//  { ... }
-//
-//  class Derived2 : public Derived1, public KTagBase<Derived2, Derived2Tag>
-//  { ... }
-//
-//  ...
-//
-//  Base* p = new Derived2();
-//  KFatal(p->GetTypeTag() == Derived2Tag); // This assert guarantees to be true
-//
-//  Notes:
-//  (1) Use of KTagBase<> is optional. Any class in a class inheritance hierarchy
-//      can choose to inherit from its own KTagBase<> class or not.
-//  (2) Always put KTagBase<> as the last base class to inherit from in the class definition.
-//      This is to ensure that the correct KTagBase<> ctor is called last to set the type value.
-//
-
-template <class DerivedType, std::uint64_t TypeTag>
-class KTagBase : private KObjectMixInBase
-{
-protected:
-    KTagBase()
-    {
-        //
-        // Set the _TypeTag field in DerivedType.
-        // DerivedType must inherit from KObject, directly or indirectly.
-        //
-        DerivedType* derivedType = static_cast<DerivedType*>(this);
-        KObjectMixInBase::FwdSetTypeTag(derivedType, TypeTag);
-    }
-
-    ~KTagBase() {}
-};
-
-//
-// Routines to access KTL allocators.
-//
-class KtlSystemCore : public KObject<KtlSystemCore>
-{
-public:
-    virtual ~KtlSystemCore() = 0;
-
-    virtual KAllocator&
-    NonPagedAllocator() = 0;
-
-    virtual KAllocator&
-    PagedAllocator() = 0;
-
-    virtual KAllocator&
-    PageAlignedRawAllocator() = 0;
-
-    virtual void SetEnableAllocationCounters(bool ToEnabled) = 0;
-};
-
-__inline
-KtlSystemCore::~KtlSystemCore()
-{
-}
-
-#ifndef KTL_CORE_LIB
-//
-// Routines to access KTL global data structures.
-//
-class KThreadPool;
-class KtlSystemBase;
-class KtlSystem : public KtlSystemCore
-{
-	friend KtlSystemBase;
-
-public:
-    static ktl::StatusCode
-    Initialize(/* [out][optional] */ KtlSystem* *const OptResultSystem = nullptr);
-
-    static ktl::StatusCode
-    Initialize(/* [in] */ bool EnableVNetworking,
-               /* [out][optional] */ KtlSystem* *const OptResultSystem = nullptr);
-
-    static void
-    Shutdown(/* [in] */ std::uint32_t TimeoutInMs = 5000);
-
-    static KtlSystem&
-    GetDefaultKtlSystem();          // Only valid in test environments after Initialize() is called.
-	
-    static std::uint32_t const      InfiniteTime = UINT32_MAX;
-
-    //  Activate an instance of KtlSystem
-    //
-    //  Description: The caller of this method will not get control back until an error occurs (e.g. timeout)
-    //               or the underlying instance can do useful work from the caller's perspective. Care should
-    //               be taken to call this method on an appropriate thread - it should not be a KTL thread pool
-    //               thread.
-    //
-    //  Parameters:
-    //      MaxActiveDurationInMsecs - The number of msecs the activation process is allowed before failing.
-    //                                  A value of KtlSystem::InfiniteTime can be passed to disable the timeout
-    //                                  facility.
-    //
-    //  On Return:
-    //      Status()    - STATUS_SUCCESS - The activated instance is usable. It can be assumed that this condition
-    //                                     indicates that the underlying environment hosted by a KtlSystem instance
-    //                                     is useful until deactivated via Deactivate().
-    //
-    virtual void
-    Activate(/* [in] */ std::uint32_t MaxActiveDurationInMsecs) = 0;
-
-    //  Deactivate an instance of KtlSystem
-    //
-    //  Parameters:
-    //      MaxDeactiveDurationInMsecs - The number of msecs the deactivation process is allowed before failing.
-    //                                   A value of KtlSystem::InfiniteTime can be passed to disable the timeout
-    //                                   facility.
-    //
-    //  On Return:
-    //      Status()    - STATUS_SUCCESS - The instance was deactivated correctly. Any other status will indicate a
-    //                                     specific failure during the deactivation process.
-    //
-    virtual void
-    Deactivate(/* [in] */ std::uint32_t MaxDeactiveDurationInMsecs) = 0;
-
-    // Return the unique ID of a KtlSystem instance
-    virtual opensf::guid
-    GetInstanceId() = 0;
-
-    virtual KThreadPool&
-    DefaultThreadPool() = 0;
-
-    virtual KThreadPool&
-    DefaultSystemThreadPool() = 0;
-
-    virtual ktl::StatusCode
-    RegisterGlobalObject(
-        /* [in][string] */ const wchar_t* ObjectName,
-        /* [in][out] */ KSharedBase& Object) = 0;
-
-    virtual void
-    UnregisterGlobalObject(/* [in][string] */ const wchar_t* ObjectName) = 0;
-
-    virtual
-    KSharedBase::SPtr
-    GetGlobalObjectSharedBase(/* [in][string] */ const wchar_t* ObjectName) = 0;
-
-    template <class T>
-    KSharedPtr<T>
-    GetGlobalObject(/* [in][string] */ const wchar_t* ObjectName)
-    {
-        KSharedPtr<KSharedBase> object = GetGlobalObjectSharedBase(ObjectName);
-        return (T*) (object.RawPtr());
-    }
-
-    virtual void
-    SetStrictAllocationChecks(/* [in] */ bool AllocationChecksOn) = 0;
-
-    virtual bool
-    GetStrictAllocationChecks() = 0;
-
-    // KAsyncContextBase uses the system thread pool by default.
-    virtual void
-    SetDefaultSystemThreadPoolUsage(bool OnOrOff) = 0;
-
-    virtual bool
-    GetDefaultSystemThreadPoolUsage() = 0;
-
-    // Returns TRUE for dedicated KTL threads associated with any active KtlSystem.
-    static bool IsCurrentThreadOwned();
-
-    // Global allocation support for Test applications
-    static KAllocator&
-    GlobalNonPagedAllocator();
-
-    static KAllocator&
-    GlobalPagedAllocator();
-
-protected:
-    KtlSystem();
-    ~KtlSystem();
-
-};
-#endif // KTL_CORE_LIB
-
-
-// _KMemRef
-//
-// This is general purpose utility struct which holds a reference to an address, its allocated size,
-// and the number of bytes actually in use.  This object never owns the memory it references.
-//
-// The _KMemRef version is used internally within KVariant to bypass the rules on unions having constructors.
-// The derived version only adds a constructor and the version end-users should use.
-//
-struct _KMemRef
-{
-    std::uint32_t _Size;
-    std::uint32_t _Param;           // Generic multi-use parameter for 'Bytes Used', or flag values
-    void* _Address;
-};
-
-struct KMemRef : public _KMemRef
-{
-    KMemRef()
-    {
-        _Size = _Param = 0;
-        _Address = nullptr;
-    }
-
-    KMemRef(
-        /* [in] */ _KMemRef& Src
-        )
-    {
-        _Size = Src._Size;
-        _Param = Src._Param;
-        _Address = Src._Address;
-    }
-
-    KMemRef(
-        /* [in] */ std::uint32_t Sz,
-        /* [in] */ void* Addr
-        )
-    {
-        _Param = 0;
-        _Size = Sz;
-        _Address = Addr;
-    }
-
-    KMemRef(
-        /* [in] */ std::uint32_t Sz,
-        /* [in] */ void* Addr,
-        /* [in] */ std::uint32_t ParamVal
-        )
-    {
-        _Param = ParamVal;
-        _Size = Sz;
-        _Address = Addr;
-    }
-
-
-
-    ~KMemRef()
-    {
-        // Never delete the memory
-    }
-};
-
-#ifdef KTL_CORE_LIB
-#include <kdelegate.h>
-#include <kbuffer.h>
-#include <kfinally.h>
-#include <kqueue.h>
-#include <karray.h>
-#include <kchecksum.h>
-#include <knodelist.h>
-#include <kiobuffer.h>
-#include <knodetable.h>
-
-#include <KGuid.h>
-#include <kevent.h>
-#include <karray.h>
-#include <knodelist.h>
-#include <KtlCoreAllocator.h>
-#include <KtlSystemCoreImp.h>
-#include <kmemchannel.h>
+import opensf.ktl;
+
+#define K_UNIQUE_NAME_2(x,y) x##y
+#define K_UNIQUE_NAME_1(x,y) K_UNIQUE_NAME_2(x,y)
+#define K_MAKE_UNIQUE_NAME(x) K_UNIQUE_NAME_1(x,__COUNTER__)
+
+// Legacy break and continue statements both leave the lock block.
+#define K_LOCK_BLOCK_IMPL(lock, guard) \
+    for (std::unique_lock guard{lock}; guard.owns_lock(); guard.unlock())
+#define K_LOCK_BLOCK(lock) K_LOCK_BLOCK_IMPL(lock, K_MAKE_UNIQUE_NAME(_localHiddenLock))
+
+#if DBG
+#define KAssert(expr) ((expr) ? true : (__builtin_debugtrap(), false))
 #else
-#include <kdelegate.h>
-#include <kbuffer.h>
-#include <kfinally.h>
-#include <kqueue.h>
-#include <karray.h>
-#include <kchecksum.h>
-#include <knodelist.h>
-#include <kiobuffer.h>
-#include <knodetable.h>
-#include <kthreadpool.h>
-#include <KAsyncContext.h>
-#include <kdeferredcall.h>
-#include <KAsyncLock.h>
-#include <KAsyncEvent.h>
-
-#include <kstringview.h>
-#include <kuri.h>
-#include <kdatetime.h>
-
-#include <kwstring.h>
-#include <KStreams.h>
-
-#include <khashtable.h>
-#include <kevent.h>
-#include <ksynchronizer.h>
-#include <KGuid.h>
-#include <kblockfile.h>
-#include <KTimer.h>
-#include <kvolumenamespace.h>
-#include <KBlockDevice.h>
-#include <KAsyncQueue.h>
-#include <kvariant.h>
-
-#include <kmemchannel.h>
-
-#include <KQuotaGate.h>
-#include <KtlCoreAllocator.h>
-#include <KtlSystem.h>
-#include <KtlSystemCoreImp.h>
-
-
-#include <KXmlParser.h>
-#include <kdompath.h>
-#include <KDom.h>
-
-#include <KAsyncService.h>
-
-#include <kstream.h>
-#include <kfilestream.h>
-
+#define KAssert(expr) ((void)0)
 #endif
 
-#pragma warning(pop)
+// Preserve expression text and overloaded operator! for legacy conditions.
+#define KFatal(_exp) (::ktl::Invariant)(!!(_exp), #_exp)
+#define KInvariant(_exp) KFatal(_exp)
+
+#ifndef K_UseResumable
+#define K_UseResumable
+#endif
+using std::coroutine_handle;
+using std::suspend_always;
+using std::suspend_never;
+
+#include <kpointer.h>
+
+#define K_RUNTIME_TYPED(Class) \
+    public: \
+    const char* _TypeInquiry_() { return __FUNCTION__; } \
+    bool IsType(KRTT::TypeAddr candidate) override \
+    { \
+        return candidate == static_cast<KRTT::TypeAddr>(&Class::_TypeInquiry_) || __super::IsType(candidate); \
+    }
+
+#define KFinally ::ktl::ScopeExit K_MAKE_UNIQUE_NAME(_ktlCleanup)
+
+// Legacy entry points hold the activity or shared reference until scope exit.
+#define __KAsync$ApiEntry(ClosedRetExp) if (!this->TryAcquireActivities()) ClosedRetExp; KFinally([&] { this->ReleaseActivities(); });
+#define __KAsync$VoidEntry() this->AcquireActivities(); KFinally([&] { this->ReleaseActivities(); });
+#define __KShared$ApiEntry() this->AddRef(); KFinally([&] { this->Release(); });
+#define KAsync$ApiEntry() __KAsync$ApiEntry(return K_STATUS_API_CLOSED);
+#define KAsync$VoidEntry() __KAsync$VoidEntry();
+#define KShared$ApiEntry() __KShared$ApiEntry();
+#define KCoAsync$ApiEntry() __KAsync$ApiEntry(co_return {(ktl::StatusCode)K_STATUS_API_CLOSED});
+#define KCoAsync$TaskEntry() __KAsync$VoidEntry();
+#define KCoShared$ApiEntry() __KShared$ApiEntry();
+
+// Deferred closure waits for service activities; ordinary closure uses context activities.
+#define __KService$ApiEntry(ClosedRetExp, Deferred) \
+    bool const KService$Deferred = (Deferred); \
+    if (!(KService$Deferred ? this->TryAcquireServiceActivity() : this->TryAcquireActivities())) { ClosedRetExp; } \
+    KFinally([&] { if (KService$Deferred) this->ReleaseServiceActivity(); else this->ReleaseActivities(); })
+#define __KService$VoidEntry(Deferred) \
+    bool const KService$Deferred = (Deferred); \
+    if (KService$Deferred) { KInvariant(this->TryAcquireServiceActivity()); } else { this->AcquireActivities(); } \
+    KFinally([&] { if (KService$Deferred) this->ReleaseServiceActivity(); else this->ReleaseActivities(); })
+#define KService$ApiEntry(Deferred) __KService$ApiEntry(return K_STATUS_API_CLOSED, Deferred);
+#define KService$VoidEntry(Deferred) __KService$VoidEntry(Deferred);
+#define KCoService$TaskEntry(Deferred) __KService$VoidEntry(Deferred);
+#define KCoService$ApiEntry(Deferred) __KService$ApiEntry(co_return {(ktl::StatusCode)K_STATUS_API_CLOSED}, Deferred);
 

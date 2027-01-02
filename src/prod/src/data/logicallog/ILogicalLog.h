@@ -7,7 +7,7 @@
 
 #include "Common/SeekOrigin.h"
 #include "ILogicalLogReadStream.h"
-#include <KTpl.h>
+import opensf.ktl.tasks;
 
 namespace Data
 {

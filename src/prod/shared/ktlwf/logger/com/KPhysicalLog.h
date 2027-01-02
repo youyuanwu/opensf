@@ -8,7 +8,7 @@
 #include "ktl.h"
 #include "KUnknown.h"
 #include "KComUtility.h"
-#include "ktllogger.h"
+import opensf.ktl.logger;
 #include "Common/Common.h"
 #include "kphysicallog_.h"
 

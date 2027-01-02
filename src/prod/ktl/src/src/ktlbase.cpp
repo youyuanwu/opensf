@@ -14,8 +14,7 @@
 
 --*/
 
-#include <ktl.h>
-
+module opensf.ktl.runtime;
 import std;
 
 //
@@ -32,15 +31,12 @@ public:
         /* [out] */ KtlSystemImp*& ResultSystem
         );
     
-    FAILABLE
     KtlSystemImp()
         :   KtlSystemBase(KGuid())
     {
     }
 
-    ~KtlSystemImp()
-    {
-    }
+    ~KtlSystemImp() override = default;
 
     void Delete(/* [in] */ std::uint32_t TimeoutInMs = 5000);
 
@@ -98,13 +94,14 @@ KtlSystemImp::Delete(
     delete this;
 }
 
+extern "C++" {
 ktl::StatusCode
 KtlSystem::Initialize(
     /* [in] */ bool EnableVNetworking,
     /* [out][optional] */ KtlSystem* *const OptResultSystem
     )
 {
-    KFatal(GrandFatheredKtlSystemSingleton == nullptr);
+    ktl::Invariant(GrandFatheredKtlSystemSingleton == nullptr, "GrandFatheredKtlSystemSingleton == nullptr");
     ktl::StatusCode status = KtlSystemImp::Create(GrandFatheredKtlSystemSingleton);
     if (!ktl::status::succeeded(status))
     {
@@ -145,7 +142,8 @@ KtlSystem::Shutdown(
 KtlSystem&
 KtlSystem::GetDefaultKtlSystem()
 {
-    KAssert(GrandFatheredKtlSystemSingleton != nullptr);
+    ktl::DebugAssert([&] { return GrandFatheredKtlSystemSingleton != nullptr; });
     return *GrandFatheredKtlSystemSingleton;
+}
 }
 

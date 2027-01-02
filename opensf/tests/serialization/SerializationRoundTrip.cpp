@@ -118,7 +118,7 @@ namespace
         auto& allocator = Serialization::FabricSerializationCommon::GetNonPagedKtlAllocator();
         KArray<KUniquePtr<VersionedRecord>> records(allocator, 2, 2, 100);
         expect(succeeded(records.Status())) << fatal;
-        records[0].reset(_new(WF_SERIALIZATION_TAG, allocator) VersionedRecord());
+        records[0].reset(new (WF_SERIALIZATION_TAG, allocator) VersionedRecord());
         expect(records[0].get() != nullptr) << fatal;
         records[0]->known = 456;
         expect(succeeded(helper.Write(records))) << fatal;
@@ -138,6 +138,26 @@ int main(int argc, char const** argv)
         "Serialization/WireFormat"_test = [] { CheckWireFormat(); };
         "Serialization/StreamBuffers"_test = [] { CheckStreamBuffers(); };
         "Serialization/PointerArray"_test = [] { CheckPointerArray(); };
+
+        "Serialization/CoreChannel"_test = []
+        {
+            auto& allocator = Serialization::FabricSerializationCommon::GetPagedKtlAllocator();
+            KMemChannel::UPtr channel(new (WF_SERIALIZATION_TAG, allocator) KMemChannel(allocator));
+            expect(channel != nullptr) << fatal;
+            Serialization::IFabricStream* raw = nullptr;
+            expect(Serialization::FabricStream::Create(&raw, std::move(channel)) == ktl::status::internal_error);
+            expect(channel && !raw) << fatal;
+
+            std::byte bytes[]{std::byte{1}, std::byte{2}};
+            expect(succeeded(channel->CaptureBorrowed(bytes))) << fatal;
+            expect(succeeded(Serialization::FabricStream::Create(&raw, std::move(channel)))) << fatal;
+            Serialization::IFabricStreamUPtr stream(raw);
+            expect(!channel && stream) << fatal;
+            Serialization::FabricIOBuffer buffer;
+            std::size_t count = 1;
+            expect(succeeded(stream->GetAllBuffers(&buffer, count))) << fatal;
+            expect(count == 1 && buffer.buffer == bytes && buffer.length == sizeof(bytes));
+        };
 
         "Serialization/ForwardUnknownFields"_test = []
         {

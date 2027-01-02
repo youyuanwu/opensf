@@ -3,10 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/ThreadRandom.h"
 #include "DnsServiceTypes.h"
 #include "DnsComImports.h"
 #include "FabricResolveOp.h"
-#include "Common/ThreadRandom.h"
 
 import std;
 

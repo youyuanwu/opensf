@@ -7,7 +7,6 @@
 import opensf.win32.scalars;
 import opensf.win32.certificates;
 #include "Common/NtStatusInterop.h"
-#include <KtlStatus.h>
 #include "Common/CommonName.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
@@ -20,6 +19,7 @@ import opensf.win32.certificates;
 #include "Common/X509FindType.h"
 
 import std;
+import opensf.ktl.status;
 import opensf.fabrictypes;
 import opensf.common.strings;
 import opensf.common.tracing;

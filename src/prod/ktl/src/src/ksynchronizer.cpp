@@ -24,8 +24,7 @@ Revision History:
 
 --*/
 
-#include <ktl.h>
-
+module opensf.ktl.async;
 import std;
 
     

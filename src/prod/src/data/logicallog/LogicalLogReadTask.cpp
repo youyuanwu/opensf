@@ -4,7 +4,7 @@
 // ------------------------------------------------------------
 
 #include "LogicalLogReadTask.h"
-#include <ktrace.h>
+import opensf.ktl.trace;
 
 import std;
 
@@ -17,26 +17,17 @@ ktl::StatusCode LogicalLogReadTask::Create(
     /* [in] */ KtlLogStream& underlyingStream,
     /* [out] */ LogicalLogReadTask::SPtr& readTask)
 {
-    ktl::StatusCode status;
-
-    readTask = _new(allocationTag, allocator) LogicalLogReadTask(underlyingStream);
+    readTask = new (allocationTag, allocator) LogicalLogReadTask(underlyingStream);
     if (!readTask)
     {
-        status = STATUS_INSUFFICIENT_RESOURCES;
-        KTraceOutOfMemory(0, status, nullptr, 0, 0);
-        return status;
+        KTraceOutOfMemory(0, ktl::status::insufficient_resources, nullptr, 0, 0);
+        return ktl::status::insufficient_resources;
     }
 
-    status = readTask->Status();
-    if (!ktl::status::succeeded(status))
-    {
-        return std::move(readTask)->Status();
-    }
-
-    return STATUS_SUCCESS;
+    auto status = readTask->Status();
+    return ktl::status::succeeded(status) ? ktl::status::success : status;
 }
 
-FAILABLE
 LogicalLogReadTask::LogicalLogReadTask(/* [in] */ KtlLogStream& underlyingStream)
     : underlyingStream_(&underlyingStream),
       isValid_(false),
@@ -109,9 +100,9 @@ void LogicalLogReadTask::StartRead(/* [in] */ std::int64_t offset, /* [in] */ st
 
 Task LogicalLogReadTask::StartReadInternal()
 {
-    KCoShared$ApiEntry(); // explicitly keep this alive
+    SPtr keepAlive = this;
 
-    ktl::StatusCode status = STATUS_SUCCESS;
+    ktl::StatusCode status;
     KtlLogStream::AsyncMultiRecordReadContext::SPtr readContext;
 
     KIoBuffer::SPtr metadataBuffer;
@@ -154,7 +145,7 @@ Task LogicalLogReadTask::StartReadInternal()
     results_.ResultingMetadata = std::move(metadataBuffer);
     results_.ResultingIoPageAlignedBuffer = std::move(ioBuffer);
 
-    readTcs_->SetResult(STATUS_SUCCESS);
+    readTcs_->SetResult(ktl::status::success);
     co_return;
 }
 
@@ -167,5 +158,5 @@ Awaitable<ktl::StatusCode> LogicalLogReadTask::GetReadResults(/* [out] */ Physic
     }
 
     results = results_;
-    co_return STATUS_SUCCESS;
+    co_return ktl::status::success;
 }

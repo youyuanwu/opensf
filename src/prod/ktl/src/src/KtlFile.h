@@ -1,8 +1,10 @@
 #pragma once
 
 #include "KtlNativeFile.h"
-#include <ktl.h>
-#include <KtlFileStatus.h>
+#include <new>
+#include <utility>
+
+import opensf.ktl.file_status;
 
 namespace ktl::file
 {

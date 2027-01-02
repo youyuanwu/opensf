@@ -10,9 +10,10 @@
 #include <ktl.h>
 #include <ktrace.h>
 
-#include "../../inc/ktllogger.h"
-#include "InternalKtlLogger.h"
-#include "KtlLogShimKernel.h"
+import opensf.ktl.logical_log;
+#ifdef UDRIVER
+import opensf.ktl.logger.shim;
+#endif
 
 #include <windows.h>
 
@@ -1284,8 +1285,6 @@ NTSTATUS PerformKtlLogTestCase(
 
         streamGuids[i] = oracleInfo->StreamGuid;
 
-        RvdLogUtility::AsciiGuid g(streamGuids[i]);
-        
         ULONG openedMetadataLength;
         openStreamAsync->Reuse();
         openStreamAsync->StartOpenLogStream(streamGuids[i],

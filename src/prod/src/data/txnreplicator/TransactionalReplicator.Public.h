@@ -9,7 +9,7 @@
 #include <sal.h>
 #endif
 #include <ktl.h>
-#include <KTpl.h> 
+import opensf.ktl.tasks;
 
 namespace TxnReplicator
 {

@@ -12,8 +12,7 @@
 
 --*/
 
-#include "InternalKtlLogger.h"
-
+module opensf.ktl.physical_log.internal;
 import std;
 
 //** OpenLog
@@ -81,7 +80,7 @@ private:
 ktl::StatusCode
 RvdLogManagerImp::CreateAsyncOpenLogContext(/* [out] */ AsyncOpenLog::SPtr& Context)
 {
-    Context = _new(KTL_TAG_LOGGER, GetThisAllocator()) AsyncOpenLogImp(this);
+    Context = new (KTL_TAG_LOGGER, GetThisAllocator()) AsyncOpenLogImp(this);
     if (!Context)
     {
         return ktl::status::insufficient_resources;
@@ -93,14 +92,6 @@ RvdLogManagerImp::CreateAsyncOpenLogContext(/* [out] */ AsyncOpenLog::SPtr& Cont
         Context.Reset();
     }
     return status;    
-}
-
-RvdLogManagerImp::AsyncOpenLog::AsyncOpenLog()
-{
-}
-
-RvdLogManagerImp::AsyncOpenLog::~AsyncOpenLog()
-{
 }
 
 RvdLogManagerImp::AsyncOpenLogImp::AsyncOpenLogImp(RvdLogManagerImp* Owner)
@@ -124,7 +115,7 @@ RvdLogManagerImp::AsyncOpenLogImp::StartOpenLog(
     _LogId = LogId;
     _ResultLogPtr = &ResultLog;
     ResultLog.Reset();
-    KAssert(!_OnDiskLog);
+    ktl::DebugAssert([&] { return !_OnDiskLog; });
 
     Start(ParentAsyncContext, CallbackPtr);
 }
@@ -140,7 +131,7 @@ RvdLogManagerImp::AsyncOpenLogImp::StartOpenLog(
     _PathStatus = ktl::log::copy_path(FullyQualifiedLogFilePath, _FilePath);
     _ResultLogPtr = &ResultLog;
     ResultLog.Reset();
-    KAssert(!_OnDiskLog);
+    ktl::DebugAssert([&] { return !_OnDiskLog; });
 
     Start(ParentAsyncContext, CallbackPtr);
 }
@@ -296,7 +287,6 @@ RvdLogManagerImp::AsyncOpenLogImp::MountCompletionCallback(
         return;
     }
 
-    (*_ResultLogPtr) = std::move(reinterpret_cast<RvdLog::SPtr&>(_OnDiskLog));       // return resulting sptr to RvdLog
+    _ResultLogPtr->Attach(_OnDiskLog.Detach());
     DoComplete(ktl::status::success);
 }
-

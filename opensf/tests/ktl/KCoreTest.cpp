@@ -1,7 +1,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <type_traits>
-#include <KtlAbi.h>
+#include <opensf/guid.h>
 #ifdef __IID_DEFINED__
 #error Native KTL ABI must not import the SDK
 #endif
@@ -19,8 +19,6 @@ extern "C" const IID IID_IUnknown;
 #pragma GCC poison NTSTATUS NT_SUCCESS NT_ERROR
 #pragma GCC poison UNICODE_STRING PUNICODE_STRING EVENT_TYPE NotificationEvent SynchronizationEvent
 #include <ktl.h>
-#include <ktrace.h>
-#include <kPriorityQueue.h>
 
 import std;
 import opensf.os.system;
@@ -29,35 +27,19 @@ import boost.ut;
 using boost::ut::expect;
 using boost::ut::fatal;
 
+void CheckModuleOwnership(KAllocator& allocator);
+void CheckRuntime();
+void CheckScopeExit();
+void CheckInstrumentation();
+void CheckModuleText(KAllocator& allocator);
+void CheckClocks();
+void CheckParsedUri(KAllocator& allocator);
+void CheckDom(KAllocator& allocator);
+void CheckDomVariant(KAllocator& allocator);
+
 #if defined(STATUS_SUCCESS) || defined(STATUS_PENDING) || defined(K_STATUS_NOT_STARTED)
 #error Native KTL must not export status macros
 #endif
-
-static void CheckClocks()
-{
-    using namespace std::chrono;
-    using ticks = duration<std::int64_t, std::ratio<1, 10'000'000>>;
-    constexpr std::int64_t unixEpoch = 116444736000000000LL;
-    KLocalStringA<32> text;
-    expect(text.FromSystemTimeToIso8601(0)) << fatal;
-    expect(text.Compare(KStringViewA("1601-01-01T00:00:00Z")) == 0) << fatal;
-    expect(text.FromSystemTimeToIso8601(unixEpoch - 1)) << fatal;
-    expect(text.Compare(KStringViewA("1969-12-31T23:59:59Z")) == 0) << fatal;
-    expect(text.FromSystemTimeToIso8601(unixEpoch + 951782400LL * ticks::period::den)) << fatal;
-    expect(text.Compare(KStringViewA("2000-02-29T00:00:00Z")) == 0) << fatal;
-
-    auto utc = [] { return duration_cast<ticks>(system_clock::now().time_since_epoch()).count(); };
-    auto start = utc();
-    auto now = static_cast<std::int64_t>(KDateTime::Now()) - unixEpoch;
-    expect(start <= now && now <= utc()) << fatal;
-
-    KDuration interval;
-    interval.SetSeconds(86'400);
-    auto tomorrow = KDateTime(unixEpoch + 1234) + interval;
-    tomorrow.NormalizeToMilliseconds();
-    expect((tomorrow - KDateTime(unixEpoch)).Milliseconds() == 86'400'000) << fatal;
-    expect(static_cast<std::int64_t>(tomorrow) == unixEpoch + 864'000'000'000LL) << fatal;
-}
 
 static void CheckVariantStorage(KAllocator& allocator)
 {
@@ -287,19 +269,7 @@ static void CheckOwnedText(KAllocator& allocator)
 
 static void CheckParsedText(KAllocator& allocator)
 {
-    std::wstring input = L"fabric://[::1]:8080/a/b?x=1;y=2#z";
-    KDynUri uri(KStringView(input.data()), allocator);
-    input.clear();
-    expect(uri.IsValid() && uri.GetPort() == 8080 && uri.Get(KUriView::eHost).AsView() == L"::1") << fatal;
-    KStringView key, value;
-    expect(uri.GetQueryStringParam(1, key, value) && key.AsView() == L"y" && value.AsView() == L"2") << fatal;
-    expect(ktl::status::succeeded(uri.Set(uri.Get(KUriView::ePath)))) << fatal;
-    expect(uri.IsRelative() && uri.GetSegmentCount() == 2 && !uri.GetQueryStringParamCount()) << fatal;
-    expect(uri.GetSegment(1, value) && value.AsView() == L"b") << fatal;
-    expect(ktl::status::succeeded(uri.Set(L"item?x=y&malformed")) && !uri.HasStandardQueryString()) << fatal;
-    expect(!uri.GetQueryStringParamCount() && uri.Get(KUriView::ePath).AsView() == L"item") << fatal;
-    expect(!KUriView(L"http://host:4294967296").IsValid()) << fatal;
-    expect(!KUriView(L"http://[::1").IsValid()) << fatal;
+    CheckParsedUri(allocator);
 
     std::vector<KDomPath::PToken> tokens;
     expect(ktl::status::succeeded(KDomPath(L"ns:root/item[3]/@id").Parse(tokens))) << fatal;
@@ -394,31 +364,6 @@ static void CheckChannelBlocks(KAllocator& allocator)
     expect(ktl::status::succeeded(target.Write(1, tail)) && borrowed[1] == std::byte{9}) << fatal;
 }
 
-static void CheckDom(KAllocator& allocator)
-{
-    KIMutableDomNode::SPtr root, first, second;
-    expect(ktl::status::succeeded(KDom::CreateEmpty(root, allocator, KTL_TAG_TEST))) << fatal;
-    expect(ktl::status::succeeded(root->SetName(L"root"))) << fatal;
-    expect(ktl::status::succeeded(root->SetValue(KVariant(false)))) << fatal;
-    KDom::UnicodeOutputStream::SPtr stream;
-    expect(ktl::status::succeeded(KDom::CreateOutputStream(stream, allocator, KTL_TAG_TEST))) << fatal;
-    expect(ktl::status::succeeded(KDom::ToStream(root, *stream))) << fatal;
-    expect(*static_cast<const wchar_t*>(stream->GetBuffer()->GetBuffer()) == L'\ufeff') << fatal;
-    KString::SPtr xml;
-    expect(ktl::status::succeeded(KDom::ToString(root, allocator, xml))) << fatal;
-    expect(!xml->HasBOM()) << fatal;
-    expect(xml->AsView().contains(L"ktl:BOOLEAN") && xml->AsView().contains(L"FALSE")) << fatal;
-    KIDomNode::SPtr decoded;
-    expect(ktl::status::succeeded(KDom::FromString(*xml, allocator, decoded))) << fatal;
-    expect(decoded->GetValue().Type() == KVariant::Type_BOOLEAN && !static_cast<bool>(decoded->GetValue())) << fatal;
-    WCHAR name[] = L"item";
-    expect(ktl::status::succeeded(root->AddChild({L"ns", name}, first))) << fatal;
-    name[0] = L'X';
-    expect(ktl::status::succeeded(root->AddChild({L"ns", L"item"}, second))) << fatal;
-    expect(std::wstring_view(first->GetName().Name) == L"item") << fatal;
-    expect(first->GetName().Name == second->GetName().Name) << fatal;
-}
-
 static void CheckNodeLists(KAllocator& allocator)
 {
     struct Node { KListEntry first, second; } a, b, c;
@@ -479,6 +424,55 @@ static void CheckQueues()
         expect(moved.Pop(value) && value == expected) << fatal;
     }
     expect(!moved.Pop(value)) << fatal;
+}
+
+static void CheckLegacyLockBlock()
+{
+    ktl::TrackedMutex lock;
+    int exited = 0;
+    for (bool leaveEarly : {true, false})
+    {
+        K_LOCK_BLOCK(lock)
+        {
+            expect(lock.owned_by_current_thread()) << fatal;
+            if (leaveEarly) { break; }
+            continue;
+        }
+        expect(!lock.owned_by_current_thread()) << fatal;
+        ++exited;
+    }
+    expect(exited == 2);
+}
+
+static void CheckInvariantCallout()
+{
+    static thread_local std::string_view expression, file;
+    static thread_local std::uint32_t line;
+    static thread_local unsigned calls;
+    calls = 0;
+    auto previous = SetKInvariantCallout([](char const* condition, char const* path, std::uint32_t number) -> std::uint8_t {
+        ++calls;
+        expression = condition;
+        file = path;
+        line = number;
+        return false;
+    });
+    ktl::ScopeExit restore([previous] { SetKInvariantCallout(previous); });
+
+    int evaluations = 0;
+    KInvariant(++evaluations == 1);
+    expect(calls == 0 && evaluations == 1);
+    auto here = std::source_location::current();
+    bool continued = KInvariant(++evaluations == 3);
+    expect(continued && evaluations == 2 && calls == 1);
+    expect(expression == "++evaluations == 3" && file == here.file_name() && line == here.line() + 1);
+    here = std::source_location::current();
+    ktl::Invariant(false, "imported failure");
+    expect(calls == 2 && expression == "imported failure" && file == here.file_name() && line == here.line() + 1);
+
+    // Reject the declared capacity without reading any backing storage.
+    KStringView oversized(nullptr, KStringView::MaxLength + 1);
+    expect(calls == 3 && expression == "BufLenChars <= MaxLength" && file.ends_with("strings.cppm") && line > 0);
 }
 
 static void CheckArrayAndStringSizes(KAllocator& allocator)
@@ -620,10 +614,18 @@ namespace
         "KCore/ArrayStorage"_test = [] { CheckArrayStorage(KtlSystem::GlobalNonPagedAllocator()); };
         "KCore/ChannelBlocks"_test = [] { CheckChannelBlocks(KtlSystem::GlobalNonPagedAllocator()); };
         "KCore/ArrayAndStringSizes"_test = [] { CheckArrayAndStringSizes(KtlSystem::GlobalNonPagedAllocator()); };
+        "KCore/InvariantCallout"_test = [] { CheckInvariantCallout(); };
+        "KCore/LegacyLockBlock"_test = [] { CheckLegacyLockBlock(); };
         "KCore/Dom"_test = [] { CheckDom(KtlSystem::GlobalNonPagedAllocator()); };
+        "KCore/DomVariant"_test = [] { CheckDomVariant(KtlSystem::GlobalNonPagedAllocator()); };
         "KCore/NodeLists"_test = [] { CheckNodeLists(KtlSystem::GlobalNonPagedAllocator()); };
         "KCore/Queues"_test = [] { CheckQueues(); };
         "KCore/Allocators"_test = [] { CheckAllocators(KtlSystem::GetDefaultKtlSystem()); };
+        "KCore/Runtime"_test = [] { CheckRuntime(); };
+        "KCore/ScopeExit"_test = [] { CheckScopeExit(); };
+        "KCore/Instrumentation"_test = [] { CheckInstrumentation(); };
+        "KCore/ModuleOwnership"_test = [] { CheckModuleOwnership(KtlSystem::GlobalNonPagedAllocator()); };
+        "KCore/ModuleText"_test = [] { CheckModuleText(KtlSystem::GlobalNonPagedAllocator()); };
         "KCore/BufferAndReferences"_test = [] { CheckBufferAndReferences(KtlSystem::GlobalNonPagedAllocator()); };
         "KCore/AwaitableRace"_test = [] { CheckAwaitableRace(); };
     };

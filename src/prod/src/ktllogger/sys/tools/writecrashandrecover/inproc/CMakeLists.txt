@@ -4,9 +4,6 @@ set (lib_wcarInproc "wcarInproc" CACHE STRING "wcarInproc.so")
 
 include_directories(".")
 include_directories("../../../src")
-include_directories("../../../ktlshim")
-# pull in InternalKtlLogger.h
-include_directories("../../../../../../ktl/src/logger/src")
 
 add_definitions(-DUPASSTHROUGH)
 add_definitions(-DKTL_BUILD)

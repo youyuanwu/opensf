@@ -1,9 +1,7 @@
 #pragma once
 
-#include <ktl.h>
-#include <opensf/detail/guid_text.h>
-
 import std;
+import opensf.ktl.types;
 
 class KtlTestDirectory
 {
@@ -14,7 +12,10 @@ public:
         id.CreateNew();
         auto name = opensf::guid_text::format(id);
         directory = std::filesystem::absolute("ktl-test-" + std::string(name.begin(), name.end()));
-        KInvariant(std::filesystem::create_directory(directory));
+        if (!std::filesystem::create_directory(directory))
+        {
+            throw std::runtime_error("KTL test directory already exists");
+        }
     }
 
     KtlTestDirectory(KtlTestDirectory const&) = delete;

@@ -10,8 +10,7 @@
 #include <ktl.h>
 #include <ktrace.h>
 
-#include <ktllogger.h>
-#include <klogicallog.h>
+import opensf.ktl.logical_log;
 
 #include "ktlloggertests.h"
 #include "LWTtests.h"

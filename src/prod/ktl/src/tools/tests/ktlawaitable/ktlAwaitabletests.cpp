@@ -18,23 +18,6 @@ Abstract:
 
 --*/
 #pragma once
-#define KCo$IncludeAllocationCounting
-#define KCo$ForceTaskFrameAllocationFailure
-#define KCo$ForceAwaitableTFrameAllocationFailure
-#define KCo$UnitTest$AwaitableStateRaceTestCount
-#define KtlEitherReady_TestFastPath
-#define KtlEitherReady_TestHoldAwDelay
-
-volatile long       _g_K$UnitTest$AwaitableStateRaceTestCount = 0;
-volatile long       _g_K$UnitTest$AwaitableStateRaceTestResultReadyCount = 0;
-volatile long       _g_K$UnitTest$AwaitableStateRaceTestSuspendedCount = 0;
-volatile long       _g_K$UnitTest$AwaitableStateRaceTestFinalHeldCount = 0;
-bool                _g_ForceTaskFrameAllocationFailure = false;
-bool                _g_ForceAwaitableTFrameAllocationFailure = false;
-bool                _g_KtlEitherReady_TestFastPath = true;
-unsigned long       _g_KtlEitherReady_TestHoldAwDelay = 0;
-unsigned long       _g_KCo$TotalObjects = 0;
-
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -43,7 +26,7 @@ unsigned long       _g_KCo$TotalObjects = 0;
 #include "KtlAwaitableTests.h"
 #include <CommandLineParser.h>
 #include <ktlevents.um.h>
-#include <KTpl.h>
+import opensf.ktl.tasks;
 #include <functional>
 
 #if defined(PLATFORM_UNIX)
@@ -1125,9 +1108,9 @@ void ProveAwaitableState(KAllocator& Allocator)
                  (!_g_AwaitableStateUnderTest.IsFinalHeld() && _g_AwaitableStateUnderTest.IsSuspended())));
 
             // Check for completion
-            if ((_g_K$UnitTest$AwaitableStateRaceTestResultReadyCount >= 4) &&
-                (_g_K$UnitTest$AwaitableStateRaceTestSuspendedCount >= 4) &&
-                (_g_K$UnitTest$AwaitableStateRaceTestFinalHeldCount >= 4))
+            if ((ktl::coroutine_test::readyRetries >= 4) &&
+                (ktl::coroutine_test::suspendRetries >= 4) &&
+                (ktl::coroutine_test::finalizeRetries >= 4))
             {
                 _g_EndRaceTest = true;
                 _g_DoneHoldEvent.SetEvent();
@@ -1163,7 +1146,7 @@ public:
 
 void InitAll()
 {
-    _g_KCo$TotalObjects = 0;
+    KInvariant(ktl::coroutine_test::liveFrames == 0);
     GClass::testGClassDtored = false;
     AcsMonitorCount = 0;
     _g_AwaitableStateUnderTest.AwaitableState::AwaitableState();
@@ -1604,14 +1587,14 @@ BasicAwaitableTests(KtlSystem& UnderlyingSystem)
        KInvariant(r == 121212);
    }
    // Allow all background tasks to complete
-   SleepUntil([&]() {return _g_KCo$TotalObjects == 0;});
+   SleepUntil([&]() {return ktl::coroutine_test::liveFrames == 0;});
 
    //** Acid Test KEvent in light of extreme load
    {
        // SyncAwait(AcidTestOfKEventAsync(allocator));
    }
    // Allow all background tasks to complete
-   SleepUntil([&]() {return _g_KCo$TotalObjects == 0;});
+   SleepUntil([&]() {return ktl::coroutine_test::liveFrames == 0;});
 
    //** Prove basic SyncAwait with async and sync Awaitable<> 
    {
@@ -1620,7 +1603,7 @@ BasicAwaitableTests(KtlSystem& UnderlyingSystem)
        auto result1 = SyncAwait(SyncAwait_SyncCompAwaitValueTest(98765));
        KInvariant(result1 == 98765);
        // Allow all background tasks to complete
-       SleepUntil([&]() {return _g_KCo$TotalObjects == 0;});
+       SleepUntil([&]() {return ktl::coroutine_test::liveFrames == 0;});
 
        auto x = SyncAwait_SyncCompAwaitVoidTest(allocator);
        KInvariant(x);             // Proves Awaiter<void>::operator(bool)
@@ -1630,7 +1613,7 @@ BasicAwaitableTests(KtlSystem& UnderlyingSystem)
        puts("Completion of: BasicSyncAwaitTest");
    }
    // Allow all background tasks to complete
-   SleepUntil([&]() {return _g_KCo$TotalObjects == 0;});
+   SleepUntil([&]() {return ktl::coroutine_test::liveFrames == 0;});
 
    //* Prove EitherReady() behavior
    {
@@ -1680,7 +1663,7 @@ BasicAwaitableTests(KtlSystem& UnderlyingSystem)
            }
 
            // prove both complete when EitherReady() called (non fast path)
-           _g_KtlEitherReady_TestFastPath = false;
+           ktl::coroutine_test::eitherReadyFastPath = false;
            {
                ktl::Awaitable<NTSTATUS>     aw1 = t1->StartTimerAsync(0, nullptr);
                ktl::Awaitable<NTSTATUS>     aw2 = t2->StartTimerAsync(0, nullptr);
@@ -1742,7 +1725,7 @@ BasicAwaitableTests(KtlSystem& UnderlyingSystem)
                ktl::Awaitable<NTSTATUS>     aw2 = t2->StartTimerAsync(1000, nullptr);
                KInvariant(aw1.IsReady() && !aw2.IsReady());
 
-               _g_KtlEitherReady_TestHoldAwDelay = 1020;       // Cause test path #1 execute
+               ktl::coroutine_test::eitherReadyDelayMs = 1020;       // Cause test path #1 execute
 
                SyncAwait(EitherReady(allocator.GetKtlSystem(), aw1, aw2));
                KInvariant(aw1.IsReady() && aw2.IsReady());
@@ -1753,7 +1736,7 @@ BasicAwaitableTests(KtlSystem& UnderlyingSystem)
                t1->Reuse();
                t2->Reuse();
 
-               _g_KtlEitherReady_TestHoldAwDelay = 0;
+               ktl::coroutine_test::eitherReadyDelayMs = 0;
            }
 
            // prove both complete when EitherReady() called - one at a time - aw2 -- forced test path #2
@@ -1763,7 +1746,7 @@ BasicAwaitableTests(KtlSystem& UnderlyingSystem)
                ktl::Awaitable<NTSTATUS>     aw1 = t1->StartTimerAsync(1000, nullptr);
                KInvariant(!aw1.IsReady() && aw2.IsReady());
 
-               _g_KtlEitherReady_TestHoldAwDelay = 1020;       // Cause test path #2 execute
+               ktl::coroutine_test::eitherReadyDelayMs = 1020;       // Cause test path #2 execute
 
                SyncAwait(EitherReady(allocator.GetKtlSystem(), aw1, aw2));
                KInvariant(aw1.IsReady() && aw2.IsReady());
@@ -1774,10 +1757,10 @@ BasicAwaitableTests(KtlSystem& UnderlyingSystem)
                t1->Reuse();
                t2->Reuse();
 
-               _g_KtlEitherReady_TestHoldAwDelay = 0;
+               ktl::coroutine_test::eitherReadyDelayMs = 0;
            }
 
-           _g_KtlEitherReady_TestFastPath = true;
+           ktl::coroutine_test::eitherReadyFastPath = true;
        }
 
        // Awaitable<void> form
@@ -1825,7 +1808,7 @@ BasicAwaitableTests(KtlSystem& UnderlyingSystem)
            }
 
            // prove both complete when EitherReady() called (non fast path)
-           _g_KtlEitherReady_TestFastPath = false;
+           ktl::coroutine_test::eitherReadyFastPath = false;
            {
                ktl::Awaitable<void>     aw1 = StartTimerAsync(*t1, 0, STATUS_SUCCESS);
                ktl::Awaitable<void>     aw2 = StartTimerAsync(*t2, 0, STATUS_SUCCESS);
@@ -1887,7 +1870,7 @@ BasicAwaitableTests(KtlSystem& UnderlyingSystem)
                ktl::Awaitable<void>     aw2 = StartTimerAsync(*t2, 1000, STATUS_SUCCESS);
                KInvariant(aw1.IsReady() && !aw2.IsReady());
 
-               _g_KtlEitherReady_TestHoldAwDelay = 1020;       // Cause test path #1 execute
+               ktl::coroutine_test::eitherReadyDelayMs = 1020;       // Cause test path #1 execute
 
                SyncAwait(EitherReady(allocator.GetKtlSystem(), aw1, aw2));
                KInvariant(aw1.IsReady() && aw2.IsReady());
@@ -1898,7 +1881,7 @@ BasicAwaitableTests(KtlSystem& UnderlyingSystem)
                t1->Reuse();
                t2->Reuse();
 
-               _g_KtlEitherReady_TestHoldAwDelay = 0;
+               ktl::coroutine_test::eitherReadyDelayMs = 0;
            }
 
            // prove both complete when EitherReady() called - one at a time - aw2 -- forced test path #2
@@ -1908,7 +1891,7 @@ BasicAwaitableTests(KtlSystem& UnderlyingSystem)
                ktl::Awaitable<void>     aw1 = StartTimerAsync(*t1, 1000, STATUS_SUCCESS);
                KInvariant(!aw1.IsReady() && aw2.IsReady());
 
-               _g_KtlEitherReady_TestHoldAwDelay = 1020;       // Cause test path #2 execute
+               ktl::coroutine_test::eitherReadyDelayMs = 1020;       // Cause test path #2 execute
 
                SyncAwait(EitherReady(allocator.GetKtlSystem(), aw1, aw2));
                KInvariant(aw1.IsReady() && aw2.IsReady());
@@ -1919,14 +1902,14 @@ BasicAwaitableTests(KtlSystem& UnderlyingSystem)
                t1->Reuse();
                t2->Reuse();
 
-               _g_KtlEitherReady_TestHoldAwDelay = 0;
+               ktl::coroutine_test::eitherReadyDelayMs = 0;
            }
 
-           _g_KtlEitherReady_TestFastPath = true;
+           ktl::coroutine_test::eitherReadyFastPath = true;
        }
    }
    // Allow all background tasks to complete
-   SleepUntil([&]() {return _g_KCo$TotalObjects == 0;});
+   SleepUntil([&]() {return ktl::coroutine_test::liveFrames == 0;});
 
    //* Prove KCoLock behavior - not on ktl thread; no recursion
    {
@@ -1944,7 +1927,7 @@ BasicAwaitableTests(KtlSystem& UnderlyingSystem)
        KInvariant(lock.Release());
    }
    // Allow all background tasks to complete
-   SleepUntil([&]() {return _g_KCo$TotalObjects == 0;});
+   SleepUntil([&]() {return ktl::coroutine_test::liveFrames == 0;});
 
    //* Prove KCoLock behavior - not on ktl thread; recursion
    {
@@ -1962,14 +1945,14 @@ BasicAwaitableTests(KtlSystem& UnderlyingSystem)
        KInvariant(lock.Release(true));
    }
    // Allow all background tasks to complete
-   SleepUntil([&]() {return _g_KCo$TotalObjects == 0;});
+   SleepUntil([&]() {return ktl::coroutine_test::liveFrames == 0;});
 
    //* Prove KCoLock behavior - on ktl thread
    {
        SyncAwait(KCoLockTest(allocator));
    }
    // Allow all background tasks to complete
-   SleepUntil([&]() {return _g_KCo$TotalObjects == 0;});
+   SleepUntil([&]() {return ktl::coroutine_test::liveFrames == 0;});
 
    //* Prove ContinueOnNonKtlThread behavior
    {
@@ -1977,7 +1960,7 @@ BasicAwaitableTests(KtlSystem& UnderlyingSystem)
        KInvariant(SyncAwait(x));
    }
    // Allow all background tasks to complete
-   SleepUntil([&]() {return _g_KCo$TotalObjects == 0;});
+   SleepUntil([&]() {return ktl::coroutine_test::liveFrames == 0;});
 
    //* Alan's test - found Sync comp race bug on non-ktl SytartAwaiter
    {
@@ -1985,13 +1968,13 @@ BasicAwaitableTests(KtlSystem& UnderlyingSystem)
        KNt::Sleep(1000);
    }
    // Allow all background tasks to complete
-   SleepUntil([&]() {return _g_KCo$TotalObjects == 0;});
+   SleepUntil([&]() {return ktl::coroutine_test::liveFrames == 0;});
 
    //* Prove basic async natural of the Awaitable state-machine is correct
    ProveAwaitableState(allocator);
 
    // Allow all background tasks to complete
-   SleepUntil([&]() {return _g_KCo$TotalObjects == 0;});
+   SleepUntil([&]() {return ktl::coroutine_test::liveFrames == 0;});
 
    //** Prove Awaitable<>::operator(bool) detected non-coroutine bound condition; and null ToTask()
    {
@@ -2060,19 +2043,19 @@ BasicAwaitableTests(KtlSystem& UnderlyingSystem)
         while (taskActiveCount != 0) KNt::Sleep(0);
     }
    // Allow all background tasks to complete
-   SleepUntil([&]() {return _g_KCo$TotalObjects == 0;});
+   SleepUntil([&]() {return ktl::coroutine_test::liveFrames == 0;});
 #endif
 
    //** Prove ToTask()
    {
        auto awaiter = SyncAwait_SyncCompAwaitVoidTest(allocator);
        KInvariant(awaiter);             // Proves Awaiter<t>::operator(bool)
-       KInvariant(_g_KCo$TotalObjects != 0);
+       KInvariant(ktl::coroutine_test::liveFrames != 0);
        ToTask(awaiter);
-       KInvariant(_g_KCo$TotalObjects != 0);
+       KInvariant(ktl::coroutine_test::liveFrames != 0);
    }
    // Allow all background tasks to complete
-   SleepUntil([&]() {return _g_KCo$TotalObjects == 0;});
+   SleepUntil([&]() {return ktl::coroutine_test::liveFrames == 0;});
 
    //** Very basic Exception and nested Exeception proofs
    {
@@ -2161,7 +2144,7 @@ BasicAwaitableTests(KtlSystem& UnderlyingSystem)
    }
 
    // Allow all background tasks to complete
-   SleepUntil([&]() {return _g_KCo$TotalObjects == 0;});
+   SleepUntil([&]() {return ktl::coroutine_test::liveFrames == 0;});
    
    //** Prove CancellationToken/Source behavior
    {
@@ -2234,7 +2217,7 @@ BasicAwaitableTests(KtlSystem& UnderlyingSystem)
    }
 
    // Allow all background tasks to complete
-   SleepUntil([&]() {return _g_KCo$TotalObjects == 0;});
+   SleepUntil([&]() {return ktl::coroutine_test::liveFrames == 0;});
 
    //** Prove basic Task behavior
    {
@@ -2249,7 +2232,7 @@ BasicAwaitableTests(KtlSystem& UnderlyingSystem)
       puts("Completion of: BasicTaskTest");
    }
    // Allow all background tasks to complete
-   SleepUntil([&]() {return _g_KCo$TotalObjects == 0;});
+   SleepUntil([&]() {return ktl::coroutine_test::liveFrames == 0;});
 
 #if !defined(PLATFORM_UNIX)
    //** Prove basic Task behavior with allocation failure
@@ -2258,16 +2241,16 @@ BasicAwaitableTests(KtlSystem& UnderlyingSystem)
        KEvent       syncEvent{ false };
        BOOLEAN      syncState = false;              // set true when BasicTaskTest has made entry
 
-       ::_g_ForceTaskFrameAllocationFailure = true;
+       ::ktl::coroutine_test::failTaskAllocation = true;
        Task t = BasicTaskTest(syncEvent, syncState);
-       ::_g_ForceTaskFrameAllocationFailure = false;
+       ::ktl::coroutine_test::failTaskAllocation = false;
        KInvariant(!t.IsTaskStarted());
        Task t2 = t;
        KInvariant(!t2.IsTaskStarted());
        puts("Completion of: BasicTaskTest - alloc failure");
    }
    // Allow all background tasks to complete
-   SleepUntil([&]() {return _g_KCo$TotalObjects == 0;});
+   SleepUntil([&]() {return ktl::coroutine_test::liveFrames == 0;});
 #endif
    
    //** Prove sync completions of Awaitable<>
@@ -2277,7 +2260,7 @@ BasicAwaitableTests(KtlSystem& UnderlyingSystem)
       puts("Completion of: BasicAwaitableTest");
    }
    // Allow all background tasks to complete
-   SleepUntil([&]() {return _g_KCo$TotalObjects == 0;});
+   SleepUntil([&]() {return ktl::coroutine_test::liveFrames == 0;});
 
    //** Prove basic SyncAwait with async and sync Awaitable<> 
    {
@@ -2286,7 +2269,7 @@ BasicAwaitableTests(KtlSystem& UnderlyingSystem)
       auto result1 = SyncAwait(SyncAwait_SyncCompAwaitValueTest(98765));
       KInvariant(result1 == 98765);
       // Allow all background tasks to complete
-      SleepUntil([&]() {return _g_KCo$TotalObjects == 0;});
+      SleepUntil([&]() {return ktl::coroutine_test::liveFrames == 0;});
 
       auto x = SyncAwait_SyncCompAwaitVoidTest(allocator);
       KInvariant(x);             // Proves Awaiter<void>::operator(bool)
@@ -2296,7 +2279,7 @@ BasicAwaitableTests(KtlSystem& UnderlyingSystem)
       puts("Completion of: BasicSyncAwaitTest");
    }
    // Allow all background tasks to complete
-   SleepUntil([&]() {return _g_KCo$TotalObjects == 0;});
+   SleepUntil([&]() {return ktl::coroutine_test::liveFrames == 0;});
 
    //** Simple Exception propagation (void) test
    {
@@ -2354,7 +2337,7 @@ BasicAwaitableTests(KtlSystem& UnderlyingSystem)
       }
    }
    // Allow all background tasks to complete
-   SleepUntil([&]() {return _g_KCo$TotalObjects == 0;});
+   SleepUntil([&]() {return ktl::coroutine_test::liveFrames == 0;});
 
    //** Simple Exception propagation (typed) test; custom exception; custom debug info provider
    TestDebugInfoProvider provider;
@@ -2423,7 +2406,7 @@ BasicAwaitableTests(KtlSystem& UnderlyingSystem)
        }
    }
    // Allow all background tasks to complete
-   SleepUntil([&]() {return _g_KCo$TotalObjects == 0;});
+   SleepUntil([&]() {return ktl::coroutine_test::liveFrames == 0;});
 
    Exception::ClearDebugInfoProvider();
    KInvariant(provider.initializations == 1 && provider.lookups > 0);
@@ -2452,7 +2435,7 @@ BasicAwaitableTests(KtlSystem& UnderlyingSystem)
       puts("Completion of: BasicStartAwaiterTest");
    }
    // Allow all background tasks to complete
-   SleepUntil([&]() {return _g_KCo$TotalObjects == 0;});
+   SleepUntil([&]() {return ktl::coroutine_test::liveFrames == 0;});
 
    //** Prove basic kasync::StartAwaiter in a SyncAwait<void>() behavior
    {
@@ -2480,7 +2463,7 @@ BasicAwaitableTests(KtlSystem& UnderlyingSystem)
 #if !defined(PLATFORM_UNIX)
       //** Prove out of memory behavior
       {
-          ::_g_ForceAwaitableTFrameAllocationFailure = true;
+          ::ktl::coroutine_test::failAwaitableAllocation = true;
           hasStarted = false;
           future = BasicFutureTest(*waitContext, hasStarted);
           KInvariant(!hasStarted);
@@ -2518,14 +2501,14 @@ BasicAwaitableTests(KtlSystem& UnderlyingSystem)
           {
               KInvariant(false);
           }
-          ::_g_ForceAwaitableTFrameAllocationFailure = false;
+          ::ktl::coroutine_test::failAwaitableAllocation = false;
       }
 #endif
 
       puts("Completion of: BasicSyncAwaitVoidAwaiterTest");
    }
    // Allow all background tasks to complete
-   SleepUntil([&]() {return _g_KCo$TotalObjects == 0;});
+   SleepUntil([&]() {return ktl::coroutine_test::liveFrames == 0;});
    
    //** Prove basic kasync::StartAwaiter in a SyncAwait<T>() behavior
    {
@@ -2554,7 +2537,7 @@ BasicAwaitableTests(KtlSystem& UnderlyingSystem)
 #if !defined(PLATFORM_UNIX)
       //** Prove out of memory behavior
       {
-          ::_g_ForceAwaitableTFrameAllocationFailure = true;
+          ::ktl::coroutine_test::failAwaitableAllocation = true;
           hasStarted = false;
           future = BasicFutureTypedTest(*waitContext, hasStarted);
           KInvariant(!hasStarted);
@@ -2592,14 +2575,14 @@ BasicAwaitableTests(KtlSystem& UnderlyingSystem)
           {
               KInvariant(false);
           }
-          ::_g_ForceAwaitableTFrameAllocationFailure = false;
+          ::ktl::coroutine_test::failAwaitableAllocation = false;
       }
 #endif
       
       puts("Completion of: BasicSyncAwaitTypedAwaiterTest");
    }
    // Allow all background tasks to complete
-   SleepUntil([&]() {return _g_KCo$TotalObjects == 0;});
+   SleepUntil([&]() {return ktl::coroutine_test::liveFrames == 0;});
 
    //** Prove basic kasync::StartAwaiter in a SyncAwait<void> behavior
    {
@@ -2609,7 +2592,7 @@ BasicAwaitableTests(KtlSystem& UnderlyingSystem)
       puts("BasicAwaitTests: BasicAwaitableVoidTest: completed");
    }
    // Allow all background tasks to complete
-   SleepUntil([&]() {return _g_KCo$TotalObjects == 0;});
+   SleepUntil([&]() {return ktl::coroutine_test::liveFrames == 0;});
 
    //** Prove SyncAwait<T> implemented within an on-demand created KShared<> derivation
    //   instance 
@@ -2619,7 +2602,7 @@ BasicAwaitableTests(KtlSystem& UnderlyingSystem)
       KInvariant(r == 121212);
    }
    // Allow all background tasks to complete
-   SleepUntil([&]() {return _g_KCo$TotalObjects == 0;});
+   SleepUntil([&]() {return ktl::coroutine_test::liveFrames == 0;});
 
    //** Custom KAsyncContextBase derivation: prove instance methods for: 
    //   Tasks, Awaitable<>, and kasync::StartAwaitable; includes parallel
@@ -2644,7 +2627,7 @@ BasicAwaitableTests(KtlSystem& UnderlyingSystem)
       KInvariant(NT_SUCCESS(status));
    }
    // Allow all background tasks to complete
-   SleepUntil([&]() {return _g_KCo$TotalObjects == 0;});
+   SleepUntil([&]() {return ktl::coroutine_test::liveFrames == 0;});
 
    //* Simple test to prove all the awaitable KAsyncServiceBase support   
    {
@@ -2653,7 +2636,7 @@ BasicAwaitableTests(KtlSystem& UnderlyingSystem)
       KInvariant(NT_SUCCESS(status));
    }
    // Allow all background tasks to complete
-   SleepUntil([&]() {return _g_KCo$TotalObjects == 0;});
+   SleepUntil([&]() {return ktl::coroutine_test::liveFrames == 0;});
    
    //** Prove ktl::Exception assignment from move
    {
@@ -2697,7 +2680,7 @@ BasicAwaitableTests(KtlSystem& UnderlyingSystem)
       compEvent.WaitUntilSet();
    }
    // Allow all background tasks to complete
-   SleepUntil([&]() {return _g_KCo$TotalObjects == 0;});
+   SleepUntil([&]() {return ktl::coroutine_test::liveFrames == 0;});
 
    //** Prove AwaitableCompletionSource<void> behavior
    {
@@ -2732,7 +2715,7 @@ BasicAwaitableTests(KtlSystem& UnderlyingSystem)
       compEvent.WaitUntilSet();
    }
    // Allow all background tasks to complete
-   SleepUntil([&]() {return _g_KCo$TotalObjects == 0;});
+   SleepUntil([&]() {return ktl::coroutine_test::liveFrames == 0;});
 
    /** Prove common KTL building blocks with awaitable wrapper methods */
    /*  KSharedAsyncLock */
@@ -2775,7 +2758,7 @@ BasicAwaitableTests(KtlSystem& UnderlyingSystem)
        puts("BasicAwaitTests: Awaitable KSharedAsyncLock Test: Completed");
    }
    // Allow all background tasks to complete
-   SleepUntil([&]() {return _g_KCo$TotalObjects == 0;});
+   SleepUntil([&]() {return ktl::coroutine_test::liveFrames == 0;});
 
    /*  KQuotaGate */
    {
@@ -2825,7 +2808,7 @@ BasicAwaitableTests(KtlSystem& UnderlyingSystem)
        puts("BasicAwaitTests: Awaitable KQuotaGate Test: Completed");
    }
    // Allow all background tasks to complete
-   SleepUntil([&]() {return _g_KCo$TotalObjects == 0;});
+   SleepUntil([&]() {return ktl::coroutine_test::liveFrames == 0;});
 
    /*  KAsyncQueue<> */
    {
@@ -2882,8 +2865,8 @@ BasicAwaitableTests(KtlSystem& UnderlyingSystem)
        puts("BasicAwaitTests: Awaitable  KAsyncQueue<> Test: Completed");
    }
    // Allow all background tasks to complete
-   SleepUntil([&]() {return _g_KCo$TotalObjects == 0;});
-   puts("BasicAwaitTests:Completing: _g_KCo$TotalObjects == 0");
+   SleepUntil([&]() {return ktl::coroutine_test::liveFrames == 0;});
+   puts("BasicAwaitTests:Completing: ktl::coroutine_test::liveFrames == 0");
 
    SleepUntil([&]() {return GClass::testGClassDtored;});
    puts("BasicAwaitTests:Completing: GClass::testGClassDtored == true");

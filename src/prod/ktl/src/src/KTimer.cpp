@@ -12,9 +12,10 @@
 
 --*/
 
+module;
 #include "TimerService.h"
-#include "ktl.h"
 
+module opensf.ktl.timer;
 import std;
 
 //** KTimer Implementation
@@ -25,7 +26,7 @@ import std;
 ktl::StatusCode
 KTimer::Create(KTimer::SPtr& Result, KAllocator& Allocator, std::uint32_t Tag)
 {
-    KTimer* result = _new(Tag, Allocator) KTimer();
+    KTimer* result = new (Tag, Allocator) KTimer();
     Result = result;
     if (result == nullptr)
     {
@@ -69,10 +70,8 @@ KTimer::StartTimer(
 bool
 KTimer::ResetTimer(std::uint32_t MSecsToWait)
 {
-    if (TryAcquireActivities())
+    if (ScopedActivity activity{*this})
     {
-        KFinally([&]() { ReleaseActivities(); });
-
         // Start() makes the operation pending before dispatching OnStart().
         {
             std::lock_guard guard(_StartLock);
@@ -161,4 +160,69 @@ void
 KTimer::UnsafeOnTimerFiring()
 {
     Complete(ktl::status::success);
+}
+
+ktl::Awaitable<ktl::StatusCode> KTimer::StartTimerAsync(
+    /* [in] */ std::uint32_t MSecsToWait,
+    /* [in][optional] */ KAsyncContextBase* const Parent,
+    /* [in][optional] */ KAsyncGlobalContext* const GlobalContext) noexcept
+{
+    // DEBUG: Trap promise corruption
+    auto& myPromise = *co_await ktl::CorHelper::GetCurrentPromise<ktl::Awaitable<ktl::StatusCode>::promise_type>();
+    auto myState = myPromise.GetState();
+    ktl::Invariant(myState.IsUnusedBitsValid(), "myState.IsUnusedBitsValid()");
+    ktl::Invariant(!myState.IsReady(), "!myState.IsReady()");
+    ktl::Invariant(!myState.IsSuspended(), "!myState.IsSuspended()");
+    ktl::Invariant(!myState.IsFinalHeld(), "!myState.IsFinalHeld()");
+    ktl::Invariant(!myState.IsCalloutOnFinalHeld(), "!myState.IsCalloutOnFinalHeld()");
+
+    _MSecsToWait = MSecsToWait;
+
+    ktl::kasync::InplaceStartAwaiter awaiter(*this, Parent, GlobalContext);
+
+    ktl::StatusCode status = co_await awaiter;
+
+    // DEBUG: Trap promise corruption
+    myState = myPromise.GetState();
+    ktl::Invariant(myState.IsUnusedBitsValid(), "myState.IsUnusedBitsValid()");
+    ktl::Invariant(!myState.IsReady(), "!myState.IsReady()");
+    ktl::Invariant(!myState.IsFinalHeld(), "!myState.IsFinalHeld()");
+
+    co_return status;
+}
+
+ktl::Awaitable<ktl::StatusCode> KTimer::StartTimerAsync(
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t Tag,
+    /* [in] */ std::uint32_t MSecsToWait,
+    /* [in][optional] */ KAsyncContextBase* const Parent,
+    /* [in][optional] */ KAsyncGlobalContext* const GlobalContext) noexcept
+{
+    // DEBUG: Trap promise corruption
+    auto& myPromise = *co_await ktl::CorHelper::GetCurrentPromise<ktl::Awaitable<ktl::StatusCode>::promise_type>();
+    auto myState = myPromise.GetState();
+    ktl::Invariant(myState.IsUnusedBitsValid(), "myState.IsUnusedBitsValid()");
+    ktl::Invariant(!myState.IsReady(), "!myState.IsReady()");
+    ktl::Invariant(!myState.IsSuspended(), "!myState.IsSuspended()");
+    ktl::Invariant(!myState.IsFinalHeld(), "!myState.IsFinalHeld()");
+    ktl::Invariant(!myState.IsCalloutOnFinalHeld(), "!myState.IsCalloutOnFinalHeld()");
+
+    KTimer::SPtr timer;
+
+    ktl::StatusCode status = KTimer::Create(timer, Allocator, Tag);
+    if (!ktl::status::succeeded(status))
+    {
+        co_return status;
+    }
+
+    auto timerAsync = timer->StartTimerAsync(MSecsToWait, Parent, GlobalContext);
+    status = co_await timerAsync;
+
+    // DEBUG: Trap promise corruption
+    myState = myPromise.GetState();
+    ktl::Invariant(myState.IsUnusedBitsValid(), "myState.IsUnusedBitsValid()");
+    ktl::Invariant(!myState.IsReady(), "!myState.IsReady()");
+    ktl::Invariant(!myState.IsFinalHeld(), "!myState.IsFinalHeld()");
+
+    co_return status;
 }

@@ -3,7 +3,7 @@
 
 #include "AllocationTags.h"
 #include <ktl.h>
-#include <KTpl.h>
+import opensf.ktl.tasks;
 import opensf.fabrictypes;
 #include "EnumerationCompletionResult.h"
 #include "TryRemoveVersionResult.h"

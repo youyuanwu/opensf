@@ -27,7 +27,7 @@ template <class TKey, class TValue> struct ArrayPair;
 namespace Serialization
 {
     // The stream overrides and primitive overloads require exact KTL type identities.
-    using Status = Common::SfStatus;
+    using Status = ktl::StatusCode;
     using Char = char;
     using UChar = std::uint8_t;
     using Int16 = std::int16_t;
@@ -51,9 +51,9 @@ namespace Common
 // Field macros also expand in module consumers, where NT and KTL macros are not visible.
 struct FabricSerializationStatus
 {
-    static constexpr Common::SfStatus Success = STATUS_SUCCESS;
+    static constexpr Common::SfStatus Success = ktl::status::success;
     static constexpr Common::SfStatus ScopeEnd = K_STATUS_SCOPE_END;
-    static constexpr Common::SfStatus InsufficientResources = STATUS_INSUFFICIENT_RESOURCES;
+    static constexpr Common::SfStatus InsufficientResources = ktl::status::insufficient_resources;
 
     static constexpr bool IsError(Common::SfStatus status) { return ktl::status::is_error(status); }
 };
@@ -288,7 +288,7 @@ public:
 
         std::vector<ArrayPair<TKey, TValue>> items;
 
-        Common::SfStatus _status = STATUS_SUCCESS;
+        Common::SfStatus _status = ktl::status::success;
         
         do
         {
@@ -446,7 +446,7 @@ public:
     Common::SfStatus Read(std::shared_ptr<T> & object,  /* [in] */ Serialization::FabricActivatorFunction activator = nullptr)
     {
         Serialization::IFabricSerializable * pointer = nullptr;
-        Common::SfStatus _status = STATUS_SUCCESS;
+        Common::SfStatus _status = ktl::status::success;
 
         if constexpr (std::is_base_of_v<Serialization::IFabricSerializable, T>)
         {
@@ -704,7 +704,7 @@ public:
         else if (ktl::status::succeeded(_status) && K_STATUS_SCOPE_END != _status)
         {
             field = L"";
-            return STATUS_SUCCESS;
+            return ktl::status::success;
         }
         else
         {
@@ -749,7 +749,7 @@ public:
         else if (ktl::status::succeeded(_status) && K_STATUS_SCOPE_END != _status)
         {
             field.clear();
-            return STATUS_SUCCESS;
+            return ktl::status::success;
         }
         else
         {
@@ -781,7 +781,7 @@ public:
         {
             field.resize(size);
 
-            return STATUS_SUCCESS;
+            return ktl::status::success;
         }
         else
         {
@@ -823,7 +823,7 @@ public:
         {
             ASSERT_IFNOT(true == field.SetCount(size), "Reducing the size of the array failed.");
 
-            return STATUS_SUCCESS;
+            return ktl::status::success;
         }
         else
         {

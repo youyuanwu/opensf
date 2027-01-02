@@ -11,9 +11,10 @@
 
 --*/
 
-#include <cstdlib>
-#include <ktl.h>
+module;
+#include <cstdint>
 
+module opensf.ktl.core;
 import std;
 import opensf.os.system;
 
@@ -29,12 +30,12 @@ KtlCoreAllocator::~KtlCoreAllocator()
     // Hold dtor until HeapWentEmptyNotification() is not in interlocked section
     {
         std::lock_guard guard(_ThisLock);
-        KAssert(_HeapEmptyEvent == nullptr);
+        ktl::DebugAssert([&] { return _HeapEmptyEvent == nullptr; });
     }
 }
 
 void*
-KtlCoreAllocator::Alloc(/* [in] */ size_t Size)
+KtlCoreAllocator::Alloc(/* [in] */ std::size_t Size)
 {
     return AllocWithTag(Size, KTL_TAG_BASE);
 }
@@ -42,7 +43,7 @@ KtlCoreAllocator::Alloc(/* [in] */ size_t Size)
 KtlSystem&
 KtlCoreAllocator::GetKtlSystem()
 {
-    KInvariant(_System != nullptr);
+    ktl::Invariant(_System != nullptr, "_System != nullptr");
     return *_System;
 }
 
@@ -51,7 +52,7 @@ KtlCoreAllocator::SignalWhenEmpty(KEvent& HeapEmptyEvent)
 {
     {
         std::lock_guard guard(_ThisLock);
-        KAssert(_HeapEmptyEvent == nullptr);
+        ktl::DebugAssert([&] { return _HeapEmptyEvent == nullptr; });
         _HeapEmptyEvent = &HeapEmptyEvent;
     }
 
@@ -90,18 +91,18 @@ KtlCoreAllocator::GetIsLocked()
     return _IsLocked;
 }
 
-void* KtlCoreNonPageAlignedAllocator::AllocWithTag(/* [in] */ size_t size, std::uint32_t)
+void* KtlCoreNonPageAlignedAllocator::AllocWithTag(/* [in] */ std::size_t size, std::uint32_t)
 {
-#if defined(TRACK_ALLOCATIONS)
+#if DBG || defined(TRACK_ALLOCATIONS)
     if (size > SIZE_MAX - sizeof(Preamble)) { return nullptr; }
     auto block = std::malloc(sizeof(Preamble) + size);
     if (!block) { return nullptr; }
-    K_LOCK_BLOCK(_ThisLock)
     {
+        std::lock_guard guard(_ThisLock);
         if (!_IsLocked)
         {
             auto header = new (block) Preamble{};
-            _AllocatedEntries.AppendTail(header);
+            _AllocatedEntries.AppendTail(header, &Preamble::ListEntry);
             ++_TrackedCount;
             _TotalAllocations += size;
             return header + 1;
@@ -126,10 +127,10 @@ void KtlCoreNonPageAlignedAllocator::Free(/* [in] */ void* block)
 {
     if (!block) { return; }
     bool maybeEmpty = false;
-#if defined(TRACK_ALLOCATIONS)
+#if DBG || defined(TRACK_ALLOCATIONS)
     auto header = static_cast<Preamble*>(block) - 1;
-    K_LOCK_BLOCK(_ThisLock)
     {
+        std::lock_guard guard(_ThisLock);
         _AllocatedEntries.Remove(header);
         maybeEmpty = --_TrackedCount == 0;
     }
@@ -144,7 +145,7 @@ void KtlCoreNonPageAlignedAllocator::Free(/* [in] */ void* block)
 
 std::uint64_t KtlCoreNonPageAlignedAllocator::GetAllocsRemaining()
 {
-#if defined(TRACK_ALLOCATIONS)
+#if DBG || defined(TRACK_ALLOCATIONS)
     return _TrackedCount.load();
 #else
     std::uint64_t count = 0;
@@ -164,7 +165,7 @@ KtlCorePageAlignedAllocator::~KtlCorePageAlignedAllocator()
 }
 
 void*
-KtlCorePageAlignedAllocator::AllocWithTag(/* [in] */ size_t Size, /* [in] */ std::uint32_t)
+KtlCorePageAlignedAllocator::AllocWithTag(/* [in] */ std::size_t Size, /* [in] */ std::uint32_t)
 {
     auto result = opensf::os::allocate_pages(Size);
     if (!result) { return nullptr; }
@@ -174,7 +175,7 @@ KtlCorePageAlignedAllocator::AllocWithTag(/* [in] */ size_t Size, /* [in] */ std
         Free(result);
         return nullptr;
     }
-#if defined(TRACK_ALLOCATIONS)
+#if DBG || defined(TRACK_ALLOCATIONS)
     _TotalAllocations += Size;
 #endif
     return result;
@@ -185,7 +186,7 @@ KtlCorePageAlignedAllocator::Free(/* [in] */ void* Mem)
 {
     if (Mem != nullptr)
     {
-        KInvariant(_AllocationCount > 0);
+        ktl::Invariant(_AllocationCount > 0, "_AllocationCount > 0");
         opensf::os::free_pages(Mem);
         if (--_AllocationCount == 0)
         {
@@ -204,32 +205,4 @@ KtlCorePageAlignedAllocator::GetAllocsRemaining()
 void
 KtlCorePageAlignedAllocator::DebugDump()
 {
-}
-
-//
-// KInvariant hook support
-//
-std::uint8_t DefaultKInvariantCallout(
-    /* [in] */ const char* Condition,
-    /* [in] */ const char* File,
-    /* [in] */ std::uint32_t Line
-    )
-{
-    static_cast<void>(Condition);
-    static_cast<void>(File);
-    static_cast<void>(Line);
-
-    //
-    // Default behavior is to assert or crash system
-    //
-    return(true);
-}
-
-std::atomic<KInvariantCalloutType> KInvariantCallout{DefaultKInvariantCallout};
-
-KInvariantCalloutType SetKInvariantCallout(
-    /* [in] */ KInvariantCalloutType Callout
-)
-{
-    return KInvariantCallout.exchange(Callout);
 }

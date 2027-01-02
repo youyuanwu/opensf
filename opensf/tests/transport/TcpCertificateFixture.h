@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Transport/ComponentImports.h"
+// Callers supply their own Transport declarations (module or header based).
 #include "../common/CertificateFixture.h"
 
 import std;

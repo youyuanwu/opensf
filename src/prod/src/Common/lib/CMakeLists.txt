@@ -249,7 +249,7 @@ if(BUILD_SF_NATIVE)
     find_package(magic_enum CONFIG REQUIRED)
     target_link_libraries(${lib_Common} PRIVATE opensf::fabriccommon_internal_module opensf::common_com_module)
     add_library(SfFormatting OBJECT)
-    target_link_libraries(SfFormatting PUBLIC opensf::common_json_interfaces_module PRIVATE magic_enum::magic_enum)
+    target_link_libraries(SfFormatting PUBLIC opensf::common_json_interfaces_module KtlLoggerModules PRIVATE magic_enum::magic_enum)
     # The interface produces a compiler-specific .pcm alongside the object.
     set_property(TARGET SfFormatting PROPERTY CXX_COMPILER_LAUNCHER "")
     set(eager_modules
@@ -285,21 +285,32 @@ if(BUILD_SF_NATIVE)
         ../ComStringResult.cpp
         ../ComXmlFileStream.cpp
         ../CryptoBitBlob.cpp
+        ../CryptoUtility.Linux.cpp
+        ../CryptoUtility.cpp
         ../ErrorCode.cpp
         ../FabricCodeVersion.cpp
         ../FabricConfigVersion.cpp
+        ../FabricSerializer.cpp
         ../FabricVersion.cpp
         ../FabricVersionConstants.cpp
         ../FabricVersionInstance.cpp
         ../JsonBackend.cpp
+        ../KtlAwaitableProxyAsyncOperation.cpp
+        ../KtlProxyAsyncOperation.cpp
+        ../KtlSF.Common.cpp
         ../NamingUri.cpp
         ../Operators.cpp
         ../ProcessUtility.cpp
+        ../processterminationservice.cpp
+        ../RegistryKeyLinux.cpp
+        ../Types.cpp
         ../Uri.cpp
         ../Uri.Parser.cpp
         ../UriBuilder.cpp
         ../VersionRange.cpp
         ../VersionRangeCollection.cpp
+        ../X509FindSubjectAltName.cpp
+        ../X509FindValue.cpp
         ../XmlLiteReader.Linux.cpp
         ../XmlLiteWriter.Linux.cpp
         ../XmlReader.cpp
@@ -337,8 +348,6 @@ if(BUILD_SF_NATIVE)
         ../ConfigSettingsOverride.cpp
         ../ConfigStore.cpp
         ../ContainerEnvironment.cpp
-        ../CryptoUtility.Linux.cpp
-        ../CryptoUtility.cpp
         ../DateTime.cpp
         ../DbgHelper.cpp
         ../Directory.Archive.cpp
@@ -353,7 +362,6 @@ if(BUILD_SF_NATIVE)
         ../FabricConstants.cpp
         ../FabricEnvironment.cpp
         ../FabricNodeConfig.cpp
-        ../FabricSerializer.cpp
         ../File.cpp
         ../FileChangeMonitor.Linux.cpp
         ../FileConfigStore.cpp
@@ -378,7 +386,6 @@ if(BUILD_SF_NATIVE)
         ../ProcessInfo.cpp
         ../ProcessWait.Linux.cpp
         ../RealConsole.Linux.cpp
-        ../RegistryKeyLinux.cpp
         ../RwLock.cpp
         ../ScopedHeap.cpp
         ../SecureString.cpp
@@ -413,12 +420,9 @@ if(BUILD_SF_NATIVE)
         ../TraceKeywords.cpp
         ../TraceSession.cpp
         ../TraceTextFileSink.cpp
-        ../Types.cpp
         ../VariableArgument.cpp
         ../WaitHandle.cpp
-        ../X509FindSubjectAltName.cpp
         ../X509FindType.cpp
-        ../X509FindValue.cpp
         ../X509Identity.cpp
         ../X509PubKey.cpp
         ../X509StoreLocation.cpp

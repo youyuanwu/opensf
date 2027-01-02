@@ -22,6 +22,7 @@ import std;
 import boost.ut;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.ktl.scope_exit;
 
 namespace FabricGatewayTests
 {
@@ -131,7 +132,7 @@ int main()
     "RejectHttpBeforeConnectingToNaming"_test = []
     {
         auto savedStore = Config::Test_DefaultConfigStore();
-        KFinally([&] { Config::SetConfigStore(savedStore); });
+        ktl::ScopeExit restoreConfig([&] { Config::SetConfigStore(savedStore); });
         for (auto section : { L"HttpGateway", L"ApplicationGateway/Http" })
         {
             auto settings = std::make_shared<ConfigSettingsConfigStore>(ConfigSettings());
@@ -170,7 +171,7 @@ int main()
         Naming::GatewayEventSource events;
         Naming::EntreeServiceToProxyIpcChannel ipc(*root, L"127.0.0.1:0", instance, name, events);
         expect(ipc.Open().IsSuccess()) << fatal;
-        KFinally([&] { ipc.Abort(); });
+        ktl::ScopeExit abortIpc([&] { ipc.Abort(); });
 
         auto manager = Naming::TestGatewayManager::CreateGatewayManager(config, *root);
         auto open = Wait([&](AsyncCallback const & callback) {
@@ -178,7 +179,7 @@ int main()
         });
         auto error = manager->EndActivateGateway(open);
         expect(error.IsSuccess()) << formatString("Gateway open failed: {0}", error) << fatal;
-        KFinally([&] { manager->AbortGateway(); });
+        ktl::ScopeExit abortGateway([&] { manager->AbortGateway(); });
 
         GatewayClient client(*root, address);
         auto reply = client.Send(NamingTcpMessage::GetGatewayPingRequest());
@@ -218,7 +219,7 @@ int main()
     "RejectInvalidSscSettingBeforeConnectingToNaming"_test = []
     {
         auto savedStore = Config::Test_DefaultConfigStore();
-        KFinally([&] { Config::SetConfigStore(savedStore); });
+        ktl::ScopeExit restoreConfig([&] { Config::SetConfigStore(savedStore); });
         ConfigureSsc(L"invalid");
         FabricGateway::GatewaySPtr gateway;
         expect(FabricGateway::Gateway::Create(
@@ -233,14 +234,14 @@ int main()
     "SscGatewayRejectsUnsecuredConfiguration"_test = []
     {
         auto savedStore = Config::Test_DefaultConfigStore();
-        KFinally([&] { Config::SetConfigStore(savedStore); });
+        ktl::ScopeExit restoreConfig([&] { Config::SetConfigStore(savedStore); });
         ConfigureSsc(L"true");
         auto root = std::make_shared<ComponentRoot>();
         Federation::NodeInstance const instance(Federation::NodeId::MinNodeId, 44);
         Naming::GatewayEventSource events;
         Naming::EntreeServiceToProxyIpcChannel ipc(*root, L"127.0.0.1:0", instance, L"NoTls", events);
         expect(ipc.Open().IsSuccess()) << fatal;
-        KFinally([&] { ipc.Abort(); });
+        ktl::ScopeExit abortIpc([&] { ipc.Abort(); });
         auto config = std::make_shared<FabricNodeConfig>();
         config->ClientConnectionAddress = L"127.0.0.1:0";
         FabricGateway::GatewaySPtr gateway;
@@ -261,7 +262,7 @@ int main()
         auto savedRoles = security.ClientRoleEnabled;
         auto savedClients = security.ClientCertThumbprints;
         auto savedAdmins = security.AdminClientCertThumbprints;
-        KFinally([&]
+        ktl::ScopeExit restoreConfig([&]
         {
             security.ServerAuthCredentialType = savedType;
             security.ClientRoleEnabled = savedRoles;
@@ -290,13 +291,13 @@ int main()
         Naming::GatewayEventSource events;
         Naming::EntreeServiceToProxyIpcChannel ipc(*root, L"127.0.0.1:0", instance, L"SscGateway", events);
         expect(ipc.Open().IsSuccess()) << fatal;
-        KFinally([&] { ipc.Abort(); });
+        ktl::ScopeExit abortIpc([&] { ipc.Abort(); });
         FabricGateway::GatewaySPtr gateway;
         expect(FabricGateway::Gateway::Create(config, ipc.TransportListenAddress, gateway).IsSuccess()) << fatal;
         auto open = Wait([&](AsyncCallback const & callback) { return gateway->BeginOpen(timeout, callback); });
         auto error = gateway->EndOpen(open);
         expect(error.IsSuccess()) << formatString("SSC gateway open failed: {0}", error) << fatal;
-        KFinally([&] { gateway->Abort(); });
+        ktl::ScopeExit abortGateway([&] { gateway->Abort(); });
         auto initial = gateway->Test_GetClientSecurity();
         expect(initial->UsesSscTls() && initial->Settings().IsClientRoleInEffect()) << fatal;
 

@@ -9,9 +9,8 @@
 #include <sal.h>
 #endif
 #include <ktl.h>
-#include <KTpl.h> 
-#include <kstream.h>
-#include <kfilestream.h>
+import opensf.ktl.tasks;
+import opensf.ktl.filestream;
 #include "FabricRuntime_.h"
 #include "Common/Common.h"
 #include <KComAdapter.h>

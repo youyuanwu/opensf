@@ -1,8 +1,10 @@
 // Copyright (c) 2017 Microsoft Corporation. All rights reserved.
 #pragma once
 
-#include <KtlStatus.h>
-#include <KtlWinError.h>
+#include <cstdint>
+
+import opensf.ktl.status;
+import opensf.ktl.win_error;
 
 class LinuxError
 {

@@ -4,8 +4,7 @@
 // ------------------------------------------------------------
 
 #include "RuntimeApiTypes.h"
-#include <ktl.h>
-#include <KTpl.h>
+import opensf.ktl.tasks;
 
 extern "C" void CancellationTokenSource_Cancel(
     CancellationTokenSourceHandle cts)

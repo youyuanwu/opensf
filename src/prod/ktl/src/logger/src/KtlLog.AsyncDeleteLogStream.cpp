@@ -12,27 +12,30 @@
 
 --*/
 
-#include "InternalKtlLogger.h"
-
+module opensf.ktl.physical_log.internal;
 import std;
 
 //** AsyncDeleteLogStreamContext Implementation
 class AsyncDeleteLogStreamContextImp : public RvdLog::AsyncDeleteLogStreamContext
 {
-    K_FORCE_SHARED(AsyncDeleteLogStreamContextImp);
+    friend void ::_delete<AsyncDeleteLogStreamContextImp>(AsyncDeleteLogStreamContextImp*);
+    ~AsyncDeleteLogStreamContextImp() override;
 
 public:
+    using SPtr = KSharedPtr<AsyncDeleteLogStreamContextImp>;
+    using CSPtr = KSharedPtr<AsyncDeleteLogStreamContextImp const>;
+
     void
     StartDeleteLogStream(
         /* [in] */ const RvdLogStreamId& LogStreamId,
         /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
-        /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr);
+        /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override;
 
     AsyncDeleteLogStreamContextImp(RvdLogManagerImp::RvdOnDiskLog* const Log);
 
 private:
     void
-    OnStart();
+    OnStart() override;
 
     void
     DoComplete(ktl::StatusCode Status);
@@ -64,7 +67,7 @@ private:
 ktl::StatusCode
 RvdLogManagerImp::RvdOnDiskLog::CreateAsyncDeleteLogStreamContext(/* [out] */ AsyncDeleteLogStreamContext::SPtr& Result)
 {
-    Result = _new(KTL_TAG_LOGGER, GetThisAllocator()) AsyncDeleteLogStreamContextImp(this);
+    Result = new (KTL_TAG_LOGGER, GetThisAllocator()) AsyncDeleteLogStreamContextImp(this);
     if (Result == nullptr)
     {
         return ktl::status::insufficient_resources;
@@ -77,14 +80,6 @@ RvdLogManagerImp::RvdOnDiskLog::CreateAsyncDeleteLogStreamContext(/* [out] */ As
     }
 
     return status;    
-}
-
-RvdLog::AsyncDeleteLogStreamContext::AsyncDeleteLogStreamContext()
-{
-}
-
-RvdLog::AsyncDeleteLogStreamContext::~AsyncDeleteLogStreamContext()
-{
 }
 
 AsyncDeleteLogStreamContextImp::AsyncDeleteLogStreamContextImp(RvdLogManagerImp::RvdOnDiskLog* const Log)
@@ -140,7 +135,7 @@ AsyncDeleteLogStreamContextImp::OnStart()
 
     // At this point access to *_LogStreamInfoPtr is guaranteed - take an async 
     // lock and check for proper _OpenStatus state on the other side of the acquire
-    KAssert(_LogStreamInfoPtr != nullptr);
+    ktl::DebugAssert([&] { return _LogStreamInfoPtr != nullptr; });
     AcquireLock(
         _LogStreamInfoPtr->OpenCloseDeleteLock, 
         KAsyncContextBase::LockAcquiredCallback(this, &AsyncDeleteLogStreamContextImp::GateAcquireComplete));
@@ -192,10 +187,10 @@ AsyncDeleteLogStreamContextImp::GateAcquireComplete(
         return;
     }
 
-    KAssert((_LogStream == nullptr) || (_LogStreamInfoPtr->State == LogStreamDescriptor::OpenState::Opened));
-    KAssert((_LogStream != nullptr) || (_LogStreamInfoPtr->State == LogStreamDescriptor::OpenState::Deleting));
+    ktl::DebugAssert([&] { return (_LogStream == nullptr) || (_LogStreamInfoPtr->State == LogStreamDescriptor::OpenState::Opened); });
+    ktl::DebugAssert([&] { return (_LogStream != nullptr) || (_LogStreamInfoPtr->State == LogStreamDescriptor::OpenState::Deleting); });
 
-    KAssert(_LogStreamId != RvdDiskLogConstants::CheckpointStreamId());
+    ktl::DebugAssert([&] { return _LogStreamId != RvdDiskLogConstants::CheckpointStreamId(); });
 
     // Trigger a CP write via a truncate to reflect that the stream being deleted - this form of write op is not bound
     // to an RvdLogStreamImp owner.
@@ -242,7 +237,7 @@ AsyncDeleteLogStreamContextImp::CheckpointWriteCompletion(
 {
     static_cast<void>(Parent);
 
-    KAssert(&CompletingSubOp == _TruncateAndCheckpointOp.RawPtr());
+    ktl::DebugAssert([&] { return &CompletingSubOp == _TruncateAndCheckpointOp.RawPtr(); });
     ktl::StatusCode status = CompletingSubOp.Status();
     if (!ktl::status::succeeded(status))
     {
@@ -334,4 +329,3 @@ AsyncDeleteLogStreamContextImp::ContinueAfterStreamUse()
     Complete(ktl::status::success);
     this->Release();    // Undo #1 above in AsyncDeleteLogStreamContextImp::FinishStreamDelete()
 }
-

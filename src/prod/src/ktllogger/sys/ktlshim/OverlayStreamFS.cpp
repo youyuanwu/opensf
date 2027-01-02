@@ -3,13 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#ifdef UNIFY
-#define UPASSTHROUGH 1
-#endif
-
-#include "KtlLogShimKernel.h"
-
+module opensf.ktl.logger.shim;
 import std;
+import opensf.ktl.trace;
 
 OverlayStreamFreeService::OverlayStreamFreeService(
     /* [in] */ KtlLogStreamId& StreamId,
@@ -53,7 +49,6 @@ OverlayStreamFreeService::DecrementOnListCount(
     return(count == 0);
 }
 
-
 //
 // Service OperationClose support
 //
@@ -74,10 +69,10 @@ OverlayStreamFreeService::OpenToCloseTransitionCompletion(
         // If the final flush fails then we don't want to fail the
         // close
         //
-        status = STATUS_SUCCESS;
+        status = ktl::status::success;
     }
         
-    __super::OpenToCloseTransitionWorker(status, *op, _CloseCompletion);
+    ServiceWrapper::OpenToCloseTransitionWorker(status, *op, _CloseCompletion);
 }
 
 ktl::StatusCode OverlayStreamFreeService::OpenToCloseTransitionWorker(
@@ -98,9 +93,9 @@ ktl::StatusCode OverlayStreamFreeService::OpenToCloseTransitionWorker(
     {        
         KAsyncContextBase::CompletionCallback completion(this, &OverlayStreamFreeService::OpenToCloseTransitionCompletion);
         coalesceRecords->FlushAllRecordsForClose(completion);
-        status = STATUS_PENDING;
+        status = ktl::status::pending;
     } else {
-        status = __super::OpenToCloseTransitionWorker(STATUS_SUCCESS, Op, _CloseCompletion);        
+        status = ServiceWrapper::OpenToCloseTransitionWorker(ktl::status::success, Op, _CloseCompletion);
     }
     
     return(status);
@@ -151,7 +146,6 @@ OverlayStreamFreeService::ResetSyncEvent(
 {
     _SingleAccessEvent.SetEvent();
 }
-
 
 void
 OverlayStreamFreeService::AsyncInitializeStreamContext::FSMContinue(
@@ -261,7 +255,7 @@ OverlayStreamFreeService::AsyncInitializeStreamContext::FSMContinue(
         {
             _State = CreateSharedStream;
 
-            KInvariant(_LCMBEntryIndex != (std::uint32_t)-1);
+            ktl::Invariant(_LCMBEntryIndex != (std::uint32_t)-1, "_LCMBEntryIndex != (std::uint32_t)-1");
 
             _CreateStreamContext->StartCreateLogStream(_StreamId,
                                                        _LogStreamType,
@@ -313,7 +307,7 @@ OverlayStreamFreeService::AsyncInitializeStreamContext::FSMContinue(
             // destructor.
             //
             Status = _DedicatedLogContainer->SetShutdownEvent(&_DedicatedLogShutdownEvent);
-            KInvariant(ktl::status::succeeded(Status));
+            ktl::Invariant(ktl::status::succeeded(Status), "ktl::status::succeeded(Status)");
             
             _State = CreatedDedicatedMetadata;
 
@@ -352,15 +346,14 @@ OverlayStreamFreeService::AsyncInitializeStreamContext::FSMContinue(
             _State = MarkStreamCreated;
 
             _UpdateEntryContext->StartUpdateEntry(_StreamId,
-                                                 NULL,          // DedicatedContainerPath
-                                                 NULL,          // Alias
+                                                 nullptr,          // DedicatedContainerPath
+                                                 nullptr,          // Alias
                                                  SharedLCMBInfoAccess::FlagCreated,
                                                  false,         // RemoveEntry
                                                  _LCMBEntryIndex,
                                                  this,
                                                  completion);
 
-                     
             break;
         }
 
@@ -381,13 +374,13 @@ OverlayStreamFreeService::AsyncInitializeStreamContext::FSMContinue(
         case WaitForDedicatedContainerClose:
         {
 
-            Complete(STATUS_SUCCESS);
+            Complete(ktl::status::success);
             return;
         }
         
         default:
         {
-            KInvariant(false);
+            ktl::Invariant(false, "false");
         }
     }    
 }
@@ -414,9 +407,9 @@ void
 OverlayStreamFreeService::AsyncInitializeStreamContext::OnStart(
     )
 {
-    KInvariant(_State == Initial);
+    ktl::Invariant(_State == Initial, "_State == Initial");
     
-    FSMContinue(STATUS_SUCCESS);   
+    FSMContinue(ktl::status::success);
 }
 
 void
@@ -497,10 +490,10 @@ OverlayStreamFreeService::CreateAsyncInitializeStreamContext(
     ktl::StatusCode status;
     OverlayStreamFreeService::AsyncInitializeStreamContext::SPtr context;
 
-    context = _new(GetThisAllocationTag(), GetThisAllocator()) AsyncInitializeStreamContext(*this);
+    context = new (GetThisAllocationTag(), GetThisAllocator()) AsyncInitializeStreamContext(*this);
     if (context == nullptr)
     {
-        status = STATUS_INSUFFICIENT_RESOURCES;
+        status = ktl::status::insufficient_resources;
         KTraceOutOfMemory( 0, status, context.RawPtr(), GetThisAllocationTag(), 0);
         return(status);
     }
@@ -511,9 +504,9 @@ OverlayStreamFreeService::CreateAsyncInitializeStreamContext(
         return(status);
     }
 
-    Context = context.RawPtr();
+    Context.Attach(context.Detach());
     
-    return(STATUS_SUCCESS); 
+    return(ktl::status::success);
 }
 
 //
@@ -541,7 +534,6 @@ OverlayStreamFreeService::OperationCreateCompletion(
     operationCreate->_InitializeStreamContext = nullptr;
     op->CompleteOpAndStartNext(status);
 }
-
 
 void
 OverlayStreamFreeService::OnOperationCreate(
@@ -663,7 +655,7 @@ OverlayStreamFreeService::AsyncDeleteStreamContext::FSMContinue(
     if (! ktl::status::succeeded(Status))
     {
         KTraceFailedAsyncRequest(Status, this, _State, 0);
-        if ((Status != STATUS_OBJECT_NAME_NOT_FOUND) && (Status != STATUS_OBJECT_PATH_NOT_FOUND))
+        if ((Status != ktl::status::object_name_not_found) && (Status != ktl::status::object_path_not_found))
         {
             Complete(Status);
             return;
@@ -748,8 +740,8 @@ OverlayStreamFreeService::AsyncDeleteStreamContext::FSMContinue(
             if (_UpdateEntryContext)
             {
                 _UpdateEntryContext->StartUpdateEntry(_StreamId,
-                                                     NULL,           // DedicatedContainerPath
-                                                     NULL,           // Alias
+                                                     nullptr,           // DedicatedContainerPath
+                                                     nullptr,           // Alias
                                                      SharedLCMBInfoAccess::FlagDeleting,
                                                      false,          // RemoveEntry
                                                      _LCMBEntryIndex,
@@ -780,7 +772,7 @@ OverlayStreamFreeService::AsyncDeleteStreamContext::FSMContinue(
         {
             _State = DeleteSharedStream;
 
-            KInvariant(_DeleteStreamContext);
+            ktl::Invariant(static_cast<bool>(_DeleteStreamContext), "_DeleteStreamContext");
             _DeleteStreamContext->StartDeleteLogStream(_StreamId,
                                                        this,
                                                        completion);
@@ -812,8 +804,8 @@ OverlayStreamFreeService::AsyncDeleteStreamContext::FSMContinue(
             {
                 _UpdateEntryContext->Reuse();
                 _UpdateEntryContext->StartUpdateEntry(_StreamId,
-                                                     NULL,           // DedicatedContainerPath
-                                                     NULL,           // Alias
+                                                     nullptr,           // DedicatedContainerPath
+                                                     nullptr,           // Alias
                                                      SharedLCMBInfoAccess::FlagDeleted,
                                                      true,           // RemoveEntry
                                                      _LCMBEntryIndex,
@@ -828,13 +820,13 @@ OverlayStreamFreeService::AsyncDeleteStreamContext::FSMContinue(
 
         case UpdateSharedMetadata2:
         {
-            Complete(STATUS_SUCCESS);
+            Complete(ktl::status::success);
             return;
         }
 
         default:
         {
-            KInvariant(false);
+            ktl::Invariant(false, "false");
         }
     }    
 }
@@ -861,9 +853,9 @@ void
 OverlayStreamFreeService::AsyncDeleteStreamContext::OnStart(
     )
 {
-    KInvariant(_State == Initial);
+    ktl::Invariant(_State == Initial, "_State == Initial");
 
-    FSMContinue(STATUS_SUCCESS);   
+    FSMContinue(ktl::status::success);
 }
 
 void
@@ -920,10 +912,10 @@ OverlayStreamFreeService::CreateAsyncDeleteStreamContext(
     ktl::StatusCode status;
     OverlayStreamFreeService::AsyncDeleteStreamContext::SPtr context;
 
-    context = _new(AllocationTag, Allocator) AsyncDeleteStreamContext();
+    context = new (AllocationTag, Allocator) AsyncDeleteStreamContext();
     if (context == nullptr)
     {
-        status = STATUS_INSUFFICIENT_RESOURCES;
+        status = ktl::status::insufficient_resources;
         KTraceOutOfMemory( 0, status, context.RawPtr(), AllocationTag, 0);
         return(status);
     }
@@ -934,9 +926,9 @@ OverlayStreamFreeService::CreateAsyncDeleteStreamContext(
         return(status);
     }
 
-    Context = context.RawPtr();
+    Context.Attach(context.Detach());
     
-    return(STATUS_SUCCESS); 
+    return(ktl::status::success);
 }
 
 //
@@ -978,7 +970,7 @@ OverlayStreamFreeService::OnOperationDelete(
         //
         // We need to fail the delete back to the original caller
         //
-        status = STATUS_OBJECT_NAME_NOT_FOUND;
+        status = ktl::status::object_name_not_found;
         Op.CompleteOpAndStartNext(status);
         return;
     }
@@ -1026,4 +1018,3 @@ OverlayStreamFreeService::OperationDelete::OperationDelete(
         _LCMBInfo(&LCMBInfo)
 {
 }
-

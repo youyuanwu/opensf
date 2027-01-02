@@ -9,7 +9,7 @@
 #include "Common/Global.h"
 #include "Common/Trace.h"
 #include "Common/TextTraceWriter.h"
-#include "ktllogger/sys/inc/ktllogger.h"
+import opensf.ktl.logger;
 #include "ktllogger/Constants.h"
 #include "ktllogger/KtlLoggerPointers.h"
 #include "ktllogger/SharedLogSettings.h"

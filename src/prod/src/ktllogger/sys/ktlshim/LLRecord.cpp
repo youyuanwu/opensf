@@ -3,18 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#ifdef UNIFY
-#define UPASSTHROUGH 1
-#endif
-
-#include <ktl.h>
-#include <ktrace.h>
-#include "minmax.h"
-
-#include "KtlPhysicalLog.h"
-#include "../inc/ktllogger.h"
-#include "../inc/KLogicalLog.h"
-
+module opensf.ktl.logical_log;
 import std;
 
 //
@@ -35,14 +24,14 @@ void LLRecordObject::Clear()
     _HeaderSkipOffset = 0;
     _CoreLoggerOverhead = 0;
     _TotalOverhead = 0;
-    _MetadataBuffer = NULL;
+    _MetadataBuffer = nullptr;
     _MetadataBufferSize = 0;
     _IoBuffer = nullptr;
-    _MetadataHeader = NULL;
-    _StreamBlockHeader = NULL;
+    _MetadataHeader = nullptr;
+    _StreamBlockHeader = nullptr;
     _DataSize = 0;
     _DataOffset = 0;
-    _MetadataBufferPtr = NULL;
+    _MetadataBufferPtr = nullptr;
     _MetadataBufferSizeLeft = 0;
     _IoBufferOffset = 0;
     _IoBufferSizeLeft = 0;
@@ -67,7 +56,7 @@ ktl::StatusCode LLRecordObject::Initialize(
     _CoreLoggerOverhead = CoreLoggerOverhead;
     _HeaderSkipOffset = HeaderSkipOffset;
     _TotalOverhead = (CoreLoggerOverhead + sizeof(KtlLogVerify::KtlMetadataHeader) + 7) & ~7;
-    return(STATUS_SUCCESS);
+    return(ktl::status::success);
 }
 
 ktl::StatusCode LLRecordObject::Initialize(
@@ -117,7 +106,7 @@ ktl::StatusCode LLRecordObject::Initialize(
     }
 
     status = Initialize(HeaderSkipOffset, CoreLoggerOverhead, *metadataIoBuffer, *dataIoBuffer);
-    
+
     return(status);
 }
 
@@ -145,7 +134,7 @@ ktl::StatusCode LLRecordObject::InitializeExisting(
 {
     ktl::StatusCode status;
 
-    KInvariant(! IgnoreDataSize);
+    ktl::Invariant(! IgnoreDataSize, "! IgnoreDataSize");
     status = KLogicalLogInformation::FindLogicalLogHeadersWithCoreLoggerOffset(_MetadataBuffer,
                                                                                _CoreLoggerOverhead,
                                                                                *_IoBuffer,
@@ -154,25 +143,25 @@ ktl::StatusCode LLRecordObject::InitializeExisting(
                                                                                _StreamBlockHeader,
                                                                                _DataSize,
                                                                                _DataOffset);
-    
+
     if (!ktl::status::succeeded(status))
     {
         return(status);
     }
-    return(STATUS_SUCCESS);
+    return(ktl::status::success);
 }
 
 ktl::StatusCode LLRecordObject::ValidateRecord(
     )
 {
     ktl::StatusCode status;
-    
+
     status = InitializeExisting(false);
     if (!ktl::status::succeeded(status))
     {
         return(status);
     }
-    
+
     status = KtlLogVerify::VerifyRecordCallback(_MetadataBuffer+_CoreLoggerOverhead, _MetadataBufferSize-_CoreLoggerOverhead, _IoBuffer);
     if (!ktl::status::succeeded(status))
     {
@@ -180,9 +169,9 @@ ktl::StatusCode LLRecordObject::ValidateRecord(
     }
 
     InitializeSourceForCopy();
-    InitializeDestinationForCopy(); 
-    
-    return(STATUS_SUCCESS);
+    InitializeDestinationForCopy();
+
+    return(ktl::status::success);
 }
 
 void LLRecordObject::UpdateValidationInformation(
@@ -264,7 +253,7 @@ void LLRecordObject::InitializeHeadersForNewRecord(
     )
 {
     ktl::StatusCode status;
-    
+
     KLogicalLogInformation::MetadataBlockHeader* metadataBlockHeader;
     KLogicalLogInformation::StreamBlockHeader* streamBlockHeader;
 
@@ -285,10 +274,10 @@ void LLRecordObject::InitializeHeadersForNewRecord(
 
     status = KLogicalLogInformation::FindLogicalLogHeadersWithCoreLoggerOffset(_MetadataBuffer, _HeaderSkipOffset, *_IoBuffer, _TotalOverhead,
                                                            _MetadataHeader, _StreamBlockHeader, _DataSize, _DataOffset);
-    KInvariant(ktl::status::succeeded(status));
+    ktl::Invariant(ktl::status::succeeded(status), "ktl::status::succeeded(status)");
 
     InitializeSourceForCopy();
-    InitializeDestinationForCopy(); 
+    InitializeDestinationForCopy();
 }
 
 void LLRecordObject::InitializeDestinationForCopy()
@@ -359,7 +348,7 @@ ktl::StatusCode LLRecordObject::TrimIoBufferToSizeNeeded()
 
         _IoBuffer = trimmedIoBuffer;
     }
-    return(STATUS_SUCCESS);
+    return(ktl::status::success);
 }
 
 void LLRecordObject::TrimEndOfRecord(
@@ -370,19 +359,19 @@ void LLRecordObject::TrimEndOfRecord(
     )
 {
     UpdateHeaderInformation(_StreamBlockHeader->StreamOffset, Version, NewDataSize, HeadTruncationPoint, Flags);
-    InitializeDestinationForCopy(); 
+    InitializeDestinationForCopy();
 }
 
 bool LLRecordObject::CopyFrom(
     /* [in][out] */ LLRecordObject& Source
     )
-{    
+{
     //
     // Copy data from the source into this buffer
     //
     std::uint32_t bytesToCopy;
     std::byte* recordDataPtr;
-    
+
     if (_MetadataBufferSizeLeft > 0)
     {
         //
@@ -479,7 +468,6 @@ bool LLRecordObject::CopyFrom(
 
     return((_MetadataBufferSizeLeft + _IoBufferSizeLeft) == 0);
 }
-
 
 bool LLRecordObject::CopyFrom(
     /* [in] */ std::byte*& Source,
@@ -591,7 +579,6 @@ bool LLRecordObject::CopyFrom(
     return(isDestinationFull);
 }
 
-
 ktl::StatusCode LLRecordObject::ExtendIoBuffer(
     /* [in] */ KIoBuffer& IoBuffer,
     /* [in] */ std::uint32_t IoBufferOffset,
@@ -600,10 +587,9 @@ ktl::StatusCode LLRecordObject::ExtendIoBuffer(
 {
     ktl::StatusCode status;
 
-    KInvariant(KLoggerUtilities::IsOn4KBoundary(IoBufferOffset));
-    KInvariant(KLoggerUtilities::IsOn4KBoundary(SizeToExtend));
-    KInvariant((IoBufferOffset + SizeToExtend) <= IoBuffer.QuerySize());
-
+    ktl::Invariant(KLoggerUtilities::IsOn4KBoundary(IoBufferOffset), "KLoggerUtilities::IsOn4KBoundary(IoBufferOffset)");
+    ktl::Invariant(KLoggerUtilities::IsOn4KBoundary(SizeToExtend), "KLoggerUtilities::IsOn4KBoundary(SizeToExtend)");
+    ktl::Invariant((IoBufferOffset + SizeToExtend) <= IoBuffer.QuerySize(), "(IoBufferOffset + SizeToExtend) <= IoBuffer.QuerySize()");
 
     status = _IoBuffer->AddIoBufferReference(IoBuffer, IoBufferOffset, SizeToExtend);
     if (!ktl::status::succeeded(status))
@@ -627,20 +613,20 @@ KtlLogVerify::ComputeCrc64ForIoBuffer(
 {
     KIoBufferElement::SPtr ioBufferElement;
     std::uint32_t bytesLeft = NumberBytesToChecksum;
-    
+
     for (ioBufferElement = IoBuffer->First();
          ((ioBufferElement) && (bytesLeft > 0));
          ioBufferElement = IoBuffer->Next(*ioBufferElement))
     {
-        std::uint32_t bytesToChecksum = MIN(ioBufferElement->QuerySize(), bytesLeft);
+        std::uint32_t bytesToChecksum = std::min(ioBufferElement->QuerySize(), bytesLeft);
         bytesLeft -= bytesToChecksum;
-        
+
         Crc64 = KChecksum::Crc64(ioBufferElement->GetBuffer(),
                                  bytesToChecksum,
                                  Crc64);
     }
-    
-    KInvariant(bytesLeft == 0);
+
+    ktl::Invariant(bytesLeft == 0, "bytesLeft == 0");
 }
 
 void
@@ -657,12 +643,12 @@ KtlLogVerify::ComputeRecordVerification(
     static_cast<void>(Version);
     static_cast<void>(MetaDataLength);
     static_cast<void>(MetaDataBuffer);
-    
+
     std::memset(&VerificationData, 0, sizeof(VerificationData));
     VerificationData.Signature = KtlLogVerify::VerificationDataSignature;
     ComputeCrc64ForIoBuffer(IoBuffer,
                             IoBuffer->QuerySize(),
-                            VerificationData.DataCrc64);    
+                            VerificationData.DataCrc64);
 }
 
 ktl::StatusCode
@@ -673,7 +659,7 @@ KtlLogVerify::VerifyRecordCallback(
 )
 {
     ktl::StatusCode status;
-    
+
     if (MetaDataBufferSize < sizeof(KtlLogVerify::KtlMetadataHeader))
     {
         //
@@ -683,9 +669,9 @@ KtlLogVerify::VerifyRecordCallback(
         return(status);
     }
 
-    const struct KtlLogVerify::KtlMetadataHeader* metaDataHeader = (struct KtlLogVerify::KtlMetadataHeader*)MetaDataBuffer;   
+    const struct KtlLogVerify::KtlMetadataHeader* metaDataHeader = (struct KtlLogVerify::KtlMetadataHeader*)MetaDataBuffer;
     const struct KtlLogVerify::KtlVerificationData* verificationData = &metaDataHeader->VerificationData;
-    
+
     if (verificationData->Signature != KtlLogVerify::VerificationDataSignature)
     {
         //
@@ -706,8 +692,8 @@ KtlLogVerify::VerifyRecordCallback(
         // CRC doesn't match !
         //
         status = K_STATUS_LOG_STRUCTURE_FAULT;
-        return(status);     
+        return(status);
     }
-    
-    return(STATUS_SUCCESS);
+
+    return(ktl::status::success);
 }

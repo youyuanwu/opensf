@@ -3,8 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "FileTransferTypes.h"
 #include "Common/ThreadRandom.h"
+#include "FileTransferTypes.h"
 #include "Common/WaitHandle.h"
 
 import std;

@@ -14,7 +14,7 @@
 #include <ktl.h>
 #include <ktrace.h>
 
-#include "KtlPhysicalLog.h"
+import opensf.ktl.physical_log;
 
 #include "MockRvdLogStream.h"
 

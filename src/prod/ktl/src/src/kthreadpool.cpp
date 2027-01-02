@@ -23,10 +23,10 @@ Revision History:
 
 --*/
 
+module;
 #include "WorkerPool.h"
-#include <ktl.h>
-#include <ktrace.h>
 
+module opensf.ktl.threadpool;
 import std;
 import opensf.os.system;
 
@@ -105,7 +105,7 @@ KThreadPool::WorkItem::WorkItem()
  
 KThreadPool::WorkItem::~WorkItem()
 {
-    KInvariant(_EnqueuerCallerAddress == nullptr);          // WorkItem dtor'd while on ThreadPool queue
+    ktl::Invariant(_EnqueuerCallerAddress == nullptr, "_EnqueuerCallerAddress == nullptr");          // WorkItem dtor'd while on ThreadPool queue
 }
 
 #pragma optimize( "", off )
@@ -140,10 +140,10 @@ Return Value:
 
 {
     // Whenever a work item is not queued up anywhere, it should have its link set to point to itself.
-    KInvariant(GetLink(WorkItem) == &WorkItem);
+    ktl::Invariant(GetLink(WorkItem) == &WorkItem, "GetLink(WorkItem) == &WorkItem");
 
     // When in the queue, at the last position, the 'link field' is NULL.
-    SetLink(WorkItem, NULL);
+    SetLink(WorkItem, nullptr);
 
     if (_Back)
     {
@@ -192,7 +192,7 @@ Return Value:
     //
 
     if (!workItem) {
-        return NULL;
+        return nullptr;
     }
 
     //
@@ -206,7 +206,7 @@ Return Value:
     //
 
     if (!_Front) {
-        _Back = NULL;
+        _Back = nullptr;
     }
 
     //
@@ -224,7 +224,8 @@ Return Value:
 #pragma region ** Standard KTL ThreadPool implementation - Used by KAsyncContextBase
 class KThreadPoolStandard : public KThreadPool
 {
-    K_FORCE_SHARED(KThreadPoolStandard);
+    friend void ::_delete<KThreadPoolStandard>(KThreadPoolStandard*);
+    ~KThreadPoolStandard() override;
 
 public:
     void
@@ -249,7 +250,6 @@ public:
     GetThreadCount() override { return _NumberOfThreads; }
 
 private:
-    FAILABLE
     explicit KThreadPoolStandard(std::uint32_t MaximumNumberOfThreads);
 
     ktl::StatusCode
@@ -322,7 +322,7 @@ Return Value:
     KThreadPoolStandard* threadPool;
     ktl::StatusCode status;
 
-    threadPool = _new(AllocationTag, Allocator) KThreadPoolStandard(MaximumNumberOfThreads);
+    threadPool = new (AllocationTag, Allocator) KThreadPoolStandard(MaximumNumberOfThreads);
     if (!threadPool)
     {
         return ktl::status::insufficient_resources;
@@ -404,7 +404,7 @@ void
 KThreadPoolStandard::QueueWorkItem(/* [in][out] */ KThreadPool::WorkItem& WorkItem, /* [in] */ bool UseCurrentThreadQueue)
 
 {
-    WorkItem._EnqueuerCallerAddress = KTL_RETURN_ADDRESS();
+    WorkItem._EnqueuerCallerAddress = __builtin_return_address(0);
 
     if (UseCurrentThreadQueue && IsCurrentThreadOwned())
     {
@@ -519,7 +519,7 @@ bool
 KThreadPoolStandard::SetWorkItemExecutionTimeBound(/* [in] */ std::uint32_t BoundInMilliSeconds)
 {
     // The bound can only be set once at the beginning, synchronization is not a concern
-    KInvariant(_WorkItemExecutionTimeBoundInMilliseconds== 0);
+    ktl::Invariant(_WorkItemExecutionTimeBoundInMilliseconds== 0, "_WorkItemExecutionTimeBoundInMilliseconds== 0");
     _WorkItemExecutionTimeBoundInMilliseconds = BoundInMilliSeconds;
     return true;
 }
@@ -535,7 +535,8 @@ KThreadPoolStandard::GetWorkItemExecutionTooLongCount()
 #pragma region ** System KSystemThreadPool implementation
 class KSystemThreadPoolStandard : public KThreadPool
 {
-    K_FORCE_SHARED(KSystemThreadPoolStandard);
+    friend void ::_delete<KSystemThreadPoolStandard>(KSystemThreadPoolStandard*);
+    ~KSystemThreadPoolStandard() override;
 
     public:
 
@@ -571,7 +572,6 @@ class KSystemThreadPoolStandard : public KThreadPool
         GetThreadCount() override { return 0; }
 
     private:
-        FAILABLE
         KSystemThreadPoolStandard(/* [in] */ std::uint32_t AllocationTag, /* [in] */ std::uint32_t MaxActive);
 
         void
@@ -585,7 +585,8 @@ class KSystemThreadPoolStandard : public KThreadPool
 
         struct PerThreadState
         {
-            K_DENY_COPY(PerThreadState);
+            PerThreadState(PerThreadState const&) = delete;
+            PerThreadState& operator=(PerThreadState const&) = delete;
 
         public:
             WorkQueue _WorkQueue;
@@ -595,7 +596,7 @@ class KSystemThreadPoolStandard : public KThreadPool
             PerThreadState(KSystemThreadPoolStandard& parent, bool useThreadQueue)
                 : _IsDetached(!useThreadQueue), _ParentThreadPool(parent)
             {
-                KAssert(currentThread == nullptr);
+                ktl::DebugAssert([&] { return currentThread == nullptr; });
                 currentThread = this;
             }
 
@@ -604,7 +605,7 @@ class KSystemThreadPoolStandard : public KThreadPool
             ~PerThreadState()
             {
                 currentThread = nullptr;
-                KInvariant(_WorkQueue.PeekFront() == nullptr);
+                ktl::Invariant(_WorkQueue.PeekFront() == nullptr, "_WorkQueue.PeekFront() == nullptr");
             }
         };
 
@@ -669,7 +670,7 @@ Return Value:
 --*/
 
 {
-    KSystemThreadPoolStandard* threadPool = _new(AllocationTag, Allocator) KSystemThreadPoolStandard(AllocationTag, MaxActive);
+    KSystemThreadPoolStandard* threadPool = new (AllocationTag, Allocator) KSystemThreadPoolStandard(AllocationTag, MaxActive);
     if (!threadPool)
     {
         return ktl::status::insufficient_resources;
@@ -689,7 +690,6 @@ Return Value:
 KSystemThreadPoolStandard::KSystemThreadPoolStandard(
     /* [in] */ std::uint32_t AllocationTag,
     /* [in] */ std::uint32_t MaxActive)
-    :   _PreAllocatedWorkItems(FIELD_OFFSET(PreAllocatedWorkItem, ListEntry))
 {
     Zero();
     SetConstructorStatus(Initialize(AllocationTag, MaxActive));
@@ -753,7 +753,7 @@ Return Value:
     // Allocate the maximum number of host work items needed in advance, for better perf and for NOFAIL.
     for (std::uint32_t i = 0; i < MaxActive; i++)
     {
-        PreAllocatedWorkItem*  preAllocatedWorkItem = _new(AllocationTag, GetThisAllocator()) PreAllocatedWorkItem();
+        auto* preAllocatedWorkItem = new (AllocationTag, GetThisAllocator()) PreAllocatedWorkItem();
         if (!preAllocatedWorkItem)
         {
             return ktl::status::insufficient_resources;
@@ -764,7 +764,7 @@ Return Value:
 
         preAllocatedWorkItem->UseThreadQueue = false;
 
-        _PreAllocatedWorkItems.AppendTail(preAllocatedWorkItem);
+        _PreAllocatedWorkItems.AppendTail(preAllocatedWorkItem, &PreAllocatedWorkItem::ListEntry);
     }
 
     return ktl::status::success;
@@ -833,7 +833,7 @@ Return Value:
 --*/
 
 {
-    WorkItem._EnqueuerCallerAddress = KTL_RETURN_ADDRESS();
+    WorkItem._EnqueuerCallerAddress = __builtin_return_address(0);
 
     if (UseCurrentThreadQueue && IsCurrentThreadOwned())
     {
@@ -862,7 +862,7 @@ Return Value:
     preAllocatedWorkItem->WorkItem = &WorkItem;
 
     preAllocatedWorkItem->UseThreadQueue = UseCurrentThreadQueue;
-    KInvariant(TrySubmit(Worker, preAllocatedWorkItem));
+    ktl::Invariant(TrySubmit(Worker, preAllocatedWorkItem), "TrySubmit(Worker, preAllocatedWorkItem)");
 }
 #pragma warning(pop)
 
@@ -910,8 +910,8 @@ void KSystemThreadPoolStandard::Worker(/* [in][out] */ void* Context)
     bool signalDrained = false;
 
     // Take the work - item
-    KInvariant(workItem);
-    preAllocatedWorkItem->WorkItem = NULL;
+    ktl::Invariant(static_cast<bool>(workItem), "workItem");
+    preAllocatedWorkItem->WorkItem = nullptr;
 
     PerThreadState threadState(*threadPool, preAllocatedWorkItem->UseThreadQueue);
 
@@ -942,7 +942,7 @@ void KSystemThreadPoolStandard::Worker(/* [in][out] */ void* Context)
 
     // All work items that this thread can process have been executed - none todo on either shared or
     // this thread's per thread queue (UM-only) or this thread has been detached (UM-only)
-    KInvariant(threadPool->_RefCount >= toReleaseCount);
+    ktl::Invariant(threadPool->_RefCount >= toReleaseCount, "threadPool->_RefCount >= toReleaseCount");
     threadPool->_RefCount -= toReleaseCount;
 
     // There is nothing pending, at this point just decrement the ref count and check for draining.

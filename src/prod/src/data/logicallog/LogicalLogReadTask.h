@@ -6,7 +6,7 @@
 #pragma once
 
 #include "LogicalLogOperationResults.h"
-#include <KTpl.h>
+import opensf.ktl.tasks;
 
 namespace Data
 {
@@ -16,9 +16,16 @@ namespace Data
             : public KObject<LogicalLogReadTask>
             , public KShared<LogicalLogReadTask>
         {
-            K_FORCE_SHARED(LogicalLogReadTask)
+            friend class KShared<LogicalLogReadTask>;
+            friend void ::_delete<LogicalLogReadTask>(LogicalLogReadTask*);
+            LogicalLogReadTask(LogicalLogReadTask const&) = delete;
+            LogicalLogReadTask& operator=(LogicalLogReadTask const&) = delete;
+            ~LogicalLogReadTask();
 
         public:
+            static constexpr bool KIsSharedClassImp = true;
+            using SPtr = KSharedPtr<LogicalLogReadTask>;
+            using CSPtr = KSharedPtr<LogicalLogReadTask const>;
 
             static ktl::StatusCode Create(
                 /* [in] */ std::uint32_t allocationTag,

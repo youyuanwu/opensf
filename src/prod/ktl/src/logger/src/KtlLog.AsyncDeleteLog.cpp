@@ -12,15 +12,15 @@
 
 --*/
 
-#include "InternalKtlLogger.h"
-
+module opensf.ktl.physical_log.internal;
 import std;
+import opensf.ktl.volume;
 
 //** Delete Implementation
 ktl::StatusCode
 RvdLogManagerImp::RvdOnDiskLog::CreateAsyncDeleteLog(/* [out] */ AsyncDeleteLog::SPtr& Context)
 {
-    Context = _new(KTL_TAG_LOGGER, GetThisAllocator()) AsyncDeleteLog(this);
+    Context = new (KTL_TAG_LOGGER, GetThisAllocator()) AsyncDeleteLog(this);
     if (!Context)
     {
         return ktl::status::insufficient_resources;
@@ -134,7 +134,7 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncDeleteLog::LogFileDeleteComplete(
 {
     static_cast<void>(Parent);
     
-    KAssert(!_Owner->_IsOpen);
-    KAssert(!_Owner->_BlockDevice);
+    ktl::DebugAssert([&] { return !_Owner->_IsOpen; });
+    ktl::DebugAssert([&] { return !_Owner->_BlockDevice; });
     DoComplete(CompletingSubOp.Status());
 }

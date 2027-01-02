@@ -110,7 +110,7 @@ this assumption, we fail compilation here if that assumption is no longer valid.
 #endif
 
 #include <ktl.h>
-#include <KTpl.h>
+import opensf.ktl.tasks;
 #include "../data/tstore/stdafx.h"
 #include "../data/txnreplicator/TransactionalReplicator.Public.h"
 

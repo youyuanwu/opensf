@@ -11,8 +11,7 @@
 #include <ktl.h>
 #include <ktrace.h>
 
-#include <ktllogger.h>
-#include <klogicallog.h>
+import opensf.ktl.logical_log;
 
 #include "KtlLoggerTests.h"
 #include "TestUtil.h"
@@ -24,7 +23,7 @@
 #include "llworkload.h"
 
 #ifdef UDRIVER
-#include "..\..\ktlshim\ktllogshimkernel.h"
+import opensf.ktl.logger.shim;
 #endif
 
 using namespace WEX::Logging;

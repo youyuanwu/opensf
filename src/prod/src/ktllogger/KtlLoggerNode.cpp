@@ -10,6 +10,8 @@
 #include "Common/BoundedString.h"
 
 import std;
+import opensf.ktllogger.initialization;
+import opensf.ktl.trace;
 import opensf.win32.errors;
 import opensf.fabrictypes;
 import opensf.common.tracing;
@@ -18,16 +20,11 @@ using namespace Common;
 using namespace KtlLogger;
 using namespace TxnReplicator;
 
-#if defined(UDRIVER) || defined(UPASSTHROUGH)
-#include "KtlLogShimKernel.h"
-#endif
-
 class KtlLoggerNode::InitializeKtlLoggerAsyncOperation : public KtlProxyAsyncOperation
 {
     public:
     InitializeKtlLoggerAsyncOperation(
         KtlLoggerInitializationContext& asyncContext,
-        bool useInprocLogger,
         KtlLogManager::MemoryThrottleLimits const & memoryLimit,
         KtlLogManager::AcceleratedFlushLimits const & accelerateFlushLimit,
         KtlLogManager::SharedLogContainerSettings const & sharedLogSettings,
@@ -35,12 +32,11 @@ class KtlLoggerNode::InitializeKtlLoggerAsyncOperation : public KtlProxyAsyncOpe
         AsyncCallback const& callback,
         AsyncOperationSPtr const& parent)
         : KtlProxyAsyncOperation(&asyncContext, nullptr, callback, parent)
-        , useInprocLogger_(useInprocLogger)
+        , asyncContext_(&asyncContext)
         , memoryLimits_(memoryLimit)
         , accelerateFlushLimits_(accelerateFlushLimit)
         , sharedLogSettings_(sharedLogSettings)
         , fabricDataRoot_(fabricDataRoot)
-        , asyncContext_(&asyncContext)
     {
     }
 
@@ -60,7 +56,6 @@ class KtlLoggerNode::InitializeKtlLoggerAsyncOperation : public KtlProxyAsyncOpe
         // Call into the KTL async
         //
         asyncContext_->StartInitializeKtlLogger(
-            useInprocLogger_,                                               
             memoryLimits_,
             accelerateFlushLimits_,
             sharedLogSettings_,
@@ -68,12 +63,11 @@ class KtlLoggerNode::InitializeKtlLoggerAsyncOperation : public KtlProxyAsyncOpe
             parentAsyncContext,
             callback);
 
-        return STATUS_SUCCESS;
+        return ktl::status::success;
     }
 
 private:   
     KtlLoggerInitializationContext::SPtr asyncContext_;
-    bool useInprocLogger_;
     KtlLogManager::MemoryThrottleLimits memoryLimits_;  
     KtlLogManager::AcceleratedFlushLimits accelerateFlushLimits_;   
     KtlLogManager::SharedLogContainerSettings sharedLogSettings_;
@@ -117,28 +111,22 @@ void KtlLoggerNode::OpenAsyncOperation::OnStart(AsyncOperationSPtr const & thisS
         owner_.ktlSystem_->SetDefaultSystemThreadPoolUsage(false);
     }
 
-#if defined(UDRIVER)
-    //
-    // For UDRIVER, need to perform work done in PNP Device Add
-    //
-    status = FileObjectTable::CreateAndRegisterOverlayManager(owner_.GetAllocator(), KTL_TAG_TEST);
-    if (!ktl::status::succeeded(status))
+    using Stage = KtlLoggerInitializationContext::Stage;
+    auto traceError = [node = &owner_](std::uint32_t line, Stage stage, ktl::StatusCode error)
     {
-        Common::ErrorCode error = Common::NtStatusInterop::ToErrorCode(status);
-
-        TryComplete(thisSPtr, error);
-        return;
-    }
-
-    owner_.isRegistered_ = true;
-#else
-    // For kernel, we assume driver already installed by InstallForCITs
-#endif  
-
+        Common::SfStatus traceStatus = error;
+        if (stage == Stage::Directory)
+        {
+            traceStatus = error == ktl::status::invalid_parameter
+                ? Common::HResultValues::InvalidArgument
+                : opensf::win32::FromWin32(opensf::win32::InsufficientBuffer);
+        }
+        node->WriteTraceError(line, static_cast<std::uint32_t>(stage), traceStatus);
+    };
     status = KtlLoggerInitializationContext::Create(
         owner_.GetAllocator(),
         KTL_TAG_TEST,
-        &owner_,
+        KtlLoggerInitializationContext::ErrorCallback(traceError),
         ktlLoggerInitContext);
 
     if (!ktl::status::succeeded(status))
@@ -155,8 +143,8 @@ void KtlLoggerNode::OpenAsyncOperation::OnStart(AsyncOperationSPtr const & thisS
     //
     KtlLoggerConfig& config = KtlLoggerConfig::GetConfig();
     ServiceModel::ServiceModelConfig& smConfig = ServiceModel::ServiceModelConfig::GetConfig();
-    KtlLogManager::MemoryThrottleLimits memoryLimits;
-    KtlLogManager::AcceleratedFlushLimits accelerateFlushLimits;
+    KtlLogManager::MemoryThrottleLimits memoryLimits{};
+    KtlLogManager::AcceleratedFlushLimits accelerateFlushLimits{};
 
     static const std::int64_t oneKB = 1024;
     static const std::int32_t oneKBL = 1024;
@@ -503,11 +491,6 @@ void KtlLoggerNode::OpenAsyncOperation::OnStart(AsyncOperationSPtr const & thisS
     auto operation = std::shared_ptr<InitializeKtlLoggerAsyncOperation>(
         new(owner_.GetAllocator()) InitializeKtlLoggerAsyncOperation(
             *ktlLoggerInitContext,
-#if defined(PLATFORM_UNIX)
-            true,
-#else
-            false,
-#endif
             memoryLimits,
             accelerateFlushLimits,
             *applicationSharedLogSettings_,
@@ -564,7 +547,6 @@ void KtlLoggerNode::PostThreadDeactivateKtlLoggerAndSystem(TimeSpan const timeou
     auto selfRoot = shared_from_this();
     Common::Threadpool::Post([this, selfRoot, timeout]
     {
-        this->TryUnregister();          
         this->TryDeactivateKtlSystem(timeout);
     });
 }
@@ -579,8 +561,6 @@ KtlLoggerNode::KtlLoggerNode(
     : Common::RootedObject(root)
     , fabricDataRoot_(fabricDataRoot)
     , fabricNodeConfig_(fabricNodeConfig)
-    , ktlSystem_()
-    , isRegistered_(false)
     , useGlobalKtlSystem_(CommonConfig::GetConfig().UseGlobalKtlSystem)
 {
     if (!useGlobalKtlSystem_)
@@ -642,21 +622,6 @@ void KtlLoggerNode::OnAbort()
     PostThreadDeactivateKtlLoggerAndSystem(KtlLoggerConfig::GetConfig().KtlDeactivationTimeout);    
 }
 
-void KtlLoggerNode::TryUnregister()
-{
-#if defined(UDRIVER)
-    //
-    // For UDRIVER need to perform work done in PNP RemoveDevice
-    //
-    if (isRegistered_)
-    {
-        FileObjectTable::StopAndUnregisterOverlayManager(this->GetAllocator());
-    }
-#else
-    // For kernel, we assume driver already installed by InstallForCITs
-#endif  
-}
-
 Common::SfStatus KtlLoggerNode::TryDeactivateKtlSystem(TimeSpan const timeout)
 {
     if (!useGlobalKtlSystem_ && ktlSystem_)
@@ -668,13 +633,13 @@ Common::SfStatus KtlLoggerNode::TryDeactivateKtlSystem(TimeSpan const timeout)
         if (! ktl::status::succeeded(status))
         {
             // TODO: Use fabric tracing ???
-            KTraceFailedAsyncRequest(status, NULL, 0, 0);          
+            KTraceFailedAsyncRequest(status, nullptr, 0, 0);
         }
         return status;
     }
     else
     {
-        return STATUS_SUCCESS;
+        return ktl::status::success;
     }
 }
 
@@ -710,14 +675,4 @@ void KtlLoggerNode::WriteTraceInfo(std::uint32_t A, std::uint32_t B, std::uint32
 void KtlLoggerNode::WriteTraceError(std::uint32_t A, std::uint32_t B, Common::SfStatus Status)
 {
     WriteError("KtlLoggerNode", "Ktl: {0}, {1}, Status {2}", A, B, Status);
-}
-
-void KtlLoggerInitializationContext::TraceError(std::uint32_t line, ktl::StatusCode status) const
-{
-    _KtlLoggerNode->WriteTraceError(line, _State, status);
-}
-
-void KtlLoggerInitializationContext::TraceDirectoryError(std::uint32_t line, bool missing) const
-{
-    TraceError(line, missing ? Common::HResultValues::InvalidArgument : opensf::win32::FromWin32(opensf::win32::InsufficientBuffer));
 }

@@ -24,6 +24,7 @@ Abstract:
 #include <stdio.h>
 #include <stdlib.h>
 #include <ktl.h>
+#include <KDomPipe.h>
 #include <ktrace.h>
 #include "XmlTests.h"
 #include <CommandLineParser.h>

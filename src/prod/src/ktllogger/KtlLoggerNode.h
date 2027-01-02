@@ -54,7 +54,6 @@ namespace KtlLogger
         void OnAbort();
 
     private:
-        void TryUnregister();
         Common::SfStatus TryDeactivateKtlSystem(Common::TimeSpan const timeout);
         KAllocator & GetAllocator();
         void PostThreadDeactivateKtlLoggerAndSystem(Common::TimeSpan const timeout);
@@ -65,7 +64,6 @@ namespace KtlLogger
         KtlLogger::SharedLogSettingsSPtr systemServicesSharedLogSettings_;
         bool const useGlobalKtlSystem_;
         std::shared_ptr<KtlSystemBase> ktlSystem_;
-        bool isRegistered_;
 
     public:
         class OpenAsyncOperation;

@@ -1,5 +1,4 @@
-#include <KTraceEvents.h>
-
+module opensf.ktl.trace.events;
 import std;
 
 const unsigned ktl::detail::trace_groups = 0;

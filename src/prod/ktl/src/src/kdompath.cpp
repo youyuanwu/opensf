@@ -1,9 +1,7 @@
 // Copyright (c) 2012 Microsoft Corporation
-#include "KtlNumber.h"
-#include <ranges>
-#include <ktl.h>
-
+module opensf.ktl.dom;
 import std;
+import opensf.ktl.numbers;
 
 namespace
 {
