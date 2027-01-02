@@ -36,12 +36,40 @@ namespace
             std::string(error.operation), error.code.message(), error.native_code));
     }
 
+    ssc::result<auth::certificate_policy> MakePolicy(SecuritySettings const & settings)
+    {
+        std::vector<auth::thumbprint_pin> pins;
+        for (auto const & pin : settings.RemoteCertThumbprints().Value())
+            pins.push_back({{pin.Hash(), pin.Hash() + pin.HashSizeInBytes()}, pin.CertChainShouldBeVerified()});
+
+        std::vector<auth::name_rule> names;
+        auto const & remote = settings.RemoteX509Names();
+        for (auto it = remote.CBegin(); it != remote.CEnd(); ++it)
+        {
+            auto const & [name, issuers] = *it;
+            auth::name_rule rule{StringUtility::Utf16ToUtf8(name), {}};
+            // ToStrings omits public keys. Never convert a restricted set into an unrestricted name.
+            auto thumbprints = issuers.ToStrings();
+            if (thumbprints.size() != issuers.Size())
+                return std::unexpected(ssc::error{ssc::errc::invalid_argument, "unsupported issuer identity"});
+            for (auto const & text : thumbprints)
+            {
+                Thumbprint pin;
+                if (!pin.Initialize(text).IsSuccess())
+                    return std::unexpected(ssc::error{ssc::errc::invalid_argument, "invalid issuer thumbprint"});
+                rule.issuer_thumbprints.emplace_back(pin.Hash(), pin.Hash() + pin.HashSizeInBytes());
+            }
+            names.push_back(std::move(rule));
+        }
+        return auth::certificate_policy::create(std::move(pins), std::move(names));
+    }
+
     class SecurityContextSsc final : public SecurityContext
     {
     public:
         SecurityContextSsc(IConnectionSPtr const & connection, TransportSecuritySPtr const & security,
             std::wstring const & address, ListenInstance const & instance, creds::rotation const & source,
-            ssc::tls::remote_certificate_validation_callback const & policy, std::atomic_uint64_t & accepted)
+            auth::certificate_policy const & policy, std::atomic_uint64_t & accepted)
             : SecurityContext(connection, security, address, instance), source_(source), policy_(policy), accepted_(accepted)
         {
         }
@@ -118,7 +146,7 @@ namespace
             tls::options options;
             if (inbound_)
             {
-                options = ssc::tls::ssl_server_authentication_options{true, {}, policy_};
+                options = policy_.server_options();
             }
             else
             {
@@ -132,7 +160,7 @@ namespace
                     WriteError(TraceType, id_, "Invalid SSC target address: {0}", targetName_);
                     return;
                 }
-                options = ssc::tls::ssl_client_authentication_options{StringUtility::Utf16ToUtf8(host), {}, policy_};
+                options = policy_.client_options(StringUtility::Utf16ToUtf8(host));
             }
             auto session = tls::session::create(source_, std::move(options));
             if (!session)
@@ -187,7 +215,7 @@ namespace
         SecurityStatus OnNegotiationSucceeded(SecPkgContext_NegotiationInfo const &) override { return SEC_E_OK; }
 
         creds::rotation const & source_;
-        ssc::tls::remote_certificate_validation_callback const & policy_;
+        auth::certificate_policy const & policy_;
         std::atomic_uint64_t & accepted_;
         std::optional<tls::frame_adapter> adapter_;
     };
@@ -196,7 +224,7 @@ namespace
     {
     public:
         SscProvider(ssc::provider_context provider, bool clientOnly, creds::settings config,
-            ssc::tls::remote_certificate_validation_callback policy)
+            auth::certificate_policy policy)
             : source_(provider, clientOnly ? creds::required_roles::client : creds::required_roles::both),
               config_(std::move(config)), policy_(std::move(policy))
         {
@@ -226,11 +254,11 @@ namespace
     private:
         creds::rotation source_;
         creds::settings config_;
-        ssc::tls::remote_certificate_validation_callback policy_;
+        auth::certificate_policy policy_;
     };
 }
 
-bool TransportSecurity::SupportsSscTls(SecuritySettings const & settings)
+static bool SupportsSscSettings(SecuritySettings const & settings)
 {
     auto const & find = settings.X509FindValue();
     if (!find || find->Type() != X509FindType::FindByThumbprint) return false;
@@ -241,25 +269,30 @@ bool TransportSecurity::SupportsSscTls(SecuritySettings const & settings)
         settings.ProtectionLevel() == ProtectionLevel::EncryptAndSign && settings.FramingProtectionEnabled() &&
         !settings.IsRemotePeer() && !settings.IsClientRoleInEffect() && !settings.ClaimBasedClientAuthEnabled() &&
         settings.AdminClientCertThumbprints().Value().empty() && settings.AdminClientX509Names().IsEmpty() &&
-        settings.RemoteX509Names().IsEmpty() && settings.RemoteCertIssuers().IsEmpty() && !settings.X509CertChainFlags() &&
-        !settings.IsSelfGeneratedCert() && settings.X509StoreLocation() == X509StoreLocation::LocalMachine &&
-        !settings.RemoteCertThumbprints().Value().empty();
+        settings.RemoteCertIssuers().IsEmpty() && !settings.X509CertChainFlags() &&
+        !settings.IsSelfGeneratedCert() && settings.X509StoreLocation() == X509StoreLocation::LocalMachine;
+}
+
+bool TransportSecurity::SupportsSscTls(SecuritySettings const & settings)
+{
+    return SupportsSscSettings(settings) && MakePolicy(settings).has_value();
 }
 
 ErrorCode TcpDatagramTransport::SetSscSecurity(SecuritySettings const & settings)
 {
     auto const & factory = BufferFactory();
-    if (typeid(factory) != typeid(TcpBufferFactory) || !TransportSecurity::SupportsSscTls(settings))
+    if (typeid(factory) != typeid(TcpBufferFactory) || !SupportsSscSettings(settings))
     {
-        WriteError(TraceType, traceId_, "SSC requires TCP mutual X.509 with explicit thumbprints and frame encryption");
+        WriteError(TraceType, traceId_, "Unsupported SSC settings: expected TCP mutual X.509 with frame encryption");
         return ErrorCodeValue::InvalidCredentials;
     }
 
-    std::vector<auth::thumbprint_pin> pins;
-    for (auto const & pin : settings.RemoteCertThumbprints().Value())
-        pins.push_back({{pin.Hash(), pin.Hash() + pin.HashSizeInBytes()}, pin.CertChainShouldBeVerified()});
-    auto policy = auth::pin_thumbprints(std::move(pins));
-    if (!policy) return SscError(policy.error());
+    auto policy = MakePolicy(settings);
+    if (!policy)
+    {
+        WriteError(TraceType, traceId_, "Invalid SSC peer policy: {0}", std::string(policy.error().operation));
+        return ErrorCodeValue::InvalidCredentials;
+    }
 
     auto provider = ssc::provider_context::create(ssc::provider::openssl);
     if (!provider) return SscError(provider.error());

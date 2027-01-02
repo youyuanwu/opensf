@@ -22,6 +22,7 @@
 
 import std;
 import boost.ut;
+import opensf.common.strings;
 import opensf.common.tracing;
 import opensf.communication.tcp.protocol;
 
@@ -213,7 +214,7 @@ namespace Communication
             void OpeningSameListenerAgainTest();
             void AbortAfterClosingListenerTest();
             void AbortListenerTest();
-            void TransportSecuredSettingsTest(bool useSscTls = false);
+            void TransportSecuredSettingsTest(bool useSscTls = false, bool useNames = false);
             void SimpleNotificationTest();
             void SimpleOneWayNotificationTest();
             void ClientConnectionEventHandlerTest();
@@ -540,21 +541,41 @@ namespace Communication
 
         }
 
-        void Cases::TransportSecuredSettingsTest(bool useSscTls)
+        void Cases::TransportSecuredSettingsTest(bool useSscTls, bool useNames)
         {
             useSscTls_ = useSscTls;
             Trace.WriteInfo(TestSource, "Entering {0}", __FUNCTION__);
 #ifdef PLATFORM_UNIX
-            // Linux has no Windows Negotiate credentials. Pin the loopback certificate on both ends.
             InstallTestCertInScope cert;
             auto thumbprint = cert.Thumbprint()->PrimaryToString();
+            SecurityConfig::X509NameMap names;
+            std::wstring previous;
+            if (useNames)
+            {
+                names.Add(cert.SubjectName().substr(3));
+                Environment::GetEnvironmentVariable(L"SSL_CERT_FILE", previous, L"");
+                expect(Environment::SetEnvironmentVariable(L"SSL_CERT_FILE",
+                    StringUtility::Utf8ToUtf16(cert.X509ContextRef().FilePath()))) << fatal;
+            }
+            auto restore = OnScopeExit([&]
+            {
+                if (useNames) expect(Environment::SetEnvironmentVariable(L"SSL_CERT_FILE", previous));
+            });
             auto error = SecuritySettings::FromConfiguration(
                 L"X509", cert.StoreName(), wformatString(cert.StoreLocation()),
                 wformatString(X509FindType::FindByThumbprint), thumbprint, L"",
-                wformatString(ProtectionLevel::EncryptAndSign), thumbprint,
-                SecurityConfig::X509NameMap(), SecurityConfig::IssuerStoreKeyValueMap(),
+                wformatString(ProtectionLevel::EncryptAndSign), useNames ? L"" : thumbprint,
+                names, SecurityConfig::IssuerStoreKeyValueMap(),
                 L"", L"", L"", L"", tlsSettings_);
             expect(error.IsSuccess()) << fatal;
+            if (useNames)
+            {
+                auto unsupported = tlsSettings_;
+                X509IdentitySet keys;
+                keys.AddPublicKey(cert.CertContext());
+                expect(unsupported.SetRemoteCertIssuerPublicKeys(keys).IsSuccess()) << fatal;
+                expect(!TransportSecurity::SupportsSscTls(unsupported));
+            }
 #endif
             auto partitionId = Guid::NewGuid();
             Common::AutoResetEvent isMessageHandled(false);
@@ -578,8 +599,17 @@ namespace Communication
                 };
                 checkConflict(tlsSettings_, false);
                 auto strict = tlsSettings_;
-                auto pin = strict.RemoteCertThumbprints().Value().begin()->PrimaryToString();
-                expect(strict.SetRemoteCertThumbprints(pin + L"?true").IsSuccess()) << fatal;
+                if (useNames)
+                {
+                    X509IdentitySet issuers;
+                    expect(issuers.AddThumbprint(strict.X509FindValue()->PrimaryToString()).IsSuccess()) << fatal;
+                    expect(strict.SetRemoteCertIssuerPublicKeys(issuers).IsSuccess()) << fatal;
+                }
+                else
+                {
+                    auto pin = strict.RemoteCertThumbprints().Value().begin()->PrimaryToString();
+                    expect(strict.SetRemoteCertThumbprints(pin + L"?true").IsSuccess()) << fatal;
+                }
                 checkConflict(strict, true);
                 auto unsupported = tlsSettings_;
                 unsupported.SetX509CertChainFlagCallback([] { return 0x40000000u; });
@@ -983,6 +1013,7 @@ namespace Communication
             "TcpServiceCommunicationTestsSuite/TransportSecuredSettingsTest"_test = [] { Cases().TransportSecuredSettingsTest(); };
 #ifdef PLATFORM_UNIX
             "TcpServiceCommunicationTestsSuite/SscTransportSecuredSettingsTest"_test = [] { Cases().TransportSecuredSettingsTest(true); };
+            "TcpServiceCommunicationTestsSuite/SscNamedPeerSettingsTest"_test = [] { Cases().TransportSecuredSettingsTest(true, true); };
 #endif
             "TcpServiceCommunicationTestsSuite/SimpleNotificationTest"_test = [] { Cases().SimpleNotificationTest(); };
             "TcpServiceCommunicationTestsSuite/SimpleOneWayNotificationTest"_test = [] { Cases().SimpleOneWayNotificationTest(); };

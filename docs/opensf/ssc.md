@@ -263,9 +263,9 @@ implementation serves live traffic. Do not rewrite metadata extraction inside th
 | 3. Credentials (implemented) | Prepare role-specific bindings and select primary and secondary credentials. | Test both roles, validity boundaries, equal expiries, unusable renewals and fallback with a fixed clock. No socket required. |
 | 4. Rotation and health (implemented) | Publish replacements for new connections; return status and diagnostics to the caller. | Test unchanged, replaced, failed, expired and withdrawn generations while an earlier generation remains in use. |
 | 5. TLS sessions (implemented) | Exchange handshake and record bytes entirely in memory. | Test server authentication and mutual TLS, rejected peers, fragmented input, pending output, application data and clean shutdown on both backends. |
-| 6. Certificate admission (initial subset implemented) | Apply explicit Fabric thumbprint rules in the SSC callback. | Reject wrong pins, missing certificates, incomplete checks and disallowed chain failures. Preserve observed errors for accepted peers. |
+| 6. Certificate admission (initial subset implemented) | Apply explicit Fabric thumbprint and paired name/issuer rules in the SSC callback. | Reject wrong pins, mismatched name/issuer pairs, missing certificates, incomplete checks and disallowed chain failures. Preserve observed errors for accepted peers. |
 | 7. Transport adapter (implemented on Linux) | `SecurityContextSsc` bridges Fabric negotiation bodies, complete frames and receive queues to the serialized SSC session. | Preserve legacy TCP and lease framing, ownership, byte counts and final-token ordering. Stress short writes, backpressure and cancellation before broader activation. |
-| 8. Gated activation (Linux opt-in implemented) | Mutual X.509 with explicit pins and frame encryption in TCP and native TCP service communication. Reuse Transport's existing refresh and health scheduling. | [Live checks](#live-integration-checks) cover all four TCP pairings, certificate renewal across connections and a service request/reply. |
+| 8. Gated activation (Linux opt-in implemented) | Mutual X.509 with explicit pins or names and frame encryption in TCP and native TCP service communication. Reuse Transport's existing refresh and health scheduling. | [Live checks](#live-integration-checks) cover all four TCP pairings, certificate renewal across connections and a service request/reply. |
 | 9. Coverage and retirement | Extend policy coverage and remove only migrated SSL paths. | Compare names paired with issuers, implicit peers, revocation, admin checks, claims and renewal. Prove upgrade and rollback compatibility. Windows Negotiate is out of scope. |
 
 ### Identity loading
@@ -442,6 +442,34 @@ Do not use this callback when hostname matching is also required.
   revocation checks and any other chain error. The callback decides admission
   without changing SSC's chain trust, errors or matched target indices.
 
+### Fabric name and issuer admission
+
+Use `certificate_policy::create(pins, names)` for `RemoteX509Names`.
+Each `name_rule` pairs a literal name with zero or more SHA-1 issuer
+thumbprints. A leaf pin is an **alternative**, not an additional restriction:
+a matching leaf uses its own chain requirement. Otherwise a name always
+requires a trusted, clean path. An empty issuer list permits any trusted
+issuer for that name. Compare a configured issuer against the immediate
+issuer in SSC's verified path. Unlike the legacy Linux peer-bundle lookup,
+a one-element path has no distinct issuer: its leaf cannot satisfy an
+issuer pin. A pin on another name cannot satisfy this rule either.
+
+- **Outbound:** `client_options(host)` keeps the socket target for SNI.
+  SSC checks configured DNS names as additional targets. Only their indices
+  count for name admission, not index zero. Check all matches, not just the
+  first. Keep the returned target list and callback together.
+- **Inbound:** `server_options()` requires a client certificate. As in
+  [legacy Linux](../../src/prod/src/Common/CryptoUtility.Linux.cpp), a
+  client-auth EKU without server-auth selects exact, case-insensitive
+  matching of the first subject CN. Dual-purpose and absent EKUs use
+  hostname matching, including DNS SAN precedence over CN. The SSC purpose
+  check still applies in both directions.
+- The initial subset accepts printable ASCII literals without surrounding
+  spaces or `*`. Only DNS-style labels (letters, digits and internal hyphens)
+  with a nonnumeric final label not starting with `0x` are used as hostnames.
+  Other literals such as `Fabric Client` are CN-only. This does not enable
+  IP SAN rules, issuer-store discovery or issuer public-key pins.
+
 ### Existing Transport adapter
 
 On Linux, [TCP](../../src/prod/src/Transport/TcpSendBuffer.cpp) assembles
@@ -504,7 +532,8 @@ returned error before starting. This is an endpoint-level opt-in, not a global
 switch or a new wire provider. There is no retry on the legacy backend.
 
 - Use `X509`, `EncryptAndSign`, the standard TCP buffer factory, a primary
-  `LocalMachine` thumbprint locator and a nonempty remote thumbprint list.
+  `LocalMachine` thumbprint locator and at least one remote leaf pin or
+  [name rule](#fabric-name-and-issuer-admission).
   Empty store name or `My` selects `X509Folder`; a directory path selects
   that store directly. Supply combined PEM identities. A listener needs
   usable client and server credentials; a client-only endpoint needs just
@@ -514,14 +543,16 @@ switch or a new wire provider. There is no retry on the legacy backend.
   the primary remains usable. Health reporting uses the earlier expiry of
   the selected client and server identities. Local rollover never changes
   the remote pin policy: provision both pins on peers during overlap.
-- Nonzero chain flags, name/issuer rules, self-generated
+- Nonzero chain flags, issuer stores, issuer public keys, self-generated
   credentials, peer mode, claims and role-based client admission are outside
   this subset. Unsupported settings fail rather than silently relaxing policy.
 - The [TCP loopback suite](../../opensf/tests/transport/TcpLoopback.Test.cpp)
   uses distinct disposable identities and a multi-record request/reply. It
   checks each endpoint's accepted SSC handshake count for legacy/legacy,
   SSC/legacy, legacy/SSC and SSC/SSC. It checks denial before dispatch on
-  wrong client and server pins and on an untrusted `?true` pin. A failed
+  wrong client and server pins and on an untrusted `?true` pin. It compares
+  legacy and SSC client CN versus DNS SAN selection and mismatched issuer
+  pairs with a process-local trust bundle. A failed
   store rescan leaves the previously published generation usable. Renewal
   tests trigger the monitor's refresh operation after primary removal or
   introduction of a newer secondary. The original client keeps exchanging
@@ -541,7 +572,8 @@ will not reuse a shared port across different backends, incompatible SSC
 policies or different `?true` requirements on the same pin.
 
 The Linux [secured TCP service cases](../../src/prod/src/Communication/TcpServiceCommunication/tcpserviceommunication.test.cpp)
-open a loopback listener and client, pin a temporary certificate, exchange
+open a loopback listener and client, use a temporary certificate by leaf
+pin or trusted name, exchange
 a request and reply, check each endpoint's SSC handshake count and close the
 listener. The default
 [onebox](../../opensf/onebox/onebox.py) uses a local `file:` image store and
@@ -552,6 +584,7 @@ cmake --build --preset linux-dev --target TcpServiceCommunication.Test
 cd out/build/linux-dev/src/prod/src/Communication/TcpServiceCommunication/test
 ../../../../../../test/TcpServiceCommunication.Test TcpServiceCommunicationTestsSuite/TransportSecuredSettingsTest
 ../../../../../../test/TcpServiceCommunication.Test TcpServiceCommunicationTestsSuite/SscTransportSecuredSettingsTest
+../../../../../../test/TcpServiceCommunication.Test TcpServiceCommunicationTestsSuite/SscNamedPeerSettingsTest
 ```
 
 Keep configurations that cannot be represented on the legacy path. Never
