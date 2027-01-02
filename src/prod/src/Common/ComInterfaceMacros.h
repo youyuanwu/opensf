@@ -17,9 +17,6 @@
 // interfaces, each of which extends IUnknown, the IID_IUnknown entry needs to specify exactly one
 // of the interfaces to choose which IUnknown pointer is returned for IID_IUnknown.
 //
-// COM_BREAK_IN_DEBUGGER_INTERFACE_ITEM behaves similarly to COM_INTERFACE_ITEM, except it calls
-// DebugBreak when someone queries for the specified interface before returning it.
-//
 // END_COM_INTERFACE_LIST must come after the list of items.
 //
 // Here is an example:
@@ -48,9 +45,6 @@ public:                                                        \
 
 #define COM_INTERFACE_ITEM(iid, TInterface) \
         if (riid == (iid)) { *result = static_cast<TInterface*>(this); } else
-
-#define COM_BREAK_IN_DEBUGGER_INTERFACE_ITEM(iid, TInterface) \
-        if (riid == (iid)) { *result = static_cast<TInterface*>(this); DebugBreak(); } else
 
 #define COM_DELEGATE_TO_BASE_ITEM(TBase) \
         if (SUCCEEDED(this->TBase::QueryInterface(riid, result))) { return Common::ComUtility::OnPublicApiReturn(S_OK); } else

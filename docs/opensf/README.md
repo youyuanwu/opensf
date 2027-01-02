@@ -1074,8 +1074,9 @@ in the serialization framework. `Common/RwLock.h` only forward-declares
 Use `Common/TraceEventContext.h` to populate event descriptors,
 `Common/TraceEventWriter.h` to declare structured events, and
 `Common/TextTraceWriter.h` for text tracing. The descriptor header does not
-need the provider, sinks or serializer. Code generating trace manifests
-must include `Common/TraceManifestGenerator.h` directly.
+need the provider, sinks or serializer. Linux packaging copies the checked-in
+event manifests from [manifests/components](../../src/prod/manifests/components);
+native tracing does not generate them.
 
 ### Migrating text traces
 
@@ -1618,7 +1619,7 @@ Use `opensf::win32::InvalidHandleValue` for the handle sentinel and
 Header-based adapters use `Common/ComContracts.h` for async callbacks,
 contexts and string results. Module consumers that need the internal
 string-map or last-error interfaces import `opensf.fabriccommon.internal`
-directly instead of including `Common/InternalComContracts.h`.
+directly.
 
 Keep `windows.h` independent of file and process records. `Common/Path.h`,
 `Common/Directory.h` and `Common/File.h` work without SDK headers in the

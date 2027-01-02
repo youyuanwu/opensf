@@ -40,7 +40,6 @@ src/prod/src/Common/StackTrace.Test.cpp 2
 src/prod/src/Common/StringUtility.cpp 3
 src/prod/src/Common/SubjectName.cpp 2
 src/prod/src/Common/TestPortHelper.cpp 2
-src/prod/src/Common/Throw.cpp 1
 src/prod/src/Common/Thumbprint.cpp 1
 src/prod/src/Common/TokenHandle.cpp 1
 src/prod/src/Common/Trace.cpp 9

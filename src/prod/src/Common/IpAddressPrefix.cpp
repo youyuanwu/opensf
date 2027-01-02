@@ -165,14 +165,6 @@ namespace Common
         w.Write(temp);
     }
 
-    void IPPrefix::GetV4MaskAsString( std::wstring& buffer ) const
-    {
-        debug_assert(this->address.AddressFamily == AddressFamily::InterNetwork); //IPv4
-        int mask = CreateMask(this->prefixLength);
-        Endpoint maskIp(mask);
-        maskIp.ToString(buffer);
-    }
-
 #pragma prefast(push)
 #pragma prefast(disable: 24002, "IPv4/v6 interop specific operation")
     void IPPrefix::AdjustFixedPrefixForTunnel(

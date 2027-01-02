@@ -200,11 +200,6 @@ void Assert::DoFailFast(std::string const & message)
 #endif
 }
 
-void Assert::FailInvalidIndex(std::size_t index, std::size_t count)
-{
-    CodingError("Invalid index: index={0} count={1}", index, count);
-}
-
 void Assert::FailZeroReturn(StringLiteral operation, int result)
 {
     // System calls return -1; pthread functions return the error number directly.

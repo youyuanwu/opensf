@@ -9,6 +9,7 @@
 #include <cstddef>
 #include <cstdint>
 #include "Transport/ClaimsHandlers.h"
+#include "Common/DateTime.h"
 #include "Common/NativeHandle.h"
 
 namespace Common

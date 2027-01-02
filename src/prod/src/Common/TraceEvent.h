@@ -28,7 +28,6 @@
 namespace Common
 {
     class DateTime;
-    class TraceManifestGenerator;
     class TraceSinkFilter;
 
     class TraceEvent
@@ -101,7 +100,7 @@ namespace Common
 
         size_t GetFieldCount() const
         {
-            return fields_.size();
+            return fieldCount_;
         }
 
         bool IsChildEvent() const
@@ -160,62 +159,30 @@ namespace Common
         template<class T>
         void AddEventField(std::string & format, std::string const & name, size_t & index)
         {
-            __if_exists (IMPLEMENTS(T, AddField))
-            {
-                size_t oldIndex = index;
-                size_t oldCount = fields_.size();
-                std::string innerFormat = T::AddField(*this, name);
-                ExpandArgument(format, innerFormat, index);
-                ASSERT_IF(index - oldIndex != fields_.size() - oldCount,
-                    "Invalid number of arguments added {0}/{1} for {2}",
-                    index - oldIndex, fields_.size() - oldCount, eventName_);
-            }
-            __if_not_exists (IMPLEMENTS(T, AddField))
-            {
-                AddField<T>(name);
-                index++;
-            }
+            RegisterField<T>(name, index, &format);
         }
 
         template<class T>
         void AddEventField(StringLiteral name, size_t & index)
         {
-            std::string nameString(name.begin());
-            AddEventField<T>(etwFormat_, nameString, index);
-        }
-
-        template<class T>
-        void AddEventMetadataFields(std::string & format, size_t & index)
-        {
-            ASSERT_IF(fields_.size() != 0, "Metadata fields should be added first");
-            std::string fieldsFormat = T::AddMetadataFields(*this, index);
-
-            size_t currentCount = CountArguments(format);
-            for (int i = static_cast<int>(currentCount) - 1; i >= 0; i--)
-            {
-                UpdateArgument(format, i, i + index);
-            }
-
-            format.insert(0, fieldsFormat);
+            RegisterField<T>(name.begin(), index, nullptr);
         }
 
         template<class T>
         void AddEventMetadataFields(size_t & index)
         {
-            AddEventMetadataFields<T>(etwFormat_, index);
+            ASSERT_IF(fieldCount_ != 0, "Metadata fields should be added first");
+            T::AddMetadataFields(*this, index);
         }
 
         void AddContextSequenceField(std::string const & name);
 
-        void ConvertEtwFormatString();
 #if defined(PLATFORM_UNIX)
         // TODO - Following code will be removed once fully transitioned to structured traces in Linux
         void RefreshEnableLinuxStructuredTraces(bool enabled);
 #endif
 
         void RefreshFilterStates(TraceSinkType::Enum sinkType, TraceSinkFilter const & filter);
-
-        void WriteManifest(TraceManifestGenerator & manifest);
 
 #pragma region( AddField )
         template<class T>
@@ -227,7 +194,7 @@ namespace Common
         std::string AddMapField(std::string const & name, StringLiteral mapName)
         {
             assert(mapName.size() > 0);
-            this->AddFieldDescription(name, "win:UInt32", "xs:unsignedInt", mapName);
+            AddFieldDescription(name);
 
             return std::string();
         }
@@ -317,188 +284,61 @@ namespace Common
             }
         };
 
-        template<>
-        struct AddFieldTraits<std::string>
+        struct ScalarField
         {
             static void AddField(TraceEvent & traceEvent, std::string const & name)
             {
-                traceEvent.AddFieldDescription(name, "win:AnsiString", "xs:string");
+                traceEvent.AddFieldDescription(name);
             }
         };
 
-        template<>
-        struct AddFieldTraits<StringLiteral>
-        {
-            static void AddField(TraceEvent & traceEvent, std::string const & name)
-            {
-                traceEvent.AddFieldDescription(name, "win:AnsiString", "xs:string");
-            }
-        };
-
-        template<>
-        struct AddFieldTraits<std::wstring>
-        {
-            static void AddField(TraceEvent & traceEvent, std::string const & name)
-            {
-                traceEvent.AddFieldDescription(name, "win:UnicodeString", "xs:string");
-            }
-        };
-
-        template<>
-        struct AddFieldTraits<wchar_t const *>
-        {
-            static void AddField(TraceEvent & traceEvent, std::string const & name)
-            {
-                traceEvent.AddFieldDescription(name, "win:UnicodeString", "xs:string");
-            }
-        };
-
-        template<>
-        struct AddFieldTraits<WStringLiteral>
-        {
-            static void AddField(TraceEvent & traceEvent, std::string const & name)
-            {
-                traceEvent.AddFieldDescription(name, "win:UnicodeString", "xs:string");
-            }
-        };
-
-        template<>
-        struct AddFieldTraits<char>
-        {
-            static void AddField(TraceEvent & traceEvent, std::string const & name)
-            {
-                traceEvent.AddFieldDescription(name, "win:Int8", "xs:byte");
-            }
-        };
-
-        template<>
-        struct AddFieldTraits<std::uint8_t>
-        {
-            static void AddField(TraceEvent & traceEvent, std::string const & name)
-            {
-                traceEvent.AddFieldDescription(name, "win:UInt8", "xs:unsignedByte");
-            }
-        };
-
-        template<>
-        struct AddFieldTraits<std::int16_t>
-        {
-            static void AddField(TraceEvent & traceEvent, std::string const & name)
-            {
-                traceEvent.AddFieldDescription(name, "win:Int16", "xs:short");
-            }
-        };
-
-        template<>
-        struct AddFieldTraits<std::uint16_t>
-        {
-            static void AddField(TraceEvent & traceEvent, std::string const & name)
-            {
-                traceEvent.AddFieldDescription(name, "win:UInt16", "xs:unsignedShort");
-            }
-        };
-
-        template<>
-        struct AddFieldTraits<std::int32_t>
-        {
-            static void AddField(TraceEvent & traceEvent, std::string const & name)
-            {
-                traceEvent.AddFieldDescription(name, "win:Int32", "xs:int");
-            }
-        };
-
-        template<>
-        struct AddFieldTraits<std::uint32_t>
-        {
-            static void AddField(TraceEvent & traceEvent, std::string const & name)
-            {
-                traceEvent.AddFieldDescription(name, "win:UInt32", "xs:unsignedInt");
-            }
-        };
-
-        template<>
-        struct AddFieldTraits<std::int64_t>
-        {
-            static void AddField(TraceEvent & traceEvent, std::string const & name)
-            {
-                traceEvent.AddFieldDescription(name, "win:Int64", "xs:long");
-            }
-        };
-
-        template<>
-        struct AddFieldTraits<std::uint64_t>
-        {
-            static void AddField(TraceEvent & traceEvent, std::string const & name)
-            {
-                traceEvent.AddFieldDescription(name, "win:UInt64", "xs:unsignedLong");
-            }
-        };
-
-        template<>
-        struct AddFieldTraits<float>
-        {
-            static void AddField(TraceEvent & traceEvent, std::string const & name)
-            {
-                traceEvent.AddFieldDescription(name, "win:Float", "xs:float");
-            }
-        };
-
-        template<>
-        struct AddFieldTraits<double>
-        {
-            static void AddField(TraceEvent & traceEvent, std::string const & name)
-            {
-                traceEvent.AddFieldDescription(name, "win:Double", "xs:double");
-            }
-        };
-
-        template<>
-        struct AddFieldTraits<bool>
-        {
-            static void AddField(TraceEvent & traceEvent, std::string const & name)
-            {
-                traceEvent.AddFieldDescription(name, "win:Boolean", "xs:boolean");
-            }
-        };
-
-        template<>
-        struct AddFieldTraits<Guid>
-        {
-            static void AddField(TraceEvent & traceEvent, std::string const & name)
-            {
-                traceEvent.AddFieldDescription(name, "win:GUID", "xs:GUID");
-            }
-        };
-
-        template<>
-        struct AddFieldTraits<DateTime>
-        {
-            static void AddField(TraceEvent & traceEvent, std::string const & name)
-            {
-                traceEvent.AddFieldDescription(name, "win:FILETIME", "xs:dateTime");
-            }
-        };
- 
+        template<> struct AddFieldTraits<std::string> : ScalarField {};
+        template<> struct AddFieldTraits<StringLiteral> : ScalarField {};
+        template<> struct AddFieldTraits<std::wstring> : ScalarField {};
+        template<> struct AddFieldTraits<wchar_t const *> : ScalarField {};
+        template<> struct AddFieldTraits<WStringLiteral> : ScalarField {};
+        template<> struct AddFieldTraits<char> : ScalarField {};
+        template<> struct AddFieldTraits<std::uint8_t> : ScalarField {};
+        template<> struct AddFieldTraits<std::int16_t> : ScalarField {};
+        template<> struct AddFieldTraits<std::uint16_t> : ScalarField {};
+        template<> struct AddFieldTraits<std::int32_t> : ScalarField {};
+        template<> struct AddFieldTraits<std::uint32_t> : ScalarField {};
+        template<> struct AddFieldTraits<std::int64_t> : ScalarField {};
+        template<> struct AddFieldTraits<std::uint64_t> : ScalarField {};
+        template<> struct AddFieldTraits<float> : ScalarField {};
+        template<> struct AddFieldTraits<double> : ScalarField {};
+        template<> struct AddFieldTraits<bool> : ScalarField {};
+        template<> struct AddFieldTraits<Guid> : ScalarField {};
+        template<> struct AddFieldTraits<DateTime> : ScalarField {};
 #pragma endregion
 
     private:
-        struct FieldDescription
+        template<class T>
+        void RegisterField(std::string const & name, size_t & index, std::string * format)
         {
-            FieldDescription(std::string const & name, StringLiteral inType, StringLiteral outType, StringLiteral mapName)
-                :   Name(name),
-                    InType(inType),
-                    OutType(outType),
-                    MapName(mapName)
+            __if_exists (IMPLEMENTS(T, AddField))
             {
+                size_t oldIndex = index;
+                size_t oldCount = fieldCount_;
+                std::string innerFormat = T::AddField(*this, name);
+                if (format)
+                {
+                    ExpandArgument(*format, innerFormat, index);
+                }
+                else
+                {
+                    index += innerFormat.empty() ? 1 : CountArguments(innerFormat);
+                }
+                ASSERT_IF(index - oldIndex != fieldCount_ - oldCount,
+                    "Invalid number of arguments added {0}/{1} for {2}",
+                    index - oldIndex, fieldCount_ - oldCount, eventName_);
             }
-
-            void SetHexFormat();
-
-            std::string Name;
-            StringLiteral InType;
-            StringLiteral OutType;
-            StringLiteral MapName;
-        };
+            __if_not_exists (IMPLEMENTS(T, AddField))
+            {
+                AddField<T>(name);
+                index++;
+            }
+        }
 
         void WriteToTextSinkInternal(std::wstring const & id, std::wstring const & data, bool useConsole, bool useFile, bool useETW);
 
@@ -508,17 +348,14 @@ namespace Common
 
         void ExpandArgument(std::string & format, std::string const & innerFormat, size_t & index);
 
-        void AddFieldDescription(std::string const & name, StringLiteral inType, StringLiteral outType, StringLiteral mapName = "");
-
-        StringLiteral GetLevelString() const;
+        void AddFieldDescription(std::string const & name);
 
         TraceEventDescriptor descriptor_;
-        std::vector<FieldDescription> fields_;
+        size_t fieldCount_ = 0;
 
         StringLiteral taskName_;
         StringLiteral eventName_;
         StringLiteral format_;
-        std::string etwFormat_;
 
         LogLevel::Enum level_;
         bool hasId_;

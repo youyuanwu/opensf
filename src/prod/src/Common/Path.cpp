@@ -430,16 +430,6 @@ namespace Common
         return opensf::os::qualify_path(PathFromUtf16(path)).transform(SfPath).transform_error(FileAdapters::ToError);
     }
 
-    bool Path::IsRemotePath(std::wstring const & path)
-    {
-        return path.size() >= 2 && path[0] == Separator && path[1] == Separator;
-    }
-
-    char Path::GetPathSeparatorChar()
-    {
-        return Separator;
-    }
-
     std::wstring Path::GetPathSeparatorWstr()
     {
         return std::wstring(1, Separator);

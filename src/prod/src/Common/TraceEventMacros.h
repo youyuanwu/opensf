@@ -40,9 +40,6 @@
 #define STRUCTURED_TRACE(traceName, taskCode, traceId, traceLevel, ...) \
     traceName(Common::TraceTaskCodes::taskCode, traceId, #traceName, Common::LogLevel::traceLevel, __VA_ARGS__)
 
-#define STRUCTURED_COMPLETE_TRACE(traceName, taskCode, traceId, traceLevel, traceChannelType, traceKeywords, ...) \
-	traceName(Common::TraceTaskCodes::taskCode, traceId, #traceName, Common::LogLevel::traceLevel, Common::TraceChannelType::traceChannelType, Common::TraceKeywords::traceKeywords, __VA_ARGS__)
-
 #define STRUCTURED_DEL_QUERY_TRACE(tableName, traceName, taskCode, traceId, traceLevel, ...) \
     STRUCTURED_QUERY_TRACE(tableName##_DEL, traceName, taskCode, traceId, traceLevel, __VA_ARGS__)
 

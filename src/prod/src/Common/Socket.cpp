@@ -24,21 +24,6 @@ bool Sockets::Startup()
     return !error;
 }
 
-bool Sockets::IsAFSupported (AddressFamily::Enum af)
-{
-    switch (af)
-    {
-    case AddressFamily::InterNetwork:
-        return IsIPv4Supported();
-
-    case AddressFamily::InterNetworkV6:
-        return IsIPv6Supported();
-
-    default:
-        coding_error("AddressFamily Must be InterNetwork or InterNetworkV6.");
-    }
-}
-
 bool Sockets::IsIPv4Supported()
 {
     return opensf::os::socket_handle::supports_family(AddressFamily::InterNetwork);

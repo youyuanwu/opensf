@@ -29,7 +29,6 @@ import opensf.fabrictypes;
 #include "Common/TypeTraits.h"
 #include "Common/Validator.h"
 #include "Common/ComponentConfig.h"
-#include "Common/SingletonConfig.h"
 #include "Common/ScopedHeap.h"
 #include "Common/X509Identity.h"
 

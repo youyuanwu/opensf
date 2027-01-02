@@ -85,10 +85,6 @@ namespace Common
 
 #define TRY_PARSE_PUBLIC_STRING( InputPtr, OutputVar ) TRY_PARSE_PUBLIC_STRING_OUT( InputPtr, OutputVar, false )
 
-#define TRY_PARSE_PUBLIC_STRING2( InputPtr, OutputVar ) \
-    std::wstring OutputVar; \
-    TRY_PARSE_PUBLIC_STRING_OUT( InputPtr, OutputVar, false ) \
-
 #define TRY_PARSE_PUBLIC_STRING_OUT( InputPtr, OutputVar, AllowNull ) \
     { \
         auto parseError = StringUtility::LpcwstrToWstring2( InputPtr, AllowNull, OutputVar ); \

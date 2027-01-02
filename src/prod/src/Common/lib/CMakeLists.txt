@@ -174,7 +174,6 @@ set( LINUX_SOURCES
   ../TraceEventContext.cpp
   ../TraceFilterDescription.cpp
   ../TraceKeywords.cpp
-  ../TraceManifestGenerator.cpp
   ../TraceSession.cpp
   ../TraceSinkFilter.cpp
   ../TraceTextFileSink.cpp
@@ -412,7 +411,6 @@ if(BUILD_SF_NATIVE)
         ../TraceEvent.cpp
         ../TraceEventContext.cpp
         ../TraceKeywords.cpp
-        ../TraceManifestGenerator.cpp
         ../TraceSession.cpp
         ../TraceTextFileSink.cpp
         ../Types.cpp

@@ -287,16 +287,4 @@ namespace Common
         return DateTime::Now() - TimeSpan::FromMilliseconds(static_cast<double>(uptime->count()));
     }
 
-    std::string Environment::GetHomeFolder()
-    {
-        auto user = opensf::os::current_user();
-        if (!user) throw std::system_error(user.error());
-        return std::move(user->home_directory);
-    }
-
-    std::wstring Environment::GetHomeFolderW()
-    {
-        return StringUtility::Utf8ToUtf16(GetHomeFolder());
-    }
-
 } // end namespace Common

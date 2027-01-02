@@ -8,8 +8,8 @@
 #include <cstdint>
 #include <map>
 #include <memory>
+#include <set>
 #include <string>
-#include <utility>
 #include "Common/Guid.h"
 #include "Common/IConfigUpdateSink.h"
 #include "Common/LogLevel.h"
@@ -29,13 +29,12 @@ namespace Common
     class Config;
     class TextTraceWriter;
     class TraceEvent;
-    class TraceManifestGenerator;
 
     class TraceProvider : IConfigUpdateSink
     {
         DENY_COPY(TraceProvider);
     public:
-        TraceProvider(std::string const & name, std::string const & message, std::string const & symbol, Guid guid);
+        TraceProvider(std::string const & name, Guid guid);
         ~TraceProvider() override;
 
         static TraceProvider* StaticInit_Singleton();
@@ -49,8 +48,6 @@ namespace Common
 
         TraceEvent & CreateEvent(TraceTaskCodes::Enum taskId, std::uint16_t eventId, StringLiteral eventName, LogLevel::Enum level, TraceChannelType::Enum channel, TraceKeywords::Enum keywords, StringLiteral format);
 
-        static StringLiteral GetKeywordString(std::uint64_t keyword);
-
         static void SetDefaultLevel(TraceSinkType::Enum sinkType, LogLevel::Enum level)
         {
             StaticInit_Singleton()->InternalSetDefaultLevel(sinkType, level);
@@ -63,8 +60,6 @@ namespace Common
 
         static void LoadConfiguration(Config & config);        
         static void Test_ReloadConfiguration(Config & config);
-
-        static void GenerateManifest(std::wstring const & path, std::wstring const & targetFile);
 
         bool OnUpdate(std::wstring const & section, std::wstring const & key) override;
         bool CheckUpdate(std::wstring const & section, std::wstring const & key, std::wstring const & value, bool isEncrypted) override;
@@ -80,26 +75,16 @@ namespace Common
 
         void AddEventSource(TraceTaskCodes::Enum taskId, StringLiteral taskName);
 
-        void AddMapValue(StringLiteral mapName, unsigned int key, std::string const & value);
-        
-        void AddBitMapValue(StringLiteral mapName, unsigned int key, std::string const & value);
+        void AddMapValue(StringLiteral mapName, unsigned int key);
+
+        void AddBitMapValue(StringLiteral mapName, unsigned int key);
 
         bool AddFilter(TraceSinkType::Enum sinkType, std::wstring const & filter);
-
-        void WriteManifest(TraceManifestGenerator & manifest) const;
 
         void InitializeEtwHandle();
 
     private:
         class EventSource;
-        class ValueMapsEntry;
-        class BitMapsEntry;
-        typedef std::shared_ptr<ValueMapsEntry> ValueMapsEntrySPtr;
-        typedef std::pair<std::string, ValueMapsEntrySPtr> ValueMapsPair;
-        typedef std::map<std::string, ValueMapsEntrySPtr> ValueMaps;
-        typedef std::shared_ptr<BitMapsEntry> BitMapsEntrySPtr;
-        typedef std::pair<std::string, BitMapsEntrySPtr> BitMapsPair;
-        typedef std::map<std::string, BitMapsEntrySPtr> BitMaps;
 
         static TraceProvider * Create();
 
@@ -142,19 +127,15 @@ namespace Common
 
         static TraceProvider* Singleton;
 
-        std::string name_;
         std::wstring traceId_;
-        std::string message_;
-        std::string symbol_;
         Guid guid_;
         TraceProviderHandle etwHandle_;
-        std::uint64_t keywords_;
 
         TraceSinkFilter filters_[3];
 
         std::unique_ptr<EventSource> sources_[TraceTaskCodes::MaxTask];
-        ValueMaps maps_;
-        BitMaps bitmaps_;
+        std::map<std::string, std::set<unsigned int>> maps_;
+        std::map<std::string, std::set<unsigned int>> bitmaps_;
 
 #if defined(PLATFORM_UNIX)
         // TODO - Following code will be removed once fully transitioned to structured traces in Linux

@@ -23,10 +23,8 @@ namespace Common
         static std::uint16_t GetNextLeasePort();
         static PortMap GetPortsInUse();
         static ErrorCode GetTcpPortOwnerInfo(std::uint16_t port, /* [out] */ std::wstring & ownerInfo);
-        static ErrorCode GetTcp6PortOwnerInfo(std::uint16_t port, /* [out] */ std::wstring & ownerInfo);
         static ErrorCode GetTcpPortOwnerInfo(std::uint16_t port, /* [out] */ std::string & ownerInfo);
         static std::string GetTcpPortOwnerInfo(std::uint16_t port);
-        static std::string GetNetStatTcp();
 
     private:
         TestPortHelper();

@@ -1,6 +1,9 @@
+#include "Common/ExtendedEventMetadata.h"
+#include "Common/Trace.h"
 #include "Common/TraceDescriptors.h"
 #include "Common/TraceEvent.h"
 #include "Common/TraceSinkFilter.h"
+#include "Common/VariableArgument.h"
 
 import std;
 import boost.ut;
@@ -15,6 +18,16 @@ namespace
     };
 
     thread_local std::vector<Record> records;
+
+    struct TracePair
+    {
+        static std::string AddField(Common::TraceEvent & event, std::string const & name)
+        {
+            event.AddField<std::uint8_t>(name + ".first");
+            event.AddField<std::uint8_t>(name + ".second");
+            return "{0}:{1:x}";
+        }
+    };
 }
 
 extern "C" void __wrap_TraceWrapperBinaryStructured(
@@ -72,6 +85,39 @@ int main()
         expect(records.size() == 1u && records.front().bytes.empty());
         payload.EventDataDescriptorList.Count = 1;
         expect(WriteManagedStructuredTrace(&payload) == Common::HResultValues::ArgumentNull);
+    };
+
+    "NativeTraceCountsMetadataAndCompositeFields"_test = []
+    {
+        TraceSinkFilter filter;
+        TraceEvent event{TraceTaskCodes::General, "General", 4, "Pair", LogLevel::Info,
+            TraceChannelType::Debug, TraceKeywords::Default, "{0}", 0, filter};
+        std::size_t index = 0;
+        event.AddEventMetadataFields<ExtendedEventMetadata>(index);
+        event.AddEventField<TracePair>("pair", index);
+        expect(index == 4u && event.GetFieldCount() == index) << fatal;
+        expect(event.GetFormat() == StringLiteral("{0}"));
+
+        std::array<std::byte, 4> data{std::byte{1}, std::byte{2}, std::byte{3}, std::byte{4}};
+        TraceDataDescriptor fields[4]{};
+        for (std::size_t i = 0; i < data.size(); ++i)
+        {
+            fields[i] = {reinterpret_cast<std::uintptr_t>(&data[i]), 1, 0};
+        }
+        records.clear();
+        event.Write(fields);
+        expect(records.size() == 1u) << fatal;
+        expect(std::ranges::equal(records.front().bytes, data));
+    };
+
+    "TraceMapKeysAreUniqueWithinEachMapAndKind"_test = []
+    {
+        TraceProvider provider("Test", TraceProvider::GetTraceGuid());
+        provider.AddMapValue("State", 1);
+        provider.AddMapValue("Other", 1);
+        provider.AddBitMapValue("State", 1);
+        expect(throws<std::runtime_error>([&] { provider.AddMapValue("State", 1); }));
+        expect(throws<std::runtime_error>([&] { provider.AddBitMapValue("State", 1); }));
     };
 
     "NativeQueryTraceSplitsKeywordsWithoutChangingThePayload"_test = []

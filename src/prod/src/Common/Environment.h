@@ -117,9 +117,6 @@ namespace Common
         static void FromEnvironmentBlock(void * envBlock, /* [out] */ EnvironmentMap & envMap);
         static std::wstring ToString(EnvironmentMap const & envMap);
 
-        static std::string GetHomeFolder();
-        static std::wstring GetHomeFolderW();
-
         static std::wstring GetObjectFolder();
     };
 

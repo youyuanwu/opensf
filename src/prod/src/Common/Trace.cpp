@@ -8,7 +8,6 @@
 #include <stddef.h>
 #include "Common/AssertWF.h"
 #include "Common/Config.h"
-#include "Common/FileWriter.h"
 #include "Common/FormatHandler.h"
 #include "Common/Global.h"
 #include "Common/Guid.h"
@@ -17,7 +16,6 @@
 #include "Common/RwLock.h"
 #include "Common/StringCollection.h"
 #include "Common/StringLiteral.h"
-#include "Common/StringResource.h"
 #include "Common/StringUtility.h"
 #include "Common/TextTraceWriter.h"
 #include "Common/TextWriter.h"
@@ -30,7 +28,6 @@
 #include "Common/TraceTextFileSink.h"
 #include "Common/TryParse.h"
 #include "Common/Utility.h"
-#include "Common/TraceManifestGenerator.h"
 
 import std;
 
@@ -161,116 +158,9 @@ namespace Common
         }
 #endif
 
-        void WriteManifest(TraceManifestGenerator & manifest, std::uint16_t taskId)
-        {
-            StringWriterA & taskWriter = manifest.GetTaskWriter();
-
-            taskWriter << "          <task" << "\r\n";
-            taskWriter << "              message=\"" << manifest.StringResource(taskName_) << "\"" << "\r\n";
-            taskWriter << "              name=\"" << taskName_ << "\"" << "\r\n";
-            taskWriter << "              value=\"" << taskId << "\"" << "\r\n";
-            taskWriter << "              />\r\n";
-
-            for (int i = 0; i < TraceEvent::PerTaskEvents; i++)
-            {
-                if (events_[i])
-                {
-                    events_[i]->WriteManifest(manifest);
-                }
-            }
-        }
-
     private:
         StringLiteral taskName_;
         std::unique_ptr<TraceEvent> events_[TraceEvent::PerTaskEvents];
-    };
-
-    class TraceProvider::ValueMapsEntry
-    {
-        DENY_COPY(ValueMapsEntry);
-
-    public:
-        ValueMapsEntry(std::string const & mapName) 
-            : mapName_(mapName)
-            , mapValues_()
-        { 
-        }
-
-        void AddMapValue(unsigned int key, std::string const & value)
-        {
-            auto it = mapValues_.find(key);
-            if (it != mapValues_.end())
-            {
-                throw std::runtime_error("Map key/value already defined");
-            }
-            mapValues_.insert(std::make_pair(key, value));
-        }
-
-        void WriteManifest(TraceManifestGenerator & manifest)
-        {
-            StringWriterA & mapWriter = manifest.GetMapWriter();
-
-            mapWriter << "          <valueMap name=\"" << mapName_ << "\">\r\n";
-
-            for (auto it = mapValues_.begin(); it != mapValues_.end(); ++it)
-            {
-                mapWriter << "              <map" << "\r\n";
-                mapWriter << "                  value=\"" << it->first << "\"\r\n";
-                mapWriter << "                  message=\"" << manifest.StringResource(it->second) << "\"\r\n";
-                mapWriter << "                  />\r\n";
-            }
-
-            mapWriter << "          </valueMap>\r\n";
-        }
-
-    private:
-        std::string mapName_;
-        std::map<unsigned int, std::string> mapValues_;
-    };
-
-    class TraceProvider::BitMapsEntry
-    {
-        DENY_COPY(BitMapsEntry);
-
-    public:
-        BitMapsEntry(std::string const & mapName) 
-            : mapName_(mapName)
-            , mapValues_()
-        { 
-        }
-
-        void AddMapValue(unsigned int key, std::string const & value)
-        {
-            auto it = mapValues_.find(key);
-            if (it != mapValues_.end())
-            {
-                throw std::runtime_error("Map key/value already defined");
-            }
-            mapValues_.insert(std::make_pair(key, value));
-        }
-
-        void WriteManifest(TraceManifestGenerator & manifest)
-        {
-            StringWriterA & mapWriter = manifest.GetMapWriter();
-
-            mapWriter << "          <bitMap name=\"" << mapName_ << "\">\r\n";
-
-            for (auto it = mapValues_.begin(); it != mapValues_.end(); ++it)
-            {
-                mapWriter << "              <map" << "\r\n";
-                mapWriter << "                  value=\"";
-                mapWriter.Write("0x{0:X}", it->first);
-                mapWriter << "\"\r\n";
-                mapWriter << "                  message=\"" << manifest.StringResource(it->second) << "\"\r\n";
-                mapWriter << "                  />\r\n";
-            }
-
-            mapWriter << "          </bitMap>\r\n";
-        }
-
-    private:
-        std::string mapName_;
-        std::map<unsigned int, std::string> mapValues_;
     };
 
     TraceProvider::~TraceProvider() = default;
@@ -314,14 +204,10 @@ namespace Common
 #endif
     }
 
-    TraceProvider::TraceProvider(std::string const & name, std::string const & message, std::string const & symbol, Guid guid)
-        :   name_(name),
-        traceId_(wformatString(name)),
-        message_(message),
-        symbol_(symbol),
-        guid_(guid),
-        etwHandle_(NULL),
-        keywords_(0)
+    TraceProvider::TraceProvider(std::string const & name, Guid guid)
+        : traceId_(wformatString(name)),
+          guid_(guid),
+          etwHandle_(NULL)
     {
         filters_[TraceSinkType::ETW].SetDefaultLevel(LogLevel::Info);
         filters_[TraceSinkType::TextFile].SetDefaultLevel(LogLevel::Info);
@@ -347,34 +233,22 @@ namespace Common
         }
     }
 
-    void TraceProvider::AddMapValue(StringLiteral nameLiteral, unsigned int key, std::string const & value)
+    void TraceProvider::AddMapValue(StringLiteral mapName, unsigned int key)
     {
         AcquireWriteLock lock(lock_);
-
-        std::string mapName(nameLiteral.begin());
-
-        auto it = maps_.find(mapName);
-        if (it == maps_.end())
+        if (!maps_[mapName.begin()].insert(key).second)
         {
-            it = maps_.insert(ValueMapsPair(mapName, std::make_shared<ValueMapsEntry>(mapName))).first;
+            throw std::runtime_error("Map key/value already defined");
         }
-
-        it->second->AddMapValue(key, value);
     }
 
-    void TraceProvider::AddBitMapValue(StringLiteral nameLiteral, unsigned int key, std::string const & value)
+    void TraceProvider::AddBitMapValue(StringLiteral mapName, unsigned int key)
     {
         AcquireWriteLock lock(lock_);
-
-        std::string mapName(nameLiteral.begin());
-
-        auto it = bitmaps_.find(mapName);
-        if (it == bitmaps_.end())
+        if (!bitmaps_[mapName.begin()].insert(key).second)
         {
-            it = bitmaps_.insert(BitMapsPair(mapName, std::make_shared<BitMapsEntry>(mapName))).first;
+            throw std::runtime_error("Map key/value already defined");
         }
-
-        it->second->AddMapValue(key, value);
     }
 
     TraceEvent & TraceProvider::GetTextEvent(TraceTaskCodes::Enum taskId, LogLevel::Enum level)
@@ -460,7 +334,6 @@ namespace Common
             std::unique_ptr<TraceEvent> traceEvent = std::make_unique<TraceEvent>(taskId, source->GetTaskName(), eventId, eventName, level, channel, keywords, format, etwHandle_, filters_[TraceSinkType::Console]);
 
             RefreshFilterStates(*traceEvent);
-            keywords_ |= keywords;
 
             return source->RegisterEvent(std::move(traceEvent));
         }
@@ -717,89 +590,6 @@ namespace Common
         }
     }
 
-    StringLiteral TraceProvider::GetKeywordString(std::uint64_t keyword)
-    {
-        switch (keyword)
-        {
-        case TraceKeywords::Default:
-            return "Default";
-        case TraceKeywords::AppInstance:
-            return "AppInstance";
-        case TraceKeywords::ForQuery:
-            return "ForQuery";
-        case TraceKeywords::CustomerInfo:
-            return "CustomerInfo";
-        case TraceKeywords::DataMessaging:
-            return "DataMessaging";
-        case TraceKeywords::DataMessagingAll:
-            return "DataMessagingAll";
-        default:
-            throw std::runtime_error("Invalid keyword");
-        }
-    }
-
-    void TraceProvider::WriteManifest(TraceManifestGenerator & manifest) const
-    {
-        AcquireReadLock lock(lock_);
-        {
-            StringWriterA & keywordWriter = manifest.GetKeywordWriter();
-            std::uint64_t keyword = 1;
-            do
-            {
-                if ((keywords_ & keyword) == keyword)
-                {
-                    StringLiteral keywordString = GetKeywordString(keyword);
-                    keywordWriter << "          <keyword" << "\r\n";
-                    keywordWriter << "              mask=\"0x" << formatString("{0:x}", keyword) << "\"" << "\r\n";
-                    keywordWriter << "              message=\"" << manifest.StringResource(keywordString) << "\"" << "\r\n";
-                    keywordWriter << "              name=\"" << keywordString << "\"" << "\r\n";
-                    keywordWriter << "              />\r\n";
-                }
-
-                keyword <<= 1;
-            }
-            while (keyword > 1);
-
-            for (std::uint16_t i = 0; i < TraceTaskCodes::MaxTask; i++)
-            {
-                if (sources_[i])
-                {
-                    sources_[i]->WriteManifest(manifest, i);
-                }
-            }
-
-            for (auto it = maps_.begin(); it != maps_.end(); ++it)
-            {
-                it->second->WriteManifest(manifest);
-            }
-
-            for (auto it = bitmaps_.begin(); it != bitmaps_.end(); ++it)
-            {
-                it->second->WriteManifest(manifest);
-            }
-        }
-    }
-
-    void TraceProvider::GenerateManifest(std::wstring const & path, std::wstring const & targetFile)
-    {
-        TraceManifestGenerator manifest;
-        Singleton->WriteManifest(manifest);
-
-        std::string asciiTargetFile;
-        StringUtility::UnicodeToAnsi(targetFile, asciiTargetFile);
-
-        FileWriter writer;
-        auto error = writer.TryOpen(path);
-        if (!error.IsSuccess())
-        {
-            Assert::CodingError("Failed to open {0} : error={1}", path, error);
-        }
-
-        writer.WriteUnicodeBOM();
-        manifest.Write(writer, Singleton->guid_, Singleton->name_, Singleton->message_, Singleton->symbol_, asciiTargetFile);
-        writer.Close();
-    }
-
     LogLevel::Enum TraceProvider::ConvertLevel(std::int64_t level)
     {
         if (level > static_cast<std::int64_t>(LogLevel::Noise))
@@ -817,11 +607,7 @@ namespace Common
 
     TraceProvider* TraceProvider::Create()
     {
-        auto provider = make_global<TraceProvider>(
-            "Microsoft-ServiceFabric",
-            "Microsoft-Service Fabric",
-            "Microsoft_ServiceFabric",
-            TraceProvider::GetTraceGuid());
+        auto provider = make_global<TraceProvider>("Microsoft-ServiceFabric", TraceProvider::GetTraceGuid());
 
         provider->Initialize();
 

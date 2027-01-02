@@ -93,7 +93,7 @@ namespace Common
     { \
         for (T f = ClassName::FirstFlag; f <= ClassName::LastFlag; f = (f << 1)) \
         { \
-            Common::TraceProvider::StaticInit_Singleton()->AddBitMapValue(#ClassName, f, ClassName::FlagToString( f )); \
+            Common::TraceProvider::StaticInit_Singleton()->AddBitMapValue(#ClassName, f); \
         } \
     }; \
     std::string ClassName::FlagToString(T flag) \
