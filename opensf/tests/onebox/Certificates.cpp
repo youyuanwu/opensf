@@ -1,7 +1,6 @@
-#include "../common/CertificateFixture.h"
-
 import std;
 import boost.ut;
+import opensf.tests.certificates;
 
 int main()
 {

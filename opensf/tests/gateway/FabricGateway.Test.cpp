@@ -19,7 +19,6 @@
 #include "client/FabricClientTypes.h"
 #include "systemservices/ServiceDirectMessagingAgentMessage.h"
 #include "Transport/TransportSecurity.h"
-#include "../transport/TcpCertificateFixture.h"
 
 import std;
 import boost.ut;
@@ -27,6 +26,7 @@ import opensf.common.strings;
 import opensf.common.tracing;
 import opensf.ktl.scope_exit;
 import opensf.os.environment;
+import opensf.tests.transport.certificates;
 
 namespace FabricGatewayTests
 {

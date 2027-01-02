@@ -22,11 +22,12 @@ set_target_properties(OpenSF.KtlFoundation.Test PROPERTIES
 add_opensf_test(KtlCore 15 ktlcore)
 set_target_properties(OpenSF.KtlCore.Test PROPERTIES
     INCLUDE_DIRECTORIES "" OPENSF_SDK_FREE TRUE OPENSF_EAGER_TEMPLATES ON)
-add_opensf_test(Certificates 15 opensf::common_certificates_module)
+add_opensf_test(Certificates 15 opensf::common_certificates_module opensf::tests_certificates_module)
 target_sources(OpenSF.Certificates.Test PRIVATE "common/Certificates.${CMAKE_SYSTEM_NAME}.Test.cpp")
 set_target_properties(OpenSF.Certificates.Test PROPERTIES
     INCLUDE_DIRECTORIES "" OPENSF_SDK_FREE TRUE OPENSF_EAGER_TEMPLATES ON)
-add_opensf_test(Credentials 30 opensf::transport_tls_module opensf::transport_authorization_module)
+add_opensf_test(Credentials 30 opensf::transport_tls_module opensf::transport_authorization_module
+    opensf::tests_certificates_module)
 target_sources(OpenSF.Credentials.Test PRIVATE common/Tls.Test.cpp "common/Credentials.${CMAKE_SYSTEM_NAME}.Test.cpp")
 set_target_properties(OpenSF.Credentials.Test PROPERTIES
     INCLUDE_DIRECTORIES "" OPENSF_SDK_FREE TRUE OPENSF_EAGER_TEMPLATES ON)
@@ -79,7 +80,7 @@ target_sources(Hosting2.Test PRIVATE hosting/SymbolicLinks.Test.cpp hosting/Oper
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     target_sources(Common.Test PRIVATE common/Certificates.Compatibility.Linux.Test.cpp
         common/Directory.Linux.Test.cpp common/IpUtility.Linux.Test.cpp common/XmlStream.Linux.Test.cpp)
-    target_link_libraries(Common.Test PRIVATE opensf::common_certificates_module)
+    target_link_libraries(Common.Test PRIVATE opensf::common_certificates_module opensf::tests_certificates_module)
     target_link_options(Common.Test PRIVATE "LINKER:--wrap=getifaddrs" "LINKER:--wrap=freeifaddrs")
     set_property(SOURCE common/Certificates.Compatibility.Linux.Test.cpp TARGET_DIRECTORY Common.Test
         APPEND PROPERTY COMPILE_OPTIONS -fno-delayed-template-parsing)
@@ -137,7 +138,7 @@ add_sf_test(OpenSF.ComTransaction.Test CUSTOM_MAIN common/ComTransaction.Test.cp
 target_link_libraries(OpenSF.ComTransaction.Test PRIVATE SfApiModules opensf::common_com_module)
 add_sf_test(OpenSF.TcpLoopback.Test CUSTOM_MAIN transport/TcpLoopback.Test.cpp
     CONFIG "${PROJECT_SOURCE_DIR}/src/Transport/test/Transport.Test.exe.cfg")
-target_link_libraries(OpenSF.TcpLoopback.Test PRIVATE ssc::x509_modules)
+target_link_libraries(OpenSF.TcpLoopback.Test PRIVATE opensf::tests_transport_certificates_module)
 opensf_eager_sources(transport/TcpLoopback.Test.cpp)
 add_sf_test(OpenSF.ManagementSubsystem.Test CUSTOM_MAIN cluster/ManagementSubsystem.Test.cpp
     CONFIG "${PROJECT_SOURCE_DIR}/src/Management/ClusterManager/test1/ClusterManager.SingleNode.Test.exe.cfg"
@@ -151,7 +152,7 @@ set_tests_properties(FederationLoopback.Test PROPERTIES WORKING_DIRECTORY "${PRO
 
 add_sf_test(FabricGateway.Test CUSTOM_MAIN gateway/FabricGateway.Test.cpp
     CONFIG gateway/FabricGateway.Test.exe.cfg RESCAN ${SF_NAMING_TEST_ARCHIVES})
-target_link_libraries(FabricGateway.Test PRIVATE ssc::x509_modules opensf::os_module)
+target_link_libraries(FabricGateway.Test PRIVATE opensf::tests_transport_certificates_module opensf::os_module)
 set_tests_properties(FabricGateway.Test PROPERTIES WORKING_DIRECTORY "${PROJECT_BINARY_DIR}/src/FabricGateway")
 
 add_sf_test(Testability.Test CUSTOM_MAIN testability/TestabilitySubsystem.Test.cpp

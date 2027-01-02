@@ -4,12 +4,12 @@
 #include "Transport/TcpTransportTypes.h"
 #include "Transport/TransportSecurity.h"
 #include <openssl/x509.h>
-#include "TcpCertificateFixture.h"
 
 import std;
 import boost.ut;
 import opensf.common.strings;
 import opensf.servicemodel.deployment;
+import opensf.tests.transport.certificates;
 
 namespace
 {

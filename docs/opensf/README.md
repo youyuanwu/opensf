@@ -3380,7 +3380,7 @@ cmake --build --preset linux-dev --target FabricHost Fabric sfctl OpenSF.OneboxC
 python3 opensf/tests/onebox/test_onebox_ssc.py -v
 ```
 
-The [certificate fixture](../../opensf/tests/onebox/Certificates.cpp) only
+The [certificate generator](../../opensf/tests/onebox/Certificates.cpp) only
 generates disposable gateway, user and admin identities. The [Python test](../../opensf/tests/onebox/test_onebox_ssc.py)
 starts FabricHost and one Fabric process. It invokes `sfctl` once per
 operation, checking that the user can read but gets `E_ACCESSDENIED` on
@@ -3804,6 +3804,15 @@ for mutual authentication by leaf pin, [trusted name and issuer](ssc.md#fabric-n
 or [implicit peer trust](ssc.md#linux-implicit-peer-trust). Non-peer listeners
 can enforce [certificate client roles](ssc.md#linux-certificate-client-roles).
 The default backend is unchanged.
+
+With `BUILD_TESTING`, Windows and Linux tests import
+[`opensf.tests.certificates`](../../opensf/modules/tests/certificates.cppm)
+for SDK-free temporary stores, certificate issuance and key files. The Linux
+TCP and gateway suites import
+[`opensf.tests.transport.certificates`](../../opensf/modules/tests/transport/certificates.cppm)
+instead. It re-exports the portable fixtures and builds `SecuritySettings`
+using `opensf.servicemodel.security`, without importing Common components
+into header-based callers.
 
 `linux-dev` and `linux-release` use the pinned `third_party/vcpkg` submodule
 by default. CMake initializes it if missing, bootstraps vcpkg and installs
