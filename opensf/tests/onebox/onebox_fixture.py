@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 
 
 REPO = Path(__file__).resolve().parents[3]
@@ -17,6 +18,18 @@ def launch(*args):
 
 class DisposableOnebox:
     @classmethod
+    def create_identities(cls, *roles):
+        credentials = tempfile.TemporaryDirectory(prefix="opensf-onebox-")
+        cls.addClassCleanup(credentials.cleanup)
+        directory = Path(credentials.name)
+        subprocess.run([BUILD / "test/OpenSF.OneboxCertificates"], cwd=directory, check=True, timeout=30)
+        pins = {}
+        for role in roles:
+            identity, = (directory / role).glob("*.pem")
+            pins[role] = identity.stem
+        return directory, pins
+
+    @classmethod
     def setup_onebox(cls, *args):
         for binary in (BUILD / "bin/Fabric", BUILD / "bin/FabricHost"):
             if not os.access(binary, os.X_OK):
@@ -29,9 +42,13 @@ class DisposableOnebox:
         cls.run_launcher("start")
 
     @classmethod
-    def run_launcher(cls, command):
+    def check_marker(cls, command):
         if not os.path.samefile(cls.marker.fileno(), cls.marker.name):
             raise RuntimeError(f"Refusing to {command} a different onebox")
+
+    @classmethod
+    def run_launcher(cls, command):
+        cls.check_marker(command)
         launch(command)
 
     @classmethod

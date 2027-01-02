@@ -711,6 +711,12 @@ two-node Federation test verifies accepted handshakes on the actual Lease
 transports, failed and successful credential updates, and advancing
 subject and monitor deadlines after rotation.
 
+The [three-node onebox](README.md#three-node-onebox-with-ssc-federation-and-lease)
+sets both switches with distinct node identities. It verifies Naming
+failover, writes with one node unavailable, rejoin and restart persistence
+using public client operations. The loopback tests check backend activation
+directly; the onebox test does not infer it from log messages.
+
 ### Existing Transport adapter
 
 On Linux, [TCP](../../src/prod/src/Transport/TcpSendBuffer.cpp) assembles

@@ -10,7 +10,7 @@ int main()
     "CreateOneboxIdentities"_test = []
     {
         auto provider = ssc::provider_context::create().value();
-        for (auto role : {"gateway", "user", "admin", "unlisted"})
+        for (auto role : {"gateway", "user", "admin", "unlisted", "Node0", "Node1", "Node2"})
         {
             expect(fs::create_directory(role)) << fatal;
             fs::permissions(role, fs::perms::owner_all);

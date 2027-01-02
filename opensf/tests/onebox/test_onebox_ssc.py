@@ -1,12 +1,9 @@
 """Check SSC client roles and Naming persistence on a single-node onebox."""
 
-from pathlib import Path
-import subprocess
-import tempfile
 import unittest
 
 from onebox_client import FabricError, NamingClient
-from onebox_fixture import BUILD, DisposableOnebox
+from onebox_fixture import DisposableOnebox
 
 
 E_ACCESSDENIED = 0x80070005
@@ -17,14 +14,7 @@ FABRIC_E_GATEWAY_NOT_REACHABLE = 0x80071C49
 class SscGatewayTest(DisposableOnebox, unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        credentials = tempfile.TemporaryDirectory(prefix="opensf-onebox-")
-        cls.addClassCleanup(credentials.cleanup)
-        directory = Path(credentials.name)
-        subprocess.run([BUILD / "test/OpenSF.OneboxCertificates"], cwd=directory, check=True, timeout=30)
-        pins = {}
-        for role in ("gateway", "user", "admin", "unlisted"):
-            identity, = (directory / role).glob("*.pem")
-            pins[role] = identity.stem
+        directory, pins = cls.create_identities("gateway", "user", "admin", "unlisted")
         cls.user = NamingClient(directory / "user", pins["user"], pins["gateway"])
         cls.admin = NamingClient(directory / "admin", pins["admin"], pins["gateway"])
         cls.unlisted = NamingClient(directory / "unlisted", pins["unlisted"], pins["gateway"])
