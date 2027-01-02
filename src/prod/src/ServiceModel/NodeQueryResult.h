@@ -6,12 +6,12 @@
 #pragma once
 
 #include <cstdint>
+#include <tuple>
 
 namespace ServiceModel
 {
     class NodeQueryResult
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
         , public Common::ISizeEstimator
         , public IPageContinuationToken
     {
@@ -131,28 +131,6 @@ namespace ServiceModel
             nodeDownAt_,
             httpGatewayPort_);
 
-        void JsonProperties(Common::JsonFields & fields) override
-        {
-            fields.Field(Constants::Name, nodeName_);
-            fields.Field(Constants::IpAddressOrFQDN, ipAddressOrFQDN_);
-            fields.Field(Constants::Type, nodeType_);
-            fields.Field(Constants::CodeVersion, codeVersion_);
-            fields.Field(Constants::ConfigVersion, configVersion_);
-            fields.Enum(Constants::NodeStatus, nodeStatus_);
-            fields.Field(Constants::NodeUpTimeInSeconds, nodeUpTimeInSeconds_);
-            fields.Enum(Constants::HealthState, healthState_);
-            fields.Field(Constants::IsSeedNode, isSeedNode_);
-            fields.Field(Constants::UpgradeDomain, upgradeDomain_);
-            fields.Field(Constants::FaultDomain, faultDomain_);
-            fields.Field(Constants::Id, nodeId_);
-            fields.Field(Constants::InstanceId, instanceId_);
-            fields.Field(Constants::NodeDeactivationInfo, nodeDeactivationInfo_);
-            fields.Field(Constants::IsStopped, isStopped_);
-            fields.Field(Constants::NodeDownTimeInSeconds, nodeDownTimeInSeconds_);
-            fields.Field(Constants::NodeUpAt, nodeUpAt_);
-            fields.Field(Constants::NodeDownAt, nodeDownAt_);
-        }
-
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_SIZE_ESTIMATION_MEMBER(nodeName_)
             DYNAMIC_SIZE_ESTIMATION_MEMBER(ipAddressOrFQDN_)
@@ -191,6 +169,27 @@ namespace ServiceModel
         Common::DateTime nodeUpAt_;
         Common::DateTime nodeDownAt_;
         unsigned short httpGatewayPort_ = 0;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "Name", &NodeQueryResult::nodeName_,
+            "IpAddressOrFQDN", &NodeQueryResult::ipAddressOrFQDN_,
+            "Type", &NodeQueryResult::nodeType_,
+            "CodeVersion", &NodeQueryResult::codeVersion_,
+            "ConfigVersion", &NodeQueryResult::configVersion_,
+            "NodeStatus", Common::JsonWireMember<&NodeQueryResult::nodeStatus_>{},
+            "NodeUpTimeInSeconds", Common::JsonWireMember<&NodeQueryResult::nodeUpTimeInSeconds_>{},
+            "HealthState", Common::JsonWireMember<&NodeQueryResult::healthState_>{},
+            "IsSeedNode", &NodeQueryResult::isSeedNode_,
+            "UpgradeDomain", &NodeQueryResult::upgradeDomain_,
+            "FaultDomain", &NodeQueryResult::faultDomain_,
+            "Id", Common::JsonWireMember<&NodeQueryResult::nodeId_>{},
+            "InstanceId", Common::JsonWireMember<&NodeQueryResult::instanceId_>{},
+            "NodeDeactivationInfo", &NodeQueryResult::nodeDeactivationInfo_,
+            "IsStopped", &NodeQueryResult::isStopped_,
+            "NodeDownTimeInSeconds", Common::JsonWireMember<&NodeQueryResult::nodeDownTimeInSeconds_>{},
+            "NodeUpAt", Common::JsonWireMember<&NodeQueryResult::nodeUpAt_>{},
+            "NodeDownAt", Common::JsonWireMember<&NodeQueryResult::nodeDownAt_>{}};
     };
 
     // Used to serialize results in REST

@@ -3,13 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once 
+#pragma once
+
+#include <tuple>
 
 namespace ServiceModel
 {
     class DeployedServiceTypeQueryResult
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
     {
     public:
         DeployedServiceTypeQueryResult();
@@ -43,21 +44,20 @@ namespace ServiceModel
 
         FABRIC_FIELDS_05(serviceTypeName_, codePackageName_, serviceManifestName_, registrationStatus_, servicePackageActivationId_);
 
-        void JsonProperties(Common::JsonFields & fields) override
-        {
-            fields.Field(Constants::ServiceTypeName, serviceTypeName_);
-            fields.Field(Constants::CodePackageName, codePackageName_);
-            fields.Field(Constants::ServiceManifestName, serviceManifestName_);
-            fields.Enum(Constants::Status, registrationStatus_);
-            fields.Field(Constants::ServicePackageActivationId, servicePackageActivationId_);
-        }
-
     private:
         std::wstring serviceTypeName_;
         std::wstring codePackageName_;
         std::wstring serviceManifestName_;
         std::wstring servicePackageActivationId_;
         FABRIC_SERVICE_TYPE_REGISTRATION_STATUS registrationStatus_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "ServiceTypeName", &DeployedServiceTypeQueryResult::serviceTypeName_,
+            "CodePackageName", &DeployedServiceTypeQueryResult::codePackageName_,
+            "ServiceManifestName", &DeployedServiceTypeQueryResult::serviceManifestName_,
+            "Status", Common::JsonWireMember<&DeployedServiceTypeQueryResult::registrationStatus_>{},
+            "ServicePackageActivationId", &DeployedServiceTypeQueryResult::servicePackageActivationId_};
     };
 
     

@@ -148,6 +148,8 @@ export namespace ServiceModel::DeploymentStatus
 {
     using ::ServiceModel::DeploymentStatus::Enum;
     using enum ::ServiceModel::DeploymentStatus::Enum;
+    using ::ServiceModel::DeploymentStatus::EnumFromString;
+    using ::ServiceModel::DeploymentStatus::EnumToString;
     using ::ServiceModel::DeploymentStatus::ToString;
     using ::ServiceModel::DeploymentStatus::WriteToTextWriter;
     using ::ServiceModel::DeploymentStatus::ToPublicApi;
@@ -158,6 +160,8 @@ export namespace ServiceModel::EntryPointStatus
 {
     using ::ServiceModel::EntryPointStatus::Enum;
     using enum ::ServiceModel::EntryPointStatus::Enum;
+    using ::ServiceModel::EntryPointStatus::EnumFromString;
+    using ::ServiceModel::EntryPointStatus::EnumToString;
     using ::ServiceModel::EntryPointStatus::ToString;
     using ::ServiceModel::EntryPointStatus::WriteToTextWriter;
     using ::ServiceModel::EntryPointStatus::ToPublicApi;
@@ -168,6 +172,8 @@ export namespace ServiceModel::HostIsolationMode
 {
     using ::ServiceModel::HostIsolationMode::Enum;
     using enum ::ServiceModel::HostIsolationMode::Enum;
+    using ::ServiceModel::HostIsolationMode::EnumFromString;
+    using ::ServiceModel::HostIsolationMode::EnumToString;
     using ::ServiceModel::HostIsolationMode::WriteToTextWriter;
     using ::ServiceModel::HostIsolationMode::ToPublicApi;
     using ::ServiceModel::HostIsolationMode::FromPublicApi;
@@ -179,6 +185,8 @@ export namespace ServiceModel::HostType
 {
     using ::ServiceModel::HostType::Enum;
     using enum ::ServiceModel::HostType::Enum;
+    using ::ServiceModel::HostType::EnumFromString;
+    using ::ServiceModel::HostType::EnumToString;
     using ::ServiceModel::HostType::WriteToTextWriter;
     using ::ServiceModel::HostType::ToPublicApi;
     using ::ServiceModel::HostType::FromPublicApi;

@@ -19,6 +19,21 @@ namespace
     using boost::ut::fatal;
     using boost::ut::operator""_test;
 
+    constexpr auto gatewayFlags = static_cast<JsonSerializerFlags>(
+        JsonSerializerFlags::EnumInStringFormat | JsonSerializerFlags::DateTimeInIsoFormat);
+
+    template<class T>
+    void CheckListWireFormat(T const & item, std::wstring const & gatewayJson)
+    {
+        std::vector<T> results;
+        // Read tick strings: the ISO sentinel for a zero date predates the SF parser's range.
+        auto input = L"[" + item.ToString() + L"]";
+        expect(opensf::deserialize_json(results, input).IsSuccess()) << fatal;
+        std::wstring output;
+        expect(opensf::serialize_json(results, output, gatewayFlags).IsSuccess()) << fatal;
+        expect(output == L"[" + gatewayJson + L"]");
+    }
+
     struct QueryEnvelope : IFabricJsonSerializable
     {
         NodeDeactivationQueryResult Deactivation;
@@ -164,8 +179,6 @@ namespace
 
         "ReflectedJson/DeactivationPreservesEnumFlagsAndSafetyChecks"_test = []
         {
-            constexpr auto flags = static_cast<JsonSerializerFlags>(
-                JsonSerializerFlags::EnumInStringFormat | JsonSerializerFlags::DateTimeInIsoFormat);
             constexpr auto input =
                 LR"({"NodeDeactivationIntent":"Restart","NodeDeactivationStatus":"Completed","NodeDeactivationTask":[)"
                 LR"({"NodeDeactivationTaskId":{"Id":"task","NodeDeactivationTaskType":"Repair"},"NodeDeactivationIntent":"Pause"}],)"
@@ -174,7 +187,7 @@ namespace
             NodeDeactivationQueryResult result;
             expect(opensf::deserialize_json(result, input).IsSuccess()) << fatal;
             std::wstring text;
-            expect(opensf::serialize_json(result, text, flags).IsSuccess()) << fatal;
+            expect(opensf::serialize_json(result, text, gatewayFlags).IsSuccess()) << fatal;
             expect(text == input);
             std::wstring numeric;
             expect(opensf::serialize_json(result, numeric).IsSuccess()) << fatal;
@@ -183,11 +196,91 @@ namespace
             QueryEnvelope parent;
             expect(opensf::deserialize_json(parent, L"{\"Deactivation\":" + numeric + L"}").IsSuccess()) << fatal;
             parent.Reports.emplace_back(L"mem", 1, 1.5, DateTime::FromUnixTime(0, 0));
-            expect(opensf::serialize_json(parent, text, flags).IsSuccess()) << fatal;
+            expect(opensf::serialize_json(parent, text, gatewayFlags).IsSuccess()) << fatal;
             expect(text.contains(input));
             expect(text.contains(LR"("LastReportedUtc":"1970-01-01T00:00:00.000Z")"));
             expect(!opensf::deserialize_json(result, LR"({"NodeDeactivationStatus":"future"})").IsSuccess());
             expect(!opensf::deserialize_json(result, LR"({"PendingSafetyChecks":[false]})").IsSuccess());
+        };
+
+        "ReflectedJson/NodeKeepsUnsignedInstanceAndNestedDeactivation"_test = []
+        {
+            NodeQueryResult node;
+            expect(opensf::deserialize_json(node,
+                LR"({"Name":"node0","NodeStatus":"Up","HealthState":"Ok","IsSeedNode":true,"Id":{"Id":"a"},)"
+                LR"("InstanceId":"18446744073709551615","NodeUpTimeInSeconds":"9007199254740993",)"
+                LR"("NodeDeactivationInfo":{"NodeDeactivationIntent":"Restart","NodeDeactivationStatus":"Completed",)"
+                LR"("PendingSafetyChecks":[{"SafetyCheck":{"Kind":"EnsureSeedNodeQuorum"}}]},"NodeUpAt":"116444736000000000"})")
+                .IsSuccess()) << fatal;
+            expect(node.get_InstanceId() == std::numeric_limits<std::uint64_t>::max());
+            expect(opensf::deserialize_json(node, LR"({"InstanceId":null})").IsSuccess());
+            auto text = node.ToString();
+            expect(text.contains(LR"("NodeStatus":1,"NodeUpTimeInSeconds":"9007199254740993","HealthState":1,"IsSeedNode":true)"));
+            expect(text.contains(LR"("Id":{"Id":"a"},"InstanceId":"18446744073709551615")"));
+            expect(!text.contains(L"Port"));
+            expect(opensf::serialize_json(node, text, gatewayFlags).IsSuccess()) << fatal;
+            expect(text.contains(LR"("NodeStatus":"Up")") && text.contains(LR"("HealthState":"Ok")"));
+            expect(text.contains(LR"("SafetyCheck":{"Kind":"EnsureSeedNodeQuorum"})"));
+            expect(text.contains(LR"("NodeUpAt":"1970-01-01T00:00:00.000Z")"));
+            CheckListWireFormat(node, text);
+            for (auto invalid : {LR"({"InstanceId":"18446744073709551616"})", LR"({"InstanceId":"-1"})",
+                                 LR"({"NodeStatus":"future"})", LR"({"IsStopped":1})"})
+            {
+                expect(!opensf::deserialize_json(node, invalid).IsSuccess());
+            }
+        };
+
+        "ReflectedJson/DeployedCodePreservesLegacyEntryPointTimes"_test = []
+        {
+            DeployedCodePackageQueryResult package;
+            package.put_NodeName(L"internal");
+            expect(opensf::deserialize_json(package,
+                LR"({"Name":"code","Status":"Active","HostType":"ContainerHost","HostIsolationMode":"Process",)"
+                LR"("RunFrequencyInterval":"42.5","HasSetupEntryPoint":false,"MainEntryPoint":{"ProcessId":"9007199254740993",)"
+                LR"("Status":"Started","InstanceId":"-1","CodePackageEntryPointStatistics":{"LastExitCode":"4294967295",)"
+                LR"("LastActivationTime":"116444736000000000","LastExitTime":"116444736010000000","ExitCount":2}}})")
+                .IsSuccess()) << fatal;
+            auto const & stats = package.get_EntryPoint().get_Statistics();
+            expect(stats.LastExitTime == DateTime::FromUnixTime(0, 0));
+            expect(stats.LastActivationTime == DateTime::FromUnixTime(1, 0));
+            std::vector<std::byte> bytes;
+            expect(FabricSerializer::Serialize(&package, bytes).IsSuccess()) << fatal;
+            DeployedCodePackageQueryResult restored;
+            expect(FabricSerializer::Deserialize(restored, bytes).IsSuccess()) << fatal;
+            expect(restored.get_NodeName() == L"internal");
+            auto text = restored.ToString();
+            expect(!text.contains(L"internal") && !text.contains(L"ServiceNameInternalUseOnly"));
+            expect(text.contains(LR"("RunFrequencyInterval":42,"SetupEntryPoint":{)"));
+            expect(text.contains(LR"("ProcessId":"9007199254740993")") && text.contains(LR"("InstanceId":"-1")"));
+            expect(opensf::serialize_json(restored, text, gatewayFlags).IsSuccess()) << fatal;
+            expect(text.contains(LR"("Status":"Active")") && text.contains(LR"("Status":"Started")"));
+            expect(text.contains(LR"("HostType":"ContainerHost","HostIsolationMode":"Process")"));
+            expect(text.contains(LR"("LastExitCode":4294967295,"LastActivationTime":"1970-01-01T00:00:00.000Z","LastExitTime":"1970-01-01T00:00:01.000Z")"));
+            CheckListWireFormat(restored, text);
+            expect(!opensf::deserialize_json(package,
+                LR"({"SetupEntryPoint":{"CodePackageEntryPointStatistics":{"ExitCount":-1}}})").IsSuccess());
+        };
+
+        "ReflectedJson/DeploymentAndNetworkQueriesKeepWireNames"_test = []
+        {
+            auto roundTrip = [](auto result, std::wstring_view input)
+            {
+                expect(opensf::deserialize_json(result, input).IsSuccess()) << fatal;
+                std::wstring text;
+                expect(opensf::serialize_json(result, text, JsonSerializerFlags::EnumInStringFormat).IsSuccess()) << fatal;
+                expect(text == input);
+            };
+            roundTrip(DeployedServiceManifestQueryResult{},
+                LR"({"Name":"pkg","Version":"2","Status":"Active","ServicePackageActivationId":"a"})");
+            roundTrip(DeployedServiceTypeQueryResult{},
+                LR"({"ServiceTypeName":"type","CodePackageName":"code","ServiceManifestName":"pkg","Status":"Registered","ServicePackageActivationId":"a"})");
+            roundTrip(DeployedNetworkCodePackageQueryResult{},
+                LR"({"ApplicationName":"app","NetworkName":"n","CodePackageName":"code","CodePackageVersion":"1",)"
+                LR"("ServiceManifestName":"pkg","ServicePackageActivationId":"a","ContainerAddress":"ip","ContainerId":"id"})");
+            roundTrip(DeployedNetworkQueryResult{}, LR"({"NetworkName":"n"})");
+            roundTrip(ApplicationNetworkQueryResult{}, LR"({"networkName":"n"})");
+            roundTrip(NetworkApplicationQueryResult{}, LR"({"ApplicationName":"app"})");
+            roundTrip(NetworkNodeQueryResult{}, LR"({"nodeName":"node0"})");
         };
     };
 }

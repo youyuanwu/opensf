@@ -59,23 +59,7 @@ namespace ServiceModel
     Common::WStringLiteral const Constants::MaxPercentNodesUnhealthy(L"MaxPercentNodesUnhealthy");
     Common::WStringLiteral const Constants::MaxPercentDeltaUnhealthyNodes(L"MaxPercentDeltaUnhealthyNodes");
     Common::WStringLiteral const Constants::MaxPercentUpgradeDomainDeltaUnhealthyNodes(L"MaxPercentUpgradeDomainDeltaUnhealthyNodes");
-    Common::WStringLiteral const Constants::EntryPointLocation(L"EntryPointLocation");
-    Common::WStringLiteral const Constants::ProcessId(L"ProcessId");
     Common::WStringLiteral const Constants::HostProcessId(L"HostProcessId");
-    Common::WStringLiteral const Constants::LastExitCode(L"LastExitCode");
-    Common::WStringLiteral const Constants::LastActivationTime(L"LastActivationTime");
-    Common::WStringLiteral const Constants::LastExitTime(L"LastExitTime");
-    Common::WStringLiteral const Constants::LastSuccessfulActivationTime(L"LastSuccessfulActivationTime");
-    Common::WStringLiteral const Constants::LastSuccessfulExitTime(L"LastSuccessfulExitTime");
-    Common::WStringLiteral const Constants::ActivationFailureCount(L"ActivationFailureCount");
-    Common::WStringLiteral const Constants::ContinuousActivationFailureCount(L"ContinuousActivationFailureCount");
-    Common::WStringLiteral const Constants::ExitFailureCount(L"ExitFailureCount");
-    Common::WStringLiteral const Constants::ContinuousExitFailureCount(L"ContinuousExitFailureCount");
-    Common::WStringLiteral const Constants::ActivationCount(L"ActivationCount");
-    Common::WStringLiteral const Constants::ExitCount(L"ExitCount");
-    Common::WStringLiteral const Constants::SetupEntryPoint(L"SetupEntryPoint");
-    Common::WStringLiteral const Constants::MainEntryPoint(L"MainEntryPoint");
-    Common::WStringLiteral const Constants::HasSetupEntryPoint(L"HasSetupEntryPoint");
     Common::WStringLiteral const Constants::ServiceKind(L"ServiceKind");
     Common::WStringLiteral const Constants::ReplicaId(L"ReplicaId");
     Common::WStringLiteral const Constants::ReplicaOrInstanceId(L"ReplicaOrInstanceId");
@@ -97,7 +81,6 @@ namespace ServiceModel
     Common::WStringLiteral const Constants::CodeVersion(L"CodeVersion");
     Common::WStringLiteral const Constants::ConfigVersion(L"ConfigVersion");
     Common::WStringLiteral const Constants::Details(L"Details");
-    Common::WStringLiteral const Constants::RunFrequencyInterval(L"RunFrequencyInterval");
     Common::WStringLiteral const Constants::ConsiderWarningAsError(L"ConsiderWarningAsError");
     Common::WStringLiteral const Constants::IgnoreExpiredEvents(L"IgnoreExpiredEvents");
     Common::WStringLiteral const Constants::ApplicationName(L"ApplicationName");
@@ -125,16 +108,9 @@ namespace ServiceModel
     Common::WStringLiteral const Constants::IpAddressOrFQDN(L"IpAddressOrFQDN");
     Common::WStringLiteral const Constants::Type(L"Type");
     Common::WStringLiteral const Constants::Version(L"Version");
-    Common::WStringLiteral const Constants::NodeStatus(L"NodeStatus");
     Common::WStringLiteral const Constants::NodeDeactivationTaskIdPrefixRM(L"RM/");
     Common::WStringLiteral const Constants::NodeDeactivationTaskIdPrefixWindowsAzure(L"WindowsAzure");
-    Common::WStringLiteral const Constants::NodeDeactivationInfo(L"NodeDeactivationInfo");
-    Common::WStringLiteral const Constants::NodeUpTimeInSeconds(L"NodeUpTimeInSeconds");
-    Common::WStringLiteral const Constants::NodeDownTimeInSeconds(L"NodeDownTimeInSeconds");
-    Common::WStringLiteral const Constants::NodeUpAt(L"NodeUpAt");
-    Common::WStringLiteral const Constants::NodeDownAt(L"NodeDownAt");
     Common::WStringLiteral const Constants::UpgradeDomain(L"UpgradeDomain");
-    Common::WStringLiteral const Constants::FaultDomain(L"FaultDomain");
     Common::WStringLiteral const Constants::PartitionScheme(L"PartitionScheme");
     Common::WStringLiteral const Constants::Count(L"Count");
     Common::WStringLiteral const Constants::Names(L"Names");
@@ -167,7 +143,6 @@ namespace ServiceModel
     Common::WStringLiteral const Constants::DomainName(L"DomainName");
     Common::WStringLiteral const Constants::ManifestVersion(L"ManifestVersion");
     Common::WStringLiteral const Constants::NodeName(L"NodeName");
-    Common::WStringLiteral const Constants::NodeNameCamelCase(L"nodeName");
     Common::WStringLiteral const Constants::NodeId(L"NodeId");
     Common::WStringLiteral const Constants::NodeInstanceId(L"NodeInstanceId");
     WStringLiteral const Constants::HttpVerb(L"HttpVerb");
@@ -194,15 +169,10 @@ namespace ServiceModel
     Common::WStringLiteral const Constants::ServiceTypeDescription(L"ServiceTypeDescription");
     Common::WStringLiteral const Constants::ServiceGroupTypeDescription(L"ServiceGroupTypeDescription");
     Common::WStringLiteral const Constants::ServiceGroupTypeMemberDescription(L"ServiceGroupTypeMemberDescription");
-    Common::WStringLiteral const Constants::IsSeedNode(L"IsSeedNode");
     Common::WStringLiteral const Constants::ReplicaRestartWaitDurationInMilliSeconds(L"ReplicaRestartWaitDurationInMilliSeconds");
-    Common::WStringLiteral const Constants::RunAsUserName(L"RunAsUserName");
-    Common::WStringLiteral const Constants::CodePackageEntryPointStatistics(L"CodePackageEntryPointStatistics");
     Common::WStringLiteral const Constants::Manifest(L"Manifest");
     Common::WStringLiteral const Constants::ServiceManifestName(L"ServiceManifestName");
     Common::WStringLiteral const Constants::ServicePackageActivationId(L"ServicePackageActivationId");
-    Common::WStringLiteral const Constants::HostType(L"HostType");
-    Common::WStringLiteral const Constants::HostIsolationMode(L"HostIsolationMode");
     Common::WStringLiteral const Constants::ApplicationTypeBuildPath(L"ApplicationTypeBuildPath");
     Common::WStringLiteral const Constants::Async(L"Async");
     Common::WStringLiteral const Constants::ApplicationPackageCleanupPolicy(L"ApplicationPackageCleanupPolicy");
@@ -252,7 +222,6 @@ namespace ServiceModel
     Common::WStringLiteral const Constants::PartitionAggregatedHealthState(L"PartitionHealthStates");
     Common::WStringLiteral const Constants::ReplicaAggregatedHealthState(L"ReplicaHealthStates");
     Common::WStringLiteral const Constants::DeployedServicePackageAggregatedHealthState(L"DeployedServicePackageHealthStates");
-    Common::WStringLiteral const Constants::NextActivationTime(L"NextActivationTime");
     Common::WStringLiteral const Constants::NodeAggregatedHealthStates(L"NodeHealthStates");
     Common::WStringLiteral const Constants::ApplicationAggregatedHealthStates(L"ApplicationHealthStates");
     Common::WStringLiteral const Constants::SystemApplicationAggregatedHealthState(L"SystemApplicationAggregatedHealthState");
@@ -294,7 +263,6 @@ namespace ServiceModel
     Common::WStringLiteral const Constants::MaximumCapacity(L"MaximumCapacity");
     Common::WStringLiteral const Constants::TotalApplicationCapacity(L"TotalApplicationCapacity");
     Common::WStringLiteral const Constants::RemoveApplicationCapacity(L"RemoveApplicationCapacity");
-    Common::WStringLiteral const Constants::IsStopped(L"IsStopped");
     Common::WStringLiteral const Constants::IsConsistent(L"IsConsistent");
     Common::WStringLiteral const Constants::SubNames(L"SubNames");
     Common::WStringLiteral const Constants::PropertyName(L"PropertyName");
@@ -753,14 +721,10 @@ namespace ServiceModel
     Common::WStringLiteral const Constants::NetworkType(L"NetworkType");
     Common::WStringLiteral const Constants::NetworkTypeCamelCase(L"networkType");
     Common::WStringLiteral const Constants::NetworkName(L"NetworkName");
-    Common::WStringLiteral const Constants::NetworkNameCamelCase(L"networkName");
     Common::WStringLiteral const Constants::NetworkAddressPrefix(L"NetworkAddressPrefix");
     Common::WStringLiteral const Constants::NetworkAddressPrefixCamelCase(L"networkAddressPrefix");
     Common::WStringLiteral const Constants::NetworkStatus(L"NetworkStatus");
     Common::WStringLiteral const Constants::NetworkDescription(L"NetworkDescription");
-    Common::WStringLiteral const Constants::CodePackageVersion(L"CodePackageVersion");
-    Common::WStringLiteral const Constants::ContainerAddress(L"ContainerAddress");
-    Common::WStringLiteral const Constants::ContainerId(L"ContainerId");
     Common::WStringLiteral const Constants::endpointRefsCamelCase(L"endpointRefs");
 
     //

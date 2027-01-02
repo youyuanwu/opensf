@@ -104,7 +104,7 @@ void DeployedCodePackageQueryResult::WriteTo(Common::TextWriter& w, Common::Form
 std::wstring DeployedCodePackageQueryResult::ToString() const
 {
     std::wstring objectString;
-    auto error = opensf::serialize_json(const_cast<DeployedCodePackageQueryResult&>(*this), objectString);
+    auto error = opensf::serialize_json(*this, objectString);
     if (!error.IsSuccess())
     {
         return std::wstring();

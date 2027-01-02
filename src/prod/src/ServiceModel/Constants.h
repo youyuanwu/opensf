@@ -96,23 +96,7 @@ public: \
         static Common::WStringLiteral const MaxPercentNodesUnhealthy;
         static Common::WStringLiteral const MaxPercentDeltaUnhealthyNodes;
         static Common::WStringLiteral const MaxPercentUpgradeDomainDeltaUnhealthyNodes;
-        static Common::WStringLiteral const EntryPointLocation;
-        static Common::WStringLiteral const ProcessId;
         static Common::WStringLiteral const HostProcessId;
-        static Common::WStringLiteral const LastExitCode;
-        static Common::WStringLiteral const LastActivationTime;
-        static Common::WStringLiteral const LastExitTime;
-        static Common::WStringLiteral const LastSuccessfulActivationTime;
-        static Common::WStringLiteral const LastSuccessfulExitTime;
-        static Common::WStringLiteral const ActivationFailureCount;
-        static Common::WStringLiteral const ContinuousActivationFailureCount;
-        static Common::WStringLiteral const ExitFailureCount;
-        static Common::WStringLiteral const ContinuousExitFailureCount;
-        static Common::WStringLiteral const ActivationCount;
-        static Common::WStringLiteral const ExitCount;
-        static Common::WStringLiteral const SetupEntryPoint;
-        static Common::WStringLiteral const MainEntryPoint;
-        static Common::WStringLiteral const HasSetupEntryPoint;
         static Common::WStringLiteral const ServiceKind;
         static Common::WStringLiteral const ReplicaId;
         static Common::WStringLiteral const ReplicaOrInstanceId;
@@ -133,7 +117,6 @@ public: \
         static Common::WStringLiteral const CodeVersion;
         static Common::WStringLiteral const ConfigVersion;
         static Common::WStringLiteral const Details;
-        static Common::WStringLiteral const RunFrequencyInterval;
         static Common::WStringLiteral const ConsiderWarningAsError;
         static Common::WStringLiteral const IgnoreExpiredEvents;
         static Common::WStringLiteral const ApplicationName;
@@ -161,16 +144,9 @@ public: \
         static Common::WStringLiteral const IpAddressOrFQDN;
         static Common::WStringLiteral const Type;
         static Common::WStringLiteral const Version;
-        static Common::WStringLiteral const NodeStatus;
         static Common::WStringLiteral const NodeDeactivationTaskIdPrefixRM;
         static Common::WStringLiteral const NodeDeactivationTaskIdPrefixWindowsAzure;
-        static Common::WStringLiteral const NodeDeactivationInfo;
-        static Common::WStringLiteral const NodeUpTimeInSeconds;
-        static Common::WStringLiteral const NodeDownTimeInSeconds;
-        static Common::WStringLiteral const NodeUpAt;
-        static Common::WStringLiteral const NodeDownAt;
         static Common::WStringLiteral const UpgradeDomain;
-        static Common::WStringLiteral const FaultDomain;
         static Common::WStringLiteral const PartitionScheme;
         static Common::WStringLiteral const Count;
         static Common::WStringLiteral const Names;
@@ -203,7 +179,6 @@ public: \
         static Common::WStringLiteral const DomainName;
         static Common::WStringLiteral const ManifestVersion;
         static Common::WStringLiteral const NodeName;
-        static Common::WStringLiteral const NodeNameCamelCase;
         static Common::WStringLiteral const NodeId;
         static Common::WStringLiteral const NodeInstanceId;
         static Common::WStringLiteral const UriPath;
@@ -221,15 +196,10 @@ public: \
         static Common::WStringLiteral const ServiceTypeDescription;
         static Common::WStringLiteral const ServiceGroupTypeDescription;
         static Common::WStringLiteral const ServiceGroupTypeMemberDescription;
-        static Common::WStringLiteral const IsSeedNode;
         static Common::WStringLiteral const ReplicaRestartWaitDurationInMilliSeconds;
-        static Common::WStringLiteral const RunAsUserName;
-        static Common::WStringLiteral const CodePackageEntryPointStatistics;
         static Common::WStringLiteral const Manifest;
         static Common::WStringLiteral const ServiceManifestName;
         static Common::WStringLiteral const ServicePackageActivationId;
-        static Common::WStringLiteral const HostType;
-        static Common::WStringLiteral const HostIsolationMode;
         static Common::WStringLiteral const ApplicationTypeBuildPath;
         static Common::WStringLiteral const ApplicationPackageDownloadUri;
         static Common::WStringLiteral const ApplicationPackageCleanupPolicy;
@@ -280,7 +250,6 @@ public: \
         static Common::WStringLiteral const PartitionAggregatedHealthState;
         static Common::WStringLiteral const ReplicaAggregatedHealthState;
         static Common::WStringLiteral const DeployedServicePackageAggregatedHealthState;
-        static Common::WStringLiteral const NextActivationTime;
         static Common::WStringLiteral const NodeAggregatedHealthStates;
         static Common::WStringLiteral const ApplicationAggregatedHealthStates;
         static Common::WStringLiteral const SystemApplicationAggregatedHealthState;
@@ -369,7 +338,6 @@ public: \
         static Common::WStringLiteral const MaximumCapacity;
         static Common::WStringLiteral const TotalApplicationCapacity;
         static Common::WStringLiteral const RemoveApplicationCapacity;
-        static Common::WStringLiteral const IsStopped;
         static Common::WStringLiteral const IsConsistent;
         static Common::WStringLiteral const SubNames;
         static Common::WStringLiteral const PropertyName;
@@ -802,14 +770,10 @@ public: \
         static Common::WStringLiteral const NetworkType;
         static Common::WStringLiteral const NetworkTypeCamelCase;
         static Common::WStringLiteral const NetworkName;
-        static Common::WStringLiteral const NetworkNameCamelCase;
         static Common::WStringLiteral const NetworkAddressPrefix;
         static Common::WStringLiteral const NetworkAddressPrefixCamelCase;
         static Common::WStringLiteral const NetworkStatus;
         static Common::WStringLiteral const NetworkDescription;
-        static Common::WStringLiteral const CodePackageVersion;
-        static Common::WStringLiteral const ContainerAddress;
-        static Common::WStringLiteral const ContainerId;
         static Common::WStringLiteral const endpointRefsCamelCase;
 
         DECLARE_TEST_MUTABLE_CONSTANT(size_t, NamedPropertyMaxValueSize)

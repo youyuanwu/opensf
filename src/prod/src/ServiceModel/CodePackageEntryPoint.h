@@ -6,12 +6,12 @@
 #pragma once
 
 #include <cstdint>
+#include <tuple>
 
 namespace ServiceModel
 {
     class CodePackageEntryPoint 
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
     {
     public:
         CodePackageEntryPoint();
@@ -55,17 +55,6 @@ namespace ServiceModel
         __declspec(property(get=get_InstanceId)) std::uint64_t InstanceId;
         std::uint64_t get_InstanceId() const { return instanceId_; }
 
-        void JsonProperties(Common::JsonFields & fields) override
-        {
-            fields.Field(Constants::EntryPointLocation, entryPointLocation_);
-            fields.Field(Constants::ProcessId, processId_);
-            fields.Field(Constants::RunAsUserName, runAsUserName_);
-            fields.Field(Constants::NextActivationTime, nextActivationTime_);
-            fields.Enum(Constants::Status, entryPointStatus_);
-            fields.Field(Constants::CodePackageEntryPointStatistics, statistics_);
-            fields.Field(Constants::InstanceId, instanceId_);
-        }
-
         FABRIC_FIELDS_07(entryPointLocation_, processId_, runAsUserName_, nextActivationTime_, entryPointStatus_, statistics_, instanceId_)
 
     private:
@@ -76,5 +65,15 @@ namespace ServiceModel
         EntryPointStatus::Enum entryPointStatus_;
         CodePackageEntryPointStatistics statistics_;
         std::int64_t instanceId_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "EntryPointLocation", &CodePackageEntryPoint::entryPointLocation_,
+            "ProcessId", Common::JsonWireMember<&CodePackageEntryPoint::processId_>{},
+            "RunAsUserName", &CodePackageEntryPoint::runAsUserName_,
+            "NextActivationTime", Common::JsonWireMember<&CodePackageEntryPoint::nextActivationTime_>{},
+            "Status", Common::JsonWireMember<&CodePackageEntryPoint::entryPointStatus_>{},
+            "CodePackageEntryPointStatistics", &CodePackageEntryPoint::statistics_,
+            "InstanceId", Common::JsonWireMember<&CodePackageEntryPoint::instanceId_>{}};
     };
 }

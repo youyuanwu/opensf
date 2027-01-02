@@ -377,7 +377,7 @@ Native JSON contract inventory:
 | Area | Glaze binding |
 | --- | --- |
 | Process debug settings, query names, endpoints, NAT, image builder, container maps, container responses, image tags, health masks and statistics | Reflected aggregates and the compatibility helpers above |
-| Simple queries, load reports, node deactivation, service endpoints, network policies, health policies and chunk filters | Direct Glaze bindings listed below |
+| Simple queries, load reports, node, deployment and network queries, service endpoints, network policies, health policies and chunk filters | Direct Glaze bindings listed below |
 | Other ServiceModel queries, health results and evaluations, ModelV2, Naming, upgrades, Chaos and reliability | `Common::JsonFields` with ordered fields, inherited contracts and `Kind` activation |
 | Other Hosting container and network payloads, management and repair requests, gateway and native interop fixtures | The same field binding with SF names, maps and serializer flags |
 
@@ -395,9 +395,19 @@ objects without changing the format of other requests.
   replica load results, `LoadMetricReport` and `UnplacedReplicaInformationQueryResult`.
   Capacities and replica IDs use decimal strings. Node IDs retain their
   `{"Id":"..."}` envelope, and `DateTimeInIsoFormat` switches tick strings to ISO dates.
-- Node deactivation: `NodeDeactivationTaskId`, `NodeDeactivationTask` and
-  `NodeDeactivationQueryResult` honor `EnumInStringFormat` even inside a node
-  query. Only `PendingSafetyChecks` needs dynamic `Kind` activation.
+- Nodes: `NodeQueryResult` keeps its unsigned 64-bit `InstanceId` as a
+  decimal string and omits the binary-only ports. `NodeDeactivationTaskId`,
+  `NodeDeactivationTask` and `NodeDeactivationQueryResult` honor
+  `EnumInStringFormat` inside the node. Only `PendingSafetyChecks` needs
+  dynamic `Kind` activation.
+- Deployment: `DeployedServiceManifestQueryResult`, `DeployedServiceTypeQueryResult`
+  and `DeployedCodePackageQueryResult` use the ServiceModel enum mappings.
+  `CodePackageEntryPoint` and `CodePackageEntryPointStatistics` retain the
+  historical JSON mapping of `LastActivationTime` to the exit timestamp and
+  `LastExitTime` to the activation timestamp. The binary fields are not swapped.
+- Network: `DeployedNetworkCodePackageQueryResult`, `DeployedNetworkQueryResult`
+  and `NetworkApplicationQueryResult` use PascalCase keys. `ApplicationNetworkQueryResult`
+  and `NetworkNodeQueryResult` use `networkName` and `nodeName` respectively.
 - Endpoints: FabricTypeHost, Reliable Collection Service, DNS,
   `ExtractedEndpointList` and `ServiceEndpointsList` share
   [ServiceEndpoints](../../src/prod/src/ServiceModel/ServiceEndpoints.h).
@@ -413,8 +423,8 @@ objects without changing the format of other requests.
   metadata standalone and inside dynamic requests.
 
 Use `Common::JsonWireMember<&Model::member>{}` instead of a bare member
-pointer for quoted signed 64-bit integers, GUIDs, node IDs, checked numbers,
-dates, SDK enums and policy maps. Policy maps accept objects or `Key`/`Value` arrays, keep the
+pointer for quoted signed or unsigned 64-bit integers, GUIDs, node IDs, checked numbers,
+dates, SDK or ServiceModel enums and policy maps. Policy maps accept objects or `Key`/`Value` arrays, keep the
 first duplicate and emit arrays. `ClusterHealthPolicy::json_skip` suppresses
 the application-type map on output when `EnableApplicationTypeHealthEvaluation`
 is off, without restricting input.

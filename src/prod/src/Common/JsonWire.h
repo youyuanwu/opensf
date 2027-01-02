@@ -28,15 +28,16 @@ namespace Common
         static T Write(T value) { return value; }
     };
 
-    template<> struct JsonWireCodec<std::int64_t>
+    template<class T> requires (std::same_as<T, std::int64_t> || std::same_as<T, std::uint64_t>)
+    struct JsonWireCodec<T>
     {
         using Input = std::wstring;
-        static bool Read(Input const & text, std::int64_t & value)
+        static bool Read(Input const & text, T & value)
         {
             if (text.empty()) { value = 0; return true; }
-            return TryParseInt64(text, value);
+            return StringUtility::TryFromWString(text, value);
         }
-        static std::wstring Write(std::int64_t value) { return StringUtility::ToWString(value); }
+        static std::wstring Write(T value) { return StringUtility::ToWString(value); }
     };
 
     template<> struct JsonWireCodec<Guid>
