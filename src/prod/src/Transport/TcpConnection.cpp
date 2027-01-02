@@ -80,6 +80,12 @@ ErrorCode TcpConnection::Create(
     }
 
     Invariant(*msgHandlerSPtr);
+    if (transportSecurity->UsesSscTls() &&
+        !transport->BufferFactory().SupportsSscFraming(transportSecurity->Settings().IsRemotePeer()))
+    {
+        WriteError(TraceType, transport->TraceId(), "Unsupported frame buffers for SSC");
+        return ErrorCodeValue::InvalidCredentials;
+    }
     tcpConnection = std::make_shared<TcpConnection>(owner, *msgHandlerSPtr, priority, flags, openTimeout, acceptedSocket);
     if (!tcpConnection->Initialize(transport, tcpConnection, transportSecurity, sspiTarget))
     {
@@ -172,13 +178,6 @@ bool TcpConnection::Initialize(
     if (!externalMessageHandler_)
     {
         WriteInfo(TraceType, traceId_, "Initialize: empty message handler, transport already stopped");
-        return false;
-    }
-
-    auto & factory = transport->BufferFactory();
-    if (transportSecurity->UsesSscTls() && typeid(factory) != typeid(TcpBufferFactory))
-    {
-        WriteError(TraceType, traceId_, "SSC requires the TCP frame buffers");
         return false;
     }
 

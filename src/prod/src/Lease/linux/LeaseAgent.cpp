@@ -180,7 +180,7 @@ Return Value:
     Status = TransportCreate(
         SocketAddress,
         securitySettings, 
-        (PVOID)LeaseAgentContext,
+        LeaseDurations == nullptr,
         LeaseAgentContext->Transport);
 
     if (!ktl::status::succeeded(Status))

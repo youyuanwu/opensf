@@ -1,11 +1,14 @@
 #include "Lease/linux/LeaseTypes.h"
 #include "Common/TimeSpan.h"
+#include "Common/ConfigSettingsConfigStore.h"
+#include "Common/TestPortHelper.h"
 #include <cerrno>
 
 import std;
 import boost.ut;
 import opensf.ktl.scope_exit;
 import opensf.os.error;
+import opensf.tests.transport.certificates;
 
 namespace
 {
@@ -13,6 +16,73 @@ namespace
 
     const suite<"LeaseWire"> tests = []
     {
+        "LeaseWire/SscRegistrationAndExpiration"_test = []
+        {
+            auto saved = Common::Config::Test_DefaultConfigStore();
+            ktl::ScopeExit restore([&] { Common::Config::SetConfigStore(saved); });
+            auto store = std::make_shared<Common::ConfigSettingsConfigStore>(Common::ConfigSettings());
+            Common::Config::SetConfigStore(store);
+            auto configure = [&](std::wstring value) {
+                Common::ConfigParameter option;
+                option.Name = L"UseSscTls";
+                option.Value = std::move(value);
+                store->Set(L"Lease", std::move(option));
+            };
+
+            opensf::tests::tcp_identities certs;
+            auto a = certs.add("a.pem");
+            auto b = certs.add("b.pem");
+            auto local = certs.settings(a, b);
+            auto remote = certs.settings(b, a);
+            local.EnablePeerToPeerMode();
+            remote.EnablePeerToPeerMode();
+
+            TRANSPORT_LISTEN_ENDPOINT first{};
+            first.ResolveType = AF_INET;
+            std::ranges::copy(L"127.0.0.1", first.Address);
+            Common::TestPortHelper::GetPorts(2, first.Port);
+            auto second = first;
+            ++second.Port;
+            LEASE_CONFIG_DURATIONS durations{};
+            durations.LeaseDuration = durations.LeaseDurationAcrossFD = 3000;
+            struct Events
+            {
+                Common::ManualResetEvent established;
+                Common::ManualResetEvent expired;
+            } events, other;
+            auto open = [&](TRANSPORT_LISTEN_ENDPOINT & address, LPCWSTR id, Transport::SecuritySettings const * security)
+            {
+                HANDLE agent = nullptr;
+                return RegisterLeasingApplication(&address, id, &durations, 2000, 3000, 3, 2, security, 1000,
+                    [](PVOID context) { static_cast<Events *>(context)->expired.Set(); }, [](LPCWSTR, PVOID) {},
+                    nullptr, [](HANDLE, LPCWSTR, PVOID context) { static_cast<Events *>(context)->established.Set(); },
+                    &address == &first ? &events : &other, nullptr, &agent);
+            };
+            configure(L"invalid");
+            expect(open(first, L"invalid", &local) == nullptr) << fatal;
+            configure(L"true");
+            expect(open(first, L"unsecured", nullptr) == nullptr) << fatal;
+            auto subject = open(first, L"subject", &local);
+            expect(subject != nullptr) << fatal;
+            ktl::ScopeExit closeSubject([&] { UnregisterLeasingApplication(subject, false); });
+            configure(L"false");
+            expect(open(first, L"legacy", &local) == nullptr) << fatal;
+            configure(L"true");
+            auto stricter = certs.settings(a, b + L"?true");
+            stricter.EnablePeerToPeerMode();
+            expect(open(first, L"conflict", &stricter) == nullptr) << fatal;
+            auto monitor = open(second, L"monitor", &remote);
+            expect(monitor != nullptr) << fatal;
+            ktl::ScopeExit closeMonitor([&] { UnregisterLeasingApplication(monitor, false); });
+
+            BOOL established = false;
+            expect(EstablishLease(subject, L"monitor", &second, 0, LEASE_DURATION, &established) != nullptr) << fatal;
+            expect(events.established.WaitOne(Common::TimeSpan::FromSeconds(10))) << fatal;
+            expect(!events.expired.WaitOne(Common::TimeSpan::Zero)) << fatal;
+            expect(BlockLeaseConnection(&first, &second, true) != 0) << fatal;
+            expect(events.expired.WaitOne(Common::TimeSpan::FromSeconds(12))) << fatal;
+        };
+
         "LeaseWire/LongGrantPreservesExpirationTicks"_test = []
         {
             LEASE_AGENT_CONTEXT agent{};

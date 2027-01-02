@@ -2,6 +2,7 @@
 #include "Transport/Message.h"
 #include "Transport/ClientRoleHeader.h"
 #include "Transport/TcpTransportTypes.h"
+#include "Transport/LTBufferFactory.h"
 #include "Transport/TransportSecurity.h"
 #include <openssl/x509.h>
 
@@ -20,6 +21,7 @@ namespace
     using identities = opensf::tests::tcp_identities;
 
     enum class rejection { none, wrong_server_pin, wrong_client_pin, untrusted };
+    enum class framing { tcp, lease };
 
     RoleMask::Enum client_role(Message & message)
     {
@@ -31,20 +33,21 @@ namespace
     }
 
     void round_trip(TcpDatagramTransportSPtr const & server, TcpDatagramTransportSPtr const & client,
-        std::wstring payload, rejection reject = rejection::none, RoleMask::Enum expectedRole = RoleMask::None)
+        std::wstring payload, rejection reject = rejection::none, RoleMask::Enum expectedRole = RoleMask::None,
+        framing wire = framing::tcp)
     {
         auto received = std::make_shared<std::promise<MessageUPtr>>();
         auto result = received->get_future();
         auto dispatched = std::make_shared<std::atomic_bool>(false);
         auto observed = std::make_shared<std::atomic<RoleMask::Enum>>(RoleMask::None);
-        server->SetMessageHandler([weak = TcpDatagramTransportWPtr(server), received, dispatched, observed](
+        server->SetMessageHandler([weak = TcpDatagramTransportWPtr(server), received, dispatched, observed, wire](
             MessageUPtr & request, ISendTarget::SPtr const & sender)
         {
             *dispatched = true;
             *observed = client_role(*request);
             auto transport = weak.lock();
             ServiceModel::ApplicationIdentifier body;
-            if (!transport || request->Action != L"Echo" || !request->GetBody(body))
+            if (!transport || request->Action != (wire == framing::lease ? L"" : L"Echo") || !request->GetBody(body))
             {
                 received->set_exception(std::make_exception_ptr(std::runtime_error("Cannot decode TCP request")));
                 return;
@@ -87,23 +90,38 @@ namespace
         expect(result.wait_for(std::chrono::seconds(10)) == std::future_status::ready) << fatal;
         auto reply = result.get();
         expect(reply != nullptr) << "Cannot send TCP reply" << fatal;
-        expect(reply->Action == L"EchoReply") << fatal;
-        expect(reply->RelatesTo == id) << fatal;
+        if (wire == framing::lease)
+        {
+            expect(reply->Action.empty() && reply->RelatesTo.IsEmpty()) << fatal;
+        }
+        else
+        {
+            expect(reply->Action == L"EchoReply") << fatal;
+            expect(reply->RelatesTo == id) << fatal;
+        }
         expect(observed->load() == expectedRole) << fatal;
         ServiceModel::ApplicationIdentifier actual;
         expect(reply->GetBody(actual)) << fatal;
         expect(actual == expected) << fatal;
     }
 
-    void secure_round_trip(bool sscClient, bool sscServer, rejection reject = rejection::none)
+    void secure_round_trip(bool sscClient, bool sscServer, rejection reject = rejection::none,
+        framing wire = framing::tcp)
     {
         identities certs;
         auto listener = certs.add("listener.pem");
         auto caller = certs.add("caller.pem");
         auto server = TcpDatagramTransport::Create(L"127.0.0.1:0");
-        auto client = TcpDatagramTransport::CreateClient();
-        auto configure = [](auto const & transport, SecuritySettings const & settings, bool useSsc)
+        auto client = wire == framing::lease ? TcpDatagramTransport::Create(L"127.0.0.1:0") :
+            TcpDatagramTransport::CreateClient();
+        auto configure = [wire](auto const & transport, SecuritySettings settings, bool useSsc)
         {
+            if (wire == framing::lease)
+            {
+                transport->DisableListenInstanceMessage();
+                transport->SetBufferFactory(std::make_unique<LTBufferFactory>());
+                settings.EnablePeerToPeerMode();
+            }
             auto error = useSsc ? transport->SetSscSecurity(settings) : transport->SetSecurity(settings);
             expect(error.IsSuccess()) << fatal;
             expect(transport->Security()->UsesSscTls() == useSsc);
@@ -112,7 +130,7 @@ namespace
         if (reject == rejection::untrusted) serverPin += L"?true";
         configure(server, certs.settings(listener, reject == rejection::wrong_client_pin ? listener : caller), sscServer);
         configure(client, certs.settings(caller, serverPin), sscClient);
-        round_trip(server, client, std::wstring(33000, L'x'), reject);
+        round_trip(server, client, std::wstring(33000, L'x'), reject, RoleMask::None, wire);
         if (reject == rejection::none)
         {
             expect(client->Security()->SscHandshakeCount() == (sscClient ? 1u : 0u));
@@ -474,6 +492,17 @@ int main()
     "SscClientRoundTrip"_test = [] { secure_round_trip(true, false); };
     "SscServerRoundTrip"_test = [] { secure_round_trip(false, true); };
     "SscMutualRoundTrip"_test = [] { secure_round_trip(true, true); };
+    "LeaseTlsInteroperability"_test = []
+    {
+        for (bool client : {false, true})
+            for (bool server : {false, true})
+                secure_round_trip(client, server, rejection::none, framing::lease);
+    };
+    "SscLeaseRejectsWrongPins"_test = []
+    {
+        secure_round_trip(true, true, rejection::wrong_server_pin, framing::lease);
+        secure_round_trip(true, true, rejection::wrong_client_pin, framing::lease);
+    };
     "SscRejectsWrongServerPin"_test = [] { secure_round_trip(true, true, rejection::wrong_server_pin); };
     "SscRejectsWrongClientPin"_test = [] { secure_round_trip(true, true, rejection::wrong_client_pin); };
     "SscRequiresTrustedChainWhenRequested"_test = [] { secure_round_trip(true, true, rejection::untrusted); };

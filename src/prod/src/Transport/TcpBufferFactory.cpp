@@ -9,11 +9,17 @@
 #include "Transport/TcpReceiveBuffer.h"
 #include "Transport/TcpSendBuffer.h"
 #include "Transport/TcpBufferFactory.h"
+#include "Transport/LTBufferFactory.h"
 
 import std;
 
 using namespace Transport;
 using namespace Common;
+
+bool IBufferFactory::SupportsSscFraming(bool peerMode) const
+{
+    return typeid(*this) == typeid(TcpBufferFactory) || (peerMode && typeid(*this) == typeid(LTBufferFactory));
+}
 
 std::unique_ptr<SendBuffer> TcpBufferFactory::CreateSendBuffer(TcpConnection* connection)
 {

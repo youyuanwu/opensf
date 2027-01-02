@@ -98,6 +98,8 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     target_sources(Transport.Test PRIVATE transport/Network.Linux.Test.cpp)
     target_link_options(Transport.Test PRIVATE "LINKER:--wrap=getaddrinfo" "LINKER:--wrap=freeaddrinfo")
     target_sources(Lease.Test PRIVATE lease/LeaseWire.Linux.Test.cpp)
+    target_link_libraries(Lease.Test PRIVATE opensf::tests_transport_certificates_module)
+    set_tests_properties(Lease.Test DIRECTORY "${PROJECT_SOURCE_DIR}/src/Lease/test" PROPERTIES RESOURCE_LOCK FederationTestPorts)
     target_sources(Hosting2.Test PRIVATE hosting/PrincipalQueries.Linux.Test.cpp hosting/LinuxAccounts.Test.cpp)
     target_sources(ClusterManager.SingleNode.Test PRIVATE cluster/ImageBuilderProcesses.Linux.Test.cpp)
 endif()
@@ -155,9 +157,11 @@ add_sf_test(OpenSF.ManagementSubsystem.Test CUSTOM_MAIN cluster/ManagementSubsys
     RESCAN CentralSecretService ResourceManager ${SF_MANAGEMENT_ARCHIVES} ${SF_NAMING_TEST_ARCHIVES})
 target_link_libraries(OpenSF.ManagementSubsystem.Test PRIVATE opensf::json_module)
 
+# Compile the test hook with the driver so its private context types stay out of Federation.
+target_sources(objects_Lease PRIVATE lease/LeaseTransport.Linux.cpp)
 add_sf_test(FederationLoopback.Test CUSTOM_MAIN federation/FederationLoopback.Test.cpp
     "${PROJECT_SOURCE_DIR}/src/Federation/SiteNodeHelper.cpp" CONFIG federation/FederationLoopback.Test.exe.cfg)
-target_link_libraries(FederationLoopback.Test PRIVATE Federation Transport)
+target_link_libraries(FederationLoopback.Test PRIVATE Federation Transport opensf::tests_transport_certificates_module)
 set_property(TARGET FederationLoopback.Test PROPERTY OPENSF_EAGER_TEMPLATES ON)
 set_tests_properties(FederationLoopback.Test PROPERTIES WORKING_DIRECTORY "${PROJECT_BINARY_DIR}/src/Federation/test")
 

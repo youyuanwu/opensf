@@ -262,7 +262,7 @@ jobs:
   onebox:
     needs: build
     runs-on: ubuntu-26.04
-    timeout-minutes: 20
+    timeout-minutes: 28
     steps:
       - *install-test-runtime
       - *download-test-bundle
@@ -277,3 +277,8 @@ jobs:
         env:
           LD_LIBRARY_PATH: ${{ github.workspace }}/out/build/linux-dev/lib
         run: python3 opensf/tests/onebox/test_onebox_ssc.py -v
+      - name: Run three-node SSC Federation and Lease failover
+        timeout-minutes: 8
+        env:
+          LD_LIBRARY_PATH: ${{ github.workspace }}/out/build/linux-dev/lib
+        run: python3 opensf/tests/onebox/test_onebox_ssc_cluster.py -v

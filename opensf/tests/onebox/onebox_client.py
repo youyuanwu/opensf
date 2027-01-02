@@ -19,13 +19,18 @@ class FabricError(RuntimeError):
 
 
 class NamingClient:
-    def __init__(self, directory, thumbprint, gateway_thumbprint):
-        self.credentials = ["--identity", directory, "--client-thumbprint", thumbprint,
-                            "--gateway-thumbprint", gateway_thumbprint]
+    def __init__(self, directory=None, thumbprint=None, gateway_thumbprint=None, *, gateway=None):
+        self.options = ["--gateway", gateway] if gateway else []
+        self.ssc = directory is not None
+        if self.ssc != (thumbprint is not None) or self.ssc != (gateway_thumbprint is not None):
+            raise ValueError("Supply all three certificate options or none")
+        if self.ssc:
+            self.options.extend(["--identity", directory, "--client-thumbprint", thumbprint,
+                                 "--gateway-thumbprint", gateway_thumbprint])
 
     def _invoke(self, operation, name):
-        result = subprocess.run([CLI, "name", operation, name, *self.credentials],
-                                env={**os.environ, "OPENSF_FABRIC_CLIENT_USE_SSC_TLS": "true"},
+        result = subprocess.run([CLI, "name", operation, name, *self.options],
+                                env={**os.environ, "OPENSF_FABRIC_CLIENT_USE_SSC_TLS": "true" if self.ssc else "false"},
                                 text=True, capture_output=True, timeout=45)
         if result.returncode not in (0, 1) or not result.stdout:
             result.check_returncode()
@@ -68,11 +73,11 @@ def wait_for(description, read, timeout=90):
         time.sleep(1)
 
 
-def ready_replicas(service):
-    partitions = rows("partition", "list", service)
+def ready_replicas(service, *options):
+    partitions = rows("partition", "list", service, *options)
     if len(partitions) != 1 or partitions[0]["STATUS"] != "Ready":
         return []
-    return [r for r in rows("replica", "list", partitions[0]["PARTITION_ID"]) if r["STATUS"] == "Ready"]
+    return [r for r in rows("replica", "list", partitions[0]["PARTITION_ID"], *options) if r["STATUS"] == "Ready"]
 
 
 def package_pid(node, application, program):

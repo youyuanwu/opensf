@@ -386,10 +386,9 @@ bool TransportSecurity::SupportsSscTls(SecuritySettings const & settings)
 
 ErrorCode TcpDatagramTransport::SetSscSecurity(SecuritySettings const & settings)
 {
-    auto const & factory = BufferFactory();
-    if (typeid(factory) != typeid(TcpBufferFactory) || !SupportsSscSettings(settings))
+    if (!BufferFactory().SupportsSscFraming(settings.IsRemotePeer()) || !SupportsSscSettings(settings))
     {
-        WriteError(TraceType, traceId_, "Unsupported SSC settings: expected TCP mutual X.509 with frame encryption");
+        WriteError(TraceType, traceId_, "Unsupported SSC settings: expected mutual X.509 with TCP or peer Lease framing");
         return ErrorCodeValue::InvalidCredentials;
     }
 

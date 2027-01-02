@@ -81,6 +81,10 @@ NTSTATUS DeviceIoControl(
         case (NTSTATUS)STATUS_INVALID_HANDLE:
             opensf::os::set_last_error(opensf::win32::InvalidHandle);
             break;
+        default:
+            if (dwIoControlCode == IOCTL_UPDATE_CERTIFICATE || dwIoControlCode == IOCTL_LEASING_CREATE_LEASE_AGENT)
+                opensf::os::set_last_error(status == STATUS_RETRY ? opensf::win32::Retry : static_cast<DWORD>(status));
+            break;
         }
     }
 

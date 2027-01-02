@@ -58,6 +58,7 @@ namespace Transport
         void RemoveConnectionFaultHandler() override;
 
         Common::ErrorCode SetSecurity(SecuritySettings const &) override;
+        Common::ErrorCode SetSscSecurity(SecuritySettings const & settings) override { return innerTransport_->SetSscSecurity(settings); }
         void SetInstance(std::uint64_t instance) override;
 
         void DisableSecureSessionExpiration() override;

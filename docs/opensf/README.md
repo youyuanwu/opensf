@@ -1474,7 +1474,7 @@ the original filters, timeouts and resource locks within each shard. Download
 `native-linux-tests-<shard>` for JUnit results, `native-linux-diagnostics-<shard>`
 for failure logs or `native-linux-build-diagnostics` for build failures.
 The independent `onebox` job downloads the same `native-linux-bundle` and
-runs the [three-node onebox suite](#onebox-end-to-end-tests) in parallel
+runs the [onebox suites](#onebox-end-to-end-tests) in parallel
 with the four CTest shards. The artifact preserves the workspace paths of
 the Python tests, launcher, configuration template and native archive.
 The archive includes the host, CLI, sample packages and runtime libraries.
@@ -3578,11 +3578,12 @@ out/build/linux-dev/test/OpenSF.FabricClient.Test --onebox
 
 ## Onebox end-to-end tests
 
-Run the [three-node samples](../../opensf/tests/onebox/test_onebox.py) and
-[single-node SSC gateway](../../opensf/tests/onebox/test_onebox_ssc.py) suites
+Run the [three-node samples](../../opensf/tests/onebox/test_onebox.py),
+[single-node SSC gateway](../../opensf/tests/onebox/test_onebox_ssc.py) and
+[three-node SSC cluster](../../opensf/tests/onebox/test_onebox_ssc_cluster.py) suites
 as a non-root user on Linux with Python 3.9+ and a configured `linux-dev`
-build. Both use the standard library's `unittest`. Run them sequentially:
-they share `out/onebox` and loopback ports. Neither runs `FabricNode.Test`.
+build. All use the standard library's `unittest`. Run them sequentially:
+they share `out/onebox` and loopback ports. None runs `FabricNode.Test`.
 
 ```sh
 cmake --build --preset linux-dev --target FabricHost Fabric sfctl EchoService CounterService OpenSF.FabricClient.Test OpenSF.OneboxCertificates
@@ -3670,12 +3671,15 @@ python3 opensf/tests/onebox/test_onebox_ssc.py -v
 ```
 
 The [certificate generator](../../opensf/tests/onebox/Certificates.cpp) only
-generates disposable gateway, user and admin identities. The [Python test](../../opensf/tests/onebox/test_onebox_ssc.py)
+generates disposable gateway, client and node identities. The [Python test](../../opensf/tests/onebox/test_onebox_ssc.py)
 starts FabricHost and one Fabric process. It invokes `sfctl` once per
-operation, checking that the user can read but gets `E_ACCESSDENIED` on
-create. The admin creates the name. After a full host restart the user
-reads the persisted name, the admin deletes it and the user verifies its
-absence. No log parsing is needed.
+operation. A wrong gateway pin returns `ServerAuthenticationFailed`. An
+unlisted client cannot read: the gateway closes TLS before sending a
+Fabric authorization reply, so the client reports `GatewayNotReachable`.
+Allowed reads bracket this failure. The user gets `E_ACCESSDENIED` on
+create and the admin creates the name. After a full host restart the user
+reads the persisted name but cannot delete it. The admin deletes it and
+the user verifies its absence. No log parsing is needed.
 
 To configure an existing set of development identities instead, use:
 
@@ -3708,6 +3712,41 @@ secures only the client-facing gateway, not Federation, Lease, internal
 IPC, the file image store or application endpoints. It does not install
 certificates or change system trust. `clean` does not remove an external
 credential directory.
+
+### Three-node onebox with SSC Federation and Lease
+
+Run the [cluster failover test](../../opensf/tests/onebox/test_onebox_ssc_cluster.py)
+as a non-root user with `out/onebox` absent and ports 19000-19008 free:
+
+```sh
+cmake --build --preset linux-dev --target FabricHost Fabric sfctl OpenSF.OneboxCertificates
+python3 opensf/tests/onebox/test_onebox_ssc_cluster.py -v
+```
+
+The test uses `sfctl` to find the Naming primary and two ready secondaries.
+After the seed voters have lease and arbitration history, it pauses the
+primary's Fabric process and waits for the surviving nodes to elect a new
+primary. It reads a committed name and creates another before letting
+FabricHost replace the failed process. It verifies both names through the
+rejoined node's gateway and again after a full host restart.
+
+To use your own development identities, pass one combined PEM directory
+and SHA-1 thumbprint per node, in node order:
+
+```sh
+python3 opensf/onebox/onebox.py setup --nodes 3 --ssc-cluster \
+  "$STORE0" "$PIN0" "$STORE1" "$PIN1" "$STORE2" "$PIN2"
+python3 opensf/onebox/onebox.py start
+```
+
+Use three distinct 40-hex-digit pins and keep the identity directories
+outside `out/onebox` and available across restarts. Each node selects its
+own identity and admits the three explicit pins, with implicit peer trust
+disabled. This sets cluster X.509 with `EncryptAndSign` and selects SSC for
+[Federation](ssc.md#linux-federation) and [Lease](ssc.md#linux-lease).
+Other cluster transports retain their existing backends. **The loopback
+client gateways remain unauthenticated** in this mode. The single-node
+`--ssc-gateway` test covers gateway authentication and roles separately.
 
 ### Query the onebox and upload a package
 
@@ -4144,6 +4183,8 @@ fixtures staged in its CTest working directory. `Lease.Test` uses localhost
 ports 20018 and 20019 and takes about 65 seconds per address family because
 it waits for lease renewals and duration changes. Its `LeaseWire` cases
 also check unaligned endpoint and identifier records and truncated lists.
+The [SSC Lease](ssc.md#linux-lease) case uses two additional SF test ports
+to check listener reuse and expiration when renewals stop.
 
 CTest runs the local functional cases by default. Allow several minutes for
 the queue, timeout and lease tests. Common, Transport and TcpServiceCommunication use separate test
@@ -5119,8 +5160,10 @@ lifecycle with the dummy lease driver. `FederationLoopback.Test` uses the Linux
 user-space lease layer: two nodes join a ring on `127.0.0.1`, check both lease
 expiration times, exchange a routed request and reply, verify one-way,
 broadcast and multicast acknowledgments, and collect broadcast replies
-from both nodes before closing. No kernel driver or deployed cluster is
-needed. These tests, Transport,
+from both nodes before closing. The suite repeats this with
+[SSC Federation](ssc.md#linux-federation) and [SSC Lease](ssc.md#linux-lease),
+rotating the joining node's certificate and verifying renewal before routing.
+No kernel driver or deployed cluster is needed. These tests, Transport,
 TcpServiceCommunication and Replication use the SF test port range
 (22000-22999 by default); set `WinFabTestPorts=23000,23999` to change it.
 

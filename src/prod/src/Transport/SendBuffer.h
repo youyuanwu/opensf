@@ -26,7 +26,7 @@ namespace Transport
 
         Buffers const & PreparedBuffers() const;
         virtual Common::ErrorCode Prepare() = 0;
-        virtual Common::ErrorCode EnqueueTlsControl(bool shutdown) { return Common::ErrorCodeValue::InvalidOperation; }
+        Common::ErrorCode EnqueueTlsControl(bool shutdown);
         virtual void Consume(size_t length) = 0;
 
         auto SentByteTotal() const { return sentByteTotal_; }
@@ -62,11 +62,15 @@ namespace Transport
 
         Common::ErrorCode TrackMessageIdIfNeeded(MessageId const &);
         void UntrackMessageIdIfNeeded(MessageId const &);
+        bool PrepareTlsControl();
+        bool ConsumeTlsControl(size_t length);
 
         TcpConnection * const connection_;
         Common::atomic_long abortCount_{0};
         size_t sendingLength_ = 0;
         Buffers preparedBuffers_;
+        std::vector<std::byte> pendingControl_;
+        std::vector<std::byte> sendingControl_;
         std::uint64_t limitInBytes_ = 0;
         std::uint8_t securityProviderMask_ = SecurityProvider::None;
         bool shouldAddSecNegoHeader_ = false;

@@ -1819,15 +1819,12 @@ Return Value:
 
     KeAcquireSpinLockAtDpcLevel(&RemoteLeaseAgentContext->LeaseAgentContext->Lock);
 
-    for(auto iter = RemoteLeaseAgentContext->LeaseAgentContext->LeasingApplicationContextHashTable.begin(); iter != RemoteLeaseAgentContext->LeaseAgentContext->LeasingApplicationContextHashTable.end(); iter++)
+    for (auto app : RemoteLeaseAgentContext->LeaseAgentContext->LeasingApplicationContextHashTable)
     {
-        //
-        // Retrieve leasing application identifier.
-        //
-        LeasingApplicationContext = *iter;
-
-        if (LeasingApplicationContext->IsArbitrationEnabled) {
-            break; // found one
+        if (app->IsArbitrationEnabled)
+        {
+            LeasingApplicationContext = app;
+            break;
         }
     }
 

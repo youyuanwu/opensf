@@ -15,7 +15,7 @@ typedef void (*TRANSPORT_MESSAGE_SENDING_CALLBACK)(PVOID State, BOOLEAN sending)
 NTSTATUS TransportCreate(
     /* [in] */ PTRANSPORT_LISTEN_ENDPOINT pAddress,
     Transport::SecuritySettings const* securitySettings,
-    /* [in] */ PVOID Context,
+    bool lookupOnly,
     /* [out] */ PLEASE_TRANSPORT & transport);
 
 NTSTATUS TransportListen(PLEASE_TRANSPORT const & transport, /* [in] */ TRANSPORT_MESSAGE_RECEIVED_CALLBACK callback, /* [in] */ PVOID state);

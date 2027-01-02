@@ -5,6 +5,7 @@
 
 #include "LeaseTypes.h"
 #include "Transport/TransportSecurityTypes.h"
+#include "Transport/SecurityUtil.h"
 
 import std;
 import opensf.common.tracing;
@@ -736,10 +737,12 @@ Return Value:
             //
             Found = true;
 
-            if (LeaseAgentContextIter->Transport->Security()->SecurityProvider!= LeaseAgentContext->Transport->Security()->SecurityProvider)
-            {
-                SecuritySettingMatch = false;
-            }
+            auto existing = LeaseAgentContextIter->Transport->Security();
+            auto requested = LeaseAgentContext->Transport->Security();
+            SecuritySettingMatch = existing->SecurityProvider == requested->SecurityProvider &&
+                existing->UsesSscTls() == requested->UsesSscTls() &&
+                (!existing->UsesSscTls() ||
+                 Transport::SecurityUtil::CanShareSscListener(existing->Settings(), requested->Settings()));
 
             if (false == SecuritySettingMatch)
             {
@@ -5575,7 +5578,8 @@ Return Value:
     //
     // Check input buffer - lease agent handle.
     //
-    if (NULL == securitySettingsInputBuffer->LeasingApplicationHandle)
+    if (!securitySettingsInputBuffer->LeasingApplicationHandle || !securitySettingsInputBuffer->SecuritySettings ||
+        !securitySettingsInputBuffer->SecuritySettings->IsRemotePeer())
     {
         EventWriteInvalidReq9(
             NULL
@@ -5616,21 +5620,23 @@ Return Value:
 
         if (Found)
         {
-            auto err = LeaseAgentContext->Transport->SetSecurity(*(securitySettingsInputBuffer->SecuritySettings));
+            auto const & transport = LeaseAgentContext->Transport;
+            auto const & settings = *securitySettingsInputBuffer->SecuritySettings;
+            auto err = transport->Security()->UsesSscTls() ?
+                transport->SetSscSecurity(settings) : transport->SetSecurity(settings);
             if (!err.IsSuccess())
             {
-                Status = STATUS_UNSUCCESSFUL;
+                Status = err.ToHResult();
                 EventWriteUpdateSecuritySettingsFailed(
                     NULL,
                     LeasingApplicationContext->LeasingApplicationIdentifier,
                     TransportIdentifier(LeaseAgentContext->Transport),
                     LeaseAgentContext->Instance.QuadPart);
-
-                break;
             }
         }
 
         KeReleaseSpinLock(&LeaseAgentContext->Lock, OldIrql);
+        if (Found) break;
     }
 
     ExReleaseFastMutex(&DriverContext->LeaseAgentContextHashTableAccessMutex);

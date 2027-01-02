@@ -6,6 +6,16 @@ import opensf.transport.credentials;
 export namespace opensf::transport::tls
 {
     enum class phase { handshaking, open, closing, closed, failed };
+    inline constexpr std::size_t record_header_size = 5;
+
+    [[nodiscard]] constexpr std::optional<std::size_t> record_size(
+        std::span<std::byte const, record_header_size> header)
+    {
+        auto length = std::to_integer<std::size_t>(header[3]) * 256 + std::to_integer<std::size_t>(header[4]);
+        if (length > 16384 + 2048) return std::nullopt;
+        return record_header_size + length;
+    }
+
     using options = std::variant<ssc::tls::ssl_client_authentication_options,
         ssc::tls::ssl_server_authentication_options>;
 

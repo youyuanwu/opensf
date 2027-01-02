@@ -654,6 +654,69 @@ Naming store, verifies user and admin operations with per-client SSC TLS,
 then checks that the name survives a host restart. Cluster-internal
 transport security is unchanged.
 
+### Linux Federation
+
+To select SSC for the [SiteNode](../../src/prod/src/Federation/SiteNode.cpp)
+TCP channel on a node already configured for cluster X.509, set:
+
+```ini
+[Federation]
+UseSscTls = true
+```
+
+The setting is read at open, independently of `FabricGateway/UseSscTls`.
+Missing or `false` keeps the existing backend. Invalid or encrypted values
+fail setup. Enabling SSC requires [supported mutual TLS settings](#live-integration-checks)
+including `EncryptAndSign`, a cluster thumbprint locator and zero
+`Federation/X509CertChainFlags`. It does not enable X.509 on an unsecured
+node. Lease receives the same cluster settings but selects its own backend.
+The switch does not select SSC for replication or other cluster endpoints.
+
+Security updates retain the channel's backend and [peer mode](#linux-implicit-peer-trust).
+Restart the node to change backends. Provision both remote pins during
+rollover: existing sessions keep their credentials, and only the initiating
+side schedules peer session expiration. The [two-node loopback test](../../opensf/tests/federation/FederationLoopback.Test.cpp)
+checks SSC handshakes on both sides of a real join, rejects an unsecured
+update, rotates the joining peer's identity and waits for a fresh handshake
+before routing requests, broadcasts and multicasts.
+
+### Linux Lease
+
+Select SSC for the Linux user-mode Lease driver independently of Federation:
+
+```ini
+[Lease]
+UseSscTls = true
+```
+
+Use the same cluster X.509 configuration as [Federation](#linux-federation).
+The setting is read when registering a listener, not on each renewal or
+credential update. Missing or `false` preserves legacy behavior. SSC requires
+peer mode and mutual TLS. An existing listener cannot be reused with a
+different backend or an incompatible SSC policy. Security updates apply
+only to the agent hosting the specified application and retain that
+listener's backend. Restart the node to switch backends.
+
+Lease sends raw TLS records during negotiation, without Fabric negotiation
+frames or authorization acknowledgments. The SSC receiver takes one bounded
+record at a time until negotiation completes, leaving any coalesced Lease
+data for decryption. TCP and Lease share the control-record queue, including
+`close_notify`. Application data keeps the existing Lease header and body.
+
+The [loopback suite](../../opensf/tests/transport/TcpLoopback.Test.cpp)
+exchanges multi-record Lease messages across all four legacy/SSC pairings
+and checks wrong-pin rejection before dispatch. The [driver test](../../opensf/tests/lease/LeaseWire.Linux.Test.cpp)
+blocks renewals and waits for the subject's expiration callback. The
+two-node Federation test verifies accepted handshakes on the actual Lease
+transports, failed and successful credential updates, and advancing
+subject and monitor deadlines after rotation.
+
+The [three-node onebox](README.md#three-node-onebox-with-ssc-federation-and-lease)
+sets both switches with distinct node identities. It verifies Naming
+failover, writes with one node unavailable, rejoin and restart persistence
+using public client operations. The loopback tests check backend activation
+directly; the onebox test does not infer it from log messages.
+
 ### Existing Transport adapter
 
 On Linux, [TCP](../../src/prod/src/Transport/TcpSendBuffer.cpp) assembles
@@ -664,7 +727,7 @@ once per protected frame. Success requires nonempty, owned ciphertext for
 the complete frame, even across multiple TLS records. Only then does the
 sender replace the plaintext byte count and queue the encrypted buffer.
 The [legacy OpenSSL context](../../src/prod/src/Transport/SecurityContextSsl.cpp)
-remains the default for TCP and the only backend for encrypted lease traffic.
+remains the default for both TCP and encrypted Lease traffic.
 Windows continues to use the existing message encoders.
 
 Preserve the [receive queue](../../src/prod/src/Transport/TcpReceiveBuffer.cpp)
@@ -715,7 +778,8 @@ of `SetSecurity(settings)` before starting the listener or client. Check the
 returned error before starting. This is an endpoint-level opt-in, not a global
 switch or a new wire provider. There is no retry on the legacy backend.
 
-- Use `X509`, `EncryptAndSign`, the standard TCP buffer factory, a primary
+- Use `X509`, `EncryptAndSign`, the standard TCP buffer factory (or
+  [Lease framing](#linux-lease) in peer mode), a primary
   `LocalMachine` thumbprint locator and a remote leaf pin,
   [name rule](#fabric-name-and-issuer-admission) or explicit
   [peer mode](#linux-implicit-peer-trust).

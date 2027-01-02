@@ -12,6 +12,7 @@
 
 import std;
 import opensf.common.tracing;
+import opensf.transport.tls;
 
 using namespace Transport;
 using namespace Common;
@@ -62,13 +63,23 @@ Common::SfStatus LTReceiveBuffer::GetNextMessage(MessageUPtr & message, Stopwatc
                     return opensf::abi::Pending;
                 }
 
-                // On Linux, partial incoming negotiate messages will be handled by BIO.
-                // If this code is ever used on Windows (unlikely), then we will need to handle partial incoming nego
-                // messages, for example, something like decryptionInputMergeBuffer_ can be used to save incomplete
-                // incoming nego message and merge with more incoming bytes for next ISC/ASC call
-#ifndef PLATFORM_UNIX
-                static_assert(false, "need to handle partial incoming negotiation message");
-#endif
+                // Lease has no outer negotiation frame. Leave coalesced application records
+                // in the receive queue instead of passing them to the SSC handshake.
+                if (securityContext->TransportSecurity().UsesSscTls())
+                {
+                    std::array<std::byte, opensf::transport::tls::record_header_size> header;
+                    if (totalBufferUsed < header.size()) return opensf::abi::Pending;
+                    auto cursor = receiveQueue_.begin();
+                    for (auto & byte : header)
+                    {
+                        byte = *cursor;
+                        ++cursor;
+                    }
+                    auto size = opensf::transport::tls::record_size(header);
+                    if (!size) return opensf::abi::Unsuccessful;
+                    if (totalBufferUsed < *size) return opensf::abi::Pending;
+                    totalBufferUsed = *size;
+                }
 
                 currentFrame_.FrameSize = totalBufferUsed;
                 AssembleMessage(message, recvTime, false);
@@ -79,9 +90,7 @@ Common::SfStatus LTReceiveBuffer::GetNextMessage(MessageUPtr & message, Stopwatc
             // The last handshake read may also have put the first lease record in the TLS BIO.
             if (totalBufferUsed > 0 || msgBuffers_ != &decrypted_)
             {
-                msgBuffers_ = &decrypted_;
-                auto status = securityContext->DecodeMessage(receiveQueue_, decrypted_);
-                if (FAILED(status)) return opensf::abi::Unsuccessful;
+                if (!DecodeFrames()) return opensf::abi::Unsuccessful;
             }
 
             totalBufferUsed = decrypted_.cend() - decrypted_.cbegin();
