@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Reliability
 {
     struct ScalingMechanism;
@@ -51,7 +53,7 @@ namespace Reliability
 
         void JsonProperties(Common::JsonFields & fields) override
         {
-            fields.Enum(ServiceModel::Constants::Kind, kind_);
+            fields.Reflect(*this, json_base_fields);
         }
 
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
@@ -65,5 +67,8 @@ namespace Reliability
         FABRIC_FIELDS_01(kind_);
     protected:
         ScalingMechanismKind::Enum kind_;
+
+        static constexpr auto json_base_fields = std::tuple{
+            "Kind", Common::JsonWireMember<&ScalingMechanism::kind_>{}};
     };
 }

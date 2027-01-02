@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Reliability
 {
     struct AverageServiceLoadScalingTrigger;
@@ -52,12 +54,7 @@ namespace Reliability
 
         void JsonProperties(Common::JsonFields & fields) override
         {
-            __super::JsonProperties(fields);
-            fields.Field(ServiceModel::Constants::MetricName, metricName_);
-            fields.Field(ServiceModel::Constants::LowerLoadThreshold, lowerLoadThreshold_);
-            fields.Field(ServiceModel::Constants::UpperLoadThreshold, upperLoadThreshold_);
-            fields.Field(ServiceModel::Constants::ScaleIntervalInSeconds, scaleIntervalInSeconds_);
-            fields.Field(ServiceModel::Constants::UseOnlyPrimaryLoad, useOnlyPrimaryLoad_);
+            fields.Reflect(*this, json_fields);
         }
 
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
@@ -83,5 +80,13 @@ namespace Reliability
         double upperLoadThreshold_;
         unsigned int scaleIntervalInSeconds_;
         bool useOnlyPrimaryLoad_;
+
+    public:
+        static constexpr auto json_fields = std::tuple_cat(json_base_fields, std::tuple{
+            "MetricName", &AverageServiceLoadScalingTrigger::metricName_,
+            "LowerLoadThreshold", Common::JsonWireMember<&AverageServiceLoadScalingTrigger::lowerLoadThreshold_>{},
+            "UpperLoadThreshold", Common::JsonWireMember<&AverageServiceLoadScalingTrigger::upperLoadThreshold_>{},
+            "ScaleIntervalInSeconds", Common::JsonWireMember<&AverageServiceLoadScalingTrigger::scaleIntervalInSeconds_>{},
+            "UseOnlyPrimaryLoad", &AverageServiceLoadScalingTrigger::useOnlyPrimaryLoad_});
     };
 }

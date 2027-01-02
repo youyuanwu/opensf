@@ -91,6 +91,53 @@ namespace
             expect(!text.contains(L"hidden"));
         };
 
+        "NamingJson/ConcreteValuesAndOperationsMatchActivatedWireShapes"_test = []
+        {
+            auto check = [](auto & model, std::wstring_view input)
+            {
+                expect(opensf::deserialize_json(model, input).IsSuccess()) << fatal;
+                std::wstring text;
+                expect(opensf::serialize_json(model, text, gatewayFlags).IsSuccess() && text == input);
+                IFabricJsonSerializable & body = model;
+                expect(opensf::serialize_json(body, text, gatewayFlags).IsSuccess() && text == input);
+            };
+            BinaryPropertyValueDescription bytes;
+            check(bytes, LR"({"Kind":"Binary","Data":[0,255]})");
+            Int64PropertyValueDescription number;
+            check(number, LR"({"Kind":"Int64","Data":"-9007199254740993"})");
+            DoublePropertyValueDescription real;
+            check(real, LR"({"Kind":"Double","Data":1.25})");
+            StringPropertyValueDescription string;
+            check(string, LR"({"Kind":"String","Data":"value"})");
+            GuidPropertyValueDescription guid;
+            check(guid, LR"({"Kind":"Guid","Data":"12345678-1234-1234-1234-123456789abc"})");
+            expect(!opensf::deserialize_json(guid, LR"({"Data":"bad"})").IsSuccess());
+            PutPropertyBatchOperationDescription put;
+            check(put, LR"({"Kind":"Put","PropertyName":"p","CustomTypeId":"type","Value":{"Kind":"String","Data":"x"}})");
+            CheckValuePropertyBatchOperationDescription value;
+            check(value, LR"({"Kind":"CheckValue","PropertyName":"p"})");
+            CheckSequencePropertyBatchOperationDescription sequence;
+            check(sequence, LR"({"Kind":"CheckSequence","PropertyName":"p","SequenceNumber":"9007199254740993"})");
+            CheckExistsPropertyBatchOperationDescription exists;
+            check(exists, LR"({"Kind":"CheckExists","PropertyName":"p","Exists":false})");
+            GetPropertyBatchOperationDescription get;
+            check(get, LR"({"Kind":"Get","PropertyName":"p","IncludeValue":true})");
+        };
+
+        "NamingJson/RepartitionAcceptsNamedKindButAlwaysWritesNumber"_test = []
+        {
+            NamedRepartitionDescription change;
+            expect(opensf::deserialize_json(change, LR"({"Kind":"Named","NamesToAdd":["a"],"NamesToRemove":["b"]})").IsSuccess()) << fatal;
+            std::wstring text;
+            expect(opensf::serialize_json(change, text, gatewayFlags).IsSuccess() &&
+                text == LR"({"Kind":3,"NamesToAdd":["a"],"NamesToRemove":["b"]})");
+            IFabricJsonSerializable & body = change;
+            expect(opensf::deserialize_json(body, LR"({"Kind":"Named","NamesToAdd":["c"]})").IsSuccess());
+            expect(opensf::serialize_json(body, text, gatewayFlags).IsSuccess() &&
+                text == LR"({"Kind":3,"NamesToAdd":["a","c"],"NamesToRemove":["b"]})");
+            expect(!opensf::deserialize_json(change, LR"({"Kind":"future"})").IsSuccess());
+        };
+
         "NamingJson/BatchOperationsPreserveTypesAndOrder"_test = []
         {
             constexpr auto input =

@@ -191,6 +191,8 @@ export namespace Naming::PartitionKind
 {
     using ::Naming::PartitionKind::Enum;
     using enum ::Naming::PartitionKind::Enum;
+    using ::Naming::PartitionKind::EnumFromString;
+    using ::Naming::PartitionKind::EnumToString;
     using ::Naming::PartitionKind::WriteToTextWriter;
     using ::Naming::PartitionKind::FromPublicApi;
 }

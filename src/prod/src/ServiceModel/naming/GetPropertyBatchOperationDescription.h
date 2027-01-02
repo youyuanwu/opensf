@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Naming
 {
     class GetPropertyBatchOperationDescription : public PropertyBatchOperationDescription
@@ -42,12 +44,15 @@ namespace Naming
 
         void JsonProperties(Common::JsonFields & fields) override
         {
-            __super::JsonProperties(fields);
-            fields.Field(ServiceModel::Constants::IncludeValue, includeValue_);
+            fields.Reflect(*this, json_fields);
         }
 
     private:
         bool includeValue_;
+
+    public:
+        static constexpr auto json_fields = std::tuple_cat(json_base_fields, std::tuple{
+            "IncludeValue", &GetPropertyBatchOperationDescription::includeValue_});
     };
 
     using GetPropertyBatchOperationDescriptionSPtr = std::shared_ptr<GetPropertyBatchOperationDescription>;

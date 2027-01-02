@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Reliability
 {
     struct AddRemoveIncrementalNamedPartitionScalingMechanism;
@@ -41,10 +43,7 @@ namespace Reliability
 
         void JsonProperties(Common::JsonFields & fields) override
         {
-            __super::JsonProperties(fields);
-            fields.Field(ServiceModel::Constants::MinPartitionCount, minimumPartitionCount_);
-            fields.Field(ServiceModel::Constants::MaxPartitionCount, maximumPartitionCount_);
-            fields.Field(ServiceModel::Constants::ScaleIncrement, scaleIncrement_);
+            fields.Reflect(*this, json_fields);
         }
 
         virtual void ToPublicApi(
@@ -61,5 +60,11 @@ namespace Reliability
         int maximumPartitionCount_;
         int minimumPartitionCount_;
         int scaleIncrement_;
+
+    public:
+        static constexpr auto json_fields = std::tuple_cat(json_base_fields, std::tuple{
+            "MinPartitionCount", Common::JsonWireMember<&AddRemoveIncrementalNamedPartitionScalingMechanism::minimumPartitionCount_>{},
+            "MaxPartitionCount", Common::JsonWireMember<&AddRemoveIncrementalNamedPartitionScalingMechanism::maximumPartitionCount_>{},
+            "ScaleIncrement", Common::JsonWireMember<&AddRemoveIncrementalNamedPartitionScalingMechanism::scaleIncrement_>{}});
     };
 }

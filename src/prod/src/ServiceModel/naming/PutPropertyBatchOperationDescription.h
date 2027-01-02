@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Naming
 {
     class PutPropertyBatchOperationDescription : public PropertyBatchOperationDescription
@@ -59,14 +61,18 @@ namespace Naming
 
         void JsonProperties(Common::JsonFields & fields) override
         {
-            __super::JsonProperties(fields);
-            fields.Field(ServiceModel::Constants::CustomTypeId, customTypeId_);
-            fields.Field(ServiceModel::Constants::Value, value_);
+            fields.Reflect(*this, json_fields);
         }
 
     private:
         std::wstring customTypeId_;
         PropertyValueDescriptionSPtr value_;
+
+    public:
+        static constexpr auto json_fields = std::tuple_cat(json_base_fields, std::tuple{
+            "CustomTypeId", &PutPropertyBatchOperationDescription::customTypeId_,
+            "Value", Common::JsonConditionalMember<&PutPropertyBatchOperationDescription::value_,
+                [](auto const & model) { return model.value_ != nullptr; }>{}});
     };
 
     using PutPropertyBatchOperationDescriptionSPtr = std::shared_ptr<PutPropertyBatchOperationDescription>;

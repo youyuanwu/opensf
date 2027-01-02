@@ -87,14 +87,15 @@ inline Common::ErrorCode EnumFromString(std::wstring const &enumString, /* [out]
         virtual Common::SfStatus GetTypeInformation(/* [out] */ Serialization::FabricTypeInformation &) const; \
         static Serialization::IFabricSerializable * FabricSerializerActivator(Serialization::FabricTypeInformation); \
     public: \
-    void JsonProperties(Common::JsonFields & fields) override \
-    { \
-        fields.Field(ServiceModel::Constants::Kind, kind_); \
-    } \
-    public: \
+        void JsonProperties(Common::JsonFields & fields) override \
+        { \
+            fields.Reflect(*this, json_base_fields); \
+        } \
         __declspec (property(get=get_Kind)) KIND_ENUM_NAME::Enum Kind; \
         KIND_ENUM_NAME::Enum get_Kind() const { return kind_; } \
         JSON_TYPE_ACTIVATOR_METHOD(BASE_CLASS_NAME, KIND_ENUM_NAME::Enum, kind_, CreateSPtr) \
         static std::shared_ptr<BASE_CLASS_NAME> CreateSPtr(KIND_ENUM_NAME::Enum); \
     protected: \
         KIND_ENUM_NAME::Enum kind_; \
+        static constexpr auto json_base_fields = std::tuple{ \
+            "Kind", Common::JsonNumberMember<&BASE_CLASS_NAME::kind_>{}};

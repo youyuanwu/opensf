@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Naming
 {
     class CheckValuePropertyBatchOperationDescription : public PropertyBatchOperationDescription
@@ -42,12 +44,16 @@ namespace Naming
 
         void JsonProperties(Common::JsonFields & fields) override
         {
-            __super::JsonProperties(fields);
-            fields.Field(ServiceModel::Constants::Value, value_);
+            fields.Reflect(*this, json_fields);
         }
 
     private:
         PropertyValueDescriptionSPtr value_;
+
+    public:
+        static constexpr auto json_fields = std::tuple_cat(json_base_fields, std::tuple{
+            "Value", Common::JsonConditionalMember<&CheckValuePropertyBatchOperationDescription::value_,
+                [](auto const & model) { return model.value_ != nullptr; }>{}});
     };
 
     using CheckValuePropertyBatchOperationDescriptionSPtr = std::shared_ptr<CheckValuePropertyBatchOperationDescription>;

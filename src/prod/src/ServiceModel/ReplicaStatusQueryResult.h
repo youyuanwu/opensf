@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include <tuple>
+
 namespace ServiceModel
 {
     class ReplicaStatusQueryResult
@@ -48,13 +50,16 @@ namespace ServiceModel
                 
         void JsonProperties(Common::JsonFields & fields) override
         {
-            fields.Enum(Constants::Kind, kind_);
+            fields.Reflect(*this, json_base_fields);
         }
 
         JSON_TYPE_ACTIVATOR_METHOD(ReplicaStatusQueryResult, FABRIC_SERVICE_REPLICA_KIND, kind_, CreateSPtr)
 
     protected:
         FABRIC_SERVICE_REPLICA_KIND kind_;
+
+        static constexpr auto json_base_fields = std::tuple{
+            "Kind", Common::JsonWireMember<&ReplicaStatusQueryResult::kind_>{}};
     };
 }
 

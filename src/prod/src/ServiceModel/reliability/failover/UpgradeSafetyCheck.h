@@ -88,7 +88,7 @@ namespace Reliability
 
         void JsonProperties(Common::JsonFields & fields) override
         {
-            fields.Enum(ServiceModel::Constants::Kind, kind_);
+            fields.Reflect(*this, json_base_fields);
         }
 
         JSON_TYPE_ACTIVATOR_METHOD(UpgradeSafetyCheck, UpgradeSafetyCheckKind::Enum, kind_, CreateSPtr);
@@ -98,6 +98,9 @@ namespace Reliability
     protected:
 
         UpgradeSafetyCheckKind::Enum kind_;
+
+        static constexpr auto json_base_fields = std::tuple{
+            "Kind", Common::JsonWireMember<&UpgradeSafetyCheck::kind_>{}};
     };
 
     ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -118,6 +121,8 @@ namespace Reliability
             FABRIC_UPGRADE_SAFETY_CHECK const &) override;
 
         virtual void WriteTo(Common::TextWriter & w, Common::FormatOptions const&) const;
+
+        static constexpr auto json_fields = json_base_fields;
     };
 
     ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -144,8 +149,7 @@ namespace Reliability
 
         void JsonProperties(Common::JsonFields & fields) override
         {
-            __super::JsonProperties(fields);
-            fields.Field(ServiceModel::Constants::PartitionId, partitionId_);
+            fields.Reflect(*this, json_fields);
         }
 
     FABRIC_FIELDS_01(partitionId_);
@@ -153,6 +157,10 @@ namespace Reliability
     private:
 
         Common::Guid partitionId_;
+
+    public:
+        static constexpr auto json_fields = std::tuple_cat(json_base_fields, std::tuple{
+            "PartitionId", Common::JsonWireMember<&PartitionUpgradeSafetyCheck::partitionId_>{}});
     };
 }
 

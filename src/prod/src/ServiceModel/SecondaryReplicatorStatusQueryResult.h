@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include <tuple>
+
 namespace ServiceModel
 {
     class SecondaryReplicatorStatusQueryResult
@@ -55,13 +57,7 @@ namespace ServiceModel
 
         void JsonProperties(Common::JsonFields & fields) override
         {
-            __super::JsonProperties(fields);
-            fields.Field(Constants::ReplicationQueueStatus, replicationQueueStatus_);
-            fields.Field(Constants::LastReplicationOperationReceivedTimeUtc, lastReplicationOperationReceivedTime_);
-            fields.Field(Constants::IsInBuild, isInBuild_);
-            fields.Field(Constants::CopyQueueStatus, copyQueueStatus_);
-            fields.Field(Constants::LastCopyOperationReceivedTimeUtc, lastCopyOperationReceivedTime_);
-            fields.Field(Constants::LastAcknowledgementSentTimeUtc, lastAcknowledgementSentTime_);
+            fields.Reflect(*this, json_fields);
         }
 
     private:
@@ -73,5 +69,16 @@ namespace ServiceModel
         Common::DateTime lastCopyOperationReceivedTime_;
 
         Common::DateTime lastAcknowledgementSentTime_;
+
+    public:
+        static constexpr auto json_fields = std::tuple_cat(json_base_fields, std::tuple{
+            "ReplicationQueueStatus", Common::JsonConditionalMember<&SecondaryReplicatorStatusQueryResult::replicationQueueStatus_,
+                [](auto const & model) { return model.replicationQueueStatus_ != nullptr; }>{},
+            "LastReplicationOperationReceivedTimeUtc", Common::JsonWireMember<&SecondaryReplicatorStatusQueryResult::lastReplicationOperationReceivedTime_>{},
+            "IsInBuild", &SecondaryReplicatorStatusQueryResult::isInBuild_,
+            "CopyQueueStatus", Common::JsonConditionalMember<&SecondaryReplicatorStatusQueryResult::copyQueueStatus_,
+                [](auto const & model) { return model.copyQueueStatus_ != nullptr; }>{},
+            "LastCopyOperationReceivedTimeUtc", Common::JsonWireMember<&SecondaryReplicatorStatusQueryResult::lastCopyOperationReceivedTime_>{},
+            "LastAcknowledgementSentTimeUtc", Common::JsonWireMember<&SecondaryReplicatorStatusQueryResult::lastAcknowledgementSentTime_>{}});
     };
 }

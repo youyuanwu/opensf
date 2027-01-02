@@ -28,6 +28,8 @@ import opensf.json;
 
 namespace Common
 {
+    template<auto Member> struct JsonNumberMember;
+
     // Bind SF's runtime property names and polymorphic models to a Glaze document.
     // Conditions apply only on output; absent and null input fields retain defaults.
     class JsonFields
@@ -98,6 +100,8 @@ namespace Common
         }
 
     private:
+        template<auto Member> friend struct JsonNumberMember;
+
         JsonFields(Value & document, JsonSerializerFlags flags, bool reading)
             : document_(document), flags_(flags), reading_(reading) {}
 
@@ -143,6 +147,12 @@ namespace Common
                 auto field = Getter(model);
                 Bind(name, field, Format::Default);
             }
+        }
+
+        template<class T, auto Member>
+        void ReflectedField(T & model, char const * name, JsonNumberMember<Member>)
+        {
+            if (valid_) { Bind(name, model.*Member, Format::Number); }
         }
 
         template<class T, auto Member>
@@ -482,6 +492,31 @@ namespace Common
         JsonSerializerFlags flags_;
         bool reading_;
         bool valid_ = true;
+    };
+
+    // Numeric fields still accept enum names and quoted numbers. Use the
+    // original token type so large unquoted integers never pass through double.
+    template<auto Member>
+    struct JsonNumberMember
+    {
+        using Input = opensf::json::wire::value;
+
+        static bool Read(Input && input, auto & field)
+        {
+            return JsonFields(input, JsonSerializerFlags::Default, true).Transfer(input, field, JsonFields::Format::Number);
+        }
+
+        static auto Write(auto field)
+        {
+            if constexpr (std::is_enum_v<decltype(field)>) { return static_cast<std::int32_t>(field); }
+            else { return field; }
+        }
+
+        constexpr auto operator()(auto & model) const
+        {
+            using T = std::remove_reference_t<decltype((model.*Member))>;
+            return opensf::json::wire::converted<JsonNumberMember, T>{model.*Member};
+        }
     };
 
     // Only polymorphic entries in fixed models need the runtime Kind activator.

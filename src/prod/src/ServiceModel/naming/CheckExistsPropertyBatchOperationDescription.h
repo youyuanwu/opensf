@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Naming
 {
     class CheckExistsPropertyBatchOperationDescription : public PropertyBatchOperationDescription
@@ -42,12 +44,15 @@ namespace Naming
 
         void JsonProperties(Common::JsonFields & fields) override
         {
-            __super::JsonProperties(fields);
-            fields.Field(ServiceModel::Constants::Exists, exists_);
+            fields.Reflect(*this, json_fields);
         }
 
     private:
         bool exists_;
+
+    public:
+        static constexpr auto json_fields = std::tuple_cat(json_base_fields, std::tuple{
+            "Exists", &CheckExistsPropertyBatchOperationDescription::exists_});
     };
 
     using CheckExistsPropertyBatchOperationDescriptionSPtr = std::shared_ptr<CheckExistsPropertyBatchOperationDescription>;

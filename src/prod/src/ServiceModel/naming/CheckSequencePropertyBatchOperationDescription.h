@@ -6,6 +6,7 @@
 #pragma once
 
 #include <cstdint>
+#include <tuple>
 
 namespace Naming
 {
@@ -44,12 +45,15 @@ namespace Naming
 
         void JsonProperties(Common::JsonFields & fields) override
         {
-            __super::JsonProperties(fields);
-            fields.Field(ServiceModel::Constants::SequenceNumber, sequenceNumber_);
+            fields.Reflect(*this, json_fields);
         }
 
     private:
         std::int64_t sequenceNumber_;
+
+    public:
+        static constexpr auto json_fields = std::tuple_cat(json_base_fields, std::tuple{
+            "SequenceNumber", Common::JsonWireMember<&CheckSequencePropertyBatchOperationDescription::sequenceNumber_>{}});
     };
 
     using CheckSequencePropertyBatchOperationDescriptionSPtr = std::shared_ptr<CheckSequencePropertyBatchOperationDescription>;

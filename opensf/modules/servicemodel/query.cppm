@@ -41,6 +41,12 @@ export namespace Store::MigrationState
     using ::Store::MigrationState::EnumToString;
 }
 
+export namespace Store::ProviderKind
+{
+    using ::Store::ProviderKind::EnumFromString;
+    using ::Store::ProviderKind::EnumToString;
+}
+
 export namespace Common
 {
     using ::Common::ActivityId;

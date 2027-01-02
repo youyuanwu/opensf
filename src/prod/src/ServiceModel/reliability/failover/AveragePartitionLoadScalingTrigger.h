@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Reliability
 {
     struct AveragePartitionLoadScalingTrigger;
@@ -48,11 +50,7 @@ namespace Reliability
 
         void JsonProperties(Common::JsonFields & fields) override
         {
-            __super::JsonProperties(fields);
-            fields.Field(ServiceModel::Constants::MetricName, metricName_);
-            fields.Field(ServiceModel::Constants::LowerLoadThreshold, lowerLoadThreshold_);
-            fields.Field(ServiceModel::Constants::UpperLoadThreshold, upperLoadThreshold_);
-            fields.Field(ServiceModel::Constants::ScaleIntervalInSeconds, scaleIntervalInSeconds_);
+            fields.Reflect(*this, json_fields);
         }
 
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
@@ -77,5 +75,12 @@ namespace Reliability
         double lowerLoadThreshold_;
         double upperLoadThreshold_;
         unsigned int scaleIntervalInSeconds_;
+
+    public:
+        static constexpr auto json_fields = std::tuple_cat(json_base_fields, std::tuple{
+            "MetricName", &AveragePartitionLoadScalingTrigger::metricName_,
+            "LowerLoadThreshold", Common::JsonWireMember<&AveragePartitionLoadScalingTrigger::lowerLoadThreshold_>{},
+            "UpperLoadThreshold", Common::JsonWireMember<&AveragePartitionLoadScalingTrigger::upperLoadThreshold_>{},
+            "ScaleIntervalInSeconds", Common::JsonWireMember<&AveragePartitionLoadScalingTrigger::scaleIntervalInSeconds_>{}});
     };
 }

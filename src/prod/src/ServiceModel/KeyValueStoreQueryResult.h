@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include <tuple>
+
 namespace ServiceModel
 {
     class KeyValueStoreQueryResult : public ReplicaStatusQueryResult
@@ -55,14 +57,7 @@ namespace ServiceModel
 
         void JsonProperties(Common::JsonFields & fields) override
         {
-            __super::JsonProperties(fields);
-            fields.Field(Constants::DatabaseRowCountEstimate, dbRowCountEstimate_);
-            fields.Field(Constants::DatabaseLogicalSizeEstimate, dbLogicalSizeEstimate_);
-            fields.Field(Constants::CopyNotificationCurrentKeyFilter, copyNotificationCurrentFilter_, copyNotificationCurrentFilter_.get() != nullptr);
-            fields.Field(Constants::CopyNotificationCurrentProgress, copyNotificationCurrentProgress_, copyNotificationCurrentFilter_.get() != nullptr);
-            fields.Field(Constants::StatusDetails, statusDetails_);
-            fields.Enum(Constants::ProviderKind, providerKind_);
-            fields.Field(Constants::MigrationStatus, migrationDetails_, migrationDetails_.get() != nullptr);
+            fields.Reflect(*this, json_fields);
         }
 
     protected:
@@ -73,5 +68,18 @@ namespace ServiceModel
         std::wstring statusDetails_;
         Store::ProviderKind::Enum providerKind_;
         std::shared_ptr<Store::MigrationQueryResult> migrationDetails_;
+
+    public:
+        static constexpr auto json_fields = std::tuple_cat(json_base_fields, std::tuple{
+            "DatabaseRowCountEstimate", Common::JsonWireMember<&KeyValueStoreQueryResult::dbRowCountEstimate_>{},
+            "DatabaseLogicalSizeEstimate", Common::JsonWireMember<&KeyValueStoreQueryResult::dbLogicalSizeEstimate_>{},
+            "CopyNotificationCurrentKeyFilter", Common::JsonConditionalMember<&KeyValueStoreQueryResult::copyNotificationCurrentFilter_,
+                [](auto const & model) { return model.copyNotificationCurrentFilter_ != nullptr; }>{},
+            "CopyNotificationCurrentProgress", Common::JsonConditionalMember<&KeyValueStoreQueryResult::copyNotificationCurrentProgress_,
+                [](auto const & model) { return model.copyNotificationCurrentFilter_ != nullptr; }>{},
+            "StatusDetails", &KeyValueStoreQueryResult::statusDetails_,
+            "ProviderKind", Common::JsonWireMember<&KeyValueStoreQueryResult::providerKind_>{},
+            "MigrationStatus", Common::JsonConditionalMember<&KeyValueStoreQueryResult::migrationDetails_,
+                [](auto const & model) { return model.migrationDetails_ != nullptr; }>{}});
     };
 }

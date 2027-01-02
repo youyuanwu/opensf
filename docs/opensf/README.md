@@ -378,7 +378,7 @@ Native JSON contract inventory:
 | --- | --- |
 | Process debug settings, query names, endpoints, NAT, image builder, container maps, container responses, image tags, health masks and statistics | Reflected aggregates and the compatibility helpers above |
 | Application, service, replica, load, node, deployment and network queries, provisioning, package transfers, repairs, upgrades, gateway payloads, fault analysis, Chaos, secrets, resource claims, ModelV2, naming properties and pages, service endpoints, network policies, health policies, filters, events and results | Direct Glaze bindings listed below |
-| Other ServiceModel queries, naming operations and values, upgrade safety checks, reliability, and runtime selection of health evaluations, Chaos events, volume providers and autoscaling types | `Common::JsonFields` with ordered fields, inherited contracts and `Kind` activation |
+| Runtime selection of replica and replicator statuses, naming operations and values, scaling policies, safety checks, health evaluations, Chaos events and volume providers | `Common::JsonFields` activates the concrete payload by `Kind` and reuses its Glaze metadata |
 | Other Hosting container and network payloads, management requests, gateway and native interop fixtures | The same field binding with SF names, maps and serializer flags |
 
 The SF entry points above also accept models with `static constexpr bool
@@ -390,7 +390,8 @@ objects without changing the format of other requests.
 
 - Queries: `ApplicationTypeQueryContinuationToken`, `InternalDeletedApplicationsQueryObject`,
   `PackageSharingPolicyQueryObject`, `PackageSharingPolicyList` and `ContainerInfoData`.
-  The package-sharing reader also accepts quoted numeric scopes.
+  The package-sharing reader also accepts quoted numeric scopes. `QUERY_JSON_LIST`
+  binds `ContinuationToken` before `Items` for each generated page.
 - Applications and services: `ApplicationQueryResult`, `ApplicationTypeQueryResult`,
   `DeployedApplicationQueryResult`, `ServiceQueryResult`, `ServiceReplicaQueryResult`
   and the two name queries bind their original members. REST wrappers use
@@ -414,8 +415,9 @@ objects without changing the format of other requests.
   `Naming::ServiceUpdateDescription` uses millisecond strings or ISO durations
   with `DateTimeInIsoFormat`. `TargetReplicaSetSize` takes precedence over
   `InstanceCount`. `ServiceScalingPolicyDescription` binds the two optional
-  pointers directly; scaling triggers, mechanisms and repartition requests
-  still use `Kind` activation.
+  pointers directly. Concrete scaling triggers and mechanisms share their
+  respective `Kind` fields. `NamedRepartitionDescription` accepts `"Named"`
+  but always writes the numeric `Kind` value `3`.
 - Service resolution: `ResolvedServicePartitionWrapper` binds its partition
   and `ServiceEndpointInformationWrapper` entries. `Version` remains an escaped
   JSON string containing `ResolvedServicePartitionMetadata`, with quoted
@@ -426,7 +428,8 @@ objects without changing the format of other requests.
   keep the property name separate from the metadata. `PropertyInfo` omits
   unrequested values but retains requested empty binary values.
 - Property batches: `PropertyBatchDescription` keeps operation order and uses
-  `Kind` to activate operations and their typed values. `PropertyBatchInfo`
+  `Kind` to activate operations and their typed values. Concrete operations
+  and all five value types share their bindings with the virtual reader. `PropertyBatchInfo`
   writes an object keyed by operation index on success, or `ErrorMessage` and
   `OperationIndex` on failure. See the [naming cases](../../opensf/tests/serialization/NamingJson.Test.cpp).
 - Partitions: `ServicePartitionQueryResult`, `ServicePartitionInformation` and
@@ -436,10 +439,12 @@ objects without changing the format of other requests.
 - Deployed replicas: `DeployedServiceReplicaQueryResult`,
   `DeployedServiceReplicaDetailQueryResult` and `ReconfigurationInformation`
   retain the stateful and stateless response shapes. The `ReplicatorStatus`
-  and `ReplicaStatus` pointers still use `Kind` activation. Their queue,
-  remote replicator, acknowledgement and store migration records use fixed
-  bindings. Reading a replacement pointer leaves other owners of the old
-  object unchanged.
+  and `ReplicaStatus` pointers still use `Kind` activation. Primary and
+  secondary replicator results bind their queues and timestamps directly.
+  `KeyValueStoreQueryResult` emits copy progress only when a key filter is
+  present, even if that filter is empty. Reading a replacement pointer leaves
+  other owners of the old object unchanged. See the
+  [polymorphic cases](../../opensf/tests/serialization/PolymorphicJson.Test.cpp).
 - Provisioning: `ProvisionApplicationTypeDescription` and
   `UnprovisionApplicationTypeDescription` share their bindings with the HTTP
   message interface. The image-store and external-store descriptions retain
@@ -565,6 +570,8 @@ selects an API-specific key on both paths, as in the partition epoch binding.
 that key on input. When two keys target the same 32-bit integer or signed 64-bit ID, return
 `Common::JsonAliasInput<Model, &Model::member, "PreferredKey">` from `json_input()`
 to apply the preferred non-null value last, independent of input order.
+`Common::JsonNumberMember<&Model::member>{}` writes an unquoted number for
+64-bit integers or enums while accepting named enum values on input.
 `Common::JsonFlagsMember<&Model::member>{}` keeps a bitmask numeric even with
 `EnumInStringFormat`. A model that must also implement the virtual HTTP
 interface can call `fields.Reflect(*this, json_fields)` in `JsonProperties`

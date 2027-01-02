@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include <tuple>
+
 namespace ServiceModel
 {
     class PrimaryReplicatorStatusQueryResult
@@ -43,13 +45,17 @@ namespace ServiceModel
 
         void JsonProperties(Common::JsonFields & fields) override
         {
-            __super::JsonProperties(fields);
-            fields.Field(Constants::ReplicationQueueStatus, replicationQueueStatus_);
-            fields.Field(Constants::RemoteReplicators, remoteReplicators_);
+            fields.Reflect(*this, json_fields);
         }
 
     private:
         ReplicatorQueueStatusSPtr replicationQueueStatus_;
         std::vector<RemoteReplicatorStatus> remoteReplicators_;
+
+    public:
+        static constexpr auto json_fields = std::tuple_cat(json_base_fields, std::tuple{
+            "ReplicationQueueStatus", Common::JsonConditionalMember<&PrimaryReplicatorStatusQueryResult::replicationQueueStatus_,
+                [](auto const & model) { return model.replicationQueueStatus_ != nullptr; }>{},
+            "RemoteReplicators", &PrimaryReplicatorStatusQueryResult::remoteReplicators_});
     };
 }

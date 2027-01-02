@@ -5,6 +5,7 @@
 
 #pragma once
 #include <memory>
+#include <tuple>
 
 namespace ServiceModel
 {
@@ -203,8 +204,10 @@ namespace ServiceModel
         std::wstring ContinuationToken; \
         void JsonProperties(Common::JsonFields & fields) override \
         { \
-            fields.Field(ServiceModel::Constants::ContinuationToken, ContinuationToken); \
-            fields.Field(ServiceModel::Constants::Items, Items); \
+            fields.Reflect(*this, json_fields); \
         } \
+        static constexpr auto json_fields = std::tuple{ \
+            "ContinuationToken", &LIST_TYPE::ContinuationToken, \
+            "Items", &LIST_TYPE::Items}; \
     };
 }

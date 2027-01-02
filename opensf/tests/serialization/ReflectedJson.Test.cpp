@@ -397,6 +397,13 @@ namespace
             std::wstring paged;
             expect(opensf::serialize_json(page, paged, gatewayFlags).IsSuccess()) << fatal;
             expect(paged == LR"({"ContinuationToken":"","Items":[)" + text + L"]}");
+            ServiceList restored;
+            expect(opensf::deserialize_json(restored, paged).IsSuccess()) << fatal;
+            expect(opensf::deserialize_json(restored, LR"({"ContinuationToken":"next","Items":[]})").IsSuccess());
+            expect(restored.Items.size() == 1u);
+            IFabricJsonSerializable & body = restored;
+            expect(opensf::serialize_json(body, paged, gatewayFlags).IsSuccess() &&
+                paged == LR"({"ContinuationToken":"next","Items":[)" + text + L"]}");
         };
 
         "ReflectedJson/ProvisionedPackagesPreserveArrayAndVersionKeys"_test = []
