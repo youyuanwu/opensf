@@ -175,9 +175,6 @@ set( LINUX_SOURCES
     ../MultiCodePackageApplicationHostProxy.cpp
     ../NatIPAM.cpp
     ../NatIpAddressProvider.cpp
-    ../NetworkConfig.cpp
-    ../NetworkIPAM.cpp
-    ../NetworkIPAMConfig.cpp
     ../NetworkPluginProcessManager.cpp
     ../NetworkContextType.cpp
     ../NetworkInventoryAgent.cpp
@@ -279,7 +276,6 @@ set( LINUX_SOURCES
     ../GetContainerInfoReply.cpp
     ../GetContainerInfoRequest.cpp
     ../GetImagesReply.cpp
-    ../NodeAvailableImages.cpp
     )
 
 set( LINUX_SOURCES_CRI
@@ -361,7 +357,8 @@ if(BUILD_SF_NATIVE)
         "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/subsystem.cppm"
         PROPERTIES INCLUDE_DIRECTORIES "${CMAKE_SOURCE_DIR}/opensf/onebox")
     target_link_libraries(${lib_Hosting2} PUBLIC Federation Query ServiceGroup ImageStore
-        PRIVATE opensf::os_module SfComponentModules SfHostingGuest SfHostingNetwork PkgConfig::CGROUP ResourceMonitorConfig DnsServiceConfig CentralSecretServiceConfig
+        PRIVATE opensf::os_module opensf::json_module SfComponentModules SfHostingGuest SfHostingNetwork
+        PkgConfig::CGROUP ResourceMonitorConfig DnsServiceConfig CentralSecretServiceConfig
         NetworkInventoryManager SystemServices FileStoreService Testability Failover
         TransactionalReplicator LogicalLog KtlLoggerNode)
     set_target_properties(${lib_Hosting2} PROPERTIES ARCHIVE_OUTPUT_DIRECTORY ${LIBRARY_OUTPUT_DIR})

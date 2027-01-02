@@ -246,7 +246,7 @@ TestRunner::TestRunner(
     , testParameters_()
 {
     JsonSerializerFlags flags = JsonSerializerFlags::EnumInStringFormat;
-    JsonHelper::Deserialize<NightWatchTestParameters>(testParameters_, testParametersJson, flags);
+    opensf::deserialize_json(testParameters_, testParametersJson, flags);
     testParameters_.PopulateUpdateOperationValue();
 }
 

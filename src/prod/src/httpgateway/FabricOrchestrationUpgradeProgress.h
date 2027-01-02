@@ -5,29 +5,31 @@
 
 #pragma once
 
+#include <cstdint>
+#include <tuple>
+
 namespace HttpGateway
 {
     //
     // This is type used to send the data from the internal interface as JSON stream.
     //
-    class FabricOrchestrationUpgradeProgress : public Common::IFabricJsonSerializable
+    class FabricOrchestrationUpgradeProgress
     {
     public:
-        FabricOrchestrationUpgradeProgress();
+        FabricOrchestrationUpgradeProgress() = default;
         Common::ErrorCode FromInternalInterface(Api::IFabricOrchestrationUpgradeStatusResultPtr &upgDesc);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::UpgradeState, upgradeState_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ProgressStatus, progressStatus_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ConfigVersion, configVersion_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::Details, details_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
-
     private:
-        FABRIC_UPGRADE_STATE upgradeState_;
-        uint32 progressStatus_;
+        FABRIC_UPGRADE_STATE upgradeState_ = FABRIC_UPGRADE_STATE_INVALID;
+        std::uint32_t progressStatus_{};
         std::wstring configVersion_;
         std::wstring details_;
-    };
 
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "UpgradeState", Common::JsonWireMember<&FabricOrchestrationUpgradeProgress::upgradeState_>{},
+            "ProgressStatus", Common::JsonWireMember<&FabricOrchestrationUpgradeProgress::progressStatus_>{},
+            "ConfigVersion", &FabricOrchestrationUpgradeProgress::configVersion_,
+            "Details", &FabricOrchestrationUpgradeProgress::details_};
+    };
 }

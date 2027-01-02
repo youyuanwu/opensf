@@ -5,13 +5,14 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     // <EndpointBinding> element in <ContainerNetworkPolicy> element.
     struct ContainerNetworkPolicyDescription;
     struct ContainerNetworkPolicyEndpointBindingDescription
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
     {
         ContainerNetworkPolicyEndpointBindingDescription();
         ContainerNetworkPolicyEndpointBindingDescription(ContainerNetworkPolicyEndpointBindingDescription const & other);
@@ -27,14 +28,11 @@ namespace ServiceModel
 
         static Common::ErrorCode FromString(std::wstring const & containerNetworkPolicyEndpointBindingDescriptionStr, /* [out] */ ContainerNetworkPolicyEndpointBindingDescription & containerNetworkPolicyEndpointBindingDescription);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::EndpointRef, EndpointRef)
-        END_JSON_SERIALIZABLE_PROPERTIES()
-
         FABRIC_FIELDS_01(EndpointRef);
 
     public:
         std::wstring EndpointRef;
+        static constexpr auto json_fields = std::tuple{"EndpointRef", &ContainerNetworkPolicyEndpointBindingDescription::EndpointRef};
 
     private:
         friend struct ContainerNetworkPolicyDescription;

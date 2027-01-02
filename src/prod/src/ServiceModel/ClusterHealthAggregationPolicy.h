@@ -45,12 +45,13 @@ namespace ServiceModel
         std::wstring ToString() const;
         static Common::ErrorCode FromString(std::wstring const &, __out ClusterHealthAggregationPolicy &);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::ClusterHealthPolicy, clusterPolicy_)
-            SERIALIZABLE_PROPERTY(Constants::MaxPercentNodesUnhealthyPerUpgradeDomain, maxPercentNodesUnhealthyPerUpgradeDomain_)
-            SERIALIZABLE_PROPERTY(Constants::DefaultApplicationHealthAggregationPolicy, defaultApplicationAggregationPolicy_)
-            SERIALIZABLE_PROPERTY(Constants::ApplicationHealthAggregationPolicyOverrides, applicationAggregationPolicies_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(Constants::ClusterHealthPolicy, clusterPolicy_);
+            fields.Field(Constants::MaxPercentNodesUnhealthyPerUpgradeDomain, maxPercentNodesUnhealthyPerUpgradeDomain_);
+            fields.Field(Constants::DefaultApplicationHealthAggregationPolicy, defaultApplicationAggregationPolicy_);
+            fields.Field(Constants::ApplicationHealthAggregationPolicyOverrides, applicationAggregationPolicies_);
+        }
 
         FABRIC_FIELDS_04(clusterPolicy_, maxPercentNodesUnhealthyPerUpgradeDomain_, defaultApplicationAggregationPolicy_, applicationAggregationPolicies_);
 

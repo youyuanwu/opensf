@@ -4,21 +4,13 @@
 
 #pragma once
 
+#include <string>
+#include <vector>
+
 namespace Hosting2
 {
-    class NodeAvailableImage : public Common::IFabricJsonSerializable
+    struct NodeAvailableImage
     {
-    public:
-        NodeAvailableImage() = default;
-        ~NodeAvailableImage() = default;
-
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(NodeAvailableImage::RepoTagsParameter, AvailableImages_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
-
-    public:
-        std::vector<std::wstring> AvailableImages_;
-
-        static Common::WStringLiteral const RepoTagsParameter;
+        std::vector<std::wstring> RepoTags;
     };
 }

@@ -7,6 +7,7 @@
 
 #include <cstdint>
 #include <string>
+#include <tuple>
 #include "Common/FabricSerialization.h"
 #include "Common/ISizeEstimator.h"
 #include "Common/Serializable.h"
@@ -27,7 +28,6 @@ namespace Management
     {
         class StoreFileVersion 
             : public Serialization::FabricSerializable
-            , public Common::IFabricJsonSerializable
             , public Common::ISizeEstimator
         {
             DEFAULT_COPY_CONSTRUCTOR(StoreFileVersion)
@@ -69,12 +69,6 @@ namespace Management
                 versionNumber_, 
                 epochConfigurationNumber_);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::EpochDataLossNumber, epochDataLossNumber_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::VersionNumber, versionNumber_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::EpochConfigurationNumber, epochConfigurationNumber_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
-
             BEGIN_DYNAMIC_SIZE_ESTIMATION()
                 DYNAMIC_SIZE_ESTIMATION_MEMBER(epochDataLossNumber_)
                 DYNAMIC_SIZE_ESTIMATION_MEMBER(epochConfigurationNumber_)
@@ -85,6 +79,12 @@ namespace Management
             std::int64_t epochDataLossNumber_;
             std::int64_t epochConfigurationNumber_;
             std::uint64_t versionNumber_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "EpochDataLossNumber", Common::JsonWireMember<&StoreFileVersion::epochDataLossNumber_>{},
+                "VersionNumber", Common::JsonWireMember<&StoreFileVersion::versionNumber_>{},
+                "EpochConfigurationNumber", Common::JsonWireMember<&StoreFileVersion::epochConfigurationNumber_>{}};
         };
     }
 }

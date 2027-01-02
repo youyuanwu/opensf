@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include <tuple>
+
 namespace Hosting2
 {
     class OverlayNetworkContainerParameters :
@@ -31,17 +33,10 @@ namespace Hosting2
 
         ~OverlayNetworkContainerParameters();
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_IF(OverlayNetworkContainerParameters::ContainerIdParameter, containerId_, !containerId_.empty())
-            SERIALIZABLE_PROPERTY_IF(OverlayNetworkContainerParameters::NetworkNameParameter, networkName_, !networkName_.empty())
-            SERIALIZABLE_PROPERTY_IF(OverlayNetworkContainerParameters::MacAddressParameter, macAddress_, !macAddress_.empty())
-            SERIALIZABLE_PROPERTY_IF(OverlayNetworkContainerParameters::IPV4AddressParameter, ipAddress_, !ipAddress_.empty())
-            SERIALIZABLE_PROPERTY_IF(OverlayNetworkContainerParameters::GatewayAddressParameter, gateway_, !gateway_.empty())
-            SERIALIZABLE_PROPERTY_IF(OverlayNetworkContainerParameters::DNSServerListParameter, dnsServerList_, !dnsServerList_.empty())
-            SERIALIZABLE_PROPERTY_IF(OverlayNetworkContainerParameters::NodeIpAddressParameter, nodeIpAddress_, !nodeIpAddress_.empty())
-            SERIALIZABLE_PROPERTY(OverlayNetworkContainerParameters::OutboundNATParameter, outboundNAT_)
-            SERIALIZABLE_PROPERTY_IF(OverlayNetworkContainerParameters::NetworkDefinitionParameter, networkDefinition_, networkDefinition_ != nullptr)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Reflect(*this, json_fields);
+        }
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
@@ -122,14 +117,24 @@ namespace Hosting2
         // Outbound NAT network policy requested
         bool outboundNAT_;
 
-        static Common::WStringLiteral const ContainerIdParameter;
-        static Common::WStringLiteral const NetworkNameParameter;
-        static Common::WStringLiteral const MacAddressParameter;
-        static Common::WStringLiteral const IPV4AddressParameter;
-        static Common::WStringLiteral const GatewayAddressParameter;
-        static Common::WStringLiteral const DNSServerListParameter;
-        static Common::WStringLiteral const NodeIpAddressParameter;
-        static Common::WStringLiteral const OutboundNATParameter;
-        static Common::WStringLiteral const NetworkDefinitionParameter;
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "ContainerId", Common::JsonConditionalMember<&OverlayNetworkContainerParameters::containerId_,
+                [](auto const & model) { return !model.containerId_.empty(); }>{},
+            "NetworkName", Common::JsonConditionalMember<&OverlayNetworkContainerParameters::networkName_,
+                [](auto const & model) { return !model.networkName_.empty(); }>{},
+            "MacAddress", Common::JsonConditionalMember<&OverlayNetworkContainerParameters::macAddress_,
+                [](auto const & model) { return !model.macAddress_.empty(); }>{},
+            "IPAddress", Common::JsonConditionalMember<&OverlayNetworkContainerParameters::ipAddress_,
+                [](auto const & model) { return !model.ipAddress_.empty(); }>{},
+            "GatewayAddress", Common::JsonConditionalMember<&OverlayNetworkContainerParameters::gateway_,
+                [](auto const & model) { return !model.gateway_.empty(); }>{},
+            "DNSServerList", Common::JsonConditionalMember<&OverlayNetworkContainerParameters::dnsServerList_,
+                [](auto const & model) { return !model.dnsServerList_.empty(); }>{},
+            "InfraIPAddress", Common::JsonConditionalMember<&OverlayNetworkContainerParameters::nodeIpAddress_,
+                [](auto const & model) { return !model.nodeIpAddress_.empty(); }>{},
+            "OutBoundNAT", &OverlayNetworkContainerParameters::outboundNAT_,
+            "NetworkDefinition", Common::JsonConditionalMember<&OverlayNetworkContainerParameters::networkDefinition_,
+                [](auto const & model) { return model.networkDefinition_ != nullptr; }>{}};
     };
 }

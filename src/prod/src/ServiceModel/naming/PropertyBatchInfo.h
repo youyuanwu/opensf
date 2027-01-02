@@ -6,10 +6,11 @@
 #pragma once
 
 #include <cstdint>
+#include <tuple>
 
 namespace Naming
 {
-    class PropertyBatchInfo : public Common::IFabricJsonSerializable
+    class PropertyBatchInfo
     {
     public:
         PropertyBatchInfo();
@@ -28,18 +29,21 @@ namespace Naming
         std::uint32_t const & get_OperationIndex() const { return operationIndex_; }
         std::map<std::wstring, PropertyInfo> const & get_Properties() const { return properties_; }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::Kind, kind_)
-            SERIALIZABLE_PROPERTY_IF(ServiceModel::Constants::ErrorMessage, errorMessage_, kind_ == PropertyBatchInfoType::Failed)
-            SERIALIZABLE_PROPERTY_IF(ServiceModel::Constants::OperationIndex, operationIndex_, kind_ == PropertyBatchInfoType::Failed)
-            SERIALIZABLE_PROPERTY_SIMPLE_MAP_IF(ServiceModel::Constants::Properties, properties_, kind_ == PropertyBatchInfoType::Successful)
-        END_JSON_SERIALIZABLE_PROPERTIES()
-
     private:
         PropertyBatchInfoType::Enum kind_;
         std::wstring errorMessage_;
         std::uint32_t operationIndex_;
         std::map<std::wstring, PropertyInfo> properties_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "Kind", Common::JsonWireMember<&PropertyBatchInfo::kind_>{},
+            "ErrorMessage", Common::JsonConditionalMember<&PropertyBatchInfo::errorMessage_,
+                [](auto const & model) { return model.kind_ == PropertyBatchInfoType::Failed; }>{},
+            "OperationIndex", Common::JsonConditionalMember<&PropertyBatchInfo::operationIndex_,
+                [](auto const & model) { return model.kind_ == PropertyBatchInfoType::Failed; }>{},
+            "Properties", Common::JsonSimpleMapMember<&PropertyBatchInfo::properties_,
+                [](auto const & model) { return model.kind_ == PropertyBatchInfoType::Successful; }>{}};
     };
 
 }

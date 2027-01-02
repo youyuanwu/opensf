@@ -3,14 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once 
+#pragma once
+
+#include <tuple>
 
 namespace Management
 {
     namespace ImageStore
     {
         class ImageStoreListDescription
-            : public Common::IFabricJsonSerializable
         {
             DENY_COPY(ImageStoreListDescription);
 
@@ -38,17 +39,17 @@ namespace Management
             bool get_IsRecursive() const { return isRecursive_; }
             void set_IsRecursive(bool value) { isRecursive_ = value; }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::RemoteLocation, remoteLocation_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ContinuationToken, continuationToken_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::IsRecursive, isRecursive_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
-
         private:
 
             std::wstring remoteLocation_;
             std::wstring continuationToken_;
             bool isRecursive_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "RemoteLocation", &ImageStoreListDescription::remoteLocation_,
+                "ContinuationToken", &ImageStoreListDescription::continuationToken_,
+                "IsRecursive", &ImageStoreListDescription::isRecursive_};
         };
     }
 }

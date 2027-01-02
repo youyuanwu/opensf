@@ -3,13 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once 
+#pragma once
+
+#include <tuple>
 
 namespace ServiceModel
 {
     class ReconfigurationInformation
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
     {
     public:
         ReconfigurationInformation();
@@ -38,13 +39,6 @@ namespace ServiceModel
         void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
         std::wstring ToString() const;
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_ENUM(Constants::PreviousConfigurationRole, previousConfigurationRole_)
-            SERIALIZABLE_PROPERTY_ENUM(Constants::ReconfigurationPhase, reconfigurationPhase_)
-            SERIALIZABLE_PROPERTY_ENUM(Constants::ReconfigurationType, reconfigurationType_)
-            SERIALIZABLE_PROPERTY(Constants::ReconfigurationStartTimeUtc, reconfigurationStartTimeUtc_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
-
             FABRIC_FIELDS_04(
                 previousConfigurationRole_,
                 reconfigurationPhase_,
@@ -56,5 +50,12 @@ namespace ServiceModel
         FABRIC_RECONFIGURATION_PHASE reconfigurationPhase_;
         FABRIC_RECONFIGURATION_TYPE reconfigurationType_;
         Common::DateTime reconfigurationStartTimeUtc_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "PreviousConfigurationRole", Common::JsonWireMember<&ReconfigurationInformation::previousConfigurationRole_>{},
+            "ReconfigurationPhase", Common::JsonWireMember<&ReconfigurationInformation::reconfigurationPhase_>{},
+            "ReconfigurationType", Common::JsonWireMember<&ReconfigurationInformation::reconfigurationType_>{},
+            "ReconfigurationStartTimeUtc", Common::JsonWireMember<&ReconfigurationInformation::reconfigurationStartTimeUtc_>{}};
     };
 }

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace HttpGateway
 {
     //
@@ -161,12 +163,17 @@ namespace HttpGateway
             __declspec(property(get = get_NextUpgradeDomain)) std::wstring &NextUpgradeDomain;
             std::wstring const& get_NextUpgradeDomain() const { return nextUpgradeDomain_; }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::UpgradeDomain, nextUpgradeDomain_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_fields);
+            }
 
         private:
             std::wstring nextUpgradeDomain_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "UpgradeDomain", &MoveNextUpgradeDomainData::nextUpgradeDomain_};
         };
 
         class Manifest : public Common::IFabricJsonSerializable
@@ -176,12 +183,17 @@ namespace HttpGateway
                 :manifest_(move(manifest))
             {}
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::Manifest, manifest_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_fields);
+            }
 
         private:
             std::wstring manifest_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "Manifest", &Manifest::manifest_};
         };
 
         class ClusterVersion : public Common::IFabricJsonSerializable
@@ -192,12 +204,17 @@ namespace HttpGateway
             {
             }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::Version, version_)
-                END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_fields);
+            }
 
         private:
             std::wstring version_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "Version", &ClusterVersion::version_};
         };
 
         class ClusterConfiguration : public Common::IFabricJsonSerializable
@@ -207,12 +224,17 @@ namespace HttpGateway
                 :clusterConfiguration_(std::move(clusterConfiguration))
             {}
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ClusterConfiguration, clusterConfiguration_)
-                END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_fields);
+            }
 
         private:
             std::wstring clusterConfiguration_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "ClusterConfiguration", &ClusterConfiguration::clusterConfiguration_};
         };
 
         class UpgradeOrchestrationServiceStateString : public Common::IFabricJsonSerializable
@@ -229,12 +251,17 @@ namespace HttpGateway
 			__declspec(property(get = get_ServiceState)) std::wstring & ServiceState;
 			std::wstring const & get_ServiceState() const { return serviceState_; }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ServiceState, serviceState_)
-                END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_fields);
+            }
 
         private:
             std::wstring serviceState_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "ServiceState", &UpgradeOrchestrationServiceStateString::serviceState_};
         };
 
         class ProvisionFabricData : public Common::IFabricJsonSerializable
@@ -248,14 +275,19 @@ namespace HttpGateway
             __declspec(property(get = get_ClusterManifestFilePath)) std::wstring &ClusterManifestFilePath;
             std::wstring const& get_ClusterManifestFilePath() const { return clusterManifestFilePath_; }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::CodeFilePath, codeFilePath_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ClusterManifestFilePath, clusterManifestFilePath_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_fields);
+            }
 
         private:
             std::wstring codeFilePath_;
             std::wstring clusterManifestFilePath_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "CodeFilePath", &ProvisionFabricData::codeFilePath_,
+                "ClusterManifestFilePath", &ProvisionFabricData::clusterManifestFilePath_};
         };
 
         class UnprovisionFabricData : public Common::IFabricJsonSerializable
@@ -269,14 +301,19 @@ namespace HttpGateway
             __declspec(property(get = get_ConfigVersion)) std::wstring &ConfigVersion;
             std::wstring const& get_ConfigVersion() const { return configVersion_; }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::CodeVersion, codeVersion_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ConfigVersion, configVersion_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_fields);
+            }
 
         private:
             std::wstring codeVersion_;
             std::wstring configVersion_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "CodeVersion", &UnprovisionFabricData::codeVersion_,
+                "ConfigVersion", &UnprovisionFabricData::configVersion_};
         };
 
         class CommitRepairTaskResponse : public Common::IFabricJsonSerializable
@@ -287,12 +324,17 @@ namespace HttpGateway
             {
             }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::Version, commitVersion_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_fields);
+            }
 
         private:
             int64 commitVersion_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "Version", Common::JsonWireMember<&CommitRepairTaskResponse::commitVersion_>{}};
         };
 
     };

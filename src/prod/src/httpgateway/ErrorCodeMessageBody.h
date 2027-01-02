@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace HttpGateway
 {
     class ErrorCodeMessageBody : public Common::IFabricJsonSerializable
@@ -39,13 +41,18 @@ namespace HttpGateway
             errorMessage_ = errorMessage;
         }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(::ServiceModel::Constants::Code, errorCode_)
-            SERIALIZABLE_PROPERTY(::ServiceModel::Constants::Message, errorMessage_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Reflect(*this, json_fields);
+        }
 
     private:
         std::wstring errorCode_;
         std::wstring errorMessage_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "Code", &ErrorCodeMessageBody::errorCode_,
+            "Message", &ErrorCodeMessageBody::errorMessage_};
     };
 }

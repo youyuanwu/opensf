@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     namespace ModelV2
@@ -25,11 +27,10 @@ namespace ServiceModel
             __declspec(property(get = get_RouteMatchRule)) HttpRouteMatchRule const & RouteMatchRule;
             HttpRouteMatchRule const & get_RouteMatchRule() const { return routeMatchRule_; }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(L"name", name_)
-                SERIALIZABLE_PROPERTY(L"match", routeMatchRule_)
-                SERIALIZABLE_PROPERTY(L"destination", destination_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_fields);
+            }
 
             FABRIC_FIELDS_03(name_, routeMatchRule_, destination_);
 
@@ -46,6 +47,11 @@ namespace ServiceModel
             std::wstring name_;
             HttpRouteMatchRule routeMatchRule_;
             GatewayDestination destination_;
+
+            static constexpr auto json_fields = std::tuple{
+                "name", &HttpRouteConfig::name_,
+                "match", &HttpRouteConfig::routeMatchRule_,
+                "destination", &HttpRouteConfig::destination_};
         };
     }
 }

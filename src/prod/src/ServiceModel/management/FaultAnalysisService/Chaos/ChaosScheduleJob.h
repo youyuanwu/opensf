@@ -4,6 +4,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Management
 {
     namespace FaultAnalysisService
@@ -37,17 +39,23 @@ namespace Management
                 daysUPtr_,
                 times_);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ChaosParameters, chaosParametersReferenceKey_);
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::Days, daysUPtr_);
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::Times, times_);
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_fields);
+            }
 
         private:
 
             std::wstring chaosParametersReferenceKey_;
             std::unique_ptr<ChaosScheduleJobActiveDays> daysUPtr_;
             std::vector<ChaosScheduleTimeRangeUtc> times_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "ChaosParameters", &ChaosScheduleJob::chaosParametersReferenceKey_,
+                "Days", Common::JsonConditionalMember<&ChaosScheduleJob::daysUPtr_,
+                    [](auto const & model) { return model.daysUPtr_ != nullptr; }>{},
+                "Times", &ChaosScheduleJob::times_};
         };
     }
 }

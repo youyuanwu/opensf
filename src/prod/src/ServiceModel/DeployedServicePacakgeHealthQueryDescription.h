@@ -49,13 +49,14 @@ namespace ServiceModel
 
         FABRIC_FIELDS_05(applicationName_, nodeName_, serviceManifestName_, healthPolicy_, healthEventsFilter_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::ApplicationName, applicationName_)
-            SERIALIZABLE_PROPERTY(Constants::NodeName, nodeName_)
-            SERIALIZABLE_PROPERTY(Constants::ServiceManifestName, serviceManifestName_)
-            SERIALIZABLE_PROPERTY(Constants::HealthPolicy, healthPolicy_)
-            SERIALIZABLE_PROPERTY(Constants::std::unique_ptr<HealthEventsFilter>, healthEventsFilter_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(Constants::ApplicationName, applicationName_);
+            fields.Field(Constants::NodeName, nodeName_);
+            fields.Field(Constants::ServiceManifestName, serviceManifestName_);
+            fields.Field(Constants::HealthPolicy, healthPolicy_);
+            fields.Field(Constants::std::unique_ptr<HealthEventsFilter>, healthEventsFilter_);
+        }
 
     private:
         Common::NamingUri applicationName_;

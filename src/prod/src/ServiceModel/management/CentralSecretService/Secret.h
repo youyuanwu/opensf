@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Management
 {
     namespace CentralSecretService
@@ -79,15 +81,10 @@ namespace Management
 
             static bool ValidateCharacters(std::wstring const & secretName);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY_CHAIN()
-                SERIALIZABLE_PROPERTY(L"Name", name_)
-                SERIALIZABLE_PROPERTY(L"Version", version_)
-                SERIALIZABLE_PROPERTY_IF(L"Value", value_, !value_.empty())
-                SERIALIZABLE_PROPERTY(L"Kind", kind_)
-                SERIALIZABLE_PROPERTY(L"ContentType", contentType_)
-                SERIALIZABLE_PROPERTY(L"Description", description_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_fields);
+            }
 
             FABRIC_FIELDS_06(
                 name_,
@@ -104,6 +101,16 @@ namespace Management
             std::wstring kind_;
             std::wstring contentType_;
             std::wstring description_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "Name", &Secret::name_,
+                "Version", &Secret::version_,
+                "Value", Common::JsonConditionalMember<&Secret::value_,
+                    [](auto const & model) { return !model.value_.empty(); }>{},
+                "Kind", &Secret::kind_,
+                "ContentType", &Secret::contentType_,
+                "Description", &Secret::description_};
         };
     }
 }

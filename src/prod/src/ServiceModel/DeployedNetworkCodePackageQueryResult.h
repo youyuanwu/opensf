@@ -5,11 +5,12 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     class DeployedNetworkCodePackageQueryResult
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
     {
     public:
         DeployedNetworkCodePackageQueryResult();
@@ -72,17 +73,6 @@ namespace ServiceModel
             containerAddress_,
             containerId_)
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::ApplicationName, applicationName_)        
-            SERIALIZABLE_PROPERTY(Constants::NetworkName, networkName_)
-            SERIALIZABLE_PROPERTY(Constants::CodePackageName, codePackageName_)
-            SERIALIZABLE_PROPERTY(Constants::CodePackageVersion, codePackageVersion_)
-            SERIALIZABLE_PROPERTY(Constants::ServiceManifestName, serviceManifestName_)
-            SERIALIZABLE_PROPERTY(Constants::ServicePackageActivationId, servicePackageActivationId_)
-            SERIALIZABLE_PROPERTY(Constants::ContainerAddress, containerAddress_)
-            SERIALIZABLE_PROPERTY(Constants::ContainerId, containerId_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
-
     private:
         std::wstring applicationName_;
         std::wstring networkName_;
@@ -92,6 +82,17 @@ namespace ServiceModel
         std::wstring servicePackageActivationId_;
         std::wstring containerAddress_;
         std::wstring containerId_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "ApplicationName", &DeployedNetworkCodePackageQueryResult::applicationName_,
+            "NetworkName", &DeployedNetworkCodePackageQueryResult::networkName_,
+            "CodePackageName", &DeployedNetworkCodePackageQueryResult::codePackageName_,
+            "CodePackageVersion", &DeployedNetworkCodePackageQueryResult::codePackageVersion_,
+            "ServiceManifestName", &DeployedNetworkCodePackageQueryResult::serviceManifestName_,
+            "ServicePackageActivationId", &DeployedNetworkCodePackageQueryResult::servicePackageActivationId_,
+            "ContainerAddress", &DeployedNetworkCodePackageQueryResult::containerAddress_,
+            "ContainerId", &DeployedNetworkCodePackageQueryResult::containerId_};
     };
 
     // Used to serialize results in REST

@@ -8467,7 +8467,7 @@ ServiceModel::QueryResult ClusterManagerReplica::GetDeletedApplicationsList(Quer
     if (queryArgs.TryGetValue(QueryResourceProperties::Application::ApplicationIds, deletedAppsQueryObjString))
     {
         InternalDeletedApplicationsQueryObject queryArg;
-        auto error = JsonHelper::Deserialize<InternalDeletedApplicationsQueryObject>(queryArg, deletedAppsQueryObjString);
+        auto error = opensf::deserialize_json(queryArg, deletedAppsQueryObjString);
         if (!error.IsSuccess())
         {
             WriteWarning(

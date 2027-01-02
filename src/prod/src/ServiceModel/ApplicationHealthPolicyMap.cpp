@@ -87,7 +87,7 @@ bool ApplicationHealthPolicyMap::operator != (ApplicationHealthPolicyMap const &
 std::wstring ApplicationHealthPolicyMap::ToString() const
 {
     std::wstring objectString;
-    auto error = opensf::serialize_json(const_cast<ApplicationHealthPolicyMap&>(*this), objectString);
+    auto error = opensf::serialize_json(*this, objectString);
     if (!error.IsSuccess())
     {
         return std::wstring();

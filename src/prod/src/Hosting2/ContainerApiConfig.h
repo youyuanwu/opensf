@@ -18,10 +18,11 @@ namespace Hosting2
 
         ~ContainerExecCommandJsonWrapper() {}
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(ContainerExecCommandJsonWrapper::DetachParameter, detach_)
-            SERIALIZABLE_PROPERTY(ContainerExecCommandJsonWrapper::TtyParameter, tty_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(ContainerExecCommandJsonWrapper::DetachParameter, detach_);
+            fields.Field(ContainerExecCommandJsonWrapper::TtyParameter, tty_);
+        }
 
     private:
         bool detach_;
@@ -41,9 +42,10 @@ namespace Hosting2
 
         ~ContainerIdJsonWrapper() {}
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(ContainerIdJsonWrapper::ContainerIdParameter, containerId_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(ContainerIdJsonWrapper::ContainerIdParameter, containerId_);
+        }
 
     private:
         wstring containerId_;
@@ -67,16 +69,17 @@ namespace Hosting2
 
         ~ContainerExecJsonWrapper() {}
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(ContainerExecJsonWrapper::AttachStdinParameter, attachStdin_)
-            SERIALIZABLE_PROPERTY(ContainerExecJsonWrapper::AttachStdoutParameter, attachStdout_)
-            SERIALIZABLE_PROPERTY(ContainerExecJsonWrapper::AttachStderrParameter, attachStderr_)
-            SERIALIZABLE_PROPERTY_IF(ContainerExecJsonWrapper::CmdParameter, cmd_, !cmd_.empty())
-            SERIALIZABLE_PROPERTY(ContainerExecJsonWrapper::DetachKeysParameter, detachKeys_)
-            SERIALIZABLE_PROPERTY(ContainerExecJsonWrapper::DetachParameter, detach_)
-            SERIALIZABLE_PROPERTY(ContainerExecJsonWrapper::PrivilegedParameter, privileged_)
-            SERIALIZABLE_PROPERTY(ContainerExecJsonWrapper::TtyParameter, tty_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(ContainerExecJsonWrapper::AttachStdinParameter, attachStdin_);
+            fields.Field(ContainerExecJsonWrapper::AttachStdoutParameter, attachStdout_);
+            fields.Field(ContainerExecJsonWrapper::AttachStderrParameter, attachStderr_);
+            fields.Field(ContainerExecJsonWrapper::CmdParameter, cmd_, !cmd_.empty());
+            fields.Field(ContainerExecJsonWrapper::DetachKeysParameter, detachKeys_);
+            fields.Field(ContainerExecJsonWrapper::DetachParameter, detach_);
+            fields.Field(ContainerExecJsonWrapper::PrivilegedParameter, privileged_);
+            fields.Field(ContainerExecJsonWrapper::TtyParameter, tty_);
+        }
 
     private:
         bool attachStdin_;
@@ -104,9 +107,10 @@ namespace Hosting2
         SetupExecCommandResponse() {};
         ~SetupExecCommandResponse() {};
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(SetupExecCommandResponse::IdParameter, Id)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(SetupExecCommandResponse::IdParameter, Id);
+        }
 
         std::wstring Id;
         static Common::WStringLiteral const IdParameter;

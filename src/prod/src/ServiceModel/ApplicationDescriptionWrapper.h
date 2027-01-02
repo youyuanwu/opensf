@@ -5,9 +5,11 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
-    class ApplicationDescriptionWrapper : public Common::IFabricJsonSerializable
+    class ApplicationDescriptionWrapper
     {
     public:
         ApplicationDescriptionWrapper();
@@ -40,19 +42,19 @@ namespace ServiceModel
         std::map<std::wstring, std::wstring> const& get_ParamList() const { return parameterList_; }
         Reliability::ApplicationCapacityDescription const & get_ApplicationCapacity() const { return applicationCapacity_; }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::Name, applicationName_)
-            SERIALIZABLE_PROPERTY(Constants::TypeName, applicationTypeName_)
-            SERIALIZABLE_PROPERTY(Constants::TypeVersion, applicationTypeVersion_)
-            SERIALIZABLE_PROPERTY(Constants::ParameterList, parameterList_)
-            SERIALIZABLE_PROPERTY(Constants::ApplicationCapacity, applicationCapacity_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
-
     private:
         std::wstring applicationName_;
         std::wstring applicationTypeName_;
         std::wstring applicationTypeVersion_;
         std::map<std::wstring, std::wstring> parameterList_;
         Reliability::ApplicationCapacityDescription applicationCapacity_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "Name", &ApplicationDescriptionWrapper::applicationName_,
+            "TypeName", &ApplicationDescriptionWrapper::applicationTypeName_,
+            "TypeVersion", &ApplicationDescriptionWrapper::applicationTypeVersion_,
+            "ParameterList", Common::JsonWireMember<&ApplicationDescriptionWrapper::parameterList_>{},
+            "ApplicationCapacity", &ApplicationDescriptionWrapper::applicationCapacity_};
     };
 }

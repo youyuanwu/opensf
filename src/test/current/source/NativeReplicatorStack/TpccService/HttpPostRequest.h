@@ -52,9 +52,10 @@ namespace TpccService
             }
         }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_ENUM(L"Operation", op_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Enum(L"Operation", op_);
+        }
 
     private:
         ClientOperationEnum::Enum op_;

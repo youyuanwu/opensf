@@ -4,6 +4,8 @@
 // ------------------------------------------------------------
 #pragma once
 
+#include <tuple>
+
 namespace Reliability
 {
     struct InstanceCountScalingMechanism;
@@ -39,12 +41,10 @@ namespace Reliability
 
         virtual void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_CHAIN()
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::MinInstanceCount, minimumInstanceCount_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::MaxInstanceCount, maximumInstanceCount_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::ScaleIncrement, scaleIncrement_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Reflect(*this, json_fields);
+        }
 
         virtual void ToPublicApi(
             /* [in] */ Common::ScopedHeap & heap,
@@ -62,5 +62,11 @@ namespace Reliability
         int maximumInstanceCount_;
         int minimumInstanceCount_;
         int scaleIncrement_;
+
+    public:
+        static constexpr auto json_fields = std::tuple_cat(json_base_fields, std::tuple{
+            "MinInstanceCount", Common::JsonWireMember<&InstanceCountScalingMechanism::minimumInstanceCount_>{},
+            "MaxInstanceCount", Common::JsonWireMember<&InstanceCountScalingMechanism::maximumInstanceCount_>{},
+            "ScaleIncrement", Common::JsonWireMember<&InstanceCountScalingMechanism::scaleIncrement_>{}});
     };
 }

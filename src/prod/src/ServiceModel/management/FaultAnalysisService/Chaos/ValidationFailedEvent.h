@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Management
 {
     namespace FaultAnalysisService
@@ -34,13 +36,17 @@ namespace Management
                 timeStampUtc_,
                 reason_);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY_CHAIN()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::Reason, reason_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_fields);
+            }
 
         private:
             std::wstring reason_;
+
+        public:
+            static constexpr auto json_fields = std::tuple_cat(json_base_fields, std::tuple{
+                "Reason", &ValidationFailedEvent::reason_});
         };
 
         DEFINE_CHAOS_EVENT_ACTIVATOR(ValidationFailedEvent, FABRIC_CHAOS_EVENT_KIND_VALIDATION_FAILED)

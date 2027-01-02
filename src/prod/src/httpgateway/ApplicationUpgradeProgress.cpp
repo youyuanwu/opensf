@@ -12,27 +12,6 @@ using namespace ServiceModel;
 using namespace Naming;
 using namespace HttpGateway;
 
-ApplicationUpgradeProgress::ApplicationUpgradeProgress()
-    : applicationName_()
-    , applicationTypeName_()
-    , targetApplicationTypeVersion_()
-    , upgradeDomainStatus_()
-    , upgradeState_(FABRIC_APPLICATION_UPGRADE_STATE_INVALID)
-    , nextUpgradeDomain_()
-    , rollingUpgradeMode_(FABRIC_ROLLING_UPGRADE_MODE_INVALID)
-    , upgradeDescription_()
-    , upgradeDuration_(TimeSpan::Zero)
-    , upgradeDomainDuration_(TimeSpan::Zero)
-    , unhealthyEvaluations_()
-    , currentUpgradeDomainProgress_()
-    , startTime_(DateTime::Zero)
-    , failureTime_(DateTime::Zero)
-    , failureReason_(FABRIC_UPGRADE_FAILURE_REASON_NONE)
-    , upgradeDomainProgressAtFailure_()
-    , upgradeStatusDetails_()
-{
-}
-
 ErrorCode ApplicationUpgradeProgress::FromInternalInterface(IApplicationUpgradeProgressResultPtr &resultPtr)
 {
     applicationName_ = resultPtr->GetApplicationName().ToString();
@@ -50,17 +29,17 @@ ErrorCode ApplicationUpgradeProgress::FromInternalInterface(IApplicationUpgradeP
 
     if (!inProgressDomain.empty())
     {
-        upgradeDomainStatus_.push_back(move(UpgradeDomainStatus(inProgressDomain, FABRIC_UPGRADE_DOMAIN_STATE_IN_PROGRESS)));
+        upgradeDomainStatus_.emplace_back(inProgressDomain, FABRIC_UPGRADE_DOMAIN_STATE_IN_PROGRESS);
     }
 
     for (auto itr = pendingDomains.begin(); itr != pendingDomains.end(); itr++)
     {
-        upgradeDomainStatus_.push_back(move(UpgradeDomainStatus(*itr, FABRIC_UPGRADE_DOMAIN_STATE_PENDING)));
+        upgradeDomainStatus_.emplace_back(*itr, FABRIC_UPGRADE_DOMAIN_STATE_PENDING);
     }
 
     for (auto itr = completedDomains.begin(); itr != completedDomains.end(); itr++)
     {
-        upgradeDomainStatus_.push_back(move(UpgradeDomainStatus(*itr, FABRIC_UPGRADE_DOMAIN_STATE_COMPLETED)));
+        upgradeDomainStatus_.emplace_back(*itr, FABRIC_UPGRADE_DOMAIN_STATE_COMPLETED);
     }
 
     nextUpgradeDomain_ = resultPtr->GetNextUpgradeDomain();

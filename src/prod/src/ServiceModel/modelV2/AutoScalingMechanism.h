@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     namespace ModelV2
@@ -45,9 +47,10 @@ namespace ServiceModel
 
             static AutoScalingMechanismSPtr CreateSPtr(AutoScalingMechanismKind::Enum kind);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::autoScalingMechanismKind, kind_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_base_fields);
+            }
 
             BEGIN_DYNAMIC_SIZE_ESTIMATION()
             END_DYNAMIC_SIZE_ESTIMATION()
@@ -58,6 +61,9 @@ namespace ServiceModel
 
         protected:
             AutoScalingMechanismKind::Enum kind_;
+
+            static constexpr auto json_base_fields = std::tuple{
+                "kind", Common::JsonWireMember<&AutoScalingMechanism::kind_>{}};
         };
     }
 }

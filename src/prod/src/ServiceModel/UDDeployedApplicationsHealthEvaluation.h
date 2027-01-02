@@ -6,6 +6,7 @@
 #pragma once 
 
 #include <cstdint>
+#include <tuple>
 
 namespace ServiceModel
 {
@@ -47,13 +48,10 @@ namespace ServiceModel
 
         FABRIC_FIELDS_07(kind_, description_, upgradeDomainName_, unhealthyEvaluations_, maxPercentUnhealthyDeployedApplications_, totalCount_, aggregatedHealthState_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_CHAIN()
-            SERIALIZABLE_PROPERTY(Constants::UpgradeDomainName, upgradeDomainName_)
-            SERIALIZABLE_PROPERTY(Constants::UnhealthyEvaluations, unhealthyEvaluations_)
-            SERIALIZABLE_PROPERTY(Constants::MaxPercentUnhealthyDeployedApplications, maxPercentUnhealthyDeployedApplications_)
-            SERIALIZABLE_PROPERTY(Constants::TotalCount, totalCount_); 
-        END_JSON_SERIALIZABLE_PROPERTIES()     
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Reflect(*this, json_fields);
+        }
 
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_SIZE_ESTIMATION_CHAIN()
@@ -65,6 +63,13 @@ namespace ServiceModel
         std::wstring upgradeDomainName_;
         unsigned char maxPercentUnhealthyDeployedApplications_;
         std::uint32_t totalCount_;
+
+    public:
+        static constexpr auto json_fields = std::tuple_cat(json_base_fields, std::tuple{
+            "UpgradeDomainName", &UDDeployedApplicationsHealthEvaluation::upgradeDomainName_,
+            "UnhealthyEvaluations", &UDDeployedApplicationsHealthEvaluation::unhealthyEvaluations_,
+            "MaxPercentUnhealthyDeployedApplications", Common::JsonWireMember<&UDDeployedApplicationsHealthEvaluation::maxPercentUnhealthyDeployedApplications_>{},
+            "TotalCount", Common::JsonWireMember<&UDDeployedApplicationsHealthEvaluation::totalCount_>{}});
     };
 
     DEFINE_HEALTH_EVALUATION_ACTIVATOR( UDDeployedApplicationsHealthEvaluation, FABRIC_HEALTH_EVALUATION_KIND_UPGRADE_DOMAIN_DEPLOYED_APPLICATIONS )

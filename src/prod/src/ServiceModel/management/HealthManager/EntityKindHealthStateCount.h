@@ -5,13 +5,14 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Management
 {
     namespace HealthManager
     {
         class EntityKindHealthStateCount
             : public Serialization::FabricSerializable
-            , public Common::IFabricJsonSerializable
             , public Common::ISizeEstimator
         {
         public:
@@ -48,11 +49,6 @@ namespace Management
             Common::ErrorCode FromPublicApi(
                 FABRIC_ENTITY_KIND_HEALTH_STATE_COUNT const & publicHealthCount);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::EntityKind, entityKind_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::HealthStateCount, healthCount_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
-
             FABRIC_FIELDS_02(entityKind_, healthCount_);
 
             BEGIN_DYNAMIC_SIZE_ESTIMATION()
@@ -63,6 +59,11 @@ namespace Management
         private:
             EntityKind::Enum entityKind_;
             HealthStateCount healthCount_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "EntityKind", Common::JsonWireMember<&EntityKindHealthStateCount::entityKind_>{},
+                "HealthStateCount", &EntityKindHealthStateCount::healthCount_};
         };
     }
 }

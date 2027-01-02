@@ -36,7 +36,7 @@ RCQTestRunner::RCQTestRunner(
     , testParameters_()
 {
     JsonSerializerFlags flags = JsonSerializerFlags::EnumInStringFormat;
-    JsonHelper::Deserialize<NightWatchTXRService::NightWatchTestParameters>(testParameters_, testParametersJson, flags);
+    opensf::deserialize_json(testParameters_, testParametersJson, flags);
 }
 
 RCQTestRunner::~RCQTestRunner()

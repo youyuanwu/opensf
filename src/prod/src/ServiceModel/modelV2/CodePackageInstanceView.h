@@ -5,6 +5,7 @@
 #pragma once
 
 #include <cstdint>
+#include <tuple>
 
 namespace ServiceModel
 {
@@ -27,10 +28,10 @@ namespace ServiceModel
             __declspec(property(get=get_exitCode)) std::uint32_t exitCode;
             std::uint32_t get_exitCode() const { return exitCode_; }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::state, state_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::exitCode, exitCode_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_fields);
+            }
 
             BEGIN_DYNAMIC_SIZE_ESTIMATION()
                 DYNAMIC_SIZE_ESTIMATION_MEMBER(state_)
@@ -44,6 +45,11 @@ namespace ServiceModel
         private:
             std::wstring state_;
             std::uint32_t exitCode_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "state", &InstanceState::state_,
+                "exitCode", Common::JsonWireMember<&InstanceState::exitCode_>{}};
         };
  
         class CodePackageInstanceView
@@ -57,11 +63,10 @@ namespace ServiceModel
                 InstanceState const & currentState,
                 InstanceState const & previousState);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::restartCount, restartCount_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::currentState, currentState_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::previousState, previousState_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_fields);
+            }
 
             FABRIC_FIELDS_03(restartCount_, currentState_, previousState_);
 
@@ -75,6 +80,12 @@ namespace ServiceModel
             int restartCount_;
             InstanceState currentState_;
             InstanceState previousState_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "restartCount", Common::JsonWireMember<&CodePackageInstanceView::restartCount_>{},
+                "currentState", &CodePackageInstanceView::currentState_,
+                "previousState", &CodePackageInstanceView::previousState_};
         };
     }
 }

@@ -5,13 +5,14 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Management
 {
     namespace UpgradeOrchestrationService
     {
         class UpgradeOrchestrationServiceState
 			: public Serialization::FabricSerializable
-			, public Common::IFabricJsonSerializable
         {
         public:
 			UpgradeOrchestrationServiceState();
@@ -46,14 +47,6 @@ namespace Management
 
             FABRIC_FIELDS_05(currentCodeVersion_, currentManifestVersion_, targetCodeVersion_, targetManifestVersion_, pendingUpgradeType_);
 
-			BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-				SERIALIZABLE_PROPERTY(ServiceModel::Constants::CurrentCodeVersion, currentCodeVersion_)
-				SERIALIZABLE_PROPERTY(ServiceModel::Constants::CurrentManifestVersion, currentManifestVersion_)
-				SERIALIZABLE_PROPERTY(ServiceModel::Constants::TargetCodeVersion, targetCodeVersion_)
-				SERIALIZABLE_PROPERTY(ServiceModel::Constants::TargetManifestVersion, targetManifestVersion_)
-				SERIALIZABLE_PROPERTY(ServiceModel::Constants::PendingUpgradeType, pendingUpgradeType_)
-			END_JSON_SERIALIZABLE_PROPERTIES()
-
         private:
 
 			std::wstring currentCodeVersion_;
@@ -61,6 +54,14 @@ namespace Management
 			std::wstring targetCodeVersion_;
 			std::wstring targetManifestVersion_;
 			std::wstring pendingUpgradeType_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "CurrentCodeVersion", &UpgradeOrchestrationServiceState::currentCodeVersion_,
+                "CurrentManifestVersion", &UpgradeOrchestrationServiceState::currentManifestVersion_,
+                "TargetCodeVersion", &UpgradeOrchestrationServiceState::targetCodeVersion_,
+                "TargetManifestVersion", &UpgradeOrchestrationServiceState::targetManifestVersion_,
+                "PendingUpgradeType", &UpgradeOrchestrationServiceState::pendingUpgradeType_};
         };
     }
 }

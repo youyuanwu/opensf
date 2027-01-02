@@ -5,11 +5,12 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Reliability
 {
     class NodeUpgradeProgress 
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
     {
         DEFAULT_COPY_CONSTRUCTOR(NodeUpgradeProgress)
         DEFAULT_COPY_ASSIGNMENT(NodeUpgradeProgress)
@@ -65,12 +66,6 @@ namespace Reliability
         Common::ErrorCode FromPublicApi(
             FABRIC_NODE_UPGRADE_PROGRESS const &);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::NodeName, nodeName_)
-            SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::UpgradePhase, upgradePhase_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::PendingSafetyChecks, pendingSafetyChecks_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
-
         FABRIC_FIELDS_04(nodeId_, nodeName_, upgradePhase_, pendingSafetyChecks_);
 
     protected:
@@ -79,11 +74,16 @@ namespace Reliability
         std::wstring nodeName_;
         NodeUpgradePhase::Enum upgradePhase_;
         std::vector<UpgradeSafetyCheckWrapper> pendingSafetyChecks_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "NodeName", &NodeUpgradeProgress::nodeName_,
+            "UpgradePhase", Common::JsonWireMember<&NodeUpgradeProgress::upgradePhase_>{},
+            "PendingSafetyChecks", &NodeUpgradeProgress::pendingSafetyChecks_};
     };
 
     class UpgradeDomainProgress
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
     {
         DEFAULT_COPY_CONSTRUCTOR(UpgradeDomainProgress)
         DEFAULT_COPY_ASSIGNMENT(UpgradeDomainProgress)
@@ -116,17 +116,17 @@ namespace Reliability
         Common::ErrorCode FromPublicApi(
             FABRIC_UPGRADE_DOMAIN_PROGRESS const &);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::DomainName, upgradeDomainName_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::NodeUpgradeProgressList, nodeUpgradeProgressList_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
-
         FABRIC_FIELDS_02(upgradeDomainName_, nodeUpgradeProgressList_);
 
     private:
 
         std::wstring upgradeDomainName_;
         std::vector<NodeUpgradeProgress> nodeUpgradeProgressList_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "DomainName", &UpgradeDomainProgress::upgradeDomainName_,
+            "NodeUpgradeProgressList", &UpgradeDomainProgress::nodeUpgradeProgressList_};
     };
 }
 

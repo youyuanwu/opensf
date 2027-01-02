@@ -14,14 +14,6 @@ using namespace Common;
 
 StringLiteral const TraceType_OverlayNetworkRoutingInformation("OverlayNetworkRoutingInformation");
 
-Common::WStringLiteral const OverlayNetworkRoutingInformation::NetworkNameParameter(L"NetworkName");
-Common::WStringLiteral const OverlayNetworkRoutingInformation::NetworkDefinitionParameter(L"NetworkDefinition");
-Common::WStringLiteral const OverlayNetworkRoutingInformation::NodeIpAddressParameter(L"InfraIPAddress");
-Common::WStringLiteral const OverlayNetworkRoutingInformation::InstanceIDParameter(L"InstanceID");
-Common::WStringLiteral const OverlayNetworkRoutingInformation::SequenceNumberParameter(L"SequenceNumber");
-Common::WStringLiteral const OverlayNetworkRoutingInformation::IsDeltaParameter(L"IsDelta");
-Common::WStringLiteral const OverlayNetworkRoutingInformation::OverlayNetworkRoutesParameter(L"Endpoints");
-
 OverlayNetworkRoutingInformation::~OverlayNetworkRoutingInformation()
 {
     WriteInfo(TraceType_OverlayNetworkRoutingInformation, "Destructing OverlayNetworkRoutingInformation.");

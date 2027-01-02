@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include <tuple>
+
 namespace ServiceModel
 {
     class TokenValidationServiceMetadata
@@ -35,16 +37,21 @@ namespace ServiceModel
 
         FABRIC_FIELDS_03(metadata_, name_, dnsName_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::Metadata, metadata_)
-            SERIALIZABLE_PROPERTY(Constants::ServiceName, name_)
-            SERIALIZABLE_PROPERTY(Constants::ServiceDnsName, dnsName_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Reflect(*this, json_fields);
+        }
 
     private:
 
         std::wstring metadata_;
         std::wstring name_;
         std::wstring dnsName_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "Metadata", &TokenValidationServiceMetadata::metadata_,
+            "ServiceName", &TokenValidationServiceMetadata::name_,
+            "ServiceDnsName", &TokenValidationServiceMetadata::dnsName_};
     };
 }

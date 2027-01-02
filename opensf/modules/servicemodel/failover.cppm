@@ -148,6 +148,8 @@ export namespace Reliability::NodeUpgradePhase
 {
     using ::Reliability::NodeUpgradePhase::Enum;
     using enum ::Reliability::NodeUpgradePhase::Enum;
+    using ::Reliability::NodeUpgradePhase::EnumFromString;
+    using ::Reliability::NodeUpgradePhase::EnumToString;
     using ::Reliability::NodeUpgradePhase::WriteToTextWriter;
 }
 
@@ -164,6 +166,8 @@ export namespace Reliability::SafetyCheckKind
 {
     using ::Reliability::SafetyCheckKind::Enum;
     using enum ::Reliability::SafetyCheckKind::Enum;
+    using ::Reliability::SafetyCheckKind::EnumFromString;
+    using ::Reliability::SafetyCheckKind::EnumToString;
     using ::Reliability::SafetyCheckKind::WriteToTextWriter;
 }
 
@@ -171,6 +175,8 @@ export namespace Reliability::ScalingMechanismKind
 {
     using ::Reliability::ScalingMechanismKind::Enum;
     using enum ::Reliability::ScalingMechanismKind::Enum;
+    using ::Reliability::ScalingMechanismKind::EnumFromString;
+    using ::Reliability::ScalingMechanismKind::EnumToString;
     using ::Reliability::ScalingMechanismKind::WriteToTextWriter;
 }
 
@@ -178,6 +184,8 @@ export namespace Reliability::ScalingTriggerKind
 {
     using ::Reliability::ScalingTriggerKind::Enum;
     using enum ::Reliability::ScalingTriggerKind::Enum;
+    using ::Reliability::ScalingTriggerKind::EnumFromString;
+    using ::Reliability::ScalingTriggerKind::EnumToString;
     using ::Reliability::ScalingTriggerKind::WriteToTextWriter;
 }
 
@@ -185,5 +193,7 @@ export namespace Reliability::UpgradeSafetyCheckKind
 {
     using ::Reliability::UpgradeSafetyCheckKind::Enum;
     using enum ::Reliability::UpgradeSafetyCheckKind::Enum;
+    using ::Reliability::UpgradeSafetyCheckKind::EnumFromString;
+    using ::Reliability::UpgradeSafetyCheckKind::EnumToString;
     using ::Reliability::UpgradeSafetyCheckKind::WriteToTextWriter;
 }

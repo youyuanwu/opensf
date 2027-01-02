@@ -5,11 +5,19 @@
 
 #pragma once
 
-#include "Hosting2/Constants.h"
+#include <string>
+#include <string_view>
+
+namespace Common
+{
+    class ErrorCode;
+    class FormatOptions;
+    class TextWriter;
+}
 
 namespace Hosting2
 {
-    class ContainerApiResult : public Common::IFabricJsonSerializable
+    class ContainerApiResult
     {
     public:
         ContainerApiResult(
@@ -19,11 +27,6 @@ namespace Hosting2
             std::wstring && body);
 
         ContainerApiResult() = default;
-        ContainerApiResult(ContainerApiResult const &) = default;
-        ContainerApiResult(ContainerApiResult &&) = default;
-
-        ContainerApiResult & operator = (ContainerApiResult const &) = default;
-        ContainerApiResult & operator = (ContainerApiResult &&) = default;
 
         unsigned Status() const { return status_; }
         std::wstring const & ContentType() const { return contentType_; }
@@ -33,21 +36,14 @@ namespace Hosting2
         void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
         std::wstring ToString() const;
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::HttpStatus, status_)
-            SERIALIZABLE_PROPERTY_IF(ServiceModel::Constants::HttpContentType, contentType_, (!contentType_.empty() && !body_.empty()))
-            SERIALIZABLE_PROPERTY_IF(ServiceModel::Constants::HttpContentEncoding, contentEncoding_, (!contentEncoding_.empty() && !body_.empty()))
-            SERIALIZABLE_PROPERTY_IF(ServiceModel::Constants::HttpResponseBody, body_, !body_.empty())
-        END_JSON_SERIALIZABLE_PROPERTIES()
-
     private:
-        unsigned status_;
+        unsigned status_{};
         std::wstring contentType_;
         std::wstring contentEncoding_;
         std::wstring body_;
     };
 
-    class ContainerApiResponse : public Common::IFabricJsonSerializable
+    class ContainerApiResponse
     {
     public:
         ContainerApiResponse(
@@ -58,13 +54,11 @@ namespace Hosting2
 
         ContainerApiResponse() = default;
 
-        ContainerApiResult const & Result() { return result_; }
+        ContainerApiResult const & Result() const { return result_; }
 
         std::wstring ToString() const;
-
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::ContainerApiResult, result_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        Common::ErrorCode ToJsonString(std::wstring & output) const;
+        Common::ErrorCode FromJsonString(std::wstring_view input);
 
     private:
         ContainerApiResult result_;

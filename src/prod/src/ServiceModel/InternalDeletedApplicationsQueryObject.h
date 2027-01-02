@@ -3,13 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once 
+#pragma once
+
+#include <tuple>
 
 namespace ServiceModel
 {
     class InternalDeletedApplicationsQueryObject
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
     {
     public:
         InternalDeletedApplicationsQueryObject();
@@ -25,12 +26,10 @@ namespace ServiceModel
 
         FABRIC_FIELDS_01(applicationIds_)
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::ApplicationIds, applicationIds_)
-        END_JSON_SERIALIZABLE_PROPERTIES()     
-
-
     private:
         std::vector<std::wstring> applicationIds_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{"ApplicationIds", &InternalDeletedApplicationsQueryObject::applicationIds_};
     };
 }

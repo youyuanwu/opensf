@@ -4,11 +4,22 @@
 // ------------------------------------------------------------
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
+import opensf.common.json;
 import opensf.servicemodel.queryresults;
 
 using namespace Common;
 using namespace ServiceModel;
+
+ErrorCode PackageSharingPolicyList::FromJsonString(std::wstring const & text)
+{
+    PackageSharingPolicyList input;
+    auto error = opensf::deserialize_json(input, text);
+    if (!error.IsSuccess()) { return error; }
+    packageSharingPolicies_.append_range(input.packageSharingPolicies_ | std::views::as_rvalue);
+    return ErrorCode::Success();
+}
 
 PackageSharingPolicyList::PackageSharingPolicyList()
     : packageSharingPolicies_()

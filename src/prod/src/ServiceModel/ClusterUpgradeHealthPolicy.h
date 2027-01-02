@@ -5,13 +5,14 @@
 
 #pragma once
 
+#include <tuple>
+
 #include <cstdint>
 
 namespace ServiceModel
 {
     class ClusterUpgradeHealthPolicy
-        : public Common::IFabricJsonSerializable
-        , public Serialization::FabricSerializable
+        : public Serialization::FabricSerializable
     {
     public:
         ClusterUpgradeHealthPolicy();
@@ -50,14 +51,14 @@ namespace ServiceModel
                 
         FABRIC_FIELDS_02(maxPercentDeltaUnhealthyNodes_, maxPercentUpgradeDomainDeltaUnhealthyNodes_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::MaxPercentDeltaUnhealthyNodes, maxPercentDeltaUnhealthyNodes_)
-            SERIALIZABLE_PROPERTY(Constants::MaxPercentUpgradeDomainDeltaUnhealthyNodes, maxPercentUpgradeDomainDeltaUnhealthyNodes_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
-
     private:
         std::uint8_t maxPercentDeltaUnhealthyNodes_;
         std::uint8_t maxPercentUpgradeDomainDeltaUnhealthyNodes_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "MaxPercentDeltaUnhealthyNodes", Common::JsonWireMember<&ClusterUpgradeHealthPolicy::maxPercentDeltaUnhealthyNodes_>{},
+            "MaxPercentUpgradeDomainDeltaUnhealthyNodes", Common::JsonWireMember<&ClusterUpgradeHealthPolicy::maxPercentUpgradeDomainDeltaUnhealthyNodes_>{}};
     };
 
     typedef std::shared_ptr<ClusterUpgradeHealthPolicy> ClusterUpgradeHealthPolicySPtr;

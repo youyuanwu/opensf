@@ -6,12 +6,12 @@
 #pragma once
 
 #include <cstdint>
+#include "ServiceModel/ServiceLoadMetricJson.h"
 
 namespace Reliability
 {
     class ServiceLoadMetricDescription 
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
     {
     public:
         ServiceLoadMetricDescription();
@@ -50,14 +50,6 @@ namespace Reliability
 
         FABRIC_FIELDS_04(name_, weight_, primaryDefaultLoad_, secondaryDefaultLoad_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::Name, name_)
-            SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::Weight, weight_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::PrimaryDefaultLoad, primaryDefaultLoad_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::SecondaryDefaultLoad, secondaryDefaultLoad_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::DefaultLoad, primaryDefaultLoad_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
-
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_SIZE_ESTIMATION_MEMBER(name_)
         END_DYNAMIC_SIZE_ESTIMATION()
@@ -68,6 +60,15 @@ namespace Reliability
         FABRIC_SERVICE_LOAD_METRIC_WEIGHT weight_;
         unsigned int primaryDefaultLoad_;
         unsigned int secondaryDefaultLoad_;
+
+    public:
+        using MetricJson = ServiceModel::ServiceLoadMetricJson<
+            &ServiceLoadMetricDescription::name_,
+            &ServiceLoadMetricDescription::weight_,
+            &ServiceLoadMetricDescription::primaryDefaultLoad_,
+            &ServiceLoadMetricDescription::secondaryDefaultLoad_>;
+        static constexpr auto json_fields = MetricJson::fields;
+        auto json_input() { return MetricJson::Input<ServiceLoadMetricDescription>{*this, {}}; }
     };
 }
 

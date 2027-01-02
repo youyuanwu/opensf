@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Management
 {
     namespace RepairManager
@@ -30,13 +32,18 @@ namespace Management
 
             FABRIC_FIELDS_01(nodeList_);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY_CHAIN()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::NodeNames, nodeList_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_fields);
+            }
 
         private:
             std::vector<std::wstring> nodeList_;
+
+        public:
+            static constexpr auto json_fields = std::tuple_cat(json_base_fields,
+                std::tuple{
+                    "NodeNames", &NodeRepairTargetDescription::nodeList_});
         };
 
         DEFINE_REPAIR_TARGET_ACTIVATOR(NodeRepairTargetDescription, FABRIC_REPAIR_TARGET_KIND_NODE)

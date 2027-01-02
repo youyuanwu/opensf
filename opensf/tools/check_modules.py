@@ -36,7 +36,7 @@ SDK_MODULE_SOURCES = {
     str(OPENSF_ROOT / "modules" / (name + ".cppm"))
     for name in (
         "com", "common/com",
-        "common/json/interfaces", "common/xml/interfaces", "data/runtime", "lease/types", "lease/api",
+        "common/xml/interfaces", "data/runtime", "lease/types", "lease/api",
         "win32types", "win32/certificates", "win32/errors",
         "win32/records", "win32/scalars", "win32/security",
     )
@@ -64,6 +64,7 @@ KTL_LIBRARY_TARGETS = {*KTL_RUNTIME_TARGETS, "opensf_utf16", "SfWideString",
                        "OpenSFWorkerPool", "OpenSFTimerService", "opensf_stdexec_module",
                        "opensf_asio_module", "opensf_guid_module", "opensf_os_system_module", "opensf_os_module"}
 SDK_FREE_TARGETS = {*KTL_LIBRARY_TARGETS, "OpenSF.Utf16.Test", "OpenSF.Synchronization.Test", "objects_KtlLoggerInit",
+                    "opensf_json_module", "OpenSF.Json.Test",
                     "OpenSF.Guid.Test", "OpenSF.KtlFoundation.Test", "OpenSF.KtlCore.Test",
                     "opensf_cli11_module", "opensf_common_certificates_module", "OpenSF.Certificates.Test",
                     "opensf_tests_certificates_module", "OpenSF.OneboxCertificates",
@@ -118,7 +119,7 @@ TRANSACTION_CORE_TARGETS = {"objects_LogRecordLib", "objects_txnreplicator_commo
 # Catch incomplete build databases separately from the checks on every object.
 REQUIRED_TARGETS = {
     "opensf_fabrictypes_module", "opensf_fabrictypes_internal_module", "opensf_win32types_module",
-    "opensf_common_json_interfaces_module", "opensf_common_com_module", "opensf_lease_types_module",
+    "opensf_common_com_module", "opensf_lease_types_module",
     "opensf_lease_api_module",
     "opensf_common_com_config_module", "opensf_common_xml_interfaces_module", "opensf_data_runtime_module",
     "opensf_win32_scalars_module", "opensf_win32_errors_module", "opensf_win32_records_module",
@@ -265,7 +266,6 @@ SDK_IMPORTS = {
     "opensf.api.transactions": (),
     "opensf.common.com": ("/Common/ComBaseImports.h",),
     "opensf.common.com.config": (),
-    "opensf.common.json.interfaces": ("/Common/JsonBackend.h",),
     "opensf.common.xml.interfaces": ("/Common/XmlImports.h",),
     "opensf.data.runtime": ("/ReliableCollectionRuntimeImpl/RuntimeApiTypes.h",),
     "opensf.failover.ra.contracts": ("/Failover/ra/ComProxyTypes.h",),
@@ -379,6 +379,9 @@ def check_map(build, obj, tracked_imports, target, module_files):
         private_ktl = files.keys() & {"opensf.ktl.file_backend", "opensf.ktl.numbers", "opensf.ktl.win_error"}
         if private_ktl:
             yield f"{obj}: private KTL implementation modules exposed to consumer: {sorted(private_ktl)}"
+    if obj.endswith(("/common/json/wire.cppm.o", "/common/JsonWire.Test.cpp.o")) and (
+            "opensf.common.json.legacy" in files or "opensf.common.json" in files):
+        yield f"{obj}: direct JSON wire bindings depend on the legacy compatibility layer"
     if target in IDL_PROVIDERS:
         name = IDL_PROVIDERS[target]
         provided = [item["logical-name"] for rule in scan["rules"] for item in rule.get("provides", [])]
@@ -620,7 +623,8 @@ def main():
     errors = []
     seen = set()
     tracked_imports = {name: set() for name in (
-        *SDK_IMPORTS, "opensf.common.serialization", "opensf.common.json", "opensf.common.components")}
+        *SDK_IMPORTS, "opensf.common.serialization", "opensf.common.json", "opensf.common.json.wire",
+        "opensf.common.json.legacy", "opensf.common.components")}
     module_files = {}
     native_values = set()
     for entry in commands:
@@ -798,18 +802,12 @@ def main():
             forbidden += ("/compat/sdk/windows.h", "/compat/sdk/sal.h")
         if target == "Lease.Test":
             forbidden += ("/Common/Endpoint.h",)
-        if source.as_posix().endswith("/common/json.cppm"):
-            forbidden += ("/ktl.h", "/ktl/src/inc/kstatus.h")
-        else:
-            forbidden += ("/Common/JsonReaderHelper.h", "/Common/JsonReaderWriter.h", "/Common/EnumJsonSerializer.h")
-            if source.name != "JsonBackend.cpp":
-                forbidden += ("/Common/JsonBackend.h",)
-        if not source.as_posix().endswith(("/Common/JsonBackend.cpp", "/Common/JsonSerialization.Test.cpp")):
-            forbidden += ("/Common/JsonReader.h", "/Common/JsonWriter.h")
-        if target != "opensf_common_json_interfaces_module":
-            forbidden += ("/Common/JsonInterface.h",)
-        if source.as_posix().endswith(("/common/json.cppm", "/common/json/interfaces.cppm")):
-            forbidden += ("/Common/ComPointer.h", "/Common/ComUnknownBase.h")
+        if source.as_posix().endswith(("/common/json.cppm", "/common/json/wire.cppm", "/common/json/legacy.cppm")):
+            forbidden += ("/ktl.h", "/ktl/src/inc/kstatus.h", "/Common/ComPointer.h", "/Common/ComUnknownBase.h")
+        if not source.as_posix().endswith("/common/json/legacy.cppm"):
+            forbidden += ("/Common/JsonFields.h",)
+        if not source.as_posix().endswith("/common/json/wire.cppm"):
+            forbidden += ("/Common/JsonWire.h", "/Common/EnumJsonSerializer.h")
         forbidden += ("/Common/File.Linux.h",)
         if not source.as_posix().endswith(XML_IMPLEMENTATIONS):
             forbidden += ("/Common/XmlReader.h", "/Common/XmlWriter.h")

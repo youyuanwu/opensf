@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Management
 {
     namespace ClusterManager
@@ -32,15 +34,20 @@ namespace Management
 
             Common::ErrorCode FromPublicApi(FABRIC_PROVISION_APPLICATION_TYPE_DESCRIPTION const & publicDescription);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY_CHAIN()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ApplicationTypeBuildPath, appTypeBuildPath_)
-                SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::ApplicationPackageCleanupPolicy, applicationPackageCleanupPolicy_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_fields);
+            }
 
         private:
             std::wstring appTypeBuildPath_;
             ApplicationPackageCleanupPolicy::Enum applicationPackageCleanupPolicy_;
+
+        public:
+            static constexpr auto json_fields = std::tuple_cat(json_base_fields,
+                std::tuple{
+                    "ApplicationTypeBuildPath", &ImageStoreProvisionApplicationTypeDescription::appTypeBuildPath_,
+                    "ApplicationPackageCleanupPolicy", Common::JsonWireMember<&ImageStoreProvisionApplicationTypeDescription::applicationPackageCleanupPolicy_>{}});
         };
 
         DEFINE_PROVISION_APPLICATION_TYPE_ACTIVATOR(ImageStoreProvisionApplicationTypeDescription, FABRIC_PROVISION_APPLICATION_TYPE_KIND_IMAGE_STORE_PATH)

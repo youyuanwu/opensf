@@ -5,11 +5,12 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     class ServiceGroupMemberQueryResult :
         public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
 	{
 		DENY_COPY(ServiceGroupMemberQueryResult);
 
@@ -34,11 +35,6 @@ namespace ServiceModel
 
         FABRIC_FIELDS_02(serviceName_, serviceGroupMemberDescriptions_)
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::Name, serviceName_)
-            SERIALIZABLE_PROPERTY(Constants::ServiceGroupMemberDescription, serviceGroupMemberDescriptions_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
-
 		virtual ~ServiceGroupMemberQueryResult();
 
 	private:
@@ -50,5 +46,10 @@ namespace ServiceModel
 
         Common::Uri serviceName_;
         FABRIC_QUERY_SERVICE_STATUS serviceStatus_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "Name", Common::JsonWireMember<&ServiceGroupMemberQueryResult::serviceName_>{},
+            "ServiceGroupMemberDescription", &ServiceGroupMemberQueryResult::serviceGroupMemberDescriptions_};
 	};
 }

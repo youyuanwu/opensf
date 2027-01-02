@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Reliability
 {
     class SafetyCheck;
@@ -44,9 +46,10 @@ namespace Reliability
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const&) const;
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::SafetyCheck, safetyCheck_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Reflect(*this, json_fields);
+        }
 
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_SIZE_ESTIMATION_MEMBER(safetyCheck_);
@@ -57,6 +60,11 @@ namespace Reliability
     private:
 
         SafetyCheckSPtr safetyCheck_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "SafetyCheck", Common::JsonConditionalMember<&SafetyCheckWrapper::safetyCheck_,
+                [](auto const & model) { return model.safetyCheck_ != nullptr; }>{}};
     };
 
     ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -92,9 +100,10 @@ namespace Reliability
 
         virtual void WriteTo(Common::TextWriter & w, Common::FormatOptions const&) const;
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES();
-            SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::Kind, kind_);
-        END_JSON_SERIALIZABLE_PROPERTIES();
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Reflect(*this, json_base_fields);
+        }
 
         BEGIN_BASE_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_ENUM_ESTIMATION_MEMBER(kind_);
@@ -107,6 +116,9 @@ namespace Reliability
     protected:
 
         SafetyCheckKind::Enum kind_;
+
+        static constexpr auto json_base_fields = std::tuple{
+            "Kind", Common::JsonWireMember<&SafetyCheck::kind_>{}};
     };
 
     ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -131,6 +143,8 @@ namespace Reliability
         END_DYNAMIC_SIZE_ESTIMATION()
             
         virtual void WriteTo(Common::TextWriter & w, Common::FormatOptions const&) const;
+
+        static constexpr auto json_fields = json_base_fields;
     };
 
     ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -155,10 +169,10 @@ namespace Reliability
 
         virtual void WriteTo(Common::TextWriter & w, Common::FormatOptions const&) const;
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_CHAIN();
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::PartitionId, partitionId_);
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Reflect(*this, json_fields);
+        }
 
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_SIZE_ESTIMATION_CHAIN();
@@ -170,6 +184,10 @@ namespace Reliability
     private:
 
         Common::Guid partitionId_;
+
+    public:
+        static constexpr auto json_fields = std::tuple_cat(json_base_fields, std::tuple{
+            "PartitionId", Common::JsonWireMember<&PartitionSafetyCheck::partitionId_>{}});
     };
 }
 

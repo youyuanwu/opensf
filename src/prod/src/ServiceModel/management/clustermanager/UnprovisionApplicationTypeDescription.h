@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Management
 {
     namespace ClusterManager
@@ -35,16 +37,21 @@ namespace Management
 
             FABRIC_FIELDS_03(appTypeName_, appTypeVersion_, isAsync_);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ApplicationTypeName, appTypeName_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ApplicationTypeVersion, appTypeVersion_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::Async, isAsync_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_fields);
+            }
 
         private:
             std::wstring appTypeName_;
             std::wstring appTypeVersion_;
             bool isAsync_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "ApplicationTypeName", &UnprovisionApplicationTypeDescription::appTypeName_,
+                "ApplicationTypeVersion", &UnprovisionApplicationTypeDescription::appTypeVersion_,
+                "Async", &UnprovisionApplicationTypeDescription::isAsync_};
         };
     }
 }

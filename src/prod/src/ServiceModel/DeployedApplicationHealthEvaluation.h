@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include <tuple>
+
 namespace ServiceModel
 {
     class DeployedApplicationHealthEvaluation
@@ -43,12 +45,10 @@ namespace ServiceModel
 
         FABRIC_FIELDS_06(kind_, description_, unhealthyEvaluations_, aggregatedHealthState_, applicationName_, nodeName_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_CHAIN()
-            SERIALIZABLE_PROPERTY(Constants::Name, applicationName_)
-            SERIALIZABLE_PROPERTY(Constants::NodeName, nodeName_)
-            SERIALIZABLE_PROPERTY(Constants::UnhealthyEvaluations, unhealthyEvaluations_)
-        END_JSON_SERIALIZABLE_PROPERTIES()     
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Reflect(*this, json_fields);
+        }
 
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_SIZE_ESTIMATION_CHAIN()
@@ -60,6 +60,12 @@ namespace ServiceModel
     private:
         std::wstring nodeName_;
         std::wstring applicationName_;
+
+    public:
+        static constexpr auto json_fields = std::tuple_cat(json_base_fields, std::tuple{
+            "Name", &DeployedApplicationHealthEvaluation::applicationName_,
+            "NodeName", &DeployedApplicationHealthEvaluation::nodeName_,
+            "UnhealthyEvaluations", &DeployedApplicationHealthEvaluation::unhealthyEvaluations_});
     };
 
     DEFINE_HEALTH_EVALUATION_ACTIVATOR( DeployedApplicationHealthEvaluation, FABRIC_HEALTH_EVALUATION_KIND_DEPLOYED_APPLICATION )

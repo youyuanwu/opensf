@@ -39,16 +39,21 @@ namespace JsonObjectModels {
         __declspec (property(get = get_Description)) wstring const & Description;
         wstring const & get_Description() const { return description_; }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(L"kind", kind_)
-            SERIALIZABLE_PROPERTY(L"description", description_)
-            SERIALIZABLE_PROPERTY(L"contentType", contentType_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Reflect(*this, json_fields);
+        }
 
     private:
         wstring kind_;
         wstring description_;
         wstring contentType_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "kind", &SecretPropertiesDescription::kind_,
+            "description", &SecretPropertiesDescription::description_,
+            "contentType", &SecretPropertiesDescription::contentType_};
     };
 
     class SecretValuePropertiesDescription
@@ -73,12 +78,17 @@ namespace JsonObjectModels {
         __declspec (property(get = get_Value)) wstring const & Value;
         wstring const & get_Value() const { return value_; }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(L"value", value_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Reflect(*this, json_fields);
+        }
 
     private:
         wstring value_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "value", &SecretValuePropertiesDescription::value_};
     };
 
     class SecretDescription
@@ -118,14 +128,19 @@ namespace JsonObjectModels {
                 this->properties_.Description);
         }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(L"name", name_)
-            SERIALIZABLE_PROPERTY(L"properties", properties_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Reflect(*this, json_fields);
+        }
 
     private:
         wstring name_;
         SecretPropertiesDescription properties_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "name", &SecretDescription::name_,
+            "properties", &SecretDescription::properties_};
     };
 
     class SecretValueDescription
@@ -167,14 +182,19 @@ namespace JsonObjectModels {
                 L"");           // description
         }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(L"properties", properties_)
-            SERIALIZABLE_PROPERTY(L"name", version_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Reflect(*this, json_fields);
+        }
 
     private:
         wstring version_;
         SecretValuePropertiesDescription properties_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "properties", &SecretValueDescription::properties_,
+            "name", &SecretValueDescription::version_};
     };
 
     ///
@@ -202,12 +222,17 @@ namespace JsonObjectModels {
         wstring const & get_Value() const { return value_; }
         void set_value(std::wstring const & value) { this->value_ = value; }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(L"value", value_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Reflect(*this, json_fields);
+        }
 
     private:
         wstring value_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "value", &SecretValue::value_};
     };
 
     class PagedSecretDescriptionCollection
@@ -234,14 +259,19 @@ namespace JsonObjectModels {
                 });
         }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(L"ContinuationToken", continuationToken_)
-            SERIALIZABLE_PROPERTY(L"Items", secrets_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Reflect(*this, json_fields);
+        }
 
     private:
         wstring continuationToken_;
         vector<SecretDescription> secrets_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "ContinuationToken", &PagedSecretDescriptionCollection::continuationToken_,
+            "Items", &PagedSecretDescriptionCollection::secrets_};
     };
 
     class PagedSecretValueDescriptionCollection
@@ -283,14 +313,19 @@ namespace JsonObjectModels {
         }
 
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(L"ContinuationToken", continuationToken_)
-            SERIALIZABLE_PROPERTY(L"Items", secretValues_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Reflect(*this, json_fields);
+        }
 
     private:
         wstring continuationToken_;
         vector<SecretValueDescription> secretValues_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "ContinuationToken", &PagedSecretValueDescriptionCollection::continuationToken_,
+            "Items", &PagedSecretValueDescriptionCollection::secretValues_};
     };
 }
 

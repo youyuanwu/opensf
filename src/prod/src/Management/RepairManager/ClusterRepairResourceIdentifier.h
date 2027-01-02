@@ -23,6 +23,8 @@ namespace Management
             Common::ErrorCode FromPublicApi(FABRIC_REPAIR_SCOPE_IDENTIFIER const &) override;
 
             void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const override;
+
+            static constexpr auto json_fields = json_base_fields;
         };
 
         DEFINE_REPAIR_SCOPE_IDENTIFIER_ACTIVATOR(ClusterRepairScopeIdentifier, FABRIC_REPAIR_SCOPE_IDENTIFIER_KIND_CLUSTER)

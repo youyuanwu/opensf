@@ -6,6 +6,7 @@
 #pragma once 
 
 #include <cstdint>
+#include <tuple>
 
 namespace ServiceModel
 {
@@ -49,13 +50,10 @@ namespace ServiceModel
 
         FABRIC_FIELDS_07(kind_, description_, serviceTypeName_, unhealthyEvaluations_, maxPercentUnhealthyServices_, totalCount_, aggregatedHealthState_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_CHAIN()
-            SERIALIZABLE_PROPERTY(Constants::ServiceTypeName, serviceTypeName_)
-            SERIALIZABLE_PROPERTY(Constants::UnhealthyEvaluations, unhealthyEvaluations_)
-            SERIALIZABLE_PROPERTY(Constants::MaxPercentUnhealthyServices, maxPercentUnhealthyServices_)
-            SERIALIZABLE_PROPERTY(Constants::TotalCount, totalCount_); 
-        END_JSON_SERIALIZABLE_PROPERTIES()     
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Reflect(*this, json_fields);
+        }
 
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_SIZE_ESTIMATION_CHAIN()
@@ -67,6 +65,13 @@ namespace ServiceModel
         std::wstring serviceTypeName_;
         unsigned char maxPercentUnhealthyServices_;
         std::uint32_t totalCount_;
+
+    public:
+        static constexpr auto json_fields = std::tuple_cat(json_base_fields, std::tuple{
+            "ServiceTypeName", &ServicesHealthEvaluation::serviceTypeName_,
+            "UnhealthyEvaluations", &ServicesHealthEvaluation::unhealthyEvaluations_,
+            "MaxPercentUnhealthyServices", Common::JsonWireMember<&ServicesHealthEvaluation::maxPercentUnhealthyServices_>{},
+            "TotalCount", Common::JsonWireMember<&ServicesHealthEvaluation::totalCount_>{}});
     };
 
     DEFINE_HEALTH_EVALUATION_ACTIVATOR( ServicesHealthEvaluation, FABRIC_HEALTH_EVALUATION_KIND_SERVICES )

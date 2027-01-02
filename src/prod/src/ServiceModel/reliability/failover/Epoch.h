@@ -6,10 +6,11 @@
 #pragma once
 
 #include <cstdint>
+#include <tuple>
 
 namespace Reliability
 {
-    class Epoch : public Serialization::FabricSerializable, public Common::IFabricJsonSerializable
+    class Epoch : public Serialization::FabricSerializable
     {
     public:
         Epoch() : 
@@ -60,10 +61,6 @@ namespace Reliability
         static Epoch const & InvalidEpoch() { return invalidEpoch_; }
 
         FABRIC_FIELDS_02(configurationVersion_, dataLossVersion_);
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::ConfigurationVersion, configurationVersion_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::DataLossVersion, dataLossVersion_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
         static std::int64_t const PrimaryEpochMask;
 
     private:
@@ -72,5 +69,10 @@ namespace Reliability
         static const Epoch invalidEpoch_;
         std::int64_t configurationVersion_;
         std::int64_t dataLossVersion_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "ConfigurationVersion", Common::JsonWireMember<&Epoch::configurationVersion_>{},
+            "DataLossVersion", Common::JsonWireMember<&Epoch::dataLossVersion_>{}};
     };
 }

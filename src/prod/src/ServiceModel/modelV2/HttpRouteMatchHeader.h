@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     namespace ModelV2
@@ -25,11 +27,10 @@ namespace ServiceModel
             __declspec(property(get = get_Type)) HeaderMatchType::Enum const & Type;
             HeaderMatchType::Enum const & get_Type() const { return type_; }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(L"name", name_)
-                SERIALIZABLE_PROPERTY(L"value", value_)
-                SERIALIZABLE_PROPERTY_ENUM(L"type", type_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_fields);
+            }
 
             FABRIC_FIELDS_03(name_, value_, type_);
 
@@ -46,6 +47,11 @@ namespace ServiceModel
             std::wstring name_;
             std::wstring value_;
             HeaderMatchType::Enum type_;
+
+            static constexpr auto json_fields = std::tuple{
+                "name", &HttpRouteMatchHeader::name_,
+                "value", &HttpRouteMatchHeader::value_,
+                "type", Common::JsonWireMember<&HttpRouteMatchHeader::type_>{}};
         };
     }
 }

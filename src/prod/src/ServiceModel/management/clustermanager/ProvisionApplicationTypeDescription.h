@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Management
 {
     namespace ClusterManager
@@ -56,14 +58,10 @@ namespace Management
 
             FABRIC_FIELDS_06(appTypeBuildPath_, isAsync_, appTypeName_, appTypeVersion_, applicationPackageDownloadUri_, applicationPackageCleanupPolicy_);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ApplicationTypeBuildPath, appTypeBuildPath_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::Async, isAsync_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ApplicationTypeName, appTypeName_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ApplicationTypeVersion, appTypeVersion_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ApplicationPackageDownloadUri, applicationPackageDownloadUri_)
-                SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::ApplicationPackageCleanupPolicy, applicationPackageCleanupPolicy_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_fields);
+            }
 
         private:
             Common::ErrorCode FromPublicApi(FABRIC_EXTERNAL_STORE_PROVISION_APPLICATION_TYPE_DESCRIPTION const & publicDescription);
@@ -79,6 +77,15 @@ namespace Management
             std::wstring appTypeVersion_;
             std::wstring applicationPackageDownloadUri_;
             ApplicationPackageCleanupPolicy::Enum applicationPackageCleanupPolicy_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "ApplicationTypeBuildPath", &ProvisionApplicationTypeDescription::appTypeBuildPath_,
+                "Async", &ProvisionApplicationTypeDescription::isAsync_,
+                "ApplicationTypeName", &ProvisionApplicationTypeDescription::appTypeName_,
+                "ApplicationTypeVersion", &ProvisionApplicationTypeDescription::appTypeVersion_,
+                "ApplicationPackageDownloadUri", &ProvisionApplicationTypeDescription::applicationPackageDownloadUri_,
+                "ApplicationPackageCleanupPolicy", Common::JsonWireMember<&ProvisionApplicationTypeDescription::applicationPackageCleanupPolicy_>{}};
         };
     }
 }

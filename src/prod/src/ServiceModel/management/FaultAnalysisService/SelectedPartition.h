@@ -33,14 +33,19 @@ namespace Management
 
             FABRIC_FIELDS_02(serviceName_, partitionId_);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ServiceName, serviceName_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::PartitionId, partitionId_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_fields);
+            }
 
         private:
             Common::NamingUri serviceName_;
             Common::Guid partitionId_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "ServiceName", Common::JsonWireMember<&SelectedPartition::serviceName_>{},
+                "PartitionId", Common::JsonWireMember<&SelectedPartition::partitionId_>{}};
         };
     }
 }

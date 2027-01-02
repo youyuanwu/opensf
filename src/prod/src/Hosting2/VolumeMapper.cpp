@@ -90,10 +90,11 @@ class VolumeMapper::VolumeCreateRequest : public Common::IFabricJsonSerializable
     DENY_COPY(VolumeCreateRequest)
 public:
     VolumeCreateRequest() {}
-    BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-        SERIALIZABLE_PROPERTY(VolumeCreateRequest::NameParameter, Name)
-        SERIALIZABLE_PROPERTY_SIMPLE_MAP(VolumeCreateRequest::DriverOptsParameter, DriverOpts)
-    END_JSON_SERIALIZABLE_PROPERTIES()
+    void JsonProperties(Common::JsonFields & fields) override
+    {
+        fields.Field(VolumeCreateRequest::NameParameter, Name);
+        fields.SimpleMap(VolumeCreateRequest::DriverOptsParameter, DriverOpts);
+    }
 public:
     wstring Name;
     map<wstring, wstring> DriverOpts;
@@ -109,10 +110,11 @@ class VolumeMapper::VolumeMountOrUnmountRequest : public Common::IFabricJsonSeri
     DENY_COPY(VolumeMountOrUnmountRequest)
 public:
     VolumeMountOrUnmountRequest() {};
-    BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-        SERIALIZABLE_PROPERTY(VolumeMountOrUnmountRequest::NameParameter, Name)
-        SERIALIZABLE_PROPERTY(VolumeMountOrUnmountRequest::IdParameter, Id)
-    END_JSON_SERIALIZABLE_PROPERTIES()
+    void JsonProperties(Common::JsonFields & fields) override
+    {
+        fields.Field(VolumeMountOrUnmountRequest::NameParameter, Name);
+        fields.Field(VolumeMountOrUnmountRequest::IdParameter, Id);
+    }
 public:
     std::wstring Name;
     std::wstring Id;
@@ -128,9 +130,10 @@ class VolumeMapper::VolumeMountResponse : public Common::IFabricJsonSerializable
     DENY_COPY(VolumeMountResponse)
 public:
     VolumeMountResponse() = default;
-    BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-        SERIALIZABLE_PROPERTY(VolumeMountResponse::MountpointParameter, Mountpoint)
-    END_JSON_SERIALIZABLE_PROPERTIES()
+    void JsonProperties(Common::JsonFields & fields) override
+    {
+        fields.Field(VolumeMountResponse::MountpointParameter, Mountpoint);
+    }
 public:
     std::wstring Mountpoint;
 
@@ -327,7 +330,7 @@ public:
             createRequest.DriverOpts[it->Name] = it->Value;
         }
         wstring requestBody;
-        ErrorCode error = JsonHelper::Serialize(createRequest, requestBody);
+        ErrorCode error = opensf::serialize_json(createRequest, requestBody);
         if (!error.IsSuccess())
         {
             WriteWarning(
@@ -405,7 +408,7 @@ public:
         mountRequest.Name = volumeName_;
         mountRequest.Id = containerName_;
         wstring requestBody;
-        ErrorCode error = JsonHelper::Serialize(mountRequest, requestBody);
+        ErrorCode error = opensf::serialize_json(mountRequest, requestBody);
         if (!error.IsSuccess())
         {
             WriteWarning(
@@ -434,7 +437,7 @@ private:
         if (success)
         {
             VolumeMapper::VolumeMountResponse mountResponse;
-            ErrorCode errorCode = JsonHelper::Deserialize(mountResponse, response);
+            ErrorCode errorCode = opensf::deserialize_json(mountResponse, response);
             if (errorCode.IsSuccess())
             {
                 localPath_ = move(mountResponse.Mountpoint);
@@ -505,7 +508,7 @@ public:
         unmountRequest.Name = volumeName_;
         unmountRequest.Id = containerName_;
         wstring requestBody;
-        ErrorCode error = JsonHelper::Serialize(unmountRequest, requestBody);
+        ErrorCode error = opensf::serialize_json(unmountRequest, requestBody);
         if (!error.IsSuccess())
         {
             WriteWarning(

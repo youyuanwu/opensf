@@ -3721,7 +3721,7 @@ namespace Client
             codePackageName);
 
         std::wstring containerInfoArgMapString;
-        auto error = JsonHelper::Serialize(containerInfoArgMap, containerInfoArgMapString);
+        auto error = containerInfoArgMap.ToJsonString(containerInfoArgMapString);
         ASSERT_IF(!error.IsSuccess(), "Serializing containerInfoArgMap failed - {0}", error);
 
         argMap.Insert(
@@ -5816,7 +5816,7 @@ namespace Client
             if (reply->GetBody<SystemServiceReplyMessageBody>(body))
             {
                 UpgradeOrchestrationServiceState state;
-                error = JsonHelper::Deserialize(state, std::move(body.Content));
+                error = opensf::deserialize_json(state, std::move(body.Content));
                 if (!error.IsSuccess())
                 {
                     WriteWarning(
@@ -6521,7 +6521,7 @@ namespace Client
         argMap.Insert(QueryResourceProperties::Repair::StateMask, stateFilterString);
 
         std::wstring scopeString;
-        auto error = JsonHelper::Serialize(scope, scopeString);
+        auto error = opensf::serialize_json(scope, scopeString);
         if (error.IsSuccess())
         {
             argMap.Insert(QueryResourceProperties::Repair::Scope, scopeString);
@@ -7955,7 +7955,7 @@ namespace Client
             StringUtility::ToWString(codePackageInstance));
 
         std::wstring containerInfoArgMapString;
-        auto error = JsonHelper::Serialize(containerInfoArgMap, containerInfoArgMapString);
+        auto error = containerInfoArgMap.ToJsonString(containerInfoArgMapString);
         TESTASSERT_IF(!error.IsSuccess(), "Serializing containerInfoArgMap failed - {0}", error);
         if (!error.IsSuccess())
         {
@@ -8027,7 +8027,7 @@ namespace Client
             containerInfoType);
 
         std::wstring containerInfoArgMapString;
-        auto error = JsonHelper::Serialize(containerInfoArgMap, containerInfoArgMapString);
+        auto error = containerInfoArgMap.ToJsonString(containerInfoArgMapString);
         ASSERT_IF(!error.IsSuccess(), "Serializing containerInfoArgMap failed - {0}", error);
 
         argMap.Insert(
@@ -8639,7 +8639,7 @@ namespace Client
             {
                 ChaosDescription chaosDescription;
 
-                error = JsonHelper::Deserialize(chaosDescription, std::move(body.Content));
+                error = opensf::deserialize_json(chaosDescription, std::move(body.Content));
 
                 if (!error.IsSuccess())
                 {
@@ -8795,7 +8795,7 @@ namespace Client
         std::wstring clientType(getChaosEventsDescription.ClientType);
 
         GetChaosEventsDescription chaosEventsDescription(filterSPtr, pagingDescriptionSPtr, clientType);
-        error = JsonHelper::Serialize(chaosEventsDescription, getChaosEventsJson, JsonSerializerFlags::DateTimeInIsoFormat);
+        error = opensf::serialize_json(chaosEventsDescription, getChaosEventsJson, JsonSerializerFlags::DateTimeInIsoFormat);
 
         WriteInfo(
             Constants::FabricClientSource,
@@ -8829,7 +8829,7 @@ namespace Client
             if (reply->GetBody<SystemServiceReplyMessageBody>(body))
             {
                 ChaosEventsSegment events;
-                error = JsonHelper::Deserialize(events, std::move(body.Content));
+                error = opensf::deserialize_json(events, std::move(body.Content));
 
                 if (!error.IsSuccess())
                 {
@@ -8941,7 +8941,7 @@ namespace Client
             if (reply->GetBody<SystemServiceReplyMessageBody>(body))
             {
                 ChaosScheduleDescription chaosScheduleDescription;
-                error = JsonHelper::Deserialize(chaosScheduleDescription, std::move(body.Content));
+                error = opensf::deserialize_json(chaosScheduleDescription, std::move(body.Content));
 
                 if (!error.IsSuccess())
                 {
@@ -9026,7 +9026,7 @@ namespace Client
             timeout);
 
         std::wstring scheduleString;
-        error = JsonHelper::Serialize(*(setChaosScheduleDescription.ChaosScheduleDescriptionUPtr), scheduleString, JsonSerializerFlags::DateTimeInIsoFormat);
+        error = opensf::serialize_json(*(setChaosScheduleDescription.ChaosScheduleDescriptionUPtr), scheduleString, JsonSerializerFlags::DateTimeInIsoFormat);
 
         WriteInfo(
             Constants::FabricClientSource,

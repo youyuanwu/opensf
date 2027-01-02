@@ -3,15 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once 
+#pragma once
 
 #include <cstdint>
+#include <tuple>
 
 namespace ServiceModel
 {
     class EntityHealthBase
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
         , public Common::ISizeEstimator
     {
         DENY_COPY(EntityHealthBase)
@@ -56,13 +56,6 @@ namespace ServiceModel
 
         std::wstring GetStatsString() const;
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::HealthEvents, events_)
-            SERIALIZABLE_PROPERTY_ENUM(Constants::AggregatedHealthState, aggregatedHealthState_)
-            SERIALIZABLE_PROPERTY(Constants::UnhealthyEvaluations, unhealthyEvaluations_)
-            SERIALIZABLE_PROPERTY_IF(Constants::HealthStatistics, healthStats_, healthStats_ != nullptr)
-        END_JSON_SERIALIZABLE_PROPERTIES()
-
         BEGIN_BASE_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_SIZE_ESTIMATION_MEMBER(events_)
             DYNAMIC_ENUM_ESTIMATION_MEMBER(aggregatedHealthState_)
@@ -75,5 +68,13 @@ namespace ServiceModel
         FABRIC_HEALTH_STATE aggregatedHealthState_;
         std::vector<HealthEvaluation> unhealthyEvaluations_;
         Management::HealthManager::HealthStatisticsUPtr healthStats_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "HealthEvents", &EntityHealthBase::events_,
+            "AggregatedHealthState", Common::JsonWireMember<&EntityHealthBase::aggregatedHealthState_>{},
+            "UnhealthyEvaluations", &EntityHealthBase::unhealthyEvaluations_,
+            "HealthStatistics", Common::JsonConditionalMember<&EntityHealthBase::healthStats_,
+                [](auto const & model) { return model.healthStats_ != nullptr; }>{}};
     };    
 }

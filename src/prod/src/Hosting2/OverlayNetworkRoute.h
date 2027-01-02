@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include <tuple>
+
 namespace Hosting2
 {
     class OverlayNetworkRoute : 
@@ -23,11 +25,10 @@ namespace Hosting2
 
         ~OverlayNetworkRoute();
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_IF(OverlayNetworkRoute::IPV4Address, ipAddress_, !ipAddress_.empty())
-            SERIALIZABLE_PROPERTY_IF(OverlayNetworkRoute::MacAddress, macAddress_, !macAddress_.empty())
-            SERIALIZABLE_PROPERTY_IF(OverlayNetworkRoute::NodeIpAddress, nodeIpAddress_, !nodeIpAddress_.empty())
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Reflect(*this, json_fields);
+        }
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
@@ -36,8 +37,13 @@ namespace Hosting2
         std::wstring macAddress_;
         std::wstring nodeIpAddress_;
 
-        static Common::WStringLiteral const IPV4Address;
-        static Common::WStringLiteral const MacAddress;
-        static Common::WStringLiteral const NodeIpAddress;
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "IPV4Address", Common::JsonConditionalMember<&OverlayNetworkRoute::ipAddress_,
+                [](auto const & model) { return !model.ipAddress_.empty(); }>{},
+            "MacAddress", Common::JsonConditionalMember<&OverlayNetworkRoute::macAddress_,
+                [](auto const & model) { return !model.macAddress_.empty(); }>{},
+            "NodeIpAddress", Common::JsonConditionalMember<&OverlayNetworkRoute::nodeIpAddress_,
+                [](auto const & model) { return !model.nodeIpAddress_.empty(); }>{}};
     };
 }

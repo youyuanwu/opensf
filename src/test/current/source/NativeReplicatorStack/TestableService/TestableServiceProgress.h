@@ -24,12 +24,13 @@ namespace TestableService
         {
         }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(L"DataLossNumber", dataLossNumber_)
-            SERIALIZABLE_PROPERTY(L"ConfigurationNumber", configurationNumber_)
-            SERIALIZABLE_PROPERTY(L"LastCommittedSequenceNumber", lastCommittedSequenceNumber_)
-            SERIALIZABLE_PROPERTY(L"CustomProgress", customProgress_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(L"DataLossNumber", dataLossNumber_);
+            fields.Field(L"ConfigurationNumber", configurationNumber_);
+            fields.Field(L"LastCommittedSequenceNumber", lastCommittedSequenceNumber_);
+            fields.Field(L"CustomProgress", customProgress_);
+        }
 
     private:
         LONG64 dataLossNumber_;

@@ -6,11 +6,11 @@
 #pragma once
 
 #include <cstdint>
+#include <tuple>
 
 namespace ServiceModel
 {
     class ApplicationUpgradeDescriptionWrapper
-        : public Common::IFabricJsonSerializable
     {
     public:
         ApplicationUpgradeDescriptionWrapper();
@@ -49,18 +49,6 @@ namespace ServiceModel
         void set_MonitoringPolicy(RollingUpgradeMonitoringPolicy const & value) { monitoringPolicy_ = value; }
         void set_HealthPolicy(std::shared_ptr<ApplicationHealthPolicy> const & value) { healthPolicy_ = value; }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::Name, applicationName_)
-            SERIALIZABLE_PROPERTY(Constants::TargetApplicationTypeVersion, targetAppTypeVersion_)
-            SERIALIZABLE_PROPERTY(Constants::Parameters, parameterList_)
-            SERIALIZABLE_PROPERTY_ENUM(Constants::UpgradeKind, upgradeType_)
-            SERIALIZABLE_PROPERTY_ENUM_IF(Constants::RollingUpgradeMode, rollingUpgradeMode_, upgradeType_ == FABRIC_APPLICATION_UPGRADE_KIND_ROLLING)
-            SERIALIZABLE_PROPERTY_IF(Constants::UpgradeReplicaSetCheckTimeoutInSeconds, replicaSetCheckTimeoutInSeconds_, upgradeType_ == FABRIC_APPLICATION_UPGRADE_KIND_ROLLING)
-            SERIALIZABLE_PROPERTY_IF(Constants::ForceRestart, forceRestart_, upgradeType_ == FABRIC_APPLICATION_UPGRADE_KIND_ROLLING)
-            SERIALIZABLE_PROPERTY_IF(Constants::MonitoringPolicy, monitoringPolicy_, upgradeType_ == FABRIC_APPLICATION_UPGRADE_KIND_ROLLING)
-            SERIALIZABLE_PROPERTY_IF(Constants::ApplicationHealthPolicy, healthPolicy_, upgradeType_ == FABRIC_APPLICATION_UPGRADE_KIND_ROLLING)
-        END_JSON_SERIALIZABLE_PROPERTIES()
-
     private:
         std::wstring applicationName_;
         std::wstring targetAppTypeVersion_;
@@ -71,5 +59,20 @@ namespace ServiceModel
         bool forceRestart_;
         RollingUpgradeMonitoringPolicy monitoringPolicy_;
         std::shared_ptr<ApplicationHealthPolicy> healthPolicy_;
+
+        static constexpr auto isRolling = [](auto const & model) { return model.upgradeType_ == ServiceModel::UpgradeType::Rolling; };
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "Name", &ApplicationUpgradeDescriptionWrapper::applicationName_,
+            "TargetApplicationTypeVersion", &ApplicationUpgradeDescriptionWrapper::targetAppTypeVersion_,
+            "Parameters", Common::JsonWireMember<&ApplicationUpgradeDescriptionWrapper::parameterList_>{},
+            "UpgradeKind", Common::JsonWireMember<&ApplicationUpgradeDescriptionWrapper::upgradeType_>{},
+            "RollingUpgradeMode", Common::JsonConditionalMember<&ApplicationUpgradeDescriptionWrapper::rollingUpgradeMode_, isRolling>{},
+            "UpgradeReplicaSetCheckTimeoutInSeconds", Common::JsonConditionalMember<&ApplicationUpgradeDescriptionWrapper::replicaSetCheckTimeoutInSeconds_, isRolling>{},
+            "ForceRestart", Common::JsonConditionalMember<&ApplicationUpgradeDescriptionWrapper::forceRestart_, isRolling>{},
+            "MonitoringPolicy", Common::JsonConditionalMember<&ApplicationUpgradeDescriptionWrapper::monitoringPolicy_, isRolling>{},
+            "ApplicationHealthPolicy", Common::JsonConditionalMember<&ApplicationUpgradeDescriptionWrapper::healthPolicy_,
+                [](auto const & model) { return isRolling(model) && model.healthPolicy_ != nullptr; }>{}};
     };
 }

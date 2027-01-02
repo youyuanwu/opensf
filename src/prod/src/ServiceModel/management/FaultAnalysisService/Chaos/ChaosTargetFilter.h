@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 #include "Management/FaultAnalysisService/FaultAnalysisServiceConfig.h"
 
 namespace Management
@@ -36,15 +38,20 @@ namespace Management
                 nodeTypeInclusionList_,
                 applicationInclusionList_);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::NodeTypeInclusionList, nodeTypeInclusionList_);
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ApplicationInclusionList, applicationInclusionList_);
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_fields);
+            }
 
         private:
 
             Common::StringCollection nodeTypeInclusionList_;
             Common::StringCollection applicationInclusionList_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "NodeTypeInclusionList", &ChaosTargetFilter::nodeTypeInclusionList_,
+                "ApplicationInclusionList", &ChaosTargetFilter::applicationInclusionList_};
         };
     }
 }

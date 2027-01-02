@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include <tuple>
+
 namespace ServiceModel
 {
     namespace ModelV2
@@ -25,10 +27,10 @@ namespace ServiceModel
                 std::wstring const &description,
                 std::vector<std::wstring> &&serviceNames);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(L"name", applicationName_)
-                SERIALIZABLE_PROPERTY(L"properties", properties_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_fields);
+            }
 
             BEGIN_DYNAMIC_SIZE_ESTIMATION()
                 DYNAMIC_SIZE_ESTIMATION_MEMBER(applicationName_)
@@ -75,14 +77,10 @@ namespace ServiceModel
                         std::wstring const &statusDetails,
                         ServiceModel::SingleInstanceDeploymentStatus::Enum status);
 
-                    BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                        SERIALIZABLE_PROPERTY(L"description", description_)
-                        SERIALIZABLE_PROPERTY_IF(L"serviceNames", serviceNames_, (serviceNames_.size() != 0))
-                        SERIALIZABLE_PROPERTY_ENUM(L"healthState", HealthState)
-                        SERIALIZABLE_PROPERTY_IF(Constants::statusDetails, statusDetails_, !statusDetails_.empty())
-                        SERIALIZABLE_PROPERTY_ENUM(Constants::status, status_)
-                        SERIALIZABLE_PROPERTY_IF(Constants::unhealthyEvaluation, UnhealthyEvaluation, !UnhealthyEvaluation.empty())
-                    END_JSON_SERIALIZABLE_PROPERTIES()
+                    void JsonProperties(Common::JsonFields & fields) override
+                    {
+                        fields.Reflect(*this, json_fields);
+                    }
     
                     BEGIN_DYNAMIC_SIZE_ESTIMATION()
                         DYNAMIC_SIZE_ESTIMATION_MEMBER(description_)
@@ -110,12 +108,29 @@ namespace ServiceModel
                     std::vector<std::wstring> serviceNames_;
                     std::wstring statusDetails_;
                     ServiceModel::SingleInstanceDeploymentStatus::Enum status_;
+
+                public:
+                    static constexpr auto json_fields = std::tuple{
+                        "description", &ApplicationProperties::description_,
+                        "serviceNames", Common::JsonConditionalMember<&ApplicationProperties::serviceNames_,
+                            [](auto const & model) { return !model.serviceNames_.empty(); }>{},
+                        "healthState", Common::JsonWireMember<&ApplicationProperties::HealthState>{},
+                        "statusDetails", Common::JsonConditionalMember<&ApplicationProperties::statusDetails_,
+                            [](auto const & model) { return !model.statusDetails_.empty(); }>{},
+                        "status", Common::JsonWireMember<&ApplicationProperties::status_>{},
+                        "unhealthyEvaluation", Common::JsonConditionalMember<&ApplicationProperties::UnhealthyEvaluation,
+                            [](auto const & model) { return !model.UnhealthyEvaluation.empty(); }>{}};
             };
 
             Common::NamingUri applicationUri_;
             std::wstring applicationName_;
             std::wstring deploymentName_;
             ApplicationProperties properties_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "name", &ApplicationDescriptionQueryResult::applicationName_,
+                "properties", &ApplicationDescriptionQueryResult::properties_};
         };
 
         QUERY_JSON_LIST(ApplicationDescriptionQueryResultList, ApplicationDescriptionQueryResult)

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Naming
 {
     class CheckExistsPropertyBatchOperationDescription : public PropertyBatchOperationDescription
@@ -40,13 +42,17 @@ namespace Naming
         __declspec(property(get=get_Exists)) bool Exists;
         bool get_Exists() const { return exists_; }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_CHAIN()
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::Exists, exists_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Reflect(*this, json_fields);
+        }
 
     private:
         bool exists_;
+
+    public:
+        static constexpr auto json_fields = std::tuple_cat(json_base_fields, std::tuple{
+            "Exists", &CheckExistsPropertyBatchOperationDescription::exists_});
     };
 
     using CheckExistsPropertyBatchOperationDescriptionSPtr = std::shared_ptr<CheckExistsPropertyBatchOperationDescription>;

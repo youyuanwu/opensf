@@ -4,6 +4,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Management
 {
     namespace FaultAnalysisService
@@ -53,15 +55,10 @@ namespace Management
                 friday_,
                 saturday_);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::Sunday, sunday_);
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::Monday, monday_);
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::Tuesday, tuesday_);
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::Wednesday, wednesday_);
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::Thursday, thursday_);
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::Friday, friday_);
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::Saturday, saturday_);
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_fields);
+            }
 
         private:
 
@@ -72,6 +69,16 @@ namespace Management
             bool thursday_;
             bool friday_;
             bool saturday_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "Sunday", &ChaosScheduleJobActiveDays::sunday_,
+                "Monday", &ChaosScheduleJobActiveDays::monday_,
+                "Tuesday", &ChaosScheduleJobActiveDays::tuesday_,
+                "Wednesday", &ChaosScheduleJobActiveDays::wednesday_,
+                "Thursday", &ChaosScheduleJobActiveDays::thursday_,
+                "Friday", &ChaosScheduleJobActiveDays::friday_,
+                "Saturday", &ChaosScheduleJobActiveDays::saturday_};
         };
     }
 }

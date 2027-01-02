@@ -6,6 +6,7 @@
 #pragma once
 
 #include <cstdint>
+#include <tuple>
 
 namespace ServiceModel
 {
@@ -57,15 +58,10 @@ namespace ServiceModel
 
         FABRIC_FIELDS_09(description_, aggregatedHealthState_, upgradeDomainName_, baselineErrorCount_, baselineTotalCount_, totalCount_, maxPercentUpgradeDomainDeltaUnhealthyNodes_, unhealthyEvaluations_, kind_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_CHAIN()
-            SERIALIZABLE_PROPERTY(Constants::UpgradeDomainName, upgradeDomainName_)
-            SERIALIZABLE_PROPERTY(Constants::BaselineErrorCount, baselineErrorCount_)
-            SERIALIZABLE_PROPERTY(Constants::BaselineTotalCount, baselineTotalCount_)
-            SERIALIZABLE_PROPERTY(Constants::TotalCount, totalCount_)
-            SERIALIZABLE_PROPERTY(Constants::MaxPercentUpgradeDomainDeltaUnhealthyNodes, maxPercentUpgradeDomainDeltaUnhealthyNodes_)
-            SERIALIZABLE_PROPERTY(Constants::UnhealthyEvaluations, unhealthyEvaluations_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Reflect(*this, json_fields);
+        }
 
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_SIZE_ESTIMATION_CHAIN()
@@ -79,6 +75,15 @@ namespace ServiceModel
         std::uint32_t baselineTotalCount_;
         std::uint32_t totalCount_;
         unsigned char maxPercentUpgradeDomainDeltaUnhealthyNodes_;
+
+    public:
+        static constexpr auto json_fields = std::tuple_cat(json_base_fields, std::tuple{
+            "UpgradeDomainName", &UpgradeDomainDeltaNodesCheckHealthEvaluation::upgradeDomainName_,
+            "BaselineErrorCount", Common::JsonWireMember<&UpgradeDomainDeltaNodesCheckHealthEvaluation::baselineErrorCount_>{},
+            "BaselineTotalCount", Common::JsonWireMember<&UpgradeDomainDeltaNodesCheckHealthEvaluation::baselineTotalCount_>{},
+            "TotalCount", Common::JsonWireMember<&UpgradeDomainDeltaNodesCheckHealthEvaluation::totalCount_>{},
+            "MaxPercentUpgradeDomainDeltaUnhealthyNodes", Common::JsonWireMember<&UpgradeDomainDeltaNodesCheckHealthEvaluation::maxPercentUpgradeDomainDeltaUnhealthyNodes_>{},
+            "UnhealthyEvaluations", &UpgradeDomainDeltaNodesCheckHealthEvaluation::unhealthyEvaluations_});
     };
 
     DEFINE_HEALTH_EVALUATION_ACTIVATOR( UpgradeDomainDeltaNodesCheckHealthEvaluation, FABRIC_HEALTH_EVALUATION_KIND_UPGRADE_DOMAIN_DELTA_NODES_CHECK )

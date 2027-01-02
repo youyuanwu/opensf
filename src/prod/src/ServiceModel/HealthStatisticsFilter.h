@@ -9,7 +9,6 @@ namespace ServiceModel
 {
     // Base class for all health statistics filters
     class HealthStatisticsFilter
-        : public Common::IFabricJsonSerializable
     {
         DENY_COPY(HealthStatisticsFilter)
 
@@ -26,12 +25,10 @@ namespace ServiceModel
         bool get_ExcludeHealthStatistics() const { return excludeHealthStatistics_; }
 
         virtual std::wstring ToString() const = 0;
-        
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::ExcludeHealthStatistics, excludeHealthStatistics_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
 
     protected:
+        std::wstring ToJsonString() const;
+        Common::ErrorCode FromJsonString(std::wstring const & str);
         void SetExcludeHealthStatistics(bool value) { excludeHealthStatistics_ = value; }
 
     private:

@@ -94,7 +94,7 @@ void ClusterHealthPolicy::WriteTo(TextWriter & w, FormatOptions const &) const
 std::wstring ClusterHealthPolicy::ToString() const
 {
     std::wstring objectString;
-    auto error = opensf::serialize_json(const_cast<ClusterHealthPolicy&>(*this), objectString);
+    auto error = opensf::serialize_json(*this, objectString);
     if (!error.IsSuccess())
     {
         return std::wstring();

@@ -5,11 +5,12 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     class ServiceHealthStateFilter
-        : public Common::IFabricJsonSerializable
-        , public Serialization::FabricSerializable
+        : public Serialization::FabricSerializable
     {
         DENY_COPY(ServiceHealthStateFilter)
 
@@ -49,16 +50,16 @@ namespace ServiceModel
 
         FABRIC_FIELDS_03(healthStateFilter_, serviceNameFilter_, partitionFilters_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::HealthStateFilter, healthStateFilter_)
-            SERIALIZABLE_PROPERTY(Constants::ServiceNameFilter, serviceNameFilter_)
-            SERIALIZABLE_PROPERTY(Constants::PartitionFilters, partitionFilters_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
-
     private:
         HealthStateFilterMask healthStateFilter_;
         std::wstring serviceNameFilter_;
         PartitionHealthStateFilterList partitionFilters_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "HealthStateFilter", Common::JsonWireMember<&ServiceHealthStateFilter::healthStateFilter_>{},
+            "ServiceNameFilter", &ServiceHealthStateFilter::serviceNameFilter_,
+            "PartitionFilters", &ServiceHealthStateFilter::partitionFilters_};
     };
 
     using ServiceHealthStateFilterList = std::vector<ServiceHealthStateFilter>;

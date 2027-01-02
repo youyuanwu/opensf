@@ -5,11 +5,12 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Reliability
 {
     class ApplicationCapacityDescription
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
     {
     public:
         ApplicationCapacityDescription();
@@ -50,16 +51,16 @@ namespace Reliability
 
         FABRIC_FIELDS_03(minimumNodes_, maximumNodes_, metrics_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::MinimumNodes, minimumNodes_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::MaximumNodes, maximumNodes_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::ApplicationMetrics, metrics_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
-
     private:
         unsigned int maximumNodes_;
         unsigned int minimumNodes_;
         std::vector<Reliability::ApplicationMetricDescription> metrics_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "MinimumNodes", Common::JsonWireMember<&ApplicationCapacityDescription::minimumNodes_>{},
+            "MaximumNodes", Common::JsonWireMember<&ApplicationCapacityDescription::maximumNodes_>{},
+            "ApplicationMetrics", &ApplicationCapacityDescription::metrics_};
     };
 }
 

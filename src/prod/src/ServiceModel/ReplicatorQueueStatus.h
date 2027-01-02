@@ -3,13 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once 
+#pragma once
+
+#include <tuple>
 
 namespace ServiceModel
 {
     class ReplicatorQueueStatus
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
     {
     public:
         ReplicatorQueueStatus();
@@ -44,15 +45,6 @@ namespace ServiceModel
             committedSequenceNumber_, 
             lastSequenceNumber_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::QueueUtilizationPercentage, queueUtilizationPercentage_)
-            SERIALIZABLE_PROPERTY(Constants::QueueMemorySize, queueMemorySize_)
-            SERIALIZABLE_PROPERTY(Constants::FirstSequenceNumber, firstSequenceNumber_)
-            SERIALIZABLE_PROPERTY(Constants::CompletedSequenceNumber, completedSequenceNumber_)
-            SERIALIZABLE_PROPERTY(Constants::CommittedSequenceNumber, committedSequenceNumber_)
-            SERIALIZABLE_PROPERTY(Constants::LastSequenceNumber, lastSequenceNumber_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
-
     private:
         unsigned int queueUtilizationPercentage_;
         decltype(FABRIC_REPLICATOR_QUEUE_STATUS::QueueMemorySize) queueMemorySize_;
@@ -60,5 +52,14 @@ namespace ServiceModel
         FABRIC_SEQUENCE_NUMBER completedSequenceNumber_;
         FABRIC_SEQUENCE_NUMBER committedSequenceNumber_;
         FABRIC_SEQUENCE_NUMBER lastSequenceNumber_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "QueueUtilizationPercentage", Common::JsonWireMember<&ReplicatorQueueStatus::queueUtilizationPercentage_>{},
+            "QueueMemorySize", Common::JsonWireMember<&ReplicatorQueueStatus::queueMemorySize_>{},
+            "FirstSequenceNumber", Common::JsonWireMember<&ReplicatorQueueStatus::firstSequenceNumber_>{},
+            "CompletedSequenceNumber", Common::JsonWireMember<&ReplicatorQueueStatus::completedSequenceNumber_>{},
+            "CommittedSequenceNumber", Common::JsonWireMember<&ReplicatorQueueStatus::committedSequenceNumber_>{},
+            "LastSequenceNumber", Common::JsonWireMember<&ReplicatorQueueStatus::lastSequenceNumber_>{}};
     };
 }

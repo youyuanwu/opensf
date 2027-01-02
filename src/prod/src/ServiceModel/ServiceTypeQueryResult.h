@@ -3,13 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once 
+#pragma once
+
+#include <tuple>
 
 namespace ServiceModel
 {
     class ServiceTypeQueryResult 
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
     {
     public:
         ServiceTypeQueryResult();
@@ -43,18 +44,18 @@ namespace ServiceModel
 
         FABRIC_FIELDS_04(serviceTypeDescription_, serviceManifestVersion_, serviceManifestName_, isServiceGroup_)
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::ServiceTypeDescription, serviceTypeDescription_)
-            SERIALIZABLE_PROPERTY(Constants::ServiceManifestVersion, serviceManifestVersion_)
-            SERIALIZABLE_PROPERTY(Constants::ServiceManifestName, serviceManifestName_)
-            SERIALIZABLE_PROPERTY(Constants::IsServiceGroup, isServiceGroup_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
-
     private:
         ServiceModel::ServiceTypeDescription serviceTypeDescription_;
         std::wstring serviceManifestVersion_;
         std::wstring serviceManifestName_;
         bool isServiceGroup_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "ServiceTypeDescription", &ServiceTypeQueryResult::serviceTypeDescription_,
+            "ServiceManifestVersion", &ServiceTypeQueryResult::serviceManifestVersion_,
+            "ServiceManifestName", &ServiceTypeQueryResult::serviceManifestName_,
+            "IsServiceGroup", &ServiceTypeQueryResult::isServiceGroup_};
     };
 
 }

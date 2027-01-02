@@ -12,13 +12,7 @@ using namespace HttpCommon;
 
 bool ServiceEndpointsList::TryParse(wstring const &endpointsString, __out ServiceEndpointsList &endpointsList)
 {
-    auto error = JsonHelper::Deserialize(endpointsList, endpointsString);
-    if (!error.IsSuccess())
-    {
-        return false;
-    }
-
-    return true; 
+    return endpointsList.endpoints_.FromJsonString(endpointsString).IsSuccess();
 }
 
 //
@@ -37,12 +31,13 @@ bool ServiceEndpointsList::TryParse(wstring const &endpointsString, __out Servic
 //
 bool ServiceEndpointsList::TryGetEndpoint(__in bool isGatewaySecureOnlyMode, __in ServiceModel::ProtocolType::Enum const& gatewayProtocol, __in wstring const &listenerName, __out wstring & endpoint) const
 {
-    if (endPointsMap_.size() < 1)
+    auto const & endpoints = endpoints_.Endpoints;
+    if (endpoints.empty())
     {
         return false;
     }
 
-    auto result = std::find_if(endPointsMap_.begin(), endPointsMap_.end(), [isGatewaySecureOnlyMode, gatewayProtocol, listenerName](const std::pair<std::wstring, std::wstring> & t) -> bool
+    auto result = std::find_if(endpoints.begin(), endpoints.end(), [isGatewaySecureOnlyMode, gatewayProtocol, listenerName](const std::pair<std::wstring, std::wstring> & t) -> bool
     {
         // If gatewayProtocol is HTTP
         if (gatewayProtocol == ServiceModel::ProtocolType::Enum::Http)
@@ -73,7 +68,7 @@ bool ServiceEndpointsList::TryGetEndpoint(__in bool isGatewaySecureOnlyMode, __i
     });
 
     // If not found, return false.
-    if (result == std::end(endPointsMap_))
+    if (result == endpoints.end())
     {
         return false;
     }

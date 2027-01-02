@@ -5,21 +5,29 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace HttpGateway
 {
     class RestartPartitionProgress : public Common::IFabricJsonSerializable
     {
     public:
-        RestartPartitionProgress();
+        RestartPartitionProgress() = default;
         Common::ErrorCode FromInternalInterface(Api::IRestartPartitionProgressResultPtr &);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::State, state_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::RestartPartitionResult, result_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Reflect(*this, json_fields);
+        }
 
     private:
-        Management::FaultAnalysisService::TestCommandProgressState::Enum state_;
+        Management::FaultAnalysisService::TestCommandProgressState::Enum state_ = Management::FaultAnalysisService::TestCommandProgressState::Invalid;
         std::shared_ptr<Management::FaultAnalysisService::RestartPartitionResult> result_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "State", Common::JsonWireMember<&RestartPartitionProgress::state_>{},
+            "RestartPartitionResult", Common::JsonConditionalMember<&RestartPartitionProgress::result_,
+                [](auto const & model) { return model.result_ != nullptr; }>{}};
     };
 }

@@ -16,6 +16,9 @@ add_opensf_test(Utf16 15 opensf::utf16)
 set_target_properties(OpenSF.Utf16.Test PROPERTIES INCLUDE_DIRECTORIES "" OPENSF_SDK_FREE TRUE)
 add_opensf_test(Guid 15 opensf::guid_module)
 set_target_properties(OpenSF.Guid.Test PROPERTIES INCLUDE_DIRECTORIES "" OPENSF_SDK_FREE TRUE)
+add_opensf_test(Json 15 opensf::json_module)
+set_target_properties(OpenSF.Json.Test PROPERTIES
+    INCLUDE_DIRECTORIES "" OPENSF_SDK_FREE TRUE OPENSF_EAGER_TEMPLATES ON)
 add_opensf_test(KtlFoundation 15 KtlFoundation)
 set_target_properties(OpenSF.KtlFoundation.Test PROPERTIES
     INCLUDE_DIRECTORIES "" OPENSF_SDK_FREE TRUE OPENSF_EAGER_TEMPLATES ON)
@@ -56,13 +59,17 @@ if(WIN32)
 endif()
 
 target_sources(Common.Test PRIVATE common/ErrorCodeModule.Test.cpp common/FormattingTypes.Test.cpp
-    common/NativeValues.Test.cpp)
+    common/NativeValues.Test.cpp common/JsonWire.Test.cpp common/JsonLegacy.Test.cpp)
 target_link_libraries(Common.Test PRIVATE opensf::fabrictypes_module)
 
 # Upstream tests still use the model round-trip helper and the API proxy module.
 target_sources(ServiceModel.Test PRIVATE serialization/ModelV2RoundTrip.cpp serialization/QueryTime.Test.cpp
-    serialization/HealthAdapters.Test.cpp serialization/Secret.Test.cpp serialization/AccessControl.Test.cpp
-    serialization/PublicApiList.Test.cpp)
+    serialization/ReflectedJson.Test.cpp serialization/NamingJson.Test.cpp serialization/UpgradeJson.Test.cpp
+    serialization/HealthAdapters.Test.cpp serialization/HealthEvaluationJson.Test.cpp
+    serialization/Secret.Test.cpp serialization/AccessControl.Test.cpp
+    serialization/PublicApiList.Test.cpp serialization/DeploymentJson.Test.cpp serialization/GatewayJson.Test.cpp
+    serialization/ChaosJson.Test.cpp serialization/ResourceJson.Test.cpp serialization/ModelV2Json.Test.cpp
+    serialization/ServiceRequestJson.Test.cpp serialization/PolymorphicJson.Test.cpp)
 target_sources(FM.Test PRIVATE failover/NetworkAllocationPool.Test.cpp failover/FaultInjector.Test.cpp)
 target_sources(Replication.Test PRIVATE replication/NativeQueueTransport.Test.cpp)
 target_sources(Transport.Test PRIVATE transport/ListenSocket.Test.cpp transport/TcpConnect.Test.cpp)
@@ -76,7 +83,10 @@ target_link_libraries(tstore.test PRIVATE ReliableCollectionRuntimeImpl)
 opensf_eager_sources(ktl/BufferOperations.Test.cpp ktl/ProviderMetadata.Test.cpp)
 target_sources(txnreplicator.test PRIVATE ktl/MetadataSnapshots.Test.cpp ktl/LogRecords.Test.cpp
     ktl/TransactionCore.Test.cpp)
-target_sources(Hosting2.Test PRIVATE hosting/SymbolicLinks.Test.cpp hosting/OperationStatusMap.Test.cpp)
+target_sources(Hosting2.Test PRIVATE hosting/SymbolicLinks.Test.cpp hosting/OperationStatusMap.Test.cpp
+    hosting/ProcessDebugParameters.Test.cpp hosting/ContainerMaps.Test.cpp hosting/ContainerApi.Test.cpp
+    hosting/OverlayNetworkJson.Test.cpp)
+target_link_libraries(Hosting2.Test PRIVATE opensf::json_module)
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     target_sources(Common.Test PRIVATE common/Certificates.Compatibility.Linux.Test.cpp
         common/Directory.Linux.Test.cpp common/IpUtility.Linux.Test.cpp common/XmlStream.Linux.Test.cpp)
@@ -91,7 +101,7 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     target_sources(Hosting2.Test PRIVATE hosting/PrincipalQueries.Linux.Test.cpp hosting/LinuxAccounts.Test.cpp)
     target_sources(ClusterManager.SingleNode.Test PRIVATE cluster/ImageBuilderProcesses.Linux.Test.cpp)
 endif()
-target_sources(Client.Test PRIVATE filestore/NativeRecords.Test.cpp)
+target_sources(Client.Test PRIVATE filestore/NativeRecords.Test.cpp serialization/RepairJson.Test.cpp)
 target_link_libraries(Client.Test PRIVATE SfApiModules)
 
 add_opensf_test(Com 60 opensf::com_module FabricUUID opensf::win32_scalars_module)
@@ -143,6 +153,7 @@ opensf_eager_sources(transport/TcpLoopback.Test.cpp)
 add_sf_test(OpenSF.ManagementSubsystem.Test CUSTOM_MAIN cluster/ManagementSubsystem.Test.cpp
     CONFIG "${PROJECT_SOURCE_DIR}/src/Management/ClusterManager/test1/ClusterManager.SingleNode.Test.exe.cfg"
     RESCAN CentralSecretService ResourceManager ${SF_MANAGEMENT_ARCHIVES} ${SF_NAMING_TEST_ARCHIVES})
+target_link_libraries(OpenSF.ManagementSubsystem.Test PRIVATE opensf::json_module)
 
 add_sf_test(FederationLoopback.Test CUSTOM_MAIN federation/FederationLoopback.Test.cpp
     "${PROJECT_SOURCE_DIR}/src/Federation/SiteNodeHelper.cpp" CONFIG federation/FederationLoopback.Test.exe.cfg)

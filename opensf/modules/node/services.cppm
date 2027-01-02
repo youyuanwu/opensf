@@ -270,8 +270,22 @@ export namespace Management::RepairManager::RepairTaskState
 {
     using ::Management::RepairManager::RepairTaskState::Enum;
     using enum ::Management::RepairManager::RepairTaskState::Enum;
+    using ::Management::RepairManager::RepairTaskState::EnumFromString;
+    using ::Management::RepairManager::RepairTaskState::EnumToString;
     using ::Management::RepairManager::RepairTaskState::Trace;
     using ::Management::RepairManager::RepairTaskState::operator|;
+}
+
+export namespace Management::RepairManager::RepairTaskResult
+{
+    using ::Management::RepairManager::RepairTaskResult::EnumFromString;
+    using ::Management::RepairManager::RepairTaskResult::EnumToString;
+}
+
+export namespace Management::RepairManager::RepairTaskHealthCheckState
+{
+    using ::Management::RepairManager::RepairTaskHealthCheckState::EnumFromString;
+    using ::Management::RepairManager::RepairTaskHealthCheckState::EnumToString;
 }
 
 export namespace Query

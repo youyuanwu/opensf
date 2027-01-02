@@ -2023,9 +2023,9 @@ namespace ServiceModelTests
         constexpr auto count = std::numeric_limits<std::uint64_t>::max();
         Management::FileStoreService::StoreFolderInfo folder(L"app/packages", count);
         std::wstring json;
-        expect(JsonHelper::Serialize(folder, json).IsSuccess()) << fatal;
+        expect(opensf::serialize_json(folder, json).IsSuccess()) << fatal;
         Management::FileStoreService::StoreFolderInfo restored;
-        expect(JsonHelper::Deserialize(restored, json).IsSuccess()) << fatal;
+        expect(opensf::deserialize_json(restored, json).IsSuccess()) << fatal;
         expect(restored.FileCount == count) << fatal;
         ScopedHeap heap;
         FABRIC_IMAGE_STORE_FOLDER_INFO_QUERY_RESULT_ITEM value{};
@@ -2067,7 +2067,7 @@ namespace ServiceModelTests
         nodes.emplace_back(Federation::NodeId::MinNodeId, L"node0", Reliability::NodeUpgradePhase::Upgrading);
         Reliability::UpgradeDomainProgress progress(L"UD0", nodes);
         std::wstring json;
-        expect(JsonHelper::Serialize(progress, json).IsSuccess()) << fatal;
+        expect(opensf::serialize_json(progress, json).IsSuccess()) << fatal;
         Reliability::UpgradeDomainProgress restored;
         expect(Reliability::UpgradeDomainProgress::FromString(json, restored).IsSuccess()) << fatal;
         ScopedHeap heap;

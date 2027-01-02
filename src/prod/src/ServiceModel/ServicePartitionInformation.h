@@ -3,9 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once 
+#pragma once
 
 #include <cstdint>
+#include <tuple>
 #include "Common/FabricSerialization.h"
 #include "Common/SizeEstimatorHelper.h"
 
@@ -13,7 +14,6 @@ namespace ServiceModel
 {
     class ServicePartitionInformation
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
         , public Common::ISizeEstimator
     {
         DEFAULT_COPY_CONSTRUCTOR(ServicePartitionInformation)
@@ -61,14 +61,6 @@ namespace ServiceModel
 
         FABRIC_FIELDS_05(partitionKind_, partitionId_, partitionName_, lowKey_, highKey_)
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_ENUM(Constants::ServicePartitionKind, partitionKind_)
-            SERIALIZABLE_PROPERTY(Constants::Id, partitionId_)
-            SERIALIZABLE_PROPERTY_IF(Constants::Name, partitionName_, (partitionKind_ == FABRIC_SERVICE_PARTITION_KIND_NAMED))
-            SERIALIZABLE_PROPERTY_IF(Constants::LowKey, lowKey_, (partitionKind_ == FABRIC_SERVICE_PARTITION_KIND_INT64_RANGE))
-            SERIALIZABLE_PROPERTY_IF(Constants::HighKey, highKey_, (partitionKind_ == FABRIC_SERVICE_PARTITION_KIND_INT64_RANGE))
-        END_JSON_SERIALIZABLE_PROPERTIES()
-
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_ENUM_ESTIMATION_MEMBER(partitionKind_)
             DYNAMIC_SIZE_ESTIMATION_MEMBER(partitionId_)
@@ -81,5 +73,16 @@ namespace ServiceModel
         std::wstring partitionName_;
         std::int64_t lowKey_;
         std::int64_t highKey_;
+
+        static constexpr auto isRange = [](auto const & model) { return model.partitionKind_ == FABRIC_SERVICE_PARTITION_KIND_INT64_RANGE; };
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "ServicePartitionKind", Common::JsonWireMember<&ServicePartitionInformation::partitionKind_>{},
+            "Id", Common::JsonWireMember<&ServicePartitionInformation::partitionId_>{},
+            "Name", Common::JsonConditionalMember<&ServicePartitionInformation::partitionName_,
+                [](auto const & model) { return model.partitionKind_ == FABRIC_SERVICE_PARTITION_KIND_NAMED; }>{},
+            "LowKey", Common::JsonConditionalMember<&ServicePartitionInformation::lowKey_, isRange>{},
+            "HighKey", Common::JsonConditionalMember<&ServicePartitionInformation::highKey_, isRange>{}};
     };
 }

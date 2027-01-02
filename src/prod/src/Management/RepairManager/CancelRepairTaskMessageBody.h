@@ -7,6 +7,7 @@
 #pragma once
 
 #include <cstdint>
+#include <tuple>
 
 namespace Management
 {
@@ -55,18 +56,24 @@ namespace Management
 
             FABRIC_FIELDS_04(scope_, taskId_, version_, requestAbort_);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::Scope, scope_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::TaskId, taskId_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::Version, version_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::RequestAbort, requestAbort_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_fields);
+            }
 
         private:
             RepairScopeIdentifierBaseSPtr scope_;
             std::wstring taskId_;
             std::int64_t version_;
             bool requestAbort_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "Scope", Common::JsonConditionalMember<&CancelRepairTaskMessageBody::scope_,
+                    [](auto const & model) { return model.scope_ != nullptr; }>{},
+                "TaskId", &CancelRepairTaskMessageBody::taskId_,
+                "Version", Common::JsonWireMember<&CancelRepairTaskMessageBody::version_>{},
+                "RequestAbort", &CancelRepairTaskMessageBody::requestAbort_};
         };
     }
 }

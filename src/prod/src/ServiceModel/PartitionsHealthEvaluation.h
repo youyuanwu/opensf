@@ -6,6 +6,7 @@
 #pragma once 
 
 #include <cstdint>
+#include <tuple>
 
 namespace ServiceModel
 {
@@ -45,12 +46,10 @@ namespace ServiceModel
 
         FABRIC_FIELDS_06(kind_, description_, unhealthyEvaluations_, maxPercentUnhealthyPartitionsPerService_, totalCount_, aggregatedHealthState_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_CHAIN()
-            SERIALIZABLE_PROPERTY(Constants::UnhealthyEvaluations, unhealthyEvaluations_)
-            SERIALIZABLE_PROPERTY(Constants::MaxPercentUnhealthyPartitionsPerService, maxPercentUnhealthyPartitionsPerService_)
-            SERIALIZABLE_PROPERTY(Constants::TotalCount, totalCount_); 
-        END_JSON_SERIALIZABLE_PROPERTIES()     
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Reflect(*this, json_fields);
+        }
 
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_SIZE_ESTIMATION_CHAIN()
@@ -60,6 +59,12 @@ namespace ServiceModel
     private:
         unsigned char maxPercentUnhealthyPartitionsPerService_;
         std::uint32_t totalCount_;
+
+    public:
+        static constexpr auto json_fields = std::tuple_cat(json_base_fields, std::tuple{
+            "UnhealthyEvaluations", &PartitionsHealthEvaluation::unhealthyEvaluations_,
+            "MaxPercentUnhealthyPartitionsPerService", Common::JsonWireMember<&PartitionsHealthEvaluation::maxPercentUnhealthyPartitionsPerService_>{},
+            "TotalCount", Common::JsonWireMember<&PartitionsHealthEvaluation::totalCount_>{}});
     };
 
     DEFINE_HEALTH_EVALUATION_ACTIVATOR( PartitionsHealthEvaluation, FABRIC_HEALTH_EVALUATION_KIND_PARTITIONS )

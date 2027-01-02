@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include <tuple>
+
 namespace ServiceModel
 {
     class DeployedServicePackageHealthEvaluation
@@ -51,14 +53,10 @@ namespace ServiceModel
 
         FABRIC_FIELDS_08(kind_, description_, unhealthyEvaluations_, aggregatedHealthState_, applicationName_, nodeName_, serviceManifestName_, servicePackageActivationId_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_CHAIN()
-            SERIALIZABLE_PROPERTY(Constants::Name, applicationName_)
-            SERIALIZABLE_PROPERTY(Constants::ServiceManifestName, serviceManifestName_)
-            SERIALIZABLE_PROPERTY(Constants::NodeName, nodeName_)
-            SERIALIZABLE_PROPERTY(Constants::UnhealthyEvaluations, unhealthyEvaluations_)
-            SERIALIZABLE_PROPERTY(Constants::ServicePackageActivationId, servicePackageActivationId_)
-        END_JSON_SERIALIZABLE_PROPERTIES()     
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Reflect(*this, json_fields);
+        }
 
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_SIZE_ESTIMATION_CHAIN()
@@ -74,6 +72,14 @@ namespace ServiceModel
         std::wstring applicationName_;
         std::wstring serviceManifestName_;
         std::wstring servicePackageActivationId_;
+
+    public:
+        static constexpr auto json_fields = std::tuple_cat(json_base_fields, std::tuple{
+            "Name", &DeployedServicePackageHealthEvaluation::applicationName_,
+            "ServiceManifestName", &DeployedServicePackageHealthEvaluation::serviceManifestName_,
+            "NodeName", &DeployedServicePackageHealthEvaluation::nodeName_,
+            "UnhealthyEvaluations", &DeployedServicePackageHealthEvaluation::unhealthyEvaluations_,
+            "ServicePackageActivationId", &DeployedServicePackageHealthEvaluation::servicePackageActivationId_});
     };
 
     DEFINE_HEALTH_EVALUATION_ACTIVATOR(DeployedServicePackageHealthEvaluation, FABRIC_HEALTH_EVALUATION_KIND_DEPLOYED_SERVICE_PACKAGE)

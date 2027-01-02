@@ -6,12 +6,12 @@
 #pragma once
 
 #include <cstdint>
+#include <tuple>
 
 namespace ServiceModel
 {
     class CodePackageEntryPoint 
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
     {
     public:
         CodePackageEntryPoint();
@@ -55,16 +55,6 @@ namespace ServiceModel
         __declspec(property(get=get_InstanceId)) std::uint64_t InstanceId;
         std::uint64_t get_InstanceId() const { return instanceId_; }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::EntryPointLocation, entryPointLocation_)
-            SERIALIZABLE_PROPERTY(Constants::ProcessId, processId_)
-            SERIALIZABLE_PROPERTY(Constants::RunAsUserName, runAsUserName_)
-            SERIALIZABLE_PROPERTY(Constants::NextActivationTime, nextActivationTime_)
-            SERIALIZABLE_PROPERTY_ENUM(Constants::Status, entryPointStatus_)
-            SERIALIZABLE_PROPERTY(Constants::CodePackageEntryPointStatistics, statistics_)
-            SERIALIZABLE_PROPERTY(Constants::InstanceId, instanceId_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
-
         FABRIC_FIELDS_07(entryPointLocation_, processId_, runAsUserName_, nextActivationTime_, entryPointStatus_, statistics_, instanceId_)
 
     private:
@@ -75,5 +65,15 @@ namespace ServiceModel
         EntryPointStatus::Enum entryPointStatus_;
         CodePackageEntryPointStatistics statistics_;
         std::int64_t instanceId_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "EntryPointLocation", &CodePackageEntryPoint::entryPointLocation_,
+            "ProcessId", Common::JsonWireMember<&CodePackageEntryPoint::processId_>{},
+            "RunAsUserName", &CodePackageEntryPoint::runAsUserName_,
+            "NextActivationTime", Common::JsonWireMember<&CodePackageEntryPoint::nextActivationTime_>{},
+            "Status", Common::JsonWireMember<&CodePackageEntryPoint::entryPointStatus_>{},
+            "CodePackageEntryPointStatistics", &CodePackageEntryPoint::statistics_,
+            "InstanceId", Common::JsonWireMember<&CodePackageEntryPoint::instanceId_>{}};
     };
 }

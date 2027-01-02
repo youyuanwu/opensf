@@ -32,6 +32,7 @@
 import std;
 import opensf.common.tracing;
 import opensf.hosting.events;
+import opensf.json;
 import opensf.win32.errors;
 import opensf.win32.security;
 
@@ -2351,7 +2352,7 @@ protected:
     void CallContainerApi(ContainerDescription containerDescription, AsyncOperationSPtr const & thisSPtr)
     {
         ServiceModel::ContainerInfoArgMap containerInfoArgMap;
-        auto error = JsonHelper::Deserialize(containerInfoArgMap, containerInfoArgsString_);
+        auto error = containerInfoArgMap.FromJsonString(containerInfoArgsString_);
         TESTASSERT_IF(!error.IsSuccess(), "Deserializing containerInfoArgsString failed - {0}", error);
         if (!error.IsSuccess())
         {
@@ -2398,7 +2399,7 @@ protected:
     void GetContainerLogs(ContainerDescription containerDescriptionObj, bool isServicePackageActivationModeExclusive, AsyncOperationSPtr const & thisSPtr)
     {
         ServiceModel::ContainerInfoArgMap containerInfoArgMap;
-        auto error = JsonHelper::Deserialize(containerInfoArgMap, containerInfoArgsString_);
+        auto error = containerInfoArgMap.FromJsonString(containerInfoArgsString_);
         TESTASSERT_IF(!error.IsSuccess(), "Deserializing containerInfoArgsString failed - {0}", error);
         if (!error.IsSuccess())
         {
@@ -2531,7 +2532,7 @@ protected:
         else
         {
             ContainerApiResponse containerApiResponse;
-            error = JsonHelper::Deserialize(containerApiResponse, result);
+            error = containerApiResponse.FromJsonString(result);
             if (!error.IsSuccess())
             {
                 WriteWarning(
@@ -2545,10 +2546,10 @@ protected:
             }
 
             auto & containerApiResult = containerApiResponse.Result();
-            std::vector<NodeAvailableImage> nodeAvailableImages;
-            error = JsonHelper::Deserialize(nodeAvailableImages, containerApiResult.Body());
-            if (!error.IsSuccess())
+            auto nodeAvailableImages = opensf::json::read_wire<std::vector<NodeAvailableImage>>(containerApiResult.Body());
+            if (!nodeAvailableImages)
             {
+                error = ErrorCodeValue::SerializationError;
                 WriteWarning(
                     TraceType_ActivationManager,
                     owner_.Root.TraceId,
@@ -2560,11 +2561,11 @@ protected:
             }
 
             std::vector<std::wstring> images;
-            for (auto & image : nodeAvailableImages)
+            for (auto & image : *nodeAvailableImages)
             {
-                for (auto & name : image.AvailableImages_)
+                for (auto & name : image.RepoTags)
                 {
-                    images.push_back(name);
+                    images.push_back(std::move(name));
                 }
             }
 

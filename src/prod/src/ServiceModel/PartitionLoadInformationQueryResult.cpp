@@ -122,7 +122,7 @@ void PartitionLoadInformationQueryResult::WriteTo(Common::TextWriter& w, Common:
 std::wstring PartitionLoadInformationQueryResult::ToString() const
 {
     std::wstring objectString;
-    auto error = opensf::serialize_json(const_cast<PartitionLoadInformationQueryResult&>(*this), objectString);
+    auto error = opensf::serialize_json(*this, objectString);
     if (!error.IsSuccess())
     {
         return std::wstring();

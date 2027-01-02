@@ -5,11 +5,12 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     class DeployedApplicationHealthStateFilter
-        : public Common::IFabricJsonSerializable
-        , public Serialization::FabricSerializable
+        : public Serialization::FabricSerializable
     {
         DENY_COPY(DeployedApplicationHealthStateFilter)
 
@@ -49,16 +50,16 @@ namespace ServiceModel
 
         FABRIC_FIELDS_03(healthStateFilter_, nodeNameFilter_, deployedServicePackageFilters_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::HealthStateFilter, healthStateFilter_)
-            SERIALIZABLE_PROPERTY(Constants::NodeNameFilter, nodeNameFilter_)
-            SERIALIZABLE_PROPERTY(Constants::DeployedServicePackageFilters, deployedServicePackageFilters_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
-
     private:
         HealthStateFilterMask healthStateFilter_;
         std::wstring nodeNameFilter_;
         DeployedServicePackageHealthStateFilterList deployedServicePackageFilters_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "HealthStateFilter", Common::JsonWireMember<&DeployedApplicationHealthStateFilter::healthStateFilter_>{},
+            "NodeNameFilter", &DeployedApplicationHealthStateFilter::nodeNameFilter_,
+            "DeployedServicePackageFilters", &DeployedApplicationHealthStateFilter::deployedServicePackageFilters_};
     };
 
     using DeployedApplicationHealthStateFilterList = std::vector<DeployedApplicationHealthStateFilter>;

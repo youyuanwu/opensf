@@ -5,84 +5,58 @@
 
 #pragma once
 
+#include <tuple>
+#include "httpgateway/UpgradeDomainStatus.h"
+
 namespace HttpGateway
 {
     //
     // This is type used to send the data from the internal interface as JSON stream.
     //
-    class ApplicationUpgradeProgress : public Common::IFabricJsonSerializable
+    class ApplicationUpgradeProgress
     {
     public:
-        ApplicationUpgradeProgress();
+        ApplicationUpgradeProgress() = default;
         Common::ErrorCode FromInternalInterface(Api::IApplicationUpgradeProgressResultPtr &appUpgDesc);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::Name, applicationName_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::TypeName, applicationTypeName_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::TargetApplicationTypeVersion, targetApplicationTypeVersion_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::UpgradeDomains, upgradeDomainStatus_)
-                SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::UpgradeState, upgradeState_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::NextUpgradeDomain, nextUpgradeDomain_)
-                SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::RollingUpgradeMode, rollingUpgradeMode_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::UpgradeDescription, upgradeDescription_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::UpgradeDurationInMilliseconds, upgradeDuration_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::UpgradeDomainDurationInMilliseconds, upgradeDomainDuration_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::UnhealthyEvaluations, unhealthyEvaluations_);
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::CurrentUpgradeDomainProgress, currentUpgradeDomainProgress_);
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::StartTimestampUtc, startTime_);
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::FailureTimestampUtc, failureTime_);
-                SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::FailureReason, failureReason_);
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::UpgradeDomainProgressAtFailure, upgradeDomainProgressAtFailure_);
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::UpgradeStatusDetails, upgradeStatusDetails_);
-            END_JSON_SERIALIZABLE_PROPERTIES()
-
     private:
-        class UpgradeDomainStatus;
-
         std::wstring applicationName_;
         std::wstring applicationTypeName_;
         std::wstring targetApplicationTypeVersion_;
         std::vector<UpgradeDomainStatus> upgradeDomainStatus_;
-        FABRIC_APPLICATION_UPGRADE_STATE upgradeState_;
+        FABRIC_APPLICATION_UPGRADE_STATE upgradeState_ = FABRIC_APPLICATION_UPGRADE_STATE_INVALID;
         std::wstring nextUpgradeDomain_;
-        FABRIC_ROLLING_UPGRADE_MODE rollingUpgradeMode_;
+        FABRIC_ROLLING_UPGRADE_MODE rollingUpgradeMode_ = FABRIC_ROLLING_UPGRADE_MODE_INVALID;
         std::shared_ptr<ServiceModel::ApplicationUpgradeDescriptionWrapper> upgradeDescription_;
-        Common::TimeSpan upgradeDuration_;
-        Common::TimeSpan upgradeDomainDuration_;
+        Common::TimeSpan upgradeDuration_ = Common::TimeSpan::Zero;
+        Common::TimeSpan upgradeDomainDuration_ = Common::TimeSpan::Zero;
         std::vector<ServiceModel::HealthEvaluation> unhealthyEvaluations_;
         Reliability::UpgradeDomainProgress currentUpgradeDomainProgress_;
-        Common::DateTime startTime_;
-        Common::DateTime failureTime_;
-        FABRIC_UPGRADE_FAILURE_REASON failureReason_;
+        Common::DateTime startTime_ = Common::DateTime::Zero;
+        Common::DateTime failureTime_ = Common::DateTime::Zero;
+        FABRIC_UPGRADE_FAILURE_REASON failureReason_ = FABRIC_UPGRADE_FAILURE_REASON_NONE;
         Reliability::UpgradeDomainProgress upgradeDomainProgressAtFailure_;
         std::wstring upgradeStatusDetails_;
 
-        class UpgradeDomainStatus : public Common::IFabricJsonSerializable
-        {
-        public:
-
-            UpgradeDomainStatus() {};
-
-            UpgradeDomainStatus(std::wstring const& domainName, FABRIC_UPGRADE_DOMAIN_STATE const& state)
-                : name_(domainName)
-                , state_(state)
-            {}
-
-            __declspec(property(get=get_Name)) std::wstring &Name;
-            __declspec(property(get=get_State)) FABRIC_UPGRADE_DOMAIN_STATE &State;
-
-            std::wstring const& get_Name() const { return name_; }
-            FABRIC_UPGRADE_DOMAIN_STATE const& get_State() const { return state_; }
-
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::Name, name_)
-                SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::State, state_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
-
-        private:
-            std::wstring name_;
-            FABRIC_UPGRADE_DOMAIN_STATE state_;
-        };
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "Name", &ApplicationUpgradeProgress::applicationName_,
+            "TypeName", &ApplicationUpgradeProgress::applicationTypeName_,
+            "TargetApplicationTypeVersion", &ApplicationUpgradeProgress::targetApplicationTypeVersion_,
+            "UpgradeDomains", &ApplicationUpgradeProgress::upgradeDomainStatus_,
+            "UpgradeState", Common::JsonWireMember<&ApplicationUpgradeProgress::upgradeState_>{},
+            "NextUpgradeDomain", &ApplicationUpgradeProgress::nextUpgradeDomain_,
+            "RollingUpgradeMode", Common::JsonWireMember<&ApplicationUpgradeProgress::rollingUpgradeMode_>{},
+            "UpgradeDescription", Common::JsonConditionalMember<&ApplicationUpgradeProgress::upgradeDescription_,
+                [](auto const & model) { return model.upgradeDescription_ != nullptr; }>{},
+            "UpgradeDurationInMilliseconds", Common::JsonWireMember<&ApplicationUpgradeProgress::upgradeDuration_>{},
+            "UpgradeDomainDurationInMilliseconds", Common::JsonWireMember<&ApplicationUpgradeProgress::upgradeDomainDuration_>{},
+            "UnhealthyEvaluations", &ApplicationUpgradeProgress::unhealthyEvaluations_,
+            "CurrentUpgradeDomainProgress", &ApplicationUpgradeProgress::currentUpgradeDomainProgress_,
+            "StartTimestampUtc", Common::JsonWireMember<&ApplicationUpgradeProgress::startTime_>{},
+            "FailureTimestampUtc", Common::JsonWireMember<&ApplicationUpgradeProgress::failureTime_>{},
+            "FailureReason", Common::JsonWireMember<&ApplicationUpgradeProgress::failureReason_>{},
+            "UpgradeDomainProgressAtFailure", &ApplicationUpgradeProgress::upgradeDomainProgressAtFailure_,
+            "UpgradeStatusDetails", &ApplicationUpgradeProgress::upgradeStatusDetails_};
     };
-
 }

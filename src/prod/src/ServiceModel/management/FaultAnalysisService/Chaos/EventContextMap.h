@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Management
 {
     namespace FaultAnalysisService
@@ -33,12 +35,17 @@ namespace Management
 
             FABRIC_FIELDS_01(map_);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-              SERIALIZABLE_PROPERTY_SIMPLE_MAP(ServiceModel::Constants::Map, map_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_fields);
+            }
 
         private:
             std::map<std::wstring, std::wstring> map_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "Map", Common::JsonSimpleMapMember<&EventContextMap::map_, [](auto const &) { return true; }>{}};
         };
     }
 }

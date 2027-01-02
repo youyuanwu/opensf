@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     namespace ModelV2
@@ -21,10 +23,10 @@ namespace ServiceModel
             DEFAULT_COPY_ASSIGNMENT(ServiceReplicaDescription)
             DEFAULT_COPY_CONSTRUCTOR(ServiceReplicaDescription)
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY_CHAIN()
-                SERIALIZABLE_PROPERTY(L"replicaName", replicaName_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_fields);
+            }
 
             FABRIC_FIELDS_01(replicaName_);
 
@@ -34,6 +36,10 @@ namespace ServiceModel
 
         protected:
             std::wstring replicaName_;
+
+        public:
+            static constexpr auto json_fields = std::tuple_cat(ServicePropertiesBase::json_fields, std::tuple{
+                "replicaName", &ServiceReplicaDescription::replicaName_});
         };
     }
 }

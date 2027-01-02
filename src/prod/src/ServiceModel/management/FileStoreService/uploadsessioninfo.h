@@ -6,6 +6,7 @@
 #pragma once
 
 #include <cstdint>
+#include <tuple>
 
 namespace Management
 {
@@ -13,14 +14,12 @@ namespace Management
     {
         class UploadSessionInfo
             : public Serialization::FabricSerializable
-            , public Common::IFabricJsonSerializable
         {
            
         public:
 
             struct ChunkRangePair
                 : public Serialization::FabricSerializable
-                , public Common::IFabricJsonSerializable
             {
                 std::uint64_t StartPosition;
                 std::uint64_t EndPosition;
@@ -32,10 +31,9 @@ namespace Management
 
                 FABRIC_FIELDS_02(StartPosition, EndPosition)
                 
-                BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                    SERIALIZABLE_PROPERTY(ServiceModel::Constants::StartPosition, StartPosition)
-                    SERIALIZABLE_PROPERTY(ServiceModel::Constants::EndPosition, EndPosition)
-                END_JSON_SERIALIZABLE_PROPERTIES()
+                static constexpr auto json_fields = std::tuple{
+                    "StartPosition", Common::JsonWireMember<&ChunkRangePair::StartPosition>{},
+                    "EndPosition", Common::JsonWireMember<&ChunkRangePair::EndPosition>{}};
             };
 
         public:
@@ -73,20 +71,20 @@ namespace Management
 
             FABRIC_FIELDS_05(storeRelativeLocation_, sessionId_, fileSize_, modifiedDate_, expectedRanges_);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::StoreRelativePath, storeRelativeLocation_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::SessionId, sessionId_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::FileSize, fileSize_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ModifiedDate, modifiedDate_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ExpectedRanges, expectedRanges_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
-
         private:
             std::wstring storeRelativeLocation_;
             Common::Guid sessionId_;
             std::uint64_t fileSize_;
             Common::DateTime modifiedDate_;
             std::vector<ChunkRangePair> expectedRanges_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "StoreRelativePath", &UploadSessionInfo::storeRelativeLocation_,
+                "SessionId", Common::JsonWireMember<&UploadSessionInfo::sessionId_>{},
+                "FileSize", Common::JsonWireMember<&UploadSessionInfo::fileSize_>{},
+                "ModifiedDate", Common::JsonWireMember<&UploadSessionInfo::modifiedDate_>{},
+                "ExpectedRanges", &UploadSessionInfo::expectedRanges_};
         };
     }
 }

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace HttpGateway
 {
     //
@@ -30,13 +32,13 @@ namespace HttpGateway
             Common::NamingUri::FabricNameToId(ApplicationName, useDelimiter, applicationId_);
         }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::Id, applicationId_)
-            SERIALIZABLE_PROPERTY_CHAIN()
-        END_JSON_SERIALIZABLE_PROPERTIES()
-
     private:
         std::wstring applicationId_;
+
+    public:
+        static constexpr auto json_fields = std::tuple_cat(
+            std::tuple{"Id", &DeployedApplicationQueryResultWrapper::applicationId_},
+            ServiceModel::DeployedApplicationQueryResult::json_fields);
     };
 
     // Used to serialize results in REST

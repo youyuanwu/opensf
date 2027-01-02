@@ -25,10 +25,6 @@ namespace ServiceModel
             FABRIC_QUERY_SERVICE_STATUS get_Status() const { return Properties.Status; }
             void put_Status(FABRIC_QUERY_SERVICE_STATUS value) { Properties.Status = value; }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY_CHAIN()
-            END_JSON_SERIALIZABLE_PROPERTIES()
-
             BEGIN_DYNAMIC_SIZE_ESTIMATION()
                 DYNAMIC_SIZE_ESTIMATION_MEMBER(ServiceUri)
                 DYNAMIC_SIZE_ESTIMATION_MEMBER(ApplicationUri)

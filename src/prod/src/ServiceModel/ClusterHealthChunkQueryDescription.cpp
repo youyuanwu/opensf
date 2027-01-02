@@ -513,7 +513,7 @@ void ClusterHealthChunkQueryDescription::MoveToQueryArguments(/* [in][out] */ Qu
 std::wstring ClusterHealthChunkQueryDescription::ToJsonString() const
 {
     std::wstring objectString;
-    auto error = opensf::serialize_json(const_cast<ClusterHealthChunkQueryDescription&>(*this), objectString);
+    auto error = opensf::serialize_json(*this, objectString);
     if (!error.IsSuccess())
     {
         return std::wstring();

@@ -129,7 +129,7 @@ void ApplicationLoadInformationQueryResult::WriteTo(Common::TextWriter& w, Commo
 std::wstring ApplicationLoadInformationQueryResult::ToString() const
 {
     std::wstring objectString;
-    auto error = opensf::serialize_json(const_cast<ApplicationLoadInformationQueryResult&>(*this), objectString);
+    auto error = opensf::serialize_json(*this, objectString);
     if (!error.IsSuccess())
     {
         return std::wstring();

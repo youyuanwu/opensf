@@ -6,6 +6,7 @@
 #pragma once
 
 #include <cstdint>
+#include <tuple>
 #include "Common/TraceEvent.h"
 
 namespace Reliability
@@ -102,14 +103,19 @@ namespace Reliability
 
         void WriteToEtw(std::uint16_t contextSequenceId) const;
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::Id, guid_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Reflect(*this, json_fields);
+        }
 
         FABRIC_FIELDS_01(guid_);
 
     private:
         Common::Guid guid_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "Id", Common::JsonWireMember<&FailoverUnitId::guid_>{}};
     };
 }
 

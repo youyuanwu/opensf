@@ -29,6 +29,24 @@ export namespace Store
     using ::Store::MigrationQueryResult;
 }
 
+export namespace Store::MigrationPhase
+{
+    using ::Store::MigrationPhase::EnumFromString;
+    using ::Store::MigrationPhase::EnumToString;
+}
+
+export namespace Store::MigrationState
+{
+    using ::Store::MigrationState::EnumFromString;
+    using ::Store::MigrationState::EnumToString;
+}
+
+export namespace Store::ProviderKind
+{
+    using ::Store::ProviderKind::EnumFromString;
+    using ::Store::ProviderKind::EnumToString;
+}
+
 export namespace Common
 {
     using ::Common::ActivityId;

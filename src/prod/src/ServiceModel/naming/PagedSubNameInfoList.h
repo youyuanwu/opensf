@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Naming
 {
     class PagedSubNameInfoList : public EnumerateSubNamesResult
@@ -24,14 +26,15 @@ namespace Naming
         std::wstring const & get_ContinuationTokenString() const { return continuationTokenString_; }
         bool const & get_IsConsistent() const { return isConsistent_; }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::ContinuationToken, continuationTokenString_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::IsConsistent, isConsistent_)
-            SERIALIZABLE_PROPERTY_CHAIN()
-        END_JSON_SERIALIZABLE_PROPERTIES()
-
     private:
         std::wstring continuationTokenString_;
         bool isConsistent_;
+
+    public:
+        static constexpr auto json_fields = std::tuple_cat(
+            std::tuple{
+                "ContinuationToken", &PagedSubNameInfoList::continuationTokenString_,
+                "IsConsistent", &PagedSubNameInfoList::isConsistent_},
+            EnumerateSubNamesResult::json_fields);
     };
 }

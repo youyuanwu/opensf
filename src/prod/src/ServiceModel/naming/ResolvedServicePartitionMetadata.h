@@ -6,11 +6,11 @@
 #pragma once
 
 #include <cstdint>
+#include <tuple>
 
 namespace Naming
 {
     class ResolvedServicePartitionMetadata
-        : public Common::IFabricJsonSerializable
     {
     public:
         ResolvedServicePartitionMetadata() {}
@@ -39,19 +39,19 @@ namespace Naming
         __declspec(property(get=get_StoreVersion)) std::int64_t StoreVersion;
         inline std::int64_t get_StoreVersion() const { return storeVersion_; }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::PartitionId, partitionId_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::FMVersion, fmVersion_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::StoreVersion, storeVersion_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::GenerationNumber, generationNumber_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
-
     private:
 
         Common::Guid partitionId_;
-        std::int64_t fmVersion_;
-        std::int64_t storeVersion_;
+        std::int64_t fmVersion_{};
+        std::int64_t storeVersion_{};
         Reliability::GenerationNumber generationNumber_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "PartitionId", Common::JsonWireMember<&ResolvedServicePartitionMetadata::partitionId_>{},
+            "FMVersion", Common::JsonWireMember<&ResolvedServicePartitionMetadata::fmVersion_>{},
+            "StoreVersion", Common::JsonWireMember<&ResolvedServicePartitionMetadata::storeVersion_>{},
+            "GenerationNumber", &ResolvedServicePartitionMetadata::generationNumber_};
     };
 
     typedef std::shared_ptr<ResolvedServicePartitionMetadata> ResolvedServicePartitionMetadataSPtr;

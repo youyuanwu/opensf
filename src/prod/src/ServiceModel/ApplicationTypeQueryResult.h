@@ -5,11 +5,12 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     class ApplicationTypeQueryResult
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
         , public Common::ISizeEstimator
         , public IPageContinuationToken
     {
@@ -60,15 +61,6 @@ namespace ServiceModel
             statusDetails_,
             applicationTypeDefinitionKind_)
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::Name, applicationTypeName_)
-            SERIALIZABLE_PROPERTY(Constants::Version, applicationTypeVersion_)
-            SERIALIZABLE_PROPERTY(Constants::DefaultParameterList, parameterList_)
-            SERIALIZABLE_PROPERTY_ENUM(Constants::Status, status_)
-            SERIALIZABLE_PROPERTY_IF(Constants::StatusDetails, statusDetails_, !statusDetails_.empty())
-            SERIALIZABLE_PROPERTY_ENUM(Constants::ApplicationTypeDefinitionKind, applicationTypeDefinitionKind_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
-
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_SIZE_ESTIMATION_MEMBER(parameterList_)
             DYNAMIC_SIZE_ESTIMATION_MEMBER(applicationTypeName_)
@@ -85,6 +77,16 @@ namespace ServiceModel
         ApplicationTypeStatus::Enum status_;
         std::wstring statusDetails_;
         FABRIC_APPLICATION_TYPE_DEFINITION_KIND applicationTypeDefinitionKind_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "Name", &ApplicationTypeQueryResult::applicationTypeName_,
+            "Version", &ApplicationTypeQueryResult::applicationTypeVersion_,
+            "DefaultParameterList", Common::JsonWireMember<&ApplicationTypeQueryResult::parameterList_>{},
+            "Status", Common::JsonWireMember<&ApplicationTypeQueryResult::status_>{},
+            "StatusDetails", Common::JsonConditionalMember<&ApplicationTypeQueryResult::statusDetails_,
+                [](auto const & model) { return !model.statusDetails_.empty(); }>{},
+            "ApplicationTypeDefinitionKind", Common::JsonWireMember<&ApplicationTypeQueryResult::applicationTypeDefinitionKind_>{}};
     };
 
     // Used to serialize results in REST

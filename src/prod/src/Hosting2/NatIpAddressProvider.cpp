@@ -7,6 +7,7 @@
 
 import opensf.hosting.addresses;
 import opensf.hosting.nat;
+import opensf.json;
 
 using namespace std;
 using namespace Common;
@@ -119,32 +120,26 @@ private:
         // gateway string representation
         this->owner_.gatewayIp_ = IPHelper::Format(gatewayIP);
 
-        vector<NetworkIPAMConfig> ipamConfigArray;
-        auto ipamConfig = NetworkIPAMConfig(natNetworkRange, this->owner_.gatewayIp_);
-        ipamConfigArray.push_back(ipamConfig);
-        auto networkIPAM = NetworkIPAM(ipamConfigArray);
-        auto networkConfig = NetworkConfig(
+        NetworkConfig networkConfig{
             HostingConfig::GetConfig().LocalNatIpProviderNetworkName,
             L"nat",
             true, // checkDuplicate
-            networkIPAM);
+            NetworkIPAM{{NetworkIPAMConfig{natNetworkRange, this->owner_.gatewayIp_}}}};
 
-        wstring paramsString;
-        auto error = JsonHelper::Serialize(networkConfig, paramsString);
-        if (!error.IsSuccess())
+        auto paramsString = opensf::json::write_legacy_utf16(networkConfig);
+        if (!paramsString)
         {
             WriteError(
                 TraceNatIpAddressProvider,
-                "Create network params serialization error {0}.",
-                paramsString);
-            TryComplete(operation->Parent, error);
+                "Create network params serialization error.");
+            TryComplete(operation->Parent, ErrorCodeValue::SerializationError);
             return;
         }
 
         WriteInfo(
             TraceNatIpAddressProvider,
             "Create network params string {0}.",
-            paramsString);
+            *paramsString);
         
         auto containerDescription = ContainerDescription();
         auto createoperation = this->owner_.containerActivator_.BeginInvokeContainerApi(
@@ -152,7 +147,7 @@ private:
             L"POST",
             L"/networks/create",
             L"application/json",
-            paramsString,
+            *paramsString,
             timeoutHelper_.GetRemainingTime(),
             [this](AsyncOperationSPtr const & createoperation)
         {

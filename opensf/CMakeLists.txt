@@ -1,5 +1,6 @@
 find_package(stdexec 0.11 CONFIG REQUIRED)
 find_package(asio CONFIG REQUIRED)
+find_package(glaze CONFIG REQUIRED)
 find_package(stduuid CONFIG REQUIRED)
 
 function(opensf_module name)
@@ -61,6 +62,11 @@ set_target_properties(opensf_guid_module PROPERTIES
     CXX_SCAN_FOR_MODULES ON INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR}/include")
 target_link_libraries(opensf_guid_module PRIVATE stduuid)
 
+opensf_module(json)
+set_target_properties(opensf_json_module PROPERTIES
+    CXX_SCAN_FOR_MODULES ON INCLUDE_DIRECTORIES "" OPENSF_SDK_FREE TRUE)
+target_link_libraries(opensf_json_module PRIVATE glaze::glaze opensf::utf16)
+
 add_library(OpenSFWorkerPool STATIC threadpool/WorkerPool.cpp)
 add_library(OpenSFTimerService STATIC threadpool/TimerService.cpp)
 set_target_properties(OpenSFWorkerPool OpenSFTimerService PROPERTIES
@@ -107,7 +113,6 @@ if(WIN32)
 endif()
 opensf_sdk_module(com)
 target_include_directories(opensf_com_module INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/include")
-opensf_sdk_module(common.json.interfaces)
 opensf_sdk_module(win32types)
 opensf_sdk_module(win32.scalars)
 opensf_sdk_module(win32.errors)
@@ -135,7 +140,7 @@ set_property(TARGET SfComponentModules PROPERTY OPENSF_EAGER_TEMPLATES ON)
 add_library(SfFormattingImports INTERFACE)
 target_link_libraries(SfFormattingImports INTERFACE SfFormatting)
 target_link_libraries(SfComponentModules PUBLIC opensf::common_com_module opensf::lease_types_module
-    PRIVATE SfFormattingImports opensf::asio_module opensf::common_json_interfaces_module
+    PRIVATE SfFormattingImports opensf::asio_module
         opensf::win32_records_module opensf::win32_security_module opensf::common_com_config_module)
 opensf_import_fabric_types(SfComponentModules)
 

@@ -5,6 +5,7 @@
 
 #pragma once
 #include <memory>
+#include <tuple>
 
 namespace ServiceModel
 {
@@ -201,9 +202,12 @@ namespace ServiceModel
         LIST_TYPE() : Items(), ContinuationToken() {} \
         std::vector<ENTRY_TYPE> Items; \
         std::wstring ContinuationToken; \
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES() \
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::ContinuationToken, ContinuationToken) \
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::Items, Items) \
-        END_JSON_SERIALIZABLE_PROPERTIES() \
+        void JsonProperties(Common::JsonFields & fields) override \
+        { \
+            fields.Reflect(*this, json_fields); \
+        } \
+        static constexpr auto json_fields = std::tuple{ \
+            "ContinuationToken", &LIST_TYPE::ContinuationToken, \
+            "Items", &LIST_TYPE::Items}; \
     };
 }

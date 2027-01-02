@@ -5,11 +5,12 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     class DeployedApplicationHealthStateChunk
-        : public Common::IFabricJsonSerializable
-        , public Serialization::FabricSerializable
+        : public Serialization::FabricSerializable
         , public Common::ISizeEstimator
     {
         DENY_COPY(DeployedApplicationHealthStateChunk)
@@ -50,16 +51,16 @@ namespace ServiceModel
 
         FABRIC_FIELDS_03(nodeName_, healthState_, deployedServicePackageHealthStateChunks_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::NodeName, nodeName_)
-            SERIALIZABLE_PROPERTY_ENUM(Constants::HealthState, healthState_)
-            SERIALIZABLE_PROPERTY(Constants::DeployedServicePackageHealthStateChunks, deployedServicePackageHealthStateChunks_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
-
     private:
         std::wstring nodeName_;
         FABRIC_HEALTH_STATE healthState_;
         DeployedServicePackageHealthStateChunkList deployedServicePackageHealthStateChunks_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "NodeName", &DeployedApplicationHealthStateChunk::nodeName_,
+            "HealthState", Common::JsonWireMember<&DeployedApplicationHealthStateChunk::healthState_>{},
+            "DeployedServicePackageHealthStateChunks", &DeployedApplicationHealthStateChunk::deployedServicePackageHealthStateChunks_};
     };
 }
 

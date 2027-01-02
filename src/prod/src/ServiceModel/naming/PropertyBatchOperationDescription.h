@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Naming
 {
     class PropertyBatchOperationDescription;
@@ -37,16 +39,21 @@ namespace Naming
 
         std::wstring && TakePropertyName() { return std::move(propertyName_); }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::Kind, kind_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::PropertyName, propertyName_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Reflect(*this, json_base_fields);
+        }
 
         JSON_TYPE_ACTIVATOR_METHOD(PropertyBatchOperationDescription, FABRIC_PROPERTY_BATCH_OPERATION_KIND, kind_, CreateSPtr)
 
     private:
         FABRIC_PROPERTY_BATCH_OPERATION_KIND kind_;
         std::wstring propertyName_;
+
+    protected:
+        static constexpr auto json_base_fields = std::tuple{
+            "Kind", Common::JsonWireMember<&PropertyBatchOperationDescription::kind_>{},
+            "PropertyName", &PropertyBatchOperationDescription::propertyName_};
     };
 
     template<FABRIC_PROPERTY_BATCH_OPERATION_KIND>

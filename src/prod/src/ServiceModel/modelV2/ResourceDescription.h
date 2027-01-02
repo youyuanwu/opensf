@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     namespace ModelV2
@@ -40,9 +42,10 @@ namespace ServiceModel
 
             virtual Common::ErrorCode TryValidate(std::wstring const & traceId) const override;
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(Constants::nameCamelCase, Name)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_fields);
+            }
 
             BEGIN_DYNAMIC_SIZE_ESTIMATION()
                 DYNAMIC_SIZE_ESTIMATION_MEMBER(Name)
@@ -55,6 +58,10 @@ namespace ServiceModel
 
         private:
             std::wstring invalidNameCharacters_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "name", &ResourceDescription::Name};
         };
     }
 }

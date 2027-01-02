@@ -264,7 +264,7 @@ std::wstring NodeQueryResult::ToString() const
 {
     // TODO: ToString needs to be changed since JSON doesnt serialize the clusterconnectionport
     std::wstring objectString;
-    auto error = opensf::serialize_json(const_cast<NodeQueryResult&>(*this), objectString);
+    auto error = opensf::serialize_json(*this, objectString);
     if (!error.IsSuccess())
     {
         return std::wstring();

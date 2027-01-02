@@ -3,13 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once 
+#pragma once
+
+#include <tuple>
 
 namespace ServiceModel
 {
     class PartitionLoadInformationQueryResult
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
     {
     public:
         PartitionLoadInformationQueryResult();
@@ -37,12 +38,6 @@ namespace ServiceModel
 
         Common::ErrorCode FromPublicApi(/* [in] */ FABRIC_PARTITION_LOAD_INFORMATION const& );
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::PartitionId, partitionId_)
-            SERIALIZABLE_PROPERTY(Constants::PrimaryLoadMetricReports, primaryLoadMetricReports_)
-            SERIALIZABLE_PROPERTY(Constants::SecondaryLoadMetricReports, secondaryLoadMetricReports_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
-
         void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
         std::wstring ToString() const;
 
@@ -52,5 +47,11 @@ namespace ServiceModel
         Common::Guid partitionId_;
         std::vector<LoadMetricReport> primaryLoadMetricReports_;
         std::vector<LoadMetricReport> secondaryLoadMetricReports_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "PartitionId", Common::JsonWireMember<&PartitionLoadInformationQueryResult::partitionId_>{},
+            "PrimaryLoadMetricReports", &PartitionLoadInformationQueryResult::primaryLoadMetricReports_,
+            "SecondaryLoadMetricReports", &PartitionLoadInformationQueryResult::secondaryLoadMetricReports_};
     };
 }

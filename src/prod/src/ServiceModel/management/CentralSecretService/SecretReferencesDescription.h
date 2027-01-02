@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Management
 {
     namespace CentralSecretService
@@ -26,16 +28,20 @@ namespace Management
             Common::ErrorCode ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_SECRET_REFERENCE_LIST & referenceList) const;
             Common::ErrorCode Validate() const;
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY_CHAIN()
-                SERIALIZABLE_PROPERTY(L"SecretReferences", secretReferences_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_fields);
+            }
 
             FABRIC_FIELDS_01(
                 secretReferences_)
 
         private:
             std::vector<SecretReference> secretReferences_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "SecretReferences", &SecretReferencesDescription::secretReferences_};
         };
     }
 }

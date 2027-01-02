@@ -5,13 +5,14 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Management
 {
     namespace ClusterManager
     {
         class FabricUpgradeUpdateDescription 
             : public Serialization::FabricSerializable
-            , public Common::IFabricJsonSerializable
         {
             DEFAULT_COPY_CONSTRUCTOR(FabricUpgradeUpdateDescription)
         public:
@@ -42,15 +43,6 @@ namespace Management
 
             Common::ErrorCode FromPublicApi(FABRIC_UPGRADE_UPDATE_DESCRIPTION const &);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::UpgradeKind, upgradeType_)
-                SERIALIZABLE_PROPERTY_IF(ServiceModel::Constants::UpdateDescription, updateDescription_, upgradeType_ == FABRIC_UPGRADE_KIND_ROLLING)
-                SERIALIZABLE_PROPERTY_IF(ServiceModel::Constants::ClusterHealthPolicy, healthPolicy_, upgradeType_ == FABRIC_UPGRADE_KIND_ROLLING)
-                SERIALIZABLE_PROPERTY_IF(ServiceModel::Constants::EnableDeltaHealthEvaluation, enableDeltaHealthEvaluation_, upgradeType_ == FABRIC_UPGRADE_KIND_ROLLING)
-                SERIALIZABLE_PROPERTY_IF(ServiceModel::Constants::ClusterUpgradeHealthPolicy, upgradeHealthPolicy_, upgradeType_ == FABRIC_UPGRADE_KIND_ROLLING)
-                SERIALIZABLE_PROPERTY_IF(ServiceModel::Constants::ApplicationHealthPolicyMap, applicationHealthPolicies_, upgradeType_ == FABRIC_UPGRADE_KIND_ROLLING)
-            END_JSON_SERIALIZABLE_PROPERTIES()
-
             FABRIC_FIELDS_06(
                 upgradeType_, 
                 updateDescription_,
@@ -69,6 +61,22 @@ namespace Management
             std::shared_ptr<bool> enableDeltaHealthEvaluation_;
             std::shared_ptr<ServiceModel::ClusterUpgradeHealthPolicy> upgradeHealthPolicy_;
             ServiceModel::ApplicationHealthPolicyMapSPtr applicationHealthPolicies_;
+
+            static constexpr auto isRolling = [](auto const & model) { return model.upgradeType_ == ServiceModel::UpgradeType::Rolling; };
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "UpgradeKind", Common::JsonWireMember<&FabricUpgradeUpdateDescription::upgradeType_>{},
+                "UpdateDescription", Common::JsonConditionalMember<&FabricUpgradeUpdateDescription::updateDescription_,
+                    [](auto const & model) { return isRolling(model) && model.updateDescription_ != nullptr; }>{},
+                "ClusterHealthPolicy", Common::JsonConditionalMember<&FabricUpgradeUpdateDescription::healthPolicy_,
+                    [](auto const & model) { return isRolling(model) && model.healthPolicy_ != nullptr; }>{},
+                "EnableDeltaHealthEvaluation", Common::JsonConditionalMember<&FabricUpgradeUpdateDescription::enableDeltaHealthEvaluation_,
+                    [](auto const & model) { return isRolling(model) && model.enableDeltaHealthEvaluation_ != nullptr; }>{},
+                "ClusterUpgradeHealthPolicy", Common::JsonConditionalMember<&FabricUpgradeUpdateDescription::upgradeHealthPolicy_,
+                    [](auto const & model) { return isRolling(model) && model.upgradeHealthPolicy_ != nullptr; }>{},
+                "ApplicationHealthPolicyMap", Common::JsonConditionalMember<&FabricUpgradeUpdateDescription::applicationHealthPolicies_,
+                    [](auto const & model) { return isRolling(model) && model.applicationHealthPolicies_ != nullptr; }>{}};
         };
     }
 }

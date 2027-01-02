@@ -3,13 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once 
+#pragma once
+
+#include <tuple>
 
 namespace ServiceModel
 {
     class ComposeDeploymentStatusQueryResult
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
         , public Common::ISizeEstimator
         , public IPageContinuationToken
     {
@@ -55,13 +56,6 @@ namespace ServiceModel
             statusDetails_,
             deploymentName_)
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::DeploymentName, deploymentName_)
-            SERIALIZABLE_PROPERTY(Constants::ApplicationName, applicationName_)
-            SERIALIZABLE_PROPERTY_ENUM(Constants::ComposeDeploymentStatus, dockerComposeDeploymentStatus_)
-            SERIALIZABLE_PROPERTY_IF(Constants::StatusDetails, statusDetails_, !statusDetails_.empty())
-        END_JSON_SERIALIZABLE_PROPERTIES()
-
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_SIZE_ESTIMATION_MEMBER(deploymentName_)
             DYNAMIC_SIZE_ESTIMATION_MEMBER(applicationName_)
@@ -74,6 +68,14 @@ namespace ServiceModel
         Common::NamingUri applicationName_;
         ComposeDeploymentStatus::Enum dockerComposeDeploymentStatus_;
         std::wstring statusDetails_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "DeploymentName", &ComposeDeploymentStatusQueryResult::deploymentName_,
+            "ApplicationName", Common::JsonWireMember<&ComposeDeploymentStatusQueryResult::applicationName_>{},
+            "ComposeDeploymentStatus", Common::JsonWireMember<&ComposeDeploymentStatusQueryResult::dockerComposeDeploymentStatus_>{},
+            "StatusDetails", Common::JsonConditionalMember<&ComposeDeploymentStatusQueryResult::statusDetails_,
+                [](auto const & model) { return !model.statusDetails_.empty(); }>{}};
     };
 
     QUERY_JSON_LIST(ComposeDeploymentList, ComposeDeploymentStatusQueryResult)

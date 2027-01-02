@@ -6,6 +6,7 @@
 #pragma once
 
 #include <cstdint>
+#include <tuple>
 
 namespace Management
 {
@@ -13,7 +14,6 @@ namespace Management
     {
         class UploadChunkContentDescription
             : public Serialization::FabricSerializable
-            , public Common::IFabricJsonSerializable
         {
 
             DENY_COPY(UploadChunkContentDescription)
@@ -42,16 +42,16 @@ namespace Management
 
             FABRIC_FIELDS_03(sessionId_, startPosition_, endPosition_);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::SessionId, sessionId_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::StartPosition, startPosition_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::EndPosition, endPosition_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
-
         private:
             Common::Guid sessionId_;
             std::uint64_t startPosition_;
             std::uint64_t endPosition_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "SessionId", Common::JsonWireMember<&UploadChunkContentDescription::sessionId_>{},
+                "StartPosition", Common::JsonWireMember<&UploadChunkContentDescription::startPosition_>{},
+                "EndPosition", Common::JsonWireMember<&UploadChunkContentDescription::endPosition_>{}};
         };
     }
 }

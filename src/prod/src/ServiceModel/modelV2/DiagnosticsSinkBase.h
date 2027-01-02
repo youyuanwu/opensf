@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     namespace ModelV2
@@ -43,18 +45,10 @@ namespace ServiceModel
             static DiagnosticsSinkBase * CreateNew(DiagnosticsSinkKind::Enum kind);
             static DiagnosticsSinkBaseSPtr CreateSPtr(DiagnosticsSinkKind::Enum kind);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                //SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::Kind, kind_)
-                SERIALIZABLE_PROPERTY(L"kind", kind_)
-                SERIALIZABLE_PROPERTY(L"name", name_)
-				SERIALIZABLE_PROPERTY(L"description", description_)
-
-				SERIALIZABLE_PROPERTY(L"accountName", accountName_)
-				SERIALIZABLE_PROPERTY(L"namespace", namespace_)
-				SERIALIZABLE_PROPERTY(L"maConfigUrl", maConfigUrl_)
-				SERIALIZABLE_PROPERTY(L"fluentdConfigUrl", fluentdConfigUrl_)
-				SERIALIZABLE_PROPERTY(L"autoKeyConfigUrl", autoKeyConfigUrl_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_fields);
+            }
 
 			//JSON_TYPE_ACTIVATOR_METHOD(DiagnosticsSinkBase, DiagnosticsSinkKind::Enum, kind_, CreateSPtr)
 
@@ -89,6 +83,17 @@ namespace ServiceModel
 			std::wstring maConfigUrl_;
 			std::wstring fluentdConfigUrl_;
 			std::wstring autoKeyConfigUrl_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "kind", &DiagnosticsSinkBase::kind_,
+                "name", &DiagnosticsSinkBase::name_,
+                "description", &DiagnosticsSinkBase::description_,
+                "accountName", &DiagnosticsSinkBase::accountName_,
+                "namespace", &DiagnosticsSinkBase::namespace_,
+                "maConfigUrl", &DiagnosticsSinkBase::maConfigUrl_,
+                "fluentdConfigUrl", &DiagnosticsSinkBase::fluentdConfigUrl_,
+                "autoKeyConfigUrl", &DiagnosticsSinkBase::autoKeyConfigUrl_};
         };
 
 

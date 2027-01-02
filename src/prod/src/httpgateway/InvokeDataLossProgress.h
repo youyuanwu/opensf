@@ -5,21 +5,29 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace HttpGateway
 {
     class InvokeDataLossProgress : public Common::IFabricJsonSerializable
     {
     public:
-        InvokeDataLossProgress();
+        InvokeDataLossProgress() = default;
         Common::ErrorCode FromInternalInterface(Api::IInvokeDataLossProgressResultPtr &);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::State, state_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::InvokeDataLossResult, result_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Reflect(*this, json_fields);
+        }
 
     private:
-        Management::FaultAnalysisService::TestCommandProgressState::Enum state_;
+        Management::FaultAnalysisService::TestCommandProgressState::Enum state_ = Management::FaultAnalysisService::TestCommandProgressState::Invalid;
         std::shared_ptr<Management::FaultAnalysisService::InvokeDataLossResult> result_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "State", Common::JsonWireMember<&InvokeDataLossProgress::state_>{},
+            "InvokeDataLossResult", Common::JsonConditionalMember<&InvokeDataLossProgress::result_,
+                [](auto const & model) { return model.result_ != nullptr; }>{}};
     };
 }

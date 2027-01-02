@@ -94,6 +94,12 @@ export namespace ServiceModel
     using ::ServiceModel::TestCommandListQueryResult;
 }
 
+export namespace ServiceModel::WeightType
+{
+    using ::ServiceModel::WeightType::EnumFromString;
+    using ::ServiceModel::WeightType::EnumToString;
+}
+
 export namespace Reliability
 {
     using ::Reliability::Epoch;
@@ -118,6 +124,8 @@ export namespace ServiceModel::ApplicationStatus
 {
     using ::ServiceModel::ApplicationStatus::Enum;
     using enum ::ServiceModel::ApplicationStatus::Enum;
+    using ::ServiceModel::ApplicationStatus::EnumFromString;
+    using ::ServiceModel::ApplicationStatus::EnumToString;
     using ::ServiceModel::ApplicationStatus::ToString;
     using ::ServiceModel::ApplicationStatus::WriteToTextWriter;
     using ::ServiceModel::ApplicationStatus::ConvertToPublicApplicationStatus;
@@ -128,6 +136,8 @@ export namespace ServiceModel::ApplicationTypeStatus
 {
     using ::ServiceModel::ApplicationTypeStatus::Enum;
     using enum ::ServiceModel::ApplicationTypeStatus::Enum;
+    using ::ServiceModel::ApplicationTypeStatus::EnumFromString;
+    using ::ServiceModel::ApplicationTypeStatus::EnumToString;
     using ::ServiceModel::ApplicationTypeStatus::ToString;
     using ::ServiceModel::ApplicationTypeStatus::WriteToTextWriter;
     using ::ServiceModel::ApplicationTypeStatus::ToPublicApi;
@@ -138,6 +148,8 @@ export namespace ServiceModel::ComposeDeploymentStatus
 {
     using ::ServiceModel::ComposeDeploymentStatus::Enum;
     using enum ::ServiceModel::ComposeDeploymentStatus::Enum;
+    using ::ServiceModel::ComposeDeploymentStatus::EnumFromString;
+    using ::ServiceModel::ComposeDeploymentStatus::EnumToString;
     using ::ServiceModel::ComposeDeploymentStatus::ToPublicApi;
     using ::ServiceModel::ComposeDeploymentStatus::FromPublicApi;
     using ::ServiceModel::ComposeDeploymentStatus::ToString;
@@ -148,6 +160,8 @@ export namespace ServiceModel::DeploymentStatus
 {
     using ::ServiceModel::DeploymentStatus::Enum;
     using enum ::ServiceModel::DeploymentStatus::Enum;
+    using ::ServiceModel::DeploymentStatus::EnumFromString;
+    using ::ServiceModel::DeploymentStatus::EnumToString;
     using ::ServiceModel::DeploymentStatus::ToString;
     using ::ServiceModel::DeploymentStatus::WriteToTextWriter;
     using ::ServiceModel::DeploymentStatus::ToPublicApi;
@@ -158,6 +172,8 @@ export namespace ServiceModel::EntryPointStatus
 {
     using ::ServiceModel::EntryPointStatus::Enum;
     using enum ::ServiceModel::EntryPointStatus::Enum;
+    using ::ServiceModel::EntryPointStatus::EnumFromString;
+    using ::ServiceModel::EntryPointStatus::EnumToString;
     using ::ServiceModel::EntryPointStatus::ToString;
     using ::ServiceModel::EntryPointStatus::WriteToTextWriter;
     using ::ServiceModel::EntryPointStatus::ToPublicApi;
@@ -168,6 +184,8 @@ export namespace ServiceModel::HostIsolationMode
 {
     using ::ServiceModel::HostIsolationMode::Enum;
     using enum ::ServiceModel::HostIsolationMode::Enum;
+    using ::ServiceModel::HostIsolationMode::EnumFromString;
+    using ::ServiceModel::HostIsolationMode::EnumToString;
     using ::ServiceModel::HostIsolationMode::WriteToTextWriter;
     using ::ServiceModel::HostIsolationMode::ToPublicApi;
     using ::ServiceModel::HostIsolationMode::FromPublicApi;
@@ -179,6 +197,8 @@ export namespace ServiceModel::HostType
 {
     using ::ServiceModel::HostType::Enum;
     using enum ::ServiceModel::HostType::Enum;
+    using ::ServiceModel::HostType::EnumFromString;
+    using ::ServiceModel::HostType::EnumToString;
     using ::ServiceModel::HostType::WriteToTextWriter;
     using ::ServiceModel::HostType::ToPublicApi;
     using ::ServiceModel::HostType::FromPublicApi;
@@ -190,5 +210,7 @@ export namespace ServiceModel::SingleInstanceDeploymentStatus
 {
     using ::ServiceModel::SingleInstanceDeploymentStatus::Enum;
     using enum ::ServiceModel::SingleInstanceDeploymentStatus::Enum;
+    using ::ServiceModel::SingleInstanceDeploymentStatus::EnumFromString;
+    using ::ServiceModel::SingleInstanceDeploymentStatus::EnumToString;
     using ::ServiceModel::SingleInstanceDeploymentStatus::WriteToTextWriter;
 }

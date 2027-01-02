@@ -68,6 +68,8 @@ export namespace Management::FaultAnalysisService
     {
         using ::Management::FaultAnalysisService::ChaosScheduleStatus::Enum;
         using enum ::Management::FaultAnalysisService::ChaosScheduleStatus::Enum;
+        using ::Management::FaultAnalysisService::ChaosScheduleStatus::EnumFromString;
+        using ::Management::FaultAnalysisService::ChaosScheduleStatus::EnumToString;
         using ::Management::FaultAnalysisService::ChaosScheduleStatus::WriteToTextWriter;
         using ::Management::FaultAnalysisService::ChaosScheduleStatus::FromPublicApi;
         using ::Management::FaultAnalysisService::ChaosScheduleStatus::ToPublicApi;
@@ -78,6 +80,8 @@ export namespace Management::FaultAnalysisService
     {
         using ::Management::FaultAnalysisService::ChaosStatus::Enum;
         using enum ::Management::FaultAnalysisService::ChaosStatus::Enum;
+        using ::Management::FaultAnalysisService::ChaosStatus::EnumFromString;
+        using ::Management::FaultAnalysisService::ChaosStatus::EnumToString;
         using ::Management::FaultAnalysisService::ChaosStatus::WriteToTextWriter;
         using ::Management::FaultAnalysisService::ChaosStatus::FromPublicApi;
         using ::Management::FaultAnalysisService::ChaosStatus::ToPublicApi;

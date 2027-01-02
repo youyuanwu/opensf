@@ -4,6 +4,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     namespace ModelV2
@@ -22,10 +24,10 @@ namespace ServiceModel
             DEFAULT_COPY_ASSIGNMENT(CodePackageResources)
             DEFAULT_COPY_CONSTRUCTOR(CodePackageResources)
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::memoryInGB, memoryInGB_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::cpu, cpu_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_fields);
+            }
 
             __declspec(property(get=get_MemoryInGB)) double MemoryInGB;
             double get_MemoryInGB() const { return memoryInGB_; }
@@ -45,6 +47,11 @@ namespace ServiceModel
         private:
             double memoryInGB_;
             double cpu_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "memoryInGB", Common::JsonWireMember<&CodePackageResources::memoryInGB_>{},
+                "cpu", Common::JsonWireMember<&CodePackageResources::cpu_>{}};
         };
 
 
@@ -61,10 +68,10 @@ namespace ServiceModel
             DEFAULT_COPY_ASSIGNMENT(CodePackageResourceDescription)
             DEFAULT_COPY_CONSTRUCTOR(CodePackageResourceDescription)
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::resourcesRequests, resourceRequests_)
-                SERIALIZABLE_PROPERTY_IF(ServiceModel::Constants::resourcesLimits, resourceLimitsPtr_, resourceLimitsPtr_ != nullptr)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_fields);
+            }
 
             Common::ErrorCode TryValidate(std::wstring const &traceId) const override;
 
@@ -78,6 +85,12 @@ namespace ServiceModel
         private:
             CodePackageResources resourceRequests_;
             std::shared_ptr<CodePackageResources> resourceLimitsPtr_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "requests", &CodePackageResourceDescription::resourceRequests_,
+                "limits", Common::JsonConditionalMember<&CodePackageResourceDescription::resourceLimitsPtr_,
+                    [](auto const & model) { return model.resourceLimitsPtr_ != nullptr; }>{}};
         };
     }
 }

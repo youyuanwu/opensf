@@ -6,6 +6,7 @@
 #pragma once
 
 #include <cstdint>
+#include <tuple>
 
 namespace Naming
 {
@@ -35,14 +36,19 @@ namespace Naming
 
         virtual Common::ErrorCode Verify() { return Common::ErrorCodeValue::InvalidArgument; }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::Kind, kind_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Reflect(*this, json_base_fields);
+        }
 
         JSON_TYPE_ACTIVATOR_METHOD(PropertyValueDescription, FABRIC_PROPERTY_TYPE_ID, kind_, CreateSPtr)
 
     private:
         FABRIC_PROPERTY_TYPE_ID kind_;
+
+    protected:
+        static constexpr auto json_base_fields = std::tuple{
+            "Kind", Common::JsonWireMember<&PropertyValueDescription::kind_>{}};
     };
 
     template<FABRIC_PROPERTY_TYPE_ID>
@@ -89,13 +95,16 @@ namespace Naming
                 return Common::ErrorCode::Success();                                                \
             }                                                                                       \
                                                                                                     \
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()                                                    \
-                SERIALIZABLE_PROPERTY_CHAIN()                                                       \
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::Data, value_)                        \
-            END_JSON_SERIALIZABLE_PROPERTIES()                                                      \
+            void JsonProperties(Common::JsonFields & fields) override                               \
+            {                                                                                       \
+                fields.Reflect(*this, json_fields);                                                 \
+            }                                                                                       \
                                                                                                     \
         private:                                                                                    \
             Type value_;                                                                            \
+        public:                                                                                     \
+            static constexpr auto json_fields = std::tuple_cat(json_base_fields, std::tuple{        \
+                "Data", Common::JsonWireMember<&Name##PropertyValueDescription::value_>{}});        \
         };                                                                                          \
                                                                                                     \
         using Name##PropertyValueDescriptionSPtr = std::shared_ptr<Name##PropertyValueDescription>; \

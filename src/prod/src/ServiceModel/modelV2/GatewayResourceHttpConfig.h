@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     namespace ModelV2
@@ -25,11 +27,10 @@ namespace ServiceModel
             __declspec(property(get = get_HostNames)) std::vector<HttpHostNameConfig> const & HostNames;
             std::vector<HttpHostNameConfig> const & get_HostNames() const { return hostNames_; }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(L"name", name_)
-                SERIALIZABLE_PROPERTY(L"port", listenPort_)
-                SERIALIZABLE_PROPERTY_IF(L"hosts", hostNames_, (hostNames_.size() != 0))
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_fields);
+            }
 
             FABRIC_FIELDS_03(name_, listenPort_, hostNames_);
 
@@ -46,6 +47,12 @@ namespace ServiceModel
             std::wstring name_;
             unsigned int listenPort_;
             std::vector<HttpHostNameConfig> hostNames_;
+
+            static constexpr auto json_fields = std::tuple{
+                "name", &HttpConfig::name_,
+                "port", Common::JsonWireMember<&HttpConfig::listenPort_>{},
+                "hosts", Common::JsonConditionalMember<&HttpConfig::hostNames_,
+                    [](auto const & model) { return !model.hostNames_.empty(); }>{}};
         };
     }
 }

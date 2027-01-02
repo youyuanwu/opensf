@@ -5,11 +5,12 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Reliability
 {
     class ApplicationMetricDescription
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
     {
     public:
         ApplicationMetricDescription();
@@ -51,19 +52,19 @@ namespace Reliability
 
         FABRIC_FIELDS_04(name_, reservationNodeCapacity_, maximumNodeCapacity_, totalApplicationCapacity_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::Name, name_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::ReservationCapacity, reservationNodeCapacity_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::MaximumCapacity, maximumNodeCapacity_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::TotalApplicationCapacity, totalApplicationCapacity_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
-
     private:
 
         std::wstring name_;
         unsigned int reservationNodeCapacity_;
         unsigned int maximumNodeCapacity_;
         unsigned int totalApplicationCapacity_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "Name", &ApplicationMetricDescription::name_,
+            "ReservationCapacity", Common::JsonWireMember<&ApplicationMetricDescription::reservationNodeCapacity_>{},
+            "MaximumCapacity", Common::JsonWireMember<&ApplicationMetricDescription::maximumNodeCapacity_>{},
+            "TotalApplicationCapacity", Common::JsonWireMember<&ApplicationMetricDescription::totalApplicationCapacity_>{}};
     };
 }
 

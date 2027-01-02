@@ -93,7 +93,7 @@ void ApplicationLoadMetricInformation::WriteTo(Common::TextWriter& w, Common::Fo
 std::wstring ApplicationLoadMetricInformation::ToString() const
 {
     std::wstring objectString;
-    auto error = opensf::serialize_json(const_cast<ApplicationLoadMetricInformation&>(*this), objectString);
+    auto error = opensf::serialize_json(*this, objectString);
     if (!error.IsSuccess())
     {
         return std::wstring();

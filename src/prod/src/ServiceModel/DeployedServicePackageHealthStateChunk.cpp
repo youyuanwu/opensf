@@ -10,7 +10,6 @@
 
 import std;
 import opensf.common.error;
-import opensf.common.json;
 import opensf.common.serialization;
 import opensf.common.strings;
 import opensf.common.tracing;
@@ -25,8 +24,7 @@ INITIALIZE_SIZE_ESTIMATION(DeployedServicePackageHealthStateChunk)
 StringLiteral const TraceSource("DeployedServicePackageHealthStateChunk");
 
 DeployedServicePackageHealthStateChunk::DeployedServicePackageHealthStateChunk()
-    : Common::IFabricJsonSerializable()
-    , Serialization::FabricSerializable()
+    : Serialization::FabricSerializable()
     , Common::ISizeEstimator()
     , serviceManifestName_()
     , servicePackageActivationId_()
@@ -38,8 +36,7 @@ DeployedServicePackageHealthStateChunk::DeployedServicePackageHealthStateChunk(
     std::wstring const & serviceManifestName,
     std::wstring const & servicePackageActivationId,
     FABRIC_HEALTH_STATE healthState)
-    : Common::IFabricJsonSerializable()
-    , Serialization::FabricSerializable()
+    : Serialization::FabricSerializable()
     , Common::ISizeEstimator()
     , serviceManifestName_(serviceManifestName)
     , servicePackageActivationId_(servicePackageActivationId)

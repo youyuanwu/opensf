@@ -91,12 +91,13 @@ namespace NightWatchTXRService
             }
         }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(L"NumberOfOperations", numberOfOperations_)
-            SERIALIZABLE_PROPERTY(L"MaxOutstandingOperations", maxOutstandingOperations_)
-            SERIALIZABLE_PROPERTY(L"ValueSizeInBytes", valueSizeInBytes_)
-            SERIALIZABLE_PROPERTY_ENUM(L"Action", action_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(L"NumberOfOperations", numberOfOperations_);
+            fields.Field(L"MaxOutstandingOperations", maxOutstandingOperations_);
+            fields.Field(L"ValueSizeInBytes", valueSizeInBytes_);
+            fields.Enum(L"Action", action_);
+        }
 
     private:
 

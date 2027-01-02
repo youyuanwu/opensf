@@ -15,11 +15,12 @@ namespace ServiceModel
     {
     public:
         static bool StateRespectsFilter(HealthStateFilterMask filter, FABRIC_HEALTH_STATE state, bool returnAllOnDefault = true);
+        static std::wstring ToJsonString(HealthStateFilterMask mask);
+        static Common::ErrorCode FromJsonString(std::wstring const & str, HealthStateFilterMask & mask);
     };
 
     class HealthEventsFilter
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
     {
         DENY_COPY(HealthEventsFilter)
 
@@ -47,10 +48,6 @@ namespace ServiceModel
             /* [out] */ HealthEventsFilter & eventsFilter);
 
         FABRIC_FIELDS_01(healthStateFilter_);
-
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::HealthStateFilter, healthStateFilter_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
 
     private:
         HealthStateFilterMask healthStateFilter_;

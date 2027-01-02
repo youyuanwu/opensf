@@ -352,6 +352,7 @@ set( LINUX_SOURCES
     ../SchemaNames.cpp
     ../SecondaryReplicatorStatusQueryResult.cpp
     ../SecretsCertificateDescription.cpp
+    ../ServiceEndpoints.cpp
     ../SecurityAccessPolicyDescription.cpp
     ../SecurityAccessPolicyTypeResourceType.cpp
     ../SecurityGroupDescription.cpp
@@ -749,9 +750,9 @@ endif()
 add_library(${lib_ServiceModel} STATIC $<TARGET_OBJECTS:objects_servicemodel>)
 
 if(BUILD_SF_NATIVE)
-    target_link_libraries(objects_servicemodel PRIVATE Common)
+    target_link_libraries(objects_servicemodel PRIVATE Common opensf::json_module)
     add_library(SfServiceModelModules OBJECT)
-    target_link_libraries(SfServiceModelModules PUBLIC opensf::fabrictypes_module PRIVATE SfFormatting opensf::common_json_interfaces_module)
+    target_link_libraries(SfServiceModelModules PUBLIC opensf::fabrictypes_module PRIVATE SfFormatting)
     set_property(TARGET SfServiceModelModules PROPERTY CXX_COMPILER_LAUNCHER "")
     set_source_files_properties("${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/federation.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/configstores.cppm"
@@ -812,7 +813,7 @@ if(BUILD_SF_NATIVE)
         ../management/ResourceManager/ResourceTypes.cpp
         PROPERTIES CXX_SCAN_FOR_MODULES OFF)
 
-    target_link_libraries(${lib_ServiceModel} PUBLIC Common)
+    target_link_libraries(${lib_ServiceModel} PUBLIC Common PRIVATE opensf::json_module)
 endif()
 
 set_target_properties(${lib_ServiceModel} PROPERTIES

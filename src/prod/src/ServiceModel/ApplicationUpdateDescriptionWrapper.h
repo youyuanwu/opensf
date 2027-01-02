@@ -6,10 +6,11 @@
 #pragma once
 
 #include <cstdint>
+#include <tuple>
 
 namespace ServiceModel
 {
-    class ApplicationUpdateDescriptionWrapper : public Common::IFabricJsonSerializable, public Serialization::FabricSerializable
+    class ApplicationUpdateDescriptionWrapper : public Serialization::FabricSerializable
     {
     public:
         ApplicationUpdateDescriptionWrapper();
@@ -50,14 +51,6 @@ namespace ServiceModel
 
         bool TryValidate(/* [out] */ std::wstring & validationErrorMessage) const;
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::ApplicationName, applicationName_)
-            SERIALIZABLE_PROPERTY(Constants::RemoveApplicationCapacity, removeApplicationCapacity_)
-            SERIALIZABLE_PROPERTY(Constants::MinimumNodes, minimumNodes_)
-            SERIALIZABLE_PROPERTY(Constants::MaximumNodes, maximumNodes_)
-            SERIALIZABLE_PROPERTY(Constants::ApplicationMetrics, metrics_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
-
         FABRIC_FIELDS_06(flags_, applicationName_, removeApplicationCapacity_, minimumNodes_, maximumNodes_, metrics_)
 
     private:
@@ -67,5 +60,13 @@ namespace ServiceModel
         unsigned int maximumNodes_;
         unsigned int minimumNodes_;
         std::vector<Reliability::ApplicationMetricDescription> metrics_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "ApplicationName", &ApplicationUpdateDescriptionWrapper::applicationName_,
+            "RemoveApplicationCapacity", &ApplicationUpdateDescriptionWrapper::removeApplicationCapacity_,
+            "MinimumNodes", Common::JsonWireMember<&ApplicationUpdateDescriptionWrapper::minimumNodes_>{},
+            "MaximumNodes", Common::JsonWireMember<&ApplicationUpdateDescriptionWrapper::maximumNodes_>{},
+            "ApplicationMetrics", &ApplicationUpdateDescriptionWrapper::metrics_};
     };
 }

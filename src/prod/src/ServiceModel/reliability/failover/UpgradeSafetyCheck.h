@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Reliability
 {
     class UpgradeSafetyCheck;
@@ -14,7 +16,6 @@ namespace Reliability
 
     class UpgradeSafetyCheckWrapper
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
     {
     public:
 
@@ -41,15 +42,16 @@ namespace Reliability
         Common::ErrorCode FromPublicApi(
             FABRIC_UPGRADE_SAFETY_CHECK const &);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::SafetyCheck, safetyCheck_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
-
         FABRIC_FIELDS_01(safetyCheck_);
 
     private:
 
         UpgradeSafetyCheckSPtr safetyCheck_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "SafetyCheck", Common::JsonConditionalMember<&UpgradeSafetyCheckWrapper::safetyCheck_,
+                [](auto const & model) { return model.safetyCheck_ != nullptr; }>{}};
     };
 
     ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -84,9 +86,10 @@ namespace Reliability
 
         virtual void WriteTo(Common::TextWriter & w, Common::FormatOptions const&) const;
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES();
-            SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::Kind, kind_);
-        END_JSON_SERIALIZABLE_PROPERTIES();
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Reflect(*this, json_base_fields);
+        }
 
         JSON_TYPE_ACTIVATOR_METHOD(UpgradeSafetyCheck, UpgradeSafetyCheckKind::Enum, kind_, CreateSPtr);
 
@@ -95,6 +98,9 @@ namespace Reliability
     protected:
 
         UpgradeSafetyCheckKind::Enum kind_;
+
+        static constexpr auto json_base_fields = std::tuple{
+            "Kind", Common::JsonWireMember<&UpgradeSafetyCheck::kind_>{}};
     };
 
     ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -115,6 +121,8 @@ namespace Reliability
             FABRIC_UPGRADE_SAFETY_CHECK const &) override;
 
         virtual void WriteTo(Common::TextWriter & w, Common::FormatOptions const&) const;
+
+        static constexpr auto json_fields = json_base_fields;
     };
 
     ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -139,16 +147,20 @@ namespace Reliability
 
         virtual void WriteTo(Common::TextWriter & w, Common::FormatOptions const&) const;
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_CHAIN();
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::PartitionId, partitionId_);
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Reflect(*this, json_fields);
+        }
 
     FABRIC_FIELDS_01(partitionId_);
 
     private:
 
         Common::Guid partitionId_;
+
+    public:
+        static constexpr auto json_fields = std::tuple_cat(json_base_fields, std::tuple{
+            "PartitionId", Common::JsonWireMember<&PartitionUpgradeSafetyCheck::partitionId_>{}});
     };
 }
 

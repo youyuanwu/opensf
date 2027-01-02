@@ -4,6 +4,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     namespace ModelV2
@@ -16,11 +18,10 @@ namespace ServiceModel
 
             bool operator==(ImageRegistryCredential const & other) const;
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY_IF(ServiceModel::Constants::containerRegistryServer, containerRegistryServer_, !containerRegistryServer_.empty())
-                SERIALIZABLE_PROPERTY_IF(ServiceModel::Constants::containerRegistryUserName, containerRegistryUserName_, !containerRegistryUserName_.empty())
-                SERIALIZABLE_PROPERTY_IF(ServiceModel::Constants::containerRegistryPassword, containerRegistryPassword_, !containerRegistryPassword_.empty())
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_fields);
+            }
 
             BEGIN_DYNAMIC_SIZE_ESTIMATION()
                 DYNAMIC_SIZE_ESTIMATION_MEMBER(containerRegistryServer_)
@@ -39,6 +40,15 @@ namespace ServiceModel
             std::wstring containerRegistryServer_;
             std::wstring containerRegistryUserName_;
             std::wstring containerRegistryPassword_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "server", Common::JsonConditionalMember<&ImageRegistryCredential::containerRegistryServer_,
+                    [](auto const & model) { return !model.containerRegistryServer_.empty(); }>{},
+                "username", Common::JsonConditionalMember<&ImageRegistryCredential::containerRegistryUserName_,
+                    [](auto const & model) { return !model.containerRegistryUserName_.empty(); }>{},
+                "password", Common::JsonConditionalMember<&ImageRegistryCredential::containerRegistryPassword_,
+                    [](auto const & model) { return !model.containerRegistryPassword_.empty(); }>{}};
         };
     }
 }

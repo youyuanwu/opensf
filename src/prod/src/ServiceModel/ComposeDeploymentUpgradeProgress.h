@@ -6,6 +6,7 @@
 #pragma once
 
 #include <cstdint>
+#include <tuple>
 
 namespace ServiceModel
 {
@@ -119,28 +120,6 @@ namespace ServiceModel
                 commonUpgradeContextData_,
                 publicUpgradeState_)
     
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(Constants::DeploymentName, deploymentName_)
-                SERIALIZABLE_PROPERTY(Constants::ApplicationName, applicationName_)
-                SERIALIZABLE_PROPERTY_ENUM(Constants::UpgradeState, publicUpgradeState_)
-                SERIALIZABLE_PROPERTY(Constants::UpgradeStatusDetails, statusDetails_)
-                SERIALIZABLE_PROPERTY_ENUM(Constants::UpgradeKind, upgradeType_)
-                SERIALIZABLE_PROPERTY_ENUM_IF(Constants::RollingUpgradeMode, rollingUpgradeMode_, upgradeType_ == FABRIC_APPLICATION_UPGRADE_KIND_ROLLING)
-                SERIALIZABLE_PROPERTY_IF(Constants::ForceRestart, forceRestart_, upgradeType_ == FABRIC_APPLICATION_UPGRADE_KIND_ROLLING)
-                SERIALIZABLE_PROPERTY_IF(Constants::UpgradeReplicaSetCheckTimeoutInSeconds, replicaSetCheckTimeoutInSeconds_, upgradeType_ == FABRIC_APPLICATION_UPGRADE_KIND_ROLLING)
-                SERIALIZABLE_PROPERTY_IF(Constants::MonitoringPolicy, monitoringPolicy_, upgradeType_ == FABRIC_APPLICATION_UPGRADE_KIND_ROLLING)
-                SERIALIZABLE_PROPERTY_IF(Constants::ApplicationHealthPolicy, healthPolicy_, upgradeType_ == FABRIC_APPLICATION_UPGRADE_KIND_ROLLING)
-                SERIALIZABLE_PROPERTY(Constants::TargetApplicationTypeVersion, targetAppTypeVersion_)
-                SERIALIZABLE_PROPERTY(Constants::UpgradeDuration, upgradeDuration_)
-                SERIALIZABLE_PROPERTY(Constants::CurrentUpgradeDomainDuration, currentUpgradeDomainDuration_)
-                SERIALIZABLE_PROPERTY(Constants::ApplicationUnhealthyEvaluations, unhealthyEvaluations_);
-                SERIALIZABLE_PROPERTY(Constants::CurrentUpgradeDomainProgress, currentUpgradeDomainProgress_)
-                SERIALIZABLE_PROPERTY(Constants::StartTimestampUtc, startTime_)
-                SERIALIZABLE_PROPERTY(Constants::FailureTimestampUtc, failureTime_)
-                SERIALIZABLE_PROPERTY(Constants::UpgradeDomainProgressAtFailure, commonUpgradeContextData_.UpgradeProgressAtFailure)
-                SERIALIZABLE_PROPERTY(Constants::ApplicationUpgradeStatusDetails, applicationStatusDetails_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
-
         private:
             std::wstring deploymentName_;
             Common::NamingUri applicationName_;
@@ -170,10 +149,37 @@ namespace ServiceModel
             
             Management::ClusterManager::CommonUpgradeContextData commonUpgradeContextData_;
 
-            // For JSON macro
+            // JSON-only timestamps and status.
             // TODO: Start time is not accurate yet. Only in "Application Upgrade" scope.
             Common::DateTime startTime_;
             Common::DateTime failureTime_;
             std::wstring applicationStatusDetails_;
+
+        static constexpr auto isRolling = [](auto const & model) { return model.upgradeType_ == ServiceModel::UpgradeType::Rolling; };
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "DeploymentName", &ComposeDeploymentUpgradeProgress::deploymentName_,
+            "ApplicationName", Common::JsonWireMember<&ComposeDeploymentUpgradeProgress::applicationName_>{},
+            "UpgradeState", Common::JsonWireMember<&ComposeDeploymentUpgradeProgress::publicUpgradeState_>{},
+            "UpgradeStatusDetails", &ComposeDeploymentUpgradeProgress::statusDetails_,
+            "UpgradeKind", Common::JsonWireMember<&ComposeDeploymentUpgradeProgress::upgradeType_>{},
+            "RollingUpgradeMode", Common::JsonConditionalMember<&ComposeDeploymentUpgradeProgress::rollingUpgradeMode_, isRolling>{},
+            "ForceRestart", Common::JsonConditionalMember<&ComposeDeploymentUpgradeProgress::forceRestart_, isRolling>{},
+            "UpgradeReplicaSetCheckTimeoutInSeconds", Common::JsonConditionalMember<&ComposeDeploymentUpgradeProgress::replicaSetCheckTimeoutInSeconds_, isRolling>{},
+            "MonitoringPolicy", Common::JsonConditionalMember<&ComposeDeploymentUpgradeProgress::monitoringPolicy_, isRolling>{},
+            "ApplicationHealthPolicy", Common::JsonConditionalMember<&ComposeDeploymentUpgradeProgress::healthPolicy_,
+                [](auto const & model) { return isRolling(model) && model.healthPolicy_ != nullptr; }>{},
+            "TargetApplicationTypeVersion", &ComposeDeploymentUpgradeProgress::targetAppTypeVersion_,
+            "UpgradeDuration", Common::JsonWireMember<&ComposeDeploymentUpgradeProgress::upgradeDuration_>{},
+            "CurrentUpgradeDomainDuration", Common::JsonWireMember<&ComposeDeploymentUpgradeProgress::currentUpgradeDomainDuration_>{},
+            "ApplicationUnhealthyEvaluations", &ComposeDeploymentUpgradeProgress::unhealthyEvaluations_,
+            "CurrentUpgradeDomainProgress", &ComposeDeploymentUpgradeProgress::currentUpgradeDomainProgress_,
+            "StartTimestampUtc", Common::JsonWireMember<&ComposeDeploymentUpgradeProgress::startTime_>{},
+            "FailureTimestampUtc", Common::JsonWireMember<&ComposeDeploymentUpgradeProgress::failureTime_>{},
+            "UpgradeDomainProgressAtFailure", [](auto & model) -> auto & {
+                return model.commonUpgradeContextData_.get_UpgradeProgressAtFailure();
+            },
+            "ApplicationUpgradeStatusDetails", &ComposeDeploymentUpgradeProgress::applicationStatusDetails_};
     };
 }

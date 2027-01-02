@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Management
 {
     namespace ClusterManager
@@ -35,10 +37,10 @@ namespace Management
 
             static ProvisionApplicationTypeDescriptionBaseSPtr CreateSPtr(FABRIC_PROVISION_APPLICATION_TYPE_KIND kind);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::Kind, kind_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::Async, isAsync_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_base_fields);
+            }
 
             JSON_TYPE_ACTIVATOR_METHOD(ProvisionApplicationTypeDescriptionBase, FABRIC_PROVISION_APPLICATION_TYPE_KIND, kind_, CreateSPtr)
 
@@ -50,6 +52,10 @@ namespace Management
         protected:
             FABRIC_PROVISION_APPLICATION_TYPE_KIND kind_;
             bool isAsync_;
+
+            static constexpr auto json_base_fields = std::tuple{
+                "Kind", Common::JsonWireMember<&ProvisionApplicationTypeDescriptionBase::kind_>{},
+                "Async", &ProvisionApplicationTypeDescriptionBase::isAsync_};
         };
 
         template<FABRIC_PROVISION_APPLICATION_TYPE_KIND Kind>

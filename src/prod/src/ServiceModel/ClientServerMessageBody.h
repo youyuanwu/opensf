@@ -18,8 +18,9 @@ namespace ServiceModel
     public:
         virtual ~ClientServerMessageBody() {}
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields &) override
+        {
+        }
 
         virtual Serialization::FabricSerializable const & GetTcpMessageBody()
         {

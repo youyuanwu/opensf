@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Management
 {
     namespace FaultAnalysisService
@@ -41,12 +43,10 @@ namespace Management
                 continuationToken_,
                 history_);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ChaosParameters, chaosParametersUPtr_);
-                SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::Status, status_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ContinuationToken, continuationToken_);
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::History, history_);
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_fields);
+            }
 
         private:
 
@@ -54,6 +54,14 @@ namespace Management
             ChaosStatus::Enum status_;
             std::wstring continuationToken_;
             std::vector<ChaosEvent> history_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "ChaosParameters", Common::JsonConditionalMember<&ChaosReport::chaosParametersUPtr_,
+                    [](auto const & model) { return model.chaosParametersUPtr_ != nullptr; }>{},
+                "Status", Common::JsonWireMember<&ChaosReport::status_>{},
+                "ContinuationToken", &ChaosReport::continuationToken_,
+                "History", &ChaosReport::history_};
         };
     }
 }

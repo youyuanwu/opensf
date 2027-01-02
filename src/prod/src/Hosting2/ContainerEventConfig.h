@@ -87,10 +87,11 @@ namespace Hosting2
         ContainerEventAttribute();
         ~ContainerEventAttribute();
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(ContainerEventAttribute::NameParameter, Name)
-            SERIALIZABLE_PROPERTY(ContainerEventAttribute::ExitCodeParameter, ExitCode)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(ContainerEventAttribute::NameParameter, Name);
+            fields.Field(ContainerEventAttribute::ExitCodeParameter, ExitCode);
+        }
 
         std::wstring Name;
         DWORD ExitCode;
@@ -105,10 +106,11 @@ namespace Hosting2
         ContainerActorConfig();
         ~ContainerActorConfig();
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(ContainerActorConfig::IdParameter, Id)
-            SERIALIZABLE_PROPERTY(ContainerActorConfig::AttributesParameter, Attributes)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(ContainerActorConfig::IdParameter, Id);
+            fields.Field(ContainerActorConfig::AttributesParameter, Attributes);
+        }
 
         std::wstring Id;
         ContainerEventAttribute Attributes;
@@ -129,17 +131,17 @@ namespace Hosting2
 
         bool IsHealthStatusHealthy() const;
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-          SERIALIZABLE_PROPERTY(ContainerEventConfig::StatusParameter, Status)
-          SERIALIZABLE_PROPERTY(ContainerEventConfig::IdParameter, Id)
-          SERIALIZABLE_PROPERTY(ContainerEventConfig::FromParameter, From)
-          SERIALIZABLE_PROPERTY(ContainerEventConfig::TypeParameter, Type)
-          SERIALIZABLE_PROPERTY(ContainerEventConfig::ActionParameter, Action)
-          SERIALIZABLE_PROPERTY(ContainerEventConfig::ActorConfigParameter, ActorConfig)
-          SERIALIZABLE_PROPERTY_INT64_AS_NUM_IF(ContainerEventConfig::TimeParameter, Time, true)
-          SERIALIZABLE_PROPERTY_INT64_AS_NUM_IF(ContainerEventConfig::TimeNanoParameter, TimeNano, true)
-          
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(ContainerEventConfig::StatusParameter, Status);
+            fields.Field(ContainerEventConfig::IdParameter, Id);
+            fields.Field(ContainerEventConfig::FromParameter, From);
+            fields.Field(ContainerEventConfig::TypeParameter, Type);
+            fields.Field(ContainerEventConfig::ActionParameter, Action);
+            fields.Field(ContainerEventConfig::ActorConfigParameter, ActorConfig);
+            fields.Number(ContainerEventConfig::TimeParameter, Time, true);
+            fields.Number(ContainerEventConfig::TimeNanoParameter, TimeNano, true);
+        }
 
     public:
         std::wstring Status;

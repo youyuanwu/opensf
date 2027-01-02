@@ -324,10 +324,7 @@
 
 // Json serialization
 #include "Common/Serializable.h"
-#include "Common/JsonInterface.h"
 import opensf.common.json;
-#include "Common/JsonWriter.h"
-#include "Common/JsonReader.h"
 
 // Cab FDI operations
 #if !defined(PLATFORM_UNIX)

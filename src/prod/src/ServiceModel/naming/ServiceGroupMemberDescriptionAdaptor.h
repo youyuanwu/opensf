@@ -5,9 +5,11 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
-    class ServiceGroupMemberDescriptionAdaptor : public Common::IFabricJsonSerializable
+    class ServiceGroupMemberDescriptionAdaptor
     {
     public:
 
@@ -24,17 +26,17 @@ namespace ServiceModel
         ServiceGroupMemberDescriptionAdaptor(const ServiceGroupMemberDescriptionAdaptor &obj);
         ServiceGroupMemberDescriptionAdaptor& operator=(const ServiceGroupMemberDescriptionAdaptor& obj);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::ServiceName, serviceName_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::ServiceTypeName, serviceTypeName_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::InitializationData, initializationData_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::ServiceLoadMetrics, metrics_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
-
     private:
         std::wstring serviceName_;
         std::wstring serviceTypeName_;
         Common::ByteBuffer initializationData_;
         std::vector<Reliability::ServiceLoadMetricDescription> metrics_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "ServiceName", &ServiceGroupMemberDescriptionAdaptor::serviceName_,
+            "ServiceTypeName", &ServiceGroupMemberDescriptionAdaptor::serviceTypeName_,
+            "InitializationData", Common::JsonWireMember<&ServiceGroupMemberDescriptionAdaptor::initializationData_>{},
+            "ServiceLoadMetrics", &ServiceGroupMemberDescriptionAdaptor::metrics_};
     };
 }

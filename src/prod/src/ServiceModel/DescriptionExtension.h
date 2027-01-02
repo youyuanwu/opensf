@@ -3,7 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once 
+#pragma once
+
+#include <tuple>
 
 namespace ServiceModel
 {
@@ -11,7 +13,6 @@ namespace ServiceModel
     struct ServiceTypeDescription;
     struct DescriptionExtension 
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
     {
     public:
         DescriptionExtension();
@@ -34,16 +35,15 @@ namespace ServiceModel
 
         std::wstring ToString() const;
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::Key, Name)
-            SERIALIZABLE_PROPERTY(Constants::Value, Value)
-        END_JSON_SERIALIZABLE_PROPERTIES()
-
         FABRIC_FIELDS_02(Name, Value);
 
     public:
         std::wstring Name;
         std::wstring Value;
+
+        static constexpr auto json_fields = std::tuple{
+            "Key", &DescriptionExtension::Name,
+            "Value", &DescriptionExtension::Value};
 
     private:
         friend struct ServiceGroupTypeDescription;

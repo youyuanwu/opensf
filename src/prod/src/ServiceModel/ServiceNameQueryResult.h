@@ -3,7 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once 
+#pragma once
+
+#include <tuple>
 
 namespace ServiceModel
 {
@@ -33,11 +35,11 @@ namespace ServiceModel
 
         FABRIC_FIELDS_01(serviceName_)
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::Name, serviceName_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
-
     private:
         Common::Uri serviceName_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "Name", Common::JsonWireMember<&ServiceNameQueryResult::serviceName_>{}};
     };
 }

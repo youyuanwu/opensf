@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Reliability
 {
     struct AveragePartitionLoadScalingTrigger;
@@ -46,13 +48,10 @@ namespace Reliability
 
         virtual void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_CHAIN()
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::MetricName, metricName_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::LowerLoadThreshold, lowerLoadThreshold_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::UpperLoadThreshold, upperLoadThreshold_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::ScaleIntervalInSeconds, scaleIntervalInSeconds_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Reflect(*this, json_fields);
+        }
 
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_SIZE_ESTIMATION_CHAIN()
@@ -76,5 +75,12 @@ namespace Reliability
         double lowerLoadThreshold_;
         double upperLoadThreshold_;
         unsigned int scaleIntervalInSeconds_;
+
+    public:
+        static constexpr auto json_fields = std::tuple_cat(json_base_fields, std::tuple{
+            "MetricName", &AveragePartitionLoadScalingTrigger::metricName_,
+            "LowerLoadThreshold", Common::JsonWireMember<&AveragePartitionLoadScalingTrigger::lowerLoadThreshold_>{},
+            "UpperLoadThreshold", Common::JsonWireMember<&AveragePartitionLoadScalingTrigger::upperLoadThreshold_>{},
+            "ScaleIntervalInSeconds", Common::JsonWireMember<&AveragePartitionLoadScalingTrigger::scaleIntervalInSeconds_>{}});
     };
 }

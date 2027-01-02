@@ -348,39 +348,7 @@ private:
 
     ErrorCode DeserializeResponse(string const & jsonStr, __out vector<ContainerEventConfig> & events)
     {
-        vector<CHAR> buffer;
-        std::stack<CHAR> parenthesis;
-
-        for (auto it = jsonStr.begin(); it != jsonStr.end(); it++)
-        {
-            buffer.push_back(*it);
-            if (*it == '{')
-            {
-                parenthesis.push(*it);
-            }
-            else if (*it == '}')
-            {
-                parenthesis.pop();
-                if (parenthesis.size() == 0)
-                {
-                    ContainerEventConfig config;
-                    JsonReader::InitParams initParams((char*)(buffer.data()), static_cast<ULONG>(buffer.size()));
-                    auto jsonReader = make_com<JsonReader>(initParams);
-                    JsonReaderVisitor readerVisitor(jsonReader.GetRawPointer(), JsonSerializerFlags::Default);
-                    auto hr = readerVisitor.Deserialize(config);
-                    if (hr == S_OK)
-                    {
-                        events.push_back(config);
-                    }
-                    else
-                    {
-                        return ErrorCode::FromHResult(hr);
-                    }
-                    buffer.clear();
-                }
-            }
-        }
-        return ErrorCodeValue::Success;
+        return opensf::deserialize_json_stream(events, jsonStr);
     }
 
     string GetTimeQueryParameter(DateTime time)

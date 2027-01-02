@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Management
 {
     namespace FaultAnalysisService
@@ -34,14 +36,20 @@ namespace Management
             FABRIC_FIELDS_02(errorCode_, nodeResult_);
 
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ErrorCode, errorCode_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::NodeResult, nodeResult_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_fields);
+            }
 
         private:
             Common::SfResult errorCode_;
             std::shared_ptr<Management::FaultAnalysisService::NodeResult> nodeResult_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "ErrorCode", Common::JsonWireMember<&NodeTransitionResult::errorCode_>{},
+                "NodeResult", Common::JsonConditionalMember<&NodeTransitionResult::nodeResult_,
+                    [](auto const & model) { return model.nodeResult_ != nullptr; }>{}};
         };
     }
 }

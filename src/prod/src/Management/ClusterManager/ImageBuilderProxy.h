@@ -7,6 +7,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <span>
 #include "ImageBuilderProcesses.h"
 
 namespace Management
@@ -505,7 +506,7 @@ namespace Management
 
             Common::ErrorCode WriteToFile(
                 /* [in] */ std::wstring const &fileName,
-                /* [in] */ Common::ByteBuffer const &bytes);
+                /* [in] */ std::span<std::byte const> bytes);
 
             Common::ErrorCode ReadFromFile(
                 /* [in] */ Common::File & file,

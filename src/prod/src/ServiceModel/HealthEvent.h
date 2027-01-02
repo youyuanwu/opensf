@@ -6,6 +6,7 @@
 #pragma once
 
 #include <cstdint>
+#include <tuple>
 
 namespace ServiceModel
 {
@@ -67,16 +68,6 @@ namespace ServiceModel
 
         FABRIC_FIELDS_13(sourceId_, property_, timeToLive_, state_, description_, sequenceNumber_, sourceUtcTimestamp_, lastModifiedUtcTimestamp_, isExpired_, removeWhenExpired_, lastOkTransitionAt_, lastWarningTransitionAt_, lastErrorTransitionAt_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_CHAIN()
-            SERIALIZABLE_PROPERTY(Constants::SourceUtcTimestamp, sourceUtcTimestamp_)
-            SERIALIZABLE_PROPERTY(Constants::LastModifiedUtcTimestamp, lastModifiedUtcTimestamp_)
-            SERIALIZABLE_PROPERTY(Constants::IsExpired, isExpired_)
-            SERIALIZABLE_PROPERTY(Constants::LastOkTransitionAt, lastOkTransitionAt_)
-            SERIALIZABLE_PROPERTY(Constants::LastWarningTransitionAt, lastWarningTransitionAt_)
-            SERIALIZABLE_PROPERTY(Constants::LastErrorTransitionAt, lastErrorTransitionAt_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
-
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_SIZE_ESTIMATION_CHAIN()
             DYNAMIC_SIZE_ESTIMATION_MEMBER(lastModifiedUtcTimestamp_)
@@ -91,6 +82,17 @@ namespace ServiceModel
         Common::DateTime lastOkTransitionAt_;
         Common::DateTime lastWarningTransitionAt_;
         Common::DateTime lastErrorTransitionAt_;
+
+    public:
+        static constexpr auto json_fields = std::tuple_cat(
+            HealthInformation::json_fields,
+            std::tuple{
+                "SourceUtcTimestamp", Common::JsonWireMember<&HealthEvent::sourceUtcTimestamp_>{},
+                "LastModifiedUtcTimestamp", Common::JsonWireMember<&HealthEvent::lastModifiedUtcTimestamp_>{},
+                "IsExpired", &HealthEvent::isExpired_,
+                "LastOkTransitionAt", Common::JsonWireMember<&HealthEvent::lastOkTransitionAt_>{},
+                "LastWarningTransitionAt", Common::JsonWireMember<&HealthEvent::lastWarningTransitionAt_>{},
+                "LastErrorTransitionAt", Common::JsonWireMember<&HealthEvent::lastErrorTransitionAt_>{}});
     };
 }
 

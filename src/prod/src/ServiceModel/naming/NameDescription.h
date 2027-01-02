@@ -5,9 +5,11 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Naming
 {
-    class NameDescription : public Common::IFabricJsonSerializable
+    class NameDescription
     {
     public:
         NameDescription()
@@ -25,11 +27,11 @@ namespace Naming
         __declspec(property(get=get_Name)) std::wstring const & Name;
         std::wstring const & get_Name() const { return name_; }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::Name, name_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
-
     private:
         std::wstring name_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "Name", &NameDescription::name_};
     };
 }

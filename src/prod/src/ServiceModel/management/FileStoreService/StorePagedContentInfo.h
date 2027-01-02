@@ -5,13 +5,14 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Management
 {
     namespace FileStoreService
     {
         class StorePagedContentInfo 
             : public Serialization::FabricSerializable
-            , public Common::IFabricJsonSerializable
             , public Common::ISizeEstimator
         {
             DENY_COPY(StorePagedContentInfo)
@@ -47,12 +48,6 @@ namespace Management
 
             FABRIC_FIELDS_03(storeFiles_, storeFolders_, continuationToken_);	
            
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::StoreFiles, storeFiles_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::StoreFolders, storeFolders_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ContinuationToken, continuationToken_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
-
             BEGIN_DYNAMIC_SIZE_ESTIMATION()
                 DYNAMIC_SIZE_ESTIMATION_MEMBER(storeFiles_)
                 DYNAMIC_SIZE_ESTIMATION_MEMBER(storeFolders_)
@@ -71,6 +66,12 @@ namespace Management
             std::wstring continuationToken_;
             size_t maxAllowedSize_;
             size_t currentSize_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "StoreFiles", &StorePagedContentInfo::storeFiles_,
+                "StoreFolders", &StorePagedContentInfo::storeFolders_,
+                "ContinuationToken", &StorePagedContentInfo::continuationToken_};
         };
     }
 }

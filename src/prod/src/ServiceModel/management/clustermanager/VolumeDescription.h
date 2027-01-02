@@ -4,6 +4,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Management
 {
     namespace ClusterManager
@@ -42,11 +44,10 @@ namespace Management
 
             virtual void RemoveSensitiveInformation() {};
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::KindLowerCase, provider_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::volumeName, volumeName_)
-                SERIALIZABLE_PROPERTY_IF(ServiceModel::Constants::volumeDescription, description_, !description_.empty())
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_base_fields);
+            }
 
             BEGIN_BASE_DYNAMIC_SIZE_ESTIMATION()
                 DYNAMIC_SIZE_ESTIMATION_MEMBER(volumeName_)
@@ -65,6 +66,12 @@ namespace Management
             std::wstring volumeName_;
             std::wstring description_;
             VolumeProvider::Enum provider_;
+
+            static constexpr auto json_base_fields = std::tuple{
+                "kind", Common::JsonWireMember<&VolumeDescription::provider_>{},
+                "volumeName", &VolumeDescription::volumeName_,
+                "description", Common::JsonConditionalMember<&VolumeDescription::description_,
+                    [](auto const & model) { return !model.description_.empty(); }>{}};
         };
 
         using VolumeDescriptionSPtr = std::shared_ptr<Management::ClusterManager::VolumeDescription>;
@@ -124,12 +131,10 @@ namespace Management
 
             virtual void RemoveSensitiveInformation() override;
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY_CHAIN();
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::accountName, accountName_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::accountKey, accountKey_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::shareName, shareName_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_fields);
+            }
 
             BEGIN_DYNAMIC_SIZE_ESTIMATION()
                 DYNAMIC_SIZE_ESTIMATION_CHAIN();
@@ -147,6 +152,12 @@ namespace Management
             std::wstring accountName_;
             std::wstring accountKey_;
             std::wstring shareName_;
+
+        public:
+            static constexpr auto json_fields = std::tuple_cat(json_base_fields, std::tuple{
+                "accountName", &VolumeDescriptionAzureFile::accountName_,
+                "accountKey", &VolumeDescriptionAzureFile::accountKey_,
+                "shareName", &VolumeDescriptionAzureFile::shareName_});
         };
 
         SERVICE_FABRIC_VOLUME_DISK_TYPE(VolumeDescription, VolumeDescriptionVolumeDiskBase)

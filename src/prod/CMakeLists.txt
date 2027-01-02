@@ -462,6 +462,11 @@ if(BUILD_SF_NATIVE)
     add_subdirectory(src/retail/native/FabricDnsService)
     # OpenSF clients use the same SDK declarations and link helpers as retail tools.
     add_subdirectory("${CMAKE_SOURCE_DIR}/opensf" "${CMAKE_BINARY_DIR}/opensf")
+    # Failover and FailoverFM both archive objects_FailoverFM.
+    foreach(target IN ITEMS objects_Query Query objects_FailoverFM FailoverFM Failover
+            objects_ClusterManager ClusterManager)
+        target_link_libraries(${target} PRIVATE opensf::json_module)
+    endforeach()
     # Public IDL modules are available to all COM-capable targets. Keep the
     # internal extensions private to their adapters and test fixtures.
     foreach(target IN ITEMS objects_Common FabricCommonStatic objects_ImageModel SfComponentModules)

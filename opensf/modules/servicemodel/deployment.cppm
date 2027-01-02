@@ -249,6 +249,12 @@ export namespace ServiceModel
     using ::ServiceModel::VersionedServiceTypeIdentifier;
 }
 
+export namespace ServiceModel::WeightType
+{
+    using ::ServiceModel::WeightType::EnumFromString;
+    using ::ServiceModel::WeightType::EnumToString;
+}
+
 export namespace ServiceModel::CodePackageIsolationPolicyType
 {
     using ::ServiceModel::CodePackageIsolationPolicyType::Enum;

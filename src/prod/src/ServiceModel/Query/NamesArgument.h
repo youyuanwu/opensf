@@ -4,23 +4,13 @@
 
 #pragma once
 
+#include <string>
+#include <vector>
+
 namespace Query
 {
-    class NamesArgument
-        : public Common::IFabricJsonSerializable
+    struct NamesArgument
     {
-        DENY_COPY(NamesArgument)
-
-    public:
-        NamesArgument()
-            :Names()
-        {
-        }
-
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::Names, Names)
-        END_JSON_SERIALIZABLE_PROPERTIES()
-
         std::vector<std::wstring> Names;
     };
 }

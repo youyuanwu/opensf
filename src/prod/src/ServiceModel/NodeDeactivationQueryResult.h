@@ -5,11 +5,12 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     class NodeDeactivationTaskId
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
         , public Common::ISizeEstimator
     {
         DEFAULT_COPY_CONSTRUCTOR(NodeDeactivationTaskId)
@@ -43,11 +44,6 @@ namespace ServiceModel
             id_,
             type_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::Id, id_);
-            SERIALIZABLE_PROPERTY_ENUM(Constants::NodeDeactivationTaskType, type_);
-        END_JSON_SERIALIZABLE_PROPERTIES()
-
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_SIZE_ESTIMATION_MEMBER(id_)
             DYNAMIC_ENUM_ESTIMATION_MEMBER(type_)
@@ -57,13 +53,17 @@ namespace ServiceModel
 
         std::wstring id_;
         FABRIC_NODE_DEACTIVATION_TASK_TYPE type_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "Id", &NodeDeactivationTaskId::id_,
+            "NodeDeactivationTaskType", Common::JsonWireMember<&NodeDeactivationTaskId::type_>{}};
     };
 
     ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
     class NodeDeactivationTask
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
         , public Common::ISizeEstimator
     {
         DEFAULT_COPY_CONSTRUCTOR(NodeDeactivationTask)
@@ -94,11 +94,6 @@ namespace ServiceModel
             taskId_,
             intent_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::NodeDeactivationTaskId, taskId_);
-            SERIALIZABLE_PROPERTY_ENUM(Constants::NodeDeactivationIntent, intent_);
-        END_JSON_SERIALIZABLE_PROPERTIES()
-
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_SIZE_ESTIMATION_MEMBER(taskId_)
             DYNAMIC_ENUM_ESTIMATION_MEMBER(intent_)
@@ -108,13 +103,17 @@ namespace ServiceModel
 
         NodeDeactivationTaskId taskId_;
         FABRIC_NODE_DEACTIVATION_INTENT intent_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "NodeDeactivationTaskId", &NodeDeactivationTask::taskId_,
+            "NodeDeactivationIntent", Common::JsonWireMember<&NodeDeactivationTask::intent_>{}};
     };
 
     ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
     class NodeDeactivationQueryResult
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
         , public Common::ISizeEstimator
     {
         DEFAULT_COPY_ASSIGNMENT(NodeDeactivationQueryResult)
@@ -148,13 +147,6 @@ namespace ServiceModel
             tasks_,
             pendingSafetyChecks_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_ENUM(Constants::NodeDeactivationIntent, effectiveIntent_);
-            SERIALIZABLE_PROPERTY_ENUM(Constants::NodeDeactivationStatus, status_);
-            SERIALIZABLE_PROPERTY(Constants::NodeDeactivationTask, tasks_);
-            SERIALIZABLE_PROPERTY(Constants::PendingSafetyChecks, pendingSafetyChecks_);
-        END_JSON_SERIALIZABLE_PROPERTIES()
-
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_ENUM_ESTIMATION_MEMBER(effectiveIntent_)
             DYNAMIC_ENUM_ESTIMATION_MEMBER(status_)
@@ -169,6 +161,13 @@ namespace ServiceModel
         std::vector<NodeDeactivationTask> tasks_;
 
         std::vector<Reliability::SafetyCheckWrapper> pendingSafetyChecks_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "NodeDeactivationIntent", Common::JsonWireMember<&NodeDeactivationQueryResult::effectiveIntent_>{},
+            "NodeDeactivationStatus", Common::JsonWireMember<&NodeDeactivationQueryResult::status_>{},
+            "NodeDeactivationTask", &NodeDeactivationQueryResult::tasks_,
+            "PendingSafetyChecks", Common::JsonWireMember<&NodeDeactivationQueryResult::pendingSafetyChecks_>{}};
     };
 
 }

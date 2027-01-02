@@ -13,9 +13,10 @@ namespace Hosting2
         CpuUsage() = default;
         ~CpuUsage() = default;
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_INT64_AS_NUM_IF(CpuUsage::TotalUsageParameter, TotalUsage_, (TotalUsage_ != 0))
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Number(CpuUsage::TotalUsageParameter, TotalUsage_, (TotalUsage_ != 0));
+        }
     public:
 
         uint64 TotalUsage_;
@@ -29,9 +30,10 @@ namespace Hosting2
         CpuStats() = default;
         ~CpuStats() = default;
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(CpuStats::CpuUsageParameter, CpuUsage_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(CpuStats::CpuUsageParameter, CpuUsage_);
+        }
     public:
         CpuUsage CpuUsage_;
 
@@ -44,9 +46,10 @@ namespace Hosting2
         MemoryStats() = default;
         ~MemoryStats() = default;
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_INT64_AS_NUM_IF(MemoryStats::MemoryUsageParameter, MemoryUsage_, (MemoryUsage_ != 0))
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Number(MemoryStats::MemoryUsageParameter, MemoryUsage_, (MemoryUsage_ != 0));
+        }
     public:
         uint64 MemoryUsage_;
 
@@ -60,11 +63,12 @@ namespace Hosting2
         ContainerStatsResponse() = default;
         ~ContainerStatsResponse() = default;
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(ContainerStatsResponse::ReadParameter, Read_)
-            SERIALIZABLE_PROPERTY(ContainerStatsResponse::CpuStatsParameter, CpuStats_)
-            SERIALIZABLE_PROPERTY(ContainerStatsResponse::MemoryStatsParameter, MemoryStats_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(ContainerStatsResponse::ReadParameter, Read_);
+            fields.Field(ContainerStatsResponse::CpuStatsParameter, CpuStats_);
+            fields.Field(ContainerStatsResponse::MemoryStatsParameter, MemoryStats_);
+        }
     public:
         CpuStats CpuStats_;
         MemoryStats MemoryStats_;

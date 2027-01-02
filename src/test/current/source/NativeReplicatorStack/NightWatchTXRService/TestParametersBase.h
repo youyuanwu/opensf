@@ -41,9 +41,10 @@ namespace NightWatchTXRService
                 TestAction::ToString(action_));
         }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_ENUM(L"Action", action_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Enum(L"Action", action_);
+        }
 
     private:
         TestAction::Enum action_;

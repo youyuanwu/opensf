@@ -15,11 +15,12 @@ namespace Hosting2
 
         ~RepositoryAuthConfig();
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-          SERIALIZABLE_PROPERTY(RepositoryAuthConfig::AccountNameParameter, AccountName)
-          SERIALIZABLE_PROPERTY(RepositoryAuthConfig::PasswordParameter, Password)
-          SERIALIZABLE_PROPERTY_IF(RepositoryAuthConfig::EmailParameter, Email, !Email.empty())
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(RepositoryAuthConfig::AccountNameParameter, AccountName);
+            fields.Field(RepositoryAuthConfig::PasswordParameter, Password);
+            fields.Field(RepositoryAuthConfig::EmailParameter, Email, !Email.empty());
+        }
 
     public:
         std::wstring AccountName;

@@ -5,9 +5,11 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Naming
 {
-    class PropertyBatchDescription : public Common::IFabricJsonSerializable
+    class PropertyBatchDescription
     {
     public:
         PropertyBatchDescription()
@@ -40,11 +42,11 @@ namespace Naming
 
         std::vector<PropertyBatchOperationDescriptionSPtr> && TakeOperations() { return std::move(operations_); }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::Operations, operations_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
-
     private:
         std::vector<PropertyBatchOperationDescriptionSPtr> operations_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "Operations", Common::JsonWireMember<&PropertyBatchDescription::operations_>{}};
     };
 }

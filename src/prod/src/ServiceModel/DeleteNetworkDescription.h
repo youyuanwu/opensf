@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     class DeleteNetworkDescription 
@@ -28,11 +30,16 @@ namespace ServiceModel
 
         FABRIC_FIELDS_01(networkName_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-        SERIALIZABLE_PROPERTY(Constants::NetworkName, networkName_)            
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Reflect(*this, json_fields);
+        }
 
     protected:
         std::wstring networkName_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "NetworkName", &DeleteNetworkDescription::networkName_};
     };
 }

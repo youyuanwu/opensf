@@ -5,12 +5,13 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     template <class TServiceModelEntry, class TPublicApi, class TPublicApiList>
     class HealthStateFilterList
-        : public Common::IFabricJsonSerializable
-        , public Serialization::FabricSerializable
+        : public Serialization::FabricSerializable
     {
         DENY_COPY(HealthStateFilterList)
 
@@ -47,7 +48,7 @@ namespace ServiceModel
         std::wstring ToJsonString() const
         {
             std::wstring objectString;
-            auto error = Common::JsonHelper::Serialize(const_cast<HealthStateFilterList&>(*this), objectString);
+            auto error = opensf::serialize_json(*this, objectString);
             if (!error.IsSuccess())
             {
                 return std::wstring();
@@ -58,7 +59,7 @@ namespace ServiceModel
 
         static Common::ErrorCode FromJsonString(std::wstring const & str, /* [in][out] */ HealthStateFilterList<TServiceModelEntry, TPublicApi, TPublicApiList> & filter)
         {
-            return Common::JsonHelper::Deserialize(filter, str);
+            return opensf::deserialize_json(filter, str);
         }
 
         Common::ErrorCode FromPublicApi(/* [in] */ TPublicApiList const * publicList)
@@ -74,12 +75,12 @@ namespace ServiceModel
 
         FABRIC_FIELDS_01(items_)
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::Items, items_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
-
     private:
         std::vector<TServiceModelEntry> items_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "Items", &HealthStateFilterList::items_};
     };
 }
 

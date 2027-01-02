@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "stdafx.h"
+#include "httpgateway/VolumeResource.h"
 
 using namespace Common;
 using namespace ServiceModel;
@@ -48,16 +49,21 @@ public:
         w.Write("{AccountName {0}, ShareName {1}}", accountName_, shareName_);
     }
 
-    BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-        SERIALIZABLE_PROPERTY(ServiceModel::Constants::accountName, accountName_)
-        SERIALIZABLE_PROPERTY(ServiceModel::Constants::accountKey, accountKey_)
-        SERIALIZABLE_PROPERTY(ServiceModel::Constants::shareName, shareName_)
-    END_JSON_SERIALIZABLE_PROPERTIES()
+    void JsonProperties(Common::JsonFields & fields) override
+    {
+        fields.Reflect(*this, json_fields);
+    }
 
 private:
     std::wstring accountName_;
     std::wstring accountKey_;
     std::wstring shareName_;
+
+public:
+    static constexpr auto json_fields = std::tuple{
+        "accountName", &AzureFileParametersSeaBreezePrivatePreview2::accountName_,
+        "accountKey", &AzureFileParametersSeaBreezePrivatePreview2::accountKey_,
+        "shareName", &AzureFileParametersSeaBreezePrivatePreview2::shareName_};
 };
 
 // Temporary class - we will support this format for a couple more releases
@@ -95,42 +101,25 @@ public:
         w.Write("VolumeDescription({0}, {1})", volumeName_, azureFileParameters_);
     }
 
-    BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-        SERIALIZABLE_PROPERTY(ServiceModel::Constants::volumeName, volumeName_)
-        SERIALIZABLE_PROPERTY_IF(ServiceModel::Constants::volumeDescription, description_, !description_.empty())
-        SERIALIZABLE_PROPERTY(L"provider", providerName_)
-        SERIALIZABLE_PROPERTY(L"azureFileParameters", azureFileParameters_)
-    END_JSON_SERIALIZABLE_PROPERTIES()
+    void JsonProperties(Common::JsonFields & fields) override
+    {
+        fields.Reflect(*this, json_fields);
+    }
 
 private:
     std::wstring volumeName_;
     std::wstring description_;
     std::wstring providerName_;
     AzureFileParametersSeaBreezePrivatePreview2 azureFileParameters_;
+
+public:
+    static constexpr auto json_fields = std::tuple{
+        "volumeName", &VolumeDescriptionSeaBreezePrivatePreview2::volumeName_,
+        "description", Common::JsonConditionalMember<&VolumeDescriptionSeaBreezePrivatePreview2::description_,
+            [](auto const & model) { return !model.description_.empty(); }>{},
+        "provider", &VolumeDescriptionSeaBreezePrivatePreview2::providerName_,
+        "azureFileParameters", &VolumeDescriptionSeaBreezePrivatePreview2::azureFileParameters_};
 };
-
-#define RESOURCE_WRAPPER(InnerClassName, OuterClassName)                                                        \
-    class OuterClassName                                                                                        \
-        : public Common::IFabricJsonSerializable                                                                \
-    {                                                                                                           \
-        DENY_COPY(OuterClassName)                                                                               \
-        public:                                                                                                 \
-            OuterClassName()=default;                                                                           \
-            __declspec(property(get=get_Properties)) InnerClassName & Properties;                               \
-            InnerClassName & get_Properties() { return properties_; }                                           \
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()                                                                \
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::properties, properties_)                         \
-            END_JSON_SERIALIZABLE_PROPERTIES()                                                                  \
-        private:                                                                                                \
-            InnerClassName properties_;                                                                         \
-    };                                                                                                          \
-
-// Temporary class - we will support this format for a couple more releases
-// and then remove it. Volumes is only a preview feature at this time and hence
-// subject to breaking changes.
-RESOURCE_WRAPPER(VolumeDescriptionSeaBreezePrivatePreview2, VolumeDescriptionWrapperSeaBreezePrivatePreview2)
-
-RESOURCE_WRAPPER(VolumeDescriptionSPtr, VolumeDescriptionWrapper)
 
 // Temporary class - we will support this format for a couple more releases
 // and then remove it. Volumes is only a preview feature at this time and hence
@@ -157,14 +146,19 @@ public:
         }
     }
 
-    BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-        SERIALIZABLE_PROPERTY(ServiceModel::Constants::nameCamelCase, volumeName_)
-        SERIALIZABLE_PROPERTY(ServiceModel::Constants::properties, volumeDescription_)
-    END_JSON_SERIALIZABLE_PROPERTIES()
+    void JsonProperties(Common::JsonFields & fields) override
+    {
+        fields.Reflect(*this, json_fields);
+    }
 
 private:
     std::wstring volumeName_;
     VolumeDescriptionSeaBreezePrivatePreview2 volumeDescription_;
+
+public:
+    static constexpr auto json_fields = std::tuple{
+        "name", &VolumeQueryResultSeaBreezePrivatePreview2::volumeName_,
+        "properties", &VolumeQueryResultSeaBreezePrivatePreview2::volumeDescription_};
 };
 
 QUERY_JSON_LIST(VolumeQueryResultSeaBreezePrivatePreview2List, VolumeQueryResultSeaBreezePrivatePreview2)
@@ -227,7 +221,7 @@ void VolumesHandler::PutVolume(AsyncOperationSPtr const & thisSPtr)
         return;
     }
 
-    VolumeDescriptionWrapper volumeDescriptionWrapper;
+    VolumeResource<VolumeDescriptionSPtr> volumeDescriptionWrapper;
     error = handlerOperation->Deserialize(volumeDescriptionWrapper, handlerOperation->Body);
     if (!error.IsSuccess())
     {
@@ -268,7 +262,7 @@ ErrorCode VolumesHandler::GetVolumeDescriptionSeaBreezePrivatePreview2(
     __out VolumeDescriptionSPtr & volumeDescriptionSPtr,
     __in HandlerAsyncOperation * handlerOperation)
 {
-    VolumeDescriptionWrapperSeaBreezePrivatePreview2 volumeDescriptionWrapperSbzPp2;
+    VolumeResource<VolumeDescriptionSeaBreezePrivatePreview2> volumeDescriptionWrapperSbzPp2;
     ErrorCode error = handlerOperation->Deserialize(volumeDescriptionWrapperSbzPp2, handlerOperation->Body);
     if (error.IsSuccess())
     {

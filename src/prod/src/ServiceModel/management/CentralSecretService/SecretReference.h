@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Management
 {
     namespace CentralSecretService
@@ -34,11 +36,10 @@ namespace Management
                 /* [in] */ std::wstring const & resourceName,
                 /* [out] */ SecretReference & secretRef);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY_CHAIN()
-                SERIALIZABLE_PROPERTY(L"Name", name_)
-                SERIALIZABLE_PROPERTY_IF(L"Version", version_, !version_.empty())
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_fields);
+            }
 
             FABRIC_FIELDS_02(
                 name_,
@@ -46,6 +47,12 @@ namespace Management
         private:
             std::wstring name_;
             std::wstring version_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "Name", &SecretReference::name_,
+                "Version", Common::JsonConditionalMember<&SecretReference::version_,
+                    [](auto const & model) { return !model.version_.empty(); }>{}};
         };
     }
 }

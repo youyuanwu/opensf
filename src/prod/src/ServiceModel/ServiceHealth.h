@@ -3,9 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once 
+#pragma once
 
 #include <cstdint>
+#include <tuple>
 
 namespace ServiceModel
 {
@@ -47,12 +48,6 @@ namespace ServiceModel
 
         FABRIC_FIELDS_06(serviceName_, events_, aggregatedHealthState_, partitionsAggregatedHealthStates_, unhealthyEvaluations_, healthStats_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_CHAIN()
-            SERIALIZABLE_PROPERTY(Constants::Name, serviceName_)
-            SERIALIZABLE_PROPERTY(Constants::PartitionAggregatedHealthState, partitionsAggregatedHealthStates_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
-
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_SIZE_ESTIMATION_CHAIN()
             DYNAMIC_SIZE_ESTIMATION_MEMBER(serviceName_)
@@ -62,5 +57,12 @@ namespace ServiceModel
     private:
         std::wstring serviceName_;
         std::vector<PartitionAggregatedHealthState> partitionsAggregatedHealthStates_;
+
+    public:
+        static constexpr auto json_fields = std::tuple_cat(
+            EntityHealthBase::json_fields,
+            std::tuple{
+                "Name", &ServiceHealth::serviceName_,
+                "PartitionHealthStates", &ServiceHealth::partitionsAggregatedHealthStates_});
     };    
 }

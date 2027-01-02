@@ -5,12 +5,21 @@
 
 import std;
 import opensf.common.error;
-import opensf.common.json;
 import opensf.fabrictypes;
+import opensf.json;
 import opensf.servicemodel.health;
 
 using namespace Common;
 using namespace ServiceModel;
+
+namespace ServiceModel
+{
+    struct ClusterHealthStatisticsFilterJson
+    {
+        std::optional<bool> ExcludeHealthStatistics;
+        std::optional<bool> IncludeSystemApplicationHealthStatistics;
+    };
+}
 
 ClusterHealthStatisticsFilter::ClusterHealthStatisticsFilter()
     : HealthStatisticsFilter()
@@ -46,19 +55,20 @@ ErrorCode ClusterHealthStatisticsFilter::FromPublicApi(FABRIC_CLUSTER_HEALTH_STA
 
 std::wstring ClusterHealthStatisticsFilter::ToString() const
 {
-    std::wstring objectString;
-    auto error = opensf::serialize_json(const_cast<ClusterHealthStatisticsFilter&>(*this), objectString);
-    if (!error.IsSuccess())
-    {
-        return std::wstring();
-    }
-
-    return objectString;
+    return opensf::json::write_legacy_utf16(ClusterHealthStatisticsFilterJson{
+        ExcludeHealthStatistics, includeSystemApplicationHealthStatistics_}).value_or(L"");
 }
 
 ErrorCode ClusterHealthStatisticsFilter::FromString(
     std::wstring const & str,
     /* [out] */ ClusterHealthStatisticsFilter & filter)
 {
-    return opensf::deserialize_json(filter, str);
+    auto input = opensf::json::read_legacy_object<ClusterHealthStatisticsFilterJson>(str);
+    if (!input) { return ErrorCodeValue::SerializationError; }
+    if (input->ExcludeHealthStatistics) { filter.SetExcludeHealthStatistics(*input->ExcludeHealthStatistics); }
+    if (input->IncludeSystemApplicationHealthStatistics)
+    {
+        filter.includeSystemApplicationHealthStatistics_ = *input->IncludeSystemApplicationHealthStatistics;
+    }
+    return ErrorCode::Success();
 }

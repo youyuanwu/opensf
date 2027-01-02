@@ -6,12 +6,12 @@
 #pragma once
 
 #include <cstdint>
+#include <tuple>
 
 namespace ServiceModel
 {
     class ServicePartitionQueryResult
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
         , public Common::ISizeEstimator
         , public IPageContinuationToken
     {
@@ -64,18 +64,6 @@ namespace ServiceModel
 
         Common::ErrorCode FromPublicApi(/* [in] */ FABRIC_SERVICE_PARTITION_QUERY_RESULT_ITEM const& partitionQueryResult);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_ENUM(Constants::ServiceKind, serviceResultKind_)
-            SERIALIZABLE_PROPERTY(Constants::PartitionInformation, partitionInformation_)
-            SERIALIZABLE_PROPERTY_IF(Constants::InstanceCount, instanceCount_, serviceResultKind_ == FABRIC_SERVICE_KIND_STATELESS)
-            SERIALIZABLE_PROPERTY_IF(Constants::TargetReplicaSetSize, targetReplicaSetSize_, serviceResultKind_ == FABRIC_SERVICE_KIND_STATEFUL)
-            SERIALIZABLE_PROPERTY_IF(Constants::MinReplicaSetSize, minReplicaSetSize_, serviceResultKind_ == FABRIC_SERVICE_KIND_STATEFUL)
-            SERIALIZABLE_PROPERTY_ENUM(Constants::HealthState, healthState_)
-            SERIALIZABLE_PROPERTY_ENUM(Constants::PartitionStatus, partitionStatus_)
-            SERIALIZABLE_PROPERTY_IF(Constants::LastQuorumLossDurationInSeconds, lastQuorumLossDurationInSeconds_, serviceResultKind_ == FABRIC_SERVICE_KIND_STATEFUL)
-            SERIALIZABLE_PROPERTY_IF(renameAsPrimaryEpoch_? Constants::PrimaryEpoch: Constants::CurrentConfigurationEpoch, currentConfigurationEpoch_, serviceResultKind_ == FABRIC_SERVICE_KIND_STATEFUL)
-        END_JSON_SERIALIZABLE_PROPERTIES()
-
         // TODO: DYNAMIC_SIZE_ESTIMATION_MEMBER(currentConfigurationEpoch_) ?
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_ENUM_ESTIMATION_MEMBER(serviceResultKind_)
@@ -118,6 +106,24 @@ namespace ServiceModel
         std::int64_t lastQuorumLossDurationInSeconds_;
         Reliability::Epoch currentConfigurationEpoch_;
         bool renameAsPrimaryEpoch_;
+
+        static constexpr auto isStateless = [](auto const & model) { return model.serviceResultKind_ == FABRIC_SERVICE_KIND_STATELESS; };
+        static constexpr auto isStateful = [](auto const & model) { return model.serviceResultKind_ == FABRIC_SERVICE_KIND_STATEFUL; };
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "ServiceKind", Common::JsonWireMember<&ServicePartitionQueryResult::serviceResultKind_>{},
+            "PartitionInformation", &ServicePartitionQueryResult::partitionInformation_,
+            "InstanceCount", Common::JsonConditionalMember<&ServicePartitionQueryResult::instanceCount_, isStateless>{},
+            "TargetReplicaSetSize", Common::JsonConditionalMember<&ServicePartitionQueryResult::targetReplicaSetSize_, isStateful>{},
+            "MinReplicaSetSize", Common::JsonConditionalMember<&ServicePartitionQueryResult::minReplicaSetSize_, isStateful>{},
+            "HealthState", Common::JsonWireMember<&ServicePartitionQueryResult::healthState_>{},
+            "PartitionStatus", Common::JsonWireMember<&ServicePartitionQueryResult::partitionStatus_>{},
+            "LastQuorumLossDurationInSeconds", Common::JsonConditionalMember<&ServicePartitionQueryResult::lastQuorumLossDurationInSeconds_, isStateful>{},
+            "CurrentConfigurationEpoch", Common::JsonConditionalMember<&ServicePartitionQueryResult::currentConfigurationEpoch_, isStateful,
+                [](auto const & model) { return !model.renameAsPrimaryEpoch_; }>{},
+            "PrimaryEpoch", Common::JsonConditionalMember<&ServicePartitionQueryResult::currentConfigurationEpoch_, isStateful,
+                [](auto const & model) { return model.renameAsPrimaryEpoch_; }>{}};
     };
 
     // Used to serialize results in REST

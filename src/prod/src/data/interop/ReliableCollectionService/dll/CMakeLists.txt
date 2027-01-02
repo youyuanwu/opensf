@@ -5,7 +5,6 @@ set( LINUX_SOURCES
     ../Helpers.cpp
     ../StatefulServiceBase.cpp
     ../TestComProxyDataLossHandler.cpp
-    ../EndpointsDescription.cpp
 )
 
 include_directories("..")

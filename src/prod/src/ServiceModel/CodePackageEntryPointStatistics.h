@@ -6,12 +6,12 @@
 #pragma once
 
 #include <cstdint>
+#include <tuple>
 
 namespace ServiceModel
 {
     class CodePackageEntryPointStatistics 
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
     {
     public:
         CodePackageEntryPointStatistics();
@@ -25,20 +25,6 @@ namespace ServiceModel
         std::wstring ToString() const;
 
         Common::ErrorCode FromPublicApi(/* [in] */ FABRIC_CODE_PACKAGE_ENTRY_POINT_STATISTICS const & publicCodePackageEntryPointStatistics);
-
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::LastExitCode, LastExitCode)
-            SERIALIZABLE_PROPERTY(Constants::LastActivationTime, LastExitTime)
-            SERIALIZABLE_PROPERTY(Constants::LastExitTime, LastActivationTime)
-            SERIALIZABLE_PROPERTY(Constants::LastSuccessfulActivationTime, LastSuccessfulActivationTime)
-            SERIALIZABLE_PROPERTY(Constants::LastSuccessfulExitTime, LastSuccessfulExitTime)
-            SERIALIZABLE_PROPERTY(Constants::ActivationFailureCount, ActivationFailureCount)
-            SERIALIZABLE_PROPERTY(Constants::ContinuousActivationFailureCount, ContinuousActivationFailureCount)
-            SERIALIZABLE_PROPERTY(Constants::ExitFailureCount, ExitFailureCount)
-            SERIALIZABLE_PROPERTY(Constants::ContinuousExitFailureCount, ContinuousExitFailureCount)
-            SERIALIZABLE_PROPERTY(Constants::ActivationCount, ActivationCount)
-            SERIALIZABLE_PROPERTY(Constants::ExitCount, ExitCount)
-        END_JSON_SERIALIZABLE_PROPERTIES()
 
         FABRIC_FIELDS_11(LastExitCode, LastActivationTime, LastExitTime, LastSuccessfulActivationTime, LastSuccessfulExitTime, ActivationFailureCount, ContinuousActivationFailureCount, ExitFailureCount, ContinuousExitFailureCount, ActivationCount, ExitCount)
 
@@ -55,5 +41,18 @@ namespace ServiceModel
         std::uint32_t ActivationCount;
         std::uint32_t ExitCount;
 
+        static constexpr auto json_fields = std::tuple{
+            "LastExitCode", Common::JsonWireMember<&CodePackageEntryPointStatistics::LastExitCode>{},
+            // The SF JSON contract swaps these two timestamps; the binary record does not.
+            "LastActivationTime", Common::JsonWireMember<&CodePackageEntryPointStatistics::LastExitTime>{},
+            "LastExitTime", Common::JsonWireMember<&CodePackageEntryPointStatistics::LastActivationTime>{},
+            "LastSuccessfulActivationTime", Common::JsonWireMember<&CodePackageEntryPointStatistics::LastSuccessfulActivationTime>{},
+            "LastSuccessfulExitTime", Common::JsonWireMember<&CodePackageEntryPointStatistics::LastSuccessfulExitTime>{},
+            "ActivationFailureCount", Common::JsonWireMember<&CodePackageEntryPointStatistics::ActivationFailureCount>{},
+            "ContinuousActivationFailureCount", Common::JsonWireMember<&CodePackageEntryPointStatistics::ContinuousActivationFailureCount>{},
+            "ExitFailureCount", Common::JsonWireMember<&CodePackageEntryPointStatistics::ExitFailureCount>{},
+            "ContinuousExitFailureCount", Common::JsonWireMember<&CodePackageEntryPointStatistics::ContinuousExitFailureCount>{},
+            "ActivationCount", Common::JsonWireMember<&CodePackageEntryPointStatistics::ActivationCount>{},
+            "ExitCount", Common::JsonWireMember<&CodePackageEntryPointStatistics::ExitCount>{}};
     };
 }

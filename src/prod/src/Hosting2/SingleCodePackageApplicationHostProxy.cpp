@@ -24,6 +24,7 @@ import std;
 import opensf.common.tracing;
 import opensf.hosting.events;
 import opensf.hosting.proxies;
+import opensf.json;
 import opensf.transport.endpoints;
 
 using namespace Common;
@@ -435,12 +436,10 @@ private:
                 auto contents = File::read_file(owner_.codePackageInstance_->DebugParameters.DebugParametersFile, FileShare::None);
                 if (contents)
                 {
-                    auto json = std::make_unique<ByteBuffer>(std::move(*contents));
-                    ProcessDebugParametersJson p;
-                    if (ReadProcessDebugParameters(p, json).IsSuccess())
+                    if (auto parameters = opensf::json::read_legacy_object<ProcessDebugParametersJson>(*contents))
                     {
-                        debugParameters.set_Arguments(p.Arguments);
-                        debugParameters.set_ExePath(p.ExePath);
+                        debugParameters.set_Arguments(parameters->Arguments);
+                        debugParameters.set_ExePath(parameters->ExePath);
                     }
                 }
             }
@@ -720,7 +719,7 @@ private:
 
             ServiceModel::ContainerLogDriverConfigDescription logDriverOpts;
 
-            auto error = ReadContainerLogOptions(logDriverOpts, Hosting2::ContainerLogDriverConfig::GetConfig().Config);
+            auto error = logDriverOpts.FromJsonString(Hosting2::ContainerLogDriverConfig::GetConfig().Config);
 
             if (!error.IsSuccess())
             {

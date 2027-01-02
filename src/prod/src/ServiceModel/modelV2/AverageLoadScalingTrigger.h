@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     namespace ModelV2
@@ -46,13 +48,10 @@ namespace ServiceModel
 
             std::wstring GetMetricName() const { return autoScalingMetric_->GetName(); }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY_CHAIN()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::autoScalingMetric, autoScalingMetric_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::autoScalingLowerLoadThreshold, lowerLoadThreshold_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::autoScalingUpperLoadThreshold, upperLoadThreshold_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::autoScaleIntervalInSeconds, scaleIntervalInSeconds_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_fields);
+            }
 
             BEGIN_DYNAMIC_SIZE_ESTIMATION()
                 DYNAMIC_SIZE_ESTIMATION_CHAIN()
@@ -66,6 +65,14 @@ namespace ServiceModel
             double lowerLoadThreshold_;
             double upperLoadThreshold_;
             unsigned int scaleIntervalInSeconds_;
+
+        public:
+            static constexpr auto json_fields = std::tuple_cat(AutoScalingTrigger::json_base_fields, std::tuple{
+                "metric", Common::JsonConditionalMember<&AverageLoadScalingTrigger::autoScalingMetric_,
+                    [](auto const & model) { return model.autoScalingMetric_ != nullptr; }>{},
+                "lowerLoadThreshold", Common::JsonWireMember<&AverageLoadScalingTrigger::lowerLoadThreshold_>{},
+                "upperLoadThreshold", Common::JsonWireMember<&AverageLoadScalingTrigger::upperLoadThreshold_>{},
+                "scaleIntervalInSeconds", Common::JsonWireMember<&AverageLoadScalingTrigger::scaleIntervalInSeconds_>{}});
         };
     }
 }

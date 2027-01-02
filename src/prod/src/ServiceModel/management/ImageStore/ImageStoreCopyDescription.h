@@ -3,14 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once 
+#pragma once
+
+#include <tuple>
 
 namespace Management
 {
     namespace ImageStore
     {
         class ImageStoreCopyDescription
-            : public Common::IFabricJsonSerializable
         {
             DENY_COPY(ImageStoreCopyDescription);
 
@@ -48,20 +49,20 @@ namespace Management
             bool get_CheckMarkFile() const { return checkMarkFile_; }
             void set_CheckMarkFile(bool value) { checkMarkFile_ = value; }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::RemoteSource, remoteSource_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::RemoteDestination, remoteDestination_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::SkipFiles, skipFiles_)
-                SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::CopyFlag, copyFlag_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::CheckMarkFile, checkMarkFile_)
-                END_JSON_SERIALIZABLE_PROPERTIES()
-
         private:
             std::wstring remoteSource_;
             std::wstring remoteDestination_;
             Common::StringCollection skipFiles_;
             Management::ImageStore::CopyFlag::Enum copyFlag_;
             bool checkMarkFile_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "RemoteSource", &ImageStoreCopyDescription::remoteSource_,
+                "RemoteDestination", &ImageStoreCopyDescription::remoteDestination_,
+                "SkipFiles", &ImageStoreCopyDescription::skipFiles_,
+                "CopyFlag", Common::JsonWireMember<&ImageStoreCopyDescription::copyFlag_>{},
+                "CheckMarkFile", &ImageStoreCopyDescription::checkMarkFile_};
         };
     }
 }

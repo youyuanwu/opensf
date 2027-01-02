@@ -3,9 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once 
+#pragma once
 
 #include <cstdint>
+#include <tuple>
 
 namespace ServiceModel
 {
@@ -51,13 +52,6 @@ namespace ServiceModel
         
         FABRIC_FIELDS_07(applicationName_, nodeName_, events_, aggregatedHealthState_, deployedServicePackagesAggregatedHealthStates_, unhealthyEvaluations_, healthStats_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_CHAIN()
-            SERIALIZABLE_PROPERTY(Constants::Name, applicationName_)
-            SERIALIZABLE_PROPERTY(Constants::NodeName, nodeName_)
-            SERIALIZABLE_PROPERTY(Constants::DeployedServicePackageAggregatedHealthState, deployedServicePackagesAggregatedHealthStates_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
-        
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_SIZE_ESTIMATION_CHAIN()
             DYNAMIC_SIZE_ESTIMATION_MEMBER(applicationName_)
@@ -69,5 +63,13 @@ namespace ServiceModel
         std::wstring applicationName_;
         std::wstring nodeName_;
         std::vector<DeployedServicePackageAggregatedHealthState> deployedServicePackagesAggregatedHealthStates_;
+
+    public:
+        static constexpr auto json_fields = std::tuple_cat(
+            EntityHealthBase::json_fields,
+            std::tuple{
+                "Name", &DeployedApplicationHealth::applicationName_,
+                "NodeName", &DeployedApplicationHealth::nodeName_,
+                "DeployedServicePackageHealthStates", &DeployedApplicationHealth::deployedServicePackagesAggregatedHealthStates_});
     };    
 }

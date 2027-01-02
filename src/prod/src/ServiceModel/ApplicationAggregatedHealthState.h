@@ -3,13 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once 
+#pragma once
+
+#include <tuple>
 
 namespace ServiceModel
 {
     class ApplicationAggregatedHealthState
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
         , public Common::ISizeEstimator
         , public IPageContinuationToken
     {
@@ -51,11 +52,6 @@ namespace ServiceModel
 
         FABRIC_FIELDS_02(applicationName_, aggregatedHealthState_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::Name, applicationName_)
-            SERIALIZABLE_PROPERTY_ENUM(Constants::AggregatedHealthState, aggregatedHealthState_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
-
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_SIZE_ESTIMATION_MEMBER(applicationName_)
             DYNAMIC_ENUM_ESTIMATION_MEMBER(aggregatedHealthState_)
@@ -64,6 +60,11 @@ namespace ServiceModel
     private:
         std::wstring applicationName_;
         FABRIC_HEALTH_STATE aggregatedHealthState_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "Name", &ApplicationAggregatedHealthState::applicationName_,
+            "AggregatedHealthState", Common::JsonWireMember<&ApplicationAggregatedHealthState::aggregatedHealthState_>{}};
     };
 
     using ApplicationAggregatedHealthStateList = std::vector<ApplicationAggregatedHealthState>;

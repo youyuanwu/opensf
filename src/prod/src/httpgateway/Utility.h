@@ -92,8 +92,8 @@ namespace HttpGateway
         // This is defined as a macro instead of a static function to prevent compiler from generating a template specialization
         // for each type.
         //
-        #define JsonSerialize(Object, OutputBuffer) JsonHelper::Serialize(Object, OutputBuffer, static_cast<JsonSerializerFlags>(SERIALIZER_FLAGS))
+        #define JsonSerialize(Object, OutputBuffer) opensf::serialize_json(Object, OutputBuffer, static_cast<JsonSerializerFlags>(SERIALIZER_FLAGS))
 
-        #define JsonDeserialize(Object, InputBuffer) JsonHelper::Deserialize(Object, InputBuffer, static_cast<JsonSerializerFlags>(SERIALIZER_FLAGS))
+        #define JsonDeserialize(Object, InputBuffer) opensf::deserialize_json(Object, InputBuffer, static_cast<JsonSerializerFlags>(SERIALIZER_FLAGS))
     };
 }

@@ -3,15 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once 
+#pragma once
 
 #include <cstdint>
+#include <tuple>
 
 namespace ServiceModel
 {
     class DeployedServiceReplicaQueryResult
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
     {
     public:
         DeployedServiceReplicaQueryResult();
@@ -100,24 +100,6 @@ namespace ServiceModel
 
         Common::ErrorCode FromPublicApi(/* [in] */ FABRIC_DEPLOYED_SERVICE_REPLICA_QUERY_RESULT_ITEM const & publicDeployedServiceManifestQueryResult);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_ENUM(Constants::ServiceKind, serviceResultKind_)
-            SERIALIZABLE_PROPERTY(Constants::ServiceName, serviceName_)
-            SERIALIZABLE_PROPERTY(Constants::ServiceTypeName, serviceTypeName_)
-            SERIALIZABLE_PROPERTY(Constants::ServiceManifestVersion, serviceManifestVersion_)
-            SERIALIZABLE_PROPERTY(Constants::ServiceManifestName, serviceManifestName_)
-            SERIALIZABLE_PROPERTY(Constants::CodePackageName, codePackageName_)
-            SERIALIZABLE_PROPERTY(Constants::PartitionId, partitionId_)
-            SERIALIZABLE_PROPERTY_IF(Constants::ReplicaId, replicaId_, serviceResultKind_ == FABRIC_SERVICE_KIND_STATEFUL)
-            SERIALIZABLE_PROPERTY_ENUM_IF(Constants::ReplicaRole, replicaRole_, serviceResultKind_ == FABRIC_SERVICE_KIND_STATEFUL)
-            SERIALIZABLE_PROPERTY_IF(Constants::InstanceId, instanceId_, serviceResultKind_ == FABRIC_SERVICE_KIND_STATELESS)
-            SERIALIZABLE_PROPERTY_ENUM(Constants::ReplicaStatus, replicaStatus_)
-            SERIALIZABLE_PROPERTY(Constants::Address, address_)
-            SERIALIZABLE_PROPERTY(Constants::ServicePackageActivationId, servicePackageActivationIdFilterSPtr_)
-            SERIALIZABLE_PROPERTY(Constants::HostProcessId, hostProcessId_)
-            SERIALIZABLE_PROPERTY_IF(Constants::ReconfigurationInformation, reconfigurationInformation_, serviceResultKind_ == FABRIC_SERVICE_KIND_STATEFUL)
-        END_JSON_SERIALIZABLE_PROPERTIES()
-
         FABRIC_FIELDS_15(
             serviceResultKind_,
             serviceName_,
@@ -152,5 +134,27 @@ namespace ServiceModel
         std::shared_ptr<std::wstring> servicePackageActivationIdFilterSPtr_;
         std::int64_t hostProcessId_;
         ReconfigurationInformation reconfigurationInformation_;
+
+        static constexpr auto isStateful = [](auto const & model) { return model.serviceResultKind_ == FABRIC_SERVICE_KIND_STATEFUL; };
+        static constexpr auto isStateless = [](auto const & model) { return model.serviceResultKind_ == FABRIC_SERVICE_KIND_STATELESS; };
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "ServiceKind", Common::JsonWireMember<&DeployedServiceReplicaQueryResult::serviceResultKind_>{},
+            "ServiceName", &DeployedServiceReplicaQueryResult::serviceName_,
+            "ServiceTypeName", &DeployedServiceReplicaQueryResult::serviceTypeName_,
+            "ServiceManifestVersion", &DeployedServiceReplicaQueryResult::serviceManifestVersion_,
+            "ServiceManifestName", &DeployedServiceReplicaQueryResult::serviceManifestName_,
+            "CodePackageName", &DeployedServiceReplicaQueryResult::codePackageName_,
+            "PartitionId", Common::JsonWireMember<&DeployedServiceReplicaQueryResult::partitionId_>{},
+            "ReplicaId", Common::JsonConditionalMember<&DeployedServiceReplicaQueryResult::replicaId_, isStateful>{},
+            "ReplicaRole", Common::JsonConditionalMember<&DeployedServiceReplicaQueryResult::replicaRole_, isStateful>{},
+            "InstanceId", Common::JsonConditionalMember<&DeployedServiceReplicaQueryResult::instanceId_, isStateless>{},
+            "ReplicaStatus", Common::JsonWireMember<&DeployedServiceReplicaQueryResult::replicaStatus_>{},
+            "Address", &DeployedServiceReplicaQueryResult::address_,
+            "ServicePackageActivationId", Common::JsonConditionalMember<&DeployedServiceReplicaQueryResult::servicePackageActivationIdFilterSPtr_,
+                [](auto const & model) { return model.servicePackageActivationIdFilterSPtr_ != nullptr; }>{},
+            "HostProcessId", Common::JsonWireMember<&DeployedServiceReplicaQueryResult::hostProcessId_>{},
+            "ReconfigurationInformation", Common::JsonConditionalMember<&DeployedServiceReplicaQueryResult::reconfigurationInformation_, isStateful>{}};
     };
 }

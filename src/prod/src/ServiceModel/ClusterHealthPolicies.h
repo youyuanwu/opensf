@@ -3,14 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once 
+#pragma once
+
+#include <tuple>
 
 namespace ServiceModel
 {
     // Class used by HttpGateway to serialize POST body for cluster health policy and app health policy map
     struct ClusterHealthPolicies 
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
     {
     private:
         DENY_COPY(ClusterHealthPolicies);
@@ -20,15 +21,14 @@ namespace ServiceModel
         ClusterHealthPolicies(ClusterHealthPolicies && other) = default;
         ClusterHealthPolicies & operator = (ClusterHealthPolicies && other) = default;
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::ApplicationHealthPolicyMap, ApplicationHealthPolicies)
-            SERIALIZABLE_PROPERTY(Constants::ClusterHealthPolicy, ClusterHealthPolicyEntry)
-        END_JSON_SERIALIZABLE_PROPERTIES()
-
         FABRIC_FIELDS_02(ApplicationHealthPolicies, ClusterHealthPolicyEntry);
 
         std::map<std::wstring, ApplicationHealthPolicy> ApplicationHealthPolicies;
         ClusterHealthPolicy ClusterHealthPolicyEntry;
+
+        static constexpr auto json_fields = std::tuple{
+            "ApplicationHealthPolicyMap", Common::JsonWireMember<&ClusterHealthPolicies::ApplicationHealthPolicies>{},
+            "ClusterHealthPolicy", &ClusterHealthPolicies::ClusterHealthPolicyEntry};
     };
 }
 

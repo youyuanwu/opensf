@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     namespace ModelV2
@@ -15,12 +17,10 @@ namespace ServiceModel
         public:
             bool operator==(ApplicationProperties const &) const;
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(L"description", description_)
-                SERIALIZABLE_PROPERTY(L"debugParams", debugParams_)
-                SERIALIZABLE_PROPERTY_IF(L"services", Services, (Services.size() != 0))
-                SERIALIZABLE_PROPERTY(L"diagnostics", diagnostics_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_fields);
+            }
 
             FABRIC_FIELDS_04(description_, Services, debugParams_, diagnostics_);
 
@@ -42,6 +42,14 @@ namespace ServiceModel
             std::wstring debugParams_;
             std::vector<ContainerServiceDescription> Services;
             std::shared_ptr<DiagnosticsDescription2> diagnostics_;
+
+            static constexpr auto json_fields = std::tuple{
+                "description", &ApplicationProperties::description_,
+                "debugParams", &ApplicationProperties::debugParams_,
+                "services", Common::JsonConditionalMember<&ApplicationProperties::Services,
+                    [](auto const & model) { return !model.Services.empty(); }>{},
+                "diagnostics", Common::JsonConditionalMember<&ApplicationProperties::diagnostics_,
+                    [](auto const & model) { return model.diagnostics_ != nullptr; }>{}};
         };
 
         class ApplicationDescription
@@ -77,10 +85,10 @@ namespace ServiceModel
 
             void WriteTo(/* [in] */ Common::TextWriter &, Common::FormatOptions const &) const;
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES() 
-                SERIALIZABLE_PROPERTY_CHAIN()
-                SERIALIZABLE_PROPERTY(Constants::properties, Properties) 
-            END_JSON_SERIALIZABLE_PROPERTIES() 
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_fields);
+            }
 
             BEGIN_DYNAMIC_SIZE_ESTIMATION() 
                 DYNAMIC_SIZE_ESTIMATION_MEMBER(ApplicationUri)
@@ -92,6 +100,9 @@ namespace ServiceModel
         public:
             Common::NamingUri ApplicationUri;
             ApplicationProperties Properties; 
+
+            static constexpr auto json_fields = std::tuple_cat(ResourceDescription::json_fields, std::tuple{
+                "properties", &ApplicationDescription::Properties});
         };
     }
 }

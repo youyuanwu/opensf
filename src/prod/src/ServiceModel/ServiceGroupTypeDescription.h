@@ -3,12 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once 
+#pragma once
+
+#include <tuple>
 
 namespace ServiceModel
 {
     struct ServiceGroupTypeDescription;
-    struct ServiceGroupTypeMemberDescription : public Serialization::FabricSerializable, public Common::IFabricJsonSerializable
+    struct ServiceGroupTypeMemberDescription : public Serialization::FabricSerializable
     {
     public:
         ServiceGroupTypeMemberDescription();
@@ -29,14 +31,13 @@ namespace ServiceModel
 
         FABRIC_FIELDS_02(ServiceTypeName, LoadMetrics);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::ServiceTypeName, ServiceTypeName)
-            SERIALIZABLE_PROPERTY(Constants::LoadMetrics, LoadMetrics)
-        END_JSON_SERIALIZABLE_PROPERTIES()
-
     public:
         std::wstring ServiceTypeName;
         std::vector<ServiceLoadMetricDescription> LoadMetrics;
+
+        static constexpr auto json_fields = std::tuple{
+            "ServiceTypeName", &ServiceGroupTypeMemberDescription::ServiceTypeName,
+            "LoadMetrics", &ServiceGroupTypeMemberDescription::LoadMetrics};
 
     private:
         friend struct ServiceGroupTypeDescription;
@@ -49,7 +50,7 @@ namespace ServiceModel
     };
 
     struct ServiceManifestDescription;
-    struct ServiceGroupTypeDescription : public Serialization::FabricSerializable, public Common::IFabricJsonSerializable
+    struct ServiceGroupTypeDescription : public Serialization::FabricSerializable
     {
     public:
         ServiceGroupTypeDescription();
@@ -74,16 +75,15 @@ namespace ServiceModel
 
         FABRIC_FIELDS_03(UseImplicitFactory, Description, Members);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::ServiceTypeDescription, Description)
-            SERIALIZABLE_PROPERTY(Constants::ServiceGroupTypeMemberDescription, Members)
-            SERIALIZABLE_PROPERTY(Constants::UseImplicitFactory, UseImplicitFactory)
-        END_JSON_SERIALIZABLE_PROPERTIES()
-
     public:
         bool UseImplicitFactory;
         ServiceTypeDescription Description;
         std::vector<ServiceGroupTypeMemberDescription> Members;
+
+        static constexpr auto json_fields = std::tuple{
+            "ServiceTypeDescription", &ServiceGroupTypeDescription::Description,
+            "ServiceGroupTypeMemberDescription", &ServiceGroupTypeDescription::Members,
+            "UseImplicitFactory", &ServiceGroupTypeDescription::UseImplicitFactory};
 
     private:
         friend struct ServiceManifestDescription;

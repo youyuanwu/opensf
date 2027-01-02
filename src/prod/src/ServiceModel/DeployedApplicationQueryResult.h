@@ -5,11 +5,12 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     class DeployedApplicationQueryResult
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
         , public Common::ISizeEstimator
         , public IPageContinuationToken
     {
@@ -72,16 +73,6 @@ namespace ServiceModel
             tempDirectory_,
             healthState_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::Name, applicationName_)
-            SERIALIZABLE_PROPERTY(Constants::TypeName, applicationTypeName_)
-            SERIALIZABLE_PROPERTY_ENUM(Constants::Status, deployedApplicationStatus_)
-            SERIALIZABLE_PROPERTY(Constants::WorkDirectory, workDirectory_)
-            SERIALIZABLE_PROPERTY(Constants::LogDirectory, logDirectory_)
-            SERIALIZABLE_PROPERTY(Constants::TempDirectory, tempDirectory_)
-            SERIALIZABLE_PROPERTY_ENUM(Constants::HealthState, healthState_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
-
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_SIZE_ESTIMATION_MEMBER(applicationName_)
             DYNAMIC_SIZE_ESTIMATION_MEMBER(applicationTypeName_)
@@ -100,6 +91,16 @@ namespace ServiceModel
         std::wstring logDirectory_;
         std::wstring tempDirectory_;
         FABRIC_HEALTH_STATE healthState_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "Name", &DeployedApplicationQueryResult::applicationName_,
+            "TypeName", &DeployedApplicationQueryResult::applicationTypeName_,
+            "Status", Common::JsonWireMember<&DeployedApplicationQueryResult::deployedApplicationStatus_>{},
+            "WorkDirectory", &DeployedApplicationQueryResult::workDirectory_,
+            "LogDirectory", &DeployedApplicationQueryResult::logDirectory_,
+            "TempDirectory", &DeployedApplicationQueryResult::tempDirectory_,
+            "HealthState", Common::JsonWireMember<&DeployedApplicationQueryResult::healthState_>{}};
     };
 
     // This is a macro that defines type DeployedApplicationPagedList - needed for serialization test.

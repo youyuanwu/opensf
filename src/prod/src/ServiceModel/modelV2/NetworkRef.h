@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     namespace ModelV2
@@ -20,10 +22,10 @@ namespace ServiceModel
             __declspec(property(get=get_Endpoints)) std::vector<ServiceModel::ModelV2::EndpointRef> const & Endpoints;
             std::vector<ServiceModel::ModelV2::EndpointRef> const & get_Endpoints() const { return EndpointRefs; }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::nameCamelCase, Name)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::endpointRefsCamelCase, EndpointRefs)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_fields);
+            }
 
             BEGIN_DYNAMIC_SIZE_ESTIMATION()
                 DYNAMIC_SIZE_ESTIMATION_MEMBER(Name)
@@ -42,6 +44,10 @@ namespace ServiceModel
         public:
             std::wstring Name;
             std::vector<ServiceModel::ModelV2::EndpointRef> EndpointRefs;
+
+            static constexpr auto json_fields = std::tuple{
+                "name", &NetworkRef::Name,
+                "endpointRefs", &NetworkRef::EndpointRefs};
         };
     }
 }

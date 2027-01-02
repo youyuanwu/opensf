@@ -6,6 +6,7 @@
 #pragma once
 
 #include <cstdint>
+#include <tuple>
 
 namespace ServiceModel
 {
@@ -58,13 +59,18 @@ namespace ServiceModel
             continuationToken_,
             maxResults_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::ContinuationToken, continuationToken_);
-        SERIALIZABLE_PROPERTY(ServiceModel::Constants::MaxResults, maxResults_);
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Reflect(*this, json_fields);
+        }
 
     private:
         std::wstring continuationToken_;
         std::int64_t maxResults_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "ContinuationToken", &QueryPagingDescription::continuationToken_,
+            "MaxResults", Common::JsonWireMember<&QueryPagingDescription::maxResults_>{}};
     };
 }

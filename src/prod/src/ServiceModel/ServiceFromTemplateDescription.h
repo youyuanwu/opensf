@@ -7,12 +7,12 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <tuple>
 
 namespace ServiceModel
 {
     class ServiceFromTemplateDescription : 
-        public Serialization::FabricSerializable,
-        public Common::IFabricJsonSerializable
+        public Serialization::FabricSerializable
     {
     public:
         ServiceFromTemplateDescription();
@@ -62,15 +62,6 @@ namespace ServiceModel
 
         FABRIC_FIELDS_06(applicationName_, serviceName_, serviceTypeName_, servicePackageActivationMode_, initializationData_, serviceDnsName_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::ApplicationName, applicationName_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::ServiceName, serviceName_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::ServiceTypeName, serviceTypeName_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::InitializationData, initializationData_)
-            SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::ServicePackageActivationMode, servicePackageActivationMode_)
-			SERIALIZABLE_PROPERTY(ServiceModel::Constants::ServiceDnsName, serviceDnsName_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
-
     private:
         Common::ErrorCode FromPublicApiInternal(
             FABRIC_URI appName,
@@ -87,5 +78,14 @@ namespace ServiceModel
         std::wstring serviceTypeName_;
         ServicePackageActivationMode::Enum servicePackageActivationMode_;
         std::vector<std::byte> initializationData_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "ApplicationName", Common::JsonWireMember<&ServiceFromTemplateDescription::applicationName_>{},
+            "ServiceName", Common::JsonWireMember<&ServiceFromTemplateDescription::serviceName_>{},
+            "ServiceTypeName", &ServiceFromTemplateDescription::serviceTypeName_,
+            "InitializationData", Common::JsonWireMember<&ServiceFromTemplateDescription::initializationData_>{},
+            "ServicePackageActivationMode", Common::JsonWireMember<&ServiceFromTemplateDescription::servicePackageActivationMode_>{},
+            "ServiceDnsName", &ServiceFromTemplateDescription::serviceDnsName_};
     };
 }

@@ -13,12 +13,6 @@ using namespace Naming;
 using namespace HttpGateway;
 using namespace Management::FaultAnalysisService;
 
-HttpGateway::InvokeQuorumLossProgress::InvokeQuorumLossProgress()
-    : state_(TestCommandProgressState::Invalid)
-    , result_()   
-{
-}
-
 ErrorCode HttpGateway::InvokeQuorumLossProgress::FromInternalInterface(IInvokeQuorumLossProgressResultPtr &resultPtr)
 {
     std::shared_ptr<Management::FaultAnalysisService::InvokeQuorumLossProgress> progress = resultPtr->GetProgress();

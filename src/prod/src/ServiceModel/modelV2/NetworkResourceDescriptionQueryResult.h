@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include <tuple>
+
 namespace ServiceModel
 {
     namespace ModelV2
@@ -26,10 +28,10 @@ namespace ServiceModel
             DEFAULT_MOVE_CONSTRUCTOR(NetworkResourceDescriptionQueryResult);
             DEFAULT_MOVE_ASSIGNMENT(NetworkResourceDescriptionQueryResult);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(L"name", networkName_)
-                SERIALIZABLE_PROPERTY(L"properties", properties_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_fields);
+            }
 
             BEGIN_DYNAMIC_SIZE_ESTIMATION()
                 DYNAMIC_SIZE_ESTIMATION_MEMBER(networkName_)
@@ -73,12 +75,10 @@ namespace ServiceModel
                     DEFAULT_MOVE_CONSTRUCTOR(NetworkProperties);
                     DEFAULT_MOVE_ASSIGNMENT(NetworkProperties);
 
-                    BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                        SERIALIZABLE_PROPERTY_ENUM(Constants::KindLowerCase, networkType_)
-                        SERIALIZABLE_PROPERTY(Constants::NetworkAddressPrefixCamelCase, networkAddressPrefix_)
-                        SERIALIZABLE_PROPERTY_ENUM(Constants::status, networkStatus_)
-                        SERIALIZABLE_PROPERTY(Constants::statusDetails, networkStatusDetails_)
-                    END_JSON_SERIALIZABLE_PROPERTIES()
+                    void JsonProperties(Common::JsonFields & fields) override
+                    {
+                        fields.Reflect(*this, json_fields);
+                    }
     
                     BEGIN_DYNAMIC_SIZE_ESTIMATION()
                         DYNAMIC_SIZE_ESTIMATION_MEMBER(networkType_)
@@ -114,10 +114,22 @@ namespace ServiceModel
                     std::wstring networkAddressPrefix_;
                     FABRIC_NETWORK_STATUS networkStatus_ = FABRIC_NETWORK_STATUS_INVALID;
                     std::wstring networkStatusDetails_;
+
+                public:
+                    static constexpr auto json_fields = std::tuple{
+                        "kind", Common::JsonWireMember<&NetworkProperties::networkType_>{},
+                        "networkAddressPrefix", &NetworkProperties::networkAddressPrefix_,
+                        "status", Common::JsonWireMember<&NetworkProperties::networkStatus_>{},
+                        "statusDetails", &NetworkProperties::networkStatusDetails_};
             };
             
             std::wstring networkName_;
             NetworkProperties properties_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "name", &NetworkResourceDescriptionQueryResult::networkName_,
+                "properties", &NetworkResourceDescriptionQueryResult::properties_};
         };
 
         QUERY_JSON_LIST(NetworkResourceDescriptionQueryResultList, NetworkResourceDescriptionQueryResult)

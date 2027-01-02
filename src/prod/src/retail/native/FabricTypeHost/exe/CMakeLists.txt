@@ -4,7 +4,6 @@ set(LINUX_SOURCES
   ../Main.cpp
   ../ComStatelessServiceFactory.cpp
   ../ComStatelessServiceInstance.cpp
-  ../EndpointsDescription.cpp
   ../StatelessServiceTypeHost.cpp
   )
 

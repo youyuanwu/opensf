@@ -66,19 +66,20 @@ namespace TpccService
                 countItems_);
         }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(L"CountWarehouses", countWarehouses_)
-            SERIALIZABLE_PROPERTY(L"CountDistricts", countDistricts_)
-            SERIALIZABLE_PROPERTY(L"CountCustomers", countCustomers_)
-            SERIALIZABLE_PROPERTY(L"CountNewOrders", countNewOrders_)
-            SERIALIZABLE_PROPERTY(L"CountOrders", countOrders_)
-            SERIALIZABLE_PROPERTY(L"CountHistory", countHistory_)
-            SERIALIZABLE_PROPERTY(L"CountStock", countStock_)
-            SERIALIZABLE_PROPERTY(L"CountOrderLine", countOrderLine_)
-            SERIALIZABLE_PROPERTY(L"CountItems", countItems_)
-            SERIALIZABLE_PROPERTY(L"LastCommittedSequenceNumber", lastCommittedSequenceNumber_)
-			SERIALIZABLE_PROPERTY(L"CurrentDataLossNumber", currentDataLossNumber_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(L"CountWarehouses", countWarehouses_);
+            fields.Field(L"CountDistricts", countDistricts_);
+            fields.Field(L"CountCustomers", countCustomers_);
+            fields.Field(L"CountNewOrders", countNewOrders_);
+            fields.Field(L"CountOrders", countOrders_);
+            fields.Field(L"CountHistory", countHistory_);
+            fields.Field(L"CountStock", countStock_);
+            fields.Field(L"CountOrderLine", countOrderLine_);
+            fields.Field(L"CountItems", countItems_);
+            fields.Field(L"LastCommittedSequenceNumber", lastCommittedSequenceNumber_);
+            fields.Field(L"CurrentDataLossNumber", currentDataLossNumber_);
+        }
 
     private:
         LONG64 countWarehouses_;

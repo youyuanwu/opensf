@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     namespace ModelV2
@@ -25,11 +27,10 @@ namespace ServiceModel
             __declspec(property(get = get_Destination)) GatewayDestination const & Destination;
             GatewayDestination const & get_Destination() const { return destination_; }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(L"name", name_)
-                SERIALIZABLE_PROPERTY(L"port", listenPort_)
-                SERIALIZABLE_PROPERTY(L"destination", destination_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_fields);
+            }
 
             FABRIC_FIELDS_03(name_, listenPort_, destination_);
 
@@ -49,6 +50,11 @@ namespace ServiceModel
             std::wstring name_;
             unsigned int listenPort_;
             GatewayDestination destination_;
+
+            static constexpr auto json_fields = std::tuple{
+                "name", &TcpConfig::name_,
+                "port", Common::JsonWireMember<&TcpConfig::listenPort_>{},
+                "destination", &TcpConfig::destination_};
         };
     }
 }

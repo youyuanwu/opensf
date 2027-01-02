@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     //
@@ -51,13 +53,13 @@ namespace ServiceModel
             return *this;
         }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_CHAIN()
-            SERIALIZABLE_PROPERTY(Constants::Id, applicationId_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
-
     private:
         std::wstring applicationId_;
+
+    public:
+        static constexpr auto json_fields = std::tuple_cat(
+            ApplicationQueryResult::json_fields,
+            std::tuple{"Id", &ApplicationQueryResultWrapper::applicationId_});
     };
 
     // Used to serialize results in REST

@@ -1923,7 +1923,7 @@ protected:
 
         vector<GetContainerResponse> getContianerResponseList;
         auto byteBuffer = make_unique<ByteBuffer>(move(apiExecResp.ResponseBody));
-        error = JsonHelper::Deserialize(getContianerResponseList, byteBuffer);
+        error = opensf::deserialize_json(getContianerResponseList, byteBuffer);
         if (!error.IsSuccess())
         {
             WriteWarning(
@@ -2212,7 +2212,7 @@ protected:
         else
         {
             ContainerApiResponse containerApiResponse;
-            error = JsonHelper::Deserialize(containerApiResponse, result);
+            error = containerApiResponse.FromJsonString(result);
 
             if (error.IsSuccess())
             {
@@ -2221,7 +2221,7 @@ protected:
                 if (containerApiResult.Status() == 200)
                 {
                     ContainerStatsResponse containerStatsResponse;
-                    error = JsonHelper::Deserialize(containerStatsResponse, containerApiResult.Body());
+                    error = opensf::deserialize_json(containerStatsResponse, containerApiResult.Body());
                     if (error.IsSuccess())
                     {
                         memoryUsage_ = containerStatsResponse.MemoryStats_.MemoryUsage_;
@@ -2386,7 +2386,7 @@ protected:
             response);
 
         auto byteBuffer = make_unique<ByteBuffer>(move(apiExecResp.ResponseBody));
-        error = JsonHelper::Deserialize(containerInspect_, byteBuffer);
+        error = opensf::deserialize_json(containerInspect_, byteBuffer);
 
         TryComplete(operation->Parent, error);
         return;
@@ -2499,7 +2499,7 @@ protected:
             move(apiExecResp.ContentEncoding),
             move(responseBody));
 
-        error = JsonHelper::Serialize(responseObj, response_);
+        error = responseObj.ToJsonString(response_);
         if (!error.IsSuccess())
         {
             WriteWarning(

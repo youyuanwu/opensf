@@ -3,7 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once 
+#pragma once
+
+#include <tuple>
 
 #include "Common/StringUtility.h"
 
@@ -11,7 +13,6 @@ namespace ServiceModel
 {
     class HealthInformation
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
         , public Common::ISizeEstimator
     {
         DEFAULT_COPY_CONSTRUCTOR(HealthInformation)
@@ -94,16 +95,6 @@ namespace ServiceModel
 
         void WriteTo(/* [in] */ Common::TextWriter&, Common::FormatOptions const &) const;
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::SourceId, sourceId_)
-            SERIALIZABLE_PROPERTY(Constants::Property, property_)
-            SERIALIZABLE_PROPERTY_ENUM(Constants::HealthState, state_)
-            SERIALIZABLE_PROPERTY(Constants::TimeToLiveInMs, timeToLive_)// TODO Update publicapi
-            SERIALIZABLE_PROPERTY(Constants::Description, description_)
-            SERIALIZABLE_PROPERTY(Constants::SequenceNumber, sequenceNumber_)
-            SERIALIZABLE_PROPERTY(Constants::RemoveWhenExpired, removeWhenExpired_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
-
         //timeToLive_ is initialized with MaxValue, so it has no dynamic overhead
         BEGIN_BASE_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_SIZE_ESTIMATION_MEMBER(sourceId_)
@@ -131,5 +122,15 @@ namespace ServiceModel
 
         // Generated internally when the report is accepted
         Common::DateTime sourceUtcTimestamp_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "SourceId", &HealthInformation::sourceId_,
+            "Property", &HealthInformation::property_,
+            "HealthState", Common::JsonWireMember<&HealthInformation::state_>{},
+            "TimeToLiveInMilliSeconds", Common::JsonWireMember<&HealthInformation::timeToLive_>{},
+            "Description", &HealthInformation::description_,
+            "SequenceNumber", Common::JsonWireMember<&HealthInformation::sequenceNumber_>{},
+            "RemoveWhenExpired", &HealthInformation::removeWhenExpired_};
     };
 }

@@ -143,19 +143,20 @@ namespace NightWatchTXRService
                 TestStatus::ToString(status_));
         }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(L"NumberOfOperations", numberOfOperations_)
-            SERIALIZABLE_PROPERTY(L"DurationSeconds", durationSeconds_)
-            SERIALIZABLE_PROPERTY(L"OperationsPerSecond", operationsPerSecond_)
-            SERIALIZABLE_PROPERTY(L"OperationsPerMillisecond", operationsPerMillisecond_)
-            SERIALIZABLE_PROPERTY(L"Throughput", throughput_)
-            SERIALIZABLE_PROPERTY(L"AverageLatency", averageLatency_)
-            SERIALIZABLE_PROPERTY(L"NumberOfWriters", numberOfWriters_)
-            SERIALIZABLE_PROPERTY(L"StartTicks", startTicks_)
-            SERIALIZABLE_PROPERTY(L"EndTicks", endTicks_)
-            SERIALIZABLE_PROPERTY(L"CodePackageDirectory", codePackageDirectory_)
-            SERIALIZABLE_PROPERTY_ENUM(L"Status", status_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(L"NumberOfOperations", numberOfOperations_);
+            fields.Field(L"DurationSeconds", durationSeconds_);
+            fields.Field(L"OperationsPerSecond", operationsPerSecond_);
+            fields.Field(L"OperationsPerMillisecond", operationsPerMillisecond_);
+            fields.Field(L"Throughput", throughput_);
+            fields.Field(L"AverageLatency", averageLatency_);
+            fields.Field(L"NumberOfWriters", numberOfWriters_);
+            fields.Field(L"StartTicks", startTicks_);
+            fields.Field(L"EndTicks", endTicks_);
+            fields.Field(L"CodePackageDirectory", codePackageDirectory_);
+            fields.Enum(L"Status", status_);
+        }
 
     private:
         ULONG numberOfOperations_;

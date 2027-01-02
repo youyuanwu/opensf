@@ -4,6 +4,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Reliability
 {
     struct ServiceScalingPolicyDescription;
@@ -11,7 +13,6 @@ namespace Reliability
 
     struct ServiceScalingPolicyDescription
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
     {
     public:
         ServiceScalingPolicyDescription();
@@ -56,11 +57,6 @@ namespace Reliability
 
         Common::ErrorCode Validate(bool isStateful) const;
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::ScalingTrigger, trigger_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::ScalingMechanism, mechanism_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
-
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_SIZE_ESTIMATION_MEMBER(mechanism_)
             DYNAMIC_SIZE_ESTIMATION_MEMBER(trigger_)
@@ -73,6 +69,13 @@ namespace Reliability
     protected:
         ScalingMechanismSPtr mechanism_;
         ScalingTriggerSPtr trigger_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "ScalingTrigger", Common::JsonConditionalMember<&ServiceScalingPolicyDescription::trigger_,
+                [](auto const & model) { return model.trigger_ != nullptr; }>{},
+            "ScalingMechanism", Common::JsonConditionalMember<&ServiceScalingPolicyDescription::mechanism_,
+                [](auto const & model) { return model.mechanism_ != nullptr; }>{}};
     };
 }
 

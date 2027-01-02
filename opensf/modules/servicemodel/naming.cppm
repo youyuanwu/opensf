@@ -58,6 +58,8 @@ export namespace ServiceModel
     namespace ServicePackageActivationMode
     {
         using ::ServiceModel::ServicePackageActivationMode::Enum;
+        using ::ServiceModel::ServicePackageActivationMode::EnumFromString;
+        using ::ServiceModel::ServicePackageActivationMode::EnumToString;
         using ::ServiceModel::ServicePackageActivationMode::FromPublicApi;
         using ::ServiceModel::ServicePackageActivationMode::ToPublicApi;
         using ::ServiceModel::ServicePackageActivationMode::SharedProcess;
@@ -74,6 +76,12 @@ export namespace Federation
 {
     using ::Federation::NodeId;
     using ::Federation::NodeInstance;
+}
+
+export namespace ServiceModel::PartitionSchemeDescription
+{
+    using ::ServiceModel::PartitionSchemeDescription::EnumFromString;
+    using ::ServiceModel::PartitionSchemeDescription::EnumToString;
 }
 
 export namespace Reliability
@@ -183,6 +191,8 @@ export namespace Naming::PartitionKind
 {
     using ::Naming::PartitionKind::Enum;
     using enum ::Naming::PartitionKind::Enum;
+    using ::Naming::PartitionKind::EnumFromString;
+    using ::Naming::PartitionKind::EnumToString;
     using ::Naming::PartitionKind::WriteToTextWriter;
     using ::Naming::PartitionKind::FromPublicApi;
 }
@@ -191,5 +201,7 @@ export namespace Naming::PropertyBatchInfoType
 {
     using ::Naming::PropertyBatchInfoType::Enum;
     using enum ::Naming::PropertyBatchInfoType::Enum;
+    using ::Naming::PropertyBatchInfoType::EnumFromString;
+    using ::Naming::PropertyBatchInfoType::EnumToString;
     using ::Naming::PropertyBatchInfoType::WriteToTextWriter;
 }

@@ -57,6 +57,12 @@ export namespace ServiceModel
     using ::ServiceModel::QueryPagingDescription;
     using ::ServiceModel::ReplicaResourceQueryResult;
     using ::ServiceModel::SingleInstanceDeploymentQueryResult;
+
+    namespace SingleInstanceDeploymentStatus
+    {
+        using ::ServiceModel::SingleInstanceDeploymentStatus::EnumFromString;
+        using ::ServiceModel::SingleInstanceDeploymentStatus::EnumToString;
+    }
 }
 
 export namespace Management::ClusterManager
@@ -70,16 +76,22 @@ export namespace ServiceModel::ModelV2
     {
         using ::ServiceModel::ModelV2::AutoScalingMechanismKind::Enum;
         using ::ServiceModel::ModelV2::AutoScalingMechanismKind::AddRemoveReplica;
+        using ::ServiceModel::ModelV2::AutoScalingMechanismKind::EnumFromString;
+        using ::ServiceModel::ModelV2::AutoScalingMechanismKind::EnumToString;
     }
     namespace AutoScalingMetricKind
     {
         using ::ServiceModel::ModelV2::AutoScalingMetricKind::Enum;
         using ::ServiceModel::ModelV2::AutoScalingMetricKind::Resource;
+        using ::ServiceModel::ModelV2::AutoScalingMetricKind::EnumFromString;
+        using ::ServiceModel::ModelV2::AutoScalingMetricKind::EnumToString;
     }
     namespace AutoScalingTriggerKind
     {
         using ::ServiceModel::ModelV2::AutoScalingTriggerKind::Enum;
         using ::ServiceModel::ModelV2::AutoScalingTriggerKind::AverageLoad;
+        using ::ServiceModel::ModelV2::AutoScalingTriggerKind::EnumFromString;
+        using ::ServiceModel::ModelV2::AutoScalingTriggerKind::EnumToString;
     }
     namespace DiagnosticsSinkKind
     {
@@ -94,12 +106,23 @@ export namespace ServiceModel::ModelV2
     {
         using ::ServiceModel::ModelV2::ApplicationScopedVolumeProvider::Enum;
         using enum ::ServiceModel::ModelV2::ApplicationScopedVolumeProvider::Enum;
+        using ::ServiceModel::ModelV2::ApplicationScopedVolumeProvider::EnumFromString;
+        using ::ServiceModel::ModelV2::ApplicationScopedVolumeProvider::EnumToString;
         using ::ServiceModel::ModelV2::ApplicationScopedVolumeProvider::WriteToTextWriter;
+    }
+    namespace GatewayResourceStatus
+    {
+        using ::ServiceModel::ModelV2::GatewayResourceStatus::Enum;
+        using enum ::ServiceModel::ModelV2::GatewayResourceStatus::Enum;
+        using ::ServiceModel::ModelV2::GatewayResourceStatus::EnumFromString;
+        using ::ServiceModel::ModelV2::GatewayResourceStatus::EnumToString;
     }
     namespace PathMatchType
     {
         using ::ServiceModel::ModelV2::PathMatchType::Enum;
         using enum ::ServiceModel::ModelV2::PathMatchType::Enum;
+        using ::ServiceModel::ModelV2::PathMatchType::EnumFromString;
+        using ::ServiceModel::ModelV2::PathMatchType::EnumToString;
         using ::ServiceModel::ModelV2::PathMatchType::WriteToTextWriter;
     }
 
@@ -169,5 +192,7 @@ export namespace ServiceModel::ModelV2::HeaderMatchType
 {
     using ::ServiceModel::ModelV2::HeaderMatchType::Enum;
     using enum ::ServiceModel::ModelV2::HeaderMatchType::Enum;
+    using ::ServiceModel::ModelV2::HeaderMatchType::EnumFromString;
+    using ::ServiceModel::ModelV2::HeaderMatchType::EnumToString;
     using ::ServiceModel::ModelV2::HeaderMatchType::WriteToTextWriter;
 }

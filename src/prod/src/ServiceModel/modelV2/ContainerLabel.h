@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     namespace ModelV2
@@ -28,10 +30,10 @@ namespace ServiceModel
             std::wstring const & get_Value() const { return value_; }
             void put_Value(std::wstring const & value) { value_ = value; }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(L"name", name_)
-                SERIALIZABLE_PROPERTY(L"value", value_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_fields);
+            }
 
             FABRIC_FIELDS_02(name_, value_);
 
@@ -49,6 +51,11 @@ namespace ServiceModel
         protected:
             std::wstring name_;
             std::wstring value_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "name", &ContainerLabel::name_,
+                "value", &ContainerLabel::value_};
         };
     }
 }

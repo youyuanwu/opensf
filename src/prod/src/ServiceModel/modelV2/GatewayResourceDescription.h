@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     namespace ModelV2
@@ -16,16 +18,10 @@ namespace ServiceModel
             : public ModelType
         {
         public:
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(L"description", description_)
-                SERIALIZABLE_PROPERTY(L"sourceNetwork", sourceNetwork_)
-                SERIALIZABLE_PROPERTY(L"destinationNetwork", destinationNetwork_)
-                SERIALIZABLE_PROPERTY_ENUM(Constants::status, status_)
-                SERIALIZABLE_PROPERTY(L"statusDetails", statusDetails_)
-                SERIALIZABLE_PROPERTY_IF(L"tcp", tcp_, (tcp_.size() != 0))
-                SERIALIZABLE_PROPERTY_IF(L"http", http_, (http_.size() != 0))
-                SERIALIZABLE_PROPERTY(L"ipAddress", ipAddress_)
-                END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_fields);
+            }
 
                 FABRIC_FIELDS_08(description_, sourceNetwork_, destinationNetwork_, status_, statusDetails_, tcp_, http_, ipAddress_);
 
@@ -55,6 +51,18 @@ namespace ServiceModel
             std::vector<TcpConfig> tcp_;
             std::vector<HttpConfig> http_;
             std::wstring ipAddress_;
+
+            static constexpr auto json_fields = std::tuple{
+                "description", &GatewayProperties::description_,
+                "sourceNetwork", &GatewayProperties::sourceNetwork_,
+                "destinationNetwork", &GatewayProperties::destinationNetwork_,
+                "status", Common::JsonWireMember<&GatewayProperties::status_>{},
+                "statusDetails", &GatewayProperties::statusDetails_,
+                "tcp", Common::JsonConditionalMember<&GatewayProperties::tcp_,
+                    [](auto const & model) { return !model.tcp_.empty(); }>{},
+                "http", Common::JsonConditionalMember<&GatewayProperties::http_,
+                    [](auto const & model) { return !model.http_.empty(); }>{},
+                "ipAddress", &GatewayProperties::ipAddress_};
         };
 
         class GatewayResourceDescription
@@ -94,10 +102,10 @@ namespace ServiceModel
 
             void WriteTo(/* [in] */ Common::TextWriter &, Common::FormatOptions const &) const;
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY_CHAIN()
-                SERIALIZABLE_PROPERTY(Constants::properties, Properties)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_fields);
+            }
 
             BEGIN_DYNAMIC_SIZE_ESTIMATION()
                 DYNAMIC_SIZE_ESTIMATION_CHAIN()
@@ -111,6 +119,9 @@ namespace ServiceModel
 
         public:
             GatewayProperties Properties;
+
+            static constexpr auto json_fields = std::tuple_cat(ResourceDescription::json_fields, std::tuple{
+                "properties", &GatewayResourceDescription::Properties});
         };
         QUERY_JSON_LIST(GatewayResourceDescriptionList, GatewayResourceDescription)
     }

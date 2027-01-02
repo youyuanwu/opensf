@@ -15,16 +15,6 @@ namespace Hosting2
 {
     StringLiteral const TraceType_OverlayNetworkDefinition("OverlayNetworkDefinition");
 
-    Common::WStringLiteral const OverlayNetworkDefinition::NetworkNameParameter(L"Name");
-    Common::WStringLiteral const OverlayNetworkDefinition::NetworkTypeParameter(L"Type");
-    Common::WStringLiteral const OverlayNetworkDefinition::NetworkAdapterNameParameter(L"NetworkAdapterName");
-    Common::WStringLiteral const OverlayNetworkDefinition::StartMacPoolAddressParameter(L"StartMacAddress");
-    Common::WStringLiteral const OverlayNetworkDefinition::EndMacPoolAddressParameter(L"EndMacAddress");
-    Common::WStringLiteral const OverlayNetworkDefinition::SubnetParameter(L"Subnet");
-    Common::WStringLiteral const OverlayNetworkDefinition::GatewayAddressParameter(L"GatewayAddress");
-    Common::WStringLiteral const OverlayNetworkDefinition::VxlanIdParameter(L"VxlanID");
-    Common::WStringLiteral const OverlayNetworkDefinition::NodeIpAddressParameter(L"InfraIPAddress");
-
     OverlayNetworkDefinition::OverlayNetworkDefinition(
         std::wstring networkName,
         std::wstring networkId,

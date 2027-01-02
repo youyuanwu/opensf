@@ -3,7 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once 
+#pragma once
+
+#include <tuple>
 
 #include <cstdint>
 
@@ -11,7 +13,6 @@ namespace ServiceModel
 {
     class LoadMetricInformation 
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
     {
     public:
         LoadMetricInformation();
@@ -124,33 +125,6 @@ namespace ServiceModel
         void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
         std::wstring ToString() const;
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::Name, name_)
-            SERIALIZABLE_PROPERTY(Constants::IsBalancedBefore, isBlanacedBefore_)
-            SERIALIZABLE_PROPERTY(Constants::IsBalancedAfter, isBlanacedAfter_)
-            SERIALIZABLE_PROPERTY(Constants::DeviationBefore, deviationBefore_)
-            SERIALIZABLE_PROPERTY(Constants::DeviationAfter, deviationAfter_)
-            SERIALIZABLE_PROPERTY(Constants::BalancingThreshold, balancingThreshold_)
-            SERIALIZABLE_PROPERTY(Constants::Action, action_)
-            SERIALIZABLE_PROPERTY(Constants::ActivityThreshold, activityThreshold_)
-            SERIALIZABLE_PROPERTY(Constants::ClusterCapacity, clusterCapacity_)
-            SERIALIZABLE_PROPERTY(Constants::ClusterLoad, clusterLoad_)
-            SERIALIZABLE_PROPERTY(Constants::RemainingUnbufferedCapacity, remainingUnbufferedCapacity_)
-            SERIALIZABLE_PROPERTY(Constants::NodeBufferPercentage, nodeBufferPercentage_)
-            SERIALIZABLE_PROPERTY(Constants::BufferedCapacity, bufferedCapacity_)
-            SERIALIZABLE_PROPERTY(Constants::RemainingBufferedCapacity, remainingBufferedCapacity_)
-            SERIALIZABLE_PROPERTY(Constants::IsClusterCapacityViolation, isClusterCapacityViolation_)
-            SERIALIZABLE_PROPERTY(Constants::MinNodeLoadValue, minNodeLoadValue_)
-            SERIALIZABLE_PROPERTY(Constants::MinNodeLoadId, minNodeLoadNodeId_)
-            SERIALIZABLE_PROPERTY(Constants::MaxNodeLoadValue, maxNodeLoadValue_)
-            SERIALIZABLE_PROPERTY(Constants::MaxNodeLoadId, maxNodeLoadNodeId_)
-            SERIALIZABLE_PROPERTY(Constants::CurrentClusterLoad, currentClusterLoad_)
-            SERIALIZABLE_PROPERTY(Constants::BufferedClusterCapacityRemaining, bufferedClusterCapacityRemaining_)
-            SERIALIZABLE_PROPERTY(Constants::ClusterCapacityRemaining, clusterCapacityRemaining_)
-            SERIALIZABLE_PROPERTY(Constants::MaximumNodeLoad, maximumNodeLoad_)
-            SERIALIZABLE_PROPERTY(Constants::MinimumNodeLoad, minimumNodeLoad_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
-
         FABRIC_FIELDS_24(name_,
         isBlanacedBefore_,
         isBlanacedAfter_, 
@@ -201,6 +175,33 @@ namespace ServiceModel
         double clusterCapacityRemaining_;
         double maximumNodeLoad_;
         double minimumNodeLoad_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "Name", &LoadMetricInformation::name_,
+            "IsBalancedBefore", &LoadMetricInformation::isBlanacedBefore_,
+            "IsBalancedAfter", &LoadMetricInformation::isBlanacedAfter_,
+            "DeviationBefore", Common::JsonWireMember<&LoadMetricInformation::deviationBefore_>{},
+            "DeviationAfter", Common::JsonWireMember<&LoadMetricInformation::deviationAfter_>{},
+            "BalancingThreshold", Common::JsonWireMember<&LoadMetricInformation::balancingThreshold_>{},
+            "Action", &LoadMetricInformation::action_,
+            "ActivityThreshold", Common::JsonWireMember<&LoadMetricInformation::activityThreshold_>{},
+            "ClusterCapacity", Common::JsonWireMember<&LoadMetricInformation::clusterCapacity_>{},
+            "ClusterLoad", Common::JsonWireMember<&LoadMetricInformation::clusterLoad_>{},
+            "RemainingUnbufferedCapacity", Common::JsonWireMember<&LoadMetricInformation::remainingUnbufferedCapacity_>{},
+            "NodeBufferPercentage", Common::JsonWireMember<&LoadMetricInformation::nodeBufferPercentage_>{},
+            "BufferedCapacity", Common::JsonWireMember<&LoadMetricInformation::bufferedCapacity_>{},
+            "RemainingBufferedCapacity", Common::JsonWireMember<&LoadMetricInformation::remainingBufferedCapacity_>{},
+            "IsClusterCapacityViolation", &LoadMetricInformation::isClusterCapacityViolation_,
+            "MinNodeLoadValue", Common::JsonWireMember<&LoadMetricInformation::minNodeLoadValue_>{},
+            "MinNodeLoadId", Common::JsonWireMember<&LoadMetricInformation::minNodeLoadNodeId_>{},
+            "MaxNodeLoadValue", Common::JsonWireMember<&LoadMetricInformation::maxNodeLoadValue_>{},
+            "MaxNodeLoadId", Common::JsonWireMember<&LoadMetricInformation::maxNodeLoadNodeId_>{},
+            "CurrentClusterLoad", Common::JsonWireMember<&LoadMetricInformation::currentClusterLoad_>{},
+            "BufferedClusterCapacityRemaining", Common::JsonWireMember<&LoadMetricInformation::bufferedClusterCapacityRemaining_>{},
+            "ClusterCapacityRemaining", Common::JsonWireMember<&LoadMetricInformation::clusterCapacityRemaining_>{},
+            "MaximumNodeLoad", Common::JsonWireMember<&LoadMetricInformation::maximumNodeLoad_>{},
+            "MinimumNodeLoad", Common::JsonWireMember<&LoadMetricInformation::minimumNodeLoad_>{}};
     };
 }
 

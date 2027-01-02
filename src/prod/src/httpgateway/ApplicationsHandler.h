@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace HttpGateway
 {
     class ApplicationsHandler
@@ -204,14 +206,10 @@ namespace HttpGateway
             __declspec (property(get=get_InitData)) Common::ByteBuffer const& InitData;
             Common::ByteBuffer const& get_InitData() const { return initData_; }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ApplicationName, appName_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ServiceName, serviceName_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ServiceTypeName, serviceType_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::InitializationData, initData_)
-                SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::ServicePackageActivationMode, servicePackageActivationMode_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ServiceDnsName, serviceDnsName_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_fields);
+            }
 
         private:
             std::wstring appName_;
@@ -220,6 +218,15 @@ namespace HttpGateway
             std::wstring serviceType_;
             Common::ByteBuffer initData_;
             ServiceModel::ServicePackageActivationMode::Enum servicePackageActivationMode_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "ApplicationName", &CreateServiceFromTemplateData::appName_,
+                "ServiceName", &CreateServiceFromTemplateData::serviceName_,
+                "ServiceTypeName", &CreateServiceFromTemplateData::serviceType_,
+                "InitializationData", Common::JsonWireMember<&CreateServiceFromTemplateData::initData_>{},
+                "ServicePackageActivationMode", Common::JsonWireMember<&CreateServiceFromTemplateData::servicePackageActivationMode_>{},
+                "ServiceDnsName", &CreateServiceFromTemplateData::serviceDnsName_};
         };
 
         class CreateServiceGroupFromTemplateData : public Common::IFabricJsonSerializable
@@ -246,13 +253,10 @@ namespace HttpGateway
             __declspec (property(get = get_InitData)) Common::ByteBuffer const& InitData;
             Common::ByteBuffer const& get_InitData() const { return initData_; }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ApplicationName, appName_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ServiceName, serviceName_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ServiceTypeName, serviceType_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::InitializationData, initData_)
-                SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::ServicePackageActivationMode, servicePackageActivationMode_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_fields);
+            }
 
         private:
             std::wstring appName_;
@@ -260,6 +264,14 @@ namespace HttpGateway
             std::wstring serviceType_;
             Common::ByteBuffer initData_;
             ServiceModel::ServicePackageActivationMode::Enum servicePackageActivationMode_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "ApplicationName", &CreateServiceGroupFromTemplateData::appName_,
+                "ServiceName", &CreateServiceGroupFromTemplateData::serviceName_,
+                "ServiceTypeName", &CreateServiceGroupFromTemplateData::serviceType_,
+                "InitializationData", Common::JsonWireMember<&CreateServiceGroupFromTemplateData::initData_>{},
+                "ServicePackageActivationMode", Common::JsonWireMember<&CreateServiceGroupFromTemplateData::servicePackageActivationMode_>{}};
         };
 
         //
@@ -273,12 +285,17 @@ namespace HttpGateway
             __declspec(property(get=get_NextUpgradeDomain)) std::wstring &NextUpgradeDomain;
             std::wstring const& get_NextUpgradeDomain() const { return nextUpgradeDomain_; }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::UpgradeDomainName, nextUpgradeDomain_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_fields);
+            }
 
         private:
             std::wstring nextUpgradeDomain_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "UpgradeDomainName", &MoveNextUpgradeDomainData::nextUpgradeDomain_};
         };
 
         class PreviousRspVersionData : public Common::IFabricJsonSerializable
@@ -289,12 +306,17 @@ namespace HttpGateway
             __declspec(property(get=get_Version)) std::wstring &Version;
             std::wstring const& get_Version() const { return previousRspVersion_; }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::PreviousRspVersion, previousRspVersion_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_fields);
+            }
 
         private:
             std::wstring previousRspVersion_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "PreviousRspVersion", &PreviousRspVersionData::previousRspVersion_};
         };
 
         class StartPartitionRestartData : public Common::IFabricJsonSerializable
@@ -314,12 +336,10 @@ namespace HttpGateway
             __declspec(property(get = get_RestartPartitionMode)) FABRIC_RESTART_PARTITION_MODE const& RestartPartitionMode;
             FABRIC_RESTART_PARTITION_MODE const& get_RestartPartitionMode() const { return restartPartitionMode_; }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::OperationId, operationId_)
-                SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::PartitionSelectorType, partitionSelectorType_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::PartitionKey, partitionKey_)
-                SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::RestartPartitionMode, restartPartitionMode_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_fields);
+            }
 
         private:
             std::wstring operationId_;
@@ -332,6 +352,13 @@ namespace HttpGateway
 
             //Management::FaultAnalysisService::RestartPartitionMode::Enum restartPartitionMode_;
             FABRIC_RESTART_PARTITION_MODE restartPartitionMode_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "OperationId", &StartPartitionRestartData::operationId_,
+                "PartitionSelectorType", Common::JsonWireMember<&StartPartitionRestartData::partitionSelectorType_>{},
+                "PartitionKey", &StartPartitionRestartData::partitionKey_,
+                "RestartPartitionMode", Common::JsonWireMember<&StartPartitionRestartData::restartPartitionMode_>{}};
         };
 
         class StartPartitionQuorumLossData : public Common::IFabricJsonSerializable
@@ -354,13 +381,10 @@ namespace HttpGateway
             __declspec(property(get = get_QuorumLossDurationInSeconds)) DWORD QuorumLossDurationInSeconds;
             DWORD get_QuorumLossDurationInSeconds() const { return quorumLossDurationInSeconds_; }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::OperationId, operationId_)
-                SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::PartitionSelectorType, partitionSelectorType_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::PartitionKey, partitionKey_)
-                SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::QuorumLossMode, quorumLossMode_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::QuorumLossDurationInSeconds, quorumLossDurationInSeconds_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_fields);
+            }
 
         private:
             std::wstring operationId_;
@@ -375,6 +399,14 @@ namespace HttpGateway
             FABRIC_QUORUM_LOSS_MODE quorumLossMode_;
 
             DWORD quorumLossDurationInSeconds_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "OperationId", &StartPartitionQuorumLossData::operationId_,
+                "PartitionSelectorType", Common::JsonWireMember<&StartPartitionQuorumLossData::partitionSelectorType_>{},
+                "PartitionKey", &StartPartitionQuorumLossData::partitionKey_,
+                "QuorumLossMode", Common::JsonWireMember<&StartPartitionQuorumLossData::quorumLossMode_>{},
+                "QuorumLossDurationInSeconds", Common::JsonWireMember<&StartPartitionQuorumLossData::quorumLossDurationInSeconds_>{}};
         };
 
         class StartPartitionDataLossData : public Common::IFabricJsonSerializable
@@ -403,12 +435,10 @@ namespace HttpGateway
             __declspec(property(get = get_DataLossMode)) FABRIC_DATA_LOSS_MODE const& DataLossMode;
             FABRIC_DATA_LOSS_MODE const& get_DataLossMode() const { return dataLossMode_; }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::OperationId, operationId_)
-                SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::PartitionSelectorType, partitionSelectorType_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::PartitionKey, partitionKey_)
-                SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::DataLossMode, dataLossMode_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_fields);
+            }
 
         private:
             std::wstring operationId_;
@@ -421,6 +451,13 @@ namespace HttpGateway
 
         //    Management::FaultAnalysisService::DataLossMode::Enum dataLossMode_;
             FABRIC_DATA_LOSS_MODE dataLossMode_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "OperationId", &StartPartitionDataLossData::operationId_,
+                "PartitionSelectorType", Common::JsonWireMember<&StartPartitionDataLossData::partitionSelectorType_>{},
+                "PartitionKey", &StartPartitionDataLossData::partitionKey_,
+                "DataLossMode", Common::JsonWireMember<&StartPartitionDataLossData::dataLossMode_>{}};
         };
     };
 }

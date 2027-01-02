@@ -3,13 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once 
+#pragma once
+
+#include <tuple>
 
 namespace ServiceModel
 {
     class ApplicationQueryResult
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
         , public Common::ISizeEstimator
         , public IPageContinuationToken
     {
@@ -62,16 +63,6 @@ namespace ServiceModel
             upgradeParameters_,
             applicationDefinitionKind_)
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::Name, applicationName_)
-            SERIALIZABLE_PROPERTY(Constants::TypeName, applicationTypeName_)
-            SERIALIZABLE_PROPERTY(Constants::TypeVersion, applicationTypeVersion_)
-            SERIALIZABLE_PROPERTY_ENUM(Constants::Status, applicationStatus_)
-            SERIALIZABLE_PROPERTY(Constants::Parameters, applicationParameters_)
-            SERIALIZABLE_PROPERTY_ENUM(Constants::HealthState, healthState_)
-            SERIALIZABLE_PROPERTY_ENUM(Constants::ApplicationDefinitionKind, applicationDefinitionKind_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
-
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_SIZE_ESTIMATION_MEMBER(applicationName_)
             DYNAMIC_SIZE_ESTIMATION_MEMBER(applicationTypeName_)
@@ -98,5 +89,15 @@ namespace ServiceModel
         //
         std::wstring upgradeTypeVersion_;
         std::map<std::wstring, std::wstring> upgradeParameters_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "Name", Common::JsonWireMember<&ApplicationQueryResult::applicationName_>{},
+            "TypeName", &ApplicationQueryResult::applicationTypeName_,
+            "TypeVersion", &ApplicationQueryResult::applicationTypeVersion_,
+            "Status", Common::JsonWireMember<&ApplicationQueryResult::applicationStatus_>{},
+            "Parameters", Common::JsonWireMember<&ApplicationQueryResult::applicationParameters_>{},
+            "HealthState", Common::JsonWireMember<&ApplicationQueryResult::healthState_>{},
+            "ApplicationDefinitionKind", Common::JsonWireMember<&ApplicationQueryResult::applicationDefinitionKind_>{}};
     };
 }

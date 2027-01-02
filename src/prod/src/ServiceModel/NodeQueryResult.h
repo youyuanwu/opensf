@@ -6,12 +6,12 @@
 #pragma once
 
 #include <cstdint>
+#include <tuple>
 
 namespace ServiceModel
 {
     class NodeQueryResult
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
         , public Common::ISizeEstimator
         , public IPageContinuationToken
     {
@@ -131,27 +131,6 @@ namespace ServiceModel
             nodeDownAt_,
             httpGatewayPort_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::Name, nodeName_)
-            SERIALIZABLE_PROPERTY(Constants::IpAddressOrFQDN, ipAddressOrFQDN_)
-            SERIALIZABLE_PROPERTY(Constants::Type, nodeType_)
-            SERIALIZABLE_PROPERTY(Constants::CodeVersion, codeVersion_)
-            SERIALIZABLE_PROPERTY(Constants::ConfigVersion, configVersion_)
-            SERIALIZABLE_PROPERTY_ENUM(Constants::NodeStatus, nodeStatus_)
-            SERIALIZABLE_PROPERTY(Constants::NodeUpTimeInSeconds, nodeUpTimeInSeconds_)
-            SERIALIZABLE_PROPERTY_ENUM(Constants::HealthState, healthState_)
-            SERIALIZABLE_PROPERTY(Constants::IsSeedNode, isSeedNode_)
-            SERIALIZABLE_PROPERTY(Constants::UpgradeDomain, upgradeDomain_)
-            SERIALIZABLE_PROPERTY(Constants::FaultDomain, faultDomain_)
-            SERIALIZABLE_PROPERTY(Constants::Id, nodeId_)
-            SERIALIZABLE_PROPERTY(Constants::InstanceId, instanceId_)
-            SERIALIZABLE_PROPERTY(Constants::NodeDeactivationInfo, nodeDeactivationInfo_)
-            SERIALIZABLE_PROPERTY(Constants::IsStopped, isStopped_)
-            SERIALIZABLE_PROPERTY(Constants::NodeDownTimeInSeconds, nodeDownTimeInSeconds_)
-            SERIALIZABLE_PROPERTY(Constants::NodeUpAt, nodeUpAt_)
-            SERIALIZABLE_PROPERTY(Constants::NodeDownAt, nodeDownAt_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
-
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_SIZE_ESTIMATION_MEMBER(nodeName_)
             DYNAMIC_SIZE_ESTIMATION_MEMBER(ipAddressOrFQDN_)
@@ -190,6 +169,27 @@ namespace ServiceModel
         Common::DateTime nodeUpAt_;
         Common::DateTime nodeDownAt_;
         unsigned short httpGatewayPort_ = 0;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "Name", &NodeQueryResult::nodeName_,
+            "IpAddressOrFQDN", &NodeQueryResult::ipAddressOrFQDN_,
+            "Type", &NodeQueryResult::nodeType_,
+            "CodeVersion", &NodeQueryResult::codeVersion_,
+            "ConfigVersion", &NodeQueryResult::configVersion_,
+            "NodeStatus", Common::JsonWireMember<&NodeQueryResult::nodeStatus_>{},
+            "NodeUpTimeInSeconds", Common::JsonWireMember<&NodeQueryResult::nodeUpTimeInSeconds_>{},
+            "HealthState", Common::JsonWireMember<&NodeQueryResult::healthState_>{},
+            "IsSeedNode", &NodeQueryResult::isSeedNode_,
+            "UpgradeDomain", &NodeQueryResult::upgradeDomain_,
+            "FaultDomain", &NodeQueryResult::faultDomain_,
+            "Id", Common::JsonWireMember<&NodeQueryResult::nodeId_>{},
+            "InstanceId", Common::JsonWireMember<&NodeQueryResult::instanceId_>{},
+            "NodeDeactivationInfo", &NodeQueryResult::nodeDeactivationInfo_,
+            "IsStopped", &NodeQueryResult::isStopped_,
+            "NodeDownTimeInSeconds", Common::JsonWireMember<&NodeQueryResult::nodeDownTimeInSeconds_>{},
+            "NodeUpAt", Common::JsonWireMember<&NodeQueryResult::nodeUpAt_>{},
+            "NodeDownAt", Common::JsonWireMember<&NodeQueryResult::nodeDownAt_>{}};
     };
 
     // Used to serialize results in REST

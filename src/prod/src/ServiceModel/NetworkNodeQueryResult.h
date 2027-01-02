@@ -5,11 +5,12 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     class NetworkNodeQueryResult
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
     {
     public:
         NetworkNodeQueryResult();
@@ -33,12 +34,11 @@ namespace ServiceModel
 
         FABRIC_FIELDS_01(nodeName_)
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-          SERIALIZABLE_PROPERTY(Constants::NodeNameCamelCase, nodeName_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
-
     private:
         std::wstring nodeName_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{"nodeName", &NetworkNodeQueryResult::nodeName_};
     };
 
     // Used to serialize results in REST

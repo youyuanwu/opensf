@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Management
 {
     namespace HealthManager
@@ -13,7 +15,6 @@ namespace Management
 
         class HealthStatistics
             : public Serialization::FabricSerializable
-            , public Common::IFabricJsonSerializable
             , public Common::ISizeEstimator
         {
         public:
@@ -44,10 +45,6 @@ namespace Management
 
             void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const;
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::HealthStateCountList, healthCounts_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
-
             FABRIC_FIELDS_01(healthCounts_);
 
             BEGIN_DYNAMIC_SIZE_ESTIMATION()
@@ -56,6 +53,10 @@ namespace Management
 
         private:
             std::vector<EntityKindHealthStateCount> healthCounts_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "HealthStateCountList", &HealthStatistics::healthCounts_};
         };
 
         using HealthStatisticsUPtr = std::unique_ptr<HealthStatistics>;

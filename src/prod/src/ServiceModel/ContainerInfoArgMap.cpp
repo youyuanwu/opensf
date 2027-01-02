@@ -4,14 +4,28 @@
 // ------------------------------------------------------------
 
 import std;
+import opensf.common.error;
+import opensf.json;
 import opensf.servicemodel.query;
 
 using namespace Common;
 using namespace ServiceModel;
 
-ContainerInfoArgMap::ContainerInfoArgMap(){ }
+ErrorCode ContainerInfoArgMap::ToJsonString(std::wstring & json) const
+{
+    auto text = opensf::json::write_legacy_string_map<"ContainerInfoArgMap">(containerInfoArgMap_);
+    if (!text) { return ErrorCodeValue::SerializationError; }
+    json = std::move(*text);
+    return ErrorCode::Success();
+}
 
-ContainerInfoArgMap::~ContainerInfoArgMap(){ }
+ErrorCode ContainerInfoArgMap::FromJsonString(std::wstring const & json)
+{
+    auto values = opensf::json::read_legacy_string_map<"ContainerInfoArgMap">(json);
+    if (!values) { return ErrorCodeValue::SerializationError; }
+    containerInfoArgMap_ = std::move(*values);
+    return ErrorCode::Success();
+}
 
 void ContainerInfoArgMap::Insert(std::wstring const & key, std::wstring const & value)
 {

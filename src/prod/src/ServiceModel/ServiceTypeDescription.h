@@ -3,7 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once 
+#pragma once
+
+#include <tuple>
 
 namespace ServiceModel
 {
@@ -11,7 +13,6 @@ namespace ServiceModel
     struct ServiceManifestDescription;
     struct ServiceTypeDescription 
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
     {
     public:
         ServiceTypeDescription();
@@ -37,19 +38,6 @@ namespace ServiceModel
 
         std::wstring ToString() const;
 
-         BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZE_CONSTANT_IF(Constants::Kind, L"Stateful", IsStateful)
-            SERIALIZE_CONSTANT_IF(Constants::Kind, L"Stateless", !IsStateful)
-            SERIALIZABLE_PROPERTY(Constants::IsStateful, IsStateful)
-            SERIALIZABLE_PROPERTY(Constants::ServiceTypeName, ServiceTypeName)
-            SERIALIZABLE_PROPERTY(Constants::PlacementConstraints, PlacementConstraints)
-            SERIALIZABLE_PROPERTY_IF(Constants::HasPersistedState, HasPersistedState, IsStateful)
-            SERIALIZABLE_PROPERTY_IF(Constants::UseImplicitHost, UseImplicitHost, !IsStateful)
-            SERIALIZABLE_PROPERTY(Constants::Extensions, Extensions)
-            SERIALIZABLE_PROPERTY(Constants::LoadMetrics, LoadMetrics)
-            SERIALIZABLE_PROPERTY(Constants::ServicePlacementPolicies, ServicePlacementPolicies)
-        END_JSON_SERIALIZABLE_PROPERTIES()
-
         FABRIC_FIELDS_08(IsStateful, ServiceTypeName, PlacementConstraints, HasPersistedState, UseImplicitHost, Extensions, LoadMetrics, ServicePlacementPolicies);
 
     public:
@@ -61,6 +49,21 @@ namespace ServiceModel
         std::vector<DescriptionExtension> Extensions;
         std::vector<ServiceLoadMetricDescription> LoadMetrics;
         std::vector<ServicePlacementPolicyDescription> ServicePlacementPolicies;
+
+        static constexpr auto json_fields = std::tuple{
+            "Kind", Common::JsonOutputMember<[](auto const & model) {
+                return std::wstring(model.IsStateful ? L"Stateful" : L"Stateless");
+            }>{},
+            "IsStateful", &ServiceTypeDescription::IsStateful,
+            "ServiceTypeName", &ServiceTypeDescription::ServiceTypeName,
+            "PlacementConstraints", &ServiceTypeDescription::PlacementConstraints,
+            "HasPersistedState", Common::JsonConditionalMember<&ServiceTypeDescription::HasPersistedState,
+                [](auto const & model) { return model.IsStateful; }>{},
+            "UseImplicitHost", Common::JsonConditionalMember<&ServiceTypeDescription::UseImplicitHost,
+                [](auto const & model) { return !model.IsStateful; }>{},
+            "Extensions", &ServiceTypeDescription::Extensions,
+            "LoadMetrics", &ServiceTypeDescription::LoadMetrics,
+            "ServicePlacementPolicies", &ServiceTypeDescription::ServicePlacementPolicies};
 
     private:
         friend struct DigestedServiceTypesDescription;

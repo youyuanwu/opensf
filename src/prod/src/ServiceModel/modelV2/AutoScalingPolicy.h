@@ -4,6 +4,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     namespace ModelV2
@@ -17,11 +19,10 @@ namespace ServiceModel
 
             bool operator == (AutoScalingPolicy const & other) const;
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::autoScalingName, autoScalingName_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::autoScalingTrigger, autoScalingTrigger_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::autoScalingMechanism, autoScalingMechanism_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_fields);
+            }
 
             FABRIC_FIELDS_03(autoScalingName_, autoScalingTrigger_, autoScalingMechanism_);
 
@@ -37,6 +38,14 @@ namespace ServiceModel
             std::wstring autoScalingName_;
             AutoScalingTriggerSPtr autoScalingTrigger_;
             AutoScalingMechanismSPtr autoScalingMechanism_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "name", &AutoScalingPolicy::autoScalingName_,
+                "trigger", Common::JsonConditionalMember<&AutoScalingPolicy::autoScalingTrigger_,
+                    [](auto const & model) { return model.autoScalingTrigger_ != nullptr; }>{},
+                "mechanism", Common::JsonConditionalMember<&AutoScalingPolicy::autoScalingMechanism_,
+                    [](auto const & model) { return model.autoScalingMechanism_ != nullptr; }>{}};
         };
     }
 }

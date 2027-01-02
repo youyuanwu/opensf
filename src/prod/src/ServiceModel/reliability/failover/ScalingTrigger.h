@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Reliability
 {
     struct ScalingTrigger;
@@ -53,9 +55,10 @@ namespace Reliability
 
         static ScalingTriggerSPtr CreateSPtr(ScalingTriggerKind::Enum kind);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::Kind, kind_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Reflect(*this, json_base_fields);
+        }
 
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
         END_DYNAMIC_SIZE_ESTIMATION()
@@ -68,5 +71,8 @@ namespace Reliability
         FABRIC_FIELDS_01(kind_);
     protected:
         ScalingTriggerKind::Enum kind_;
+
+        static constexpr auto json_base_fields = std::tuple{
+            "Kind", Common::JsonWireMember<&ScalingTrigger::kind_>{}};
     };
 }

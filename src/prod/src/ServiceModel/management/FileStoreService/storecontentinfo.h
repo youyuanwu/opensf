@@ -5,13 +5,14 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Management
 {
     namespace FileStoreService
     {
         class StoreContentInfo
             : public Serialization::FabricSerializable
-            , public Common::IFabricJsonSerializable
         {
             DEFAULT_COPY_CONSTRUCTOR(StoreContentInfo)
 
@@ -37,15 +38,15 @@ namespace Management
 
             FABRIC_FIELDS_02(storeFiles_, storeFolders_);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::StoreFiles, storeFiles_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::StoreFolders, storeFolders_)
-                END_JSON_SERIALIZABLE_PROPERTIES()
-
         private:
 
             std::vector<StoreFileInfo> storeFiles_;
             std::vector<StoreFolderInfo> storeFolders_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "StoreFiles", &StoreContentInfo::storeFiles_,
+                "StoreFolders", &StoreContentInfo::storeFolders_};
         };
     }
 }

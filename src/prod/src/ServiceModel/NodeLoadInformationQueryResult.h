@@ -3,13 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once 
+#pragma once
+
+#include <tuple>
 
 namespace ServiceModel
 {
     class NodeLoadInformationQueryResult
       : public Serialization::FabricSerializable
-      , public Common::IFabricJsonSerializable
     {
     public:
         NodeLoadInformationQueryResult();
@@ -45,14 +46,14 @@ namespace ServiceModel
             nodeName_,
             nodeLoadMetricInformation_)
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::NodeName, nodeName_)
-            SERIALIZABLE_PROPERTY(Constants::NodeLoadMetricInformation, nodeLoadMetricInformation_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
-
     private:
         std::wstring nodeName_;
         std::vector<ServiceModel::NodeLoadMetricInformation> nodeLoadMetricInformation_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "NodeName", &NodeLoadInformationQueryResult::nodeName_,
+            "NodeLoadMetricInformation", &NodeLoadInformationQueryResult::nodeLoadMetricInformation_};
     };
 
 }

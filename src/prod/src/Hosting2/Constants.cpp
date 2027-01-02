@@ -213,7 +213,6 @@ std::wstring const Constants::Log = L"Log";
 
 std::wstring const Constants::NativeSystemServiceHostId = L"9E7B4F14-6685-4BF5-BC5B-DDCD5305EAD3";
 
-WStringLiteral const Constants::ContainerApiResult = L"ContainerApiResult";
 
 #if defined(PLATFORM_UNIX)
 std::wstring const Constants::AppRunAsAccount      = L"sfappsuser";

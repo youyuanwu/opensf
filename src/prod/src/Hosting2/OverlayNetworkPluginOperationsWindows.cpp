@@ -153,7 +153,7 @@ void OverlayNetworkPluginOperations::UpdateRoutesAsyncOperation::OnStart(AsyncOp
         this->routingInfo_);
 
     wstring routingInfoString;
-    error = JsonHelper::Serialize(*this->routingInfo_.get(), routingInfoString);
+    error = opensf::serialize_json(*this->routingInfo_.get(), routingInfoString);
     if (!error.IsSuccess())
     {
         this->TryComplete(thisSPtr, error);
@@ -167,7 +167,7 @@ void OverlayNetworkPluginOperations::UpdateRoutesAsyncOperation::OnStart(AsyncOp
         routingInfoString);
 
     ByteBufferUPtr requestBody;
-    error = JsonHelper::Serialize(*this->routingInfo_.get(), requestBody);
+    error = opensf::serialize_json(*this->routingInfo_.get(), requestBody);
     if (!error.IsSuccess())
     {
         this->TryComplete(thisSPtr, error);
@@ -282,7 +282,7 @@ void OverlayNetworkPluginOperations::AttachContainerAsyncOperation::OnStart(Asyn
         this->params_);
 
     wstring paramsString;
-    error = JsonHelper::Serialize(*this->params_.get(), paramsString);
+    error = opensf::serialize_json(*this->params_.get(), paramsString);
     if (!error.IsSuccess())
     {
         this->TryComplete(thisSPtr, error);
@@ -296,7 +296,7 @@ void OverlayNetworkPluginOperations::AttachContainerAsyncOperation::OnStart(Asyn
         paramsString);
 
     ByteBufferUPtr requestBody;
-    error = JsonHelper::Serialize(*this->params_.get(), requestBody);
+    error = opensf::serialize_json(*this->params_.get(), requestBody);
     if (!error.IsSuccess())
     {
         this->TryComplete(thisSPtr, error);
@@ -418,7 +418,7 @@ void OverlayNetworkPluginOperations::DetachContainerAsyncOperation::OnStart(Asyn
         params);
 
     wstring paramsString;
-    error = JsonHelper::Serialize(*params.get(), paramsString);
+    error = opensf::serialize_json(*params.get(), paramsString);
     if (!error.IsSuccess())
     {
         this->TryComplete(thisSPtr, error);
@@ -432,7 +432,7 @@ void OverlayNetworkPluginOperations::DetachContainerAsyncOperation::OnStart(Asyn
         paramsString);
 
     ByteBufferUPtr requestBody;
-    error = JsonHelper::Serialize(*params.get(), requestBody);
+    error = opensf::serialize_json(*params.get(), requestBody);
     if (!error.IsSuccess())
     {
         this->TryComplete(thisSPtr, error);
@@ -526,7 +526,7 @@ void OverlayNetworkPluginOperations::OnGetHttpResponseCompleted(
     }
 
     QueryResponse queryResponse;
-    error = JsonHelper::Deserialize(queryResponse, body);
+    error = opensf::deserialize_json(queryResponse, body);
 
     WriteInfo(
         TraceType_OverlayNetworkPluginNetworkOperations,

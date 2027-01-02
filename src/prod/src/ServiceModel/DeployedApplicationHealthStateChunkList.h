@@ -6,6 +6,7 @@
 #pragma once
 
 #include <cstdint>
+#include <tuple>
 
 namespace ServiceModel
 {
@@ -42,11 +43,6 @@ namespace ServiceModel
 
         FABRIC_FIELDS_01(items_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_CHAIN()
-            SERIALIZABLE_PROPERTY(Constants::Items, items_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
-
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_SIZE_ESTIMATION_CHAIN()
             DYNAMIC_SIZE_ESTIMATION_MEMBER(items_)
@@ -54,6 +50,12 @@ namespace ServiceModel
 
     private:
         std::vector<DeployedApplicationHealthStateChunk> items_;
+
+    public:
+        static constexpr auto json_fields = std::tuple_cat(
+            HealthStateChunkList::json_fields,
+            std::tuple{
+                "Items", &DeployedApplicationHealthStateChunkList::items_});
     };
 }
 

@@ -18,10 +18,11 @@ namespace ResourceMonitor
         {
         }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Metric::NameParameter, Name)
-            SERIALIZABLE_PROPERTY(Metric::ValueParameter, Value)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(Metric::NameParameter, Name);
+            fields.Field(Metric::ValueParameter, Value);
+        }
 
         std::wstring Name;
         double Value;
@@ -36,9 +37,10 @@ namespace ResourceMonitor
         Properties() {}
         ~Properties() {}
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Properties::PartitionParameter, PartitionId)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(Properties::PartitionParameter, PartitionId);
+        }
 
         std::wstring PartitionId;
 
@@ -50,10 +52,11 @@ namespace ResourceMonitor
     public:
         BaseData() {}
         ~BaseData() {}
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(BaseData::MetricParameter, Metrics)
-            SERIALIZABLE_PROPERTY(BaseData::PropertyParameter, Property)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(BaseData::MetricParameter, Metrics);
+            fields.Field(BaseData::PropertyParameter, Property);
+        }
 
         std::vector<Metric> Metrics;
         Properties Property;
@@ -67,10 +70,11 @@ namespace ResourceMonitor
     public:
         Data() {}
         ~Data() {}
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Data::BaseTypeParameter, BaseType)
-            SERIALIZABLE_PROPERTY(Data::BaseDataParameter, BaseDataValue)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(Data::BaseTypeParameter, BaseType);
+            fields.Field(Data::BaseDataParameter, BaseDataValue);
+        }
 
         std::wstring BaseType;
         BaseData BaseDataValue;
@@ -89,12 +93,13 @@ namespace ResourceMonitor
 
         static Envelope CreateTelemetryMessage(TelemetryEvent && event, std::wstring const & instrumentationKey);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Envelope::NameParameter, Name)
-            SERIALIZABLE_PROPERTY(Envelope::TimeParameter, Time)
-            SERIALIZABLE_PROPERTY(Envelope::IKeyParameter, Ikey)
-            SERIALIZABLE_PROPERTY(Envelope::DataParameter, DataValue)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(Envelope::NameParameter, Name);
+            fields.Field(Envelope::TimeParameter, Time);
+            fields.Field(Envelope::IKeyParameter, Ikey);
+            fields.Field(Envelope::DataParameter, DataValue);
+        }
 
         std::wstring Name;
         std::wstring Time;

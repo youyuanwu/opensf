@@ -12,9 +12,9 @@ module opensf.hosting.guest;
 
 import std;
 import opensf.common.error;
-import opensf.common.json;
 import opensf.common.tracing;
 import opensf.hosting.endpoints;
+import opensf.json;
 import opensf.servicemodel.hosting;
 
 using namespace Common;
@@ -67,10 +67,12 @@ ErrorCode EndpointsHelper::ConvertToJsonString(
             endpoint.Name,
             listenerAddress);
 
-        endpointsJsonWrapper.Insert(endpoint.Name, listenerAddress);
+        endpointsJsonWrapper.Endpoints.emplace(endpoint.Name, std::move(listenerAddress));
     }
 
-    auto error = opensf::serialize_json(endpointsJsonWrapper, endpointsJsonString);
+    auto json = opensf::json::write_legacy_utf16(endpointsJsonWrapper);
+    if (!json) { return ErrorCodeValue::SerializationError; }
+    endpointsJsonString = std::move(*json);
 
     WriteInfo(
         TraceType,
@@ -78,7 +80,7 @@ ErrorCode EndpointsHelper::ConvertToJsonString(
         serviceInfo,
         endpointsJsonString);
 
-    return error;
+    return ErrorCode::Success();
 }
 
 std::wstring HelperUtilities::GetSecondaryCodePackageEventName(ServicePackageInstanceIdentifier const & servicePackageId, bool forPrimary, bool completionEventName)

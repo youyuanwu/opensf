@@ -6,7 +6,7 @@
 #include "Common/FabricSerializer.h"
 #include "DnsHostTypes.h"
 #include "FabricData.h"
-#include "EndpointsDescription.h"
+#include "ServiceModel/ServiceEndpoints.h"
 #include "DnsPropertyValue.h"
 
 import std;
@@ -53,8 +53,8 @@ bool FabricData::DeserializeServiceEndpoints(
         // For stateful services, only return endpoint information of the primary replica.
         if ((endpoint.Role != FABRIC_SERVICE_ROLE_STATEFUL_SECONDARY) && (endpoint.Address != nullptr))
         {
-            EndpointsDescription endpointDesc;
-            Common::ErrorCode error = Common::JsonHelper::Deserialize(endpointDesc, endpoint.Address);
+            ServiceModel::ServiceEndpoints endpointDesc;
+            Common::ErrorCode error = endpointDesc.FromJsonString(endpoint.Address);
             if (error.IsSuccess())
             {
                 for (std::map<std::wstring, std::wstring>::const_iterator it = endpointDesc.Endpoints.begin();
@@ -154,11 +154,11 @@ bool FabricData::SerializeServiceEndpoints(
     /* [out] */ KString& result
 )
 {
-    EndpointsDescription endpoint;
+    ServiceModel::ServiceEndpoints endpoint;
     endpoint.Endpoints.insert(std::pair<std::wstring, std::wstring>(L"udp", wszEndpoint));
 
     std::wstring strJson;
-    Common::ErrorCode error = Common::JsonHelper::Serialize(endpoint, strJson);
+    Common::ErrorCode error = endpoint.ToJsonString(strJson);
     if (!error.IsSuccess())
     {
         return false;

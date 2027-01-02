@@ -5,24 +5,13 @@
 
 #pragma once
 
+#include <string>
+
 namespace ServiceModel
 {
-    class ContainerInfoData : public Common::IFabricJsonSerializable
+    struct ContainerInfoData
     {
-        public:
-            ContainerInfoData() = default;
-            ContainerInfoData(std::wstring&& content)
-                :content_(move(content))
-            {}
-
-            __declspec(property(get = get_Content)) std::wstring const& Content;
-            std::wstring const& get_Content() const { return content_; }
-
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::Content, content_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
-
-        private:
-            std::wstring content_;
+        static constexpr bool json_reflected = true;
+        std::wstring Content;
     };
 }

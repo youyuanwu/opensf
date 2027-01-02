@@ -7,6 +7,7 @@
 #pragma once
 
 #include <cstdint>
+#include <tuple>
 
 namespace Management
 {
@@ -80,13 +81,10 @@ namespace Management
 
             FABRIC_FIELDS_05(scope_, taskId_, version_, performPreparingHealthCheckSPtr_, performRestoringHealthCheckSPtr_);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::Scope, scope_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::TaskId, taskId_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::Version, version_)                
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::PerformPreparingHealthCheck, performPreparingHealthCheckSPtr_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::PerformRestoringHealthCheck, performRestoringHealthCheckSPtr_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_fields);
+            }
 
         private:
             RepairScopeIdentifierBaseSPtr scope_;
@@ -100,6 +98,17 @@ namespace Management
             /// </summary>
             std::shared_ptr<bool> performPreparingHealthCheckSPtr_;
             std::shared_ptr<bool> performRestoringHealthCheckSPtr_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "Scope", Common::JsonConditionalMember<&UpdateRepairTaskHealthPolicyMessageBody::scope_,
+                    [](auto const & model) { return model.scope_ != nullptr; }>{},
+                "TaskId", &UpdateRepairTaskHealthPolicyMessageBody::taskId_,
+                "Version", Common::JsonWireMember<&UpdateRepairTaskHealthPolicyMessageBody::version_>{},
+                "PerformPreparingHealthCheck", Common::JsonConditionalMember<&UpdateRepairTaskHealthPolicyMessageBody::performPreparingHealthCheckSPtr_,
+                    [](auto const & model) { return model.performPreparingHealthCheckSPtr_ != nullptr; }>{},
+                "PerformRestoringHealthCheck", Common::JsonConditionalMember<&UpdateRepairTaskHealthPolicyMessageBody::performRestoringHealthCheckSPtr_,
+                    [](auto const & model) { return model.performRestoringHealthCheckSPtr_ != nullptr; }>{}};
         };
     }
 }

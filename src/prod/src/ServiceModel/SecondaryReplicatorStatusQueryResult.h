@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include <tuple>
+
 namespace ServiceModel
 {
     class SecondaryReplicatorStatusQueryResult
@@ -53,15 +55,10 @@ namespace ServiceModel
             lastCopyOperationReceivedTime_, 
             lastAcknowledgementSentTime_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_CHAIN()
-            SERIALIZABLE_PROPERTY(Constants::ReplicationQueueStatus, replicationQueueStatus_)
-            SERIALIZABLE_PROPERTY(Constants::LastReplicationOperationReceivedTimeUtc, lastReplicationOperationReceivedTime_)
-            SERIALIZABLE_PROPERTY(Constants::IsInBuild, isInBuild_)
-            SERIALIZABLE_PROPERTY(Constants::CopyQueueStatus, copyQueueStatus_)
-            SERIALIZABLE_PROPERTY(Constants::LastCopyOperationReceivedTimeUtc, lastCopyOperationReceivedTime_)
-            SERIALIZABLE_PROPERTY(Constants::LastAcknowledgementSentTimeUtc, lastAcknowledgementSentTime_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Reflect(*this, json_fields);
+        }
 
     private:
         ReplicatorQueueStatusSPtr replicationQueueStatus_;
@@ -72,5 +69,16 @@ namespace ServiceModel
         Common::DateTime lastCopyOperationReceivedTime_;
 
         Common::DateTime lastAcknowledgementSentTime_;
+
+    public:
+        static constexpr auto json_fields = std::tuple_cat(json_base_fields, std::tuple{
+            "ReplicationQueueStatus", Common::JsonConditionalMember<&SecondaryReplicatorStatusQueryResult::replicationQueueStatus_,
+                [](auto const & model) { return model.replicationQueueStatus_ != nullptr; }>{},
+            "LastReplicationOperationReceivedTimeUtc", Common::JsonWireMember<&SecondaryReplicatorStatusQueryResult::lastReplicationOperationReceivedTime_>{},
+            "IsInBuild", &SecondaryReplicatorStatusQueryResult::isInBuild_,
+            "CopyQueueStatus", Common::JsonConditionalMember<&SecondaryReplicatorStatusQueryResult::copyQueueStatus_,
+                [](auto const & model) { return model.copyQueueStatus_ != nullptr; }>{},
+            "LastCopyOperationReceivedTimeUtc", Common::JsonWireMember<&SecondaryReplicatorStatusQueryResult::lastCopyOperationReceivedTime_>{},
+            "LastAcknowledgementSentTimeUtc", Common::JsonWireMember<&SecondaryReplicatorStatusQueryResult::lastAcknowledgementSentTime_>{}});
     };
 }

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     namespace ModelV2
@@ -22,10 +24,10 @@ namespace ServiceModel
             __declspec(property(get = get_Headers)) std::vector<HttpRouteMatchHeader> const & Headers;
             std::vector<HttpRouteMatchHeader> const & get_Headers() const { return routeMatchHeaders_; }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(L"path", routeMatchPath_)
-                SERIALIZABLE_PROPERTY_IF(L"headers", routeMatchHeaders_, (routeMatchHeaders_.size() != 0))
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_fields);
+            }
 
             FABRIC_FIELDS_02(routeMatchPath_, routeMatchHeaders_);
 
@@ -43,6 +45,11 @@ namespace ServiceModel
 
             HttpRouteMatchPath routeMatchPath_;
             std::vector<HttpRouteMatchHeader> routeMatchHeaders_;
+
+            static constexpr auto json_fields = std::tuple{
+                "path", &HttpRouteMatchRule::routeMatchPath_,
+                "headers", Common::JsonConditionalMember<&HttpRouteMatchRule::routeMatchHeaders_,
+                    [](auto const & model) { return !model.routeMatchHeaders_.empty(); }>{}};
         };
     }
 }

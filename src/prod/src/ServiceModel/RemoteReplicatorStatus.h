@@ -3,13 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once 
+#pragma once
+
+#include <tuple>
 
 namespace ServiceModel
 {
     class RemoteReplicatorStatus
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
     {
     public:
         RemoteReplicatorStatus();
@@ -48,17 +49,6 @@ namespace ServiceModel
             lastAppliedCopySeqNumber_,
             remoteReplicatorAckStatus_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::ReplicaId, replicaId_)
-            SERIALIZABLE_PROPERTY(Constants::LastAcknowledgementProcessedTimeUtc, lastAckProcessedTime_)
-            SERIALIZABLE_PROPERTY(Constants::LastReceivedReplicationSequenceNumber, lastReceivedReplicationSeqNumber_)
-            SERIALIZABLE_PROPERTY(Constants::LastAppliedReplicationSequenceNumber, lastAppliedReplicationSeqNumber_)
-            SERIALIZABLE_PROPERTY(Constants::IsInBuild, isInBuild_)
-            SERIALIZABLE_PROPERTY(Constants::LastReceivedCopySequenceNumber, lastReceivedCopySeqNumber_)
-            SERIALIZABLE_PROPERTY(Constants::LastAppliedCopySequenceNumber, lastAppliedCopySeqNumber_)
-            SERIALIZABLE_PROPERTY(Constants::RemoteReplicatorAckStatus, remoteReplicatorAckStatus_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
-
     private:
         FABRIC_REPLICA_ID replicaId_;
         Common::DateTime lastAckProcessedTime_;
@@ -68,6 +58,17 @@ namespace ServiceModel
         FABRIC_SEQUENCE_NUMBER lastReceivedCopySeqNumber_;
         FABRIC_SEQUENCE_NUMBER lastAppliedCopySeqNumber_;
         RemoteReplicatorAcknowledgementStatus remoteReplicatorAckStatus_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "ReplicaId", Common::JsonWireMember<&RemoteReplicatorStatus::replicaId_>{},
+            "LastAcknowledgementProcessedTimeUtc", Common::JsonWireMember<&RemoteReplicatorStatus::lastAckProcessedTime_>{},
+            "LastReceivedReplicationSequenceNumber", Common::JsonWireMember<&RemoteReplicatorStatus::lastReceivedReplicationSeqNumber_>{},
+            "LastAppliedReplicationSequenceNumber", Common::JsonWireMember<&RemoteReplicatorStatus::lastAppliedReplicationSeqNumber_>{},
+            "IsInBuild", &RemoteReplicatorStatus::isInBuild_,
+            "LastReceivedCopySequenceNumber", Common::JsonWireMember<&RemoteReplicatorStatus::lastReceivedCopySeqNumber_>{},
+            "LastAppliedCopySequenceNumber", Common::JsonWireMember<&RemoteReplicatorStatus::lastAppliedCopySeqNumber_>{},
+            "RemoteReplicatorAcknowledgementStatus", &RemoteReplicatorStatus::remoteReplicatorAckStatus_};
     };
 }
 

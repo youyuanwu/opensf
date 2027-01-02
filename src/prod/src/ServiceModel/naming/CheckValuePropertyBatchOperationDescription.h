@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Naming
 {
     class CheckValuePropertyBatchOperationDescription : public PropertyBatchOperationDescription
@@ -40,13 +42,18 @@ namespace Naming
         __declspec(property(get=get_Value)) PropertyValueDescriptionSPtr const & Value;
         PropertyValueDescriptionSPtr const & get_Value() const { return value_; }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_CHAIN()
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::Value, value_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Reflect(*this, json_fields);
+        }
 
     private:
         PropertyValueDescriptionSPtr value_;
+
+    public:
+        static constexpr auto json_fields = std::tuple_cat(json_base_fields, std::tuple{
+            "Value", Common::JsonConditionalMember<&CheckValuePropertyBatchOperationDescription::value_,
+                [](auto const & model) { return model.value_ != nullptr; }>{}});
     };
 
     using CheckValuePropertyBatchOperationDescriptionSPtr = std::shared_ptr<CheckValuePropertyBatchOperationDescription>;

@@ -4,6 +4,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     class SingleInstanceDeploymentQueryResult
@@ -37,13 +39,6 @@ namespace ServiceModel
 
         std::wstring CreateContinuationToken() const;
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::deploymentName, deploymentName_)
-            SERIALIZABLE_PROPERTY(Constants::applicationUri, applicationUri_)
-            SERIALIZABLE_PROPERTY_ENUM(Constants::status, status_)
-            SERIALIZABLE_PROPERTY_IF(Constants::statusDetails, statusDetails_, !statusDetails_.empty())
-        END_JSON_SERIALIZABLE_PROPERTIES()
-
         FABRIC_FIELDS_04(
             deploymentName_,
             applicationUri_,
@@ -55,5 +50,13 @@ namespace ServiceModel
         Common::NamingUri applicationUri_;
         ServiceModel::SingleInstanceDeploymentStatus::Enum status_;
         std::wstring statusDetails_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "deploymentName", &SingleInstanceDeploymentQueryResult::deploymentName_,
+            "applicationUri", Common::JsonWireMember<&SingleInstanceDeploymentQueryResult::applicationUri_>{},
+            "status", Common::JsonWireMember<&SingleInstanceDeploymentQueryResult::status_>{},
+            "statusDetails", Common::JsonConditionalMember<&SingleInstanceDeploymentQueryResult::statusDetails_,
+                [](auto const & model) { return !model.statusDetails_.empty(); }>{}};
     };
 }

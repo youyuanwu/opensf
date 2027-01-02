@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     namespace ModelV2
@@ -23,13 +25,10 @@ namespace ServiceModel
             bool operator==(ContainerServiceProperties const & other) const;
             bool operator!=(ContainerServiceProperties const & other) const;
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY_CHAIN()
-                SERIALIZABLE_PROPERTY(L"description", description_)
-                SERIALIZABLE_PROPERTY(L"replicaCount", replicaCount_)
-                SERIALIZABLE_PROPERTY_ENUM(L"healthState", HealthState)
-                SERIALIZABLE_PROPERTY_ENUM(L"status", Status)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_fields);
+            }
 
             FABRIC_FIELDS_04(description_, replicaCount_, HealthState, Status);
 
@@ -50,6 +49,13 @@ namespace ServiceModel
         private:
             std::wstring description_;
             int replicaCount_ = 1;
+
+        public:
+            static constexpr auto json_fields = std::tuple_cat(ServicePropertiesBase::json_fields, std::tuple{
+                "description", &ContainerServiceProperties::description_,
+                "replicaCount", Common::JsonWireMember<&ContainerServiceProperties::replicaCount_>{},
+                "healthState", Common::JsonWireMember<&ContainerServiceProperties::HealthState>{},
+                "status", Common::JsonWireMember<&ContainerServiceProperties::Status>{}});
         };
 
         class ContainerServiceDescription
@@ -72,10 +78,10 @@ namespace ServiceModel
             bool CanUpgrade(ContainerServiceDescription const & other) const;
             void WriteTo(/* [in] */ Common::TextWriter &, Common::FormatOptions const &) const;
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY_CHAIN()
-                SERIALIZABLE_PROPERTY(Constants::properties, Properties)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_fields);
+            }
 
             BEGIN_DYNAMIC_SIZE_ESTIMATION()
                 DYNAMIC_SIZE_ESTIMATION_MEMBER(Properties)
@@ -85,6 +91,9 @@ namespace ServiceModel
 
         public:
             ContainerServiceProperties Properties;
+
+            static constexpr auto json_fields = std::tuple_cat(ResourceDescription::json_fields, std::tuple{
+                "properties", &ContainerServiceDescription::Properties});
         };
     }
 }

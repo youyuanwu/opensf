@@ -3,14 +3,29 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/JsonUInt32.h"
+
 import std;
 import opensf.common.error;
-import opensf.common.json;
 import opensf.fabrictypes;
+import opensf.json;
 import opensf.servicemodel.health;
 
 using namespace Common;
 using namespace ServiceModel;
+
+namespace ServiceModel
+{
+    struct HealthMaskJson
+    {
+        HealthStateFilterMask HealthStateFilter;
+    };
+
+    struct HealthMaskInput
+    {
+        JsonUInt32Input HealthStateFilter;
+    };
+}
 
 HealthEventsFilter::HealthEventsFilter()
     : healthStateFilter_(0)
@@ -83,21 +98,29 @@ ErrorCode HealthEventsFilter::FromPublicApi(FABRIC_HEALTH_EVENTS_FILTER const & 
     return ErrorCode::Success();
 }
 
+std::wstring HealthStateFilterHelper::ToJsonString(HealthStateFilterMask mask)
+{
+    return opensf::json::write_legacy_utf16(HealthMaskJson{mask}).value_or(L"");
+}
+
+ErrorCode HealthStateFilterHelper::FromJsonString(std::wstring const & str, HealthStateFilterMask & mask)
+{
+    auto input = opensf::json::read_legacy_object<HealthMaskInput>(str);
+    if (!input || !TryReadJsonUInt32(input->HealthStateFilter, mask))
+    {
+        return ErrorCodeValue::SerializationError;
+    }
+    return ErrorCode::Success();
+}
+
 std::wstring HealthEventsFilter::ToString() const
 {
-    std::wstring objectString;
-    auto error = opensf::serialize_json(const_cast<HealthEventsFilter&>(*this), objectString);
-    if (!error.IsSuccess())
-    {
-        return std::wstring();
-    }
-
-    return objectString;
+    return HealthStateFilterHelper::ToJsonString(healthStateFilter_);
 }
 
 ErrorCode HealthEventsFilter::FromString(
     std::wstring const & str,
     /* [out] */ HealthEventsFilter & eventsFilter)
 {
-    return opensf::deserialize_json(eventsFilter, str);
+    return HealthStateFilterHelper::FromJsonString(str, eventsFilter.healthStateFilter_);
 }

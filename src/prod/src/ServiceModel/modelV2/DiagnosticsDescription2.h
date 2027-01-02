@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     namespace ModelV2
@@ -32,11 +34,10 @@ namespace ServiceModel
             std::vector<std::wstring> const & get_DefaultSinkRefs() const { return defaultSinkRefs_; }
             void put_DefaultSinkRefs(std::vector<std::wstring> const & value) { defaultSinkRefs_ = value; }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(L"sinks", sinks_)
-                SERIALIZABLE_PROPERTY(L"enabled", enabled_)
-                SERIALIZABLE_PROPERTY(L"defaultSinkRefs", defaultSinkRefs_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_fields);
+            }
 
             FABRIC_FIELDS_03(sinks_, enabled_, defaultSinkRefs_);
 
@@ -56,6 +57,12 @@ namespace ServiceModel
             std::vector<DiagnosticsSinkBase> sinks_;
             bool enabled_;
             std::vector<std::wstring> defaultSinkRefs_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "sinks", &DiagnosticsDescription2::sinks_,
+                "enabled", &DiagnosticsDescription2::enabled_,
+                "defaultSinkRefs", &DiagnosticsDescription2::defaultSinkRefs_};
         };
     }
 }

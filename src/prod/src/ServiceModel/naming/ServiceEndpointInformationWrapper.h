@@ -5,10 +5,11 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Naming
 {
     class ServiceEndpointInformationWrapper
-        : public Common::IFabricJsonSerializable
     {
     public:
 
@@ -34,13 +35,13 @@ namespace Naming
         void put_EndpointRole(FABRIC_SERVICE_ENDPOINT_ROLE kind) { kind_ = kind; }
         void put_Address(std::wstring const &address) { address_ = address; }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::Kind, kind_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::Address, address_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
-
     private:
         FABRIC_SERVICE_ENDPOINT_ROLE kind_;
         std::wstring address_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "Kind", Common::JsonWireMember<&ServiceEndpointInformationWrapper::kind_>{},
+            "Address", &ServiceEndpointInformationWrapper::address_};
     };
 }

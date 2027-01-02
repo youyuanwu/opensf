@@ -9,6 +9,7 @@
 
 import std;
 import opensf.common.tracing;
+import opensf.json;
 
 using namespace Query;
 using namespace Common;
@@ -69,17 +70,16 @@ ErrorCode GetReplicaResourceListQuerySpecification::GetNext(
                 serviceNames.Names.push_back(serviceResource.ServiceUri);
             }
 
-            std::wstring serviceNamesSerialized;
-            error = JsonHelper::Serialize(serviceNames, serviceNamesSerialized);
-            if (!error.IsSuccess())
+            auto serviceNamesSerialized = opensf::json::write_legacy_utf16(serviceNames);
+            if (!serviceNamesSerialized)
             {
-                return error;
+                return ErrorCodeValue::SerializationError;
             }
 
             QueryArgumentMap argsMap;
             argsMap.Insert(
                 QueryResourceProperties::Service::ServiceNames,
-                serviceNamesSerialized);
+                *serviceNamesSerialized);
 
             std::wstring replicaIdFilter;
             if (queryArgs.TryGetValue(QueryResourceProperties::Replica::ReplicaId, replicaIdFilter))

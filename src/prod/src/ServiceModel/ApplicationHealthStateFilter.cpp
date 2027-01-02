@@ -25,8 +25,7 @@ using namespace ServiceModel;
 StringLiteral const TraceSource("ApplicationHealthStateFilter");
 
 ApplicationHealthStateFilter::ApplicationHealthStateFilter()
-    : Common::IFabricJsonSerializable()
-    , Serialization::FabricSerializable()
+    : Serialization::FabricSerializable()
     , healthStateFilter_(0)
     , applicationNameFilter_()
     , serviceFilters_()
@@ -37,8 +36,7 @@ ApplicationHealthStateFilter::ApplicationHealthStateFilter()
 
 ApplicationHealthStateFilter::ApplicationHealthStateFilter(
     HealthStateFilterMask healthStateFilter)
-    : Common::IFabricJsonSerializable()
-    , Serialization::FabricSerializable()
+    : Serialization::FabricSerializable()
     , healthStateFilter_(healthStateFilter)
     , applicationNameFilter_()
     , serviceFilters_()
@@ -54,7 +52,7 @@ ApplicationHealthStateFilter::~ApplicationHealthStateFilter()
 std::wstring ApplicationHealthStateFilter::ToJsonString() const
 {
     std::wstring objectString;
-    auto error = opensf::serialize_json(const_cast<ApplicationHealthStateFilter&>(*this), objectString);
+    auto error = opensf::serialize_json(*this, objectString);
     if (!error.IsSuccess())
     {
          return std::wstring();

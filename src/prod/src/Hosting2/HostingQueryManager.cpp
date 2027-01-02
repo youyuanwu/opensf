@@ -192,7 +192,7 @@ private:
         queryArgs_.TryGetValue(QueryResourceProperties::ServiceType::SharedPackages, sharingPolicy);
 
         PackageSharingPolicyList sharingPolicies;
-        auto error = JsonHelper::Deserialize<PackageSharingPolicyList>(sharingPolicies, sharingPolicy);
+        auto error = sharingPolicies.FromJsonString(sharingPolicy);
 
         WriteTrace(
             error.ToLogLevel(),

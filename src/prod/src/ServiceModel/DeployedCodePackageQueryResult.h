@@ -6,12 +6,12 @@
 #pragma once 
 
 #include <cstdint>
+#include <tuple>
 
 namespace ServiceModel
 {
     class DeployedCodePackageQueryResult
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
     {
     public:
         DeployedCodePackageQueryResult();
@@ -93,20 +93,6 @@ namespace ServiceModel
             nodeName_,
             serviceNameInternalUseOnly_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::Name, codePackageName_)
-            SERIALIZABLE_PROPERTY(Constants::Version, codePackageVersion_)
-            SERIALIZABLE_PROPERTY(Constants::ServiceManifestName, serviceManifestName_)
-            SERIALIZABLE_PROPERTY_ENUM(Constants::Status, deployedCodePackageStatus_)
-            SERIALIZABLE_PROPERTY(Constants::RunFrequencyInterval, runFrequencyInterval_)
-            SERIALIZABLE_PROPERTY(Constants::SetupEntryPoint, setupEntryPoint_)
-            SERIALIZABLE_PROPERTY(Constants::MainEntryPoint, mainEntryPoint_)
-            SERIALIZABLE_PROPERTY(Constants::HasSetupEntryPoint, hasSetupEntryPoint_)
-            SERIALIZABLE_PROPERTY(Constants::ServicePackageActivationId, servicePackageActivationId_)
-            SERIALIZABLE_PROPERTY_ENUM(Constants::HostType, hostType_)
-            SERIALIZABLE_PROPERTY_ENUM(Constants::HostIsolationMode, hostIsolationMode_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
-
     private:
         std::wstring codePackageName_;
         std::wstring codePackageVersion_;
@@ -122,5 +108,19 @@ namespace ServiceModel
         std::wstring nodeName_;
 
         std::wstring serviceNameInternalUseOnly_; // Do not include it in JSON serialization.
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "Name", &DeployedCodePackageQueryResult::codePackageName_,
+            "Version", &DeployedCodePackageQueryResult::codePackageVersion_,
+            "ServiceManifestName", &DeployedCodePackageQueryResult::serviceManifestName_,
+            "Status", Common::JsonWireMember<&DeployedCodePackageQueryResult::deployedCodePackageStatus_>{},
+            "RunFrequencyInterval", Common::JsonWireMember<&DeployedCodePackageQueryResult::runFrequencyInterval_>{},
+            "SetupEntryPoint", &DeployedCodePackageQueryResult::setupEntryPoint_,
+            "MainEntryPoint", &DeployedCodePackageQueryResult::mainEntryPoint_,
+            "HasSetupEntryPoint", &DeployedCodePackageQueryResult::hasSetupEntryPoint_,
+            "ServicePackageActivationId", &DeployedCodePackageQueryResult::servicePackageActivationId_,
+            "HostType", Common::JsonWireMember<&DeployedCodePackageQueryResult::hostType_>{},
+            "HostIsolationMode", Common::JsonWireMember<&DeployedCodePackageQueryResult::hostIsolationMode_>{}};
     };
 }

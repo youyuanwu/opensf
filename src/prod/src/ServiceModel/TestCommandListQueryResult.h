@@ -44,17 +44,22 @@ namespace ServiceModel
       
         FABRIC_FIELDS_03(operationId_, testCommandState_, testCommandType_)
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::OperationId, operationId_)
-            SERIALIZABLE_PROPERTY_ENUM(Constants::State, testCommandState_)
-            SERIALIZABLE_PROPERTY_ENUM(Constants::Type, testCommandType_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Reflect(*this, json_fields);
+        }
 
     private:
         Common::Guid operationId_;
 
         FABRIC_TEST_COMMAND_PROGRESS_STATE testCommandState_;
         FABRIC_TEST_COMMAND_TYPE testCommandType_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "OperationId", Common::JsonWireMember<&TestCommandListQueryResult::operationId_>{},
+            "State", Common::JsonWireMember<&TestCommandListQueryResult::testCommandState_>{},
+            "Type", Common::JsonWireMember<&TestCommandListQueryResult::testCommandType_>{}};
     };
 }
 

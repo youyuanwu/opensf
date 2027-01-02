@@ -11,7 +11,8 @@ namespace NativeAndManagedSerializationInteropTest
 {
     class JsonSerializableTestBase : public Common::IFabricJsonSerializable
     {
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields &) override
+        {
+        }
     };
 }

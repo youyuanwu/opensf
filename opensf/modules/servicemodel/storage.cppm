@@ -77,6 +77,8 @@ export namespace Management::ImageStore::CopyFlag
 {
     using ::Management::ImageStore::CopyFlag::Enum;
     using enum ::Management::ImageStore::CopyFlag::Enum;
+    using ::Management::ImageStore::CopyFlag::EnumFromString;
+    using ::Management::ImageStore::CopyFlag::EnumToString;
     using ::Management::ImageStore::CopyFlag::WriteToTextWriter;
     using ::Management::ImageStore::CopyFlag::FromPublicApi;
     using ::Management::ImageStore::CopyFlag::ToPublicApi;

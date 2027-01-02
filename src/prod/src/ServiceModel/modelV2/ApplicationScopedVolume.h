@@ -4,6 +4,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     namespace ModelV2
@@ -20,10 +22,10 @@ namespace ServiceModel
             __declspec(property(get=get_CreationParameters)) ApplicationScopedVolumeCreationParametersSPtr const & CreationParameters;
             ApplicationScopedVolumeCreationParametersSPtr const & get_CreationParameters() const { return creationParameters_; }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY_CHAIN();
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::creationParameters, creationParameters_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_fields);
+            }
 
             BEGIN_DYNAMIC_SIZE_ESTIMATION()
                 DYNAMIC_SIZE_ESTIMATION_CHAIN();
@@ -36,6 +38,11 @@ namespace ServiceModel
 
         private:
             ApplicationScopedVolumeCreationParametersSPtr creationParameters_;
+
+        public:
+            static constexpr auto json_fields = std::tuple_cat(ContainerVolumeRef::json_fields, std::tuple{
+                "creationParameters", Common::JsonConditionalMember<&ApplicationScopedVolume::creationParameters_,
+                    [](auto const & model) { return model.creationParameters_ != nullptr; }>{}});
         };
     }
 }

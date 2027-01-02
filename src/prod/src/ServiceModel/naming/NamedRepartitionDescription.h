@@ -6,6 +6,7 @@
 #pragma once
 
 #include <cstdint>
+#include <tuple>
 
 namespace Naming
 {
@@ -32,11 +33,10 @@ namespace Naming
             namesToAdd_,
             namesToRemove_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_CHAIN()
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::NamesToAdd, namesToAdd_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::NamesToRemove, namesToRemove_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Reflect(*this, json_fields);
+        }
 
     protected:
 
@@ -45,5 +45,10 @@ namespace Naming
     private:
         std::vector<std::wstring> namesToAdd_;
         std::vector<std::wstring> namesToRemove_;
+
+    public:
+        static constexpr auto json_fields = std::tuple_cat(json_base_fields, std::tuple{
+            "NamesToAdd", &NamedRepartitionDescription::namesToAdd_,
+            "NamesToRemove", &NamedRepartitionDescription::namesToRemove_});
     };
 }

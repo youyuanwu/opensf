@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Management
 {
     namespace FaultAnalysisService
@@ -30,14 +32,19 @@ namespace Management
 
             FABRIC_FIELDS_02(nodeName_, nodeInstanceId_);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::NodeName, nodeName_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::NodeInstanceId, nodeInstanceId_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_fields);
+            }
 
         private:
             std::wstring nodeName_;
             FABRIC_NODE_INSTANCE_ID nodeInstanceId_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "NodeName", &NodeResult::nodeName_,
+                "NodeInstanceId", Common::JsonWireMember<&NodeResult::nodeInstanceId_>{}};
         };
     }
 }

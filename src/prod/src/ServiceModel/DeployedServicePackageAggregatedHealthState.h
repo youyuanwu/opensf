@@ -3,13 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once 
+#pragma once
+
+#include <tuple>
 
 namespace ServiceModel
 {
     class DeployedServicePackageAggregatedHealthState
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
         , public Common::ISizeEstimator
         , public IPageContinuationToken
     {
@@ -67,14 +68,6 @@ namespace ServiceModel
 
         FABRIC_FIELDS_05(applicationName_, serviceManifestName_, nodeName_, aggregatedHealthState_, servicePackageActivationId_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::ApplicationName, applicationName_)
-            SERIALIZABLE_PROPERTY(Constants::ServiceManifestName, serviceManifestName_)
-            SERIALIZABLE_PROPERTY(Constants::NodeName, nodeName_)
-            SERIALIZABLE_PROPERTY_ENUM(Constants::AggregatedHealthState, aggregatedHealthState_)
-            SERIALIZABLE_PROPERTY(Constants::ServicePackageActivationId, servicePackageActivationId_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
-
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_SIZE_ESTIMATION_MEMBER(applicationName_)
             DYNAMIC_SIZE_ESTIMATION_MEMBER(serviceManifestName_)
@@ -89,5 +82,13 @@ namespace ServiceModel
         std::wstring servicePackageActivationId_;
         std::wstring nodeName_;
         FABRIC_HEALTH_STATE aggregatedHealthState_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "ApplicationName", &DeployedServicePackageAggregatedHealthState::applicationName_,
+            "ServiceManifestName", &DeployedServicePackageAggregatedHealthState::serviceManifestName_,
+            "NodeName", &DeployedServicePackageAggregatedHealthState::nodeName_,
+            "AggregatedHealthState", Common::JsonWireMember<&DeployedServicePackageAggregatedHealthState::aggregatedHealthState_>{},
+            "ServicePackageActivationId", &DeployedServicePackageAggregatedHealthState::servicePackageActivationId_};
     };    
 }

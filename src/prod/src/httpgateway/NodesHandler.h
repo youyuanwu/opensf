@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace HttpGateway
 {
     //
@@ -159,12 +161,17 @@ namespace HttpGateway
             __declspec(property(get=get_DeactivationIntent)) FABRIC_NODE_DEACTIVATION_INTENT &DeactivationIntent;
             FABRIC_NODE_DEACTIVATION_INTENT get_DeactivationIntent() const { return deactivationIntent_; }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::DeactivationIntent, deactivationIntent_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_fields);
+            }
 
         private:
             FABRIC_NODE_DEACTIVATION_INTENT deactivationIntent_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "DeactivationIntent", Common::JsonWireMember<&DeactivateNodeData::deactivationIntent_>{}};
         };
 
         class NodeControlData: public Common::IFabricJsonSerializable
@@ -175,12 +182,17 @@ namespace HttpGateway
             __declspec(property(get=get_NodeInstanceId)) std::wstring const& NodeInstanceId;
             std::wstring const& get_NodeInstanceId() const { return nodeInstanceId_; }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::NodeInstanceId, nodeInstanceId_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_fields);
+            }
 
         private:
             std::wstring nodeInstanceId_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "NodeInstanceId", &NodeControlData::nodeInstanceId_};
         };
 
         class RestartNodeControlData : public Common::IFabricJsonSerializable
@@ -194,14 +206,19 @@ namespace HttpGateway
             __declspec(property(get = get_CreateFabricDump)) std::wstring const& CreateFabricDump;
             std::wstring const& get_CreateFabricDump() const { return createFabricDump_; }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::NodeInstanceId, nodeInstanceId_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::CreateFabricDump, createFabricDump_)
-                END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_fields);
+            }
 
         private:
             std::wstring nodeInstanceId_;
             std::wstring createFabricDump_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "NodeInstanceId", &RestartNodeControlData::nodeInstanceId_,
+                "CreateFabricDump", &RestartNodeControlData::createFabricDump_};
         };
 
         class CodePackageControlData: public Common::IFabricJsonSerializable
@@ -221,18 +238,23 @@ namespace HttpGateway
             __declspec(property(get=get_CodePackageInstanceId)) std::wstring const& CodePackageInstanceId;
             std::wstring const& get_CodePackageInstanceId() const { return codePackageInstanceId_; }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ServiceManifestName, serviceManifestName_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::CodePackageName, codePackageName_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::CodePackageInstanceId, codePackageInstanceId_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ServicePackageActivationId, servicePackageActivationId_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_fields);
+            }
 
         private:
             std::wstring serviceManifestName_;
             std::wstring servicePackageActivationId_;
             std::wstring codePackageInstanceId_;
             std::wstring codePackageName_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "ServiceManifestName", &CodePackageControlData::serviceManifestName_,
+                "CodePackageName", &CodePackageControlData::codePackageName_,
+                "CodePackageInstanceId", &CodePackageControlData::codePackageInstanceId_,
+                "ServicePackageActivationId", &CodePackageControlData::servicePackageActivationId_};
         };
 
         class StartNodeData : public Common::IFabricJsonSerializable
@@ -268,16 +290,21 @@ namespace HttpGateway
                 return true;
             }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::IpAddressOrFQDN, ipAddressOrFQDN_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ClusterConnectionPort, clusterConnectionPort_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::NodeInstanceId, nodeInstanceId_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_fields);
+            }
 
             private:
                 std::wstring ipAddressOrFQDN_;
                 ULONG clusterConnectionPort_;
                 uint64 nodeInstanceId_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "IpAddressOrFQDN", &StartNodeData::ipAddressOrFQDN_,
+                "ClusterConnectionPort", Common::JsonWireMember<&StartNodeData::clusterConnectionPort_>{},
+                "NodeInstanceId", Common::JsonWireMember<&StartNodeData::nodeInstanceId_>{}};
         };
 
         private:

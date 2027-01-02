@@ -309,32 +309,316 @@ integers and SDK `LONG` or `ULONG`. Choose the stream field by signedness,
 not by OS. On Windows, read into the stream's exact integer type and copy
 to the SDK field only after checking for errors and end of scope.
 
-Use `import opensf.common.json;` for `opensf::serialize_json` and
-`opensf::deserialize_json` on `IFabricJsonSerializable` objects and UTF-16
-strings. These call the existing JSON serializer with the supplied flags. See the
-[endpoint round trip](../../opensf/tests/serialization/ModelV2RoundTrip.cpp).
+For new aggregate models, link `opensf::json_module` and import
+[opensf.json](../../opensf/modules/json.cppm). Glaze uses the public field
+names as JSON keys. Define reflected types at namespace scope with external
+linkage (not in an anonymous namespace) for Clang 21.
 
-JSON model headers include `Common/Serializable.h` for the property macros
-and `import opensf.common.json;` before expanding them. The module supplies
-`JsonHelper`, `JsonReaderVisitor`, `JsonWriterVisitor` and the SDK enum
-serializers. Import `opensf.fabrictypes.internal` explicitly if the model
-uses internal SDK declarations. Include `Common/SizeEstimatorHelper.h` for
-dynamic size macros. `check_modules.py` keeps the visitor and enum headers
-private to the JSON provider and rejects KTL headers there.
+```cpp
+import std;
+import opensf.json;
 
-`opensf.common.json.interfaces` supplies the reader and writer interfaces
-and token enum without exposing COM implementation headers. The JSON and
-XML interfaces use `IUnknown` and explicit UUIDs, not RPC stubs. Keep the
-concrete reader and writer in `Common/JsonBackend.cpp` and the low-level
-JSON tests. The reader borrows the input bytes for the duration of parsing;
-the writer publishes bytes only after a complete document is available.
-Keep the visitors and serialization macros independent of Windows headers.
-Use `Common::SfResult` and `Common::HResultValues` for JSON results. A
-negative result means failure. Bytes and 32-bit integers use JSON numbers;
-the reader checks the destination type's range before assignment.
-The default `std::int64_t` and `std::uint64_t` properties
-use decimal strings to preserve precision; `SERIALIZABLE_PROPERTY_INT64_AS_NUM_IF`
-opts a field into JSON numbers.
+struct Endpoint
+{
+    std::wstring Name;
+    std::uint16_t Port;
+};
+
+auto bytes = opensf::json::write(Endpoint{L"web", 8080});
+auto endpoint = opensf::json::read<Endpoint>(R"({"Name":"web","Port":8080})");
+```
+
+Documents are UTF-8. The module converts `std::wstring` values and map keys
+to and from UTF-16, including surrogate pairs. Both functions return
+`std::expected` with `opensf::json::error` on failure (`ec` and byte count
+`count`). Reading accepts one complete document, rejects unknown keys and
+leaves missing fields at their initialized values. See
+[OpenSF.Json.Test](../../opensf/tests/common/Json.Test.cpp).
+
+For migrated SF objects, `opensf::json::write_legacy_utf16` escapes slashes
+and supplementary characters for older readers. `read_legacy_object<T>`
+reads the first object from a byte span or UTF-16 string, skips unknown and
+null fields, and accepts numbers for wide strings as the old reader did.
+Use owning fields in `T` because UTF-16 input is transcoded. Query and FM
+exchange `NamesArgument` this way. Hosting reads its optional process debug
+file directly from bytes and replaces `ExePath` and `Arguments` only on
+success. Use `read` and `write` for new formats.
+
+For reflected SF transport payloads, `read_wire<T>` keeps the legacy
+string and null conversions but requires exactly one complete document.
+Hosting reads Docker image tags directly as `std::vector<NodeAvailableImage>`.
+The container API response uses `json_key` to map `ContentType` and
+`ContentEncoding` to the hyphenated HTTP keys. Its output borrows the
+strings and omits the content headers when there is no body. See the
+[container API cases](../../opensf/tests/hosting/ContainerApi.Test.cpp).
+
+For container options, `read_legacy_string_map<"Config">` accepts both
+`{"Config":{"key":"value"}}` and `{"Config":[{"Key":"key","Value":"value"}]}`.
+Both forms keep the first value for a repeated key. The client uses
+`write_legacy_string_map<"ContainerInfoArgMap">` to emit the object form.
+The [container map tests](../../opensf/tests/hosting/ContainerMaps.Test.cpp)
+also check the log driver's independent single-map binary representation.
+
+The image builder takes `ContainerGroupConfig` as UTF-8 JSON. Creation
+and upgrade populate the same aggregate from management settings, including
+the `ReplicaRestartWaitDurationSeconds` and `QuorumLossWaitDurationSeconds`
+keys expected by the managed image builder.
+
+For SF wire contracts, `import opensf.common.json;` and use
+`opensf::serialize_json(model, output, flags)` or
+`opensf::deserialize_json(model, input, flags)`. Both return `Common::ErrorCode`
+and accept UTF-16 strings or UTF-8 `Common::ByteBufferUPtr` buffers. They use
+Glaze through `opensf.json`, not a separate COM parser. The reader requires
+one complete document and rejects trailing non-whitespace. Docker's event
+stream uses `opensf::deserialize_json_stream` to read consecutive objects.
+
+[opensf.common.json](../../opensf/modules/common/json.cppm) re-exports two
+modules so existing SF callers can keep their imports:
+
+- [opensf.common.json.wire](../../opensf/modules/common/json/wire.cppm) provides
+  the SF member adapters, enum conversions and serializer flags. For fixed
+  schemas that do not need the virtual interface, import it alongside
+  `opensf.json` and use `opensf::json::read_wire` and `opensf::json::write_wire`.
+  See the [wire-only test](../../opensf/tests/common/JsonWire.Test.cpp).
+- [opensf.common.json.legacy](../../opensf/modules/common/json/legacy.cppm)
+  provides `Common::IFabricJsonSerializable`, `Common::JsonFields`, runtime
+  `Kind` activation and the consecutive-object reader. It uses the same
+  wire codecs and Glaze parser. See the
+  [legacy-only test](../../opensf/tests/common/JsonLegacy.Test.cpp).
+
+Native JSON contract inventory:
+
+| Area | Glaze binding |
+| --- | --- |
+| Process debug settings, query names, endpoints, NAT, image builder, container maps, container responses, image tags, health masks and statistics | Reflected aggregates and the compatibility helpers above |
+| Application, service, replica, load, node, deployment and network queries, provisioning, package transfers, repairs, upgrades, gateway payloads, fault analysis, Chaos, secrets, resource claims, ModelV2, naming properties and pages, service endpoints, network policies, health policies, filters, events and results | Direct Glaze bindings listed below |
+| Runtime selection of replica and replicator statuses, naming operations and values, scaling policies, safety checks, health evaluations, Chaos events and volume providers | `Common::JsonFields` activates the concrete payload by `Kind` and reuses its Glaze metadata |
+| Hosting overlay definitions, containers, routes and routing updates | Direct bindings with plugin-specific names and numeric sequence numbers |
+| Legacy models outside the Linux native build and interop test fixtures | Compatibility field binding with SF names, maps and serializer flags |
+
+The SF entry points above also accept models with `static constexpr bool
+json_reflected = true` for aggregates, or a `static constexpr auto json_fields`
+tuple of alternating wire names and member pointers for non-aggregates.
+Use these for fixed schemas. Glaze reads and writes the members directly;
+the per-write context carries the caller's date and enum flags through nested
+objects without changing the format of other requests.
+
+- Queries: `ApplicationTypeQueryContinuationToken`, `InternalDeletedApplicationsQueryObject`,
+  `PackageSharingPolicyQueryObject`, `PackageSharingPolicyList` and `ContainerInfoData`.
+  The package-sharing reader also accepts quoted numeric scopes. `QUERY_JSON_LIST`
+  binds `ContinuationToken` before `Items` for each generated page.
+- Applications and services: `ApplicationQueryResult`, `ApplicationTypeQueryResult`,
+  `DeployedApplicationQueryResult`, `ServiceQueryResult`, `ServiceReplicaQueryResult`
+  and the two name queries bind their original members. REST wrappers use
+  `std::tuple_cat` to put `Id` before or after the base fields as required.
+  `ServiceKind` controls which stateful or stateless fields are written.
+- Service types and groups: `ServiceTypeDescription` derives the output-only
+  `Kind` from `IsStateful`. The service type and group queries bind their
+  extensions, placement policies, correlations, members and metrics directly.
+  The ServiceModel and Reliability load metrics write both `PrimaryDefaultLoad`
+  and `DefaultLoad`. [Their shared input view](../../src/prod/src/ServiceModel/ServiceLoadMetricJson.h)
+  applies a non-null `DefaultLoad` last regardless of JSON key order.
+  Group member metrics use only `PrimaryDefaultLoad` and `SecondaryDefaultLoad`.
+- Service templates and group members: initialization data stays a numeric
+  byte array. Readers accept quoted numbers, check the signed 32-bit range,
+  truncate and keep the low byte. `PartitionDescription` writes numeric counts;
+  `ServicePartitionDescription` retains manifest strings. Both select names or
+  bounds according to the partition scheme.
+- Service requests: `PartitionedServiceDescWrapper` and `ServiceGroupDescriptionAdaptor`
+  keep `Flags` numeric and write failover durations in seconds only for
+  persisted stateful services with the corresponding flags set.
+  `Naming::ServiceUpdateDescription` uses millisecond strings or ISO durations
+  with `DateTimeInIsoFormat`. `TargetReplicaSetSize` takes precedence over
+  `InstanceCount`. `ServiceScalingPolicyDescription` binds the two optional
+  pointers directly. Concrete scaling triggers and mechanisms share their
+  respective `Kind` fields. `NamedRepartitionDescription` accepts `"Named"`
+  but always writes the numeric `Kind` value `3`.
+- Service resolution: `ResolvedServicePartitionWrapper` binds its partition
+  and `ServiceEndpointInformationWrapper` entries. `Version` remains an escaped
+  JSON string containing `ResolvedServicePartitionMetadata`, with quoted
+  64-bit versions and a nested `Reliability::GenerationNumber`.
+- Naming: `NameDescription`, `EnumerateSubNamesResult` and `PagedSubNameInfoList`
+  preserve the distinction between a bare result and a page. `PropertyDescription`,
+  `PropertyInfo`, `PagedPropertyInfoList` and both name-property metadata types
+  keep the property name separate from the metadata. `PropertyInfo` omits
+  unrequested values but retains requested empty binary values.
+- Property batches: `PropertyBatchDescription` keeps operation order and uses
+  `Kind` to activate operations and their typed values. Concrete operations
+  and all five value types share their bindings with the virtual reader. `PropertyBatchInfo`
+  writes an object keyed by operation index on success, or `ErrorMessage` and
+  `OperationIndex` on failure. See the [naming cases](../../opensf/tests/serialization/NamingJson.Test.cpp).
+- Partitions: `ServicePartitionQueryResult`, `ServicePartitionInformation` and
+  `Reliability::Epoch` keep range keys and epoch versions as decimal strings.
+  `SetRenameAsPrimaryEpoch` selects `PrimaryEpoch` instead of
+  `CurrentConfigurationEpoch` for both reading and writing.
+- Deployed replicas: `DeployedServiceReplicaQueryResult`,
+  `DeployedServiceReplicaDetailQueryResult` and `ReconfigurationInformation`
+  retain the stateful and stateless response shapes. The `ReplicatorStatus`
+  and `ReplicaStatus` pointers still use `Kind` activation. Primary and
+  secondary replicator results bind their queues and timestamps directly.
+  `KeyValueStoreQueryResult` emits copy progress only when a key filter is
+  present, even if that filter is empty. Reading a replacement pointer leaves
+  other owners of the old object unchanged. See the
+  [polymorphic cases](../../opensf/tests/serialization/PolymorphicJson.Test.cpp).
+- Provisioning: `ProvisionApplicationTypeDescription` and
+  `UnprovisionApplicationTypeDescription` share their bindings with the HTTP
+  message interface. The image-store and external-store descriptions retain
+  `Kind` activation. `InternalProvisionedApplicationTypeQueryResult` and the
+  provisioned Fabric version items retain their package and version keys.
+- Application deployment: `ApplicationDescriptionWrapper` and
+  `ApplicationUpdateDescriptionWrapper` bind the capacity and per-metric
+  limits directly. `ParameterList` accepts an object or `Key`/`Value` array;
+  the update flags remain binary-only. `DeployServicePackageToNodeMessage`
+  accepts named sharing scopes and converts them to numeric query scopes.
+- Package transfers: image-store copy and list requests, file and folder
+  listings, paged results and upload sessions preserve quoted 64-bit sizes,
+  version numbers and chunk positions. See the
+  [deployment cases](../../opensf/tests/serialization/DeploymentJson.Test.cpp).
+- Repair: `RepairTask`, history, node targets and impacts, and the approve,
+  cancel, delete and health-policy requests retain numeric flags, quoted
+  versions and optional health-check booleans. `ClusterRepairScopeIdentifier`
+  binds `Kind` directly; scope, target and impact pointers still activate
+  by `Kind`. See the
+  [repair cases](../../opensf/tests/serialization/RepairJson.Test.cpp).
+- Gateway requests: Compose create and upgrade accept both `Registry*` and
+  deprecated `Repository*` names. The latter override only supplied fields,
+  independent of key order. Application, node and cluster controls, error
+  responses, secret resources and preview volumes bind their existing wire
+  names. Container calls emit `Content-Type` only with a nonempty body.
+- Fault analysis: test commands, partition and node results and the four
+  gateway progress responses retain signed error codes, optional results and
+  quoted node instance IDs. See the
+  [gateway cases](../../opensf/tests/serialization/GatewayJson.Test.cpp).
+- Chaos: parameters, schedules, jobs, event filters, reports and pages bind
+  directly. `Context.Map` writes an object, while `ChaosParametersDictionary`
+  writes `Key`/`Value` entries. Event history still selects the concrete event
+  by `Kind`. `QueryPagingDescription` keeps `MaxResults` quoted. See the
+  [Chaos cases](../../opensf/tests/serialization/ChaosJson.Test.cpp).
+- Resources: secret references omit empty `Version` fields and secret records
+  omit empty `Value` fields. Resource claims keep `ResourceName` before
+  `ResourceType`, and metadata writes `Key`/`Value` entries. Volume requests,
+  query results and container references retain the lowercase `kind` selector
+  and distinct scoped and standalone disk provider enums. See the
+  [resource cases](../../opensf/tests/serialization/ResourceJson.Test.cpp).
+- ModelV2: gateway, network, application and container descriptions and query
+  results share inherited fields. Empty route lists are omitted, but network
+  `endpointRefs` remains an array. Autoscaling triggers use `Kind`; metrics and
+  mechanisms use `kind`. The Azure diagnostics subtype preserves the five
+  fields emitted by both the base and derived records. See the
+  [ModelV2 cases](../../opensf/tests/serialization/ModelV2Json.Test.cpp).
+- Upgrades: application and fabric descriptions and updates emit rolling policy
+  fields only for `Rolling`. `RollingUpgradeMonitoringPolicy` honors enum and
+  duration flags. `RollingUpgradeUpdateDescription` uses pointer presence to
+  distinguish omitted settings from explicit `false` or zero. Its mode and
+  failure action stay numeric even with `EnumInStringFormat`.
+- Progress: application and fabric gateway responses share `UpgradeDomainStatus`.
+  `ComposeDeploymentUpgradeProgress` binds the failure domain through the
+  upgrade context, separately from the current domain. Domain and node progress
+  bind directly; each pending safety check still uses `Kind` activation.
+  The [upgrade cases](../../opensf/tests/serialization/UpgradeJson.Test.cpp)
+  also cover the orchestration request, state and gateway progress response.
+- Load: application, cluster and node load results and metrics, partition and
+  replica load results, `LoadMetricReport` and `UnplacedReplicaInformationQueryResult`.
+  Capacities and replica IDs use decimal strings. Node IDs retain their
+  `{"Id":"..."}` envelope, and `DateTimeInIsoFormat` switches tick strings to ISO dates.
+- Nodes: `NodeQueryResult` keeps its unsigned 64-bit `InstanceId` as a
+  decimal string and omits the binary-only ports. `NodeDeactivationTaskId`,
+  `NodeDeactivationTask` and `NodeDeactivationQueryResult` honor
+  `EnumInStringFormat` inside the node. Only `PendingSafetyChecks` needs
+  dynamic `Kind` activation.
+- Deployment: `DeployedServiceManifestQueryResult`, `DeployedServiceTypeQueryResult`
+  and `DeployedCodePackageQueryResult` use the ServiceModel enum mappings.
+  `ComposeDeploymentStatusQueryResult` and `SingleInstanceDeploymentQueryResult`
+  validate `NamingUri` values and omit empty status details.
+  `CodePackageEntryPoint` and `CodePackageEntryPointStatistics` retain the
+  historical JSON mapping of `LastActivationTime` to the exit timestamp and
+  `LastExitTime` to the activation timestamp. The binary fields are not swapped.
+- Network: `NetworkDescription`, `DeleteNetworkDescription`, `NetworkInformation`,
+  `DeployedNetworkCodePackageQueryResult`, `DeployedNetworkQueryResult` and
+  `NetworkApplicationQueryResult` use PascalCase keys. `ApplicationNetworkQueryResult`
+  and `NetworkNodeQueryResult` use `networkName` and `nodeName` respectively.
+- Metadata: `ClaimsRetrievalMetadata` writes `metadata` as an object, while
+  `TokenValidationServiceMetadata` writes `Metadata` as a string. Repository
+  credentials keep `Type` capitalized and omit an empty `email`. `FailoverUnitId`
+  retains the `Id` GUID envelope. See the
+  [request cases](../../opensf/tests/serialization/ServiceRequestJson.Test.cpp).
+- Endpoints: FabricTypeHost, Reliable Collection Service, DNS,
+  `ExtractedEndpointList` and `ServiceEndpointsList` share
+  [ServiceEndpoints](../../src/prod/src/ServiceModel/ServiceEndpoints.h).
+  Writers emit an `Endpoints` object. Readers also accept `Key`/`Value` arrays.
+- Network policies: `ContainerNetworkPolicyEndpointBindingDescription`,
+  `ContainerNetworkPolicyDescription` and `NetworkPoliciesDescription` retain
+  their XML and binary contracts. See the
+  [wire-format cases](../../opensf/tests/serialization/ReflectedJson.Test.cpp).
+- Hosting overlay: a container uses `IPAddress`, a route uses `IPV4Address`,
+  and the infrastructure address is `InfraIPAddress` on definitions and
+  updates but `NodeIpAddress` on individual routes. `SequenceNumber` is an
+  unquoted signed 64-bit integer. See the
+  [overlay cases](../../opensf/tests/hosting/OverlayNetworkJson.Test.cpp).
+- Health: the seven `*HealthStateFilter` types, `HealthStateFilterList`,
+  `ClusterHealthChunkQueryDescription`, `ServiceTypeHealthPolicy`,
+  `ApplicationHealthPolicy`, `ApplicationHealthPolicyMap`, `ClusterHealthPolicy`,
+  `ClusterHealthPolicies` and `ClusterUpgradeHealthPolicy` use the same field
+  metadata standalone and inside dynamic requests.
+- Health results: `HealthInformation` and `HealthEvent` share report fields,
+  including `TimeToLiveInMilliSeconds` and the quoted sequence number. The
+  eight entity results, seven aggregate states and optional `HealthStatistics`
+  use fixed bindings. `ReplicaHealth` writes `ReplicaId` or `InstanceId` by
+  service kind; `ReplicaAggregatedHealthState` always writes `ReplicaId`.
+- Health evaluations: `HealthEvaluation` selects the concrete payload by
+  `Kind`. All 21 concrete evaluations share the `Kind`, `Description` and
+  `AggregatedHealthState` prefix. Each places `UnhealthyEvaluations` in its
+  original position. See the
+  [evaluation cases](../../opensf/tests/serialization/HealthEvaluationJson.Test.cpp).
+- Health chunks: `ClusterHealthChunk` binds the node and application trees,
+  including both service partitions and deployed service packages. Each list
+  preserves the server's `TotalCount` independently of the returned `Items`.
+  See the [health adapter cases](../../opensf/tests/serialization/HealthAdapters.Test.cpp).
+
+Use `Common::JsonWireMember<&Model::member>{}` instead of a bare member
+pointer for quoted signed or unsigned 64-bit integers, GUIDs, node IDs, URIs,
+checked numbers, dates, durations, SDK or ServiceModel enums and maps. Policy and parameter
+maps accept objects or `Key`/`Value` arrays, keep the first duplicate and emit arrays.
+`Common::JsonSimpleMapMember<&Model::member, predicate>{}` accepts both input
+forms but writes an object when the predicate holds.
+`Common::JsonConditionalMember<&Model::member, predicate>{}` evaluates the
+predicate on the model only when writing, including inside a `JsonFields` list.
+Vectors of models with `json_fields` bind directly even when the vector is
+conditional, so nested fields honor the same serializer flags as the parent.
+Input may supply the member before its discriminator. An optional third argument
+selects an API-specific key on both paths, as in the partition epoch binding.
+`Common::JsonOutputMember<getter>{}` computes a value for output and ignores
+that key on input. When two keys target the same 32-bit integer or signed 64-bit ID, return
+`Common::JsonAliasInput<Model, &Model::member, "PreferredKey">` from `json_input()`
+to apply the preferred non-null value last, independent of input order.
+`Common::JsonNumberMember<&Model::member>{}` writes an unquoted number for
+64-bit integers or enums while accepting named enum values on input.
+`Common::JsonFlagsMember<&Model::member>{}` keeps a bitmask numeric even with
+`EnumInStringFormat`. A model that must also implement the virtual HTTP
+interface can call `fields.Reflect(*this, json_fields)` in `JsonProperties`
+instead of repeating its wire names.
+`ClusterHealthPolicy::json_skip` suppresses
+the application-type map on output when `EnableApplicationTypeHealthEvaluation`
+is off, without restricting input.
+
+For a model that needs runtime field names or polymorphism, import
+`opensf.common.json` before its definition. Include `Common/Serializable.h`
+only if the model also needs its enum helpers or activation macros.
+Implement `void JsonProperties(Common::JsonFields & fields) override` on
+`Common::IFabricJsonSerializable`. Call `__super::JsonProperties(fields)`
+where inherited properties belong in the output. `fields.Field(name, member,
+include)` uses the optional condition only for writing. Missing and null
+properties leave existing values unchanged. `fields.Enum` honors
+`EnumInStringFormat`; `fields.SimpleMap` writes an object instead of an array
+of `Key`/`Value` pairs. Bytes and 32-bit integers are numbers. The default
+64-bit representation is a decimal string; `fields.Number` opts into a number.
+`FABRIC_FIELDS_*` remains independent of JSON. See the
+[endpoint round trip](../../opensf/tests/serialization/ModelV2RoundTrip.cpp)
+and [health adapters](../../opensf/tests/serialization/HealthAdapters.Test.cpp).
+`check_modules.py` keeps `JsonFields.h` private to the legacy module and
+`JsonWire.h` and `EnumJsonSerializer.h` private to the wire module. It rejects
+KTL and COM implementation headers in all three modules and prevents the
+wire module from depending on the legacy module or the re-exporting facade.
 
 Import [opensf.common.com](../../opensf/modules/common/com.cppm) for the native
 `Common::ComPointer`, `ComUnknownBase`, `ComUtility`, `make_com`, async bases,
@@ -530,6 +814,11 @@ list conversions so Clang parses the templates before other lists use them.
 `ServiceModel::HealthStateFilterMask` and health counters use `std::uint32_t`.
 Convert to SDK fields in the public API adapters. Use `opensf::invalid_replica_id`
 for the SDK sentinel without including the generated header for its macro.
+Health Manager's query arguments use `opensf.json`. `HealthEventsFilter`
+and the seven `*HealthStatesFilter` types share `HealthStateFilterHelper`'s
+numeric conversion. Statistics filters preserve explicit `false` and leave
+missing or null fields unchanged. The singular `*HealthStateFilter` types
+belong to nested chunk queries and bind their existing fields directly to Glaze.
 The events module instantiates each health trace writer arity so importers
 do not need `Common/TraceEventWriter.h` with Clang's delayed parsing.
 The health module owns the filter-list JSON and duplicate-check container
@@ -542,7 +831,6 @@ The aggregated state array serializers live in
 so entity health and query wrappers share the same definitions. Keep derived evaluations
 with their activator specializations in
 [HealthEvaluationTypes.h](../../src/prod/src/ServiceModel/HealthEvaluationTypes.h).
-The JSON filter implementations use `opensf.common.json`.
 Import [opensf.servicemodel.events](../../opensf/modules/servicemodel/events.cppm)
 for `ServiceModelEventSource`, including in Naming. Where Clang sees the same `__declspec(property)`
 in multiple module fragments, call its declared getter directly.
@@ -894,9 +1182,10 @@ the activity and version types without KTL serialization headers.
 
 The [address module](../../opensf/modules/hosting/addresses.cppm) owns the
 IPv4, CIDR and MAC helpers used by the flat and overlay address pools.
-The [NAT module](../../opensf/modules/hosting/nat.cppm) owns the three
-nested network configuration types and their JSON fields. Hosting and its
-tests share these interfaces. The private
+The [NAT module](../../opensf/modules/hosting/nat.cppm) owns three nested
+aggregates. Their `static constexpr bool json_omit_empty = true` tells
+`opensf.json` to omit empty strings and containers but retain `CheckDuplicate`
+even when false and `Ipam` even when empty. The private
 [network module](../../opensf/modules/hosting/network.cppm) supplies the
 flat IP XML reader, overlay JSON payloads and IPAM timer dependencies.
 The reservation pools use native containers without XML or JSON headers.
@@ -2639,7 +2928,7 @@ For a standalone CMake installation in its default location, run:
 This builds `KtlFoundation.lib`, `ktlcore.lib`, `ktlfull.lib`, `KtlLoggerUser.lib`,
 `KtlLoggerShimUnify.lib` and `Serialization.lib` in `out\build\windows-ktl\lib`.
 CTest runs 18 portable KTL suites, `KtlLoggerShimUnify`, `KtlLoggerInit`, four shared
-`opensf.os` suites, `OpenSF.Os.Windows.Test`, `OpenSF.Utf16.Test`,
+`opensf.os` suites, `OpenSF.Os.Windows.Test`, `OpenSF.Utf16.Test`, `OpenSF.Json.Test`,
 `OpenSF.Guid.Test`, `OpenSF.KtlFoundation.Test`, `OpenSF.KtlCore.Test`,
 `OpenSF.Certificates.Test`, `OpenSF.Synchronization.Test`, `OpenSF.Net.Test`
 and `SerializationRoundTrip`. Run the serializer alone with

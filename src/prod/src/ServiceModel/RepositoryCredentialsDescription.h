@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include <tuple>
+
 import opensf.fabrictypes.internal;
 
 namespace ServiceModel
@@ -36,12 +38,10 @@ namespace ServiceModel
 
         FABRIC_FIELDS_05(AccountName, Password, IsPasswordEncrypted, Email, Type);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(RepositoryCredentialsDescription::AccountNameParameter, AccountName)
-            SERIALIZABLE_PROPERTY(RepositoryCredentialsDescription::PasswordParameter, Password)
-            SERIALIZABLE_PROPERTY_IF(RepositoryCredentialsDescription::EmailParameter, Email, !Email.empty())
-            SERIALIZABLE_PROPERTY(RepositoryCredentialsDescription::TypeParameter, Type)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Reflect(*this, json_fields);
+        }
 
     public:
         std::wstring AccountName;
@@ -54,6 +54,13 @@ namespace ServiceModel
         static Common::WStringLiteral const PasswordParameter;
         static Common::WStringLiteral const EmailParameter;
         static Common::WStringLiteral const TypeParameter;
+
+        static constexpr auto json_fields = std::tuple{
+            "username", &RepositoryCredentialsDescription::AccountName,
+            "password", &RepositoryCredentialsDescription::Password,
+            "email", Common::JsonConditionalMember<&RepositoryCredentialsDescription::Email,
+                [](auto const & model) { return !model.Email.empty(); }>{},
+            "Type", &RepositoryCredentialsDescription::Type};
 
     private:
         friend struct DigestedCodePackageDescription;

@@ -1362,7 +1362,7 @@ QueryResult RepairManagerServiceReplica::GetRepairList(
     }
 
     RepairScopeIdentifierBaseSPtr scope;
-    error = JsonHelper::Deserialize(scope, scopeString);
+    error = opensf::deserialize_json(scope, scopeString);
     if (!error.IsSuccess())
     {
         return QueryResult(error);

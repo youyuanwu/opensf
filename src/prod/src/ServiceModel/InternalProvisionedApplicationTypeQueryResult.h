@@ -3,7 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once 
+#pragma once
+
+#include <tuple>
 
 namespace ServiceModel
 {
@@ -44,19 +46,19 @@ namespace ServiceModel
 
         FABRIC_FIELDS_05(appTypeName_, serviceManifests_, codePackages_, configPackages_, dataPackages_)
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::ApplicationTypeName, appTypeName_)
-            SERIALIZABLE_PROPERTY(Constants::ServiceManifestName, serviceManifests_)
-            SERIALIZABLE_PROPERTY(Constants::CodePackageIds, codePackages_)
-            SERIALIZABLE_PROPERTY(Constants::ConfigPackageIds, configPackages_)
-            SERIALIZABLE_PROPERTY(Constants::DataPackageIds, dataPackages_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
-
     private:
         std::wstring appTypeName_;
         std::vector<std::wstring> serviceManifests_;
         std::vector<std::wstring> codePackages_;
         std::vector<std::wstring> configPackages_;
         std::vector<std::wstring> dataPackages_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "ApplicationTypeName", &InternalProvisionedApplicationTypeQueryResult::appTypeName_,
+            "ServiceManifestName", &InternalProvisionedApplicationTypeQueryResult::serviceManifests_,
+            "CodePackageIds", &InternalProvisionedApplicationTypeQueryResult::codePackages_,
+            "ConfigPackageIds", &InternalProvisionedApplicationTypeQueryResult::configPackages_,
+            "DataPackageIds", &InternalProvisionedApplicationTypeQueryResult::dataPackages_};
     };
 }

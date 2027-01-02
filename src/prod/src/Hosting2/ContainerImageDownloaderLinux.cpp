@@ -92,7 +92,7 @@ protected:
                     description.Password = credentials_.Password;
                 }
                 ByteBufferUPtr buffer;
-                auto error = JsonHelper::Serialize(description, buffer);
+                auto error = opensf::serialize_json(description, buffer);
                 if (!error.IsSuccess())
                 {
                     WriteWarning(
@@ -343,7 +343,7 @@ protected:
                     description.Password = credentials.Password;
                 }
                 ByteBufferUPtr buffer;
-                auto error = JsonHelper::Serialize(description, buffer);
+                auto error = opensf::serialize_json(description, buffer);
                 if (!error.IsSuccess())
                 {
                     WriteWarning(

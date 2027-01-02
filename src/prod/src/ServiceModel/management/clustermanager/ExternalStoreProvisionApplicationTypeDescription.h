@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Management
 {
     namespace ClusterManager
@@ -40,17 +42,22 @@ namespace Management
             static Common::ErrorCode IsValidSfpkgDownloadPath(std::wstring const & downloadPath);
             Common::ErrorCode CheckIsValid() const;
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY_CHAIN()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ApplicationTypeName, appTypeName_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ApplicationTypeVersion, appTypeVersion_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ApplicationPackageDownloadUri, applicationPackageDownloadUri_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Reflect(*this, json_fields);
+            }
 
         private:
             std::wstring appTypeName_;
             std::wstring appTypeVersion_;
             std::wstring applicationPackageDownloadUri_;
+
+        public:
+            static constexpr auto json_fields = std::tuple_cat(json_base_fields,
+                std::tuple{
+                    "ApplicationTypeName", &ExternalStoreProvisionApplicationTypeDescription::appTypeName_,
+                    "ApplicationTypeVersion", &ExternalStoreProvisionApplicationTypeDescription::appTypeVersion_,
+                    "ApplicationPackageDownloadUri", &ExternalStoreProvisionApplicationTypeDescription::applicationPackageDownloadUri_});
         };
 
         DEFINE_PROVISION_APPLICATION_TYPE_ACTIVATOR( ExternalStoreProvisionApplicationTypeDescription, FABRIC_PROVISION_APPLICATION_TYPE_KIND_EXTERNAL_STORE )

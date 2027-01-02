@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include <tuple>
+
 namespace ServiceModel
 {
     class ReplicaHealthEvaluation
@@ -43,12 +45,10 @@ namespace ServiceModel
 
         FABRIC_FIELDS_06(kind_, description_, unhealthyEvaluations_, aggregatedHealthState_, partitionId_, replicaId_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_CHAIN()
-            SERIALIZABLE_PROPERTY(Constants::PartitionId, partitionId_)
-            SERIALIZABLE_PROPERTY(Constants::ReplicaOrInstanceId, replicaId_)
-            SERIALIZABLE_PROPERTY(Constants::UnhealthyEvaluations, unhealthyEvaluations_)
-        END_JSON_SERIALIZABLE_PROPERTIES()     
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Reflect(*this, json_fields);
+        }
 
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_SIZE_ESTIMATION_CHAIN()
@@ -59,6 +59,12 @@ namespace ServiceModel
     private:
         Common::Guid partitionId_;
         FABRIC_REPLICA_ID replicaId_;
+
+    public:
+        static constexpr auto json_fields = std::tuple_cat(json_base_fields, std::tuple{
+            "PartitionId", Common::JsonWireMember<&ReplicaHealthEvaluation::partitionId_>{},
+            "ReplicaOrInstanceId", Common::JsonWireMember<&ReplicaHealthEvaluation::replicaId_>{},
+            "UnhealthyEvaluations", &ReplicaHealthEvaluation::unhealthyEvaluations_});
     };
 
     DEFINE_HEALTH_EVALUATION_ACTIVATOR( ReplicaHealthEvaluation, FABRIC_HEALTH_EVALUATION_KIND_REPLICA )

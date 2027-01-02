@@ -3,13 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once 
+#pragma once
+
+#include <tuple>
 
 namespace ServiceModel
 {
     class DeployedServiceManifestQueryResult
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
     {
     public:
         DeployedServiceManifestQueryResult();
@@ -53,17 +54,17 @@ namespace ServiceModel
             deployedServiceManifestStatus_, 
             servicePackageActivationId_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::Name, serviceManifestName_)
-            SERIALIZABLE_PROPERTY(Constants::Version, serviceManifestVersion_)
-            SERIALIZABLE_PROPERTY_ENUM(Constants::Status, deployedServiceManifestStatus_)
-            SERIALIZABLE_PROPERTY(Constants::ServicePackageActivationId, servicePackageActivationId_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
-
     private:
         std::wstring serviceManifestName_;
         std::wstring servicePackageActivationId_;
         std::wstring serviceManifestVersion_;
         DeploymentStatus::Enum deployedServiceManifestStatus_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "Name", &DeployedServiceManifestQueryResult::serviceManifestName_,
+            "Version", &DeployedServiceManifestQueryResult::serviceManifestVersion_,
+            "Status", Common::JsonWireMember<&DeployedServiceManifestQueryResult::deployedServiceManifestStatus_>{},
+            "ServicePackageActivationId", &DeployedServiceManifestQueryResult::servicePackageActivationId_};
     };
 }
