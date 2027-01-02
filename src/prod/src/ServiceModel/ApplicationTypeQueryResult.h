@@ -5,11 +5,12 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     class ApplicationTypeQueryResult
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
         , public Common::ISizeEstimator
         , public IPageContinuationToken
     {
@@ -60,16 +61,6 @@ namespace ServiceModel
             statusDetails_,
             applicationTypeDefinitionKind_)
 
-        void JsonProperties(Common::JsonFields & fields) override
-        {
-            fields.Field(Constants::Name, applicationTypeName_);
-            fields.Field(Constants::Version, applicationTypeVersion_);
-            fields.Field(Constants::DefaultParameterList, parameterList_);
-            fields.Enum(Constants::Status, status_);
-            fields.Field(Constants::StatusDetails, statusDetails_, !statusDetails_.empty());
-            fields.Enum(Constants::ApplicationTypeDefinitionKind, applicationTypeDefinitionKind_);
-        }
-
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_SIZE_ESTIMATION_MEMBER(parameterList_)
             DYNAMIC_SIZE_ESTIMATION_MEMBER(applicationTypeName_)
@@ -86,6 +77,16 @@ namespace ServiceModel
         ApplicationTypeStatus::Enum status_;
         std::wstring statusDetails_;
         FABRIC_APPLICATION_TYPE_DEFINITION_KIND applicationTypeDefinitionKind_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "Name", &ApplicationTypeQueryResult::applicationTypeName_,
+            "Version", &ApplicationTypeQueryResult::applicationTypeVersion_,
+            "DefaultParameterList", Common::JsonWireMember<&ApplicationTypeQueryResult::parameterList_>{},
+            "Status", Common::JsonWireMember<&ApplicationTypeQueryResult::status_>{},
+            "StatusDetails", Common::JsonConditionalMember<&ApplicationTypeQueryResult::statusDetails_,
+                [](auto const & model) { return !model.statusDetails_.empty(); }>{},
+            "ApplicationTypeDefinitionKind", Common::JsonWireMember<&ApplicationTypeQueryResult::applicationTypeDefinitionKind_>{}};
     };
 
     // Used to serialize results in REST

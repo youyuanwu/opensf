@@ -118,6 +118,8 @@ export namespace ServiceModel::ApplicationStatus
 {
     using ::ServiceModel::ApplicationStatus::Enum;
     using enum ::ServiceModel::ApplicationStatus::Enum;
+    using ::ServiceModel::ApplicationStatus::EnumFromString;
+    using ::ServiceModel::ApplicationStatus::EnumToString;
     using ::ServiceModel::ApplicationStatus::ToString;
     using ::ServiceModel::ApplicationStatus::WriteToTextWriter;
     using ::ServiceModel::ApplicationStatus::ConvertToPublicApplicationStatus;
@@ -128,6 +130,8 @@ export namespace ServiceModel::ApplicationTypeStatus
 {
     using ::ServiceModel::ApplicationTypeStatus::Enum;
     using enum ::ServiceModel::ApplicationTypeStatus::Enum;
+    using ::ServiceModel::ApplicationTypeStatus::EnumFromString;
+    using ::ServiceModel::ApplicationTypeStatus::EnumToString;
     using ::ServiceModel::ApplicationTypeStatus::ToString;
     using ::ServiceModel::ApplicationTypeStatus::WriteToTextWriter;
     using ::ServiceModel::ApplicationTypeStatus::ToPublicApi;
@@ -138,6 +142,8 @@ export namespace ServiceModel::ComposeDeploymentStatus
 {
     using ::ServiceModel::ComposeDeploymentStatus::Enum;
     using enum ::ServiceModel::ComposeDeploymentStatus::Enum;
+    using ::ServiceModel::ComposeDeploymentStatus::EnumFromString;
+    using ::ServiceModel::ComposeDeploymentStatus::EnumToString;
     using ::ServiceModel::ComposeDeploymentStatus::ToPublicApi;
     using ::ServiceModel::ComposeDeploymentStatus::FromPublicApi;
     using ::ServiceModel::ComposeDeploymentStatus::ToString;
@@ -198,5 +204,7 @@ export namespace ServiceModel::SingleInstanceDeploymentStatus
 {
     using ::ServiceModel::SingleInstanceDeploymentStatus::Enum;
     using enum ::ServiceModel::SingleInstanceDeploymentStatus::Enum;
+    using ::ServiceModel::SingleInstanceDeploymentStatus::EnumFromString;
+    using ::ServiceModel::SingleInstanceDeploymentStatus::EnumToString;
     using ::ServiceModel::SingleInstanceDeploymentStatus::WriteToTextWriter;
 }

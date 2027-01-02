@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     //
@@ -51,14 +53,13 @@ namespace ServiceModel
             return *this;
         }
 
-        void JsonProperties(Common::JsonFields & fields) override
-        {
-            __super::JsonProperties(fields);
-            fields.Field(Constants::Id, serviceId_);
-        }
-
     private:
         std::wstring serviceId_;
+
+    public:
+        static constexpr auto json_fields = std::tuple_cat(
+            ServiceQueryResult::json_fields,
+            std::tuple{"Id", &ServiceQueryResultWrapper::serviceId_});
     };
     
     // Used to serialize results in REST

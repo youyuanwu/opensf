@@ -3,7 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once 
+#pragma once
+
+#include <tuple>
 
 namespace ServiceModel
 {
@@ -31,12 +33,11 @@ namespace ServiceModel
 
         FABRIC_FIELDS_01(codeVersion_)
 
-        void JsonProperties(Common::JsonFields & fields)
-        {
-            fields.Field(Constants::CodeVersion, codeVersion_);
-        }
-
     private:
         std::wstring codeVersion_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "CodeVersion", &ProvisionedFabricCodeVersionQueryResultItem::codeVersion_};
     };
 }

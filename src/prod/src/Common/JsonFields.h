@@ -134,6 +134,10 @@ namespace Common
             {
                 if (!reading_ && T::json_skip(name)) { return; }
             }
+            if constexpr (requires { Member::include(model); })
+            {
+                if (!reading_ && !Member::include(model)) { return; }
+            }
             auto & field = [&]() -> auto & {
                 if constexpr (std::is_member_object_pointer_v<Member>) { return model.*member; }
                 else { return model.*Member::pointer; }

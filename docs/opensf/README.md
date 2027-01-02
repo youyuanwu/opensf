@@ -377,7 +377,7 @@ Native JSON contract inventory:
 | Area | Glaze binding |
 | --- | --- |
 | Process debug settings, query names, endpoints, NAT, image builder, container maps, container responses, image tags, health masks and statistics | Reflected aggregates and the compatibility helpers above |
-| Simple queries, load reports, node, deployment and network queries, service endpoints, network policies, health policies and chunk filters | Direct Glaze bindings listed below |
+| Application, service, replica, load, node, deployment and network queries, service endpoints, network policies, health policies and chunk filters | Direct Glaze bindings listed below |
 | Other ServiceModel queries, health results and evaluations, ModelV2, Naming, upgrades, Chaos and reliability | `Common::JsonFields` with ordered fields, inherited contracts and `Kind` activation |
 | Other Hosting container and network payloads, management and repair requests, gateway and native interop fixtures | The same field binding with SF names, maps and serializer flags |
 
@@ -391,6 +391,13 @@ objects without changing the format of other requests.
 - Queries: `ApplicationTypeQueryContinuationToken`, `InternalDeletedApplicationsQueryObject`,
   `PackageSharingPolicyQueryObject`, `PackageSharingPolicyList` and `ContainerInfoData`.
   The package-sharing reader also accepts quoted numeric scopes.
+- Applications and services: `ApplicationQueryResult`, `ApplicationTypeQueryResult`,
+  `DeployedApplicationQueryResult`, `ServiceQueryResult`, `ServiceReplicaQueryResult`
+  and the two name queries bind their original members. REST wrappers use
+  `std::tuple_cat` to put `Id` before or after the base fields as required.
+  `ServiceKind` controls which stateful or stateless fields are written.
+- Provisioning: `InternalProvisionedApplicationTypeQueryResult` and the provisioned
+  Fabric code and config version items retain their package and version keys.
 - Load: application, cluster and node load results and metrics, partition and
   replica load results, `LoadMetricReport` and `UnplacedReplicaInformationQueryResult`.
   Capacities and replica IDs use decimal strings. Node IDs retain their
@@ -402,6 +409,8 @@ objects without changing the format of other requests.
   dynamic `Kind` activation.
 - Deployment: `DeployedServiceManifestQueryResult`, `DeployedServiceTypeQueryResult`
   and `DeployedCodePackageQueryResult` use the ServiceModel enum mappings.
+  `ComposeDeploymentStatusQueryResult` and `SingleInstanceDeploymentQueryResult`
+  validate `NamingUri` values and omit empty status details.
   `CodePackageEntryPoint` and `CodePackageEntryPointStatistics` retain the
   historical JSON mapping of `LastActivationTime` to the exit timestamp and
   `LastExitTime` to the activation timestamp. The binary fields are not swapped.
@@ -423,9 +432,12 @@ objects without changing the format of other requests.
   metadata standalone and inside dynamic requests.
 
 Use `Common::JsonWireMember<&Model::member>{}` instead of a bare member
-pointer for quoted signed or unsigned 64-bit integers, GUIDs, node IDs, checked numbers,
-dates, SDK or ServiceModel enums and policy maps. Policy maps accept objects or `Key`/`Value` arrays, keep the
-first duplicate and emit arrays. `ClusterHealthPolicy::json_skip` suppresses
+pointer for quoted signed or unsigned 64-bit integers, GUIDs, node IDs, URIs,
+checked numbers, dates, SDK or ServiceModel enums and maps. Policy and parameter
+maps accept objects or `Key`/`Value` arrays, keep the first duplicate and emit arrays.
+`Common::JsonConditionalMember<&Model::member, predicate>{}` evaluates the
+predicate on the model only when writing, including inside a `JsonFields` list.
+Input may supply the member before its discriminator. `ClusterHealthPolicy::json_skip` suppresses
 the application-type map on output when `EnableApplicationTypeHealthEvaluation`
 is off, without restricting input.
 

@@ -3,15 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once 
+#pragma once
 
 #include <cstdint>
+#include <tuple>
 
 namespace ServiceModel
 {
     class ServiceReplicaQueryResult
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
         , public Common::ISizeEstimator
         , public IPageContinuationToken
     {
@@ -70,19 +70,6 @@ namespace ServiceModel
         void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
         std::wstring ToString() const;
 
-        void JsonProperties(Common::JsonFields & fields) override
-        {
-            fields.Enum(Constants::ServiceKind, serviceResultKind_);
-            fields.Field(Constants::ReplicaId, replicaId_, serviceResultKind_ == FABRIC_SERVICE_KIND_STATEFUL);
-            fields.Enum(Constants::ReplicaRole, replicaRole_, serviceResultKind_ == FABRIC_SERVICE_KIND_STATEFUL);
-            fields.Field(Constants::InstanceId, instanceId_, serviceResultKind_ == FABRIC_SERVICE_KIND_STATELESS);
-            fields.Enum(Constants::ReplicaStatus, replicaStatus_);
-            fields.Enum(Constants::HealthState, healthState_);
-            fields.Field(Constants::Address, replicaAddress_);
-            fields.Field(Constants::NodeName, nodeName_);
-            fields.Field(Constants::LastInBuildDurationInSeconds, lastInBuildDurationInSeconds_);
-        }
-
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_ENUM_ESTIMATION_MEMBER(serviceResultKind_)
             DYNAMIC_ENUM_ESTIMATION_MEMBER(replicaStatus_)
@@ -133,6 +120,21 @@ namespace ServiceModel
         std::int64_t instanceId_;
         FABRIC_HEALTH_STATE healthState_;
         std::int64_t lastInBuildDurationInSeconds_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "ServiceKind", Common::JsonWireMember<&ServiceReplicaQueryResult::serviceResultKind_>{},
+            "ReplicaId", Common::JsonConditionalMember<&ServiceReplicaQueryResult::replicaId_,
+                [](auto const & model) { return model.serviceResultKind_ == FABRIC_SERVICE_KIND_STATEFUL; }>{},
+            "ReplicaRole", Common::JsonConditionalMember<&ServiceReplicaQueryResult::replicaRole_,
+                [](auto const & model) { return model.serviceResultKind_ == FABRIC_SERVICE_KIND_STATEFUL; }>{},
+            "InstanceId", Common::JsonConditionalMember<&ServiceReplicaQueryResult::instanceId_,
+                [](auto const & model) { return model.serviceResultKind_ == FABRIC_SERVICE_KIND_STATELESS; }>{},
+            "ReplicaStatus", Common::JsonWireMember<&ServiceReplicaQueryResult::replicaStatus_>{},
+            "HealthState", Common::JsonWireMember<&ServiceReplicaQueryResult::healthState_>{},
+            "Address", &ServiceReplicaQueryResult::replicaAddress_,
+            "NodeName", &ServiceReplicaQueryResult::nodeName_,
+            "LastInBuildDurationInSeconds", Common::JsonWireMember<&ServiceReplicaQueryResult::lastInBuildDurationInSeconds_>{}};
     };
 
     // Used to serialize results in REST

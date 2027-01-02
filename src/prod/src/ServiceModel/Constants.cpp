@@ -23,7 +23,6 @@ namespace ServiceModel
     Common::WStringLiteral const Constants::TypeName(L"TypeName");
     Common::WStringLiteral const Constants::TypeVersion(L"TypeVersion");
     Common::WStringLiteral const Constants::ParameterList(L"ParameterList");
-    Common::WStringLiteral const Constants::DefaultParameterList(L"DefaultParameterList");
     Common::WStringLiteral const Constants::ApplicationHealthPolicy(L"ApplicationHealthPolicy");
     Common::WStringLiteral const Constants::ApplicationHealthPolicyMap(L"ApplicationHealthPolicyMap");
     Common::WStringLiteral const Constants::ApplicationHealthPolicies(L"ApplicationHealthPolicies");
@@ -68,7 +67,6 @@ namespace ServiceModel
     Common::WStringLiteral const Constants::InstanceId(L"InstanceId");
     Common::WStringLiteral const Constants::ReplicaStatus(L"ReplicaStatus");
     Common::WStringLiteral const Constants::ReplicaState(L"ReplicaState");
-    Common::WStringLiteral const Constants::LastInBuildDurationInSeconds(L"LastInBuildDurationInSeconds");
     Common::WStringLiteral const Constants::PartitionId(L"PartitionId");
     Common::WStringLiteral const Constants::ActivationId(L"ActivationId");
     Common::WStringLiteral const Constants::ServiceName(L"ServiceName");
@@ -141,7 +139,6 @@ namespace ServiceModel
     Common::WStringLiteral const Constants::PartitionInformation(L"PartitionInformation");
     Common::WStringLiteral const Constants::InQuorumLoss(L"InQuorumLoss");
     Common::WStringLiteral const Constants::DomainName(L"DomainName");
-    Common::WStringLiteral const Constants::ManifestVersion(L"ManifestVersion");
     Common::WStringLiteral const Constants::NodeName(L"NodeName");
     Common::WStringLiteral const Constants::NodeId(L"NodeId");
     Common::WStringLiteral const Constants::NodeInstanceId(L"NodeInstanceId");
@@ -225,8 +222,6 @@ namespace ServiceModel
     Common::WStringLiteral const Constants::NodeAggregatedHealthStates(L"NodeHealthStates");
     Common::WStringLiteral const Constants::ApplicationAggregatedHealthStates(L"ApplicationHealthStates");
     Common::WStringLiteral const Constants::SystemApplicationAggregatedHealthState(L"SystemApplicationAggregatedHealthState");
-    Common::WStringLiteral const Constants::ApplicationDefinitionKind(L"ApplicationDefinitionKind");
-    Common::WStringLiteral const Constants::ApplicationTypeDefinitionKind(L"ApplicationTypeDefinitionKind");
     Common::WStringLiteral const Constants::DeployedServicePackagesFilter(L"DeployedServicePackagesFilter");
     Common::WStringLiteral const Constants::ReplicasFilter(L"ReplicasFilter");
     Common::WStringLiteral const Constants::PartitionsFilter(L"PartitionsFilter");
@@ -321,7 +316,6 @@ namespace ServiceModel
     Common::WStringLiteral const Constants::Friday(L"Friday");
     Common::WStringLiteral const Constants::Saturday(L"Saturday");
 
-    Common::WStringLiteral const Constants::ServiceStatus(L"ServiceStatus");
     Common::WStringLiteral const Constants::Kind(L"Kind");
     Common::WStringLiteral const Constants::KindLowerCase(L"kind");
     Common::WStringLiteral const Constants::UnhealthyEvent(L"UnhealthyEvent");
@@ -341,9 +335,6 @@ namespace ServiceModel
     Common::WStringLiteral const Constants::UpgradeDomainProgressAtFailure(L"UpgradeDomainProgressAtFailure");
     Common::WStringLiteral const Constants::UpgradeStatusDetails(L"UpgradeStatusDetails");
     Common::WStringLiteral const Constants::ApplicationUpgradeStatusDetails(L"ApplicationUpgradeStatusDetails");
-    Common::WStringLiteral const Constants::WorkDirectory(L"WorkDirectory");
-    Common::WStringLiteral const Constants::LogDirectory(L"LogDirectory");
-    Common::WStringLiteral const Constants::TempDirectory(L"TempDirectory");
 
     Common::WStringLiteral const Constants::MetricName(L"MetricName");
     Common::WStringLiteral const Constants::MaxInstanceCount(L"MaxInstanceCount");
@@ -411,9 +402,6 @@ namespace ServiceModel
     WStringLiteral const Constants::ClusterConnectionPort(L"ClusterConnectionPort");
 
     WStringLiteral const Constants::ApplicationTypeName(L"ApplicationTypeName");
-    WStringLiteral const Constants::CodePackageIds(L"CodePackageIds");
-    WStringLiteral const Constants::ConfigPackageIds(L"ConfigPackageIds");
-    WStringLiteral const Constants::DataPackageIds(L"DataPackageIds");
 
     WStringLiteral const Constants::PackageSharingScope(L"PackageSharingScope");
     WStringLiteral const Constants::SharedPackageName(L"SharedPackageName");
@@ -620,14 +608,11 @@ namespace ServiceModel
     Common::WStringLiteral const Constants::RepositoryPassword(L"RepositoryPassword");
     Common::WStringLiteral const Constants::RepositoryCredential(L"RepositoryCredential");
 
-    Common::WStringLiteral const Constants::ComposeDeploymentStatus(L"ComposeDeploymentStatus");
 
     //
     // Mesh
     //
-    Common::WStringLiteral const Constants::deploymentName(L"deploymentName");
     Common::WStringLiteral const Constants::applicationName(L"applicationName");
-    Common::WStringLiteral const Constants::applicationUri(L"applicationUri");
     Common::WStringLiteral const Constants::status(L"status");
     Common::WStringLiteral const Constants::statusDetails(L"statusDetails");
     Common::WStringLiteral const Constants::properties(L"properties");

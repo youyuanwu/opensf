@@ -5,11 +5,12 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     class DeployedApplicationQueryResult
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
         , public Common::ISizeEstimator
         , public IPageContinuationToken
     {
@@ -72,17 +73,6 @@ namespace ServiceModel
             tempDirectory_,
             healthState_);
 
-        void JsonProperties(Common::JsonFields & fields) override
-        {
-            fields.Field(Constants::Name, applicationName_);
-            fields.Field(Constants::TypeName, applicationTypeName_);
-            fields.Enum(Constants::Status, deployedApplicationStatus_);
-            fields.Field(Constants::WorkDirectory, workDirectory_);
-            fields.Field(Constants::LogDirectory, logDirectory_);
-            fields.Field(Constants::TempDirectory, tempDirectory_);
-            fields.Enum(Constants::HealthState, healthState_);
-        }
-
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_SIZE_ESTIMATION_MEMBER(applicationName_)
             DYNAMIC_SIZE_ESTIMATION_MEMBER(applicationTypeName_)
@@ -101,6 +91,16 @@ namespace ServiceModel
         std::wstring logDirectory_;
         std::wstring tempDirectory_;
         FABRIC_HEALTH_STATE healthState_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "Name", &DeployedApplicationQueryResult::applicationName_,
+            "TypeName", &DeployedApplicationQueryResult::applicationTypeName_,
+            "Status", Common::JsonWireMember<&DeployedApplicationQueryResult::deployedApplicationStatus_>{},
+            "WorkDirectory", &DeployedApplicationQueryResult::workDirectory_,
+            "LogDirectory", &DeployedApplicationQueryResult::logDirectory_,
+            "TempDirectory", &DeployedApplicationQueryResult::tempDirectory_,
+            "HealthState", Common::JsonWireMember<&DeployedApplicationQueryResult::healthState_>{}};
     };
 
     // This is a macro that defines type DeployedApplicationPagedList - needed for serialization test.

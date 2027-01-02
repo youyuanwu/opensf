@@ -3,13 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once 
+#pragma once
+
+#include <tuple>
 
 namespace ServiceModel
 {
     class ComposeDeploymentStatusQueryResult
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
         , public Common::ISizeEstimator
         , public IPageContinuationToken
     {
@@ -55,14 +56,6 @@ namespace ServiceModel
             statusDetails_,
             deploymentName_)
 
-        void JsonProperties(Common::JsonFields & fields) override
-        {
-            fields.Field(Constants::DeploymentName, deploymentName_);
-            fields.Field(Constants::ApplicationName, applicationName_);
-            fields.Enum(Constants::ComposeDeploymentStatus, dockerComposeDeploymentStatus_);
-            fields.Field(Constants::StatusDetails, statusDetails_, !statusDetails_.empty());
-        }
-
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_SIZE_ESTIMATION_MEMBER(deploymentName_)
             DYNAMIC_SIZE_ESTIMATION_MEMBER(applicationName_)
@@ -75,6 +68,14 @@ namespace ServiceModel
         Common::NamingUri applicationName_;
         ComposeDeploymentStatus::Enum dockerComposeDeploymentStatus_;
         std::wstring statusDetails_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "DeploymentName", &ComposeDeploymentStatusQueryResult::deploymentName_,
+            "ApplicationName", Common::JsonWireMember<&ComposeDeploymentStatusQueryResult::applicationName_>{},
+            "ComposeDeploymentStatus", Common::JsonWireMember<&ComposeDeploymentStatusQueryResult::dockerComposeDeploymentStatus_>{},
+            "StatusDetails", Common::JsonConditionalMember<&ComposeDeploymentStatusQueryResult::statusDetails_,
+                [](auto const & model) { return !model.statusDetails_.empty(); }>{}};
     };
 
     QUERY_JSON_LIST(ComposeDeploymentList, ComposeDeploymentStatusQueryResult)

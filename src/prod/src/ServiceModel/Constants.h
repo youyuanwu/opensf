@@ -60,7 +60,6 @@ public: \
         static Common::WStringLiteral const TypeName;
         static Common::WStringLiteral const TypeVersion;
         static Common::WStringLiteral const ParameterList;
-        static Common::WStringLiteral const DefaultParameterList;
         static Common::WStringLiteral const ApplicationHealthPolicy;
         static Common::WStringLiteral const ApplicationHealthPolicyMap;
         static Common::WStringLiteral const ApplicationHealthPolicies;
@@ -105,7 +104,6 @@ public: \
         static Common::WStringLiteral const InstanceId;
         static Common::WStringLiteral const ReplicaStatus;
         static Common::WStringLiteral const ReplicaState;
-        static Common::WStringLiteral const LastInBuildDurationInSeconds;
         static Common::WStringLiteral const PartitionId;
         static Common::WStringLiteral const ActivationId;
         static Common::WStringLiteral const ServiceName;
@@ -177,7 +175,6 @@ public: \
         static Common::WStringLiteral const PartitionInformation;
         static Common::WStringLiteral const InQuorumLoss;
         static Common::WStringLiteral const DomainName;
-        static Common::WStringLiteral const ManifestVersion;
         static Common::WStringLiteral const NodeName;
         static Common::WStringLiteral const NodeId;
         static Common::WStringLiteral const NodeInstanceId;
@@ -253,8 +250,6 @@ public: \
         static Common::WStringLiteral const NodeAggregatedHealthStates;
         static Common::WStringLiteral const ApplicationAggregatedHealthStates;
         static Common::WStringLiteral const SystemApplicationAggregatedHealthState;
-        static Common::WStringLiteral const ApplicationDefinitionKind;
-        static Common::WStringLiteral const ApplicationTypeDefinitionKind;
         static Common::WStringLiteral const DeployedServicePackagesFilter;
         static Common::WStringLiteral const ReplicasFilter;
         static Common::WStringLiteral const PartitionsFilter;
@@ -277,7 +272,6 @@ public: \
         static Common::WStringLiteral const Action;
         static Common::WStringLiteral const LoadMetricReports;
         static Common::WStringLiteral const NodeCapacities;
-        static Common::WStringLiteral const ServiceStatus;
         static Common::WStringLiteral const Kind;
         static Common::WStringLiteral const KindLowerCase;
         static Common::WStringLiteral const UnhealthyEvent;
@@ -297,9 +291,6 @@ public: \
         static Common::WStringLiteral const UpgradeDomainProgressAtFailure;
         static Common::WStringLiteral const UpgradeStatusDetails;
         static Common::WStringLiteral const ApplicationUpgradeStatusDetails;
-        static Common::WStringLiteral const WorkDirectory;
-        static Common::WStringLiteral const TempDirectory;
-        static Common::WStringLiteral const LogDirectory;
         static Common::WStringLiteral const CurrentServiceOperation;
         static Common::WStringLiteral const CurrentServiceOperationStartTimeUtc;
         static Common::WStringLiteral const ReportedLoad;
@@ -309,9 +300,6 @@ public: \
         static Common::WStringLiteral const ReadStatus;
         static Common::WStringLiteral const WriteStatus;
         static Common::WStringLiteral const ApplicationTypeName;
-        static Common::WStringLiteral const CodePackageIds;
-        static Common::WStringLiteral const ConfigPackageIds;
-        static Common::WStringLiteral const DataPackageIds;
         static Common::WStringLiteral const ServicePackageInstanceId;
         static Common::WStringLiteral const ReplicaInstanceId;
         static Common::WStringLiteral const PackageSharingScope;
@@ -675,14 +663,11 @@ public: \
         static Common::WStringLiteral const RepositoryPassword;
         static Common::WStringLiteral const RepositoryCredential;
 
-        static Common::WStringLiteral const ComposeDeploymentStatus;
 
         //
         // Single Instance
         //
-        static Common::WStringLiteral const deploymentName;
         static Common::WStringLiteral const applicationName;
-        static Common::WStringLiteral const applicationUri;
         static Common::WStringLiteral const status;
         static Common::WStringLiteral const statusDetails;
         static Common::WStringLiteral const instanceCount;

@@ -1,3 +1,5 @@
+#include "Common/macro.h"
+#include "ServiceModel/QueryResultMacroDefinitions.h"
 #include "ServiceModel/ServiceEndpoints.h"
 
 import std;
@@ -8,6 +10,12 @@ import opensf.common.serialization;
 import opensf.servicemodel.manifest;
 import opensf.servicemodel.query;
 import opensf.servicemodel.queryresults;
+
+#include "ServiceModel/ApplicationNameQueryResultWrapper.h"
+#include "ServiceModel/ApplicationQueryResultWrapper.h"
+#include "ServiceModel/ServiceNameQueryResultWrapper.h"
+#include "ServiceModel/ServiceQueryResultWrapper.h"
+#include "httpgateway/DeployedApplicationQueryResultWrapper.h"
 
 extern template class boost::ut::reporter_junit<boost::ut::printer>;
 
@@ -281,6 +289,125 @@ namespace
             roundTrip(ApplicationNetworkQueryResult{}, LR"({"networkName":"n"})");
             roundTrip(NetworkApplicationQueryResult{}, LR"({"ApplicationName":"app"})");
             roundTrip(NetworkNodeQueryResult{}, LR"({"nodeName":"node0"})");
+        };
+
+        "ReflectedJson/ApplicationParametersRetainMapAndUriSemantics"_test = []
+        {
+            ApplicationQueryResult app;
+            expect(opensf::deserialize_json(app,
+                LR"({"Name":"fabric:/apps/a","TypeName":"Type","TypeVersion":"1","Status":"Ready",)"
+                LR"("Parameters":{"x":"first","x":"second","n":2},"HealthState":"Ok","ApplicationDefinitionKind":"Compose"})")
+                .IsSuccess()) << fatal;
+            std::wstring text;
+            expect(opensf::serialize_json(app, text, gatewayFlags).IsSuccess()) << fatal;
+            expect(text == LR"({"Name":"fabric:\/apps\/a","TypeName":"Type","TypeVersion":"1","Status":"Ready",)"
+                           LR"("Parameters":[{"Key":"n","Value":"2.000000"},{"Key":"x","Value":"first"}],)"
+                           LR"("HealthState":"Ok","ApplicationDefinitionKind":"Compose"})");
+            expect(!opensf::deserialize_json(app, LR"({"Name":"bad name"})").IsSuccess());
+            expect(!opensf::deserialize_json(app, LR"({"Parameters":{"x":false}})").IsSuccess());
+            ApplicationTypeQueryResult type;
+            expect(opensf::deserialize_json(type,
+                LR"({"DefaultParameterList":[{"Value":"v","Key":"p"}],"Status":"Available","ApplicationTypeDefinitionKind":"Compose"})")
+                .IsSuccess()) << fatal;
+            expect(opensf::serialize_json(type, text, gatewayFlags).IsSuccess()) << fatal;
+            expect(text.contains(LR"("DefaultParameterList":[{"Key":"p","Value":"v"}],"Status":"Available","ApplicationTypeDefinitionKind":"Compose")"));
+            expect(opensf::deserialize_json(type, LR"({"StatusDetails":"done"})").IsSuccess()) << fatal;
+            expect(opensf::serialize_json(type, text, gatewayFlags).IsSuccess() && text.contains(LR"("StatusDetails":"done")"));
+        };
+
+        "ReflectedJson/ServiceAndReplicaFieldsDependOnKindOnlyWhenWriting"_test = []
+        {
+            ServiceQueryResult service;
+            expect(opensf::deserialize_json(service,
+                LR"({"HasPersistedState":true,"Name":"fabric:/svc","ServiceKind":"Stateless","ServiceStatus":"Active"})")
+                .IsSuccess()) << fatal;
+            std::wstring text;
+            expect(opensf::serialize_json(service, text, gatewayFlags).IsSuccess()) << fatal;
+            expect(!text.contains(L"HasPersistedState") && text.contains(LR"("ServiceKind":"Stateless")"));
+            expect(opensf::deserialize_json(service, LR"({"ServiceKind":"Stateful"})").IsSuccess()) << fatal;
+            expect(opensf::serialize_json(service, text, gatewayFlags).IsSuccess() && text.contains(LR"("HasPersistedState":true)"));
+
+            ServiceReplicaQueryResult replica;
+            expect(opensf::deserialize_json(replica,
+                LR"({"InstanceId":"42","ReplicaRole":"Primary","ReplicaId":"9007199254740993","ServiceKind":"Stateful",)"
+                LR"("ReplicaStatus":"Ready","HealthState":"Ok","LastInBuildDurationInSeconds":"-1"})").IsSuccess()) << fatal;
+            expect(opensf::serialize_json(replica, text, gatewayFlags).IsSuccess()) << fatal;
+            expect(text == LR"({"ServiceKind":"Stateful","ReplicaId":"9007199254740993","ReplicaRole":"Primary",)"
+                           LR"("ReplicaStatus":"Ready","HealthState":"Ok","Address":"","NodeName":"","LastInBuildDurationInSeconds":"-1"})");
+            expect(opensf::deserialize_json(replica, LR"({"ServiceKind":1})").IsSuccess()) << fatal;
+            expect(opensf::serialize_json(replica, text, gatewayFlags).IsSuccess()) << fatal;
+            expect(text.contains(LR"("ServiceKind":"Stateless","InstanceId":"42","ReplicaStatus":"Ready")"));
+            expect(!text.contains(L"ReplicaRole") && !text.contains(L"ReplicaId"));
+            expect(!opensf::deserialize_json(replica, LR"({"ReplicaRole":"invalid role"})").IsSuccess());
+        };
+
+        "ReflectedJson/DeploymentQueriesKeepNamingUriValidationAndCasing"_test = []
+        {
+            ComposeDeploymentStatusQueryResult compose;
+            expect(opensf::deserialize_json(compose,
+                LR"({"DeploymentName":"d","ApplicationName":"fabric:/a","ComposeDeploymentStatus":"Ready"})").IsSuccess()) << fatal;
+            std::wstring text;
+            expect(opensf::serialize_json(compose, text, gatewayFlags).IsSuccess()) << fatal;
+            expect(text == LR"({"DeploymentName":"d","ApplicationName":"fabric:\/a","ComposeDeploymentStatus":"Ready"})");
+            expect(!opensf::deserialize_json(compose, LR"({"ApplicationName":"http://host"})").IsSuccess());
+            SingleInstanceDeploymentQueryResult single;
+            expect(opensf::deserialize_json(single,
+                LR"({"deploymentName":"d","applicationUri":"fabric:/a","status":"Failed","statusDetails":"reason"})").IsSuccess()) << fatal;
+            expect(opensf::serialize_json(single, text, gatewayFlags).IsSuccess()) << fatal;
+            expect(text == LR"({"deploymentName":"d","applicationUri":"fabric:\/a","status":"Failed","statusDetails":"reason"})");
+            expect(opensf::deserialize_json(single, LR"({"statusDetails":""})").IsSuccess()) << fatal;
+            expect(opensf::serialize_json(single, text).IsSuccess() && !text.contains(L"statusDetails"));
+        };
+
+        "ReflectedJson/GatewayWrappersKeepIdOrderAndPagedItems"_test = []
+        {
+            auto checkName = [](auto result, auto makeWrapper)
+            {
+                expect(opensf::deserialize_json(result, LR"({"Name":"fabric:/a/b"})").IsSuccess()) << fatal;
+                auto wrapper = makeWrapper(std::move(result));
+                std::wstring text;
+                expect(opensf::serialize_json(wrapper, text, gatewayFlags).IsSuccess()) << fatal;
+                expect(text == LR"({"Id":"a~b","Name":"fabric:\/a\/b"})");
+            };
+            checkName(ApplicationNameQueryResult{}, [](auto && name) { return ApplicationNameQueryResultWrapper(std::move(name), true); });
+            checkName(ServiceNameQueryResult{}, [](auto && name) { return ServiceNameQueryResultWrapper(std::move(name), true); });
+
+            ApplicationQueryResult app;
+            expect(opensf::deserialize_json(app, LR"({"Name":"fabric:/a","Parameters":{"x":"v"}})").IsSuccess()) << fatal;
+            ApplicationQueryResultWrapper wrappedApp(std::move(app));
+            std::wstring text;
+            expect(opensf::serialize_json(wrappedApp, text, gatewayFlags).IsSuccess()) << fatal;
+            expect(text.ends_with(LR"("ApplicationDefinitionKind":"Invalid","Id":"a"})"));
+            expect(text.contains(LR"("Parameters":[{"Key":"x","Value":"v"}])"));
+
+            DeployedApplicationQueryResult deployed;
+            expect(opensf::deserialize_json(deployed, LR"({"Name":"fabric:/a","Status":"Active"})").IsSuccess()) << fatal;
+            HttpGateway::DeployedApplicationQueryResultWrapper wrappedDeployment(deployed);
+            expect(opensf::serialize_json(wrappedDeployment, text, gatewayFlags).IsSuccess()) << fatal;
+            expect(text.starts_with(LR"({"Id":"a","Name":"fabric:\/a","TypeName":"","Status":"Active")"));
+
+            ServiceQueryResult service;
+            expect(opensf::deserialize_json(service, LR"({"Name":"fabric:/a/s","ServiceKind":"Stateless"})").IsSuccess()) << fatal;
+            ServiceList page;
+            page.Items.emplace_back(service, true);
+            expect(opensf::serialize_json(page.Items.front(), text, gatewayFlags).IsSuccess()) << fatal;
+            expect(!text.contains(L"HasPersistedState") && text.ends_with(LR"("IsServiceGroup":false,"Id":"a~s"})"));
+            std::wstring paged;
+            expect(opensf::serialize_json(page, paged, gatewayFlags).IsSuccess()) << fatal;
+            expect(paged == LR"({"ContinuationToken":"","Items":[)" + text + L"]}");
+        };
+
+        "ReflectedJson/ProvisionedPackagesPreserveArrayAndVersionKeys"_test = []
+        {
+            InternalProvisionedApplicationTypeQueryResult result;
+            constexpr auto input = LR"({"ApplicationTypeName":"T","ServiceManifestName":["S"],"CodePackageIds":["C"],"ConfigPackageIds":["F"],"DataPackageIds":[]})";
+            expect(opensf::deserialize_json(result, input).IsSuccess()) << fatal;
+            std::wstring text;
+            expect(opensf::serialize_json(result, text).IsSuccess() && text == input);
+            ProvisionedFabricCodeVersionQueryResultItem const code(L"1");
+            ProvisionedFabricConfigVersionQueryResultItem const config(L"2");
+            expect(opensf::serialize_json(code, text).IsSuccess() && text == LR"({"CodeVersion":"1"})");
+            expect(opensf::serialize_json(config, text).IsSuccess() && text == LR"({"ConfigVersion":"2"})");
         };
     };
 }

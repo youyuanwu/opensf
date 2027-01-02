@@ -5,11 +5,12 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     class ServiceQueryResult
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
         , public Common::ISizeEstimator
         , public IPageContinuationToken
     {
@@ -75,18 +76,6 @@ namespace ServiceModel
 
         FABRIC_FIELDS_08(serviceKind_, serviceName_, serviceTypeName_, serviceManifestVersion_, hasPersistedState_, healthState_, serviceStatus_, isServiceGroup_)
 
-        void JsonProperties(Common::JsonFields & fields) override
-        {
-            fields.Enum(Constants::ServiceKind, serviceKind_);
-            fields.Field(Constants::Name, serviceName_);
-            fields.Field(Constants::TypeName, serviceTypeName_);
-            fields.Field(Constants::ManifestVersion, serviceManifestVersion_);
-            fields.Field(Constants::HasPersistedState, hasPersistedState_, serviceKind_ == FABRIC_SERVICE_KIND_STATEFUL);
-            fields.Enum(Constants::HealthState, healthState_);
-            fields.Enum(Constants::ServiceStatus, serviceStatus_);
-            fields.Field(Constants::IsServiceGroup, isServiceGroup_);
-        }
-
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_ENUM_ESTIMATION_MEMBER(serviceKind_)
             DYNAMIC_SIZE_ESTIMATION_MEMBER(serviceName_)
@@ -118,5 +107,17 @@ namespace ServiceModel
         FABRIC_HEALTH_STATE healthState_;
         FABRIC_QUERY_SERVICE_STATUS serviceStatus_;
         bool isServiceGroup_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "ServiceKind", Common::JsonWireMember<&ServiceQueryResult::serviceKind_>{},
+            "Name", Common::JsonWireMember<&ServiceQueryResult::serviceName_>{},
+            "TypeName", &ServiceQueryResult::serviceTypeName_,
+            "ManifestVersion", &ServiceQueryResult::serviceManifestVersion_,
+            "HasPersistedState", Common::JsonConditionalMember<&ServiceQueryResult::hasPersistedState_,
+                [](auto const & model) { return model.serviceKind_ == FABRIC_SERVICE_KIND_STATEFUL; }>{},
+            "HealthState", Common::JsonWireMember<&ServiceQueryResult::healthState_>{},
+            "ServiceStatus", Common::JsonWireMember<&ServiceQueryResult::serviceStatus_>{},
+            "IsServiceGroup", &ServiceQueryResult::isServiceGroup_};
     };
 }

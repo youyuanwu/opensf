@@ -45,10 +45,16 @@ struct glz::meta<T>
 {
     static constexpr auto value = std::apply([](auto... fields) { return glz::object(fields...); }, T::json_fields);
 
-    static bool skip_if(auto const&, std::string_view key, glz::meta_context)
-        requires requires { T::json_skip(key); }
+    static constexpr bool conditional = std::apply([](auto... fields) {
+        return (requires { fields.include; } || ...);
+    }, T::json_fields);
+
+    static bool skip_if(auto const& field, std::string_view key, glz::meta_context)
+        requires (conditional || requires { T::json_skip(key); })
     {
-        return T::json_skip(key);
+        if constexpr (requires { field.skip; }) { if (field.skip) { return true; } }
+        if constexpr (requires { T::json_skip(key); }) { return T::json_skip(key); }
+        return false;
     }
 };
 
@@ -60,6 +66,7 @@ export namespace opensf::json::wire
     struct converted
     {
         T& field;
+        bool skip = false;
     };
 }
 

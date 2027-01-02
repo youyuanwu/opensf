@@ -4,6 +4,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     class SingleInstanceDeploymentQueryResult
@@ -37,14 +39,6 @@ namespace ServiceModel
 
         std::wstring CreateContinuationToken() const;
 
-        void JsonProperties(Common::JsonFields & fields)
-        {
-            fields.Field(Constants::deploymentName, deploymentName_);
-            fields.Field(Constants::applicationUri, applicationUri_);
-            fields.Enum(Constants::status, status_);
-            fields.Field(Constants::statusDetails, statusDetails_, !statusDetails_.empty());
-        }
-
         FABRIC_FIELDS_04(
             deploymentName_,
             applicationUri_,
@@ -56,5 +50,13 @@ namespace ServiceModel
         Common::NamingUri applicationUri_;
         ServiceModel::SingleInstanceDeploymentStatus::Enum status_;
         std::wstring statusDetails_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "deploymentName", &SingleInstanceDeploymentQueryResult::deploymentName_,
+            "applicationUri", Common::JsonWireMember<&SingleInstanceDeploymentQueryResult::applicationUri_>{},
+            "status", Common::JsonWireMember<&SingleInstanceDeploymentQueryResult::status_>{},
+            "statusDetails", Common::JsonConditionalMember<&SingleInstanceDeploymentQueryResult::statusDetails_,
+                [](auto const & model) { return !model.statusDetails_.empty(); }>{}};
     };
 }

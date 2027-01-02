@@ -3,7 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once 
+#pragma once
+
+#include <tuple>
 
 namespace ServiceModel
 {
@@ -44,20 +46,19 @@ namespace ServiceModel
 
         FABRIC_FIELDS_05(appTypeName_, serviceManifests_, codePackages_, configPackages_, dataPackages_)
 
-        void JsonProperties(Common::JsonFields & fields)
-        {
-            fields.Field(Constants::ApplicationTypeName, appTypeName_);
-            fields.Field(Constants::ServiceManifestName, serviceManifests_);
-            fields.Field(Constants::CodePackageIds, codePackages_);
-            fields.Field(Constants::ConfigPackageIds, configPackages_);
-            fields.Field(Constants::DataPackageIds, dataPackages_);
-        }
-
     private:
         std::wstring appTypeName_;
         std::vector<std::wstring> serviceManifests_;
         std::vector<std::wstring> codePackages_;
         std::vector<std::wstring> configPackages_;
         std::vector<std::wstring> dataPackages_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "ApplicationTypeName", &InternalProvisionedApplicationTypeQueryResult::appTypeName_,
+            "ServiceManifestName", &InternalProvisionedApplicationTypeQueryResult::serviceManifests_,
+            "CodePackageIds", &InternalProvisionedApplicationTypeQueryResult::codePackages_,
+            "ConfigPackageIds", &InternalProvisionedApplicationTypeQueryResult::configPackages_,
+            "DataPackageIds", &InternalProvisionedApplicationTypeQueryResult::dataPackages_};
     };
 }

@@ -12,6 +12,7 @@
 #include "Common/JsonUInt32.h"
 #include "Common/Serializable.h"
 #include "Common/StringUtility.h"
+#include "Common/Uri.h"
 #include "ServiceModel/federation/NodeId.h"
 
 import opensf.json;
@@ -19,6 +20,22 @@ import opensf.json;
 namespace Common
 {
     template<class T> struct JsonWireCodec;
+
+    template<class T> requires (std::same_as<T, bool> || std::same_as<T, std::wstring>)
+    struct JsonWireCodec<T>
+    {
+        using Input = T;
+        static bool Read(Input && input, T & value) { value = std::move(input); return true; }
+        static T const & Write(T const & value) { return value; }
+    };
+
+    template<class T> requires std::derived_from<T, Uri>
+    struct JsonWireCodec<T>
+    {
+        using Input = std::wstring;
+        static bool Read(Input const & text, T & value) { return T::TryParse(text, value); }
+        static std::wstring Write(T const & value) { return value.ToString(); }
+    };
 
     template<class T> requires (std::same_as<T, std::uint8_t> || std::same_as<T, std::uint32_t>)
     struct JsonWireCodec<T>
@@ -119,7 +136,7 @@ namespace Common
         }
     };
 
-    // Policy maps are written as Key/Value arrays. Object input must also
+    // SF maps are written as Key/Value arrays. Object input must also
     // validate duplicate values, but only the first value for each key wins.
     template<class T>
     struct JsonWireCodec<std::map<std::wstring, T>>
@@ -181,6 +198,22 @@ namespace Common
         {
             using T = std::remove_reference_t<decltype((model.*Member))>;
             return opensf::json::wire::converted<JsonWireCodec<std::remove_cv_t<T>>, T>{model.*Member};
+        }
+    };
+
+    template<auto Member, auto Include>
+    struct JsonConditionalMember : JsonWireMember<Member>
+    {
+        static constexpr auto include = Include;
+
+        constexpr auto operator()(auto & model) const
+        {
+            auto field = JsonWireMember<Member>::operator()(model);
+            if constexpr (std::is_const_v<std::remove_reference_t<decltype(model)>>)
+            {
+                field.skip = !include(model);
+            }
+            return field;
         }
     };
 }
