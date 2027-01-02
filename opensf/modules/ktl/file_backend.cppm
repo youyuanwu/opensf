@@ -1,15 +1,12 @@
-#pragma once
+export module opensf.ktl.file_backend;
 
-#include <mutex>
-#include <optional>
-#include <vector>
-#include <ktl.h>
-#include <KtlFileStatus.h>
-
+import std;
+import opensf.ktl.blockfile;
+import opensf.ktl.file_status;
 import opensf.os.async_file;
 import opensf.os.block_file;
 
-namespace ktl
+export namespace ktl
 {
     class BlockFileBackend final
     {

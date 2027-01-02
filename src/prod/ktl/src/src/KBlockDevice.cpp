@@ -27,10 +27,16 @@ Notes:
 
 --*/
 
-#include "ktl.h"
-#include "ktrace.h"
+module;
+#include <KtlAbi.h>
+#include <ktlcommon.h>
+#include <kpointer.h>
+#include <kfinally.h>
+#include <ktrace.h>
 
+module opensf.ktl.blockdevice;
 import std;
+import opensf.ktl.volume;
 
 //
 // A block device implemented on top of a KBlockFile object.

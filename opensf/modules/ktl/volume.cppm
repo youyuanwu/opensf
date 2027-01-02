@@ -1,13 +1,9 @@
 // Copyright (c) 2010 Microsoft Corporation
-#pragma once
-#include <chrono>
-#include <cstdint>
-#include <filesystem>
-#include <string>
-#include <string_view>
-#include <vector>
+export module opensf.ktl.volume;
+import std;
+export import opensf.ktl.coroutines;
 
-class KVolumeNamespace
+export class KVolumeNamespace
 {
 public:
     inline static constexpr wchar_t PathSeparatorChar = std::filesystem::path::preferred_separator;
@@ -35,17 +31,14 @@ public:
         /* [in] */ std::wstring_view path, /* [out] */ std::wstring& directory, /* [out] */ std::wstring& filename);
 
     // The SDK macro historically exported CreateDirectoryW. Keep both spellings
-    // available regardless of whether windows.h was included before ktl.h.
+    // available to callers with or without the SDK macro.
     static ktl::StatusCode CreateDirectoryW(/* [in] */ std::wstring_view path, /* [in] */ KAllocator& allocator,
         /* [in] */ Completion completion, /* [in][optional] */ KAsyncContextBase* parent = nullptr);
-#pragma push_macro("CreateDirectory")
-#undef CreateDirectory
     static ktl::StatusCode CreateDirectory(/* [in] */ std::wstring_view path, /* [in] */ KAllocator& allocator,
         /* [in] */ Completion completion, /* [in][optional] */ KAsyncContextBase* parent = nullptr)
     {
         return CreateDirectoryW(path, allocator, completion, parent);
     }
-#pragma pop_macro("CreateDirectory")
     static ktl::Awaitable<ktl::StatusCode> CreateDirectoryAsync(
         /* [in] */ std::wstring_view path, /* [in] */ KAllocator& allocator, /* [in][optional] */ KAsyncContextBase* parent = nullptr);
 

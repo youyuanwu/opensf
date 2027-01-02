@@ -2,10 +2,13 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //------------------------------------------------------------
 
-#pragma once
-#if defined(K_UseResumable)
+export module opensf.ktl.filestream;
+import std;
+export import opensf.ktl.blockfile;
+export import opensf.ktl.service;
+export import opensf.ktl.stream;
 
-namespace ktl
+export namespace ktl
 {
     namespace io
     {
@@ -15,10 +18,21 @@ namespace ktl
         //  IO failures and/or process crash while buffered writes are unflushed via FlushAsync or CloseAsync will leave the file
         //  metadata in an inconsistent state.
         //
-        class KFileStream : public KAsyncServiceBase, public KStream
+        class KFileStream final : public KAsyncServiceBase, public KStream
         {
-            K_FORCE_SHARED(KFileStream);
-            K_SHARED_INTERFACE_IMP(KStream);
+            friend class KShared<KFileStream>;
+            friend void ::_delete<KFileStream>(KFileStream*);
+            KFileStream();
+            KFileStream(KFileStream const&) = delete;
+            KFileStream& operator=(KFileStream const&) = delete;
+            ~KFileStream() override;
+
+            std::int32_t KStream_KIfAddRef() override { return KSharedBase::AddRef(); }
+            std::int32_t KStream_KIfRelease() override { return KSharedBase::Release(); }
+#if DBG
+            void KStream_KIfAddTrackedSPtr(LinkListEntry* link) override { KSharedBase::AddTrackedSPtr(link); }
+            void KStream_KIfRemoveTrackedSPtr(LinkListEntry* link) override { KSharedBase::RemoveTrackedSPtr(link); }
+#endif
 
         private:
 
@@ -29,9 +43,8 @@ namespace ktl
             {
                 typedef KUniquePtr<BufferState> UPtr;
 
-                FAILABLE
                 BufferState(/* [in] */ std::uint32_t BufferSize, /* [in] */ KAllocator& Allocator);
-                
+
                 static ktl::StatusCode Create(
                     /* [out] */ BufferState::UPtr& bufferState,
                     /* [in] */ std::uint32_t BufferSize,
@@ -49,6 +62,9 @@ namespace ktl
             };
 
         public:
+            static constexpr bool KIsSharedClassImp = true;
+            using SPtr = KSharedPtr<KFileStream>;
+            using CSPtr = KSharedPtr<KFileStream const>;
 
             //
             //  The default size of buffer to allocate for unaligned IO
@@ -63,7 +79,8 @@ namespace ktl
             //
             //  Create a KFileStream instance
             //
-            KDeclareDefaultCreate(KFileStream, FileStream, KTL_TAG_FILE);
+            static ktl::StatusCode Create(SPtr& FileStream, KAllocator& Allocator,
+                std::uint32_t AllocationTag = KTL_TAG_FILE);
 
             //
             //  Open the file stream.
@@ -98,7 +115,7 @@ namespace ktl
             //      BytesRead - The total number of bytes read into Buffer.  If a read is requested at or beyond the end of file, BytesRead will be zero.
             //      OffsetIntoBuffer - The offset into Buffer to read into.
             //      Count - The number of bytes to read.  If 0, a length of Buffer.QuerySize() - OffsetIntoBuffer will be used.
-            //      
+            //
             Awaitable<ktl::StatusCode> ReadAsync(
                 /* [out] */ KBuffer& Buffer,
                 /* [out] */ std::uint32_t& BytesRead,
@@ -120,7 +137,7 @@ namespace ktl
             //      Buffer - The buffer to read into.
             //
             Awaitable<ktl::StatusCode> ReadAsync(/* [out] */ KIoBuffer& Buffer);
-            
+
             //
             //  Write "Count" bytes to the stream from "Buffer" starting at buffer offset "OffsetIntoBuffer"
             //
@@ -139,7 +156,7 @@ namespace ktl
             //      Buffer - The buffer to write from.
             //      OffsetIntoBuffer - The offset into Buffer to write from.
             //      Count - The number of bytes to write.  If 0, a length of Buffer.QuerySize() - OffsetIntoBuffer will be used.
-            // 
+            //
             Awaitable<ktl::StatusCode> WriteAsync(
                 /* [in] */ KBuffer const & Buffer,
                 /* [in] */ std::uint32_t OffsetIntoBuffer = 0,
@@ -175,7 +192,7 @@ namespace ktl
             Awaitable<ktl::StatusCode> FlushAsync() override;
 
             //
-            //  Inform the stream that the underlying file has been truncated to "EndOfFile."  
+            //  Inform the stream that the underlying file has been truncated to "EndOfFile."
             //  - If this API is not called after truncation and before calling other APIs, undefined behavior will occur.
             //  - If this API is called with "EndOfFile" being any other value than the current on-disk EOF, undefined behavior will occur.
             //
@@ -222,9 +239,9 @@ namespace ktl
 
             //
             // Perform async work as a part of Open.
-            // 
+            //
             Task OpenTask();
-            
+
             //
             // Perform async work as a part of Close.
             //
@@ -262,6 +279,3 @@ namespace ktl
         };
     }
 }
-
-#endif
-

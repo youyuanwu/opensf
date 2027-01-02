@@ -16,15 +16,12 @@
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\kavltree.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\kawipc.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\kbitmap.h"/>
-    <ClInclude Include="..\..\..\inc\KBlockDevice.h"/>
-    <ClInclude Include="..\..\..\inc\kblockfile.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\kcachedblockfile.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\kdgrammeta.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\KDomPipe.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\kdomutil.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\ketw.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\keventlog.h"/>
-    <ClInclude Include="..\..\..\inc\kfilestream.h"/>
     <ClInclude Include="..\..\..\inc\kfinally.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\khttp.h"/>
     <ClInclude Include="..\..\..\inc\kinstrumentop.h"/>
@@ -50,7 +47,6 @@
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\kssl.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\ksspi.h"/>
     <ClInclude Include="..\..\..\inc\kstatus.h"/>
-    <ClInclude Include="..\..\..\inc\kstream.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\ktask.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\KTextFile.h"/>
     <ClInclude Include="..\..\..\inc\kthread.h"/>
@@ -59,7 +55,6 @@
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\ktlevents.um.h"/>
     <ClInclude Include="..\..\..\inc\KtlSystem.h"/>
     <ClInclude Include="..\..\..\inc\ktrace.h"/>
-    <ClInclude Include="..\..\..\inc\kvolumenamespace.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\kwebsocket.h"/>
   </ItemGroup>
   <ItemGroup>

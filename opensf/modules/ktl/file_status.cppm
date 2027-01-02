@@ -1,11 +1,9 @@
-#pragma once
+export module opensf.ktl.file_status;
 
-#include <cstddef>
-#include <system_error>
+import std;
+export import opensf.ktl.status;
 
-import opensf.ktl.status;
-
-namespace ktl::file
+export namespace ktl::file
 {
     StatusCode to_status(std::error_code error);
 

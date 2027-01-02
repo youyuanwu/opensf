@@ -1,9 +1,9 @@
+module;
 #include <cerrno>
-#include <ktl.h>
 #include <ktrace.h>
-#include <KtlFileStatus.h>
 #include <KtlWinError.h>
 
+module opensf.ktl.file_status;
 import std;
 import opensf.os.error;
 

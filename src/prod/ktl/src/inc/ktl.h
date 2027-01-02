@@ -86,13 +86,15 @@ namespace KtlIfExistsUtil
 #include <ktlcommon.h>
 #include <kstatus.h>
 
+import opensf.ktl.blockdevice;
 import opensf.ktl.dom;
 import opensf.ktl.deferred;
+import opensf.ktl.filestream;
 import opensf.ktl.queues;
 import opensf.ktl.quota;
 import opensf.ktl.rtti;
-import opensf.ktl.service;
 import opensf.ktl.timer;
+import opensf.ktl.volume;
 
 #ifndef K_UseResumable
 #define K_UseResumable
@@ -138,14 +140,8 @@ using std::suspend_never;
 #define KCoService$TaskEntry(Deferred) __KService$VoidEntry(Deferred);
 #define KCoService$ApiEntry(Deferred) __KService$ApiEntry(co_return {(ktl::StatusCode)K_STATUS_API_CLOSED}, Deferred);
 
-#include <kblockfile.h>
-#include <kvolumenamespace.h>
-#include <KBlockDevice.h>
 #include <ktrace.h>
 #include <KtlSystem.h>
-
-#include <kstream.h>
-#include <kfilestream.h>
 
 #pragma warning(pop)
 

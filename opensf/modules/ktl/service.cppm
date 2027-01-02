@@ -302,6 +302,21 @@ protected:  // Derivation Support API:
     bool
     ReleaseServiceActivity();
 
+    // A deferred-close operation must retain its activity across suspension.
+    class ScopedServiceActivity
+    {
+    public:
+        explicit ScopedServiceActivity(KAsyncServiceBase& owner)
+            : _Owner(owner.TryAcquireServiceActivity() ? &owner : nullptr) {}
+        ScopedServiceActivity(ScopedServiceActivity const&) = delete;
+        ScopedServiceActivity& operator=(ScopedServiceActivity const&) = delete;
+        ~ScopedServiceActivity() { if (_Owner) { _Owner->ReleaseServiceActivity(); } }
+        explicit operator bool() const { return _Owner != nullptr; }
+
+    private:
+        KAsyncServiceBase* _Owner;
+    };
+
 protected:  // Derivation extension API:
 
     //

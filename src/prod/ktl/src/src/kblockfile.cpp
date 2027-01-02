@@ -22,23 +22,25 @@ Revision History:
 
 --*/
 
-#include <cstdint>
-#include <ktl.h>
-
-#include "BlockFileBackend.h"
-
+module;
+#include <KtlAbi.h>
+#include <ktlcommon.h>
+#include <kpointer.h>
 #include <ktrace.h>
 #include <kinstrumentop.h>
 
+module opensf.ktl.blockfile;
 import std;
+import opensf.ktl.file_backend;
 import opensf.os.system;
 
-#if defined(K_UseResumable)
 using namespace ktl;
-#endif
 
-std::int64_t g_BlockFileNumBytesReceived = 0;
-std::int64_t g_BlockFileNumBytesSent = 0;
+// The physical logger tests declare these counters outside the module.
+extern "C++" {
+    std::int64_t g_BlockFileNumBytesReceived = 0;
+    std::int64_t g_BlockFileNumBytesSent = 0;
+}
 bool KBlockFile::NoScatterGather = false;
 std::int32_t KBlockFile::DisableDiskIo = false;
 
@@ -203,8 +205,8 @@ class KBlockFileStandard final : public KBlockFile {
         SetSystemIoPriorityHint(
             /* [in] */ SystemIoPriorityHint IoPriorityHint,
             /* [in] */ KAsyncContextBase::CompletionCallback Completion,
-            /* [in][optional] */ KAsyncContextBase* const ParentAsync = NULL,
-            /* [in][optional] */ SetSystemIoPriorityHintContext* Async = NULL
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync = nullptr,
+            /* [in][optional] */ SetSystemIoPriorityHintContext* Async = nullptr
             ) override;
 
         ktl::StatusCode
@@ -217,35 +219,31 @@ class KBlockFileStandard final : public KBlockFile {
         SetEndOfFile(
             /* [in] */ std::int64_t EndOfFile,
             /* [in] */ KAsyncContextBase::CompletionCallback Completion,
-            /* [in][optional] */ KAsyncContextBase* const ParentAsync = NULL,
-            /* [in][optional] */ EndOfFileContext* Async = NULL
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync = nullptr,
+            /* [in][optional] */ EndOfFileContext* Async = nullptr
             ) override ;
 
-#if defined(K_UseResumable)
         Awaitable<ktl::StatusCode>
         SetEndOfFileAsync(
             /* [in] */ std::int64_t EndOfFile,
-            /* [in][optional] */ KAsyncContextBase* const ParentAsync = NULL,
-            /* [in][optional] */ EndOfFileContext* Async = NULL
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync = nullptr,
+            /* [in][optional] */ EndOfFileContext* Async = nullptr
             ) override;
-#endif
 
         ktl::StatusCode
         GetEndOfFile(
             /* [out] */ std::int64_t& EndOfFile,
             /* [in] */ KAsyncContextBase::CompletionCallback Completion,
-            /* [in][optional] */ KAsyncContextBase* const ParentAsync = NULL,
-            /* [in][optional] */ EndOfFileContext* Async = NULL
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync = nullptr,
+            /* [in][optional] */ EndOfFileContext* Async = nullptr
             ) override ;
 
-#if defined(K_UseResumable)
         Awaitable<ktl::StatusCode>
         GetEndOfFileAsync(
             /* [out] */ std::int64_t& EndOfFile,
-            /* [in][optional] */ KAsyncContextBase* const ParentAsync = NULL,
-            /* [in][optional] */ EndOfFileContext* Async = NULL
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync = nullptr,
+            /* [in][optional] */ EndOfFileContext* Async = nullptr
             ) override;
-#endif
 
         ktl::StatusCode
         SetFileSize(
@@ -254,13 +252,11 @@ class KBlockFileStandard final : public KBlockFile {
             /* [in][optional] */ KAsyncContextBase* const ParentAsync
             ) override;
 
-#if defined(K_UseResumable)
         Awaitable<ktl::StatusCode>
         SetFileSizeAsync(
             /* [in] */ std::uint64_t FileSize,
             /* [in][optional] */ KAsyncContextBase* const ParentAsync
             ) override;
-#endif
 
         ktl::StatusCode
         AllocateTransfer(
@@ -280,7 +276,6 @@ class KBlockFileStandard final : public KBlockFile {
             /* [in][optional] */ TransferContext* Async
             ) override;
 
-#if defined(K_UseResumable)
         Awaitable<ktl::StatusCode>
         TransferAsync(
             /* [in] */ IoPriority Priority,
@@ -291,7 +286,6 @@ class KBlockFileStandard final : public KBlockFile {
             /* [in][optional] */ KAsyncContextBase* const ParentAsync,
             /* [in][optional] */ TransferContext* Async
         ) override;
-#endif
 
         ktl::StatusCode
         Transfer(
@@ -306,7 +300,6 @@ class KBlockFileStandard final : public KBlockFile {
             /* [in][optional] */ TransferContext* Async
             ) override;
 
-#if defined(K_UseResumable)
         Awaitable<ktl::StatusCode>
         TransferAsync(
             /* [in] */ IoPriority Priority,
@@ -318,7 +311,6 @@ class KBlockFileStandard final : public KBlockFile {
             /* [in][optional] */ KAsyncContextBase* const ParentAsync,
             /* [in][optional] */ TransferContext* Async
         ) override;
-#endif
         
         ktl::StatusCode
         Transfer(
@@ -404,13 +396,11 @@ class KBlockFileStandard final : public KBlockFile {
             /* [in][optional] */ FlushContext* Async
             ) override;
 
-#if defined(K_UseResumable)
         ktl::Awaitable<ktl::StatusCode>
         FlushAsync(
             /* [in][optional] */ KAsyncContextBase* const ParentAsync,
             /* [in][optional] */ FlushContext* Async
             ) override;
-#endif
 
         ktl::StatusCode
         AllocateTrim(
@@ -427,15 +417,13 @@ class KBlockFileStandard final : public KBlockFile {
             /* [in][optional] */ TrimContext* Async
             ) override;
 
-#if defined(K_UseResumable)
         Awaitable<ktl::StatusCode>
         TrimAsync(
             /* [in] */ std::uint64_t TrimFrom,
             /* [in] */ std::uint64_t TrimToPlusOne,
-            /* [in][optional] */ KAsyncContextBase* const ParentAsync = NULL,
-            /* [in][optional] */ TrimContext* Async = NULL
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync = nullptr,
+            /* [in][optional] */ TrimContext* Async = nullptr
             ) override;
-#endif
 
         ktl::StatusCode
         AllocateQueryAllocations(
@@ -453,7 +441,6 @@ class KBlockFileStandard final : public KBlockFile {
             /* [in][optional] */ QueryAllocationsContext* Async
             ) override;
 
-#if defined(K_UseResumable)
         Awaitable<ktl::StatusCode>
         QueryAllocationsAsync(
             /* [in] */ std::uint64_t QueryFrom,
@@ -462,7 +449,6 @@ class KBlockFileStandard final : public KBlockFile {
             /* [in][optional] */ KAsyncContextBase* const ParentAsync,
             /* [in][optional] */ QueryAllocationsContext* Async
             ) override;
-#endif
         
         void
         CancelAll(
@@ -503,10 +489,8 @@ class KBlockFileStandard final : public KBlockFile {
         void InitializeTransfer(const TransferRequest& request, TransferStandard& context);
         ktl::StatusCode StartTransfer(const TransferRequest& request, KAsyncContextBase::CompletionCallback completion,
                                       KAsyncContextBase* parent, TransferContext* reuse);
-#if defined(K_UseResumable)
         Awaitable<ktl::StatusCode> StartTransferAsync(TransferRequest request, KAsyncContextBase* parent,
                                                        TransferContext* reuse);
-#endif
 
         // A packet can batch adjacent transfers, and a transfer can span packets.
         // Each packet holds one reference per transfer, not one per buffer.
@@ -895,7 +879,7 @@ Return Value:
 {
     if (! IsSparseFile)
     {
-        KTraceFailedAsyncRequest(ktl::status::invalid_parameter, NULL, (std::uint64_t)this, 0);
+        KTraceFailedAsyncRequest(ktl::status::invalid_parameter, nullptr, (std::uint64_t)this, 0);
         return(ktl::status::invalid_parameter);
     }
     
@@ -944,7 +928,6 @@ ktl::StatusCode KBlockFileStandard::SetFileSize(std::uint64_t size,
     return ktl::status::pending;
 }
 
-#if defined(K_UseResumable)
 Awaitable<ktl::StatusCode> KBlockFileStandard::SetFileSizeAsync(std::uint64_t size, KAsyncContextBase* parent)
 {
     SetFileSizeContext::SPtr context;
@@ -954,7 +937,6 @@ Awaitable<ktl::StatusCode> KBlockFileStandard::SetFileSizeAsync(std::uint64_t si
     ktl::kasync::InplaceStartAwaiter awaiter(*context, parent, nullptr);
     co_return co_await awaiter;
 }
-#endif
 
 ktl::StatusCode KBlockFileStandard::AllocateSetSystemIoPriorityHint(
     SetSystemIoPriorityHintContext::SPtr& async, std::uint32_t tag)
@@ -991,7 +973,6 @@ ktl::StatusCode KBlockFileStandard::SetEndOfFile(std::int64_t size, KAsyncContex
     return ktl::status::pending;
 }
 
-#if defined(K_UseResumable)
 Awaitable<ktl::StatusCode> KBlockFileStandard::SetEndOfFileAsync(std::int64_t size,
     KAsyncContextBase* parent, EndOfFileContext* reuse)
 {
@@ -1003,7 +984,6 @@ Awaitable<ktl::StatusCode> KBlockFileStandard::SetEndOfFileAsync(std::int64_t si
     ktl::kasync::InplaceStartAwaiter awaiter(*context, parent, nullptr);
     co_return co_await awaiter;
 }
-#endif
 
 ktl::StatusCode KBlockFileStandard::GetEndOfFile(std::int64_t& size, KAsyncContextBase::CompletionCallback completion,
     KAsyncContextBase* parent, EndOfFileContext* reuse)
@@ -1016,7 +996,6 @@ ktl::StatusCode KBlockFileStandard::GetEndOfFile(std::int64_t& size, KAsyncConte
     return ktl::status::pending;
 }
 
-#if defined(K_UseResumable)
 Awaitable<ktl::StatusCode> KBlockFileStandard::GetEndOfFileAsync(std::int64_t& size,
     KAsyncContextBase* parent, EndOfFileContext* reuse)
 {
@@ -1027,7 +1006,6 @@ Awaitable<ktl::StatusCode> KBlockFileStandard::GetEndOfFileAsync(std::int64_t& s
     ktl::kasync::InplaceStartAwaiter awaiter(*context, parent, nullptr);
     co_return co_await awaiter;
 }
-#endif
 
 ktl::StatusCode KBlockFileStandard::AllocateTransfer(TransferContext::SPtr& async, std::uint32_t allocationTag)
 {
@@ -1060,7 +1038,6 @@ ktl::StatusCode KBlockFileStandard::StartTransfer(const TransferRequest& request
     return ktl::status::pending;
 }
 
-#if defined(K_UseResumable)
 Awaitable<ktl::StatusCode> KBlockFileStandard::StartTransferAsync(TransferRequest request,
     KAsyncContextBase* parent, TransferContext* reuse)
 {
@@ -1072,7 +1049,6 @@ Awaitable<ktl::StatusCode> KBlockFileStandard::StartTransferAsync(TransferReques
     ktl::kasync::InplaceStartAwaiter awaiter(*context, parent, nullptr);
     co_return co_await awaiter;
 }
-#endif
 
 ktl::StatusCode KBlockFileStandard::Transfer(IoPriority priority, TransferType type, std::uint64_t offset,
     void* buffer, std::uint32_t length, KAsyncContextBase::CompletionCallback completion,
@@ -1088,7 +1064,6 @@ ktl::StatusCode KBlockFileStandard::Transfer(IoPriority priority, SystemIoPriori
     return Transfer(priority, type, offset, buffer, length, completion, parent, reuse);
 }
 
-#if defined(K_UseResumable)
 Awaitable<ktl::StatusCode> KBlockFileStandard::TransferAsync(IoPriority priority, SystemIoPriorityHint,
     TransferType type, std::uint64_t offset, void* buffer, std::uint32_t length,
     KAsyncContextBase* parent, TransferContext* reuse)
@@ -1101,7 +1076,6 @@ Awaitable<ktl::StatusCode> KBlockFileStandard::TransferAsync(IoPriority priority
 {
     return StartTransferAsync({priority, type, offset, buffer}, parent, reuse);
 }
-#endif
 
 ktl::StatusCode KBlockFileStandard::Transfer(IoPriority priority, TransferType type, std::uint64_t offset,
     KIoBuffer& buffer, KAsyncContextBase::CompletionCallback completion, KAsyncContextBase* parent,
@@ -1160,7 +1134,6 @@ ktl::StatusCode KBlockFileStandard::Flush(KAsyncContextBase::CompletionCallback 
     return ktl::status::pending;
 }
 
-#if defined(K_UseResumable)
 ktl::Awaitable<ktl::StatusCode> KBlockFileStandard::FlushAsync(KAsyncContextBase* parent, FlushContext* reuse)
 {
     FlushStandard::SPtr context;
@@ -1169,7 +1142,6 @@ ktl::Awaitable<ktl::StatusCode> KBlockFileStandard::FlushAsync(KAsyncContextBase
     ktl::kasync::InplaceStartAwaiter awaiter(*context, parent, nullptr);
     co_return co_await awaiter;
 }
-#endif
 
 
 ktl::StatusCode KBlockFileStandard::AllocateTrim(TrimContext::SPtr& async, std::uint32_t tag)
@@ -1191,7 +1163,6 @@ ktl::StatusCode KBlockFileStandard::Trim(std::uint64_t from, std::uint64_t end,
     return ktl::status::pending;
 }
 
-#if defined(K_UseResumable)
 Awaitable<ktl::StatusCode> KBlockFileStandard::TrimAsync(std::uint64_t from, std::uint64_t end,
     KAsyncContextBase* parent, TrimContext* reuse)
 {
@@ -1204,7 +1175,6 @@ Awaitable<ktl::StatusCode> KBlockFileStandard::TrimAsync(std::uint64_t from, std
     ktl::kasync::InplaceStartAwaiter awaiter(*context, parent, nullptr);
     co_return co_await awaiter;
 }
-#endif
 
 ktl::StatusCode KBlockFileStandard::AllocateQueryAllocations(QueryAllocationsContext::SPtr& async, std::uint32_t tag)
 {
@@ -1227,7 +1197,6 @@ ktl::StatusCode KBlockFileStandard::QueryAllocations(std::uint64_t from, std::ui
     return ktl::status::pending;
 }
 
-#if defined(K_UseResumable)
 Awaitable<ktl::StatusCode> KBlockFileStandard::QueryAllocationsAsync(std::uint64_t from, std::uint64_t length,
     std::vector<AllocatedRange>& results, KAsyncContextBase* parent, QueryAllocationsContext* reuse)
 {
@@ -1241,7 +1210,6 @@ Awaitable<ktl::StatusCode> KBlockFileStandard::QueryAllocationsAsync(std::uint64
     ktl::kasync::InplaceStartAwaiter awaiter(*context, parent, nullptr);
     co_return co_await awaiter;
 }
-#endif
 
 
 void
@@ -1331,7 +1299,7 @@ ktl::StatusCode KBlockFileStandard::Open(std::wstring&& name, const OpenParamete
 
     auto status = KInstrumentedComponent::Create(_InstrumentedComponent, GetThisAllocator(), GetThisAllocationTag());
     if (!ktl::status::succeeded(status)) {
-        KTraceFailedAsyncRequest(status, NULL, (std::uint64_t)this, 0);
+        KTraceFailedAsyncRequest(status, nullptr, (std::uint64_t)this, 0);
         return status;
     }
 

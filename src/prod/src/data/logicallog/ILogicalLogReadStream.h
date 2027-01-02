@@ -6,7 +6,7 @@
 #pragma once
 
 #include <ktl.h>
-#include <kstream.h>
+import opensf.ktl.stream;
 #include "data/utilities/IDisposable.h"
 
 namespace Data

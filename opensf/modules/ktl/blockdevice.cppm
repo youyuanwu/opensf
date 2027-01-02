@@ -4,16 +4,16 @@ Copyright (c) 2010  Microsoft Corporation
 
 Module Name:
 
-    KBlockDevice.h
+    opensf.ktl.blockdevice
 
 Abstract:
 
-    This file defines a block device abstraction. 
-    
-    A block device supports block-level reads and writes. 
-    It is normally backed by a disk file. But it can also be backed by RAM. 
-    From the user's perspective, it issues I/Os against a block-addressable device 
-    with a linear address space.    
+    This file defines a block device abstraction.
+
+    A block device supports block-level reads and writes.
+    It is normally backed by a disk file. But it can also be backed by RAM.
+    From the user's perspective, it issues I/Os against a block-addressable device
+    with a linear address space.
 
 Author:
 
@@ -27,14 +27,28 @@ Notes:
 
 --*/
 
-#pragma once
+export module opensf.ktl.blockdevice;
+import std;
+export import opensf.ktl.blockfile;
 
-const std::uint32_t KTL_TAG_BLOCK_DEVICE = 'klBK';      // 'KBlk' Default TAG for KBlockDevice allocations.
+export inline constexpr std::uint32_t KTL_TAG_BLOCK_DEVICE = 'klBK'; // 'KBlk'
 
-class KBlockDevice : public KObject<KBlockDevice>, public KShared<KBlockDevice>
+export class KBlockDevice : public KObject<KBlockDevice>, public KShared<KBlockDevice>
 {
-    K_FORCE_SHARED_WITH_INHERITANCE(KBlockDevice);
+    friend class KShared<KBlockDevice>;
+    friend void ::_delete<KBlockDevice>(KBlockDevice*);
+
+protected:
+    KBlockDevice() = default;
+    KBlockDevice(KBlockDevice const&) = delete;
+    KBlockDevice& operator=(KBlockDevice const&) = delete;
+    virtual ~KBlockDevice() = default;
+
 public:
+    static constexpr bool KIsSharedClassImp = true;
+    using SPtr = KSharedPtr<KBlockDevice>;
+    using CSPtr = KSharedPtr<KBlockDevice const>;
+
     static const std::uint32_t _BlockSize = 0x1000;     // 4 KB
 
     static
@@ -146,8 +160,8 @@ public:
     AllocateSetSystemIoPriorityHintContext(
         /* [out] */ KAsyncContextBase::SPtr& Async,
         /* [in] */ std::uint32_t AllocationTag = KTL_TAG_BLOCK_DEVICE
-        ) = 0;	
-	
+        ) = 0;
+
     virtual
     ktl::StatusCode
     Read(
@@ -254,17 +268,3 @@ public:
     Close(
         ) = 0;
 };
-
-//
-// Implementation of the base class ctor and dtor.
-//
-
-inline
-KBlockDevice::KBlockDevice()
-{
-}
-
-inline
-KBlockDevice::~KBlockDevice()
-{
-}

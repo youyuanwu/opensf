@@ -12,10 +12,10 @@ Abstract:
 
 --*/
 #include <cstddef>
-#include "KtlTestDirectory.h"
 #include <ktl.h>
 #include <ktrace.h>
 #include "KVolumeNamespaceTests.h"
+#include "KtlTestDirectory.h"
 
 import std;
 import boost.ut;

@@ -1,5 +1,7 @@
+module;
 #include "KtlFile.h"
 
+module opensf.ktl.volume;
 import std;
 import opensf.os.file;
 
@@ -31,7 +33,8 @@ namespace
 
     class FileOperation final : public KAsyncContextBase, public KThreadPool::WorkItem
     {
-        K_FORCE_SHARED(FileOperation);
+        using SPtr = KSharedPtr<FileOperation>;
+        ~FileOperation() override = default;
 
         fs::path path_;
         fs::path destination_;
@@ -104,7 +107,7 @@ namespace
         template<class... Args>
         static SPtr make(KAllocator& allocator, Args&&... args)
         {
-            return _new(KTL_TAG_NAMESPACE, allocator) FileOperation(std::forward<Args>(args)...);
+            return new (KTL_TAG_NAMESPACE, allocator) FileOperation(std::forward<Args>(args)...);
         }
 
         static ktl::StatusCode start(SPtr op, Completion completion, KAsyncContextBase* parent)
@@ -124,7 +127,6 @@ namespace
         }
     };
 
-    FileOperation::~FileOperation() = default;
 }
 
 ktl::StatusCode KVolumeNamespace::CreateFullyQualifiedName(

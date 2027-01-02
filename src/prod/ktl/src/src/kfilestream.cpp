@@ -2,12 +2,14 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //------------------------------------------------------------
 
-#include <ktl.h>
+module;
+#include <KtlAbi.h>
+#include <ktlcommon.h>
 #include <ktrace.h>
 
+module opensf.ktl.filestream;
 import std;
-
-#if defined(K_UseResumable)
+import opensf.ktl.utf;
 
 using namespace ktl;
 using namespace ktl::io;
@@ -99,7 +101,7 @@ KFileStream::BufferState::Create(
        
     readerWriter = nullptr;
        
-    output = _new(AllocationTag, Allocator) BufferState(BufferSize, Allocator);
+    output = new (AllocationTag, Allocator) BufferState(BufferSize, Allocator);
        
     if (! output)
     {
@@ -277,8 +279,8 @@ Awaitable<ktl::StatusCode> KFileStream::FlushBufferAsync()
 }
 
 KFileStream::KFileStream()
-    : _Position(0),
-      _IsFaulted(false)
+    : _IsFaulted(false),
+      _Position(0)
 {
 }
 
@@ -288,7 +290,19 @@ KFileStream::~KFileStream()
     _BufferState = nullptr;
 }
 
-KDefineDefaultCreate(KFileStream, FileStream);
+ktl::StatusCode KFileStream::Create(SPtr& FileStream, KAllocator& Allocator, std::uint32_t AllocationTag)
+{
+    FileStream.Reset();
+    SPtr output = new (AllocationTag, Allocator) KFileStream();
+    if (!output)
+    {
+        KTraceOutOfMemory(0, ktl::status::insufficient_resources, nullptr, 0, 0);
+        return ktl::status::insufficient_resources;
+    }
+    if (!ktl::status::succeeded(output->Status())) { return output->Status(); }
+    FileStream = std::move(output);
+    return ktl::status::success;
+}
 
 Awaitable<ktl::StatusCode> KFileStream::OpenAsync(
     /* [in] */ KBlockFile& File,
@@ -434,7 +448,8 @@ std::int64_t KFileStream::GetLength() const
 
 ktl::StatusCode KFileStream::InvalidateForTruncate(/* [in] */ std::int64_t EndOfFile)
 {
-    KService$ApiEntry(true);
+    ScopedServiceActivity activity{*this};
+    if (!activity) { return K_STATUS_API_CLOSED; }
 
     if (_IsFaulted)
     {
@@ -491,7 +506,8 @@ ktl::StatusCode KFileStream::InvalidateForTruncate(/* [in] */ std::int64_t EndOf
 
 ktl::StatusCode KFileStream::InvalidateForWrite(/* [in] */ std::int64_t FilePosition, /* [in] */ std::int64_t Count)
 {
-    KService$ApiEntry(true);
+    ScopedServiceActivity activity{*this};
+    if (!activity) { return K_STATUS_API_CLOSED; }
 
     if (_IsFaulted)
     {
@@ -577,7 +593,8 @@ Awaitable<ktl::StatusCode> KFileStream::ReadAsync(
     /* [in] */ std::uint32_t OffsetIntoBuffer,
     /* [in] */ std::uint32_t Count)
 {
-    KCoService$ApiEntry(true);
+    ScopedServiceActivity activity{*this};
+    if (!activity) { co_return K_STATUS_API_CLOSED; }
 
     KDbgPrintfInformational("ReadAsync offset=%lu count=%lu position=%lld", OffsetIntoBuffer, Count, _Position);
 
@@ -737,7 +754,8 @@ Awaitable<ktl::StatusCode> KFileStream::ReadAsync(
 
 Awaitable<ktl::StatusCode> KFileStream::ReadAsync(/* [out] */ KIoBuffer& Buffer)
 {
-    KCoService$ApiEntry(true);
+    ScopedServiceActivity activity{*this};
+    if (!activity) { co_return K_STATUS_API_CLOSED; }
 
     ktl::StatusCode status;
 
@@ -798,7 +816,8 @@ Awaitable<ktl::StatusCode> KFileStream::WriteAsync(
     /* [in] */ std::uint32_t OffsetIntoBuffer,
     /* [in] */ std::uint32_t Count)
 {
-    KCoService$ApiEntry(true);
+    ScopedServiceActivity activity{*this};
+    if (!activity) { co_return K_STATUS_API_CLOSED; }
 
     KDbgPrintfInformational("WriteAsync offset=%lu count=%lu position=%lld", OffsetIntoBuffer, Count, _Position);
 
@@ -940,7 +959,8 @@ Awaitable<ktl::StatusCode> KFileStream::WriteAsync(
 
 Awaitable<ktl::StatusCode> KFileStream::WriteAsync(/* [in] */ KIoBuffer& Buffer)
 {
-    KCoService$ApiEntry(true);
+    ScopedServiceActivity activity{*this};
+    if (!activity) { co_return K_STATUS_API_CLOSED; }
 
     ktl::StatusCode status = ktl::status::success;
 
@@ -1002,7 +1022,8 @@ Awaitable<ktl::StatusCode> KFileStream::WriteAsync(/* [in] */ KIoBuffer& Buffer)
 
 Awaitable<ktl::StatusCode> KFileStream::FlushAsync()
 {
-    KCoService$ApiEntry(true);
+    ScopedServiceActivity activity{*this};
+    if (!activity) { co_return K_STATUS_API_CLOSED; }
 
     KDbgPrintfInformational("FlushAsync");
 
@@ -1064,5 +1085,3 @@ Awaitable<ktl::StatusCode> KFileStream::InternalFlushAsync()
 
     co_return ktl::status::success; // If no unaligned writes have been performed, flush is a no-op
 }
-
-#endif

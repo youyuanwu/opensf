@@ -18,6 +18,7 @@ if (BUILD_SF_NATIVE)
     endforeach()
     target_link_libraries(KTimerAwaitableTest PRIVATE opensf::os_module)
     target_sources(KTimerAwaitableTest PRIVATE "${OPENSF_TEST_DIR}/ktl/KCoroutineModule.Test.cpp")
+    target_sources(KBlockFileTest PRIVATE "${OPENSF_TEST_DIR}/ktl/KFileStreamModule.Test.cpp")
     target_sources(KThreadingTest PRIVATE "${OPENSF_TEST_DIR}/ktl/KAsyncModule.Test.cpp"
         "${OPENSF_TEST_DIR}/ktl/KServiceModule.Test.cpp" "${OPENSF_TEST_DIR}/ktl/KQueueModule.Test.cpp")
     # Compare native behavior with SDK types and HRESULTs.
@@ -25,9 +26,9 @@ if (BUILD_SF_NATIVE)
     target_link_libraries(KTextTest PRIVATE opensf::win32_scalars_module opensf::win32_errors_module)
     if(WIN32)
         target_compile_definitions(KTextTest PRIVATE OPENSF_TEST_PRESERVE_MISSING_VARIABLES)
-        target_compile_definitions(KVolumeNamespaceTest PRIVATE OPENSF_TEST_MISSING_DIRECTORY_STATUS=STATUS_OBJECT_PATH_NOT_FOUND)
+        target_compile_definitions(KVolumeNamespaceTest PRIVATE OPENSF_TEST_MISSING_DIRECTORY_STATUS=ktl::status::object_path_not_found)
     else()
-        target_compile_definitions(KVolumeNamespaceTest PRIVATE OPENSF_TEST_MISSING_DIRECTORY_STATUS=STATUS_OBJECT_NAME_NOT_FOUND)
+        target_compile_definitions(KVolumeNamespaceTest PRIVATE OPENSF_TEST_MISSING_DIRECTORY_STATUS=ktl::status::object_name_not_found)
     endif()
 
     # The inherited cases still use SDK types and the KTL trace helpers.

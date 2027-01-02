@@ -75,6 +75,22 @@ namespace
 int main()
 {
     "NativeFileTransfers"_test = [] { check_transfers(); };
+    "DirectReadStopsAtUnalignedEndOfFile"_test = [] {
+        file_fixture test(std::filesystem::current_path());
+        std::ofstream(test.path, std::ios::binary) << "tail";
+        os::async_file_service service;
+        auto source = os::file::open(test.path, {.direct_io = true});
+        expect(source.has_value()) << fatal;
+        auto file = service.bind(*source);
+        expect(file.has_value()) << fatal;
+        auto size = os::page_size();
+        std::unique_ptr<void, decltype(&os::free_pages)> page(os::allocate_pages(size), os::free_pages);
+        expect(page != nullptr) << fatal;
+        std::span<std::byte> reads[] = {{static_cast<std::byte*>(page.get()), size}};
+        auto read = wait([&](auto done) { file->async_read_at(0, reads, done); });
+        expect(!read.error && read.bytes == 4u) << read.error.message() << fatal;
+        expect(std::memcmp(page.get(), "tail", 4) == 0);
+    };
     "MissingFileUsesNativeErrorCategory"_test = [] {
         file_fixture test;
         os::async_file_service service;

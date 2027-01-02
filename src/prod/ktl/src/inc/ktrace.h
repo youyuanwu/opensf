@@ -23,7 +23,7 @@ History:
 #include <cstdint>
 #include <KTraceEvents.h>
 
-import opensf.ktl.status;
+import opensf.ktl.async;
 
 extern volatile bool KDbgMirrorToDebugger;
 

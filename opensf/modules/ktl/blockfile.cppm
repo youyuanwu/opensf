@@ -4,7 +4,7 @@ Copyright (c) 2010  Microsoft Corporation
 
 Module Name:
 
-    kblockfile.h
+    opensf.ktl.blockfile
 
 Abstract:
 
@@ -25,14 +25,26 @@ Notes:
 
 --*/
 
-#include <string_view>
-#include <vector>
+export module opensf.ktl.blockfile;
+import std;
+export import opensf.ktl.buffers;
+export import opensf.ktl.coroutines;
 
-class KBlockFile : public KObject<KBlockFile>, public KShared<KBlockFile> {
+export class KBlockFile : public KObject<KBlockFile>, public KShared<KBlockFile> {
 
-    K_FORCE_SHARED_WITH_INHERITANCE(KBlockFile);
+    friend class KShared<KBlockFile>;
+    friend void ::_delete<KBlockFile>(KBlockFile*);
+
+    protected:
+        KBlockFile();
+        KBlockFile(KBlockFile const&) = delete;
+        KBlockFile& operator=(KBlockFile const&) = delete;
+        virtual ~KBlockFile();
 
     public:
+        static constexpr bool KIsSharedClassImp = true;
+        using SPtr = KSharedPtr<KBlockFile>;
+        using CSPtr = KSharedPtr<KBlockFile const>;
 
         //
         // Global tweaks to KBlockFile behavior.  These can be ignore by any implementation.
@@ -48,7 +60,7 @@ class KBlockFile : public KObject<KBlockFile>, public KShared<KBlockFile> {
         static const std::uint32_t BlockSize = 0x1000; // 4 KB
 
         static const std::uint32_t DefaultQueueDepth = 256;
-        
+
         enum CreateDisposition { eCreateNew, eCreateAlways, eOpenExisting, eOpenAlways, eTruncateExisting };
 
         //
@@ -60,7 +72,7 @@ class KBlockFile : public KObject<KBlockFile>, public KShared<KBlockFile> {
         // eRandomAccess - FILE_RANDOM_ACCESS
         //
         enum CreateOptions
-        { 
+        {
             eNoIntermediateBuffering    = 1,    // Only supported for sparse files
             eSequentialAccess           = 2,    // Only supported for sparse files
             eRandomAccess               = 4,    // Only supported for sparse files
@@ -81,34 +93,88 @@ class KBlockFile : public KObject<KBlockFile>, public KShared<KBlockFile> {
 		// Default frequency to report file operations statistics
 		//
 		static const std::uint32_t DefaultReportFrequency = 60 * 1000;   // Every minute
-		
+
         //
         // NOTE: These values must match that of IO_PRIORITY_HINT
         //
         enum SystemIoPriorityHint { eNotDefined = -1, eCritical = 4, eHigh = 3, eNormal = 2, eLow = 1, eVeryLow = 0 };
 
         class TransferContext : public KAsyncContextBase {
-            K_FORCE_SHARED_WITH_INHERITANCE(TransferContext);
+            friend class KShared<TransferContext>;
+            friend void ::_delete<TransferContext>(TransferContext*);
+
+        protected:
+            TransferContext();
+            ~TransferContext() override;
+
+        public:
+            using SPtr = KSharedPtr<TransferContext>;
+            using CSPtr = KSharedPtr<TransferContext const>;
         };
 
         class FlushContext : public KAsyncContextBase {
-            K_FORCE_SHARED_WITH_INHERITANCE(FlushContext);
+            friend class KShared<FlushContext>;
+            friend void ::_delete<FlushContext>(FlushContext*);
+
+        protected:
+            FlushContext();
+            ~FlushContext() override;
+
+        public:
+            using SPtr = KSharedPtr<FlushContext>;
+            using CSPtr = KSharedPtr<FlushContext const>;
         };
 
         class TrimContext : public KAsyncContextBase {
-            K_FORCE_SHARED_WITH_INHERITANCE(TrimContext);
+            friend class KShared<TrimContext>;
+            friend void ::_delete<TrimContext>(TrimContext*);
+
+        protected:
+            TrimContext();
+            ~TrimContext() override;
+
+        public:
+            using SPtr = KSharedPtr<TrimContext>;
+            using CSPtr = KSharedPtr<TrimContext const>;
         };
 
         class QueryAllocationsContext : public KAsyncContextBase {
-            K_FORCE_SHARED_WITH_INHERITANCE(QueryAllocationsContext);
+            friend class KShared<QueryAllocationsContext>;
+            friend void ::_delete<QueryAllocationsContext>(QueryAllocationsContext*);
+
+        protected:
+            QueryAllocationsContext();
+            ~QueryAllocationsContext() override;
+
+        public:
+            using SPtr = KSharedPtr<QueryAllocationsContext>;
+            using CSPtr = KSharedPtr<QueryAllocationsContext const>;
         };
 
         class SetSystemIoPriorityHintContext : public KAsyncContextBase {
-            K_FORCE_SHARED_WITH_INHERITANCE(SetSystemIoPriorityHintContext);
+            friend class KShared<SetSystemIoPriorityHintContext>;
+            friend void ::_delete<SetSystemIoPriorityHintContext>(SetSystemIoPriorityHintContext*);
+
+        protected:
+            SetSystemIoPriorityHintContext();
+            ~SetSystemIoPriorityHintContext() override;
+
+        public:
+            using SPtr = KSharedPtr<SetSystemIoPriorityHintContext>;
+            using CSPtr = KSharedPtr<SetSystemIoPriorityHintContext const>;
         };
 
         class EndOfFileContext : public KAsyncContextBase {
-            K_FORCE_SHARED_WITH_INHERITANCE(EndOfFileContext);
+            friend class KShared<EndOfFileContext>;
+            friend void ::_delete<EndOfFileContext>(EndOfFileContext*);
+
+        protected:
+            EndOfFileContext();
+            ~EndOfFileContext() override;
+
+        public:
+            using SPtr = KSharedPtr<EndOfFileContext>;
+            using CSPtr = KSharedPtr<EndOfFileContext const>;
         };
 
         static ktl::StatusCode Create(
@@ -215,17 +281,15 @@ class KBlockFile : public KObject<KBlockFile>, public KShared<KBlockFile> {
         SetFileSize(
             /* [in] */ std::uint64_t FileSize,
             /* [in] */ KAsyncContextBase::CompletionCallback Completion,
-            /* [in][optional] */ KAsyncContextBase* const ParentAsync = NULL
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync = nullptr
             ) = 0;
 
-#if defined(K_UseResumable)
         virtual
         ktl::Awaitable<ktl::StatusCode>
         SetFileSizeAsync(
             /* [in] */ std::uint64_t FileSize,
-            /* [in][optional] */ KAsyncContextBase* const ParentAsync = NULL
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync = nullptr
         ) = 0;
-#endif
 
         virtual
         ktl::StatusCode
@@ -243,11 +307,10 @@ class KBlockFile : public KObject<KBlockFile>, public KShared<KBlockFile> {
             /* [in][byte_count(Length)] */ void* Buffer,
             /* [in] */ std::uint32_t Length,
             /* [in] */ KAsyncContextBase::CompletionCallback Completion,
-            /* [in][optional] */ KAsyncContextBase* const ParentAsync = NULL,
-            /* [in][optional] */ TransferContext* Async = NULL
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync = nullptr,
+            /* [in][optional] */ TransferContext* Async = nullptr
             ) = 0;
 
-#if defined(K_UseResumable)
         virtual
         ktl::Awaitable<ktl::StatusCode>
         TransferAsync(
@@ -257,10 +320,9 @@ class KBlockFile : public KObject<KBlockFile>, public KShared<KBlockFile> {
             /* [in] */ std::uint64_t Offset,
             /* [in][byte_count(Length)] */ void* Buffer,
             /* [in] */ std::uint32_t Length,
-            /* [in][optional] */ KAsyncContextBase* const ParentAsync = NULL,
-            /* [in][optional] */ TransferContext* Async = NULL
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync = nullptr,
+            /* [in][optional] */ TransferContext* Async = nullptr
             ) = 0;
-#endif
 
         virtual
         ktl::StatusCode
@@ -272,11 +334,10 @@ class KBlockFile : public KObject<KBlockFile>, public KShared<KBlockFile> {
             /* [in][byte_count(Length)] */ void* Buffer,
             /* [in] */ std::uint32_t Length,
             /* [in] */ KAsyncContextBase::CompletionCallback Completion,
-            /* [in][optional] */ KAsyncContextBase* const ParentAsync = NULL,
-            /* [in][optional] */ TransferContext* Async = NULL
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync = nullptr,
+            /* [in][optional] */ TransferContext* Async = nullptr
             ) = 0;
 
-#if defined(K_UseResumable)
         virtual
         ktl::Awaitable<ktl::StatusCode>
         TransferAsync(
@@ -285,10 +346,9 @@ class KBlockFile : public KObject<KBlockFile>, public KShared<KBlockFile> {
             /* [in] */ TransferType Type,
             /* [in] */ std::uint64_t Offset,
             /* [in] */ KIoBuffer& IoBuffer,
-            /* [in][optional] */ KAsyncContextBase* const ParentAsync = NULL,
-            /* [in][optional] */ TransferContext* Async = NULL
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync = nullptr,
+            /* [in][optional] */ TransferContext* Async = nullptr
             ) = 0;
-#endif
 
         virtual
         ktl::StatusCode
@@ -298,8 +358,8 @@ class KBlockFile : public KObject<KBlockFile>, public KShared<KBlockFile> {
             /* [in] */ std::uint64_t Offset,
             /* [in] */ KIoBuffer& IoBuffer,
             /* [in] */ KAsyncContextBase::CompletionCallback Completion,
-            /* [in][optional] */ KAsyncContextBase* const ParentAsync = NULL,
-            /* [in][optional] */ TransferContext* Async = NULL
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync = nullptr,
+            /* [in][optional] */ TransferContext* Async = nullptr
             ) = 0;
 
         virtual
@@ -311,8 +371,8 @@ class KBlockFile : public KObject<KBlockFile>, public KShared<KBlockFile> {
             /* [in] */ std::uint64_t Offset,
             /* [in] */ KIoBuffer& IoBuffer,
             /* [in] */ KAsyncContextBase::CompletionCallback Completion,
-            /* [in][optional] */ KAsyncContextBase* const ParentAsync = NULL,
-            /* [in][optional] */ TransferContext* Async = NULL
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync = nullptr,
+            /* [in][optional] */ TransferContext* Async = nullptr
             ) = 0;
 
         virtual
@@ -324,8 +384,8 @@ class KBlockFile : public KObject<KBlockFile>, public KShared<KBlockFile> {
             /* [in][byte_count(Length)] */ void* Buffer,
             /* [in] */ std::uint32_t Length,
             /* [in] */ KAsyncContextBase::CompletionCallback Completion,
-            /* [in][optional] */ KAsyncContextBase* const ParentAsync = NULL,
-            /* [in][optional] */ TransferContext* Async = NULL
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync = nullptr,
+            /* [in][optional] */ TransferContext* Async = nullptr
             ) = 0;
 
         virtual
@@ -338,8 +398,8 @@ class KBlockFile : public KObject<KBlockFile>, public KShared<KBlockFile> {
             /* [in][byte_count(Length)] */ void* Buffer,
             /* [in] */ std::uint32_t Length,
             /* [in] */ KAsyncContextBase::CompletionCallback Completion,
-            /* [in][optional] */ KAsyncContextBase* const ParentAsync = NULL,
-            /* [in][optional] */ TransferContext* Async = NULL
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync = nullptr,
+            /* [in][optional] */ TransferContext* Async = nullptr
             ) = 0;
 
         virtual
@@ -350,8 +410,8 @@ class KBlockFile : public KObject<KBlockFile>, public KShared<KBlockFile> {
             /* [in] */ std::uint64_t TargetOffset,
             /* [in] */ KIoBuffer& IoBuffer,
             /* [in] */ KAsyncContextBase::CompletionCallback Completion,
-            /* [in][optional] */ KAsyncContextBase* const ParentAsync = NULL,
-            /* [in][optional] */ TransferContext* Async = NULL
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync = nullptr,
+            /* [in][optional] */ TransferContext* Async = nullptr
             ) = 0;
 
         virtual
@@ -363,8 +423,8 @@ class KBlockFile : public KObject<KBlockFile>, public KShared<KBlockFile> {
             /* [in] */ std::uint64_t TargetOffset,
             /* [in] */ KIoBuffer& IoBuffer,
             /* [in] */ KAsyncContextBase::CompletionCallback Completion,
-            /* [in][optional] */ KAsyncContextBase* const ParentAsync = NULL,
-            /* [in][optional] */ TransferContext* Async = NULL
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync = nullptr,
+            /* [in][optional] */ TransferContext* Async = nullptr
             ) = 0;
 
         virtual
@@ -378,18 +438,16 @@ class KBlockFile : public KObject<KBlockFile>, public KShared<KBlockFile> {
         ktl::StatusCode
         Flush(
             /* [in] */ KAsyncContextBase::CompletionCallback Completion,
-            /* [in][optional] */ KAsyncContextBase* const ParentAsync = NULL,
-            /* [in][optional] */ FlushContext* Async = NULL
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync = nullptr,
+            /* [in][optional] */ FlushContext* Async = nullptr
             ) = 0;
 
-#if defined(K_UseResumable)
         virtual
         ktl::Awaitable<ktl::StatusCode>
         FlushAsync(
-            /* [in][optional] */ KAsyncContextBase* const ParentAsync = NULL,
-            /* [in][optional] */ FlushContext* Async = NULL
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync = nullptr,
+            /* [in][optional] */ FlushContext* Async = nullptr
             ) = 0;
-#endif
 
         virtual
         ktl::StatusCode
@@ -404,20 +462,18 @@ class KBlockFile : public KObject<KBlockFile>, public KShared<KBlockFile> {
             /* [in] */ std::uint64_t TrimFrom,
             /* [in] */ std::uint64_t TrimToPlusOne,
             /* [in] */ KAsyncContextBase::CompletionCallback Completion,
-            /* [in][optional] */ KAsyncContextBase* const ParentAsync = NULL,
-            /* [in][optional] */ TrimContext* Async = NULL
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync = nullptr,
+            /* [in][optional] */ TrimContext* Async = nullptr
             ) = 0;
 
-#if defined(K_UseResumable)
         virtual
         ktl::Awaitable<ktl::StatusCode>
         TrimAsync(
             /* [in] */ std::uint64_t TrimFrom,
             /* [in] */ std::uint64_t TrimToPlusOne,
-            /* [in][optional] */ KAsyncContextBase* const ParentAsync = NULL,
-            /* [in][optional] */ TrimContext* Async = NULL
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync = nullptr,
+            /* [in][optional] */ TrimContext* Async = nullptr
         ) = 0;
-#endif
 
         //
         // This describes the range of space that contains allocations
@@ -443,22 +499,20 @@ class KBlockFile : public KObject<KBlockFile>, public KShared<KBlockFile> {
             /* [in] */ std::uint64_t Length,
             /* [in][out] */ std::vector<AllocatedRange>& Results,
             /* [in] */ KAsyncContextBase::CompletionCallback Completion,
-            /* [in][optional] */ KAsyncContextBase* const ParentAsync = NULL,
-            /* [in][optional] */ QueryAllocationsContext* Async = NULL
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync = nullptr,
+            /* [in][optional] */ QueryAllocationsContext* Async = nullptr
             ) = 0;
 
-#if defined(K_UseResumable)
         virtual
         ktl::Awaitable<ktl::StatusCode>
         QueryAllocationsAsync(
             /* [in] */ std::uint64_t QueryFrom,
             /* [in] */ std::uint64_t Length,
             /* [in][out] */ std::vector<AllocatedRange>& Results,
-            /* [in][optional] */ KAsyncContextBase* const ParentAsync = NULL,
-            /* [in][optional] */ QueryAllocationsContext* Async = NULL
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync = nullptr,
+            /* [in][optional] */ QueryAllocationsContext* Async = nullptr
             ) = 0;
-#endif
-        
+
         virtual
         ktl::StatusCode
         AllocateSetSystemIoPriorityHint(
@@ -471,8 +525,8 @@ class KBlockFile : public KObject<KBlockFile>, public KShared<KBlockFile> {
         SetSystemIoPriorityHint(
             /* [in] */ KBlockFile::SystemIoPriorityHint IoPriorityHint,
             /* [in] */ KAsyncContextBase::CompletionCallback Completion,
-            /* [in][optional] */ KAsyncContextBase* const ParentAsync = NULL,
-            /* [in][optional] */ SetSystemIoPriorityHintContext* Async = NULL
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync = nullptr,
+            /* [in][optional] */ SetSystemIoPriorityHintContext* Async = nullptr
             ) = 0;
 
         virtual
@@ -487,38 +541,34 @@ class KBlockFile : public KObject<KBlockFile>, public KShared<KBlockFile> {
         SetEndOfFile(
             /* [in] */ std::int64_t EndOfFile,
             /* [in] */ KAsyncContextBase::CompletionCallback Completion,
-            /* [in][optional] */ KAsyncContextBase* const ParentAsync = NULL,
-            /* [in][optional] */ EndOfFileContext* Async = NULL
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync = nullptr,
+            /* [in][optional] */ EndOfFileContext* Async = nullptr
             ) = 0;
 
-#if defined(K_UseResumable)
         virtual
         ktl::Awaitable<ktl::StatusCode>
         SetEndOfFileAsync(
             /* [in] */ std::int64_t EndOfFile,
-            /* [in][optional] */ KAsyncContextBase* const ParentAsync = NULL,
-            /* [in][optional] */ EndOfFileContext* Async = NULL
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync = nullptr,
+            /* [in][optional] */ EndOfFileContext* Async = nullptr
             ) = 0;
-#endif
 
         virtual
         ktl::StatusCode
         GetEndOfFile(
             /* [out] */ std::int64_t& EndOfFile,
             /* [in] */ KAsyncContextBase::CompletionCallback Completion,
-            /* [in][optional] */ KAsyncContextBase* const ParentAsync = NULL,
-            /* [in][optional] */ EndOfFileContext* Async = NULL
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync = nullptr,
+            /* [in][optional] */ EndOfFileContext* Async = nullptr
             ) = 0;
 
-#if defined(K_UseResumable)
         virtual
         ktl::Awaitable<ktl::StatusCode>
         GetEndOfFileAsync(
             /* [out] */ std::int64_t& EndOfFile,
-            /* [in][optional] */ KAsyncContextBase* const ParentAsync = NULL,
-            /* [in][optional] */ EndOfFileContext* Async = NULL
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync = nullptr,
+            /* [in][optional] */ EndOfFileContext* Async = nullptr
             ) = 0;
-#endif
 
         virtual
         void

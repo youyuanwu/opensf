@@ -1472,7 +1472,10 @@ Writes accept both mutable and const byte spans, so a read buffer list can
 be submitted unchanged for writing. Lists of one or two descriptors fit
 inside the operation; longer lists use separate storage. Each operation
 retains its file. Keep the payload alive until the callback
-receives the error code and byte count. A short read at EOF is successful. Cancellation
+receives the error code and byte count. A short read at EOF is successful.
+When a read stops partway through a buffer, the service checks the open file's
+size before resubmitting. This avoids an unaligned direct-I/O retry at EOF
+without truncating reads that still have data available. Cancellation
 via `std::stop_token` is checked before each transfer, not during a system
 call; a canceled operation may have transferred data. Operations are
 independent: submit `async_flush` after the writes it must cover complete.
@@ -2366,6 +2369,25 @@ folds `EDQUOT` into `ENOSPC` for callers that want disk-full semantics.
 Nonzero KTL statuses such as `ktl::status::pending` are not necessarily
 failures.
 
+For KTL file I/O, link `ktlfull` and import the interfaces you need:
+
+* [opensf.ktl.volume](../../opensf/modules/ktl/volume.cppm) provides `KVolumeNamespace`.
+* [opensf.ktl.blockfile](../../opensf/modules/ktl/blockfile.cppm) provides
+  `KBlockFile` and its reusable operation contexts. The
+  [block device](../../opensf/modules/ktl/blockdevice.cppm) re-exports it
+  through `opensf.ktl.blockdevice`.
+* [opensf.ktl.stream](../../opensf/modules/ktl/stream.cppm) provides
+  `ktl::io::KStream` without file or service dependencies.
+  [opensf.ktl.filestream](../../opensf/modules/ktl/filestream.cppm) adds
+  `ktl::io::KFileStream`. Serialize operations on a given stream and await
+  `CloseAsync()` to flush buffered writes and record the logical EOF.
+* [opensf.ktl.file_status](../../opensf/modules/ktl/file_status.cppm) maps
+  native file errors and transfer results to KTL status codes.
+
+The [stream test](../../opensf/tests/ktl/KFileStreamModule.Test.cpp) uses
+only imports. It retains a stream through its shared interface, writes across
+a block boundary, closes, reopens and reads through the unaligned EOF.
+
 `KVolumeNamespace` accepts UTF-16 views and copies each path into an owned
 `std::filesystem::path` before queuing work. KTL passes UTF-8 on POSIX and
 UTF-16 on Windows to `opensf::os::native_path` with `path_format::native`.
@@ -2397,6 +2419,8 @@ logger retains its existing `RvdLog` interface: `QueryCacheSize` reports zero
 and `SetCacheSize` has no effect.
 
 `KBlockFile` owns a [platform-neutral block-file backend](../../src/prod/ktl/src/src/BlockFileBackend.cpp).
+The [backend module](../../opensf/modules/ktl/file_backend.cppm) is private
+to the runtime; public KTL consumers do not import the OS file services.
 `opensf::os::file` opens the file with direct I/O, optional write-through
 and mode `0700` before umask. The backend passes the open file to
 `async_file_service::bind` without opening a KXM device or token.
