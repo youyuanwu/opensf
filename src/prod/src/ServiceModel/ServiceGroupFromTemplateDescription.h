@@ -58,13 +58,14 @@ namespace ServiceModel
 
         FABRIC_FIELDS_05(applicationName_, serviceName_, serviceTypeName_, servicePackageActivationMode_, initializationData_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::ApplicationName, applicationName_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::ServiceName, serviceName_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::ServiceTypeName, serviceTypeName_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::InitializationData, initializationData_)
-            SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::ServicePackageActivationMode, servicePackageActivationMode_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(ServiceModel::Constants::ApplicationName, applicationName_);
+            fields.Field(ServiceModel::Constants::ServiceName, serviceName_);
+            fields.Field(ServiceModel::Constants::ServiceTypeName, serviceTypeName_);
+            fields.Field(ServiceModel::Constants::InitializationData, initializationData_);
+            fields.Enum(ServiceModel::Constants::ServicePackageActivationMode, servicePackageActivationMode_);
+        }
 
     private:
         Common::ErrorCode FromPublicApiInternal(

@@ -34,11 +34,12 @@ namespace ServiceModel
 
         FABRIC_FIELDS_03(serviceGroupMembers_, serviceManifestVersion_, serviceManifestName_)
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::ServiceGroupTypeMemberDescription, serviceGroupMembers_)
-            SERIALIZABLE_PROPERTY(Constants::ServiceManifestVersion, serviceManifestVersion_)
-            SERIALIZABLE_PROPERTY(Constants::ServiceManifestName, serviceManifestName_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(Constants::ServiceGroupTypeMemberDescription, serviceGroupMembers_);
+            fields.Field(Constants::ServiceManifestVersion, serviceManifestVersion_);
+            fields.Field(Constants::ServiceManifestName, serviceManifestName_);
+        }
 
     private:
         std::vector<ServiceModel::ServiceGroupTypeMemberDescription> serviceGroupMembers_;

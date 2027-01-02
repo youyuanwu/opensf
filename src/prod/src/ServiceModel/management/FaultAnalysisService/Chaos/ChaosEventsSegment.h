@@ -33,10 +33,11 @@ namespace Management
                 continuationToken_,
                 history_);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ContinuationToken, continuationToken_);
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::History, history_);
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::ContinuationToken, continuationToken_);
+                fields.Field(ServiceModel::Constants::History, history_);
+            }
 
         private:
 

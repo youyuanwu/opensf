@@ -35,10 +35,11 @@ namespace Management
                 timeStampUtc_,
                 reason_);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY_CHAIN()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::Reason, reason_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                __super::JsonProperties(fields);
+                fields.Field(ServiceModel::Constants::Reason, reason_);
+            }
 
         private:
             std::wstring reason_;

@@ -38,11 +38,12 @@ namespace Management
             bool get_IsRecursive() const { return isRecursive_; }
             void set_IsRecursive(bool value) { isRecursive_ = value; }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::RemoteLocation, remoteLocation_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ContinuationToken, continuationToken_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::IsRecursive, isRecursive_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::RemoteLocation, remoteLocation_);
+                fields.Field(ServiceModel::Constants::ContinuationToken, continuationToken_);
+                fields.Field(ServiceModel::Constants::IsRecursive, isRecursive_);
+            }
 
         private:
 

@@ -123,14 +123,15 @@ namespace RobustTXRService
             return operationValues_[randIndex];
         }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(L"WorkloadType", workloadType_)
-            SERIALIZABLE_PROPERTY(L"NumberOfTransactions", numberOfTransactions_)
-            SERIALIZABLE_PROPERTY(L"MinDataPerTransactionInKb", minDataPerTransactionInKb_)
-            SERIALIZABLE_PROPERTY(L"MaxDataPerTransactionInKb", maxDataPerTransactionInKb_)
-            SERIALIZABLE_PROPERTY(L"SkipTransactionCompletionRatio", skipTransactionCompletionRatio_)
-            SERIALIZABLE_PROPERTY_ENUM(L"Action", action_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(L"WorkloadType", workloadType_);
+            fields.Field(L"NumberOfTransactions", numberOfTransactions_);
+            fields.Field(L"MinDataPerTransactionInKb", minDataPerTransactionInKb_);
+            fields.Field(L"MaxDataPerTransactionInKb", maxDataPerTransactionInKb_);
+            fields.Field(L"SkipTransactionCompletionRatio", skipTransactionCompletionRatio_);
+            fields.Enum(L"Action", action_);
+        }
 
     private:
         std::wstring workloadType_;

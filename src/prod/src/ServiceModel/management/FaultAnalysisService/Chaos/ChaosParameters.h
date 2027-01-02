@@ -64,17 +64,18 @@ namespace Management
               healthPolicy_,
               chaosTargetFilter_);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::MaxClusterStabilizationTimeoutInSeconds, maxClusterStabilizationTimeoutInSeconds_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::MaxConcurrentFaults, maxConcurrentFaults_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::WaitTimeBetweenIterationsInSeconds, waitTimeBetweenIterationsInSeconds_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::WaitTimeBetweenFaultsInSeconds, waitTimeBetweenFaultsInSeconds_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::TimeToRunInSeconds, timeToRunInSeconds_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::EnableMoveReplicaFaults, enableMoveReplicaFaults_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ClusterHealthPolicy, healthPolicy_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::Context, eventContextMap_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ChaosTargetFilter, chaosTargetFilter_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::MaxClusterStabilizationTimeoutInSeconds, maxClusterStabilizationTimeoutInSeconds_);
+                fields.Field(ServiceModel::Constants::MaxConcurrentFaults, maxConcurrentFaults_);
+                fields.Field(ServiceModel::Constants::WaitTimeBetweenIterationsInSeconds, waitTimeBetweenIterationsInSeconds_);
+                fields.Field(ServiceModel::Constants::WaitTimeBetweenFaultsInSeconds, waitTimeBetweenFaultsInSeconds_);
+                fields.Field(ServiceModel::Constants::TimeToRunInSeconds, timeToRunInSeconds_);
+                fields.Field(ServiceModel::Constants::EnableMoveReplicaFaults, enableMoveReplicaFaults_);
+                fields.Field(ServiceModel::Constants::ClusterHealthPolicy, healthPolicy_);
+                fields.Field(ServiceModel::Constants::Context, eventContextMap_);
+                fields.Field(ServiceModel::Constants::ChaosTargetFilter, chaosTargetFilter_);
+            }
 
         private:
 

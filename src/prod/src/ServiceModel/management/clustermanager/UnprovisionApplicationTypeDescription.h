@@ -35,11 +35,12 @@ namespace Management
 
             FABRIC_FIELDS_03(appTypeName_, appTypeVersion_, isAsync_);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ApplicationTypeName, appTypeName_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ApplicationTypeVersion, appTypeVersion_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::Async, isAsync_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::ApplicationTypeName, appTypeName_);
+                fields.Field(ServiceModel::Constants::ApplicationTypeVersion, appTypeVersion_);
+                fields.Field(ServiceModel::Constants::Async, isAsync_);
+            }
 
         private:
             std::wstring appTypeName_;

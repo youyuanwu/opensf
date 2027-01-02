@@ -41,11 +41,12 @@ namespace ServiceModel
             replicationQueueStatus_,
             remoteReplicators_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_CHAIN()
-            SERIALIZABLE_PROPERTY(Constants::ReplicationQueueStatus, replicationQueueStatus_)
-            SERIALIZABLE_PROPERTY(Constants::RemoteReplicators, remoteReplicators_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            __super::JsonProperties(fields);
+            fields.Field(Constants::ReplicationQueueStatus, replicationQueueStatus_);
+            fields.Field(Constants::RemoteReplicators, remoteReplicators_);
+        }
 
     private:
         ReplicatorQueueStatusSPtr replicationQueueStatus_;

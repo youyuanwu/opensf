@@ -28,9 +28,10 @@ namespace ServiceModel
 
         static Common::ErrorCode FromString(std::wstring const & networkPoliciesDescriptionStr, /* [out] */ NetworkPoliciesDescription & networkPoliciesDescription);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::ContainerNetworkPolicies, ContainerNetworkPolicies)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(Constants::ContainerNetworkPolicies, ContainerNetworkPolicies);
+        }
 
         FABRIC_FIELDS_01(ContainerNetworkPolicies);
 

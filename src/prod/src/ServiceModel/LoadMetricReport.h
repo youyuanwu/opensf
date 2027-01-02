@@ -51,12 +51,13 @@ namespace ServiceModel
             lastReportedTime_,
             currentValue_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::Name, name_)
-            SERIALIZABLE_PROPERTY(Constants::Value, value_)
-            SERIALIZABLE_PROPERTY(Constants::LastReportedUtc, lastReportedTime_)
-            SERIALIZABLE_PROPERTY(Constants::CurrentValue, currentValue_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(Constants::Name, name_);
+            fields.Field(Constants::Value, value_);
+            fields.Field(Constants::LastReportedUtc, lastReportedTime_);
+            fields.Field(Constants::CurrentValue, currentValue_);
+        }
 
     private:
         std::wstring name_;

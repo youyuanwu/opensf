@@ -79,15 +79,16 @@ namespace Management
 
             static bool ValidateCharacters(std::wstring const & secretName);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY_CHAIN()
-                SERIALIZABLE_PROPERTY(L"Name", name_)
-                SERIALIZABLE_PROPERTY(L"Version", version_)
-                SERIALIZABLE_PROPERTY_IF(L"Value", value_, !value_.empty())
-                SERIALIZABLE_PROPERTY(L"Kind", kind_)
-                SERIALIZABLE_PROPERTY(L"ContentType", contentType_)
-                SERIALIZABLE_PROPERTY(L"Description", description_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                __super::JsonProperties(fields);
+                fields.Field(L"Name", name_);
+                fields.Field(L"Version", version_);
+                fields.Field(L"Value", value_, !value_.empty());
+                fields.Field(L"Kind", kind_);
+                fields.Field(L"ContentType", contentType_);
+                fields.Field(L"Description", description_);
+            }
 
             FABRIC_FIELDS_06(
                 name_,

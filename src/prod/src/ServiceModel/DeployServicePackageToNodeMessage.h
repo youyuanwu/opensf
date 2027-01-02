@@ -18,10 +18,11 @@ namespace ServiceModel
             FABRIC_PACKAGE_SHARING_POLICY_SCOPE PackageSharingScope;
 
             FABRIC_FIELDS_02(SharedPackageName, PackageSharingScope)
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::SharedPackageName, SharedPackageName)
-                SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::PackageSharingScope, PackageSharingScope)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::SharedPackageName, SharedPackageName);
+                fields.Enum(ServiceModel::Constants::PackageSharingScope, PackageSharingScope);
+            }
         };
 
     public:
@@ -58,13 +59,14 @@ namespace ServiceModel
 
         FABRIC_FIELDS_05(serviceManifestName_, applicationTypeName_, applicationTypeVersion_, nodeName_, packageSharingPolicies_)
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::ServiceManifestName, serviceManifestName_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::ApplicationTypeName, applicationTypeName_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::ApplicationTypeVersion, applicationTypeVersion_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::NodeName, nodeName_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::PackageSharingPolicy, packageSharingPolicies_)
-        END_JSON_SERIALIZABLE_PROPERTIES()     
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::ServiceManifestName, serviceManifestName_);
+                fields.Field(ServiceModel::Constants::ApplicationTypeName, applicationTypeName_);
+                fields.Field(ServiceModel::Constants::ApplicationTypeVersion, applicationTypeVersion_);
+                fields.Field(ServiceModel::Constants::NodeName, nodeName_);
+                fields.Field(ServiceModel::Constants::PackageSharingPolicy, packageSharingPolicies_);
+            }
 
 
     private:

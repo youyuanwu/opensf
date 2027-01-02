@@ -126,31 +126,32 @@ namespace ServiceModel
             return placementPolicies_;
         }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::ServiceKind, serviceKind_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::ApplicationName, applicationName_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::ServiceName, serviceName_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::ServiceTypeName, serviceTypeName_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::InitializationData, initializationData_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::PartitionDescription, partitionDescription_)
-            SERIALIZABLE_PROPERTY_IF(ServiceModel::Constants::TargetReplicaSetSize, targetReplicaSetSize_, serviceKind_ == FABRIC_SERVICE_KIND_STATEFUL)
-            SERIALIZABLE_PROPERTY_IF(ServiceModel::Constants::MinReplicaSetSize, minReplicaSetSize_, serviceKind_ == FABRIC_SERVICE_KIND_STATEFUL)
-            SERIALIZABLE_PROPERTY_IF(ServiceModel::Constants::HasPersistedState, hasPersistedState_, serviceKind_ == FABRIC_SERVICE_KIND_STATEFUL)
-            SERIALIZABLE_PROPERTY_IF(ServiceModel::Constants::InstanceCount, instanceCount_, serviceKind_ == FABRIC_SERVICE_KIND_STATELESS)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::PlacementConstraints, placementConstraints_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::CorrelationScheme, correlations_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::ServiceLoadMetrics, metrics_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::ServicePlacementPolicies, placementPolicies_)
-            SERIALIZABLE_PROPERTY_IF(ServiceModel::Constants::Flags, (std::int32_t&)flags_, serviceKind_ == FABRIC_SERVICE_KIND_STATEFUL)
-            SERIALIZABLE_PROPERTY_IF(ServiceModel::Constants::ReplicaRestartWaitDurationSeconds, replicaRestartWaitDurationSeconds_, (serviceKind_ == FABRIC_SERVICE_KIND_STATEFUL && hasPersistedState_ && ((flags_ & FABRIC_STATEFUL_SERVICE_SETTINGS_REPLICA_RESTART_WAIT_DURATION) != 0)))
-            SERIALIZABLE_PROPERTY_IF(ServiceModel::Constants::QuorumLossWaitDurationSeconds, quorumLossWaitDurationSeconds_, (serviceKind_ == FABRIC_SERVICE_KIND_STATEFUL && hasPersistedState_ && ((flags_ & FABRIC_STATEFUL_SERVICE_SETTINGS_QUORUM_LOSS_WAIT_DURATION) != 0)))
-            SERIALIZABLE_PROPERTY_IF(ServiceModel::Constants::StandByReplicaKeepDurationSeconds, standByReplicaKeepDurationSeconds_, (serviceKind_ == FABRIC_SERVICE_KIND_STATEFUL && hasPersistedState_ && ((flags_ & FABRIC_STATEFUL_SERVICE_SETTINGS_STANDBY_REPLICA_KEEP_DURATION) != 0)))
-            SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::DefaultMoveCost, defaultMoveCost_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::IsDefaultMoveCostSpecified, isDefaultMoveCostSpecified_)
-            SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::ServicePackageActivationMode, servicePackageActivationMode_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::ServiceDnsName, serviceDnsName_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::ScalingPolicies, scalingPolicies_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Enum(ServiceModel::Constants::ServiceKind, serviceKind_);
+            fields.Field(ServiceModel::Constants::ApplicationName, applicationName_);
+            fields.Field(ServiceModel::Constants::ServiceName, serviceName_);
+            fields.Field(ServiceModel::Constants::ServiceTypeName, serviceTypeName_);
+            fields.Field(ServiceModel::Constants::InitializationData, initializationData_);
+            fields.Field(ServiceModel::Constants::PartitionDescription, partitionDescription_);
+            fields.Field(ServiceModel::Constants::TargetReplicaSetSize, targetReplicaSetSize_, serviceKind_ == FABRIC_SERVICE_KIND_STATEFUL);
+            fields.Field(ServiceModel::Constants::MinReplicaSetSize, minReplicaSetSize_, serviceKind_ == FABRIC_SERVICE_KIND_STATEFUL);
+            fields.Field(ServiceModel::Constants::HasPersistedState, hasPersistedState_, serviceKind_ == FABRIC_SERVICE_KIND_STATEFUL);
+            fields.Field(ServiceModel::Constants::InstanceCount, instanceCount_, serviceKind_ == FABRIC_SERVICE_KIND_STATELESS);
+            fields.Field(ServiceModel::Constants::PlacementConstraints, placementConstraints_);
+            fields.Field(ServiceModel::Constants::CorrelationScheme, correlations_);
+            fields.Field(ServiceModel::Constants::ServiceLoadMetrics, metrics_);
+            fields.Field(ServiceModel::Constants::ServicePlacementPolicies, placementPolicies_);
+            fields.Field(ServiceModel::Constants::Flags, (std::int32_t&)flags_, serviceKind_ == FABRIC_SERVICE_KIND_STATEFUL);
+            fields.Field(ServiceModel::Constants::ReplicaRestartWaitDurationSeconds, replicaRestartWaitDurationSeconds_, (serviceKind_ == FABRIC_SERVICE_KIND_STATEFUL && hasPersistedState_ && ((flags_ & FABRIC_STATEFUL_SERVICE_SETTINGS_REPLICA_RESTART_WAIT_DURATION) != 0)));
+            fields.Field(ServiceModel::Constants::QuorumLossWaitDurationSeconds, quorumLossWaitDurationSeconds_, (serviceKind_ == FABRIC_SERVICE_KIND_STATEFUL && hasPersistedState_ && ((flags_ & FABRIC_STATEFUL_SERVICE_SETTINGS_QUORUM_LOSS_WAIT_DURATION) != 0)));
+            fields.Field(ServiceModel::Constants::StandByReplicaKeepDurationSeconds, standByReplicaKeepDurationSeconds_, (serviceKind_ == FABRIC_SERVICE_KIND_STATEFUL && hasPersistedState_ && ((flags_ & FABRIC_STATEFUL_SERVICE_SETTINGS_STANDBY_REPLICA_KEEP_DURATION) != 0)));
+            fields.Enum(ServiceModel::Constants::DefaultMoveCost, defaultMoveCost_);
+            fields.Field(ServiceModel::Constants::IsDefaultMoveCostSpecified, isDefaultMoveCostSpecified_);
+            fields.Enum(ServiceModel::Constants::ServicePackageActivationMode, servicePackageActivationMode_);
+            fields.Field(ServiceModel::Constants::ServiceDnsName, serviceDnsName_);
+            fields.Field(ServiceModel::Constants::ScalingPolicies, scalingPolicies_);
+        }
 
     protected: // TODO: Are all these below need to be protected??
 

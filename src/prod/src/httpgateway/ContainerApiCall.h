@@ -15,12 +15,13 @@ namespace HttpGateway
             std::wstring const & ContentType() const { return contentType_; }
             std::wstring const& RequestBody() const { return requestBody_; }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY_IF(ServiceModel::Constants::HttpVerb, httpVerb_, !httpVerb_.empty())
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::UriPath, uriPath_)
-                SERIALIZABLE_PROPERTY_IF(ServiceModel::Constants::HttpContentType, contentType_, (!contentType_.empty() && !requestBody_.empty()))
-                SERIALIZABLE_PROPERTY_IF(ServiceModel::Constants::HttpRequestBody, requestBody_, !requestBody_.empty())
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::HttpVerb, httpVerb_, !httpVerb_.empty());
+                fields.Field(ServiceModel::Constants::UriPath, uriPath_);
+                fields.Field(ServiceModel::Constants::HttpContentType, contentType_, (!contentType_.empty() && !requestBody_.empty()));
+                fields.Field(ServiceModel::Constants::HttpRequestBody, requestBody_, !requestBody_.empty());
+            }
 
         private:
             std::wstring httpVerb_;

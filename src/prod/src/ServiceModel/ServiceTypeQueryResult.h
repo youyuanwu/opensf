@@ -43,12 +43,13 @@ namespace ServiceModel
 
         FABRIC_FIELDS_04(serviceTypeDescription_, serviceManifestVersion_, serviceManifestName_, isServiceGroup_)
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::ServiceTypeDescription, serviceTypeDescription_)
-            SERIALIZABLE_PROPERTY(Constants::ServiceManifestVersion, serviceManifestVersion_)
-            SERIALIZABLE_PROPERTY(Constants::ServiceManifestName, serviceManifestName_)
-            SERIALIZABLE_PROPERTY(Constants::IsServiceGroup, isServiceGroup_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(Constants::ServiceTypeDescription, serviceTypeDescription_);
+            fields.Field(Constants::ServiceManifestVersion, serviceManifestVersion_);
+            fields.Field(Constants::ServiceManifestName, serviceManifestName_);
+            fields.Field(Constants::IsServiceGroup, isServiceGroup_);
+        }
 
     private:
         ServiceModel::ServiceTypeDescription serviceTypeDescription_;

@@ -33,9 +33,10 @@ namespace Management
 
             FABRIC_FIELDS_01(map_);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-              SERIALIZABLE_PROPERTY_SIMPLE_MAP(ServiceModel::Constants::Map, map_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.SimpleMap(ServiceModel::Constants::Map, map_);
+            }
 
         private:
             std::map<std::wstring, std::wstring> map_;

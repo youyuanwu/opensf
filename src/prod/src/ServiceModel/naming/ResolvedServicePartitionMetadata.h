@@ -39,12 +39,13 @@ namespace Naming
         __declspec(property(get=get_StoreVersion)) std::int64_t StoreVersion;
         inline std::int64_t get_StoreVersion() const { return storeVersion_; }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::PartitionId, partitionId_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::FMVersion, fmVersion_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::StoreVersion, storeVersion_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::GenerationNumber, generationNumber_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(ServiceModel::Constants::PartitionId, partitionId_);
+            fields.Field(ServiceModel::Constants::FMVersion, fmVersion_);
+            fields.Field(ServiceModel::Constants::StoreVersion, storeVersion_);
+            fields.Field(ServiceModel::Constants::GenerationNumber, generationNumber_);
+        }
 
     private:
 

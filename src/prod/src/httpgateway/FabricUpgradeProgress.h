@@ -16,23 +16,24 @@ namespace HttpGateway
         FabricUpgradeProgress();
         Common::ErrorCode FromInternalInterface(Api::IUpgradeProgressResultPtr &upgDesc);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::CodeVersion, codeVersion_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ConfigVersion, configVersion_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::UpgradeDomains, upgradeDomainStatus_)
-                SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::UpgradeState, upgradeState_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::NextUpgradeDomain, nextUpgradeDomain_)
-                SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::RollingUpgradeMode, rollingUpgradeMode_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::UpgradeDescription, upgradeDescription_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::UpgradeDurationInMilliseconds, upgradeDuration_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::UpgradeDomainDurationInMilliseconds, upgradeDomainDuration_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::UnhealthyEvaluations, unhealthyEvaluations_);
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::CurrentUpgradeDomainProgress, currentUpgradeDomainProgress_);
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::StartTimestampUtc, startTime_);
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::FailureTimestampUtc, failureTime_);
-                SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::FailureReason, failureReason_);
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::UpgradeDomainProgressAtFailure, upgradeDomainProgressAtFailure_);
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::CodeVersion, codeVersion_);
+                fields.Field(ServiceModel::Constants::ConfigVersion, configVersion_);
+                fields.Field(ServiceModel::Constants::UpgradeDomains, upgradeDomainStatus_);
+                fields.Enum(ServiceModel::Constants::UpgradeState, upgradeState_);
+                fields.Field(ServiceModel::Constants::NextUpgradeDomain, nextUpgradeDomain_);
+                fields.Enum(ServiceModel::Constants::RollingUpgradeMode, rollingUpgradeMode_);
+                fields.Field(ServiceModel::Constants::UpgradeDescription, upgradeDescription_);
+                fields.Field(ServiceModel::Constants::UpgradeDurationInMilliseconds, upgradeDuration_);
+                fields.Field(ServiceModel::Constants::UpgradeDomainDurationInMilliseconds, upgradeDomainDuration_);
+                fields.Field(ServiceModel::Constants::UnhealthyEvaluations, unhealthyEvaluations_);
+                fields.Field(ServiceModel::Constants::CurrentUpgradeDomainProgress, currentUpgradeDomainProgress_);
+                fields.Field(ServiceModel::Constants::StartTimestampUtc, startTime_);
+                fields.Field(ServiceModel::Constants::FailureTimestampUtc, failureTime_);
+                fields.Enum(ServiceModel::Constants::FailureReason, failureReason_);
+                fields.Field(ServiceModel::Constants::UpgradeDomainProgressAtFailure, upgradeDomainProgressAtFailure_);
+            }
 
     private:
         class UpgradeDomainStatus;
@@ -70,10 +71,11 @@ namespace HttpGateway
             std::wstring const& get_Name() const { return name_; }
             FABRIC_UPGRADE_DOMAIN_STATE const& get_State() const { return state_; }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::Name, name_)
-                SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::State, state_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::Name, name_);
+                fields.Enum(ServiceModel::Constants::State, state_);
+            }
 
         private:
             std::wstring name_;

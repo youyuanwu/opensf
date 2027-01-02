@@ -28,9 +28,10 @@ namespace ServiceModel
 
         FABRIC_FIELDS_01(packageSharingPolicies_)
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::PackageSharingPolicy, packageSharingPolicies_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::PackageSharingPolicy, packageSharingPolicies_);
+            }
 
     private:
         std::vector<PackageSharingPolicyQueryObject> packageSharingPolicies_;

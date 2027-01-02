@@ -72,16 +72,17 @@ namespace ServiceModel
             containerAddress_,
             containerId_)
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::ApplicationName, applicationName_)        
-            SERIALIZABLE_PROPERTY(Constants::NetworkName, networkName_)
-            SERIALIZABLE_PROPERTY(Constants::CodePackageName, codePackageName_)
-            SERIALIZABLE_PROPERTY(Constants::CodePackageVersion, codePackageVersion_)
-            SERIALIZABLE_PROPERTY(Constants::ServiceManifestName, serviceManifestName_)
-            SERIALIZABLE_PROPERTY(Constants::ServicePackageActivationId, servicePackageActivationId_)
-            SERIALIZABLE_PROPERTY(Constants::ContainerAddress, containerAddress_)
-            SERIALIZABLE_PROPERTY(Constants::ContainerId, containerId_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(Constants::ApplicationName, applicationName_);
+            fields.Field(Constants::NetworkName, networkName_);
+            fields.Field(Constants::CodePackageName, codePackageName_);
+            fields.Field(Constants::CodePackageVersion, codePackageVersion_);
+            fields.Field(Constants::ServiceManifestName, serviceManifestName_);
+            fields.Field(Constants::ServicePackageActivationId, servicePackageActivationId_);
+            fields.Field(Constants::ContainerAddress, containerAddress_);
+            fields.Field(Constants::ContainerId, containerId_);
+        }
 
     private:
         std::wstring applicationName_;

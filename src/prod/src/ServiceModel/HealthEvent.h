@@ -67,15 +67,16 @@ namespace ServiceModel
 
         FABRIC_FIELDS_13(sourceId_, property_, timeToLive_, state_, description_, sequenceNumber_, sourceUtcTimestamp_, lastModifiedUtcTimestamp_, isExpired_, removeWhenExpired_, lastOkTransitionAt_, lastWarningTransitionAt_, lastErrorTransitionAt_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_CHAIN()
-            SERIALIZABLE_PROPERTY(Constants::SourceUtcTimestamp, sourceUtcTimestamp_)
-            SERIALIZABLE_PROPERTY(Constants::LastModifiedUtcTimestamp, lastModifiedUtcTimestamp_)
-            SERIALIZABLE_PROPERTY(Constants::IsExpired, isExpired_)
-            SERIALIZABLE_PROPERTY(Constants::LastOkTransitionAt, lastOkTransitionAt_)
-            SERIALIZABLE_PROPERTY(Constants::LastWarningTransitionAt, lastWarningTransitionAt_)
-            SERIALIZABLE_PROPERTY(Constants::LastErrorTransitionAt, lastErrorTransitionAt_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            __super::JsonProperties(fields);
+            fields.Field(Constants::SourceUtcTimestamp, sourceUtcTimestamp_);
+            fields.Field(Constants::LastModifiedUtcTimestamp, lastModifiedUtcTimestamp_);
+            fields.Field(Constants::IsExpired, isExpired_);
+            fields.Field(Constants::LastOkTransitionAt, lastOkTransitionAt_);
+            fields.Field(Constants::LastWarningTransitionAt, lastWarningTransitionAt_);
+            fields.Field(Constants::LastErrorTransitionAt, lastErrorTransitionAt_);
+        }
 
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_SIZE_ESTIMATION_CHAIN()

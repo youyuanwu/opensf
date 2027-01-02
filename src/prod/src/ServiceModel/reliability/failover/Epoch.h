@@ -60,10 +60,11 @@ namespace Reliability
         static Epoch const & InvalidEpoch() { return invalidEpoch_; }
 
         FABRIC_FIELDS_02(configurationVersion_, dataLossVersion_);
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::ConfigurationVersion, configurationVersion_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::DataLossVersion, dataLossVersion_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(ServiceModel::Constants::ConfigurationVersion, configurationVersion_);
+            fields.Field(ServiceModel::Constants::DataLossVersion, dataLossVersion_);
+        }
         static std::int64_t const PrimaryEpochMask;
 
     private:

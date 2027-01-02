@@ -61,13 +61,14 @@ namespace ServiceModel
 
         FABRIC_FIELDS_05(partitionKind_, partitionId_, partitionName_, lowKey_, highKey_)
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_ENUM(Constants::ServicePartitionKind, partitionKind_)
-            SERIALIZABLE_PROPERTY(Constants::Id, partitionId_)
-            SERIALIZABLE_PROPERTY_IF(Constants::Name, partitionName_, (partitionKind_ == FABRIC_SERVICE_PARTITION_KIND_NAMED))
-            SERIALIZABLE_PROPERTY_IF(Constants::LowKey, lowKey_, (partitionKind_ == FABRIC_SERVICE_PARTITION_KIND_INT64_RANGE))
-            SERIALIZABLE_PROPERTY_IF(Constants::HighKey, highKey_, (partitionKind_ == FABRIC_SERVICE_PARTITION_KIND_INT64_RANGE))
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Enum(Constants::ServicePartitionKind, partitionKind_);
+            fields.Field(Constants::Id, partitionId_);
+            fields.Field(Constants::Name, partitionName_, (partitionKind_ == FABRIC_SERVICE_PARTITION_KIND_NAMED));
+            fields.Field(Constants::LowKey, lowKey_, (partitionKind_ == FABRIC_SERVICE_PARTITION_KIND_INT64_RANGE));
+            fields.Field(Constants::HighKey, highKey_, (partitionKind_ == FABRIC_SERVICE_PARTITION_KIND_INT64_RANGE));
+        }
 
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_ENUM_ESTIMATION_MEMBER(partitionKind_)

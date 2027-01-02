@@ -14,8 +14,7 @@
 namespace Common
 {
     template<typename T> struct EnumJsonSerializer;
-    class JsonReaderVisitor;
-    class JsonWriterVisitor;
+    class JsonFields;
 
     enum JsonSerializerFlags
     {
@@ -27,9 +26,8 @@ namespace Common
     class IFabricJsonSerializable
     {
     public:
-        virtual ~IFabricJsonSerializable() {};
-        virtual Common::SfResult FromJson(JsonReaderVisitor &reader, bool newObject = true, bool conditional = true) = 0;
-        virtual Common::SfResult ToJson(JsonWriterVisitor &writer, bool newObject = true, bool conditional = true) = 0;
+        virtual ~IFabricJsonSerializable() = default;
+        virtual void JsonProperties(JsonFields & fields) = 0;
     };
 
     // A const array of these is created for each enum. A sentinel value is used for the end.

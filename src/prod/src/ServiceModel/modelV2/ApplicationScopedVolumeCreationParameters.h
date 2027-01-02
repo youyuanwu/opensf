@@ -39,10 +39,11 @@ namespace ServiceModel
 
             virtual void WriteTo(Common::TextWriter &, Common::FormatOptions const &) const;
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::KindLowerCase, provider_)
-                SERIALIZABLE_PROPERTY_IF(ServiceModel::Constants::volumeDescription, description_, !description_.empty())
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Enum(ServiceModel::Constants::KindLowerCase, provider_);
+                fields.Field(ServiceModel::Constants::volumeDescription, description_, !description_.empty());
+            }
 
             BEGIN_BASE_DYNAMIC_SIZE_ESTIMATION()
                 DYNAMIC_SIZE_ESTIMATION_MEMBER(description_)

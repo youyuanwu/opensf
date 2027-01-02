@@ -40,13 +40,14 @@ namespace ServiceModel
         std::map<std::wstring, std::wstring> const& get_ParamList() const { return parameterList_; }
         Reliability::ApplicationCapacityDescription const & get_ApplicationCapacity() const { return applicationCapacity_; }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::Name, applicationName_)
-            SERIALIZABLE_PROPERTY(Constants::TypeName, applicationTypeName_)
-            SERIALIZABLE_PROPERTY(Constants::TypeVersion, applicationTypeVersion_)
-            SERIALIZABLE_PROPERTY(Constants::ParameterList, parameterList_)
-            SERIALIZABLE_PROPERTY(Constants::ApplicationCapacity, applicationCapacity_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(Constants::Name, applicationName_);
+            fields.Field(Constants::TypeName, applicationTypeName_);
+            fields.Field(Constants::TypeVersion, applicationTypeVersion_);
+            fields.Field(Constants::ParameterList, parameterList_);
+            fields.Field(Constants::ApplicationCapacity, applicationCapacity_);
+        }
 
     private:
         std::wstring applicationName_;

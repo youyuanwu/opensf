@@ -2,6 +2,7 @@ module;
 
 #include <glaze/json/read.hpp>
 #include <glaze/json/write.hpp>
+#include <glaze/json/generic.hpp>
 #include <opensf/utf16.h>
 
 export module opensf.json;
@@ -42,7 +43,7 @@ struct glz::from<glz::JSON, std::wstring>
     static void op(std::wstring& value, auto& context, auto& it, auto end)
     {
         constexpr bool legacy = std::derived_from<decltype(Options), opensf::json::legacy_object_options>;
-        // Common::JsonReaderVisitor also accepted numbers for wide string fields.
+        // SF also accepts numbers for wide string fields.
         if constexpr (legacy)
         {
             if (it != end && (*it == '-' || (*it >= '0' && *it <= '9')))
@@ -60,7 +61,7 @@ struct glz::from<glz::JSON, std::wstring>
         glz::parse<glz::JSON>::op<Options>(bytes, context, it, end);
         if (glz::parse_failed(context.error)) { return; }
 
-        // The legacy IJsonReader returned null-terminated strings.
+        // Legacy SF strings stop at the first embedded null.
         std::string_view input = bytes;
         if constexpr (legacy) { input = input.substr(0, input.find('\0')); }
         auto text = opensf::utf16::from_utf8(input);
@@ -139,6 +140,59 @@ namespace opensf::json
         auto bytes = write(value);
         if (!bytes) { return std::unexpected(bytes.error()); }
         return legacy_text(*bytes);
+    }
+
+    // SF contracts can choose keys at runtime, inherit fields and activate a
+    // subtype from Kind. Keep their field order and duplicate keys until the
+    // receiving model decides how to merge them.
+    namespace wire
+    {
+        template<class T>
+        struct members
+        {
+            using key_type = std::string;
+            using mapped_type = T;
+            using value_type = std::pair<std::string, T>;
+            std::vector<value_type> entries;
+
+            auto begin() const { return entries.begin(); }
+            auto end() const { return entries.end(); }
+            auto begin() { return entries.begin(); }
+            auto end() { return entries.end(); }
+            bool empty() const { return entries.empty(); }
+            auto size() const { return entries.size(); }
+            auto find(std::string_view key) const { return std::ranges::find(entries, key, &value_type::first); }
+            auto find(std::string_view key) { return std::ranges::find(entries, key, &value_type::first); }
+            void insert(value_type entry) { entries.push_back(std::move(entry)); }
+            T& operator[](std::string key) { return entries.emplace_back(std::move(key), T{}).second; }
+        };
+
+        export using value = glz::generic_json<glz::num_mode::u64, members>;
+
+        export auto to_utf8(std::wstring_view text) { return utf16::to_utf8(text); }
+        export auto from_utf8(std::string_view bytes) { return utf16::from_utf8(bytes); }
+
+        export bool parse_next(value& result, std::string_view& bytes)
+        {
+            // A bounded generic_json read can report success at EOF inside a
+            // nested value. Glaze's validating skip checks every closing delimiter.
+            constexpr glz::opts_validate options{{.null_terminated = false}, true, false};
+            glz::skip boundary;
+            auto status = glz::read<options>(boundary, bytes);
+            if (status || !status.count) { return false; }
+            value parsed;
+            if (glz::read<options>(parsed, bytes.substr(0, status.count))) { return false; }
+            result = std::move(parsed);
+            bytes.remove_prefix(status.count);
+            return true;
+        }
+
+        export bool parse(value& result, std::string_view bytes)
+        {
+            return parse_next(result, bytes) && bytes.find_first_not_of(" \t\r\n") == std::string_view::npos;
+        }
+
+        export auto stringify(value const& document) { return write_legacy_utf16(document); }
     }
 
     template<class T, auto Options, class Context = glz::context>

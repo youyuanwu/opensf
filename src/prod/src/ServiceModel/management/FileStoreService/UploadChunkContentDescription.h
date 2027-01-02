@@ -42,11 +42,12 @@ namespace Management
 
             FABRIC_FIELDS_03(sessionId_, startPosition_, endPosition_);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::SessionId, sessionId_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::StartPosition, startPosition_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::EndPosition, endPosition_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::SessionId, sessionId_);
+                fields.Field(ServiceModel::Constants::StartPosition, startPosition_);
+                fields.Field(ServiceModel::Constants::EndPosition, endPosition_);
+            }
 
         private:
             Common::Guid sessionId_;

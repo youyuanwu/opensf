@@ -20,10 +20,11 @@ namespace ServiceModel
             __declspec(property(get=get_CreationParameters)) ApplicationScopedVolumeCreationParametersSPtr const & CreationParameters;
             ApplicationScopedVolumeCreationParametersSPtr const & get_CreationParameters() const { return creationParameters_; }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY_CHAIN();
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::creationParameters, creationParameters_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                __super::JsonProperties(fields);
+                fields.Field(ServiceModel::Constants::creationParameters, creationParameters_);
+            }
 
             BEGIN_DYNAMIC_SIZE_ESTIMATION()
                 DYNAMIC_SIZE_ESTIMATION_CHAIN();

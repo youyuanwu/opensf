@@ -131,26 +131,27 @@ namespace ServiceModel
             nodeDownAt_,
             httpGatewayPort_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::Name, nodeName_)
-            SERIALIZABLE_PROPERTY(Constants::IpAddressOrFQDN, ipAddressOrFQDN_)
-            SERIALIZABLE_PROPERTY(Constants::Type, nodeType_)
-            SERIALIZABLE_PROPERTY(Constants::CodeVersion, codeVersion_)
-            SERIALIZABLE_PROPERTY(Constants::ConfigVersion, configVersion_)
-            SERIALIZABLE_PROPERTY_ENUM(Constants::NodeStatus, nodeStatus_)
-            SERIALIZABLE_PROPERTY(Constants::NodeUpTimeInSeconds, nodeUpTimeInSeconds_)
-            SERIALIZABLE_PROPERTY_ENUM(Constants::HealthState, healthState_)
-            SERIALIZABLE_PROPERTY(Constants::IsSeedNode, isSeedNode_)
-            SERIALIZABLE_PROPERTY(Constants::UpgradeDomain, upgradeDomain_)
-            SERIALIZABLE_PROPERTY(Constants::FaultDomain, faultDomain_)
-            SERIALIZABLE_PROPERTY(Constants::Id, nodeId_)
-            SERIALIZABLE_PROPERTY(Constants::InstanceId, instanceId_)
-            SERIALIZABLE_PROPERTY(Constants::NodeDeactivationInfo, nodeDeactivationInfo_)
-            SERIALIZABLE_PROPERTY(Constants::IsStopped, isStopped_)
-            SERIALIZABLE_PROPERTY(Constants::NodeDownTimeInSeconds, nodeDownTimeInSeconds_)
-            SERIALIZABLE_PROPERTY(Constants::NodeUpAt, nodeUpAt_)
-            SERIALIZABLE_PROPERTY(Constants::NodeDownAt, nodeDownAt_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(Constants::Name, nodeName_);
+            fields.Field(Constants::IpAddressOrFQDN, ipAddressOrFQDN_);
+            fields.Field(Constants::Type, nodeType_);
+            fields.Field(Constants::CodeVersion, codeVersion_);
+            fields.Field(Constants::ConfigVersion, configVersion_);
+            fields.Enum(Constants::NodeStatus, nodeStatus_);
+            fields.Field(Constants::NodeUpTimeInSeconds, nodeUpTimeInSeconds_);
+            fields.Enum(Constants::HealthState, healthState_);
+            fields.Field(Constants::IsSeedNode, isSeedNode_);
+            fields.Field(Constants::UpgradeDomain, upgradeDomain_);
+            fields.Field(Constants::FaultDomain, faultDomain_);
+            fields.Field(Constants::Id, nodeId_);
+            fields.Field(Constants::InstanceId, instanceId_);
+            fields.Field(Constants::NodeDeactivationInfo, nodeDeactivationInfo_);
+            fields.Field(Constants::IsStopped, isStopped_);
+            fields.Field(Constants::NodeDownTimeInSeconds, nodeDownTimeInSeconds_);
+            fields.Field(Constants::NodeUpAt, nodeUpAt_);
+            fields.Field(Constants::NodeDownAt, nodeDownAt_);
+        }
 
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_SIZE_ESTIMATION_MEMBER(nodeName_)

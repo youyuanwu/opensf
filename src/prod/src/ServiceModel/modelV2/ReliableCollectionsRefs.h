@@ -17,10 +17,11 @@ namespace ServiceModel
         , public Common::IFabricJsonSerializable
         {
         public:
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::nameCamelCase, name_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::doNotPersistState, doNotPersistState_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::nameCamelCase, name_);
+                fields.Field(ServiceModel::Constants::doNotPersistState, doNotPersistState_);
+            }
 
             FABRIC_FIELDS_02(name_, doNotPersistState_);
 

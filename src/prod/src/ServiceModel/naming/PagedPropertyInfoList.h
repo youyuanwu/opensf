@@ -27,11 +27,12 @@ namespace Naming
         bool get_IsConsistent() const { return isConsistent_; }
         std::vector<PropertyInfo> const & get_Properties() const { return properties_; }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::ContinuationToken, continuationToken_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::IsConsistent, isConsistent_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::Properties, properties_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(ServiceModel::Constants::ContinuationToken, continuationToken_);
+            fields.Field(ServiceModel::Constants::IsConsistent, isConsistent_);
+            fields.Field(ServiceModel::Constants::Properties, properties_);
+        }
 
     private:
         std::wstring continuationToken_;

@@ -50,11 +50,12 @@ namespace ServiceModel
 
         FABRIC_FIELDS_03(serviceName_, healthState_, partitionHealthStateChunks_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::ServiceName, serviceName_)
-            SERIALIZABLE_PROPERTY_ENUM(Constants::HealthState, healthState_)
-            SERIALIZABLE_PROPERTY(Constants::PartitionHealthStateChunks, partitionHealthStateChunks_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(Constants::ServiceName, serviceName_);
+            fields.Enum(Constants::HealthState, healthState_);
+            fields.Field(Constants::PartitionHealthStateChunks, partitionHealthStateChunks_);
+        }
 
     private:
         std::wstring serviceName_;

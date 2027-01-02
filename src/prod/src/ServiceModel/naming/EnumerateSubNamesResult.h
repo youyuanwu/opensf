@@ -42,9 +42,10 @@ namespace Naming
 
         FABRIC_FIELDS_04(name_, enumerationStatus_, subNames_, continuationToken_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::SubNames, subNames_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(ServiceModel::Constants::SubNames, subNames_);
+        }
 
     private:
         Common::NamingUri name_;

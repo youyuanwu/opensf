@@ -12,7 +12,7 @@ using namespace HttpCommon;
 
 bool ServiceEndpointsList::TryParse(wstring const &endpointsString, __out ServiceEndpointsList &endpointsList)
 {
-    auto error = JsonHelper::Deserialize(endpointsList, endpointsString);
+    auto error = opensf::deserialize_json(endpointsList, endpointsString);
     if (!error.IsSuccess())
     {
         return false;

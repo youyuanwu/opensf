@@ -57,11 +57,12 @@ namespace Naming
 
         std::wstring && TakeCustomTypeId() { return std::move(customTypeId_); }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_CHAIN()
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::CustomTypeId, customTypeId_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::Value, value_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            __super::JsonProperties(fields);
+            fields.Field(ServiceModel::Constants::CustomTypeId, customTypeId_);
+            fields.Field(ServiceModel::Constants::Value, value_);
+        }
 
     private:
         std::wstring customTypeId_;

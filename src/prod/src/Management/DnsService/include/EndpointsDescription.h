@@ -19,9 +19,10 @@ namespace DNS
 
         ~EndpointsDescription() { };
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-          SERIALIZABLE_PROPERTY_SIMPLE_MAP(L"Endpoints", Endpoints)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.SimpleMap(L"Endpoints", Endpoints);
+        }
 
     public:
         std::map<std::wstring, std::wstring> Endpoints;

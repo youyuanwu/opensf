@@ -58,12 +58,13 @@ namespace ServiceModel
 
         void clear();
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::ConsiderWarningAsError, ConsiderWarningAsError)
-            SERIALIZABLE_PROPERTY(Constants::MaxPercentUnhealthyDeployedApplications, MaxPercentUnhealthyDeployedApplications)
-            SERIALIZABLE_PROPERTY(Constants::DefaultServiceTypeHealthPolicy, DefaultServiceTypeHealthPolicy)
-            SERIALIZABLE_PROPERTY(Constants::ServiceTypeHealthPolicyMap, ServiceTypeHealthPolicies)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(Constants::ConsiderWarningAsError, ConsiderWarningAsError);
+            fields.Field(Constants::MaxPercentUnhealthyDeployedApplications, MaxPercentUnhealthyDeployedApplications);
+            fields.Field(Constants::DefaultServiceTypeHealthPolicy, DefaultServiceTypeHealthPolicy);
+            fields.Field(Constants::ServiceTypeHealthPolicyMap, ServiceTypeHealthPolicies);
+        }
 
         FABRIC_FIELDS_04(ConsiderWarningAsError, MaxPercentUnhealthyDeployedApplications, DefaultServiceTypeHealthPolicy, ServiceTypeHealthPolicies);
 

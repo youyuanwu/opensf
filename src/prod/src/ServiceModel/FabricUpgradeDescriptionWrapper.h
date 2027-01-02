@@ -58,19 +58,20 @@ namespace ServiceModel
         void set_UpgradeHealthPolicy(std::shared_ptr<ClusterUpgradeHealthPolicy> const & value) { upgradeHealthPolicy_ = value; }
         void set_ApplicationHealthPolicies(ApplicationHealthPolicyMapSPtr const & value) { applicationHealthPolicies_ = value; }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::CodeVersion, codeVersion_)
-            SERIALIZABLE_PROPERTY(Constants::ConfigVersion, configVersion_)
-            SERIALIZABLE_PROPERTY_ENUM(Constants::UpgradeKind, upgradeType_)
-            SERIALIZABLE_PROPERTY_ENUM_IF(Constants::RollingUpgradeMode, rollingUpgradeMode_, upgradeType_ == FABRIC_UPGRADE_KIND_ROLLING)
-            SERIALIZABLE_PROPERTY_IF(Constants::UpgradeReplicaSetCheckTimeoutInSeconds, replicaSetCheckTimeoutInSeconds_, upgradeType_ == FABRIC_UPGRADE_KIND_ROLLING)
-            SERIALIZABLE_PROPERTY_IF(Constants::ForceRestart, forceRestart_, upgradeType_ == FABRIC_UPGRADE_KIND_ROLLING)
-            SERIALIZABLE_PROPERTY_IF(Constants::MonitoringPolicy, monitoringPolicy_, upgradeType_ == FABRIC_UPGRADE_KIND_ROLLING)
-            SERIALIZABLE_PROPERTY_IF(Constants::ClusterHealthPolicy, healthPolicy_, upgradeType_ == FABRIC_UPGRADE_KIND_ROLLING)
-            SERIALIZABLE_PROPERTY_IF(Constants::EnableDeltaHealthEvaluation, enableDeltaHealthEvaluation_, upgradeType_ == FABRIC_UPGRADE_KIND_ROLLING)
-            SERIALIZABLE_PROPERTY_IF(Constants::ClusterUpgradeHealthPolicy, upgradeHealthPolicy_, upgradeType_ == FABRIC_UPGRADE_KIND_ROLLING)
-            SERIALIZABLE_PROPERTY_IF(Constants::ApplicationHealthPolicyMap, applicationHealthPolicies_, upgradeType_ == FABRIC_UPGRADE_KIND_ROLLING)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(Constants::CodeVersion, codeVersion_);
+            fields.Field(Constants::ConfigVersion, configVersion_);
+            fields.Enum(Constants::UpgradeKind, upgradeType_);
+            fields.Enum(Constants::RollingUpgradeMode, rollingUpgradeMode_, upgradeType_ == FABRIC_UPGRADE_KIND_ROLLING);
+            fields.Field(Constants::UpgradeReplicaSetCheckTimeoutInSeconds, replicaSetCheckTimeoutInSeconds_, upgradeType_ == FABRIC_UPGRADE_KIND_ROLLING);
+            fields.Field(Constants::ForceRestart, forceRestart_, upgradeType_ == FABRIC_UPGRADE_KIND_ROLLING);
+            fields.Field(Constants::MonitoringPolicy, monitoringPolicy_, upgradeType_ == FABRIC_UPGRADE_KIND_ROLLING);
+            fields.Field(Constants::ClusterHealthPolicy, healthPolicy_, upgradeType_ == FABRIC_UPGRADE_KIND_ROLLING);
+            fields.Field(Constants::EnableDeltaHealthEvaluation, enableDeltaHealthEvaluation_, upgradeType_ == FABRIC_UPGRADE_KIND_ROLLING);
+            fields.Field(Constants::ClusterUpgradeHealthPolicy, upgradeHealthPolicy_, upgradeType_ == FABRIC_UPGRADE_KIND_ROLLING);
+            fields.Field(Constants::ApplicationHealthPolicyMap, applicationHealthPolicies_, upgradeType_ == FABRIC_UPGRADE_KIND_ROLLING);
+        }
 
     private:
         std::wstring codeVersion_;

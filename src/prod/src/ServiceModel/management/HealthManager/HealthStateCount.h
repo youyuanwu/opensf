@@ -58,11 +58,12 @@ namespace Management
 
             FABRIC_FIELDS_03(okCount_, warningCount_, errorCount_);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::OkCount, okCount_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ErrorCount, errorCount_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::WarningCount, warningCount_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::OkCount, okCount_);
+                fields.Field(ServiceModel::Constants::ErrorCount, errorCount_);
+                fields.Field(ServiceModel::Constants::WarningCount, warningCount_);
+            }
 
             BEGIN_DYNAMIC_SIZE_ESTIMATION()
                 DYNAMIC_SIZE_ESTIMATION_MEMBER(okCount_)

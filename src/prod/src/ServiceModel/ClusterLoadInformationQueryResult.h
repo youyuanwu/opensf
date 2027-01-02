@@ -50,11 +50,12 @@ namespace ServiceModel
             lastBalancingEndTimeUtc_,
             loadMetricInformation_)
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::LastBalancingStartTimeUtc, lastBalancingStartTimeUtc_)
-            SERIALIZABLE_PROPERTY(Constants::LastBalancingEndTimeUtc, lastBalancingEndTimeUtc_)
-            SERIALIZABLE_PROPERTY(Constants::LoadMetricInformation, loadMetricInformation_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(Constants::LastBalancingStartTimeUtc, lastBalancingStartTimeUtc_);
+            fields.Field(Constants::LastBalancingEndTimeUtc, lastBalancingEndTimeUtc_);
+            fields.Field(Constants::LoadMetricInformation, loadMetricInformation_);
+        }
 
     private:
         Common::DateTime lastBalancingStartTimeUtc_;

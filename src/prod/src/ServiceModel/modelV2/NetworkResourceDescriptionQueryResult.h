@@ -26,10 +26,11 @@ namespace ServiceModel
             DEFAULT_MOVE_CONSTRUCTOR(NetworkResourceDescriptionQueryResult);
             DEFAULT_MOVE_ASSIGNMENT(NetworkResourceDescriptionQueryResult);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(L"name", networkName_)
-                SERIALIZABLE_PROPERTY(L"properties", properties_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(L"name", networkName_);
+                fields.Field(L"properties", properties_);
+            }
 
             BEGIN_DYNAMIC_SIZE_ESTIMATION()
                 DYNAMIC_SIZE_ESTIMATION_MEMBER(networkName_)
@@ -73,12 +74,13 @@ namespace ServiceModel
                     DEFAULT_MOVE_CONSTRUCTOR(NetworkProperties);
                     DEFAULT_MOVE_ASSIGNMENT(NetworkProperties);
 
-                    BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                        SERIALIZABLE_PROPERTY_ENUM(Constants::KindLowerCase, networkType_)
-                        SERIALIZABLE_PROPERTY(Constants::NetworkAddressPrefixCamelCase, networkAddressPrefix_)
-                        SERIALIZABLE_PROPERTY_ENUM(Constants::status, networkStatus_)
-                        SERIALIZABLE_PROPERTY(Constants::statusDetails, networkStatusDetails_)
-                    END_JSON_SERIALIZABLE_PROPERTIES()
+                    void JsonProperties(Common::JsonFields & fields) override
+                    {
+                        fields.Enum(Constants::KindLowerCase, networkType_);
+                        fields.Field(Constants::NetworkAddressPrefixCamelCase, networkAddressPrefix_);
+                        fields.Enum(Constants::status, networkStatus_);
+                        fields.Field(Constants::statusDetails, networkStatusDetails_);
+                    }
     
                     BEGIN_DYNAMIC_SIZE_ESTIMATION()
                         DYNAMIC_SIZE_ESTIMATION_MEMBER(networkType_)

@@ -55,15 +55,16 @@ namespace ServiceModel
         __declspec(property(get=get_InstanceId)) std::uint64_t InstanceId;
         std::uint64_t get_InstanceId() const { return instanceId_; }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::EntryPointLocation, entryPointLocation_)
-            SERIALIZABLE_PROPERTY(Constants::ProcessId, processId_)
-            SERIALIZABLE_PROPERTY(Constants::RunAsUserName, runAsUserName_)
-            SERIALIZABLE_PROPERTY(Constants::NextActivationTime, nextActivationTime_)
-            SERIALIZABLE_PROPERTY_ENUM(Constants::Status, entryPointStatus_)
-            SERIALIZABLE_PROPERTY(Constants::CodePackageEntryPointStatistics, statistics_)
-            SERIALIZABLE_PROPERTY(Constants::InstanceId, instanceId_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(Constants::EntryPointLocation, entryPointLocation_);
+            fields.Field(Constants::ProcessId, processId_);
+            fields.Field(Constants::RunAsUserName, runAsUserName_);
+            fields.Field(Constants::NextActivationTime, nextActivationTime_);
+            fields.Enum(Constants::Status, entryPointStatus_);
+            fields.Field(Constants::CodePackageEntryPointStatistics, statistics_);
+            fields.Field(Constants::InstanceId, instanceId_);
+        }
 
         FABRIC_FIELDS_07(entryPointLocation_, processId_, runAsUserName_, nextActivationTime_, entryPointStatus_, statistics_, instanceId_)
 

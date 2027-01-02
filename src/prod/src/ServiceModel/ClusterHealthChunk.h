@@ -51,11 +51,12 @@ namespace ServiceModel
 
         FABRIC_FIELDS_03(healthState_, nodeHealthStateChunks_, applicationHealthStateChunks_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_ENUM(Constants::HealthState, healthState_)
-            SERIALIZABLE_PROPERTY(Constants::NodeHealthStateChunks, nodeHealthStateChunks_)
-            SERIALIZABLE_PROPERTY(Constants::ApplicationHealthStateChunks, applicationHealthStateChunks_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Enum(Constants::HealthState, healthState_);
+            fields.Field(Constants::NodeHealthStateChunks, nodeHealthStateChunks_);
+            fields.Field(Constants::ApplicationHealthStateChunks, applicationHealthStateChunks_);
+        }
 
     private:
         FABRIC_HEALTH_STATE healthState_;

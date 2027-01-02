@@ -32,10 +32,11 @@ namespace ServiceModel
 
             FABRIC_FIELDS_02(volumeName_, volumeDescription_)
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(Constants::nameCamelCase, volumeName_)
-                SERIALIZABLE_PROPERTY(Constants::properties, volumeDescription_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(Constants::nameCamelCase, volumeName_);
+                fields.Field(Constants::properties, volumeDescription_);
+            }
 
             BEGIN_DYNAMIC_SIZE_ESTIMATION()
                 DYNAMIC_SIZE_ESTIMATION_MEMBER(volumeName_)

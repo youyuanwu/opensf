@@ -37,10 +37,11 @@ namespace Naming
 
         std::wstring && TakePropertyName() { return std::move(propertyName_); }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::Kind, kind_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::PropertyName, propertyName_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Enum(ServiceModel::Constants::Kind, kind_);
+            fields.Field(ServiceModel::Constants::PropertyName, propertyName_);
+        }
 
         JSON_TYPE_ACTIVATOR_METHOD(PropertyBatchOperationDescription, FABRIC_PROPERTY_BATCH_OPERATION_KIND, kind_, CreateSPtr)
 

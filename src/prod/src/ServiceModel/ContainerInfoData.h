@@ -18,9 +18,10 @@ namespace ServiceModel
             __declspec(property(get = get_Content)) std::wstring const& Content;
             std::wstring const& get_Content() const { return content_; }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::Content, content_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::Content, content_);
+            }
 
         private:
             std::wstring content_;

@@ -56,9 +56,10 @@ namespace ServiceModel
 
         FABRIC_FIELDS_01(evaluation_)
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY( Constants::HealthEvaluation, evaluation_ )
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field( Constants::HealthEvaluation, evaluation_ );
+        }
 
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_SIZE_ESTIMATION_MEMBER(evaluation_)

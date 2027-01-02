@@ -48,10 +48,11 @@ namespace ServiceModel
 
         FABRIC_FIELDS_02(domainName_, type_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::DomainName, domainName_)
-            SERIALIZABLE_PROPERTY_ENUM(Constants::Type, type_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(Constants::DomainName, domainName_);
+            fields.Enum(Constants::Type, type_);
+        }
 
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_SIZE_ESTIMATION_MEMBER(domainName_)

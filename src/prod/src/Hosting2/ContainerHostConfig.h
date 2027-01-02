@@ -13,9 +13,10 @@ namespace Hosting2
         PortBinding();
         PortBinding(std::wstring const &);
         ~PortBinding();
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(PortBinding::HostPortParameter, HostPort)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(PortBinding::HostPortParameter, HostPort);
+        }
     public:
         std::wstring HostPort;
         static Common::WStringLiteral const HostPortParameter;
@@ -31,10 +32,11 @@ namespace Hosting2
             std::map<std::wstring,std::wstring> const & driverOpts);
         ~ContainerLogConfig();
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(ContainerLogConfig::TypeParameter, Type)
-            SERIALIZABLE_PROPERTY_SIMPLE_MAP(ContainerLogConfig::ConfigParameter, DriverOpts)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(ContainerLogConfig::TypeParameter, Type);
+            fields.SimpleMap(ContainerLogConfig::ConfigParameter, DriverOpts);
+        }
     public:
         std::wstring Type;
         std::map<std::wstring, std::wstring> DriverOpts;
@@ -53,11 +55,12 @@ namespace Hosting2
             std::map<std::wstring, std::wstring> const & driverOpts);
         ~ContainerVolumeConfig();
         
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(ContainerVolumeConfig::NameParameter, Name)
-            SERIALIZABLE_PROPERTY(ContainerVolumeConfig::DriverParameter, Driver)
-            SERIALIZABLE_PROPERTY_SIMPLE_MAP(ContainerVolumeConfig::DriverOptsParameter, DriverOpts)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(ContainerVolumeConfig::NameParameter, Name);
+            fields.Field(ContainerVolumeConfig::DriverParameter, Driver);
+            fields.SimpleMap(ContainerVolumeConfig::DriverOptsParameter, DriverOpts);
+        }
     public:
         std::wstring Name;
         std::wstring Driver;
@@ -81,37 +84,38 @@ namespace Hosting2
             std::vector<ServiceModel::ContainerVolumeDescription> const & volumes,
             __out std::vector<ContainerVolumeConfig> & volumeConfig);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-          SERIALIZABLE_PROPERTY(ContainerHostConfig::PublishAllPortsParameter, PublishAllPorts)
-          SERIALIZABLE_PROPERTY(ContainerHostConfig::NetworkModeParameter, NetworkMode)
-          SERIALIZABLE_PROPERTY(ContainerHostConfig::AutoRemoveParameter, AutoRemove)
-          SERIALIZABLE_PROPERTY_IF(ContainerHostConfig::BindsParameter, Binds, !Binds.empty())
-          SERIALIZABLE_PROPERTY_SIMPLE_MAP(ContainerHostConfig::PortBindingsParameter, PortBindings)
-          SERIALIZABLE_PROPERTY_INT64_AS_NUM_IF(ContainerHostConfig::MemoryParameter, Memory, (Memory != 0))
-          SERIALIZABLE_PROPERTY_INT64_AS_NUM_IF(ContainerHostConfig::MemorySwapParameter, MemorySwap, (MemorySwap != 0))
-          SERIALIZABLE_PROPERTY_INT64_AS_NUM_IF(ContainerHostConfig::MemoryReservationParameter, MemoryReservation, (MemoryReservation != 0))
-          SERIALIZABLE_PROPERTY_IF(ContainerHostConfig::CpuSharesParameter, CpuShares, (CpuShares != 0 && NanoCpus == 0))
-          SERIALIZABLE_PROPERTY_IF(ContainerHostConfig::CpuPercentParameter, CpuPercent, (CpuPercent != 0 && NanoCpus == 0))
-          SERIALIZABLE_PROPERTY_IF(ContainerHostConfig::MaximumIOpsParameter, MaximumIOps, (MaximumIOps != 0))
-          SERIALIZABLE_PROPERTY_IF(ContainerHostConfig::MaximumIOBytespsParameter, MaximumIOBytesps, (MaximumIOBytesps != 0))
-          SERIALIZABLE_PROPERTY_IF(ContainerHostConfig::BlockIOWeightParameter, BlockIOWeight, (BlockIOWeight != 0))
-          SERIALIZABLE_PROPERTY_IF(ContainerHostConfig::DiskQuotaParameter, DiskQuota, (DiskQuota != 0))
-          SERIALIZABLE_PROPERTY_IF(ContainerHostConfig::KernelMemoryParameter, KernelMemory, (KernelMemory != 0))
-          SERIALIZABLE_PROPERTY_IF(ContainerHostConfig::ShmSizeParameter, ShmSize, (ShmSize != 0))
-          SERIALIZABLE_PROPERTY_IF(ContainerHostConfig::ContainerLogConfigParameter, LogConfig, (!LogConfig.Type.empty()))
-          SERIALIZABLE_PROPERTY_IF(ContainerHostConfig::IsolationParameter, Isolation, (!Isolation.empty()))
-          SERIALIZABLE_PROPERTY_IF(ContainerHostConfig::CpusetCpusParameter, CpusetCpus, (!CpusetCpus.empty() && NanoCpus == 0))
-          SERIALIZABLE_PROPERTY_IF(ContainerHostConfig::DnsParameter, Dns, !Dns.empty())
-          SERIALIZABLE_PROPERTY_INT64_AS_NUM_IF(ContainerHostConfig::NanoCpusParameter, NanoCpus, (NanoCpus != 0))
-          SERIALIZABLE_PROPERTY_IF(ContainerHostConfig::DnsSearchParameter, DnsSearch, !DnsSearch.empty())
-          SERIALIZABLE_PROPERTY_IF(ContainerHostConfig::SecurityOptionsParameter, SecurityOptions, !SecurityOptions.empty())
-          SERIALIZABLE_PROPERTY(ContainerHostConfig::PrivilegedParameter, Privileged)
-          SERIALIZABLE_PROPERTY_IF(ContainerHostConfig::PidModeParameter, PidMode, !PidMode.empty())
-          SERIALIZABLE_PROPERTY_IF(ContainerHostConfig::UTSModeParameter, UTSMode, !UTSMode.empty())
-          SERIALIZABLE_PROPERTY_IF(ContainerHostConfig::IpcModeParameter, IpcMode, !IpcMode.empty())
-          SERIALIZABLE_PROPERTY_IF(ContainerHostConfig::UsernsModeParameter, UsernsMode, !UsernsMode.empty())
-          SERIALIZABLE_PROPERTY_IF(ContainerHostConfig::CgroupNameParameter, CgroupName, !CgroupName.empty())
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(ContainerHostConfig::PublishAllPortsParameter, PublishAllPorts);
+            fields.Field(ContainerHostConfig::NetworkModeParameter, NetworkMode);
+            fields.Field(ContainerHostConfig::AutoRemoveParameter, AutoRemove);
+            fields.Field(ContainerHostConfig::BindsParameter, Binds, !Binds.empty());
+            fields.SimpleMap(ContainerHostConfig::PortBindingsParameter, PortBindings);
+            fields.Number(ContainerHostConfig::MemoryParameter, Memory, (Memory != 0));
+            fields.Number(ContainerHostConfig::MemorySwapParameter, MemorySwap, (MemorySwap != 0));
+            fields.Number(ContainerHostConfig::MemoryReservationParameter, MemoryReservation, (MemoryReservation != 0));
+            fields.Field(ContainerHostConfig::CpuSharesParameter, CpuShares, (CpuShares != 0 && NanoCpus == 0));
+            fields.Field(ContainerHostConfig::CpuPercentParameter, CpuPercent, (CpuPercent != 0 && NanoCpus == 0));
+            fields.Field(ContainerHostConfig::MaximumIOpsParameter, MaximumIOps, (MaximumIOps != 0));
+            fields.Field(ContainerHostConfig::MaximumIOBytespsParameter, MaximumIOBytesps, (MaximumIOBytesps != 0));
+            fields.Field(ContainerHostConfig::BlockIOWeightParameter, BlockIOWeight, (BlockIOWeight != 0));
+            fields.Field(ContainerHostConfig::DiskQuotaParameter, DiskQuota, (DiskQuota != 0));
+            fields.Field(ContainerHostConfig::KernelMemoryParameter, KernelMemory, (KernelMemory != 0));
+            fields.Field(ContainerHostConfig::ShmSizeParameter, ShmSize, (ShmSize != 0));
+            fields.Field(ContainerHostConfig::ContainerLogConfigParameter, LogConfig, (!LogConfig.Type.empty()));
+            fields.Field(ContainerHostConfig::IsolationParameter, Isolation, (!Isolation.empty()));
+            fields.Field(ContainerHostConfig::CpusetCpusParameter, CpusetCpus, (!CpusetCpus.empty() && NanoCpus == 0));
+            fields.Field(ContainerHostConfig::DnsParameter, Dns, !Dns.empty());
+            fields.Number(ContainerHostConfig::NanoCpusParameter, NanoCpus, (NanoCpus != 0));
+            fields.Field(ContainerHostConfig::DnsSearchParameter, DnsSearch, !DnsSearch.empty());
+            fields.Field(ContainerHostConfig::SecurityOptionsParameter, SecurityOptions, !SecurityOptions.empty());
+            fields.Field(ContainerHostConfig::PrivilegedParameter, Privileged);
+            fields.Field(ContainerHostConfig::PidModeParameter, PidMode, !PidMode.empty());
+            fields.Field(ContainerHostConfig::UTSModeParameter, UTSMode, !UTSMode.empty());
+            fields.Field(ContainerHostConfig::IpcModeParameter, IpcMode, !IpcMode.empty());
+            fields.Field(ContainerHostConfig::UsernsModeParameter, UsernsMode, !UsernsMode.empty());
+            fields.Field(ContainerHostConfig::CgroupNameParameter, CgroupName, !CgroupName.empty());
+        }
 
     public:
         bool PublishAllPorts;
@@ -190,15 +194,16 @@ namespace Hosting2
 
         ~TestContainerHostConfig();
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_INT64_AS_NUM_IF(ContainerHostConfig::MemoryParameter, Memory, (Memory != 0))
-            SERIALIZABLE_PROPERTY_INT64_AS_NUM_IF(ContainerHostConfig::NanoCpusParameter, NanoCpus, (NanoCpus != 0))
-            SERIALIZABLE_PROPERTY_IF(ContainerHostConfig::PidModeParameter, PidMode, !PidMode.empty())
-            SERIALIZABLE_PROPERTY_IF(ContainerHostConfig::UTSModeParameter, UTSMode, !UTSMode.empty())
-            SERIALIZABLE_PROPERTY_IF(ContainerHostConfig::IpcModeParameter, IpcMode, !IpcMode.empty())
-            SERIALIZABLE_PROPERTY_IF(ContainerHostConfig::UsernsModeParameter, UsernsMode, !UsernsMode.empty())
-            SERIALIZABLE_PROPERTY_IF(ContainerHostConfig::CgroupNameParameter, CgroupName, !CgroupName.empty())
-            END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Number(ContainerHostConfig::MemoryParameter, Memory, (Memory != 0));
+            fields.Number(ContainerHostConfig::NanoCpusParameter, NanoCpus, (NanoCpus != 0));
+            fields.Field(ContainerHostConfig::PidModeParameter, PidMode, !PidMode.empty());
+            fields.Field(ContainerHostConfig::UTSModeParameter, UTSMode, !UTSMode.empty());
+            fields.Field(ContainerHostConfig::IpcModeParameter, IpcMode, !IpcMode.empty());
+            fields.Field(ContainerHostConfig::UsernsModeParameter, UsernsMode, !UsernsMode.empty());
+            fields.Field(ContainerHostConfig::CgroupNameParameter, CgroupName, !CgroupName.empty());
+        }
 
     public:
         uint64 Memory;

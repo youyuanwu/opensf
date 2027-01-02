@@ -32,11 +32,12 @@ namespace Naming
             namesToAdd_,
             namesToRemove_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_CHAIN()
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::NamesToAdd, namesToAdd_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::NamesToRemove, namesToRemove_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            __super::JsonProperties(fields);
+            fields.Field(ServiceModel::Constants::NamesToAdd, namesToAdd_);
+            fields.Field(ServiceModel::Constants::NamesToRemove, namesToRemove_);
+        }
 
     protected:
 

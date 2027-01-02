@@ -36,10 +36,11 @@ namespace ServiceModel
             replicationStreamAcknowledgementDetail_,
             copyStreamAcknowledgementDetail_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::ReplicationStreamAcknowledgementDetail, replicationStreamAcknowledgementDetail_)
-            SERIALIZABLE_PROPERTY(Constants::CopyStreamAcknowledgementDetail, copyStreamAcknowledgementDetail_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(Constants::ReplicationStreamAcknowledgementDetail, replicationStreamAcknowledgementDetail_);
+            fields.Field(Constants::CopyStreamAcknowledgementDetail, copyStreamAcknowledgementDetail_);
+        }
 
     private:
         RemoteReplicatorAcknowledgementDetail replicationStreamAcknowledgementDetail_;

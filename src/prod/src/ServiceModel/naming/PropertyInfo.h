@@ -33,11 +33,12 @@ namespace Naming
         PropertyValueDescriptionSPtr const & get_Value() const { return value_; }
         bool get_IncludeValues() const { return includeValues_; }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::Name, name_)
-            SERIALIZABLE_PROPERTY_IF(ServiceModel::Constants::Value, value_, includeValues_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::Metadata, metadata_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(ServiceModel::Constants::Name, name_);
+            fields.Field(ServiceModel::Constants::Value, value_, includeValues_);
+            fields.Field(ServiceModel::Constants::Metadata, metadata_);
+        }
 
     private:
         std::wstring name_;

@@ -31,17 +31,18 @@ namespace Hosting2
 
         ~OverlayNetworkContainerParameters();
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_IF(OverlayNetworkContainerParameters::ContainerIdParameter, containerId_, !containerId_.empty())
-            SERIALIZABLE_PROPERTY_IF(OverlayNetworkContainerParameters::NetworkNameParameter, networkName_, !networkName_.empty())
-            SERIALIZABLE_PROPERTY_IF(OverlayNetworkContainerParameters::MacAddressParameter, macAddress_, !macAddress_.empty())
-            SERIALIZABLE_PROPERTY_IF(OverlayNetworkContainerParameters::IPV4AddressParameter, ipAddress_, !ipAddress_.empty())
-            SERIALIZABLE_PROPERTY_IF(OverlayNetworkContainerParameters::GatewayAddressParameter, gateway_, !gateway_.empty())
-            SERIALIZABLE_PROPERTY_IF(OverlayNetworkContainerParameters::DNSServerListParameter, dnsServerList_, !dnsServerList_.empty())
-            SERIALIZABLE_PROPERTY_IF(OverlayNetworkContainerParameters::NodeIpAddressParameter, nodeIpAddress_, !nodeIpAddress_.empty())
-            SERIALIZABLE_PROPERTY(OverlayNetworkContainerParameters::OutboundNATParameter, outboundNAT_)
-            SERIALIZABLE_PROPERTY_IF(OverlayNetworkContainerParameters::NetworkDefinitionParameter, networkDefinition_, networkDefinition_ != nullptr)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(OverlayNetworkContainerParameters::ContainerIdParameter, containerId_, !containerId_.empty());
+            fields.Field(OverlayNetworkContainerParameters::NetworkNameParameter, networkName_, !networkName_.empty());
+            fields.Field(OverlayNetworkContainerParameters::MacAddressParameter, macAddress_, !macAddress_.empty());
+            fields.Field(OverlayNetworkContainerParameters::IPV4AddressParameter, ipAddress_, !ipAddress_.empty());
+            fields.Field(OverlayNetworkContainerParameters::GatewayAddressParameter, gateway_, !gateway_.empty());
+            fields.Field(OverlayNetworkContainerParameters::DNSServerListParameter, dnsServerList_, !dnsServerList_.empty());
+            fields.Field(OverlayNetworkContainerParameters::NodeIpAddressParameter, nodeIpAddress_, !nodeIpAddress_.empty());
+            fields.Field(OverlayNetworkContainerParameters::OutboundNATParameter, outboundNAT_);
+            fields.Field(OverlayNetworkContainerParameters::NetworkDefinitionParameter, networkDefinition_, networkDefinition_ != nullptr);
+        }
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 

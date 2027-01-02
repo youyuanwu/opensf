@@ -68,10 +68,11 @@ namespace HttpGateway
             __declspec(property(get=get_IsAsync)) bool IsAsync;
             bool get_IsAsync() const { return isAsync_; }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ApplicationTypeVersion, appTypeVersion_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::Async, isAsync_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::ApplicationTypeVersion, appTypeVersion_);
+                fields.Field(ServiceModel::Constants::Async, isAsync_);
+            }
 
         private:
             std::wstring appTypeVersion_;
@@ -85,9 +86,10 @@ namespace HttpGateway
                 :manifest_(move(manifest))
             {}
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::Manifest, manifest_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::Manifest, manifest_);
+            }
 
         private:
             std::wstring manifest_;

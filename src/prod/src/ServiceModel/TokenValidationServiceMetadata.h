@@ -35,11 +35,12 @@ namespace ServiceModel
 
         FABRIC_FIELDS_03(metadata_, name_, dnsName_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::Metadata, metadata_)
-            SERIALIZABLE_PROPERTY(Constants::ServiceName, name_)
-            SERIALIZABLE_PROPERTY(Constants::ServiceDnsName, dnsName_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(Constants::Metadata, metadata_);
+            fields.Field(Constants::ServiceName, name_);
+            fields.Field(Constants::ServiceDnsName, dnsName_);
+        }
 
     private:
 

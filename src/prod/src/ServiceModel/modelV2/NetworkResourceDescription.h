@@ -19,10 +19,11 @@ namespace ServiceModel
 
             bool operator==(NetworkProperties const &) const;
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY_ENUM(Constants::KindLowerCase, networkType_)
-                SERIALIZABLE_PROPERTY(Constants::NetworkAddressPrefixCamelCase, networkAddressPrefix_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Enum(Constants::KindLowerCase, networkType_);
+                fields.Field(Constants::NetworkAddressPrefixCamelCase, networkAddressPrefix_);
+            }
 
             FABRIC_FIELDS_02(networkType_, networkAddressPrefix_);
 
@@ -64,10 +65,11 @@ namespace ServiceModel
 
             void WriteTo(/* [in] */ Common::TextWriter &, Common::FormatOptions const &) const;
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY_CHAIN()
-                SERIALIZABLE_PROPERTY(Constants::properties, Properties)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                __super::JsonProperties(fields);
+                fields.Field(Constants::properties, Properties);
+            }
 
             BEGIN_DYNAMIC_SIZE_ESTIMATION()
                 DYNAMIC_SIZE_ESTIMATION_MEMBER(Properties)

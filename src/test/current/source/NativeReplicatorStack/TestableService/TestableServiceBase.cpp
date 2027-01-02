@@ -35,7 +35,7 @@ Common::ErrorCode TestableServiceBase::OnHttpPostRequest(
 
     ClientRequest request;
     JsonSerializerFlags flags = JsonSerializerFlags::EnumInStringFormat; // This will have the enum in string format
-    ErrorCode error = JsonHelper::Deserialize<ClientRequest>(request, body, flags);
+    ErrorCode error = opensf::deserialize_json(request, body, flags);
 
     if (!error.IsSuccess()) {
         Trace.WriteError(TraceComponent, "Failed to deserialize client request body.");
@@ -61,7 +61,7 @@ Common::ErrorCode TestableServiceBase::OnHttpPostRequest(
             CheckWorkStatusReponse response;
             response.WorkStatus = workStatus_;
             response.StatusCode = statusCode_;
-            error = JsonHelper::Serialize<CheckWorkStatusReponse>(
+            error = opensf::serialize_json(
                 response,
                 responseBody,
                 flags);
@@ -70,7 +70,7 @@ Common::ErrorCode TestableServiceBase::OnHttpPostRequest(
         case ClientOperationEnum::GetProgress:
         {
             TestableServiceProgress progress = SyncAwait(GetProgressAsync());
-            error = JsonHelper::Serialize<TestableServiceProgress>(
+            error = opensf::serialize_json(
                 progress,
                 responseBody,
                 flags);

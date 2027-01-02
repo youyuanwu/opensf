@@ -53,15 +53,16 @@ namespace ServiceModel
             lastCopyOperationReceivedTime_, 
             lastAcknowledgementSentTime_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_CHAIN()
-            SERIALIZABLE_PROPERTY(Constants::ReplicationQueueStatus, replicationQueueStatus_)
-            SERIALIZABLE_PROPERTY(Constants::LastReplicationOperationReceivedTimeUtc, lastReplicationOperationReceivedTime_)
-            SERIALIZABLE_PROPERTY(Constants::IsInBuild, isInBuild_)
-            SERIALIZABLE_PROPERTY(Constants::CopyQueueStatus, copyQueueStatus_)
-            SERIALIZABLE_PROPERTY(Constants::LastCopyOperationReceivedTimeUtc, lastCopyOperationReceivedTime_)
-            SERIALIZABLE_PROPERTY(Constants::LastAcknowledgementSentTimeUtc, lastAcknowledgementSentTime_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            __super::JsonProperties(fields);
+            fields.Field(Constants::ReplicationQueueStatus, replicationQueueStatus_);
+            fields.Field(Constants::LastReplicationOperationReceivedTimeUtc, lastReplicationOperationReceivedTime_);
+            fields.Field(Constants::IsInBuild, isInBuild_);
+            fields.Field(Constants::CopyQueueStatus, copyQueueStatus_);
+            fields.Field(Constants::LastCopyOperationReceivedTimeUtc, lastCopyOperationReceivedTime_);
+            fields.Field(Constants::LastAcknowledgementSentTimeUtc, lastAcknowledgementSentTime_);
+        }
 
     private:
         ReplicatorQueueStatusSPtr replicationQueueStatus_;

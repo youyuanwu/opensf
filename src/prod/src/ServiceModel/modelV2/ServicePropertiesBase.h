@@ -40,13 +40,14 @@ namespace ServiceModel
 
             bool CanUpgrade(ServicePropertiesBase const & other) const;
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::osType, osType_)
-                SERIALIZABLE_PROPERTY(L"codePackages", codePackages_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::autoScalingPolicies, autoScalingPolicies_)
-                SERIALIZABLE_PROPERTY(L"networkRefs", networkRefs_)
-                SERIALIZABLE_PROPERTY(L"diagnostics", diagnostics_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::osType, osType_);
+                fields.Field(L"codePackages", codePackages_);
+                fields.Field(ServiceModel::Constants::autoScalingPolicies, autoScalingPolicies_);
+                fields.Field(L"networkRefs", networkRefs_);
+                fields.Field(L"diagnostics", diagnostics_);
+            }
 
             FABRIC_FIELDS_05(osType_, codePackages_, networkRefs_, diagnostics_, autoScalingPolicies_);
 

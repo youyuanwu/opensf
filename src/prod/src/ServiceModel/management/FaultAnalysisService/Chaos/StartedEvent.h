@@ -29,10 +29,11 @@ namespace Management
                 timeStampUtc_,
                 chaosParametersUPtr_);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY_CHAIN()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ChaosParameters, chaosParametersUPtr_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                __super::JsonProperties(fields);
+                fields.Field(ServiceModel::Constants::ChaosParameters, chaosParametersUPtr_);
+            }
 
         private:
 

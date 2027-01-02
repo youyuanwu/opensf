@@ -53,7 +53,7 @@ ErrorCode Service::OnHttpPostRequest(
     TestParametersBase baseParameters;
     JsonSerializerFlags flags = JsonSerializerFlags::EnumInStringFormat;
 
-    auto error = JsonHelper::Deserialize<TestParametersBase>(baseParameters, body, flags);
+    auto error = opensf::deserialize_json(baseParameters, body, flags);
 
     Trace.WriteInfo(
         TraceComponent,
@@ -64,13 +64,13 @@ ErrorCode Service::OnHttpPostRequest(
     if (!error.IsSuccess())
     {
         auto response = TestError(L"Serialization error.", TestStatus::Enum::Invalid);
-        return JsonHelper::Serialize<TestError>(response, responseBody, flags);
+        return opensf::serialize_json(response, responseBody, flags);
     }
 
     if (baseParameters.Action != TestAction::Enum::Run && baseParameters.Action != TestAction::Enum::Status)
     {
         auto response = TestError(L"Wrong action.", TestStatus::Enum::Invalid);
-        return JsonHelper::Serialize<TestError>(response, responseBody, flags);
+        return opensf::serialize_json(response, responseBody, flags);
     }
 
     if (baseParameters.Action == TestAction::Enum::Run)
@@ -78,13 +78,13 @@ ErrorCode Service::OnHttpPostRequest(
         if (testInProgress_)
         {
             auto response = TestError(L"Test is already running. You cannot start a new one right now.", TestStatus::Enum::Running);
-            return JsonHelper::Serialize<TestError>(response, responseBody, flags);
+            return opensf::serialize_json(response, responseBody, flags);
         }
         else
         {
             StartTest(body);
             auto response = TestError(L"Test is scheduled.", TestStatus::Enum::Running);
-            return JsonHelper::Serialize<TestError>(response, responseBody, flags);
+            return opensf::serialize_json(response, responseBody, flags);
         }
     }
     else if (baseParameters.Action == TestAction::Enum::Status)
@@ -92,19 +92,19 @@ ErrorCode Service::OnHttpPostRequest(
         if (testInProgress_)
         {
             auto response = TestError(L"Test is still running. Check back later.", TestStatus::Enum::Running);
-            return JsonHelper::Serialize<TestError>(response, responseBody, flags);
+            return opensf::serialize_json(response, responseBody, flags);
         }
         else if (!testInProgress_)
         {
             if (testResultSptr_ == nullptr)
             {
                 auto response = TestError(L"No test is scheduled to run.", TestStatus::Enum::NotStarted);
-                return JsonHelper::Serialize<TestError>(response, responseBody, flags);
+                return opensf::serialize_json(response, responseBody, flags);
             }
             else if (testResultSptr_->Exception != nullptr)
             {
                 auto response = TestError(L"Exception has occured during the run.", TestStatus::Enum::Finished);
-                return JsonHelper::Serialize<TestError>(response, responseBody, flags);
+                return opensf::serialize_json(response, responseBody, flags);
             }
             else
             {
@@ -112,7 +112,7 @@ ErrorCode Service::OnHttpPostRequest(
                     TraceComponent,
                     "Test result is ready: {0}",
                     testResultSptr_->ToString());
-                return JsonHelper::Serialize<PerfResult>(*testResultSptr_, responseBody, flags);
+                return opensf::serialize_json(*testResultSptr_, responseBody, flags);
             }
         }
     }

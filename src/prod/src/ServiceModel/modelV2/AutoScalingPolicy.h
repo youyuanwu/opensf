@@ -17,11 +17,12 @@ namespace ServiceModel
 
             bool operator == (AutoScalingPolicy const & other) const;
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::autoScalingName, autoScalingName_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::autoScalingTrigger, autoScalingTrigger_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::autoScalingMechanism, autoScalingMechanism_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::autoScalingName, autoScalingName_);
+                fields.Field(ServiceModel::Constants::autoScalingTrigger, autoScalingTrigger_);
+                fields.Field(ServiceModel::Constants::autoScalingMechanism, autoScalingMechanism_);
+            }
 
             FABRIC_FIELDS_03(autoScalingName_, autoScalingTrigger_, autoScalingMechanism_);
 

@@ -42,14 +42,15 @@ namespace Management
 
             Common::ErrorCode FromPublicApi(FABRIC_UPGRADE_UPDATE_DESCRIPTION const &);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::UpgradeKind, upgradeType_)
-                SERIALIZABLE_PROPERTY_IF(ServiceModel::Constants::UpdateDescription, updateDescription_, upgradeType_ == FABRIC_UPGRADE_KIND_ROLLING)
-                SERIALIZABLE_PROPERTY_IF(ServiceModel::Constants::ClusterHealthPolicy, healthPolicy_, upgradeType_ == FABRIC_UPGRADE_KIND_ROLLING)
-                SERIALIZABLE_PROPERTY_IF(ServiceModel::Constants::EnableDeltaHealthEvaluation, enableDeltaHealthEvaluation_, upgradeType_ == FABRIC_UPGRADE_KIND_ROLLING)
-                SERIALIZABLE_PROPERTY_IF(ServiceModel::Constants::ClusterUpgradeHealthPolicy, upgradeHealthPolicy_, upgradeType_ == FABRIC_UPGRADE_KIND_ROLLING)
-                SERIALIZABLE_PROPERTY_IF(ServiceModel::Constants::ApplicationHealthPolicyMap, applicationHealthPolicies_, upgradeType_ == FABRIC_UPGRADE_KIND_ROLLING)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Enum(ServiceModel::Constants::UpgradeKind, upgradeType_);
+                fields.Field(ServiceModel::Constants::UpdateDescription, updateDescription_, upgradeType_ == FABRIC_UPGRADE_KIND_ROLLING);
+                fields.Field(ServiceModel::Constants::ClusterHealthPolicy, healthPolicy_, upgradeType_ == FABRIC_UPGRADE_KIND_ROLLING);
+                fields.Field(ServiceModel::Constants::EnableDeltaHealthEvaluation, enableDeltaHealthEvaluation_, upgradeType_ == FABRIC_UPGRADE_KIND_ROLLING);
+                fields.Field(ServiceModel::Constants::ClusterUpgradeHealthPolicy, upgradeHealthPolicy_, upgradeType_ == FABRIC_UPGRADE_KIND_ROLLING);
+                fields.Field(ServiceModel::Constants::ApplicationHealthPolicyMap, applicationHealthPolicies_, upgradeType_ == FABRIC_UPGRADE_KIND_ROLLING);
+            }
 
             FABRIC_FIELDS_06(
                 upgradeType_, 

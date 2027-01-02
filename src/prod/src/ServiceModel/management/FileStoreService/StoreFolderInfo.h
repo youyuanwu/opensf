@@ -50,10 +50,11 @@ namespace Management
                 storeRelativePath_, 
                 fileCount_);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::StoreRelativePath, storeRelativePath_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::FileCount, fileCount_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::StoreRelativePath, storeRelativePath_);
+                fields.Field(ServiceModel::Constants::FileCount, fileCount_);
+            }
 
             BEGIN_DYNAMIC_SIZE_ESTIMATION()
                 DYNAMIC_SIZE_ESTIMATION_MEMBER(storeRelativePath_)

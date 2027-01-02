@@ -159,9 +159,10 @@ namespace HttpGateway
             __declspec(property(get=get_DeactivationIntent)) FABRIC_NODE_DEACTIVATION_INTENT &DeactivationIntent;
             FABRIC_NODE_DEACTIVATION_INTENT get_DeactivationIntent() const { return deactivationIntent_; }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::DeactivationIntent, deactivationIntent_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Enum(ServiceModel::Constants::DeactivationIntent, deactivationIntent_);
+            }
 
         private:
             FABRIC_NODE_DEACTIVATION_INTENT deactivationIntent_;
@@ -175,9 +176,10 @@ namespace HttpGateway
             __declspec(property(get=get_NodeInstanceId)) std::wstring const& NodeInstanceId;
             std::wstring const& get_NodeInstanceId() const { return nodeInstanceId_; }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::NodeInstanceId, nodeInstanceId_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::NodeInstanceId, nodeInstanceId_);
+            }
 
         private:
             std::wstring nodeInstanceId_;
@@ -194,10 +196,11 @@ namespace HttpGateway
             __declspec(property(get = get_CreateFabricDump)) std::wstring const& CreateFabricDump;
             std::wstring const& get_CreateFabricDump() const { return createFabricDump_; }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::NodeInstanceId, nodeInstanceId_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::CreateFabricDump, createFabricDump_)
-                END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::NodeInstanceId, nodeInstanceId_);
+                fields.Field(ServiceModel::Constants::CreateFabricDump, createFabricDump_);
+            }
 
         private:
             std::wstring nodeInstanceId_;
@@ -221,12 +224,13 @@ namespace HttpGateway
             __declspec(property(get=get_CodePackageInstanceId)) std::wstring const& CodePackageInstanceId;
             std::wstring const& get_CodePackageInstanceId() const { return codePackageInstanceId_; }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ServiceManifestName, serviceManifestName_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::CodePackageName, codePackageName_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::CodePackageInstanceId, codePackageInstanceId_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ServicePackageActivationId, servicePackageActivationId_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::ServiceManifestName, serviceManifestName_);
+                fields.Field(ServiceModel::Constants::CodePackageName, codePackageName_);
+                fields.Field(ServiceModel::Constants::CodePackageInstanceId, codePackageInstanceId_);
+                fields.Field(ServiceModel::Constants::ServicePackageActivationId, servicePackageActivationId_);
+            }
 
         private:
             std::wstring serviceManifestName_;
@@ -268,11 +272,12 @@ namespace HttpGateway
                 return true;
             }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::IpAddressOrFQDN, ipAddressOrFQDN_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ClusterConnectionPort, clusterConnectionPort_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::NodeInstanceId, nodeInstanceId_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::IpAddressOrFQDN, ipAddressOrFQDN_);
+                fields.Field(ServiceModel::Constants::ClusterConnectionPort, clusterConnectionPort_);
+                fields.Field(ServiceModel::Constants::NodeInstanceId, nodeInstanceId_);
+            }
 
             private:
                 std::wstring ipAddressOrFQDN_;

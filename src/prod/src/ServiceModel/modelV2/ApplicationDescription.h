@@ -15,12 +15,13 @@ namespace ServiceModel
         public:
             bool operator==(ApplicationProperties const &) const;
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(L"description", description_)
-                SERIALIZABLE_PROPERTY(L"debugParams", debugParams_)
-                SERIALIZABLE_PROPERTY_IF(L"services", Services, (Services.size() != 0))
-                SERIALIZABLE_PROPERTY(L"diagnostics", diagnostics_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(L"description", description_);
+                fields.Field(L"debugParams", debugParams_);
+                fields.Field(L"services", Services, (Services.size() != 0));
+                fields.Field(L"diagnostics", diagnostics_);
+            }
 
             FABRIC_FIELDS_04(description_, Services, debugParams_, diagnostics_);
 
@@ -77,10 +78,11 @@ namespace ServiceModel
 
             void WriteTo(/* [in] */ Common::TextWriter &, Common::FormatOptions const &) const;
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES() 
-                SERIALIZABLE_PROPERTY_CHAIN()
-                SERIALIZABLE_PROPERTY(Constants::properties, Properties) 
-            END_JSON_SERIALIZABLE_PROPERTIES() 
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                __super::JsonProperties(fields);
+                fields.Field(Constants::properties, Properties);
+            }
 
             BEGIN_DYNAMIC_SIZE_ESTIMATION() 
                 DYNAMIC_SIZE_ESTIMATION_MEMBER(ApplicationUri)

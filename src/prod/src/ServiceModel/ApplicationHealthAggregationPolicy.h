@@ -41,10 +41,11 @@ namespace ServiceModel
         std::wstring ToString() const;
         static Common::ErrorCode FromString(std::wstring const &, __out ApplicationHealthAggregationPolicy &);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::ApplicationHealthPolicy, applicationPolicy_)
-            SERIALIZABLE_PROPERTY(Constants::MaxPercentDeployedApplicationsUnhealthyPerUpgradeDomain, maxPercentDeployedApplicationsUnhealthyPerUpgradeDomain_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(Constants::ApplicationHealthPolicy, applicationPolicy_);
+            fields.Field(Constants::MaxPercentDeployedApplicationsUnhealthyPerUpgradeDomain, maxPercentDeployedApplicationsUnhealthyPerUpgradeDomain_);
+        }
 
         FABRIC_FIELDS_02(applicationPolicy_, maxPercentDeployedApplicationsUnhealthyPerUpgradeDomain_);
 

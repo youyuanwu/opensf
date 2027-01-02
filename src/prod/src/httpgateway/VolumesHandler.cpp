@@ -48,11 +48,12 @@ public:
         w.Write("{AccountName {0}, ShareName {1}}", accountName_, shareName_);
     }
 
-    BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-        SERIALIZABLE_PROPERTY(ServiceModel::Constants::accountName, accountName_)
-        SERIALIZABLE_PROPERTY(ServiceModel::Constants::accountKey, accountKey_)
-        SERIALIZABLE_PROPERTY(ServiceModel::Constants::shareName, shareName_)
-    END_JSON_SERIALIZABLE_PROPERTIES()
+    void JsonProperties(Common::JsonFields & fields) override
+    {
+        fields.Field(ServiceModel::Constants::accountName, accountName_);
+        fields.Field(ServiceModel::Constants::accountKey, accountKey_);
+        fields.Field(ServiceModel::Constants::shareName, shareName_);
+    }
 
 private:
     std::wstring accountName_;
@@ -95,12 +96,13 @@ public:
         w.Write("VolumeDescription({0}, {1})", volumeName_, azureFileParameters_);
     }
 
-    BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-        SERIALIZABLE_PROPERTY(ServiceModel::Constants::volumeName, volumeName_)
-        SERIALIZABLE_PROPERTY_IF(ServiceModel::Constants::volumeDescription, description_, !description_.empty())
-        SERIALIZABLE_PROPERTY(L"provider", providerName_)
-        SERIALIZABLE_PROPERTY(L"azureFileParameters", azureFileParameters_)
-    END_JSON_SERIALIZABLE_PROPERTIES()
+    void JsonProperties(Common::JsonFields & fields) override
+    {
+        fields.Field(ServiceModel::Constants::volumeName, volumeName_);
+        fields.Field(ServiceModel::Constants::volumeDescription, description_, !description_.empty());
+        fields.Field(L"provider", providerName_);
+        fields.Field(L"azureFileParameters", azureFileParameters_);
+    }
 
 private:
     std::wstring volumeName_;
@@ -118,9 +120,10 @@ private:
             OuterClassName()=default;                                                                           \
             __declspec(property(get=get_Properties)) InnerClassName & Properties;                               \
             InnerClassName & get_Properties() { return properties_; }                                           \
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()                                                                \
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::properties, properties_)                         \
-            END_JSON_SERIALIZABLE_PROPERTIES()                                                                  \
+            void JsonProperties(Common::JsonFields & fields) override \
+            { \
+                fields.Field(ServiceModel::Constants::properties, properties_); \
+            }                                                                  \
         private:                                                                                                \
             InnerClassName properties_;                                                                         \
     };                                                                                                          \
@@ -157,10 +160,11 @@ public:
         }
     }
 
-    BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-        SERIALIZABLE_PROPERTY(ServiceModel::Constants::nameCamelCase, volumeName_)
-        SERIALIZABLE_PROPERTY(ServiceModel::Constants::properties, volumeDescription_)
-    END_JSON_SERIALIZABLE_PROPERTIES()
+    void JsonProperties(Common::JsonFields & fields) override
+    {
+        fields.Field(ServiceModel::Constants::nameCamelCase, volumeName_);
+        fields.Field(ServiceModel::Constants::properties, volumeDescription_);
+    }
 
 private:
     std::wstring volumeName_;

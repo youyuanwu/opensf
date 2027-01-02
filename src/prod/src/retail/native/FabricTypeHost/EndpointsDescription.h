@@ -16,9 +16,10 @@ namespace FabricTypeHost
 
         ~EndpointsDescription();
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-          SERIALIZABLE_PROPERTY_SIMPLE_MAP(EndpointsDescription::EndpointsParameter, Endpoints)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.SimpleMap(EndpointsDescription::EndpointsParameter, Endpoints);
+        }
 
     public:
         std::map<std::wstring, std::wstring> Endpoints;

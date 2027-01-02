@@ -31,11 +31,12 @@ namespace ServiceModel
 
         Common::ErrorCode FromPublicApi(/* [in] */ FABRIC_UNPLACED_REPLICA_INFORMATION const& );
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::ServiceName, serviceName_)
-            SERIALIZABLE_PROPERTY(Constants::PartitionId, partitionId_)
-            SERIALIZABLE_PROPERTY(Constants::UnplacedReplicaDetails, unplacedReplicaDetails_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(Constants::ServiceName, serviceName_);
+            fields.Field(Constants::PartitionId, partitionId_);
+            fields.Field(Constants::UnplacedReplicaDetails, unplacedReplicaDetails_);
+        }
 
         void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
         std::wstring ToString() const;

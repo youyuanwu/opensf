@@ -54,19 +54,20 @@ namespace Management
 
             FABRIC_FIELDS_11(createdUtcTimestamp_, claimedUtcTimestamp_, preparingUtcTimestamp_, approvedUtcTimestamp_, executingUtcTimestamp_, restoringUtcTimestamp_, completedUtcTimestamp_, preparingHealthCheckStartUtcTimestamp_, preparingHealthCheckEndUtcTimestamp_, restoringHealthCheckStartUtcTimestamp_, restoringHealthCheckEndUtcTimestamp_);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::CreatedUtcTimestamp, createdUtcTimestamp_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ClaimedUtcTimestamp, claimedUtcTimestamp_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::PreparingUtcTimestamp, preparingUtcTimestamp_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ApprovedUtcTimestamp, approvedUtcTimestamp_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ExecutingUtcTimestamp, executingUtcTimestamp_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::RestoringUtcTimestamp, restoringUtcTimestamp_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::CompletedUtcTimestamp, completedUtcTimestamp_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::PreparingHealthCheckStartUtcTimestamp, preparingHealthCheckStartUtcTimestamp_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::PreparingHealthCheckEndUtcTimestamp, preparingHealthCheckEndUtcTimestamp_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::RestoringHealthCheckStartUtcTimestamp, restoringHealthCheckStartUtcTimestamp_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::RestoringHealthCheckEndUtcTimestamp, restoringHealthCheckEndUtcTimestamp_)                
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::CreatedUtcTimestamp, createdUtcTimestamp_);
+                fields.Field(ServiceModel::Constants::ClaimedUtcTimestamp, claimedUtcTimestamp_);
+                fields.Field(ServiceModel::Constants::PreparingUtcTimestamp, preparingUtcTimestamp_);
+                fields.Field(ServiceModel::Constants::ApprovedUtcTimestamp, approvedUtcTimestamp_);
+                fields.Field(ServiceModel::Constants::ExecutingUtcTimestamp, executingUtcTimestamp_);
+                fields.Field(ServiceModel::Constants::RestoringUtcTimestamp, restoringUtcTimestamp_);
+                fields.Field(ServiceModel::Constants::CompletedUtcTimestamp, completedUtcTimestamp_);
+                fields.Field(ServiceModel::Constants::PreparingHealthCheckStartUtcTimestamp, preparingHealthCheckStartUtcTimestamp_);
+                fields.Field(ServiceModel::Constants::PreparingHealthCheckEndUtcTimestamp, preparingHealthCheckEndUtcTimestamp_);
+                fields.Field(ServiceModel::Constants::RestoringHealthCheckStartUtcTimestamp, restoringHealthCheckStartUtcTimestamp_);
+                fields.Field(ServiceModel::Constants::RestoringHealthCheckEndUtcTimestamp, restoringHealthCheckEndUtcTimestamp_);
+            }
 
         private:
 

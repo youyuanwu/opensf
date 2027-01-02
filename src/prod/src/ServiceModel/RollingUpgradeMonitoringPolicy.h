@@ -54,14 +54,15 @@ namespace ServiceModel
 
         void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_ENUM(Constants::FailureAction, failureAction_)
-            SERIALIZABLE_PROPERTY(Constants::HealthCheckWaitDurationInMilliseconds, healthCheckWaitDuration_)
-            SERIALIZABLE_PROPERTY(Constants::HealthCheckStableDurationInMilliseconds, healthCheckStableDuration_)
-            SERIALIZABLE_PROPERTY(Constants::HealthCheckRetryTimeoutInMilliseconds, healthCheckRetryTimeout_)
-            SERIALIZABLE_PROPERTY(Constants::UpgradeTimeoutInMilliseconds, upgradeTimeout_)
-            SERIALIZABLE_PROPERTY(Constants::UpgradeDomainTimeoutInMilliseconds, upgradeDomainTimeout_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Enum(Constants::FailureAction, failureAction_);
+            fields.Field(Constants::HealthCheckWaitDurationInMilliseconds, healthCheckWaitDuration_);
+            fields.Field(Constants::HealthCheckStableDurationInMilliseconds, healthCheckStableDuration_);
+            fields.Field(Constants::HealthCheckRetryTimeoutInMilliseconds, healthCheckRetryTimeout_);
+            fields.Field(Constants::UpgradeTimeoutInMilliseconds, upgradeTimeout_);
+            fields.Field(Constants::UpgradeDomainTimeoutInMilliseconds, upgradeDomainTimeout_);
+        }
 
         FABRIC_FIELDS_06(
             failureAction_,

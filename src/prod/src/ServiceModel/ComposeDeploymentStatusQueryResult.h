@@ -55,12 +55,13 @@ namespace ServiceModel
             statusDetails_,
             deploymentName_)
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::DeploymentName, deploymentName_)
-            SERIALIZABLE_PROPERTY(Constants::ApplicationName, applicationName_)
-            SERIALIZABLE_PROPERTY_ENUM(Constants::ComposeDeploymentStatus, dockerComposeDeploymentStatus_)
-            SERIALIZABLE_PROPERTY_IF(Constants::StatusDetails, statusDetails_, !statusDetails_.empty())
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(Constants::DeploymentName, deploymentName_);
+            fields.Field(Constants::ApplicationName, applicationName_);
+            fields.Enum(Constants::ComposeDeploymentStatus, dockerComposeDeploymentStatus_);
+            fields.Field(Constants::StatusDetails, statusDetails_, !statusDetails_.empty());
+        }
 
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_SIZE_ESTIMATION_MEMBER(deploymentName_)

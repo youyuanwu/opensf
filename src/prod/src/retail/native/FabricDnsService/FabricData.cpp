@@ -54,7 +54,7 @@ bool FabricData::DeserializeServiceEndpoints(
         if ((endpoint.Role != FABRIC_SERVICE_ROLE_STATEFUL_SECONDARY) && (endpoint.Address != nullptr))
         {
             EndpointsDescription endpointDesc;
-            Common::ErrorCode error = Common::JsonHelper::Deserialize(endpointDesc, endpoint.Address);
+            Common::ErrorCode error = opensf::deserialize_json(endpointDesc, endpoint.Address);
             if (error.IsSuccess())
             {
                 for (std::map<std::wstring, std::wstring>::const_iterator it = endpointDesc.Endpoints.begin();
@@ -158,7 +158,7 @@ bool FabricData::SerializeServiceEndpoints(
     endpoint.Endpoints.insert(std::pair<std::wstring, std::wstring>(L"udp", wszEndpoint));
 
     std::wstring strJson;
-    Common::ErrorCode error = Common::JsonHelper::Serialize(endpoint, strJson);
+    Common::ErrorCode error = opensf::serialize_json(endpoint, strJson);
     if (!error.IsSuccess())
     {
         return false;

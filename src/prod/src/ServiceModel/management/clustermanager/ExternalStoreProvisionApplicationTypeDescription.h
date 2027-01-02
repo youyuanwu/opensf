@@ -40,12 +40,13 @@ namespace Management
             static Common::ErrorCode IsValidSfpkgDownloadPath(std::wstring const & downloadPath);
             Common::ErrorCode CheckIsValid() const;
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY_CHAIN()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ApplicationTypeName, appTypeName_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ApplicationTypeVersion, appTypeVersion_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ApplicationPackageDownloadUri, applicationPackageDownloadUri_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                __super::JsonProperties(fields);
+                fields.Field(ServiceModel::Constants::ApplicationTypeName, appTypeName_);
+                fields.Field(ServiceModel::Constants::ApplicationTypeVersion, appTypeVersion_);
+                fields.Field(ServiceModel::Constants::ApplicationPackageDownloadUri, applicationPackageDownloadUri_);
+            }
 
         private:
             std::wstring appTypeName_;

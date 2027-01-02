@@ -49,17 +49,18 @@ namespace ServiceModel
         void set_MonitoringPolicy(RollingUpgradeMonitoringPolicy const & value) { monitoringPolicy_ = value; }
         void set_HealthPolicy(std::shared_ptr<ApplicationHealthPolicy> const & value) { healthPolicy_ = value; }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::Name, applicationName_)
-            SERIALIZABLE_PROPERTY(Constants::TargetApplicationTypeVersion, targetAppTypeVersion_)
-            SERIALIZABLE_PROPERTY(Constants::Parameters, parameterList_)
-            SERIALIZABLE_PROPERTY_ENUM(Constants::UpgradeKind, upgradeType_)
-            SERIALIZABLE_PROPERTY_ENUM_IF(Constants::RollingUpgradeMode, rollingUpgradeMode_, upgradeType_ == FABRIC_APPLICATION_UPGRADE_KIND_ROLLING)
-            SERIALIZABLE_PROPERTY_IF(Constants::UpgradeReplicaSetCheckTimeoutInSeconds, replicaSetCheckTimeoutInSeconds_, upgradeType_ == FABRIC_APPLICATION_UPGRADE_KIND_ROLLING)
-            SERIALIZABLE_PROPERTY_IF(Constants::ForceRestart, forceRestart_, upgradeType_ == FABRIC_APPLICATION_UPGRADE_KIND_ROLLING)
-            SERIALIZABLE_PROPERTY_IF(Constants::MonitoringPolicy, monitoringPolicy_, upgradeType_ == FABRIC_APPLICATION_UPGRADE_KIND_ROLLING)
-            SERIALIZABLE_PROPERTY_IF(Constants::ApplicationHealthPolicy, healthPolicy_, upgradeType_ == FABRIC_APPLICATION_UPGRADE_KIND_ROLLING)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(Constants::Name, applicationName_);
+            fields.Field(Constants::TargetApplicationTypeVersion, targetAppTypeVersion_);
+            fields.Field(Constants::Parameters, parameterList_);
+            fields.Enum(Constants::UpgradeKind, upgradeType_);
+            fields.Enum(Constants::RollingUpgradeMode, rollingUpgradeMode_, upgradeType_ == FABRIC_APPLICATION_UPGRADE_KIND_ROLLING);
+            fields.Field(Constants::UpgradeReplicaSetCheckTimeoutInSeconds, replicaSetCheckTimeoutInSeconds_, upgradeType_ == FABRIC_APPLICATION_UPGRADE_KIND_ROLLING);
+            fields.Field(Constants::ForceRestart, forceRestart_, upgradeType_ == FABRIC_APPLICATION_UPGRADE_KIND_ROLLING);
+            fields.Field(Constants::MonitoringPolicy, monitoringPolicy_, upgradeType_ == FABRIC_APPLICATION_UPGRADE_KIND_ROLLING);
+            fields.Field(Constants::ApplicationHealthPolicy, healthPolicy_, upgradeType_ == FABRIC_APPLICATION_UPGRADE_KIND_ROLLING);
+        }
 
     private:
         std::wstring applicationName_;

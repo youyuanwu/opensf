@@ -28,10 +28,11 @@ namespace ServiceModel
             std::vector<std::wstring> const & get_SinkRefs() const { return sinkRefs_; }
             void put_SinkRefs(std::vector<std::wstring> const & value) { sinkRefs_ = value; }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(L"enabled", enabled_)
-                SERIALIZABLE_PROPERTY(L"sinkRefs", sinkRefs_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(L"enabled", enabled_);
+                fields.Field(L"sinkRefs", sinkRefs_);
+            }
 
             FABRIC_FIELDS_02(enabled_, sinkRefs_);
 

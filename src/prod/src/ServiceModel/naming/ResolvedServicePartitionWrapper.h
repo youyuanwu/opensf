@@ -26,12 +26,13 @@ namespace Naming
         __declspec(property(get=get_Version)) std::wstring &Version;
         std::wstring & get_Version() { return version_; }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::Name, serviceName_);
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::PartitionInformation, partitionInfo_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::Endpoints, endpoints_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::Version, version_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(ServiceModel::Constants::Name, serviceName_);
+            fields.Field(ServiceModel::Constants::PartitionInformation, partitionInfo_);
+            fields.Field(ServiceModel::Constants::Endpoints, endpoints_);
+            fields.Field(ServiceModel::Constants::Version, version_);
+        }
 
     private:
         std::wstring serviceName_;

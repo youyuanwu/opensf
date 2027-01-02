@@ -20,11 +20,12 @@ namespace ServiceModel
             __declspec(property(get = get_Name)) std::wstring const & Name;
             std::wstring const & get_Name() const { return name_; }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::nameCamelCase, name_)
-                SERIALIZABLE_PROPERTY(L"destinationPath", destinationPath_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::readOnly, readonly_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::nameCamelCase, name_);
+                fields.Field(L"destinationPath", destinationPath_);
+                fields.Field(ServiceModel::Constants::readOnly, readonly_);
+            }
 
             BEGIN_BASE_DYNAMIC_SIZE_ESTIMATION()
                 DYNAMIC_SIZE_ESTIMATION_MEMBER(name_)

@@ -56,10 +56,11 @@ namespace Reliability
 
         Common::ErrorCode Validate(bool isStateful) const;
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::ScalingTrigger, trigger_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::ScalingMechanism, mechanism_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(ServiceModel::Constants::ScalingTrigger, trigger_);
+            fields.Field(ServiceModel::Constants::ScalingMechanism, mechanism_);
+        }
 
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_SIZE_ESTIMATION_MEMBER(mechanism_)

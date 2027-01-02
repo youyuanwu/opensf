@@ -32,10 +32,11 @@ namespace Management
 
                 FABRIC_FIELDS_02(StartPosition, EndPosition)
                 
-                BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                    SERIALIZABLE_PROPERTY(ServiceModel::Constants::StartPosition, StartPosition)
-                    SERIALIZABLE_PROPERTY(ServiceModel::Constants::EndPosition, EndPosition)
-                END_JSON_SERIALIZABLE_PROPERTIES()
+                void JsonProperties(Common::JsonFields & fields) override
+                {
+                    fields.Field(ServiceModel::Constants::StartPosition, StartPosition);
+                    fields.Field(ServiceModel::Constants::EndPosition, EndPosition);
+                }
             };
 
         public:
@@ -73,13 +74,14 @@ namespace Management
 
             FABRIC_FIELDS_05(storeRelativeLocation_, sessionId_, fileSize_, modifiedDate_, expectedRanges_);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::StoreRelativePath, storeRelativeLocation_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::SessionId, sessionId_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::FileSize, fileSize_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ModifiedDate, modifiedDate_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ExpectedRanges, expectedRanges_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::StoreRelativePath, storeRelativeLocation_);
+                fields.Field(ServiceModel::Constants::SessionId, sessionId_);
+                fields.Field(ServiceModel::Constants::FileSize, fileSize_);
+                fields.Field(ServiceModel::Constants::ModifiedDate, modifiedDate_);
+                fields.Field(ServiceModel::Constants::ExpectedRanges, expectedRanges_);
+            }
 
         private:
             std::wstring storeRelativeLocation_;

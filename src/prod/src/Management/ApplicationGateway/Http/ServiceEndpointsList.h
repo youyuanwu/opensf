@@ -27,9 +27,10 @@ namespace HttpApplicationGateway
             __in std::wstring const &listenerName,
             __out std::wstring & endpoint) const;
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(L"Endpoints", endPointsMap_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(L"Endpoints", endPointsMap_);
+        }
 
     private:
         std::map<std::wstring, std::wstring> endPointsMap_;

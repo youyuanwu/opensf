@@ -41,9 +41,10 @@ namespace ServiceModel
 
         static ReplicatorStatusQueryResultSPtr CreateSPtr(FABRIC_REPLICA_ROLE role);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_ENUM(Constants::Kind, role_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Enum(Constants::Kind, role_);
+        }
 
         JSON_TYPE_ACTIVATOR_METHOD(ReplicatorStatusQueryResult, FABRIC_REPLICA_ROLE, role_, CreateSPtr)
 

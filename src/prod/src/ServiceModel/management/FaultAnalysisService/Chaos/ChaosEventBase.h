@@ -52,10 +52,11 @@ namespace Management
             static ChaosEventBase * CreateNew(FABRIC_CHAOS_EVENT_KIND kind);
             static std::shared_ptr<ChaosEventBase> CreateSPtr(FABRIC_CHAOS_EVENT_KIND kind);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::Kind, kind_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::TimeStampUtc, timeStampUtc_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Enum(ServiceModel::Constants::Kind, kind_);
+                fields.Field(ServiceModel::Constants::TimeStampUtc, timeStampUtc_);
+            }
 
             JSON_TYPE_ACTIVATOR_METHOD(ChaosEventBase, FABRIC_CHAOS_EVENT_KIND, kind_, CreateSPtr)
 

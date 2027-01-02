@@ -16,12 +16,13 @@ namespace HttpGateway
         FabricOrchestrationUpgradeProgress();
         Common::ErrorCode FromInternalInterface(Api::IFabricOrchestrationUpgradeStatusResultPtr &upgDesc);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::UpgradeState, upgradeState_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ProgressStatus, progressStatus_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ConfigVersion, configVersion_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::Details, details_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Enum(ServiceModel::Constants::UpgradeState, upgradeState_);
+                fields.Field(ServiceModel::Constants::ProgressStatus, progressStatus_);
+                fields.Field(ServiceModel::Constants::ConfigVersion, configVersion_);
+                fields.Field(ServiceModel::Constants::Details, details_);
+            }
 
     private:
         FABRIC_UPGRADE_STATE upgradeState_;

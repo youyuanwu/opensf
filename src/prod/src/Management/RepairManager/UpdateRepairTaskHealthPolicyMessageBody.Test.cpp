@@ -33,14 +33,14 @@ namespace Management
                 make_shared<bool>(true));
 
             wstring serializedString;
-            auto error = JsonHelper::Serialize(body, serializedString);
+            auto error = opensf::serialize_json(body, serializedString);
             VERIFY_IS_TRUE(error.IsSuccess());
 
             wstring expectedString = L"{\"Scope\":{\"Kind\":1},\"TaskId\":\"task1\",\"Version\":\"0\",\"PerformPreparingHealthCheck\":true,\"PerformRestoringHealthCheck\":true}";
             VERIFY_ARE_EQUAL(expectedString, serializedString);
 
             UpdateRepairTaskHealthPolicyMessageBody body1;
-            error = JsonHelper::Deserialize(body1, serializedString);
+            error = opensf::deserialize_json(body1, serializedString);
             VERIFY_IS_TRUE(error.IsSuccess());
             
             VERIFY_ARE_EQUAL(body.TaskId, body1.TaskId);

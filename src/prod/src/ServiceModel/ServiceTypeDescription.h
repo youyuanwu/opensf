@@ -37,18 +37,19 @@ namespace ServiceModel
 
         std::wstring ToString() const;
 
-         BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZE_CONSTANT_IF(Constants::Kind, L"Stateful", IsStateful)
-            SERIALIZE_CONSTANT_IF(Constants::Kind, L"Stateless", !IsStateful)
-            SERIALIZABLE_PROPERTY(Constants::IsStateful, IsStateful)
-            SERIALIZABLE_PROPERTY(Constants::ServiceTypeName, ServiceTypeName)
-            SERIALIZABLE_PROPERTY(Constants::PlacementConstraints, PlacementConstraints)
-            SERIALIZABLE_PROPERTY_IF(Constants::HasPersistedState, HasPersistedState, IsStateful)
-            SERIALIZABLE_PROPERTY_IF(Constants::UseImplicitHost, UseImplicitHost, !IsStateful)
-            SERIALIZABLE_PROPERTY(Constants::Extensions, Extensions)
-            SERIALIZABLE_PROPERTY(Constants::LoadMetrics, LoadMetrics)
-            SERIALIZABLE_PROPERTY(Constants::ServicePlacementPolicies, ServicePlacementPolicies)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+         void JsonProperties(Common::JsonFields & fields) override
+         {
+             fields.Constant(Constants::Kind, L"Stateful", IsStateful);
+             fields.Constant(Constants::Kind, L"Stateless", !IsStateful);
+             fields.Field(Constants::IsStateful, IsStateful);
+             fields.Field(Constants::ServiceTypeName, ServiceTypeName);
+             fields.Field(Constants::PlacementConstraints, PlacementConstraints);
+             fields.Field(Constants::HasPersistedState, HasPersistedState, IsStateful);
+             fields.Field(Constants::UseImplicitHost, UseImplicitHost, !IsStateful);
+             fields.Field(Constants::Extensions, Extensions);
+             fields.Field(Constants::LoadMetrics, LoadMetrics);
+             fields.Field(Constants::ServicePlacementPolicies, ServicePlacementPolicies);
+         }
 
         FABRIC_FIELDS_08(IsStateful, ServiceTypeName, PlacementConstraints, HasPersistedState, UseImplicitHost, Extensions, LoadMetrics, ServicePlacementPolicies);
 

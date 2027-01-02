@@ -26,10 +26,11 @@ namespace Management
             Common::ErrorCode ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_SECRET_REFERENCE_LIST & referenceList) const;
             Common::ErrorCode Validate() const;
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY_CHAIN()
-                SERIALIZABLE_PROPERTY(L"SecretReferences", secretReferences_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                __super::JsonProperties(fields);
+                fields.Field(L"SecretReferences", secretReferences_);
+            }
 
             FABRIC_FIELDS_01(
                 secretReferences_)

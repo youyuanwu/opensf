@@ -40,10 +40,11 @@ namespace Naming
         __declspec(property(get=get_Value)) PropertyValueDescriptionSPtr const & Value;
         PropertyValueDescriptionSPtr const & get_Value() const { return value_; }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_CHAIN()
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::Value, value_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            __super::JsonProperties(fields);
+            fields.Field(ServiceModel::Constants::Value, value_);
+        }
 
     private:
         PropertyValueDescriptionSPtr value_;

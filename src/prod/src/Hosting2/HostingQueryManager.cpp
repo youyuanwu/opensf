@@ -192,7 +192,7 @@ private:
         queryArgs_.TryGetValue(QueryResourceProperties::ServiceType::SharedPackages, sharingPolicy);
 
         PackageSharingPolicyList sharingPolicies;
-        auto error = JsonHelper::Deserialize<PackageSharingPolicyList>(sharingPolicies, sharingPolicy);
+        auto error = opensf::deserialize_json(sharingPolicies, sharingPolicy);
 
         WriteTrace(
             error.ToLogLevel(),

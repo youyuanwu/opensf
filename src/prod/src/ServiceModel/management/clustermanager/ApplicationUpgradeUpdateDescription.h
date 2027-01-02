@@ -36,12 +36,13 @@ namespace Management
 
             Common::ErrorCode FromPublicApi(FABRIC_APPLICATION_UPGRADE_UPDATE_DESCRIPTION const &);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::Name, applicationName_)
-                SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::UpgradeKind, upgradeType_)
-                SERIALIZABLE_PROPERTY_IF(ServiceModel::Constants::UpdateDescription, updateDescription_, upgradeType_ == FABRIC_APPLICATION_UPGRADE_KIND_ROLLING)
-                SERIALIZABLE_PROPERTY_IF(ServiceModel::Constants::ApplicationHealthPolicy, healthPolicy_, upgradeType_ == FABRIC_APPLICATION_UPGRADE_KIND_ROLLING)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::Name, applicationName_);
+                fields.Enum(ServiceModel::Constants::UpgradeKind, upgradeType_);
+                fields.Field(ServiceModel::Constants::UpdateDescription, updateDescription_, upgradeType_ == FABRIC_APPLICATION_UPGRADE_KIND_ROLLING);
+                fields.Field(ServiceModel::Constants::ApplicationHealthPolicy, healthPolicy_, upgradeType_ == FABRIC_APPLICATION_UPGRADE_KIND_ROLLING);
+            }
 
             FABRIC_FIELDS_04(
                 applicationName_, 

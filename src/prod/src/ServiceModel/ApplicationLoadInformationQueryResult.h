@@ -63,13 +63,14 @@ namespace ServiceModel
             nodeCount_,
             applicationLoadMetricInformation_)
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::ApplicationName, applicationName_)
-            SERIALIZABLE_PROPERTY(Constants::MinimumNodes, minimumNodes_)
-            SERIALIZABLE_PROPERTY(Constants::MaximumNodes, maximumNodes_)
-            SERIALIZABLE_PROPERTY(Constants::NodeCount, nodeCount_)
-            SERIALIZABLE_PROPERTY(Constants::ApplicationLoadMetricInformation, applicationLoadMetricInformation_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(Constants::ApplicationName, applicationName_);
+            fields.Field(Constants::MinimumNodes, minimumNodes_);
+            fields.Field(Constants::MaximumNodes, maximumNodes_);
+            fields.Field(Constants::NodeCount, nodeCount_);
+            fields.Field(Constants::ApplicationLoadMetricInformation, applicationLoadMetricInformation_);
+        }
 
     private:
 

@@ -18,9 +18,10 @@ namespace SystemServices
 
         bool GetFirstEndpoint(/* [out] */ std::wstring & firstEndpoint) const;
         
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(L"Endpoints", endPointList_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(L"Endpoints", endPointList_);
+        }
 
         std::map<std::wstring, std::wstring> endPointList_;
     };

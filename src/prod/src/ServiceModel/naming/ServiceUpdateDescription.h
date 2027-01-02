@@ -167,27 +167,26 @@ namespace Naming
             scalingPolicies_,
             initializationData_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::ServiceKind, serviceKind_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::Flags, updateFlags_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::LoadMetrics, metrics_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::PlacementConstraints, placementConstraints_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::CorrelationScheme, serviceCorrelations_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::ServicePlacementPolicies, placementPolicies_)
-            SERIALIZABLE_PROPERTY_IF(ServiceModel::Constants::InstanceCount, targetReplicaSetSize_, serviceKind_ == FABRIC_SERVICE_KIND_STATELESS)
-
-            SERIALIZABLE_PROPERTY_IF(ServiceModel::Constants::TargetReplicaSetSize, targetReplicaSetSize_, serviceKind_ == FABRIC_SERVICE_KIND_STATEFUL)
-            SERIALIZABLE_PROPERTY_IF(ServiceModel::Constants::MinReplicaSetSize, minReplicaSetSize_, serviceKind_ == FABRIC_SERVICE_KIND_STATEFUL)
-            SERIALIZABLE_PROPERTY_IF(ServiceModel::Constants::ReplicaRestartWaitDurationInMilliseconds, replicaRestartWaitDuration_, serviceKind_ == FABRIC_SERVICE_KIND_STATEFUL)
-            SERIALIZABLE_PROPERTY_IF(ServiceModel::Constants::QuorumLossWaitDurationInMilliseconds, quorumLossWaitDuration_, serviceKind_ == FABRIC_SERVICE_KIND_STATEFUL)
-            SERIALIZABLE_PROPERTY_IF(ServiceModel::Constants::StandByReplicaKeepDurationInMilliseconds, standByReplicaKeepDuration_, serviceKind_ == FABRIC_SERVICE_KIND_STATEFUL)
-
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::RepartitionDescription, repartitionDescription_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::ScalingPolicies, scalingPolicies_)
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Enum(ServiceModel::Constants::ServiceKind, serviceKind_);
+            fields.Field(ServiceModel::Constants::Flags, updateFlags_);
+            fields.Field(ServiceModel::Constants::LoadMetrics, metrics_);
+            fields.Field(ServiceModel::Constants::PlacementConstraints, placementConstraints_);
+            fields.Field(ServiceModel::Constants::CorrelationScheme, serviceCorrelations_);
+            fields.Field(ServiceModel::Constants::ServicePlacementPolicies, placementPolicies_);
+            fields.Field(ServiceModel::Constants::InstanceCount, targetReplicaSetSize_, serviceKind_ == FABRIC_SERVICE_KIND_STATELESS);
+            fields.Field(ServiceModel::Constants::TargetReplicaSetSize, targetReplicaSetSize_, serviceKind_ == FABRIC_SERVICE_KIND_STATEFUL);
+            fields.Field(ServiceModel::Constants::MinReplicaSetSize, minReplicaSetSize_, serviceKind_ == FABRIC_SERVICE_KIND_STATEFUL);
+            fields.Field(ServiceModel::Constants::ReplicaRestartWaitDurationInMilliseconds, replicaRestartWaitDuration_, serviceKind_ == FABRIC_SERVICE_KIND_STATEFUL);
+            fields.Field(ServiceModel::Constants::QuorumLossWaitDurationInMilliseconds, quorumLossWaitDuration_, serviceKind_ == FABRIC_SERVICE_KIND_STATEFUL);
+            fields.Field(ServiceModel::Constants::StandByReplicaKeepDurationInMilliseconds, standByReplicaKeepDuration_, serviceKind_ == FABRIC_SERVICE_KIND_STATEFUL);
+            fields.Field(ServiceModel::Constants::RepartitionDescription, repartitionDescription_);
+            fields.Field(ServiceModel::Constants::ScalingPolicies, scalingPolicies_);
             //
             // Updating initialization data is currently not exposed via the public API
             //
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        }
 
     private:
         struct Flags

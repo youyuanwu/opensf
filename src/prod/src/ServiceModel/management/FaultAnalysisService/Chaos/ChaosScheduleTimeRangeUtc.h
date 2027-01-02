@@ -33,10 +33,11 @@ namespace Management
                 endTime_,
                 startTime_);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::StartTime, startTime_);
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::EndTime, endTime_);
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::StartTime, startTime_);
+                fields.Field(ServiceModel::Constants::EndTime, endTime_);
+            }
 
         private:
 

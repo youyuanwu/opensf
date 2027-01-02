@@ -33,9 +33,10 @@ namespace ServiceModel
 
         FABRIC_FIELDS_01(nodeName_)
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-          SERIALIZABLE_PROPERTY(Constants::NodeNameCamelCase, nodeName_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(Constants::NodeNameCamelCase, nodeName_);
+        }
 
     private:
         std::wstring nodeName_;

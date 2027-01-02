@@ -12,8 +12,9 @@ namespace Hosting2
     public:
         ExposedPort(){};
         ~ExposedPort(){};
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields &) override
+        {
+        }
     };
 
     class IPAMConfig : public Common::IFabricJsonSerializable
@@ -21,10 +22,11 @@ namespace Hosting2
     public:
         IPAMConfig();
         ~IPAMConfig();
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_IF(IPAMConfig::IPv4AddressParameter, IPv4Address, !IPv4Address.empty())
-            SERIALIZABLE_PROPERTY_IF(IPAMConfig::IPv6AddressParameter, IPv6Address, !IPv6Address.empty())
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(IPAMConfig::IPv4AddressParameter, IPv4Address, !IPv4Address.empty());
+            fields.Field(IPAMConfig::IPv6AddressParameter, IPv6Address, !IPv6Address.empty());
+        }
     public:
         std::wstring IPv4Address;
         std::wstring IPv6Address;
@@ -44,9 +46,10 @@ namespace Hosting2
     public:
         UnderlayNetworkConfig();
         ~UnderlayNetworkConfig();
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(UnderlayNetworkConfig::IPAMConfigParameter, IpamConfig)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(UnderlayNetworkConfig::IPAMConfigParameter, IpamConfig);
+        }
     public:
         IPAMConfig IpamConfig;
         static Common::WStringLiteral const IPAMConfigParameter;
@@ -64,9 +67,10 @@ namespace Hosting2
     public:
         EndpointsConfig();
         ~EndpointsConfig();
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(EndpointsConfig::UnderlayNetworkConfigParameter, UnderlayConfig)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(EndpointsConfig::UnderlayNetworkConfigParameter, UnderlayConfig);
+        }
     public:
         UnderlayNetworkConfig UnderlayConfig;
         static Common::WStringLiteral const UnderlayNetworkConfigParameter;
@@ -84,9 +88,10 @@ namespace Hosting2
     public:
         NetworkingConfig();
         ~NetworkingConfig();
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(NetworkingConfig::EndpointsConfigParameter, EndpointConfig)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(NetworkingConfig::EndpointsConfigParameter, EndpointConfig);
+        }
     public:
         EndpointsConfig EndpointConfig;
         static Common::WStringLiteral const EndpointsConfigParameter;
@@ -119,20 +124,21 @@ namespace Hosting2
 
         static std::wstring GetDnsSearchOptions(std::wstring const & appName);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-          SERIALIZABLE_PROPERTY(ContainerConfig::ImageParameter, Image)
-          SERIALIZABLE_PROPERTY_IF(ContainerConfig::EnvParameter, Env, !Env.empty())
-          SERIALIZABLE_PROPERTY_IF(ContainerConfig::CmdParameter, Cmd, !Cmd.empty())
-          SERIALIZABLE_PROPERTY_IF(ContainerConfig::EntryPointParameter, EntryPoint, !EntryPoint.empty())
-          SERIALIZABLE_PROPERTY(ContainerConfig::HostConfigParameter, HostConfig)
-          SERIALIZABLE_PROPERTY_IF(ContainerConfig::HostnameParameter, Hostname, !Hostname.empty())
-          SERIALIZABLE_PROPERTY_SIMPLE_MAP(ContainerConfig::LabelsParameter, Labels)
-          SERIALIZABLE_PROPERTY_SIMPLE_MAP(ContainerConfig::ExposedPortsParameter, ExposedPorts)
-          SERIALIZABLE_PROPERTY_IF(ContainerConfig::NetworkingConfigParameter, NetworkConfig, !(NetworkConfig.EndpointConfig.UnderlayConfig.IpamConfig.IPv4Address.empty()))
-          SERIALIZABLE_PROPERTY(ContainerConfig::LogPathParameter, LogPath)
-          SERIALIZABLE_PROPERTY_IF(ContainerConfig::TtyParameter, Tty, Tty)
-          SERIALIZABLE_PROPERTY_IF(ContainerConfig::OpenStdinParameter, OpenStdin, OpenStdin)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(ContainerConfig::ImageParameter, Image);
+            fields.Field(ContainerConfig::EnvParameter, Env, !Env.empty());
+            fields.Field(ContainerConfig::CmdParameter, Cmd, !Cmd.empty());
+            fields.Field(ContainerConfig::EntryPointParameter, EntryPoint, !EntryPoint.empty());
+            fields.Field(ContainerConfig::HostConfigParameter, HostConfig);
+            fields.Field(ContainerConfig::HostnameParameter, Hostname, !Hostname.empty());
+            fields.SimpleMap(ContainerConfig::LabelsParameter, Labels);
+            fields.SimpleMap(ContainerConfig::ExposedPortsParameter, ExposedPorts);
+            fields.Field(ContainerConfig::NetworkingConfigParameter, NetworkConfig, !(NetworkConfig.EndpointConfig.UnderlayConfig.IpamConfig.IPv4Address.empty()));
+            fields.Field(ContainerConfig::LogPathParameter, LogPath);
+            fields.Field(ContainerConfig::TtyParameter, Tty, Tty);
+            fields.Field(ContainerConfig::OpenStdinParameter, OpenStdin, OpenStdin);
+        }
 
     public:
         std::wstring Image;
@@ -184,9 +190,10 @@ namespace Hosting2
         ContainerInspectResponse() = default;
         ~ContainerInspectResponse() = default;
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(ContainerConfig::HostConfigParameter, HostConfig)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(ContainerConfig::HostConfigParameter, HostConfig);
+        }
 
         TestContainerHostConfig HostConfig;
     };
@@ -197,9 +204,10 @@ namespace Hosting2
         CreateContainerResponse();
         ~CreateContainerResponse();
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(CreateContainerResponse::IdParameter, Id)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(CreateContainerResponse::IdParameter, Id);
+        }
 
         std::wstring Id;
         static Common::WStringLiteral const IdParameter;
@@ -210,11 +218,12 @@ namespace Hosting2
     public:
         ContainerState();
         ~ContainerState();
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(ContainerState::ErrorParameter, Error)
-            SERIALIZABLE_PROPERTY(ContainerState::PidParameter, Pid)
-            SERIALIZABLE_PROPERTY(ContainerState::IsDeadParameter, IsDead)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(ContainerState::ErrorParameter, Error);
+            fields.Field(ContainerState::PidParameter, Pid);
+            fields.Field(ContainerState::IsDeadParameter, IsDead);
+        }
     public:
         std::wstring Error;
         DWORD Pid;
@@ -229,11 +238,12 @@ namespace Hosting2
     public:
         GetContainerResponse();
         ~GetContainerResponse();
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(GetContainerResponse::NamesParameter, Names)
-            SERIALIZABLE_PROPERTY(CreateContainerResponse::IdParameter, Id)
-            SERIALIZABLE_PROPERTY(GetContainerResponse::StateParameter, State)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(GetContainerResponse::NamesParameter, Names);
+            fields.Field(CreateContainerResponse::IdParameter, Id);
+            fields.Field(GetContainerResponse::StateParameter, State);
+        }
     public:
         std::vector<std::wstring> Names;
         std::wstring Id;
@@ -247,9 +257,10 @@ namespace Hosting2
     public:
         DockerResponse();
         ~DockerResponse();
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(DockerResponse::MessageParameter, Message)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(DockerResponse::MessageParameter, Message);
+        }
     public:
         std::wstring Message;
         static Common::WStringLiteral const MessageParameter;
@@ -258,9 +269,10 @@ namespace Hosting2
     class DockerVersionQueryResponse : public Common::IFabricJsonSerializable
     {
     public:
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(DockerVersionQueryResponse::VersionParameter, Version)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(DockerVersionQueryResponse::VersionParameter, Version);
+        }
     public:
         std::wstring Version;
         static Common::WStringLiteral const VersionParameter;

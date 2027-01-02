@@ -40,10 +40,11 @@ namespace Naming
         __declspec(property(get=get_IncludeValue)) bool IncludeValue;
         bool get_IncludeValue() const { return includeValue_; }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_CHAIN()
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::IncludeValue, includeValue_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            __super::JsonProperties(fields);
+            fields.Field(ServiceModel::Constants::IncludeValue, includeValue_);
+        }
 
     private:
         bool includeValue_;

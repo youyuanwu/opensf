@@ -27,10 +27,11 @@ namespace ServiceModel
             __declspec(property(get=get_exitCode)) std::uint32_t exitCode;
             std::uint32_t get_exitCode() const { return exitCode_; }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::state, state_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::exitCode, exitCode_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::state, state_);
+                fields.Field(ServiceModel::Constants::exitCode, exitCode_);
+            }
 
             BEGIN_DYNAMIC_SIZE_ESTIMATION()
                 DYNAMIC_SIZE_ESTIMATION_MEMBER(state_)
@@ -57,11 +58,12 @@ namespace ServiceModel
                 InstanceState const & currentState,
                 InstanceState const & previousState);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::restartCount, restartCount_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::currentState, currentState_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::previousState, previousState_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::restartCount, restartCount_);
+                fields.Field(ServiceModel::Constants::currentState, currentState_);
+                fields.Field(ServiceModel::Constants::previousState, previousState_);
+            }
 
             FABRIC_FIELDS_03(restartCount_, currentState_, previousState_);
 

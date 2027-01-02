@@ -50,13 +50,14 @@ namespace ServiceModel
 
         bool TryValidate(/* [out] */ std::wstring & validationErrorMessage) const;
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::ApplicationName, applicationName_)
-            SERIALIZABLE_PROPERTY(Constants::RemoveApplicationCapacity, removeApplicationCapacity_)
-            SERIALIZABLE_PROPERTY(Constants::MinimumNodes, minimumNodes_)
-            SERIALIZABLE_PROPERTY(Constants::MaximumNodes, maximumNodes_)
-            SERIALIZABLE_PROPERTY(Constants::ApplicationMetrics, metrics_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(Constants::ApplicationName, applicationName_);
+            fields.Field(Constants::RemoveApplicationCapacity, removeApplicationCapacity_);
+            fields.Field(Constants::MinimumNodes, minimumNodes_);
+            fields.Field(Constants::MaximumNodes, maximumNodes_);
+            fields.Field(Constants::ApplicationMetrics, metrics_);
+        }
 
         FABRIC_FIELDS_06(flags_, applicationName_, removeApplicationCapacity_, minimumNodes_, maximumNodes_, metrics_)
 

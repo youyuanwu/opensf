@@ -42,12 +42,13 @@ namespace ServiceModel
 
         Common::ErrorCode FromPublicApi(FABRIC_CLUSTER_HEALTH_CHUNK_QUERY_DESCRIPTION const & publicClusterHealthChunkQueryDescription);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::NodeFilters, nodeFilters_)
-            SERIALIZABLE_PROPERTY(Constants::ApplicationFilters, applicationFilters_)
-            SERIALIZABLE_PROPERTY(Constants::ClusterHealthPolicy, healthPolicy_)
-            SERIALIZABLE_PROPERTY(Constants::ApplicationHealthPolicies, applicationHealthPolicies_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(Constants::NodeFilters, nodeFilters_);
+            fields.Field(Constants::ApplicationFilters, applicationFilters_);
+            fields.Field(Constants::ClusterHealthPolicy, healthPolicy_);
+            fields.Field(Constants::ApplicationHealthPolicies, applicationHealthPolicies_);
+        }
 
         void MoveToQueryArguments(/* [in][out] */ QueryArgumentMap & argMap);
 

@@ -20,10 +20,11 @@ namespace ServiceModel
         ClusterHealthPolicies(ClusterHealthPolicies && other) = default;
         ClusterHealthPolicies & operator = (ClusterHealthPolicies && other) = default;
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::ApplicationHealthPolicyMap, ApplicationHealthPolicies)
-            SERIALIZABLE_PROPERTY(Constants::ClusterHealthPolicy, ClusterHealthPolicyEntry)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(Constants::ApplicationHealthPolicyMap, ApplicationHealthPolicies);
+            fields.Field(Constants::ClusterHealthPolicy, ClusterHealthPolicyEntry);
+        }
 
         FABRIC_FIELDS_02(ApplicationHealthPolicies, ClusterHealthPolicyEntry);
 

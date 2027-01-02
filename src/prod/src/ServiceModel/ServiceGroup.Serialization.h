@@ -24,12 +24,13 @@ namespace ServiceModel
             PrimaryDefaultLoad,
             SecondaryDefaultLoad);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::Name, Name)
-            SERIALIZABLE_PROPERTY_ENUM(Constants::Weight, Weight)
-            SERIALIZABLE_PROPERTY(Constants::PrimaryDefaultLoad, PrimaryDefaultLoad)
-            SERIALIZABLE_PROPERTY(Constants::SecondaryDefaultLoad, SecondaryDefaultLoad)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(Constants::Name, Name);
+            fields.Enum(Constants::Weight, Weight);
+            fields.Field(Constants::PrimaryDefaultLoad, PrimaryDefaultLoad);
+            fields.Field(Constants::SecondaryDefaultLoad, SecondaryDefaultLoad);
+        }
 
         static Common::ErrorCode Equals(CServiceGroupMemberLoadMetricDescription const & first, CServiceGroupMemberLoadMetricDescription const & second)
         {
@@ -89,13 +90,14 @@ namespace ServiceModel
             Metrics,
             DefaultMoveCost);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::ServiceKind, ServiceDescriptionType)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::ServiceTypeName, ServiceType)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::ServiceName, ServiceName)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::InitializationData, ServiceGroupMemberInitializationData)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::ServiceLoadMetrics, Metrics)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Enum(ServiceModel::Constants::ServiceKind, ServiceDescriptionType);
+            fields.Field(ServiceModel::Constants::ServiceTypeName, ServiceType);
+            fields.Field(ServiceModel::Constants::ServiceName, ServiceName);
+            fields.Field(ServiceModel::Constants::InitializationData, ServiceGroupMemberInitializationData);
+            fields.Field(ServiceModel::Constants::ServiceLoadMetrics, Metrics);
+        }
 
         static Common::ErrorCode Equals(CServiceGroupMemberDescription const & first, CServiceGroupMemberDescription const & second, bool ignoreMemberIdentifier)
         {

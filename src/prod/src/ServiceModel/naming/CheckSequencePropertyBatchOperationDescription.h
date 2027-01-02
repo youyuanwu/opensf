@@ -42,10 +42,11 @@ namespace Naming
         __declspec(property(get=get_SequenceNumber)) std::int64_t SequenceNumber;
         std::int64_t get_SequenceNumber() const { return sequenceNumber_; }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_CHAIN()
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::SequenceNumber, sequenceNumber_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            __super::JsonProperties(fields);
+            fields.Field(ServiceModel::Constants::SequenceNumber, sequenceNumber_);
+        }
 
     private:
         std::int64_t sequenceNumber_;

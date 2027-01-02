@@ -50,11 +50,12 @@ namespace ServiceModel
 
         FABRIC_FIELDS_03(serviceManifestName_, healthState_, servicePackageActivationId_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::ServiceManifestName, serviceManifestName_)
-            SERIALIZABLE_PROPERTY_ENUM(Constants::HealthState, healthState_)
-            SERIALIZABLE_PROPERTY(Constants::ServicePackageActivationId, servicePackageActivationId_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(Constants::ServiceManifestName, serviceManifestName_);
+            fields.Enum(Constants::HealthState, healthState_);
+            fields.Field(Constants::ServicePackageActivationId, servicePackageActivationId_);
+        }
 
     private:
         std::wstring serviceManifestName_;

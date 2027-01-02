@@ -22,10 +22,11 @@ namespace ServiceModel
             __declspec(property(get = get_Routes)) std::vector<HttpRouteConfig> const & Routes;
             std::vector<HttpRouteConfig> const & get_Routes() const { return routes_; }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(L"name", name_)
-                SERIALIZABLE_PROPERTY_IF(L"routes", routes_, (routes_.size() != 0))
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(L"name", name_);
+                fields.Field(L"routes", routes_, (routes_.size() != 0));
+            }
 
             FABRIC_FIELDS_02(name_, routes_);
 

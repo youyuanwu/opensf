@@ -8,125 +8,6 @@
 #include <cstdint>
 
 //
-// Macros that define the helper method for serializing/deserializing an object
-//
-
-#define BEGIN_JSON_SERIALIZABLE_PROPERTIES()                                                                                                        \
-    struct IsSerializable { };                                                                                                                      \
-    Common::SfResult VisitSerializable(Common::JsonWriterVisitor *writer, Common::JsonReaderVisitor *reader, bool newObject = true, bool conditional = true) \
-    {                                                                                                                                               \
-        Common::SfResult hr = Common::HResultValues::Success;                                                                                                                          \
-        if(newObject) {                                                                                                                             \
-            hr = (writer != nullptr) ? writer->StartObject(nullptr, conditional) : reader->StartObject(nullptr, conditional) ;                      \
-            if (hr < 0) return hr;                                                                                                               \
-        }
-
-#define SERIALIZABLE_PROPERTY_CHAIN()                                                                           \
-        hr = __super::VisitSerializable(writer, reader, false, conditional);                                    \
-        if (hr < 0) return hr;
-
-#define SERIALIZABLE_PROPERTY_READ(Name, Member)                                                                \
-        else                                                                                                    \
-        {                                                                                                       \
-            hr = Common::JsonReaderVisitor::Dispatch(*reader, Name, (Member), conditional);                     \
-        }                                                                                                       \
-        if (hr < 0) return hr;
-
-#define SERIALIZABLE_PROPERTY(Name, Member)                                                                     \
-        if (writer != nullptr)                                                                                  \
-        {                                                                                                       \
-            hr = Common::JsonWriterVisitor::Dispatch(*writer, Name, (Member), conditional);                     \
-        }                                                                                                       \
-        SERIALIZABLE_PROPERTY_READ(Name, Member)                                                                \
-
-#define SERIALIZABLE_PROPERTY_SIMPLE_MAP(Name, Member)                                                          \
-        if (writer != nullptr)                                                                                  \
-        {                                                                                                       \
-            hr = writer->VisitSimpleMap(Common::WStringLiteral(Name).begin(), (Member), conditional);           \
-        }                                                                                                       \
-        SERIALIZABLE_PROPERTY_READ(Name, Member)                                                                \
-
-#define SERIALIZABLE_PROPERTY_SIMPLE_MAP_IF(Name, Member, Conditional)                                                                  \
-    if (writer != nullptr)                                                                                                              \
-    {                                                                                                                                   \
-        hr = writer->VisitSimpleMap(Common::WStringLiteral(Name).begin(), (Member), conditional ? Conditional : conditional);           \
-    }                                                                                                                                   \
-    SERIALIZABLE_PROPERTY_READ(Name, Member)                                                                                            \
-
-
-#define SERIALIZE_CONSTANT_IF(Name, ConstantValue, Conditional)                                                                \
-        if (writer != nullptr)                                                                                                 \
-        {                                                                                                                      \
-            hr = Common::JsonWriterVisitor::Dispatch(*writer, Name, ConstantValue, conditional ? Conditional : conditional);   \
-        }                                                                                                                      \
-        if (hr < 0) return hr;
-
-
-#define SERIALIZABLE_PROPERTY_IF(Name, Member, Conditional)                                                             \
-        if (writer != nullptr)                                                                                          \
-        {                                                                                                               \
-            hr = Common::JsonWriterVisitor::Dispatch(*writer, Name, (Member), conditional ? Conditional : conditional); \
-        }                                                                                                               \
-        else                                                                                                            \
-        {                                                                                                               \
-            hr = Common::JsonReaderVisitor::Dispatch(*reader, Name, (Member), conditional ? Conditional : conditional); \
-        }                                                                                                               \
-        if (hr < 0) return hr;
-
-#define SERIALIZABLE_PROPERTY_INT64_AS_NUM_IF(Name, Member, Conditional)                                                               \
-        if (writer != nullptr)                                                                                                         \
-        {                                                                                                                              \
-            hr = Common::JsonWriterVisitor::Dispatch_Int64AsNum(*writer, Name, (Member), conditional ? Conditional : conditional);     \
-        }                                                                                                                              \
-        else                                                                                                                           \
-        {                                                                                                                              \
-            hr = Common::JsonReaderVisitor::Dispatch_Int64AsNum(*reader, Name, (Member), conditional ? Conditional : conditional);     \
-        }                                                                                                                              \
-        if (hr < 0) return hr;
-
-#define SERIALIZABLE_PROPERTY_ENUM(Name, Member)                                                                \
-        SERIALIZABLE_PROPERTY_ENUM_IF(Name, Member, true)
-
-#define SERIALIZABLE_PROPERTY_ENUM_IF(Name, Member, Conditional)                                                \
-        if (writer != nullptr)                                                                                  \
-        {                                                                                                       \
-            if (writer->Flags & Common::JsonSerializerFlags::EnumInStringFormat)                                \
-            {                                                                                                   \
-                std::wstring tmp;                                                                               \
-                auto error = Common::EnumToWString(Member, tmp);                                                \
-                if (!error.IsSuccess()) { return error.ToHResult(); }                                           \
-                hr = Common::JsonWriterVisitor::Dispatch(*writer, Name, tmp, conditional ? Conditional : conditional); \
-            }                                                                                                   \
-            else                                                                                                \
-            {                                                                                                   \
-                hr = Common::JsonWriterVisitor::Dispatch(*writer, Name, static_cast<std::int32_t>(Member), conditional ? Conditional : conditional); \
-            }                                                                                                   \
-        }                                                                                                       \
-        else                                                                                                    \
-        { /* This can deserialize both enum's sent as number and string */                                      \
-            hr = Common::JsonReaderVisitor::Dispatch(*reader, Name, Member, conditional ? Conditional : conditional); \
-        }                                                                                                       \
-        if (hr < 0) return hr;
-
-#define SERIALIZABLE_PROPERTY_ENUMP(Name, Member)                                                               \
-        SERIALIZABLE_PROPERTY(Name, (std::shared_ptr<std::int32_t>&)Member)                                              \
-
-#define END_JSON_SERIALIZABLE_PROPERTIES()                                                                      \
-        if (!newObject) { return hr; }                                                                          \
-        return (writer != nullptr) ? writer->EndObject(conditional) : reader->EndObject(conditional) ;          \
-    }                                                                                                           \
-                                                                                                                \
-    virtual Common::SfResult FromJson(Common::JsonReaderVisitor &reader, bool newObject = true, bool conditional = true) \
-    {                                                                                                           \
-        return VisitSerializable(nullptr, &reader, newObject, conditional);                                     \
-    }                                                                                                           \
-                                                                                                                \
-    virtual Common::SfResult ToJson(Common::JsonWriterVisitor &writer, bool newObject = true, bool conditional = true)   \
-    {                                                                                                           \
-        return VisitSerializable(&writer, nullptr, newObject, conditional);                                     \
-    }
-
-//
 // Macro for registering the type activation method. The method should be of the signature below. The type
 // information is identified by the enum field given below.
 // static std::shared_ptr<BASE_TYPE> ACTIVATOR_METHOD(ENUM_TYPE)
@@ -206,9 +87,10 @@ inline Common::ErrorCode EnumFromString(std::wstring const &enumString, /* [out]
         virtual Common::SfStatus GetTypeInformation(/* [out] */ Serialization::FabricTypeInformation &) const; \
         static Serialization::IFabricSerializable * FabricSerializerActivator(Serialization::FabricTypeInformation); \
     public: \
-    BEGIN_JSON_SERIALIZABLE_PROPERTIES() \
-        SERIALIZABLE_PROPERTY(ServiceModel::Constants::Kind, kind_) \
-    END_JSON_SERIALIZABLE_PROPERTIES() \
+    void JsonProperties(Common::JsonFields & fields) override \
+    { \
+        fields.Field(ServiceModel::Constants::Kind, kind_); \
+    } \
     public: \
         __declspec (property(get=get_Kind)) KIND_ENUM_NAME::Enum Kind; \
         KIND_ENUM_NAME::Enum get_Kind() const { return kind_; } \

@@ -100,23 +100,24 @@ namespace ServiceModel
 
         Common::ErrorCode FromPublicApi(/* [in] */ FABRIC_DEPLOYED_SERVICE_REPLICA_QUERY_RESULT_ITEM const & publicDeployedServiceManifestQueryResult);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_ENUM(Constants::ServiceKind, serviceResultKind_)
-            SERIALIZABLE_PROPERTY(Constants::ServiceName, serviceName_)
-            SERIALIZABLE_PROPERTY(Constants::ServiceTypeName, serviceTypeName_)
-            SERIALIZABLE_PROPERTY(Constants::ServiceManifestVersion, serviceManifestVersion_)
-            SERIALIZABLE_PROPERTY(Constants::ServiceManifestName, serviceManifestName_)
-            SERIALIZABLE_PROPERTY(Constants::CodePackageName, codePackageName_)
-            SERIALIZABLE_PROPERTY(Constants::PartitionId, partitionId_)
-            SERIALIZABLE_PROPERTY_IF(Constants::ReplicaId, replicaId_, serviceResultKind_ == FABRIC_SERVICE_KIND_STATEFUL)
-            SERIALIZABLE_PROPERTY_ENUM_IF(Constants::ReplicaRole, replicaRole_, serviceResultKind_ == FABRIC_SERVICE_KIND_STATEFUL)
-            SERIALIZABLE_PROPERTY_IF(Constants::InstanceId, instanceId_, serviceResultKind_ == FABRIC_SERVICE_KIND_STATELESS)
-            SERIALIZABLE_PROPERTY_ENUM(Constants::ReplicaStatus, replicaStatus_)
-            SERIALIZABLE_PROPERTY(Constants::Address, address_)
-            SERIALIZABLE_PROPERTY(Constants::ServicePackageActivationId, servicePackageActivationIdFilterSPtr_)
-            SERIALIZABLE_PROPERTY(Constants::HostProcessId, hostProcessId_)
-            SERIALIZABLE_PROPERTY_IF(Constants::ReconfigurationInformation, reconfigurationInformation_, serviceResultKind_ == FABRIC_SERVICE_KIND_STATEFUL)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Enum(Constants::ServiceKind, serviceResultKind_);
+            fields.Field(Constants::ServiceName, serviceName_);
+            fields.Field(Constants::ServiceTypeName, serviceTypeName_);
+            fields.Field(Constants::ServiceManifestVersion, serviceManifestVersion_);
+            fields.Field(Constants::ServiceManifestName, serviceManifestName_);
+            fields.Field(Constants::CodePackageName, codePackageName_);
+            fields.Field(Constants::PartitionId, partitionId_);
+            fields.Field(Constants::ReplicaId, replicaId_, serviceResultKind_ == FABRIC_SERVICE_KIND_STATEFUL);
+            fields.Enum(Constants::ReplicaRole, replicaRole_, serviceResultKind_ == FABRIC_SERVICE_KIND_STATEFUL);
+            fields.Field(Constants::InstanceId, instanceId_, serviceResultKind_ == FABRIC_SERVICE_KIND_STATELESS);
+            fields.Enum(Constants::ReplicaStatus, replicaStatus_);
+            fields.Field(Constants::Address, address_);
+            fields.Field(Constants::ServicePackageActivationId, servicePackageActivationIdFilterSPtr_);
+            fields.Field(Constants::HostProcessId, hostProcessId_);
+            fields.Field(Constants::ReconfigurationInformation, reconfigurationInformation_, serviceResultKind_ == FABRIC_SERVICE_KIND_STATEFUL);
+        }
 
         FABRIC_FIELDS_15(
             serviceResultKind_,

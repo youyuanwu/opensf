@@ -26,10 +26,11 @@ namespace ServiceModel
         Common::SfResult ToPartitionedServiceDescWrapper();
         Common::SfResult FromPartitionedServiceDescWrapper(CServiceGroupDescription &cServiceGroupDescription);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_CHAIN()
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::ServiceGroupMemberDescription, serviceGroupMemberDescriptions_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            __super::JsonProperties(fields);
+            fields.Field(ServiceModel::Constants::ServiceGroupMemberDescription, serviceGroupMemberDescriptions_);
+        }
 
     private:
         std::vector<ServiceGroupMemberDescriptionAdaptor> serviceGroupMemberDescriptions_;

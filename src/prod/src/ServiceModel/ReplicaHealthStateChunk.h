@@ -44,10 +44,11 @@ namespace ServiceModel
 
         FABRIC_FIELDS_02(replicaOrInstanceId_, healthState_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::ReplicaOrInstanceId, replicaOrInstanceId_)
-            SERIALIZABLE_PROPERTY_ENUM(Constants::HealthState, healthState_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(Constants::ReplicaOrInstanceId, replicaOrInstanceId_);
+            fields.Enum(Constants::HealthState, healthState_);
+        }
 
     private:
         FABRIC_REPLICA_ID replicaOrInstanceId_;

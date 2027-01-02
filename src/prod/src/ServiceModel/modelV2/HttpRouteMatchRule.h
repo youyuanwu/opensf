@@ -22,10 +22,11 @@ namespace ServiceModel
             __declspec(property(get = get_Headers)) std::vector<HttpRouteMatchHeader> const & Headers;
             std::vector<HttpRouteMatchHeader> const & get_Headers() const { return routeMatchHeaders_; }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(L"path", routeMatchPath_)
-                SERIALIZABLE_PROPERTY_IF(L"headers", routeMatchHeaders_, (routeMatchHeaders_.size() != 0))
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(L"path", routeMatchPath_);
+                fields.Field(L"headers", routeMatchHeaders_, (routeMatchHeaders_.size() != 0));
+            }
 
             FABRIC_FIELDS_02(routeMatchPath_, routeMatchHeaders_);
 

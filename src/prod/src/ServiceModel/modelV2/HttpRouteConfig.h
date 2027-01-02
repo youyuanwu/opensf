@@ -25,11 +25,12 @@ namespace ServiceModel
             __declspec(property(get = get_RouteMatchRule)) HttpRouteMatchRule const & RouteMatchRule;
             HttpRouteMatchRule const & get_RouteMatchRule() const { return routeMatchRule_; }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(L"name", name_)
-                SERIALIZABLE_PROPERTY(L"match", routeMatchRule_)
-                SERIALIZABLE_PROPERTY(L"destination", destination_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(L"name", name_);
+                fields.Field(L"match", routeMatchRule_);
+                fields.Field(L"destination", destination_);
+            }
 
             FABRIC_FIELDS_03(name_, routeMatchRule_, destination_);
 

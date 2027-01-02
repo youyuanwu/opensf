@@ -22,11 +22,12 @@ namespace Management
 			__declspec (property(get = get_Metadata)) std::map<std::wstring, std::wstring> & Metadata;
 			std::map<std::wstring, std::wstring> & get_Metadata() { return this->metadata_; }
 
-			BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-				SERIALIZABLE_PROPERTY_CHAIN()
-				SERIALIZABLE_PROPERTY(L"ResourceType", resourceType_)
-				SERIALIZABLE_PROPERTY(L"Metadata", metadata_)
-			END_JSON_SERIALIZABLE_PROPERTIES()
+			void JsonProperties(Common::JsonFields & fields) override
+			{
+			    __super::JsonProperties(fields);
+			    fields.Field(L"ResourceType", resourceType_);
+			    fields.Field(L"Metadata", metadata_);
+			}
 
 			FABRIC_FIELDS_02(
 				resourceType_,

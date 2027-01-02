@@ -48,16 +48,17 @@ namespace ServiceModel
             lastAppliedCopySeqNumber_,
             remoteReplicatorAckStatus_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::ReplicaId, replicaId_)
-            SERIALIZABLE_PROPERTY(Constants::LastAcknowledgementProcessedTimeUtc, lastAckProcessedTime_)
-            SERIALIZABLE_PROPERTY(Constants::LastReceivedReplicationSequenceNumber, lastReceivedReplicationSeqNumber_)
-            SERIALIZABLE_PROPERTY(Constants::LastAppliedReplicationSequenceNumber, lastAppliedReplicationSeqNumber_)
-            SERIALIZABLE_PROPERTY(Constants::IsInBuild, isInBuild_)
-            SERIALIZABLE_PROPERTY(Constants::LastReceivedCopySequenceNumber, lastReceivedCopySeqNumber_)
-            SERIALIZABLE_PROPERTY(Constants::LastAppliedCopySequenceNumber, lastAppliedCopySeqNumber_)
-            SERIALIZABLE_PROPERTY(Constants::RemoteReplicatorAckStatus, remoteReplicatorAckStatus_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(Constants::ReplicaId, replicaId_);
+            fields.Field(Constants::LastAcknowledgementProcessedTimeUtc, lastAckProcessedTime_);
+            fields.Field(Constants::LastReceivedReplicationSequenceNumber, lastReceivedReplicationSeqNumber_);
+            fields.Field(Constants::LastAppliedReplicationSequenceNumber, lastAppliedReplicationSeqNumber_);
+            fields.Field(Constants::IsInBuild, isInBuild_);
+            fields.Field(Constants::LastReceivedCopySequenceNumber, lastReceivedCopySeqNumber_);
+            fields.Field(Constants::LastAppliedCopySequenceNumber, lastAppliedCopySeqNumber_);
+            fields.Field(Constants::RemoteReplicatorAckStatus, remoteReplicatorAckStatus_);
+        }
 
     private:
         FABRIC_REPLICA_ID replicaId_;

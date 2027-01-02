@@ -1,0 +1,421 @@
+#pragma once
+
+#include <cmath>
+#include <concepts>
+#include <limits>
+#include <map>
+#include <memory>
+#include <string>
+#include <string_view>
+#include <utility>
+#include <vector>
+#include "Common/ByteBufferTypes.h"
+#include "Common/DateTime.h"
+#include "Common/FabricConfigVersion.h"
+#include "Common/Guid.h"
+#include "Common/LargeInteger.h"
+#include "Common/NamingUri.h"
+#include "Common/Serializable.h"
+#include "Common/StringLiteral.h"
+#include "Common/StringUtility.h"
+#include "Common/TimeSpan.h"
+#include "Common/Uri.h"
+#include "ServiceModel/federation/NodeId.h"
+
+import opensf.json;
+
+namespace Common
+{
+    // Bind SF's runtime property names and polymorphic models to a Glaze document.
+    // Conditions apply only on output; absent and null input fields retain defaults.
+    class JsonFields
+    {
+        using Value = opensf::json::wire::value;
+        using Object = Value::object_t;
+        using Array = Value::array_t;
+        enum class Format { Default, Number, SimpleMap };
+
+    public:
+        template<class T>
+        static bool Read(Value & document, T & model, JsonSerializerFlags flags)
+        {
+            return JsonFields(document, flags, true).Transfer(document, model);
+        }
+
+        template<class T>
+        static bool Write(Value & document, T & model, JsonSerializerFlags flags)
+        {
+            return JsonFields(document, flags, false).Transfer(document, model);
+        }
+
+        template<class T>
+        void Field(WStringLiteral name, T & field, bool include = true)
+        {
+            Property(name, field, include, Format::Default);
+        }
+
+        template<class T>
+        void Number(WStringLiteral name, T & field, bool include = true)
+        {
+            Property(name, field, include, Format::Number);
+        }
+
+        template<class T>
+        void SimpleMap(WStringLiteral name, std::map<std::wstring, T> & field, bool include = true)
+        {
+            Property(name, field, include, Format::SimpleMap);
+        }
+
+        template<class T>
+        void Enum(WStringLiteral name, T & field, bool include = true)
+        {
+            if (reading_ || !(flags_ & JsonSerializerFlags::EnumInStringFormat))
+            {
+                Field(name, field, include);
+            }
+            else if (include)
+            {
+                std::wstring text;
+                if (!EnumToWString(field, text).IsSuccess()) { valid_ = false; return; }
+                Field(name, text);
+            }
+        }
+
+        void Constant(WStringLiteral name, std::wstring text, bool include)
+        {
+            if (!reading_) { Field(name, text, include); }
+        }
+
+    private:
+        JsonFields(Value & document, JsonSerializerFlags flags, bool reading)
+            : document_(document), flags_(flags), reading_(reading) {}
+
+        template<class T>
+        void Property(WStringLiteral name, T & field, bool include, Format format)
+        {
+            if (!valid_ || (!reading_ && (!include || IsNull(field)))) { return; }
+            auto key = opensf::json::wire::to_utf8({name.begin(), name.size()});
+            if (!key) { valid_ = false; return; }
+            auto & object = document_.get_object();
+            if (!reading_)
+            {
+                valid_ = Transfer(object[std::move(*key)], field, format);
+                return;
+            }
+            for (auto & [entry, value] : object)
+            {
+                if (entry == *key && !value.is_null() && !Transfer(value, field, format))
+                {
+                    valid_ = false;
+                    return;
+                }
+            }
+        }
+
+        static bool IsNull(auto const &) { return false; }
+        template<class T> static bool IsNull(std::shared_ptr<T> const & p) { return !p; }
+        template<class T> static bool IsNull(std::unique_ptr<T> const & p) { return !p; }
+
+        template<class T> requires requires (T & model, JsonFields & fields) { model.JsonProperties(fields); }
+        bool Transfer(Value & value, T & model, Format = {})
+        {
+            if (reading_ && !value.is_object()) { return false; }
+            if (!reading_) { value.data.emplace<Object>(); }
+            JsonFields fields(value, flags_, reading_);
+            model.JsonProperties(fields);
+            return fields.valid_;
+        }
+
+        bool Transfer(Value & value, std::wstring & text, Format = {})
+        {
+            if (!reading_)
+            {
+                auto encoded = opensf::json::wire::to_utf8(std::wstring_view(text).substr(0, text.find(L'\0')));
+                if (!encoded) { return false; }
+                value.data = std::move(*encoded);
+                return true;
+            }
+            if (value.is_number())
+            {
+                text = StringUtility::ToWString(value.as_number());
+                return true;
+            }
+            if (!value.is_string()) { return false; }
+            auto const & bytes = value.get_string();
+            auto decoded = opensf::json::wire::from_utf8(std::string_view(bytes).substr(0, bytes.find('\0')));
+            if (!decoded) { return false; }
+            text = std::move(*decoded);
+            return true;
+        }
+
+        bool Transfer(Value & value, bool & field, Format = {})
+        {
+            if (!reading_) { value = field; return true; }
+            if (!value.is_boolean()) { return false; }
+            field = value.get<bool>();
+            return true;
+        }
+
+        bool ReadNumber(Value & value, double & number)
+        {
+            if (value.is_number()) { number = value.as_number(); }
+            else
+            {
+                std::wstring text;
+                if (!Transfer(value, text)) { return false; }
+                number = 0;
+                if (!text.empty() && !StringUtility::TryFromWString(text, number)) { return false; }
+            }
+            return std::isfinite(number);
+        }
+
+        bool Transfer(Value & value, double & field, Format = {})
+        {
+            if (reading_) { return ReadNumber(value, field); }
+            value = field;
+            return std::isfinite(field);
+        }
+
+        template<std::integral T>
+        bool Transfer(Value & value, T & field, Format format = {})
+        {
+            if constexpr (sizeof(T) == 8)
+            {
+                if (format != Format::Number)
+                {
+                    std::wstring text;
+                    if (!reading_) { text = StringUtility::ToWString(field); }
+                    if (!Transfer(value, text)) { return false; }
+                    if (!reading_) { return true; }
+                    if (text.empty()) { field = 0; return true; }
+                    return StringUtility::TryFromWString(text, field);
+                }
+                if (reading_)
+                {
+                    if (auto n = value.get_if<std::uint64_t>()) { return AssignInteger(*n, field); }
+                    if (auto n = value.get_if<std::int64_t>()) { return AssignInteger(*n, field); }
+                }
+            }
+            if (!reading_) { value = field; return true; }
+            double number{};
+            if (!ReadNumber(value, number) || number < std::numeric_limits<T>::lowest()) { return false; }
+            if constexpr (sizeof(T) == 8)
+            {
+                if (number >= std::ldexp(1.0, std::numeric_limits<T>::digits)) { return false; }
+            }
+            else if (number > (std::numeric_limits<T>::max)()) { return false; }
+            field = static_cast<T>(number);
+            return true;
+        }
+
+        static bool AssignInteger(auto number, auto & field)
+        {
+            using T = std::remove_reference_t<decltype(field)>;
+            if (!std::in_range<T>(number)) { return false; }
+            field = static_cast<T>(number);
+            return true;
+        }
+
+        bool Transfer(Value & value, std::byte & field, Format = {})
+        {
+            auto number = reading_ ? 0 : std::to_integer<std::int32_t>(field);
+            if (!Transfer(value, number)) { return false; }
+            if (reading_) { field = static_cast<std::byte>(number); }
+            return true;
+        }
+
+        template<class T> requires std::is_enum_v<T>
+        bool Transfer(Value & value, T & field, Format = {})
+        {
+            std::int32_t number{};
+            if (!reading_) { number = static_cast<std::int32_t>(field); }
+            if (reading_ && value.is_string())
+            {
+                std::wstring text;
+                if (!Transfer(value, text)) { return false; }
+                if (WStringToEnum(text, field).IsSuccess()) { return true; }
+                if (!StringUtility::TryFromWString(text, number)) { return false; }
+            }
+            else if (!Transfer(value, number)) { return false; }
+            if (reading_) { field = static_cast<T>(number); }
+            return true;
+        }
+
+        template<class T> requires (std::same_as<T, Guid> || std::same_as<T, LargeInteger> ||
+            std::derived_from<T, Uri> || std::same_as<T, FabricConfigVersion>)
+        bool Transfer(Value & value, T & field, Format = {})
+        {
+            if (!reading_)
+            {
+                auto text = field.ToString();
+                return Transfer(value, text);
+            }
+            std::wstring text;
+            if (!value.is_string() || !Transfer(value, text)) { return false; }
+            if constexpr (std::same_as<T, FabricConfigVersion>) { return T::FromString(text, field).IsSuccess(); }
+            else { return T::TryParse(text, field); }
+        }
+
+        bool Transfer(Value & value, Federation::NodeId & field, Format = {})
+        {
+            if (reading_ && !value.is_object()) { return false; }
+            if (!reading_) { value.data.emplace<Object>(); }
+            JsonFields fields(value, flags_, reading_);
+            LargeInteger id = reading_ ? LargeInteger() : field.IdValue;
+            fields.Field(L"Id", id);
+            if (fields.valid_ && reading_) { field = Federation::NodeId(id); }
+            return fields.valid_;
+        }
+
+        bool Transfer(Value & value, DateTime & field, Format = {})
+        {
+            if (!reading_)
+            {
+                auto text = flags_ & DateTimeInIsoFormat ? field.ToIsoString() : StringUtility::ToWString(field.get_Ticks());
+                return Transfer(value, text);
+            }
+            std::wstring text;
+            if (!Transfer(value, text)) { return false; }
+            if (!text.empty() && DateTime::TryParse(text, field)) { return true; }
+            std::int64_t ticks{};
+            if (!text.empty() && !StringUtility::TryFromWString(text, ticks)) { return false; }
+            field = DateTime(ticks);
+            return true;
+        }
+
+        bool Transfer(Value & value, TimeSpan & field, Format = {})
+        {
+            if (!reading_)
+            {
+                auto text = flags_ & DateTimeInIsoFormat ? field.ToIsoString() :
+                    StringUtility::ToWString<std::int64_t>(field.TotalMilliseconds());
+                return Transfer(value, text);
+            }
+            std::wstring text;
+            if (!Transfer(value, text)) { return false; }
+            if (text.empty() || TimeSpan::TryFromIsoString(text, field)) { return true; }
+            std::int64_t millis{};
+            if (!StringUtility::TryFromWString(text, millis)) { return false; }
+            field = TimeSpan::FromMilliseconds(static_cast<double>(millis));
+            return true;
+        }
+
+        template<class T>
+        bool Transfer(Value & value, std::shared_ptr<T> & field, Format = {})
+        {
+            if (!reading_) { return field && Transfer(value, *field); }
+            auto item = std::make_shared<T>();
+            if constexpr (requires { T::JsonTypeActivator(0); })
+            {
+                if (!value.is_object()) { return false; }
+                auto & members = value.get_object();
+                if (!members.empty() && (members.begin()->first == "Kind" || members.begin()->first == "kind"))
+                {
+                    if (!Transfer(value, *item)) { return false; }
+                    item = std::dynamic_pointer_cast<T>(T::JsonTypeActivator(item->GetActivatorDiscriminatorValue()));
+                    if (!item) { return false; }
+                }
+            }
+            if (!Transfer(value, *item)) { return false; }
+            field = std::move(item);
+            return true;
+        }
+
+        template<class T>
+        bool Transfer(Value & value, std::unique_ptr<T> & field, Format = {})
+        {
+            if (!reading_) { return field && Transfer(value, *field); }
+            auto item = std::make_unique<T>();
+            if (!Transfer(value, *item)) { return false; }
+            field = std::move(item);
+            return true;
+        }
+
+        template<class T>
+        bool Transfer(Value & value, std::vector<T> & field, Format = {})
+        {
+            if (!reading_)
+            {
+                auto & array = value.data.emplace<Array>();
+                array.reserve(field.size());
+                for (auto & item : field)
+                {
+                    if (!IsNull(item) && !Transfer(array.emplace_back(), item)) { return false; }
+                }
+                return true;
+            }
+            if (!value.is_array()) { return false; }
+            for (auto & entry : value.get_array())
+            {
+                T item{};
+                if (!Transfer(entry, item)) { return false; }
+                field.push_back(std::move(item));
+            }
+            return true;
+        }
+
+        template<class K, class T>
+        bool Transfer(Value & value, std::map<K, T> & field, Format format = {})
+        {
+            if constexpr (std::same_as<K, std::wstring>)
+            {
+                if (reading_ && value.is_object())
+                {
+                    for (auto & [name, entry] : value.get_object())
+                    {
+                        auto key = opensf::json::wire::from_utf8(name);
+                        T item{};
+                        if (!key || !Transfer(entry, item)) { return false; }
+                        field.try_emplace(std::move(*key), std::move(item));
+                    }
+                    return true;
+                }
+                if (!reading_ && format == Format::SimpleMap)
+                {
+                    auto & object = value.data.emplace<Object>();
+                    for (auto & [name, item] : field)
+                    {
+                        if (IsNull(item)) { continue; }
+                        auto key = opensf::json::wire::to_utf8(name);
+                        if (!key || !Transfer(object[std::move(*key)], item)) { return false; }
+                    }
+                    return true;
+                }
+            }
+            if (!reading_)
+            {
+                auto & array = value.data.emplace<Array>();
+                array.reserve(field.size());
+                for (auto & [name, item] : field)
+                {
+                    auto & entry = array.emplace_back();
+                    entry.data.emplace<Object>();
+                    JsonFields fields(entry, flags_, false);
+                    auto key = name;
+                    fields.Field(L"Key", key);
+                    fields.Field(L"Value", item);
+                    if (!fields.valid_) { return false; }
+                }
+                return true;
+            }
+            if (!value.is_array()) { return false; }
+            for (auto & entry : value.get_array())
+            {
+                if (!entry.is_object()) { return false; }
+                JsonFields fields(entry, flags_, true);
+                K key{};
+                T item{};
+                fields.Field(L"Key", key);
+                fields.Field(L"Value", item);
+                if (!fields.valid_) { return false; }
+                field.try_emplace(std::move(key), std::move(item));
+            }
+            return true;
+        }
+
+        Value & document_;
+        JsonSerializerFlags flags_;
+        bool reading_;
+        bool valid_ = true;
+    };
+}

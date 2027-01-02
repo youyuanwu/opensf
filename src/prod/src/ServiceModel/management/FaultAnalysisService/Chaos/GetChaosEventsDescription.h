@@ -43,11 +43,12 @@ namespace Management
                 queryPagingDescriptionSPtr_,
                 clientType_);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ChaosEventsFilter, filterSPtr_);
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::QueryPagingDescription, queryPagingDescriptionSPtr_);
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ClientType, clientType_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::ChaosEventsFilter, filterSPtr_);
+                fields.Field(ServiceModel::Constants::QueryPagingDescription, queryPagingDescriptionSPtr_);
+                fields.Field(ServiceModel::Constants::ClientType, clientType_);
+            }
 
         private:
             std::shared_ptr<ChaosEventsFilter> filterSPtr_;

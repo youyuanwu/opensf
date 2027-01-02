@@ -26,11 +26,12 @@ namespace Management
 
             bool IsEmpty() const;
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY_CHAIN()
-                SERIALIZABLE_PROPERTY(L"ResourceId", resourceId_)
-                SERIALIZABLE_PROPERTY(L"ConsumerIds", consumerIds_)
-                END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                __super::JsonProperties(fields);
+                fields.Field(L"ResourceId", resourceId_);
+                fields.Field(L"ConsumerIds", consumerIds_);
+            }
 
             FABRIC_FIELDS_02(
                 resourceId_,

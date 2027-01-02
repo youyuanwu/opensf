@@ -25,11 +25,12 @@ namespace ServiceModel
             __declspec(property(get = get_EndpointName)) std::wstring const & EndpointName;
             std::wstring const & get_EndpointName() const { return endpointName_; }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(L"applicationName", applicationName_)
-                SERIALIZABLE_PROPERTY(L"serviceName", serviceName_)
-                SERIALIZABLE_PROPERTY(L"endpointName", endpointName_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(L"applicationName", applicationName_);
+                fields.Field(L"serviceName", serviceName_);
+                fields.Field(L"endpointName", endpointName_);
+            }
 
             FABRIC_FIELDS_03(applicationName_, serviceName_, endpointName_);
 

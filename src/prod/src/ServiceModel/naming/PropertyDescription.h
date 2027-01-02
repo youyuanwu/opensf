@@ -51,11 +51,12 @@ namespace Naming
         std::wstring const & get_CustomTypeId() const { return customTypeId_; }
         PropertyValueDescriptionSPtr const & get_Value() const { return value_; }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::PropertyName, propertyName_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::CustomTypeId, customTypeId_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::Value, value_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(ServiceModel::Constants::PropertyName, propertyName_);
+            fields.Field(ServiceModel::Constants::CustomTypeId, customTypeId_);
+            fields.Field(ServiceModel::Constants::Value, value_);
+        }
 
     private:
         std::wstring propertyName_;

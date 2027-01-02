@@ -161,9 +161,10 @@ namespace HttpGateway
             __declspec(property(get = get_NextUpgradeDomain)) std::wstring &NextUpgradeDomain;
             std::wstring const& get_NextUpgradeDomain() const { return nextUpgradeDomain_; }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::UpgradeDomain, nextUpgradeDomain_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::UpgradeDomain, nextUpgradeDomain_);
+            }
 
         private:
             std::wstring nextUpgradeDomain_;
@@ -176,9 +177,10 @@ namespace HttpGateway
                 :manifest_(move(manifest))
             {}
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::Manifest, manifest_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::Manifest, manifest_);
+            }
 
         private:
             std::wstring manifest_;
@@ -192,9 +194,10 @@ namespace HttpGateway
             {
             }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::Version, version_)
-                END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::Version, version_);
+            }
 
         private:
             std::wstring version_;
@@ -207,9 +210,10 @@ namespace HttpGateway
                 :clusterConfiguration_(std::move(clusterConfiguration))
             {}
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ClusterConfiguration, clusterConfiguration_)
-                END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::ClusterConfiguration, clusterConfiguration_);
+            }
 
         private:
             std::wstring clusterConfiguration_;
@@ -229,9 +233,10 @@ namespace HttpGateway
 			__declspec(property(get = get_ServiceState)) std::wstring & ServiceState;
 			std::wstring const & get_ServiceState() const { return serviceState_; }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ServiceState, serviceState_)
-                END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::ServiceState, serviceState_);
+            }
 
         private:
             std::wstring serviceState_;
@@ -248,10 +253,11 @@ namespace HttpGateway
             __declspec(property(get = get_ClusterManifestFilePath)) std::wstring &ClusterManifestFilePath;
             std::wstring const& get_ClusterManifestFilePath() const { return clusterManifestFilePath_; }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::CodeFilePath, codeFilePath_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ClusterManifestFilePath, clusterManifestFilePath_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::CodeFilePath, codeFilePath_);
+                fields.Field(ServiceModel::Constants::ClusterManifestFilePath, clusterManifestFilePath_);
+            }
 
         private:
             std::wstring codeFilePath_;
@@ -269,10 +275,11 @@ namespace HttpGateway
             __declspec(property(get = get_ConfigVersion)) std::wstring &ConfigVersion;
             std::wstring const& get_ConfigVersion() const { return configVersion_; }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::CodeVersion, codeVersion_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ConfigVersion, configVersion_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::CodeVersion, codeVersion_);
+                fields.Field(ServiceModel::Constants::ConfigVersion, configVersion_);
+            }
 
         private:
             std::wstring codeVersion_;
@@ -287,9 +294,10 @@ namespace HttpGateway
             {
             }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::Version, commitVersion_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::Version, commitVersion_);
+            }
 
         private:
             int64 commitVersion_;

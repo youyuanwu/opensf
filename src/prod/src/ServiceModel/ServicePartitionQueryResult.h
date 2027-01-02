@@ -64,17 +64,18 @@ namespace ServiceModel
 
         Common::ErrorCode FromPublicApi(/* [in] */ FABRIC_SERVICE_PARTITION_QUERY_RESULT_ITEM const& partitionQueryResult);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_ENUM(Constants::ServiceKind, serviceResultKind_)
-            SERIALIZABLE_PROPERTY(Constants::PartitionInformation, partitionInformation_)
-            SERIALIZABLE_PROPERTY_IF(Constants::InstanceCount, instanceCount_, serviceResultKind_ == FABRIC_SERVICE_KIND_STATELESS)
-            SERIALIZABLE_PROPERTY_IF(Constants::TargetReplicaSetSize, targetReplicaSetSize_, serviceResultKind_ == FABRIC_SERVICE_KIND_STATEFUL)
-            SERIALIZABLE_PROPERTY_IF(Constants::MinReplicaSetSize, minReplicaSetSize_, serviceResultKind_ == FABRIC_SERVICE_KIND_STATEFUL)
-            SERIALIZABLE_PROPERTY_ENUM(Constants::HealthState, healthState_)
-            SERIALIZABLE_PROPERTY_ENUM(Constants::PartitionStatus, partitionStatus_)
-            SERIALIZABLE_PROPERTY_IF(Constants::LastQuorumLossDurationInSeconds, lastQuorumLossDurationInSeconds_, serviceResultKind_ == FABRIC_SERVICE_KIND_STATEFUL)
-            SERIALIZABLE_PROPERTY_IF(renameAsPrimaryEpoch_? Constants::PrimaryEpoch: Constants::CurrentConfigurationEpoch, currentConfigurationEpoch_, serviceResultKind_ == FABRIC_SERVICE_KIND_STATEFUL)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Enum(Constants::ServiceKind, serviceResultKind_);
+            fields.Field(Constants::PartitionInformation, partitionInformation_);
+            fields.Field(Constants::InstanceCount, instanceCount_, serviceResultKind_ == FABRIC_SERVICE_KIND_STATELESS);
+            fields.Field(Constants::TargetReplicaSetSize, targetReplicaSetSize_, serviceResultKind_ == FABRIC_SERVICE_KIND_STATEFUL);
+            fields.Field(Constants::MinReplicaSetSize, minReplicaSetSize_, serviceResultKind_ == FABRIC_SERVICE_KIND_STATEFUL);
+            fields.Enum(Constants::HealthState, healthState_);
+            fields.Enum(Constants::PartitionStatus, partitionStatus_);
+            fields.Field(Constants::LastQuorumLossDurationInSeconds, lastQuorumLossDurationInSeconds_, serviceResultKind_ == FABRIC_SERVICE_KIND_STATEFUL);
+            fields.Field(renameAsPrimaryEpoch_? Constants::PrimaryEpoch: Constants::CurrentConfigurationEpoch, currentConfigurationEpoch_, serviceResultKind_ == FABRIC_SERVICE_KIND_STATEFUL);
+        }
 
         // TODO: DYNAMIC_SIZE_ESTIMATION_MEMBER(currentConfigurationEpoch_) ?
         BEGIN_DYNAMIC_SIZE_ESTIMATION()

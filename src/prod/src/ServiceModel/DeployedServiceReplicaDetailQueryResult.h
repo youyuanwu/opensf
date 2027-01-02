@@ -79,23 +79,24 @@ namespace ServiceModel
             replicaStatus_,
             deployedServiceReplicaQueryResult_)
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_ENUM(Constants::ServiceKind, kind_)
-            SERIALIZABLE_PROPERTY(Constants::ServiceName, serviceName_)
-            SERIALIZABLE_PROPERTY(Constants::PartitionId, partitionId_)
-            SERIALIZABLE_PROPERTY_ENUM(Constants::CurrentServiceOperation, currentServiceOperation_)
-            SERIALIZABLE_PROPERTY(Constants::CurrentServiceOperationStartTimeUtc, currentServiceOperationStartTime_)
-            SERIALIZABLE_PROPERTY(Constants::ReportedLoad, reportedLoad_)
-            SERIALIZABLE_PROPERTY_IF(Constants::InstanceId, instanceId_, kind_ == FABRIC_SERVICE_KIND_STATELESS)
-            SERIALIZABLE_PROPERTY_IF(Constants::ReplicaId, replicaId_, kind_ == FABRIC_SERVICE_KIND_STATEFUL)
-            SERIALIZABLE_PROPERTY_ENUM_IF(Constants::CurrentReplicatorOperation, currentReplicatorOperation_, kind_ == FABRIC_SERVICE_KIND_STATEFUL)
-            SERIALIZABLE_PROPERTY_ENUM_IF(Constants::ReadStatus, readStatus_, kind_ == FABRIC_SERVICE_KIND_STATEFUL)
-            SERIALIZABLE_PROPERTY_ENUM_IF(Constants::WriteStatus, writeStatus_, kind_ == FABRIC_SERVICE_KIND_STATEFUL)
-            SERIALIZABLE_PROPERTY_IF(Constants::ReplicatorStatus, replicatorStatus_, replicatorStatus_ != nullptr)
-            SERIALIZABLE_PROPERTY_IF(Constants::ReplicaStatus, replicaStatus_, replicaStatus_ != nullptr)
-            SERIALIZABLE_PROPERTY_IF(Constants::DeployedServiceReplica, deployedServiceReplicaQueryResult_, kind_ == FABRIC_SERVICE_KIND_STATEFUL)
-            SERIALIZABLE_PROPERTY_IF(Constants::DeployedServiceReplicaInstance, deployedServiceReplicaQueryResult_, kind_ == FABRIC_SERVICE_KIND_STATELESS)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Enum(Constants::ServiceKind, kind_);
+            fields.Field(Constants::ServiceName, serviceName_);
+            fields.Field(Constants::PartitionId, partitionId_);
+            fields.Enum(Constants::CurrentServiceOperation, currentServiceOperation_);
+            fields.Field(Constants::CurrentServiceOperationStartTimeUtc, currentServiceOperationStartTime_);
+            fields.Field(Constants::ReportedLoad, reportedLoad_);
+            fields.Field(Constants::InstanceId, instanceId_, kind_ == FABRIC_SERVICE_KIND_STATELESS);
+            fields.Field(Constants::ReplicaId, replicaId_, kind_ == FABRIC_SERVICE_KIND_STATEFUL);
+            fields.Enum(Constants::CurrentReplicatorOperation, currentReplicatorOperation_, kind_ == FABRIC_SERVICE_KIND_STATEFUL);
+            fields.Enum(Constants::ReadStatus, readStatus_, kind_ == FABRIC_SERVICE_KIND_STATEFUL);
+            fields.Enum(Constants::WriteStatus, writeStatus_, kind_ == FABRIC_SERVICE_KIND_STATEFUL);
+            fields.Field(Constants::ReplicatorStatus, replicatorStatus_, replicatorStatus_ != nullptr);
+            fields.Field(Constants::ReplicaStatus, replicaStatus_, replicaStatus_ != nullptr);
+            fields.Field(Constants::DeployedServiceReplica, deployedServiceReplicaQueryResult_, kind_ == FABRIC_SERVICE_KIND_STATEFUL);
+            fields.Field(Constants::DeployedServiceReplicaInstance, deployedServiceReplicaQueryResult_, kind_ == FABRIC_SERVICE_KIND_STATELESS);
+        }
 
     private:
         FABRIC_SERVICE_KIND kind_;

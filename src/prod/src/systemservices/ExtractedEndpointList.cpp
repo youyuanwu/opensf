@@ -22,7 +22,7 @@ ExtractedEndpointList::ExtractedEndpointList()
 
 bool ExtractedEndpointList::FromString(std::wstring const& serializedString, ExtractedEndpointList & extractedEndpointList)
 {
-    ErrorCode error = JsonHelper::Deserialize(extractedEndpointList, serializedString);      
+    ErrorCode error = opensf::deserialize_json(extractedEndpointList, serializedString);
     if (!error.IsSuccess())
     {      
         std::wstring errorMessage = wformatString("Could not parse service location '{0}'", error);

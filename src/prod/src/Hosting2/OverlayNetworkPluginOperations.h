@@ -166,10 +166,11 @@ namespace Hosting2
         QueryResponse() {};
         ~QueryResponse() {};
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(QueryResponse::ReturnCodeParameter, ReturnCode)
-            SERIALIZABLE_PROPERTY(QueryResponse::MessageParameter, Message)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(QueryResponse::ReturnCodeParameter, ReturnCode);
+            fields.Field(QueryResponse::MessageParameter, Message);
+        }
 
         int ReturnCode;
         wstring Message;

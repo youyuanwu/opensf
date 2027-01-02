@@ -33,10 +33,11 @@ namespace Management
 
             FABRIC_FIELDS_02(serviceName_, partitionId_);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ServiceName, serviceName_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::PartitionId, partitionId_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::ServiceName, serviceName_);
+                fields.Field(ServiceModel::Constants::PartitionId, partitionId_);
+            }
 
         private:
             Common::NamingUri serviceName_;

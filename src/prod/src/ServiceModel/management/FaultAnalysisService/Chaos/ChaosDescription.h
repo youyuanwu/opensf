@@ -37,11 +37,12 @@ namespace Management
                 status_,
                 scheduleStatus_);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::ChaosParameters, chaosParametersUPtr_);
-            SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::ChaosStatus, status_)
-            SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::ChaosScheduleStatus, scheduleStatus_);
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::ChaosParameters, chaosParametersUPtr_);
+                fields.Enum(ServiceModel::Constants::ChaosStatus, status_);
+                fields.Enum(ServiceModel::Constants::ChaosScheduleStatus, scheduleStatus_);
+            }
 
         private:
 

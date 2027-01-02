@@ -25,11 +25,12 @@ namespace ServiceModel
             __declspec(property(get = get_Type)) PathMatchType::Enum const & Type;
             PathMatchType::Enum const & get_Type() const { return type_; }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(L"value", value_)
-                SERIALIZABLE_PROPERTY(L"rewrite", rewrite_)
-                SERIALIZABLE_PROPERTY_ENUM(L"type", type_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(L"value", value_);
+                fields.Field(L"rewrite", rewrite_);
+                fields.Enum(L"type", type_);
+            }
 
             FABRIC_FIELDS_03(value_, rewrite_, type_);
 

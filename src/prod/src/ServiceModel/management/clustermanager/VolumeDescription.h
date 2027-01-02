@@ -42,11 +42,12 @@ namespace Management
 
             virtual void RemoveSensitiveInformation() {};
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::KindLowerCase, provider_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::volumeName, volumeName_)
-                SERIALIZABLE_PROPERTY_IF(ServiceModel::Constants::volumeDescription, description_, !description_.empty())
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Enum(ServiceModel::Constants::KindLowerCase, provider_);
+                fields.Field(ServiceModel::Constants::volumeName, volumeName_);
+                fields.Field(ServiceModel::Constants::volumeDescription, description_, !description_.empty());
+            }
 
             BEGIN_BASE_DYNAMIC_SIZE_ESTIMATION()
                 DYNAMIC_SIZE_ESTIMATION_MEMBER(volumeName_)
@@ -124,12 +125,13 @@ namespace Management
 
             virtual void RemoveSensitiveInformation() override;
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY_CHAIN();
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::accountName, accountName_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::accountKey, accountKey_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::shareName, shareName_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                __super::JsonProperties(fields);
+                fields.Field(ServiceModel::Constants::accountName, accountName_);
+                fields.Field(ServiceModel::Constants::accountKey, accountKey_);
+                fields.Field(ServiceModel::Constants::shareName, shareName_);
+            }
 
             BEGIN_DYNAMIC_SIZE_ESTIMATION()
                 DYNAMIC_SIZE_ESTIMATION_CHAIN();

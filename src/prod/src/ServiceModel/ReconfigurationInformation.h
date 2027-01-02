@@ -38,12 +38,13 @@ namespace ServiceModel
         void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
         std::wstring ToString() const;
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_ENUM(Constants::PreviousConfigurationRole, previousConfigurationRole_)
-            SERIALIZABLE_PROPERTY_ENUM(Constants::ReconfigurationPhase, reconfigurationPhase_)
-            SERIALIZABLE_PROPERTY_ENUM(Constants::ReconfigurationType, reconfigurationType_)
-            SERIALIZABLE_PROPERTY(Constants::ReconfigurationStartTimeUtc, reconfigurationStartTimeUtc_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Enum(Constants::PreviousConfigurationRole, previousConfigurationRole_);
+            fields.Enum(Constants::ReconfigurationPhase, reconfigurationPhase_);
+            fields.Enum(Constants::ReconfigurationType, reconfigurationType_);
+            fields.Field(Constants::ReconfigurationStartTimeUtc, reconfigurationStartTimeUtc_);
+        }
 
             FABRIC_FIELDS_04(
                 previousConfigurationRole_,

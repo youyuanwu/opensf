@@ -44,12 +44,13 @@ namespace ServiceModel
         void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
         std::wstring ToString() const;
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::Name, name_)
-            SERIALIZABLE_PROPERTY(Constants::ReservationCapacity, reservationCapacity_)
-            SERIALIZABLE_PROPERTY(Constants::ApplicationCapacity, applicationCapacity_)
-            SERIALIZABLE_PROPERTY(Constants::ApplicationLoad, applicationLoad_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(Constants::Name, name_);
+            fields.Field(Constants::ReservationCapacity, reservationCapacity_);
+            fields.Field(Constants::ApplicationCapacity, applicationCapacity_);
+            fields.Field(Constants::ApplicationLoad, applicationLoad_);
+        }
 
         FABRIC_FIELDS_04(name_,
             reservationCapacity_,

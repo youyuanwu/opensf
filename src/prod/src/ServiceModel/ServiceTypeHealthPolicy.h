@@ -51,11 +51,12 @@ namespace ServiceModel
 
         void clear();
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::MaxPercentUnhealthyServices, MaxPercentUnhealthyServices)
-            SERIALIZABLE_PROPERTY(Constants::MaxPercentUnhealthyPartitionsPerService, MaxPercentUnhealthyPartitionsPerService)
-            SERIALIZABLE_PROPERTY(Constants::MaxPercentUnhealthyReplicasPerPartition, MaxPercentUnhealthyReplicasPerPartition)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(Constants::MaxPercentUnhealthyServices, MaxPercentUnhealthyServices);
+            fields.Field(Constants::MaxPercentUnhealthyPartitionsPerService, MaxPercentUnhealthyPartitionsPerService);
+            fields.Field(Constants::MaxPercentUnhealthyReplicasPerPartition, MaxPercentUnhealthyReplicasPerPartition);
+        }
 
         FABRIC_FIELDS_03(MaxPercentUnhealthyServices, MaxPercentUnhealthyPartitionsPerService, MaxPercentUnhealthyReplicasPerPartition);
 

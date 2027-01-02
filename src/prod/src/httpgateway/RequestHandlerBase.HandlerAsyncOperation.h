@@ -83,19 +83,19 @@ namespace HttpGateway
         template<typename T>
         inline Common::ErrorCode Serialize(T &object, __out_opt Common::ByteBufferUPtr &bytesUPtr)
         {
-            return Common::JsonHelper::Serialize(object, bytesUPtr, GetSerializerFlags());
+            return opensf::serialize_json(object, bytesUPtr, GetSerializerFlags());
         }
 
         template<typename T>
         inline Common::ErrorCode Deserialize(T &object, __in Common::ByteBufferUPtr const &bytesUPtr)
         {
-            return Common::JsonHelper::Deserialize(object, bytesUPtr, GetSerializerFlags());
+            return opensf::deserialize_json(object, bytesUPtr, GetSerializerFlags());
         }
 
         template<typename T>
         inline Common::ErrorCode Deserialize(T &object, __in std::wstring const &str)
         {
-            return Common::JsonHelper::Deserialize(object, str, GetSerializerFlags());
+            return opensf::deserialize_json(object, str, GetSerializerFlags());
         }
 
     protected:

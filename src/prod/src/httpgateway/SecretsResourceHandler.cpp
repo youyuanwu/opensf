@@ -39,11 +39,12 @@ namespace JsonObjectModels {
         __declspec (property(get = get_Description)) wstring const & Description;
         wstring const & get_Description() const { return description_; }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(L"kind", kind_)
-            SERIALIZABLE_PROPERTY(L"description", description_)
-            SERIALIZABLE_PROPERTY(L"contentType", contentType_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(L"kind", kind_);
+            fields.Field(L"description", description_);
+            fields.Field(L"contentType", contentType_);
+        }
 
     private:
         wstring kind_;
@@ -73,9 +74,10 @@ namespace JsonObjectModels {
         __declspec (property(get = get_Value)) wstring const & Value;
         wstring const & get_Value() const { return value_; }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(L"value", value_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(L"value", value_);
+        }
 
     private:
         wstring value_;
@@ -118,10 +120,11 @@ namespace JsonObjectModels {
                 this->properties_.Description);
         }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(L"name", name_)
-            SERIALIZABLE_PROPERTY(L"properties", properties_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(L"name", name_);
+            fields.Field(L"properties", properties_);
+        }
 
     private:
         wstring name_;
@@ -167,10 +170,11 @@ namespace JsonObjectModels {
                 L"");           // description
         }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(L"properties", properties_)
-            SERIALIZABLE_PROPERTY(L"name", version_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(L"properties", properties_);
+            fields.Field(L"name", version_);
+        }
 
     private:
         wstring version_;
@@ -202,9 +206,10 @@ namespace JsonObjectModels {
         wstring const & get_Value() const { return value_; }
         void set_value(std::wstring const & value) { this->value_ = value; }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(L"value", value_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(L"value", value_);
+        }
 
     private:
         wstring value_;
@@ -234,10 +239,11 @@ namespace JsonObjectModels {
                 });
         }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(L"ContinuationToken", continuationToken_)
-            SERIALIZABLE_PROPERTY(L"Items", secrets_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(L"ContinuationToken", continuationToken_);
+            fields.Field(L"Items", secrets_);
+        }
 
     private:
         wstring continuationToken_;
@@ -283,10 +289,11 @@ namespace JsonObjectModels {
         }
 
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(L"ContinuationToken", continuationToken_)
-            SERIALIZABLE_PROPERTY(L"Items", secretValues_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(L"ContinuationToken", continuationToken_);
+            fields.Field(L"Items", secretValues_);
+        }
 
     private:
         wstring continuationToken_;

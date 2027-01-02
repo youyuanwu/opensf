@@ -93,7 +93,7 @@ void OverlayNetworkPluginOperations::ExecutePostRequest(std::unique_ptr<web::htt
                         jsonString);
 
                     QueryResponse queryResponse;
-                    auto error = JsonHelper::Deserialize(queryResponse, jsonString);
+                    auto error = opensf::deserialize_json(queryResponse, jsonString);
                     if (!error.IsSuccess())
                     {
                         WriteWarning(
@@ -237,7 +237,7 @@ void OverlayNetworkPluginOperations::UpdateRoutesAsyncOperation::OnStart(AsyncOp
         this->routingInfo_);
 
     wstring routingInfoString;
-    auto error = JsonHelper::Serialize(*this->routingInfo_.get(), routingInfoString);
+    auto error = opensf::serialize_json(*this->routingInfo_.get(), routingInfoString);
     if (!error.IsSuccess())
     {
         this->TryComplete(thisSPtr, error);
@@ -291,7 +291,7 @@ void OverlayNetworkPluginOperations::AttachContainerAsyncOperation::OnStart(Asyn
         this->params_);
 
     wstring paramsString;
-    auto error = JsonHelper::Serialize(*this->params_.get(), paramsString);
+    auto error = opensf::serialize_json(*this->params_.get(), paramsString);
     if (!error.IsSuccess())
     {
         this->TryComplete(thisSPtr, error);
@@ -352,7 +352,7 @@ void OverlayNetworkPluginOperations::DetachContainerAsyncOperation::OnStart(Asyn
         params);
 
     wstring paramsString;
-    auto error = JsonHelper::Serialize(*params.get(), paramsString);
+    auto error = opensf::serialize_json(*params.get(), paramsString);
     if (!error.IsSuccess())
     {
         this->TryComplete(thisSPtr, error);

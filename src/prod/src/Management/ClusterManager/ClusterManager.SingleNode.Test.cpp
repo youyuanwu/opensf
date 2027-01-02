@@ -2918,7 +2918,7 @@ void ClusterManagerTest::ApplicationUpgradeDescriptionWrapperUnitTestHelper(bool
     }
 
     std::wstring json;
-    JsonHelper::Serialize(wrapper, json);
+    opensf::serialize_json(wrapper, json);
 
     Trace.WriteInfo(TestSource, "Serialized JSON = '{0}'", json);
 
@@ -2932,7 +2932,7 @@ void ClusterManagerTest::ApplicationUpgradeDescriptionWrapperUnitTestHelper(bool
     }
 
     ApplicationUpgradeDescriptionWrapper rebuiltWrapper;
-    JsonHelper::Deserialize(rebuiltWrapper, json);
+    opensf::deserialize_json(rebuiltWrapper, json);
 
     if (validHealthPolicy)
     {
@@ -3358,7 +3358,7 @@ void ClusterManagerTest::FabricUpgradeDescriptionWrapperUnitTestHelper(bool vali
     }
 
     std::wstring json;
-    JsonHelper::Serialize(wrapper, json);
+    opensf::serialize_json(wrapper, json);
 
     Trace.WriteInfo(TestSource, "Serialized JSON = '{0}'", json);
 
@@ -3374,7 +3374,7 @@ void ClusterManagerTest::FabricUpgradeDescriptionWrapperUnitTestHelper(bool vali
     }
 
     FabricUpgradeDescriptionWrapper rebuiltWrapper;
-    JsonHelper::Deserialize(rebuiltWrapper, json);
+    opensf::deserialize_json(rebuiltWrapper, json);
 
     if (validHealthPolicy)
     {
@@ -3552,11 +3552,11 @@ void ClusterManagerTest::VerifyJsonSerialization(
     Trace.WriteWarning(TestSource, "Testing JSON serialization");
 
     std::wstring jsonString;
-    auto error = JsonHelper::Serialize(*updateDescription, jsonString);
+    auto error = opensf::serialize_json(*updateDescription, jsonString);
     VERIFY(error.IsSuccess(), "Serialize: error={0}", error);
 
     TUpdateDescription jsonDescription;
-    error = JsonHelper::Deserialize(jsonDescription, jsonString);
+    error = opensf::deserialize_json(jsonDescription, jsonString);
     VERIFY(error.IsSuccess(), "Deserialize: '{0}' error={1}", jsonString, error);
 
     expect(*updateDescription == jsonDescription) << fatal;

@@ -50,11 +50,12 @@ namespace Store
 
         FABRIC_FIELDS_03( currentPhase_, state_, nextPhase_ )
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::CurrentPhase, currentPhase_)
-            SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::State, state_)
-            SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::NextPhase, nextPhase_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Enum(ServiceModel::Constants::CurrentPhase, currentPhase_);
+            fields.Enum(ServiceModel::Constants::State, state_);
+            fields.Enum(ServiceModel::Constants::NextPhase, nextPhase_);
+        }
 
     private:
         MigrationPhase::Enum currentPhase_;

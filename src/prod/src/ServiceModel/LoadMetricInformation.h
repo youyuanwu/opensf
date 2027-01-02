@@ -124,32 +124,33 @@ namespace ServiceModel
         void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
         std::wstring ToString() const;
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::Name, name_)
-            SERIALIZABLE_PROPERTY(Constants::IsBalancedBefore, isBlanacedBefore_)
-            SERIALIZABLE_PROPERTY(Constants::IsBalancedAfter, isBlanacedAfter_)
-            SERIALIZABLE_PROPERTY(Constants::DeviationBefore, deviationBefore_)
-            SERIALIZABLE_PROPERTY(Constants::DeviationAfter, deviationAfter_)
-            SERIALIZABLE_PROPERTY(Constants::BalancingThreshold, balancingThreshold_)
-            SERIALIZABLE_PROPERTY(Constants::Action, action_)
-            SERIALIZABLE_PROPERTY(Constants::ActivityThreshold, activityThreshold_)
-            SERIALIZABLE_PROPERTY(Constants::ClusterCapacity, clusterCapacity_)
-            SERIALIZABLE_PROPERTY(Constants::ClusterLoad, clusterLoad_)
-            SERIALIZABLE_PROPERTY(Constants::RemainingUnbufferedCapacity, remainingUnbufferedCapacity_)
-            SERIALIZABLE_PROPERTY(Constants::NodeBufferPercentage, nodeBufferPercentage_)
-            SERIALIZABLE_PROPERTY(Constants::BufferedCapacity, bufferedCapacity_)
-            SERIALIZABLE_PROPERTY(Constants::RemainingBufferedCapacity, remainingBufferedCapacity_)
-            SERIALIZABLE_PROPERTY(Constants::IsClusterCapacityViolation, isClusterCapacityViolation_)
-            SERIALIZABLE_PROPERTY(Constants::MinNodeLoadValue, minNodeLoadValue_)
-            SERIALIZABLE_PROPERTY(Constants::MinNodeLoadId, minNodeLoadNodeId_)
-            SERIALIZABLE_PROPERTY(Constants::MaxNodeLoadValue, maxNodeLoadValue_)
-            SERIALIZABLE_PROPERTY(Constants::MaxNodeLoadId, maxNodeLoadNodeId_)
-            SERIALIZABLE_PROPERTY(Constants::CurrentClusterLoad, currentClusterLoad_)
-            SERIALIZABLE_PROPERTY(Constants::BufferedClusterCapacityRemaining, bufferedClusterCapacityRemaining_)
-            SERIALIZABLE_PROPERTY(Constants::ClusterCapacityRemaining, clusterCapacityRemaining_)
-            SERIALIZABLE_PROPERTY(Constants::MaximumNodeLoad, maximumNodeLoad_)
-            SERIALIZABLE_PROPERTY(Constants::MinimumNodeLoad, minimumNodeLoad_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(Constants::Name, name_);
+            fields.Field(Constants::IsBalancedBefore, isBlanacedBefore_);
+            fields.Field(Constants::IsBalancedAfter, isBlanacedAfter_);
+            fields.Field(Constants::DeviationBefore, deviationBefore_);
+            fields.Field(Constants::DeviationAfter, deviationAfter_);
+            fields.Field(Constants::BalancingThreshold, balancingThreshold_);
+            fields.Field(Constants::Action, action_);
+            fields.Field(Constants::ActivityThreshold, activityThreshold_);
+            fields.Field(Constants::ClusterCapacity, clusterCapacity_);
+            fields.Field(Constants::ClusterLoad, clusterLoad_);
+            fields.Field(Constants::RemainingUnbufferedCapacity, remainingUnbufferedCapacity_);
+            fields.Field(Constants::NodeBufferPercentage, nodeBufferPercentage_);
+            fields.Field(Constants::BufferedCapacity, bufferedCapacity_);
+            fields.Field(Constants::RemainingBufferedCapacity, remainingBufferedCapacity_);
+            fields.Field(Constants::IsClusterCapacityViolation, isClusterCapacityViolation_);
+            fields.Field(Constants::MinNodeLoadValue, minNodeLoadValue_);
+            fields.Field(Constants::MinNodeLoadId, minNodeLoadNodeId_);
+            fields.Field(Constants::MaxNodeLoadValue, maxNodeLoadValue_);
+            fields.Field(Constants::MaxNodeLoadId, maxNodeLoadNodeId_);
+            fields.Field(Constants::CurrentClusterLoad, currentClusterLoad_);
+            fields.Field(Constants::BufferedClusterCapacityRemaining, bufferedClusterCapacityRemaining_);
+            fields.Field(Constants::ClusterCapacityRemaining, clusterCapacityRemaining_);
+            fields.Field(Constants::MaximumNodeLoad, maximumNodeLoad_);
+            fields.Field(Constants::MinimumNodeLoad, minimumNodeLoad_);
+        }
 
         FABRIC_FIELDS_24(name_,
         isBlanacedBefore_,

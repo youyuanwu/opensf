@@ -201,9 +201,10 @@ namespace ServiceModel
         LIST_TYPE() : Items(), ContinuationToken() {} \
         std::vector<ENTRY_TYPE> Items; \
         std::wstring ContinuationToken; \
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES() \
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::ContinuationToken, ContinuationToken) \
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::Items, Items) \
-        END_JSON_SERIALIZABLE_PROPERTIES() \
+        void JsonProperties(Common::JsonFields & fields) override \
+        { \
+            fields.Field(ServiceModel::Constants::ContinuationToken, ContinuationToken); \
+            fields.Field(ServiceModel::Constants::Items, Items); \
+        } \
     };
 }

@@ -32,11 +32,12 @@ namespace ServiceModel
             std::vector<std::wstring> const & get_DefaultSinkRefs() const { return defaultSinkRefs_; }
             void put_DefaultSinkRefs(std::vector<std::wstring> const & value) { defaultSinkRefs_ = value; }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(L"sinks", sinks_)
-                SERIALIZABLE_PROPERTY(L"enabled", enabled_)
-                SERIALIZABLE_PROPERTY(L"defaultSinkRefs", defaultSinkRefs_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(L"sinks", sinks_);
+                fields.Field(L"enabled", enabled_);
+                fields.Field(L"defaultSinkRefs", defaultSinkRefs_);
+            }
 
             FABRIC_FIELDS_03(sinks_, enabled_, defaultSinkRefs_);
 

@@ -84,7 +84,7 @@ protected:
         ByteBufferUPtr requestBody = nullptr;
 
         Envelope message = Envelope::CreateTelemetryMessage(move(event), owner_.instrumentationKey_);
-        JsonHelper::Serialize(message, requestBody);
+        opensf::serialize_json(message, requestBody);
 
         string jsonData;
 

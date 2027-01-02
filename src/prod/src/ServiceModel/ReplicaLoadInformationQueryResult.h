@@ -33,11 +33,12 @@ namespace ServiceModel
 
         Common::ErrorCode FromPublicApi(/* [in] */ FABRIC_REPLICA_LOAD_INFORMATION const& );
              
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::PartitionId, partitionId_)
-            SERIALIZABLE_PROPERTY(Constants::ReplicaOrInstanceId, replicaOrInstanceId_)
-            SERIALIZABLE_PROPERTY(Constants::ReportedLoad, loadMetricReports_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(Constants::PartitionId, partitionId_);
+            fields.Field(Constants::ReplicaOrInstanceId, replicaOrInstanceId_);
+            fields.Field(Constants::ReportedLoad, loadMetricReports_);
+        }
 
         void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
         std::wstring ToString() const;

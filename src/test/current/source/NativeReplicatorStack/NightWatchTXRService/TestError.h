@@ -51,10 +51,11 @@ namespace NightWatchTXRService
                 TestStatus::ToString(status_));
         }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(L"Msg", msg_)
-            SERIALIZABLE_PROPERTY_ENUM(L"Status", status_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(L"Msg", msg_);
+            fields.Enum(L"Status", status_);
+        }
 
     private:
         std::wstring msg_;

@@ -41,13 +41,14 @@ namespace ServiceModel
 
         std::wstring ToString() const;
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::Name, Name)
-            SERIALIZABLE_PROPERTY_ENUM(Constants::Weight, Weight)
-            SERIALIZABLE_PROPERTY(Constants::PrimaryDefaultLoad, PrimaryDefaultLoad)
-            SERIALIZABLE_PROPERTY(Constants::SecondaryDefaultLoad, SecondaryDefaultLoad)
-            SERIALIZABLE_PROPERTY(Constants::DefaultLoad, PrimaryDefaultLoad)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(Constants::Name, Name);
+            fields.Enum(Constants::Weight, Weight);
+            fields.Field(Constants::PrimaryDefaultLoad, PrimaryDefaultLoad);
+            fields.Field(Constants::SecondaryDefaultLoad, SecondaryDefaultLoad);
+            fields.Field(Constants::DefaultLoad, PrimaryDefaultLoad);
+        }
 
         FABRIC_FIELDS_04(PrimaryDefaultLoad, SecondaryDefaultLoad, Name, Weight);
 

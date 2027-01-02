@@ -32,10 +32,11 @@ namespace Management
                 timeStampUtc_,
                 faults_);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY_CHAIN()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::Faults, faults_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                __super::JsonProperties(fields);
+                fields.Field(ServiceModel::Constants::Faults, faults_);
+            }
 
         private:
             std::vector<std::wstring> faults_;

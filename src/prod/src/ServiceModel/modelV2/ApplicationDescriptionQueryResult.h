@@ -25,10 +25,11 @@ namespace ServiceModel
                 std::wstring const &description,
                 std::vector<std::wstring> &&serviceNames);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(L"name", applicationName_)
-                SERIALIZABLE_PROPERTY(L"properties", properties_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(L"name", applicationName_);
+                fields.Field(L"properties", properties_);
+            }
 
             BEGIN_DYNAMIC_SIZE_ESTIMATION()
                 DYNAMIC_SIZE_ESTIMATION_MEMBER(applicationName_)
@@ -75,14 +76,15 @@ namespace ServiceModel
                         std::wstring const &statusDetails,
                         ServiceModel::SingleInstanceDeploymentStatus::Enum status);
 
-                    BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                        SERIALIZABLE_PROPERTY(L"description", description_)
-                        SERIALIZABLE_PROPERTY_IF(L"serviceNames", serviceNames_, (serviceNames_.size() != 0))
-                        SERIALIZABLE_PROPERTY_ENUM(L"healthState", HealthState)
-                        SERIALIZABLE_PROPERTY_IF(Constants::statusDetails, statusDetails_, !statusDetails_.empty())
-                        SERIALIZABLE_PROPERTY_ENUM(Constants::status, status_)
-                        SERIALIZABLE_PROPERTY_IF(Constants::unhealthyEvaluation, UnhealthyEvaluation, !UnhealthyEvaluation.empty())
-                    END_JSON_SERIALIZABLE_PROPERTIES()
+                    void JsonProperties(Common::JsonFields & fields) override
+                    {
+                        fields.Field(L"description", description_);
+                        fields.Field(L"serviceNames", serviceNames_, (serviceNames_.size() != 0));
+                        fields.Enum(L"healthState", HealthState);
+                        fields.Field(Constants::statusDetails, statusDetails_, !statusDetails_.empty());
+                        fields.Enum(Constants::status, status_);
+                        fields.Field(Constants::unhealthyEvaluation, UnhealthyEvaluation, !UnhealthyEvaluation.empty());
+                    }
     
                     BEGIN_DYNAMIC_SIZE_ESTIMATION()
                         DYNAMIC_SIZE_ESTIMATION_MEMBER(description_)

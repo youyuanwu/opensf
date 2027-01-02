@@ -30,10 +30,11 @@ namespace Management
 
             FABRIC_FIELDS_02(nodeName_, nodeInstanceId_);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::NodeName, nodeName_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::NodeInstanceId, nodeInstanceId_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::NodeName, nodeName_);
+                fields.Field(ServiceModel::Constants::NodeInstanceId, nodeInstanceId_);
+            }
 
         private:
             std::wstring nodeName_;

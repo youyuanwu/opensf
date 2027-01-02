@@ -41,9 +41,10 @@ namespace Reliability
         Common::ErrorCode FromPublicApi(
             FABRIC_UPGRADE_SAFETY_CHECK const &);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::SafetyCheck, safetyCheck_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(ServiceModel::Constants::SafetyCheck, safetyCheck_);
+        }
 
         FABRIC_FIELDS_01(safetyCheck_);
 
@@ -84,9 +85,10 @@ namespace Reliability
 
         virtual void WriteTo(Common::TextWriter & w, Common::FormatOptions const&) const;
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES();
-            SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::Kind, kind_);
-        END_JSON_SERIALIZABLE_PROPERTIES();
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Enum(ServiceModel::Constants::Kind, kind_);
+        }
 
         JSON_TYPE_ACTIVATOR_METHOD(UpgradeSafetyCheck, UpgradeSafetyCheckKind::Enum, kind_, CreateSPtr);
 
@@ -139,10 +141,11 @@ namespace Reliability
 
         virtual void WriteTo(Common::TextWriter & w, Common::FormatOptions const&) const;
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_CHAIN();
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::PartitionId, partitionId_);
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            __super::JsonProperties(fields);
+            fields.Field(ServiceModel::Constants::PartitionId, partitionId_);
+        }
 
     FABRIC_FIELDS_01(partitionId_);
 

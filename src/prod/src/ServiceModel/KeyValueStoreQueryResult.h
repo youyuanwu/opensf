@@ -53,16 +53,17 @@ namespace ServiceModel
             providerKind_,
             migrationDetails_)
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_CHAIN()
-            SERIALIZABLE_PROPERTY(Constants::DatabaseRowCountEstimate, dbRowCountEstimate_)
-            SERIALIZABLE_PROPERTY(Constants::DatabaseLogicalSizeEstimate, dbLogicalSizeEstimate_)
-            SERIALIZABLE_PROPERTY_IF(Constants::CopyNotificationCurrentKeyFilter, copyNotificationCurrentFilter_, copyNotificationCurrentFilter_.get() != nullptr)
-            SERIALIZABLE_PROPERTY_IF(Constants::CopyNotificationCurrentProgress, copyNotificationCurrentProgress_, copyNotificationCurrentFilter_.get() != nullptr)
-            SERIALIZABLE_PROPERTY(Constants::StatusDetails, statusDetails_)
-            SERIALIZABLE_PROPERTY_ENUM(Constants::ProviderKind, providerKind_)
-            SERIALIZABLE_PROPERTY_IF(Constants::MigrationStatus, migrationDetails_, migrationDetails_.get() != nullptr)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            __super::JsonProperties(fields);
+            fields.Field(Constants::DatabaseRowCountEstimate, dbRowCountEstimate_);
+            fields.Field(Constants::DatabaseLogicalSizeEstimate, dbLogicalSizeEstimate_);
+            fields.Field(Constants::CopyNotificationCurrentKeyFilter, copyNotificationCurrentFilter_, copyNotificationCurrentFilter_.get() != nullptr);
+            fields.Field(Constants::CopyNotificationCurrentProgress, copyNotificationCurrentProgress_, copyNotificationCurrentFilter_.get() != nullptr);
+            fields.Field(Constants::StatusDetails, statusDetails_);
+            fields.Enum(Constants::ProviderKind, providerKind_);
+            fields.Field(Constants::MigrationStatus, migrationDetails_, migrationDetails_.get() != nullptr);
+        }
 
     protected:
         size_t dbRowCountEstimate_;

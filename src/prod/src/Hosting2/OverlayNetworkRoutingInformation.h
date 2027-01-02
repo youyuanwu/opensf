@@ -26,15 +26,16 @@ namespace Hosting2
 
         ~OverlayNetworkRoutingInformation();
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_IF(OverlayNetworkRoutingInformation::NetworkNameParameter, networkName_, !networkName_.empty())
-            SERIALIZABLE_PROPERTY_IF(OverlayNetworkRoutingInformation::NodeIpAddressParameter, nodeIpAddress_, !nodeIpAddress_.empty())
-            SERIALIZABLE_PROPERTY_IF(OverlayNetworkRoutingInformation::InstanceIDParameter, instanceID_, !instanceID_.empty())
-            SERIALIZABLE_PROPERTY_INT64_AS_NUM_IF(OverlayNetworkRoutingInformation::SequenceNumberParameter, sequenceNumber_, true)
-            SERIALIZABLE_PROPERTY(OverlayNetworkRoutingInformation::IsDeltaParameter, isDelta_)
-            SERIALIZABLE_PROPERTY_IF(OverlayNetworkRoutingInformation::NetworkDefinitionParameter, overlayNetworkDefinition_, overlayNetworkDefinition_ != nullptr)
-            SERIALIZABLE_PROPERTY_IF(OverlayNetworkRoutingInformation::OverlayNetworkRoutesParameter, overlayNetworkRoutes_, overlayNetworkRoutes_.size() > 0)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(OverlayNetworkRoutingInformation::NetworkNameParameter, networkName_, !networkName_.empty());
+            fields.Field(OverlayNetworkRoutingInformation::NodeIpAddressParameter, nodeIpAddress_, !nodeIpAddress_.empty());
+            fields.Field(OverlayNetworkRoutingInformation::InstanceIDParameter, instanceID_, !instanceID_.empty());
+            fields.Number(OverlayNetworkRoutingInformation::SequenceNumberParameter, sequenceNumber_, true);
+            fields.Field(OverlayNetworkRoutingInformation::IsDeltaParameter, isDelta_);
+            fields.Field(OverlayNetworkRoutingInformation::NetworkDefinitionParameter, overlayNetworkDefinition_, overlayNetworkDefinition_ != nullptr);
+            fields.Field(OverlayNetworkRoutingInformation::OverlayNetworkRoutesParameter, overlayNetworkRoutes_, overlayNetworkRoutes_.size() > 0);
+        }
 
         void OverlayNetworkRoutingInformation::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 

@@ -53,12 +53,13 @@ namespace ServiceModel
             deployedServiceManifestStatus_, 
             servicePackageActivationId_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::Name, serviceManifestName_)
-            SERIALIZABLE_PROPERTY(Constants::Version, serviceManifestVersion_)
-            SERIALIZABLE_PROPERTY_ENUM(Constants::Status, deployedServiceManifestStatus_)
-            SERIALIZABLE_PROPERTY(Constants::ServicePackageActivationId, servicePackageActivationId_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(Constants::Name, serviceManifestName_);
+            fields.Field(Constants::Version, serviceManifestVersion_);
+            fields.Enum(Constants::Status, deployedServiceManifestStatus_);
+            fields.Field(Constants::ServicePackageActivationId, servicePackageActivationId_);
+        }
 
     private:
         std::wstring serviceManifestName_;

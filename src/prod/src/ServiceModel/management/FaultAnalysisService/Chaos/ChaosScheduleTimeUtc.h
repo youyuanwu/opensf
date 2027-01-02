@@ -35,10 +35,11 @@ namespace Management
                 hour_,
                 minute_);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::Hour, hour_);
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::Minute, minute_);
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::Hour, hour_);
+                fields.Field(ServiceModel::Constants::Minute, minute_);
+            }
 
         private:
 

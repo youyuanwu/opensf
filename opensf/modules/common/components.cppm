@@ -82,6 +82,7 @@ import opensf.common.json;
 export module opensf.common.components;
 import std;
 export import opensf.fabrictypes.internal;
+export import opensf.common.json;
 import opensf.common.com;
 import opensf.common.com.config;
 import opensf.ktl.scope_exit;
@@ -260,10 +261,6 @@ export namespace Common
     using ::Common::JobQueue;
     using ::Common::LinkableAsyncOperation;
     using ::Common::LinkableAsyncOperationSPtr;
-    using ::Common::JsonHelper;
-    using ::Common::JsonReaderVisitor;
-    using ::Common::JsonSerializerFlags;
-    using ::Common::JsonWriterVisitor;
     using ::Common::LargeInteger;
     using ::Common::LinuxCryptUtil;
     using ::Common::ManualResetEvent;

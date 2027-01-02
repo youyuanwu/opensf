@@ -77,4 +77,29 @@ int main()
         expect(!json::read<Endpoint>(R"({"Name":null})").has_value());
         expect(!json::read<Endpoint>(R"({"Name":42})").has_value());
     };
+
+    "WireDocumentsPreserveOrderDuplicatesAndIntegerPrecision"_test = []
+    {
+        json::wire::value document;
+        expect(json::wire::parse(document,
+            R"({"z":[18446744073709551615,-9223372036854775808],"a":1,"a":"x/y"})")) << fatal;
+        auto text = json::wire::stringify(document);
+        expect(text && *text == LR"({"z":[18446744073709551615,-9223372036854775808],"a":1,"a":"x\/y"})");
+        expect(!json::wire::parse(document, "{}{}"));
+        expect(!json::wire::parse(document, R"({"nested":{"a":1})"));
+        expect(!json::wire::parse(document, R"({"a":[1])"));
+        expect(json::wire::parse(document, " {\"a\":true} \r\n"));
+    };
+
+    "WireStreamReadsOneCompleteDockerEventAtATime"_test = []
+    {
+        auto stream = R"({"value":"}{"} {"next":true}{)"sv;
+        json::wire::value first, second, partial;
+        expect(json::wire::parse_next(first, stream)) << fatal;
+        expect(json::wire::parse_next(second, stream)) << fatal;
+        expect(stream == "{");
+        expect(!json::wire::parse_next(partial, stream));
+        auto truncated = R"({"nested":{"a":1})"sv;
+        expect(!json::wire::parse_next(partial, truncated));
+    };
 }

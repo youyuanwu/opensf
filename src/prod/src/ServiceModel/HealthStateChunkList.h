@@ -32,9 +32,10 @@ namespace ServiceModel
 
         FABRIC_FIELDS_01(totalCount_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::TotalCount, totalCount_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(Constants::TotalCount, totalCount_);
+        }
 
         BEGIN_BASE_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_SIZE_ESTIMATION_MEMBER(totalCount_)

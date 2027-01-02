@@ -94,15 +94,16 @@ namespace ServiceModel
 
         void WriteTo(/* [in] */ Common::TextWriter&, Common::FormatOptions const &) const;
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::SourceId, sourceId_)
-            SERIALIZABLE_PROPERTY(Constants::Property, property_)
-            SERIALIZABLE_PROPERTY_ENUM(Constants::HealthState, state_)
-            SERIALIZABLE_PROPERTY(Constants::TimeToLiveInMs, timeToLive_)// TODO Update publicapi
-            SERIALIZABLE_PROPERTY(Constants::Description, description_)
-            SERIALIZABLE_PROPERTY(Constants::SequenceNumber, sequenceNumber_)
-            SERIALIZABLE_PROPERTY(Constants::RemoveWhenExpired, removeWhenExpired_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(Constants::SourceId, sourceId_);
+            fields.Field(Constants::Property, property_);
+            fields.Enum(Constants::HealthState, state_);
+            fields.Field(Constants::TimeToLiveInMs, timeToLive_); // TODO Update publicapi
+            fields.Field(Constants::Description, description_);
+            fields.Field(Constants::SequenceNumber, sequenceNumber_);
+            fields.Field(Constants::RemoveWhenExpired, removeWhenExpired_);
+        }
 
         //timeToLive_ is initialized with MaxValue, so it has no dynamic overhead
         BEGIN_BASE_DYNAMIC_SIZE_ESTIMATION()

@@ -50,13 +50,14 @@ namespace Reliability
 
         FABRIC_FIELDS_04(name_, weight_, primaryDefaultLoad_, secondaryDefaultLoad_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::Name, name_)
-            SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::Weight, weight_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::PrimaryDefaultLoad, primaryDefaultLoad_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::SecondaryDefaultLoad, secondaryDefaultLoad_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::DefaultLoad, primaryDefaultLoad_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(ServiceModel::Constants::Name, name_);
+            fields.Enum(ServiceModel::Constants::Weight, weight_);
+            fields.Field(ServiceModel::Constants::PrimaryDefaultLoad, primaryDefaultLoad_);
+            fields.Field(ServiceModel::Constants::SecondaryDefaultLoad, secondaryDefaultLoad_);
+            fields.Field(ServiceModel::Constants::DefaultLoad, primaryDefaultLoad_);
+        }
 
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_SIZE_ESTIMATION_MEMBER(name_)

@@ -125,6 +125,22 @@ namespace
             expect(cluster.ExcludeHealthStatistics && !cluster.IncludeSystemApplicationHealthStatistics);
         };
 
+        "HealthAdapters/ChunkFilterPreservesGuidAndQuotedReplicaIds"_test = []
+        {
+            constexpr auto input = LR"({"HealthStateFilter":"7","PartitionIdFilter":"12345678-1234-1234-1234-123456789abc","ReplicaFilters":[{"HealthStateFilter":3,"ReplicaOrInstanceIdFilter":"9007199254740993"}]})";
+            PartitionHealthStateFilter partition;
+            expect(PartitionHealthStateFilter::FromJsonString(input, partition).IsSuccess()) << fatal;
+            expect(partition.ReplicaFilters.size() == 1u) << fatal;
+            expect(partition.ReplicaFilters.front().ReplicaOrInstanceIdFilter == 9007199254740993LL);
+            auto text = partition.ToJsonString();
+            expect(text.contains(LR"("HealthStateFilter":7)"));
+            expect(text.contains(LR"("ReplicaOrInstanceIdFilter":"9007199254740993")"));
+            PartitionHealthStateFilter restored;
+            expect(PartitionHealthStateFilter::FromJsonString(text, restored).IsSuccess()) << fatal;
+            expect(restored.PartitionIdFilter == partition.PartitionIdFilter);
+            expect(!PartitionHealthStateFilter::FromJsonString(LR"({"ReplicaFilters":[false]})", restored).IsSuccess());
+        };
+
         "HealthAdapters/ChunkQueryRejectsDuplicateNodes"_test = []
         {
             FABRIC_NODE_HEALTH_STATE_FILTER nodes[] = {{0, L"node", nullptr}, {0, L"node", nullptr}};

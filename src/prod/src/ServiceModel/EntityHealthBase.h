@@ -56,12 +56,13 @@ namespace ServiceModel
 
         std::wstring GetStatsString() const;
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::HealthEvents, events_)
-            SERIALIZABLE_PROPERTY_ENUM(Constants::AggregatedHealthState, aggregatedHealthState_)
-            SERIALIZABLE_PROPERTY(Constants::UnhealthyEvaluations, unhealthyEvaluations_)
-            SERIALIZABLE_PROPERTY_IF(Constants::HealthStatistics, healthStats_, healthStats_ != nullptr)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(Constants::HealthEvents, events_);
+            fields.Enum(Constants::AggregatedHealthState, aggregatedHealthState_);
+            fields.Field(Constants::UnhealthyEvaluations, unhealthyEvaluations_);
+            fields.Field(Constants::HealthStatistics, healthStats_, healthStats_ != nullptr);
+        }
 
         BEGIN_BASE_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_SIZE_ESTIMATION_MEMBER(events_)

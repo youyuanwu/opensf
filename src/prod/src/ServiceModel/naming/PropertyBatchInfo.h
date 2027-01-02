@@ -28,12 +28,13 @@ namespace Naming
         std::uint32_t const & get_OperationIndex() const { return operationIndex_; }
         std::map<std::wstring, PropertyInfo> const & get_Properties() const { return properties_; }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::Kind, kind_)
-            SERIALIZABLE_PROPERTY_IF(ServiceModel::Constants::ErrorMessage, errorMessage_, kind_ == PropertyBatchInfoType::Failed)
-            SERIALIZABLE_PROPERTY_IF(ServiceModel::Constants::OperationIndex, operationIndex_, kind_ == PropertyBatchInfoType::Failed)
-            SERIALIZABLE_PROPERTY_SIMPLE_MAP_IF(ServiceModel::Constants::Properties, properties_, kind_ == PropertyBatchInfoType::Successful)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Enum(ServiceModel::Constants::Kind, kind_);
+            fields.Field(ServiceModel::Constants::ErrorMessage, errorMessage_, kind_ == PropertyBatchInfoType::Failed);
+            fields.Field(ServiceModel::Constants::OperationIndex, operationIndex_, kind_ == PropertyBatchInfoType::Failed);
+            fields.SimpleMap(ServiceModel::Constants::Properties, properties_, kind_ == PropertyBatchInfoType::Successful);
+        }
 
     private:
         PropertyBatchInfoType::Enum kind_;

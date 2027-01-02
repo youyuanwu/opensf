@@ -58,13 +58,13 @@ namespace TpccService
                 msg_);
         }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(L"Message", msg_)
-            //SERIALIZABLE_PROPERTY(L"ErrorCode", Common::wformatString("'{0}'", errorCode_))
-            SERIALIZABLE_PROPERTY_ENUM(L"WorkStatus", workStatus_)
-            SERIALIZABLE_PROPERTY(L"Progress", progress_)
-            SERIALIZABLE_PROPERTY(L"Metrics", metrics_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(L"Message", msg_);
+            fields.Enum(L"WorkStatus", workStatus_);
+            fields.Field(L"Progress", progress_);
+            fields.Field(L"Metrics", metrics_);
+        }
 
     private:
         std::wstring msg_;

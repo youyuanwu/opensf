@@ -35,6 +35,7 @@ namespace Management
             Common::DateTime get_FailureTime() const { return failureTime_; }
             UpgradeFailureReason::Enum get_FailureReason() const { return failureReason_; }
             Reliability::UpgradeDomainProgress const & get_UpgradeProgressAtFailure() const { return upgradeProgressAtFailure_; }
+            Reliability::UpgradeDomainProgress & get_UpgradeProgressAtFailure() { return upgradeProgressAtFailure_; }
             std::wstring const & get_UpgradeStatusDetails() const { return upgradeStatusDetails_; }
             std::wstring const & get_UpgradeStatusDetailsAtFailure() const { return upgradeStatusDetailsAtFailure_; }
             bool const get_IsRollbackAllowed() const { return isRollbackAllowed_; }

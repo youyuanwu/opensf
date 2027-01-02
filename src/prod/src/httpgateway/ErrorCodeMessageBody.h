@@ -39,10 +39,11 @@ namespace HttpGateway
             errorMessage_ = errorMessage;
         }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(::ServiceModel::Constants::Code, errorCode_)
-            SERIALIZABLE_PROPERTY(::ServiceModel::Constants::Message, errorMessage_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(::ServiceModel::Constants::Code, errorCode_);
+            fields.Field(::ServiceModel::Constants::Message, errorMessage_);
+        }
 
     private:
         std::wstring errorCode_;

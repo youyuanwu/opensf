@@ -55,11 +55,12 @@ namespace ServiceModel
 
         FABRIC_FIELDS_03(nodeName_, nodeId_, aggregatedHealthState_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::Name, nodeName_)
-            SERIALIZABLE_PROPERTY(Constants::Id, nodeId_)
-            SERIALIZABLE_PROPERTY_ENUM(Constants::AggregatedHealthState, aggregatedHealthState_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(Constants::Name, nodeName_);
+            fields.Field(Constants::Id, nodeId_);
+            fields.Enum(Constants::AggregatedHealthState, aggregatedHealthState_);
+        }
 
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_SIZE_ESTIMATION_MEMBER(nodeName_)

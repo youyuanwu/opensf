@@ -60,12 +60,13 @@ namespace Management
 
             FABRIC_FIELDS_04(storeRelativePath_, version_, size_, modifiedDate_);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::StoreRelativePath, storeRelativePath_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::FileVersion, version_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::FileSize, size_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ModifiedDate, modifiedDate_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::StoreRelativePath, storeRelativePath_);
+                fields.Field(ServiceModel::Constants::FileVersion, version_);
+                fields.Field(ServiceModel::Constants::FileSize, size_);
+                fields.Field(ServiceModel::Constants::ModifiedDate, modifiedDate_);
+            }
 
             BEGIN_DYNAMIC_SIZE_ESTIMATION()
                 DYNAMIC_SIZE_ESTIMATION_MEMBER(storeRelativePath_)

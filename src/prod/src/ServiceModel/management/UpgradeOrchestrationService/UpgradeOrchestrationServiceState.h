@@ -46,13 +46,14 @@ namespace Management
 
             FABRIC_FIELDS_05(currentCodeVersion_, currentManifestVersion_, targetCodeVersion_, targetManifestVersion_, pendingUpgradeType_);
 
-			BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-				SERIALIZABLE_PROPERTY(ServiceModel::Constants::CurrentCodeVersion, currentCodeVersion_)
-				SERIALIZABLE_PROPERTY(ServiceModel::Constants::CurrentManifestVersion, currentManifestVersion_)
-				SERIALIZABLE_PROPERTY(ServiceModel::Constants::TargetCodeVersion, targetCodeVersion_)
-				SERIALIZABLE_PROPERTY(ServiceModel::Constants::TargetManifestVersion, targetManifestVersion_)
-				SERIALIZABLE_PROPERTY(ServiceModel::Constants::PendingUpgradeType, pendingUpgradeType_)
-			END_JSON_SERIALIZABLE_PROPERTIES()
+			void JsonProperties(Common::JsonFields & fields) override
+			{
+			    fields.Field(ServiceModel::Constants::CurrentCodeVersion, currentCodeVersion_);
+			    fields.Field(ServiceModel::Constants::CurrentManifestVersion, currentManifestVersion_);
+			    fields.Field(ServiceModel::Constants::TargetCodeVersion, targetCodeVersion_);
+			    fields.Field(ServiceModel::Constants::TargetManifestVersion, targetManifestVersion_);
+			    fields.Field(ServiceModel::Constants::PendingUpgradeType, pendingUpgradeType_);
+			}
 
         private:
 

@@ -30,10 +30,11 @@ namespace HttpGateway
             Common::NamingUri::FabricNameToId(ApplicationName, useDelimiter, applicationId_);
         }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::Id, applicationId_)
-            SERIALIZABLE_PROPERTY_CHAIN()
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(ServiceModel::Constants::Id, applicationId_);
+            __super::JsonProperties(fields);
+        }
 
     private:
         std::wstring applicationId_;

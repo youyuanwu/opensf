@@ -35,10 +35,11 @@ namespace Management
 
             static ProvisionApplicationTypeDescriptionBaseSPtr CreateSPtr(FABRIC_PROVISION_APPLICATION_TYPE_KIND kind);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::Kind, kind_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::Async, isAsync_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Enum(ServiceModel::Constants::Kind, kind_);
+                fields.Field(ServiceModel::Constants::Async, isAsync_);
+            }
 
             JSON_TYPE_ACTIVATOR_METHOD(ProvisionApplicationTypeDescriptionBase, FABRIC_PROVISION_APPLICATION_TYPE_KIND, kind_, CreateSPtr)
 

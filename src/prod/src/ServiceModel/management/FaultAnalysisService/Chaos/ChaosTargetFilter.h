@@ -36,10 +36,11 @@ namespace Management
                 nodeTypeInclusionList_,
                 applicationInclusionList_);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::NodeTypeInclusionList, nodeTypeInclusionList_);
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ApplicationInclusionList, applicationInclusionList_);
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::NodeTypeInclusionList, nodeTypeInclusionList_);
+                fields.Field(ServiceModel::Constants::ApplicationInclusionList, applicationInclusionList_);
+            }
 
         private:
 

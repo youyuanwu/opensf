@@ -35,7 +35,7 @@ RobustTestRunner::RobustTestRunner(
     , random_(GetTickCount())
 {
     JsonSerializerFlags flags = JsonSerializerFlags::EnumInStringFormat;
-    JsonHelper::Deserialize<TestParameters>(testParameters_, testParametersJson, flags);
+    opensf::deserialize_json(testParameters_, testParametersJson, flags);
     testParameters_.PopulateUpdateOperationValues();
 }
 

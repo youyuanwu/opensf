@@ -59,13 +59,14 @@ namespace ServiceModel
 
         FABRIC_FIELDS_05(healthStateFilter_, applicationNameFilter_, serviceFilters_, deployedApplicationFilters_, applicationTypeNameFilter_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::HealthStateFilter, healthStateFilter_)
-            SERIALIZABLE_PROPERTY(Constants::ApplicationNameFilter, applicationNameFilter_)
-            SERIALIZABLE_PROPERTY(Constants::ServiceFilters, serviceFilters_)
-            SERIALIZABLE_PROPERTY(Constants::DeployedApplicationFilters, deployedApplicationFilters_)
-            SERIALIZABLE_PROPERTY(Constants::ApplicationTypeNameFilter, applicationTypeNameFilter_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(Constants::HealthStateFilter, healthStateFilter_);
+            fields.Field(Constants::ApplicationNameFilter, applicationNameFilter_);
+            fields.Field(Constants::ServiceFilters, serviceFilters_);
+            fields.Field(Constants::DeployedApplicationFilters, deployedApplicationFilters_);
+            fields.Field(Constants::ApplicationTypeNameFilter, applicationTypeNameFilter_);
+        }
 
     private:
         HealthStateFilterMask healthStateFilter_;

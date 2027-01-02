@@ -2531,7 +2531,7 @@ protected:
         else
         {
             ContainerApiResponse containerApiResponse;
-            error = JsonHelper::Deserialize(containerApiResponse, result);
+            error = opensf::deserialize_json(containerApiResponse, result);
             if (!error.IsSuccess())
             {
                 WriteWarning(
@@ -2546,7 +2546,7 @@ protected:
 
             auto & containerApiResult = containerApiResponse.Result();
             std::vector<NodeAvailableImage> nodeAvailableImages;
-            error = JsonHelper::Deserialize(nodeAvailableImages, containerApiResult.Body());
+            error = opensf::deserialize_json(nodeAvailableImages, containerApiResult.Body());
             if (!error.IsSuccess())
             {
                 WriteWarning(

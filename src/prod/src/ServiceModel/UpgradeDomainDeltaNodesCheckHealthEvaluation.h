@@ -57,15 +57,16 @@ namespace ServiceModel
 
         FABRIC_FIELDS_09(description_, aggregatedHealthState_, upgradeDomainName_, baselineErrorCount_, baselineTotalCount_, totalCount_, maxPercentUpgradeDomainDeltaUnhealthyNodes_, unhealthyEvaluations_, kind_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_CHAIN()
-            SERIALIZABLE_PROPERTY(Constants::UpgradeDomainName, upgradeDomainName_)
-            SERIALIZABLE_PROPERTY(Constants::BaselineErrorCount, baselineErrorCount_)
-            SERIALIZABLE_PROPERTY(Constants::BaselineTotalCount, baselineTotalCount_)
-            SERIALIZABLE_PROPERTY(Constants::TotalCount, totalCount_)
-            SERIALIZABLE_PROPERTY(Constants::MaxPercentUpgradeDomainDeltaUnhealthyNodes, maxPercentUpgradeDomainDeltaUnhealthyNodes_)
-            SERIALIZABLE_PROPERTY(Constants::UnhealthyEvaluations, unhealthyEvaluations_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            __super::JsonProperties(fields);
+            fields.Field(Constants::UpgradeDomainName, upgradeDomainName_);
+            fields.Field(Constants::BaselineErrorCount, baselineErrorCount_);
+            fields.Field(Constants::BaselineTotalCount, baselineTotalCount_);
+            fields.Field(Constants::TotalCount, totalCount_);
+            fields.Field(Constants::MaxPercentUpgradeDomainDeltaUnhealthyNodes, maxPercentUpgradeDomainDeltaUnhealthyNodes_);
+            fields.Field(Constants::UnhealthyEvaluations, unhealthyEvaluations_);
+        }
 
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_SIZE_ESTIMATION_CHAIN()

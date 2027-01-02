@@ -41,12 +41,13 @@ namespace ServiceModel
             notReceivedCount_,
             receivedAndNotAppliedCount_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::AverageReceiveDuration, avgReceiveAckDuration_)
-            SERIALIZABLE_PROPERTY(Constants::AverageApplyDuration, avgApplyAckDuration_)
-            SERIALIZABLE_PROPERTY(Constants::NotReceivedCount, notReceivedCount_)
-            SERIALIZABLE_PROPERTY(Constants::ReceivedAndNotAppliedCount, receivedAndNotAppliedCount_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(Constants::AverageReceiveDuration, avgReceiveAckDuration_);
+            fields.Field(Constants::AverageApplyDuration, avgApplyAckDuration_);
+            fields.Field(Constants::NotReceivedCount, notReceivedCount_);
+            fields.Field(Constants::ReceivedAndNotAppliedCount, receivedAndNotAppliedCount_);
+        }
 
     private:
         std::int64_t avgReceiveAckDuration_;

@@ -46,12 +46,13 @@ namespace Naming
             DYNAMIC_SIZE_ESTIMATION_MEMBER(name_)
         END_DYNAMIC_SIZE_ESTIMATION()
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_CHAIN()
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::LastModifiedUtcTimestamp, lastModifiedUtc_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::SequenceNumber, sequenceNumber_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::Parent, name_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            __super::JsonProperties(fields);
+            fields.Field(ServiceModel::Constants::LastModifiedUtcTimestamp, lastModifiedUtc_);
+            fields.Field(ServiceModel::Constants::SequenceNumber, sequenceNumber_);
+            fields.Field(ServiceModel::Constants::Parent, name_);
+        }
         
     private:
         Common::DateTime lastModifiedUtc_;

@@ -93,27 +93,28 @@ namespace Management
 
             FABRIC_FIELDS_19(scope_, taskId_, version_, description_, state_, flags_, action_, target_, executor_, executorData_, impact_, result_, resultCode_, resultDetails_, history_, preparingHealthCheckState_, restoringHealthCheckState_, performPreparingHealthCheck_, performRestoringHealthCheck_);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::Scope, scope_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::TaskId, taskId_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::Version, version_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::Description, description_)
-                SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::State, state_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::Flags, (std::int32_t&)flags_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::Action, action_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::Target, target_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::Executor, executor_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ExecutorData, executorData_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::Impact, impact_)
-                SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::ResultStatus, result_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ResultCode, resultCode_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ResultDetails, resultDetails_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::History, history_)
-                SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::PreparingHealthCheckState, preparingHealthCheckState_)
-                SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::RestoringHealthCheckState, restoringHealthCheckState_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::PerformPreparingHealthCheck, performPreparingHealthCheck_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::PerformRestoringHealthCheck, performRestoringHealthCheck_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::Scope, scope_);
+                fields.Field(ServiceModel::Constants::TaskId, taskId_);
+                fields.Field(ServiceModel::Constants::Version, version_);
+                fields.Field(ServiceModel::Constants::Description, description_);
+                fields.Enum(ServiceModel::Constants::State, state_);
+                fields.Field(ServiceModel::Constants::Flags, (std::int32_t&)flags_);
+                fields.Field(ServiceModel::Constants::Action, action_);
+                fields.Field(ServiceModel::Constants::Target, target_);
+                fields.Field(ServiceModel::Constants::Executor, executor_);
+                fields.Field(ServiceModel::Constants::ExecutorData, executorData_);
+                fields.Field(ServiceModel::Constants::Impact, impact_);
+                fields.Enum(ServiceModel::Constants::ResultStatus, result_);
+                fields.Field(ServiceModel::Constants::ResultCode, resultCode_);
+                fields.Field(ServiceModel::Constants::ResultDetails, resultDetails_);
+                fields.Field(ServiceModel::Constants::History, history_);
+                fields.Enum(ServiceModel::Constants::PreparingHealthCheckState, preparingHealthCheckState_);
+                fields.Enum(ServiceModel::Constants::RestoringHealthCheckState, restoringHealthCheckState_);
+                fields.Field(ServiceModel::Constants::PerformPreparingHealthCheck, performPreparingHealthCheck_);
+                fields.Field(ServiceModel::Constants::PerformRestoringHealthCheck, performRestoringHealthCheck_);
+            }
 
         private:
 

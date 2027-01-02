@@ -41,12 +41,13 @@ namespace Management
                 continuationToken_,
                 history_);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ChaosParameters, chaosParametersUPtr_);
-                SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::Status, status_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ContinuationToken, continuationToken_);
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::History, history_);
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::ChaosParameters, chaosParametersUPtr_);
+                fields.Enum(ServiceModel::Constants::Status, status_);
+                fields.Field(ServiceModel::Constants::ContinuationToken, continuationToken_);
+                fields.Field(ServiceModel::Constants::History, history_);
+            }
 
         private:
 

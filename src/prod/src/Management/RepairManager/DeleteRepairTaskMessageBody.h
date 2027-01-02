@@ -61,11 +61,12 @@ namespace Management
 
             FABRIC_FIELDS_03(scope_, taskId_, version_);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::Scope, scope_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::TaskId, taskId_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::Version, version_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::Scope, scope_);
+                fields.Field(ServiceModel::Constants::TaskId, taskId_);
+                fields.Field(ServiceModel::Constants::Version, version_);
+            }
 
         private:
             RepairScopeIdentifierBaseSPtr scope_;

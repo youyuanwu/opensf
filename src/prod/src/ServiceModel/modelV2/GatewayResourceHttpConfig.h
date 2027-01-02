@@ -25,11 +25,12 @@ namespace ServiceModel
             __declspec(property(get = get_HostNames)) std::vector<HttpHostNameConfig> const & HostNames;
             std::vector<HttpHostNameConfig> const & get_HostNames() const { return hostNames_; }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(L"name", name_)
-                SERIALIZABLE_PROPERTY(L"port", listenPort_)
-                SERIALIZABLE_PROPERTY_IF(L"hosts", hostNames_, (hostNames_.size() != 0))
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(L"name", name_);
+                fields.Field(L"port", listenPort_);
+                fields.Field(L"hosts", hostNames_, (hostNames_.size() != 0));
+            }
 
             FABRIC_FIELDS_03(name_, listenPort_, hostNames_);
 

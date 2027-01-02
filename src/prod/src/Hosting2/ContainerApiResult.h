@@ -33,12 +33,13 @@ namespace Hosting2
         void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
         std::wstring ToString() const;
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::HttpStatus, status_)
-            SERIALIZABLE_PROPERTY_IF(ServiceModel::Constants::HttpContentType, contentType_, (!contentType_.empty() && !body_.empty()))
-            SERIALIZABLE_PROPERTY_IF(ServiceModel::Constants::HttpContentEncoding, contentEncoding_, (!contentEncoding_.empty() && !body_.empty()))
-            SERIALIZABLE_PROPERTY_IF(ServiceModel::Constants::HttpResponseBody, body_, !body_.empty())
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(ServiceModel::Constants::HttpStatus, status_);
+            fields.Field(ServiceModel::Constants::HttpContentType, contentType_, (!contentType_.empty() && !body_.empty()));
+            fields.Field(ServiceModel::Constants::HttpContentEncoding, contentEncoding_, (!contentEncoding_.empty() && !body_.empty()));
+            fields.Field(ServiceModel::Constants::HttpResponseBody, body_, !body_.empty());
+        }
 
     private:
         unsigned status_;
@@ -62,9 +63,10 @@ namespace Hosting2
 
         std::wstring ToString() const;
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::ContainerApiResult, result_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(Constants::ContainerApiResult, result_);
+        }
 
     private:
         ContainerApiResult result_;

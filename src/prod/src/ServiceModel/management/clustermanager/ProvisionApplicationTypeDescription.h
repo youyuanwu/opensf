@@ -56,14 +56,15 @@ namespace Management
 
             FABRIC_FIELDS_06(appTypeBuildPath_, isAsync_, appTypeName_, appTypeVersion_, applicationPackageDownloadUri_, applicationPackageCleanupPolicy_);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ApplicationTypeBuildPath, appTypeBuildPath_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::Async, isAsync_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ApplicationTypeName, appTypeName_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ApplicationTypeVersion, appTypeVersion_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ApplicationPackageDownloadUri, applicationPackageDownloadUri_)
-                SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::ApplicationPackageCleanupPolicy, applicationPackageCleanupPolicy_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::ApplicationTypeBuildPath, appTypeBuildPath_);
+                fields.Field(ServiceModel::Constants::Async, isAsync_);
+                fields.Field(ServiceModel::Constants::ApplicationTypeName, appTypeName_);
+                fields.Field(ServiceModel::Constants::ApplicationTypeVersion, appTypeVersion_);
+                fields.Field(ServiceModel::Constants::ApplicationPackageDownloadUri, applicationPackageDownloadUri_);
+                fields.Enum(ServiceModel::Constants::ApplicationPackageCleanupPolicy, applicationPackageCleanupPolicy_);
+            }
 
         private:
             Common::ErrorCode FromPublicApi(FABRIC_EXTERNAL_STORE_PROVISION_APPLICATION_TYPE_DESCRIPTION const & publicDescription);

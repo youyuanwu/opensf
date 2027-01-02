@@ -38,10 +38,11 @@ namespace Management
 
 			bool IsEmpty() const;
 
-			BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-				SERIALIZABLE_PROPERTY(L"ResourceName", resourceName_)
-				SERIALIZABLE_PROPERTY(L"ResourceType", resourceType_)
-			END_JSON_SERIALIZABLE_PROPERTIES()
+			void JsonProperties(Common::JsonFields & fields) override
+			{
+			    fields.Field(L"ResourceName", resourceName_);
+			    fields.Field(L"ResourceType", resourceType_);
+			}
 
 			FABRIC_FIELDS_02(
 				resourceType_,

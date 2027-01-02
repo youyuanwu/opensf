@@ -30,9 +30,10 @@ namespace TpccService
                 memoryUsage_);
         }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(L"MemoryUsage", memoryUsage_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(L"MemoryUsage", memoryUsage_);
+        }
 
     private:
         LONG64 memoryUsage_;

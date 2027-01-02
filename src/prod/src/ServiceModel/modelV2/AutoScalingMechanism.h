@@ -45,9 +45,10 @@ namespace ServiceModel
 
             static AutoScalingMechanismSPtr CreateSPtr(AutoScalingMechanismKind::Enum kind);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::autoScalingMechanismKind, kind_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Enum(ServiceModel::Constants::autoScalingMechanismKind, kind_);
+            }
 
             BEGIN_DYNAMIC_SIZE_ESTIMATION()
             END_DYNAMIC_SIZE_ESTIMATION()

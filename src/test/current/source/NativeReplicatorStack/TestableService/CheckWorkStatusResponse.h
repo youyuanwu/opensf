@@ -13,10 +13,11 @@ namespace TestableService
         PROPERTY(WorkStatusEnum::Enum, workStatus_, WorkStatus)
         PROPERTY(NTSTATUS, statusCode_, StatusCode)
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_ENUM(L"WorkStatus", workStatus_)
-            SERIALIZABLE_PROPERTY(L"StatusCode", statusCode_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Enum(L"WorkStatus", workStatus_);
+            fields.Field(L"StatusCode", statusCode_);
+        }
 
     private:
         NTSTATUS statusCode_;

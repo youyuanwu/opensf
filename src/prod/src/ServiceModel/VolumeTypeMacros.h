@@ -27,10 +27,11 @@
                 BaseClassName::WriteTo(w, fOpt);                                                                \
                 w.Write("SizeDisk {0}]", sizeDisk_);                                                            \
             }                                                                                                   \
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()                                                                \
-                SERIALIZABLE_PROPERTY_CHAIN();                                                                  \
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::sizeDisk, sizeDisk_)                             \
-            END_JSON_SERIALIZABLE_PROPERTIES()                                                                  \
+            void JsonProperties(Common::JsonFields & fields) override \
+            { \
+                __super::JsonProperties(fields); \
+                fields.Field(ServiceModel::Constants::sizeDisk, sizeDisk_); \
+            }                                                                  \
             BEGIN_DYNAMIC_SIZE_ESTIMATION()                                                                     \
                 DYNAMIC_SIZE_ESTIMATION_CHAIN();                                                                \
                 DYNAMIC_SIZE_ESTIMATION_MEMBER(sizeDisk_)                                                       \

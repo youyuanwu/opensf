@@ -65,11 +65,12 @@ namespace Reliability
         Common::ErrorCode FromPublicApi(
             FABRIC_NODE_UPGRADE_PROGRESS const &);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::NodeName, nodeName_)
-            SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::UpgradePhase, upgradePhase_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::PendingSafetyChecks, pendingSafetyChecks_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(ServiceModel::Constants::NodeName, nodeName_);
+            fields.Enum(ServiceModel::Constants::UpgradePhase, upgradePhase_);
+            fields.Field(ServiceModel::Constants::PendingSafetyChecks, pendingSafetyChecks_);
+        }
 
         FABRIC_FIELDS_04(nodeId_, nodeName_, upgradePhase_, pendingSafetyChecks_);
 
@@ -116,10 +117,11 @@ namespace Reliability
         Common::ErrorCode FromPublicApi(
             FABRIC_UPGRADE_DOMAIN_PROGRESS const &);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::DomainName, upgradeDomainName_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::NodeUpgradeProgressList, nodeUpgradeProgressList_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(ServiceModel::Constants::DomainName, upgradeDomainName_);
+            fields.Field(ServiceModel::Constants::NodeUpgradeProgressList, nodeUpgradeProgressList_);
+        }
 
         FABRIC_FIELDS_02(upgradeDomainName_, nodeUpgradeProgressList_);
 

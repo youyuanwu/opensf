@@ -34,11 +34,12 @@ namespace Management
                 /* [in] */ std::wstring const & resourceName,
                 /* [out] */ SecretReference & secretRef);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY_CHAIN()
-                SERIALIZABLE_PROPERTY(L"Name", name_)
-                SERIALIZABLE_PROPERTY_IF(L"Version", version_, !version_.empty())
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                __super::JsonProperties(fields);
+                fields.Field(L"Name", name_);
+                fields.Field(L"Version", version_, !version_.empty());
+            }
 
             FABRIC_FIELDS_02(
                 name_,

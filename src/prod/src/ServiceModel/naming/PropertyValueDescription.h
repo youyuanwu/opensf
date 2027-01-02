@@ -35,9 +35,10 @@ namespace Naming
 
         virtual Common::ErrorCode Verify() { return Common::ErrorCodeValue::InvalidArgument; }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::Kind, kind_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Enum(ServiceModel::Constants::Kind, kind_);
+        }
 
         JSON_TYPE_ACTIVATOR_METHOD(PropertyValueDescription, FABRIC_PROPERTY_TYPE_ID, kind_, CreateSPtr)
 
@@ -89,10 +90,11 @@ namespace Naming
                 return Common::ErrorCode::Success();                                                \
             }                                                                                       \
                                                                                                     \
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()                                                    \
-                SERIALIZABLE_PROPERTY_CHAIN()                                                       \
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::Data, value_)                        \
-            END_JSON_SERIALIZABLE_PROPERTIES()                                                      \
+            void JsonProperties(Common::JsonFields & fields) override \
+            { \
+                __super::JsonProperties(fields); \
+                fields.Field(ServiceModel::Constants::Data, value_); \
+            }                                                      \
                                                                                                     \
         private:                                                                                    \
             Type value_;                                                                            \

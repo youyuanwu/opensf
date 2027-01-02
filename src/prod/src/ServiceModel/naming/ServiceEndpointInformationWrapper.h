@@ -34,10 +34,11 @@ namespace Naming
         void put_EndpointRole(FABRIC_SERVICE_ENDPOINT_ROLE kind) { kind_ = kind; }
         void put_Address(std::wstring const &address) { address_ = address; }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::Kind, kind_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::Address, address_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Enum(ServiceModel::Constants::Kind, kind_);
+            fields.Field(ServiceModel::Constants::Address, address_);
+        }
 
     private:
         FABRIC_SERVICE_ENDPOINT_ROLE kind_;

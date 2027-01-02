@@ -58,12 +58,13 @@ namespace ServiceModel
         std::wstring ToString() const;
         static Common::ErrorCode FromString(std::wstring const &, /* [out] */ ClusterHealthPolicy &);
         
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::ConsiderWarningAsError, considerWarningAsError_)
-            SERIALIZABLE_PROPERTY(Constants::MaxPercentUnhealthyNodes, maxPercentUnhealthyNodes_)
-            SERIALIZABLE_PROPERTY(Constants::MaxPercentUnhealthyApplications, maxPercentUnhealthyApplications_)
-            SERIALIZABLE_PROPERTY_IF(Constants::ApplicationTypeHealthPolicyMap, applicationTypeMap_, Common::CommonConfig::GetConfig().EnableApplicationTypeHealthEvaluation)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(Constants::ConsiderWarningAsError, considerWarningAsError_);
+            fields.Field(Constants::MaxPercentUnhealthyNodes, maxPercentUnhealthyNodes_);
+            fields.Field(Constants::MaxPercentUnhealthyApplications, maxPercentUnhealthyApplications_);
+            fields.Field(Constants::ApplicationTypeHealthPolicyMap, applicationTypeMap_, Common::CommonConfig::GetConfig().EnableApplicationTypeHealthEvaluation);
+        }
 
         FABRIC_FIELDS_04(considerWarningAsError_, maxPercentUnhealthyNodes_, maxPercentUnhealthyApplications_, applicationTypeMap_);
 

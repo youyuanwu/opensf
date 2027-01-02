@@ -29,10 +29,11 @@ namespace ServiceModel
 
         FABRIC_FIELDS_02(ServiceTypeName, LoadMetrics);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::ServiceTypeName, ServiceTypeName)
-            SERIALIZABLE_PROPERTY(Constants::LoadMetrics, LoadMetrics)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(Constants::ServiceTypeName, ServiceTypeName);
+            fields.Field(Constants::LoadMetrics, LoadMetrics);
+        }
 
     public:
         std::wstring ServiceTypeName;
@@ -74,11 +75,12 @@ namespace ServiceModel
 
         FABRIC_FIELDS_03(UseImplicitFactory, Description, Members);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::ServiceTypeDescription, Description)
-            SERIALIZABLE_PROPERTY(Constants::ServiceGroupTypeMemberDescription, Members)
-            SERIALIZABLE_PROPERTY(Constants::UseImplicitFactory, UseImplicitFactory)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(Constants::ServiceTypeDescription, Description);
+            fields.Field(Constants::ServiceGroupTypeMemberDescription, Members);
+            fields.Field(Constants::UseImplicitFactory, UseImplicitFactory);
+        }
 
     public:
         bool UseImplicitFactory;

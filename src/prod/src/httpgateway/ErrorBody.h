@@ -16,9 +16,10 @@ namespace HttpGateway
         std::wstring GetErrorCode();
         std::wstring GetErrorMessage();
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(::ServiceModel::Constants::Error, errorCodeMessageBody_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(::ServiceModel::Constants::Error, errorCodeMessageBody_);
+        }
 
     private:
         static std::wstring FromErrorCode(Common::ErrorCode errorCode);

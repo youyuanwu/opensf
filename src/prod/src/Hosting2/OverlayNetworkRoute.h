@@ -23,11 +23,12 @@ namespace Hosting2
 
         ~OverlayNetworkRoute();
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_IF(OverlayNetworkRoute::IPV4Address, ipAddress_, !ipAddress_.empty())
-            SERIALIZABLE_PROPERTY_IF(OverlayNetworkRoute::MacAddress, macAddress_, !macAddress_.empty())
-            SERIALIZABLE_PROPERTY_IF(OverlayNetworkRoute::NodeIpAddress, nodeIpAddress_, !nodeIpAddress_.empty())
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(OverlayNetworkRoute::IPV4Address, ipAddress_, !ipAddress_.empty());
+            fields.Field(OverlayNetworkRoute::MacAddress, macAddress_, !macAddress_.empty());
+            fields.Field(OverlayNetworkRoute::NodeIpAddress, nodeIpAddress_, !nodeIpAddress_.empty());
+        }
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 

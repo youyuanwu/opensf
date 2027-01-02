@@ -50,14 +50,15 @@ namespace Reliability
 
         virtual void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_CHAIN()
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::MetricName, metricName_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::LowerLoadThreshold, lowerLoadThreshold_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::UpperLoadThreshold, upperLoadThreshold_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::ScaleIntervalInSeconds, scaleIntervalInSeconds_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::UseOnlyPrimaryLoad, useOnlyPrimaryLoad_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            __super::JsonProperties(fields);
+            fields.Field(ServiceModel::Constants::MetricName, metricName_);
+            fields.Field(ServiceModel::Constants::LowerLoadThreshold, lowerLoadThreshold_);
+            fields.Field(ServiceModel::Constants::UpperLoadThreshold, upperLoadThreshold_);
+            fields.Field(ServiceModel::Constants::ScaleIntervalInSeconds, scaleIntervalInSeconds_);
+            fields.Field(ServiceModel::Constants::UseOnlyPrimaryLoad, useOnlyPrimaryLoad_);
+        }
 
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_SIZE_ESTIMATION_CHAIN()

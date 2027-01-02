@@ -43,10 +43,11 @@ namespace ServiceModel
             id_,
             type_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::Id, id_);
-            SERIALIZABLE_PROPERTY_ENUM(Constants::NodeDeactivationTaskType, type_);
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(Constants::Id, id_);
+            fields.Enum(Constants::NodeDeactivationTaskType, type_);
+        }
 
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_SIZE_ESTIMATION_MEMBER(id_)
@@ -94,10 +95,11 @@ namespace ServiceModel
             taskId_,
             intent_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::NodeDeactivationTaskId, taskId_);
-            SERIALIZABLE_PROPERTY_ENUM(Constants::NodeDeactivationIntent, intent_);
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(Constants::NodeDeactivationTaskId, taskId_);
+            fields.Enum(Constants::NodeDeactivationIntent, intent_);
+        }
 
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_SIZE_ESTIMATION_MEMBER(taskId_)
@@ -148,12 +150,13 @@ namespace ServiceModel
             tasks_,
             pendingSafetyChecks_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_ENUM(Constants::NodeDeactivationIntent, effectiveIntent_);
-            SERIALIZABLE_PROPERTY_ENUM(Constants::NodeDeactivationStatus, status_);
-            SERIALIZABLE_PROPERTY(Constants::NodeDeactivationTask, tasks_);
-            SERIALIZABLE_PROPERTY(Constants::PendingSafetyChecks, pendingSafetyChecks_);
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Enum(Constants::NodeDeactivationIntent, effectiveIntent_);
+            fields.Enum(Constants::NodeDeactivationStatus, status_);
+            fields.Field(Constants::NodeDeactivationTask, tasks_);
+            fields.Field(Constants::PendingSafetyChecks, pendingSafetyChecks_);
+        }
 
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_ENUM_ESTIMATION_MEMBER(effectiveIntent_)

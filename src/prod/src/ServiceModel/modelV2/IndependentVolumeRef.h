@@ -30,10 +30,11 @@ namespace ServiceModel
 
             void Test_SetDestinationPath(std::wstring const &path) { destinationPath_ = path; }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY_CHAIN();
-                SERIALIZABLE_PROPERTY_IF(ServiceModel::Constants::volumeDescriptionForImageBuilder, volumeDescriptionSPtr_, volumeDescriptionSPtr_ != nullptr)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                __super::JsonProperties(fields);
+                fields.Field(ServiceModel::Constants::volumeDescriptionForImageBuilder, volumeDescriptionSPtr_, volumeDescriptionSPtr_ != nullptr);
+            }
 
             BEGIN_DYNAMIC_SIZE_ESTIMATION()
                 DYNAMIC_SIZE_ESTIMATION_CHAIN();

@@ -20,10 +20,11 @@ namespace ServiceModel
 
             Common::ErrorCode TryValidate(std::wstring const & traceId) const override;
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::nameCamelCase, Name)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::valueCamelCase, Value)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::nameCamelCase, Name);
+                fields.Field(ServiceModel::Constants::valueCamelCase, Value);
+            }
 
             BEGIN_DYNAMIC_SIZE_ESTIMATION()
                 DYNAMIC_SIZE_ESTIMATION_MEMBER(Name)

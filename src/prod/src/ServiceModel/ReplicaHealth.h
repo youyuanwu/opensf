@@ -44,15 +44,16 @@ namespace ServiceModel
 
         FABRIC_FIELDS_06(kind_, partitionId_, replicaId_, events_, aggregatedHealthState_, unhealthyEvaluations_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_ENUM(Constants::ServiceKind, kind_)
-            SERIALIZABLE_PROPERTY(Constants::PartitionId, partitionId_)
-            SERIALIZABLE_PROPERTY_IF(Constants::ReplicaId, replicaId_, kind_ == FABRIC_SERVICE_KIND_STATEFUL)
-            SERIALIZABLE_PROPERTY_IF(Constants::InstanceId, replicaId_, kind_ == FABRIC_SERVICE_KIND_STATELESS)
-            SERIALIZABLE_PROPERTY(Constants::HealthEvents, events_)
-            SERIALIZABLE_PROPERTY_ENUM(Constants::AggregatedHealthState, aggregatedHealthState_)
-            SERIALIZABLE_PROPERTY(Constants::UnhealthyEvaluations, unhealthyEvaluations_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Enum(Constants::ServiceKind, kind_);
+            fields.Field(Constants::PartitionId, partitionId_);
+            fields.Field(Constants::ReplicaId, replicaId_, kind_ == FABRIC_SERVICE_KIND_STATEFUL);
+            fields.Field(Constants::InstanceId, replicaId_, kind_ == FABRIC_SERVICE_KIND_STATELESS);
+            fields.Field(Constants::HealthEvents, events_);
+            fields.Enum(Constants::AggregatedHealthState, aggregatedHealthState_);
+            fields.Field(Constants::UnhealthyEvaluations, unhealthyEvaluations_);
+        }
         
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_SIZE_ESTIMATION_CHAIN()

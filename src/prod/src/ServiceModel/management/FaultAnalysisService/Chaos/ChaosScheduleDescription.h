@@ -35,10 +35,11 @@ namespace Management
                 version_,
                 scheduleUPtr_);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::Version, version_);
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::Schedule, scheduleUPtr_);
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::Version, version_);
+                fields.Field(ServiceModel::Constants::Schedule, scheduleUPtr_);
+            }
 
         private:
 

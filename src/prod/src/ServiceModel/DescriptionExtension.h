@@ -34,10 +34,11 @@ namespace ServiceModel
 
         std::wstring ToString() const;
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::Key, Name)
-            SERIALIZABLE_PROPERTY(Constants::Value, Value)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(Constants::Key, Name);
+            fields.Field(Constants::Value, Value);
+        }
 
         FABRIC_FIELDS_02(Name, Value);
 

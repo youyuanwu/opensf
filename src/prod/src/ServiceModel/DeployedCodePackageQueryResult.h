@@ -93,19 +93,20 @@ namespace ServiceModel
             nodeName_,
             serviceNameInternalUseOnly_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::Name, codePackageName_)
-            SERIALIZABLE_PROPERTY(Constants::Version, codePackageVersion_)
-            SERIALIZABLE_PROPERTY(Constants::ServiceManifestName, serviceManifestName_)
-            SERIALIZABLE_PROPERTY_ENUM(Constants::Status, deployedCodePackageStatus_)
-            SERIALIZABLE_PROPERTY(Constants::RunFrequencyInterval, runFrequencyInterval_)
-            SERIALIZABLE_PROPERTY(Constants::SetupEntryPoint, setupEntryPoint_)
-            SERIALIZABLE_PROPERTY(Constants::MainEntryPoint, mainEntryPoint_)
-            SERIALIZABLE_PROPERTY(Constants::HasSetupEntryPoint, hasSetupEntryPoint_)
-            SERIALIZABLE_PROPERTY(Constants::ServicePackageActivationId, servicePackageActivationId_)
-            SERIALIZABLE_PROPERTY_ENUM(Constants::HostType, hostType_)
-            SERIALIZABLE_PROPERTY_ENUM(Constants::HostIsolationMode, hostIsolationMode_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(Constants::Name, codePackageName_);
+            fields.Field(Constants::Version, codePackageVersion_);
+            fields.Field(Constants::ServiceManifestName, serviceManifestName_);
+            fields.Enum(Constants::Status, deployedCodePackageStatus_);
+            fields.Field(Constants::RunFrequencyInterval, runFrequencyInterval_);
+            fields.Field(Constants::SetupEntryPoint, setupEntryPoint_);
+            fields.Field(Constants::MainEntryPoint, mainEntryPoint_);
+            fields.Field(Constants::HasSetupEntryPoint, hasSetupEntryPoint_);
+            fields.Field(Constants::ServicePackageActivationId, servicePackageActivationId_);
+            fields.Enum(Constants::HostType, hostType_);
+            fields.Enum(Constants::HostIsolationMode, hostIsolationMode_);
+        }
 
     private:
         std::wstring codePackageName_;

@@ -33,9 +33,10 @@ namespace ServiceModel
 
         FABRIC_FIELDS_01(serviceName_)
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::Name, serviceName_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields)
+        {
+            fields.Field(Constants::Name, serviceName_);
+        }
 
     private:
         Common::Uri serviceName_;

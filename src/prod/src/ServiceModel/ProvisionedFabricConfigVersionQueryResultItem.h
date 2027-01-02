@@ -32,9 +32,10 @@ namespace ServiceModel
 
         FABRIC_FIELDS_01(configVersion_)
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::ConfigVersion, configVersion_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields)
+        {
+            fields.Field(Constants::ConfigVersion, configVersion_);
+        }
 
     private:
         std::wstring configVersion_;

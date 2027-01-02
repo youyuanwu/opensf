@@ -50,11 +50,12 @@ namespace Reliability
 
         FABRIC_FIELDS_03(minimumNodes_, maximumNodes_, metrics_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::MinimumNodes, minimumNodes_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::MaximumNodes, maximumNodes_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::ApplicationMetrics, metrics_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(ServiceModel::Constants::MinimumNodes, minimumNodes_);
+            fields.Field(ServiceModel::Constants::MaximumNodes, maximumNodes_);
+            fields.Field(ServiceModel::Constants::ApplicationMetrics, metrics_);
+        }
 
     private:
         unsigned int maximumNodes_;

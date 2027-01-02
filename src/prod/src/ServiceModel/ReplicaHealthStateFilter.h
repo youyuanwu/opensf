@@ -44,10 +44,11 @@ namespace ServiceModel
 
         FABRIC_FIELDS_02(healthStateFilter_, replicaOrInstanceIdFilter_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::HealthStateFilter, healthStateFilter_)
-            SERIALIZABLE_PROPERTY(Constants::ReplicaOrInstanceIdFilter, replicaOrInstanceIdFilter_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(Constants::HealthStateFilter, healthStateFilter_);
+            fields.Field(Constants::ReplicaOrInstanceIdFilter, replicaOrInstanceIdFilter_);
+        }
 
     private:
         HealthStateFilterMask healthStateFilter_;

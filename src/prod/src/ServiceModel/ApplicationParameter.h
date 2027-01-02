@@ -27,10 +27,11 @@ namespace ServiceModel
         void set_Name(std::wstring const &name) { name_ = name; }
         void set_Value(std::wstring const &value) { value_ = value; }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::Name, name_)
-            SERIALIZABLE_PROPERTY(Constants::Value, value_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(Constants::Name, name_);
+            fields.Field(Constants::Value, value_);
+        }
 
     private:
         std::wstring name_;

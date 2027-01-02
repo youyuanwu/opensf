@@ -39,12 +39,13 @@ namespace Reliability
 
         virtual void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_CHAIN()
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::MinPartitionCount, minimumPartitionCount_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::MaxPartitionCount, maximumPartitionCount_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::ScaleIncrement, scaleIncrement_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            __super::JsonProperties(fields);
+            fields.Field(ServiceModel::Constants::MinPartitionCount, minimumPartitionCount_);
+            fields.Field(ServiceModel::Constants::MaxPartitionCount, maximumPartitionCount_);
+            fields.Field(ServiceModel::Constants::ScaleIncrement, scaleIncrement_);
+        }
 
         virtual void ToPublicApi(
             /* [in] */ Common::ScopedHeap & heap,

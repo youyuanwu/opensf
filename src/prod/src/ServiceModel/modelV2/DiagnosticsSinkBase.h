@@ -43,18 +43,17 @@ namespace ServiceModel
             static DiagnosticsSinkBase * CreateNew(DiagnosticsSinkKind::Enum kind);
             static DiagnosticsSinkBaseSPtr CreateSPtr(DiagnosticsSinkKind::Enum kind);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                //SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::Kind, kind_)
-                SERIALIZABLE_PROPERTY(L"kind", kind_)
-                SERIALIZABLE_PROPERTY(L"name", name_)
-				SERIALIZABLE_PROPERTY(L"description", description_)
-
-				SERIALIZABLE_PROPERTY(L"accountName", accountName_)
-				SERIALIZABLE_PROPERTY(L"namespace", namespace_)
-				SERIALIZABLE_PROPERTY(L"maConfigUrl", maConfigUrl_)
-				SERIALIZABLE_PROPERTY(L"fluentdConfigUrl", fluentdConfigUrl_)
-				SERIALIZABLE_PROPERTY(L"autoKeyConfigUrl", autoKeyConfigUrl_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(L"kind", kind_);
+                fields.Field(L"name", name_);
+                fields.Field(L"description", description_);
+                fields.Field(L"accountName", accountName_);
+                fields.Field(L"namespace", namespace_);
+                fields.Field(L"maConfigUrl", maConfigUrl_);
+                fields.Field(L"fluentdConfigUrl", fluentdConfigUrl_);
+                fields.Field(L"autoKeyConfigUrl", autoKeyConfigUrl_);
+            }
 
 			//JSON_TYPE_ACTIVATOR_METHOD(DiagnosticsSinkBase, DiagnosticsSinkKind::Enum, kind_, CreateSPtr)
 

@@ -56,11 +56,11 @@ namespace NativeAndManagedSerializationInteropTest
         auto contents = Common::File::read_file(fileIn, Common::FileShare::None);
         if (!contents) { return contents.error(); }
         auto bufferUPtr = std::make_unique<ByteBuffer>(std::move(*contents));
-        auto er = JsonHelper::Deserialize(item, bufferUPtr);
+        auto er = opensf::deserialize_json(item, bufferUPtr);
 
         if (!er.IsSuccess())
         {
-            Trace.WriteError(traceType, "Error: call to JsonHelper::Deserialize() failed with {0}", er);
+            Trace.WriteError(traceType, "Error: call to opensf::deserialize_json() failed with {0}", er);
         }
 
         return er;
@@ -71,10 +71,10 @@ namespace NativeAndManagedSerializationInteropTest
     {
         // Get serialized json in buffer
         ByteBufferUPtr bufferUPtr = make_unique<ByteBuffer>();
-        ErrorCode er = JsonHelper::Serialize(item, bufferUPtr, JsonSerializerFlags::DateTimeInIsoFormat);
+        ErrorCode er = opensf::serialize_json(item, bufferUPtr, JsonSerializerFlags::DateTimeInIsoFormat);
         if (!er.IsSuccess()) 
         {
-            Trace.WriteError(traceType, "Error: call to JsonHelper::Serialize() failed with {0}", er);
+            Trace.WriteError(traceType, "Error: call to opensf::serialize_json() failed with {0}", er);
             return er;
         }
 

@@ -35,10 +35,11 @@ namespace ServiceModel
 
         FABRIC_FIELDS_02(networkType_, networkAddressPrefix_)
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-        SERIALIZABLE_PROPERTY_ENUM(Constants::NetworkType, networkType_)
-        SERIALIZABLE_PROPERTY(Constants::NetworkAddressPrefix, networkAddressPrefix_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Enum(Constants::NetworkType, networkType_);
+            fields.Field(Constants::NetworkAddressPrefix, networkAddressPrefix_);
+        }
 
     private:
         FABRIC_NETWORK_TYPE networkType_;

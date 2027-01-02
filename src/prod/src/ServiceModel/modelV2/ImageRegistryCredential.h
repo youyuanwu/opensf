@@ -16,11 +16,12 @@ namespace ServiceModel
 
             bool operator==(ImageRegistryCredential const & other) const;
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY_IF(ServiceModel::Constants::containerRegistryServer, containerRegistryServer_, !containerRegistryServer_.empty())
-                SERIALIZABLE_PROPERTY_IF(ServiceModel::Constants::containerRegistryUserName, containerRegistryUserName_, !containerRegistryUserName_.empty())
-                SERIALIZABLE_PROPERTY_IF(ServiceModel::Constants::containerRegistryPassword, containerRegistryPassword_, !containerRegistryPassword_.empty())
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::containerRegistryServer, containerRegistryServer_, !containerRegistryServer_.empty());
+                fields.Field(ServiceModel::Constants::containerRegistryUserName, containerRegistryUserName_, !containerRegistryUserName_.empty());
+                fields.Field(ServiceModel::Constants::containerRegistryPassword, containerRegistryPassword_, !containerRegistryPassword_.empty());
+            }
 
             BEGIN_DYNAMIC_SIZE_ESTIMATION()
                 DYNAMIC_SIZE_ESTIMATION_MEMBER(containerRegistryServer_)

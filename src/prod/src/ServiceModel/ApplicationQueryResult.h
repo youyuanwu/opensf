@@ -62,15 +62,16 @@ namespace ServiceModel
             upgradeParameters_,
             applicationDefinitionKind_)
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::Name, applicationName_)
-            SERIALIZABLE_PROPERTY(Constants::TypeName, applicationTypeName_)
-            SERIALIZABLE_PROPERTY(Constants::TypeVersion, applicationTypeVersion_)
-            SERIALIZABLE_PROPERTY_ENUM(Constants::Status, applicationStatus_)
-            SERIALIZABLE_PROPERTY(Constants::Parameters, applicationParameters_)
-            SERIALIZABLE_PROPERTY_ENUM(Constants::HealthState, healthState_)
-            SERIALIZABLE_PROPERTY_ENUM(Constants::ApplicationDefinitionKind, applicationDefinitionKind_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(Constants::Name, applicationName_);
+            fields.Field(Constants::TypeName, applicationTypeName_);
+            fields.Field(Constants::TypeVersion, applicationTypeVersion_);
+            fields.Enum(Constants::Status, applicationStatus_);
+            fields.Field(Constants::Parameters, applicationParameters_);
+            fields.Enum(Constants::HealthState, healthState_);
+            fields.Enum(Constants::ApplicationDefinitionKind, applicationDefinitionKind_);
+        }
 
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_SIZE_ESTIMATION_MEMBER(applicationName_)

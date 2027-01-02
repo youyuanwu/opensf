@@ -40,9 +40,10 @@ namespace Naming
 
         std::vector<PropertyBatchOperationDescriptionSPtr> && TakeOperations() { return std::move(operations_); }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::Operations, operations_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(ServiceModel::Constants::Operations, operations_);
+        }
 
     private:
         std::vector<PropertyBatchOperationDescriptionSPtr> operations_;

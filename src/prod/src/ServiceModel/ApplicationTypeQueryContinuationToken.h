@@ -39,10 +39,11 @@ namespace ServiceModel
             applicationTypeName_,
             applicationTypeVersion_)
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::Name, applicationTypeName_)
-            SERIALIZABLE_PROPERTY(Constants::Version, applicationTypeVersion_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(Constants::Name, applicationTypeName_);
+            fields.Field(Constants::Version, applicationTypeVersion_);
+        }
 
     private:
         std::wstring applicationTypeName_;

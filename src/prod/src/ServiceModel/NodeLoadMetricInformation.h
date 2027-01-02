@@ -68,18 +68,19 @@ namespace ServiceModel
         void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
         std::wstring ToString() const;
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::Name, name_)
-            SERIALIZABLE_PROPERTY(Constants::NodeCapacity, nodeCapacity_)
-            SERIALIZABLE_PROPERTY(Constants::NodeLoad, nodeLoad_)
-            SERIALIZABLE_PROPERTY(Constants::NodeRemainingCapacity, nodeRemainingCapacity_)
-            SERIALIZABLE_PROPERTY(Constants::IsCapacityViolation, isCapacityViolation_)
-            SERIALIZABLE_PROPERTY(Constants::NodeBufferedCapacity, nodeBufferedCapacity_)
-            SERIALIZABLE_PROPERTY(Constants::NodeRemainingBufferedCapacity, nodeRemainingBufferedCapacity_)
-            SERIALIZABLE_PROPERTY(Constants::CurrentNodeLoad, currentNodeLoad_)
-            SERIALIZABLE_PROPERTY(Constants::NodeCapacityRemaining, nodeCapacityRemaining_)
-            SERIALIZABLE_PROPERTY(Constants::BufferedNodeCapacityRemaining, bufferedNodeCapacityRemaining_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(Constants::Name, name_);
+            fields.Field(Constants::NodeCapacity, nodeCapacity_);
+            fields.Field(Constants::NodeLoad, nodeLoad_);
+            fields.Field(Constants::NodeRemainingCapacity, nodeRemainingCapacity_);
+            fields.Field(Constants::IsCapacityViolation, isCapacityViolation_);
+            fields.Field(Constants::NodeBufferedCapacity, nodeBufferedCapacity_);
+            fields.Field(Constants::NodeRemainingBufferedCapacity, nodeRemainingBufferedCapacity_);
+            fields.Field(Constants::CurrentNodeLoad, currentNodeLoad_);
+            fields.Field(Constants::NodeCapacityRemaining, nodeCapacityRemaining_);
+            fields.Field(Constants::BufferedNodeCapacityRemaining, bufferedNodeCapacityRemaining_);
+        }
 
         FABRIC_FIELDS_10(name_,
         nodeCapacity_,

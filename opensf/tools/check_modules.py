@@ -36,7 +36,7 @@ SDK_MODULE_SOURCES = {
     str(OPENSF_ROOT / "modules" / (name + ".cppm"))
     for name in (
         "com", "common/com",
-        "common/json/interfaces", "common/xml/interfaces", "data/runtime", "lease/types", "lease/api",
+        "common/xml/interfaces", "data/runtime", "lease/types", "lease/api",
         "win32types", "win32/certificates", "win32/errors",
         "win32/records", "win32/scalars", "win32/security",
     )
@@ -119,7 +119,7 @@ TRANSACTION_CORE_TARGETS = {"objects_LogRecordLib", "objects_txnreplicator_commo
 # Catch incomplete build databases separately from the checks on every object.
 REQUIRED_TARGETS = {
     "opensf_fabrictypes_module", "opensf_fabrictypes_internal_module", "opensf_win32types_module",
-    "opensf_common_json_interfaces_module", "opensf_common_com_module", "opensf_lease_types_module",
+    "opensf_common_com_module", "opensf_lease_types_module",
     "opensf_lease_api_module",
     "opensf_common_com_config_module", "opensf_common_xml_interfaces_module", "opensf_data_runtime_module",
     "opensf_win32_scalars_module", "opensf_win32_errors_module", "opensf_win32_records_module",
@@ -266,7 +266,6 @@ SDK_IMPORTS = {
     "opensf.api.transactions": (),
     "opensf.common.com": ("/Common/ComBaseImports.h",),
     "opensf.common.com.config": (),
-    "opensf.common.json.interfaces": ("/Common/JsonBackend.h",),
     "opensf.common.xml.interfaces": ("/Common/XmlImports.h",),
     "opensf.data.runtime": ("/ReliableCollectionRuntimeImpl/RuntimeApiTypes.h",),
     "opensf.failover.ra.contracts": ("/Failover/ra/ComProxyTypes.h",),
@@ -800,17 +799,9 @@ def main():
         if target == "Lease.Test":
             forbidden += ("/Common/Endpoint.h",)
         if source.as_posix().endswith("/common/json.cppm"):
-            forbidden += ("/ktl.h", "/ktl/src/inc/kstatus.h")
+            forbidden += ("/ktl.h", "/ktl/src/inc/kstatus.h", "/Common/ComPointer.h", "/Common/ComUnknownBase.h")
         else:
-            forbidden += ("/Common/JsonReaderHelper.h", "/Common/JsonReaderWriter.h", "/Common/EnumJsonSerializer.h")
-            if source.name != "JsonBackend.cpp":
-                forbidden += ("/Common/JsonBackend.h",)
-        if not source.as_posix().endswith(("/Common/JsonBackend.cpp", "/Common/JsonSerialization.Test.cpp")):
-            forbidden += ("/Common/JsonReader.h", "/Common/JsonWriter.h")
-        if target != "opensf_common_json_interfaces_module":
-            forbidden += ("/Common/JsonInterface.h",)
-        if source.as_posix().endswith(("/common/json.cppm", "/common/json/interfaces.cppm")):
-            forbidden += ("/Common/ComPointer.h", "/Common/ComUnknownBase.h")
+            forbidden += ("/Common/JsonFields.h", "/Common/EnumJsonSerializer.h")
         forbidden += ("/Common/File.Linux.h",)
         if not source.as_posix().endswith(XML_IMPLEMENTATIONS):
             forbidden += ("/Common/XmlReader.h", "/Common/XmlWriter.h")

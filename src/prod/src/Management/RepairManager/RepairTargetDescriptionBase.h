@@ -49,9 +49,10 @@ namespace Management
 
             FABRIC_FIELDS_01(kind_);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::Kind, kind_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Enum(ServiceModel::Constants::Kind, kind_);
+            }
 
             JSON_TYPE_ACTIVATOR_METHOD(RepairTargetDescriptionBase, FABRIC_REPAIR_TARGET_KIND, kind_, CreateSPtr)
 

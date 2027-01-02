@@ -113,7 +113,6 @@ if(WIN32)
 endif()
 opensf_sdk_module(com)
 target_include_directories(opensf_com_module INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/include")
-opensf_sdk_module(common.json.interfaces)
 opensf_sdk_module(win32types)
 opensf_sdk_module(win32.scalars)
 opensf_sdk_module(win32.errors)
@@ -141,7 +140,7 @@ set_property(TARGET SfComponentModules PROPERTY OPENSF_EAGER_TEMPLATES ON)
 add_library(SfFormattingImports INTERFACE)
 target_link_libraries(SfFormattingImports INTERFACE SfFormatting)
 target_link_libraries(SfComponentModules PUBLIC opensf::common_com_module opensf::lease_types_module
-    PRIVATE SfFormattingImports opensf::asio_module opensf::common_json_interfaces_module
+    PRIVATE SfFormattingImports opensf::asio_module
         opensf::win32_records_module opensf::win32_security_module opensf::common_com_config_module)
 opensf_import_fabric_types(SfComponentModules)
 

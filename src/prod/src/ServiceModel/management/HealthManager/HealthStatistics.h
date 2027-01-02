@@ -44,9 +44,10 @@ namespace Management
 
             void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const;
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::HealthStateCountList, healthCounts_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::HealthStateCountList, healthCounts_);
+            }
 
             FABRIC_FIELDS_01(healthCounts_);
 

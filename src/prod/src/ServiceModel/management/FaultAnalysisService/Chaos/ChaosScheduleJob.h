@@ -37,11 +37,12 @@ namespace Management
                 daysUPtr_,
                 times_);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ChaosParameters, chaosParametersReferenceKey_);
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::Days, daysUPtr_);
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::Times, times_);
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::ChaosParameters, chaosParametersReferenceKey_);
+                fields.Field(ServiceModel::Constants::Days, daysUPtr_);
+                fields.Field(ServiceModel::Constants::Times, times_);
+            }
 
         private:
 

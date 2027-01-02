@@ -32,9 +32,10 @@ namespace ServiceModelTests
         , public Serialization::FabricSerializable
     {
     public:
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(L"application", applicationDescription)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(L"application", applicationDescription);
+        }
 
         FABRIC_FIELDS_01(applicationDescription);
 
@@ -97,7 +98,7 @@ namespace ServiceModelTests
 
             Application application;
 
-            auto error = JsonHelper::Deserialize(application, bytes);
+            auto error = opensf::deserialize_json(application, bytes);
             expect(error.IsSuccess()) << fatal;
 
             error = application.applicationDescription.TryValidate(fileName);           

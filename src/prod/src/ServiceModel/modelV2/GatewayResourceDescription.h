@@ -16,16 +16,17 @@ namespace ServiceModel
             : public ModelType
         {
         public:
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(L"description", description_)
-                SERIALIZABLE_PROPERTY(L"sourceNetwork", sourceNetwork_)
-                SERIALIZABLE_PROPERTY(L"destinationNetwork", destinationNetwork_)
-                SERIALIZABLE_PROPERTY_ENUM(Constants::status, status_)
-                SERIALIZABLE_PROPERTY(L"statusDetails", statusDetails_)
-                SERIALIZABLE_PROPERTY_IF(L"tcp", tcp_, (tcp_.size() != 0))
-                SERIALIZABLE_PROPERTY_IF(L"http", http_, (http_.size() != 0))
-                SERIALIZABLE_PROPERTY(L"ipAddress", ipAddress_)
-                END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(L"description", description_);
+                fields.Field(L"sourceNetwork", sourceNetwork_);
+                fields.Field(L"destinationNetwork", destinationNetwork_);
+                fields.Enum(Constants::status, status_);
+                fields.Field(L"statusDetails", statusDetails_);
+                fields.Field(L"tcp", tcp_, (tcp_.size() != 0));
+                fields.Field(L"http", http_, (http_.size() != 0));
+                fields.Field(L"ipAddress", ipAddress_);
+            }
 
                 FABRIC_FIELDS_08(description_, sourceNetwork_, destinationNetwork_, status_, statusDetails_, tcp_, http_, ipAddress_);
 
@@ -94,10 +95,11 @@ namespace ServiceModel
 
             void WriteTo(/* [in] */ Common::TextWriter &, Common::FormatOptions const &) const;
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY_CHAIN()
-                SERIALIZABLE_PROPERTY(Constants::properties, Properties)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                __super::JsonProperties(fields);
+                fields.Field(Constants::properties, Properties);
+            }
 
             BEGIN_DYNAMIC_SIZE_ESTIMATION()
                 DYNAMIC_SIZE_ESTIMATION_CHAIN()

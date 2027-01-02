@@ -44,14 +44,15 @@ namespace ServiceModel
             committedSequenceNumber_, 
             lastSequenceNumber_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::QueueUtilizationPercentage, queueUtilizationPercentage_)
-            SERIALIZABLE_PROPERTY(Constants::QueueMemorySize, queueMemorySize_)
-            SERIALIZABLE_PROPERTY(Constants::FirstSequenceNumber, firstSequenceNumber_)
-            SERIALIZABLE_PROPERTY(Constants::CompletedSequenceNumber, completedSequenceNumber_)
-            SERIALIZABLE_PROPERTY(Constants::CommittedSequenceNumber, committedSequenceNumber_)
-            SERIALIZABLE_PROPERTY(Constants::LastSequenceNumber, lastSequenceNumber_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(Constants::QueueUtilizationPercentage, queueUtilizationPercentage_);
+            fields.Field(Constants::QueueMemorySize, queueMemorySize_);
+            fields.Field(Constants::FirstSequenceNumber, firstSequenceNumber_);
+            fields.Field(Constants::CompletedSequenceNumber, completedSequenceNumber_);
+            fields.Field(Constants::CommittedSequenceNumber, committedSequenceNumber_);
+            fields.Field(Constants::LastSequenceNumber, lastSequenceNumber_);
+        }
 
     private:
         unsigned int queueUtilizationPercentage_;

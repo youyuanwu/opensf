@@ -24,11 +24,12 @@ namespace Naming
         std::wstring const & get_ContinuationTokenString() const { return continuationTokenString_; }
         bool const & get_IsConsistent() const { return isConsistent_; }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::ContinuationToken, continuationTokenString_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::IsConsistent, isConsistent_)
-            SERIALIZABLE_PROPERTY_CHAIN()
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(ServiceModel::Constants::ContinuationToken, continuationTokenString_);
+            fields.Field(ServiceModel::Constants::IsConsistent, isConsistent_);
+            __super::JsonProperties(fields);
+        }
 
     private:
         std::wstring continuationTokenString_;

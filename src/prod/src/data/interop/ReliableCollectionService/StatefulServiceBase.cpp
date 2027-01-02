@@ -479,7 +479,7 @@ HRESULT StatefulServiceBase::SetupEndpointAddresses()
 
         if (!endpointsDescription.Endpoints.empty())
         {
-            auto error = JsonHelper::Serialize<EndpointsDescription>(endpointsDescription, endpoints_);
+            auto error = opensf::serialize_json(endpointsDescription, endpoints_);
             hrRetVal = error.ToHResult();
         }
     }

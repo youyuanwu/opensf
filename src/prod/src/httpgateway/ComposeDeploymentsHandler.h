@@ -37,14 +37,15 @@ namespace HttpGateway
             std::wstring && TakeUserName() { return std::move(registryUserName_); }
             std::wstring && TakePassword() { return std::move(registryPassword_); }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::RegistryUserName, registryUserName_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::RegistryPassword, registryPassword_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::PasswordEncrypted, passwordEncrypted_)
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::RegistryUserName, registryUserName_);
+                fields.Field(ServiceModel::Constants::RegistryPassword, registryPassword_);
+                fields.Field(ServiceModel::Constants::PasswordEncrypted, passwordEncrypted_);
                 // Deprecated
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::RepositoryUserName, registryUserName_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::RepositoryPassword, registryPassword_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+                fields.Field(ServiceModel::Constants::RepositoryUserName, registryUserName_);
+                fields.Field(ServiceModel::Constants::RepositoryPassword, registryPassword_);
+            }
 
         private:
             std::wstring registryUserName_;
@@ -66,13 +67,14 @@ namespace HttpGateway
             __declspec(property(get = get_RegistryCredential)) RegistryCredential const& RegistryCredentialObj;
             RegistryCredential const& get_RegistryCredential() const { return registryCredential_; }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::DeploymentName, deploymentName_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ComposeFileContent, composeFileContent_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::RegistryCredential, registryCredential_)
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::DeploymentName, deploymentName_);
+                fields.Field(ServiceModel::Constants::ComposeFileContent, composeFileContent_);
+                fields.Field(ServiceModel::Constants::RegistryCredential, registryCredential_);
                 // Deprecated
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::RepositoryCredential, registryCredential_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+                fields.Field(ServiceModel::Constants::RepositoryCredential, registryCredential_);
+            }
 
         private:
             std::wstring deploymentName_;
@@ -115,20 +117,20 @@ namespace HttpGateway
             ServiceModel::RollingUpgradeMonitoringPolicy && TakeMonitoringPolicy() { return std::move(monitoringPolicy_); }
             std::wstring && TakeDeploymentName() { return std::move(deploymentName_); }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::DeploymentName, deploymentName_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ComposeFileContent, composeFileContent_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::RegistryCredential, registryCredential_)
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::DeploymentName, deploymentName_);
+                fields.Field(ServiceModel::Constants::ComposeFileContent, composeFileContent_);
+                fields.Field(ServiceModel::Constants::RegistryCredential, registryCredential_);
                 // Deprecated
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::RepositoryCredential, registryCredential_)
-
-                SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::UpgradeKind, upgradeType_)
-                SERIALIZABLE_PROPERTY_ENUM_IF(ServiceModel::Constants::RollingUpgradeMode, rollingUpgradeMode_, upgradeType_ == FABRIC_APPLICATION_UPGRADE_KIND_ROLLING)
-                SERIALIZABLE_PROPERTY_IF(ServiceModel::Constants::UpgradeReplicaSetCheckTimeoutInSeconds, replicaSetCheckTimeoutInSeconds_, upgradeType_ == FABRIC_APPLICATION_UPGRADE_KIND_ROLLING)
-                SERIALIZABLE_PROPERTY_IF(ServiceModel::Constants::ForceRestart, forceRestart_, upgradeType_ == FABRIC_APPLICATION_UPGRADE_KIND_ROLLING)
-                SERIALIZABLE_PROPERTY_IF(ServiceModel::Constants::MonitoringPolicy, monitoringPolicy_, upgradeType_ == FABRIC_APPLICATION_UPGRADE_KIND_ROLLING)
-                SERIALIZABLE_PROPERTY_IF(ServiceModel::Constants::ApplicationHealthPolicy, healthPolicy_, upgradeType_ == FABRIC_APPLICATION_UPGRADE_KIND_ROLLING)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+                fields.Field(ServiceModel::Constants::RepositoryCredential, registryCredential_);
+                fields.Enum(ServiceModel::Constants::UpgradeKind, upgradeType_);
+                fields.Enum(ServiceModel::Constants::RollingUpgradeMode, rollingUpgradeMode_, upgradeType_ == FABRIC_APPLICATION_UPGRADE_KIND_ROLLING);
+                fields.Field(ServiceModel::Constants::UpgradeReplicaSetCheckTimeoutInSeconds, replicaSetCheckTimeoutInSeconds_, upgradeType_ == FABRIC_APPLICATION_UPGRADE_KIND_ROLLING);
+                fields.Field(ServiceModel::Constants::ForceRestart, forceRestart_, upgradeType_ == FABRIC_APPLICATION_UPGRADE_KIND_ROLLING);
+                fields.Field(ServiceModel::Constants::MonitoringPolicy, monitoringPolicy_, upgradeType_ == FABRIC_APPLICATION_UPGRADE_KIND_ROLLING);
+                fields.Field(ServiceModel::Constants::ApplicationHealthPolicy, healthPolicy_, upgradeType_ == FABRIC_APPLICATION_UPGRADE_KIND_ROLLING);
+            }
 
         private:
             std::wstring deploymentName_;

@@ -67,19 +67,20 @@ namespace Management
             Common::ErrorCode FromPublicApi(FABRIC_START_UPGRADE_DESCRIPTION const &);
             void ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_START_UPGRADE_DESCRIPTION &) const;
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ClusterConfig, clusterConfig_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::HealthCheckRetryTimeout, healthCheckRetryTimeout_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::HealthCheckWaitDurationInSeconds, healthCheckWaitDuration_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::HealthCheckStableDurationInSeconds, healthCheckStableDuration_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::UpgradeDomainTimeoutInSeconds, upgradeDomainTimeout_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::UpgradeTimeoutInSeconds, upgradeTimeout_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::MaxPercentUnhealthyApplications, maxPercentUnhealthyApplications_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::MaxPercentUnhealthyNodes, maxPercentUnhealthyNodes_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::MaxPercentDeltaUnhealthyNodes, maxPercentDeltaUnhealthyNodes_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::MaxPercentUpgradeDomainDeltaUnhealthyNodes, maxPercentUpgradeDomainDeltaUnhealthyNodes_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ApplicationHealthPolicies, applicationHealthPolicies_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::ClusterConfig, clusterConfig_);
+                fields.Field(ServiceModel::Constants::HealthCheckRetryTimeout, healthCheckRetryTimeout_);
+                fields.Field(ServiceModel::Constants::HealthCheckWaitDurationInSeconds, healthCheckWaitDuration_);
+                fields.Field(ServiceModel::Constants::HealthCheckStableDurationInSeconds, healthCheckStableDuration_);
+                fields.Field(ServiceModel::Constants::UpgradeDomainTimeoutInSeconds, upgradeDomainTimeout_);
+                fields.Field(ServiceModel::Constants::UpgradeTimeoutInSeconds, upgradeTimeout_);
+                fields.Field(ServiceModel::Constants::MaxPercentUnhealthyApplications, maxPercentUnhealthyApplications_);
+                fields.Field(ServiceModel::Constants::MaxPercentUnhealthyNodes, maxPercentUnhealthyNodes_);
+                fields.Field(ServiceModel::Constants::MaxPercentDeltaUnhealthyNodes, maxPercentDeltaUnhealthyNodes_);
+                fields.Field(ServiceModel::Constants::MaxPercentUpgradeDomainDeltaUnhealthyNodes, maxPercentUpgradeDomainDeltaUnhealthyNodes_);
+                fields.Field(ServiceModel::Constants::ApplicationHealthPolicies, applicationHealthPolicies_);
+            }
 
             FABRIC_FIELDS_11(
                 clusterConfig_,

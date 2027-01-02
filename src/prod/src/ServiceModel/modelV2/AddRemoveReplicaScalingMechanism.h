@@ -40,12 +40,13 @@ namespace ServiceModel
             __declspec(property(get = get_ScaleIncrement)) int ScaleIncrement;
             int get_ScaleIncrement() const { return scaleIncrement_; }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY_CHAIN()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::autoScalingMinInstanceCount, minCount_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::autoScalingMaxInstanceCount, maxCount_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::autoScaleIncrement, scaleIncrement_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                __super::JsonProperties(fields);
+                fields.Field(ServiceModel::Constants::autoScalingMinInstanceCount, minCount_);
+                fields.Field(ServiceModel::Constants::autoScalingMaxInstanceCount, maxCount_);
+                fields.Field(ServiceModel::Constants::autoScaleIncrement, scaleIncrement_);
+            }
 
             virtual Common::ErrorCode Validate() const;
 

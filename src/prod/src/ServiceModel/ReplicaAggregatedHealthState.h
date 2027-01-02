@@ -63,12 +63,13 @@ namespace ServiceModel
 
         FABRIC_FIELDS_04(kind_, partitionId_, replicaId_, aggregatedHealthState_);
         
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_ENUM(Constants::ServiceKind, kind_)
-            SERIALIZABLE_PROPERTY(Constants::PartitionId, partitionId_)
-            SERIALIZABLE_PROPERTY(Constants::ReplicaId, replicaId_)
-            SERIALIZABLE_PROPERTY_ENUM(Constants::AggregatedHealthState, aggregatedHealthState_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Enum(Constants::ServiceKind, kind_);
+            fields.Field(Constants::PartitionId, partitionId_);
+            fields.Field(Constants::ReplicaId, replicaId_);
+            fields.Enum(Constants::AggregatedHealthState, aggregatedHealthState_);
+        }
 
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_ENUM_ESTIMATION_MEMBER(kind_)

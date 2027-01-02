@@ -171,6 +171,6 @@ HRESULT ComStatelessServiceInstance::SetupEndpointAddresses()
         endpointsDescription.Endpoints.insert(std::make_pair(endpoint.Name, listenerAddress));
     }
 
-    auto error = JsonHelper::Serialize<EndpointsDescription>(endpointsDescription, endpoints_);
+    auto error = opensf::serialize_json(endpointsDescription, endpoints_);
     return error.ToHResult();
 }

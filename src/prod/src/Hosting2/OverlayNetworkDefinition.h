@@ -36,17 +36,18 @@ namespace Hosting2
 
         virtual ~OverlayNetworkDefinition();
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_IF(OverlayNetworkDefinition::NetworkNameParameter, networkName_, !networkName_.empty())
-            SERIALIZABLE_PROPERTY_IF(OverlayNetworkDefinition::NetworkTypeParameter, networkType_, !networkType_.empty())
-            SERIALIZABLE_PROPERTY_IF(OverlayNetworkDefinition::NetworkAdapterNameParameter, networkAdapterName_, !networkAdapterName_.empty())
-            SERIALIZABLE_PROPERTY_IF(OverlayNetworkDefinition::StartMacPoolAddressParameter, startMacPoolAddress_, !startMacPoolAddress_.empty())
-            SERIALIZABLE_PROPERTY_IF(OverlayNetworkDefinition::EndMacPoolAddressParameter, endMacPoolAddress_, !endMacPoolAddress_.empty())
-            SERIALIZABLE_PROPERTY_IF(OverlayNetworkDefinition::SubnetParameter, subnet_, !subnet_.empty())
-            SERIALIZABLE_PROPERTY_IF(OverlayNetworkDefinition::GatewayAddressParameter, gateway_, !gateway_.empty())
-            SERIALIZABLE_PROPERTY(OverlayNetworkDefinition::VxlanIdParameter, vxlanId_)
-            SERIALIZABLE_PROPERTY_IF(OverlayNetworkDefinition::NodeIpAddressParameter, nodeIpAddress_, !nodeIpAddress_.empty())
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(OverlayNetworkDefinition::NetworkNameParameter, networkName_, !networkName_.empty());
+            fields.Field(OverlayNetworkDefinition::NetworkTypeParameter, networkType_, !networkType_.empty());
+            fields.Field(OverlayNetworkDefinition::NetworkAdapterNameParameter, networkAdapterName_, !networkAdapterName_.empty());
+            fields.Field(OverlayNetworkDefinition::StartMacPoolAddressParameter, startMacPoolAddress_, !startMacPoolAddress_.empty());
+            fields.Field(OverlayNetworkDefinition::EndMacPoolAddressParameter, endMacPoolAddress_, !endMacPoolAddress_.empty());
+            fields.Field(OverlayNetworkDefinition::SubnetParameter, subnet_, !subnet_.empty());
+            fields.Field(OverlayNetworkDefinition::GatewayAddressParameter, gateway_, !gateway_.empty());
+            fields.Field(OverlayNetworkDefinition::VxlanIdParameter, vxlanId_);
+            fields.Field(OverlayNetworkDefinition::NodeIpAddressParameter, nodeIpAddress_, !nodeIpAddress_.empty());
+        }
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 

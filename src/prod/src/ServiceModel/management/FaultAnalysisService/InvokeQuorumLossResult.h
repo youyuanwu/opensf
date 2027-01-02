@@ -30,10 +30,11 @@ namespace Management
 
             FABRIC_FIELDS_02(errorCode_, selectedPartition_);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ErrorCode, errorCode_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::SelectedPartition, selectedPartition_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::ErrorCode, errorCode_);
+                fields.Field(ServiceModel::Constants::SelectedPartition, selectedPartition_);
+            }
 
         private:
             Common::SfResult errorCode_;

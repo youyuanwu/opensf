@@ -29,13 +29,14 @@ namespace ServiceModel
 
 	public:
 
-		BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-			SERIALIZABLE_PROPERTY_ENUM(Constants::PartitionScheme, Scheme)
-			SERIALIZABLE_PROPERTY_IF(Constants::Count, PartitionCount, ((Scheme == PartitionSchemeDescription::Enum::Named) || (Scheme == PartitionSchemeDescription::Enum::UniformInt64Range)))
-			SERIALIZABLE_PROPERTY_IF(Constants::Names, PartitionNames, Scheme == PartitionSchemeDescription::Enum::Named)
-			SERIALIZABLE_PROPERTY_IF(Constants::LowKey, LowKey, Scheme == PartitionSchemeDescription::Enum::UniformInt64Range)
-			SERIALIZABLE_PROPERTY_IF(Constants::HighKey, HighKey, Scheme == PartitionSchemeDescription::Enum::UniformInt64Range)
-			END_JSON_SERIALIZABLE_PROPERTIES()
+		void JsonProperties(Common::JsonFields & fields) override
+		{
+		    fields.Enum(Constants::PartitionScheme, Scheme);
+		    fields.Field(Constants::Count, PartitionCount, ((Scheme == PartitionSchemeDescription::Enum::Named) || (Scheme == PartitionSchemeDescription::Enum::UniformInt64Range)));
+		    fields.Field(Constants::Names, PartitionNames, Scheme == PartitionSchemeDescription::Enum::Named);
+		    fields.Field(Constants::LowKey, LowKey, Scheme == PartitionSchemeDescription::Enum::UniformInt64Range);
+		    fields.Field(Constants::HighKey, HighKey, Scheme == PartitionSchemeDescription::Enum::UniformInt64Range);
+		}
 
 			// Describes the type of partition - Singleton, Uniform or Named
 			PartitionSchemeDescription::Enum Scheme;

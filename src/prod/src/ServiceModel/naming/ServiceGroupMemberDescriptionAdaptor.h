@@ -24,12 +24,13 @@ namespace ServiceModel
         ServiceGroupMemberDescriptionAdaptor(const ServiceGroupMemberDescriptionAdaptor &obj);
         ServiceGroupMemberDescriptionAdaptor& operator=(const ServiceGroupMemberDescriptionAdaptor& obj);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::ServiceName, serviceName_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::ServiceTypeName, serviceTypeName_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::InitializationData, initializationData_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::ServiceLoadMetrics, metrics_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(ServiceModel::Constants::ServiceName, serviceName_);
+            fields.Field(ServiceModel::Constants::ServiceTypeName, serviceTypeName_);
+            fields.Field(ServiceModel::Constants::InitializationData, initializationData_);
+            fields.Field(ServiceModel::Constants::ServiceLoadMetrics, metrics_);
+        }
 
     private:
         std::wstring serviceName_;

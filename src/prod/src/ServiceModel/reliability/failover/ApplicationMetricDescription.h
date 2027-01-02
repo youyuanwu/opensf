@@ -51,12 +51,13 @@ namespace Reliability
 
         FABRIC_FIELDS_04(name_, reservationNodeCapacity_, maximumNodeCapacity_, totalApplicationCapacity_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::Name, name_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::ReservationCapacity, reservationNodeCapacity_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::MaximumCapacity, maximumNodeCapacity_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::TotalApplicationCapacity, totalApplicationCapacity_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(ServiceModel::Constants::Name, name_);
+            fields.Field(ServiceModel::Constants::ReservationCapacity, reservationNodeCapacity_);
+            fields.Field(ServiceModel::Constants::MaximumCapacity, maximumNodeCapacity_);
+            fields.Field(ServiceModel::Constants::TotalApplicationCapacity, totalApplicationCapacity_);
+        }
 
     private:
 

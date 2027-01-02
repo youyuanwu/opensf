@@ -49,9 +49,10 @@ namespace ServiceModel
         bool operator == (ApplicationHealthPolicyMap const & other) const;
         bool operator != (ApplicationHealthPolicyMap const & other) const;
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::ApplicationHealthPolicyMap, map_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(Constants::ApplicationHealthPolicyMap, map_);
+        }
 
         FABRIC_FIELDS_01(map_);
 

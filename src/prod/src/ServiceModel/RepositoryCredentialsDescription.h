@@ -36,12 +36,13 @@ namespace ServiceModel
 
         FABRIC_FIELDS_05(AccountName, Password, IsPasswordEncrypted, Email, Type);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(RepositoryCredentialsDescription::AccountNameParameter, AccountName)
-            SERIALIZABLE_PROPERTY(RepositoryCredentialsDescription::PasswordParameter, Password)
-            SERIALIZABLE_PROPERTY_IF(RepositoryCredentialsDescription::EmailParameter, Email, !Email.empty())
-            SERIALIZABLE_PROPERTY(RepositoryCredentialsDescription::TypeParameter, Type)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(RepositoryCredentialsDescription::AccountNameParameter, AccountName);
+            fields.Field(RepositoryCredentialsDescription::PasswordParameter, Password);
+            fields.Field(RepositoryCredentialsDescription::EmailParameter, Email, !Email.empty());
+            fields.Field(RepositoryCredentialsDescription::TypeParameter, Type);
+        }
 
     public:
         std::wstring AccountName;

@@ -42,12 +42,13 @@ namespace Management
                 chaosParametersMap_,
                 jobs_);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::StartDate, startDate_);
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ExpiryDate, expiryDate_);
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ChaosParametersMap, chaosParametersMap_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::Jobs, jobs_);
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::StartDate, startDate_);
+                fields.Field(ServiceModel::Constants::ExpiryDate, expiryDate_);
+                fields.Field(ServiceModel::Constants::ChaosParametersMap, chaosParametersMap_);
+                fields.Field(ServiceModel::Constants::Jobs, jobs_);
+            }
 
         private:
 

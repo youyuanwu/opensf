@@ -47,9 +47,10 @@ namespace ServiceModel
 
         FABRIC_FIELDS_01(continuationToken_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::ContinuationToken, continuationToken_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(Constants::ContinuationToken, continuationToken_);
+        }
 
     private:
         std::wstring continuationToken_;

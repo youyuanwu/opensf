@@ -44,13 +44,14 @@ namespace ServiceModel
 
         FABRIC_FIELDS_05(appTypeName_, serviceManifests_, codePackages_, configPackages_, dataPackages_)
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::ApplicationTypeName, appTypeName_)
-            SERIALIZABLE_PROPERTY(Constants::ServiceManifestName, serviceManifests_)
-            SERIALIZABLE_PROPERTY(Constants::CodePackageIds, codePackages_)
-            SERIALIZABLE_PROPERTY(Constants::ConfigPackageIds, configPackages_)
-            SERIALIZABLE_PROPERTY(Constants::DataPackageIds, dataPackages_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields)
+        {
+            fields.Field(Constants::ApplicationTypeName, appTypeName_);
+            fields.Field(Constants::ServiceManifestName, serviceManifests_);
+            fields.Field(Constants::CodePackageIds, codePackages_);
+            fields.Field(Constants::ConfigPackageIds, configPackages_);
+            fields.Field(Constants::DataPackageIds, dataPackages_);
+        }
 
     private:
         std::wstring appTypeName_;

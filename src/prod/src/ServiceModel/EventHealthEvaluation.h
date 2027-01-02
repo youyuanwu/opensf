@@ -49,11 +49,12 @@ namespace ServiceModel
 
         FABRIC_FIELDS_05(kind_, description_, unhealthyEvent_, considerWarningAsError_, aggregatedHealthState_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_CHAIN()
-            SERIALIZABLE_PROPERTY(Constants::UnhealthyEvent, unhealthyEvent_)
-            SERIALIZABLE_PROPERTY(Constants::ConsiderWarningAsError, considerWarningAsError_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            __super::JsonProperties(fields);
+            fields.Field(Constants::UnhealthyEvent, unhealthyEvent_);
+            fields.Field(Constants::ConsiderWarningAsError, considerWarningAsError_);
+        }
 
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_SIZE_ESTIMATION_CHAIN()

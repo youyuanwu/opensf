@@ -12,9 +12,10 @@ namespace Hosting2
         NodeAvailableImage() = default;
         ~NodeAvailableImage() = default;
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(NodeAvailableImage::RepoTagsParameter, AvailableImages_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(NodeAvailableImage::RepoTagsParameter, AvailableImages_);
+        }
 
     public:
         std::vector<std::wstring> AvailableImages_;

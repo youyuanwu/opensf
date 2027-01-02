@@ -33,9 +33,10 @@ namespace ServiceModel
 
         FABRIC_FIELDS_01(applicationName_)
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-          SERIALIZABLE_PROPERTY(Constants::ApplicationName, applicationName_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(Constants::ApplicationName, applicationName_);
+        }
 
     private:
         std::wstring applicationName_;

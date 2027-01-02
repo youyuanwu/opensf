@@ -204,14 +204,15 @@ namespace HttpGateway
             __declspec (property(get=get_InitData)) Common::ByteBuffer const& InitData;
             Common::ByteBuffer const& get_InitData() const { return initData_; }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ApplicationName, appName_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ServiceName, serviceName_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ServiceTypeName, serviceType_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::InitializationData, initData_)
-                SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::ServicePackageActivationMode, servicePackageActivationMode_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ServiceDnsName, serviceDnsName_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::ApplicationName, appName_);
+                fields.Field(ServiceModel::Constants::ServiceName, serviceName_);
+                fields.Field(ServiceModel::Constants::ServiceTypeName, serviceType_);
+                fields.Field(ServiceModel::Constants::InitializationData, initData_);
+                fields.Enum(ServiceModel::Constants::ServicePackageActivationMode, servicePackageActivationMode_);
+                fields.Field(ServiceModel::Constants::ServiceDnsName, serviceDnsName_);
+            }
 
         private:
             std::wstring appName_;
@@ -246,13 +247,14 @@ namespace HttpGateway
             __declspec (property(get = get_InitData)) Common::ByteBuffer const& InitData;
             Common::ByteBuffer const& get_InitData() const { return initData_; }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ApplicationName, appName_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ServiceName, serviceName_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::ServiceTypeName, serviceType_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::InitializationData, initData_)
-                SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::ServicePackageActivationMode, servicePackageActivationMode_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::ApplicationName, appName_);
+                fields.Field(ServiceModel::Constants::ServiceName, serviceName_);
+                fields.Field(ServiceModel::Constants::ServiceTypeName, serviceType_);
+                fields.Field(ServiceModel::Constants::InitializationData, initData_);
+                fields.Enum(ServiceModel::Constants::ServicePackageActivationMode, servicePackageActivationMode_);
+            }
 
         private:
             std::wstring appName_;
@@ -273,9 +275,10 @@ namespace HttpGateway
             __declspec(property(get=get_NextUpgradeDomain)) std::wstring &NextUpgradeDomain;
             std::wstring const& get_NextUpgradeDomain() const { return nextUpgradeDomain_; }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::UpgradeDomainName, nextUpgradeDomain_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::UpgradeDomainName, nextUpgradeDomain_);
+            }
 
         private:
             std::wstring nextUpgradeDomain_;
@@ -289,9 +292,10 @@ namespace HttpGateway
             __declspec(property(get=get_Version)) std::wstring &Version;
             std::wstring const& get_Version() const { return previousRspVersion_; }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::PreviousRspVersion, previousRspVersion_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::PreviousRspVersion, previousRspVersion_);
+            }
 
         private:
             std::wstring previousRspVersion_;
@@ -314,12 +318,13 @@ namespace HttpGateway
             __declspec(property(get = get_RestartPartitionMode)) FABRIC_RESTART_PARTITION_MODE const& RestartPartitionMode;
             FABRIC_RESTART_PARTITION_MODE const& get_RestartPartitionMode() const { return restartPartitionMode_; }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::OperationId, operationId_)
-                SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::PartitionSelectorType, partitionSelectorType_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::PartitionKey, partitionKey_)
-                SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::RestartPartitionMode, restartPartitionMode_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::OperationId, operationId_);
+                fields.Enum(ServiceModel::Constants::PartitionSelectorType, partitionSelectorType_);
+                fields.Field(ServiceModel::Constants::PartitionKey, partitionKey_);
+                fields.Enum(ServiceModel::Constants::RestartPartitionMode, restartPartitionMode_);
+            }
 
         private:
             std::wstring operationId_;
@@ -354,13 +359,14 @@ namespace HttpGateway
             __declspec(property(get = get_QuorumLossDurationInSeconds)) DWORD QuorumLossDurationInSeconds;
             DWORD get_QuorumLossDurationInSeconds() const { return quorumLossDurationInSeconds_; }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::OperationId, operationId_)
-                SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::PartitionSelectorType, partitionSelectorType_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::PartitionKey, partitionKey_)
-                SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::QuorumLossMode, quorumLossMode_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::QuorumLossDurationInSeconds, quorumLossDurationInSeconds_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::OperationId, operationId_);
+                fields.Enum(ServiceModel::Constants::PartitionSelectorType, partitionSelectorType_);
+                fields.Field(ServiceModel::Constants::PartitionKey, partitionKey_);
+                fields.Enum(ServiceModel::Constants::QuorumLossMode, quorumLossMode_);
+                fields.Field(ServiceModel::Constants::QuorumLossDurationInSeconds, quorumLossDurationInSeconds_);
+            }
 
         private:
             std::wstring operationId_;
@@ -403,12 +409,13 @@ namespace HttpGateway
             __declspec(property(get = get_DataLossMode)) FABRIC_DATA_LOSS_MODE const& DataLossMode;
             FABRIC_DATA_LOSS_MODE const& get_DataLossMode() const { return dataLossMode_; }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::OperationId, operationId_)
-                SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::PartitionSelectorType, partitionSelectorType_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::PartitionKey, partitionKey_)
-                SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::DataLossMode, dataLossMode_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::OperationId, operationId_);
+                fields.Enum(ServiceModel::Constants::PartitionSelectorType, partitionSelectorType_);
+                fields.Field(ServiceModel::Constants::PartitionKey, partitionKey_);
+                fields.Enum(ServiceModel::Constants::DataLossMode, dataLossMode_);
+            }
 
         private:
             std::wstring operationId_;

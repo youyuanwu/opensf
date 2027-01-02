@@ -57,10 +57,11 @@ namespace Reliability
 
         void FillEventData(Common::TraceEventContext & context) const;
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::Generation, generation_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::NodeId, owner_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(ServiceModel::Constants::Generation, generation_);
+            fields.Field(ServiceModel::Constants::NodeId, owner_);
+        }
 
         FABRIC_FIELDS_02(generation_, owner_);
 

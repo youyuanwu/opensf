@@ -50,17 +50,18 @@ namespace ServiceModel
             FABRIC_ROLLING_UPGRADE_UPDATE_FLAGS const &, 
             FABRIC_ROLLING_UPGRADE_POLICY_DESCRIPTION const &);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_ENUMP(ServiceModel::Constants::RollingUpgradeMode, rollingUpgradeMode_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::ForceRestart, forceRestart_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::ReplicaSetCheckTimeoutInMilliseconds, replicaSetCheckTimeout_)
-            SERIALIZABLE_PROPERTY_ENUMP(ServiceModel::Constants::FailureAction, failureAction_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::HealthCheckWaitDurationInMilliseconds, healthCheckWait_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::HealthCheckStableDurationInMilliseconds, healthCheckStable_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::HealthCheckRetryTimeoutInMilliseconds, healthCheckRetry_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::UpgradeTimeoutInMilliseconds, upgradeTimeout_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::UpgradeDomainTimeoutInMilliseconds, upgradeDomainTimeout_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(ServiceModel::Constants::RollingUpgradeMode, rollingUpgradeMode_);
+            fields.Field(ServiceModel::Constants::ForceRestart, forceRestart_);
+            fields.Field(ServiceModel::Constants::ReplicaSetCheckTimeoutInMilliseconds, replicaSetCheckTimeout_);
+            fields.Field(ServiceModel::Constants::FailureAction, failureAction_);
+            fields.Field(ServiceModel::Constants::HealthCheckWaitDurationInMilliseconds, healthCheckWait_);
+            fields.Field(ServiceModel::Constants::HealthCheckStableDurationInMilliseconds, healthCheckStable_);
+            fields.Field(ServiceModel::Constants::HealthCheckRetryTimeoutInMilliseconds, healthCheckRetry_);
+            fields.Field(ServiceModel::Constants::UpgradeTimeoutInMilliseconds, upgradeTimeout_);
+            fields.Field(ServiceModel::Constants::UpgradeDomainTimeoutInMilliseconds, upgradeDomainTimeout_);
+        }
 
         FABRIC_FIELDS_09(
             rollingUpgradeMode_,

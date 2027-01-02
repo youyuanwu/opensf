@@ -29,15 +29,11 @@ import opensf.common.json;
 #include "ServiceModel/reliability/failover/AveragePartitionLoadScalingTrigger.h"
 #include "ServiceModel/reliability/failover/InstanceCountScalingMechanism.h"
 
-// Load the concrete JSON backend after the model headers to avoid a Clang 21
-// crash evaluating the vector<wstring> initializer in PSDTest.
-#include "Common/JsonReader.h"
-#include "Common/JsonWriter.h"
-
 import std;
 import boost.ut;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.win32.scalars;
 
 using boost::ut::expect;
 using boost::ut::fatal;
@@ -118,10 +114,11 @@ namespace Common
 
         static ObjectBaseSPtr CreateSPtr(ObjectKind::Enum kind);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_ENUM(L"Kind", kind_)
-            SERIALIZABLE_PROPERTY(L"ObjectId", id_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Enum(L"Kind", kind_);
+            fields.Field(L"ObjectId", id_);
+        }
 
         JSON_TYPE_ACTIVATOR_METHOD(ObjectBase, ObjectKind::Enum, kind_, CreateSPtr)
 
@@ -143,11 +140,12 @@ namespace Common
         {
         }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_CHAIN()
-            SERIALIZABLE_PROPERTY(L"ObjectName", name_)
-            SERIALIZABLE_PROPERTY(L"ObjectValue", (LONG&)val_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            __super::JsonProperties(fields);
+            fields.Field(L"ObjectName", name_);
+            fields.Field(L"ObjectValue", (LONG&)val_);
+        }
 
         bool operator == (TempObject const& other) const
         {
@@ -179,11 +177,12 @@ namespace Common
         {
         }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_CHAIN()
-            SERIALIZABLE_PROPERTY(L"ObjectName", name_)
-            SERIALIZABLE_PROPERTY(L"ObjectValue", val_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            __super::JsonProperties(fields);
+            fields.Field(L"ObjectName", name_);
+            fields.Field(L"ObjectValue", val_);
+        }
 
             bool operator == (SimilarToTempObject const& other) const
         {
@@ -216,11 +215,12 @@ namespace Common
         {
         }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_CHAIN()
-            SERIALIZABLE_PROPERTY(L"ObjectState", state_)
-            SERIALIZABLE_PROPERTY(L"ObjectValue", (LONG&)val_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            __super::JsonProperties(fields);
+            fields.Field(L"ObjectState", state_);
+            fields.Field(L"ObjectValue", (LONG&)val_);
+        }
 
         bool operator == (TempObject1 const& other) const
         {
@@ -249,10 +249,11 @@ namespace Common
             , array_(std::move(array))
         {}
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_CHAIN()
-            SERIALIZABLE_PROPERTY(L"Array", array_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            __super::JsonProperties(fields);
+            fields.Field(L"Array", array_);
+        }
 
         bool operator == (TempObjectWithArray const& other) const
         {
@@ -352,12 +353,13 @@ namespace Common
             delimiter_ = 12345;
         }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(L"Array", nestedArray_)
-            SERIALIZABLE_PROPERTY(L"Delimiter", delimiter_)
-            SERIALIZABLE_PROPERTY(L"Array1", nestedArray1_)
-            SERIALIZABLE_PROPERTY(L"TempObject", obj_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(L"Array", nestedArray_);
+            fields.Field(L"Delimiter", delimiter_);
+            fields.Field(L"Array1", nestedArray1_);
+            fields.Field(L"TempObject", obj_);
+        }
 
         bool operator == (NestedObjectArray const& other) const
         {
@@ -395,11 +397,12 @@ namespace Common
             delimiter_ = 12345;
         }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(L"Array", nestedArray_)
-            SERIALIZABLE_PROPERTY(L"Delimiter", delimiter_)
-            SERIALIZABLE_PROPERTY(L"Array1", str)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(L"Array", nestedArray_);
+            fields.Field(L"Delimiter", delimiter_);
+            fields.Field(L"Array1", str);
+        }
 
         bool operator == (NestedObjectArray const& other) const
         {
@@ -435,11 +438,12 @@ namespace Common
             delimiter_ = 12345;
         }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(L"Array", stringArray_)
-            SERIALIZABLE_PROPERTY(L"Delimiter", delimiter_)
-            SERIALIZABLE_PROPERTY(L"Array1", intArray_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(L"Array", stringArray_);
+            fields.Field(L"Delimiter", delimiter_);
+            fields.Field(L"Array1", intArray_);
+        }
 
         bool operator == (SimpleArray const& other) const
         {
@@ -481,12 +485,13 @@ namespace Common
             }
         }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(L"i", i_)
-            SERIALIZABLE_PROPERTY(L"b", b_)
-            SERIALIZABLE_PROPERTY(L"s", s_)
-            SERIALIZABLE_PROPERTY(L"array", intArray_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(L"i", i_);
+            fields.Field(L"b", b_);
+            fields.Field(L"s", s_);
+            fields.Field(L"array", intArray_);
+        }
 
         LONG i_;
         bool b_;
@@ -531,12 +536,13 @@ namespace Common
             return true;
         }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(L"s", s_)
-            SERIALIZABLE_PROPERTY(L"i", i_)
-            SERIALIZABLE_PROPERTY(L"b", b_)
-            SERIALIZABLE_PROPERTY(L"array", intArray_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(L"s", s_);
+            fields.Field(L"i", i_);
+            fields.Field(L"b", b_);
+            fields.Field(L"array", intArray_);
+        }
 
         LONG i_;
         bool b_;
@@ -568,13 +574,14 @@ namespace Common
                     (i_ == other.i_));
         }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(L"Obj1", obj1_)
-            SERIALIZABLE_PROPERTY(L"ObjArray1", objArray1_)
-            SERIALIZABLE_PROPERTY(L"Obj2", obj2_)
-            SERIALIZABLE_PROPERTY(L"Int", i_)
-            SERIALIZABLE_PROPERTY(L"Obj3", obj3_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(L"Obj1", obj1_);
+            fields.Field(L"ObjArray1", objArray1_);
+            fields.Field(L"Obj2", obj2_);
+            fields.Field(L"Int", i_);
+            fields.Field(L"Obj3", obj3_);
+        }
 
         TempObject obj1_;
         NestedObjectArray objArray1_;
@@ -631,11 +638,12 @@ namespace Common
             return true;
         }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(L"i", i_)
-            SERIALIZABLE_PROPERTY(L"Map", map1_)
-            SERIALIZABLE_PROPERTY(L"Map2", map2_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(L"i", i_);
+            fields.Field(L"Map", map1_);
+            fields.Field(L"Map2", map2_);
+        }
 
         LONG i_;
         std::map<std::wstring, TempObject> map1_;
@@ -653,9 +661,10 @@ namespace Common
             name_ = name;
         }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(L"ObjectName", name_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(L"ObjectName", name_);
+        }
 
         std::wstring name_;
     };
@@ -665,11 +674,12 @@ namespace Common
         public:
             SimpleMapTestObject() {}
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(L"StartMarkerObject", startMarkerObject_)
-            SERIALIZABLE_PROPERTY_SIMPLE_MAP(L"TestMap", map1_)
-            SERIALIZABLE_PROPERTY(L"EndMarkerObject", endMarkerObject_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(L"StartMarkerObject", startMarkerObject_);
+            fields.SimpleMap(L"TestMap", map1_);
+            fields.Field(L"EndMarkerObject", endMarkerObject_);
+        }
 
         ObjectWithoutSPtr startMarkerObject_;
         std::map<std::wstring, std::wstring> map1_;
@@ -681,9 +691,10 @@ namespace Common
     public:
         SimpleMapTestObject2() {}
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_SIMPLE_MAP(L"TestMap", map1_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.SimpleMap(L"TestMap", map1_);
+        }
 
         std::map<std::wstring, std::vector<std::wstring>> map1_;
     };
@@ -693,9 +704,10 @@ namespace Common
         public:
             WStringMapTestObject() {}
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_SIMPLE_MAP(L"WStringMap", map1_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.SimpleMap(L"WStringMap", map1_);
+        }
 
         std::map<std::wstring, std::wstring> map1_;
     };
@@ -709,10 +721,11 @@ namespace Common
             this->conditionalField = x;
         }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZE_CONSTANT_IF(L"ConditionalConstantProperty", L"TheValueIsTrue", conditionalField)
-            SERIALIZE_CONSTANT_IF(L"ConditionalConstantProperty", L"TheValueIsFalse", !conditionalField)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Constant(L"ConditionalConstantProperty", L"TheValueIsTrue", conditionalField);
+            fields.Constant(L"ConditionalConstantProperty", L"TheValueIsFalse", !conditionalField);
+        }
 
     private:
         bool conditionalField;
@@ -728,10 +741,11 @@ namespace Common
             name_ = name;
         }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(L"ObjectName", name_)
-            SERIALIZABLE_PROPERTY(L"SPtr", tempObjSPtr_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(L"ObjectName", name_);
+            fields.Field(L"SPtr", tempObjSPtr_);
+        }
 
         std::wstring name_;
         std::shared_ptr<TempObject> tempObjSPtr_;
@@ -746,10 +760,11 @@ namespace Common
             name_ = name;
         }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(L"ObjectName", name_)
-            SERIALIZABLE_PROPERTY(L"SPtrArray", objectSPtrArray_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(L"ObjectName", name_);
+            fields.Field(L"SPtrArray", objectSPtrArray_);
+        }
 
         std::wstring name_;
         std::vector<std::shared_ptr<ObjectBase>> objectSPtrArray_;
@@ -765,10 +780,11 @@ namespace Common
                 j_ = j;
             }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(L"i", i_)
-            SERIALIZABLE_PROPERTY(L"j", j_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(L"i", i_);
+            fields.Field(L"j", j_);
+        }
 
         int i_;
         int j_;
@@ -786,13 +802,14 @@ namespace Common
                 nestedObjectArray_.push_back(std::make_shared<NestedObjectArray>(1));
             }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(L"i", i_)
-            SERIALIZABLE_PROPERTY(L"NestedObjectArray", nestedObjectArray_)
-            SERIALIZABLE_PROPERTY(L"j", j_)
-            SERIALIZABLE_PROPERTY(L"Foo", foo_)
-            SERIALIZABLE_PROPERTY(L"Map", map_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(L"i", i_);
+            fields.Field(L"NestedObjectArray", nestedObjectArray_);
+            fields.Field(L"j", j_);
+            fields.Field(L"Foo", foo_);
+            fields.Field(L"Map", map_);
+        }
 
         std::vector<std::shared_ptr<NestedObjectArray>> nestedObjectArray_;
         int i_;
@@ -811,10 +828,11 @@ namespace Common
             int64_ = v2;
         }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_INT64_AS_NUM_IF(L"UInt64", uint64_, true)
-            SERIALIZABLE_PROPERTY_INT64_AS_NUM_IF(L"Int64", int64_, true)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Number(L"UInt64", uint64_, true);
+            fields.Number(L"Int64", int64_, true);
+        }
 
         bool operator == (TestObjectInt64AsNum const& other) const
         {
@@ -840,15 +858,16 @@ namespace Common
             uint64_ = o;
         }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(L"Byte", byte_)
-            SERIALIZABLE_PROPERTY(L"Int", int_)
-            SERIALIZABLE_PROPERTY(L"UInt", uint_)
-            SERIALIZABLE_PROPERTY(L"LONG", long_)
-            SERIALIZABLE_PROPERTY(L"ULONG", ulong_)
-            SERIALIZABLE_PROPERTY(L"Int64", int64_)
-            SERIALIZABLE_PROPERTY(L"UInt64", uint64_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(L"Byte", byte_);
+            fields.Field(L"Int", int_);
+            fields.Field(L"UInt", uint_);
+            fields.Field(L"LONG", long_);
+            fields.Field(L"ULONG", ulong_);
+            fields.Field(L"Int64", int64_);
+            fields.Field(L"UInt64", uint64_);
+        }
 
         bool operator == (ObjectWithNums const& other) const
         {
@@ -927,11 +946,11 @@ namespace Common
         test.map1_[L"random2"].push_back(L"val1");
         std::wstring jsonString;
 
-        auto error = JsonHelper::Serialize(test, jsonString);
+        auto error = opensf::serialize_json(test, jsonString);
         expect(error.IsSuccess()) << fatal;
 
         SimpleMapTestObject2 test2;
-        error = JsonHelper::Deserialize(test2, jsonString);
+        error = opensf::deserialize_json(test2, jsonString);
         expect(error.IsSuccess()) << fatal;
         expect(test.map1_ == test2.map1_) << fatal;
     }
@@ -942,7 +961,7 @@ namespace Common
         test.j_ = 2;
         std::wstring jsonInput = L"{\"NestedObjectArray\":null,\"i\":3,\"j\":null,\"Foo\":null,\"random\":null}";
 
-        auto error = JsonHelper::Deserialize(test, jsonInput);
+        auto error = opensf::deserialize_json(test, jsonInput);
 
         expect(error.IsSuccess()) << fatal;
         expect(test.foo_ == L"") << fatal;
@@ -952,10 +971,10 @@ namespace Common
 
         ObjectWithSPtr test2;
         jsonInput = L"{\"ObjectName\":\"name\", \"SPtr\":{\"Kind\":null, \"ObjectName\":null, \"ObjectValue\":\"value\"}}";
-        expect(JsonHelper::Deserialize(test2, jsonInput).IsError(ErrorCodeValue::SerializationError));
+        expect(opensf::deserialize_json(test2, jsonInput).IsError(ErrorCodeValue::SerializationError));
 
         jsonInput = L"{\"ObjectName\":\"name\", \"SPtr\":{\"Kind\":null, \"ObjectName\":null, \"ObjectValue\":\"0\"}}";
-        error = JsonHelper::Deserialize(test2, jsonInput);
+        error = opensf::deserialize_json(test2, jsonInput);
         expect(error.IsSuccess()) << fatal;
         expect(test2.name_ == L"name") << fatal;
         expect(test2.tempObjSPtr_->name_ == L"") << fatal;
@@ -1024,11 +1043,11 @@ namespace Common
         PartitionedServiceDescriptor psd1;
 
         std::wstring serializedString;
-        auto error = JsonHelper::Serialize(psdWrapper, serializedString);
+        auto error = opensf::serialize_json(psdWrapper, serializedString);
         expect(error.IsSuccess()) << fatal;
 
         PartitionedServiceDescWrapper psdWrapper1;
-        error = JsonHelper::Deserialize(psdWrapper1, serializedString);
+        error = opensf::deserialize_json(psdWrapper1, serializedString);
         expect(error.IsSuccess()) << fatal;
         psd.FromWrapper(psdWrapper);
         psd1.FromWrapper(psdWrapper1);
@@ -1046,13 +1065,13 @@ namespace Common
         // Verify successful Serialization.
         //
         std::wstring data;
-        auto error = JsonHelper::Serialize(objA, data);
+        auto error = opensf::serialize_json(objA, data);
         expect(error.IsSuccess()) << fatal;
 
         //
         // Verify successful DeSerialization.
         //
-        error = JsonHelper::Deserialize(oobjA, data);
+        error = opensf::deserialize_json(oobjA, data);
         expect(error.IsSuccess()) << fatal;
         expect(oobjA == objA) << fatal;
     }
@@ -1065,14 +1084,14 @@ namespace Common
         //
         // Verify successful Serialization.
         //
-        auto error = JsonHelper::Serialize(obj1, data);
+        auto error = opensf::serialize_json(obj1, data);
         expect(error.IsSuccess()) << fatal;
 
         //
         // Verify successful DeSerialization.
         //
         NestedObject obj2;
-        error = JsonHelper::Deserialize(obj2, data);
+        error = opensf::deserialize_json(obj2, data);
         expect(error.IsSuccess()) << fatal;
         expect(obj1 == obj2) << fatal;
     }
@@ -1085,7 +1104,7 @@ namespace Common
         // Verify successful Serialization.
         //
         std::wstring data;
-        auto error = JsonHelper::Serialize(obj1, data);
+        auto error = opensf::serialize_json(obj1, data);
         expect(error.IsSuccess()) << fatal;
 
         ObjectWithMap obj2(0);
@@ -1093,7 +1112,7 @@ namespace Common
         //
         // Verify successful DeSerialization.
         //
-        error = JsonHelper::Deserialize(obj2, data);
+        error = opensf::deserialize_json(obj2, data);
         expect(error.IsSuccess()) << fatal;
 
         expect(obj1 == obj2) << fatal;
@@ -1107,14 +1126,14 @@ namespace Common
         //
         // Verify successful Serialization.
         //
-        auto error = JsonHelper::Serialize(objArray, data);
+        auto error = opensf::serialize_json(objArray, data);
         expect(error.IsSuccess()) << fatal;
 
         //
         // Verify successful DeSerialization.
         //
         NestedObjectArray objArray1(0);
-        error = JsonHelper::Deserialize(objArray1, data);
+        error = opensf::deserialize_json(objArray1, data);
         expect(error.IsSuccess()) << fatal;
 
         expect(objArray == objArray1) << fatal;
@@ -1124,32 +1143,19 @@ namespace Common
     {
         NestedObjectArray objArray(1);
 
-        ComPointer<JsonWriter> jsonWriter = make_com<JsonWriter>();
-        std::shared_ptr<ByteBuffer> bufferSPtr = std::make_shared<ByteBuffer>();
-
-        JsonWriterVisitor writerVisitor(jsonWriter.GetRawPointer());
-
-        //
-        // Verify successful Serialization.
-        //
-        expect(!FAILED(objArray.VisitSerializable(&writerVisitor, nullptr))) << fatal;
-        jsonWriter->GetBytes(*bufferSPtr.get());
+        ByteBufferUPtr buffer;
+        expect(opensf::serialize_json(objArray, buffer).IsSuccess()) << fatal;
 
         //
         // Trash the array and object end.
         //
-        bufferSPtr->data()[bufferSPtr->size() - 1] = std::byte{};
-        bufferSPtr->data()[bufferSPtr->size() - 2] = std::byte{};
-
-        JsonReader::InitParams initParams((char*)(bufferSPtr->data()), (ULONG)bufferSPtr->size());
-        ComPointer<JsonReader> jsonReader = make_com<JsonReader>(initParams);
-        JsonReaderVisitor readerVisitor(jsonReader.GetRawPointer());
+        buffer->resize(buffer->size() - 2);
         NestedObjectArray objArray1(0);
 
         //
         // Verify Unsuccessful DeSerialization.
         //
-        expect(FAILED(readerVisitor.Deserialize(objArray1))) << fatal;
+        expect(opensf::deserialize_json(objArray1, buffer).IsError(ErrorCodeValue::SerializationError));
     }
 
     void Cases::SimpleArrayTest()
@@ -1157,11 +1163,11 @@ namespace Common
         SimpleArray obj(2);
         std::wstring data;
 
-        auto error = JsonHelper::Serialize(obj, data);
+        auto error = opensf::serialize_json(obj, data);
         expect(error.IsSuccess()) << fatal;
 
         SimpleArray objArray1(0);
-        error = JsonHelper::Deserialize(objArray1, data);
+        error = opensf::deserialize_json(objArray1, data);
         expect(error.IsSuccess()) << fatal;
         expect(obj == objArray1) << fatal;
     }
@@ -1174,11 +1180,11 @@ namespace Common
         //
         // Verify successful Serialization.
         //
-        auto error = JsonHelper::Serialize(objArray, data);
+        auto error = opensf::serialize_json(objArray, data);
         expect(error.IsSuccess()) << fatal;
 
         NestedObjectArray objArray1(0);
-        error = JsonHelper::Deserialize(objArray1, data);
+        error = opensf::deserialize_json(objArray1, data);
         expect(error.IsSuccess()) << fatal;
         expect(objArray1.nestedArray1_.size() == 0 && objArray1.nestedArray_.size() == 0) << fatal;
     }
@@ -1191,13 +1197,13 @@ namespace Common
         //
         // Verify successful Serialization.
         //
-        auto error = JsonHelper::Serialize(obj, data);
+        auto error = opensf::serialize_json(obj, data);
 
         //
         // Verify deserialization failure
         //
         NestedObjectArray objArray1(0);
-        error = JsonHelper::Deserialize(objArray1, data);
+        error = opensf::deserialize_json(objArray1, data);
         expect(!error.IsSuccess()) << fatal;
     }
 
@@ -1240,11 +1246,11 @@ namespace Common
         //
         // Verify successful Serialization.
         //
-        auto error = JsonHelper::Serialize(nodeResult, data);
+        auto error = opensf::serialize_json(nodeResult, data);
         expect(error.IsSuccess()) << fatal;
 
         NodeQueryResult nodeResult2;
-        error = JsonHelper::Deserialize(nodeResult2, data);
+        error = opensf::deserialize_json(nodeResult2, data);
         expect(error.IsSuccess()) << fatal;
 
         //
@@ -1266,7 +1272,7 @@ namespace Common
         //
         // Verify successful Serialization.
         //
-        auto error = JsonHelper::Serialize(appQueryResult, data);
+        auto error = opensf::serialize_json(appQueryResult, data);
         expect(error.IsSuccess()) << fatal;
 
         ApplicationQueryResult appQueryResult2;
@@ -1274,7 +1280,7 @@ namespace Common
         //
         // Verify successful DeSerialization.
         //
-        error = JsonHelper::Deserialize(appQueryResult2, data);
+        error = opensf::deserialize_json(appQueryResult2, data);
         expect(error.IsSuccess()) << fatal;
 
         //
@@ -1294,7 +1300,7 @@ namespace Common
         //
         // Verify successful Serialization.
         //
-        auto error = JsonHelper::Serialize(statefulQueryResult, data);
+        auto error = opensf::serialize_json(statefulQueryResult, data);
         expect(error.IsSuccess()) << fatal;
 
         ServiceQueryResult statefulQueryResult2;
@@ -1302,7 +1308,7 @@ namespace Common
         //
         // Verify successful DeSerialization.
         //
-        error = JsonHelper::Deserialize(statefulQueryResult2, data);
+        error = opensf::deserialize_json(statefulQueryResult2, data);
         expect(error.IsSuccess()) << fatal;
 
         //
@@ -1322,7 +1328,7 @@ namespace Common
         //
         // Verify successful Serialization.
         //
-        auto error = JsonHelper::Serialize(statelessQueryResult, data);
+        auto error = opensf::serialize_json(statelessQueryResult, data);
         expect(error.IsSuccess()) << fatal;
 
         ServiceQueryResult statelessQueryResult2;
@@ -1330,7 +1336,7 @@ namespace Common
         //
         // Verify successful DeSerialization.
         //
-        error = JsonHelper::Deserialize(statelessQueryResult2, data);
+        error = opensf::deserialize_json(statelessQueryResult2, data);
         expect(error.IsSuccess()) << fatal;
 
         //
@@ -1350,7 +1356,7 @@ namespace Common
         //
         // Verify successful Serialization.
         //
-        auto error = JsonHelper::Serialize(statelessPartQueryResult, data);
+        auto error = opensf::serialize_json(statelessPartQueryResult, data);
         expect(error.IsSuccess()) << fatal;
 
         ServicePartitionQueryResult statelessPartQueryResult2;
@@ -1358,7 +1364,7 @@ namespace Common
         //
         // Verify successful DeSerialization.
         //
-        error = JsonHelper::Deserialize(statelessPartQueryResult2, data);
+        error = opensf::deserialize_json(statelessPartQueryResult2, data);
         expect(error.IsSuccess()) << fatal;
 
         //
@@ -1379,7 +1385,7 @@ namespace Common
         //
         // Verify successful Serialization.
         //
-        auto error = JsonHelper::Serialize(statefulPartQueryResult, data);
+        auto error = opensf::serialize_json(statefulPartQueryResult, data);
         expect(error.IsSuccess()) << fatal;
 
         ServicePartitionQueryResult statefulPartQueryResult2;
@@ -1387,7 +1393,7 @@ namespace Common
         //
         // Verify successful DeSerialization.
         //
-        error = JsonHelper::Deserialize(statefulPartQueryResult2, data);
+        error = opensf::deserialize_json(statefulPartQueryResult2, data);
         expect(error.IsSuccess()) << fatal;
 
         //
@@ -1410,7 +1416,7 @@ namespace Common
         //
         // Verify successful Serialization.
         //
-        auto error = JsonHelper::Serialize(statefulReplicaResult, data);
+        auto error = opensf::serialize_json(statefulReplicaResult, data);
         expect(error.IsSuccess()) << fatal;
 
         ServiceReplicaQueryResult statefulReplicaResult2;
@@ -1418,7 +1424,7 @@ namespace Common
         //
         // Verify successful DeSerialization.
         //
-        error = JsonHelper::Deserialize(statefulReplicaResult2, data);
+        error = opensf::deserialize_json(statefulReplicaResult2, data);
         expect(error.IsSuccess()) << fatal;
 
         //
@@ -1440,7 +1446,7 @@ namespace Common
         //
         // Verify successful Serialization.
         //
-        auto error = JsonHelper::Serialize(statelessInstanceResult, data);
+        auto error = opensf::serialize_json(statelessInstanceResult, data);
         expect(error.IsSuccess()) << fatal;
 
         ServiceReplicaQueryResult statelessInstanceResult2;
@@ -1448,7 +1454,7 @@ namespace Common
         //
         // Verify successful DeSerialization.
         //
-        error = JsonHelper::Deserialize(statelessInstanceResult2, data);
+        error = opensf::deserialize_json(statelessInstanceResult2, data);
         expect(error.IsSuccess()) << fatal;
 
         //
@@ -1462,12 +1468,12 @@ namespace Common
         std::wstring data;
         ObjectWithMap obj1(3);
 
-        auto error = JsonHelper::Serialize(obj1, data);
+        auto error = opensf::serialize_json(obj1, data);
         expect(error.IsSuccess()) << fatal;
 
         ObjectWithMap obj2(0);
 
-        error = JsonHelper::Deserialize(obj2, data);
+        error = opensf::deserialize_json(obj2, data);
         expect(error.IsSuccess()) << fatal;
         expect(obj1 == obj2) << fatal;
 
@@ -1542,12 +1548,12 @@ namespace Common
             std::move(deployedAppHealthStates),
             std::move(healthStats));
 
-        auto error = JsonHelper::Serialize(obj1, data);
+        auto error = opensf::serialize_json(obj1, data);
         expect(error.IsSuccess()) << fatal;
 
         ApplicationHealth obj2;
 
-        error = JsonHelper::Deserialize(obj2, data);
+        error = opensf::deserialize_json(obj2, data);
         expect(error.IsSuccess()) << fatal;
 
         std::wstring string1 = obj1.ToString();
@@ -1563,27 +1569,27 @@ namespace Common
     {
         ObjectWithoutSPtr object1(L"objectOne");
         std::wstring data;
-        auto error = JsonHelper::Serialize(object1, data);
+        auto error = opensf::serialize_json(object1, data);
         expect(error.IsSuccess()) << fatal;
 
         ObjectWithSPtr object2;
-        error = JsonHelper::Deserialize(object2, data);
+        error = opensf::deserialize_json(object2, data);
         expect(error.IsSuccess()) << fatal;
         expect(object1.name_ == object2.name_) << fatal;
         expect(object2.tempObjSPtr_ == nullptr) << fatal;
 
         std::wstring data1;
-        error = JsonHelper::Serialize(object2, data1);
+        error = opensf::serialize_json(object2, data1);
         expect(error.IsSuccess()) << fatal;
         expect(data == data1) << fatal;
 
         object2.tempObjSPtr_ = std::make_shared<TempObject>(L"object2", 1);
 
-        error = JsonHelper::Serialize(object2, data);
+        error = opensf::serialize_json(object2, data);
         expect(error.IsSuccess()) << fatal;
 
         ObjectWithSPtr object3;
-        error = JsonHelper::Deserialize(object3, data);
+        error = opensf::deserialize_json(object3, data);
         expect(error.IsSuccess()) << fatal;
         expect(*object2.tempObjSPtr_ == *object3.tempObjSPtr_) << fatal;
     }
@@ -1597,15 +1603,15 @@ namespace Common
         object.objectSPtrArray_.push_back(std::make_shared<TempObject>(L"2.TempObject", 0xF00D));
 
         std::wstring data;
-        auto error = JsonHelper::Serialize(object, data, JsonSerializerFlags::EnumInStringFormat);
+        auto error = opensf::serialize_json(object, data, JsonSerializerFlags::EnumInStringFormat);
         expect(error.IsSuccess()) << fatal;
 
         ObjectWithSPtrArray object1;
-        error = JsonHelper::Deserialize(object1, data, JsonSerializerFlags::EnumInStringFormat);
+        error = opensf::deserialize_json(object1, data, JsonSerializerFlags::EnumInStringFormat);
         expect(error.IsSuccess()) << fatal;
 
         std::wstring data1;
-        error = JsonHelper::Serialize(object1, data1, JsonSerializerFlags::EnumInStringFormat);
+        error = opensf::serialize_json(object1, data1, JsonSerializerFlags::EnumInStringFormat);
         expect(error.IsSuccess()) << fatal;
 
         expect(data == data1) << fatal;
@@ -1615,24 +1621,24 @@ namespace Common
     {
         std::shared_ptr<TempObject> object = std::make_shared<TempObject>(L"1.TempObject", 0xA5A5);
         std::wstring data;
-        auto error = JsonHelper::Serialize(*object, data, JsonSerializerFlags::EnumInStringFormat);
+        auto error = opensf::serialize_json(*object, data, JsonSerializerFlags::EnumInStringFormat);
         expect(error.IsSuccess()) << fatal;
 
         std::shared_ptr<ObjectBase> objectBase;
-        error = JsonHelper::Deserialize(objectBase, data, JsonSerializerFlags::EnumInStringFormat);
+        error = opensf::deserialize_json(objectBase, data, JsonSerializerFlags::EnumInStringFormat);
         expect(error.IsSuccess()) << fatal;
 
         std::shared_ptr<TempObject> tempObj = std::dynamic_pointer_cast<TempObject>(objectBase);
         expect(tempObj != nullptr) << fatal;
 
         std::wstring data1;
-        error = JsonHelper::Serialize(*tempObj, data1, JsonSerializerFlags::EnumInStringFormat);
+        error = opensf::serialize_json(*tempObj, data1, JsonSerializerFlags::EnumInStringFormat);
         expect(error.IsSuccess()) << fatal;
         expect(data1 == data) << fatal;
 
         // Test if we are handling newlines correctly when parsing the object for dynamic activation.
         data = L"{\"Kind\":\"OBJECT_KIND_3\",\"ObjectId\":\"SpBYuHd0Mi\",\"Array\": \r\n[\r\n      1,\r\n 2,\r\n 3\r\n]\r\n}";
-        error = JsonHelper::Deserialize(objectBase, data, JsonSerializerFlags::EnumInStringFormat);
+        error = opensf::deserialize_json(objectBase, data, JsonSerializerFlags::EnumInStringFormat);
         expect(error.IsSuccess()) << fatal;
 
         std::vector<int> numbers{1, 2, 3};
@@ -1648,11 +1654,11 @@ namespace Common
         ObjectBase& baseRef = originalDerivedObject;
 
         std::wstring data;
-        auto error = JsonHelper::Serialize(baseRef, data);
+        auto error = opensf::serialize_json(baseRef, data);
         expect(error.IsSuccess()) << fatal;
 
         TempObject1SPtr deserializedDerivedPtr;
-        error = JsonHelper::Deserialize(deserializedDerivedPtr, data);
+        error = opensf::deserialize_json(deserializedDerivedPtr, data);
         expect(error.IsSuccess()) << fatal;
 
         expect(originalDerivedObject == *deserializedDerivedPtr) << fatal;
@@ -1664,12 +1670,12 @@ namespace Common
         // Then deserialize that json to instance of "TempObject" which will convert proptery "ObjectValue" to type int.
         SimilarToTempObject obj1WithString(L"testObject1", L"123");
         std::wstring jsonString;
-        auto error = JsonHelper::Serialize(obj1WithString, jsonString);
+        auto error = opensf::serialize_json(obj1WithString, jsonString);
         expect(error.IsSuccess()) << fatal;
 
         // DeSerialization of json to instance of "TempObject"
         TempObject obj2WithInt;
-        error = JsonHelper::Deserialize(obj2WithInt, jsonString);
+        error = opensf::deserialize_json(obj2WithInt, jsonString);
         expect(error.IsSuccess()) << fatal;
 
         // Compare field corresponding to json property "ObjectValue"
@@ -1686,7 +1692,7 @@ namespace Common
     {
         TestObjectV1 object1(1, 2);
         std::wstring jsonString;
-        auto error = JsonHelper::Serialize(object1, jsonString);
+        auto error = opensf::serialize_json(object1, jsonString);
         expect(error.IsSuccess()) << fatal;
 
         //
@@ -1694,18 +1700,18 @@ namespace Common
         // the old version of the object
         //
         TestObjectV2 object2;
-        error = JsonHelper::Deserialize(object2, jsonString);
+        error = opensf::deserialize_json(object2, jsonString);
         expect(error.IsSuccess()) << fatal;
 
         TestObjectV2 object3(2, 3, L"Foo");
-        error = JsonHelper::Serialize(object3, jsonString);
+        error = opensf::serialize_json(object3, jsonString);
         expect(error.IsSuccess()) << fatal;
 
         //
         // This tests if the old version of the object can deserialize
         // the new version of the object.
         //
-        error = JsonHelper::Deserialize(object1, jsonString);
+        error = opensf::deserialize_json(object1, jsonString);
         expect(error.IsSuccess()) << fatal;
 
         expect(object1.i_ == object3.i_) << fatal;
@@ -1715,11 +1721,11 @@ namespace Common
         // This is just a sanity test for the V2 object serialization.
         //
         TestObjectV2 object4;
-        error = JsonHelper::Deserialize(object4, jsonString);
+        error = opensf::deserialize_json(object4, jsonString);
         expect(error.IsSuccess()) << fatal;
 
         std::wstring jsonString1;
-        error = JsonHelper::Serialize(object4, jsonString1);
+        error = opensf::serialize_json(object4, jsonString1);
         expect(error.IsSuccess()) << fatal;
 
         expect(jsonString == jsonString1) << fatal;
@@ -1731,7 +1737,7 @@ namespace Common
 
         std::wstring jsonInput = L"{\"StartMarkerObject\":{\"ObjectName\":\"MyTest\"},\"TestMap\":{\"MyKey1\":\"MyValue1\",\"MyKey2\":\"MyValue2\",\"MyKey3\":\"MyValue3\"},\"EndMarkerObject\":{\"ObjectName\":\"MyTest\"}}";
 
-        auto error = JsonHelper::Deserialize(object, jsonInput);
+        auto error = opensf::deserialize_json(object, jsonInput);
         expect(error.IsSuccess()) << fatal;
 
         expect(object.startMarkerObject_.name_ == L"MyTest") << fatal;
@@ -1742,7 +1748,7 @@ namespace Common
         expect(object.map1_[L"MyKey3"] == L"MyValue3") << fatal;
 
         std::wstring jsonOutput;
-        error = JsonHelper::Serialize(object, jsonOutput);
+        error = opensf::serialize_json(object, jsonOutput);
         expect(error.IsSuccess()) << fatal;
 
         Trace.WriteInfo("SimpleMapTest", "input={0} output={1}", jsonInput, jsonOutput);
@@ -1756,7 +1762,7 @@ namespace Common
 
         std::wstring jsonInput = L"{\"WStringMap\":{\"MyKey1\":\"MyValue1\",\"MyKey2\":\"MyValue2\",\"MyKey3\":\"MyValue3\"}}";
 
-        auto error = JsonHelper::Deserialize(object, jsonInput);
+        auto error = opensf::deserialize_json(object, jsonInput);
         expect(error.IsSuccess()) << fatal;
 
         expect(object.map1_.size() == 3) << fatal;
@@ -1765,7 +1771,7 @@ namespace Common
         expect(object.map1_[L"MyKey3"] == L"MyValue3") << fatal;
 
         std::wstring jsonOutput;
-        error = JsonHelper::Serialize(object, jsonOutput);
+        error = opensf::serialize_json(object, jsonOutput);
         expect(error.IsSuccess()) << fatal;
 
         Trace.WriteInfo("WStringMapTest", "input={0} output={1}", jsonInput, jsonOutput);
@@ -1777,13 +1783,13 @@ namespace Common
     {
         std::wstring jsonOutput;
         TempObject object(L"TempObject", 10);
-        auto error = JsonHelper::Serialize(object, jsonOutput, JsonSerializerFlags::EnumInStringFormat);
+        auto error = opensf::serialize_json(object, jsonOutput, JsonSerializerFlags::EnumInStringFormat);
         expect(error.IsSuccess()) << fatal;
         Trace.WriteInfo("EnumToStringTest", "output = {0}", jsonOutput);
         wprintf(L"%s", jsonOutput.c_str());
 
         TempObject object1;
-        error = JsonHelper::Deserialize(object1, jsonOutput, JsonSerializerFlags::EnumInStringFormat);
+        error = opensf::deserialize_json(object1, jsonOutput, JsonSerializerFlags::EnumInStringFormat);
         expect(object == object1) << fatal;
     }
 
@@ -1792,7 +1798,7 @@ namespace Common
         {
             std::wstring jsonOutput;
             ObjectWithConstProperty object(false);
-            auto error = JsonHelper::Serialize(
+            auto error = opensf::serialize_json(
                 object,
                 jsonOutput);
 
@@ -1804,7 +1810,7 @@ namespace Common
         {
             std::wstring jsonOutput;
             ObjectWithConstProperty object(true);
-            auto error = JsonHelper::Serialize(
+            auto error = opensf::serialize_json(
                 object,
                 jsonOutput);
 
@@ -1824,7 +1830,7 @@ namespace Common
 
             TestObjectInt64AsNum object(value1, value2);
 
-            auto error = JsonHelper::Serialize(
+            auto error = opensf::serialize_json(
                 object,
                 jsonOutput);
             expect(error.IsSuccess()) << fatal;
@@ -1833,7 +1839,7 @@ namespace Common
             expect(jsonOutput.contains(L"{\"UInt64\":5000000000,\"Int64\":5000000000}")) << fatal;
 
             TestObjectInt64AsNum object1;
-            error = JsonHelper::Deserialize(object1, jsonOutput);
+            error = opensf::deserialize_json(object1, jsonOutput);
             Trace.WriteInfo("Int64AsNumTest", "deserialize = {0},{1}", object1.int64_, object1.uint64_);
             expect(object == object1) << fatal;
         }
@@ -1844,7 +1850,7 @@ namespace Common
 
             TestObjectInt64AsNum object(value1, value2);
 
-            auto error = JsonHelper::Serialize(
+            auto error = opensf::serialize_json(
                 object,
                 jsonOutput);
             expect(error.IsSuccess()) << fatal;
@@ -1853,7 +1859,7 @@ namespace Common
             expect(jsonOutput.contains(L"{\"UInt64\":10,\"Int64\":20}")) << fatal;
 
             TestObjectInt64AsNum object1;
-            error = JsonHelper::Deserialize(object1, jsonOutput);
+            error = opensf::deserialize_json(object1, jsonOutput);
             Trace.WriteInfo("Int64AsNumTest", "deserialize = {0},{1}", object1.int64_, object1.uint64_);
             expect(object == object1) << fatal;
         }
@@ -1864,13 +1870,16 @@ namespace Common
 
             TestObjectInt64AsNum object(value1, value2);
 
-            auto error = JsonHelper::Serialize(
+            auto error = opensf::serialize_json(
                 object,
                 jsonOutput);
             expect(error.IsSuccess()) << fatal;
 
             Trace.WriteInfo("Int64AsNumTest", "output = {0}", jsonOutput);
             expect(jsonOutput.contains(L"{\"UInt64\":18446744073709551615,\"Int64\":-9223372036854775808}")) << fatal;
+            TestObjectInt64AsNum restored;
+            expect(opensf::deserialize_json(restored, jsonOutput).IsSuccess()) << fatal;
+            expect(restored == object);
         }
         {
             std::wstring jsonOutput;
@@ -1879,13 +1888,18 @@ namespace Common
 
             TestObjectInt64AsNum object(value1, value2);
 
-            auto error = JsonHelper::Serialize(
+            auto error = opensf::serialize_json(
                 object,
                 jsonOutput);
             expect(error.IsSuccess()) << fatal;
 
             Trace.WriteInfo("Int64AsNumTest", "output = {0}", jsonOutput);
             expect(jsonOutput.contains(L"{\"UInt64\":18446744073709551615,\"Int64\":9223372036854775807}")) << fatal;
+            TestObjectInt64AsNum restored;
+            expect(opensf::deserialize_json(restored, jsonOutput).IsSuccess()) << fatal;
+            expect(restored == object);
+            expect(!opensf::deserialize_json(restored, LR"({"Int64":9223372036854775808})").IsSuccess());
+            expect(!opensf::deserialize_json(restored, LR"({"UInt64":-1})").IsSuccess());
         }
         {
             std::wstring jsonOutput;
@@ -1894,7 +1908,7 @@ namespace Common
 
             TestObjectInt64AsNum object(value1, value2);
 
-            auto error = JsonHelper::Serialize(
+            auto error = opensf::serialize_json(
                 object,
                 jsonOutput);
             expect(error.IsSuccess()) << fatal;
@@ -1903,7 +1917,7 @@ namespace Common
             expect(jsonOutput.contains(L"{\"UInt64\":10,\"Int64\":-20}")) << fatal;
 
             TestObjectInt64AsNum object1;
-            error = JsonHelper::Deserialize(object1, jsonOutput);
+            error = opensf::deserialize_json(object1, jsonOutput);
             Trace.WriteInfo("Int64AsNumTest", "deserialize = {0},{1}", object1.int64_, object1.uint64_);
             expect(object == object1) << fatal;
         }
@@ -1924,7 +1938,7 @@ namespace Common
 
             ObjectWithNums object(0, 0, 0, 0, 0, 0, 0);
             ObjectWithNums expected(1, 1, 1, 1, 1, 1, 1);
-            auto error = JsonHelper::Deserialize(object, jsonInput);
+            auto error = opensf::deserialize_json(object, jsonInput);
             expect(error.IsSuccess()) << fatal;
             expect(object == expected) << fatal;
         }
@@ -1940,7 +1954,7 @@ namespace Common
                 L"\"UInt64\": \"1\"}";
 
             ObjectWithNums object(0, 0, 0, 0, 0, 0, 0);
-            auto error = JsonHelper::Deserialize(object, jsonInput);
+            auto error = opensf::deserialize_json(object, jsonInput);
             expect(!(error.IsSuccess())) << fatal;
         }
         {
@@ -1955,7 +1969,7 @@ namespace Common
                 L"\"UInt64\": \"1\"}";
 
             ObjectWithNums object(0, 0, 0, 0, 0, 0, 0);
-            auto error = JsonHelper::Deserialize(object, jsonInput);
+            auto error = opensf::deserialize_json(object, jsonInput);
             expect(!(error.IsSuccess())) << fatal;
         }
         {
@@ -1970,7 +1984,7 @@ namespace Common
                 L"\"UInt64\": \"1\"}";
 
             ObjectWithNums object(0, 0, 0, 0, 0, 0, 0);
-            auto error = JsonHelper::Deserialize(object, jsonInput);
+            auto error = opensf::deserialize_json(object, jsonInput);
             expect(!(error.IsSuccess())) << fatal;
         }
         {
@@ -1985,7 +1999,7 @@ namespace Common
                 L"\"UInt64\": \"1\"}";
 
             ObjectWithNums object(0, 0, 0, 0, 0, 0, 0);
-            auto error = JsonHelper::Deserialize(object, jsonInput);
+            auto error = opensf::deserialize_json(object, jsonInput);
             expect(!(error.IsSuccess())) << fatal;
         }
         {
@@ -2000,7 +2014,7 @@ namespace Common
                 L"\"UInt64\": \"1\"}";
 
             ObjectWithNums object(0, 0, 0, 0, 0, 0, 0);
-            auto error = JsonHelper::Deserialize(object, jsonInput);
+            auto error = opensf::deserialize_json(object, jsonInput);
             expect(!(error.IsSuccess())) << fatal;
         }
         {
@@ -2021,7 +2035,7 @@ namespace Common
                 L"\"UInt64\": \"1\"}";
 
             ObjectWithNums object(0, 0, 0, 0, 0, 0, 0);
-            auto error = JsonHelper::Deserialize(object, jsonInput);
+            auto error = opensf::deserialize_json(object, jsonInput);
             expect(!(error.IsSuccess())) << fatal;
         }
         {
@@ -2036,7 +2050,7 @@ namespace Common
                 L"\"UInt64\": \"-1\"}";
 
             ObjectWithNums object(0, 0, 0, 0, 0, 0, 0);
-            auto error = JsonHelper::Deserialize(object, jsonInput);
+            auto error = opensf::deserialize_json(object, jsonInput);
             expect(!(error.IsSuccess())) << fatal;
         }
 
@@ -2044,11 +2058,11 @@ namespace Common
             // Int64 lower bound test.
             ObjectWithNums object(0, 0, 0, 0, 0, 0x8000000000000000, 0);
             std::wstring data;
-            auto error = JsonHelper::Serialize(object, data);
+            auto error = opensf::serialize_json(object, data);
             expect(error.IsSuccess()) << fatal;
 
             ObjectWithNums object1;
-            error = JsonHelper::Deserialize(object1, data);
+            error = opensf::deserialize_json(object1, data);
             expect(error.IsSuccess()) << fatal;
             expect(object == object1) << fatal;
         }
@@ -2069,7 +2083,7 @@ namespace Common
 
             ObjectWithNums object(0, 0, 0, 0, 0, 0, 0);
             ObjectWithNums expected(1, 1, 1, 1, 1, 1, 1);
-            auto error = JsonHelper::Deserialize(object, jsonInput);
+            auto error = opensf::deserialize_json(object, jsonInput);
             expect(error.IsSuccess()) << fatal;
             expect(object == expected) << fatal;
         }
@@ -2085,7 +2099,7 @@ namespace Common
                 L"\"UInt64\": \"1\"}";
 
             ObjectWithNums object(0, 0, 0, 0, 0, 0, 0);
-            auto error = JsonHelper::Deserialize(object, jsonInput);
+            auto error = opensf::deserialize_json(object, jsonInput);
             expect(!(error.IsSuccess())) << fatal;
         }
         {
@@ -2100,7 +2114,7 @@ namespace Common
                 L"\"UInt64\": \"1\"}";
 
             ObjectWithNums object(0, 0, 0, 0, 0, 0, 0);
-            auto error = JsonHelper::Deserialize(object, jsonInput);
+            auto error = opensf::deserialize_json(object, jsonInput);
             expect(!(error.IsSuccess())) << fatal;
         }
         {
@@ -2115,7 +2129,7 @@ namespace Common
                 L"\"UInt64\": \"1\"}";
 
             ObjectWithNums object(0, 0, 0, 0, 0, 0, 0);
-            auto error = JsonHelper::Deserialize(object, jsonInput);
+            auto error = opensf::deserialize_json(object, jsonInput);
             expect(!(error.IsSuccess())) << fatal;
         }
         {
@@ -2130,7 +2144,7 @@ namespace Common
                 L"\"UInt64\": \"1\"}";
 
             ObjectWithNums object(0, 0, 0, 0, 0, 0, 0);
-            auto error = JsonHelper::Deserialize(object, jsonInput);
+            auto error = opensf::deserialize_json(object, jsonInput);
             expect(!(error.IsSuccess())) << fatal;
         }
         {
@@ -2145,7 +2159,7 @@ namespace Common
                 L"\"UInt64\": \"1\"}";
 
             ObjectWithNums object(0, 0, 0, 0, 0, 0, 0);
-            auto error = JsonHelper::Deserialize(object, jsonInput);
+            auto error = opensf::deserialize_json(object, jsonInput);
             expect(!(error.IsSuccess())) << fatal;
         }
         {
@@ -2166,7 +2180,7 @@ namespace Common
                 L"\"UInt64\": \"1\"}";
 
             ObjectWithNums object(0, 0, 0, 0, 0, 0, 0);
-            auto error = JsonHelper::Deserialize(object, jsonInput);
+            auto error = opensf::deserialize_json(object, jsonInput);
             expect(!(error.IsSuccess())) << fatal;
         }
 
@@ -2182,7 +2196,7 @@ namespace Common
                 L"\"UInt64\": \"18446744073709551616\"}";
 
             ObjectWithNums object(0, 0, 0, 0, 0, 0, 0);
-            auto error = JsonHelper::Deserialize(object, jsonInput);
+            auto error = opensf::deserialize_json(object, jsonInput);
             expect(!(error.IsSuccess())) << fatal;
         }
 
@@ -2190,11 +2204,11 @@ namespace Common
             // Int64 upper bound test.
             ObjectWithNums object(0, 0, 0, 0, 0, 0x7FFFFFFFFFFFFFFF, 0);
             std::wstring data;
-            auto error = JsonHelper::Serialize(object, data);
+            auto error = opensf::serialize_json(object, data);
             expect(error.IsSuccess()) << fatal;
 
             ObjectWithNums object1;
-            error = JsonHelper::Deserialize(object1, data);
+            error = opensf::deserialize_json(object1, data);
             expect(error.IsSuccess()) << fatal;
             expect(object == object1) << fatal;
         }
@@ -2203,11 +2217,11 @@ namespace Common
             // UInt64 upper bound test.
             ObjectWithNums object {0, 0, 0, 0, 0, 0, 0xFFFFFFFFFFFFFFFF};
             std::wstring data;
-            auto error = JsonHelper::Serialize(object, data);
+            auto error = opensf::serialize_json(object, data);
             expect(error.IsSuccess()) << fatal;
             
             ObjectWithNums object1;
-            error = JsonHelper::Deserialize(object1, data);
+            error = opensf::deserialize_json(object1, data);
             expect(error.IsSuccess()) << fatal;
             expect(object == object1) << fatal;
         }
@@ -2246,11 +2260,11 @@ namespace Common
         //
         // Verify successful Serialization.
         //
-        auto error = JsonHelper::Serialize(loadMetricInformation, data);
+        auto error = opensf::serialize_json(loadMetricInformation, data);
         expect(error.IsSuccess()) << fatal;
 
         LoadMetricInformation loadMetricInformationDeserialized;
-        error = JsonHelper::Deserialize(loadMetricInformationDeserialized, data);
+        error = opensf::deserialize_json(loadMetricInformationDeserialized, data);
         expect(error.IsSuccess()) << fatal;
 
         //
@@ -2278,11 +2292,11 @@ namespace Common
         //
         // Verify successful Serialization.
         //
-        auto error = JsonHelper::Serialize(nodeLoadInformation, data);
+        auto error = opensf::serialize_json(nodeLoadInformation, data);
         expect(error.IsSuccess()) << fatal;
 
         NodeLoadMetricInformation nodeLoadInformationDeserialized;
-        error = JsonHelper::Deserialize(nodeLoadInformationDeserialized, data);
+        error = opensf::deserialize_json(nodeLoadInformationDeserialized, data);
         expect(error.IsSuccess()) << fatal;
 
         //
@@ -2301,11 +2315,11 @@ namespace Common
         //
         // Verify successful Serialization.
         //
-        auto error = JsonHelper::Serialize(containerInfoData, data);
+        auto error = opensf::serialize_json(containerInfoData, data);
         expect(error.IsSuccess()) << fatal;
 
         ContainerInfoData containerInfoDataDeserialized;
-        error = JsonHelper::Deserialize(containerInfoDataDeserialized, data);
+        error = opensf::deserialize_json(containerInfoDataDeserialized, data);
         expect(error.IsSuccess()) << fatal;
 
         //
@@ -2321,19 +2335,19 @@ namespace Common
         vectorObject.push_back(std::move(TempObject(L"TempObject\u4e2d\U0001f680", 11)));
 
         ByteBufferUPtr data;
-        auto error = JsonHelper::Serialize(vectorObject, data);
+        auto error = opensf::serialize_json(vectorObject, data);
         expect(error.IsSuccess()) << fatal;
 
         std::vector<TempObject> vectorObject1;
-        error = JsonHelper::Deserialize(vectorObject1, data);
+        error = opensf::deserialize_json(vectorObject1, data);
         expect(error.IsSuccess()) << fatal;
 
         std::wstring text;
-        expect(JsonHelper::Serialize(vectorObject, text).IsSuccess()) << fatal;
+        expect(opensf::serialize_json(vectorObject, text).IsSuccess()) << fatal;
         std::vector<TempObject> restored;
-        expect(JsonHelper::Deserialize(restored, text).IsSuccess()) << fatal;
+        expect(opensf::deserialize_json(restored, text).IsSuccess()) << fatal;
         expect(restored == vectorObject) << fatal;
-        expect(JsonHelper::Deserialize(restored, L"[").IsError(ErrorCodeValue::SerializationError));
+        expect(opensf::deserialize_json(restored, L"[").IsError(ErrorCodeValue::SerializationError));
     }
 
     static const boost::ut::suite<"JSonSerializationTestSuite"> tests = []
@@ -2343,13 +2357,13 @@ namespace Common
         {
             ObjectWithNums input(255, INT32_MIN, UINT32_MAX, INT32_MAX, UINT32_MAX, 0, 0);
             std::wstring json;
-            expect(JsonHelper::Serialize(input, json).IsSuccess()) << fatal;
+            expect(opensf::serialize_json(input, json).IsSuccess()) << fatal;
             expect(json == L"{\"Byte\":255,\"Int\":-2147483648,\"UInt\":4294967295,"
                 L"\"LONG\":2147483647,\"ULONG\":4294967295,\"Int64\":\"0\",\"UInt64\":\"0\"}");
             ObjectWithNums output(0, 0, 0, 0, 0, 0, 0);
-            expect(JsonHelper::Deserialize(output, json).IsSuccess()) << fatal;
+            expect(opensf::deserialize_json(output, json).IsSuccess()) << fatal;
             expect(output == input);
-            expect(!JsonHelper::Deserialize(output, L"{\"ULONG\":4294967296}").IsSuccess());
+            expect(!opensf::deserialize_json(output, L"{\"ULONG\":4294967296}").IsSuccess());
             expect(output.ulong_ == UINT32_MAX);
         };
         "JSonSerializationTestSuite/NullableScalarProperties"_test = []
@@ -2358,55 +2372,66 @@ namespace Common
             {
                 std::shared_ptr<std::uint32_t> count;
                 std::unique_ptr<bool> enabled;
-                BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                    SERIALIZABLE_PROPERTY(L"Count", count)
-                    SERIALIZABLE_PROPERTY(L"Enabled", enabled)
-                END_JSON_SERIALIZABLE_PROPERTIES()
+                void JsonProperties(Common::JsonFields & fields) override
+                {
+                    fields.Field(L"Count", count);
+                    fields.Field(L"Enabled", enabled);
+                }
             } value;
             std::wstring json;
-            expect(JsonHelper::Serialize(value, json).IsSuccess()) << fatal;
+            expect(opensf::serialize_json(value, json).IsSuccess()) << fatal;
             expect(json == L"{}");
-            expect(JsonHelper::Deserialize(value, L"{\"Count\":4294967295,\"Enabled\":false}").IsSuccess()) << fatal;
+            expect(opensf::deserialize_json(value, L"{\"Count\":4294967295,\"Enabled\":false}").IsSuccess()) << fatal;
             expect(value.count && *value.count == UINT32_MAX);
             expect(value.enabled && !*value.enabled);
-            expect(JsonHelper::Serialize(value, json).IsSuccess()) << fatal;
+            expect(opensf::serialize_json(value, json).IsSuccess()) << fatal;
             expect(json == L"{\"Count\":4294967295,\"Enabled\":false}");
         };
         "JSonSerializationTestSuite/QuotedIntegersPreservePrecisionAndEmptyDefaults"_test = []
         {
             ObjectWithNums value(0, 0, 0, 0, 0, 0, 0);
-            expect(JsonHelper::Deserialize(value,
+            expect(opensf::deserialize_json(value,
                 L"{\"Int64\":\"-9007199254740993\",\"UInt64\":\"9007199254740993\"}").IsSuccess()) << fatal;
             expect(value.int64_ == -9007199254740993LL);
             expect(value.uint64_ == 9007199254740993ULL);
 
             std::wstring json;
-            expect(JsonHelper::Serialize(value, json).IsSuccess()) << fatal;
+            expect(opensf::serialize_json(value, json).IsSuccess()) << fatal;
             expect(json.find(L"\"Int64\":\"-9007199254740993\"") != std::wstring::npos);
             expect(json.find(L"\"UInt64\":\"9007199254740993\"") != std::wstring::npos);
-            expect(JsonHelper::Deserialize(value, L"{\"Int64\":\"\",\"UInt64\":\"\"}").IsSuccess()) << fatal;
+            expect(opensf::deserialize_json(value, L"{\"Int64\":\"\",\"UInt64\":\"\"}").IsSuccess()) << fatal;
             expect(value.int64_ == 0 && value.uint64_ == 0);
         };
-        "JSonSerializationTestSuite/IncompleteWriterPreservesOutput"_test = []
+        "JSonSerializationTestSuite/InvalidUtf16PreservesOutput"_test = []
         {
-            struct IncompleteObject
-            {
-                HRESULT ToJson(JsonWriterVisitor & writer) { return writer.StartObject(nullptr); }
-            } object;
+            TempObject object(L"\xd800", 42);
             auto bytes = std::make_unique<ByteBuffer>(1, std::byte{0x42});
-            expect(JsonHelper::Serialize(object, bytes).IsError(ErrorCodeValue::SerializationError));
+            expect(opensf::serialize_json(object, bytes).IsError(ErrorCodeValue::SerializationError));
             expect(bytes && bytes->size() == 1 && bytes->front() == std::byte{0x42});
         };
-        "JSonSerializationTestSuite/StringTerminatorOverflow"_test = []
+        "JSonSerializationTestSuite/BoundedInputRejectsTrailingBytes"_test = []
         {
-            struct Reader
+            TempObject object(L"unchanged", 42);
+            expect(opensf::deserialize_json(object, L"{\"ObjectName\":\"bad\"}{}").IsError(ErrorCodeValue::SerializationError));
+            expect(object.name_ == L"unchanged");
+        };
+        "JSonSerializationTestSuite/MapKeysKeepFirstValueInBothFormats"_test = []
+        {
+            for (auto input : {LR"({"WStringMap":{"a":"first","a":"second"}})",
+                               LR"({"WStringMap":[{"Key":"a","Value":"first"},{"Key":"a","Value":"second"}]})"})
             {
-                HRESULT GetStringLength(ULONG * length) { *length = UINT32_MAX; return S_OK; }
-                HRESULT GetStringValue(WCHAR *, ULONG) { return E_UNEXPECTED; }
-            } reader;
-            std::wstring value = L"unchanged";
-            expect(ReadJsonString(reader, value) == opensf::win32::FromWin32(opensf::win32::ArithmeticOverflow));
-            expect(value == L"unchanged");
+                WStringMapTestObject object;
+                expect(opensf::deserialize_json(object, input).IsSuccess()) << fatal;
+                expect(object.map1_.size() == 1u && object.map1_.at(L"a") == L"first");
+            }
+        };
+        "JSonSerializationTestSuite/StreamRespectsBracesInStrings"_test = []
+        {
+            std::vector<ObjectWithoutSPtr> events;
+            expect(opensf::deserialize_json_stream(events, R"({"ObjectName":"}{"}{"ObjectName":"two"})").IsSuccess()) << fatal;
+            expect(events.size() == 2u) << fatal;
+            expect(events[0].name_ == L"}{" && events[1].name_ == L"two");
+            expect(!opensf::deserialize_json_stream(events, R"({"ObjectName":)").IsSuccess());
         };
         "JSonSerializationTestSuite/SimpleMapWithVectorTest"_test = [] { Cases().SimpleMapWithVectorTest(); };
         "JSonSerializationTestSuite/JsonTestNull"_test = [] { Cases().JsonTestNull(); };

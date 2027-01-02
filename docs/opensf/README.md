@@ -356,32 +356,37 @@ and upgrade populate the same aggregate from management settings, including
 the `ReplicaRestartWaitDurationSeconds` and `QuorumLossWaitDurationSeconds`
 keys expected by the managed image builder.
 
-For existing SF wire contracts, use `import opensf.common.json;` for `opensf::serialize_json` and
-`opensf::deserialize_json` on `IFabricJsonSerializable` objects and UTF-16
-strings. These call the existing JSON serializer with the supplied flags. See the
-[endpoint round trip](../../opensf/tests/serialization/ModelV2RoundTrip.cpp).
+For SF wire contracts, `import opensf.common.json;` and use
+`opensf::serialize_json(model, output, flags)` or
+`opensf::deserialize_json(model, input, flags)`. Both return `Common::ErrorCode`
+and accept UTF-16 strings or UTF-8 `Common::ByteBufferUPtr` buffers. They use
+Glaze through `opensf.json`, not a separate COM parser. The reader requires
+one complete document and rejects trailing non-whitespace. Docker's event
+stream uses `opensf::deserialize_json_stream` to read consecutive objects.
 
-JSON model headers include `Common/Serializable.h` for the property macros
-and `import opensf.common.json;` before expanding them. The module supplies
-`JsonHelper`, `JsonReaderVisitor`, `JsonWriterVisitor` and the SDK enum
-serializers. Import `opensf.fabrictypes.internal` explicitly if the model
-uses internal SDK declarations. Include `Common/SizeEstimatorHelper.h` for
-dynamic size macros. `check_modules.py` keeps the visitor and enum headers
-private to the JSON provider and rejects KTL headers there.
+Native JSON contract inventory:
 
-`opensf.common.json.interfaces` supplies the reader and writer interfaces
-and token enum without exposing COM implementation headers. The JSON and
-XML interfaces use `IUnknown` and explicit UUIDs, not RPC stubs. Keep the
-concrete reader and writer in `Common/JsonBackend.cpp` and the low-level
-JSON tests. The reader borrows the input bytes for the duration of parsing;
-the writer publishes bytes only after a complete document is available.
-Keep the visitors and serialization macros independent of Windows headers.
-Use `Common::SfResult` and `Common::HResultValues` for JSON results. A
-negative result means failure. Bytes and 32-bit integers use JSON numbers;
-the reader checks the destination type's range before assignment.
-The default `std::int64_t` and `std::uint64_t` properties
-use decimal strings to preserve precision; `SERIALIZABLE_PROPERTY_INT64_AS_NUM_IF`
-opts a field into JSON numbers.
+| Area | Glaze binding |
+| --- | --- |
+| Process debug settings, query names, endpoints, NAT, image builder, container maps, health masks and statistics | Reflected aggregates and the compatibility helpers above |
+| ServiceModel queries, health chunks and evaluations, ModelV2, Naming, upgrades, Chaos and reliability | `Common::JsonFields` with ordered fields, inherited contracts and `Kind` activation |
+| Hosting container and network payloads, management and repair requests, gateway, service endpoints and native interop fixtures | The same field binding with SF names, maps and serializer flags |
+
+For a model that needs runtime field names or polymorphism, include
+`Common/Serializable.h` and import `opensf.common.json` before its definition.
+Implement `void JsonProperties(Common::JsonFields & fields) override` on
+`Common::IFabricJsonSerializable`. Call `__super::JsonProperties(fields)`
+where inherited properties belong in the output. `fields.Field(name, member,
+include)` uses the optional condition only for writing. Missing and null
+properties leave existing values unchanged. `fields.Enum` honors
+`EnumInStringFormat`; `fields.SimpleMap` writes an object instead of an array
+of `Key`/`Value` pairs. Bytes and 32-bit integers are numbers. The default
+64-bit representation is a decimal string; `fields.Number` opts into a number.
+`FABRIC_FIELDS_*` remains independent of JSON. See the
+[endpoint round trip](../../opensf/tests/serialization/ModelV2RoundTrip.cpp)
+and [health adapters](../../opensf/tests/serialization/HealthAdapters.Test.cpp).
+`check_modules.py` keeps the field binding and SDK enum headers private to
+the JSON provider and rejects KTL and COM implementation headers there.
 
 Import [opensf.common.com](../../opensf/modules/common/com.cppm) for the native
 `Common::ComPointer`, `ComUnknownBase`, `ComUtility`, `make_com`, async bases,
@@ -581,7 +586,7 @@ Health Manager's query arguments use `opensf.json`. `HealthEventsFilter`
 and the seven `*HealthStatesFilter` types share `HealthStateFilterHelper`'s
 numeric conversion. Statistics filters preserve explicit `false` and leave
 missing or null fields unchanged. The singular `*HealthStateFilter` types
-belong to nested chunk queries and still use `opensf.common.json`.
+belong to nested chunk queries and use the Glaze field binding in `opensf.common.json`.
 The events module instantiates each health trace writer arity so importers
 do not need `Common/TraceEventWriter.h` with Clang's delayed parsing.
 The health module owns the filter-list JSON and duplicate-check container
@@ -594,7 +599,6 @@ The aggregated state array serializers live in
 so entity health and query wrappers share the same definitions. Keep derived evaluations
 with their activator specializations in
 [HealthEvaluationTypes.h](../../src/prod/src/ServiceModel/HealthEvaluationTypes.h).
-The JSON filter implementations use `opensf.common.json`.
 Import [opensf.servicemodel.events](../../opensf/modules/servicemodel/events.cppm)
 for `ServiceModelEventSource`, including in Naming. Where Clang sees the same `__declspec(property)`
 in multiple module fragments, call its declared getter directly.

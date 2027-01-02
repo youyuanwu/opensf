@@ -119,27 +119,28 @@ namespace ServiceModel
                 commonUpgradeContextData_,
                 publicUpgradeState_)
     
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(Constants::DeploymentName, deploymentName_)
-                SERIALIZABLE_PROPERTY(Constants::ApplicationName, applicationName_)
-                SERIALIZABLE_PROPERTY_ENUM(Constants::UpgradeState, publicUpgradeState_)
-                SERIALIZABLE_PROPERTY(Constants::UpgradeStatusDetails, statusDetails_)
-                SERIALIZABLE_PROPERTY_ENUM(Constants::UpgradeKind, upgradeType_)
-                SERIALIZABLE_PROPERTY_ENUM_IF(Constants::RollingUpgradeMode, rollingUpgradeMode_, upgradeType_ == FABRIC_APPLICATION_UPGRADE_KIND_ROLLING)
-                SERIALIZABLE_PROPERTY_IF(Constants::ForceRestart, forceRestart_, upgradeType_ == FABRIC_APPLICATION_UPGRADE_KIND_ROLLING)
-                SERIALIZABLE_PROPERTY_IF(Constants::UpgradeReplicaSetCheckTimeoutInSeconds, replicaSetCheckTimeoutInSeconds_, upgradeType_ == FABRIC_APPLICATION_UPGRADE_KIND_ROLLING)
-                SERIALIZABLE_PROPERTY_IF(Constants::MonitoringPolicy, monitoringPolicy_, upgradeType_ == FABRIC_APPLICATION_UPGRADE_KIND_ROLLING)
-                SERIALIZABLE_PROPERTY_IF(Constants::ApplicationHealthPolicy, healthPolicy_, upgradeType_ == FABRIC_APPLICATION_UPGRADE_KIND_ROLLING)
-                SERIALIZABLE_PROPERTY(Constants::TargetApplicationTypeVersion, targetAppTypeVersion_)
-                SERIALIZABLE_PROPERTY(Constants::UpgradeDuration, upgradeDuration_)
-                SERIALIZABLE_PROPERTY(Constants::CurrentUpgradeDomainDuration, currentUpgradeDomainDuration_)
-                SERIALIZABLE_PROPERTY(Constants::ApplicationUnhealthyEvaluations, unhealthyEvaluations_);
-                SERIALIZABLE_PROPERTY(Constants::CurrentUpgradeDomainProgress, currentUpgradeDomainProgress_)
-                SERIALIZABLE_PROPERTY(Constants::StartTimestampUtc, startTime_)
-                SERIALIZABLE_PROPERTY(Constants::FailureTimestampUtc, failureTime_)
-                SERIALIZABLE_PROPERTY(Constants::UpgradeDomainProgressAtFailure, commonUpgradeContextData_.UpgradeProgressAtFailure)
-                SERIALIZABLE_PROPERTY(Constants::ApplicationUpgradeStatusDetails, applicationStatusDetails_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields)
+            {
+                fields.Field(Constants::DeploymentName, deploymentName_);
+                fields.Field(Constants::ApplicationName, applicationName_);
+                fields.Enum(Constants::UpgradeState, publicUpgradeState_);
+                fields.Field(Constants::UpgradeStatusDetails, statusDetails_);
+                fields.Enum(Constants::UpgradeKind, upgradeType_);
+                fields.Enum(Constants::RollingUpgradeMode, rollingUpgradeMode_, upgradeType_ == FABRIC_APPLICATION_UPGRADE_KIND_ROLLING);
+                fields.Field(Constants::ForceRestart, forceRestart_, upgradeType_ == FABRIC_APPLICATION_UPGRADE_KIND_ROLLING);
+                fields.Field(Constants::UpgradeReplicaSetCheckTimeoutInSeconds, replicaSetCheckTimeoutInSeconds_, upgradeType_ == FABRIC_APPLICATION_UPGRADE_KIND_ROLLING);
+                fields.Field(Constants::MonitoringPolicy, monitoringPolicy_, upgradeType_ == FABRIC_APPLICATION_UPGRADE_KIND_ROLLING);
+                fields.Field(Constants::ApplicationHealthPolicy, healthPolicy_, upgradeType_ == FABRIC_APPLICATION_UPGRADE_KIND_ROLLING);
+                fields.Field(Constants::TargetApplicationTypeVersion, targetAppTypeVersion_);
+                fields.Field(Constants::UpgradeDuration, upgradeDuration_);
+                fields.Field(Constants::CurrentUpgradeDomainDuration, currentUpgradeDomainDuration_);
+                fields.Field(Constants::ApplicationUnhealthyEvaluations, unhealthyEvaluations_);
+                fields.Field(Constants::CurrentUpgradeDomainProgress, currentUpgradeDomainProgress_);
+                fields.Field(Constants::StartTimestampUtc, startTime_);
+                fields.Field(Constants::FailureTimestampUtc, failureTime_);
+                fields.Field(Constants::UpgradeDomainProgressAtFailure, commonUpgradeContextData_.get_UpgradeProgressAtFailure());
+                fields.Field(Constants::ApplicationUpgradeStatusDetails, applicationStatusDetails_);
+            }
 
         private:
             std::wstring deploymentName_;

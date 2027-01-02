@@ -34,10 +34,11 @@ namespace ServiceModel
 
         FABRIC_FIELDS_02(serviceName_, serviceGroupMemberDescriptions_)
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::Name, serviceName_)
-            SERIALIZABLE_PROPERTY(Constants::ServiceGroupMemberDescription, serviceGroupMemberDescriptions_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(Constants::Name, serviceName_);
+            fields.Field(Constants::ServiceGroupMemberDescription, serviceGroupMemberDescriptions_);
+        }
 
 		virtual ~ServiceGroupMemberQueryResult();
 

@@ -48,10 +48,11 @@ namespace Management
             Common::ErrorCode FromPublicApi(
                 FABRIC_ENTITY_KIND_HEALTH_STATE_COUNT const & publicHealthCount);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::EntityKind, entityKind_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::HealthStateCount, healthCount_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Enum(ServiceModel::Constants::EntityKind, entityKind_);
+                fields.Field(ServiceModel::Constants::HealthStateCount, healthCount_);
+            }
 
             FABRIC_FIELDS_02(entityKind_, healthCount_);
 

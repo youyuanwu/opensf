@@ -37,10 +37,11 @@ namespace Management
 
             FABRIC_FIELDS_02(storeFiles_, storeFolders_);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::StoreFiles, storeFiles_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::StoreFolders, storeFolders_)
-                END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::StoreFiles, storeFiles_);
+                fields.Field(ServiceModel::Constants::StoreFolders, storeFolders_);
+            }
 
         private:
 

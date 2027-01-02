@@ -143,7 +143,7 @@ Common::ErrorCode V1ReplPerf::Service::OnHttpPostRequest(Common::ByteBufferUPtr 
     NightWatchTestParameters testParameters;
     JsonSerializerFlags flags = JsonSerializerFlags::EnumInStringFormat; // This will have the enum in string format
 
-    auto error = JsonHelper::Deserialize<NightWatchTestParameters>(testParameters, body, flags);
+    auto error = opensf::deserialize_json(testParameters, body, flags);
 
     testParameters.PopulateUpdateOperationValue();
 
@@ -156,13 +156,13 @@ Common::ErrorCode V1ReplPerf::Service::OnHttpPostRequest(Common::ByteBufferUPtr 
     if (!error.IsSuccess())
     {
         auto response = TestError(L"Serialization error.", TestStatus::Enum::Invalid);
-        return JsonHelper::Serialize<TestError>(response, responseBody, flags);
+        return opensf::serialize_json(response, responseBody, flags);
     }
 
     if (testParameters.Action != TestAction::Enum::Run && testParameters.Action != TestAction::Enum::Status)
     {
         auto response = TestError(L"Wrong action.", TestStatus::Enum::Invalid);
-        return JsonHelper::Serialize<TestError>(response, responseBody, flags);
+        return opensf::serialize_json(response, responseBody, flags);
     }
 
     if (testParameters.Action == TestAction::Enum::Run)
@@ -170,13 +170,13 @@ Common::ErrorCode V1ReplPerf::Service::OnHttpPostRequest(Common::ByteBufferUPtr 
         if (testInProgress_)
         {
             auto response = TestError(L"Test is already running. You cannot start a new one right now.", TestStatus::Enum::Running);
-            return JsonHelper::Serialize<TestError>(response, responseBody, flags);
+            return opensf::serialize_json(response, responseBody, flags);
         }
         else
         {
             StartTest(testParameters);
             auto response = TestError(L"Test is scheduled.", TestStatus::Enum::Running);
-            return JsonHelper::Serialize<TestError>(response, responseBody, flags);
+            return opensf::serialize_json(response, responseBody, flags);
         }
     }
     else if (testParameters.Action == TestAction::Enum::Status)
@@ -184,19 +184,19 @@ Common::ErrorCode V1ReplPerf::Service::OnHttpPostRequest(Common::ByteBufferUPtr 
         if (testInProgress_)
         {
             auto response = TestError(L"Test is still running. Check back later.", TestStatus::Enum::Running);
-            return JsonHelper::Serialize<TestError>(response, responseBody, flags);
+            return opensf::serialize_json(response, responseBody, flags);
         }
         else if (!testInProgress_)
         {
             if (testResultSptr_ == nullptr)
             {
                 auto response = TestError(L"No test is scheduled to run.", TestStatus::Enum::NotStarted);
-                return JsonHelper::Serialize<TestError>(response, responseBody, flags);
+                return opensf::serialize_json(response, responseBody, flags);
             }
             else if (testResultSptr_->Exception != nullptr)
             {
                 auto response = TestError(L"Exception has occured during the run.", TestStatus::Enum::Finished);
-                return JsonHelper::Serialize<TestError>(response, responseBody, flags);
+                return opensf::serialize_json(response, responseBody, flags);
             }
             else
             {
@@ -204,7 +204,7 @@ Common::ErrorCode V1ReplPerf::Service::OnHttpPostRequest(Common::ByteBufferUPtr 
                     TraceSource,
                     "Test result is ready: {0}",
                     testResultSptr_->ToString());
-                return JsonHelper::Serialize<PerfResult>(*testResultSptr_, responseBody, flags);
+                return opensf::serialize_json(*testResultSptr_, responseBody, flags);
             }
         }
     }

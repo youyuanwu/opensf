@@ -858,7 +858,7 @@ public:
         wstring output(p_output);
 
         HNSEndpointResponse hnsEndpointResponse;
-        auto error = JsonHelper::Deserialize(hnsEndpointResponse, output);
+        auto error = opensf::deserialize_json(hnsEndpointResponse, output);
         if (!error.IsSuccess())
         {
             WriteWarning(
@@ -906,9 +906,10 @@ private:
         {
             id_ = id;
         }
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(L"ID", id_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(L"ID", id_);
+        }
 
         wstring id_;
     };
@@ -924,9 +925,10 @@ private:
             hnsEndpoints_.push_back(hnsEndpoint);
         }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(L"Output", hnsEndpoints_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(L"Output", hnsEndpoints_);
+        }
 
        std::vector<HNSEndpoint> hnsEndpoints_;
     };

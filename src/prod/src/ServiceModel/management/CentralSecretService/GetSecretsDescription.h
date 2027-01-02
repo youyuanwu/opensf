@@ -23,10 +23,11 @@ namespace Management
             Common::ErrorCode FromPublicApi(/* [in] */ FABRIC_SECRET_REFERENCE_LIST const * secretReferenceList, /* [in] */ unsigned char includeValue);
             Common::ErrorCode ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_SECRET_REFERENCE_LIST & secretReferenceList, /* [out] */ unsigned char & includeValue) const;
             
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY_CHAIN()
-                SERIALIZABLE_PROPERTY(L"IncludeValue", includeValue_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                __super::JsonProperties(fields);
+                fields.Field(L"IncludeValue", includeValue_);
+            }
 
             FABRIC_FIELDS_01(
                 includeValue_)

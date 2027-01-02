@@ -37,12 +37,13 @@ namespace ServiceModel
 
         std::wstring CreateContinuationToken() const;
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::deploymentName, deploymentName_)
-            SERIALIZABLE_PROPERTY(Constants::applicationUri, applicationUri_)
-            SERIALIZABLE_PROPERTY_ENUM(Constants::status, status_)
-            SERIALIZABLE_PROPERTY_IF(Constants::statusDetails, statusDetails_, !statusDetails_.empty())
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields)
+        {
+            fields.Field(Constants::deploymentName, deploymentName_);
+            fields.Field(Constants::applicationUri, applicationUri_);
+            fields.Enum(Constants::status, status_);
+            fields.Field(Constants::statusDetails, statusDetails_, !statusDetails_.empty());
+        }
 
         FABRIC_FIELDS_04(
             deploymentName_,

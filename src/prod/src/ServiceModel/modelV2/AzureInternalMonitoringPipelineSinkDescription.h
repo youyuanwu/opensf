@@ -36,14 +36,15 @@ namespace ServiceModel
             std::wstring const & get_AutoKeyConfigUrl() const { return autoKeyConfigUrl_; }
             void put_AutoKeyConfigUrl(std::wstring const & value) { autoKeyConfigUrl_ = value; }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY_CHAIN()
-                SERIALIZABLE_PROPERTY(L"accountName", accountName_)
-                SERIALIZABLE_PROPERTY(L"namespace", namespace_)
-                SERIALIZABLE_PROPERTY(L"maConfigUrl", maConfigUrl_)
-                SERIALIZABLE_PROPERTY(L"fluentdConfigUrl", fluentdConfigUrl_)
-                SERIALIZABLE_PROPERTY(L"autoKeyConfigUrl", autoKeyConfigUrl_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                __super::JsonProperties(fields);
+                fields.Field(L"accountName", accountName_);
+                fields.Field(L"namespace", namespace_);
+                fields.Field(L"maConfigUrl", maConfigUrl_);
+                fields.Field(L"fluentdConfigUrl", fluentdConfigUrl_);
+                fields.Field(L"autoKeyConfigUrl", autoKeyConfigUrl_);
+            }
 
             FABRIC_FIELDS_05(accountName_, namespace_, maConfigUrl_, fluentdConfigUrl_, autoKeyConfigUrl_);
 

@@ -44,11 +44,12 @@ namespace ServiceModel
       
         FABRIC_FIELDS_03(operationId_, testCommandState_, testCommandType_)
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::OperationId, operationId_)
-            SERIALIZABLE_PROPERTY_ENUM(Constants::State, testCommandState_)
-            SERIALIZABLE_PROPERTY_ENUM(Constants::Type, testCommandType_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(Constants::OperationId, operationId_);
+            fields.Enum(Constants::State, testCommandState_);
+            fields.Enum(Constants::Type, testCommandType_);
+        }
 
     private:
         Common::Guid operationId_;

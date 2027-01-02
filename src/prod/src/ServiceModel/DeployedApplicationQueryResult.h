@@ -72,15 +72,16 @@ namespace ServiceModel
             tempDirectory_,
             healthState_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::Name, applicationName_)
-            SERIALIZABLE_PROPERTY(Constants::TypeName, applicationTypeName_)
-            SERIALIZABLE_PROPERTY_ENUM(Constants::Status, deployedApplicationStatus_)
-            SERIALIZABLE_PROPERTY(Constants::WorkDirectory, workDirectory_)
-            SERIALIZABLE_PROPERTY(Constants::LogDirectory, logDirectory_)
-            SERIALIZABLE_PROPERTY(Constants::TempDirectory, tempDirectory_)
-            SERIALIZABLE_PROPERTY_ENUM(Constants::HealthState, healthState_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(Constants::Name, applicationName_);
+            fields.Field(Constants::TypeName, applicationTypeName_);
+            fields.Enum(Constants::Status, deployedApplicationStatus_);
+            fields.Field(Constants::WorkDirectory, workDirectory_);
+            fields.Field(Constants::LogDirectory, logDirectory_);
+            fields.Field(Constants::TempDirectory, tempDirectory_);
+            fields.Enum(Constants::HealthState, healthState_);
+        }
 
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_SIZE_ESTIMATION_MEMBER(applicationName_)

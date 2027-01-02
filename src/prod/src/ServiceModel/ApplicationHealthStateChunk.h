@@ -60,13 +60,14 @@ namespace ServiceModel
 
         FABRIC_FIELDS_05(applicationName_, healthState_, serviceHealthStateChunks_, deployedApplicationHealthStateChunks_, applicationTypeName_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(Constants::ApplicationName, applicationName_)
-            SERIALIZABLE_PROPERTY(Constants::ApplicationTypeName, applicationTypeName_)
-            SERIALIZABLE_PROPERTY_ENUM(Constants::HealthState, healthState_)
-            SERIALIZABLE_PROPERTY(Constants::ServiceHealthStateChunks, serviceHealthStateChunks_)
-            SERIALIZABLE_PROPERTY(Constants::DeployedApplicationHealthStateChunks, deployedApplicationHealthStateChunks_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(Constants::ApplicationName, applicationName_);
+            fields.Field(Constants::ApplicationTypeName, applicationTypeName_);
+            fields.Enum(Constants::HealthState, healthState_);
+            fields.Field(Constants::ServiceHealthStateChunks, serviceHealthStateChunks_);
+            fields.Field(Constants::DeployedApplicationHealthStateChunks, deployedApplicationHealthStateChunks_);
+        }
 
     private:
         std::wstring applicationName_;

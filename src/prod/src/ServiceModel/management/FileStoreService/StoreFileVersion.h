@@ -69,11 +69,12 @@ namespace Management
                 versionNumber_, 
                 epochConfigurationNumber_);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::EpochDataLossNumber, epochDataLossNumber_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::VersionNumber, versionNumber_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::EpochConfigurationNumber, epochConfigurationNumber_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::EpochDataLossNumber, epochDataLossNumber_);
+                fields.Field(ServiceModel::Constants::VersionNumber, versionNumber_);
+                fields.Field(ServiceModel::Constants::EpochConfigurationNumber, epochConfigurationNumber_);
+            }
 
             BEGIN_DYNAMIC_SIZE_ESTIMATION()
                 DYNAMIC_SIZE_ESTIMATION_MEMBER(epochDataLossNumber_)

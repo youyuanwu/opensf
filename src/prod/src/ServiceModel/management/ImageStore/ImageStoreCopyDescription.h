@@ -48,13 +48,14 @@ namespace Management
             bool get_CheckMarkFile() const { return checkMarkFile_; }
             void set_CheckMarkFile(bool value) { checkMarkFile_ = value; }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::RemoteSource, remoteSource_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::RemoteDestination, remoteDestination_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::SkipFiles, skipFiles_)
-                SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::CopyFlag, copyFlag_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::CheckMarkFile, checkMarkFile_)
-                END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::RemoteSource, remoteSource_);
+                fields.Field(ServiceModel::Constants::RemoteDestination, remoteDestination_);
+                fields.Field(ServiceModel::Constants::SkipFiles, skipFiles_);
+                fields.Enum(ServiceModel::Constants::CopyFlag, copyFlag_);
+                fields.Field(ServiceModel::Constants::CheckMarkFile, checkMarkFile_);
+            }
 
         private:
             std::wstring remoteSource_;

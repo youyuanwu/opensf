@@ -64,10 +64,11 @@ namespace Transport
 
         FABRIC_FIELDS_02(type_, metadata_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(L"type", type_)
-            SERIALIZABLE_PROPERTY_SIMPLE_MAP(L"metadata", metadata_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(L"type", type_);
+            fields.SimpleMap(L"metadata", metadata_);
+        }
 
     private:
 

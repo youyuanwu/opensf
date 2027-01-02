@@ -74,11 +74,12 @@ namespace ServiceModel
         static HealthEvaluationBase * CreateNew(FABRIC_HEALTH_EVALUATION_KIND kind);
         static HealthEvaluationBaseSPtr CreateSPtr(FABRIC_HEALTH_EVALUATION_KIND kind);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_ENUM(Constants::Kind, kind_)
-            SERIALIZABLE_PROPERTY(Constants::Description, description_)
-            SERIALIZABLE_PROPERTY_ENUM(Constants::AggregatedHealthState, aggregatedHealthState_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Enum(Constants::Kind, kind_);
+            fields.Field(Constants::Description, description_);
+            fields.Enum(Constants::AggregatedHealthState, aggregatedHealthState_);
+        }
 
         JSON_TYPE_ACTIVATOR_METHOD(HealthEvaluationBase, FABRIC_HEALTH_EVALUATION_KIND, kind_, CreateSPtr)
 

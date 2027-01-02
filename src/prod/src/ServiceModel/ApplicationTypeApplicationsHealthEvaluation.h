@@ -49,13 +49,14 @@ namespace ServiceModel
 
         FABRIC_FIELDS_07(kind_, applicationTypeName_, description_, unhealthyEvaluations_, maxPercentUnhealthyApplications_, totalCount_, aggregatedHealthState_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_CHAIN()
-            SERIALIZABLE_PROPERTY(Constants::UnhealthyEvaluations, unhealthyEvaluations_)
-            SERIALIZABLE_PROPERTY(Constants::MaxPercentUnhealthyApplications, maxPercentUnhealthyApplications_)
-            SERIALIZABLE_PROPERTY(Constants::TotalCount, totalCount_); 
-            SERIALIZABLE_PROPERTY(Constants::ApplicationTypeName, applicationTypeName_);
-        END_JSON_SERIALIZABLE_PROPERTIES()     
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            __super::JsonProperties(fields);
+            fields.Field(Constants::UnhealthyEvaluations, unhealthyEvaluations_);
+            fields.Field(Constants::MaxPercentUnhealthyApplications, maxPercentUnhealthyApplications_);
+            fields.Field(Constants::TotalCount, totalCount_);
+            fields.Field(Constants::ApplicationTypeName, applicationTypeName_);
+        }
 
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_SIZE_ESTIMATION_CHAIN()

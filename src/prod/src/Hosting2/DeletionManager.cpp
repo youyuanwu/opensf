@@ -926,7 +926,7 @@ private:
         InternalDeletedApplicationsQueryObject queryObj(appIds);
         QueryArgumentMap argsMap;
         std::wstring queryStr;
-        auto error = JsonHelper::Serialize<InternalDeletedApplicationsQueryObject>(queryObj, queryStr);
+        auto error = opensf::serialize_json(queryObj, queryStr);
         if(!error.IsSuccess())
         {
             WriteWarning(

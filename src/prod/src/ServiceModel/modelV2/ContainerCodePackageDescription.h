@@ -30,23 +30,24 @@ namespace ServiceModel
 
             bool CanUpgrade(ContainerCodePackageDescription const & other) const;
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::nameCamelCase, name_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::image, image_)
-                SERIALIZABLE_PROPERTY(L"imageRegistryCredential", imageRegistryCredential_)
-                SERIALIZABLE_PROPERTY_IF(L"entryPoint", entryPoint_, !entryPoint_.empty())
-                SERIALIZABLE_PROPERTY_IF(L"commands", commands_, !commands_.empty())
-                SERIALIZABLE_PROPERTY_IF(L"reliableCollectionsRefs", reliableCollectionsRefs_, reliableCollectionsRefs_.size() != 0) // TEMPORARY -- for //BUILD demo
-                SERIALIZABLE_PROPERTY_IF(L"volumeRefs", volumeRefs_, !volumeRefs_.empty())
-                SERIALIZABLE_PROPERTY_IF(L"volumes", volumes_, !volumes_.empty())
-                SERIALIZABLE_PROPERTY_IF(L"endpoints", endpoints_, !endpoints_.empty())
-                SERIALIZABLE_PROPERTY_IF(ServiceModel::Constants::environmentVariables, environmentVariables_, !environmentVariables_.empty())
-                SERIALIZABLE_PROPERTY_IF(L"settings", settings_, !settings_.empty())
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::resources, resources_)
-                SERIALIZABLE_PROPERTY_IF(L"instanceView", instanceViewPtr_, instanceViewPtr_ != nullptr)
-                SERIALIZABLE_PROPERTY_IF(L"diagnostics", diagnostics_, diagnostics_ != nullptr)
-                SERIALIZABLE_PROPERTY_IF(L"labels", labels_, !labels_.empty())
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::nameCamelCase, name_);
+                fields.Field(ServiceModel::Constants::image, image_);
+                fields.Field(L"imageRegistryCredential", imageRegistryCredential_);
+                fields.Field(L"entryPoint", entryPoint_, !entryPoint_.empty());
+                fields.Field(L"commands", commands_, !commands_.empty());
+                fields.Field(L"reliableCollectionsRefs", reliableCollectionsRefs_, reliableCollectionsRefs_.size() != 0); // TEMPORARY -- for //BUILD demo
+                fields.Field(L"volumeRefs", volumeRefs_, !volumeRefs_.empty());
+                fields.Field(L"volumes", volumes_, !volumes_.empty());
+                fields.Field(L"endpoints", endpoints_, !endpoints_.empty());
+                fields.Field(ServiceModel::Constants::environmentVariables, environmentVariables_, !environmentVariables_.empty());
+                fields.Field(L"settings", settings_, !settings_.empty());
+                fields.Field(ServiceModel::Constants::resources, resources_);
+                fields.Field(L"instanceView", instanceViewPtr_, instanceViewPtr_ != nullptr);
+                fields.Field(L"diagnostics", diagnostics_, diagnostics_ != nullptr);
+                fields.Field(L"labels", labels_, !labels_.empty());
+            }
 
             FABRIC_FIELDS_15(name_, image_, imageRegistryCredential_, entryPoint_, commands_, volumeRefs_, volumes_, endpoints_, environmentVariables_, resources_, instanceViewPtr_, settings_, diagnostics_, reliableCollectionsRefs_, labels_);
 

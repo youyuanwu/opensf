@@ -1274,7 +1274,7 @@ private:
         }
 
         ByteBufferUPtr applicationDescriptionBuffer;
-        error = JsonHelper::Serialize(applicationDescription_, applicationDescriptionBuffer);
+        error = opensf::serialize_json(applicationDescription_, applicationDescriptionBuffer);
         if (!error.IsSuccess())
         {
             this->Owner.WriteInfo(
@@ -1469,7 +1469,7 @@ private:
         }
 
         ByteBufferUPtr descriptionBuffer;
-        error = JsonHelper::Serialize(applicationDescription_, descriptionBuffer);
+        error = opensf::serialize_json(applicationDescription_, descriptionBuffer);
         if (!error.IsSuccess())
         {
             this->Owner.WriteInfo(

@@ -49,11 +49,12 @@ namespace Naming
             DYNAMIC_SIZE_ESTIMATION_MEMBER(customTypeId_)
         END_DYNAMIC_SIZE_ESTIMATION()
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::TypeId, typeId_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::SizeInBytes, sizeInBytes_)
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::CustomTypeId, customTypeId_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Enum(ServiceModel::Constants::TypeId, typeId_);
+            fields.Field(ServiceModel::Constants::SizeInBytes, sizeInBytes_);
+            fields.Field(ServiceModel::Constants::CustomTypeId, customTypeId_);
+        }
 
     protected:
         std::wstring propertyName_;

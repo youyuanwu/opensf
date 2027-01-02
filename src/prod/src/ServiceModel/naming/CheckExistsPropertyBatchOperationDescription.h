@@ -40,10 +40,11 @@ namespace Naming
         __declspec(property(get=get_Exists)) bool Exists;
         bool get_Exists() const { return exists_; }
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_CHAIN()
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::Exists, exists_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            __super::JsonProperties(fields);
+            fields.Field(ServiceModel::Constants::Exists, exists_);
+        }
 
     private:
         bool exists_;

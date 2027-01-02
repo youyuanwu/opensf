@@ -28,10 +28,11 @@ namespace ServiceModel
             std::wstring const & get_Value() const { return value_; }
             void put_Value(std::wstring const & value) { value_ = value; }
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(L"name", name_)
-                SERIALIZABLE_PROPERTY(L"value", value_)
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(L"name", name_);
+                fields.Field(L"value", value_);
+            }
 
             FABRIC_FIELDS_02(name_, value_);
 

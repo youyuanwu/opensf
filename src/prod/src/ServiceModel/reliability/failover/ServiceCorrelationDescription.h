@@ -39,10 +39,11 @@ namespace Reliability
 
         FABRIC_FIELDS_02(serviceName_, scheme_);
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY(ServiceModel::Constants::ServiceName, serviceName_)
-            SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::Scheme, scheme_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Field(ServiceModel::Constants::ServiceName, serviceName_);
+            fields.Enum(ServiceModel::Constants::Scheme, scheme_);
+        }
 
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_SIZE_ESTIMATION_MEMBER(serviceName_)

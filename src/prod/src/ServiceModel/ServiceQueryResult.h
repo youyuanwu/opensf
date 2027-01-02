@@ -75,16 +75,17 @@ namespace ServiceModel
 
         FABRIC_FIELDS_08(serviceKind_, serviceName_, serviceTypeName_, serviceManifestVersion_, hasPersistedState_, healthState_, serviceStatus_, isServiceGroup_)
 
-        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-            SERIALIZABLE_PROPERTY_ENUM(Constants::ServiceKind, serviceKind_)
-            SERIALIZABLE_PROPERTY(Constants::Name, serviceName_)
-            SERIALIZABLE_PROPERTY(Constants::TypeName, serviceTypeName_)
-            SERIALIZABLE_PROPERTY(Constants::ManifestVersion, serviceManifestVersion_)
-            SERIALIZABLE_PROPERTY_IF(Constants::HasPersistedState, hasPersistedState_, serviceKind_ == FABRIC_SERVICE_KIND_STATEFUL)
-            SERIALIZABLE_PROPERTY_ENUM(Constants::HealthState, healthState_)
-            SERIALIZABLE_PROPERTY_ENUM(Constants::ServiceStatus, serviceStatus_)
-            SERIALIZABLE_PROPERTY(Constants::IsServiceGroup, isServiceGroup_)
-        END_JSON_SERIALIZABLE_PROPERTIES()
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Enum(Constants::ServiceKind, serviceKind_);
+            fields.Field(Constants::Name, serviceName_);
+            fields.Field(Constants::TypeName, serviceTypeName_);
+            fields.Field(Constants::ManifestVersion, serviceManifestVersion_);
+            fields.Field(Constants::HasPersistedState, hasPersistedState_, serviceKind_ == FABRIC_SERVICE_KIND_STATEFUL);
+            fields.Enum(Constants::HealthState, healthState_);
+            fields.Enum(Constants::ServiceStatus, serviceStatus_);
+            fields.Field(Constants::IsServiceGroup, isServiceGroup_);
+        }
 
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_ENUM_ESTIMATION_MEMBER(serviceKind_)

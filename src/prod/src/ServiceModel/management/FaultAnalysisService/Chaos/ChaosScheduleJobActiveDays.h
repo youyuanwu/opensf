@@ -53,15 +53,16 @@ namespace Management
                 friday_,
                 saturday_);
 
-            BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::Sunday, sunday_);
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::Monday, monday_);
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::Tuesday, tuesday_);
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::Wednesday, wednesday_);
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::Thursday, thursday_);
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::Friday, friday_);
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::Saturday, saturday_);
-            END_JSON_SERIALIZABLE_PROPERTIES()
+            void JsonProperties(Common::JsonFields & fields) override
+            {
+                fields.Field(ServiceModel::Constants::Sunday, sunday_);
+                fields.Field(ServiceModel::Constants::Monday, monday_);
+                fields.Field(ServiceModel::Constants::Tuesday, tuesday_);
+                fields.Field(ServiceModel::Constants::Wednesday, wednesday_);
+                fields.Field(ServiceModel::Constants::Thursday, thursday_);
+                fields.Field(ServiceModel::Constants::Friday, friday_);
+                fields.Field(ServiceModel::Constants::Saturday, saturday_);
+            }
 
         private:
 
