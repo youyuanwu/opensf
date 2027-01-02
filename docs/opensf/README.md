@@ -3809,6 +3809,10 @@ uses aligned stores when constructing the KTL logger's async operation.
 
 ## Client and image storage
 
+The native address-vector client factory supports [per-client SSC TLS](ssc.md#linux-fabricclient)
+on Linux. Set X.509 credentials before the first request. The default
+factory behavior and COM APIs are unchanged.
+
 Native `ClientServerTransport` (41 sources), `Client` (63 sources) and
 `Client.Test` build without PCHs. The transport owns
 [`opensf.client.protocol`](../../opensf/modules/client/protocol.cppm) for
@@ -3973,7 +3977,9 @@ TCP ping reply against the node instance, Unicode name and listener address,
 then forwards a `NameExists` request to a test IPC handler and verifies the
 error returned to the client. The [SSC gateway case](ssc.md#linux-fabricgateway)
 uses an X.509 listener, exercises user and admin access over TCP and verifies
-the backend after a live policy update. These cases close the gateway and
+the backend after a live policy update. The native FabricClient case checks
+gateway certificate rejection, recovery and client identity replacement
+with SSC on both ends. These cases close the gateway and
 IPC channel without starting FabricHost or a full FabricNode.
 
 ```sh

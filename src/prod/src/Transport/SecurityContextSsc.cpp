@@ -256,7 +256,8 @@ namespace
                 {
                     WriteWarning(TraceType, id_, "SSC rejected peer certificate, policy errors={0}",
                         std::to_underlying(peer->errors));
-                    return SEC_E_CERT_UNKNOWN;
+                    connectionAuthorizationState_ = SEC_E_CERT_UNKNOWN;
+                    return connectionAuthorizationState_;
                 }
                 return Fail(step.error());
             }

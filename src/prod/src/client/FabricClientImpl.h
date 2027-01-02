@@ -50,7 +50,8 @@ namespace Client
         FabricClientImpl(
             std::vector<std::wstring> && gatewayAddresses,
             Api::IServiceNotificationEventHandlerPtr const & = Api::IServiceNotificationEventHandlerPtr(),
-            Api::IClientConnectionEventHandlerPtr const & = Api::IClientConnectionEventHandlerPtr());
+            Api::IClientConnectionEventHandlerPtr const & = Api::IClientConnectionEventHandlerPtr(),
+            bool useSscTls = false);
 
         FabricClientImpl(
             Common::FabricNodeConfigSPtr const &,
@@ -2588,7 +2589,8 @@ namespace Client
         class EnsureOpenedAsyncOperation;
         class CreateContainerAppAsyncOperation;
 
-        void InitializeConnectionManager(Naming::INamingMessageProcessorSPtr const & = Naming::INamingMessageProcessorSPtr());
+        void InitializeConnectionManager(Naming::INamingMessageProcessorSPtr const & = Naming::INamingMessageProcessorSPtr(),
+            bool useSscTls = false);
         void InitializeTraceContextFromSettings();
         Common::ErrorCode InitializeSecurity();
         void InitializeInnerClients();

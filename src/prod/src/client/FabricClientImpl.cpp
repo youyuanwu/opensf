@@ -44,7 +44,8 @@ namespace Client
     FabricClientImpl::FabricClientImpl(
         std::vector<std::wstring> && gatewayAddresses,
         IServiceNotificationEventHandlerPtr const & serviceNotificationEventHandler,
-        IClientConnectionEventHandlerPtr const & connectionEventHandler)
+        IClientConnectionEventHandlerPtr const & connectionEventHandler,
+        bool useSscTls)
         : traceContext_(Guid::NewGuid().ToString())
         , securitySettingsUpdateLock_()
         , config_()
@@ -69,7 +70,7 @@ namespace Client
         , isClientRoleAuthorized_(false)
     {
         this->SetTraceId(traceContext_);
-        this->InitializeConnectionManager();
+        this->InitializeConnectionManager({}, useSscTls);
     }
 
     FabricClientImpl::FabricClientImpl(
@@ -161,7 +162,8 @@ namespace Client
         return *lruCacheManager_;
     }
 
-    void FabricClientImpl::InitializeConnectionManager(INamingMessageProcessorSPtr const &namingMessageProcessorSPtr)
+    void FabricClientImpl::InitializeConnectionManager(INamingMessageProcessorSPtr const &namingMessageProcessorSPtr,
+        bool useSscTls)
     {
        // ClientConnectionManager must be available for applying security settings
        // before the client is opened.
@@ -171,7 +173,8 @@ namespace Client
           std::make_unique<FabricClientInternalSettingsHolder>(*this),
           std::move(gatewayAddresses_),
           namingMessageProcessorSPtr,
-          *this);
+          *this,
+          useSscTls);
 
           clientConnectionManager_.swap(tempClientConnectionManager);
     }

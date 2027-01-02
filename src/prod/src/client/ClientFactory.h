@@ -42,7 +42,8 @@ namespace Client
 
         static Common::ErrorCode CreateClientFactory(
             std::vector<std::wstring> &&connectionStringList,
-            /* [out] */ Api::IClientFactoryPtr &clientFactorPtr);
+            /* [out] */ Api::IClientFactoryPtr &clientFactorPtr,
+            bool useSscTls = false);
 
         static Common::ErrorCode CreateClientFactory(
             FabricClientImplSPtr const & fabricClientImpl,

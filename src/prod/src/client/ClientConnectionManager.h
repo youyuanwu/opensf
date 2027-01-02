@@ -35,7 +35,8 @@ namespace Client
             INotificationClientSettingsUPtr &&,
             std::vector<std::wstring> && gatewayAddresses,
             Naming::INamingMessageProcessorSPtr const &namingMessageProcessorSPtr,
-            Common::ComponentRoot const & root);
+            Common::ComponentRoot const & root,
+            bool useSscTls = false);
 
         __declspec (property(get=get_TraceId)) std::wstring const & TraceId;
         std::wstring const & get_TraceId() const { return traceId_; }

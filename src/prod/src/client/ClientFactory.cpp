@@ -80,9 +80,11 @@ ErrorCode ClientFactory::CreateClientFactory(
 
 ErrorCode ClientFactory::CreateClientFactory(
     std::vector<std::wstring> &&connectionStringList,
-    /* [out] */ IClientFactoryPtr &clientFactoryPtr)
+    /* [out] */ IClientFactoryPtr &clientFactoryPtr,
+    bool useSscTls)
 {
-    return CreateClientFactory(std::make_shared<FabricClientImpl>(std::move(connectionStringList)), clientFactoryPtr);
+    return CreateClientFactory(std::make_shared<FabricClientImpl>(std::move(connectionStringList),
+        IServiceNotificationEventHandlerPtr(), IClientConnectionEventHandlerPtr(), useSscTls), clientFactoryPtr);
 }
 
 ErrorCode ClientFactory::CreateClientFactory(

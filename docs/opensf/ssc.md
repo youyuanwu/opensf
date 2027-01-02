@@ -550,12 +550,61 @@ Fabric peers receive `RoleMask::All` by default.
    A role header cannot promote a user. This does not implement resource
    ACL checks, claims or a new wire protocol.
 
+### Linux FabricClient
+
+Opt in **per native client** by passing `true` as the final argument of
+the address-vector [factory](../../src/prod/src/client/ClientFactory.cpp)
+overload. Configure the client identity and gateway allowlist through
+`IClientSettings` before starting any operation:
+
+```cpp
+Common::ErrorCode OpenSscClient(
+    std::vector<std::wstring> addresses,
+    Transport::SecuritySettings security,
+    Api::IClientFactoryPtr & result)
+{
+    Api::IClientFactoryPtr factory;
+    auto error = Client::ClientFactory::CreateClientFactory(std::move(addresses), factory, true);
+    if (!error.IsSuccess()) return error;
+    Api::IClientSettingsPtr settings;
+    error = factory->CreateSettingsClient(settings);
+    if (!error.IsSuccess()) return error;
+    error = settings->SetSecurity(std::move(security));
+    if (!error.IsSuccess()) return error;
+    result = std::move(factory);
+    return Common::ErrorCodeValue::Success;
+}
+```
+
+The [TCP client](../../src/prod/src/client/ClientServerTransport/ClientServerTcpTransport.cpp)
+requires a successful SSC configuration before opening. Otherwise it fails
+with `InvalidCredentials` before sending a gateway ping. Omitting the flag
+keeps the legacy default. This is not a process-wide switch and does not
+change COM clients, local factories, pass-through or borrowed transports.
+
+The [connection manager](../../src/prod/src/client/ClientConnectionManager.cpp)
+retains its existing retry, ping and security update logic. A rejected
+gateway certificate reports `ServerAuthenticationFailed` rather than a
+retryable socket failure. Correcting the policy through `SetSecurity`
+clears the cached failure and restarts connection establishment. Later
+updates keep the selected backend. An unsuccessful update leaves the
+previous configuration in place; a successful one uses the usual session
+refresh delay before established connections switch credentials.
+
+The [gateway suite](../../opensf/tests/gateway/FabricGateway.Test.cpp)
+checks an incorrect server pin, recovery on the same client, a successful
+`NameExists` reply and a user denied `CreateName`. After a credential
+change, the admin request reaches the test Naming IPC handler, which
+returns `NameAlreadyExists`. A separate legacy client connects in the same
+process. Both SSC endpoints report accepted handshakes.
+
 ### Linux FabricGateway
 
 The native TCP-only [gateway](../../src/prod/src/FabricGateway/FabricGateway.cpp)
 reads `FabricGateway/UseSscTls` once at open. Omit it or set it to `false`
 to keep the legacy backend. `true` selects SSC **only** for the external
-client listener, not Naming IPC, cluster traffic or outbound Fabric clients.
+client listener, not Naming IPC, cluster traffic or
+[outbound Fabric clients](#linux-fabricclient).
 Use the existing X.509 settings, for example:
 
 ```ini
