@@ -138,9 +138,10 @@ namespace
 
         auto closed = checked(server.decrypt(checked(client.shutdown())));
         expect(closed.closed && closed.control_pending && closed.plaintext.empty());
+        expect(checked(client.shutdown()).empty());
         expect(!server.encrypt_frame(frame));
         auto alert = checked(server.take_control());
-        expect(!alert.empty() && checked(server.take_control()).empty());
+        expect(!alert.empty() && checked(server.take_control()).empty() && checked(server.shutdown()).empty());
         auto done = checked(client.decrypt(alert));
         expect(done.closed && !done.control_pending);
 

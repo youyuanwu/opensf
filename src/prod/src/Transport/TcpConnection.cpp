@@ -175,6 +175,13 @@ bool TcpConnection::Initialize(
         return false;
     }
 
+    auto & factory = transport->BufferFactory();
+    if (transportSecurity->UsesSscTls() && typeid(factory) != typeid(TcpBufferFactory))
+    {
+        WriteError(TraceType, traceId_, "SSC requires the TCP frame buffers");
+        return false;
+    }
+
     if (transportSecurity->Settings().IsRemotePeer() && TransportConfig::GetConfig().MessageSizeCheckDisabledOnPeers)
     {
         DisableIncomingFrameSizeLimit();
@@ -600,6 +607,24 @@ ErrorCode TcpConnection::ShutdownSocketSend_CallerHoldingLock()
     {
         // not called from SendComplete
         TransitToState_CallerHoldingLock(TcpConnectionState::CloseDraining);
+    }
+
+    if (!receiveDrained_ && sendTlsShutdown_)
+    {
+        // Drain close_notify through the same write pump before shutting down the socket.
+        sendTlsShutdown_ = false;
+        error = sendBuffer_->EnqueueTlsControl(true);
+        if (!error.IsSuccess()) return error;
+        if (!sendBuffer_->Empty())
+        {
+            StartCloseTimer_CallerHoldingLock();
+            Threadpool::Post([self = shared_from_this()]
+            {
+                auto sent = self->Send(nullptr, TimeSpan::MaxValue, false);
+                if (!sent.IsSuccess()) self->Abort(sent);
+            });
+            return error;
+        }
     }
 
     error = ErrorCode::FromWin32Error(io_->socket.shutdown_send().value());
@@ -1857,7 +1882,7 @@ void TcpConnection::SetSecurityContext(TransportSecuritySPtr const & transportSe
     securityContext_ = SecurityContext::Create(
         shared_from_this(),
         transportSecurity,
-        sspiTarget,
+        transportSecurity->UsesSscTls() ? targetAddress_ : sspiTarget,
         localListenInstance_);
 
     if (securityContext_)
@@ -1903,6 +1928,7 @@ void TcpConnection::OnSessionSecured(MessageUPtr && finalNegoMessage, bool start
             }
             else
             {
+                sendTlsShutdown_ = securityContext_->TransportSecurity().UsesSscTls();
                 incomingMessageHandler_ = [this](MessageUPtr & message) { OnSecuredMessageReceived(std::move(message)); };
                 if (inbound_ && sendBuffer_->CanSendAuthStatusMessage())
                 {

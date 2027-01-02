@@ -62,6 +62,12 @@ namespace opensf::transport::tls
 
     phase session::status() const noexcept { return state_ ? state_->status : phase::failed; }
 
+    std::optional<std::chrono::sys_seconds> session::local_expiration() const noexcept
+    {
+        if (!state_) return std::nullopt;
+        return state_->retained->expires;
+    }
+
     ssc::tls::peer_validation_result const * session::peer() const & noexcept
     {
         return state_ && state_->peer ? &*state_->peer : nullptr;

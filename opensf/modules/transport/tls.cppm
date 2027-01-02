@@ -24,6 +24,7 @@ export namespace opensf::transport::tls
         ~session();
 
         [[nodiscard]] phase status() const noexcept;
+        [[nodiscard]] std::optional<std::chrono::sys_seconds> local_expiration() const noexcept;
         [[nodiscard]] ssc::tls::peer_validation_result const * peer() const & noexcept;
         ssc::tls::peer_validation_result const * peer() const && = delete;
         [[nodiscard]] ssc::byte_view pending_output() const & noexcept;

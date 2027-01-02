@@ -36,10 +36,21 @@ Common::SfStatus TcpReceiveBuffer::GetNextMessage(MessageUPtr & message, Stopwat
     {
         msgBuffers_ = &decrypted_;
 
-        if (totalBufferUsed > 0)
+        while (!receiveQueue_.empty())
         {
             auto status = securityContext->DecodeMessage(receiveQueue_, decrypted_);
             if (FAILED(status)) return opensf::abi::Unsuccessful;
+            if (status != SEC_I_CONTINUE_NEEDED) break;
+
+            // Serialize control extraction with Prepare(), never with the TLS receive lock held.
+            {
+                AcquireWriteLock grab(connectionPtr_->lock_);
+                if (!connectionPtr_->CanSendMessagesAlreadyQueued() ||
+                    !connectionPtr_->sendBuffer_->EnqueueTlsControl(false).IsSuccess())
+                    return opensf::abi::Unsuccessful;
+            }
+            if (!connectionPtr_->Send(nullptr, TimeSpan::MaxValue, false).IsSuccess())
+                return opensf::abi::Unsuccessful;
         }
 
         totalBufferUsed = decrypted_.cend() - decrypted_.cbegin();

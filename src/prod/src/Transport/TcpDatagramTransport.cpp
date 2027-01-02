@@ -389,7 +389,12 @@ void TcpDatagramTransport::SendQueueCheckCallback()
 
 Common::ErrorCode TcpDatagramTransport::SetSecurity(SecuritySettings const & securitySettings)
 {
-    auto newTransportSecurity = std::make_shared<TransportSecurity>(clientOnly_);
+    return ApplySecurity(securitySettings, std::make_shared<TransportSecurity>(clientOnly_));
+}
+
+Common::ErrorCode TcpDatagramTransport::ApplySecurity(
+    SecuritySettings const & securitySettings, TransportSecuritySPtr newTransportSecurity)
+{
     auto errorCode = newTransportSecurity->Set(securitySettings);
     if (!errorCode.IsSuccess())
     {

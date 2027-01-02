@@ -45,7 +45,12 @@ SecurityContextSPtr SecurityContext::Create(
 {
     SecurityContextSPtr result;
 
-    if (UsesTls(transportSecurity->SecurityProvider))
+    if (transportSecurity->tlsProvider_)
+    {
+        result = transportSecurity->tlsProvider_->CreateContext(connection, transportSecurity, targetName, localListenInstance);
+        Invariant(result);
+    }
+    else if (UsesTls(transportSecurity->SecurityProvider))
     {
         result = std::make_shared<SecurityContextSsl>(connection, transportSecurity, targetName, localListenInstance);
     }
@@ -133,7 +138,7 @@ void SecurityContext::Initialize()
         ++objCount,
         inbound_,
         framingProtectionEnabled_,
-        credentials_.front()->Expiration().ToString());
+        (transportSecurity_->UsesSscTls() ? contextExpiration_ : credentials_.front()->Expiration()).ToString());
 }
 
 ErrorCode SecurityContext::FaultToReport() const

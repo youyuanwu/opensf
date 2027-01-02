@@ -66,6 +66,7 @@ namespace Transport
 
         virtual SecurityStatus DecodeMessage(/* [in][out] */ MessageUPtr & message) = 0;
         virtual SecurityStatus DecodeMessage(Common::bique<std::byte> & receiveQueue, Common::bique<std::byte> & decrypted) = 0;
+        virtual Common::ErrorCode TakeTlsControl(bool, std::vector<std::byte> &) { return Common::ErrorCodeValue::InvalidOperation; }
         virtual SecurityStatus ProcessClaimsMessage(MessageUPtr & message) = 0;
 
         virtual SecurityStatus AuthorizeRemoteEnd() = 0;

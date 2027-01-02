@@ -111,10 +111,13 @@ namespace opensf::transport::tls
     ssc::result<ssc::bytes> frame_adapter::shutdown()
     {
         std::lock_guard lock(mutex_);
-        if (failed_ || connection_.status() != phase::open)
+        auto status = connection_.status();
+        if (failed_ || status == phase::handshaking || status == phase::failed)
             return std::unexpected(ssc::error{ssc::errc::invalid_state, "TLS frame shutdown"});
         ssc::bytes output;
         if (auto sent = drain(output); !sent) return std::unexpected(sent.error());
+        // The peer may already have initiated shutdown while the send queue was draining.
+        if (status != phase::open) return output;
         if (auto closed = connection_.shutdown(); !closed) return fail(closed.error());
         if (auto sent = drain(output); !sent) return std::unexpected(sent.error());
         return output;

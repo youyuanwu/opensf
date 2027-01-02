@@ -86,6 +86,7 @@ ErrorCode TransportSecurity::Set(Transport::SecuritySettings const & securitySet
         messageHeaderProtectionLevel_ = ProtectionLevel::EncryptAndSign;
         messageBodyProtectionLevel_ = ProtectionLevel::EncryptAndSign;
 
+        if (tlsProvider_) return RefreshSscCredentials();
         AcquireWriteLock grab(credentialLock_);
         return AcquireCredentials_CallerHoldingWLock();
     }
@@ -480,6 +481,11 @@ ErrorCode TransportSecurity::CanUpgradeTo(TransportSecurity const & rhs)
 SecurityCredentialsSPtr TransportSecurity::Credentails() const
 {
     AcquireReadLock grab(credentialLock_);
+    if (tlsProvider_)
+    {
+        WriteError(TraceType, "Legacy credentials requested on an SSC transport");
+        return nullptr;
+    }
     return credentials_.front();
 }
 
@@ -492,9 +498,31 @@ void TransportSecurity::GetCredentials(
     svrCredentials = svrCredentials_;
 }
 
+ErrorCode TransportSecurity::RefreshSscCredentials()
+{
+    AcquireWriteLock grab(credentialLock_);
+    bool const initial = tlsProvider_->thumbprint.empty();
+    bool changed = false;
+    auto error = tlsProvider_->Refresh(changed);
+    if (!error.IsSuccess())
+    {
+        WriteError(TraceType, "SSC credential refresh failed: {0}: {1}", error, error.Message);
+        return error;
+    }
+    if (changed && !initial) ++credentialRefreshCount_;
+    trace.SecurityCredentialExpiration(tlsProvider_->expiration.ToString());
+    ReportCertHealthIfNeeded_LockHeld(changed);
+    return error;
+}
+
 void TransportSecurity::RefreshX509CredentialsIfNeeded()
 {
     if (securitySettings_.SecurityProvider() != SecurityProvider::Ssl) return;
+    if (tlsProvider_)
+    {
+        RefreshSscCredentials().ReadValue();
+        return;
+    }
 
     ErrorCode error;
     std::vector<SecurityCredentialsSPtr> credentials, svrCredentials;
@@ -561,7 +589,7 @@ void TransportSecurity::ReportCertHealthIfNeeded_LockHeld(bool newCredentialLoad
         return;
     }
 
-    auto expiration = credentials_.front()->Expiration();
+    auto expiration = tlsProvider_ ? tlsProvider_->expiration : credentials_.front()->Expiration();
     auto reportCode = SystemHealthReportCode::FabricNode_CertificateOk;
     auto logLevel = LogLevel::Info;
     auto safetyMargin = SecurityConfig::GetConfig().CertificateExpirySafetyMargin;
@@ -584,7 +612,8 @@ void TransportSecurity::ReportCertHealthIfNeeded_LockHeld(bool newCredentialLoad
 
     auto description = wformatString(
         " thumbprint = {0}, expiration = {1}, remaining lifetime is {2}, please refresh ahead of time to avoid catastrophic failure. Warning threshold Security/CertificateExpirySafetyMargin is configured at {3}, if needed, you can adjust it to fit your refresh process.",
-        credentials_.front()->X509CertThumbprint().PrimaryToString(), expiration, expiration - now, safetyMargin);
+        tlsProvider_ ? tlsProvider_->thumbprint : credentials_.front()->X509CertThumbprint().PrimaryToString(),
+        expiration, expiration - now, safetyMargin);
 
     IDatagramTransport::RerportHealth(reportCode, securitySettings_.X509CertType(), description);
     lastCertHealthReportTime_ = Stopwatch::Now();

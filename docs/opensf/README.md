@@ -3425,7 +3425,8 @@ SSC's own tests remain opt-in. See the
 The [transport implementation plan](ssc.md#transport-implementation-plan)
 keeps Asio TCP and Fabric framing. Reusable credentials, per-connection TLS
 and [Fabric thumbprint admission](ssc.md#fabric-thumbprint-admission) are
-independent modules; live TCP still uses legacy TLS.
+independent modules. Linux TCP supports [explicit SSC opt-in](ssc.md#live-integration-checks)
+for mutual thumbprint authentication. The default backend is unchanged.
 
 `linux-dev` and `linux-release` use the pinned `third_party/vcpkg` submodule
 by default. CMake initializes it if missing, bootstraps vcpkg and installs
@@ -4395,7 +4396,8 @@ transactions. They do not test power loss or distributed failover.
 `Transport.Test` covers message serialization, IPC, TCP, TLS and encrypted
 lease traffic. `OpenSF.TcpLoopback.Test` sends a serialized ServiceModel application
 identifier to an ephemeral port on `127.0.0.1` and verifies the reply's
-payload and request ID. To run both Transport suites:
+payload and request ID. It checks plaintext and all four legacy/SSC TLS
+pairings, peer rejection and retention after a failed refresh. To run both Transport suites:
 
 ```sh
 cmake --build --preset linux-release --target Transport.Test OpenSF.TcpLoopback.Test

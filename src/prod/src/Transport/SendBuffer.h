@@ -26,6 +26,7 @@ namespace Transport
 
         Buffers const & PreparedBuffers() const;
         virtual Common::ErrorCode Prepare() = 0;
+        virtual Common::ErrorCode EnqueueTlsControl(bool shutdown) { return Common::ErrorCodeValue::InvalidOperation; }
         virtual void Consume(size_t length) = 0;
 
         auto SentByteTotal() const { return sentByteTotal_; }
