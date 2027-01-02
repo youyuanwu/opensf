@@ -17,7 +17,6 @@
 
 module;
 #include <cstddef>
-#include <ktlcommon.h>
 
 module opensf.ktl.runtime;
 import std;
@@ -28,7 +27,7 @@ KtlSysBaseNonPageAlignedAllocator::~KtlSysBaseNonPageAlignedAllocator()
 {
     if (GetKtlSystem().GetStrictAllocationChecks())
     {
-        KInvariant(GetAllocsRemaining() == 0);
+        ktl::Invariant(GetAllocsRemaining() == 0, "GetAllocsRemaining() == 0");
     }
 }
 
@@ -42,7 +41,7 @@ KtlSysBasePageAlignedAllocator::~KtlSysBasePageAlignedAllocator()
 {
     if (GetKtlSystem().GetStrictAllocationChecks())
     {
-        KInvariant(_AllocationCount == 0);
+        ktl::Invariant(_AllocationCount == 0, "_AllocationCount == 0");
     }
 }
 
@@ -104,8 +103,8 @@ KtlSystemBase::KtlSystemBase(const opensf::guid& InstanceId, std::uint32_t Threa
     }
 
     // Keep global list of KtlSyetmBase instances for debug support
-    K_LOCK_BLOCK(gs_GlobalLock)
     {
+        std::lock_guard guard(gs_GlobalLock);
         KNodeList<KtlSystemBase>&   systemsList = *UnsafeGetKtlSystemBases();
         systemsList.AppendTail(this, &KtlSystemBase::_KtlSystemsListEntry);
     }
@@ -113,16 +112,16 @@ KtlSystemBase::KtlSystemBase(const opensf::guid& InstanceId, std::uint32_t Threa
 
 KtlSystemBase::~KtlSystemBase()
 {
-    KFatal(!_IsActive);
+    ktl::Invariant(!_IsActive, "!_IsActive");
 
     // ThreadPools should destruct if they were ctor'd
     if (_SystemThreadPool)
     {
-        KFatal(_SystemThreadPool.Reset());
+        ktl::Invariant(_SystemThreadPool.Reset(), "_SystemThreadPool.Reset()");
     }
     if (_ThreadPool)
     {
-        KFatal(_ThreadPool.Reset());
+        ktl::Invariant(_ThreadPool.Reset(), "_ThreadPool.Reset()");
     }
 
     // dtor the allocators
@@ -148,8 +147,8 @@ KtlSystemBase::~KtlSystemBase()
     }
 
     // drop this instance from global list of KtlSystemBase instances
-    K_LOCK_BLOCK(gs_GlobalLock)
     {
+        std::lock_guard guard(gs_GlobalLock);
         KNodeList<KtlSystemBase>&   systemsList = *UnsafeGetKtlSystemBases();
         if (_KtlSystemsListEntry.Flink) { systemsList.Remove(this); }
     }
@@ -167,9 +166,9 @@ void KtlSystemBase::SetEnableAllocationCounters(bool ToEnabled)
 void
 KtlSystemBase::Activate(/* [in] */ std::uint32_t MaxActiveDurationInMsecs)
 {
-    K_LOCK_BLOCK(_ThisLock)
     {
-        KFatal(!_IsActive);
+        std::lock_guard guard(_ThisLock);
+        ktl::Invariant(!_IsActive, "!_IsActive");
         _IsActive = true;
     }
 
@@ -182,11 +181,11 @@ KtlSystemBase::Activate(/* [in] */ std::uint32_t MaxActiveDurationInMsecs)
 void
 KtlSystemBase::Deactivate(/* [in] */ std::uint32_t MaxDeactiveDurationInMsecs)
 {
-        KInvariant(!IsCurrentThreadOwned());        // NOTE: Deactivate() can't be called on a KTL thread - will deadlock/fail
+        ktl::Invariant(!IsCurrentThreadOwned(), "!IsCurrentThreadOwned()");        // NOTE: Deactivate() can't be called on a KTL thread - will deadlock/fail
 
-    K_LOCK_BLOCK(_ThisLock)
     {
-        KFatal(_IsActive);
+        std::lock_guard guard(_ThisLock);
+        ktl::Invariant(_IsActive, "_IsActive");
         _IsActive = false;
     }
 
@@ -217,7 +216,8 @@ KtlSystemBase::Deactivate(/* [in] */ std::uint32_t MaxDeactiveDurationInMsecs)
             : steady_clock::now() + milliseconds(MaxDeactiveDurationInMsecs);
 
         KEvent          heapEmptyEvent(false, false);
-        KFatal(ktl::status::succeeded(heapEmptyEvent.Status()));
+        ktl::Invariant(ktl::status::succeeded(heapEmptyEvent.Status()),
+            "ktl::status::succeeded(heapEmptyEvent.Status())");
         auto waitForEmpty = [&] {
             return steady_clock::now() < deadline && heapEmptyEvent.WaitUntil(deadline);
         };
@@ -283,7 +283,7 @@ KtlSystemBase::Deactivate(/* [in] */ std::uint32_t MaxDeactiveDurationInMsecs)
 
         // The system heap is hidden and thus should be empty
         _SystemHeap.SignalWhenEmpty(heapEmptyEvent);
-        KFatal(waitForEmpty());
+        ktl::Invariant(waitForEmpty(), "waitForEmpty()");
     }
 }
 
@@ -296,35 +296,35 @@ KtlSystemBase::GetInstanceId()
 KAllocator&
 KtlSystemBase::NonPagedAllocator()
 {
-    KFatal(Status() == ktl::status::success);
+    ktl::Invariant(Status() == ktl::status::success, "Status() == ktl::status::success");
     return *_NonPagedAllocator;
 }
 
 KAllocator&
 KtlSystemBase::PagedAllocator()
 {
-    KFatal(Status() == ktl::status::success);
+    ktl::Invariant(Status() == ktl::status::success, "Status() == ktl::status::success");
     return *_PagedAllocator;
 }
 
 KAllocator&
 KtlSystemBase::PageAlignedRawAllocator()
 {
-    KFatal(Status() == ktl::status::success);
+    ktl::Invariant(Status() == ktl::status::success, "Status() == ktl::status::success");
     return *_RawPageAlignedAllocator;
 }
 
 KThreadPool&
 KtlSystemBase::DefaultThreadPool()
 {
-    KFatal(Status() == ktl::status::success);
+    ktl::Invariant(Status() == ktl::status::success, "Status() == ktl::status::success");
     return *_ThreadPool.RawPtr();
 }
 
 KThreadPool&
 KtlSystemBase::DefaultSystemThreadPool()
 {
-    KFatal(Status() == ktl::status::success);
+    ktl::Invariant(Status() == ktl::status::success, "Status() == ktl::status::success");
     return *_SystemThreadPool.RawPtr();
 }
 
@@ -358,8 +358,8 @@ KtlSystemBase::RegisterGlobalObject(
     objectEntry->Object = &Object;
     objectEntry->String = objectEntry->ObjectName;
 
-    K_LOCK_BLOCK(_ThisLock)
     {
+        std::lock_guard guard(_ThisLock);
         b = _ObjectTable.Insert(*objectEntry);
     }
 
@@ -382,8 +382,8 @@ KtlSystemBase::UnregisterGlobalObject(
 
     key.String = ObjectName;
 
-    K_LOCK_BLOCK(_ThisLock)
     {
+        std::lock_guard guard(_ThisLock);
         p = _ObjectTable.Lookup(key);
 
         if (p)
@@ -409,8 +409,8 @@ KtlSystemBase::GetGlobalObjectSharedBase(
 
     key.String = ObjectName;
 
-    K_LOCK_BLOCK(_ThisLock)
     {
+        std::lock_guard guard(_ThisLock);
         p = _ObjectTable.Lookup(key);
 
         if (!p)
@@ -578,7 +578,7 @@ void
 KtlSystemBase::TimeoutDuringDeactivation()
 {
     DebugOutputKtlSystemBases();
-    KFatal(false);
+    ktl::Invariant(false, "false");
 }
 
 
@@ -595,7 +595,7 @@ alignas(KNodeList<KtlSystemBase>) std::uint8_t KtlSystemListStorage[sizeof(KNode
 KNodeList<KtlSystemBase>*
 KtlSystemBase::UnsafeGetKtlSystemBases()
 {
-    KAssert(gs_GlobalLock.owned_by_current_thread());
+    ktl::DebugAssert([&] { return gs_GlobalLock.owned_by_current_thread(); });
 
     static auto* const result = new (KtlSystemListStorage) KNodeList<KtlSystemBase>();
     return result;
@@ -606,8 +606,8 @@ KtlSystemBase::GetKtlSystemBases()
 {
     KNodeList<KtlSystemBase>*   result = nullptr;
 
-    K_LOCK_BLOCK(gs_GlobalLock)
     {
+        std::lock_guard guard(gs_GlobalLock);
         result = UnsafeGetKtlSystemBases();
     }
 
@@ -616,8 +616,8 @@ KtlSystemBase::GetKtlSystemBases()
 
 KtlSystemBase* KtlSystemBase::TryFindKtlSystem(/* [in] */ opensf::guid& ForId)
 {
-    K_LOCK_BLOCK(gs_GlobalLock)
     {
+        std::lock_guard guard(gs_GlobalLock);
         KNodeList<KtlSystemBase>&   systemsList = *UnsafeGetKtlSystemBases();
         KtlSystemBase*              nextSystem = systemsList.PeekHead();
 
@@ -637,8 +637,8 @@ KtlSystemBase* KtlSystemBase::TryFindKtlSystem(/* [in] */ opensf::guid& ForId)
 void
 KtlSystemBase::DebugOutputKtlSystemBases()
 {
-    K_LOCK_BLOCK(gs_GlobalLock)
     {
+        std::lock_guard guard(gs_GlobalLock);
         KNodeList<KtlSystemBase>&   systemsList = *UnsafeGetKtlSystemBases();
         KtlSystemBase*              nextSystem = systemsList.PeekHead();
 
@@ -685,8 +685,8 @@ KtlSystem::GlobalPagedAllocator()
 bool
 KtlSystem::IsCurrentThreadOwned()
 {
-	K_LOCK_BLOCK(KtlSystemBase::gs_GlobalLock)
 	{
+		std::lock_guard guard(KtlSystemBase::gs_GlobalLock);
 		KNodeList<KtlSystemBase>&   systemsList = *KtlSystemBase::UnsafeGetKtlSystemBases();
 		KtlSystemBase*              nextSystem = systemsList.PeekHead();
 
@@ -698,7 +698,7 @@ KtlSystem::IsCurrentThreadOwned()
 
 				if (tp)
 				{
-					KInvariant(tp->IsCurrentThreadOwnedSupported());
+					ktl::Invariant(tp->IsCurrentThreadOwnedSupported(), "tp->IsCurrentThreadOwnedSupported()");
 					if (tp->IsCurrentThreadOwned())
 					{
 						return true;
@@ -708,7 +708,7 @@ KtlSystem::IsCurrentThreadOwned()
 				tp = &nextSystem->DefaultSystemThreadPool();
 				if (tp)
 				{
-					KInvariant(tp->IsCurrentThreadOwnedSupported());
+					ktl::Invariant(tp->IsCurrentThreadOwnedSupported(), "tp->IsCurrentThreadOwnedSupported()");
 					if (tp->IsCurrentThreadOwned())
 					{
 						return true;
@@ -747,7 +747,7 @@ KtlSystemChildCleanup::RunCleanup(
     // Otherwise we run the risk of leaking the child KTL system.
     //
     auto p = std::atomic_ref(_ChildKtlSystem).exchange(&ChildKtlSystem);
-    KAssert(!p);
+    ktl::DebugAssert([&] { return !p; });
 #if !DBG
     static_cast<void>(p);
 #endif
@@ -762,7 +762,7 @@ KtlSystemChildCleanup::RunCleanup(
 
 void KtlSystemChildCleanup::Execute()
 {
-    KAssert(_ChildKtlSystem != nullptr);
+    ktl::DebugAssert([&] { return _ChildKtlSystem != nullptr; });
 
     //
     // Shut down the child KTL system. This call blocks until all resources inside the child KTL system are drained.

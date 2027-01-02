@@ -21,9 +21,6 @@ Revision History:
 
 --*/
 
-module;
-#include <ktlcommon.h>
-
 module opensf.ktl.buffers;
 import std;
 
@@ -2505,13 +2502,13 @@ Return Value:
     // so this assert is checked only, to find bugs, since a valid 0 can happen in production.
     //
 
-    KAssert(hash);
+    ktl::DebugAssert([&] { return static_cast<bool>(hash); });
 
     //
     // The caller's input must be a multiple of 64 bytes.
     //
 
-    KFatal(Size%64 == 0);
+    ktl::Invariant(Size%64 == 0, "Size%64 == 0");
 
     for (j = 0; j < n; j += 8) {
 

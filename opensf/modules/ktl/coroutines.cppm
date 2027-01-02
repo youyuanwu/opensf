@@ -15,7 +15,6 @@
 
 module;
 #include <cstddef>
-#include <ktlcommon.h>
 
 export module opensf.ktl.coroutines;
 import std;
@@ -125,7 +124,7 @@ export namespace ktl
             auto final_suspend() noexcept { return std::suspend_never{}; }
             void unhandled_exception() noexcept
             {
-                KInvariant(false);
+                ktl::Invariant(false, "false");
             }
 
             promise_type(promise_type const&) noexcept = delete;
@@ -135,16 +134,16 @@ export namespace ktl
             // Debug extension support
             promise_type()
             {
-                K_LOCK_BLOCK(gs_GlobalLock)
                 {
+                    std::lock_guard guard(gs_GlobalLock);
                     gs_List.InsertBottom(_ListEntry);
                 }
             }
 
             ~promise_type()
             {
-                K_LOCK_BLOCK(gs_GlobalLock)
                 {
+                    std::lock_guard guard(gs_GlobalLock);
                     _ListEntry.Remove();
                 }
             }
@@ -199,8 +198,8 @@ export namespace ktl
             auto current = _StateValue.load();
             for (;;)
             {
-                KInvariant((current & UnusedBits) == 0);
-                KInvariant((current & bits) == 0); // Each transition is a one-shot.
+                ktl::Invariant((current & UnusedBits) == 0, "(current & UnusedBits) == 0");
+                ktl::Invariant((current & bits) == 0, "(current & bits) == 0"); // Each transition is a one-shot.
                 if (current & excluded) { return false; }
                 if (_StateValue.compare_exchange_strong(current, current | bits)) { break; }
 #if defined(OPENSF_KTL_COROUTINE_TESTS)
@@ -356,7 +355,7 @@ export namespace ktl
 
         static void await_suspend(/* [in] */ std::coroutine_handle<_PromiseT> h) noexcept
         {
-            KInvariant(h.promise()._state.IsReady());
+            ktl::Invariant(h.promise()._state.IsReady(), "h.promise()._state.IsReady()");
 
             // Defer continuance thru await_suspend() if this completion path raced ahead
             AwaitableState      finalizedState;
@@ -378,13 +377,13 @@ export namespace ktl
             }
 
             // await_suspend() raced ahead - we'll resume on this path
-            KInvariant(!h.promise()._awaiterHandle.done());
+            ktl::Invariant(!h.promise()._awaiterHandle.done(), "!h.promise()._awaiterHandle.done()");
 
 #if defined(K_UseResumableDbgExt)
             // Untrack this awaiting promise
             h.promise()._ReturnAddress = nullptr;
-            K_LOCK_BLOCK(PromiseCommon::gs_GlobalLock)
             {
+                std::lock_guard guard(PromiseCommon::gs_GlobalLock);
                 h.promise()._ListEntry.Remove();
             }
 #endif
@@ -491,7 +490,7 @@ export namespace ktl
         {
             if (_myHandle)
             {
-                KInvariant(_myHandle.promise()._state.IsResumed());   // Can't leak uncompleted Awaitables - use ktl::Task or add co_await
+                ktl::Invariant(_myHandle.promise()._state.IsResumed(), "_myHandle.promise()._state.IsResumed()");   // Can't leak uncompleted Awaitables - use ktl::Task or add co_await
                                                                       // This occurs when an Awaitable<> is active and has not been completed
                                                                       // via a co_wait before dtor'd. Sometimes the application really whats
                                                                       // to start a fire-and-forget async co_routine. In such cases ktl::Task
@@ -548,7 +547,7 @@ export namespace ktl
 
             if (!_myHandle.promise()._state.IsResumed())
             {
-                KInvariant(_myHandle.done());               // Must be done if resumption is being attempted
+                ktl::Invariant(_myHandle.done(), "_myHandle.done()");               // Must be done if resumption is being attempted
                 _myHandle.promise()._state.SetResumed();    // done this way to help catch illegal parallel callers
             }
 
@@ -581,14 +580,14 @@ export namespace ktl
 #if defined(K_UseResumableDbgExt)
                                                             // Record our suspension address and track this awaiting promise - to be undone if not suspended
             _myHandle.promise()._ReturnAddress = __builtin_return_address(0);
-            K_LOCK_BLOCK(PromiseCommon::gs_GlobalLock)
             {
+                std::lock_guard guard(PromiseCommon::gs_GlobalLock);
                 PromiseCommon::gs_List.InsertTop(_myHandle.promise()._ListEntry);
             }
 #endif
             std::atomic_thread_fence(std::memory_order_seq_cst);
 
-            KAssert(!_myHandle.promise()._state.IsCalloutOnFinalHeld());     // Application fault: Callout can't be scheduled and co_await issued
+            ktl::DebugAssert([&] { return !_myHandle.promise()._state.IsCalloutOnFinalHeld(); });     // Application fault: Callout can't be scheduled and co_await issued
             if (_myHandle.promise()._state.TryToSuspend())
             {
                 // Ok - suspending - this suspension path raced ahead of the completion path;
@@ -597,14 +596,14 @@ export namespace ktl
             }
 
             // Not suspending - completion path has raced ahead but of course did not attempt to resume
-            KInvariant(_myHandle.promise()._state.IsReady());
+            ktl::Invariant(_myHandle.promise()._state.IsReady(), "_myHandle.promise()._state.IsReady()");
             _myHandle.promise()._awaiterHandle = nullptr;
 
 #if defined(K_UseResumableDbgExt)
             // UNDO: Untrack this awaiting promise
             _myHandle.promise()._ReturnAddress = nullptr;
-            K_LOCK_BLOCK(PromiseCommon::gs_GlobalLock)
             {
+                std::lock_guard guard(PromiseCommon::gs_GlobalLock);
                 _myHandle.promise()._ListEntry.Remove();
             }
 #endif
@@ -617,7 +616,8 @@ export namespace ktl
         // CalloutOnFinalHeld is auto cleared by a completing thread just before callback is made
         bool TrySetFinalHeldCallback(PromiseCommon::AwaitableCompletedCallback Callback, void* Ctx)
         {
-            KInvariant(_myHandle && !_myHandle.promise()._state.IsCalloutOnFinalHeld());
+            ktl::Invariant(_myHandle && !_myHandle.promise()._state.IsCalloutOnFinalHeld(),
+                "_myHandle && !_myHandle.promise()._state.IsCalloutOnFinalHeld()");
 
             _myHandle.promise()._CompletedCallback = Callback;
             _myHandle.promise()._CompletedCallbackCtx = Ctx;
@@ -627,7 +627,7 @@ export namespace ktl
         // returns true iif FinalHeldCallback was set and was cleared by this call
         bool ClearFinalHeldCallback()
         {
-            KInvariant(_myHandle);
+            ktl::Invariant(static_cast<bool>(_myHandle), "_myHandle");
             return _myHandle.promise()._state.ResetCalloutOnFinalHeld();
         }
 
@@ -637,7 +637,7 @@ export namespace ktl
             {
                 return true;                // treat non-co_routine_bound situation as completed (e.g. co_routine Allocation failure)
             }
-            KInvariant(_myHandle.done());
+            ktl::Invariant(_myHandle.done(), "_myHandle.done()");
             return (bool)(_myHandle.promise()._exception);
         }
 
@@ -647,7 +647,7 @@ export namespace ktl
             {
                 return std::make_exception_ptr<FrameNotBoundException>(FrameNotBoundException{});
             }
-            KInvariant((bool)(_myHandle.promise()._exception));
+            ktl::Invariant((bool)(_myHandle.promise()._exception), "(bool)(_myHandle.promise()._exception)");
             return _myHandle.promise()._exception;
         }
 
@@ -709,7 +709,7 @@ export namespace ktl
 
         ~KCoLock()
         {
-            KInvariant(!_isOwned && _awaiters.IsEmpty());
+            ktl::Invariant(!_isOwned && _awaiters.IsEmpty(), "!_isOwned && _awaiters.IsEmpty()");
         }
 
         //* Acquire Lock
@@ -812,7 +812,7 @@ export namespace ktl
                     // First thru - cause staller to unstall pending co_await
                     _this._stallerCRHandle.resume();
                 }
-                KInvariant(_this._awaiterCallbackDone.Release(true));       // signal this callback is done with "*_this" and local frame state
+                ktl::Invariant(_this._awaiterCallbackDone.Release(true), "_this._awaiterCallbackDone.Release(true)");       // signal this callback is done with "*_this" and local frame state
             }
         };
 
@@ -841,7 +841,7 @@ export namespace ktl
         {
             // Both were scheduled; wait for first one to callback
             co_await staller;
-            KAssert(firstAwaiter);
+            ktl::DebugAssert([&] { return static_cast<bool>(firstAwaiter); });
         }
         else
         {
@@ -870,7 +870,7 @@ export namespace ktl
                 {
                     // awaiter did/is going to call back - wait until callback done -- test path #2
                     co_await bindings[i]._awaiterCallbackDone.AcquireAsync();
-                    KAssert(firstAwaiter);                  // required: callback resumed staller()
+                    ktl::DebugAssert([&] { return static_cast<bool>(firstAwaiter); });                  // required: callback resumed staller()
                     resume = false;
                 }
             }
@@ -878,7 +878,7 @@ export namespace ktl
 
         if (resume)
         {
-            KAssert(!firstAwaiter);                 // callback did not resume staller()
+            ktl::DebugAssert([&] { return !firstAwaiter; });                 // callback did not resume staller()
                                                     // both awaiters completed before we could set the held-callbacks
             staller._myHandle.resume();             // make sure we can fall thru the co_await below
         }
@@ -886,7 +886,7 @@ export namespace ktl
         // undo preacquire
         for (auto& binding : bindings)
         {
-            KInvariant(binding._awaiterCallbackDone.Release(true));    // undo preacquires
+            ktl::Invariant(binding._awaiterCallbackDone.Release(true), "binding._awaiterCallbackDone.Release(true)");    // undo preacquires
         }
 
         if (awaitStaller)
@@ -894,7 +894,7 @@ export namespace ktl
             co_await staller;
         }
 
-        KAssert(!Awaiter1.GetState().IsCalloutOnFinalHeld() && !Awaiter2.GetState().IsCalloutOnFinalHeld());
+        ktl::DebugAssert([&] { return !Awaiter1.GetState().IsCalloutOnFinalHeld() && !Awaiter2.GetState().IsCalloutOnFinalHeld(); });
         co_return;
     }
 
@@ -927,7 +927,7 @@ export namespace ktl
     template <typename _AwrT>
     auto SyncAwait(_AwrT&& A)
     {
-        KAssert(!KtlSystem::IsCurrentThreadOwned());
+        ktl::DebugAssert([&] { return !KtlSystem::IsCurrentThreadOwned(); });
         if (!A.await_ready())
         {
             KEvent taskJoinedEvent;
@@ -947,7 +947,7 @@ export namespace ktl
             };
 
             Task t = AwaitAsync();
-            KInvariant(t.IsTaskStarted());
+            ktl::Invariant(t.IsTaskStarted(), "t.IsTaskStarted()");
             taskJoinedEvent.WaitUntilSet();
         }
         return A.await_resume();      // #1
@@ -1029,7 +1029,7 @@ export namespace ktl
 
             __declspec(noinline) ~ThreadPoolThreadAwaitable()
             {
-                KInvariant(!_myHandle);			// must be co_awaited on
+                ktl::Invariant(!_myHandle, "!_myHandle");			// must be co_awaited on
             }
 
             __declspec(noinline) ThreadPoolThreadAwaitable(ThreadPoolThreadAwaitable&& Source)
@@ -1071,7 +1071,7 @@ export namespace ktl
 
             InplaceStartAwaiter()
             {
-                KInvariant(!_awaiterHandle);
+                ktl::Invariant(!_awaiterHandle, "!_awaiterHandle");
                 _async = nullptr;
                 _parentAsync = nullptr;
                 _globalContext = nullptr;
@@ -1091,7 +1091,7 @@ export namespace ktl
                 /* [in][optional] */ KAsyncContextBase* const Parent,
                 /* [in][optional] */ KAsyncGlobalContext* const GlobalContext)
             {
-                KInvariant(!_awaiterHandle);
+                ktl::Invariant(!_awaiterHandle, "!_awaiterHandle");
                 _async = &Async;
                 _parentAsync = Parent;
                 _globalContext = GlobalContext;

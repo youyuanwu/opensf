@@ -1,6 +1,3 @@
-module;
-#include <ktlcommon.h>
-
 module opensf.ktl.core;
 import std;
 
@@ -11,32 +8,19 @@ std::mutex KtlSystemCoreImp::gs_SingletonLock;
 KtlSystemCore&
 KtlSystemCoreImp::GetDefaultKtlSystemCore()
 {
-    KAssert(DefaultKtlSystemCoreImpSingleton != nullptr);
+    ktl::DebugAssert([&] { return DefaultKtlSystemCoreImpSingleton != nullptr; });
     return *DefaultKtlSystemCoreImpSingleton;
 }
 
 KtlSystemCore*
 KtlSystemCoreImp::TryGetDefaultKtlSystemCore()
 {
+    std::lock_guard guard(gs_SingletonLock);
+    if (DefaultKtlSystemCoreImpSingleton) { return DefaultKtlSystemCoreImpSingleton; }
+
     KtlSystemCoreImp* system = nullptr;
-    K_LOCK_BLOCK(KtlSystemCoreImp::gs_SingletonLock)
-    {
-        system = DefaultKtlSystemCoreImpSingleton;
-        if (system)
-        {
-            break;
-        }
-
-        ktl::StatusCode status = KtlSystemCoreImp::Create(system);
-        if (!ktl::status::succeeded(status))
-        {
-            system = nullptr;
-            break;
-        }
-
-        DefaultKtlSystemCoreImpSingleton = system;
-    }
-
+    if (!ktl::status::succeeded(Create(system))) { return nullptr; }
+    DefaultKtlSystemCoreImpSingleton = system;
     return system;
 }
 
@@ -62,21 +46,21 @@ KtlSystemCoreImp::Create(/* [out] */ KtlSystemCoreImp*& ResultSystem)
 KAllocator&
 KtlSystemCoreImp::NonPagedAllocator()
 {
-    KFatal(Status() == ktl::status::success);
+    ktl::Invariant(Status() == ktl::status::success, "Status() == ktl::status::success");
     return *_NonPagedAllocator;
 }
 
 KAllocator&
 KtlSystemCoreImp::PagedAllocator()
 {
-    KFatal(Status() == ktl::status::success);
+    ktl::Invariant(Status() == ktl::status::success, "Status() == ktl::status::success");
     return *_PagedAllocator;
 }
 
 KAllocator&
 KtlSystemCoreImp::PageAlignedRawAllocator()
 {
-    KFatal(Status() == ktl::status::success);
+    ktl::Invariant(Status() == ktl::status::success, "Status() == ktl::status::success");
     return *_RawPageAlignedAllocator;
 }
 

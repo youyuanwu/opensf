@@ -3,7 +3,6 @@
 
 module;
 #include <cstddef>
-#include <ktlcommon.h>
 
 module opensf.ktl.coroutines;
 import std;
@@ -34,7 +33,7 @@ namespace ktl
     static void FreeFrame(void* frame) noexcept
     {
 #if defined(OPENSF_KTL_COROUTINE_TESTS)
-        KInvariant(coroutine_test::liveFrames.fetch_sub(1) > 0);
+        ktl::Invariant(coroutine_test::liveFrames.fetch_sub(1) > 0, "coroutine_test::liveFrames.fetch_sub(1) > 0");
 #endif
         ::operator delete(frame);
     }
@@ -70,11 +69,11 @@ namespace ktl
         Continuation            continuation;
         ktl::Awaitable<void>    staller;
 
-        K_LOCK_BLOCK(_myLock)
         {
+            std::lock_guard guard(_myLock);
             if (!_isOwned)
             {
-                KAssert(_awaiters.IsEmpty());
+                ktl::DebugAssert([&] { return _awaiters.IsEmpty(); });
                 _isOwned = true;
                 co_return;
             }
@@ -96,9 +95,9 @@ namespace ktl
         Continuation*       nextOwner = nullptr;
         bool                doScheduleOnSysTP = ((!AllowRecursion) && (!_system.IsCurrentThreadOwned()));
 
-        K_LOCK_BLOCK(_myLock)
         {
-            KInvariant(_isOwned);
+            std::lock_guard guard(_myLock);
+            ktl::Invariant(_isOwned, "_isOwned");
             _isOwned = false;
             if (_awaiters.IsEmpty())
             {
@@ -127,8 +126,8 @@ namespace ktl
         else if (!KThreadPool::TrySubmit(Callback, nextOwner))
         {
             // Ownership was reserved, so new waiters can only have joined the tail.
-            K_LOCK_BLOCK(_myLock)
             {
+                std::lock_guard guard(_myLock);
                 _awaiters.InsertTop(*nextOwner);
             }
             return false;
@@ -214,7 +213,7 @@ namespace ktl
         // app with racing co_await.
         _state.SetAwaitSuspendActive();
 
-        KInvariant(!_awaiterHandle);
+        ktl::Invariant(!_awaiterHandle, "!_awaiterHandle");
         _awaiterHandle = CrHandle;                  // Assume we are going to suspend
 
         if (_doStart)
@@ -248,7 +247,7 @@ namespace ktl
         /* [in] */ KAsyncContextBase& CompletingAsync) noexcept
     {
         _status = CompletingAsync.Status();
-        KInvariant((!_doStart) || !_awaiterHandle.done());      // !_doStart can indicate that _awaiterHandle has not been set yet
+        ktl::Invariant((!_doStart) || !_awaiterHandle.done(), "(!_doStart) || !_awaiterHandle.done()");      // !_doStart can indicate that _awaiterHandle has not been set yet
                                                                 // we depend on _state to order access
         _async = nullptr;
         _parentAsync = nullptr;
@@ -261,7 +260,7 @@ namespace ktl
         }
 
         // await_suspend() raced ahead and suspended - we'll resume on this path
-        KAssert(!_awaiterHandle.done());
+        ktl::DebugAssert([&] { return !_awaiterHandle.done(); });
 
         std::coroutine_handle<>      awaiterHandle = _awaiterHandle;
         _awaiterHandle = nullptr;
@@ -273,7 +272,7 @@ namespace ktl
     {
         InplaceStartAwaiter::~InplaceStartAwaiter()
         {
-            KInvariant(!_awaiterHandle);
+            ktl::Invariant(!_awaiterHandle, "!_awaiterHandle");
         }
 
         StartAwaiter::~StartAwaiter() = default;
@@ -288,8 +287,8 @@ namespace ktl
 
     void Task::EnumActiveTasks(EnumCallback Callback)
     {
-        K_LOCK_BLOCK(promise_type::gs_GlobalLock)
         {
+            std::lock_guard guard(promise_type::gs_GlobalLock);
             LinkListEntry*  next = &promise_type::gs_List.GetTop();
             while (!promise_type::gs_List.IsEndOfList(*next))
             {
@@ -302,8 +301,8 @@ namespace ktl
 
     void PromiseCommon::EnumActiveAwaitables(EnumCallback Callback)
     {
-        K_LOCK_BLOCK(PromiseCommon::gs_GlobalLock)
         {
+            std::lock_guard guard(PromiseCommon::gs_GlobalLock);
             LinkListEntry*  next = &PromiseCommon::gs_List.GetTop();
             while (!PromiseCommon::gs_List.IsEndOfList(*next))
             {

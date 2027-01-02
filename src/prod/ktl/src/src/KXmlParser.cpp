@@ -15,7 +15,6 @@
 
 module;
 #include <cstdint>
-#include <ktlcommon.h>
 
 module opensf.ktl.xml;
 import std;
@@ -61,7 +60,7 @@ KXmlParser::Parse(/* [in][size_is(Size)] */ wchar_t* Src, /* [in] */ std::uint32
 
     if (!ktl::status::succeeded(status))
     {
-        KFatal(ktl::status::succeeded(_Hook->Done(true)));
+        ktl::Invariant(ktl::status::succeeded(_Hook->Done(true)), "ktl::status::succeeded(_Hook->Done(true))");
     }
 
     return status;
@@ -410,7 +409,7 @@ PushStack:
     // Create new stack frame
     csf -= 1;
 
-    KAssert(csf > stack);
+    ktl::DebugAssert([&] { return csf > stack; });
     if (csf == stack)
     {
         return K_STATUS_XML_PARSER_LIMIT;           // Stack overflow
@@ -478,7 +477,7 @@ PushStack:
             }
 
             std::uint64_t       eleSize = endElement - startElement;
-            KFatal(eleSize <= UINT32_MAX);
+            ktl::Invariant(eleSize <= UINT32_MAX, "eleSize <= UINT32_MAX");
 
             csf->status = _Hook->CloseElement((std::uint32_t)eleSize);
             if (!ktl::status::succeeded(csf->status))
@@ -604,7 +603,7 @@ PushStack:
         }
 
         std::uint64_t   eleSize = endElement - startElement;
-        KFatal(eleSize <= UINT32_MAX);
+        ktl::Invariant(eleSize <= UINT32_MAX, "eleSize <= UINT32_MAX");
         csf->status = _Hook->CloseElement((std::uint32_t)eleSize);
         if (!ktl::status::succeeded(csf->status))
         {
@@ -639,7 +638,7 @@ PopStack:
     }
 
     csf++;
-    KFatal(csf < &stack[MaxNestedElements]);
+    ktl::Invariant(csf < &stack[MaxNestedElements], "csf < &stack[MaxNestedElements]");
     goto ReturnFromNestedCall;
 }
 
@@ -878,14 +877,14 @@ KXmlParser::RecognizeContent()
 
                     if (len == 0)
                     {
-                        KAssert(beginPos == _CurrentPos);
+                        ktl::DebugAssert([&] { return beginPos == _CurrentPos; });
                         continue;
                     }
                 }
 
                 if (len > 0)
                 {
-                    KFatal(len <= UINT32_MAX);
+                    ktl::Invariant(len <= UINT32_MAX, "len <= UINT32_MAX");
                     status = _Hook->AddContent(1, XSDTYPE_string, beginPos, (std::uint32_t)len);
                     if (!ktl::status::succeeded(status))
                     {
@@ -903,7 +902,7 @@ KXmlParser::RecognizeContent()
                 //
                 len = _CurrentPos - beginPos - CDATA_START_LENGTH - CDATA_END_LENGTH;
 
-                KFatal(len <= UINT32_MAX);
+                ktl::Invariant(len <= UINT32_MAX, "len <= UINT32_MAX");
                 status = _Hook->AddContent(1, XSDTYPE_CDATA, beginPos + CDATA_START_LENGTH, (std::uint32_t)len);
                 if (!ktl::status::succeeded(status))
                 {

@@ -12,9 +12,6 @@
 
 --*/
 
-module;
-#include <ktlcommon.h>
-
 module opensf.ktl.quota;
 import std;
 
@@ -29,8 +26,8 @@ KQuotaGate::KQuotaGate()
 
 KQuotaGate::~KQuotaGate()
 {
-    KAssert(!_IsActive);
-    KAssert(_Waiters.IsEmpty());
+    ktl::DebugAssert([&] { return !_IsActive; });
+    ktl::DebugAssert([&] { return _Waiters.IsEmpty(); });
 }
 
 ktl::StatusCode
@@ -61,8 +58,8 @@ KQuotaGate::UnsafeAcquireActivity()
 // such right will be granted as the instance is in a deactivating state.
 //
 {
-    KAssert(_ThisLock.owned_by_current_thread());
-    KAssert(_IsActive && (_ActivityCount > 0));
+    ktl::DebugAssert([&] { return _ThisLock.owned_by_current_thread(); });
+    ktl::DebugAssert([&] { return _IsActive && (_ActivityCount > 0); });
     _ActivityCount++;
 }
 
@@ -74,14 +71,14 @@ KQuotaGate::UnsafeReleaseActivity(std::uint32_t ByCountOf)
 // Completes operation cycle when _ActivityCount goes to zero.
 //
 {
-    KAssert(_ThisLock.owned_by_current_thread());
-    KAssert(_ActivityCount >= ByCountOf);
+    ktl::DebugAssert([&] { return _ThisLock.owned_by_current_thread(); });
+    ktl::DebugAssert([&] { return _ActivityCount >= ByCountOf; });
     _ActivityCount -= ByCountOf;
 
     if (_ActivityCount == 0)
     {
         bool completing = Complete(ktl::status::success);
-        KFatal(completing);
+        ktl::Invariant(completing, "completing");
 
         _ThisVersion++;             // Invalidate acquire contexts from this activation.
     }
@@ -93,10 +90,10 @@ KQuotaGate::Activate(
     /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
     /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr)
 {
-    K_LOCK_BLOCK(_ThisLock)
     {
-        KAssert(!_IsActive);
-        KAssert(_ActivityCount == 0);
+        std::lock_guard guard(_ThisLock);
+        ktl::DebugAssert([&] { return !_IsActive; });
+        ktl::DebugAssert([&] { return _ActivityCount == 0; });
         _IsActive = true;
         _FreeQuanta = InitialFreeQuanta;
         _ActivityCount++;                       // #2
@@ -114,9 +111,9 @@ KQuotaGate::OnStart()
 void
 KQuotaGate::Deactivate()
 {
-    K_LOCK_BLOCK(_ThisLock)
     {
-        KAssert(_IsActive);
+        std::lock_guard guard(_ThisLock);
+        ktl::DebugAssert([&] { return static_cast<bool>(_IsActive); });
         _IsActive = false;              // Lock the API
     }
 
@@ -127,7 +124,7 @@ void
 KQuotaGate::OnCancel()
 {
     // trap Cancel calls not from Deactivate()
-    KFatal(!_IsActive);             
+    ktl::Invariant(!_IsActive, "!_IsActive");
 
     // Wake up any suspended waiters with a status of K_STATUS_SHUTDOWN_PENDING
     std::uint32_t                           totalActivityToRelease = 1;      // Allow eventual Complete(); reverse #2 in Activate()
@@ -149,8 +146,8 @@ KQuotaGate::OnCancel()
         currentWaiter = nextWaiter;
     }
 
-    K_LOCK_BLOCK(_ThisLock)
     {
+        std::lock_guard guard(_ThisLock);
         UnsafeReleaseActivity(totalActivityToRelease);      // allow eventual Complete(); 
                                                             // reverse #1 in StartWait() 
     }
@@ -159,9 +156,9 @@ KQuotaGate::OnCancel()
 void
 KQuotaGate::OnReuse()
 {
-    KAssert(!_IsActive);
-    KAssert(_Waiters.IsEmpty());
-    KAssert(_ActivityCount == 0);
+    ktl::DebugAssert([&] { return !_IsActive; });
+    ktl::DebugAssert([&] { return _Waiters.IsEmpty(); });
+    ktl::DebugAssert([&] { return _ActivityCount == 0; });
 }
 
 void
@@ -171,8 +168,8 @@ KQuotaGate::StartWait(AcquireContext& Waiter)
     ktl::StatusCode        statusToCompleteWith = ktl::status::success;
     std::uint64_t       quantaAllocated = 0;
 
-    K_LOCK_BLOCK(_ThisLock)
     {
+        std::lock_guard guard(_ThisLock);
         if (!_IsActive || (Waiter._OwnerVersion != _ThisVersion))
         {
             statusToCompleteWith = K_STATUS_SHUTDOWN_PENDING;
@@ -212,8 +209,8 @@ KQuotaGate::CancelWait(AcquireContext& Waiter)
     bool cancelSatisfied = false;
     AcquireContext*     topWaiter = nullptr;
 
-    K_LOCK_BLOCK(_ThisLock)
     {
+        std::lock_guard guard(_ThisLock);
         topWaiter = _Waiters.PeekHead();
         cancelSatisfied = (_Waiters.Remove(&Waiter) != nullptr);
     }
@@ -221,7 +218,7 @@ KQuotaGate::CancelWait(AcquireContext& Waiter)
     if (cancelSatisfied)
     {
         bool didComplete = Waiter.Complete(ktl::status::cancelled);
-        KFatal(didComplete);
+        ktl::Invariant(didComplete, "didComplete");
 
         _ThisLock.lock();
             UnsafeReleaseActivity();
@@ -246,8 +243,8 @@ std::uint64_t KQuotaGate::GetFreeQuanta()
 void
 KQuotaGate::ReleaseQuanta(std::uint64_t QuantaToRelease)
 {
-    K_LOCK_BLOCK(_ThisLock)
     {
+        std::lock_guard guard(_ThisLock);
         std::uint32_t           releasedActivity = 0;
 
         _FreeQuanta += QuantaToRelease;
@@ -257,7 +254,7 @@ KQuotaGate::ReleaseQuanta(std::uint64_t QuantaToRelease)
         {
             _FreeQuanta -= topWaiter->_DesiredQuanta;
             void* t = _Waiters.RemoveHead();
-            KFatal(t != nullptr);
+            ktl::Invariant(t != nullptr, "t != nullptr");
 
             releasedActivity++;
             topWaiter->Complete(ktl::status::success);

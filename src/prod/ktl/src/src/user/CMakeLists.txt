@@ -82,7 +82,6 @@ target_sources(${lib_ktlcore} PUBLIC FILE_SET CXX_MODULES
     BASE_DIRS "${ktl_modules}"
     FILES "${ktl_modules}/ktl/core.cppm" "${ktl_modules}/ktl/core/channel.cppm"
           "${ktl_modules}/ktl/utf.cppm")
-target_include_directories(${lib_ktlcore} PRIVATE ../../inc)
 target_link_libraries(${lib_ktlcore} PUBLIC KtlFoundation PRIVATE opensf::utf16 opensf::os_system_module)
 set_target_properties(${lib_ktlcore} PROPERTIES
     CXX_SCAN_FOR_MODULES ON CXX_COMPILER_LAUNCHER ""
@@ -118,7 +117,6 @@ target_sources(objects_ktlfull PUBLIC FILE_SET CXX_MODULES
     FILES "${ktl_modules}/ktl/numbers.cppm" "${ktl_modules}/ktl/file_backend.cppm"
           "${ktl_modules}/ktl/win_error.cppm")
 set_property(TARGET objects_ktlfull PROPERTY CXX_COMPILER_LAUNCHER "")
-target_include_directories(objects_ktlfull PRIVATE ../../inc)
 target_compile_definitions(objects_ktlfull PRIVATE KTL_FULL_LIB)
 if(BUILD_TESTING)
     target_compile_definitions(objects_ktlfull PRIVATE OPENSF_KTL_COROUTINE_TESTS)

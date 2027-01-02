@@ -32,7 +32,6 @@
 
 module;
 #include <cstdint>
-#include <ktlcommon.h>
 
 module opensf.ktl.dom;
 import std;
@@ -892,7 +891,7 @@ DomNode::DomNode()
         _Parent(nullptr),
         _IsValueDefaulted(false)
 {
-    KFatal(false);      // Never called
+    ktl::Invariant(false, "false");      // Never called
 }
 
 DomNode::DomNode(bool IsMutable)
@@ -1072,7 +1071,7 @@ DomNode::WalkGraph(GraphWalker Walker)
                 csf--;
                 stackDepth++;
 
-                KAssert(csf > stack);
+                ktl::DebugAssert([&] { return csf > stack; });
                 if (csf == stack)
                 {
                     return K_STATUS_XML_PARSER_LIMIT;           // Stack overflow
@@ -1096,7 +1095,7 @@ DomNode::WalkGraph(GraphWalker Walker)
         csf++;
         if (csf != (stack + (KXmlParser::MaxNestedElements)))
         {
-            KAssert(stackDepth > 0);
+            ktl::DebugAssert([&] { return stackDepth > 0; });
             stackDepth--;
             goto ContinueWithCurrentNode;
         }
@@ -1293,7 +1292,7 @@ DomNode::CloneAs(/* [in] */ bool Mutable, /* [out] */ DomNode::SPtr& Result)
                     if (GraphDepth > _GraphDepth)
                     {
                         // Going down the graph - save last current as parent
-                        KAssert((_GraphDepth + 1) == GraphDepth);
+                        ktl::DebugAssert([&] { return (_GraphDepth + 1) == GraphDepth; });
                         _Parent = _LastNode;
                         _GraphDepth = GraphDepth;
                     }
@@ -1313,7 +1312,7 @@ DomNode::CloneAs(/* [in] */ bool Mutable, /* [out] */ DomNode::SPtr& Result)
                         return ktl::status::insufficient_resources;
                     }
                 }
-                KAssert(_GraphDepth == GraphDepth);
+                ktl::DebugAssert([&] { return _GraphDepth == GraphDepth; });
 
                 // Copy any value
                 newNode->_IsValueDefaulted = Node._IsValueDefaulted;
@@ -1827,7 +1826,7 @@ DomNode::RemoveAttribute(/* [in] */ const KIDomNode::QName& QName)
     {
         if (currentAttr->GetName().IsEqual(QName))
         {
-            KFatal(_Attributes.Remove(currentAttr) != nullptr);
+            ktl::Invariant(_Attributes.Remove(currentAttr) != nullptr, "_Attributes.Remove(currentAttr) != nullptr");
             currentAttr->Release();             // #1: Reverses #1 in AddAttribute()
             return ktl::status::success;
         }
@@ -2493,7 +2492,7 @@ DomNode::ParserHookBase::AddContent(
         }
 
         default:
-            KFatal(false);
+            ktl::Invariant(false, "false");
     }
 
     _CurrentNodeType = KVariant::KVariantType::Type_EMPTY;
@@ -3319,7 +3318,7 @@ UnicodeOutputStreamImp::AppendToBuffer(/* [in][size_is(WCSize)] */ wchar_t const
 
     wchar_t*      base = (wchar_t*)NextBufferAddr();
     std::uint64_t       bytesToDo = WCSize * sizeof(wchar_t);
-    KAssert(bytesToDo <= UINT32_MAX);
+    ktl::DebugAssert([&] { return bytesToDo <= UINT32_MAX; });
 
     KMemCpySafe(base, (std::uint32_t)bytesToDo, Source, (std::uint32_t)bytesToDo);
     _NextOffset += (std::uint32_t)bytesToDo;
@@ -3352,10 +3351,10 @@ UnicodeOutputStreamImp::Put(/* [in] */ wchar_t Value)
     }
 
     KStringView         output((wchar_t*)NextBufferAddr(), 1);
-    KFatal(output.AppendChar(Value));
+    ktl::Invariant(output.AppendChar(Value), "output.AppendChar(Value)");
 
     _NextOffset += (output.Length() * sizeof(wchar_t));
-    KAssert(_NextOffset <= _Buffer->QuerySize());
+    ktl::DebugAssert([&] { return _NextOffset <= _Buffer->QuerySize(); });
 
     return ktl::status::success;
 }
@@ -3370,10 +3369,10 @@ UnicodeOutputStreamImp::Put(/* [in] */ std::int32_t Value)
     }
 
     KStringView         output((wchar_t*)NextBufferAddr(), 12);
-    KFatal(output.FromLONG(Value));
+    ktl::Invariant(output.FromLONG(Value), "output.FromLONG(Value)");
 
     _NextOffset += (output.Length() * sizeof(wchar_t));
-    KAssert(_NextOffset <= _Buffer->QuerySize());
+    ktl::DebugAssert([&] { return _NextOffset <= _Buffer->QuerySize(); });
 
     return ktl::status::success;
 }
@@ -3388,10 +3387,10 @@ UnicodeOutputStreamImp::Put(/* [in] */ std::uint32_t Value)
     }
 
     KStringView         output((wchar_t*)NextBufferAddr(), 12);
-    KFatal(output.FromULONG(Value));
+    ktl::Invariant(output.FromULONG(Value), "output.FromULONG(Value)");
 
     _NextOffset += (output.Length() * sizeof(wchar_t));
-    KAssert(_NextOffset <= _Buffer->QuerySize());
+    ktl::DebugAssert([&] { return _NextOffset <= _Buffer->QuerySize(); });
     return ktl::status::success;
 }
 
@@ -3405,10 +3404,10 @@ UnicodeOutputStreamImp::Put(/* [in] */ std::int64_t Value)
     }
 
     KStringView         output((wchar_t*)NextBufferAddr(), 21);
-    KFatal(output.FromLONGLONG(Value));
+    ktl::Invariant(output.FromLONGLONG(Value), "output.FromLONGLONG(Value)");
 
     _NextOffset += (output.Length() * sizeof(wchar_t));
-    KAssert(_NextOffset <= _Buffer->QuerySize());
+    ktl::DebugAssert([&] { return _NextOffset <= _Buffer->QuerySize(); });
     return ktl::status::success;
 }
 
@@ -3422,10 +3421,10 @@ UnicodeOutputStreamImp::Put(/* [in] */ std::uint64_t Value)
     }
 
     KStringView         output((wchar_t*)NextBufferAddr(), 21);
-    KFatal(output.FromULONGLONG(Value));
+    ktl::Invariant(output.FromULONGLONG(Value), "output.FromULONGLONG(Value)");
 
     _NextOffset += (output.Length() * sizeof(wchar_t));
-    KAssert(_NextOffset <= _Buffer->QuerySize());
+    ktl::DebugAssert([&] { return _NextOffset <= _Buffer->QuerySize(); });
     return ktl::status::success;
 }
 
@@ -3439,10 +3438,10 @@ UnicodeOutputStreamImp::Put(/* [in] */ opensf::guid& Value)
     }
 
     KStringView         output((wchar_t*)NextBufferAddr(), 39);
-    KFatal(output.FromGUID(Value));
+    ktl::Invariant(output.FromGUID(Value), "output.FromGUID(Value)");
 
     _NextOffset += (output.Length() * sizeof(wchar_t));
-    KAssert(_NextOffset <= _Buffer->QuerySize());
+    ktl::DebugAssert([&] { return _NextOffset <= _Buffer->QuerySize(); });
     return ktl::status::success;
 }
 
@@ -3705,7 +3704,7 @@ KDom::FromString(
     auto const capacity = 2ULL * Src.Length() + 2; // Include the BOM and terminator.
     if (capacity > std::numeric_limits<std::uint32_t>::max() / sizeof(wchar_t))
     {
-        KInvariant(false);
+        ktl::Invariant(false, "false");
         return ktl::status::integer_overflow;
     }
 

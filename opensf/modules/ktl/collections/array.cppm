@@ -4,7 +4,6 @@
 module;
 
 #include <cstdint>
-#include <ktlcommon.h>
 
 export module opensf.ktl.collections:array;
 import std;
@@ -49,7 +48,7 @@ public:
     KArray(/* [in] */ std::uint32_t capacity, /* [in] */ std::uint32_t count, /* [in] */ std::uint32_t growth)
         : _growth(growth)
     {
-        KInvariant(count <= capacity);
+        ktl::Invariant(count <= capacity, "count <= capacity");
         try
         {
             // Fixed-size skip-list arrays contain locks and cannot relocate elements.
@@ -107,16 +106,19 @@ public:
 
     T& operator[](/* [in] */ std::uint32_t index) const
     {
-        KInvariant(index < _count);
+        ktl::Invariant(index < _count, "index < _count");
         return Data()[index];
     }
 
     auto GetEnumerator(/* [in][optional] */ std::int32_t first = 0, /* [in][optional] */ std::int32_t last = INT32_MAX, /* [in][optional] */ std::int32_t step = 1)
     {
         if (last == INT32_MAX) { last = static_cast<std::int32_t>(_count); }
-        KInvariant(first >= 0 && first <= static_cast<std::int64_t>(_count));
-        KInvariant(last >= -1 && last <= static_cast<std::int64_t>(_count));
-        KInvariant((step > 0 && first <= last) || (step < 0 && first >= last));
+        ktl::Invariant(first >= 0 && first <= static_cast<std::int64_t>(_count),
+            "first >= 0 && first <= static_cast<std::int64_t>(_count)");
+        ktl::Invariant(last >= -1 && last <= static_cast<std::int64_t>(_count),
+            "last >= -1 && last <= static_cast<std::int64_t>(_count)");
+        ktl::Invariant((step > 0 && first <= last) || (step < 0 && first >= last),
+            "(step > 0 && first <= last) || (step < 0 && first >= last)");
         auto distance = std::abs(static_cast<std::int64_t>(last) - first);
         auto stride = std::abs(static_cast<std::int64_t>(step));
         auto length = first == _count ? 0 : (distance + stride - 1) / stride;

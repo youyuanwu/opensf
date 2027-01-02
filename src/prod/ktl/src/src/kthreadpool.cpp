@@ -25,7 +25,6 @@ Revision History:
 
 module;
 #include "WorkerPool.h"
-#include <ktlcommon.h>
 
 module opensf.ktl.threadpool;
 import std;
@@ -106,7 +105,7 @@ KThreadPool::WorkItem::WorkItem()
  
 KThreadPool::WorkItem::~WorkItem()
 {
-    KInvariant(_EnqueuerCallerAddress == nullptr);          // WorkItem dtor'd while on ThreadPool queue
+    ktl::Invariant(_EnqueuerCallerAddress == nullptr, "_EnqueuerCallerAddress == nullptr");          // WorkItem dtor'd while on ThreadPool queue
 }
 
 #pragma optimize( "", off )
@@ -141,7 +140,7 @@ Return Value:
 
 {
     // Whenever a work item is not queued up anywhere, it should have its link set to point to itself.
-    KInvariant(GetLink(WorkItem) == &WorkItem);
+    ktl::Invariant(GetLink(WorkItem) == &WorkItem, "GetLink(WorkItem) == &WorkItem");
 
     // When in the queue, at the last position, the 'link field' is NULL.
     SetLink(WorkItem, nullptr);
@@ -520,7 +519,7 @@ bool
 KThreadPoolStandard::SetWorkItemExecutionTimeBound(/* [in] */ std::uint32_t BoundInMilliSeconds)
 {
     // The bound can only be set once at the beginning, synchronization is not a concern
-    KInvariant(_WorkItemExecutionTimeBoundInMilliseconds== 0);
+    ktl::Invariant(_WorkItemExecutionTimeBoundInMilliseconds== 0, "_WorkItemExecutionTimeBoundInMilliseconds== 0");
     _WorkItemExecutionTimeBoundInMilliseconds = BoundInMilliSeconds;
     return true;
 }
@@ -597,7 +596,7 @@ class KSystemThreadPoolStandard : public KThreadPool
             PerThreadState(KSystemThreadPoolStandard& parent, bool useThreadQueue)
                 : _IsDetached(!useThreadQueue), _ParentThreadPool(parent)
             {
-                KAssert(currentThread == nullptr);
+                ktl::DebugAssert([&] { return currentThread == nullptr; });
                 currentThread = this;
             }
 
@@ -606,7 +605,7 @@ class KSystemThreadPoolStandard : public KThreadPool
             ~PerThreadState()
             {
                 currentThread = nullptr;
-                KInvariant(_WorkQueue.PeekFront() == nullptr);
+                ktl::Invariant(_WorkQueue.PeekFront() == nullptr, "_WorkQueue.PeekFront() == nullptr");
             }
         };
 
@@ -863,7 +862,7 @@ Return Value:
     preAllocatedWorkItem->WorkItem = &WorkItem;
 
     preAllocatedWorkItem->UseThreadQueue = UseCurrentThreadQueue;
-    KInvariant(TrySubmit(Worker, preAllocatedWorkItem));
+    ktl::Invariant(TrySubmit(Worker, preAllocatedWorkItem), "TrySubmit(Worker, preAllocatedWorkItem)");
 }
 #pragma warning(pop)
 
@@ -911,7 +910,7 @@ void KSystemThreadPoolStandard::Worker(/* [in][out] */ void* Context)
     bool signalDrained = false;
 
     // Take the work - item
-    KInvariant(workItem);
+    ktl::Invariant(static_cast<bool>(workItem), "workItem");
     preAllocatedWorkItem->WorkItem = nullptr;
 
     PerThreadState threadState(*threadPool, preAllocatedWorkItem->UseThreadQueue);
@@ -943,7 +942,7 @@ void KSystemThreadPoolStandard::Worker(/* [in][out] */ void* Context)
 
     // All work items that this thread can process have been executed - none todo on either shared or
     // this thread's per thread queue (UM-only) or this thread has been detached (UM-only)
-    KInvariant(threadPool->_RefCount >= toReleaseCount);
+    ktl::Invariant(threadPool->_RefCount >= toReleaseCount, "threadPool->_RefCount >= toReleaseCount");
     threadPool->_RefCount -= toReleaseCount;
 
     // There is nothing pending, at this point just decrement the ref count and check for draining.

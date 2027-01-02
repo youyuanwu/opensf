@@ -12,9 +12,6 @@
 
 --*/
 
-module;
-#include <ktlcommon.h>
-
 export module opensf.ktl.queues;
 import std;
 export import opensf.ktl.coroutines;
@@ -473,11 +470,11 @@ KAsyncQueue<IType, NPriorities>::KAsyncQueue(/* [in] */ std::uint32_t const Allo
 template<class IType, std::uint32_t NPriorities>
 KAsyncQueue<IType, NPriorities>::~KAsyncQueue()
 {
-    KAssert(!_IsActive);
-    KAssert(_Waiters.IsEmpty());
+    ktl::DebugAssert([&] { return !_IsActive; });
+    ktl::DebugAssert([&] { return _Waiters.IsEmpty(); });
     for (std::uint32_t ix = 0; ix < NPriorities; ix++)
     {
-        KAssert(_EnqueuedItemLists[ix].IsEmpty());
+        ktl::DebugAssert([&] { return _EnqueuedItemLists[ix].IsEmpty(); });
     }
 }
 
@@ -533,13 +530,13 @@ KAsyncQueue<IType, NPriorities>::UnsafeReleaseActivity(std::uint32_t ByCountOf)
 // Completes operation cycle when _ActivityCount goes to zero.
 //
 {
-    KAssert(_ActivityCount >= ByCountOf);
+    ktl::DebugAssert([&] { return _ActivityCount >= ByCountOf; });
     _ActivityCount -= ByCountOf;
 
     if (_ActivityCount == 0)
     {
         bool completing = Complete(ktl::status::success);
-        KFatal(completing);
+        ktl::Invariant(completing, "completing");
 
         _ThisVersion++;             // Invalidate the current version of this instance as viewed by
                                     // existing DequeueOperation instances produced by this Queue.
@@ -552,10 +549,10 @@ KAsyncQueue<IType, NPriorities>::Activate(
     /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
     /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr)
 {
-    K_LOCK_BLOCK(_ThisLock)
     {
-        KAssert(!_IsActive);
-        KAssert(_ActivityCount == 0);
+        std::lock_guard guard(_ThisLock);
+        ktl::DebugAssert([&] { return !_IsActive; });
+        ktl::DebugAssert([&] { return _ActivityCount == 0; });
         _IsActive = true;
         _ActivityCount++;                       // #2
     }
@@ -574,9 +571,9 @@ template<class IType, std::uint32_t NPriorities>
 void
 KAsyncQueue<IType, NPriorities>::Deactivate(/* [in][optional] */ DroppedItemCallback Callback)
 {
-    K_LOCK_BLOCK(_ThisLock)
     {
-        KAssert(_IsActive);
+        std::lock_guard guard(_ThisLock);
+        ktl::DebugAssert([&] { return static_cast<bool>(_IsActive); });
         _IsActive = false;              // Lock the API
     }
 
@@ -596,7 +593,7 @@ void
 KAsyncQueue<IType, NPriorities>::OnCancel()
 {
     // trap Cancel calls not from Deactivate()
-    KFatal(!_IsActive);
+    ktl::Invariant(!_IsActive, "!_IsActive");
 
     // Wake up any suspended waiters with a status of K_STATUS_SHUTDOWN_PENDING
     while (true)
@@ -616,8 +613,8 @@ KAsyncQueue<IType, NPriorities>::OnCancel()
     KNodeList<IType>    itemsToBeDropped(_EnqueuedItemLists[0].GetLinkOffset());
     IType*              item;
 
-    K_LOCK_BLOCK(_ThisLock)
     {
+        std::lock_guard guard(_ThisLock);
         if (_DroppedItemCallback)
         {
             for (auto& items : _EnqueuedItemLists)
@@ -638,8 +635,8 @@ KAsyncQueue<IType, NPriorities>::OnCancel()
             InvokeDroppedItemCallback(*item);
         }
 
-        K_LOCK_BLOCK(_ThisLock)
         {
+            std::lock_guard guard(_ThisLock);
              UnsafeReleaseActivity(itemCountDropped);       // allow eventual Complete();
                                                             // reverse #1 in UnsafeEnqueueOrGetWaiter() for
                                                             // any dropped items
@@ -651,21 +648,21 @@ template<class IType, std::uint32_t NPriorities>
 void
 KAsyncQueue<IType, NPriorities>::OnReuse()
 {
-    KAssert(!_IsActive);
+    ktl::DebugAssert([&] { return !_IsActive; });
     for (std::uint32_t ix = 0; ix < NPriorities; ix++)
     {
-        KAssert(_EnqueuedItemLists[ix].IsEmpty());
+        ktl::DebugAssert([&] { return _EnqueuedItemLists[ix].IsEmpty(); });
     }
-    KAssert(_Waiters.IsEmpty());
-    KAssert(_ActivityCount == 0);
+    ktl::DebugAssert([&] { return _Waiters.IsEmpty(); });
+    ktl::DebugAssert([&] { return _ActivityCount == 0; });
 }
 
 template<class IType, std::uint32_t NPriorities>
 typename KAsyncQueue<IType, NPriorities>::DequeueOperation*
     KAsyncQueue<IType, NPriorities>::UnsafeEnqueueOrGetWaiter(IType& ItemToQueue, std::uint32_t Priority)
 {
-    KAssert(Priority < NPriorities);
-    KAssert(_ThisLock.owned_by_current_thread() && _IsActive);
+    ktl::DebugAssert([&] { return Priority < NPriorities; });
+    ktl::DebugAssert([&] { return _ThisLock.owned_by_current_thread() && _IsActive; });
 
     DequeueOperation* nextWaiter = UnsafeRemoveWaiter();
 
@@ -673,7 +670,7 @@ typename KAsyncQueue<IType, NPriorities>::DequeueOperation*
     {
         // No pending waiter - just queue the item - represented as an activity count
         bool acquired = UnsafeTryAcquireActivity();  // #1
-        KAssert(acquired);
+        ktl::DebugAssert([&] { return static_cast<bool>(acquired); });
 #if !DBG
         static_cast<void>(acquired);
 #endif
@@ -689,8 +686,9 @@ template<class IType, std::uint32_t NPriorities>
 void
 KAsyncQueue<IType, NPriorities>::UnsafeEnqueue(IType& ItemToQueue, std::uint32_t Priority)
 {
-    KFatal(Priority < NPriorities);
-    KFatal(_ThisLock.owned_by_current_thread() && _IsActive);
+    ktl::Invariant(Priority < NPriorities, "Priority < NPriorities");
+    ktl::Invariant(_ThisLock.owned_by_current_thread() && _IsActive,
+        "_ThisLock.owned_by_current_thread() && _IsActive");
     DequeueOperation* nextWaiter = UnsafeEnqueueOrGetWaiter(ItemToQueue, Priority);
 
     if (nextWaiter != nullptr)
@@ -707,11 +705,11 @@ template<class IType, std::uint32_t NPriorities>
 ktl::StatusCode
 KAsyncQueue<IType, NPriorities>::Enqueue(IType& ItemToQueue, std::uint32_t Priority)
 {
-    KFatal(Priority < NPriorities);
+    ktl::Invariant(Priority < NPriorities, "Priority < NPriorities");
     DequeueOperation* nextWaiter = nullptr;
 
-    K_LOCK_BLOCK(_ThisLock)
     {
+        std::lock_guard guard(_ThisLock);
         if (!_IsActive)
         {
             return K_STATUS_SHUTDOWN_PENDING;
@@ -739,12 +737,12 @@ template<class IType, std::uint32_t NPriorities>
 void
 KAsyncQueue<IType, NPriorities>::UnsafeCancelEnqueuedItem(std::uint32_t ForPriority, IType& ItemToCancel)
 {
-    KAssert(_ThisLock.owned_by_current_thread() && _IsActive);
-    KFatal(ForPriority < NPriorities);
+    ktl::DebugAssert([&] { return _ThisLock.owned_by_current_thread() && _IsActive; });
+    ktl::Invariant(ForPriority < NPriorities, "ForPriority < NPriorities");
     IType* removedItem = _EnqueuedItemLists[ForPriority].Remove(&ItemToCancel);
 
     bool wasRemoved = (removedItem != nullptr);
-    KFatal(wasRemoved);
+    ktl::Invariant(wasRemoved, "wasRemoved");
 
     // release corresponding activity count #1 - see UnsafeEnqueueOrGetWaiter()
     UnsafeReleaseActivity();
@@ -754,8 +752,8 @@ template<class IType, std::uint32_t NPriorities>
 bool
 KAsyncQueue<IType, NPriorities>::CancelEnqueue(IType& ItemToCancel)
 {
-    K_LOCK_BLOCK(_ThisLock)
     {
+        std::lock_guard guard(_ThisLock);
         if (!_IsActive)
         {
             return false;
@@ -783,8 +781,8 @@ KAsyncQueue<IType, NPriorities>::CancelAllEnqueued(/* [in] */ DroppedItemCallbac
         KNodeList<IType>    itemsToBeDropped(_EnqueuedItemLists[0].GetLinkOffset());
         IType*              item;
 
-        K_LOCK_BLOCK(_ThisLock)
         {
+            std::lock_guard guard(_ThisLock);
             for (auto& items : _EnqueuedItemLists)
             {
                 itemsToBeDropped.AppendTail(items);
@@ -800,8 +798,8 @@ KAsyncQueue<IType, NPriorities>::CancelAllEnqueued(/* [in] */ DroppedItemCallbac
                 Callback(*this, *item);
             }
 
-            K_LOCK_BLOCK(_ThisLock)
             {
+                std::lock_guard guard(_ThisLock);
                  UnsafeReleaseActivity(itemCountDropped);       // allow eventual Complete();
                                                                 // reverse #1 in UnsafeEnqueueOrGetWaiter() for
                                                                 // any dropped items
@@ -869,8 +867,8 @@ template<class IType, std::uint32_t NPriorities>
 void
 KAsyncQueue<IType, NPriorities>::PostWait(DequeueOperation& Waiter)
 {
-    K_LOCK_BLOCK(_ThisLock)
     {
+        std::lock_guard guard(_ThisLock);
         UnsafePostWait(Waiter);
     }
 }
@@ -881,8 +879,8 @@ KAsyncQueue<IType, NPriorities>::CancelPostedWait(DequeueOperation& Waiter)
 {
     bool doComplete = false;
 
-    K_LOCK_BLOCK(_ThisLock)
     {
+        std::lock_guard guard(_ThisLock);
         doComplete = (_Waiters.Remove(&Waiter) != nullptr);
     }
 
@@ -913,8 +911,8 @@ void
 KAsyncQueue<IType, NPriorities>::PauseDequeue(
     )
 {
-    K_LOCK_BLOCK(_ThisLock)
     {
+        std::lock_guard guard(_ThisLock);
         if (!_IsDequeuePaused)
         {
             _IsDequeuePaused = true;
@@ -929,8 +927,8 @@ void
 KAsyncQueue<IType, NPriorities>::ResumeDequeue(
     )
 {
-    K_LOCK_BLOCK(_ThisLock)
     {
+        std::lock_guard guard(_ThisLock);
         if (_IsDequeuePaused)
         {
             _IsDequeuePaused = false;
@@ -1040,7 +1038,7 @@ KAsyncQueue<IType, NPriorities>::DequeueOperation::CompleteDequeue(IType& ItemDe
     _Result = &ItemDequeued;
 
     bool didComplete = Complete(ktl::status::success);
-    KAssert(didComplete);
+    ktl::DebugAssert([&] { return static_cast<bool>(didComplete); });
 #if !DBG
     static_cast<void>(didComplete);
 #endif
@@ -1051,7 +1049,7 @@ void
 KAsyncQueue<IType, NPriorities>::DequeueOperation::CompleteDequeue(ktl::StatusCode Status)
 {
     bool didComplete = Complete(Status);
-    KAssert(didComplete);
+    ktl::DebugAssert([&] { return static_cast<bool>(didComplete); });
 #if !DBG
     static_cast<void>(didComplete);
 #endif
@@ -1061,7 +1059,7 @@ template<class IType, std::uint32_t NPriorities>
 IType&
 KAsyncQueue<IType, NPriorities>::DequeueOperation::GetDequeuedItem()
 {
-    KFatal(_Result != nullptr);
+    ktl::Invariant(_Result != nullptr, "_Result != nullptr");
     return *_Result;
 }
 
@@ -1305,7 +1303,7 @@ void
 KAsyncOrderedGate<IType, OType>::UnsafeSetNextOrderedItemValue(IType& FromItem)
 {
     OType nextOrderValue = FromItem.GetNextAsyncOrderedGateKey();
-    KFatal(nextOrderValue > _NextOrderedItemValue);
+    ktl::Invariant(nextOrderValue > _NextOrderedItemValue, "nextOrderValue > _NextOrderedItemValue");
     _NextOrderedItemValue = nextOrderValue;
 }
 
@@ -1337,8 +1335,8 @@ KAsyncOrderedGate<IType, OType>::EnqueueOrdered(IType& ItemToQueue)
     DequeueOperation*           nextWaiter = nullptr;
     OType                       insertKey = ItemToQueue.GetAsyncOrderedGateKey();
 
-    K_LOCK_BLOCK(this->_ThisLock)
     {
+        std::lock_guard guard(this->_ThisLock);
         if (!this->_IsActive)
         {
             return K_STATUS_SHUTDOWN_PENDING;
@@ -1379,7 +1377,7 @@ KAsyncOrderedGate<IType, OType>::EnqueueOrdered(IType& ItemToQueue)
                     // No dups allowed
                     return ktl::status::object_name_collision;
                 }
-                KAssert(insertKey > listItemKeyRef);
+                ktl::DebugAssert([&] { return insertKey > listItemKeyRef; });
 
                 this->_EnqueuedItemLists[0].InsertAfter(&ItemToQueue, listItem);
             }
@@ -1390,7 +1388,7 @@ KAsyncOrderedGate<IType, OType>::EnqueueOrdered(IType& ItemToQueue)
             }
 
             bool acquired = this->UnsafeTryAcquireActivity();  // see KAsynQueue #1
-            KAssert(acquired);
+            ktl::DebugAssert([&] { return static_cast<bool>(acquired); });
 
             static_cast<void>(acquired);
         }
@@ -1407,8 +1405,8 @@ KAsyncOrderedGate<IType, OType>::EnqueueOrdered(IType& ItemToQueue)
             nextWaiter = nullptr;
             IType* itemToProcess = nullptr;
 
-            K_LOCK_BLOCK(this->_ThisLock)
             {
+                std::lock_guard guard(this->_ThisLock);
                 itemToProcess = this->_EnqueuedItemLists[0].PeekHead();
                 if ((itemToProcess != nullptr) && (itemToProcess->GetAsyncOrderedGateKey() == _NextOrderedItemValue))
                 {
@@ -1425,7 +1423,7 @@ KAsyncOrderedGate<IType, OType>::EnqueueOrdered(IType& ItemToQueue)
 
             if (nextWaiter != nullptr)
             {
-                KAssert(itemToProcess != nullptr);
+                ktl::DebugAssert([&] { return itemToProcess != nullptr; });
                 nextWaiter->CompleteDequeue(*itemToProcess);
             }
         } while (nextWaiter != nullptr);
@@ -1438,9 +1436,9 @@ template<class IType, typename OType>
 void
 KAsyncOrderedGate<IType, OType>::SetNextOrderedItemValue(OType Value)
 {
-    K_LOCK_BLOCK(this->_ThisLock)
     {
-        KFatal(this->_EnqueuedItemLists[0].Count() == 0);
+        std::lock_guard guard(this->_ThisLock);
+        ktl::Invariant(this->_EnqueuedItemLists[0].Count() == 0, "this->_EnqueuedItemLists[0].Count() == 0");
         _NextOrderedItemValue = Value;
     }
 }
@@ -1470,7 +1468,7 @@ KAsyncOrderedGate<IType, OType>::UnsafeGetNextEnqueuedItem(/* [in][optional] */ 
         {
             // top item is the next expected in the order; update the next expected in that order
             IType* item = this->_EnqueuedItemLists[0].RemoveHead();
-            KAssert(item == head);
+            ktl::DebugAssert([&] { return item == head; });
 
             UnsafeSetNextOrderedItemValue(*item);
          }

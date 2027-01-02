@@ -30,7 +30,8 @@ if(BUILD_SF_NATIVE)
               "${ktl_modules}/ktl/collections/priority_queue.cppm"
               "${ktl_modules}/ktl/collections/queue.cppm"
               "${ktl_modules}/ktl/collections/table.cppm")
-    target_include_directories(KtlFoundation PRIVATE inc "${CMAKE_SOURCE_DIR}/opensf/include")
+    set_source_files_properties("${ktl_modules}/ktl/status.cppm" PROPERTIES
+        INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR}/inc")
     target_link_libraries(KtlFoundation PUBLIC opensf::guid_module)
     set_target_properties(KtlFoundation PROPERTIES
         CXX_SCAN_FOR_MODULES ON CXX_COMPILER_LAUNCHER ""

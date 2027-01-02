@@ -427,6 +427,24 @@ static void CheckQueues()
     expect(!moved.Pop(value)) << fatal;
 }
 
+static void CheckLegacyLockBlock()
+{
+    ktl::TrackedMutex lock;
+    int exited = 0;
+    for (bool leaveEarly : {true, false})
+    {
+        K_LOCK_BLOCK(lock)
+        {
+            expect(lock.owned_by_current_thread()) << fatal;
+            if (leaveEarly) { break; }
+            continue;
+        }
+        expect(!lock.owned_by_current_thread()) << fatal;
+        ++exited;
+    }
+    expect(exited == 2);
+}
+
 static void CheckInvariantCallout()
 {
     static thread_local std::string_view expression, file;
@@ -452,6 +470,10 @@ static void CheckInvariantCallout()
     here = std::source_location::current();
     ktl::Invariant(false, "imported failure");
     expect(calls == 2 && expression == "imported failure" && file == here.file_name() && line == here.line() + 1);
+
+    // Reject the declared capacity without reading any backing storage.
+    KStringView oversized(nullptr, KStringView::MaxLength + 1);
+    expect(calls == 3 && expression == "BufLenChars <= MaxLength" && file.ends_with("strings.cppm") && line > 0);
 }
 
 static void CheckArrayAndStringSizes(KAllocator& allocator)
@@ -594,6 +616,7 @@ namespace
         "KCore/ChannelBlocks"_test = [] { CheckChannelBlocks(KtlSystem::GlobalNonPagedAllocator()); };
         "KCore/ArrayAndStringSizes"_test = [] { CheckArrayAndStringSizes(KtlSystem::GlobalNonPagedAllocator()); };
         "KCore/InvariantCallout"_test = [] { CheckInvariantCallout(); };
+        "KCore/LegacyLockBlock"_test = [] { CheckLegacyLockBlock(); };
         "KCore/Dom"_test = [] { CheckDom(KtlSystem::GlobalNonPagedAllocator()); };
         "KCore/DomVariant"_test = [] { CheckDomVariant(KtlSystem::GlobalNonPagedAllocator()); };
         "KCore/NodeLists"_test = [] { CheckNodeLists(KtlSystem::GlobalNonPagedAllocator()); };

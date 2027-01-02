@@ -14,9 +14,6 @@
 
 --*/
 
-module;
-#include <ktlcommon.h>
-
 module opensf.ktl.runtime;
 import std;
 
@@ -104,7 +101,7 @@ KtlSystem::Initialize(
     /* [out][optional] */ KtlSystem* *const OptResultSystem
     )
 {
-    KFatal(GrandFatheredKtlSystemSingleton == nullptr);
+    ktl::Invariant(GrandFatheredKtlSystemSingleton == nullptr, "GrandFatheredKtlSystemSingleton == nullptr");
     ktl::StatusCode status = KtlSystemImp::Create(GrandFatheredKtlSystemSingleton);
     if (!ktl::status::succeeded(status))
     {
@@ -145,7 +142,7 @@ KtlSystem::Shutdown(
 KtlSystem&
 KtlSystem::GetDefaultKtlSystem()
 {
-    KAssert(GrandFatheredKtlSystemSingleton != nullptr);
+    ktl::DebugAssert([&] { return GrandFatheredKtlSystemSingleton != nullptr; });
     return *GrandFatheredKtlSystemSingleton;
 }
 }

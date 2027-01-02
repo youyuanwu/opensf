@@ -12,7 +12,6 @@
 module;
 
 #include <cstdint>
-#include <ktlcommon.h>
 
 export module opensf.ktl.collections:list;
 import std;
@@ -28,7 +27,7 @@ export struct KListLink
 export struct KListEntry : KListLink
 {
     KListEntry() : KListLink{nullptr, nullptr} {}
-    ~KListEntry() { KFatal(Flink == nullptr && Blink == nullptr); }
+    ~KListEntry() { ktl::Invariant(Flink == nullptr && Blink == nullptr, "Flink == nullptr && Blink == nullptr"); }
 };
 
 export namespace ktl
@@ -86,7 +85,7 @@ public:
     {
         if (this == &source || source.IsEmpty()) return;
         if (_LinkOffset == UINT32_MAX) _LinkOffset = source._LinkOffset;
-        KFatal(source._LinkOffset == _LinkOffset);
+        ktl::Invariant(source._LinkOffset == _LinkOffset, "source._LinkOffset == _LinkOffset");
 
         _Head.Blink->Flink = source._Head.Flink;
         source._Head.Flink->Blink = _Head.Blink;
@@ -121,7 +120,7 @@ public:
     void Reset()
     {
         while (!IsEmpty()) RemoveHead();
-        KAssert(_Count == 0);
+        ktl::DebugAssert([&] { return _Count == 0; });
     }
 
 protected:
@@ -134,12 +133,12 @@ private:
     {
         auto offset = ktl::LinkOffset(object, member);
         if (_LinkOffset == UINT32_MAX) _LinkOffset = offset;
-        KFatal(_LinkOffset == offset);
+        ktl::Invariant(_LinkOffset == offset, "_LinkOffset == offset");
     }
 
     KListLink* Link(T* object) const
     {
-        KFatal(_LinkOffset != UINT32_MAX);
+        ktl::Invariant(_LinkOffset != UINT32_MAX, "_LinkOffset != UINT32_MAX");
         return reinterpret_cast<KListLink*>(reinterpret_cast<std::byte*>(object) + _LinkOffset);
     }
 
@@ -152,7 +151,7 @@ private:
     void Insert(T* object, KListLink* before)
     {
         auto link = Link(object);
-        KFatal(!link->Flink && !link->Blink);
+        ktl::Invariant(!link->Flink && !link->Blink, "!link->Flink && !link->Blink");
         link->Flink = before;
         link->Blink = before->Blink;
         before->Blink->Flink = link;

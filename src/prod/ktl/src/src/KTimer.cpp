@@ -14,7 +14,6 @@
 
 module;
 #include "TimerService.h"
-#include <ktlcommon.h>
 
 module opensf.ktl.timer;
 import std;
@@ -171,11 +170,11 @@ ktl::Awaitable<ktl::StatusCode> KTimer::StartTimerAsync(
     // DEBUG: Trap promise corruption
     auto& myPromise = *co_await ktl::CorHelper::GetCurrentPromise<ktl::Awaitable<ktl::StatusCode>::promise_type>();
     auto myState = myPromise.GetState();
-    KInvariant(myState.IsUnusedBitsValid());
-    KInvariant(!myState.IsReady());
-    KInvariant(!myState.IsSuspended());
-    KInvariant(!myState.IsFinalHeld());
-    KInvariant(!myState.IsCalloutOnFinalHeld());
+    ktl::Invariant(myState.IsUnusedBitsValid(), "myState.IsUnusedBitsValid()");
+    ktl::Invariant(!myState.IsReady(), "!myState.IsReady()");
+    ktl::Invariant(!myState.IsSuspended(), "!myState.IsSuspended()");
+    ktl::Invariant(!myState.IsFinalHeld(), "!myState.IsFinalHeld()");
+    ktl::Invariant(!myState.IsCalloutOnFinalHeld(), "!myState.IsCalloutOnFinalHeld()");
 
     _MSecsToWait = MSecsToWait;
 
@@ -185,9 +184,9 @@ ktl::Awaitable<ktl::StatusCode> KTimer::StartTimerAsync(
 
     // DEBUG: Trap promise corruption
     myState = myPromise.GetState();
-    KInvariant(myState.IsUnusedBitsValid());
-    KInvariant(!myState.IsReady());
-    KInvariant(!myState.IsFinalHeld());
+    ktl::Invariant(myState.IsUnusedBitsValid(), "myState.IsUnusedBitsValid()");
+    ktl::Invariant(!myState.IsReady(), "!myState.IsReady()");
+    ktl::Invariant(!myState.IsFinalHeld(), "!myState.IsFinalHeld()");
 
     co_return status;
 }
@@ -202,11 +201,11 @@ ktl::Awaitable<ktl::StatusCode> KTimer::StartTimerAsync(
     // DEBUG: Trap promise corruption
     auto& myPromise = *co_await ktl::CorHelper::GetCurrentPromise<ktl::Awaitable<ktl::StatusCode>::promise_type>();
     auto myState = myPromise.GetState();
-    KInvariant(myState.IsUnusedBitsValid());
-    KInvariant(!myState.IsReady());
-    KInvariant(!myState.IsSuspended());
-    KInvariant(!myState.IsFinalHeld());
-    KInvariant(!myState.IsCalloutOnFinalHeld());
+    ktl::Invariant(myState.IsUnusedBitsValid(), "myState.IsUnusedBitsValid()");
+    ktl::Invariant(!myState.IsReady(), "!myState.IsReady()");
+    ktl::Invariant(!myState.IsSuspended(), "!myState.IsSuspended()");
+    ktl::Invariant(!myState.IsFinalHeld(), "!myState.IsFinalHeld()");
+    ktl::Invariant(!myState.IsCalloutOnFinalHeld(), "!myState.IsCalloutOnFinalHeld()");
 
     KTimer::SPtr timer;
 
@@ -221,9 +220,9 @@ ktl::Awaitable<ktl::StatusCode> KTimer::StartTimerAsync(
 
     // DEBUG: Trap promise corruption
     myState = myPromise.GetState();
-    KInvariant(myState.IsUnusedBitsValid());
-    KInvariant(!myState.IsReady());
-    KInvariant(!myState.IsFinalHeld());
+    ktl::Invariant(myState.IsUnusedBitsValid(), "myState.IsUnusedBitsValid()");
+    ktl::Invariant(!myState.IsReady(), "!myState.IsReady()");
+    ktl::Invariant(!myState.IsFinalHeld(), "!myState.IsFinalHeld()");
 
     co_return status;
 }

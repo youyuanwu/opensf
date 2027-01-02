@@ -15,7 +15,6 @@
 module;
 
 #include <cstdint>
-#include <ktlcommon.h>
 
 module opensf.ktl.memory;
 import std;
@@ -39,7 +38,7 @@ KAllocator&
 KAllocatorSupport::GetAllocator(/* [in] */ void const * ApplicationObject)
 {
     auto result = (static_cast<const Preamble*>(ApplicationObject) - 1)->Allocator;
-    KInvariant(result != nullptr);
+    ktl::Invariant(result != nullptr, "result != nullptr");
     return *result;
 }
 
@@ -52,7 +51,7 @@ KAllocatorSupport::GetAllocationTag(/* [in] */ void const * ApplicationObject)
 void
 KAllocatorSupport::AssertValidLength(/* [in] */ void* Obj, /* [in] */ std::size_t Size)
 {
-    KInvariant(GetAllocatedSize(Obj) == Size);
+    ktl::Invariant(GetAllocatedSize(Obj) == Size, "GetAllocatedSize(Obj) == Size");
 }
 
 std::uint32_t
@@ -60,7 +59,7 @@ KAllocatorSupport::GetArrayElementCount(/* [in] */ void* Obj)
 {
     auto preamble = static_cast<Preamble*>(Obj) - 1;
     std::uint32_t result = preamble->ArrayElementCount;
-    KInvariant(result > 0);
+    ktl::Invariant(result > 0, "result > 0");
 
     return result;
 }
@@ -68,8 +67,7 @@ KAllocatorSupport::GetArrayElementCount(/* [in] */ void* Obj)
 void
 operator delete(/* [in] */ void *, /* [in] */ std::uint32_t, /* [in] */ KAllocator&)
 {
-    // Must use _delete
-    KInvariant(true);
+    // KTL allocations are released through _delete.
 }
 
 // BUG: This method s/b be forced inline for perf reasons in retail build BUT there is a bug in the VS c++ where

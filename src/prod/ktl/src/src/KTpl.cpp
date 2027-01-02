@@ -12,9 +12,6 @@
 
 --*/
 
-module;
-#include <ktlcommon.h>
-
 module opensf.ktl.tasks;
 import std;
 import opensf.os.diagnostics;
@@ -62,7 +59,7 @@ Exception& Exception::operator=(Exception const& Right) noexcept
 
 void Exception::InvalidException() noexcept
 {
-    KInvariant(false); // All nested exceptions must derive from ktl::Exception.
+    ktl::Invariant(false, "false"); // All nested exceptions must derive from ktl::Exception.
 }
 
 Exception Exception::ToException(ktl::ExceptionHandle From)
@@ -87,7 +84,7 @@ void Exception::SetDebugInfoProvider(ExceptionDebugInfoProvider& NewProvider) no
     std::lock_guard lock(providerLock);
     if (infoProvider)
     {
-        KInvariant(false);
+        ktl::Invariant(false, "false");
         return;
     }
     infoProvider = &NewProvider;
@@ -270,7 +267,7 @@ KAsyncEvent::WaitContext::SPtr AwaitableCompletionSourceBase::CreateWaitContext(
 
 void AwaitableCompletionSourceBase::ThrowIfFailed()
 {
-    KInvariant(IsCompleted());
+    ktl::Invariant(IsCompleted(), "IsCompleted()");
     auto state = _setState.load();
     if (state == SetState::Exception) { std::rethrow_exception(_caughtException); }
     if (state == SetState::Canceled) { throw ktl::Exception(ktl::status::cancelled); }

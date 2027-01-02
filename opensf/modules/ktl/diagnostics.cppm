@@ -15,6 +15,15 @@ export extern "C++" KInvariantCalloutType SetKInvariantCallout(KInvariantCallout
 
 export namespace ktl
 {
+    // The predicate must not run in Release, even when it has side effects.
+    template<class Predicate>
+    [[clang::always_inline]] inline void DebugAssert([[maybe_unused]] Predicate&& check)
+    {
+#if DBG
+        if (!check()) { __builtin_debugtrap(); }
+#endif
+    }
+
     // A hook can decline the break. Keep the legacy return value when a debugger resumes.
     [[clang::always_inline]] inline bool Invariant(
         bool condition, char const* expression, std::source_location where = std::source_location::current())

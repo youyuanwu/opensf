@@ -1,9 +1,6 @@
 // Copyright (c) Microsoft Corporation. All rights reserved.
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 
-module;
-#include <ktlcommon.h>
-
 export module opensf.ktl.dom:variant;
 import std;
 import opensf.ktl.uri;
@@ -124,7 +121,7 @@ public:
 private:
     template<class T> T const& Get() const
     {
-        KFatal(std::holds_alternative<T>(_value));
+        ktl::Invariant(std::holds_alternative<T>(_value), "std::holds_alternative<T>(_value)");
         return std::get<T>(_value);
     }
 

@@ -791,8 +791,8 @@ bool K_ASYNC_SUCCESS(ktl::StatusCode status);
 //
 // if (!isCompleted)
 // {
-//      KAssert(status == STATUS_IO_TIMEOUT);
-//      ayncContext->Cancel();
+//      ktl::DebugAssert([&] { return status == ktl::status::io_timeout; });
+//      asyncContext->Cancel();
 // }
 //
 // status = syncObject.WaitForCompletion();

@@ -27,9 +27,6 @@ Notes:
 
 --*/
 
-module;
-#include <ktlcommon.h>
-
 module opensf.ktl.blockdevice;
 import std;
 import opensf.ktl.scope_exit;
@@ -394,7 +391,7 @@ Return Value:
 --*/
 
 {
-    KAssert(DeviceSize % KBlockDevice::_BlockSize == 0);
+    ktl::DebugAssert([&] { return DeviceSize % KBlockDevice::_BlockSize == 0; });
 
     _Attributes.DeviceId = DeviceId;
     _Attributes.DeviceSize = DeviceSize;
@@ -676,7 +673,7 @@ Return Value:
 --*/
 
 {
-    KAssert(Parent == static_cast<KAsyncContextBase*>(this));
+    ktl::DebugAssert([&] { return Parent == static_cast<KAsyncContextBase*>(this); });
 #if !DBG
     static_cast<void>(Parent);
 #endif
@@ -688,7 +685,7 @@ Return Value:
         return;
     }
 
-    KAssert(_File);
+    ktl::DebugAssert([&] { return static_cast<bool>(_File); });
 
     if (!_CreateNew)
     {
@@ -741,7 +738,7 @@ Return Value:
 --*/
 
 {
-    KAssert(Parent == static_cast<KAsyncContextBase*>(this));
+    ktl::DebugAssert([&] { return Parent == static_cast<KAsyncContextBase*>(this); });
 #if !DBG
     static_cast<void>(Parent);
 #endif
@@ -749,7 +746,7 @@ Return Value:
     ktl::StatusCode status = CompletingOperation.Status();
     if (!ktl::status::succeeded(status))
     {
-        KAssert(_CreateNew);
+        ktl::DebugAssert([&] { return static_cast<bool>(_CreateNew); });
         CauseFileDeletion(status);
         return;
     }
@@ -762,8 +759,8 @@ void
 KDiskBlockDevice::MountContext::CauseFileDeletion(ktl::StatusCode StatusToCompleteWith)
 //  Continued from SetFileSizeCompletion() OR CreateFileCompletion()
 {
-    KAssert(!ktl::status::succeeded(StatusToCompleteWith));
-    KAssert(_CreateNew);
+    ktl::DebugAssert([&] { return !ktl::status::succeeded(StatusToCompleteWith); });
+    ktl::DebugAssert([&] { return static_cast<bool>(_CreateNew); });
     _CreationFailureStatus = StatusToCompleteWith;
 
     _File->Close();
@@ -897,7 +894,7 @@ void
 KDiskBlockDevice::NonContiguousReadContext::OnStart(
     )
 {
-    KInvariant(_State == Initial);
+    ktl::Invariant(_State == Initial, "_State == Initial");
 
     ContinueRoutine(ktl::status::success);
 }
@@ -1052,7 +1049,7 @@ KDiskBlockDevice::NonContiguousReadContext::ContinueRoutine(
 
         default:
         {
-            KInvariant(false);
+            ktl::Invariant(false, "false");
         }
     }
 }
@@ -1393,8 +1390,8 @@ Return Value:
     ktl::StatusCode status;
     void* buffer;
 
-    KAssert(Offset % KBlockDevice::_BlockSize == 0);
-    KAssert(Length % KBlockDevice::_BlockSize == 0);
+    ktl::DebugAssert([&] { return Offset % KBlockDevice::_BlockSize == 0; });
+    ktl::DebugAssert([&] { return Length % KBlockDevice::_BlockSize == 0; });
 
     if (Offset > _Attributes.DeviceSize || Length > _Attributes.DeviceSize - Offset)
     {
@@ -1470,9 +1467,9 @@ Return Value:
 {
     ktl::StatusCode status;
 
-    KAssert(Offset % KBlockDevice::_BlockSize == 0);
-    KAssert(ReadLength % KBlockDevice::_BlockSize == 0);
-    KAssert(BufferLength % KBlockDevice::_BlockSize == 0);
+    ktl::DebugAssert([&] { return Offset % KBlockDevice::_BlockSize == 0; });
+    ktl::DebugAssert([&] { return ReadLength % KBlockDevice::_BlockSize == 0; });
+    ktl::DebugAssert([&] { return BufferLength % KBlockDevice::_BlockSize == 0; });
 
     if (ReadLength == 0 || BufferLength == 0 ||
         Offset > _Attributes.DeviceSize || ReadLength > _Attributes.DeviceSize - Offset)
@@ -1627,9 +1624,9 @@ Return Value:
 
     std::uint32_t length = IoBuffer.QuerySize();
 
-    KAssert(Offset % KBlockDevice::_BlockSize == 0);
-    KAssert(length % KBlockDevice::_BlockSize == 0);
-    KAssert(Offset + length <= _Attributes.DeviceSize);
+    ktl::DebugAssert([&] { return Offset % KBlockDevice::_BlockSize == 0; });
+    ktl::DebugAssert([&] { return length % KBlockDevice::_BlockSize == 0; });
+    ktl::DebugAssert([&] { return Offset + length <= _Attributes.DeviceSize; });
 
     #ifdef TRACE_BLOCK_DEVICE_IO
     KDbgPrintf("Device WRITE: Offset = %x, Length = %x\n", Offset, length);

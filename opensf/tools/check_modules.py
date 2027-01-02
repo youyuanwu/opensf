@@ -46,6 +46,7 @@ RAW_IDL_HEADERS = tuple("/prebuilt/" + directory + "/" + header
                         for directory in ("sdk", "internal") for header in PROVIDER_HEADERS.values())
 KTL_RUNTIME_TARGETS = {"KtlFoundation", "ktlcore", "objects_ktlfull", "objects_ktlfile",
                        "objects_ktltrace", "objects_KtlLoggerUser"}
+KTL_HEADER_FREE_TARGETS = (KTL_RUNTIME_TARGETS - {"objects_KtlLoggerUser"}) | {"KtlTestMain", "KThreadingTest"}
 KTL_LEGACY = re.compile(r'/(?:ktl/src|ktllogger/sys)/legacy(?:/|[\s"]|$)')
 KTL_PORTABLE_TARGETS = (KTL_RUNTIME_TARGETS - {"objects_ktltrace"}) | {
     "objects_KtlLoggerShimUnify", "OpenSFWorkerPool", "OpenSFTimerService", "opensf_utf16"}
@@ -225,7 +226,7 @@ FORBIDDEN = PCH_FILES + UMBRELLAS + (
     "/ktl/src/src/BlockFileBackend.h",
     "/ktl/src/inc/KtlSystem.h", "/ktl/src/inc/kinstrumentop.h", "/ktl/src/inc/KTraceEvents.h",
     "/ktl/src/inc/kfinally.h", "/ktl/src/inc/KtlWinError.h",
-    "/ktl/src/inc/KtlAbi.h", "/ktl/src/inc/KtlCompiler.h",
+    "/ktl/src/inc/KtlAbi.h", "/ktl/src/inc/KtlCompiler.h", "/ktl/src/inc/ktlcommon.h",
     "/ktl/src/inc/kbitmap.h", "/ktl/src/inc/klookaside.h", "/ktl/src/inc/kdgrammeta.h", "/ktl/src/inc/KTextFile.h",
     "/ktl/src/inc/kcachedblockfile.h", "/ktl/src/inc/kreadcache.h", "/ktl/src/inc/krangelock.h",
     "/ktlshim/KtlLogMarshal.h", "/ktlshim/DevIoUmKm.h", "/ktlshim/KtlLogShimUser.h",
@@ -523,6 +524,9 @@ def check_dependencies(build, objects, pal_counts, native_values, serialization_
                     native_files.add(path.strip())
                 if target in KTL_LIBRARY_TARGETS and ("/src/prod/src/" in path or "/src/prod/shared/" in path):
                     yield f"{obj}: KTL library depends on Service Fabric: {path.strip()}"
+                if (target in KTL_HEADER_FREE_TARGETS and "/ktl/src/inc/" in path
+                        and not (source.endswith("/ktl/status.cppm") and path.endswith("/KtlStatus.def"))):
+                    yield f"{obj}: KTL runtime must not depend on {path.strip()}"
                 if (target in ("objects_serialization", "SerializationRoundTrip")
                         or obj.endswith("/common/serialization.cppm.o")) and "/ktl/src/inc/" in path:
                     yield f"{obj}: serialization must import KTL Core instead of including {path.strip()}"
@@ -598,11 +602,10 @@ def main():
         seen.add(target)
         if target in KTL_LIBRARY_TARGETS:
             forbidden += ("/ktl/src/inc/itransport.h", "/ktl/src/inc/kmessageport.h")
-        if target in ("KtlFoundation", "ktlcore", "objects_ktlfull", "objects_ktlfile", "objects_ktltrace", "KtlTestMain"):
-            forbidden += ("/ktl/src/inc/ktrace.h", "/ktl/src/inc/kpointer.h", "/ktl/src/inc/kstatus.h", "/ktl.h")
-        if (target in ("OpenSF.KtlCore.Test",
+        if (target in KTL_HEADER_FREE_TARGETS
+                or target in ("OpenSF.KtlCore.Test",
                        "KBufferUserTests.exe", "KChecksumUserTests.exe",
-                       "KTimerTest", "KTimerAwaitableTest", "KThreadingTest", "KBlockFileTest",
+                       "KTimerTest", "KTimerAwaitableTest", "KBlockFileTest",
                        "KBlockFileLinuxTest", "KVolumeNamespaceTest", "KVolumeNamespaceLinuxTest")
                 or obj.endswith(("/ktl/KTextModule.Test.cpp.o", "/ktl/KDomModule.Test.cpp.o",
                                  "/ktl/KRuntimeModule.Test.cpp.o"))):

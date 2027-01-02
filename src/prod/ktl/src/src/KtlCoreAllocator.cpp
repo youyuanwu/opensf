@@ -13,7 +13,6 @@
 
 module;
 #include <cstdint>
-#include <ktlcommon.h>
 
 module opensf.ktl.core;
 import std;
@@ -31,7 +30,7 @@ KtlCoreAllocator::~KtlCoreAllocator()
     // Hold dtor until HeapWentEmptyNotification() is not in interlocked section
     {
         std::lock_guard guard(_ThisLock);
-        KAssert(_HeapEmptyEvent == nullptr);
+        ktl::DebugAssert([&] { return _HeapEmptyEvent == nullptr; });
     }
 }
 
@@ -44,7 +43,7 @@ KtlCoreAllocator::Alloc(/* [in] */ std::size_t Size)
 KtlSystem&
 KtlCoreAllocator::GetKtlSystem()
 {
-    KInvariant(_System != nullptr);
+    ktl::Invariant(_System != nullptr, "_System != nullptr");
     return *_System;
 }
 
@@ -53,7 +52,7 @@ KtlCoreAllocator::SignalWhenEmpty(KEvent& HeapEmptyEvent)
 {
     {
         std::lock_guard guard(_ThisLock);
-        KAssert(_HeapEmptyEvent == nullptr);
+        ktl::DebugAssert([&] { return _HeapEmptyEvent == nullptr; });
         _HeapEmptyEvent = &HeapEmptyEvent;
     }
 
@@ -98,8 +97,8 @@ void* KtlCoreNonPageAlignedAllocator::AllocWithTag(/* [in] */ std::size_t size, 
     if (size > SIZE_MAX - sizeof(Preamble)) { return nullptr; }
     auto block = std::malloc(sizeof(Preamble) + size);
     if (!block) { return nullptr; }
-    K_LOCK_BLOCK(_ThisLock)
     {
+        std::lock_guard guard(_ThisLock);
         if (!_IsLocked)
         {
             auto header = new (block) Preamble{};
@@ -130,8 +129,8 @@ void KtlCoreNonPageAlignedAllocator::Free(/* [in] */ void* block)
     bool maybeEmpty = false;
 #if DBG || defined(TRACK_ALLOCATIONS)
     auto header = static_cast<Preamble*>(block) - 1;
-    K_LOCK_BLOCK(_ThisLock)
     {
+        std::lock_guard guard(_ThisLock);
         _AllocatedEntries.Remove(header);
         maybeEmpty = --_TrackedCount == 0;
     }
@@ -187,7 +186,7 @@ KtlCorePageAlignedAllocator::Free(/* [in] */ void* Mem)
 {
     if (Mem != nullptr)
     {
-        KInvariant(_AllocationCount > 0);
+        ktl::Invariant(_AllocationCount > 0, "_AllocationCount > 0");
         opensf::os::free_pages(Mem);
         if (--_AllocationCount == 0)
         {

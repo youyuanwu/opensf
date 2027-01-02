@@ -2,7 +2,6 @@
 #include <cerrno>
 #include <sched.h>
 #endif
-#include <ktlcommon.h>
 
 import std;
 import boost.ut;
@@ -44,7 +43,8 @@ extern "C" int __wrap_sched_setaffinity(pid_t pid, std::size_t size, const cpu_s
 {
     if (largeMask)
     {
-        KInvariant(CPU_ISSET_S(highCpu, size, mask) && CPU_COUNT_S(size, mask) == 1);
+        ktl::Invariant(CPU_ISSET_S(highCpu, size, mask) && CPU_COUNT_S(size, mask) == 1,
+            "Worker must be pinned to the single high CPU");
         largeMask = false;
         return 0;
     }
@@ -61,15 +61,14 @@ static void CheckLocks()
 {
     ktl::TrackedMutex lock;
     expect(!lock.owned_by_current_thread()) << fatal;
-    K_LOCK_BLOCK(lock)
     {
+        std::lock_guard guard(lock);
         expect(lock.owned_by_current_thread()) << fatal;
         expect(!lock.try_lock()) << fatal;
         std::jthread contender([&] {
-            KInvariant(!lock.owned_by_current_thread());
-            KInvariant(!lock.try_lock());
+            ktl::Invariant(!lock.owned_by_current_thread(), "Contender must not own the lock");
+            ktl::Invariant(!lock.try_lock(), "Contender must not acquire the held lock");
         });
-        break;
     }
     expect(!lock.owned_by_current_thread()) << fatal;
     std::unique_lock acquired(lock, std::try_to_lock);
@@ -93,7 +92,7 @@ static void CheckEvents()
     auto wait = [&]
     {
         ready.count_down();
-        KInvariant(manual.WaitUntil(deadline));
+        ktl::Invariant(manual.WaitUntil(deadline), "Manual reset event timed out");
     };
     std::thread first(wait);
     std::thread second(wait);
@@ -118,13 +117,13 @@ static void CheckWorkerAffinity()
     std::vector<cpu_set_t> mask(1);
     while (sched_getaffinity(0, mask.size() * sizeof(cpu_set_t), mask.data()) != 0)
     {
-        KInvariant(errno == EINVAL);
+        expect(errno == EINVAL) << fatal;
         mask.resize(mask.size() * 2);
     }
     auto const bytes = mask.size() * sizeof(cpu_set_t);
     auto& system = KtlSystem::GetDefaultKtlSystem();
     auto const available = CPU_COUNT_S(bytes, mask.data());
-    KInvariant(system.DefaultThreadPool().GetThreadCount() == (available < 32 ? available : 32));
+    expect(system.DefaultThreadPool().GetThreadCount() == (available < 32 ? available : 32)) << fatal;
 
     int first = -1, last = -1;
     for (int cpu = 0; cpu < mask.size() * CPU_SETSIZE; ++cpu)
@@ -133,11 +132,11 @@ static void CheckWorkerAffinity()
         if (first < 0) { first = cpu; }
         last = cpu;
     }
-    KInvariant(first >= 0);
+    expect(first >= 0) << fatal;
     CPU_ZERO_S(bytes, mask.data());
     CPU_SET_S(first, bytes, mask.data());
     CPU_SET_S(last, bytes, mask.data());
-    KInvariant(sched_setaffinity(0, bytes, mask.data()) == 0);
+    expect(sched_setaffinity(0, bytes, mask.data()) == 0) << fatal;
 
     struct Probe : KThreadPool::WorkItem
     {
@@ -148,8 +147,8 @@ static void CheckWorkerAffinity()
         void Execute() override
         {
             auto const bytes = affinity.size() * sizeof(cpu_set_t);
-            KInvariant(sched_getaffinity(0, bytes, affinity.data()) == 0);
-            KInvariant(CPU_COUNT_S(bytes, affinity.data()) == 1);
+            ktl::Invariant(sched_getaffinity(0, bytes, affinity.data()) == 0, "Failed to read worker affinity");
+            ktl::Invariant(CPU_COUNT_S(bytes, affinity.data()) == 1, "Worker must be pinned to one CPU");
             cpu = sched_getcpu();
             // Hold this worker until every worker has sampled its own affinity.
             ready->arrive_and_wait();
@@ -160,22 +159,22 @@ static void CheckWorkerAffinity()
     // Fail the second worker when possible. Creation must join any worker already waiting for work.
     KThreadPool::SPtr failed;
     failPin = first == last ? 1 : 2;
-    KInvariant(KThreadPool::Create(failed, allocator, KTL_TAG_TEST, 2) == ktl::status::unsuccessful);
-    KInvariant(!failed && failPin == 0);
+    expect(KThreadPool::Create(failed, allocator, KTL_TAG_TEST, 2) == ktl::status::unsuccessful) << fatal;
+    expect(!failed && failPin == 0) << fatal;
 
     // A single allowed CPU can be beyond the end of a fixed-size cpu_set_t.
     largeMask = true;
     KThreadPool::SPtr sparse;
-    KInvariant(ktl::status::succeeded(KThreadPool::Create(sparse, allocator, KTL_TAG_TEST, 1)));
-    KInvariant(!largeMask && sparse->GetThreadCount() == 1);
+    expect(ktl::status::succeeded(KThreadPool::Create(sparse, allocator, KTL_TAG_TEST, 1))) << fatal;
+    expect(!largeMask && sparse->GetThreadCount() == 1) << fatal;
     sparse->Wait();
 
     for (std::uint32_t limit : {0u, 1u})
     {
         KThreadPool::SPtr pool;
-        KInvariant(ktl::status::succeeded(KThreadPool::Create(pool, allocator, KTL_TAG_TEST, limit)));
+        expect(ktl::status::succeeded(KThreadPool::Create(pool, allocator, KTL_TAG_TEST, limit))) << fatal;
         std::uint32_t count = (limit || first == last) ? 1 : 2;
-        KInvariant(pool->GetThreadCount() == count);
+        expect(pool->GetThreadCount() == count) << fatal;
         std::latch ready(count);
         Probe probes[2];
         for (std::uint32_t i = 0; i < count; ++i)
@@ -186,11 +185,11 @@ static void CheckWorkerAffinity()
         }
         ready.wait();
         pool->Wait();
-        if (count == 1) { KInvariant(probes[0].cpu == first); }
+        if (count == 1) { expect(probes[0].cpu == first) << fatal; }
         else
         {
-            KInvariant((probes[0].cpu == first && probes[1].cpu == last) ||
-                       (probes[1].cpu == first && probes[0].cpu == last));
+            expect((probes[0].cpu == first && probes[1].cpu == last) ||
+                   (probes[1].cpu == first && probes[0].cpu == last)) << fatal;
         }
     }
 }
@@ -202,7 +201,9 @@ static void CheckQueueDrain()
     KThreadPool::SPtr pool;
     expect(ktl::status::succeeded(KThreadPool::Create(pool, KtlSystem::GlobalNonPagedAllocator(), KTL_TAG_TEST, 1))) << fatal;
     void* registration = nullptr;
-    auto callback = [](void*, ktl::IoRequest*, std::uint32_t, std::uint32_t) { KInvariant(false); };
+    auto callback = [](void*, ktl::IoRequest*, std::uint32_t, std::uint32_t) {
+        ktl::Invariant(false, "Unexpected I/O callback");
+    };
     expect(pool->RegisterIoCompletionCallback(nullptr, callback, nullptr, &registration) == ktl::status::not_supported) << fatal;
     expect(!registration) << fatal;
 
@@ -211,8 +212,8 @@ static void CheckQueueDrain()
         KThreadPool* pool;
         KAutoResetEvent submitted;
         int completed = 0;
-        KThreadPool::ParameterizedWorkItem<int&> global{completed, [](int& n) { KInvariant(n == 1); ++n; }};
-        KThreadPool::ParameterizedWorkItem<int&> local{completed, [](int& n) { KInvariant(n == 0); ++n; }};
+        KThreadPool::ParameterizedWorkItem<int&> global{completed, [](int& n) { ktl::Invariant(n == 1, "n == 1"); ++n; }};
+        KThreadPool::ParameterizedWorkItem<int&> local{completed, [](int& n) { ktl::Invariant(n == 0, "n == 0"); ++n; }};
 
         void Execute() override
         {

@@ -15,7 +15,6 @@
 module;
 
 #include <cstdint>
-#include <ktlcommon.h>
 
 export module opensf.ktl.memory;
 import std;
@@ -145,7 +144,7 @@ KAllocatorSupport::Allocate(
     /* [in] */ std::uint32_t              Tag
 )
 {
-    KInvariant(Allocator != nullptr);
+    ktl::Invariant(Allocator != nullptr, "Allocator != nullptr");
     return Allocate(*Allocator, Size, Tag, __builtin_return_address(0));
 }
 
@@ -157,11 +156,11 @@ KAllocatorSupport::Free(/* [in] */ void* Mem)
     if (!gs_AllocCountsDisabled)
     {
         auto& count = gs_AllocCounts[(reinterpret_cast<std::uintptr_t>(preamble) >> 4) & (gs_AllocCountsSize - 1)];
-        KAssert(count.load() > 0);
+        ktl::DebugAssert([&] { return count.load() > 0; });
         --count;
     }
 
-    KInvariant(preamble->Allocator != nullptr);
+    ktl::Invariant(preamble->Allocator != nullptr, "preamble->Allocator != nullptr");
     preamble->Allocator->Free(preamble);
 }
 
@@ -227,7 +226,7 @@ _newArray(/* [in] */ std::uint32_t Tag, /* [in] */ KAllocator& Allocator, /* [in
 {
     if (Dim0Limit > UINT32_MAX / sizeof(T))
     {
-        KInvariant(false);
+        ktl::Invariant(false, "false");
         return nullptr;
     }
     auto bytes = static_cast<std::uint32_t>(sizeof(T) * Dim0Limit);
@@ -254,7 +253,7 @@ _newArray(/* [in] */ std::uint32_t Tag, /* [in] */ KAllocator& Allocator, /* [in
 {
     if (Dim1Limit && Dim0Limit > UINT32_MAX / Dim1Limit)
     {
-        KInvariant(false);
+        ktl::Invariant(false, "false");
         return nullptr;
     }
     return _newArray<T>(Tag, Allocator, Dim0Limit * Dim1Limit);
@@ -266,7 +265,7 @@ _newArray(/* [in] */ std::uint32_t Tag, /* [in] */ KAllocator& Allocator, /* [in
 {
     if (Dim1Limit && Dim0Limit > UINT32_MAX / Dim1Limit)
     {
-        KInvariant(false);
+        ktl::Invariant(false, "false");
         return nullptr;
     }
     return _newArray<T>(Tag, Allocator, Dim0Limit * Dim1Limit, Dim2Limit);
@@ -557,7 +556,7 @@ constexpr std::uint64_t K_MAKE_TYPE_TAG(std::uint32_t high, std::uint32_t low)
 //  ...
 //
 //  Base* p = new Derived2();
-//  KFatal(p->GetTypeTag() == Derived2Tag); // This assert guarantees to be true
+//  ktl::Invariant(p->GetTypeTag() == Derived2Tag, "p->GetTypeTag() == Derived2Tag");
 //
 //  Notes:
 //  (1) Use of KTagBase<> is optional. Any class in a class inheritance hierarchy
@@ -1180,7 +1179,7 @@ struct FailFastIfNonNullDeleter
 {
     static void Delete(T * pointer)
     {
-        KInvariant(pointer == nullptr);
+        ktl::Invariant(pointer == nullptr, "pointer == nullptr");
     }
 };
 
@@ -1233,7 +1232,7 @@ public:
     std::int32_t Release()
     {
         std::int32_t result = --_RefCount;
-        KAssert(result >= 0);
+        ktl::DebugAssert([&] { return result >= 0; });
         if (result == 0)
         {
             OnDelete();
@@ -1247,7 +1246,8 @@ public:
         std::int32_t newValue;
         do
         {
-            KInvariant(ToAdd <= UINT32_MAX - static_cast<std::uint32_t>(oldValue));
+            ktl::Invariant(ToAdd <= UINT32_MAX - static_cast<std::uint32_t>(oldValue),
+                "ToAdd <= UINT32_MAX - static_cast<std::uint32_t>(oldValue)");
             newValue = oldValue + ToAdd;
         } while (!_RefCount.compare_exchange_weak(oldValue, newValue));
 
@@ -1260,7 +1260,8 @@ public:
         std::int32_t newValue;
         do
         {
-            KInvariant(static_cast<std::uint32_t>(oldValue) >= ToRelease);
+            ktl::Invariant(static_cast<std::uint32_t>(oldValue) >= ToRelease,
+                "static_cast<std::uint32_t>(oldValue) >= ToRelease");
             newValue = oldValue - ToRelease;
         } while (!_RefCount.compare_exchange_weak(oldValue, newValue));
 
@@ -1301,7 +1302,7 @@ protected:
     //
     KSharedBase() : _RefCount(0) {}
 
-    ~KSharedBase() { KAssert(!_RefCount); }
+    ~KSharedBase() { ktl::DebugAssert([&] { return !_RefCount; }); }
 
     virtual void OnDelete() = 0;
 
@@ -1585,7 +1586,7 @@ KWeakRefType<T>::KWeakRefType()
     static_assert(isSharedClassImp<T>::value, "Only KShared<> derivations are supported");
 
     // KShared must already be constructed before its weak-reference mix-in.
-    KInvariant(((T*)this)->_RefCount == 0);
+    ktl::Invariant(((T*)this)->_RefCount == 0, "((T*)this)->_RefCount == 0");
 
     #if EnableKWeakRefUnitTest
         _TryTakeRefRaceDetected = 0;
@@ -1600,7 +1601,7 @@ KWeakRefType<T>::KWeakRefType()
         return;
     }
 
-    KAssert(ktl::status::succeeded(_WeakRef->Status()));        // KWeakRef ctor is NOFAIL
+    ktl::DebugAssert([&] { return ktl::status::succeeded(_WeakRef->Status()); });        // KWeakRef ctor is NOFAIL
 }
 
 template <class T>
@@ -1608,11 +1609,11 @@ KWeakRefType<T>::~KWeakRefType()
 {
     static_assert(isSharedClassImp<T>::value, "Only KShared<> derivations are supported");
 
-    KInvariant(((T*)this)->_RefCount == 0);
+    ktl::Invariant(((T*)this)->_RefCount == 0, "((T*)this)->_RefCount == 0");
     if (_WeakRef)                   // Protect against being partially constructed
     {
         _WeakRef->TargetIsDestructing(this);
-        KAssert(!_WeakRef);         // DetachWeakRef() must be called by KWeakRef::TargetIsDestructing()
+        ktl::DebugAssert([&] { return !_WeakRef; });         // DetachWeakRef() must be called by KWeakRef::TargetIsDestructing()
     }
 }
 
@@ -1624,7 +1625,7 @@ KWeakRefType<T>::GetWeakRef()
 
     // Some form of "leaky" access is being attempted - should not happen - we assume the caller is
     // making ref to this instance ONLY via a SPtr and thus this->_RefCount must be > 0;
-    KInvariant(((T*)this)->_RefCount > 0);
+    ktl::Invariant(((T*)this)->_RefCount > 0, "((T*)this)->_RefCount > 0");
     return _WeakRef;
 }
 
@@ -1633,7 +1634,7 @@ KWeakRef<T>& KWeakRefType<T>::GetWeakRefInternal()
 {
     static_assert(isSharedClassImp<T>::value, "Only KShared<> derivations are supported");
 
-    KInvariant(_WeakRef.RawPtr());
+    ktl::Invariant(_WeakRef.RawPtr(), "_WeakRef.RawPtr()");
     return *(_WeakRef.RawPtr());
 }
 
@@ -1687,7 +1688,7 @@ KWeakRefType<T>::DetachWeakRef(KWeakRef<T>* WeakRef)
 //       the ~KWeakRefType path).
 //
 {
-    KAssert(_WeakRef.RawPtr() == WeakRef);  // must be associated to the referencing (calling) WeakRef
+    ktl::DebugAssert([&] { return _WeakRef.RawPtr() == WeakRef; });  // must be associated to the referencing (calling) WeakRef
     #if !DBG
     static_cast<void>(WeakRef);
     #endif
@@ -1707,7 +1708,7 @@ KWeakRef<T>::KWeakRef(/* [in] */ KWeakRefType<T>* TargetObj)
         if (isSharedInterface<T>::value)
         {
             // Only KShared<> derivations can be actually referenced via weak references
-            KInvariant(false);
+            ktl::Invariant(false, "false");
         }
     }
     else
@@ -1728,12 +1729,12 @@ KWeakRef<T>::~KWeakRef()
         if (isSharedInterface<T>::value)
         {
             // Only KShared<> derivations can be actually referenced via weak references
-            KInvariant(false);
+            ktl::Invariant(false, "false");
         }
     }
     else
     {
-        KAssert(_TargetObj == nullptr);
+        ktl::DebugAssert([&] { return _TargetObj == nullptr; });
     }
 }
 
@@ -1756,8 +1757,8 @@ KWeakRef<T>::IsAlive()
     else
     {
         #if EnableKWeakRefUnitTest
-            K_LOCK_BLOCK(_ThisLock)
             {
+                std::lock_guard guard(_ThisLock);
                 if (_TargetIsDestructing > 0)
                 {
                     _TargetDestructingRaceDetected = true;
@@ -1780,8 +1781,8 @@ KWeakRef<T>::TryGetTarget(std::enable_if_t<isSharedClassImp<U>::value>*)
 
     bool haveReference = false;
 
-    K_LOCK_BLOCK(_ThisLock)
     {
+        std::lock_guard guard(_ThisLock);
         #if EnableKWeakRefUnitTest
             if (_TargetIsDestructing > 0)
             {
@@ -1795,7 +1796,7 @@ KWeakRef<T>::TryGetTarget(std::enable_if_t<isSharedClassImp<U>::value>*)
     {
         // Call to TryTakeRef() above did an AddRef on _TargetObj
         result.Attach((T*)_TargetObj);          // Take the ref
-        KAssert(_TargetObj != nullptr);
+        ktl::DebugAssert([&] { return _TargetObj != nullptr; });
     }
 
     return result;
@@ -1832,7 +1833,7 @@ KWeakRef<T>::TargetIsDestructing(KWeakRefType<T>* Target)
     {
         if (isSharedInterface<T>::value)
         {
-            KInvariant(false);          // Should never be called in terms of this type
+            ktl::Invariant(false, "false");          // Should never be called in terms of this type
         }
     }
     else
@@ -1842,15 +1843,15 @@ KWeakRef<T>::TargetIsDestructing(KWeakRefType<T>* Target)
         #endif
 
         this->AddRef();           // Hold destruction (0); need to keep _ThisLock valid
-        K_LOCK_BLOCK(_ThisLock)
         {
+            std::lock_guard guard(_ThisLock);
             #if EnableKWeakRefUnitTest
                 --_TargetIsDestructing;
             #endif
 
             // This instance must point to IssuingTarget if
             // IssuingTarget points to the current KWeakRef instance
-            KInvariant(((void*)Target) == _TargetObj);
+            ktl::Invariant(((void*)Target) == _TargetObj, "((void*)Target) == _TargetObj");
             _TargetObj = nullptr;
         }
 

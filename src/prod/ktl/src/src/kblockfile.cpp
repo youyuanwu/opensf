@@ -22,9 +22,6 @@ Revision History:
 
 --*/
 
-module;
-#include <ktlcommon.h>
-
 module opensf.ktl.blockfile;
 import std;
 import opensf.ktl.file_backend;
@@ -1277,9 +1274,9 @@ Return Value:
             break;
         }
 
-        KInvariant(transfer->_InQueue);
+        ktl::Invariant(transfer->_InQueue, "transfer->_InQueue");
         transfer->_InQueue = false;
-        KInvariant(!transfer->_RefCount);
+        ktl::Invariant(!transfer->_RefCount, "!transfer->_RefCount");
         lock.unlock();
 
         //
@@ -1390,7 +1387,7 @@ KBlockFileStandard::DispatchIoPackets(std::unique_lock<std::mutex> lock, IoPacke
         }
         transfer->_InstrumentedOperation.EndOperation(transfer->_Length);
         bool completedTransfer = transfer->Complete(result);
-        KAssert(completedTransfer);
+        ktl::DebugAssert([&] { return static_cast<bool>(completedTransfer); });
     }
 }
 
@@ -1457,7 +1454,8 @@ void
 KBlockFileStandard::RequestQueue::StartRequest()
 {
     Current = Queue.RemoveHead();
-    KInvariant(Current && Current->_InQueue && !Current->_RefCount);
+    ktl::Invariant(Current && Current->_InQueue && !Current->_RefCount,
+        "Current && Current->_InQueue && !Current->_RefCount");
     Current->_InQueue = false;
     Current->_RefCount = 1;
     Offset = 0;
@@ -1470,7 +1468,7 @@ KBlockFileStandard::RequestQueue::TakeBuffer(std::uint32_t limit)
 {
     while (Remaining.empty())
     {
-        KInvariant(NextElement);
+        ktl::Invariant(static_cast<bool>(NextElement), "NextElement");
         auto data = const_cast<void*>(NextElement->GetBuffer());
         Remaining = {static_cast<std::byte*>(data), NextElement->QuerySize()};
         NextElement = Current->_IoBuffer->Next(*NextElement);
@@ -1514,17 +1512,17 @@ KBlockFileStandard::CompleteIoPacket(IoPacket* packet, ktl::StatusCode status)
 void
 KBlockFileStandard::RetireIoPacket(IoPacket* packet, ktl::StatusCode status, KNodeList<TransferStandard>& ready)
 {
-    KInvariant(packet->NumTransferPackets <= MaxBlocksPerIo);
+    ktl::Invariant(packet->NumTransferPackets <= MaxBlocksPerIo, "packet->NumTransferPackets <= MaxBlocksPerIo");
     for (auto transfer : std::span(packet->TransferPackets, packet->NumTransferPackets))
     {
         if (!ktl::status::succeeded(status)) { transfer->_Status = status; }
-        KInvariant(transfer->_RefCount);
+        ktl::Invariant(transfer->_RefCount, "transfer->_RefCount");
         if (!--transfer->_RefCount) { ready.AppendTail(transfer, &TransferStandard::ListEntry); }
     }
 
     auto& outstanding = packet->Priority == eForeground
         ? _NumForegroundIoPacketsOutstanding : _NumBackgroundIoPacketsOutstanding;
-    KInvariant(outstanding);
+    ktl::Invariant(outstanding, "outstanding");
     --outstanding;
     packet->Next = _FreePackets;
     _FreePackets = packet;
@@ -1620,7 +1618,7 @@ void KBlockFileStandard::TransferStandard::OnCancel()
 
 void KBlockFileStandard::TransferStandard::OnReuse()
 {
-    KInvariant(!_InQueue && !_RefCount);
+    ktl::Invariant(!_InQueue && !_RefCount, "!_InQueue && !_RefCount");
     _File.Reset();
     _IoBuffer.Reset();
     _Buffer = nullptr;
@@ -1643,7 +1641,7 @@ ktl::StatusCode KBlockFileStandard::TransferStandard::CheckAlignment() const
     }
     if (alignment % BlockSize)
     {
-        KAssert(false);
+        ktl::DebugAssert([&] { return false; });
         return K_STATUS_MISALIGNED_IO;
     }
     if (alignment % _File->_PageSize) { return ktl::status::invalid_parameter; }

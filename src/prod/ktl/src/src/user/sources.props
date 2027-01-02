@@ -49,7 +49,6 @@
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\KTextFile.h"/>
     <ClInclude Include="..\..\..\inc\kthread.h"/>
     <ClInclude Include="..\..\..\inc\ktl.h"/>
-    <ClInclude Include="..\..\..\inc\ktlcommon.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\ktlevents.um.h"/>
     <ClInclude Include="..\..\..\inc\ktrace.h"/>
     <ClInclude Include="$(KtlSrcRoot)\legacy\inc\kwebsocket.h"/>

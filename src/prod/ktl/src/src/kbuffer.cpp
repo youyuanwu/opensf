@@ -24,7 +24,6 @@ Revision History:
 
 module;
 #include <cstdint>
-#include <ktlcommon.h>
 
 module opensf.ktl.buffers;
 import std;
@@ -136,10 +135,11 @@ KBufferStandard::KBufferStandard(/* [in] */ KUniquePtr<std::byte>& AllocationToU
 {
     if (_Content)
     {
-        KFatal(&GetThisKtlSystem() == &KAllocatorSupport::GetAllocator(_Content.get()).GetKtlSystem());
+        ktl::Invariant(&GetThisKtlSystem() == &KAllocatorSupport::GetAllocator(_Content.get()).GetKtlSystem(),
+            "&GetThisKtlSystem() == &KAllocatorSupport::GetAllocator(_Content.get()).GetKtlSystem()");
         std::size_t allocatedSize = KAllocatorSupport::GetAllocatedSize(_Content.get());
 
-        KFatal(allocatedSize <= UINT32_MAX);
+        ktl::Invariant(allocatedSize <= UINT32_MAX, "allocatedSize <= UINT32_MAX");
         _MaxSize = (std::uint32_t)allocatedSize;
         _Size = _MaxSize;
     }
@@ -291,7 +291,7 @@ Return Value:
         return status;
     }
 
-    KAssert(TargetBuffer);
+    ktl::DebugAssert([&] { return static_cast<bool>(TargetBuffer); });
     TargetBuffer->CopyFrom(0, SourceBuffer, SourceOffset, Length);
 
     return status;
@@ -418,8 +418,8 @@ KBufferStandard::Zero(
     /* [in] */ std::uint32_t Length
     )
 {
-    KFatal(Offset <= _Size);
-    KFatal(_Size - Offset >= Length);
+    ktl::Invariant(Offset <= _Size, "Offset <= _Size");
+    ktl::Invariant(_Size - Offset >= Length, "_Size - Offset >= Length");
     if (Length) {
         std::memset(_Content.get() + Offset, 0, Length);
     }
@@ -433,10 +433,11 @@ KBufferStandard::CopyFrom(
     /* [in] */ std::uint32_t Length
     )
 {
-    KInvariant(TargetOffset <= _Size);
-    KInvariant(_Size - TargetOffset >= Length);
-    KInvariant(SourceOffset <= SourceBuffer.QuerySize());
-    KInvariant(SourceBuffer.QuerySize() - SourceOffset >= Length);
+    ktl::Invariant(TargetOffset <= _Size, "TargetOffset <= _Size");
+    ktl::Invariant(_Size - TargetOffset >= Length, "_Size - TargetOffset >= Length");
+    ktl::Invariant(SourceOffset <= SourceBuffer.QuerySize(), "SourceOffset <= SourceBuffer.QuerySize()");
+    ktl::Invariant(SourceBuffer.QuerySize() - SourceOffset >= Length,
+        "SourceBuffer.QuerySize() - SourceOffset >= Length");
     if (Length) 
     {
         KMemCpySafe(_Content.get() + TargetOffset, Length, (std::byte*) SourceBuffer.GetBuffer() + SourceOffset, Length);
@@ -468,10 +469,10 @@ KBufferStandard::Move(
     /* [in] */ std::uint32_t Length
     )
 {
-    KFatal(SourceOffset <= _Size);
-    KFatal(_Size - SourceOffset >= Length);
-    KFatal(TargetOffset <= _Size);
-    KFatal(_Size - TargetOffset >= Length);
+    ktl::Invariant(SourceOffset <= _Size, "SourceOffset <= _Size");
+    ktl::Invariant(_Size - SourceOffset >= Length, "_Size - SourceOffset >= Length");
+    ktl::Invariant(TargetOffset <= _Size, "TargetOffset <= _Size");
+    ktl::Invariant(_Size - TargetOffset >= Length, "_Size - TargetOffset >= Length");
     if (Length) {
         std::memmove(_Content.get() + TargetOffset, _Content.get() + SourceOffset, Length);
     }

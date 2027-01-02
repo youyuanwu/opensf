@@ -25,7 +25,6 @@ Revision History:
 module;
 
 #include <cstddef>
-#include <ktlcommon.h>
 
 module opensf.ktl.collections;
 import std;
@@ -34,7 +33,7 @@ import std;
 KTableEntry::~KTableEntry(
     )
 {
-    KFatal(!_SubtreeHeight);
+    ktl::Invariant(!_SubtreeHeight, "!_SubtreeHeight");
 }
 
 KTableEntry::KTableEntry(
@@ -160,7 +159,7 @@ Return Value:
     // The root is not null if-and-only-if the count is not 0.
     //
 
-    KFatal((_Root && _Count) || (!_Root && !_Count));
+    ktl::Invariant((_Root && _Count) || (!_Root && !_Count), "(_Root && _Count) || (!_Root && !_Count)");
 }
 
 KTableEntry*
@@ -360,7 +359,7 @@ Return Value:
     // Check to make sure that this node is not already in another table.
     //
 
-    KFatal(!TableEntry->_SubtreeHeight);
+    ktl::Invariant(!TableEntry->_SubtreeHeight, "!TableEntry->_SubtreeHeight");
 
     //
     // Initialize the link entries to default values.
@@ -715,7 +714,7 @@ Return Value:
     KTableEntry* n;
     KTableEntry* p;
 
-    KFatal(TableEntry->_SubtreeHeight);
+    ktl::Invariant(TableEntry->_SubtreeHeight, "TableEntry->_SubtreeHeight");
 
     //
     // If the node has a right pointer then follow it to the right and then all the way to the left.
@@ -777,7 +776,7 @@ Return Value:
     KTableEntry* n;
     KTableEntry* p;
 
-    KFatal(TableEntry->_SubtreeHeight);
+    ktl::Invariant(TableEntry->_SubtreeHeight, "TableEntry->_SubtreeHeight");
 
     //
     // If the node has a left pointer then follow it to the left and then all the way to the right.
@@ -1047,14 +1046,14 @@ Return Value:
     diff = QueryBalance(TableEntry);
 
     if (diff < -1) {
-        KFatal(diff == -2);
+        ktl::Invariant(diff == -2, "diff == -2");
         diff = QueryBalance(TableEntryFromOffset(TableEntry->_LeftOffset));
         if (diff == 1) {
             RotateLeft(TableEntryFromOffset(TableEntry->_LeftOffset));
         }
         RotateRight(TableEntry);
     } else if (diff > 1) {
-        KFatal(diff == 2);
+        ktl::Invariant(diff == 2, "diff == 2");
         diff = QueryBalance(TableEntryFromOffset(TableEntry->_RightOffset));
         if (diff == -1) {
             RotateRight(TableEntryFromOffset(TableEntry->_RightOffset));
@@ -1234,7 +1233,7 @@ Return Value:
 
             diff = Compare(p, n);
             if (diff >= 0) {
-                KAssert(false);
+                ktl::DebugAssert([&] { return false; });
                 return false;
             }
         }
@@ -1246,7 +1245,7 @@ Return Value:
         diff = QueryBalance(n);
 
         if (diff < -1 || diff > 1) {
-            KAssert(false);
+            ktl::DebugAssert([&] { return false; });
             return false;
         }
 
@@ -1258,7 +1257,7 @@ Return Value:
         SetHeight(n);
 
         if (currentHeight != n->_SubtreeHeight) {
-            KAssert(false);
+            ktl::DebugAssert([&] { return false; });
             return false;
         }
 
@@ -1270,21 +1269,21 @@ Return Value:
             if (TableEntryFromOffset(TableEntryFromOffset(n->_ParentOffset)->_LeftOffset) != n &&
                     TableEntryFromOffset(TableEntryFromOffset(n->_ParentOffset)->_RightOffset) != n) {
 
-                KAssert(false);
+                ktl::DebugAssert([&] { return false; });
                 return false;
             }
         }
 
         if (n->_RightOffset) {
             if (TableEntryFromOffset(TableEntryFromOffset(n->_RightOffset)->_ParentOffset) != n) {
-                KAssert(false);
+                ktl::DebugAssert([&] { return false; });
                 return false;
             }
         }
 
         if (n->_LeftOffset) {
             if (TableEntryFromOffset(TableEntryFromOffset(n->_LeftOffset)->_ParentOffset) != n) {
-                KAssert(false);
+                ktl::DebugAssert([&] { return false; });
                 return false;
             }
         }

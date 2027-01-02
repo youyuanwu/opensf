@@ -3,7 +3,6 @@
 
 module;
 #include <cstdint>
-#include <ktlcommon.h>
 
 module opensf.ktl.dom;
 import std;
@@ -48,14 +47,15 @@ KVariant::operator KStringView&() const
 KVariant::operator wchar_t*() const
 {
     auto& text = operator KStringView&();
-    KFatal(text.IsNullTerminated());
+    ktl::Invariant(text.IsNullTerminated(), "text.IsNullTerminated()");
     return static_cast<wchar_t*>(text);
 }
 
 KVariant::operator opensf::utf16::counted_string() const
 {
     auto& text = *Get<KString::SPtr>();
-    KFatal(text.Length() <= opensf::utf16::max_counted_units);
+    ktl::Invariant(text.Length() <= opensf::utf16::max_counted_units,
+        "text.Length() <= opensf::utf16::max_counted_units");
     opensf::utf16::counted_string result{};
     result.Buffer = static_cast<wchar_t*>(text);
     result.Length = static_cast<std::uint16_t>(text.Length() * sizeof(wchar_t));

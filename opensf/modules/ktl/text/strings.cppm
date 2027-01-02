@@ -5,7 +5,6 @@ module;
 // Textual <string> or <mutex> here hides MSVC STL stream or chrono operators
 // in importers. Get the UTF types from the module instead.
 #include <cstdint>
-#include <ktlcommon.h>
 
 export module opensf.ktl.text:strings;
 import std;
@@ -62,8 +61,8 @@ public:
         /* [in] */ std::uint32_t   StringLengthInChars = 0
         )
     {
-        KInvariant(StringLengthInChars <= MaxLength);
-        KInvariant(BufLenChars <= MaxLength);
+        ktl::Invariant(StringLengthInChars <= MaxLength, "StringLengthInChars <= MaxLength");
+        ktl::Invariant(BufLenChars <= MaxLength, "BufLenChars <= MaxLength");
 
         _Buffer = Buffer;
         _BufLenInChars = BufLenChars;
@@ -94,7 +93,7 @@ public:
         if (_Buffer)
         {
             _BufLenInChars = MaxLength;
-            KInvariant(MeasureThis());
+            ktl::Invariant(MeasureThis(), "MeasureThis()");
             _BufLenInChars = _LenInChars + 1;
         }
     }
@@ -113,7 +112,7 @@ public:
             _LenInChars = Src.Length / sizeof(TChar);
             _BufLenInChars = Src.MaximumLength / sizeof(TChar);
             _Buffer = Src.Buffer;
-            KAssert(_BufLenInChars <= MaxLength);
+            ktl::DebugAssert([&] { return _BufLenInChars <= MaxLength; });
         }
     }
 
@@ -187,8 +186,8 @@ public:
         /* [in] */ std::uint32_t   BufLengthChars
         )
     {
-        KInvariant(LengthChars <= MaxLength);
-        KInvariant(BufLengthChars <= MaxLength);
+        ktl::Invariant(LengthChars <= MaxLength, "LengthChars <= MaxLength");
+        ktl::Invariant(BufLengthChars <= MaxLength, "BufLengthChars <= MaxLength");
 
         _Buffer = Address;
         _LenInChars = LengthChars;
@@ -534,7 +533,7 @@ public:
         {
             return false;
         }
-        KAssert(_BufLenInChars > 0);
+        ktl::DebugAssert([&] { return _BufLenInChars > 0; });
         _Buffer[_LenInChars++] = Char;
         return true;
     }
@@ -558,7 +557,7 @@ public:
         {
             return false;
         }
-        KAssert(_BufLenInChars > 0);
+        ktl::DebugAssert([&] { return _BufLenInChars > 0; });
         std::memmove(&_Buffer[1], &_Buffer[0], _LenInChars*sizeof(TChar));
         _Buffer[0] = Char;
         _LenInChars++;
@@ -677,7 +676,7 @@ public:
     std::uint32_t
     FreeSpace() const
     {
-        KAssert(_BufLenInChars >= _LenInChars);
+        ktl::DebugAssert([&] { return _BufLenInChars >= _LenInChars; });
         return _BufLenInChars - _LenInChars;
     }
 
@@ -997,7 +996,7 @@ public:
         {
             return 0;
         }
-        KAssert(_Buffer);
+        ktl::DebugAssert([&] { return static_cast<bool>(_Buffer); });
         return _Buffer[0];
     }
 
@@ -1015,7 +1014,7 @@ public:
         {
             return 0;
         }
-        KAssert(_Buffer);
+        ktl::DebugAssert([&] { return static_cast<bool>(_Buffer); });
         return _Buffer[Pos];
     }
 
@@ -1032,7 +1031,7 @@ public:
         {
             return 0;
         }
-        KAssert(_Buffer);
+        ktl::DebugAssert([&] { return static_cast<bool>(_Buffer); });
         return _Buffer[_LenInChars-1];
     }
 
@@ -2104,7 +2103,7 @@ public:
         /* [in] */ std::uint32_t NewLength
         )
     {
-        KInvariant(NewLength <= MaxLength);
+        ktl::Invariant(NewLength <= MaxLength, "NewLength <= MaxLength");
         _LenInChars = NewLength;
     }
 
@@ -2184,7 +2183,7 @@ public:
     KBasicLocalString()
         :   KBasicStringView<TChar>()
     {
-        KAssert(BufSizeChars > 0);
+        ktl::DebugAssert([&] { return BufSizeChars > 0; });
 
         this->_Buffer = _LocalBuffer.data();
         this->_LenInChars = 0;

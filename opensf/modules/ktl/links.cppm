@@ -11,11 +11,8 @@
       richhas          23-Sep-2010         Initial version.
 
 --*/
-module;
-
-#include <ktlcommon.h>
-
 export module opensf.ktl.links;
+import opensf.ktl.diagnostics;
 
 export class LinkListEntry
 {
@@ -97,7 +94,7 @@ LinkListEntry::LinkListEntry()
 inline LinkListEntry&
 LinkListEntry::InsertAfter(LinkListEntry& After)
 {
-    KAssert((_Next == _Prev) && _Next == this);
+    ktl::DebugAssert([&] { return (_Next == _Prev) && _Next == this; });
     _Next = After._Next;
     After._Next = this;
     _Prev = _Next->_Prev;
@@ -167,13 +164,13 @@ LinkListHeader::InsertBottom(LinkListEntry& NewEntry)
 inline LinkListEntry&
 LinkListHeader::GetTop()
 {
-    KAssert(!IsEmpty());
+    ktl::DebugAssert([&] { return !IsEmpty(); });
     return *_Next;
 }
 
 inline LinkListEntry&
 LinkListHeader::GetBottom()
 {
-    KAssert(!IsEmpty());
+    ktl::DebugAssert([&] { return !IsEmpty(); });
     return *_Prev;
 }

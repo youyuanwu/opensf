@@ -2120,8 +2120,10 @@ module re-exports it. `ktl::Invariant(condition, "description")` captures
 the caller's file and line. `SetKInvariantCallout` exchanges the process-wide
 hook and returns the previous one. Return zero from the hook to continue
 without breaking; do not invoke another invariant from the hook.
-[ktlcommon.h](../../src/prod/ktl/src/inc/ktlcommon.h) contains only call-site
-macros for expression text, Debug-only assertions and scoped locking.
+Use `ktl::DebugAssert([&] { return condition; });` for Debug-only checks.
+The predicate is never invoked in Release. Keep work required in all builds,
+such as measuring an incoming string or completing an operation, outside
+Debug assertions. `ktl.h` retains the legacy call-site macros.
 `KMemCpySafe` is a memory module function; it checks capacity and overlap
 in Debug and evaluates each argument once.
 
@@ -2227,8 +2229,9 @@ insufficient-buffer HRESULT (`0x8007007a`), not a KTL buffer status. Console
 mirroring requires both `DEBUGOUT_TO_CONSOLE` when compiling the trace
 implementation and `KDbgMirrorToDebugger` at runtime.
 
-`check_modules.py` rejects `ktl.h`, `ktrace.h`, `kpointer.h` and `kstatus.h`
-in Foundation, Core, Full and the trace provider. It also checks that private
+`check_modules.py` rejects dependencies on the KTL public include directory
+in Foundation, Core, Full and the trace provider. The only exception is
+`KtlStatus.def` in the status module. It also checks that private
 file, error and number modules do not enter consumer module maps.
 It rejects SDK include paths, headers and module mappings
 in `ktlcore`, `ktlfull`, `KtlLoggerUser`, `KtlLoggerShimUnify` and its test,
@@ -2736,8 +2739,9 @@ extra thread. Dispatch ownership uses `std::thread::id`, not a numeric OS ID.
 Use `std::mutex` or `std::shared_mutex` with scoped guards. Only code that
 asserts ownership needs `ktl::TrackedMutex` from
 [opensf.ktl.core](../../opensf/modules/ktl/core.cppm).
-Existing `K_LOCK_BLOCK` scopes use `std::unique_lock` and retain their
-single-iteration semantics for `break` and `continue`. `KThreadingTest`
+The runtime uses scoped `std::lock_guard` or `std::unique_lock` objects.
+Legacy `K_LOCK_BLOCK` scopes in `ktl.h` retain their single-iteration
+semantics for `break` and `continue`, covered by `KCore/LegacyLockBlock`. `KThreadingTest`
 exercises ownership, queue draining and coroutine handoff.
 
 ```sh

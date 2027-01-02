@@ -12,9 +12,6 @@
 
 --*/
 
-module;
-#include <ktlcommon.h>
-
 module opensf.ktl.service;
 import std;
 
@@ -51,7 +48,8 @@ KAsyncServiceBase::KAsyncServiceBase()
 
 KAsyncServiceBase::~KAsyncServiceBase()
 {
-    KInvariant(_DeferredCloseState.load()._PendingActivities == 0);
+    ktl::Invariant(_DeferredCloseState.load()._PendingActivities == 0,
+        "_DeferredCloseState.load()._PendingActivities == 0");
 }
 
 //** Service Open logic
@@ -86,8 +84,8 @@ KAsyncServiceBase::StartOpen(
         return status;
     }
 
-    K_LOCK_BLOCK(_ThisLock)
     {
+        std::lock_guard guard(_ThisLock);
         if (_IsOpen)
         {
             return ktl::status::sharing_violation;
@@ -95,9 +93,9 @@ KAsyncServiceBase::StartOpen(
         _IsOpen = true;
     }
         
-    KAssert(_OpenContext == nullptr);
-    KAssert(_CloseContext == nullptr);
-    KAssert(!_IsOpenedGate.IsSignaled());       // Closes will be held
+    ktl::DebugAssert([&] { return _OpenContext == nullptr; });
+    ktl::DebugAssert([&] { return _CloseContext == nullptr; });
+    ktl::DebugAssert([&] { return !_IsOpenedGate.IsSignaled(); });       // Closes will be held
 
     _OpenContext = std::move(openContext);
     _CloseContext = std::move(closeContext);
@@ -140,8 +138,8 @@ KAsyncServiceBase::CompleteOpen(ktl::StatusCode OpenStatus, void* OpenCompleteCt
     // May be called multiple times - first wins
     bool result = false;
 
-    K_LOCK_BLOCK(_ThisLock)
     {
+        std::lock_guard guard(_ThisLock);
         if (_OpenCompleted)
         {
             return false;
@@ -176,7 +174,7 @@ KAsyncServiceBase::CompleteOpen(ktl::StatusCode OpenStatus, void* OpenCompleteCt
         // Continued @ OnOpenCallback()
     }
 
-    KInvariant(result);             // Complete()s must succeed; API is locked
+    ktl::Invariant(result, "result");             // Complete()s must succeed; API is locked
 
     ReleaseActivities();        // Reverse #2 in OnStart() - allow actual completion of this instance
     return true;
@@ -187,7 +185,7 @@ KAsyncServiceBase::OnOpenCallback(KAsyncContextBase* const Parent, KAsyncContext
 {
     // Continued from CompleteOpen() or OnInternalCompletion() because open failed
 
-    KAssert(_OpenCompleted);
+    ktl::DebugAssert([&] { return static_cast<bool>(_OpenCompleted); });
 
     // Open the API gate, set open status state, and call optional callback in StartOpen()'s Parent apt
     _OpenStatus = OpenContext.Status();
@@ -196,7 +194,7 @@ KAsyncServiceBase::OnOpenCallback(KAsyncContextBase* const Parent, KAsyncContext
         _OpenStatus = ktl::status::success;
     }
 
-    KInvariant(!_IsOpenedGate.IsSignaled());
+    ktl::Invariant(!_IsOpenedGate.IsSignaled(), "!_IsOpenedGate.IsSignaled()");
     _IsOpenedGate.SetEvent();   // Unlock the API
 
     if (_OpenCallback)
@@ -217,8 +215,8 @@ KAsyncServiceBase::StartClose(
     /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
     /* [in][optional] */ CloseCompletionCallback CallbackPtr)
 {
-    K_LOCK_BLOCK(_ThisLock)
     {
+        std::lock_guard guard(_ThisLock);
         if(!_IsOpen)
         {
             return ktl::status::unsuccessful;
@@ -253,7 +251,7 @@ KAsyncServiceBase::StartClose(
     {
         // Open must have (or is in the process of being) failed
         ktl::StatusCode        status = GetOpenStatus();
-        KInvariant(!ktl::status::succeeded(status));
+        ktl::Invariant(!ktl::status::succeeded(status), "!ktl::status::succeeded(status)");
         
         Release();      // reverse #4 - above
         return status;
@@ -270,11 +268,11 @@ KAsyncServiceBase::OnCloseContinuation(KAsyncContextBase* const, KAsyncContextBa
     {
         // Open must have failed
         ktl::StatusCode        status = GetOpenStatus();
-        KInvariant(!ktl::status::succeeded(status));
+        ktl::Invariant(!ktl::status::succeeded(status), "!ktl::status::succeeded(status)");
 
         // Cause open failure status to prop to the close callback
         _CloseContext->Start(_CloseParent, KAsyncContextBase::CompletionCallback(this, &KAsyncServiceBase::OnCloseCallback));
-        KInvariant(_CloseContext->Complete(status));    // Cause OnCloseCallback to be invoked in closer's
+        ktl::Invariant(_CloseContext->Complete(status), "_CloseContext->Complete(status)");    // Cause OnCloseCallback to be invoked in closer's
                                                     // apt
         // Continued @ OnCloseCallback()
 
@@ -319,8 +317,9 @@ KAsyncServiceBase::CompleteClose(ktl::StatusCode CloseStatus, void* CloseComplet
     // Continued from OnCancel() or OnCloseContinuation()
     
     auto state = _DeferredCloseState.load();
-    KInvariant((_CloseContext->Status() == ktl::status::pending) &&
-               (!state._IsDeferredCloseEnabled || state._IsClosePending));
+    ktl::Invariant((_CloseContext->Status() == ktl::status::pending) &&
+               (!state._IsDeferredCloseEnabled || state._IsClosePending),
+        "(_CloseContext->Status() == ktl::status::pending) && (!state._IsDeferredCloseEnabled || state._IsClosePending)");
 
     // Can be called from any thread; also allows for multiple calls - first wins
     bool result = KAsyncContextBase::Complete(
@@ -360,8 +359,8 @@ KAsyncServiceBase::OnInternalCompletion(KAsyncContextBase* const Parent, KAsyncC
     static_cast<void>(Parent);
     
     // Continued from CompleteClose() or CompleteOpen() because of a failed open
-    KAssert(_OpenCompleted);
-    KAssert(&This == this);
+    ktl::DebugAssert([&] { return static_cast<bool>(_OpenCompleted); });
+    ktl::DebugAssert([&] { return &This == this; });
 #if !DBG
     static_cast<void>(This);
 #endif        
@@ -372,7 +371,7 @@ KAsyncServiceBase::OnInternalCompletion(KAsyncContextBase* const Parent, KAsyncC
     if (GetOpenStatus() == ktl::status::pending)
     {
         // Open is failing - complete the open context with status of failed service open
-        KInvariant(_OpenContext->Complete(Status()));
+        ktl::Invariant(_OpenContext->Complete(Status()), "_OpenContext->Complete(Status())");
         return;
 
         // Continued @ OnOpenCallback()
@@ -381,7 +380,7 @@ KAsyncServiceBase::OnInternalCompletion(KAsyncContextBase* const Parent, KAsyncC
     {
         // Normal Close triggered completion
         // Inform continuation of StartClose() caller via OnCloseCallback()
-        KInvariant(_CloseContext->Complete(Status()));
+        ktl::Invariant(_CloseContext->Complete(Status()), "_CloseContext->Complete(Status())");
         return;
 
         // Continued @ OnCloseCallback()
@@ -397,7 +396,8 @@ KAsyncServiceBase::OnReuse()
     _OpenContext = nullptr;
     _IsOpen = false;
     _OpenCompleted = false;
-    KInvariant(_DeferredCloseState.load()._PendingActivities == 0);
+    ktl::Invariant(_DeferredCloseState.load()._PendingActivities == 0,
+        "_DeferredCloseState.load()._PendingActivities == 0");
     _DeferredCloseState.store({});
     OnServiceReuse();
 }
@@ -418,8 +418,8 @@ KAsyncServiceBase::IsOpen()
 {
     bool result = false;
 
-    K_LOCK_BLOCK(_ThisLock)
     {
+        std::lock_guard guard(_ThisLock);
         ktl::StatusCode    openStatus = GetOpenStatus();
 
         result = (openStatus != ktl::status::pending) && ktl::status::succeeded(openStatus) && _IsOpen;
@@ -434,7 +434,8 @@ KAsyncServiceBase::SetDeferredCloseBehavior()
     DeferredCloseState expected{};
     DeferredCloseState enabled{};
     enabled._IsDeferredCloseEnabled = true;
-    KInvariant(_DeferredCloseState.compare_exchange_strong(expected, enabled));
+    ktl::Invariant(_DeferredCloseState.compare_exchange_strong(expected, enabled),
+        "_DeferredCloseState.compare_exchange_strong(expected, enabled)");
 }
 
 // Test (DEBUG) only 
@@ -448,7 +449,8 @@ KAsyncServiceBase::SetDeferredCloseBehavior()
 bool
 KAsyncServiceBase::TryAcquireServiceActivity()
 {
-    KInvariant(_DeferredCloseState.load()._IsDeferredCloseEnabled);
+    ktl::Invariant(_DeferredCloseState.load()._IsDeferredCloseEnabled,
+        "_DeferredCloseState.load()._IsDeferredCloseEnabled");
 
     if (TryAcquireActivities())
     {
@@ -471,7 +473,7 @@ KAsyncServiceBase::TryAcquireServiceActivity()
 
             DeferredCloseState  newValue(currentValue);
             newValue._PendingActivities++;
-            KAssert(newValue._PendingActivities > 0);
+            ktl::DebugAssert([&] { return newValue._PendingActivities > 0; });
 
             if (_DeferredCloseState.compare_exchange_strong(currentValue, newValue)) { return true; }
 #if DBG
@@ -487,14 +489,14 @@ bool
 KAsyncServiceBase::ReleaseServiceActivity()
 {
     auto currentValue = _DeferredCloseState.load();
-    KInvariant(currentValue._IsDeferredCloseEnabled);
+    ktl::Invariant(currentValue._IsDeferredCloseEnabled, "currentValue._IsDeferredCloseEnabled");
 
     // Release Service Activity by decrementing _PendingActivities; calling OnServiceClosed when
     // last release is done while _IsClosePending
 
     for (;;)
     {
-        KInvariant(currentValue._PendingActivities > 0);
+        ktl::Invariant(currentValue._PendingActivities > 0, "currentValue._PendingActivities > 0");
 
         DeferredCloseState  newValue(currentValue);
         newValue._PendingActivities--;
@@ -523,7 +525,7 @@ KAsyncServiceBase::ScheduleOnServiceClose()
         // Set _IsClosePending; calling OnServiceClose() if no outstanding activities
         for (;;)
         {
-            KInvariant(!currentValue._IsClosePending);
+            ktl::Invariant(!currentValue._IsClosePending, "!currentValue._IsClosePending");
 
             DeferredCloseState  newValue(currentValue);
             newValue._IsClosePending = true;
@@ -614,7 +616,7 @@ namespace ktl::kservice
 {
     OpenAwaiter::~OpenAwaiter()
     {
-        KInvariant(!_awaiterHandle);
+        ktl::Invariant(!_awaiterHandle, "!_awaiterHandle");
     }
 
     ktl::StatusCode OpenAwaiter::Create(/* [in] */ KAllocator& Allocator,
@@ -643,7 +645,7 @@ namespace ktl::kservice
         /* [in][optional] */ KAsyncContextBase* const Parent,
         /* [in][optional] */ KAsyncGlobalContext* const GlobalContext)
     {
-        KInvariant(!_awaiterHandle);
+        ktl::Invariant(!_awaiterHandle, "!_awaiterHandle");
         _service = &Service;
         _parentAsync = Parent;
         _globalContext = GlobalContext;
@@ -652,9 +654,9 @@ namespace ktl::kservice
 
     bool OpenAwaiter::await_suspend(/* [in] */ std::coroutine_handle<> CrHandle)
     {
-        K_LOCK_BLOCK(_awaiterHandleLock)
         {
-            KInvariant(!_awaiterHandle);    // Only one co_await allowed
+            std::lock_guard guard(_awaiterHandleLock);
+            ktl::Invariant(!_awaiterHandle, "!_awaiterHandle");    // Only one co_await allowed
             _awaiterHandle = CrHandle;
         }
 
@@ -679,7 +681,7 @@ namespace ktl::kservice
         /* [in] */ ktl::StatusCode Status)                       // Completion status of the Open
     {
         _status = Status;
-        KInvariant(!_awaiterHandle.done());
+        ktl::Invariant(!_awaiterHandle.done(), "!_awaiterHandle.done()");
 
         std::coroutine_handle<>      awaiterHandle = _awaiterHandle;
         _awaiterHandle = nullptr;
@@ -692,7 +694,7 @@ namespace ktl::kservice
     }
     CloseAwaiter::~CloseAwaiter()
     {
-        KInvariant(!_awaiterHandle);
+        ktl::Invariant(!_awaiterHandle, "!_awaiterHandle");
     }
 
     ktl::StatusCode CloseAwaiter::Create(/* [in] */ KAllocator& Allocator,
@@ -721,7 +723,7 @@ namespace ktl::kservice
         /* [in][optional] */ KAsyncContextBase* const Parent,
         /* [in][optional] */ KAsyncGlobalContext* const GlobalContext)
     {
-        KInvariant(!_awaiterHandle);
+        ktl::Invariant(!_awaiterHandle, "!_awaiterHandle");
         _service = &Service;
         _parentAsync = Parent;
         _globalContext = GlobalContext;
@@ -730,9 +732,9 @@ namespace ktl::kservice
 
     bool CloseAwaiter::await_suspend(/* [in] */ std::coroutine_handle<> CrHandle)
     {
-        K_LOCK_BLOCK(_awaiterHandleLock)
         {
-            KInvariant(!_awaiterHandle);    // Only one co_await allowed
+            std::lock_guard guard(_awaiterHandleLock);
+            ktl::Invariant(!_awaiterHandle, "!_awaiterHandle");    // Only one co_await allowed
             _awaiterHandle = CrHandle;
         }
 
@@ -757,7 +759,7 @@ namespace ktl::kservice
         /* [in] */ ktl::StatusCode Status)                       // Completion status of the Open
     {
         _status = Status;
-        KInvariant(!_awaiterHandle.done());
+        ktl::Invariant(!_awaiterHandle.done(), "!_awaiterHandle.done()");
 
         std::coroutine_handle<>      awaiterHandle = _awaiterHandle;
         _awaiterHandle = nullptr;

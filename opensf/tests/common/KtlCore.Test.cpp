@@ -7,6 +7,25 @@ int main()
 {
     using namespace boost::ut;
 
+    "ConcurrentCoreStartupPublishesOneSystem"_test = []
+    {
+        std::array<KtlSystemCore*, 4> systems{};
+        std::barrier start(static_cast<std::ptrdiff_t>(systems.size()));
+        {
+            std::vector<std::jthread> workers;
+            for (auto& system : systems)
+            {
+                workers.emplace_back([&] {
+                    start.arrive_and_wait();
+                    system = KtlSystemCoreImp::TryGetDefaultKtlSystemCore();
+                });
+            }
+        }
+        expect(systems.front() != nullptr) << fatal;
+        expect(std::ranges::all_of(systems, [&](auto* system) { return system == systems.front(); }));
+        expect(KtlSystemCoreImp::TryGetDefaultKtlSystemCore() == systems.front());
+    };
+
     "CoreAllocatorsOwnChannelsWithoutFullRuntimeStartup"_test = []
     {
         auto* system = KtlSystemCoreImp::TryGetDefaultKtlSystemCore();

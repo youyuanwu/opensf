@@ -19,6 +19,14 @@ void CheckModuleOwnership(KAllocator& allocator)
 {
     using namespace boost::ut;
 
+    int evaluations = 0;
+    ktl::DebugAssert([&] { return ++evaluations == 1; });
+#if DBG
+    expect(evaluations == 1);
+#else
+    expect(evaluations == 0);
+#endif
+
     auto before = allocator.GetAllocsRemaining();
     unsigned destroyed = 0;
     {
