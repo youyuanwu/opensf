@@ -4,7 +4,7 @@
 #include "Transport/TcpTransportTypes.h"
 #include "Transport/TransportSecurity.h"
 #include <openssl/x509.h>
-#include "../common/CertificateFixture.h"
+#include "TcpCertificateFixture.h"
 
 import std;
 import boost.ut;
@@ -17,42 +17,7 @@ namespace
     using namespace Transport;
     using Common::StringUtility;
 
-    struct identities
-    {
-        opensf::tests::test_store store;
-        ssc::provider_context provider = ssc::provider_context::create().value();
-
-        identities()
-        {
-            std::filesystem::permissions(store.directory, std::filesystem::perms::owner_all);
-        }
-
-        std::wstring add(char const * path, int expiryYear = 2040)
-        {
-            using namespace ssc::crypto;
-            auto key = private_key::generate_ec(provider, ec_curve::nist_p256, key_export_policy::exportable).value();
-            return add(path, key, expiryYear);
-        }
-
-        std::wstring add(char const * path, ssc::crypto::private_key const & key, int expiryYear)
-        {
-            auto cert = opensf::tests::issue_identity(key, expiryYear);
-            opensf::tests::write_key(store.directory / path, key, cert.export_pem().value());
-            return StringUtility::Utf8ToUtf16(ssc::crypto::to_hex(cert.legacy_sha1_thumbprint().value()));
-        }
-
-        SecuritySettings settings(std::wstring const & local, std::wstring const & remote,
-            std::wstring const & secondary = {}, Common::SecurityConfig::X509NameMap const & names = {},
-            Common::SecurityConfig::IssuerStoreKeyValueMap const & stores = {}) const
-        {
-            SecuritySettings result;
-            auto error = SecuritySettings::FromConfiguration(L"X509", StringUtility::Utf8ToUtf16(store.directory.native()),
-                L"LocalMachine", L"FindByThumbprint", local, secondary, L"EncryptAndSign", remote, names, stores,
-                L"", L"", L"", L"", result);
-            expect(error.IsSuccess()) << fatal;
-            return result;
-        }
-    };
+    using identities = opensf::tests::tcp_identities;
 
     enum class rejection { none, wrong_server_pin, wrong_client_pin, untrusted };
 

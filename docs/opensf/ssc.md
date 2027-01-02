@@ -550,6 +550,43 @@ Fabric peers receive `RoleMask::All` by default.
    A role header cannot promote a user. This does not implement resource
    ACL checks, claims or a new wire protocol.
 
+### Linux FabricGateway
+
+The native TCP-only [gateway](../../src/prod/src/FabricGateway/FabricGateway.cpp)
+reads `FabricGateway/UseSscTls` once at open. Omit it or set it to `false`
+to keep the legacy backend. `true` selects SSC **only** for the external
+client listener, not Naming IPC, cluster traffic or outbound Fabric clients.
+Use the existing X.509 settings, for example:
+
+```ini
+[FabricGateway]
+UseSscTls = true
+[FabricNode]
+ServerAuthX509StoreName = /path/to/gateway-identities
+ServerAuthX509FindType = FindByThumbprint
+ServerAuthX509FindValue = <gateway-thumbprint>
+[Security]
+ServerAuthCredentialType = X509
+ClientRoleEnabled = true
+ClientCertThumbprints = <user-thumbprint>
+AdminClientCertThumbprints = <admin-thumbprint>
+```
+
+Replace the placeholders with SHA-1 identifiers. The gateway store must
+contain a usable combined PEM identity. Configure clients to authenticate
+the gateway separately. The [live TCP restrictions](#live-integration-checks)
+apply; unsupported settings fail rather than selecting another backend.
+Restart the gateway to change the backend. The [proxy](../../src/prod/src/Naming/EntreeServiceProxy.cpp)
+uses the same backend for dynamic security updates as for initial setup.
+
+The [gateway test](../../opensf/tests/gateway/FabricGateway.Test.cpp)
+connects a legacy TLS client to a real in-process gateway. `NameExists`
+reaches a test Naming IPC handler while `CreateName` is denied for a user.
+After promoting the certificate through a configuration update, a fresh
+connection forwards `CreateName`. The handler returns `ServiceTooBusy`
+to prove dispatch without changing any names. Both listener generations
+must record an accepted SSC handshake.
+
 ### Existing Transport adapter
 
 On Linux, [TCP](../../src/prod/src/Transport/TcpSendBuffer.cpp) assembles

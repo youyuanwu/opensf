@@ -3667,8 +3667,10 @@ ctest --preset linux-release -R '^Naming\.Test$'
 in-process gateway manager and a real loopback IPC channel. It checks the
 TCP ping reply against the node instance, Unicode name and listener address,
 then forwards a `NameExists` request to a test IPC handler and verifies the
-error returned to the client. It closes the gateway and IPC channel without
-starting FabricHost or a full FabricNode.
+error returned to the client. The [SSC gateway case](ssc.md#linux-fabricgateway)
+uses an X.509 listener, exercises user and admin access over TCP and verifies
+the backend after a live policy update. These cases close the gateway and
+IPC channel without starting FabricHost or a full FabricNode.
 
 ```sh
 cmake --build --preset linux-dev --target FabricGateway.Test

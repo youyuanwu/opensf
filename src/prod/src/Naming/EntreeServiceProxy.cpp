@@ -108,7 +108,8 @@ EntreeServiceProxy::EntreeServiceProxy(
     ComponentRoot const & root,
     std::wstring const & listenAddress,
     ProxyToEntreeServiceIpcChannel &proxyToEntreeServiceTransport,
-    SecuritySettings const& securitySettings)
+    SecuritySettings const& securitySettings,
+    bool useSscTls)
     : HealthReportingTransport(root)
     , NodeTraceComponent(proxyToEntreeServiceTransport.Instance)
     , namingConfig_(NamingConfig::GetConfig())
@@ -116,6 +117,7 @@ EntreeServiceProxy::EntreeServiceProxy(
     , instanceString_(proxyToEntreeServiceTransport.Instance.ToString())
     , proxyToEntreeServiceTransport_(proxyToEntreeServiceTransport)
     , initialSecuritySettings_(securitySettings)
+    , useSscTls_(useSscTls)
     , fileTransferGatewayUPtr_()
     , roleBasedAccessCheckMapLock_()
     , perfCounters_()
@@ -244,7 +246,8 @@ ErrorCode EntreeServiceProxy::SetSecurity(Transport::SecuritySettings const & se
         isClientRoleInEffect_ = false;
     }
 
-    auto error = receivingChannel_->SetSecurity(securitySettings);
+    auto error = useSscTls_ ? receivingChannel_->SetSscSecurity(securitySettings)
+                            : receivingChannel_->SetSecurity(securitySettings);
     if (error.IsSuccess())
     {
         WriteInfo(

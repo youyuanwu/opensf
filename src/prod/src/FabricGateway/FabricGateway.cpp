@@ -35,6 +35,7 @@
 
 import std;
 import opensf.fabricclient;
+import opensf.common.strings;
 import opensf.common.tracing;
 
 using namespace FabricGateway;
@@ -156,6 +157,15 @@ protected:
     {
 #ifdef SF_TCP_ONLY_GATEWAY
         Config config;
+        bool encrypted;
+        auto value = config.ReadString(L"FabricGateway", L"UseSscTls", encrypted);
+        useSscTls_ = StringUtility::AreEqualCaseInsensitive(value, L"true");
+        if (encrypted || (!value.empty() && !useSscTls_ && !StringUtility::AreEqualCaseInsensitive(value, L"false")))
+        {
+            WriteWarning(Lifecycle, "FabricGateway/UseSscTls must be an unencrypted boolean");
+            TryComplete(thisSPtr, ErrorCodeValue::InvalidConfiguration);
+            return;
+        }
         for (auto section : { L"HttpGateway", L"ApplicationGateway/Http" })
         {
             bool enabled;
@@ -235,7 +245,7 @@ private:
             return;
         }
 
-        if (serverSecuritySettings.SecurityProvider() == SecurityProvider::Ssl)
+        if (!useSscTls_ && serverSecuritySettings.SecurityProvider() == SecurityProvider::Ssl)
         {
             ComponentRootWPtr thisWPtr = owner_.shared_from_this();
             CrlOfflineErrCache::GetDefault().SetHealthReportCallback(
@@ -252,7 +262,8 @@ private:
             owner_,
             owner_.config_->ClientConnectionAddress,
             *(owner_.proxyIpcClient_),
-            serverSecuritySettings);
+            serverSecuritySettings,
+            useSscTls_);
 
         error = owner_.entreeServiceProxy_->Open();
         if (!error.IsSuccess())
@@ -350,6 +361,7 @@ private:
 private:
     TimeoutHelper timeoutHelper_;
     Gateway & owner_;
+    bool useSscTls_ = false;
 };
 
 class Gateway::CloseAsyncOperation : public AsyncOperation
@@ -496,6 +508,11 @@ Gateway::Gateway(FabricNodeConfigSPtr const &config)
 }
 
 Gateway::~Gateway() = default;
+
+std::shared_ptr<TransportSecurity const> Gateway::Test_GetClientSecurity() const
+{
+    return entreeServiceProxy_->ReceivingChannel->Security();
+}
 
 ErrorCode Gateway::Create(FabricNodeConfigSPtr const &config, std::wstring const &address, /* [out] */ GatewaySPtr &gatewaySPtr)
 {
@@ -779,6 +796,11 @@ void Gateway::SecuritySettingUpdateHandler(std::weak_ptr<ComponentRoot> const & 
 ErrorCode Gateway::OnSecuritySettingsUpdated()
 {
     AcquireWriteLock writeLock(securitySettingsUpdateLock_);
+
+    // A closed gateway can still be rooted when a shared SecurityConfig update arrives.
+    auto state = State.Value;
+    if (state != FabricComponentState::Opening && state != FabricComponentState::Opened)
+        return ErrorCodeValue::Success;
 
     WriteInfo(Lifecycle, TraceId, "OnSecuritySettingsUpdated");
 
