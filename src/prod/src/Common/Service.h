@@ -14,7 +14,6 @@
 #include "Common/macro.h"
 #include "Common/RwLock.h"
 #include "Common/StringCollection.h"
-#include "Common/SecureString.h"
 #include "Common/TimeSpan.h"
 
 namespace Common
@@ -164,8 +163,6 @@ namespace Common
         ServiceController( const ServiceController& );
         ServiceController& operator = ( const ServiceController& );
 
-        DWORD GetNotifyMask(ServiceControllerStatus::Enum const status);
-
     public:
         explicit ServiceController() {}
 
@@ -183,27 +180,17 @@ namespace Common
 
         ErrorCode InstallAuto( const std::wstring& displayName, const std::wstring& path );
 
-        ErrorCode InstallKernelDriver(const std::wstring& displayName, const std::wstring& path);
-
         ErrorCode Uninstall();
         
         ErrorCode Start();
 
         ErrorCode Stop();
 
-        ErrorCode GetServiceSIDType( SERVICE_SID_INFO& sidInfo );
-
-        ErrorCode SetServiceSIDType( const SERVICE_SID_INFO& sidInfo );
-
         ErrorCode SetPreshutdownTimeout( DWORD preshutdownTimeout );
-
-        ErrorCode SetStartupType (DWORD startType);
 
         ErrorCode SetStartupTypeDelayedAuto ();
 
         ErrorCode GetState(DWORD & state);
-
-        ErrorCode SetServiceAccount( std::wstring const & accountName, Common::SecureString const & password );
 
         ErrorCode SetServiceDescription(std::wstring const & description);
 
@@ -214,8 +201,6 @@ namespace Common
         ErrorCode WaitForServiceStop(TimeSpan const & timeout = TimeSpan::MaxValue);
 
         ErrorCode WaitForServiceStart(TimeSpan const & timeout = TimeSpan::MaxValue);
-
-        bool IsServiceRunning();
 
         static ErrorCode StartServiceByName(std::wstring const & serviceName, bool waitForServiceStart = false, TimeSpan const & timeout = TimeSpan::MaxValue);
 

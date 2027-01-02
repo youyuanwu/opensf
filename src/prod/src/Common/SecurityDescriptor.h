@@ -72,10 +72,6 @@ namespace Common
             DWORD accessMask,
             /* [out] */ SecurityDescriptorSPtr & sd);
 
-        static Common::ErrorCode ConvertSecurityDescriptorStringToSecurityDescriptor(
-            std::wstring const & stringSecurityDescriptor,
-            /* [out] */ SecurityDescriptorSPtr & sd);
-
         static PSECURITY_DESCRIPTOR GetPSECURITY_DESCRIPTOR(Common::ByteBuffer const & buffer);
 
     private:

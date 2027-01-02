@@ -386,36 +386,6 @@ ErrorCode ServiceController::InstallAuto(const std::wstring& displayName, const 
     return ErrorCode::FromWin32Error(::GetLastError());
 }
 
-ErrorCode ServiceController::InstallKernelDriver(const std::wstring& displayName, const std::wstring& path)
-{
-    ServiceHandle scmHandle(::OpenSCManager(nullptr, nullptr, SC_MANAGER_CREATE_SERVICE));
-    if (!scmHandle.Handle)
-    {
-        return ErrorCode::FromWin32Error(::GetLastError());
-    }
-
-    ServiceHandle serviceHandle(::CreateService(
-        scmHandle.Handle,
-        serviceName_.c_str(),
-        displayName.c_str(),
-        0,
-        SERVICE_KERNEL_DRIVER,//
-        SERVICE_AUTO_START,
-        SERVICE_ERROR_NORMAL,
-        path.c_str(),
-        nullptr,
-        nullptr,
-        nullptr,
-        nullptr, // what account should the service run under?
-        nullptr));
-    if (serviceHandle.Handle)
-    {
-        return ErrorCodeValue::Success;
-    }
-
-    return ErrorCode::FromWin32Error(::GetLastError());
-}
-
 ErrorCode ServiceController::Uninstall()
 {
     ServiceHandle scmHandle(::OpenSCManager(nullptr, nullptr, SC_MANAGER_ALL_ACCESS));
@@ -492,29 +462,6 @@ ErrorCode ServiceController::Stop()
     return ErrorCodeValue::Success;
 }
 
-ErrorCode ServiceController::GetServiceSIDType(SERVICE_SID_INFO& sidInfo)
-{
-    DWORD bytesNeeded;
-    ServiceHandle scmHandle(::OpenSCManager(nullptr, nullptr, SC_MANAGER_CONNECT));
-    if (!scmHandle.Handle)
-    {
-        return ErrorCode::FromWin32Error(::GetLastError());
-    }
-
-    ServiceHandle serviceHandle(::OpenService(scmHandle.Handle, serviceName_.c_str(), SERVICE_QUERY_CONFIG));
-    if (!serviceHandle.Handle)
-    {
-        return ErrorCode::FromWin32Error(::GetLastError());
-    }
-
-    if (!QueryServiceConfig2W(serviceHandle.Handle, SERVICE_CONFIG_SERVICE_SID_INFO, (PBYTE)&sidInfo, sizeof(sidInfo), &bytesNeeded))
-    {
-        return ErrorCode::FromWin32Error(::GetLastError());
-    }
-
-    return ErrorCodeValue::Success;
-}
-
 ErrorCode ServiceController::SetPreshutdownTimeout(DWORD preshutdownTimeout)
 {
     ServiceHandle scmHandle(::OpenSCManager(nullptr, nullptr, SC_MANAGER_CONNECT));
@@ -531,28 +478,6 @@ ErrorCode ServiceController::SetPreshutdownTimeout(DWORD preshutdownTimeout)
 
     SERVICE_PRESHUTDOWN_INFO preshutdownInfo = { preshutdownTimeout };
     if (!ChangeServiceConfig2W(serviceHandle.Handle, SERVICE_CONFIG_PRESHUTDOWN_INFO, (PBYTE)&preshutdownInfo))
-    {
-        return ErrorCode::FromWin32Error(::GetLastError());
-    }
-
-    return ErrorCodeValue::Success;
-}
-
-ErrorCode ServiceController::SetServiceSIDType(const SERVICE_SID_INFO& sidInfo)
-{
-    ServiceHandle scmHandle(::OpenSCManager(nullptr, nullptr, SC_MANAGER_CONNECT));
-    if (!scmHandle.Handle)
-    {
-        return ErrorCode::FromWin32Error(::GetLastError());
-    }
-
-    ServiceHandle serviceHandle(::OpenService(scmHandle.Handle, serviceName_.c_str(), SERVICE_CHANGE_CONFIG));
-    if (!serviceHandle.Handle)
-    {
-        return ErrorCode::FromWin32Error(::GetLastError());
-    }
-
-    if (!ChangeServiceConfig2W(serviceHandle.Handle, SERVICE_CONFIG_SERVICE_SID_INFO, (PBYTE)&sidInfo))
     {
         return ErrorCode::FromWin32Error(::GetLastError());
     }
@@ -580,72 +505,6 @@ ErrorCode ServiceController::GetState(DWORD & state)
         return ErrorCode::FromWin32Error(::GetLastError());
     }
     state = status.dwCurrentState;
-    return ErrorCodeValue::Success;
-}
-
-ErrorCode ServiceController::SetServiceAccount(std::wstring const & accountName, SecureString const & password)
-{
-    ServiceHandle scmHandle(::OpenSCManager(nullptr, nullptr, SC_MANAGER_CONNECT));
-    if (!scmHandle.Handle)
-    {
-        return ErrorCode::FromWin32Error(::GetLastError());
-    }
-
-    ServiceHandle serviceHandle(::OpenService(scmHandle.Handle, serviceName_.c_str(), SERVICE_CHANGE_CONFIG));
-    if (!serviceHandle.Handle)
-    {
-        return ErrorCode::FromWin32Error(::GetLastError());
-    }
-
-    if (!ChangeServiceConfig(
-        serviceHandle.Handle,
-        SERVICE_NO_CHANGE,
-        SERVICE_NO_CHANGE,
-        SERVICE_NO_CHANGE,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
-        (accountName != L"") ? accountName.c_str() : NULL,
-        (!password.IsEmpty()) ? password.GetPlaintext().c_str() : NULL,
-        NULL))
-    {
-        return ErrorCode::FromWin32Error(::GetLastError());
-    }
-
-    return ErrorCodeValue::Success;
-}
-
-ErrorCode ServiceController::SetStartupType(DWORD startupType)
-{
-    ServiceHandle scmHandle(::OpenSCManager(nullptr, nullptr, SC_MANAGER_CONNECT));
-    if (!scmHandle.Handle)
-    {
-        return ErrorCode::FromWin32Error(::GetLastError());
-    }
-
-    ServiceHandle serviceHandle(::OpenService(scmHandle.Handle, serviceName_.c_str(), SERVICE_CHANGE_CONFIG));
-    if (!serviceHandle.Handle)
-    {
-        return ErrorCode::FromWin32Error(::GetLastError());
-    }
-
-    if (!ChangeServiceConfig(
-        serviceHandle.Handle,
-        SERVICE_NO_CHANGE,
-        startupType,
-        SERVICE_NO_CHANGE,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
-        NULL))
-    {
-        return ErrorCode::FromWin32Error(::GetLastError());
-    }
-
     return ErrorCodeValue::Success;
 }
 
@@ -747,29 +606,6 @@ ErrorCode ServiceController::SetServiceFailureActionsForRestart(DWORD const & de
     return ErrorCodeValue::Success;
 }
 
-DWORD ServiceController::GetNotifyMask(ServiceControllerStatus::Enum const status)
-{
-    switch (status)
-    {
-    case ServiceControllerStatus::Stopped:
-        return SERVICE_NOTIFY_STOPPED;
-    case ServiceControllerStatus::StartPending:
-        return SERVICE_NOTIFY_START_PENDING;
-    case ServiceControllerStatus::StopPending:
-        return SERVICE_NOTIFY_STOP_PENDING;
-    case ServiceControllerStatus::Running:
-        return SERVICE_NOTIFY_RUNNING;
-    case ServiceControllerStatus::ContinuePending:
-        return SERVICE_NOTIFY_CONTINUE_PENDING;
-    case ServiceControllerStatus::PausePending:
-        return SERVICE_NOTIFY_PAUSE_PENDING;
-    case ServiceControllerStatus::Paused:
-        return SERVICE_NOTIFY_PAUSED;
-    default:
-        Assert::CodingError("Unknown service controller status {0}", static_cast<short>(status));
-    }
-}
-
 ErrorCode ServiceController::WaitForStatus(ServiceControllerStatus::Enum const expectedStatusEnum, TimeSpan const & timeout)
 {
     ServiceHandle scmHandle(::OpenSCManager(nullptr, nullptr, SC_MANAGER_ENUMERATE_SERVICE));
@@ -824,20 +660,6 @@ ErrorCode ServiceController::WaitForServiceStop(TimeSpan const & timeout)
 ErrorCode ServiceController::WaitForServiceStart(TimeSpan const & timeout)
 {
     return WaitForStatus(ServiceControllerStatus::Running, timeout);
-}
-
-bool ServiceController::IsServiceRunning()
-{
-    DWORD serviceState = 0;
-    ErrorCode errorCode(ErrorCodeValue::Success);
-
-    errorCode = this->GetState(serviceState);
-    if (!errorCode.IsSuccess())
-    {
-        return false;
-    }
-
-    return serviceState == SERVICE_RUNNING;
 }
 
 ErrorCode ServiceController::StartServiceByName(std::wstring const & serviceName, bool waitForServiceStart, TimeSpan const & timeout)

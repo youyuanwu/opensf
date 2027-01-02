@@ -33,9 +33,6 @@ namespace Common
 
         static Common::ErrorCode DeleteGroupAccount(std::wstring const & groupName);
 
-        static Common::ErrorCode DeleteUsersWithCommentPrefix(std::wstring const & commentPrefix);
-        static Common::ErrorCode DeleteGroupWithCommentPrefix(std::wstring const & commentPrefix);
-
         static Common::ErrorCode GetMembership(std::wstring const & accountName, /* [out] */ std::vector<std::wstring> & memberOf);
         static Common::ErrorCode GetMembers(std::wstring const & accountName, /* [out] */ std::vector<std::wstring> & members);
 

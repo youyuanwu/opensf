@@ -73,38 +73,6 @@ ErrorCode SMBShareUtility::DeleteShare(std::wstring const & shareName)
     return ErrorCode::FromWin32Error(result); 
 }
 
-set<wstring> SMBShareUtility::DeleteOrphanShares()
-{
-    set<wstring> deletedShares;
-    PSHARE_INFO_2 bufferPtr, currentPtr;
-    DWORD entriesCount, totalCount, resume;
-    NET_API_STATUS result;
-    do
-    {
-        result = NetShareEnum(NULL, 2, (LPBYTE *) &bufferPtr, MAX_PREFERRED_LENGTH, &entriesCount, &totalCount, &resume);
-        if(result == ERROR_SUCCESS || result == ERROR_MORE_DATA)
-        {
-            currentPtr = bufferPtr;
-            for(DWORD i=0; i<entriesCount; i++)
-            {
-                if(StringUtility::AreEqualCaseInsensitive(currentPtr->shi2_remark, *WindowsFabricSMBShareRemark) &&
-                    !Directory::Exists(currentPtr->shi2_path))
-                {
-                    auto error = DeleteShare(currentPtr->shi2_netname);                        
-                    if(error.IsSuccess())
-                    {
-                        deletedShares.insert(currentPtr->shi2_netname);
-                    }
-                }
-                currentPtr++;
-            }
-            NetApiBufferFree(bufferPtr);
-        }
-    }while(result == ERROR_MORE_DATA);
-
-    return deletedShares;
-}
-
 ErrorCode SMBShareUtility::EnableAnonymousAccess(wstring const & localPath, wstring const & shareName, std::uint32_t accessMask, SidSPtr const & anonymousSid, TimeSpan const & timeout)
 {
 	TimeoutHelper timeoutHelper(timeout);
