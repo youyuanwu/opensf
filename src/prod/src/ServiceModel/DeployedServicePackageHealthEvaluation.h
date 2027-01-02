@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include <tuple>
+
 namespace ServiceModel
 {
     class DeployedServicePackageHealthEvaluation
@@ -53,12 +55,7 @@ namespace ServiceModel
 
         void JsonProperties(Common::JsonFields & fields) override
         {
-            __super::JsonProperties(fields);
-            fields.Field(Constants::Name, applicationName_);
-            fields.Field(Constants::ServiceManifestName, serviceManifestName_);
-            fields.Field(Constants::NodeName, nodeName_);
-            fields.Field(Constants::UnhealthyEvaluations, unhealthyEvaluations_);
-            fields.Field(Constants::ServicePackageActivationId, servicePackageActivationId_);
+            fields.Reflect(*this, json_fields);
         }
 
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
@@ -75,6 +72,14 @@ namespace ServiceModel
         std::wstring applicationName_;
         std::wstring serviceManifestName_;
         std::wstring servicePackageActivationId_;
+
+    public:
+        static constexpr auto json_fields = std::tuple_cat(json_base_fields, std::tuple{
+            "Name", &DeployedServicePackageHealthEvaluation::applicationName_,
+            "ServiceManifestName", &DeployedServicePackageHealthEvaluation::serviceManifestName_,
+            "NodeName", &DeployedServicePackageHealthEvaluation::nodeName_,
+            "UnhealthyEvaluations", &DeployedServicePackageHealthEvaluation::unhealthyEvaluations_,
+            "ServicePackageActivationId", &DeployedServicePackageHealthEvaluation::servicePackageActivationId_});
     };
 
     DEFINE_HEALTH_EVALUATION_ACTIVATOR(DeployedServicePackageHealthEvaluation, FABRIC_HEALTH_EVALUATION_KIND_DEPLOYED_SERVICE_PACKAGE)

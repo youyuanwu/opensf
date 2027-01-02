@@ -6,6 +6,7 @@
 #pragma once
 
 #include <cstdint>
+#include <tuple>
 
 namespace ServiceModel
 {
@@ -59,13 +60,7 @@ namespace ServiceModel
 
         void JsonProperties(Common::JsonFields & fields) override
         {
-            __super::JsonProperties(fields);
-            fields.Field(Constants::UpgradeDomainName, upgradeDomainName_);
-            fields.Field(Constants::BaselineErrorCount, baselineErrorCount_);
-            fields.Field(Constants::BaselineTotalCount, baselineTotalCount_);
-            fields.Field(Constants::TotalCount, totalCount_);
-            fields.Field(Constants::MaxPercentUpgradeDomainDeltaUnhealthyNodes, maxPercentUpgradeDomainDeltaUnhealthyNodes_);
-            fields.Field(Constants::UnhealthyEvaluations, unhealthyEvaluations_);
+            fields.Reflect(*this, json_fields);
         }
 
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
@@ -80,6 +75,15 @@ namespace ServiceModel
         std::uint32_t baselineTotalCount_;
         std::uint32_t totalCount_;
         unsigned char maxPercentUpgradeDomainDeltaUnhealthyNodes_;
+
+    public:
+        static constexpr auto json_fields = std::tuple_cat(json_base_fields, std::tuple{
+            "UpgradeDomainName", &UpgradeDomainDeltaNodesCheckHealthEvaluation::upgradeDomainName_,
+            "BaselineErrorCount", Common::JsonWireMember<&UpgradeDomainDeltaNodesCheckHealthEvaluation::baselineErrorCount_>{},
+            "BaselineTotalCount", Common::JsonWireMember<&UpgradeDomainDeltaNodesCheckHealthEvaluation::baselineTotalCount_>{},
+            "TotalCount", Common::JsonWireMember<&UpgradeDomainDeltaNodesCheckHealthEvaluation::totalCount_>{},
+            "MaxPercentUpgradeDomainDeltaUnhealthyNodes", Common::JsonWireMember<&UpgradeDomainDeltaNodesCheckHealthEvaluation::maxPercentUpgradeDomainDeltaUnhealthyNodes_>{},
+            "UnhealthyEvaluations", &UpgradeDomainDeltaNodesCheckHealthEvaluation::unhealthyEvaluations_});
     };
 
     DEFINE_HEALTH_EVALUATION_ACTIVATOR( UpgradeDomainDeltaNodesCheckHealthEvaluation, FABRIC_HEALTH_EVALUATION_KIND_UPGRADE_DOMAIN_DELTA_NODES_CHECK )

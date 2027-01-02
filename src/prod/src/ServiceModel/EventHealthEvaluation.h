@@ -6,6 +6,7 @@
 #pragma once
 
 #include <cstdint>
+#include <tuple>
 
 namespace ServiceModel
 {
@@ -51,9 +52,7 @@ namespace ServiceModel
 
         void JsonProperties(Common::JsonFields & fields) override
         {
-            __super::JsonProperties(fields);
-            fields.Field(Constants::UnhealthyEvent, unhealthyEvent_);
-            fields.Field(Constants::ConsiderWarningAsError, considerWarningAsError_);
+            fields.Reflect(*this, json_fields);
         }
 
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
@@ -64,6 +63,11 @@ namespace ServiceModel
     private:
         HealthEvent unhealthyEvent_;
         bool considerWarningAsError_;
+
+    public:
+        static constexpr auto json_fields = std::tuple_cat(json_base_fields, std::tuple{
+            "UnhealthyEvent", &EventHealthEvaluation::unhealthyEvent_,
+            "ConsiderWarningAsError", &EventHealthEvaluation::considerWarningAsError_});
     };
 
     DEFINE_HEALTH_EVALUATION_ACTIVATOR( EventHealthEvaluation, FABRIC_HEALTH_EVALUATION_KIND_EVENT )

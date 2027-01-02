@@ -65,7 +65,8 @@ target_link_libraries(Common.Test PRIVATE opensf::fabrictypes_module)
 # Upstream tests still use the model round-trip helper and the API proxy module.
 target_sources(ServiceModel.Test PRIVATE serialization/ModelV2RoundTrip.cpp serialization/QueryTime.Test.cpp
     serialization/ReflectedJson.Test.cpp serialization/NamingJson.Test.cpp serialization/UpgradeJson.Test.cpp
-    serialization/HealthAdapters.Test.cpp serialization/Secret.Test.cpp serialization/AccessControl.Test.cpp
+    serialization/HealthAdapters.Test.cpp serialization/HealthEvaluationJson.Test.cpp
+    serialization/Secret.Test.cpp serialization/AccessControl.Test.cpp
     serialization/PublicApiList.Test.cpp serialization/DeploymentJson.Test.cpp serialization/GatewayJson.Test.cpp
     serialization/ChaosJson.Test.cpp serialization/ResourceJson.Test.cpp serialization/ModelV2Json.Test.cpp)
 target_sources(FM.Test PRIVATE failover/NetworkAllocationPool.Test.cpp failover/FaultInjector.Test.cpp)

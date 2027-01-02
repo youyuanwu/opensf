@@ -6,6 +6,7 @@
 #pragma once 
 
 #include <cstdint>
+#include <tuple>
 
 namespace ServiceModel
 {
@@ -51,11 +52,7 @@ namespace ServiceModel
 
         void JsonProperties(Common::JsonFields & fields) override
         {
-            __super::JsonProperties(fields);
-            fields.Field(Constants::ServiceTypeName, serviceTypeName_);
-            fields.Field(Constants::UnhealthyEvaluations, unhealthyEvaluations_);
-            fields.Field(Constants::MaxPercentUnhealthyServices, maxPercentUnhealthyServices_);
-            fields.Field(Constants::TotalCount, totalCount_);
+            fields.Reflect(*this, json_fields);
         }
 
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
@@ -68,6 +65,13 @@ namespace ServiceModel
         std::wstring serviceTypeName_;
         unsigned char maxPercentUnhealthyServices_;
         std::uint32_t totalCount_;
+
+    public:
+        static constexpr auto json_fields = std::tuple_cat(json_base_fields, std::tuple{
+            "ServiceTypeName", &ServicesHealthEvaluation::serviceTypeName_,
+            "UnhealthyEvaluations", &ServicesHealthEvaluation::unhealthyEvaluations_,
+            "MaxPercentUnhealthyServices", Common::JsonWireMember<&ServicesHealthEvaluation::maxPercentUnhealthyServices_>{},
+            "TotalCount", Common::JsonWireMember<&ServicesHealthEvaluation::totalCount_>{}});
     };
 
     DEFINE_HEALTH_EVALUATION_ACTIVATOR( ServicesHealthEvaluation, FABRIC_HEALTH_EVALUATION_KIND_SERVICES )

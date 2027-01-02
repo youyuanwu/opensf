@@ -378,7 +378,7 @@ Native JSON contract inventory:
 | --- | --- |
 | Process debug settings, query names, endpoints, NAT, image builder, container maps, container responses, image tags, health masks and statistics | Reflected aggregates and the compatibility helpers above |
 | Application, service, replica, load, node, deployment and network queries, provisioning, package transfers, repairs, upgrades, gateway payloads, fault analysis, Chaos, secrets, resource claims, ModelV2, naming properties and pages, service endpoints, network policies, health policies, filters, events and results | Direct Glaze bindings listed below |
-| Other ServiceModel queries, polymorphic health evaluations, naming operations and values, upgrade safety checks, Chaos event, volume provider and autoscaling activation, and reliability | `Common::JsonFields` with ordered fields, inherited contracts and `Kind` activation |
+| Other ServiceModel queries, naming operations and values, upgrade safety checks, reliability, and runtime selection of health evaluations, Chaos events, volume providers and autoscaling types | `Common::JsonFields` with ordered fields, inherited contracts and `Kind` activation |
 | Other Hosting container and network payloads, management requests, gateway and native interop fixtures | The same field binding with SF names, maps and serializer flags |
 
 The SF entry points above also accept models with `static constexpr bool
@@ -532,8 +532,11 @@ objects without changing the format of other requests.
   eight entity results, seven aggregate states and optional `HealthStatistics`
   use fixed bindings. `ReplicaHealth` writes `ReplicaId` or `InstanceId` by
   service kind; `ReplicaAggregatedHealthState` always writes `ReplicaId`.
-  `HealthEvaluation` binds the envelope and leaves `Kind` activation to its
-  polymorphic payload.
+- Health evaluations: `HealthEvaluation` selects the concrete payload by
+  `Kind`. All 21 concrete evaluations share the `Kind`, `Description` and
+  `AggregatedHealthState` prefix. Each places `UnhealthyEvaluations` in its
+  original position. See the
+  [evaluation cases](../../opensf/tests/serialization/HealthEvaluationJson.Test.cpp).
 - Health chunks: `ClusterHealthChunk` binds the node and application trees,
   including both service partitions and deployed service packages. Each list
   preserves the server's `TotalCount` independently of the returned `Items`.
@@ -547,6 +550,8 @@ maps accept objects or `Key`/`Value` arrays, keep the first duplicate and emit a
 forms but writes an object when the predicate holds.
 `Common::JsonConditionalMember<&Model::member, predicate>{}` evaluates the
 predicate on the model only when writing, including inside a `JsonFields` list.
+Vectors of models with `json_fields` bind directly even when the vector is
+conditional, so nested fields honor the same serializer flags as the parent.
 Input may supply the member before its discriminator. An optional third argument
 selects an API-specific key on both paths, as in the partition epoch binding.
 `Common::JsonOutputMember<getter>{}` computes a value for output and ignores

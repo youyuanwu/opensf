@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include <tuple>
+
 namespace ServiceModel
 {
     class PartitionHealthEvaluation
@@ -41,9 +43,7 @@ namespace ServiceModel
 
         void JsonProperties(Common::JsonFields & fields) override
         {
-            __super::JsonProperties(fields);
-            fields.Field(Constants::PartitionId, partitionId_);
-            fields.Field(Constants::UnhealthyEvaluations, unhealthyEvaluations_);
+            fields.Reflect(*this, json_fields);
         }
 
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
@@ -54,6 +54,11 @@ namespace ServiceModel
 
     private:
         Common::Guid partitionId_;
+
+    public:
+        static constexpr auto json_fields = std::tuple_cat(json_base_fields, std::tuple{
+            "PartitionId", Common::JsonWireMember<&PartitionHealthEvaluation::partitionId_>{},
+            "UnhealthyEvaluations", &PartitionHealthEvaluation::unhealthyEvaluations_});
     };
 
     DEFINE_HEALTH_EVALUATION_ACTIVATOR( PartitionHealthEvaluation, FABRIC_HEALTH_EVALUATION_KIND_PARTITION )

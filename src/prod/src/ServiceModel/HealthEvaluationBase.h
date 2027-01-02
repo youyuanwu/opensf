@@ -6,6 +6,7 @@
 #pragma once
 
 #include <cstdint>
+#include <tuple>
 
 namespace ServiceModel
 {
@@ -76,9 +77,7 @@ namespace ServiceModel
 
         void JsonProperties(Common::JsonFields & fields) override
         {
-            fields.Enum(Constants::Kind, kind_);
-            fields.Field(Constants::Description, description_);
-            fields.Enum(Constants::AggregatedHealthState, aggregatedHealthState_);
+            fields.Reflect(*this, json_base_fields);
         }
 
         JSON_TYPE_ACTIVATOR_METHOD(HealthEvaluationBase, FABRIC_HEALTH_EVALUATION_KIND, kind_, CreateSPtr)
@@ -100,6 +99,11 @@ namespace ServiceModel
         FABRIC_HEALTH_EVALUATION_KIND kind_;
         std::wstring description_;
         FABRIC_HEALTH_STATE aggregatedHealthState_;
+
+        static constexpr auto json_base_fields = std::tuple{
+            "Kind", Common::JsonWireMember<&HealthEvaluationBase::kind_>{},
+            "Description", &HealthEvaluationBase::description_,
+            "AggregatedHealthState", Common::JsonWireMember<&HealthEvaluationBase::aggregatedHealthState_>{}};
     };
 
     template<FABRIC_HEALTH_EVALUATION_KIND Kind>
