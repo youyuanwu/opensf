@@ -3428,7 +3428,8 @@ keeps Asio TCP and Fabric framing. Reusable credentials, per-connection TLS
 and [Fabric thumbprint admission](ssc.md#fabric-thumbprint-admission) are
 independent modules. Linux TCP supports [explicit SSC opt-in](ssc.md#live-integration-checks)
 for mutual authentication by leaf pin, [trusted name and issuer](ssc.md#fabric-name-and-issuer-admission)
-or [implicit peer trust](ssc.md#linux-implicit-peer-trust).
+or [implicit peer trust](ssc.md#linux-implicit-peer-trust). Non-peer listeners
+can enforce [certificate client roles](ssc.md#linux-certificate-client-roles).
 The default backend is unchanged.
 
 `linux-dev` and `linux-release` use the pinned `third_party/vcpkg` submodule
@@ -4400,7 +4401,7 @@ transactions. They do not test power loss or distributed failover.
 lease traffic. `OpenSF.TcpLoopback.Test` sends a serialized ServiceModel application
 identifier to an ephemeral port on `127.0.0.1` and verifies the reply's
 payload and request ID. It checks plaintext and all four legacy/SSC TLS
-pairings, client CN and DNS name/issuer admission, peer rejection,
+pairings, user and admin certificate roles, client CN and DNS name/issuer admission, peer rejection,
 [timer-driven issuer-store refresh](ssc.md#linux-issuer-store-refresh) and certificate renewal
 with an established connection still active. To run both Transport suites:
 

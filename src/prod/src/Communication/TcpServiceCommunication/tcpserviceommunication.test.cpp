@@ -576,6 +576,10 @@ namespace Communication
                 expect(unsupported.SetRemoteCertIssuerPublicKeys(keys).IsSuccess()) << fatal;
                 expect(!TransportSecurity::SupportsSscTls(unsupported));
             }
+            else if (useSscTls_)
+            {
+                expect(tlsSettings_.EnableAdminRole(thumbprint, {}, L"").IsSuccess()) << fatal;
+            }
 #endif
             auto partitionId = Guid::NewGuid();
             Common::AutoResetEvent isMessageHandled(false);
@@ -612,6 +616,11 @@ namespace Communication
                 {
                     auto pin = strict.RemoteCertThumbprints().Value().begin()->PrimaryToString();
                     expect(strict.SetRemoteCertThumbprints(pin + L"?true").IsSuccess()) << fatal;
+                    auto roles = tlsSettings_;
+                    expect(roles.EnableAdminRole(L"", {}, L"").IsSuccess()) << fatal;
+                    checkConflict(roles, true);
+                    expect(roles.EnableAdminRole(pin + L"?true", {}, L"").IsSuccess()) << fatal;
+                    checkConflict(roles, true);
                 }
                 checkConflict(strict, true);
                 auto unsupported = tlsSettings_;

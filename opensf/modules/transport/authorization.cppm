@@ -123,6 +123,17 @@ export namespace opensf::transport::authorization
                 { return policy.admit(peer, true, local); }};
         }
 
+        [[nodiscard]] ssc::result<bool> matches_admitted_client(ssc::tls::peer_validation_result const & peer) const
+        {
+            using enum ssc::tls::validation_stage_status;
+            if (!peer.accepted || peer.stages.callback != passed || peer.stages.name != not_requested ||
+                !peer.certificate || !peer.chain || peer_match_)
+                return std::unexpected(ssc::error{ssc::errc::invalid_state, "expected admitted client and explicit rules"});
+
+            return admit({&*peer.certificate, &*peer.chain, peer.errors, peer.stages, peer.matched_target_indices},
+                true, {});
+        }
+
     private:
         certificate_policy() = default;
 
