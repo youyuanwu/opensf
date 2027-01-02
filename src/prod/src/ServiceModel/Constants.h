@@ -215,9 +215,7 @@ public: \
         static Common::WStringLiteral const Content;
         static Common::WStringLiteral const UriPath;
         static Common::WStringLiteral const HttpVerb;
-        static Common::WStringLiteral const HttpStatus;
         static Common::WStringLiteral const HttpRequestBody;
-        static Common::WStringLiteral const HttpResponseBody;
         static Common::WStringLiteral const HttpContentType;
         static Common::WStringLiteral const HttpContentEncoding;
         static Common::WStringLiteral const CreateFabricDump;

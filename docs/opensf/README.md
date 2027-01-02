@@ -344,6 +344,14 @@ exchange `NamesArgument` this way. Hosting reads its optional process debug
 file directly from bytes and replaces `ExePath` and `Arguments` only on
 success. Use `read` and `write` for new formats.
 
+For reflected SF transport payloads, `read_wire<T>` keeps the legacy
+string and null conversions but requires exactly one complete document.
+Hosting reads Docker image tags directly as `std::vector<NodeAvailableImage>`.
+The container API response uses `json_key` to map `ContentType` and
+`ContentEncoding` to the hyphenated HTTP keys. Its output borrows the
+strings and omits the content headers when there is no body. See the
+[container API cases](../../opensf/tests/hosting/ContainerApi.Test.cpp).
+
 For container options, `read_legacy_string_map<"Config">` accepts both
 `{"Config":{"key":"value"}}` and `{"Config":[{"Key":"key","Value":"value"}]}`.
 Both forms keep the first value for a repeated key. The client uses
@@ -368,9 +376,9 @@ Native JSON contract inventory:
 
 | Area | Glaze binding |
 | --- | --- |
-| Process debug settings, query names, endpoints, NAT, image builder, container maps, health masks and statistics | Reflected aggregates and the compatibility helpers above |
+| Process debug settings, query names, endpoints, NAT, image builder, container maps, container responses, image tags, health masks and statistics | Reflected aggregates and the compatibility helpers above |
 | ServiceModel queries, health chunks and evaluations, ModelV2, Naming, upgrades, Chaos and reliability | `Common::JsonFields` with ordered fields, inherited contracts and `Kind` activation |
-| Hosting container and network payloads, management and repair requests, gateway, service endpoints and native interop fixtures | The same field binding with SF names, maps and serializer flags |
+| Other Hosting container and network payloads, management and repair requests, gateway, service endpoints and native interop fixtures | The same field binding with SF names, maps and serializer flags |
 
 For a model that needs runtime field names or polymorphism, include
 `Common/Serializable.h` and import `opensf.common.json` before its definition.

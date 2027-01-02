@@ -4,22 +4,13 @@
 
 #pragma once
 
+#include <string>
+#include <vector>
+
 namespace Hosting2
 {
-    class NodeAvailableImage : public Common::IFabricJsonSerializable
+    struct NodeAvailableImage
     {
-    public:
-        NodeAvailableImage() = default;
-        ~NodeAvailableImage() = default;
-
-        void JsonProperties(Common::JsonFields & fields) override
-        {
-            fields.Field(NodeAvailableImage::RepoTagsParameter, AvailableImages_);
-        }
-
-    public:
-        std::vector<std::wstring> AvailableImages_;
-
-        static Common::WStringLiteral const RepoTagsParameter;
+        std::vector<std::wstring> RepoTags;
     };
 }

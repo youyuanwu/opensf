@@ -26,13 +26,20 @@ struct glz::meta<std::wstring>
     using mimic = std::string;
 };
 
-template<class T> requires (T::json_omit_empty)
+template<class T> requires (T::json_omit_empty || requires (std::string_view key) { T::json_key(key); })
 struct glz::meta<T>
 {
     static constexpr bool skip_if(auto const& field, std::string_view, glz::meta_context)
+        requires (T::json_omit_empty)
     {
         if constexpr (requires { field.empty(); }) { return field.empty(); }
         return false;
+    }
+
+    static constexpr std::string_view rename_key(std::string_view key)
+        requires requires { T::json_key(key); }
+    {
+        return T::json_key(key);
     }
 };
 
@@ -220,14 +227,38 @@ namespace opensf::json
         return read_as<T, legacy_options>(bytes);
     }
 
-    export template<class T>
-    [[nodiscard]] std::expected<T, error> read_legacy_object(std::wstring_view text)
+    struct wire_options : legacy_object_options
+    {
+        bool validate_trailing_whitespace = true;
+        bool append_arrays = true;
+    };
+
+    template<class T, auto Options>
+    std::expected<T, error> read_utf16(std::wstring_view text)
     {
         if (text.contains(L'\0')) { return std::unexpected(error{.ec = error_code::syntax_error}); }
         auto bytes = utf16::to_utf8(text);
         if (!bytes) { return std::unexpected(error{.ec = error_code::unicode_escape_conversion_failure}); }
+        if constexpr (std::derived_from<decltype(Options), wire_options>)
+        {
+            glz::skip boundary;
+            if (auto result = glz::read<Options>(boundary, std::string_view(*bytes))) { return std::unexpected(result); }
+        }
         // Glaze's streaming context rejects fields that would borrow the temporary UTF-8 buffer.
-        return read_as<T, legacy_options, glz::streaming_context>(std::string_view(*bytes));
+        return read_as<T, Options, glz::streaming_context>(std::string_view(*bytes));
+    }
+
+    export template<class T>
+    [[nodiscard]] std::expected<T, error> read_legacy_object(std::wstring_view text)
+    {
+        return read_utf16<T, legacy_options>(text);
+    }
+
+    // Transport payloads require one complete document, unlike legacy config files.
+    export template<class T>
+    [[nodiscard]] std::expected<T, error> read_wire(std::wstring_view text)
+    {
+        return read_utf16<T, wire_options{legacy_options}>(text);
     }
 
     using string_map = std::map<std::wstring, std::wstring>;

@@ -276,7 +276,6 @@ set( LINUX_SOURCES
     ../GetContainerInfoReply.cpp
     ../GetContainerInfoRequest.cpp
     ../GetImagesReply.cpp
-    ../NodeAvailableImages.cpp
     )
 
 set( LINUX_SOURCES_CRI

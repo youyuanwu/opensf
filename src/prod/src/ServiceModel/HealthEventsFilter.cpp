@@ -3,9 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/JsonUInt32.h"
+
 import std;
 import opensf.common.error;
-import opensf.common.strings;
 import opensf.fabrictypes;
 import opensf.json;
 import opensf.servicemodel.health;
@@ -22,7 +23,7 @@ namespace ServiceModel
 
     struct HealthMaskInput
     {
-        std::optional<std::variant<double, std::wstring>> HealthStateFilter;
+        JsonUInt32Input HealthStateFilter;
     };
 }
 
@@ -105,28 +106,10 @@ std::wstring HealthStateFilterHelper::ToJsonString(HealthStateFilterMask mask)
 ErrorCode HealthStateFilterHelper::FromJsonString(std::wstring const & str, HealthStateFilterMask & mask)
 {
     auto input = opensf::json::read_legacy_object<HealthMaskInput>(str);
-    if (!input) { return ErrorCodeValue::SerializationError; }
-    if (!input->HealthStateFilter) { return ErrorCode::Success(); }
-
-    // The SF reader accepts quoted numbers and checks the double before narrowing.
-    double number = 0;
-    auto const & field = *input->HealthStateFilter;
-    if (auto text = std::get_if<std::wstring>(&field))
-    {
-        if (!text->empty() && !StringUtility::TryFromWString(*text, number))
-        {
-            return ErrorCodeValue::SerializationError;
-        }
-    }
-    else
-    {
-        number = std::get<double>(field);
-    }
-    if (!(number >= 0 && number <= std::numeric_limits<HealthStateFilterMask>::max()))
+    if (!input || !TryReadJsonUInt32(input->HealthStateFilter, mask))
     {
         return ErrorCodeValue::SerializationError;
     }
-    mask = static_cast<HealthStateFilterMask>(number);
     return ErrorCode::Success();
 }
 

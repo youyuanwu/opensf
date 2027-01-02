@@ -2212,7 +2212,7 @@ protected:
         else
         {
             ContainerApiResponse containerApiResponse;
-            error = opensf::deserialize_json(containerApiResponse, result);
+            error = containerApiResponse.FromJsonString(result);
 
             if (error.IsSuccess())
             {
@@ -2499,7 +2499,7 @@ protected:
             move(apiExecResp.ContentEncoding),
             move(responseBody));
 
-        error = opensf::serialize_json(responseObj, response_);
+        error = responseObj.ToJsonString(response_);
         if (!error.IsSuccess())
         {
             WriteWarning(

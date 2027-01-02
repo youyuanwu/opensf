@@ -191,8 +191,6 @@ namespace ServiceModel
 #endif
     WStringLiteral const Constants::HttpRequestBody(L"Body");
     GlobalWString const StringConstants::HttpRequestBody = make_global<std::wstring>(Constants::HttpRequestBody.cbegin());
-    WStringLiteral const Constants::HttpResponseBody(L"Body");
-    WStringLiteral const Constants::HttpStatus(L"Status");
     Common::WStringLiteral const Constants::CreateFabricDump(L"CreateFabricDump");
     Common::WStringLiteral const Constants::IsStateful(L"IsStateful");
     Common::WStringLiteral const Constants::UseImplicitHost(L"UseImplicitHost");

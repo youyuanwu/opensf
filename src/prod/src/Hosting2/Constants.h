@@ -42,8 +42,6 @@ namespace Hosting2
         static size_t const ApplicationHostTraceIdMaxLength;
         static std::int64_t const DockerNanoCpuMultiplier;
 
-        static const Common::WStringLiteral ContainerApiResult;
-
         static Common::GlobalWString WellKnownValueDelimiter;
         static Common::GlobalWString WellKnownPartitionIdFormat;
         static Common::GlobalWString WellKnownServiceNameFormat;
