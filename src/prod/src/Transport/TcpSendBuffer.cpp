@@ -311,30 +311,12 @@ void TcpSendBuffer::DropExpiredMessage(Frame & frame)
     }
 }
 
-ErrorCode TcpSendBuffer::EnqueueTlsControl(bool shutdown)
-{
-    std::vector<std::byte> bytes;
-    auto error = connection_->securityContext_->TakeTlsControl(shutdown, bytes);
-    if (!error.IsSuccess() || bytes.empty()) return error;
-    if (totalBufferedBytes_ + bytes.size() > limitInBytes_) return ErrorCodeValue::TransportSendQueueFull;
-    pendingControl_.insert(pendingControl_.end(), bytes.begin(), bytes.end());
-    totalBufferedBytes_ += bytes.size();
-    return ErrorCodeValue::Success;
-}
-
 ErrorCode TcpSendBuffer::Prepare()
 {
     sendingLength_ = 0;
     preparedBuffers_.resize(0);
 
-    // TLS control records are already encrypted and precede the next unprepared frame.
-    if (!pendingControl_.empty())
-    {
-        sendingControl_.swap(pendingControl_);
-        sendingLength_ = sendingControl_.size();
-        preparedBuffers_.push_back(ToSendDescriptor({sendingControl_.data(), sendingLength_}));
-        return ErrorCodeValue::Success;
-    }
+    if (PrepareTlsControl()) return ErrorCodeValue::Success;
 
     StopwatchTime now = Stopwatch::Now();
     ErrorCode error;
@@ -381,15 +363,7 @@ void TcpSendBuffer::Consume(std::size_t length)
     Invariant(totalBufferedBytes_ > 0 && (std::size_t)totalBufferedBytes_ >= length);
     Invariant(length == sendingLength_);
 
-    if (!sendingControl_.empty())
-    {
-        Invariant(length == sendingControl_.size());
-        sendingControl_.clear();
-        sendingLength_ = 0;
-        totalBufferedBytes_ -= length;
-        sentByteTotal_ += length;
-        return;
-    }
+    if (ConsumeTlsControl(length)) return;
 
     auto messageCountBefore = MessageCount();
     auto totalBufferedBytesBefore = totalBufferedBytes_;

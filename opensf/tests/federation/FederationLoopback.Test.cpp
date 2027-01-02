@@ -16,6 +16,8 @@ namespace FederationUnitTests
     using namespace Federation;
     using namespace Transport;
 
+    TransportSecuritySPtr LeaseSecurity(HANDLE application);
+
     template <typename Begin>
     static AsyncOperationSPtr WaitForCompletion(Begin begin)
     {
@@ -162,6 +164,8 @@ int main()
     {
         runRing({}, {}, [](SiteNode & seed, SiteNode & peer) {
             expect(!seed.Channel->Security()->UsesSscTls() && !peer.Channel->Security()->UsesSscTls());
+            auto security = LeaseSecurity(peer.GetLeaseAgent().LeaseHandle);
+            expect(security && !security->UsesSscTls()) << fatal;
         });
     };
 
@@ -176,6 +180,7 @@ int main()
             parameter.Name = L"UseSscTls";
             parameter.Value = std::move(value);
             parameter.IsEncrypted = encrypted;
+            settings->Set(L"Lease", ConfigParameter(parameter));
             settings->Set(L"Federation", std::move(parameter));
         };
 
@@ -194,13 +199,26 @@ int main()
         runRing(certs.settings(seedPin, peerPin + L"," + next), certs.settings(peerPin, seedPin),
             [&](SiteNode & seed, SiteNode & peer)
         {
-            for (auto const & security : {seed.Channel->Security(), peer.Channel->Security()})
+            auto seedLease = LeaseSecurity(seed.GetLeaseAgent().LeaseHandle);
+            auto peerLease = LeaseSecurity(peer.GetLeaseAgent().LeaseHandle);
+            for (auto const & security : {seed.Channel->Security(), peer.Channel->Security(), seedLease, peerLease})
             {
-                expect(security->UsesSscTls() && security->Settings().IsRemotePeer()) << fatal;
+                expect(security && security->UsesSscTls() && security->Settings().IsRemotePeer()) << fatal;
                 expect(security->SscHandshakeCount() > 0u) << fatal;
             }
 
             configure(L"false");
+            auto & agent = peer.GetLeaseAgent();
+            auto invalid = SecuritySettings();
+            invalid.EnablePeerToPeerMode();
+            expect(agent.SetSecurity(invalid).IsError(ErrorCodeValue::InvalidCredentials)) << fatal;
+            expect(LeaseSecurity(agent.LeaseHandle) == peerLease) << fatal;
+            auto seedSettings = certs.settings(seedPin, peerPin + L"," + next);
+            seedSettings.EnablePeerToPeerMode();
+            expect(seed.GetLeaseAgent().SetSecurity(seedSettings).IsSuccess()) << fatal;
+            expect(LeaseSecurity(agent.LeaseHandle) == peerLease) << fatal;
+            seedLease = LeaseSecurity(seed.GetLeaseAgent().LeaseHandle);
+            expect(seedLease && seedLease->UsesSscTls()) << fatal;
             auto initial = peer.Channel->Security();
             expect(peer.SetSecurity(SecuritySettings()).IsError(ErrorCodeValue::InvalidCredentials)) << fatal;
             expect(peer.Channel->Security() == initial) << fatal;
@@ -213,12 +231,33 @@ int main()
             auto replacement = certs.settings(next, seedPin);
             expect(peer.SetSecurity(replacement).IsSuccess()) << fatal;
             auto updated = peer.Channel->Security();
-            expect(updated != initial && updated->UsesSscTls() && updated->Settings().IsRemotePeer()) << fatal;
-            expect(*updated->Settings().X509FindValue() == *replacement.X509FindValue()) << fatal;
+            auto updatedLease = LeaseSecurity(agent.LeaseHandle);
+            expect(updated != initial && updatedLease != peerLease) << fatal;
+            expect(LeaseSecurity(seed.GetLeaseAgent().LeaseHandle) == seedLease) << fatal;
+            for (auto const & security : {updated, updatedLease})
+            {
+                expect(security && security->UsesSscTls() && security->Settings().IsRemotePeer()) << fatal;
+                expect(*security->Settings().X509FindValue() == *replacement.X509FindValue()) << fatal;
+            }
             auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(10);
-            while (!updated->SscHandshakeCount() && std::chrono::steady_clock::now() < deadline)
+            while ((!updated->SscHandshakeCount() || !updatedLease->SscHandshakeCount()) &&
+                std::chrono::steady_clock::now() < deadline)
                 std::this_thread::sleep_for(std::chrono::milliseconds(20));
-            expect(updated->SscHandshakeCount() > 0u) << fatal;
+            expect(updated->SscHandshakeCount() > 0u && updatedLease->SscHandshakeCount() > 0u) << fatal;
+
+            StopwatchTime monitor, subject;
+            auto remote = seed.Instance.ToString();
+            expect(agent.GetRemoteLeaseExpirationTime(remote, monitor, subject)) << fatal;
+            // Lease TTLs are rounded to milliseconds. Require a real renewal, not rounding jitter.
+            auto renewedMonitor = monitor + TimeSpan::FromSeconds(1);
+            auto renewedSubject = subject + TimeSpan::FromSeconds(1);
+            deadline = std::chrono::steady_clock::now() + std::chrono::seconds(15);
+            do
+            {
+                std::this_thread::sleep_for(std::chrono::milliseconds(100));
+                if (!agent.GetRemoteLeaseExpirationTime(remote, monitor, subject)) break;
+            } while ((monitor < renewedMonitor || subject < renewedSubject) && std::chrono::steady_clock::now() < deadline);
+            expect(monitor >= renewedMonitor && subject >= renewedSubject) << fatal;
         });
     };
 }

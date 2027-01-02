@@ -248,6 +248,7 @@ ErrorCode LTSendBuffer::Prepare()
 {
     sendingLength_ = 0;
     preparedBuffers_.resize(0);
+    if (PrepareTlsControl()) return ErrorCodeValue::Success;
 
     StopwatchTime now = Stopwatch::Now();
     ErrorCode error;
@@ -294,6 +295,7 @@ void LTSendBuffer::Consume(std::size_t length)
     ASSERT_IFNOT(totalBufferedBytes_ > 0, "totalBufferedBytes_ = {0}", totalBufferedBytes_);
     ASSERT_IFNOT((std::size_t)totalBufferedBytes_ >= length, "totalBufferedBytes_ = {0}, length = {1}", totalBufferedBytes_, length);
     ASSERT_IFNOT(length == sendingLength_, "length = {0}, sendingLength_ = {1}", length, sendingLength_);
+    if (ConsumeTlsControl(length)) return;
 
     FrameQueue::iterator frame = messageQueue_.begin();
     std::size_t consumedBytes = 0;
@@ -403,13 +405,15 @@ void LTSendBuffer::Abort()
         dropCount);
 
     messageQueue_.truncate_before(messageQueue_.cend());
+    pendingControl_.clear();
+    sendingControl_.clear();
     totalBufferedBytes_ = 0;
     sendingLength_ = 0;
 }
 
 bool LTSendBuffer::Empty() const
 {
-    return messageQueue_.empty();
+    return messageQueue_.empty() && pendingControl_.empty() && sendingControl_.empty();
 }
 
 bool LTSendBuffer::PurgeExpiredMessages(StopwatchTime now)

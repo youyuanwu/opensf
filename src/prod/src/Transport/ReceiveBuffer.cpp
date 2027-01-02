@@ -5,6 +5,7 @@
 
 #include "Transport/ComponentImports.h"
 #include "Transport/ConnectionTypes.h"
+#include "Transport/SecurityContextDeclarations.h"
 
 import std;
 import opensf.common.formatting;
@@ -20,6 +21,27 @@ ReceiveBuffer::ReceiveBuffer(TcpConnection* connectionPtr)
 , msgBuffers_(&receiveQueue_)
 , decrypted_(connectionPtr->receiveChunkSize_)
 {
+}
+
+bool ReceiveBuffer::DecodeFrames()
+{
+    msgBuffers_ = &decrypted_;
+    do
+    {
+        auto status = connectionPtr_->securityContext_->DecodeMessage(receiveQueue_, decrypted_);
+        if (FAILED(status)) return false;
+        if (status != SEC_I_CONTINUE_NEEDED) break;
+
+        // Serialize control extraction with Prepare(), never with the TLS receive lock held.
+        {
+            AcquireWriteLock grab(connectionPtr_->lock_);
+            if (!connectionPtr_->CanSendMessagesAlreadyQueued() ||
+                !connectionPtr_->sendBuffer_->EnqueueTlsControl(false).IsSuccess())
+                return false;
+        }
+        if (!connectionPtr_->Send(nullptr, TimeSpan::MaxValue, false).IsSuccess()) return false;
+    } while (!receiveQueue_.empty());
+    return true;
 }
 
 ReceiveBuffer::Buffers const & ReceiveBuffer::GetBuffers(std::size_t count)

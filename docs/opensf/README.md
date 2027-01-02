@@ -3858,6 +3858,8 @@ fixtures staged in its CTest working directory. `Lease.Test` uses localhost
 ports 20018 and 20019 and takes about 65 seconds per address family because
 it waits for lease renewals and duration changes. Its `LeaseWire` cases
 also check unaligned endpoint and identifier records and truncated lists.
+The [SSC Lease](ssc.md#linux-lease) case uses two additional SF test ports
+to check listener reuse and expiration when renewals stop.
 
 CTest runs the local functional cases by default. Allow several minutes for
 the queue, timeout and lease tests. Common, Transport and TcpServiceCommunication use separate test
@@ -4834,8 +4836,8 @@ user-space lease layer: two nodes join a ring on `127.0.0.1`, check both lease
 expiration times, exchange a routed request and reply, verify one-way,
 broadcast and multicast acknowledgments, and collect broadcast replies
 from both nodes before closing. The suite repeats this with
-[SSC Federation](ssc.md#linux-federation), rotating the joining node's
-certificate before routing. Lease uses the existing X.509 backend.
+[SSC Federation](ssc.md#linux-federation) and [SSC Lease](ssc.md#linux-lease),
+rotating the joining node's certificate and verifying renewal before routing.
 No kernel driver or deployed cluster is needed. These tests, Transport,
 TcpServiceCommunication and Replication use the SF test port range
 (22000-22999 by default); set `WinFabTestPorts=23000,23999` to change it.

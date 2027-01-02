@@ -4,7 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Transport/ComponentImports.h"
-#include "Transport/TransportSecurity.h"
+#include "Transport/SecurityUtil.h"
 import opensf.fabricruntime.contracts;
 #include "ServiceCommunicationTransportSettings.h"
 
@@ -200,27 +200,10 @@ bool ServiceCommunicationTransportSettings::operator == (ServiceCommunicationTra
     if (operationTimeout_ != otherSettings.OperationTimeout){
         return false;
     }
-    if (useSscTls_ != otherSettings.useSscTls_ || securitySettings_ != otherSettings.SecuritySetting){
+    if (useSscTls_ != otherSettings.useSscTls_) return false;
+    if (useSscTls_ ? !SecurityUtil::CanShareSscListener(securitySettings_, otherSettings.SecuritySetting)
+                   : securitySettings_ != otherSettings.SecuritySetting)
         return false;
-    }
-    if (useSscTls_)
-    {
-        // Reuse skips SetSscSecurity. Legacy equality omits peer mode, admin pins and chain flags.
-        auto const & other = otherSettings.SecuritySetting;
-        if (securitySettings_.IsRemotePeer() != other.IsRemotePeer()) return false;
-        if (!TransportSecurity::SupportsSscTls(securitySettings_) || !TransportSecurity::SupportsSscTls(other))
-            return false;
-        auto samePins = [](ThumbprintSet const & left, ThumbprintSet const & right)
-        {
-            return std::ranges::equal(left.Value(), right.Value(), [](Thumbprint const & a, Thumbprint const & b)
-            {
-                return a == b && a.CertChainShouldBeVerified() == b.CertChainShouldBeVerified();
-            });
-        };
-        if (!samePins(securitySettings_.RemoteCertThumbprints(), other.RemoteCertThumbprints()) ||
-            !samePins(securitySettings_.AdminClientCertThumbprints(), other.AdminClientCertThumbprints()))
-            return false;
-    }
     if (maxConcurrentCalls_ != otherSettings.MaxConcurrentCalls){
         return false;
     }

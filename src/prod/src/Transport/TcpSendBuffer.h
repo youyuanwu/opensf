@@ -52,7 +52,6 @@ namespace Transport
         bool Empty() const override;
 
         Common::ErrorCode Prepare() override;
-        Common::ErrorCode EnqueueTlsControl(bool shutdown) override;
         void Consume(size_t length) override;
 
         bool PurgeExpiredMessages(Common::StopwatchTime now) override;
@@ -67,7 +66,5 @@ namespace Transport
 
         using FrameQueue = Common::bique<Frame>;
         FrameQueue messageQueue_;
-        std::vector<std::byte> pendingControl_;
-        std::vector<std::byte> sendingControl_;
     };
 }

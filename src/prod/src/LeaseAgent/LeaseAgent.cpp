@@ -680,7 +680,7 @@ bool LeaseAgent::InitializeListenEndpoint(
     if (leaseAgent)
     {
         AcquireReadLock lockInScope(leaseAgent->leaseSecurityLock_);
-        if (SecurityProvider::IsWindowsProvider(leaseAgent->leaseSecurity_->SecurityProvider))
+        if (SecurityProvider::IsWindowsProvider(leaseAgent->initialSecuritySetting_.SecurityProvider()))
         {
             if (!CopyEndpointField(listenEndPoint.SspiTarget, SecurityConfig::GetConfig().ClusterSpn))
             {
@@ -727,7 +727,12 @@ ErrorCode LeaseAgent::OnOpen()
 {
     AcquireExclusiveLock lock(leaseAgentLock_);
 
+#ifdef PLATFORM_UNIX
+    // The user-mode driver acquires credentials on its actual transport, including SSC.
+    if (dummyLeaseDriverEnabled_ && !leaseSecurity_)
+#else
     if (!leaseSecurity_)
+#endif
     {
         leaseSecurity_ = std::make_shared<TransportSecurity>();
         auto error = leaseSecurity_->Set(initialSecuritySetting_);
@@ -773,7 +778,7 @@ ErrorCode LeaseAgent::OnOpen()
 
     appHandle_ = RegisterLeasingApplication(initialSecuritySetting_);
 
-    if (appHandle_ != NULL && SecurityProvider::IsWindowsProvider(leaseSecurity_->SecurityProvider))
+    if (appHandle_ != NULL && SecurityProvider::IsWindowsProvider(initialSecuritySetting_.SecurityProvider()))
     {
         if (!SetSecurityDescriptor())
         {
@@ -1334,15 +1339,12 @@ Cleanup:
 
     return dwError;
 }
-#endif
-
 TransportSecuritySPtr LeaseAgent::LeaseSecurity()
 {
     AcquireReadLock lockInScope(leaseAgentLock_);
     return leaseSecurity_;
 }
 
-#if !defined(PLATFORM_UNIX)
 void LeaseAgent::OnCompleteRemoteCertificateVerification(
     DWORD cbCertificate,
     PBYTE pbCertificate,
@@ -1385,38 +1387,32 @@ void LeaseAgent::OnCompleteRemoteCertificateVerification(
 
 Common::ErrorCode LeaseAgent::SetSecurity(SecuritySettings const & securitySettings)
 {
-    auto leaseTransportSecurityNew = std::make_shared<TransportSecurity>();
-    auto errorCode = leaseTransportSecurityNew->Set(securitySettings);
-    if (!errorCode.IsSuccess())
-    {
-        WriteError(TraceSecSettings, "Invalid security settings: {0}", errorCode);
-        return errorCode;
-    }
-
     AcquireWriteLock grab(leaseAgentLock_);
     AcquireWriteLock lockInScope(leaseSecurityLock_);
 
-    errorCode = leaseSecurity_->CanUpgradeTo(*leaseTransportSecurityNew);
-    if (!errorCode.IsSuccess())
+    if (leaseSecurity_)
     {
-        WriteError(TraceSecSettings, "CanUpgradeTo failed with error code {0}", errorCode.ErrorCodeValueToString());
-        return errorCode;
+        auto replacement = std::make_shared<TransportSecurity>();
+        auto error = replacement->Set(securitySettings);
+        if (error.IsSuccess()) error = leaseSecurity_->CanUpgradeTo(*replacement);
+        if (!error.IsSuccess())
+        {
+            WriteError(TraceSecSettings, "Invalid security update: {0}", error);
+            return error;
+        }
+        leaseSecurity_ = std::move(replacement);
     }
 
-    leaseSecurity_ = std::move(leaseTransportSecurityNew);
     DWORD winErrorCode;
 
 #ifdef PLATFORM_UNIX
-    Invariant(leaseSecurity_->SecurityProvider == SecurityProvider::Ssl);
-    if ( !dummyLeaseDriverEnabled_ )
+    if (!dummyLeaseDriverEnabled_ && !::UpdateSecuritySettings(appHandle_, &securitySettings))
     {
-        if(::UpdateSecuritySettings(appHandle_, &(leaseSecurity_->Settings())) == false)
-        {
-            winErrorCode = opensf::os::last_error();
-            WriteError(TraceSecSettings, "Update Certificate failed with error code {0}", winErrorCode);
-            return Common::ErrorCode::FromWin32Error(winErrorCode);
-        }
+        winErrorCode = opensf::os::last_error();
+        WriteError(TraceSecSettings, "Update Certificate failed with error code {0}", winErrorCode);
+        return Common::ErrorCode::FromWin32Error(winErrorCode);
     }
+    initialSecuritySetting_ = securitySettings;
 #else
     if (leaseSecurity_->SecurityProvider == SecurityProvider::Ssl)
     {
@@ -1452,7 +1448,7 @@ Common::ErrorCode LeaseAgent::SetSecurity(SecuritySettings const & securitySetti
     }
 #endif
 
-    return errorCode;
+    return ErrorCodeValue::Success;
 }
 
 void LeaseAgent::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const

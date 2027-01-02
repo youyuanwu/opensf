@@ -28,6 +28,8 @@ namespace Transport
         virtual void ConsumeCurrentMessage() = 0;
 
     protected:
+        bool DecodeFrames();
+
         TcpConnection* const connectionPtr_;
         std::uint64_t receiveCount_ = 0;
         std::uint64_t receivedByteTotal_ = 0;

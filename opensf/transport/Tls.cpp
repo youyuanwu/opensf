@@ -119,13 +119,12 @@ namespace opensf::transport::tls
             result.consumed += chunk.size();
             encrypted = encrypted.subspan(chunk.size());
         };
-        constexpr std::size_t header = 5;
-        if (s.input.size() < header) append_to(header);
-        if (s.input.size() < header) return result;
-        auto length = std::to_integer<std::size_t>(s.input[3]) * 256 + std::to_integer<std::size_t>(s.input[4]);
-        if (length > 16384 + 2048) return s.fail({ssc::errc::limit_exceeded, "TLS record length"});
-        append_to(header + length);
-        if (s.input.size() < header + length) return result;
+        if (s.input.size() < record_header_size) append_to(record_header_size);
+        if (s.input.size() < record_header_size) return result;
+        auto size = record_size(std::span(s.input).first<record_header_size>());
+        if (!size) return s.fail({ssc::errc::limit_exceeded, "TLS record length"});
+        append_to(*size);
+        if (s.input.size() < *size) return result;
 
         if (s.status == phase::handshaking)
         {

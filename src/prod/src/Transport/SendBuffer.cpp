@@ -37,6 +37,38 @@ SendBuffer::SendBuffer(TcpConnection* connectionPtr)
     }
 }
 
+ErrorCode SendBuffer::EnqueueTlsControl(bool shutdown)
+{
+    std::vector<std::byte> bytes;
+    auto error = connection_->securityContext_->TakeTlsControl(shutdown, bytes);
+    if (!error.IsSuccess() || bytes.empty()) return error;
+    if (totalBufferedBytes_ + bytes.size() > limitInBytes_) return ErrorCodeValue::TransportSendQueueFull;
+    pendingControl_.insert(pendingControl_.end(), bytes.begin(), bytes.end());
+    totalBufferedBytes_ += bytes.size();
+    return ErrorCodeValue::Success;
+}
+
+bool SendBuffer::PrepareTlsControl()
+{
+    // TLS control records are already encrypted and precede the next unprepared frame.
+    if (pendingControl_.empty()) return false;
+    sendingControl_.swap(pendingControl_);
+    sendingLength_ = sendingControl_.size();
+    preparedBuffers_.push_back(ToSendDescriptor({sendingControl_.data(), sendingLength_}));
+    return true;
+}
+
+bool SendBuffer::ConsumeTlsControl(std::size_t length)
+{
+    if (sendingControl_.empty()) return false;
+    Invariant(length == sendingControl_.size());
+    sendingControl_.clear();
+    sendingLength_ = 0;
+    totalBufferedBytes_ -= length;
+    sentByteTotal_ += length;
+    return true;
+}
+
 void SendBuffer::DelayEncryptEnqueue()
 {
     canEnqueueEncrypt_ = false;

@@ -17,6 +17,7 @@ namespace Transport
     public:
         static Common::ErrorCode ReadUseSscTls(
             Common::Config const & config, std::wstring const & section, bool & enabled);
+        static bool CanShareSscListener(SecuritySettings const & left, SecuritySettings const & right);
 
 #ifndef PLATFORM_UNIX
         static SecurityStatus VerifyCertificate(

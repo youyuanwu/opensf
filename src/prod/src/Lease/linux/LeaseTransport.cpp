@@ -17,6 +17,7 @@
 #include "Transport/BufferTypes.h"
 #include "ServiceModel/federation/NodeId.h"
 #include "Transport/LTBufferFactory.h"
+#include "Transport/SecurityUtil.h"
 #include "Federation/FederationConfig.h"
 
 import std;
@@ -33,10 +34,17 @@ namespace
 NTSTATUS TransportCreate(
     PTRANSPORT_LISTEN_ENDPOINT pAddress,
     SecuritySettings const* securitySettings,
-    PVOID LeaseAgentContext,
+    bool lookupOnly,
     PLEASE_TRANSPORT & transport)
 {
-    Invariant(!securitySettings || securitySettings->IsRemotePeer());
+    // Address-only lookup contexts never listen and have no credentials.
+    bool useSscTls = false;
+    if (!lookupOnly)
+    {
+        auto error = SecurityUtil::ReadUseSscTls(Config(), L"Lease", useSscTls);
+        if (!error.IsSuccess()) return error.ToHResult();
+        if (useSscTls && !securitySettings) return ErrorCodeValue::InvalidCredentials;
+    }
 
     auto listenAddress = TcpTransportUtility::ConstructAddressString(pAddress->Address, pAddress->Port);
     transport = DatagramTransportFactory::CreateTcp(listenAddress, listenAddress, L"lease");
@@ -52,12 +60,11 @@ NTSTATUS TransportCreate(
 
     if (securitySettings)
     {
-        ASSERT_IFNOT(
-            (securitySettings->SecurityProvider() == SecurityProvider::None) ||
-            (securitySettings->SecurityProvider() == SecurityProvider::Ssl),
-            "{0} not supported", *securitySettings);
-
-        auto error = transport->SetSecurity(*securitySettings);
+        if (!securitySettings->IsRemotePeer() ||
+            (securitySettings->SecurityProvider() != SecurityProvider::None &&
+             securitySettings->SecurityProvider() != SecurityProvider::Ssl))
+            return STATUS_INVALID_PARAMETER;
+        auto error = useSscTls ? transport->SetSscSecurity(*securitySettings) : transport->SetSecurity(*securitySettings);
         if (!error.IsSuccess()) return error.ToHResult();
     }
 

@@ -13,6 +13,7 @@
 #include "Transport/Constants.h"
 #include "Transport/IConnection.h"
 #include "Transport/SecurityUtil.h"
+#include "Transport/TransportSecurity.h"
 
 import std;
 import opensf.common.strings;
@@ -34,6 +35,24 @@ ErrorCode SecurityUtil::ReadUseSscTls(Config const & config, std::wstring const 
         return ErrorCodeValue::InvalidConfiguration;
     }
     return ErrorCodeValue::Success;
+}
+
+bool SecurityUtil::CanShareSscListener(SecuritySettings const & left, SecuritySettings const & right)
+{
+    // Legacy equality omits peer mode, admin pins and chain flags.
+    if (left != right || left.IsRemotePeer() != right.IsRemotePeer() ||
+        !TransportSecurity::SupportsSscTls(left) || !TransportSecurity::SupportsSscTls(right))
+        return false;
+
+    auto samePins = [](ThumbprintSet const & a, ThumbprintSet const & b)
+    {
+        return std::ranges::equal(a.Value(), b.Value(), [](Thumbprint const & x, Thumbprint const & y)
+        {
+            return x == y && x.CertChainShouldBeVerified() == y.CertChainShouldBeVerified();
+        });
+    };
+    return samePins(left.RemoteCertThumbprints(), right.RemoteCertThumbprints()) &&
+        samePins(left.AdminClientCertThumbprints(), right.AdminClientCertThumbprints());
 }
 
 ErrorCode SecurityUtil::GetX509SvrCredThumbprint(

@@ -173,7 +173,6 @@ src/prod/src/Testability/TestabilitySubsystem.cpp 2
 src/prod/src/Testability/UnreliableLeaseHelper.cpp 4
 src/prod/src/Transport/IDatagramTransport.cpp 1
 src/prod/src/Transport/IpcMessaging.test.cpp 7
-src/prod/src/Transport/LTReceiveBuffer.cpp 1
 src/prod/src/Transport/LTSendBuffer.cpp 3
 src/prod/src/Transport/MemoryTransport.cpp 2
 src/prod/src/Transport/Message.cpp 1

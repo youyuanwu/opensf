@@ -21,6 +21,7 @@ namespace Transport
     public:
         virtual ~IBufferFactory() = default;
 
+        bool SupportsSscFraming(bool peerMode) const;
         virtual std::unique_ptr<SendBuffer> CreateSendBuffer(TcpConnection* connection) = 0;
         virtual std::unique_ptr<ReceiveBuffer> CreateReceiveBuffer(TcpConnection* connection) = 0;
     };
