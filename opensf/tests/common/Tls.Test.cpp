@@ -173,6 +173,17 @@ void opensf::tests::check_sessions(ssc::provider_context const & provider, ssc::
     client_policy.additional_target_hosts = {"api.example.test"};
     expect(!tls::session::create(source, client_policy));
     checked(source.refresh({identities}));
+    auto retained_server = checked(tls::session::create(source, server_options{true, trust(outbound)}));
+    auto retained_client = checked(tls::session::create(source, ssc::tls::role::client, [&](auto const & local)
+    {
+        expect(std::ranges::equal(local.raw_data(), outbound.raw_data()));
+        source.withdraw();
+        return client_policy;
+    }));
+    expect(handshake(retained_client, retained_server)) << fatal;
+    expect(std::ranges::equal(retained_server.peer()->certificate->raw_data(), outbound.raw_data()));
+    checked(source.refresh({identities}));
+    expect(!tls::session::create(source, ssc::tls::role::server, [&](auto const &) { return client_policy; }));
     ssc::bytes message(20000, std::byte{42});
     for (bool mutual : {false, true})
     {
@@ -226,6 +237,25 @@ void opensf::tests::check_sessions(ssc::provider_context const & provider, ssc::
     using errors = ssc::tls::ssl_policy_errors;
     auto server_pin = checked(leaf.legacy_sha1_thumbprint());
     auto client_pin = checked(outbound.legacy_sha1_thumbprint());
+    using opensf::transport::authorization::certificate_policy;
+    auto by_name = checked(certificate_policy::create({}, {{"api.example.test", {}}, {"NODE.example.test", {}}}));
+    auto verify_server = by_name.client_options("127.0.0.1");
+    verify_server.certificate_chain_policy = trust(leaf);
+    auto verify_client = by_name.server_options();
+    verify_client.certificate_chain_policy = trust(outbound);
+    auto named_client = checked(tls::session::create(source, verify_server));
+    auto named_server = checked(tls::session::create(source, verify_client));
+    expect(handshake(named_client, named_server)) << fatal;
+    expect(named_client.peer()->matched_target_indices == std::vector<std::size_t>{1});
+    expect(named_server.peer()->accepted && named_server.peer()->chain->trusted);
+    auto missing_issuer = checked(certificate_policy::create({}, {{"api.example.test", {server_pin}}}))
+        .client_options("127.0.0.1");
+    missing_issuer.certificate_chain_policy = trust(leaf);
+    auto restricted = checked(tls::session::create(source, missing_issuer));
+    auto self_signed = checked(tls::session::create(source, verify_client));
+    expect(!handshake(restricted, self_signed)) << fatal;
+    expect(restricted.peer() && restricted.peer()->chain->trusted && !restricted.peer()->accepted);
+
     auto strict = checked(pin_thumbprints({{client_pin, false}, {server_pin, true}}));
     auto untrusted = checked(tls::session::create(source, client_options{"api.example.test", {}, strict}));
     auto responder = checked(tls::session::create(source, server_options{}));

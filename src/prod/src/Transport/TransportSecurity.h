@@ -26,12 +26,14 @@ namespace Transport
     {
         virtual ~TlsProvider() = default;
         virtual Common::ErrorCode Refresh(bool & changed) = 0;
+        virtual Common::ErrorCode RefreshIssuers() = 0;
         virtual SecurityContextSPtr CreateContext(IConnectionSPtr const & connection,
             TransportSecuritySPtr const & security, std::wstring const & address, ListenInstance const & instance) = 0;
 
         Common::DateTime expiration;
         std::wstring thumbprint;
         std::atomic_uint64_t accepted{0};
+        std::atomic_uint64_t issuerScans{0};
     };
 
     class TransportSecurity : public Common::TextTraceComponent<Common::TraceTaskCodes::Transport>
@@ -124,6 +126,7 @@ namespace Transport
         static bool SupportsSscTls(SecuritySettings const & settings);
         bool UsesSscTls() const { return tlsProvider_ != nullptr; }
         std::uint64_t SscHandshakeCount() const { return tlsProvider_ ? tlsProvider_->accepted.load() : 0; }
+        std::uint64_t SscIssuerScanCount() const { return tlsProvider_ ? tlsProvider_->issuerScans.load() : 0; }
 
         static std::uint32_t GetCredentialRefreshCount();
 

@@ -11,6 +11,8 @@
 #include "Transport/TcpTransportTypes.h"
 #include "Transport/SecurityContextDeclarations.h"
 #include "Transport/TransportSecurity.h"
+#include "Transport/OpenSsl.h"
+#include "Transport/SecurityCredentials.h"
 #include "Transport/SecurityContextSsl.h"
 #include "Transport/SecurityUtil.h"
 #include "Transport/TcpSendTarget.h"

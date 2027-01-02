@@ -3427,7 +3427,9 @@ The [transport implementation plan](ssc.md#transport-implementation-plan)
 keeps Asio TCP and Fabric framing. Reusable credentials, per-connection TLS
 and [Fabric thumbprint admission](ssc.md#fabric-thumbprint-admission) are
 independent modules. Linux TCP supports [explicit SSC opt-in](ssc.md#live-integration-checks)
-for mutual thumbprint authentication. The default backend is unchanged.
+for mutual authentication by leaf pin, [trusted name and issuer](ssc.md#fabric-name-and-issuer-admission)
+or [implicit peer trust](ssc.md#linux-implicit-peer-trust).
+The default backend is unchanged.
 
 `linux-dev` and `linux-release` use the pinned `third_party/vcpkg` submodule
 by default. CMake initializes it if missing, bootstraps vcpkg and installs
@@ -4398,7 +4400,8 @@ transactions. They do not test power loss or distributed failover.
 lease traffic. `OpenSF.TcpLoopback.Test` sends a serialized ServiceModel application
 identifier to an ephemeral port on `127.0.0.1` and verifies the reply's
 payload and request ID. It checks plaintext and all four legacy/SSC TLS
-pairings, peer rejection, failed refresh and successful certificate renewal
+pairings, client CN and DNS name/issuer admission, peer rejection,
+[timer-driven issuer-store refresh](ssc.md#linux-issuer-store-refresh) and certificate renewal
 with an established connection still active. To run both Transport suites:
 
 ```sh
@@ -4409,7 +4412,7 @@ ctest --preset linux-release -R '^(Transport|OpenSF\.TcpLoopback)\.Test$'
 `TcpServiceCommunication.Test` runs the native and COM listener/client suites
 on loopback. These cover shared ports, service-path routing, request/reply,
 notifications, disconnects and message headers larger than 64 KiB. The Linux
-secure-transport cases use TLS with a temporary, pinned certificate in the
+secure-transport cases use TLS with a temporary certificate in the
 test working directory instead of Windows Negotiate credentials. They verify
 the legacy default and [native SSC opt-in](ssc.md#live-integration-checks)
 on both the client and listener.

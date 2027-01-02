@@ -57,18 +57,6 @@ inline void SecInvalidateHandle(PCredHandle)
 {
 }
 
-struct SSL_Deleter
-{
-    void operator()(SSL* ssl) const
-    {
-        if (ssl) SSL_free(ssl);
-    }
-};
-
-typedef std::unique_ptr<SSL, SSL_Deleter> SslUPtr; 
-
-//typedef struct {} SecPkgContext_StreamSizes;
-
 struct CtxtHandle
 {
     CtxtHandle() : valid_(false)
