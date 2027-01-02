@@ -4,6 +4,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     namespace ModelV2
@@ -22,9 +24,7 @@ namespace ServiceModel
 
             void JsonProperties(Common::JsonFields & fields) override
             {
-                fields.Field(ServiceModel::Constants::nameCamelCase, name_);
-                fields.Field(L"destinationPath", destinationPath_);
-                fields.Field(ServiceModel::Constants::readOnly, readonly_);
+                fields.Reflect(*this, json_fields);
             }
 
             BEGIN_BASE_DYNAMIC_SIZE_ESTIMATION()
@@ -49,6 +49,12 @@ namespace ServiceModel
 
             std::wstring destinationPath_;
             bool readonly_ = false;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "name", &ContainerVolumeRef::name_,
+                "destinationPath", &ContainerVolumeRef::destinationPath_,
+                "readOnly", &ContainerVolumeRef::readonly_};
         };
     }
 }

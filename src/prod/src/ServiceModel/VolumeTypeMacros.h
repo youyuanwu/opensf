@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 #define SERVICE_FABRIC_VOLUME_DISK_TYPE(BaseClassName, ClassName)                                               \
     class ClassName : public BaseClassName                                                                      \
     {                                                                                                           \
@@ -27,11 +29,10 @@
                 BaseClassName::WriteTo(w, fOpt);                                                                \
                 w.Write("SizeDisk {0}]", sizeDisk_);                                                            \
             }                                                                                                   \
-            void JsonProperties(Common::JsonFields & fields) override \
-            { \
-                __super::JsonProperties(fields); \
-                fields.Field(ServiceModel::Constants::sizeDisk, sizeDisk_); \
-            }                                                                  \
+            void JsonProperties(Common::JsonFields & fields) override                                           \
+            {                                                                                                   \
+                fields.Reflect(*this, json_fields);                                                             \
+            }                                                                                                   \
             BEGIN_DYNAMIC_SIZE_ESTIMATION()                                                                     \
                 DYNAMIC_SIZE_ESTIMATION_CHAIN();                                                                \
                 DYNAMIC_SIZE_ESTIMATION_MEMBER(sizeDisk_)                                                       \
@@ -60,6 +61,9 @@
             }                                                                                                   \
         private:                                                                                                \
             std::wstring sizeDisk_;                                                                             \
+        public:                                                                                                 \
+            static constexpr auto json_fields = std::tuple_cat(BaseClassName::json_base_fields, std::tuple{     \
+                "sizeDisk", &ClassName::sizeDisk_});                                                            \
     };                                                                                                          \
 
 

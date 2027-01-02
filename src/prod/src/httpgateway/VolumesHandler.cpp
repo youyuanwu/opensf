@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "stdafx.h"
+#include "httpgateway/VolumeResource.h"
 
 using namespace Common;
 using namespace ServiceModel;
@@ -120,30 +121,6 @@ public:
         "azureFileParameters", &VolumeDescriptionSeaBreezePrivatePreview2::azureFileParameters_};
 };
 
-#define RESOURCE_WRAPPER(InnerClassName, OuterClassName)                                                        \
-    class OuterClassName                                                                                        \
-        : public Common::IFabricJsonSerializable                                                                \
-    {                                                                                                           \
-        DENY_COPY(OuterClassName)                                                                               \
-        public:                                                                                                 \
-            OuterClassName()=default;                                                                           \
-            __declspec(property(get=get_Properties)) InnerClassName & Properties;                               \
-            InnerClassName & get_Properties() { return properties_; }                                           \
-            void JsonProperties(Common::JsonFields & fields) override \
-            { \
-                fields.Field(ServiceModel::Constants::properties, properties_); \
-            }                                                                  \
-        private:                                                                                                \
-            InnerClassName properties_;                                                                         \
-    };                                                                                                          \
-
-// Temporary class - we will support this format for a couple more releases
-// and then remove it. Volumes is only a preview feature at this time and hence
-// subject to breaking changes.
-RESOURCE_WRAPPER(VolumeDescriptionSeaBreezePrivatePreview2, VolumeDescriptionWrapperSeaBreezePrivatePreview2)
-
-RESOURCE_WRAPPER(VolumeDescriptionSPtr, VolumeDescriptionWrapper)
-
 // Temporary class - we will support this format for a couple more releases
 // and then remove it. Volumes is only a preview feature at this time and hence
 // subject to breaking changes.
@@ -244,7 +221,7 @@ void VolumesHandler::PutVolume(AsyncOperationSPtr const & thisSPtr)
         return;
     }
 
-    VolumeDescriptionWrapper volumeDescriptionWrapper;
+    VolumeResource<VolumeDescriptionSPtr> volumeDescriptionWrapper;
     error = handlerOperation->Deserialize(volumeDescriptionWrapper, handlerOperation->Body);
     if (!error.IsSuccess())
     {
@@ -285,7 +262,7 @@ ErrorCode VolumesHandler::GetVolumeDescriptionSeaBreezePrivatePreview2(
     __out VolumeDescriptionSPtr & volumeDescriptionSPtr,
     __in HandlerAsyncOperation * handlerOperation)
 {
-    VolumeDescriptionWrapperSeaBreezePrivatePreview2 volumeDescriptionWrapperSbzPp2;
+    VolumeResource<VolumeDescriptionSeaBreezePrivatePreview2> volumeDescriptionWrapperSbzPp2;
     ErrorCode error = handlerOperation->Deserialize(volumeDescriptionWrapperSbzPp2, handlerOperation->Body);
     if (error.IsSuccess())
     {

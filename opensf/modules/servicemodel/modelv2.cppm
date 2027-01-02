@@ -94,6 +94,8 @@ export namespace ServiceModel::ModelV2
     {
         using ::ServiceModel::ModelV2::ApplicationScopedVolumeProvider::Enum;
         using enum ::ServiceModel::ModelV2::ApplicationScopedVolumeProvider::Enum;
+        using ::ServiceModel::ModelV2::ApplicationScopedVolumeProvider::EnumFromString;
+        using ::ServiceModel::ModelV2::ApplicationScopedVolumeProvider::EnumToString;
         using ::ServiceModel::ModelV2::ApplicationScopedVolumeProvider::WriteToTextWriter;
     }
     namespace PathMatchType

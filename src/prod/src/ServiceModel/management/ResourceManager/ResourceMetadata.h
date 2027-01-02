@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Management
 {
 	namespace ResourceManager
@@ -24,9 +26,7 @@ namespace Management
 
 			void JsonProperties(Common::JsonFields & fields) override
 			{
-			    __super::JsonProperties(fields);
-			    fields.Field(L"ResourceType", resourceType_);
-			    fields.Field(L"Metadata", metadata_);
+				fields.Reflect(*this, json_fields);
 			}
 
 			FABRIC_FIELDS_02(
@@ -36,6 +36,11 @@ namespace Management
 		private:
 			std::map<std::wstring, std::wstring> metadata_;
 			std::wstring resourceType_;
+
+		public:
+			static constexpr auto json_fields = std::tuple{
+				"ResourceType", &ResourceMetadata::resourceType_,
+				"Metadata", Common::JsonWireMember<&ResourceMetadata::metadata_>{}};
 		};
 	}
 }

@@ -4,6 +4,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     namespace ModelV2
@@ -32,8 +34,7 @@ namespace ServiceModel
 
             void JsonProperties(Common::JsonFields & fields) override
             {
-                __super::JsonProperties(fields);
-                fields.Field(ServiceModel::Constants::volumeDescriptionForImageBuilder, volumeDescriptionSPtr_, volumeDescriptionSPtr_ != nullptr);
+                fields.Reflect(*this, json_fields);
             }
 
             BEGIN_DYNAMIC_SIZE_ESTIMATION()
@@ -46,6 +47,11 @@ namespace ServiceModel
         private:
             // This is constructed to pass volumeDescription to IB, shall not return to users and not persisted.
             std::shared_ptr<Management::ClusterManager::VolumeDescription> volumeDescriptionSPtr_;
+
+        public:
+            static constexpr auto json_fields = std::tuple_cat(ContainerVolumeRef::json_fields, std::tuple{
+                "volumeDescription", Common::JsonConditionalMember<&IndependentVolumeRef::volumeDescriptionSPtr_,
+                    [](auto const & model) { return model.volumeDescriptionSPtr_ != nullptr; }>{}});
         };
     }
 }

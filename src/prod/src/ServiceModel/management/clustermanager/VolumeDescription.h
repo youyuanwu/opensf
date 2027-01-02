@@ -4,6 +4,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Management
 {
     namespace ClusterManager
@@ -44,9 +46,7 @@ namespace Management
 
             void JsonProperties(Common::JsonFields & fields) override
             {
-                fields.Enum(ServiceModel::Constants::KindLowerCase, provider_);
-                fields.Field(ServiceModel::Constants::volumeName, volumeName_);
-                fields.Field(ServiceModel::Constants::volumeDescription, description_, !description_.empty());
+                fields.Reflect(*this, json_base_fields);
             }
 
             BEGIN_BASE_DYNAMIC_SIZE_ESTIMATION()
@@ -66,6 +66,12 @@ namespace Management
             std::wstring volumeName_;
             std::wstring description_;
             VolumeProvider::Enum provider_;
+
+            static constexpr auto json_base_fields = std::tuple{
+                "kind", Common::JsonWireMember<&VolumeDescription::provider_>{},
+                "volumeName", &VolumeDescription::volumeName_,
+                "description", Common::JsonConditionalMember<&VolumeDescription::description_,
+                    [](auto const & model) { return !model.description_.empty(); }>{}};
         };
 
         using VolumeDescriptionSPtr = std::shared_ptr<Management::ClusterManager::VolumeDescription>;
@@ -127,10 +133,7 @@ namespace Management
 
             void JsonProperties(Common::JsonFields & fields) override
             {
-                __super::JsonProperties(fields);
-                fields.Field(ServiceModel::Constants::accountName, accountName_);
-                fields.Field(ServiceModel::Constants::accountKey, accountKey_);
-                fields.Field(ServiceModel::Constants::shareName, shareName_);
+                fields.Reflect(*this, json_fields);
             }
 
             BEGIN_DYNAMIC_SIZE_ESTIMATION()
@@ -149,6 +152,12 @@ namespace Management
             std::wstring accountName_;
             std::wstring accountKey_;
             std::wstring shareName_;
+
+        public:
+            static constexpr auto json_fields = std::tuple_cat(json_base_fields, std::tuple{
+                "accountName", &VolumeDescriptionAzureFile::accountName_,
+                "accountKey", &VolumeDescriptionAzureFile::accountKey_,
+                "shareName", &VolumeDescriptionAzureFile::shareName_});
         };
 
         SERVICE_FABRIC_VOLUME_DISK_TYPE(VolumeDescription, VolumeDescriptionVolumeDiskBase)

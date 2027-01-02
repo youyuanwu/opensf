@@ -4,6 +4,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     namespace ModelV2
@@ -22,8 +24,7 @@ namespace ServiceModel
 
             void JsonProperties(Common::JsonFields & fields) override
             {
-                __super::JsonProperties(fields);
-                fields.Field(ServiceModel::Constants::creationParameters, creationParameters_);
+                fields.Reflect(*this, json_fields);
             }
 
             BEGIN_DYNAMIC_SIZE_ESTIMATION()
@@ -37,6 +38,11 @@ namespace ServiceModel
 
         private:
             ApplicationScopedVolumeCreationParametersSPtr creationParameters_;
+
+        public:
+            static constexpr auto json_fields = std::tuple_cat(ContainerVolumeRef::json_fields, std::tuple{
+                "creationParameters", Common::JsonConditionalMember<&ApplicationScopedVolume::creationParameters_,
+                    [](auto const & model) { return model.creationParameters_ != nullptr; }>{}});
         };
     }
 }

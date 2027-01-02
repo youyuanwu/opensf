@@ -67,7 +67,7 @@ target_sources(ServiceModel.Test PRIVATE serialization/ModelV2RoundTrip.cpp seri
     serialization/ReflectedJson.Test.cpp serialization/NamingJson.Test.cpp serialization/UpgradeJson.Test.cpp
     serialization/HealthAdapters.Test.cpp serialization/Secret.Test.cpp serialization/AccessControl.Test.cpp
     serialization/PublicApiList.Test.cpp serialization/DeploymentJson.Test.cpp serialization/GatewayJson.Test.cpp
-    serialization/ChaosJson.Test.cpp)
+    serialization/ChaosJson.Test.cpp serialization/ResourceJson.Test.cpp)
 target_sources(FM.Test PRIVATE failover/NetworkAllocationPool.Test.cpp failover/FaultInjector.Test.cpp)
 target_sources(Replication.Test PRIVATE replication/NativeQueueTransport.Test.cpp)
 target_sources(Transport.Test PRIVATE transport/ListenSocket.Test.cpp transport/TcpConnect.Test.cpp)

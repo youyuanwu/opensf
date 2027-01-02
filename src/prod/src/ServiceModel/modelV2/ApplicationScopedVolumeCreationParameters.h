@@ -4,6 +4,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     namespace ModelV2
@@ -41,8 +43,7 @@ namespace ServiceModel
 
             void JsonProperties(Common::JsonFields & fields) override
             {
-                fields.Enum(ServiceModel::Constants::KindLowerCase, provider_);
-                fields.Field(ServiceModel::Constants::volumeDescription, description_, !description_.empty());
+                fields.Reflect(*this, json_base_fields);
             }
 
             BEGIN_BASE_DYNAMIC_SIZE_ESTIMATION()
@@ -61,6 +62,11 @@ namespace ServiceModel
 
             std::wstring description_;
             ApplicationScopedVolumeProvider::Enum provider_;
+
+            static constexpr auto json_base_fields = std::tuple{
+                "kind", Common::JsonWireMember<&ApplicationScopedVolumeCreationParameters::provider_>{},
+                "description", Common::JsonConditionalMember<&ApplicationScopedVolumeCreationParameters::description_,
+                    [](auto const & model) { return !model.description_.empty(); }>{}};
         };
 
         typedef std::shared_ptr<ServiceModel::ModelV2::ApplicationScopedVolumeCreationParameters> ApplicationScopedVolumeCreationParametersSPtr;

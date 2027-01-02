@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Management
 {
     namespace ResourceManager
@@ -28,9 +30,7 @@ namespace Management
 
             void JsonProperties(Common::JsonFields & fields) override
             {
-                __super::JsonProperties(fields);
-                fields.Field(L"ResourceId", resourceId_);
-                fields.Field(L"ConsumerIds", consumerIds_);
+                fields.Reflect(*this, json_fields);
             }
 
             FABRIC_FIELDS_02(
@@ -40,6 +40,11 @@ namespace Management
         private:
             ResourceIdentifier resourceId_;
             std::vector<ResourceIdentifier> consumerIds_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "ResourceId", &Claim::resourceId_,
+                "ConsumerIds", &Claim::consumerIds_};
         };
     }
 }

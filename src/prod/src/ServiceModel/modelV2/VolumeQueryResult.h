@@ -3,7 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once 
+#pragma once
+
+#include <tuple>
 
 namespace ServiceModel
 {
@@ -34,8 +36,7 @@ namespace ServiceModel
 
             void JsonProperties(Common::JsonFields & fields) override
             {
-                fields.Field(Constants::nameCamelCase, volumeName_);
-                fields.Field(Constants::properties, volumeDescription_);
+                fields.Reflect(*this, json_fields);
             }
 
             BEGIN_DYNAMIC_SIZE_ESTIMATION()
@@ -46,6 +47,12 @@ namespace ServiceModel
         private:
             std::wstring volumeName_;
             Management::ClusterManager::VolumeDescriptionSPtr volumeDescription_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "name", &VolumeQueryResult::volumeName_,
+                "properties", Common::JsonConditionalMember<&VolumeQueryResult::volumeDescription_,
+                    [](auto const & model) { return model.volumeDescription_ != nullptr; }>{}};
         };
 
         QUERY_JSON_LIST(VolumeQueryResultList, VolumeQueryResult)

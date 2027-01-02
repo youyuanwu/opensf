@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Management
 {
     namespace CentralSecretService
@@ -25,14 +27,17 @@ namespace Management
             
             void JsonProperties(Common::JsonFields & fields) override
             {
-                __super::JsonProperties(fields);
-                fields.Field(L"IncludeValue", includeValue_);
+                fields.Reflect(*this, json_fields);
             }
 
             FABRIC_FIELDS_01(
                 includeValue_)
         private:
             bool includeValue_;
+
+        public:
+            static constexpr auto json_fields = std::tuple_cat(SecretReferencesDescription::json_fields, std::tuple{
+                "IncludeValue", &GetSecretsDescription::includeValue_});
         };
     }
 }

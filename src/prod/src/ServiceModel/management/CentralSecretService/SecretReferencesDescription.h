@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Management
 {
     namespace CentralSecretService
@@ -28,8 +30,7 @@ namespace Management
 
             void JsonProperties(Common::JsonFields & fields) override
             {
-                __super::JsonProperties(fields);
-                fields.Field(L"SecretReferences", secretReferences_);
+                fields.Reflect(*this, json_fields);
             }
 
             FABRIC_FIELDS_01(
@@ -37,6 +38,10 @@ namespace Management
 
         private:
             std::vector<SecretReference> secretReferences_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "SecretReferences", &SecretReferencesDescription::secretReferences_};
         };
     }
 }

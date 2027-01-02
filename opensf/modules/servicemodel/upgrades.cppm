@@ -266,5 +266,7 @@ export namespace Management::ClusterManager::VolumeProvider
 {
     using ::Management::ClusterManager::VolumeProvider::Enum;
     using enum ::Management::ClusterManager::VolumeProvider::Enum;
+    using ::Management::ClusterManager::VolumeProvider::EnumFromString;
+    using ::Management::ClusterManager::VolumeProvider::EnumToString;
     using ::Management::ClusterManager::VolumeProvider::WriteToTextWriter;
 }

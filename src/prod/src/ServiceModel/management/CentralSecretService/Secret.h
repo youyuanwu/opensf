@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Management
 {
     namespace CentralSecretService
@@ -81,13 +83,7 @@ namespace Management
 
             void JsonProperties(Common::JsonFields & fields) override
             {
-                __super::JsonProperties(fields);
-                fields.Field(L"Name", name_);
-                fields.Field(L"Version", version_);
-                fields.Field(L"Value", value_, !value_.empty());
-                fields.Field(L"Kind", kind_);
-                fields.Field(L"ContentType", contentType_);
-                fields.Field(L"Description", description_);
+                fields.Reflect(*this, json_fields);
             }
 
             FABRIC_FIELDS_06(
@@ -105,6 +101,16 @@ namespace Management
             std::wstring kind_;
             std::wstring contentType_;
             std::wstring description_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "Name", &Secret::name_,
+                "Version", &Secret::version_,
+                "Value", Common::JsonConditionalMember<&Secret::value_,
+                    [](auto const & model) { return !model.value_.empty(); }>{},
+                "Kind", &Secret::kind_,
+                "ContentType", &Secret::contentType_,
+                "Description", &Secret::description_};
         };
     }
 }
