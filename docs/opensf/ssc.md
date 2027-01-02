@@ -265,7 +265,7 @@ implementation serves live traffic. Do not rewrite metadata extraction inside th
 | 5. TLS sessions (implemented) | Exchange handshake and record bytes entirely in memory. | Test server authentication and mutual TLS, rejected peers, fragmented input, pending output, application data and clean shutdown on both backends. |
 | 6. Certificate admission (initial subset implemented) | Apply explicit Fabric thumbprint rules in the SSC callback. | Reject wrong pins, missing certificates, incomplete checks and disallowed chain failures. Preserve observed errors for accepted peers. |
 | 7. Transport adapter (implemented on Linux) | `SecurityContextSsc` bridges Fabric negotiation bodies, complete frames and receive queues to the serialized SSC session. | Preserve legacy TCP and lease framing, ownership, byte counts and final-token ordering. Stress short writes, backpressure and cancellation before broader activation. |
-| 8. Gated activation (TCP opt-in implemented) | Linux mutual X.509 with explicit pins and frame encryption. Reuse Transport's existing refresh and health scheduling. | [Live TCP checks](#live-integration-checks) cover all four client/server pairings. Next verify renewal across reconnects and activate a service listener. |
+| 8. Gated activation (Linux opt-in implemented) | Mutual X.509 with explicit pins and frame encryption in TCP and native TCP service communication. Reuse Transport's existing refresh and health scheduling. | [Live checks](#live-integration-checks) cover all four TCP pairings, certificate renewal across connections and a service request/reply. |
 | 9. Coverage and retirement | Extend policy coverage and remove only migrated SSL paths. | Compare names paired with issuers, implicit peers, revocation, admin checks, claims and renewal. Prove upgrade and rollback compatibility. Windows Negotiate is out of scope. |
 
 ### Identity loading
@@ -503,13 +503,18 @@ of `SetSecurity(settings)` before starting the listener or client. Check the
 returned error before starting. This is an endpoint-level opt-in, not a global
 switch or a new wire provider. There is no retry on the legacy backend.
 
-- Use `X509`, `EncryptAndSign`, the standard TCP buffer factory, one
+- Use `X509`, `EncryptAndSign`, the standard TCP buffer factory, a primary
   `LocalMachine` thumbprint locator and a nonempty remote thumbprint list.
   Empty store name or `My` selects `X509Folder`; a directory path selects
   that store directly. Supply combined PEM identities. A listener needs
   usable client and server credentials; a client-only endpoint needs just
   the client role.
-- Nonzero chain flags, name/issuer rules, secondary selectors, self-generated
+- An optional second local thumbprint supplies a fallback per role. With
+  `Security/UseSecondaryIfNewer` enabled, a later expiry wins even while
+  the primary remains usable. Health reporting uses the earlier expiry of
+  the selected client and server identities. Local rollover never changes
+  the remote pin policy: provision both pins on peers during overlap.
+- Nonzero chain flags, name/issuer rules, self-generated
   credentials, peer mode, claims and role-based client admission are outside
   this subset. Unsupported settings fail rather than silently relaxing policy.
 - The [TCP loopback suite](../../opensf/tests/transport/TcpLoopback.Test.cpp)
@@ -517,18 +522,28 @@ switch or a new wire provider. There is no retry on the legacy backend.
   checks each endpoint's accepted SSC handshake count for legacy/legacy,
   SSC/legacy, legacy/SSC and SSC/SSC. It checks denial before dispatch on
   wrong client and server pins and on an untrusted `?true` pin. A failed
-  store rescan leaves the previously published generation usable.
+  store rescan leaves the previously published generation usable. Renewal
+  tests trigger the monitor's refresh operation after primary removal or
+  introduction of a newer secondary. The original client keeps exchanging
+  messages without another handshake, and a new client accepts only the
+  replacement leaf.
 
 ```sh
 cmake --build --preset linux-dev --target OpenSF.TcpLoopback.Test
 ctest --preset linux-dev -R '^OpenSF\.TcpLoopback\.Test$' --output-on-failure
 ```
 
-The Linux [secured TCP service case](../../src/prod/src/Communication/TcpServiceCommunication/tcpserviceommunication.test.cpp)
-is separate from this opt-in.
-It opens a loopback listener and client, pins a temporary certificate,
-exchanges a request and reply, and closes the listener. This is a verified
-**legacy baseline**, not proof that SSC serves traffic. The default
+For native TCP service communication, pass `useSscTls = true` as the final
+[transport settings](../../src/prod/src/Communication/TcpServiceCommunication/ServiceCommunicationTransportSettings.h)
+constructor argument on each participating client or listener. The default
+and both public API conversions retain legacy behavior. The listener factory
+will not reuse a shared port across different backends, incompatible SSC
+policies or different `?true` requirements on the same pin.
+
+The Linux [secured TCP service cases](../../src/prod/src/Communication/TcpServiceCommunication/tcpserviceommunication.test.cpp)
+open a loopback listener and client, pin a temporary certificate, exchange
+a request and reply, check each endpoint's SSC handshake count and close the
+listener. The default
 [onebox](../../opensf/onebox/onebox.py) uses a local `file:` image store and
 does not activate FileStoreService certificate accounts.
 
@@ -536,12 +551,11 @@ does not activate FileStoreService certificate accounts.
 cmake --build --preset linux-dev --target TcpServiceCommunication.Test
 cd out/build/linux-dev/src/prod/src/Communication/TcpServiceCommunication/test
 ../../../../../../test/TcpServiceCommunication.Test TcpServiceCommunicationTestsSuite/TransportSecuredSettingsTest
+../../../../../../test/TcpServiceCommunication.Test TcpServiceCommunicationTestsSuite/SscTransportSecuredSettingsTest
 ```
 
-Before expanding activation, verify renewal where an existing connection continues and a
-reconnect uses the replacement. Preserve the test's actual pinning policy;
-if it cannot be represented yet, keep that configuration on the legacy path.
-Never retry rejected authentication on another backend. Use an X.509-enabled
+Keep configurations that cannot be represented on the legacy path. Never
+retry rejected authentication on another backend. Use an X.509-enabled
 [FabricGateway](../../src/prod/src/FabricGateway/FabricGateway.cpp) as the
 next service-level check; its default configuration does not exercise TLS.
 

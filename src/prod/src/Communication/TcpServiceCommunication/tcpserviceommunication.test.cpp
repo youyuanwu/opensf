@@ -7,11 +7,13 @@
 #include <cstdint>
 #include "ServiceCommunicationTransport.h"
 
+#include "ServiceCommunicationClient.h"
 #include "ServiceCommunicationClientFactory.h"
 #include "ServiceCommunicationListener.h"
 #include "ServiceCommunicationListenerFactory.h"
 #include "ServiceCommunicationTransportSettings.h"
 #include "Transport/Message.h"
+#include "Transport/TransportSecurity.h"
 #include "api/definitions/IClientConnection.h"
 #include "api/definitions/IServiceCommunicationClient.h"
 #include "api/definitions/IServiceConnectionEventHandler.h"
@@ -160,9 +162,22 @@ namespace Communication
 
             std::wstring address_;
 
-#ifdef PLATFORM_UNIX
             SecuritySettings tlsSettings_;
-#endif
+            bool useSscTls_ = false;
+
+            void CheckSecurity(IServiceCommunicationListenerPtr const & listener, IServiceCommunicationClientPtr const & client)
+            {
+                auto server = dynamic_cast<ServiceCommunicationListener *>(listener.get());
+                auto caller = dynamic_cast<ServiceCommunicationClient *>(client.get());
+                expect(server && caller) << fatal;
+                auto transport = std::dynamic_pointer_cast<ServiceCommunicationTransport>(server->transport_);
+                expect(transport != nullptr) << fatal;
+                for (auto const & endpoint : {transport->transport_, caller->transport_})
+                {
+                    expect(endpoint->Security()->UsesSscTls() == useSscTls_);
+                    expect(endpoint->Security()->SscHandshakeCount() == (useSscTls_ ? 1u : 0u));
+                }
+            }
 
             std::wstring CreateAndOpen(std::wstring path,
                 bool secureMode,
@@ -198,7 +213,7 @@ namespace Communication
             void OpeningSameListenerAgainTest();
             void AbortAfterClosingListenerTest();
             void AbortListenerTest();
-            void TransportSecuredSettingsTest();
+            void TransportSecuredSettingsTest(bool useSscTls = false);
             void SimpleNotificationTest();
             void SimpleOneWayNotificationTest();
             void ClientConnectionEventHandlerTest();
@@ -525,8 +540,9 @@ namespace Communication
 
         }
 
-        void Cases::TransportSecuredSettingsTest()
+        void Cases::TransportSecuredSettingsTest(bool useSscTls)
         {
+            useSscTls_ = useSscTls;
             Trace.WriteInfo(TestSource, "Entering {0}", __FUNCTION__);
 #ifdef PLATFORM_UNIX
             // Linux has no Windows Negotiate credentials. Pin the loopback certificate on both ends.
@@ -548,6 +564,27 @@ namespace Communication
             auto service = RootedObjectPointer<IServiceCommunicationMessageHandler>(servicePtr.get(), servicePtr->CreateComponentRoot());
             Api::IServiceConnectionHandlerPtr handler;
             auto endpointAddress = CreateAndOpen(partitionId.ToString(), true, TimeSpan::FromSeconds(0), service, handler, server);
+            if (useSscTls_)
+            {
+                auto checkConflict = [&](SecuritySettings const & security, bool useSsc)
+                {
+                    auto settings = std::make_unique<ServiceCommunicationTransportSettings>(
+                        10, 0, 5, security, TimeSpan::Zero, TimeSpan::Zero, TimeSpan::Zero, useSsc);
+                    IServiceCommunicationListenerPtr other;
+                    auto & factory = ServiceCommunicationListenerFactory::GetServiceCommunicationListenerFactory();
+                    auto conflict = factory.CreateServiceCommunicationListener(std::move(settings), address_,
+                        Guid::NewGuid().ToString(), service, handler, other);
+                    expect(conflict.IsError(ErrorCodeValue::AddressAlreadyInUse)) << fatal;
+                };
+                checkConflict(tlsSettings_, false);
+                auto strict = tlsSettings_;
+                auto pin = strict.RemoteCertThumbprints().Value().begin()->PrimaryToString();
+                expect(strict.SetRemoteCertThumbprints(pin + L"?true").IsSuccess()) << fatal;
+                checkConflict(strict, true);
+                auto unsupported = tlsSettings_;
+                unsupported.SetX509CertChainFlagCallback([] { return 0x40000000u; });
+                checkConflict(unsupported, true);
+            }
             MessageUPtr   msg = std::make_unique<Message>();
             auto client = CreateClient(true, TimeSpan::FromSeconds(3), endpointAddress, IServiceCommunicationMessageHandlerPtr(), IServiceConnectionEventHandlerPtr());
             //  Send request from client to server
@@ -563,6 +600,7 @@ namespace Communication
 
             expect(isMessageHandled.WaitOne(TimeSpan::FromSeconds(20))) << fatal;
 
+            CheckSecurity(server, client);
             auto closeoperation = server->BeginClose(
                 [&](AsyncOperationSPtr const & closeoperation)
             {
@@ -943,6 +981,9 @@ namespace Communication
             "TcpServiceCommunicationTestsSuite/AbortAfterClosingListenerTest"_test = [] { Cases().AbortAfterClosingListenerTest(); };
             "TcpServiceCommunicationTestsSuite/AbortListenerTest"_test = [] { Cases().AbortListenerTest(); };
             "TcpServiceCommunicationTestsSuite/TransportSecuredSettingsTest"_test = [] { Cases().TransportSecuredSettingsTest(); };
+#ifdef PLATFORM_UNIX
+            "TcpServiceCommunicationTestsSuite/SscTransportSecuredSettingsTest"_test = [] { Cases().TransportSecuredSettingsTest(true); };
+#endif
             "TcpServiceCommunicationTestsSuite/SimpleNotificationTest"_test = [] { Cases().SimpleNotificationTest(); };
             "TcpServiceCommunicationTestsSuite/SimpleOneWayNotificationTest"_test = [] { Cases().SimpleOneWayNotificationTest(); };
             "TcpServiceCommunicationTestsSuite/ClientConnectionEventHandlerTest"_test = [] { Cases().ClientConnectionEventHandlerTest(); };
@@ -972,7 +1013,8 @@ namespace Communication
                 expect(error.IsSuccess()) << fatal;
 #endif
 
-                auto settings = std::make_unique<ServiceCommunicationTransportSettings>(433354, 0, 5, securitySettings, defaultTimeout, defaultTimeout, defaultTimeout);
+                auto settings = std::make_unique<ServiceCommunicationTransportSettings>(
+                    433354, 0, 5, securitySettings, defaultTimeout, defaultTimeout, defaultTimeout, useSscTls_);
                 error = factory->CreateServiceCommunicationClient(serverAddress,
                     settings,
                     messageHandler,
@@ -1017,7 +1059,8 @@ namespace Communication
                 expect(error.IsSuccess()) << fatal;
 #endif
 
-                auto settings = std::make_unique<ServiceCommunicationTransportSettings>(10, 0, 5, securitySettings, defaultTimeout, defaultTimeout, defaultTimeout);
+                auto settings = std::make_unique<ServiceCommunicationTransportSettings>(
+                    10, 0, 5, securitySettings, defaultTimeout, defaultTimeout, defaultTimeout, useSscTls_);
                 error = factory.CreateServiceCommunicationListener(std::move(settings),
                     address_,
                     path,

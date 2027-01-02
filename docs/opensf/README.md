@@ -4397,7 +4397,8 @@ transactions. They do not test power loss or distributed failover.
 lease traffic. `OpenSF.TcpLoopback.Test` sends a serialized ServiceModel application
 identifier to an ephemeral port on `127.0.0.1` and verifies the reply's
 payload and request ID. It checks plaintext and all four legacy/SSC TLS
-pairings, peer rejection and retention after a failed refresh. To run both Transport suites:
+pairings, peer rejection, failed refresh and successful certificate renewal
+with an established connection still active. To run both Transport suites:
 
 ```sh
 cmake --build --preset linux-release --target Transport.Test OpenSF.TcpLoopback.Test
@@ -4407,9 +4408,10 @@ ctest --preset linux-release -R '^(Transport|OpenSF\.TcpLoopback)\.Test$'
 `TcpServiceCommunication.Test` runs the native and COM listener/client suites
 on loopback. These cover shared ports, service-path routing, request/reply,
 notifications, disconnects and message headers larger than 64 KiB. The Linux
-secure-transport case uses TLS with a temporary, pinned certificate in the
-test working directory instead of Windows Negotiate credentials. It is the
-[live baseline for SSC integration](ssc.md#live-integration-checks).
+secure-transport cases use TLS with a temporary, pinned certificate in the
+test working directory instead of Windows Negotiate credentials. They verify
+the legacy default and [native SSC opt-in](ssc.md#live-integration-checks)
+on both the client and listener.
 
 ```sh
 cmake --build --preset linux-dev --target TcpServiceCommunication.Test

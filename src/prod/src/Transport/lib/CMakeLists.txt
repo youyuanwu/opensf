@@ -92,6 +92,7 @@ add_library(${lib_Transport} STATIC $<TARGET_OBJECTS:objects_Transport>)
 if(BUILD_SF_NATIVE)
     set_property(TARGET objects_Transport PROPERTY CXX_COMPILER_LAUNCHER "")
     target_sources(objects_Transport PRIVATE ../InternalEvents.cpp ../SecurityContextSsc.cpp)
+    set_property(SOURCE ../TcpDatagramTransport.cpp APPEND PROPERTY COMPILE_DEFINITIONS OPENSF_HAS_SSC_TLS)
     target_sources(objects_Transport PRIVATE FILE_SET CXX_MODULES
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
         FILES "${CMAKE_SOURCE_DIR}/opensf/modules/transport/memory.cppm"

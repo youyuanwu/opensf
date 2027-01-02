@@ -32,6 +32,7 @@ namespace Transport
 
         virtual TransportSecuritySPtr Security() const = 0;
         virtual Common::ErrorCode SetSecurity(SecuritySettings const & securitySettings) = 0;
+        virtual Common::ErrorCode SetSscSecurity(SecuritySettings const &) { return Common::ErrorCodeValue::InvalidOperation; }
 
         virtual void SetFrameHeaderErrorChecking(bool enabled) = 0;
         virtual void SetMessageErrorChecking(bool enabled) = 0;

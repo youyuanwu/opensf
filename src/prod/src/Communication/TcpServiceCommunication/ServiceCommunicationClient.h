@@ -29,6 +29,7 @@ namespace Communication
             using Common::TextTraceComponent<Common::TraceTaskCodes::FabricTransport>::WriteError;
         
             DENY_COPY(ServiceCommunicationClient);
+            friend class TcpServiceCommunicationTests;
 
 
             STATEMACHINE_STATES_07(Created,Opening, Opened, Connected,ConnectFailed,Disconnected,Closed);
@@ -111,6 +112,7 @@ namespace Communication
             Api::IServiceConnectionEventHandlerPtr eventHandler_;
             Api::IServiceCommunicationMessageHandlerPtr messageHandler_;
             Transport::SecuritySettings securitySettings_;
+            bool const useSscTls_;
             class ProcessRequestAsyncOperation;
             class SendRequestAsyncOperation;
             class TryConnectAsyncOperation;

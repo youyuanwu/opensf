@@ -392,6 +392,18 @@ Common::ErrorCode TcpDatagramTransport::SetSecurity(SecuritySettings const & sec
     return ApplySecurity(securitySettings, std::make_shared<TransportSecurity>(clientOnly_));
 }
 
+#ifndef OPENSF_HAS_SSC_TLS
+bool TransportSecurity::SupportsSscTls(SecuritySettings const &)
+{
+    return false;
+}
+
+Common::ErrorCode TcpDatagramTransport::SetSscSecurity(SecuritySettings const &)
+{
+    return ErrorCodeValue::InvalidOperation;
+}
+#endif
+
 Common::ErrorCode TcpDatagramTransport::ApplySecurity(
     SecuritySettings const & securitySettings, TransportSecuritySPtr newTransportSecurity)
 {

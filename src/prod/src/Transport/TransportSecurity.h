@@ -120,6 +120,7 @@ namespace Transport
         ClaimsHandler ClaimsHandlerFunc() const;
 
         bool IsClientOnly() const;
+        static bool SupportsSscTls(SecuritySettings const & settings);
         bool UsesSscTls() const { return tlsProvider_ != nullptr; }
         std::uint64_t SscHandshakeCount() const { return tlsProvider_ ? tlsProvider_->accepted.load() : 0; }
 

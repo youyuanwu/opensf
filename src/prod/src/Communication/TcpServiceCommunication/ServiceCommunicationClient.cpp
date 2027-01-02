@@ -128,6 +128,7 @@ ServiceCommunicationClient::ServiceCommunicationClient(ServiceCommunicationTrans
                                                        , eventHandler_(eventHandler)
                                                        , messageHandler_(messageHandler)
                                                        , securitySettings_(settings->get_SecuritySetting())
+                                                       , useSscTls_(settings->UseSscTls())
                                                        , explicitConnect_(explicitConnect)
 {
     transport_->SetMaxOutgoingFrameSize(settings->MaxMessageSize);
@@ -201,7 +202,7 @@ ErrorCode ServiceCommunicationClient::OnOpen()
         return errorCode;
     }
 
-    errorCode = transport_->SetSecurity(securitySettings_);
+    errorCode = useSscTls_ ? transport_->SetSscSecurity(securitySettings_) : transport_->SetSecurity(securitySettings_);
 
     if (!errorCode.IsSuccess())
     {

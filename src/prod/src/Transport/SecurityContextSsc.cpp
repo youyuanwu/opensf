@@ -206,7 +206,11 @@ namespace
         {
             auto result = source_.refresh(config_);
             if (!result) return SscError(result.error());
-            auto const & local = result->active->client.usable.front();
+            // Client and server may fall back independently. Report the first expiry.
+            auto const & client = result->active->client.usable.front();
+            auto const & servers = result->active->server.usable;
+            auto const & local = !servers.empty() && servers.front().expires < client.expires
+                ? servers.front() : client;
             expiration = ToDateTime(local.expires);
             thumbprint = StringUtility::Utf8ToUtf16(ssc::crypto::to_hex(local.thumbprint));
             changed = result->identities_changed;
@@ -226,18 +230,26 @@ namespace
     };
 }
 
-ErrorCode TcpDatagramTransport::SetSscSecurity(SecuritySettings const & settings)
+bool TransportSecurity::SupportsSscTls(SecuritySettings const & settings)
 {
     auto const & find = settings.X509FindValue();
+    if (!find || find->Type() != X509FindType::FindByThumbprint) return false;
+    auto const & secondary = find->Secondary();
+    if (secondary && (secondary->Type() != X509FindType::FindByThumbprint || secondary->Secondary())) return false;
+
+    return settings.SecurityProvider() == SecurityProvider::Ssl &&
+        settings.ProtectionLevel() == ProtectionLevel::EncryptAndSign && settings.FramingProtectionEnabled() &&
+        !settings.IsRemotePeer() && !settings.IsClientRoleInEffect() && !settings.ClaimBasedClientAuthEnabled() &&
+        settings.AdminClientCertThumbprints().Value().empty() && settings.AdminClientX509Names().IsEmpty() &&
+        settings.RemoteX509Names().IsEmpty() && settings.RemoteCertIssuers().IsEmpty() && !settings.X509CertChainFlags() &&
+        !settings.IsSelfGeneratedCert() && settings.X509StoreLocation() == X509StoreLocation::LocalMachine &&
+        !settings.RemoteCertThumbprints().Value().empty();
+}
+
+ErrorCode TcpDatagramTransport::SetSscSecurity(SecuritySettings const & settings)
+{
     auto const & factory = BufferFactory();
-    if (typeid(factory) != typeid(TcpBufferFactory) || settings.SecurityProvider() != SecurityProvider::Ssl ||
-        settings.ProtectionLevel() != ProtectionLevel::EncryptAndSign || !settings.FramingProtectionEnabled() ||
-        settings.IsRemotePeer() || settings.IsClientRoleInEffect() || settings.ClaimBasedClientAuthEnabled() ||
-        !settings.AdminClientCertThumbprints().Value().empty() || !settings.AdminClientX509Names().IsEmpty() ||
-        !settings.RemoteX509Names().IsEmpty() || !settings.RemoteCertIssuers().IsEmpty() || settings.X509CertChainFlags() ||
-        settings.IsSelfGeneratedCert() || settings.X509StoreLocation() != X509StoreLocation::LocalMachine ||
-        !find || find->Type() != X509FindType::FindByThumbprint || find->Secondary() ||
-        settings.RemoteCertThumbprints().Value().empty())
+    if (typeid(factory) != typeid(TcpBufferFactory) || !TransportSecurity::SupportsSscTls(settings))
     {
         WriteError(TraceType, traceId_, "SSC requires TCP mutual X.509 with explicit thumbprints and frame encryption");
         return ErrorCodeValue::InvalidCredentials;
@@ -251,8 +263,18 @@ ErrorCode TcpDatagramTransport::SetSscSecurity(SecuritySettings const & settings
 
     auto provider = ssc::provider_context::create(ssc::provider::openssl);
     if (!provider) return SscError(provider.error());
-    creds::settings config{creds::store_query{opensf::common::certificates::by_legacy_sha1_thumbprint{
-        StringUtility::Utf16ToUtf8(find->PrimaryToString())}}};
+    auto query = [](X509FindValue const & value)
+    {
+        return creds::store_query{opensf::common::certificates::by_legacy_sha1_thumbprint{
+            StringUtility::Utf16ToUtf8(value.PrimaryToString())}};
+    };
+    auto const & find = settings.X509FindValue();
+    creds::settings config{query(*find)};
+    if (find->Secondary())
+    {
+        config.secondary = query(*find->Secondary());
+        config.use_secondary_if_newer = SecurityConfig::GetConfig().UseSecondaryIfNewer;
+    }
     auto const & store = settings.X509StoreName();
     config.store.x509_folder = store.empty() || StringUtility::AreEqualCaseInsensitive(store, L"My")
         ? SecurityConfig::GetConfig().X509Folder : StringUtility::Utf16ToUtf8(store);
