@@ -5,12 +5,11 @@
 
 #pragma once
 
+#include "ServiceModel/ServiceEndpoints.h"
+
 namespace HttpApplicationGateway
 {
-    //
-    // TODO: This should be moved to servicemodel\
-    //
-    class ServiceEndpointsList : public Common::IFabricJsonSerializable
+    class ServiceEndpointsList
     {
         DENY_COPY(ServiceEndpointsList)
     public:
@@ -27,12 +26,7 @@ namespace HttpApplicationGateway
             __in std::wstring const &listenerName,
             __out std::wstring & endpoint) const;
 
-        void JsonProperties(Common::JsonFields & fields) override
-        {
-            fields.Field(L"Endpoints", endPointsMap_);
-        }
-
     private:
-        std::map<std::wstring, std::wstring> endPointsMap_;
+        ServiceModel::ServiceEndpoints endpoints_;
     };
 }

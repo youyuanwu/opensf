@@ -3,13 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once 
+#pragma once
+
+#include <tuple>
 
 namespace ServiceModel
 {
     class PackageSharingPolicyList
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
     {
         DEFAULT_COPY_CONSTRUCTOR(PackageSharingPolicyList)
 
@@ -28,12 +29,12 @@ namespace ServiceModel
 
         FABRIC_FIELDS_01(packageSharingPolicies_)
 
-            void JsonProperties(Common::JsonFields & fields) override
-            {
-                fields.Field(ServiceModel::Constants::PackageSharingPolicy, packageSharingPolicies_);
-            }
+        Common::ErrorCode FromJsonString(std::wstring const & text);
 
     private:
         std::vector<PackageSharingPolicyQueryObject> packageSharingPolicies_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{"PackageSharingPolicy", &PackageSharingPolicyList::packageSharingPolicies_};
     };
 }

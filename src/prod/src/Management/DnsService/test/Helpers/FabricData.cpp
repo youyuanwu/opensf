@@ -5,7 +5,7 @@
 
 #include "stdafx.h"
 #include "FabricData.h"
-#include "EndpointsDescription.h"
+#include "ServiceModel/ServiceEndpoints.h"
 #include "DnsPropertyValue.h"
 #include "ComFabricPropertyValueResult.h"
 
@@ -41,8 +41,8 @@ bool FabricData::DeserializeServiceEndpoints(
         // For stateful services, only return endpoint information of the primary replica.
         if ((endpoint.Role != FABRIC_SERVICE_ROLE_STATEFUL_SECONDARY) && (endpoint.Address != nullptr))
         {
-            EndpointsDescription endpointDesc;
-            Common::ErrorCode error = opensf::deserialize_json(endpointDesc, endpoint.Address);
+            ServiceModel::ServiceEndpoints endpointDesc;
+            Common::ErrorCode error = endpointDesc.FromJsonString(endpoint.Address);
             if (error.IsSuccess())
             {
                 for (std::map<std::wstring, std::wstring>::const_iterator it = endpointDesc.Endpoints.begin();
@@ -124,7 +124,7 @@ bool FabricData::SerializeServiceEndpoints(
     __in KArray<KString::SPtr>& arrEndpoints
 )
 {
-    EndpointsDescription description;
+    ServiceModel::ServiceEndpoints description;
     for (ULONG i = 0; i < arrEndpoints.Count(); i++)
     {
         std::wstring strKey = std::to_wstring(i);
@@ -133,7 +133,7 @@ bool FabricData::SerializeServiceEndpoints(
     }
 
     std::wstring strjson;
-    Common::ErrorCode error = opensf::serialize_json(description, strjson);
+    Common::ErrorCode error = description.ToJsonString(strjson);
     if (error.IsSuccess())
     {
         KString::SPtr spJson = KString::Create(strjson.c_str(), GetThisAllocator());

@@ -176,7 +176,6 @@ namespace ServiceModel
     Common::WStringLiteral const Constants::NodeNameCamelCase(L"nodeName");
     Common::WStringLiteral const Constants::NodeId(L"NodeId");
     Common::WStringLiteral const Constants::NodeInstanceId(L"NodeInstanceId");
-    Common::WStringLiteral const Constants::Content(L"Content");
     WStringLiteral const Constants::HttpVerb(L"HttpVerb");
     GlobalWString const StringConstants::HttpVerb = make_global<std::wstring>(Constants::HttpVerb.cbegin());
     WStringLiteral const Constants::UriPath(L"UriPath");
@@ -499,7 +498,6 @@ namespace ServiceModel
     WStringLiteral const Constants::Port(L"Port");
     WStringLiteral const Constants::ClusterConnectionPort(L"ClusterConnectionPort");
 
-    WStringLiteral const Constants::ApplicationIds(L"ApplicationIds");
     WStringLiteral const Constants::ApplicationTypeName(L"ApplicationTypeName");
     WStringLiteral const Constants::CodePackageIds(L"CodePackageIds");
     WStringLiteral const Constants::ConfigPackageIds(L"ConfigPackageIds");
@@ -829,10 +827,6 @@ namespace ServiceModel
     Common::WStringLiteral const Constants::CodePackageVersion(L"CodePackageVersion");
     Common::WStringLiteral const Constants::ContainerAddress(L"ContainerAddress");
     Common::WStringLiteral const Constants::ContainerId(L"ContainerId");
-    Common::WStringLiteral const Constants::ContainerNetworkPolicies(L"ContainerNetworkPolicies");
-    Common::WStringLiteral const Constants::NetworkRef(L"NetworkRef");
-    Common::WStringLiteral const Constants::EndpointBindings(L"EndpointBindings");
-    Common::WStringLiteral const Constants::EndpointRef(L"EndpointRef");
     Common::WStringLiteral const Constants::endpointRefsCamelCase(L"endpointRefs");
 
     //

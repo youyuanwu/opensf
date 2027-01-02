@@ -4,8 +4,6 @@
 // ------------------------------------------------------------
 
 #include "ServiceMessageTypes.h"
-#include "Common/Serializable.h"
-import opensf.common.json;
 #include "ExtractedEndpointList.h"
 
 import std;

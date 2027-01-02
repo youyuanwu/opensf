@@ -6,12 +6,12 @@
 #pragma once 
 
 #include <cstdint>
+#include <tuple>
 
 namespace ServiceModel
 {
     class PackageSharingPolicyQueryObject
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
     {
         DEFAULT_COPY_CONSTRUCTOR(PackageSharingPolicyQueryObject)
 
@@ -34,16 +34,15 @@ namespace ServiceModel
 
         FABRIC_FIELDS_02(packageName_, sharingScope_)
 
-        void JsonProperties(Common::JsonFields & fields) override
-        {
-            fields.Field(ServiceModel::Constants::SharedPackageName, packageName_);
-            fields.Field(ServiceModel::Constants::PackageSharingScope, sharingScope_);
-        }
-
-
     private:
+        friend class PackageSharingPolicyList;
         std::wstring packageName_;
         std::uint32_t sharingScope_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "SharedPackageName", &PackageSharingPolicyQueryObject::packageName_,
+            "PackageSharingScope", &PackageSharingPolicyQueryObject::sharingScope_};
     };
  /*   DEFINE_USER_ARRAY_UTILITY(PackageSharingPolicyQueryObject);*/
 }

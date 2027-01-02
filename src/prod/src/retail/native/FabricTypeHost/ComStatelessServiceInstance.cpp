@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "StatelessHostTypes.h"
+#include "ServiceModel/ServiceEndpoints.h"
 
 import std;
 import opensf.common.tracing;
@@ -118,7 +119,7 @@ HRESULT ComStatelessServiceInstance::SetupEndpointAddresses()
         return S_OK;
     }
 	
-    EndpointsDescription endpointsDescription;
+    ServiceModel::ServiceEndpoints endpointsDescription;
     for (ULONG i = 0; i < endpoints->Count; ++i)
     {
         const auto & endpoint = endpoints->Items[i];
@@ -171,6 +172,5 @@ HRESULT ComStatelessServiceInstance::SetupEndpointAddresses()
         endpointsDescription.Endpoints.insert(std::make_pair(endpoint.Name, listenerAddress));
     }
 
-    auto error = opensf::serialize_json(endpointsDescription, endpoints_);
-    return error.ToHResult();
+    return endpointsDescription.ToJsonString(endpoints_).ToHResult();
 }

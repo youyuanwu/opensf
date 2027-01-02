@@ -9,7 +9,6 @@
 #include "FabricRuntime.h"
 #include "FabricRuntime_.h"
 #include "FabricCommon.h"
-#include "EndpointsDescription.h"
 #include "ComStatelessServiceInstance.h"
 #include "ComStatelessServiceFactory.h"
 #include "StatelessServiceTypeHost.h"

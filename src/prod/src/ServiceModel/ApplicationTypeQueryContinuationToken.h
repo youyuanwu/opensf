@@ -5,11 +5,12 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     class ApplicationTypeQueryContinuationToken
         : public Serialization::FabricSerializable
-        , public Common::IFabricJsonSerializable
     {
         DENY_COPY(ApplicationTypeQueryContinuationToken)
 
@@ -39,14 +40,13 @@ namespace ServiceModel
             applicationTypeName_,
             applicationTypeVersion_)
 
-        void JsonProperties(Common::JsonFields & fields) override
-        {
-            fields.Field(Constants::Name, applicationTypeName_);
-            fields.Field(Constants::Version, applicationTypeVersion_);
-        }
-
     private:
         std::wstring applicationTypeName_;
         std::wstring applicationTypeVersion_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "Name", &ApplicationTypeQueryContinuationToken::applicationTypeName_,
+            "Version", &ApplicationTypeQueryContinuationToken::applicationTypeVersion_};
     };
 }

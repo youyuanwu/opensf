@@ -5,24 +5,18 @@
 
 #pragma once
 
-#include <map>
+#include "ServiceModel/ServiceEndpoints.h"
 
 namespace SystemServices
 {   
-    class ExtractedEndpointList : public Common::IFabricJsonSerializable
+    class ExtractedEndpointList
     {
     public:
-        ExtractedEndpointList();       
-
         static bool FromString(std::wstring const& serializedString, /* [out] */ ExtractedEndpointList & extractedEndpointList);
 
         bool GetFirstEndpoint(/* [out] */ std::wstring & firstEndpoint) const;
         
-        void JsonProperties(Common::JsonFields & fields) override
-        {
-            fields.Field(L"Endpoints", endPointList_);
-        }
-
-        std::map<std::wstring, std::wstring> endPointList_;
+    private:
+        ServiceModel::ServiceEndpoints endpoints_;
     };
 }

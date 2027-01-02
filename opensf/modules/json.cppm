@@ -10,6 +10,13 @@ import std;
 
 namespace opensf::json
 {
+    struct write_options : glz::opts
+    {
+        bool escape_control_characters = true;
+    };
+
+    struct wire_write_options : write_options {};
+
     struct legacy_object_options : glz::opts
     {
         bool skip_null_members_on_read = true;
@@ -24,6 +31,14 @@ template<>
 struct glz::meta<std::wstring>
 {
     using mimic = std::string;
+};
+
+// Binary SF models are not aggregates. Let them bind existing members without
+// including Glaze headers in every component that consumes their declarations.
+template<class T> requires requires { T::json_fields; }
+struct glz::meta<T>
+{
+    static constexpr auto value = std::apply([](auto... fields) { return glz::object(fields...); }, T::json_fields);
 };
 
 template<class T> requires (T::json_omit_empty || requires (std::string_view key) { T::json_key(key); })
@@ -87,7 +102,12 @@ struct glz::to<glz::JSON, std::wstring>
     template<auto Options>
     static void op(std::wstring const& value, auto& context, auto& buffer, auto& index)
     {
-        auto bytes = opensf::utf16::to_utf8(value);
+        std::wstring_view input = value;
+        if constexpr (std::derived_from<decltype(Options), opensf::json::wire_write_options>)
+        {
+            input = input.substr(0, input.find(L'\0'));
+        }
+        auto bytes = opensf::utf16::to_utf8(input);
         if (!bytes)
         {
             context.error = glz::error_code::unicode_escape_conversion_failure;
@@ -100,11 +120,6 @@ struct glz::to<glz::JSON, std::wstring>
 
 namespace opensf::json
 {
-    struct write_options : glz::opts
-    {
-        bool escape_control_characters = true;
-    };
-
     export using error = glz::error_ctx;
     export using error_code = glz::error_code;
 
@@ -145,6 +160,14 @@ namespace opensf::json
     [[nodiscard]] std::expected<std::wstring, error> write_legacy_utf16(T const& value)
     {
         auto bytes = write(value);
+        if (!bytes) { return std::unexpected(bytes.error()); }
+        return legacy_text(*bytes);
+    }
+
+    export template<class T>
+    [[nodiscard]] std::expected<std::wstring, error> write_wire(T const& value)
+    {
+        auto bytes = glz::write<wire_write_options{}>(value);
         if (!bytes) { return std::unexpected(bytes.error()); }
         return legacy_text(*bytes);
     }
@@ -233,19 +256,33 @@ namespace opensf::json
         bool append_arrays = true;
     };
 
+    export template<class T>
+    [[nodiscard]] error read_wire(T& value, std::string_view bytes)
+    {
+        constexpr wire_options options{legacy_options};
+        glz::skip boundary;
+        if (auto result = glz::read<options>(boundary, bytes)) { return result; }
+        glz::streaming_context context{};
+        return glz::read<options>(value, bytes, context);
+    }
+
     template<class T, auto Options>
     std::expected<T, error> read_utf16(std::wstring_view text)
     {
         if (text.contains(L'\0')) { return std::unexpected(error{.ec = error_code::syntax_error}); }
         auto bytes = utf16::to_utf8(text);
         if (!bytes) { return std::unexpected(error{.ec = error_code::unicode_escape_conversion_failure}); }
+        // Glaze's streaming context rejects fields that would borrow the temporary UTF-8 buffer.
         if constexpr (std::derived_from<decltype(Options), wire_options>)
         {
-            glz::skip boundary;
-            if (auto result = glz::read<Options>(boundary, std::string_view(*bytes))) { return std::unexpected(result); }
+            T value{};
+            if (auto result = read_wire(value, std::string_view(*bytes))) { return std::unexpected(result); }
+            return value;
         }
-        // Glaze's streaming context rejects fields that would borrow the temporary UTF-8 buffer.
-        return read_as<T, Options, glz::streaming_context>(std::string_view(*bytes));
+        else
+        {
+            return read_as<T, Options, glz::streaming_context>(std::string_view(*bytes));
+        }
     }
 
     export template<class T>
@@ -297,10 +334,10 @@ namespace opensf::json
         };
     };
 
-    export template<glz::string_literal Name>
-    [[nodiscard]] std::expected<string_map, error> read_legacy_string_map(std::wstring_view text)
+    template<glz::string_literal Name, auto Options>
+    std::expected<string_map, error> read_map(std::wstring_view text)
     {
-        auto envelope = read_legacy_object<map_envelope<Name>>(text);
+        auto envelope = read_utf16<map_envelope<Name>, Options>(text);
         if (!envelope) { return std::unexpected(envelope.error()); }
         if (auto object = std::get_if<map_object>(&envelope->field))
         {
@@ -313,6 +350,18 @@ namespace opensf::json
             values.try_emplace(std::move(entry.Key), std::move(entry.Value));
         }
         return values;
+    }
+
+    export template<glz::string_literal Name>
+    [[nodiscard]] std::expected<string_map, error> read_legacy_string_map(std::wstring_view text)
+    {
+        return read_map<Name, legacy_options>(text);
+    }
+
+    export template<glz::string_literal Name>
+    [[nodiscard]] std::expected<string_map, error> read_wire_string_map(std::wstring_view text)
+    {
+        return read_map<Name, wire_options{legacy_options}>(text);
     }
 
     export template<glz::string_literal Name>

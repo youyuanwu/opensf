@@ -4,11 +4,11 @@
 // ------------------------------------------------------------
 
 #include "stdafx.h"
+#include "ServiceModel/ServiceEndpoints.h"
 
 using namespace Common;
 using namespace std;
 using namespace TXRStatefulServiceBase;
-using namespace FabricTypeHost;
 
 StringLiteral const TraceComponent("ReliableCollectionService");
 WStringLiteral const ReplicatorEndpointName(L"ReplicatorEndpoint");
@@ -384,7 +384,7 @@ HRESULT StatefulServiceBase::SetupEndpointAddresses()
 
     if (fReportEndpoints)
     {
-        EndpointsDescription endpointsDescription;
+        ServiceModel::ServiceEndpoints endpointsDescription;
 
         // Should we register endpoints from the manifest?
         if (RegisterManifestEndpoints)
@@ -479,8 +479,7 @@ HRESULT StatefulServiceBase::SetupEndpointAddresses()
 
         if (!endpointsDescription.Endpoints.empty())
         {
-            auto error = opensf::serialize_json(endpointsDescription, endpoints_);
-            hrRetVal = error.ToHResult();
+            hrRetVal = endpointsDescription.ToJsonString(endpoints_).ToHResult();
         }
     }
 

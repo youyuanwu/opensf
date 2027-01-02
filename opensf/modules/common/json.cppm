@@ -9,6 +9,31 @@ import std;
 
 import opensf.json;
 
+namespace opensf
+{
+    template<class T>
+    concept reflected_json = requires { T::json_fields; } || requires { requires T::json_reflected; };
+
+    template<class T>
+    auto json_text(T & object, Common::JsonSerializerFlags flags)
+        -> std::expected<std::wstring, json::error>
+    {
+        if constexpr (reflected_json<T>)
+        {
+            return json::write_wire(object);
+        }
+        else
+        {
+            json::wire::value document;
+            if (!Common::JsonFields::Write(document, object, flags))
+            {
+                return std::unexpected(json::error{.ec = json::error_code::syntax_error});
+            }
+            return json::wire::stringify(document);
+        }
+    }
+}
+
 export namespace Common
 {
     using ::Common::EnumJsonSerializer;
@@ -23,9 +48,7 @@ export namespace opensf
     Common::ErrorCode serialize_json(T & object, Output & output,
         Common::JsonSerializerFlags flags = Common::JsonSerializerFlags::Default)
     {
-        json::wire::value document;
-        if (!Common::JsonFields::Write(document, object, flags)) { return Common::ErrorCodeValue::SerializationError; }
-        auto text = json::wire::stringify(document);
+        auto text = json_text(object, flags);
         if (!text) { return Common::ErrorCodeValue::SerializationError; }
         if constexpr (std::same_as<Output, std::wstring>)
         {
@@ -44,10 +67,17 @@ export namespace opensf
     Common::ErrorCode deserialize_json(T & object, std::string_view bytes,
         Common::JsonSerializerFlags flags = Common::JsonSerializerFlags::Default)
     {
-        json::wire::value document;
-        if (!json::wire::parse(document, bytes) || !Common::JsonFields::Read(document, object, flags))
+        if constexpr (reflected_json<T>)
         {
-            return Common::ErrorCodeValue::SerializationError;
+            if (json::read_wire(object, bytes)) { return Common::ErrorCodeValue::SerializationError; }
+        }
+        else
+        {
+            json::wire::value document;
+            if (!json::wire::parse(document, bytes) || !Common::JsonFields::Read(document, object, flags))
+            {
+                return Common::ErrorCodeValue::SerializationError;
+            }
         }
         return Common::ErrorCode::Success();
     }

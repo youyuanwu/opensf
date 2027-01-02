@@ -212,7 +212,6 @@ public: \
         static Common::WStringLiteral const NodeNameCamelCase;
         static Common::WStringLiteral const NodeId;
         static Common::WStringLiteral const NodeInstanceId;
-        static Common::WStringLiteral const Content;
         static Common::WStringLiteral const UriPath;
         static Common::WStringLiteral const HttpVerb;
         static Common::WStringLiteral const HttpRequestBody;
@@ -614,7 +613,6 @@ public: \
         static Common::WStringLiteral const useDynamicHostPort;
         static Common::WStringLiteral const ClusterConnectionPort;
 
-        static Common::WStringLiteral const ApplicationIds;
 
         static Common::WStringLiteral const TestCommandState;
         static Common::WStringLiteral const TestCommandType;
@@ -878,10 +876,6 @@ public: \
         static Common::WStringLiteral const CodePackageVersion;
         static Common::WStringLiteral const ContainerAddress;
         static Common::WStringLiteral const ContainerId;
-        static Common::WStringLiteral const ContainerNetworkPolicies;
-        static Common::WStringLiteral const NetworkRef;
-        static Common::WStringLiteral const EndpointBindings;
-        static Common::WStringLiteral const EndpointRef;
         static Common::WStringLiteral const endpointRefsCamelCase;
 
         DECLARE_TEST_MUTABLE_CONSTANT(size_t, NamedPropertyMaxValueSize)

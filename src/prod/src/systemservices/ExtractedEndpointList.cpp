@@ -4,11 +4,10 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "Common/Serializable.h"
-import opensf.common.json;
 #include "ExtractedEndpointList.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
 
 using namespace Common;
@@ -16,13 +15,9 @@ using namespace SystemServices;
 
 StringLiteral const TraceComponent("ExtractedEndpointList");
 
-ExtractedEndpointList::ExtractedEndpointList()    
-{
-}
-
 bool ExtractedEndpointList::FromString(std::wstring const& serializedString, ExtractedEndpointList & extractedEndpointList)
 {
-    ErrorCode error = opensf::deserialize_json(extractedEndpointList, serializedString);
+    auto error = extractedEndpointList.endpoints_.FromJsonString(serializedString);
     if (!error.IsSuccess())
     {      
         std::wstring errorMessage = wformatString("Could not parse service location '{0}'", error);
@@ -42,12 +37,12 @@ bool ExtractedEndpointList::FromString(std::wstring const& serializedString, Ext
 
 bool ExtractedEndpointList::GetFirstEndpoint(std::wstring & firstEndpoint) const
 {
-    if (endPointList_.size() < 1)
+    if (endpoints_.Endpoints.empty())
     {   
         return false;
     }
 
-    firstEndpoint = endPointList_.begin()->second;
+    firstEndpoint = endpoints_.Endpoints.begin()->second;
     return true;
 }
 

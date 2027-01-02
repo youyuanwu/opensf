@@ -377,8 +377,27 @@ Native JSON contract inventory:
 | Area | Glaze binding |
 | --- | --- |
 | Process debug settings, query names, endpoints, NAT, image builder, container maps, container responses, image tags, health masks and statistics | Reflected aggregates and the compatibility helpers above |
-| ServiceModel queries, health chunks and evaluations, ModelV2, Naming, upgrades, Chaos and reliability | `Common::JsonFields` with ordered fields, inherited contracts and `Kind` activation |
-| Other Hosting container and network payloads, management and repair requests, gateway, service endpoints and native interop fixtures | The same field binding with SF names, maps and serializer flags |
+| Simple queries, service endpoints and network policies | Direct Glaze bindings listed below |
+| Other ServiceModel queries, health chunks and evaluations, ModelV2, Naming, upgrades, Chaos and reliability | `Common::JsonFields` with ordered fields, inherited contracts and `Kind` activation |
+| Other Hosting container and network payloads, management and repair requests, gateway and native interop fixtures | The same field binding with SF names, maps and serializer flags |
+
+The SF entry points above also accept models with `static constexpr bool
+json_reflected = true` for aggregates, or a `static constexpr auto json_fields`
+tuple of alternating wire names and member pointers for non-aggregates.
+Use these for fixed schemas that do not need runtime flags or polymorphism.
+Glaze reads and writes the members directly without a `JsonFields` object tree.
+
+- Queries: `ApplicationTypeQueryContinuationToken`, `InternalDeletedApplicationsQueryObject`,
+  `PackageSharingPolicyQueryObject`, `PackageSharingPolicyList` and `ContainerInfoData`.
+  The package-sharing reader also accepts quoted numeric scopes.
+- Endpoints: FabricTypeHost, Reliable Collection Service, DNS,
+  `ExtractedEndpointList` and `ServiceEndpointsList` share
+  [ServiceEndpoints](../../src/prod/src/ServiceModel/ServiceEndpoints.h).
+  Writers emit an `Endpoints` object. Readers also accept `Key`/`Value` arrays.
+- Network policies: `ContainerNetworkPolicyEndpointBindingDescription`,
+  `ContainerNetworkPolicyDescription` and `NetworkPoliciesDescription` retain
+  their XML and binary contracts. See the
+  [wire-format cases](../../opensf/tests/serialization/ReflectedJson.Test.cpp).
 
 For a model that needs runtime field names or polymorphism, include
 `Common/Serializable.h` and import `opensf.common.json` before its definition.

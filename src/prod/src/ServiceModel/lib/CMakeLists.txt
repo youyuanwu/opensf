@@ -352,6 +352,7 @@ set( LINUX_SOURCES
     ../SchemaNames.cpp
     ../SecondaryReplicatorStatusQueryResult.cpp
     ../SecretsCertificateDescription.cpp
+    ../ServiceEndpoints.cpp
     ../SecurityAccessPolicyDescription.cpp
     ../SecurityAccessPolicyTypeResourceType.cpp
     ../SecurityGroupDescription.cpp

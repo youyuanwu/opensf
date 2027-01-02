@@ -38,23 +38,16 @@ namespace Hosting2::ContainerApiJson
         T ContainerApiResult;
     };
 
-    using OutputText = std::optional<std::variant<std::wstring const *, std::wstring>>;
-    using Output = ResultFields<unsigned, OutputText>;
+    using Output = ResultFields<unsigned, std::wstring const *>;
     using Input = ResultFields<JsonUInt32Input, std::optional<std::wstring>>;
-
-    static OutputText ForOutput(std::wstring const & text)
-    {
-        if (text.empty()) { return std::nullopt; }
-        // Borrow normal payloads, copying only when SF's null terminator cuts a string short.
-        auto end = text.find(L'\0');
-        if (end != std::wstring::npos) { return text.substr(0, end); }
-        return &text;
-    }
 
     static Output ForOutput(ContainerApiResult const & result)
     {
-        if (result.Body().empty()) { return {result.Status(), {}, {}, {}}; }
-        return {result.Status(), ForOutput(result.ContentType()), ForOutput(result.ContentEncoding()), ForOutput(result.Body())};
+        if (result.Body().empty()) { return {result.Status(), nullptr, nullptr, nullptr}; }
+        return {result.Status(),
+            result.ContentType().empty() ? nullptr : &result.ContentType(),
+            result.ContentEncoding().empty() ? nullptr : &result.ContentEncoding(),
+            &result.Body()};
     }
 }
 
@@ -75,7 +68,7 @@ void ContainerApiResult::WriteTo(Common::TextWriter & w, Common::FormatOptions c
 
 std::wstring ContainerApiResult::ToString() const
 {
-    return opensf::json::write_legacy_utf16(ForOutput(*this)).value_or(L"");
+    return opensf::json::write_wire(ForOutput(*this)).value_or(L"");
 }
 
 ContainerApiResponse::ContainerApiResponse(unsigned status, std::wstring && contentType, std::wstring && contentEncoding, std::wstring && body)
@@ -92,7 +85,7 @@ std::wstring ContainerApiResponse::ToString() const
 
 ErrorCode ContainerApiResponse::ToJsonString(std::wstring & output) const
 {
-    auto text = opensf::json::write_legacy_utf16(ResponseFields{ForOutput(result_)});
+    auto text = opensf::json::write_wire(ResponseFields{ForOutput(result_)});
     if (!text) { return ErrorCodeValue::SerializationError; }
     output = std::move(*text);
     return ErrorCode::Success();
