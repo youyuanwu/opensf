@@ -148,6 +148,7 @@ set_tests_properties(FederationLoopback.Test PROPERTIES WORKING_DIRECTORY "${PRO
 
 add_sf_test(FabricGateway.Test CUSTOM_MAIN gateway/FabricGateway.Test.cpp
     CONFIG gateway/FabricGateway.Test.exe.cfg RESCAN ${SF_NAMING_TEST_ARCHIVES})
+target_link_libraries(FabricGateway.Test PRIVATE ssc::x509_modules)
 set_tests_properties(FabricGateway.Test PROPERTIES WORKING_DIRECTORY "${PROJECT_BINARY_DIR}/src/FabricGateway")
 
 add_sf_test(Testability.Test CUSTOM_MAIN testability/TestabilitySubsystem.Test.cpp

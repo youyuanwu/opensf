@@ -1,9 +1,10 @@
 #include "Transport/ComponentImports.h"
 #include "Transport/Message.h"
+#include "Transport/ClientRoleHeader.h"
 #include "Transport/TcpTransportTypes.h"
 #include "Transport/TransportSecurity.h"
 #include <openssl/x509.h>
-#include "../common/CertificateFixture.h"
+#include "TcpCertificateFixture.h"
 
 import std;
 import boost.ut;
@@ -16,55 +17,31 @@ namespace
     using namespace Transport;
     using Common::StringUtility;
 
-    struct identities
-    {
-        opensf::tests::test_store store;
-        ssc::provider_context provider = ssc::provider_context::create().value();
-
-        identities()
-        {
-            std::filesystem::permissions(store.directory, std::filesystem::perms::owner_all);
-        }
-
-        std::wstring add(char const * path, int expiryYear = 2040)
-        {
-            using namespace ssc::crypto;
-            auto key = private_key::generate_ec(provider, ec_curve::nist_p256, key_export_policy::exportable).value();
-            return add(path, key, expiryYear);
-        }
-
-        std::wstring add(char const * path, ssc::crypto::private_key const & key, int expiryYear)
-        {
-            auto cert = opensf::tests::issue_identity(key, expiryYear);
-            opensf::tests::write_key(store.directory / path, key, cert.export_pem().value());
-            return StringUtility::Utf8ToUtf16(ssc::crypto::to_hex(cert.legacy_sha1_thumbprint().value()));
-        }
-
-        SecuritySettings settings(std::wstring const & local, std::wstring const & remote,
-            std::wstring const & secondary = {}, Common::SecurityConfig::X509NameMap const & names = {},
-            Common::SecurityConfig::IssuerStoreKeyValueMap const & stores = {}) const
-        {
-            SecuritySettings result;
-            auto error = SecuritySettings::FromConfiguration(L"X509", StringUtility::Utf8ToUtf16(store.directory.native()),
-                L"LocalMachine", L"FindByThumbprint", local, secondary, L"EncryptAndSign", remote, names, stores,
-                L"", L"", L"", L"", result);
-            expect(error.IsSuccess()) << fatal;
-            return result;
-        }
-    };
+    using identities = opensf::tests::tcp_identities;
 
     enum class rejection { none, wrong_server_pin, wrong_client_pin, untrusted };
 
+    RoleMask::Enum client_role(Message & message)
+    {
+        if (!message.SecurityContextPtr()) return RoleMask::None;
+        bool admin = message.IsInRole(RoleMask::Admin);
+        bool user = message.IsInRole(RoleMask::User);
+        if (admin == user) return admin ? RoleMask::All : RoleMask::None;
+        return admin ? RoleMask::Admin : RoleMask::User;
+    }
+
     void round_trip(TcpDatagramTransportSPtr const & server, TcpDatagramTransportSPtr const & client,
-        std::wstring payload, rejection reject = rejection::none)
+        std::wstring payload, rejection reject = rejection::none, RoleMask::Enum expectedRole = RoleMask::None)
     {
         auto received = std::make_shared<std::promise<MessageUPtr>>();
         auto result = received->get_future();
         auto dispatched = std::make_shared<std::atomic_bool>(false);
-        server->SetMessageHandler([weak = TcpDatagramTransportWPtr(server), received, dispatched](
+        auto observed = std::make_shared<std::atomic<RoleMask::Enum>>(RoleMask::None);
+        server->SetMessageHandler([weak = TcpDatagramTransportWPtr(server), received, dispatched, observed](
             MessageUPtr & request, ISendTarget::SPtr const & sender)
         {
             *dispatched = true;
+            *observed = client_role(*request);
             auto transport = weak.lock();
             ServiceModel::ApplicationIdentifier body;
             if (!transport || request->Action != L"Echo" || !request->GetBody(body))
@@ -97,6 +74,7 @@ namespace
         MessageId const id;
         request->Headers.Add(ActionHeader(L"Echo"));
         request->Headers.Add(MessageIdHeader(id));
+        if (expectedRole == RoleMask::User) request->Headers.Add(ClientRoleHeader(RoleMask::Admin));
         expect(client->SendOneWay(target, std::move(request)).IsSuccess()) << fatal;
         if (reject != rejection::none)
         {
@@ -111,6 +89,7 @@ namespace
         expect(reply != nullptr) << "Cannot send TCP reply" << fatal;
         expect(reply->Action == L"EchoReply") << fatal;
         expect(reply->RelatesTo == id) << fatal;
+        expect(observed->load() == expectedRole) << fatal;
         ServiceModel::ApplicationIdentifier actual;
         expect(reply->GetBody(actual)) << fatal;
         expect(actual == expected) << fatal;
@@ -138,6 +117,36 @@ namespace
         {
             expect(client->Security()->SscHandshakeCount() == (sscClient ? 1u : 0u));
             expect(server->Security()->SscHandshakeCount() == (sscServer ? 1u : 0u));
+        }
+    }
+
+    void pinned_client_roles(bool sscServer, bool sscClient)
+    {
+        identities certs;
+        auto listener = certs.add("listener.pem");
+        auto user = certs.add("user.pem");
+        auto admin = certs.add("admin.pem");
+        auto other = certs.add("other.pem");
+        auto probe = [&](std::wstring const & caller, std::wstring const & adminPin, RoleMask::Enum role)
+        {
+            auto inbound = certs.settings(listener, user);
+            expect(inbound.EnableAdminRole(adminPin, {}, L"").IsSuccess()) << fatal;
+            auto outbound = certs.settings(caller, listener);
+            auto server = TcpDatagramTransport::Create(L"127.0.0.1:0");
+            auto client = TcpDatagramTransport::CreateClient();
+            expect((sscServer ? server->SetSscSecurity(inbound) : server->SetSecurity(inbound)).IsSuccess()) << fatal;
+            expect((sscClient ? client->SetSscSecurity(outbound) : client->SetSecurity(outbound)).IsSuccess()) << fatal;
+            round_trip(server, client, L"Role", role == RoleMask::None ? rejection::wrong_client_pin : rejection::none, role);
+            if (role != RoleMask::None)
+                expect(server->Security()->SscHandshakeCount() == (sscServer ? 1u : 0u));
+        };
+        probe(user, admin, RoleMask::User);
+        probe(admin, admin, RoleMask::Admin);
+        if (sscServer && sscClient)
+        {
+            probe(user, L"", RoleMask::User);
+            probe(user, user + L"?true", RoleMask::User);
+            probe(other, admin, RoleMask::None);
         }
     }
 
@@ -266,8 +275,30 @@ namespace
         });
     }
 
-    void refresh_issuers(identities const & certs, std::wstring const & listener, std::wstring const & caller,
-        ssc::x509::certificate const & ca, ssc::x509::certificate_request const & caRequest)
+    void named_client_roles(bool dualPurpose)
+    {
+        with_named_peers(dualPurpose, [&](identities const & certs, auto const & listener, auto const & caller,
+            auto const & ca, auto const &)
+        {
+            auto issuer = StringUtility::Utf8ToUtf16(ssc::crypto::to_hex(ca.legacy_sha1_thumbprint().value()));
+            for (bool match : {true, false})
+            {
+                Common::SecurityConfig::X509NameMap admins;
+                expect(admins.Add(dualPurpose ? L"caller.example.test" : L"FABRIC CLIENT",
+                    match ? issuer : listener).IsSuccess()) << fatal;
+                auto inbound = certs.settings(listener, caller);
+                expect(inbound.EnableAdminRole(L"", admins, L"").IsSuccess()) << fatal;
+                auto server = TcpDatagramTransport::Create(L"127.0.0.1:0");
+                auto client = TcpDatagramTransport::CreateClient();
+                expect(server->SetSscSecurity(inbound).IsSuccess()) << fatal;
+                expect(client->SetSscSecurity(certs.settings(caller, listener)).IsSuccess()) << fatal;
+                round_trip(server, client, L"Named role", rejection::none, match ? RoleMask::Admin : RoleMask::User);
+            }
+        });
+    }
+
+    void refresh_issuers(bool checkRoles, identities const & certs, std::wstring const & listener,
+        std::wstring const & caller, ssc::x509::certificate const & ca, ssc::x509::certificate_request const & caRequest)
     {
         using namespace std::chrono;
         opensf::tests::test_store issuers;
@@ -276,7 +307,8 @@ namespace
         stores.Add(L"Loopback CA", StringUtility::Utf8ToUtf16(issuers.directory.native()));
         Common::SecurityConfig::X509NameMap names;
         names.Add(L"Fabric Client");
-        auto inbound = certs.settings(listener, L"", {}, names, stores);
+        auto inbound = certs.settings(listener, checkRoles ? caller : L"", {}, names, stores);
+        if (checkRoles) expect(inbound.EnableAdminRole(L"", names, L"").IsSuccess()) << fatal;
         auto server = TcpDatagramTransport::Create(L"127.0.0.1:0");
         issuers.write("broken.pem", "invalid");
         expect(!server->SetSscSecurity(inbound).IsSuccess());
@@ -284,7 +316,12 @@ namespace
         expect(server->SetSscSecurity(inbound).IsSuccess()) << fatal;
         auto security = server->Security();
         auto delivered = std::make_shared<Common::AutoResetEvent>(false);
-        server->SetMessageHandler([delivered](MessageUPtr &, ISendTarget::SPtr const &) { delivered->Set(); });
+        auto observed = std::make_shared<std::atomic<RoleMask::Enum>>(RoleMask::None);
+        server->SetMessageHandler([delivered, observed](MessageUPtr & message, ISendTarget::SPtr const &)
+        {
+            *observed = client_role(*message);
+            delivered->Set();
+        });
 
         auto & config = Common::SecurityConfig::GetConfig();
         auto saved = config.CertificateMonitorInterval;
@@ -313,8 +350,9 @@ namespace
         auto target = established->ResolveTarget(server->ListenAddress());
         probe(established, target);
         expect(delivered->WaitOne(Common::TimeSpan::FromSeconds(5))) << fatal;
+        if (checkRoles) expect(observed->load() == RoleMask::Admin);
 
-        auto fresh = [&](bool admit)
+        auto fresh = [&](bool issuerMatches)
         {
             auto client = connect();
             auto stopClient = Common::OnScopeExit([&] { client->Stop(Common::TimeSpan::FromSeconds(2)); });
@@ -325,8 +363,12 @@ namespace
             });
             auto before = security->SscHandshakeCount();
             probe(client, client->ResolveTarget(server->ListenAddress()));
+            bool admit = issuerMatches || checkRoles;
             if (admit)
+            {
                 expect(delivered->WaitOne(Common::TimeSpan::FromSeconds(5))) << fatal;
+                if (checkRoles) expect(observed->load() == (issuerMatches ? RoleMask::Admin : RoleMask::User));
+            }
             else
             {
                 expect(fault->WaitOne(Common::TimeSpan::FromSeconds(5))) << fatal;
@@ -357,6 +399,7 @@ namespace
         fresh(false);
         probe(established, target);
         expect(delivered->WaitOne(Common::TimeSpan::FromSeconds(5))) << fatal;
+        if (checkRoles) expect(observed->load() == RoleMask::Admin);
         expect(established->Security()->SscHandshakeCount() == 1u);
         auto renewal = caRequest.create_self_signed(sys_days{2010y/January/1}, sys_days{2051y/January/1}).value();
         issuers.write("renewal.pem", renewal.export_pem().value());
@@ -434,6 +477,17 @@ int main()
     "SscRejectsWrongServerPin"_test = [] { secure_round_trip(true, true, rejection::wrong_server_pin); };
     "SscRejectsWrongClientPin"_test = [] { secure_round_trip(true, true, rejection::wrong_client_pin); };
     "SscRequiresTrustedChainWhenRequested"_test = [] { secure_round_trip(true, true, rejection::untrusted); };
+    "LegacyAndSscAssignClientRolesFromPins"_test = []
+    {
+        for (bool server : {false, true})
+            for (bool client : {false, true})
+                pinned_client_roles(server, client);
+    };
+    "SscAdminNamesRequireThePairedIssuer"_test = []
+    {
+        named_client_roles(false);
+        named_client_roles(true);
+    };
     "LegacyAndSscImplicitPeersAcceptRenewalWithTheSameKey"_test = []
     {
         peer_round_trip(false, true, true, false);
@@ -456,7 +510,14 @@ int main()
             named_round_trip(useSsc, true, rejection::wrong_server_pin);
         }
     };
-    "SscMonitorRefreshesIssuerKeysForNewConnections"_test = [] { with_named_peers(false, refresh_issuers); };
+    "SscMonitorRefreshesIssuerKeysForNewConnections"_test = []
+    {
+        with_named_peers(false, std::bind_front(refresh_issuers, false));
+    };
+    "SscMonitorRefreshesAdminIssuersForNewConnections"_test = []
+    {
+        with_named_peers(false, std::bind_front(refresh_issuers, true));
+    };
     "SscRenewalFallsBackAfterPrimaryRemoval"_test = [] { renew_listener(false); };
     "SscRenewalPrefersNewerSecondaryDuringOverlap"_test = [] { renew_listener(true); };
 
@@ -470,6 +531,10 @@ int main()
         auto unsupported = certs.settings(listener, caller);
         unsupported.SetX509CertChainFlagCallback([] { return 0x40000000u; });
         expect(!server->SetSscSecurity(unsupported).IsSuccess());
+        auto peer = certs.settings(listener, caller);
+        peer.EnablePeerToPeerMode();
+        expect(peer.EnableAdminRole(caller, {}, L"").IsSuccess()) << fatal;
+        expect(!server->SetSscSecurity(peer).IsSuccess());
         expect(!server->SetSscSecurity(certs.settings(listener, L"")).IsSuccess());
         expect(server->SetSscSecurity(certs.settings(listener, caller)).IsSuccess()) << fatal;
         expect(client->SetSscSecurity(certs.settings(caller, listener)).IsSuccess()) << fatal;

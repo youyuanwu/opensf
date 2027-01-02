@@ -43,7 +43,7 @@ Transport connection (target integration)
 | `opensf.common.certificates` | Resolve Fabric store and file conventions, match selectors, order public results and load identities separately from discovery. No TLS roles or credential fallback. |
 | `opensf.transport.credentials` | Acquire usable identities per role, apply Fabric primary/secondary policy, publish immutable generations and report refresh results. No connections, timers or socket handles. |
 | `opensf.transport.tls` | Drive one handshake and record stream, apply the connection's certificate decision and return evidence. No store scans, socket calls or role assignment. |
-| `opensf.transport.authorization` | Decide certificate admission from typed Fabric policy and SSC evidence. No socket access, claims or role assignment. |
+| `opensf.transport.authorization` | Evaluate admission and admin certificate rules against SSC evidence. No socket access, claims or role assignment. |
 | Existing Transport | Own connections, byte queues, scheduling, health reports, Fabric framing, claims and role authorization. |
 | Legacy compatibility code | Translate existing Fabric settings, errors and ownership conventions at the boundary. The new modules must not depend on legacy Common or Transport. |
 
@@ -266,7 +266,7 @@ implementation serves live traffic. Do not rewrite metadata extraction inside th
 | 5. TLS sessions (implemented) | Exchange handshake and record bytes entirely in memory. | Test server authentication and mutual TLS, rejected peers, fragmented input, pending output, application data and clean shutdown on both backends. |
 | 6. Certificate admission (initial subset implemented) | Apply Fabric thumbprints, paired name/issuer rules and Linux implicit peer trust in the SSC callback. | Reject wrong pins, mismatched name/issuer pairs, missing certificates, incomplete checks and disallowed chain failures. Preserve observed errors for accepted peers. |
 | 7. Transport adapter (implemented on Linux) | `SecurityContextSsc` bridges Fabric negotiation bodies, complete frames and receive queues to the serialized SSC session. | Preserve legacy TCP and lease framing, ownership, byte counts and final-token ordering. Stress short writes, backpressure and cancellation before broader activation. |
-| 8. Gated activation (Linux opt-in implemented) | Mutual X.509 with explicit pins or names and frame encryption in TCP and native TCP service communication. Reuse Transport's existing refresh and health scheduling. | [Live checks](#live-integration-checks) cover all four TCP pairings, certificate renewal across connections and a service request/reply. |
+| 8. Gated activation (Linux opt-in implemented) | Mutual X.509 with certificate client roles and frame encryption in TCP and native TCP service communication. Reuse Transport's existing refresh and health scheduling. | [Live checks](#live-integration-checks) cover all four TCP pairings, user/admin roles, certificate renewal across connections and a service request/reply. |
 | 9. Coverage and retirement | Extend policy coverage and remove only migrated SSL paths. | Compare names paired with issuers, implicit peers, revocation, admin checks, claims and renewal. Prove upgrade and rollback compatibility. Windows Negotiate is out of scope. |
 
 ### Identity loading
@@ -528,6 +528,65 @@ and either a clean trusted path or isolated `untrusted_root`. The broader
 legacy partial-chain exceptions are not supported. Peer mode does not
 enable claims or admin-role policy.
 
+### Linux certificate client roles
+
+Call the X.509 overload of `SecuritySettings::EnableAdminRole` before
+`SetSscSecurity`. [SecuritySettings](../../src/prod/src/ServiceModel/transport/SecuritySettings.cpp)
+adds the admin pins and names to the remote allowlist but retains the
+separate admin rules. An empty admin list enables roles without granting
+any client admin access. Peer mode cannot be combined with client roles:
+Fabric peers receive `RoleMask::All` by default.
+
+1. SSC must first accept the client under the ordinary admission policy.
+   A failed handshake never reaches role assignment or message dispatch.
+2. For an inbound connection, [Transport](../../src/prod/src/Transport/SecurityContextSsc.cpp)
+   evaluates the admin rules against that same leaf, path and validation
+   evidence, without building another chain. Admin pins use their own
+   `?true` flags. Admin names require trust and their own matching issuer.
+   Issuer-store refresh publishes both policies together for new connections.
+3. A match promotes the default `User` to `Admin`; a non-match leaves
+   `User` in place. Evaluation errors fail authorization. The existing
+   connection acknowledgement and `Message::IsInRole` carry the decision.
+   A role header cannot promote a user. This does not implement resource
+   ACL checks, claims or a new wire protocol.
+
+### Linux FabricGateway
+
+The native TCP-only [gateway](../../src/prod/src/FabricGateway/FabricGateway.cpp)
+reads `FabricGateway/UseSscTls` once at open. Omit it or set it to `false`
+to keep the legacy backend. `true` selects SSC **only** for the external
+client listener, not Naming IPC, cluster traffic or outbound Fabric clients.
+Use the existing X.509 settings, for example:
+
+```ini
+[FabricGateway]
+UseSscTls = true
+[FabricNode]
+ServerAuthX509StoreName = /path/to/gateway-identities
+ServerAuthX509FindType = FindByThumbprint
+ServerAuthX509FindValue = <gateway-thumbprint>
+[Security]
+ServerAuthCredentialType = X509
+ClientRoleEnabled = true
+ClientCertThumbprints = <user-thumbprint>
+AdminClientCertThumbprints = <admin-thumbprint>
+```
+
+Replace the placeholders with SHA-1 identifiers. The gateway store must
+contain a usable combined PEM identity. Configure clients to authenticate
+the gateway separately. The [live TCP restrictions](#live-integration-checks)
+apply; unsupported settings fail rather than selecting another backend.
+Restart the gateway to change the backend. The [proxy](../../src/prod/src/Naming/EntreeServiceProxy.cpp)
+uses the same backend for dynamic security updates as for initial setup.
+
+The [gateway test](../../opensf/tests/gateway/FabricGateway.Test.cpp)
+connects a legacy TLS client to a real in-process gateway. `NameExists`
+reaches a test Naming IPC handler while `CreateName` is denied for a user.
+After promoting the certificate through a configuration update, a fresh
+connection forwards `CreateName`. The handler returns `ServiceTooBusy`
+to prove dispatch without changing any names. Both listener generations
+must record an accepted SSC handshake.
+
 ### Existing Transport adapter
 
 On Linux, [TCP](../../src/prod/src/Transport/TcpSendBuffer.cpp) assembles
@@ -602,8 +661,9 @@ switch or a new wire provider. There is no retry on the legacy backend.
   the primary remains usable. Health reporting uses the earlier expiry of
   the selected client and server identities. Local rollover never changes
   the remote pin policy: provision both pins on peers during overlap.
-- Nonzero chain flags, direct issuer public keys, self-generated
-  credentials, claims and role-based client admission are outside
+- [Certificate client roles](#linux-certificate-client-roles) are optional.
+  Nonzero chain flags, direct issuer public keys, self-generated
+  credentials, claims and Windows admin identities are outside
   this subset. Unsupported settings fail rather than silently relaxing policy.
 - The [TCP loopback suite](../../opensf/tests/transport/TcpLoopback.Test.cpp)
   uses distinct disposable identities and a multi-record request/reply. It
@@ -633,7 +693,8 @@ For native TCP service communication, pass `useSscTls = true` as the final
 constructor argument on each participating client or listener. The default
 and both public API conversions retain legacy behavior. The listener factory
 will not reuse a shared port across different backends, different SSC peer
-modes, incompatible policies or different `?true` requirements on the same pin.
+modes, different admin sets or different `?true` requirements on the same
+admission or admin pin.
 
 The Linux [secured TCP service cases](../../src/prod/src/Communication/TcpServiceCommunication/tcpserviceommunication.test.cpp)
 open a loopback listener and client, use a temporary certificate by leaf

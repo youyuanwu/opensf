@@ -249,6 +249,33 @@ int main(int argc, char ** argv)
         expect(!retained(peer).value());
     };
 
+    "AdminPinsUseTheAdmittedClientPathAndTheirOwnChainRequirement"_test = []
+    {
+        using opensf::transport::authorization::certificate_policy;
+        using enum ssc::tls::validation_stage_status;
+        auto provider = ssc::provider_context::create().value();
+        auto leaf = issue(provider, 2040);
+        auto pin = leaf.legacy_sha1_thumbprint().value();
+        auto admin = certificate_policy::create({{pin, false}}, {}).value();
+        auto strict = certificate_policy::create({{pin, true}}, {}).value();
+        ssc::tls::peer_validation_result peer;
+        peer.certificate = leaf;
+        peer.chain.emplace();
+        peer.chain->elements = {{leaf}};
+        peer.chain->status = x509::chain_status_flags::untrusted_root;
+        peer.errors = ssc::tls::ssl_policy_errors::remote_certificate_chain_errors;
+        peer.stages = {failed, passed, not_requested, not_requested, passed};
+        expect(!admin.matches_admitted_client(peer));
+        peer.accepted = true;
+        expect(admin.matches_admitted_client(peer).value());
+        expect(!strict.matches_admitted_client(peer).value());
+        peer.stages.callback = incomplete;
+        expect(!admin.matches_admitted_client(peer));
+        peer.stages.callback = passed;
+        peer.chain->elements = {{issue(provider, 2041)}};
+        expect(!admin.matches_admitted_client(peer).value());
+    };
+
     "LinuxPeerIdentityComparesKeyValueNotFullSpki"_test = []
     {
         auto provider = ssc::provider_context::create().value();

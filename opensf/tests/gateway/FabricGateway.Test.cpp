@@ -15,9 +15,12 @@
 #include "Naming/IGatewayManager.h"
 #include "Naming/TestGatewayManager.h"
 #include "systemservices/ServiceDirectMessagingAgentMessage.h"
+#include "Transport/TransportSecurity.h"
+#include "../transport/TcpCertificateFixture.h"
 
 import std;
 import boost.ut;
+import opensf.common.strings;
 import opensf.common.tracing;
 
 namespace FabricGatewayTests
@@ -34,6 +37,71 @@ namespace FabricGatewayTests
         auto operation = begin([done](AsyncOperationSPtr const &) { done->Set(); });
         expect(done->WaitOne(TimeSpan::FromSeconds(15))) << fatal;
         return operation;
+    }
+
+    class GatewayClient
+    {
+    public:
+        GatewayClient(ComponentRoot & root, std::wstring const & address, SecuritySettings const * security = nullptr)
+            : root_(root), client_(DatagramTransportFactory::CreateTcpClient()), requests_(root, client_),
+              demuxer_(root, client_)
+        {
+            if (security) expect(client_->SetSecurity(*security).IsSuccess()) << fatal;
+            requests_.Open();
+            demuxer_.SetReplyHandler(requests_);
+            expect(demuxer_.Open().IsSuccess()) << fatal;
+            expect(client_->Start().IsSuccess()) << fatal;
+            target_ = client_->ResolveTarget(address);
+            expect(target_ != nullptr) << fatal;
+        }
+
+        ~GatewayClient()
+        {
+            client_->Stop();
+            demuxer_.Abort();
+            requests_.Close();
+        }
+
+        MessageUPtr Send(Client::ClientServerRequestMessageUPtr message)
+        {
+            auto const timeout = TimeSpan::FromSeconds(10);
+            message->Headers.Replace(FabricActivityHeader(ActivityId(Guid::NewGuid())));
+            message->Headers.Replace(TimeoutHeader(timeout));
+            message->Headers.Replace(*ClientProtocolVersionHeader::CurrentVersionHeader);
+            auto request = Wait([&](AsyncCallback const & callback) {
+                return requests_.BeginRequest(message->GetTcpMessage(), target_, timeout, callback, root_.CreateAsyncOperationRoot());
+            });
+            MessageUPtr reply;
+            auto error = requests_.EndRequest(request, reply);
+            expect(error.IsSuccess()) << formatString("Gateway request failed: {0}", error) << fatal;
+            expect(reply != nullptr) << fatal;
+            return reply;
+        }
+
+    private:
+        ComponentRoot & root_;
+        IDatagramTransportSPtr client_;
+        RequestReply requests_;
+        Demuxer demuxer_;
+        ISendTarget::SPtr target_;
+    };
+
+    static ErrorCode Failure(MessageUPtr const & reply)
+    {
+        expect(reply->Action == *NamingTcpMessage::ClientOperationFailureAction) << fatal;
+        Naming::ClientOperationFailureMessageBody failure;
+        expect(reply->GetBody(failure)) << fatal;
+        return failure.TakeError();
+    }
+
+    static void ConfigureSsc(std::wstring value)
+    {
+        auto settings = std::make_shared<ConfigSettingsConfigStore>(ConfigSettings());
+        ConfigParameter parameter;
+        parameter.Name = L"UseSscTls";
+        parameter.Value = std::move(value);
+        settings->Set(L"FabricGateway", std::move(parameter));
+        Config::SetConfigStore(settings);
     }
 }
 
@@ -112,32 +180,8 @@ int main()
         expect(error.IsSuccess()) << formatString("Gateway open failed: {0}", error) << fatal;
         KFinally([&] { manager->AbortGateway(); });
 
-        auto client = DatagramTransportFactory::CreateTcpClient();
-        RequestReply requests(*root, client);
-        Demuxer demuxer(*root, client);
-        requests.Open();
-        demuxer.SetReplyHandler(requests);
-        KFinally([&] { client->Stop(); demuxer.Abort(); requests.Close(); });
-        expect(demuxer.Open().IsSuccess()) << fatal;
-        expect(client->Start().IsSuccess()) << fatal;
-        auto target = client->ResolveTarget(address);
-        expect(target != nullptr) << fatal;
-
-        auto send = [&](Client::ClientServerRequestMessageUPtr message)
-        {
-            message->Headers.Replace(FabricActivityHeader(ActivityId(Guid::NewGuid())));
-            message->Headers.Replace(TimeoutHeader(timeout));
-            message->Headers.Replace(*ClientProtocolVersionHeader::CurrentVersionHeader);
-            auto request = Wait([&](AsyncCallback const & callback) {
-                return requests.BeginRequest(message->GetTcpMessage(), target, timeout, callback, root->CreateAsyncOperationRoot());
-            });
-            MessageUPtr reply;
-            expect(requests.EndRequest(request, reply).IsSuccess()) << fatal;
-            expect(reply != nullptr) << fatal;
-            return reply;
-        };
-
-        auto reply = send(NamingTcpMessage::GetGatewayPingRequest());
+        GatewayClient client(*root, address);
+        auto reply = client.Send(NamingTcpMessage::GetGatewayPingRequest());
         ClientProtocolVersionHeader version;
         expect(reply->Headers.TryReadFirst(version) && version.IsPingReplyBodySupported()) << fatal;
         PingReplyMessageBody body;
@@ -160,17 +204,141 @@ int main()
                     valid ? ErrorCodeValue::ServiceTooBusy : ErrorCodeValue::InvalidMessage, callback, parent);
             },
             [](AsyncOperationSPtr const & operation, MessageUPtr &) { return CompletedAsyncOperation::End(operation); })) << fatal;
-        auto failure = send(NamingTcpMessage::GetNameExists(std::make_unique<NamingUriMessageBody>(uri)));
-        expect(failure->Action == *NamingTcpMessage::ClientOperationFailureAction) << fatal;
-        Naming::ClientOperationFailureMessageBody failureBody;
-        expect(failure->GetBody(failureBody)) << fatal;
-        expect(failureBody.TakeError().IsError(ErrorCodeValue::ServiceTooBusy));
+        auto failure = client.Send(NamingTcpMessage::GetNameExists(std::make_unique<NamingUriMessageBody>(uri)));
+        expect(Failure(failure).IsError(ErrorCodeValue::ServiceTooBusy));
         expect(ipc.UnregisterMessageHandler(Actor::NamingGateway)) << fatal;
 
         auto close = Wait([&](AsyncCallback const & callback) {
             return manager->BeginDeactivateGateway(timeout, callback, root->CreateAsyncOperationRoot());
         });
         expect(manager->EndDeactivateGateway(close).IsSuccess()) << fatal;
+        expect(ipc.Close().IsSuccess()) << fatal;
+    };
+
+    "RejectInvalidSscSettingBeforeConnectingToNaming"_test = []
+    {
+        auto savedStore = Config::Test_DefaultConfigStore();
+        KFinally([&] { Config::SetConfigStore(savedStore); });
+        ConfigureSsc(L"invalid");
+        FabricGateway::GatewaySPtr gateway;
+        expect(FabricGateway::Gateway::Create(
+            std::make_shared<FabricNodeConfig>(), L"127.0.0.1:0", gateway).IsSuccess()) << fatal;
+        auto open = Wait([&](AsyncCallback const & callback) {
+            return gateway->BeginOpen(TimeSpan::FromSeconds(10), callback);
+        });
+        expect(open->CompletedSynchronously);
+        expect(gateway->EndOpen(open).IsError(ErrorCodeValue::InvalidConfiguration));
+    };
+
+    "SscGatewayRejectsUnsecuredConfiguration"_test = []
+    {
+        auto savedStore = Config::Test_DefaultConfigStore();
+        KFinally([&] { Config::SetConfigStore(savedStore); });
+        ConfigureSsc(L"true");
+        auto root = std::make_shared<ComponentRoot>();
+        Federation::NodeInstance const instance(Federation::NodeId::MinNodeId, 44);
+        Naming::GatewayEventSource events;
+        Naming::EntreeServiceToProxyIpcChannel ipc(*root, L"127.0.0.1:0", instance, L"NoTls", events);
+        expect(ipc.Open().IsSuccess()) << fatal;
+        KFinally([&] { ipc.Abort(); });
+        auto config = std::make_shared<FabricNodeConfig>();
+        config->ClientConnectionAddress = L"127.0.0.1:0";
+        FabricGateway::GatewaySPtr gateway;
+        expect(FabricGateway::Gateway::Create(config, ipc.TransportListenAddress, gateway).IsSuccess()) << fatal;
+        auto open = Wait([&](AsyncCallback const & callback) {
+            return gateway->BeginOpen(TimeSpan::FromSeconds(10), callback);
+        });
+        expect(gateway->EndOpen(open).IsError(ErrorCodeValue::InvalidCredentials)) << fatal;
+        expect(ipc.Close().IsSuccess()) << fatal;
+    };
+
+    "SscGatewayEnforcesCertificateRolesAcrossSecurityUpdates"_test = []
+    {
+        auto const timeout = TimeSpan::FromSeconds(10);
+        auto savedStore = Config::Test_DefaultConfigStore();
+        auto & security = SecurityConfig::GetConfig();
+        auto savedType = security.ServerAuthCredentialType;
+        auto savedRoles = security.ClientRoleEnabled;
+        auto savedClients = security.ClientCertThumbprints;
+        auto savedAdmins = security.AdminClientCertThumbprints;
+        KFinally([&]
+        {
+            security.ServerAuthCredentialType = savedType;
+            security.ClientRoleEnabled = savedRoles;
+            security.ClientCertThumbprints = savedClients;
+            security.AdminClientCertThumbprints = savedAdmins;
+            Config::SetConfigStore(savedStore);
+        });
+        ConfigureSsc(L"true");
+        opensf::tests::tcp_identities certs;
+        auto listener = certs.add("gateway.pem");
+        auto caller = certs.add("client.pem");
+        security.ServerAuthCredentialType = L"X509";
+        security.ClientRoleEnabled = true;
+        security.ClientCertThumbprints = caller;
+        security.AdminClientCertThumbprints = L"";
+
+        auto config = std::make_shared<FabricNodeConfig>();
+        std::uint16_t port;
+        TestPortHelper::GetPorts(1, port);
+        auto address = wformatString("127.0.0.1:{0}", port);
+        config->ClientConnectionAddress = address;
+        config->ServerAuthX509StoreName = StringUtility::Utf8ToUtf16(certs.store.directory.native());
+        config->ServerAuthX509FindValue = listener;
+        auto root = std::make_shared<ComponentRoot>();
+        Federation::NodeInstance const instance(Federation::NodeId::MinNodeId, 43);
+        Naming::GatewayEventSource events;
+        Naming::EntreeServiceToProxyIpcChannel ipc(*root, L"127.0.0.1:0", instance, L"SscGateway", events);
+        expect(ipc.Open().IsSuccess()) << fatal;
+        KFinally([&] { ipc.Abort(); });
+        FabricGateway::GatewaySPtr gateway;
+        expect(FabricGateway::Gateway::Create(config, ipc.TransportListenAddress, gateway).IsSuccess()) << fatal;
+        auto open = Wait([&](AsyncCallback const & callback) { return gateway->BeginOpen(timeout, callback); });
+        auto error = gateway->EndOpen(open);
+        expect(error.IsSuccess()) << formatString("SSC gateway open failed: {0}", error) << fatal;
+        KFinally([&] { gateway->Abort(); });
+        auto initial = gateway->Test_GetClientSecurity();
+        expect(initial->UsesSscTls() && initial->Settings().IsClientRoleInEffect()) << fatal;
+
+        auto forwarded = std::make_shared<std::atomic_uint>(0);
+        expect(ipc.RegisterMessageHandler(Actor::NamingGateway,
+            [forwarded](MessageUPtr & message, TimeSpan, AsyncCallback const & callback, AsyncOperationSPtr const & parent)
+            {
+                ++*forwarded;
+                bool valid = message->Action == *NamingTcpMessage::NameExistsAction ||
+                    message->Action == *NamingTcpMessage::CreateNameAction;
+                return AsyncOperation::CreateAndStart<CompletedAsyncOperation>(
+                    valid ? ErrorCodeValue::ServiceTooBusy : ErrorCodeValue::InvalidMessage, callback, parent);
+            },
+            [](AsyncOperationSPtr const & operation, MessageUPtr &) { return CompletedAsyncOperation::End(operation); })) << fatal;
+
+        NamingUri const uri(L"/GatewayTest");
+        auto credentials = certs.settings(caller, listener);
+        auto create = [&] { return NamingTcpMessage::GetNameCreate(std::make_unique<NamingUriMessageBody>(uri)); };
+        {
+            GatewayClient user(*root, address, &credentials);
+            auto read = user.Send(NamingTcpMessage::GetNameExists(std::make_unique<NamingUriMessageBody>(uri)));
+            expect(Failure(read).IsError(ErrorCodeValue::ServiceTooBusy)) << fatal;
+            expect(Failure(user.Send(create())).IsError(ErrorCodeValue::AccessDenied)) << fatal;
+            expect(forwarded->load() == 1u);
+            expect(initial->SscHandshakeCount() == 1u);
+        }
+
+        security.AdminClientCertThumbprintsEntry.Test_SetValue(caller);
+        auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(5);
+        while (gateway->Test_GetClientSecurity() == initial && std::chrono::steady_clock::now() < deadline)
+            std::this_thread::sleep_for(std::chrono::milliseconds(10));
+        auto updated = gateway->Test_GetClientSecurity();
+        expect(updated != initial && updated->UsesSscTls()) << fatal;
+        {
+            GatewayClient admin(*root, address, &credentials);
+            expect(Failure(admin.Send(create())).IsError(ErrorCodeValue::ServiceTooBusy)) << fatal;
+            expect(forwarded->load() == 2u);
+            expect(updated->SscHandshakeCount() == 1u);
+        }
+        expect(ipc.UnregisterMessageHandler(Actor::NamingGateway)) << fatal;
+        auto close = Wait([&](AsyncCallback const & callback) { return gateway->BeginClose(timeout, callback); });
+        expect(gateway->EndClose(close).IsSuccess()) << fatal;
         expect(ipc.Close().IsSuccess()) << fatal;
     };
 }

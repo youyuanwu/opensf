@@ -20,7 +20,8 @@ namespace Naming
             Common::ComponentRoot const & root,
             std::wstring const & listenAddress,
             ProxyToEntreeServiceIpcChannel &proxyToEntreeServiceTransport,
-            Transport::SecuritySettings const& securitySettings);
+            Transport::SecuritySettings const& securitySettings,
+            bool useSscTls = false);
 
         ~EntreeServiceProxy();
 
@@ -150,6 +151,7 @@ namespace Naming
         Transport::DemuxerUPtr demuxer_;
         Transport::RequestReplySPtr requestReply_;
         Transport::SecuritySettings initialSecuritySettings_;
+        bool const useSscTls_;
         FileTransferGatewayUPtr fileTransferGatewayUPtr_;
         std::unique_ptr<ServiceNotificationManagerProxy> notificationManagerProxyUPtr_;
 

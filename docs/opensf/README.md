@@ -3428,7 +3428,8 @@ keeps Asio TCP and Fabric framing. Reusable credentials, per-connection TLS
 and [Fabric thumbprint admission](ssc.md#fabric-thumbprint-admission) are
 independent modules. Linux TCP supports [explicit SSC opt-in](ssc.md#live-integration-checks)
 for mutual authentication by leaf pin, [trusted name and issuer](ssc.md#fabric-name-and-issuer-admission)
-or [implicit peer trust](ssc.md#linux-implicit-peer-trust).
+or [implicit peer trust](ssc.md#linux-implicit-peer-trust). Non-peer listeners
+can enforce [certificate client roles](ssc.md#linux-certificate-client-roles).
 The default backend is unchanged.
 
 `linux-dev` and `linux-release` use the pinned `third_party/vcpkg` submodule
@@ -3666,8 +3667,10 @@ ctest --preset linux-release -R '^Naming\.Test$'
 in-process gateway manager and a real loopback IPC channel. It checks the
 TCP ping reply against the node instance, Unicode name and listener address,
 then forwards a `NameExists` request to a test IPC handler and verifies the
-error returned to the client. It closes the gateway and IPC channel without
-starting FabricHost or a full FabricNode.
+error returned to the client. The [SSC gateway case](ssc.md#linux-fabricgateway)
+uses an X.509 listener, exercises user and admin access over TCP and verifies
+the backend after a live policy update. These cases close the gateway and
+IPC channel without starting FabricHost or a full FabricNode.
 
 ```sh
 cmake --build --preset linux-dev --target FabricGateway.Test
@@ -4400,7 +4403,7 @@ transactions. They do not test power loss or distributed failover.
 lease traffic. `OpenSF.TcpLoopback.Test` sends a serialized ServiceModel application
 identifier to an ephemeral port on `127.0.0.1` and verifies the reply's
 payload and request ID. It checks plaintext and all four legacy/SSC TLS
-pairings, client CN and DNS name/issuer admission, peer rejection,
+pairings, user and admin certificate roles, client CN and DNS name/issuer admission, peer rejection,
 [timer-driven issuer-store refresh](ssc.md#linux-issuer-store-refresh) and certificate renewal
 with an established connection still active. To run both Transport suites:
 

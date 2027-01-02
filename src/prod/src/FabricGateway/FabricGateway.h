@@ -23,7 +23,7 @@ namespace Naming
     class EntreeServiceProxy;
     class ProxyToEntreeServiceIpcChannel;
 }
-namespace Transport { class SecuritySettings; }
+namespace Transport { class SecuritySettings; class TransportSecurity; }
 
 namespace FabricGateway
 {
@@ -60,6 +60,7 @@ namespace FabricGateway
 
         FailedEvent::HHandler RegisterFailedEvent(FailedEvent::EventHandler const & handler);
         bool UnRegisterFailedEvent(FailedEvent::HHandler hHandler);
+        std::shared_ptr<Transport::TransportSecurity const> Test_GetClientSecurity() const;
 
     protected:
 
