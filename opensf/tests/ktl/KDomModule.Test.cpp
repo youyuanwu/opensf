@@ -33,13 +33,15 @@ void CheckDom(KAllocator& allocator)
 
 void CheckDomVariant(KAllocator& allocator)
 {
-    auto source = KVariant::Create(L"<root><item xsi:type=\"ktl:LONG\">42</item></root>",
+    auto source = KVariant::Create(L"<root xmlns=\"urn:\u03a9\"><item xsi:type=\"ktl:LONG\">42</item></root>",
                                    KVariant::Type_KIMutableDomNode_SPtr, allocator);
     expect(source.Type() == KVariant::Type_KIMutableDomNode_SPtr && !source.IsNull()) << fatal;
     KVariant clone;
     expect(source.CloneTo(clone, allocator)) << fatal;
     KIMutableDomNode::SPtr original = source;
     KIMutableDomNode::SPtr copy = clone;
+    expect(succeeded(original->ValidateNamespaceAttribute(L"urn:\u03a9")));
+    expect(copy->ValidateNamespaceAttribute(L"urn:\u03a9x") == ktl::status::object_type_mismatch);
     KVariant replacement(std::int32_t{7});
     expect(succeeded(original->SetChildValue(L"item", replacement))) << fatal;
     KVariant value;

@@ -225,6 +225,7 @@ FORBIDDEN = PCH_FILES + UMBRELLAS + (
     "/ktl/src/src/BlockFileBackend.h",
     "/ktl/src/inc/KtlSystem.h", "/ktl/src/inc/kinstrumentop.h", "/ktl/src/inc/KTraceEvents.h",
     "/ktl/src/inc/kfinally.h", "/ktl/src/inc/KtlWinError.h",
+    "/ktl/src/inc/KtlAbi.h", "/ktl/src/inc/KtlCompiler.h",
     "/ktl/src/inc/kbitmap.h", "/ktl/src/inc/klookaside.h", "/ktl/src/inc/kdgrammeta.h", "/ktl/src/inc/KTextFile.h",
     "/ktl/src/inc/kcachedblockfile.h", "/ktl/src/inc/kreadcache.h", "/ktl/src/inc/krangelock.h",
     "/ktlshim/KtlLogMarshal.h", "/ktlshim/DevIoUmKm.h", "/ktlshim/KtlLogShimUser.h",

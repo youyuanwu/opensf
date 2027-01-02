@@ -19,6 +19,7 @@ if(BUILD_SF_NATIVE)
     target_sources(KtlFoundation PUBLIC FILE_SET CXX_MODULES
         BASE_DIRS "${ktl_modules}"
         FILES "${ktl_modules}/ktl/status.cppm" "${ktl_modules}/ktl/types.cppm"
+              "${ktl_modules}/ktl/diagnostics.cppm"
               "${ktl_modules}/ktl/memory.cppm" "${ktl_modules}/ktl/links.cppm"
               "${ktl_modules}/ktl/rtti.cppm" "${ktl_modules}/ktl/scope_exit.cppm"
               "${ktl_modules}/ktl/collections.cppm"

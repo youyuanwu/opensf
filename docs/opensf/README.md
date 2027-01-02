@@ -2114,10 +2114,21 @@ the standard `unhandled_exception()` hook without a Clang version macro.
 `ktlcore` for direct buffer operations. Neither it nor the SF serializer
 depends on the legacy network serializer.
 
-[KtlCompiler.h](../../src/prod/ktl/src/inc/KtlCompiler.h) isolates return
-address capture, debugger breaks and checksum prefetch hints. Capture the
-return address at the call site so allocation and queue diagnostics still
-identify the caller in unoptimized builds.
+Link `KtlFoundation` and `import opensf.ktl.diagnostics;` for
+[invariant reporting](../../opensf/modules/ktl/diagnostics.cppm). The memory
+module re-exports it. `ktl::Invariant(condition, "description")` captures
+the caller's file and line. `SetKInvariantCallout` exchanges the process-wide
+hook and returns the previous one. Return zero from the hook to continue
+without breaking; do not invoke another invariant from the hook.
+[ktlcommon.h](../../src/prod/ktl/src/inc/ktlcommon.h) contains only call-site
+macros for expression text, Debug-only assertions and scoped locking.
+`KMemCpySafe` is a memory module function; it checks capacity and overlap
+in Debug and evaluates each argument once.
+
+Use Clang's `__builtin_return_address(0)` directly where the caller is
+recorded, not in an out-of-line helper. This preserves allocation, reference
+and queue diagnostics even in unoptimized builds. Checksum prefetch hints
+stay local to the checksum implementation.
 
 Link `ktlfull` and `import opensf.ktl.async;` for callback-based operations.
 The [async module](../../opensf/modules/ktl/async.cppm) provides `KActivityId`,

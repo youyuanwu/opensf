@@ -24,7 +24,7 @@ Revision History:
 
 module;
 
-#include <KtlAbi.h>
+#include <cstddef>
 #include <ktlcommon.h>
 
 module opensf.ktl.collections;

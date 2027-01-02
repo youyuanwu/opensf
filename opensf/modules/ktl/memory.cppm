@@ -14,11 +14,12 @@
 
 module;
 
-#include <KtlAbi.h>
+#include <cstdint>
 #include <ktlcommon.h>
 
 export module opensf.ktl.memory;
 import std;
+export import opensf.ktl.diagnostics;
 export import opensf.ktl.status;
 export import opensf.ktl.types;
 #if DBG
@@ -27,10 +28,26 @@ import opensf.ktl.links;
 
 // The full runtime defines KtlSystem outside this module.
 export extern "C++" { class KtlSystem; }
-export using ::KInvariantCalloutType;
-export using ::SetKInvariantCallout;
 
 export {
+
+inline void KMemCpySafe(void* destination, std::size_t capacity, void const* source, std::size_t size)
+{
+    if (size == 0) { return; }
+#if DBG
+    auto const dest = reinterpret_cast<std::uintptr_t>(destination);
+    auto const src = reinterpret_cast<std::uintptr_t>(source);
+    // Compare the distance rather than forming end addresses that can wrap.
+    if (size > capacity || (dest > src ? dest - src : src - dest) < size)
+    {
+        __builtin_debugtrap();
+        return;
+    }
+#else
+    static_cast<void>(capacity);
+#endif
+    std::memcpy(destination, source, size);
+}
 
 //
 // An abstract memory allocator interface.
@@ -129,7 +146,7 @@ KAllocatorSupport::Allocate(
 )
 {
     KInvariant(Allocator != nullptr);
-    return Allocate(*Allocator, Size, Tag, KTL_RETURN_ADDRESS());
+    return Allocate(*Allocator, Size, Tag, __builtin_return_address(0));
 }
 
 inline void
@@ -153,12 +170,12 @@ export {
 // Tagged placement new stores the allocator preamble consumed by _delete.
 inline void* operator new(/* [in] */ std::size_t Size, /* [in] */ std::uint32_t Tag, /* [in] */ KAllocator& Allocator)
 {
-    return KAllocatorSupport::Allocate(Allocator, Size, Tag, KTL_RETURN_ADDRESS());
+    return KAllocatorSupport::Allocate(Allocator, Size, Tag, __builtin_return_address(0));
 }
 
 inline void* operator new[](/* [in] */ std::size_t Size, /* [in] */ std::uint32_t Tag, /* [in] */ KAllocator& Allocator)
 {
-    return KAllocatorSupport::Allocate(Allocator, Size, Tag, KTL_RETURN_ADDRESS());
+    return KAllocatorSupport::Allocate(Allocator, Size, Tag, __builtin_return_address(0));
 }
 
 // Simple operator placement delete for matching operator placement new
@@ -214,7 +231,7 @@ _newArray(/* [in] */ std::uint32_t Tag, /* [in] */ KAllocator& Allocator, /* [in
         return nullptr;
     }
     auto bytes = static_cast<std::uint32_t>(sizeof(T) * Dim0Limit);
-    auto result = static_cast<T*>(KAllocatorSupport::Allocate(Allocator, bytes, Tag, KTL_RETURN_ADDRESS(), Dim0Limit));
+    auto result = static_cast<T*>(KAllocatorSupport::Allocate(Allocator, bytes, Tag, __builtin_return_address(0), Dim0Limit));
     if (!result)
     {
         return nullptr;
@@ -860,7 +877,7 @@ private:
 
     #define ADD_REF() \
         AddRef(),\
-        _AllocationAddress = KTL_RETURN_ADDRESS(), \
+        _AllocationAddress = __builtin_return_address(0), \
         AddTrackedSPtr(&_Linkage)
 
     #define RELEASE() \
@@ -1041,7 +1058,7 @@ void KSharedPtr<T>::Attach(
 #if DBG
     if (_Proxy)
     {
-        _AllocationAddress = KTL_RETURN_ADDRESS();
+        _AllocationAddress = __builtin_return_address(0);
         AddTrackedSPtr(&_Linkage);
     }
 #endif

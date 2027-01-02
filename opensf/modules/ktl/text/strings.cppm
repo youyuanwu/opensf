@@ -3,9 +3,8 @@
 
 module;
 // Textual <string> or <mutex> here hides MSVC STL stream or chrono operators
-// in importers. Get the UTF types from the module instead of KtlAbi.h.
-#define OPENSF_KTL_ABI
-#include <cstring>
+// in importers. Get the UTF types from the module instead.
+#include <cstdint>
 #include <ktlcommon.h>
 
 export module opensf.ktl.text:strings;

@@ -14,8 +14,6 @@
 
 module;
 #include "TimerService.h"
-#define OPENSF_KTL_ABI
-#include <cstring>
 #include <ktlcommon.h>
 
 module opensf.ktl.timer;

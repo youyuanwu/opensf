@@ -14,8 +14,7 @@
 --*/
 
 module;
-#define OPENSF_KTL_ABI
-#include <cstring>
+#include <cstddef>
 #include <ktlcommon.h>
 
 export module opensf.ktl.coroutines;
@@ -581,7 +580,7 @@ export namespace ktl
             _myHandle.promise()._awaiterHandle = Handle;    // to be undone if not suspended
 #if defined(K_UseResumableDbgExt)
                                                             // Record our suspension address and track this awaiting promise - to be undone if not suspended
-            _myHandle.promise()._ReturnAddress = KTL_RETURN_ADDRESS();
+            _myHandle.promise()._ReturnAddress = __builtin_return_address(0);
             K_LOCK_BLOCK(PromiseCommon::gs_GlobalLock)
             {
                 PromiseCommon::gs_List.InsertTop(_myHandle.promise()._ListEntry);

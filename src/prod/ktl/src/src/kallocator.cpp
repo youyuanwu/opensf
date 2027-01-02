@@ -14,22 +14,11 @@
 
 module;
 
-#include <KtlAbi.h>
+#include <cstdint>
 #include <ktlcommon.h>
 
 module opensf.ktl.memory;
 import std;
-
-// The compatibility macros and the module use the same process-wide invariant hook.
-extern "C++" {
-    std::atomic<KInvariantCalloutType> KInvariantCallout{
-        [](char const*, char const*, std::uint32_t) -> std::uint8_t { return true; }};
-
-    KInvariantCalloutType SetKInvariantCallout(KInvariantCalloutType callout)
-    {
-        return KInvariantCallout.exchange(callout);
-    }
-}
 
 std::atomic<bool> KAllocatorSupport::gs_AllocCountsDisabled{false};
 alignas(16) std::atomic<std::int32_t> KAllocatorSupport::gs_AllocCounts[gs_AllocCountsSize]{};

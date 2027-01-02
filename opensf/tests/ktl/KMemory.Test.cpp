@@ -38,7 +38,12 @@ void CheckModuleOwnership(KAllocator& allocator)
         expect(array && array.get()[5].value == 17) << fatal;
         expect(KAllocatorSupport::GetAllocatedSize(array.get()) == 6 * sizeof(Element));
         KUniquePtr<std::byte, ArrayDeleter<std::byte>> bytes(_newArray<std::byte>(KTL_TAG_ARRAY, allocator, 8));
-        expect(bytes && bytes.get()[7] == std::byte{});
+        expect(bytes && bytes.get()[7] == std::byte{}) << fatal;
+        bytes.get()[0] = std::byte{42};
+        unsigned offset = 0;
+        KMemCpySafe(bytes.get() + 4, 4, bytes.get() + offset++, 4);
+        expect(offset == 1 && bytes.get()[4] == std::byte{42} && bytes.get()[7] == std::byte{});
+        KMemCpySafe(nullptr, 0, nullptr, 0);
     }
     expect(allocator.GetAllocsRemaining() == before);
 }

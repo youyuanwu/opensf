@@ -13,7 +13,6 @@
 --*/
 module;
 
-#include <KtlAbi.h>
 #include <ktlcommon.h>
 
 export module opensf.ktl.links;

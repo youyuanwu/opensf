@@ -23,7 +23,7 @@ Revision History:
 --*/
 
 module;
-#include <KtlAbi.h>
+#include <cstdint>
 #include <ktlcommon.h>
 
 module opensf.ktl.buffers;

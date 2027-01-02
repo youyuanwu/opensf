@@ -2,7 +2,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 
 module;
-#include <KtlAbi.h>
+#include <cstdint>
 #include <ktlcommon.h>
 
 module opensf.ktl.dom;

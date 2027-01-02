@@ -2,8 +2,6 @@ module;
 
 #include <cstdint>
 #include <memory>
-#include <KtlAbi.h>
-#include <ktlcommon.h>
 using std::make_unique;
 #include "Common/AssertWF.h"
 #include "Common/TraceEventContext.h"
@@ -36,6 +34,7 @@ import opensf.fabrictypes.internal;
 
 export module opensf.servicemodel.security;
 import std;
+import opensf.ktl.diagnostics;
 
 template void Common::TraceEventWriter<std::uint16_t, Common::StringLiteral>::operator()(
     std::uint16_t const &, Common::StringLiteral const &) const;
@@ -127,7 +126,7 @@ export namespace Transport
 
         inline void RequireSsl(Enum provider)
         {
-            KInvariant(provider == Ssl);
+            ktl::Invariant(provider == Ssl, "provider == Ssl");
         }
     }
 }

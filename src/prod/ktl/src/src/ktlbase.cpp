@@ -15,8 +15,6 @@
 --*/
 
 module;
-#include <cstring>
-#define OPENSF_KTL_ABI
 #include <ktlcommon.h>
 
 module opensf.ktl.runtime;

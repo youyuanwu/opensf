@@ -2,7 +2,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 
 module;
-#define OPENSF_KTL_ABI
 #include <ktlcommon.h>
 
 export module opensf.ktl.dom:variant;

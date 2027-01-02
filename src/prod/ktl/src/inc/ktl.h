@@ -5,9 +5,7 @@
     ktl.h
 
     Description:
-      Kernel Tempate Library (KTL): Primary header file
-
-      Generic definitions and all other includes
+      Kernel Template Library (KTL): Compatibility macros for legacy callers
 
     History:
       raymcc          16-Aug-2010         Initial version.
@@ -17,23 +15,22 @@
 
 #pragma once
 
-#pragma warning(push)
+#define OPENSF_KTL_ABI
 
-//
-// Disable harmless /W4 warnings
-//
-#pragma warning(disable:4481)   // C4481: nonstandard extension used: override specifier 'override'
-#pragma warning(disable:4239)   // C4239: nonstandard extension used : 'token' : conversion from 'type' to 'type'
-
+#include <atomic>
 #include <cstddef>
+#include <cstdint>
 #include <coroutine>
+#include <limits.h>
 #include <mutex>
+#include <new>
+#include <stdio.h>
+#include <stdlib.h>
 #include <string>
+#include <string.h>
 #include <type_traits>
 #include <utility>
-#include <KtlAbi.h>
 #include <wchar.h>
-#include <new>
 
 template <typename T, size_t N> char(*RtlpNumberOf(T(&)[N]))[N];
 
@@ -42,6 +39,23 @@ template <typename T, size_t N> char(*RtlpNumberOf(T(&)[N]))[N];
 #define ARRAYSIZE(A)  RTL_NUMBER_OF_V2(A)
 
 #define FIELD_OFFSET(type, field)  offsetof(type, field)
+
+#ifndef FIELD_SIZE
+#define FIELD_SIZE(type, field) (sizeof(((type *)0)->field))
+#endif
+#ifndef __min
+#define __min(a,b)  (((a) < (b)) ? (a) : (b))
+#endif
+#ifndef __max
+#define __max(a,b)  (((a) > (b)) ? (a) : (b))
+#endif
+
+#define FAILABLE
+#define NOFAIL
+#define K_DENY_ASSIGNMENT(class_name) private: class_name& operator = (class_name const&);
+#define K_DENY_COPY_CONSTRUCTOR(class_name) private: class_name(class_name const&);
+#define K_DENY_COPY(class_name) K_DENY_ASSIGNMENT(class_name); K_DENY_COPY_CONSTRUCTOR(class_name)
+#define K_NO_DYNAMIC_ALLOCATE() private:void *operator new(size_t); private:void operator delete(void*);
 
 namespace KtlIfExistsUtil
 {
@@ -133,6 +147,4 @@ using std::suspend_never;
 #define KCoService$ApiEntry(Deferred) __KService$ApiEntry(co_return {(ktl::StatusCode)K_STATUS_API_CLOSED}, Deferred);
 
 #include <ktrace.h>
-
-#pragma warning(pop)
 

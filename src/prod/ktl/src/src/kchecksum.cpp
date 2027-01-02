@@ -22,7 +22,6 @@ Revision History:
 --*/
 
 module;
-#include <KtlAbi.h>
 #include <ktlcommon.h>
 
 module opensf.ktl.buffers;
@@ -2055,7 +2054,14 @@ struct CsCrc64
             for ( ;  pData < pLast;  pData += CRC_U32OFF)
             {
                 CRC_DO( CRC_DECLAREB,0);
-                if (pLast - pData >= 256) { ktl::detail::prefetch_read(pData + 256); }
+                if (pLast - pData >= 256)
+                {
+#if defined(__aarch64__)
+                    __builtin_prefetch(pData + 256);
+#else
+                    __builtin_prefetch(pData + 256, 0, 2);
+#endif
+                }
 
                 CRC_DO( CRC_FETCH, 0);
                 CRC_DO( CRC_INIT, 7);

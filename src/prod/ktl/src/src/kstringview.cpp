@@ -14,10 +14,6 @@
 
 --*/
 
-module;
-#include <KtlAbi.h>
-#include <ktlcommon.h>
-
 module opensf.ktl.text;
 import std;
 import opensf.ktl.numbers;

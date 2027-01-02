@@ -31,7 +31,7 @@
 --*/
 
 module;
-#include <KtlAbi.h>
+#include <cstdint>
 #include <ktlcommon.h>
 
 module opensf.ktl.dom;
@@ -173,7 +173,7 @@ private:
     NextBufferAddr();
 
     __inline ktl::StatusCode
-    AppendToBuffer(/* [in][size_is(WCSize)] */ wchar_t* Source, /* [in] */ std::uint32_t WCSize);
+    AppendToBuffer(/* [in][size_is(WCSize)] */ wchar_t const* Source, /* [in] */ std::uint32_t WCSize);
 
 private:
     KBuffer::SPtr       _Buffer;
@@ -2214,6 +2214,7 @@ DomNode::ParserHookBase::AddAttribute(
         return ktl::status::success;
     }
 
+    using std::memcmp;
     // Detect reserved attributes
     if ((AttributeNsLength == SizeOfKXmlNs) &&
         (AttributeNameLength == SizeOfKXmlTypeName) &&
@@ -3200,7 +3201,7 @@ KIDomNode::ValidateNamespaceAttribute(/* [in][string] */ const wchar_t* Namespac
         return status;
     }
 
-    if (wcscmp((wchar_t*)ns, Namespace) != 0)
+    if (std::wstring_view(static_cast<wchar_t const*>(ns)) != Namespace)
     {
         return ktl::status::object_type_mismatch;
     }
@@ -3308,7 +3309,7 @@ UnicodeOutputStreamImp::NextBufferAddr()
 }
 
 __inline ktl::StatusCode
-UnicodeOutputStreamImp::AppendToBuffer(/* [in][size_is(WCSize)] */ wchar_t* Source, /* [in] */ std::uint32_t WCSize)
+UnicodeOutputStreamImp::AppendToBuffer(/* [in][size_is(WCSize)] */ wchar_t const* Source, /* [in] */ std::uint32_t WCSize)
 {
     ktl::StatusCode    status = GuaranteeSpace(WCSize + 1);
     if (!ktl::status::succeeded(status))
@@ -3449,7 +3450,7 @@ UnicodeOutputStreamImp::Put(/* [in] */ opensf::guid& Value)
 ktl::StatusCode
 UnicodeOutputStreamImp::Put(/* [in][string] */ const wchar_t* Value)
 {
-    return AppendToBuffer(const_cast<wchar_t*>(Value), (std::uint32_t)wcslen(Value));
+    return AppendToBuffer(Value, static_cast<std::uint32_t>(std::wstring_view(Value).size()));
 }
 
 ktl::StatusCode

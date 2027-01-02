@@ -1,7 +1,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <type_traits>
-#include <KtlAbi.h>
+#include <opensf/guid.h>
 #ifdef __IID_DEFINED__
 #error Native KTL ABI must not import the SDK
 #endif
@@ -427,6 +427,33 @@ static void CheckQueues()
     expect(!moved.Pop(value)) << fatal;
 }
 
+static void CheckInvariantCallout()
+{
+    static thread_local std::string_view expression, file;
+    static thread_local std::uint32_t line;
+    static thread_local unsigned calls;
+    calls = 0;
+    auto previous = SetKInvariantCallout([](char const* condition, char const* path, std::uint32_t number) -> std::uint8_t {
+        ++calls;
+        expression = condition;
+        file = path;
+        line = number;
+        return false;
+    });
+    ktl::ScopeExit restore([previous] { SetKInvariantCallout(previous); });
+
+    int evaluations = 0;
+    KInvariant(++evaluations == 1);
+    expect(calls == 0 && evaluations == 1);
+    auto here = std::source_location::current();
+    bool continued = KInvariant(++evaluations == 3);
+    expect(continued && evaluations == 2 && calls == 1);
+    expect(expression == "++evaluations == 3" && file == here.file_name() && line == here.line() + 1);
+    here = std::source_location::current();
+    ktl::Invariant(false, "imported failure");
+    expect(calls == 2 && expression == "imported failure" && file == here.file_name() && line == here.line() + 1);
+}
+
 static void CheckArrayAndStringSizes(KAllocator& allocator)
 {
     struct Cell { int value = 42; };
@@ -566,6 +593,7 @@ namespace
         "KCore/ArrayStorage"_test = [] { CheckArrayStorage(KtlSystem::GlobalNonPagedAllocator()); };
         "KCore/ChannelBlocks"_test = [] { CheckChannelBlocks(KtlSystem::GlobalNonPagedAllocator()); };
         "KCore/ArrayAndStringSizes"_test = [] { CheckArrayAndStringSizes(KtlSystem::GlobalNonPagedAllocator()); };
+        "KCore/InvariantCallout"_test = [] { CheckInvariantCallout(); };
         "KCore/Dom"_test = [] { CheckDom(KtlSystem::GlobalNonPagedAllocator()); };
         "KCore/DomVariant"_test = [] { CheckDomVariant(KtlSystem::GlobalNonPagedAllocator()); };
         "KCore/NodeLists"_test = [] { CheckNodeLists(KtlSystem::GlobalNonPagedAllocator()); };

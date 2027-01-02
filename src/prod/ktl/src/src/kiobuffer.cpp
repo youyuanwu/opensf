@@ -23,7 +23,7 @@ Revision History:
 --*/
 
 module;
-#include <KtlAbi.h>
+#include <cstddef>
 #include <ktlcommon.h>
 
 module opensf.ktl.buffers;
@@ -1464,7 +1464,7 @@ KIoBufferStream::PositionTo(std::uint32_t Offset)
         _CurrentElement = _Buffer->First();
         _CurrentElementOffset = 0;
         _Position = 0;
-        _CurrentElementSize = __min(_CurrentElement->QuerySize(), (_MaxPosition + 1));
+        _CurrentElementSize = std::min(_CurrentElement->QuerySize(), _MaxPosition + 1);
         _CurrentElementBufferBase = (std::byte*)_CurrentElement->GetBuffer();
         return Skip(Offset);
     }
@@ -1489,7 +1489,7 @@ KIoBufferStream::Iterate(InterationCallback Callback, std::uint32_t InterationSi
                 std::uint32_t   fragmentSize;
 
                 KAssert(_CurrentElementSize >= _CurrentElementOffset);
-                fragmentSize = __min(InterationSize, (_CurrentElementSize - _CurrentElementOffset));
+                fragmentSize = std::min(InterationSize, _CurrentElementSize - _CurrentElementOffset);
                 if (fragmentSize > 0)
                 {
                     ktl::StatusCode status = Callback(_CurrentElementBufferBase + _CurrentElementOffset, fragmentSize);
@@ -1513,7 +1513,7 @@ KIoBufferStream::Iterate(InterationCallback Callback, std::uint32_t InterationSi
                     return ktl::status::access_violation;           // EOS
                 }
 
-                _CurrentElementSize = __min(_CurrentElement->QuerySize(), ((_MaxPosition + 1) - _Position));
+                _CurrentElementSize = std::min(_CurrentElement->QuerySize(), _MaxPosition + 1 - _Position);
                 _CurrentElementBufferBase = (std::byte*)_CurrentElement->GetBuffer();
             }
             else break;

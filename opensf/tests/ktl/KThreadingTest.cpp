@@ -2,7 +2,6 @@
 #include <cerrno>
 #include <sched.h>
 #endif
-#include <KtlAbi.h>
 #include <ktlcommon.h>
 
 import std;

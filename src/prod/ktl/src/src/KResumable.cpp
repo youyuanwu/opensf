@@ -2,8 +2,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 
 module;
-#define OPENSF_KTL_ABI
-#include <cstring>
+#include <cstddef>
 #include <ktlcommon.h>
 
 module opensf.ktl.coroutines;

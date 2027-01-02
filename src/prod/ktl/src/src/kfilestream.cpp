@@ -3,7 +3,7 @@
 //------------------------------------------------------------
 
 module;
-#include <KtlAbi.h>
+#include <cstdint>
 #include <ktlcommon.h>
 
 module opensf.ktl.filestream;
@@ -167,7 +167,7 @@ Awaitable<ktl::StatusCode> KFileStream::MoveBufferAsync(/* [in] */ std::int64_t 
         eofRoundedUpToBlock = _CachedEOF + (KBlockFile::BlockSize - _CachedEOF % KBlockFile::BlockSize);
     }
 
-    std::int64_t readSize = __min(_BufferState->_IoBuffer->QuerySize(), eofRoundedUpToBlock - _BufferState->_FilePositionBase);
+    std::int64_t readSize = std::min<std::int64_t>(_BufferState->_IoBuffer->QuerySize(), eofRoundedUpToBlock - _BufferState->_FilePositionBase);
     _BufferState->_IoView->SetView(*_BufferState->_IoBuffer, 0, SafeCastToULONG(readSize));
 
     KDbgPrintfInformational(
@@ -625,7 +625,7 @@ Awaitable<ktl::StatusCode> KFileStream::ReadAsync(
     }
 
     // if count > the rest of the space in the buffer, fill the rest of the buffer
-    Count = __min(Count, Buffer.QuerySize() - OffsetIntoBuffer);
+    Count = std::min(Count, Buffer.QuerySize() - OffsetIntoBuffer);
 
     if (Count == 0)
     {
@@ -732,7 +732,7 @@ Awaitable<ktl::StatusCode> KFileStream::ReadAsync(
         KInvariant(actualBufferOffset < _BufferState->_IoBuffer->QuerySize());
 
         // File size was checked above, so we won't be reading invalid data (Count - bytesRead will hit 0 before a filePosition >= EOF will be reached in the buffer)
-        std::uint32_t toRead = __min(_BufferState->_IoBuffer->QuerySize() - actualBufferOffset, Count - bytesRead);
+        std::uint32_t toRead = std::min(_BufferState->_IoBuffer->QuerySize() - actualBufferOffset, Count - bytesRead);
         KInvariant(toRead > 0);
 
         bool res = KIoBufferStream::CopyFrom(*_BufferState->_IoBuffer, actualBufferOffset, toRead, outPtr + bytesRead);
@@ -897,7 +897,7 @@ Awaitable<ktl::StatusCode> KFileStream::WriteAsync(
     }
 
     std::int64_t oldEOF = _CachedEOF;
-    _CachedEOF = __max(_CachedEOF, _Position + Count); // Optimistically update the cached EOF since the new value is needed in MoveBufferAsync.  If there is a failure, set back to the previous value
+    _CachedEOF = std::max(_CachedEOF, _Position + Count); // Optimistically update the cached EOF since the new value is needed in MoveBufferAsync.  If there is a failure, set back to the previous value
 
     std::uint32_t myBufferOffset;
     std::uint32_t bytesWritten = 0;
@@ -925,7 +925,7 @@ Awaitable<ktl::StatusCode> KFileStream::WriteAsync(
         
         KInvariant(myBufferOffset < _BufferState->_IoBuffer->QuerySize());
 
-        std::uint32_t toWrite = __min(_BufferState->_IoBuffer->QuerySize() - myBufferOffset, Count - bytesWritten);
+        std::uint32_t toWrite = std::min(_BufferState->_IoBuffer->QuerySize() - myBufferOffset, Count - bytesWritten);
         KInvariant(toWrite > 0);
 
         bool res = KIoBufferStream::CopyTo(*_BufferState->_IoBuffer, myBufferOffset, toWrite, inPtr + bytesWritten);
@@ -1015,7 +1015,7 @@ Awaitable<ktl::StatusCode> KFileStream::WriteAsync(/* [in] */ KIoBuffer& Buffer)
     }
 
     _Position += Buffer.QuerySize();
-    KAssert(_CachedEOF == __max(_CachedEOF, _Position)); // _CachedEOF was updated, if necessary, by InvalidateForWrite
+    KAssert(_CachedEOF >= _Position); // _CachedEOF was updated, if necessary, by InvalidateForWrite
 
     co_return ktl::status::success;
 }

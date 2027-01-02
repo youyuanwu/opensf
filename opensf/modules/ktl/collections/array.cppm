@@ -3,7 +3,7 @@
 
 module;
 
-#include <KtlAbi.h>
+#include <cstdint>
 #include <ktlcommon.h>
 
 export module opensf.ktl.collections:array;

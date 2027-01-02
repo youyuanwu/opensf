@@ -25,7 +25,6 @@ Revision History:
 
 module;
 #include "WorkerPool.h"
-#include <KtlAbi.h>
 #include <ktlcommon.h>
 
 module opensf.ktl.threadpool;
@@ -406,7 +405,7 @@ void
 KThreadPoolStandard::QueueWorkItem(/* [in][out] */ KThreadPool::WorkItem& WorkItem, /* [in] */ bool UseCurrentThreadQueue)
 
 {
-    WorkItem._EnqueuerCallerAddress = KTL_RETURN_ADDRESS();
+    WorkItem._EnqueuerCallerAddress = __builtin_return_address(0);
 
     if (UseCurrentThreadQueue && IsCurrentThreadOwned())
     {
@@ -835,7 +834,7 @@ Return Value:
 --*/
 
 {
-    WorkItem._EnqueuerCallerAddress = KTL_RETURN_ADDRESS();
+    WorkItem._EnqueuerCallerAddress = __builtin_return_address(0);
 
     if (UseCurrentThreadQueue && IsCurrentThreadOwned())
     {
