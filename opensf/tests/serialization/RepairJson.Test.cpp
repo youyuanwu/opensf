@@ -26,6 +26,20 @@ namespace
 
     boost::ut::suite<"RepairJson"> const tests = []
     {
+        "RepairJson/ClusterScopeMatchesActivatedScope"_test = []
+        {
+            ClusterRepairScopeIdentifier cluster;
+            RepairScopeIdentifierBaseSPtr scope;
+            constexpr auto input = LR"({"Kind":"Cluster"})";
+            expect(opensf::deserialize_json(cluster, input).IsSuccess());
+            expect(opensf::deserialize_json(scope, input).IsSuccess()) << fatal;
+            expect(std::dynamic_pointer_cast<ClusterRepairScopeIdentifier>(scope) != nullptr);
+            std::wstring text;
+            expect(opensf::serialize_json(cluster, text, gatewayFlags).IsSuccess() && text == input);
+            expect(opensf::serialize_json(scope, text, gatewayFlags).IsSuccess() && text == input);
+            expect(!opensf::deserialize_json(cluster, LR"({"Kind":"unknown"})").IsSuccess());
+        };
+
         "RepairJson/TaskRetainsNumericFlagsAndPolymorphicNodeImpact"_test = []
         {
             RepairTask task;

@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include <tuple>
+
 namespace Hosting2
 {
     class OverlayNetworkDefinition : 
@@ -38,15 +40,7 @@ namespace Hosting2
 
         void JsonProperties(Common::JsonFields & fields) override
         {
-            fields.Field(OverlayNetworkDefinition::NetworkNameParameter, networkName_, !networkName_.empty());
-            fields.Field(OverlayNetworkDefinition::NetworkTypeParameter, networkType_, !networkType_.empty());
-            fields.Field(OverlayNetworkDefinition::NetworkAdapterNameParameter, networkAdapterName_, !networkAdapterName_.empty());
-            fields.Field(OverlayNetworkDefinition::StartMacPoolAddressParameter, startMacPoolAddress_, !startMacPoolAddress_.empty());
-            fields.Field(OverlayNetworkDefinition::EndMacPoolAddressParameter, endMacPoolAddress_, !endMacPoolAddress_.empty());
-            fields.Field(OverlayNetworkDefinition::SubnetParameter, subnet_, !subnet_.empty());
-            fields.Field(OverlayNetworkDefinition::GatewayAddressParameter, gateway_, !gateway_.empty());
-            fields.Field(OverlayNetworkDefinition::VxlanIdParameter, vxlanId_);
-            fields.Field(OverlayNetworkDefinition::NodeIpAddressParameter, nodeIpAddress_, !nodeIpAddress_.empty());
+            fields.Reflect(*this, json_fields);
         }
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
@@ -174,14 +168,24 @@ namespace Hosting2
         // Passed in from the network inventory manager
         std::map<std::wstring, std::wstring> ipMacAddressMapToBeRemoved_;
 
-        static Common::WStringLiteral const NetworkNameParameter;
-        static Common::WStringLiteral const NetworkTypeParameter;
-        static Common::WStringLiteral const NetworkAdapterNameParameter;
-        static Common::WStringLiteral const StartMacPoolAddressParameter;
-        static Common::WStringLiteral const EndMacPoolAddressParameter;
-        static Common::WStringLiteral const SubnetParameter;
-        static Common::WStringLiteral const GatewayAddressParameter;
-        static Common::WStringLiteral const VxlanIdParameter;
-        static Common::WStringLiteral const NodeIpAddressParameter;
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "Name", Common::JsonConditionalMember<&OverlayNetworkDefinition::networkName_,
+                [](auto const & model) { return !model.networkName_.empty(); }>{},
+            "Type", Common::JsonConditionalMember<&OverlayNetworkDefinition::networkType_,
+                [](auto const & model) { return !model.networkType_.empty(); }>{},
+            "NetworkAdapterName", Common::JsonConditionalMember<&OverlayNetworkDefinition::networkAdapterName_,
+                [](auto const & model) { return !model.networkAdapterName_.empty(); }>{},
+            "StartMacAddress", Common::JsonConditionalMember<&OverlayNetworkDefinition::startMacPoolAddress_,
+                [](auto const & model) { return !model.startMacPoolAddress_.empty(); }>{},
+            "EndMacAddress", Common::JsonConditionalMember<&OverlayNetworkDefinition::endMacPoolAddress_,
+                [](auto const & model) { return !model.endMacPoolAddress_.empty(); }>{},
+            "Subnet", Common::JsonConditionalMember<&OverlayNetworkDefinition::subnet_,
+                [](auto const & model) { return !model.subnet_.empty(); }>{},
+            "GatewayAddress", Common::JsonConditionalMember<&OverlayNetworkDefinition::gateway_,
+                [](auto const & model) { return !model.gateway_.empty(); }>{},
+            "VxlanID", Common::JsonWireMember<&OverlayNetworkDefinition::vxlanId_>{},
+            "InfraIPAddress", Common::JsonConditionalMember<&OverlayNetworkDefinition::nodeIpAddress_,
+                [](auto const & model) { return !model.nodeIpAddress_.empty(); }>{}};
     };
 }

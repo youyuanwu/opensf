@@ -16,16 +16,6 @@ namespace Hosting2
 {
     StringLiteral const TraceType_OverlayNetworkContainerParameters("OverlayNetworkContainerParameters");
 
-    Common::WStringLiteral const OverlayNetworkContainerParameters::ContainerIdParameter(L"ContainerId");
-    Common::WStringLiteral const OverlayNetworkContainerParameters::NetworkNameParameter(L"NetworkName");
-    Common::WStringLiteral const OverlayNetworkContainerParameters::MacAddressParameter(L"MacAddress");
-    Common::WStringLiteral const OverlayNetworkContainerParameters::IPV4AddressParameter(L"IPAddress");
-    Common::WStringLiteral const OverlayNetworkContainerParameters::GatewayAddressParameter(L"GatewayAddress");
-    Common::WStringLiteral const OverlayNetworkContainerParameters::DNSServerListParameter(L"DNSServerList");
-    Common::WStringLiteral const OverlayNetworkContainerParameters::NodeIpAddressParameter(L"InfraIPAddress");
-    Common::WStringLiteral const OverlayNetworkContainerParameters::OutboundNATParameter(L"OutBoundNAT");
-    Common::WStringLiteral const OverlayNetworkContainerParameters::NetworkDefinitionParameter(L"NetworkDefinition");
-
     OverlayNetworkContainerParameters::OverlayNetworkContainerParameters(
         OverlayNetworkDefinitionSPtr networkDefinition,
         std::wstring ipAddress,

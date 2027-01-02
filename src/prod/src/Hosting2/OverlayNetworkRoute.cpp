@@ -14,10 +14,6 @@ using namespace Common;
 
 StringLiteral const TraceType_OverlayNetworkRoute("OverlayNetworkRoute");
 
-Common::WStringLiteral const OverlayNetworkRoute::IPV4Address(L"IPV4Address");
-Common::WStringLiteral const OverlayNetworkRoute::NodeIpAddress(L"NodeIpAddress");
-Common::WStringLiteral const OverlayNetworkRoute::MacAddress(L"MacAddress");
-
 OverlayNetworkRoute::OverlayNetworkRoute()
 {
 }

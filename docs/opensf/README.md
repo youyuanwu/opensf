@@ -379,7 +379,8 @@ Native JSON contract inventory:
 | Process debug settings, query names, endpoints, NAT, image builder, container maps, container responses, image tags, health masks and statistics | Reflected aggregates and the compatibility helpers above |
 | Application, service, replica, load, node, deployment and network queries, provisioning, package transfers, repairs, upgrades, gateway payloads, fault analysis, Chaos, secrets, resource claims, ModelV2, naming properties and pages, service endpoints, network policies, health policies, filters, events and results | Direct Glaze bindings listed below |
 | Runtime selection of replica and replicator statuses, naming operations and values, scaling policies, safety checks, health evaluations, Chaos events and volume providers | `Common::JsonFields` activates the concrete payload by `Kind` and reuses its Glaze metadata |
-| Other Hosting container and network payloads, management requests, gateway and native interop fixtures | The same field binding with SF names, maps and serializer flags |
+| Hosting overlay definitions, containers, routes and routing updates | Direct bindings with plugin-specific names and numeric sequence numbers |
+| Legacy models outside the Linux native build and interop test fixtures | Compatibility field binding with SF names, maps and serializer flags |
 
 The SF entry points above also accept models with `static constexpr bool
 json_reflected = true` for aggregates, or a `static constexpr auto json_fields`
@@ -461,8 +462,9 @@ objects without changing the format of other requests.
   [deployment cases](../../opensf/tests/serialization/DeploymentJson.Test.cpp).
 - Repair: `RepairTask`, history, node targets and impacts, and the approve,
   cancel, delete and health-policy requests retain numeric flags, quoted
-  versions and optional health-check booleans. Scope, target and impact
-  pointers still activate by `Kind`. See the
+  versions and optional health-check booleans. `ClusterRepairScopeIdentifier`
+  binds `Kind` directly; scope, target and impact pointers still activate
+  by `Kind`. See the
   [repair cases](../../opensf/tests/serialization/RepairJson.Test.cpp).
 - Gateway requests: Compose create and upgrade accept both `Registry*` and
   deprecated `Repository*` names. The latter override only supplied fields,
@@ -534,6 +536,11 @@ objects without changing the format of other requests.
   `ContainerNetworkPolicyDescription` and `NetworkPoliciesDescription` retain
   their XML and binary contracts. See the
   [wire-format cases](../../opensf/tests/serialization/ReflectedJson.Test.cpp).
+- Hosting overlay: a container uses `IPAddress`, a route uses `IPV4Address`,
+  and the infrastructure address is `InfraIPAddress` on definitions and
+  updates but `NodeIpAddress` on individual routes. `SequenceNumber` is an
+  unquoted signed 64-bit integer. See the
+  [overlay cases](../../opensf/tests/hosting/OverlayNetworkJson.Test.cpp).
 - Health: the seven `*HealthStateFilter` types, `HealthStateFilterList`,
   `ClusterHealthChunkQueryDescription`, `ServiceTypeHealthPolicy`,
   `ApplicationHealthPolicy`, `ApplicationHealthPolicyMap`, `ClusterHealthPolicy`,

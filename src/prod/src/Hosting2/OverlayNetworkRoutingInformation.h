@@ -6,6 +6,7 @@
 #pragma once 
 
 #include <cstdint>
+#include <tuple>
 
 namespace Hosting2
 {
@@ -28,13 +29,7 @@ namespace Hosting2
 
         void JsonProperties(Common::JsonFields & fields) override
         {
-            fields.Field(OverlayNetworkRoutingInformation::NetworkNameParameter, networkName_, !networkName_.empty());
-            fields.Field(OverlayNetworkRoutingInformation::NodeIpAddressParameter, nodeIpAddress_, !nodeIpAddress_.empty());
-            fields.Field(OverlayNetworkRoutingInformation::InstanceIDParameter, instanceID_, !instanceID_.empty());
-            fields.Number(OverlayNetworkRoutingInformation::SequenceNumberParameter, sequenceNumber_, true);
-            fields.Field(OverlayNetworkRoutingInformation::IsDeltaParameter, isDelta_);
-            fields.Field(OverlayNetworkRoutingInformation::NetworkDefinitionParameter, overlayNetworkDefinition_, overlayNetworkDefinition_ != nullptr);
-            fields.Field(OverlayNetworkRoutingInformation::OverlayNetworkRoutesParameter, overlayNetworkRoutes_, overlayNetworkRoutes_.size() > 0);
+            fields.Reflect(*this, json_fields);
         }
 
         void OverlayNetworkRoutingInformation::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
@@ -67,12 +62,19 @@ namespace Hosting2
         OverlayNetworkDefinitionSPtr overlayNetworkDefinition_;
         std::vector<OverlayNetworkRouteSPtr> overlayNetworkRoutes_;
 
-        static Common::WStringLiteral const NetworkNameParameter;
-        static Common::WStringLiteral const NetworkDefinitionParameter;
-        static Common::WStringLiteral const NodeIpAddressParameter;
-        static Common::WStringLiteral const InstanceIDParameter;
-        static Common::WStringLiteral const SequenceNumberParameter;
-        static Common::WStringLiteral const IsDeltaParameter;
-        static Common::WStringLiteral const OverlayNetworkRoutesParameter;
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "NetworkName", Common::JsonConditionalMember<&OverlayNetworkRoutingInformation::networkName_,
+                [](auto const & model) { return !model.networkName_.empty(); }>{},
+            "InfraIPAddress", Common::JsonConditionalMember<&OverlayNetworkRoutingInformation::nodeIpAddress_,
+                [](auto const & model) { return !model.nodeIpAddress_.empty(); }>{},
+            "InstanceID", Common::JsonConditionalMember<&OverlayNetworkRoutingInformation::instanceID_,
+                [](auto const & model) { return !model.instanceID_.empty(); }>{},
+            "SequenceNumber", Common::JsonNumberMember<&OverlayNetworkRoutingInformation::sequenceNumber_>{},
+            "IsDelta", &OverlayNetworkRoutingInformation::isDelta_,
+            "NetworkDefinition", Common::JsonConditionalMember<&OverlayNetworkRoutingInformation::overlayNetworkDefinition_,
+                [](auto const & model) { return model.overlayNetworkDefinition_ != nullptr; }>{},
+            "Endpoints", Common::JsonConditionalMember<&OverlayNetworkRoutingInformation::overlayNetworkRoutes_,
+                [](auto const & model) { return !model.overlayNetworkRoutes_.empty(); }>{}};
     };
 }

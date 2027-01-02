@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include <tuple>
+
 namespace Hosting2
 {
     class OverlayNetworkContainerParameters :
@@ -33,15 +35,7 @@ namespace Hosting2
 
         void JsonProperties(Common::JsonFields & fields) override
         {
-            fields.Field(OverlayNetworkContainerParameters::ContainerIdParameter, containerId_, !containerId_.empty());
-            fields.Field(OverlayNetworkContainerParameters::NetworkNameParameter, networkName_, !networkName_.empty());
-            fields.Field(OverlayNetworkContainerParameters::MacAddressParameter, macAddress_, !macAddress_.empty());
-            fields.Field(OverlayNetworkContainerParameters::IPV4AddressParameter, ipAddress_, !ipAddress_.empty());
-            fields.Field(OverlayNetworkContainerParameters::GatewayAddressParameter, gateway_, !gateway_.empty());
-            fields.Field(OverlayNetworkContainerParameters::DNSServerListParameter, dnsServerList_, !dnsServerList_.empty());
-            fields.Field(OverlayNetworkContainerParameters::NodeIpAddressParameter, nodeIpAddress_, !nodeIpAddress_.empty());
-            fields.Field(OverlayNetworkContainerParameters::OutboundNATParameter, outboundNAT_);
-            fields.Field(OverlayNetworkContainerParameters::NetworkDefinitionParameter, networkDefinition_, networkDefinition_ != nullptr);
+            fields.Reflect(*this, json_fields);
         }
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
@@ -123,14 +117,24 @@ namespace Hosting2
         // Outbound NAT network policy requested
         bool outboundNAT_;
 
-        static Common::WStringLiteral const ContainerIdParameter;
-        static Common::WStringLiteral const NetworkNameParameter;
-        static Common::WStringLiteral const MacAddressParameter;
-        static Common::WStringLiteral const IPV4AddressParameter;
-        static Common::WStringLiteral const GatewayAddressParameter;
-        static Common::WStringLiteral const DNSServerListParameter;
-        static Common::WStringLiteral const NodeIpAddressParameter;
-        static Common::WStringLiteral const OutboundNATParameter;
-        static Common::WStringLiteral const NetworkDefinitionParameter;
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "ContainerId", Common::JsonConditionalMember<&OverlayNetworkContainerParameters::containerId_,
+                [](auto const & model) { return !model.containerId_.empty(); }>{},
+            "NetworkName", Common::JsonConditionalMember<&OverlayNetworkContainerParameters::networkName_,
+                [](auto const & model) { return !model.networkName_.empty(); }>{},
+            "MacAddress", Common::JsonConditionalMember<&OverlayNetworkContainerParameters::macAddress_,
+                [](auto const & model) { return !model.macAddress_.empty(); }>{},
+            "IPAddress", Common::JsonConditionalMember<&OverlayNetworkContainerParameters::ipAddress_,
+                [](auto const & model) { return !model.ipAddress_.empty(); }>{},
+            "GatewayAddress", Common::JsonConditionalMember<&OverlayNetworkContainerParameters::gateway_,
+                [](auto const & model) { return !model.gateway_.empty(); }>{},
+            "DNSServerList", Common::JsonConditionalMember<&OverlayNetworkContainerParameters::dnsServerList_,
+                [](auto const & model) { return !model.dnsServerList_.empty(); }>{},
+            "InfraIPAddress", Common::JsonConditionalMember<&OverlayNetworkContainerParameters::nodeIpAddress_,
+                [](auto const & model) { return !model.nodeIpAddress_.empty(); }>{},
+            "OutBoundNAT", &OverlayNetworkContainerParameters::outboundNAT_,
+            "NetworkDefinition", Common::JsonConditionalMember<&OverlayNetworkContainerParameters::networkDefinition_,
+                [](auto const & model) { return model.networkDefinition_ != nullptr; }>{}};
     };
 }
