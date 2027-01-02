@@ -2038,14 +2038,6 @@ OverlayStream::AsyncWriteContextOverlay::StartReservedWrite(
     Start(ParentAsyncContext, CallbackPtr);
 }
 
-OverlayStreamBase::AsyncWriteContext::~AsyncWriteContext()
-{
-}
-
-OverlayStreamBase::AsyncWriteContext::AsyncWriteContext()
-{
-}
-
 OverlayStream::AsyncWriteContextOverlay::~AsyncWriteContextOverlay()
 {
 }
@@ -4640,14 +4632,6 @@ OverlayStream::AsyncReadContextOverlay::StartRead(
     Start(ParentAsyncContext, CallbackPtr);
 }
 
-OverlayStreamBase::AsyncReadContext::~AsyncReadContext()
-{
-}
-
-OverlayStreamBase::AsyncReadContext::AsyncReadContext()
-{
-}
-
 OverlayStream::AsyncReadContextOverlay::~AsyncReadContextOverlay()
 {
 }
@@ -6145,14 +6129,6 @@ OverlayStream::AsyncReservationContextOverlay::StartUpdateReservation(
     _Delta = Delta;
     
     Start(ParentAsyncContext, CallbackPtr);
-}
-
-OverlayStreamBase::AsyncReservationContext::~AsyncReservationContext()
-{
-}
-
-OverlayStreamBase::AsyncReservationContext::AsyncReservationContext()
-{
 }
 
 OverlayStream::AsyncReservationContextOverlay::~AsyncReservationContextOverlay()

@@ -72,7 +72,7 @@ private:
 ktl::StatusCode
 RvdLogManagerImp::CreateAsyncDeleteLogContext(/* [out] */ AsyncDeleteLog::SPtr& Context)
 {
-    Context = _new(KTL_TAG_LOGGER, GetThisAllocator()) AsyncDeleteLogImp(this);
+    Context = new (KTL_TAG_LOGGER, GetThisAllocator()) AsyncDeleteLogImp(this);
     if (!Context)
     {
         return ktl::status::insufficient_resources;
@@ -84,14 +84,6 @@ RvdLogManagerImp::CreateAsyncDeleteLogContext(/* [out] */ AsyncDeleteLog::SPtr& 
         Context.Reset();
     }
     return status;    
-}
-
-RvdLogManagerImp::AsyncDeleteLog::AsyncDeleteLog()
-{
-}
-
-RvdLogManagerImp::AsyncDeleteLog::~AsyncDeleteLog()
-{
 }
 
 RvdLogManagerImp::AsyncDeleteLogImp::AsyncDeleteLogImp(RvdLogManagerImp* Owner)

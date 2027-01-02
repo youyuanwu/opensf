@@ -21,17 +21,11 @@ import std;
 
 //*** RvdLogStreamRecovery implementation
 RvdLogStreamRecovery::RvdLogStreamRecovery()
-    :   _AsnIndex(nullptr),
-        _LsnIndex(nullptr),
-        _Config(nullptr)
+    :   _Config(nullptr)
 {
 }
 
-RvdLogStreamRecovery::~RvdLogStreamRecovery()
-{
-    _delete(_AsnIndex);
-    _delete(_LsnIndex);
-}
+RvdLogStreamRecovery::~RvdLogStreamRecovery() = default;
 
 void
 RvdLogStreamRecovery::StartRecovery(
@@ -66,12 +60,10 @@ RvdLogStreamRecovery::GetRecoveredStreamInformation(
         /* [out] */ RvdLogLsn& HighestCheckPointLsn)
 {
     StreamInfo = _StreamInfo;
-    AsnIndex = _AsnIndex;
-    LsnIndex = _LsnIndex;
+    AsnIndex = _AsnIndex.release();
+    LsnIndex = _LsnIndex.release();
     TruncationPoint = _TruncationPoint;
     HighestCheckPointLsn = _StreamHighestCheckPointLsn;
-    _AsnIndex = nullptr;
-    _LsnIndex = nullptr;
 }
 
 void
@@ -102,11 +94,10 @@ RvdLogStreamRecovery::OnStart()
     }
 
     KAssert((_AsnIndex == nullptr) && (_LsnIndex == nullptr));
-    _AsnIndex = _new(KTL_TAG_LOGGER, GetThisAllocator()) RvdAsnIndex(GetThisAllocator());
-    _LsnIndex = _new(KTL_TAG_LOGGER, GetThisAllocator()) RvdLogLsnEntryTracker(GetThisAllocator());
+    _AsnIndex.reset(new (KTL_TAG_LOGGER, GetThisAllocator()) RvdAsnIndex(GetThisAllocator()));
+    _LsnIndex.reset(new (KTL_TAG_LOGGER, GetThisAllocator()) RvdLogLsnEntryTracker(GetThisAllocator()));
     if ((_AsnIndex == nullptr) || (_LsnIndex == nullptr))
     {
-        // NOTE: dtor will delete _AsnIndex and _LsnIndex if not null
         MemoryAllocationFailed(__LINE__);
         DoComplete(ktl::status::insufficient_resources);
         return;
@@ -491,7 +482,7 @@ RvdLogStreamRecovery::AddOrUpdateRvdAsnIndexEntry(
     std::uint32_t IoBufferSize,
     RvdLogLsn Lsn)
 {
-    RvdAsnIndexEntry::SPtr asnEntry = _new(KTL_TAG_LOGGER, GetThisAllocator()) RvdAsnIndexEntry(
+    RvdAsnIndexEntry::SPtr asnEntry = new (KTL_TAG_LOGGER, GetThisAllocator()) RvdAsnIndexEntry(
         Asn,
         AsnVersion,
         IoBufferSize,

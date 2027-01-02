@@ -21,22 +21,26 @@ import std;
 //*** AsyncOpenLogStreamContext
 class AsyncOpenLogStreamContextImp : public RvdLog::AsyncOpenLogStreamContext
 {
-    K_FORCE_SHARED(AsyncOpenLogStreamContextImp);
+    friend void ::_delete<AsyncOpenLogStreamContextImp>(AsyncOpenLogStreamContextImp*);
+    ~AsyncOpenLogStreamContextImp() override;
 
 public:
+    using SPtr = KSharedPtr<AsyncOpenLogStreamContextImp>;
+    using CSPtr = KSharedPtr<AsyncOpenLogStreamContextImp const>;
+
     
     void
     StartOpenLogStream(
         /* [in] */ const RvdLogStreamId& LogStreamId,
         /* [out] */ RvdLogStream::SPtr& LogStream,
         /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
-        /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr);
+        /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override;
 
     AsyncOpenLogStreamContextImp(RvdLogManagerImp::RvdOnDiskLog* const Log);
 
 private:
     void
-    OnStart();
+    OnStart() override;
 
     void
     DoComplete(ktl::StatusCode Status);
@@ -65,9 +69,13 @@ private:
 //*** Concreate RvdLogStreamRecovery imp supporting stream open
 class AsyncOpenLogStreamContextImp::Recovery : public RvdLogStreamRecovery
 {
-    K_FORCE_SHARED(Recovery);
+    friend void ::_delete<Recovery>(Recovery*);
+    ~Recovery() override;
 
 public:
+    using SPtr = KSharedPtr<Recovery>;
+    using CSPtr = KSharedPtr<Recovery const>;
+
     Recovery(RvdLogManagerImp::RvdOnDiskLog::SPtr Parent)
         :	_Parent(Parent)
     {
@@ -82,7 +90,7 @@ private:
         void* UserMetadata,
         std::uint32_t UserMetadataSize,
         RvdLogStreamType& LogStreamType,
-        KIoBuffer::SPtr& UserIoBuffer)
+        KIoBuffer::SPtr& UserIoBuffer) override
     {
        static_cast<void>(UserRecordAsnVersion);
        static_cast<void>(UserRecordAsn);
@@ -105,13 +113,13 @@ private:
 
     //** Recovery/Validate failure notification interface
     void
-    MemoryAllocationFailed(std::uint32_t LineNumber)
+    MemoryAllocationFailed(std::uint32_t LineNumber) override
     {
         KTraceOutOfMemory(GetActivityId(), ktl::status::insufficient_resources, this, LineNumber, 0);
     }
 
     void
-    AllocateTransferContextFailed(ktl::StatusCode Status, KBlockDevice::SPtr& BlockDevice, std::uint32_t LineNumber)
+    AllocateTransferContextFailed(ktl::StatusCode Status, KBlockDevice::SPtr& BlockDevice, std::uint32_t LineNumber) override
     {
         static_cast<void>(BlockDevice);
 
@@ -126,7 +134,7 @@ private:
         KBlockDevice::SPtr& BlockDevice, 
         std::uint64_t FileOffset,
         std::uint32_t ReadSize,
-        std::uint32_t LineNumber)
+        std::uint32_t LineNumber) override
     {
         static_cast<void>(BlockDevice);
 
@@ -141,7 +149,7 @@ private:
         KBlockDevice::SPtr& BlockDevice, 
         std::uint64_t FileOffset,
         std::uint32_t ReadSize,
-        std::uint32_t LineNumber)
+        std::uint32_t LineNumber) override
     {
         static_cast<void>(BlockDevice);
 
@@ -151,7 +159,7 @@ private:
     }
 
     void
-    LogRecordReaderCreationFailed(ktl::StatusCode Status, std::uint32_t LineNumber)
+    LogRecordReaderCreationFailed(ktl::StatusCode Status, std::uint32_t LineNumber) override
     {
         RvdLogUtility::AsciiTwinGuid	logAndStreamId(_LogId.Get(), GetStreamId().Get());
 
@@ -159,7 +167,7 @@ private:
     }
 
     void
-    RecordReaderFailed(ktl::StatusCode Status, RvdLogLsn ReadAt, std::uint32_t LineNumber)
+    RecordReaderFailed(ktl::StatusCode Status, RvdLogLsn ReadAt, std::uint32_t LineNumber) override
     {
         RvdLogUtility::AsciiTwinGuid	logAndStreamId(_LogId.Get(), GetStreamId().Get());
 
@@ -167,7 +175,7 @@ private:
     }
 
     void
-    RecordReaderFailed(ktl::StatusCode Status, std::uint64_t ReadAtOffset, std::uint32_t LineNumber)
+    RecordReaderFailed(ktl::StatusCode Status, std::uint64_t ReadAtOffset, std::uint32_t LineNumber) override
     {
         RvdLogUtility::AsciiTwinGuid	logAndStreamId(_LogId.Get(), GetStreamId().Get());
 
@@ -175,7 +183,7 @@ private:
     }
 
     void
-    UserRecordHeaderFault(RvdLogUserStreamRecordHeader& UserStreamRecordHeader, std::uint32_t LineNumber)
+    UserRecordHeaderFault(RvdLogUserStreamRecordHeader& UserStreamRecordHeader, std::uint32_t LineNumber) override
     {
         RvdLogUtility::AsciiTwinGuid	logAndStreamId(_LogId.Get(), UserStreamRecordHeader.LogStreamId.Get());
 
@@ -190,7 +198,7 @@ private:
     }
 
     void
-    InvalidMultiSegmentStreamCheckpointRecord(RvdLogUserStreamRecordHeader& RecordHeader, std::uint32_t LineNumber)
+    InvalidMultiSegmentStreamCheckpointRecord(RvdLogUserStreamRecordHeader& RecordHeader, std::uint32_t LineNumber) override
     {
         RvdLogUtility::AsciiTwinGuid	logAndStreamId(_LogId.Get(), GetStreamId().Get());
 
@@ -205,7 +213,7 @@ private:
     }
 
     void
-    InvalidStreamIdInValidRecord(RvdLogUserStreamRecordHeader& RecordHeader)
+    InvalidStreamIdInValidRecord(RvdLogUserStreamRecordHeader& RecordHeader) override
     {
         RvdLogUtility::AsciiTwinGuid	logAndStreamId(_LogId.Get(), RecordHeader.LogStreamId.Get());
 
@@ -213,7 +221,7 @@ private:
     }
 
     void
-    AddLowerLsnRecordIndexEntryFailed(ktl::StatusCode Status, RvdLogUserStreamRecordHeader& RecordHeader, std::uint32_t LineNumber)
+    AddLowerLsnRecordIndexEntryFailed(ktl::StatusCode Status, RvdLogUserStreamRecordHeader& RecordHeader, std::uint32_t LineNumber) override
     {
         RvdLogUtility::AsciiTwinGuid	logAndStreamId(_LogId.Get(), RecordHeader.LogStreamId.Get());
 
@@ -228,7 +236,7 @@ private:
     }
 
     void
-    AddAsnRecordIndexEntryFailed(ktl::StatusCode Status, RvdLogAsn RecordAsn, std::uint64_t RecordVersion, std::uint32_t LineNumber)
+    AddAsnRecordIndexEntryFailed(ktl::StatusCode Status, RvdLogAsn RecordAsn, std::uint64_t RecordVersion, std::uint32_t LineNumber) override
     {
         RvdLogUtility::AsciiTwinGuid	logAndStreamId(_LogId.Get(), GetStreamId().Get());
 
@@ -243,7 +251,7 @@ private:
     }
 
     void
-    LsnIndexQueryRecordFailed(ktl::StatusCode Status)
+    LsnIndexQueryRecordFailed(ktl::StatusCode Status) override
     {
         RvdLogUtility::AsciiTwinGuid	logAndStreamId(_LogId.Get(), GetStreamId().Get());
 
@@ -251,7 +259,7 @@ private:
     }
 
     void
-    LsnIndexRecordMissing(RvdLogLsn Lsn)
+    LsnIndexRecordMissing(RvdLogLsn Lsn) override
     {
         RvdLogUtility::AsciiTwinGuid	logAndStreamId(_LogId.Get(), GetStreamId().Get());
 
@@ -278,7 +286,7 @@ private:
         RvdLogAsn LowestAsn, 
         RvdLogAsn HighestAsn, 
         RvdLogAsn TruncationAsn, 
-        RvdLogLsn TruncationLsn)
+        RvdLogLsn TruncationLsn) override
     {
         RvdLogUtility::AsciiTwinGuid	logAndStreamId(_LogId.Get(), StreamId.Get());
         RvdLogUtility::AsciiGuid        streamTypeId(StreamType.Get());
@@ -316,7 +324,7 @@ AsyncOpenLogStreamContextImp::Recovery::~Recovery()
 ktl::StatusCode
 RvdLogManagerImp::RvdOnDiskLog::CreateAsyncOpenLogStreamContext(/* [out] */ AsyncOpenLogStreamContext::SPtr& Result)
 {
-    Result = _new(KTL_TAG_LOGGER, GetThisAllocator()) AsyncOpenLogStreamContextImp(this);
+    Result = new (KTL_TAG_LOGGER, GetThisAllocator()) AsyncOpenLogStreamContextImp(this);
     if (Result == nullptr)
     {
         return ktl::status::insufficient_resources;
@@ -329,14 +337,6 @@ RvdLogManagerImp::RvdOnDiskLog::CreateAsyncOpenLogStreamContext(/* [out] */ Asyn
     }
 
     return status;    
-}
-
-RvdLog::AsyncOpenLogStreamContext::AsyncOpenLogStreamContext()
-{
-}
-
-RvdLog::AsyncOpenLogStreamContext::~AsyncOpenLogStreamContext()
-{
 }
 
 AsyncOpenLogStreamContextImp::AsyncOpenLogStreamContextImp(RvdLogManagerImp::RvdOnDiskLog* const Log)
@@ -420,7 +420,7 @@ AsyncOpenLogStreamContextImp::GateAcquireComplete(std::uint8_t IsAcquired, KAsyn
     if (_StreamInfoPtr->State == LogStreamDescriptor::OpenState::Opened)
     {
         // Lost the race to open - we are done (successfully) as we are just a secondary opener
-        (*_ResultLogStream) = std::move(reinterpret_cast<RvdLogStream::SPtr&>(_LogStream));
+        _ResultLogStream->Attach(_LogStream.Detach());
         DoComplete(ktl::status::success);
         return;
     }
@@ -435,7 +435,7 @@ AsyncOpenLogStreamContextImp::GateAcquireComplete(std::uint8_t IsAcquired, KAsyn
     // We can continue with the opening of the stream
     KAssert(_StreamInfoPtr->State == LogStreamDescriptor::OpenState::Closed);
 
-    _RecoveryState = _new(KTL_TAG_LOGGER, GetThisAllocator()) Recovery(_Log.RawPtr());
+    _RecoveryState = new (KTL_TAG_LOGGER, GetThisAllocator()) Recovery(_Log.RawPtr());
     if (_RecoveryState == nullptr)
     {
         DoComplete(ktl::status::insufficient_resources);
@@ -483,17 +483,15 @@ AsyncOpenLogStreamContextImp::RecoveryComplete(
     }
 
     RvdLogStreamInformation	    recoveredInfo;
-    RvdAsnIndex*                asnIndex;
-    RvdLogLsnEntryTracker*      lsnIndex;
+    RvdAsnIndex*                recoveredAsnIndex;
+    RvdLogLsnEntryTracker*      recoveredLsnIndex;
     RvdLogAsn                   truncationPoint;
     RvdLogLsn                   highestCheckPointLsn;
 
-    _RecoveryState->GetRecoveredStreamInformation(recoveredInfo, asnIndex, lsnIndex, truncationPoint, highestCheckPointLsn);
-    KFinally([asnIndex, lsnIndex]()
-    {
-        _delete(asnIndex);
-        _delete(lsnIndex);
-    });
+    _RecoveryState->GetRecoveredStreamInformation(
+        recoveredInfo, recoveredAsnIndex, recoveredLsnIndex, truncationPoint, highestCheckPointLsn);
+    KUniquePtr<RvdLogLsnEntryTracker> lsnIndex(recoveredLsnIndex);
+    KUniquePtr<RvdAsnIndex> asnIndex(recoveredAsnIndex);
 
     KAssert(_StreamInfoPtr->Info.LogStreamId == recoveredInfo.LogStreamId);
     KAssert(_StreamInfoPtr->Info.LogStreamType == recoveredInfo.LogStreamType);
@@ -534,6 +532,6 @@ AsyncOpenLogStreamContextImp::RecoveryComplete(
     }
 
     _StreamInfoPtr->State = LogStreamDescriptor::OpenState::Opened;
-    (*_ResultLogStream) = std::move(reinterpret_cast<RvdLogStream::SPtr&>(_LogStream));
+    _ResultLogStream->Attach(_LogStream.Detach());
     DoComplete(ktl::status::success);
 }

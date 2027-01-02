@@ -775,14 +775,6 @@ OverlayManager::FindLogStreamGate(
 //
 // Enum Logs
 //
-OverlayManagerBase::AsyncEnumerateLogs::AsyncEnumerateLogs()
-{
-}
-
-OverlayManagerBase::AsyncEnumerateLogs::~AsyncEnumerateLogs()
-{
-}
-
 void
 OverlayManager::AsyncEnumerateLogsOverlay::OnCancel(
     )
@@ -896,14 +888,6 @@ OverlayManager::CreateAsyncEnumerateLogsContext(
 //
 // Create log
 //
-OverlayManagerBase::AsyncCreateLog::AsyncCreateLog()
-{
-}
-
-OverlayManagerBase::AsyncCreateLog::~AsyncCreateLog()
-{
-}
-
 void
 OverlayManager::AsyncCreateLogOverlay::QueueDeactivated(
     /* [in] */ ServiceWrapper&
@@ -1184,14 +1168,6 @@ OverlayManager::CreateAsyncCreateLogContext(
 // Open Log
 //
 
-OverlayManagerBase::AsyncOpenLog::AsyncOpenLog()
-{
-}
-
-OverlayManagerBase::AsyncOpenLog::~AsyncOpenLog()
-{
-}
-
 void
 OverlayManager::AsyncOpenLogOverlay::QueueDeactivated(
     /* [in] */ ServiceWrapper&
@@ -1438,14 +1414,6 @@ OverlayManager::CreateAsyncOpenLogContext(
 //
 // QueryLogId
 //
-
-OverlayManagerBase::AsyncQueryLogId::AsyncQueryLogId()
-{
-}
-
-OverlayManagerBase::AsyncQueryLogId::~AsyncQueryLogId()
-{
-}
 
 void
 OverlayManager::AsyncQueryLogIdOverlay::DoComplete(
@@ -3215,14 +3183,6 @@ OverlayManager::CreateAsyncConfigureContext(
 //
 // Delete Log
 //
-OverlayManagerBase::AsyncDeleteLog::AsyncDeleteLog()
-{
-}
-
-OverlayManagerBase::AsyncDeleteLog::~AsyncDeleteLog()
-{
-}
- 
 void
 OverlayManager::AsyncDeleteLogOverlay::QueueDeactivated(
     /* [in] */ ServiceWrapper&

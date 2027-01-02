@@ -24,7 +24,7 @@ import opensf.os.file;
 ktl::StatusCode
 RvdLogManagerImp::RvdOnDiskLog::CreateAsyncCreateLog(/* [out] */ AsyncCreateLog::SPtr& Context)
 {
-    Context = _new(KTL_TAG_LOGGER, GetThisAllocator()) AsyncCreateLog(this);
+    Context = new (KTL_TAG_LOGGER, GetThisAllocator()) AsyncCreateLog(this);
     if (!Context)
     {
         return ktl::status::insufficient_resources;

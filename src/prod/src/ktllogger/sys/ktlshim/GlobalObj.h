@@ -736,10 +736,7 @@ class ThrottledKIoBufferAllocator : public KObject<ThrottledKIoBufferAllocator>,
         std::atomic<std::int64_t> _CurrentAllocations;
 };
 
-class OverlayStreamBase : public WrappedServiceBase
-{
-#include "PhysLogStream.h"
-};
+class OverlayStreamBase : public ktl::log::StreamContract<WrappedServiceBase> {};
 
 class OverlayStream;
 
@@ -4188,10 +4185,7 @@ class ContainerStreamToAliasTable : public GlobalTable<StreamToAliasEntry, KtlLo
 class GlobalContainersTable;
 class KtlLogContainerKernel;
 
-class OverlayLogBase : public WrappedServiceBase
-{
-#include "PhysLogContainer.h"
-};
+class OverlayLogBase : public ktl::log::ContainerContract<WrappedServiceBase> {};
 
 class OverlayLog : public OverlayLogBase
 {
@@ -5482,10 +5476,7 @@ class GlobalContainersTable : public GlobalTable<OverlayLogFreeService, KtlLogCo
 
 
 
-class OverlayManagerBase : public KAsyncServiceBase
-{
-#include "PhysLogManager.h"
-};
+class OverlayManagerBase : public ktl::log::ManagerContract<KAsyncServiceBase> {};
 
 
 

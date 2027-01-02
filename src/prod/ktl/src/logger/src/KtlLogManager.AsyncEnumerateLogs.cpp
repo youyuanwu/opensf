@@ -50,7 +50,7 @@ RvdLogManagerImp::CreateAsyncEnumerateLogsContext(/* [out] */ AsyncEnumerateLogs
 //
 // Public Factory
 {
-    Context = _new(KTL_TAG_LOGGER, GetThisAllocator()) AsyncEnumerateLogsImp(this);
+    Context = new (KTL_TAG_LOGGER, GetThisAllocator()) AsyncEnumerateLogsImp(this);
     if (!Context)
     {
         return ktl::status::insufficient_resources;
@@ -63,14 +63,6 @@ RvdLogManagerImp::CreateAsyncEnumerateLogsContext(/* [out] */ AsyncEnumerateLogs
     }
     
     return status;
-}
-
-RvdLogManager::AsyncEnumerateLogs::AsyncEnumerateLogs()
-{
-}
-
-RvdLogManager::AsyncEnumerateLogs::~AsyncEnumerateLogs()
-{
 }
 
 RvdLogManagerImp::AsyncEnumerateLogsImp::AsyncEnumerateLogsImp(RvdLogManagerImp* Owner)

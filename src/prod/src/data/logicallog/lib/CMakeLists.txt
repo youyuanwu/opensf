@@ -38,8 +38,7 @@ if(BUILD_SF_NATIVE)
     set_property(TARGET objects_LogicalLogNative objects_LogicalLog PROPERTY INCLUDE_DIRECTORIES
         "${CMAKE_SOURCE_DIR}/opensf/include"
         "${PROJECT_SOURCE_DIR}/src"
-        "${PROJECT_SOURCE_DIR}/ktl/src/inc"
-        "${PROJECT_SOURCE_DIR}/ktl/src/logger/inc")
+        "${PROJECT_SOURCE_DIR}/ktl/src/inc")
     target_include_directories(objects_LogicalLog PRIVATE
         "${PROJECT_SOURCE_DIR}/shared" "${PROJECT_SOURCE_DIR}/shared/serialization/inc")
     target_sources(objects_LogicalLogNative PRIVATE FILE_SET CXX_MODULES

@@ -10,7 +10,7 @@
 #include <ktl.h>
 #include "minmax.h"
 
-#include "KtlPhysicalLog.h"
+import opensf.ktl.physical_log;
 #include "../inc/ktllogger.h"
 #include "../inc/KLogicalLog.h"
 

@@ -19,13 +19,12 @@ if(BUILD_SF_NATIVE)
     add_library(objects_KtlLoggerInit OBJECT ../ktlloggerktl.cpp)
     add_library(objects_KtlLoggerConstants OBJECT ../Constants.cpp)
     set_target_properties(objects_KtlLoggerInit PROPERTIES OPENSF_SDK_FREE TRUE CXX_SCAN_FOR_MODULES ON)
-    target_link_libraries(objects_KtlLoggerInit PRIVATE ktl_headers)
+    target_link_libraries(objects_KtlLoggerInit PRIVATE KtlPhysicalLogModules)
     set_target_properties(objects_KtlLoggerConstants PROPERTIES OPENSF_SDK_MODULES_ONLY TRUE CXX_SCAN_FOR_MODULES ON)
     set_property(TARGET objects_KtlLoggerInit objects_KtlLoggerConstants PROPERTY INCLUDE_DIRECTORIES
         "${CMAKE_SOURCE_DIR}/opensf/include"
         "${PROJECT_SOURCE_DIR}/src"
-        "${PROJECT_SOURCE_DIR}/ktl/src/inc"
-        "${PROJECT_SOURCE_DIR}/ktl/src/logger/inc")
+        "${PROJECT_SOURCE_DIR}/ktl/src/inc")
     target_link_libraries(objects_KtlLoggerConstants PRIVATE SfFormatting)
 else()
     target_sources(objects_KtlLoggerNode PRIVATE ../Constants.cpp ../ktlloggerktl.cpp)

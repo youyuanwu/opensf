@@ -2403,7 +2403,7 @@ RvdLogRecoveryBase::RecordReader::Create(
     /* [in] */ std::uint32_t const AllocationTag,
     /* [in] */ KAllocator& Allocator)
 {
-    Result = _new(AllocationTag, Allocator) RecordReader(FromBlockDevice, Config, LogSpace, LogId, LogSignature);
+    Result = new (AllocationTag, Allocator) RecordReader(FromBlockDevice, Config, LogSpace, LogId, LogSignature);
     if (Result == nullptr)
     {
         return ktl::status::insufficient_resources;

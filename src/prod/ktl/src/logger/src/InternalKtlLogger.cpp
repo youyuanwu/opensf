@@ -114,7 +114,7 @@ RvdLogLsnEntryTracker::UnsafeAllocateRvdLogLsnEntryBlock(/* [out] */ RvdLogLsnEn
 
     if (newBlk == nullptr)
     {
-        newBlk = _new(KTL_TAG_LOGGER, _Allocator) RvdLogLsnEntryBlock();
+        newBlk = new (KTL_TAG_LOGGER, _Allocator) RvdLogLsnEntryBlock();
         if (newBlk == nullptr)
         {
             Result = nullptr;
@@ -775,7 +775,7 @@ RvdAsnIndexEntry::RvdAsnIndexEntry(
 
 
 RvdAsnIndex::RvdAsnIndex(/* [in] */ KAllocator& Allocator)
-    :   _LookupKey(_new(KTL_TAG_LOGGER, Allocator) RvdAsnIndexEntry(RvdLogAsn::Min(), 0, 0)),
+    :   _LookupKey(new (KTL_TAG_LOGGER, Allocator) RvdAsnIndexEntry(RvdLogAsn::Min(), 0, 0)),
         _Table(
             _LookupKey ? ktl::LinkOffset(_LookupKey.RawPtr(), &RvdAsnIndexEntry::_AsnIndexEntryLinks) : 0,
             KNodeTable<RvdAsnIndexEntry>::CompareFunction(&RvdAsnIndexEntry::Comparator))
@@ -2055,7 +2055,7 @@ LogStreamDescriptor::GetAsnRange(/* [out] */ RvdLogAsn& LowestAsn, /* [out] */ R
 ktl::StatusCode
 LogState::Create(/* [in] */ std::uint32_t AllocationTag, /* [in] */ KAllocator& Allocator, /* [out] */ LogState::SPtr& Result)
 {
-    Result = _new(AllocationTag, Allocator) LogState();
+    Result = new (AllocationTag, Allocator) LogState();
     if (Result == nullptr)
     {
         return ktl::status::insufficient_resources;
@@ -2326,7 +2326,7 @@ AsyncParseLogFilename::Create(
     ktl::StatusCode status;
     AsyncParseLogFilename::SPtr result;
 
-    result = _new(AllocationTag, Allocator) AsyncParseLogFilename();
+    result = new (AllocationTag, Allocator) AsyncParseLogFilename();
     if (result == nullptr)
     {
         status = ktl::status::insufficient_resources;

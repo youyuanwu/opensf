@@ -7,6 +7,10 @@ import boost.ut;
 using boost::ut::expect;
 using boost::ut::fatal;
 
+static_assert(!std::same_as<OverlayManagerBase::AsyncCreateLog, RvdLogManager::AsyncCreateLog>);
+static_assert(!std::same_as<OverlayLogBase::AsyncOpenLogStreamContext, RvdLog::AsyncOpenLogStreamContext>);
+static_assert(!std::same_as<OverlayStreamBase::AsyncReadContext, RvdLogStream::AsyncReadContext>);
+
 static void CheckIdOrder()
 {
     // Data2 outweighs Data1 in the first native word; the second word breaks ties.

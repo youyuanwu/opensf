@@ -3,6 +3,20 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+export module opensf.ktl.physical_log:container;
+import std;
+export import :stream;
+
+export namespace ktl::log
+{
+// The overlay supplies a service base. Each specialization owns distinct async contexts.
+template<class... Bases>
+class ContainerContract : public Bases...
+{
+protected:
+    ContainerContract() = default;
+    virtual ~ContainerContract() = default;
+
 public:
     virtual ktl::StatusCode
     QueryLogType(/* [out] */ std::wstring& LogType) = 0;
@@ -16,7 +30,7 @@ public:
         /* [out][optional] */ std::uint64_t* const FreeSpace = nullptr) = 0;
 
     virtual std::uint64_t QueryReservedSpace() = 0;
-    
+
     virtual std::uint64_t QueryCurrentReservation() = 0;
 
     virtual std::uint32_t QueryMaxAllowedStreams() = 0;
@@ -33,17 +47,24 @@ public:
         /* [out] */ std::int64_t& HighestLsn,
         /* [out] */ RvdLogStreamId& LowestLsnStreamId
         ) = 0 ;
-    
+
     virtual void
     QueryCacheSize(/* [out][optional] */ std::int64_t* const ReadCacheSizeLimit, /* [out][optional] */ std::int64_t* const ReadCacheUsage) = 0;
 
     virtual void
     SetCacheSize(/* [in] */ std::int64_t CacheSizeLimit) = 0;
 
-    class AsyncCreateLogStreamContext abstract : public KAsyncContextBase
+    class AsyncCreateLogStreamContext : public KAsyncContextBase
     {
-        K_FORCE_SHARED_WITH_INHERITANCE(AsyncCreateLogStreamContext);
+        friend void ::_delete<AsyncCreateLogStreamContext>(AsyncCreateLogStreamContext*);
+
+    protected:
+        AsyncCreateLogStreamContext() = default;
+        ~AsyncCreateLogStreamContext() override = default;
+
     public:
+        using SPtr = KSharedPtr<AsyncCreateLogStreamContext>;
+        using CSPtr = KSharedPtr<AsyncCreateLogStreamContext const>;
 
         //
         // This method asynchronously create a new log stream.
@@ -83,12 +104,19 @@ public:
     };
 
     virtual ktl::StatusCode
-    CreateAsyncCreateLogStreamContext(/* [out] */ AsyncCreateLogStreamContext::SPtr& Context) = 0;
+    CreateAsyncCreateLogStreamContext(/* [out] */ typename AsyncCreateLogStreamContext::SPtr& Context) = 0;
 
-    class AsyncDeleteLogStreamContext abstract : public KAsyncContextBase
+    class AsyncDeleteLogStreamContext : public KAsyncContextBase
     {
-        K_FORCE_SHARED_WITH_INHERITANCE(AsyncDeleteLogStreamContext);
+        friend void ::_delete<AsyncDeleteLogStreamContext>(AsyncDeleteLogStreamContext*);
+
+    protected:
+        AsyncDeleteLogStreamContext() = default;
+        ~AsyncDeleteLogStreamContext() override = default;
+
     public:
+        using SPtr = KSharedPtr<AsyncDeleteLogStreamContext>;
+        using CSPtr = KSharedPtr<AsyncDeleteLogStreamContext const>;
 
         //
         // This method asynchronously deletes an existing log stream.
@@ -125,12 +153,20 @@ public:
     };
 
     virtual ktl::StatusCode
-    CreateAsyncDeleteLogStreamContext(/* [out] */ AsyncDeleteLogStreamContext::SPtr& Context) = 0;
+    CreateAsyncDeleteLogStreamContext(/* [out] */ typename AsyncDeleteLogStreamContext::SPtr& Context) = 0;
 
-    class AsyncOpenLogStreamContext abstract : public KAsyncContextBase
+    class AsyncOpenLogStreamContext : public KAsyncContextBase
     {
-        K_FORCE_SHARED_WITH_INHERITANCE(AsyncOpenLogStreamContext);
+        friend void ::_delete<AsyncOpenLogStreamContext>(AsyncOpenLogStreamContext*);
+
+    protected:
+        AsyncOpenLogStreamContext() = default;
+        ~AsyncOpenLogStreamContext() override = default;
+
     public:
+        using SPtr = KSharedPtr<AsyncOpenLogStreamContext>;
+        using CSPtr = KSharedPtr<AsyncOpenLogStreamContext const>;
+
         //
         //
         // This method opens an existing log stream.
@@ -158,7 +194,7 @@ public:
     };
 
     virtual ktl::StatusCode
-    CreateAsyncOpenLogStreamContext(/* [out] */ AsyncOpenLogStreamContext::SPtr& Context) = 0;
+    CreateAsyncOpenLogStreamContext(/* [out] */ typename AsyncOpenLogStreamContext::SPtr& Context) = 0;
 
     //** Test support API
     virtual bool
@@ -182,4 +218,29 @@ public:
 
     virtual ktl::StatusCode
     SetShutdownEvent(/* [in][optional] */ KAsyncEvent* const EventToSignal) = 0;
-    
+};
+}
+
+// An RvdLog object is a container of many logically separated log streams.
+// It manages the log container in terms of physical space, cache, etc.
+//
+// Once a client gets an SPtr to a RvdLog object, the log is already mounted.
+// It does not have to and cannot call mount(). Only the RvdLogManager
+// can mount a physical log.
+//
+export extern "C++" class RvdLog : public ktl::log::ContainerContract<KObject<RvdLog>, KShared<RvdLog>>
+{
+    friend class KShared<RvdLog>;
+    friend void ::_delete<RvdLog>(RvdLog*);
+
+protected:
+    RvdLog();
+    RvdLog(RvdLog const&) = delete;
+    RvdLog& operator=(RvdLog const&) = delete;
+    ~RvdLog() override;
+
+public:
+    static constexpr bool KIsSharedClassImp = true;
+    using SPtr = KSharedPtr<RvdLog>;
+    using CSPtr = KSharedPtr<RvdLog const>;
+};

@@ -1983,7 +1983,7 @@ only imports. `ktlcore` links `KtlFoundation` publicly. `ktl_headers`
 exposes the module interfaces and include paths for consumers still using
 `ktl.h`; link `ktlfull` for the Full runtime implementations.
 
-For the complete public API, link `ktlfull` and `import opensf.ktl;`.
+For the complete base runtime API, link `ktlfull` and `import opensf.ktl;`.
 The [aggregate](../../opensf/modules/ktl.cppm) re-exports the runtime,
 tasks, tracing, instrumentation and file APIs without compatibility macros.
 Import `std` separately. Prefer narrower imports for Foundation and Core
@@ -2682,11 +2682,26 @@ cmake --build --preset linux-dev --target SerializationRoundTrip
 ctest --preset linux-dev -R '^SerializationRoundTrip$'
 ```
 
+For the physical logger, link `KtlLoggerUser` and
+`import opensf.ktl.physical_log;`. The [public module](../../opensf/modules/ktl/physical_log.cppm)
+exports log IDs, record metadata, `RvdLogManager`, `RvdLog`, `RvdLogStream`
+and path helpers. It is separate from the `opensf.ktl` aggregate so base
+runtime consumers do not depend on logging. `KtlPhysicalLogModules` provides
+the interfaces to SF object targets without linking the logger implementation.
+
+The physical and overlay classes specialize the same stream, container and
+manager contracts with different bases. Their async contexts are distinct;
+their record metadata and read types are shared. The
+[public API test](../../opensf/tests/ktl/KPhysicalLogModule.Test.cpp) writes a
+record, reopens the log, retries a failed stream open and reads through a
+second handle. Keep on-disk layout checks and recovery details out of public
+consumers and the shim.
+
 The `ktlcore`, `ktlfull` and `KtlLoggerUser` targets build without Common
 or the SF logger shims. `ktlfull` links `ktlcore` rather than archiving
 the same objects twice. `KtlLoggerUser` links `ktlfull`, which uses
 `OpenSFWorkerPool`, `OpenSFTimerService` and the OS modules. Link these
-targets to get their public headers rather than copying include paths.
+targets to get their module interfaces rather than copying include paths.
 `KtlLoggerShimUnify` links `KtlLoggerUser` and builds without SF platform
 defines on both Windows and Linux. Use a Windows volume with sparse file and
 alternate data stream support (tested on NTFS). The full Service Fabric build

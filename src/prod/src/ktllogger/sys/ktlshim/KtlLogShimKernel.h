@@ -7,8 +7,7 @@
 #include "minmax.h"
 import opensf.ktl.instrumentation;
 
-#include "KtlPhysicalLog.h"
-#include <KtlLogPath.h>
+import opensf.ktl.physical_log;
 #include "../inc/ktllogger.h"
 #include "../inc/KLogicalLog.h"
 

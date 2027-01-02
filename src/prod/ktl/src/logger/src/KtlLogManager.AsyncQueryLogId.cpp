@@ -60,7 +60,7 @@ private:
 ktl::StatusCode
 RvdLogManagerImp::CreateAsyncQueryLogIdContext(/* [out] */ AsyncQueryLogId::SPtr& Context)
 {
-    Context = _new(KTL_TAG_LOGGER, GetThisAllocator()) AsyncQueryLogIdImp(*this);
+    Context = new (KTL_TAG_LOGGER, GetThisAllocator()) AsyncQueryLogIdImp(*this);
     if (!Context)
     {
         return ktl::status::insufficient_resources;
@@ -72,14 +72,6 @@ RvdLogManagerImp::CreateAsyncQueryLogIdContext(/* [out] */ AsyncQueryLogId::SPtr
         Context.Reset();
     }
     return status;    
-}
-
-RvdLogManagerImp::AsyncQueryLogId::AsyncQueryLogId()
-{
-}
-
-RvdLogManagerImp::AsyncQueryLogId::~AsyncQueryLogId()
-{
 }
 
 RvdLogManagerImp::AsyncQueryLogIdImp::AsyncQueryLogIdImp(/* [in] */ RvdLogManagerImp& Owner)

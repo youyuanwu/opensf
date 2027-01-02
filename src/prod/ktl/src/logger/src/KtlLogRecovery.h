@@ -20,7 +20,14 @@
 class RvdLogRecoveryBase : public KAsyncContextBase
 {
     // BUG, richhas, xxxxxx, Add Raw surface scan structure verify.
-    K_FORCE_SHARED_WITH_INHERITANCE(RvdLogRecoveryBase);
+protected:
+    friend void ::_delete<RvdLogRecoveryBase>(RvdLogRecoveryBase*);
+    RvdLogRecoveryBase();
+    ~RvdLogRecoveryBase() override;
+
+public:
+    using SPtr = KSharedPtr<RvdLogRecoveryBase>;
+    using CSPtr = KSharedPtr<RvdLogRecoveryBase const>;
 
 protected:
     // Derivation support interface
@@ -146,9 +153,15 @@ protected:
 class RvdLogRecovery : public RvdLogRecoveryBase
 {
     // BUG, richhas, xxxxxx, Add Raw surface scan structure verify.
-    K_FORCE_SHARED_WITH_INHERITANCE(RvdLogRecovery);
+protected:
+    friend void ::_delete<RvdLogRecovery>(RvdLogRecovery*);
+    RvdLogRecovery();
+    ~RvdLogRecovery() override;
 
 public:
+    using SPtr = KSharedPtr<RvdLogRecovery>;
+    using CSPtr = KSharedPtr<RvdLogRecovery const>;
+
     static const std::uint32_t _MaxNonContiguousReadBuffers = 64;
     static const std::uint32_t _MinNonContiguousReadBufferLength = 256 * 1024;
     
@@ -533,7 +546,7 @@ protected:
 
 private:
     void
-    OnStart();
+    OnStart() override;
 
     void
     FirstMasterBlockReadComplete(/* [in][optional] */ KAsyncContextBase* const Parent, /* [in] */ KAsyncContextBase& CompletedContext);
@@ -720,9 +733,15 @@ private:
 //
 class RvdLogStreamRecovery : public RvdLogRecoveryBase
 {
-    K_FORCE_SHARED_WITH_INHERITANCE(RvdLogStreamRecovery);
+protected:
+    friend void ::_delete<RvdLogStreamRecovery>(RvdLogStreamRecovery*);
+    RvdLogStreamRecovery();
+    ~RvdLogStreamRecovery() override;
 
 public:
+    using SPtr = KSharedPtr<RvdLogStreamRecovery>;
+    using CSPtr = KSharedPtr<RvdLogStreamRecovery const>;
+
     void
     //* Start the physical log recovery.
     //
@@ -835,7 +854,7 @@ protected:
 
 private:
     void
-    OnStart();
+    OnStart() override;
 
     void
     ContinueRecoveryOfStream();
@@ -868,8 +887,8 @@ private:
     RvdLogLsn                           _StreamHighestCheckPointLsn;
     std::uint32_t                               _LogSignature[RvdDiskLogConstants::SignatureULongs];
     KSharedPtr<RecordReader>            _RecordReader;
-    RvdAsnIndex*                        _AsnIndex;
-    RvdLogLsnEntryTracker*              _LsnIndex;
+    KUniquePtr<RvdAsnIndex>             _AsnIndex;
+    KUniquePtr<RvdLogLsnEntryTracker>    _LsnIndex;
     RvdLogAsn                           _TruncationPoint;
     RvdLogLsn                           _NextStreamLsn;
     KIoBuffer::SPtr                     _IoBuffer0;
@@ -887,9 +906,13 @@ private:
 //
 class RvdLogRecoveryBase::RecordReader : public KAsyncContextBase
 {
-    K_FORCE_SHARED(RecordReader);
+    friend void ::_delete<RecordReader>(RecordReader*);
+    ~RecordReader() override;
 
 public:
+    using SPtr = KSharedPtr<RecordReader>;
+    using CSPtr = KSharedPtr<RecordReader const>;
+
     static ktl::StatusCode
     Create(
         /* [in] */ KBlockDevice::SPtr FromBlockDevice,
@@ -927,7 +950,7 @@ private:
     DoComplete(ktl::StatusCode Status);
 
     void
-    OnStart();
+    OnStart() override;
 
     void
     HeaderReadComplete(/* [in][optional] */ KAsyncContextBase* const Parent, /* [in] */ KAsyncContextBase& CompletedContext);

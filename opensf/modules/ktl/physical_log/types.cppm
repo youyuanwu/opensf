@@ -3,71 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once
-#include <ktl.h>
-#include <atomic>
-#include <compare>
-#include <limits.h>
+export module opensf.ktl.physical_log:types;
+import std;
+export import opensf.ktl.types;
 
-class RvdLogManager;
-class RvdLogStreamType;
-class RvdLogStreamId;
-class RvdLogId;
-class RvdLogAsn;
-
-
-
-//**
-// A log stream is a logical sequence of log records. A client can use an RvdLogStream
-// object to write and read log records. It can also use it to truncate a log stream.
-// Log streams are physically multiplexed into a single log container, but they are
-// logically separate.
-//
-class RvdLogStream abstract : public KObject<RvdLogStream>, public KShared<RvdLogStream>
-{
-    K_FORCE_SHARED_WITH_INHERITANCE(RvdLogStream);
-
-    #include "PhysLogStream.h"
-};
-
-//
-// An RvdLog object is a container of many logically separated log streams.
-// It manages the log container in terms of physical space, cache, etc.
-//
-// Once a client gets an SPtr to a RvdLog object, the log is already mounted.
-// It does not have to and cannot call mount(). Only the RvdLogManager
-// can mount a physical log.
-//
-class RvdLog abstract : public KObject<RvdLog>, public KShared<RvdLog>
-{
-    K_FORCE_SHARED_WITH_INHERITANCE(RvdLog);
-
-    #include "PhysLogContainer.h"
-};
-
-//
-// The RvdLogManager object is the root entry into the RVD log system instance.
-// All other RVD log objects are created directly or indirectly
-// through the RvdLogManager interface.
-//
-// There is typically one global RvdLogManager per machine/process.
-// This is to ensure singleton properties of all other objects
-// created through the RvdLogManager interface. This singleton property
-// is important to coordicate all I/Os from different log users
-// to the same physical log, maintain log LSN consistency etc. It is the
-// responsibility of the user of the RvdLog facility to manage the lifetime
-// of RvdLogManager instances in order to maintain this property.
-//
-class RvdLogManager abstract : public KAsyncContextBase
-{
-    K_FORCE_SHARED_WITH_INHERITANCE(RvdLogManager);
-
-    #include "PhysLogManager.h"
-    
-protected:
-    using KAsyncContextBase::Cancel;
-};
-
+export extern "C++" {
 // Strong unique ID and scalar types used in public API
 class RvdLogStreamType : public KStrongType<RvdLogStreamType, KGuid>
 {
@@ -154,7 +94,7 @@ public:
     static RvdLogAsn const&
     Max()
     {
-        static RvdLogAsn const maxAsn(UINT64_MAX);
+        static RvdLogAsn const maxAsn(std::numeric_limits<std::uint64_t>::max());
         return maxAsn;
     }
 
@@ -165,12 +105,29 @@ public:
     }
 };
 static_assert(sizeof(RvdLogAsn) == 8 && alignof(RvdLogAsn) == 8 && std::is_trivially_copyable_v<RvdLogAsn>);
+}
 
-struct RvdLogStream::RecordMetadata
+export namespace ktl::log
 {
-    RvdLogAsn                       Asn;
-    std::uint64_t                       Version;
-    RvdLogStream::RecordDisposition Disposition;
-    std::uint32_t                           Size;
-    std::int64_t                        Debug_LsnValue;
-};
+    enum ReadType
+    {
+        ReadTypeNotSpecified, ReadExactRecord, ReadNextRecord, ReadPreviousRecord,
+        ReadContainingRecord, ReadNextFromSpecificAsn, ReadPreviousFromSpecificAsn
+    };
+
+    enum RecordDisposition : std::uint32_t
+    {
+        eDispositionPending = 0,    // The log record is being written to a stable storage.
+        eDispositionPersisted = 1,  // The log record has been persisted on a stable storage.
+        eDispositionNone = 2,       // The log record does not exist.
+    };
+
+    struct RecordMetadata
+    {
+        RvdLogAsn         Asn;
+        std::uint64_t     Version;
+        RecordDisposition Disposition;
+        std::uint32_t     Size;
+        std::int64_t      Debug_LsnValue;
+    };
+}

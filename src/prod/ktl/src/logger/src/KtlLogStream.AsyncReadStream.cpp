@@ -20,22 +20,16 @@ import std;
 
 
 
-//** RvdLogStream::AsyncReadContext base class ctor and dtor.
-//
-RvdLogStream::AsyncReadContext::AsyncReadContext()
-{
-}
-
-RvdLogStream::AsyncReadContext::~AsyncReadContext()
-{
-}
-
 //** RvdLogStreamImp::AsyncReadStream imp
 class RvdLogStreamImp::AsyncReadStream : public RvdLogStream::AsyncReadContext
 {
-    K_FORCE_SHARED(AsyncReadStream);
+    friend void ::_delete<AsyncReadStream>(AsyncReadStream*);
+    ~AsyncReadStream() override;
 
 public:
+    using SPtr = KSharedPtr<AsyncReadStream>;
+    using CSPtr = KSharedPtr<AsyncReadStream const>;
+
     void
     StartRead(
         /* [in] */ RvdLogAsn RecordAsn,
@@ -43,7 +37,7 @@ public:
         /* [out] */ KBuffer::SPtr& MetaDataBuffer,
         /* [out] */ KIoBuffer::SPtr& IoBuffer,
         /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
-        /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr);
+        /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override;
 
     void
     StartRead(
@@ -54,13 +48,13 @@ public:
         /* [out] */ KBuffer::SPtr& MetaDataBuffer,
         /* [out] */ KIoBuffer::SPtr& IoBuffer,
         /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
-        /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr);
+        /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override;
     
     AsyncReadStream(RvdLogStreamImp* const Owner);
 
 private:
     void
-    OnStart();
+    OnStart() override;
 
     void
     DoComplete(ktl::StatusCode Status);
@@ -127,7 +121,7 @@ RvdLogStreamImp::AsyncReadStream::~AsyncReadStream()
 ktl::StatusCode
 RvdLogStreamImp::CreateAsyncReadContext(/* [out] */ RvdLogStream::AsyncReadContext::SPtr& Context)
 {
-    Context = _new(KTL_TAG_LOGGER, GetThisAllocator()) AsyncReadStream(this);
+    Context = new (KTL_TAG_LOGGER, GetThisAllocator()) AsyncReadStream(this);
     if (!Context)
     {
         return ktl::status::insufficient_resources;
@@ -375,7 +369,8 @@ RvdLogStreamImp::AsyncReadStream::OnStart()
 //* Helper for walking thru a KIoBuffer set (2 max)
 struct KIoBuffersCursor
 {
-    K_DENY_COPY(KIoBuffersCursor);
+    KIoBuffersCursor(KIoBuffersCursor const&) = delete;
+    KIoBuffersCursor& operator=(KIoBuffersCursor const&) = delete;
 
 public:
     KIoBuffersCursor(KIoBuffer::SPtr* const First, KIoBuffer::SPtr* const Second = nullptr)

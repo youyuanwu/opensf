@@ -4,30 +4,18 @@
 // ------------------------------------------------------------
 
 
-//
-// When USE_RVDLOGGER_OBJECTS is defined the underlying RVD objects are
-// used and the KTL object are aliased to them. This is a temporary
-// measure until the RVD code base is moved to use the KTL object
-//
-
 #pragma once
 
-#include "KtlPhysicalLog.h"
+#include <ktl.h>
+import opensf.ktl.physical_log;
 #define USE_RVDLOGGER_OBJECTS
 
-#ifdef USE_RVDLOGGER_OBJECTS
-#define KtlLogStreamType RvdLogStreamType
-#define KtlLogStreamId RvdLogStreamId
-#define KtlLogContainerId RvdLogId
-#define KtlLogAsn RvdLogAsn
-#endif
-
+using KtlLogStreamType = RvdLogStreamType;
+using KtlLogStreamId = RvdLogStreamId;
+using KtlLogContainerId = RvdLogId;
+using KtlLogAsn = RvdLogAsn;
 
 class KtlLogManager;
-class KtlLogContainerId;
-class KtlLogStreamId;
-class KtlLogStreamType;
-class KtlLogAsn;
 
 //**
 // A log stream is a logical sequence of log records. A client can use an KtlLogStream

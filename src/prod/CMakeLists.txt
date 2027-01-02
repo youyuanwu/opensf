@@ -239,7 +239,7 @@ if(BUILD_SF_NATIVE)
     set(OPENSF_SDK_DIR "${CMAKE_SOURCE_DIR}/opensf/compat/sdk")
     include_directories(. src shared shared/serialization/inc
         shared/ktlwf/ktlwf/inc shared/ktlwf/com/inc
-        ktl/src/inc ktl/src/logger/inc)
+        ktl/src/inc)
 
     add_subdirectory(src/Common/lib)
     add_subdirectory(src/ServiceModel/lib)

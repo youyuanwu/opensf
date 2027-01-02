@@ -3,10 +3,26 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+export module opensf.ktl.physical_log:stream;
+import std;
+export import :types;
+export import opensf.ktl.buffers;
+export import opensf.ktl.events;
+
+export namespace ktl::log
+{
+// The overlay supplies a service base. Each specialization owns distinct async contexts.
+template<class... Bases>
+class StreamContract : public Bases...
+{
+protected:
+    StreamContract() = default;
+    virtual ~StreamContract() = default;
+
 public:
     virtual std::int64_t
     QueryLogStreamUsage() = 0;
-    
+
     virtual void
     QueryLogStreamType(/* [out] */ RvdLogStreamType& LogStreamType) = 0;
 
@@ -21,11 +37,18 @@ public:
 
     virtual std::uint64_t QueryCurrentReservation() = 0;
 
-    class AsyncWriteContext abstract : public KAsyncContextBase
+    class AsyncWriteContext : public KAsyncContextBase
     {
-        K_FORCE_SHARED_WITH_INHERITANCE(AsyncWriteContext);
+        friend void ::_delete<AsyncWriteContext>(AsyncWriteContext*);
+
+    protected:
+        AsyncWriteContext() = default;
+        ~AsyncWriteContext() override = default;
 
     public:
+        using SPtr = KSharedPtr<AsyncWriteContext>;
+        using CSPtr = KSharedPtr<AsyncWriteContext const>;
+
         //
         // This method asynchronously writes a new log record.
         //
@@ -112,7 +135,7 @@ public:
         //  STATUS_SUCCESS               - The operation completed successfully - ReserveToUse relieved.
         //  STATUS_LOG_FULL              - The write is rejected because the log space is exhausted.
         //                                 the log is still in an usable state - ReserveToUse not relieved.
-        //  STATUS_BUFFER_OVERFLOW       - The log record buffer size exceeds the per-record size limit - 
+        //  STATUS_BUFFER_OVERFLOW       - The log record buffer size exceeds the per-record size limit -
         //                                 ReserveToUse not relieved.
         //  STATUS_OBJECT_NAME_COLLISION - A log record with the same Asn already exists,
         //                                 but the supplied Version value is not higher than the
@@ -143,7 +166,7 @@ public:
             /* [out] */ std::uint64_t& LogSpaceRemaining,
             /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
             /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
-        
+
         virtual void
         StartReservedWrite(
             /* [in] */ bool LowPriorityIO,
@@ -157,13 +180,20 @@ public:
     };
 
     virtual ktl::StatusCode
-    CreateAsyncWriteContext(/* [out] */ AsyncWriteContext::SPtr& Context) = 0;
+    CreateAsyncWriteContext(/* [out] */ typename AsyncWriteContext::SPtr& Context) = 0;
 
-    class AsyncReadContext abstract : public KAsyncContextBase
+    class AsyncReadContext : public KAsyncContextBase
     {
-        K_FORCE_SHARED_WITH_INHERITANCE(AsyncReadContext);
+        friend void ::_delete<AsyncReadContext>(AsyncReadContext*);
+
+    protected:
+        AsyncReadContext() = default;
+        ~AsyncReadContext() override = default;
 
     public:
+        using SPtr = KSharedPtr<AsyncReadContext>;
+        using CSPtr = KSharedPtr<AsyncReadContext const>;
+
         //
         // This method asynchronously reads an existing log record.
         // If the record has been overwritten multiple times, only the latest version
@@ -203,14 +233,13 @@ public:
             /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
             /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
 
-        typedef enum { ReadTypeNotSpecified, ReadExactRecord, ReadNextRecord, ReadPreviousRecord, ReadContainingRecord, 
-                       ReadNextFromSpecificAsn, ReadPreviousFromSpecificAsn }
-        ReadType;
-        
+        using ReadType = ktl::log::ReadType;
+        using enum ReadType;
+
         virtual void
         StartRead(
             /* [in] */ RvdLogAsn RecordAsn,
-            /* [in] */ RvdLogStream::AsyncReadContext::ReadType Type,
+            /* [in] */ ktl::log::ReadType Type,
             /* [out][optional] */ RvdLogAsn* const ActualRecordAsn,
             /* [out][optional] */ std::uint64_t* const Version,
             /* [out] */ KBuffer::SPtr& MetaDataBuffer,
@@ -220,7 +249,7 @@ public:
     };
 
     virtual ktl::StatusCode
-    CreateAsyncReadContext(/* [out] */ AsyncReadContext::SPtr& Context) = 0;
+    CreateAsyncReadContext(/* [out] */ typename AsyncReadContext::SPtr& Context) = 0;
 
     //
     // This method queries the meta data information of a specfic log record.
@@ -235,31 +264,26 @@ public:
     //
     //  Disposition - Optionally returns the current disposition of the record.
     //
-    enum RecordDisposition : std::uint32_t
-    {
-        eDispositionPending = 0,    // The log record is being written to a stable storage.
-        eDispositionPersisted = 1,  // The log record has been persisted on a stable storage.
-        eDispositionNone = 2,       // The log record does not exist.
-    };
+    using RecordDisposition = ktl::log::RecordDisposition;
+    using enum RecordDisposition;
 
     virtual ktl::StatusCode
     QueryRecord(
         /* [in] */ RvdLogAsn RecordAsn,
         /* [out][optional] */ std::uint64_t* const Version,
-        /* [out][optional] */ RvdLogStream::RecordDisposition* const Disposition,
+        /* [out][optional] */ RecordDisposition* const Disposition,
         /* [out][optional] */ std::uint32_t* const IoBufferSize = nullptr,
         /* [out][optional] */ std::uint64_t* const DebugInfo1 = nullptr) = 0;
 
-    
     virtual ktl::StatusCode
     QueryRecord(
         /* [in][out] */ RvdLogAsn& RecordAsn,
-        /* [in] */ RvdLogStream::AsyncReadContext::ReadType Type,
+        /* [in] */ ktl::log::ReadType Type,
         /* [out][optional] */ std::uint64_t* const Version,
-        /* [out][optional] */ RvdLogStream::RecordDisposition* const Disposition,
+        /* [out][optional] */ RecordDisposition* const Disposition,
         /* [out][optional] */ std::uint32_t* const IoBufferSize = nullptr,
         /* [out][optional] */ std::uint64_t* const DebugInfo1 = nullptr) = 0;
-    
+
     //
     // This method queries the meta data information for a range of log records.
     //
@@ -271,13 +295,13 @@ public:
     //  ResultsArray - Supplies the KArray<RecordMetadata> that the results of this
     //                 method will be returned. NOTE: This array is cleared before use.
     //
-    struct RecordMetadata;
+    using RecordMetadata = ktl::log::RecordMetadata;
 
     virtual ktl::StatusCode
     QueryRecords(
         /* [in] */ RvdLogAsn LowestAsn,
         /* [in] */ RvdLogAsn HighestAsn,
-        /* [in] */ KArray<RvdLogStream::RecordMetadata>& ResultsArray) = 0;
+        /* [in] */ KArray<RecordMetadata>& ResultsArray) = 0;
 
     //
     // This method will delete a record from the core logger metadata.
@@ -291,7 +315,7 @@ public:
     DeleteRecord(
         /* [in] */ RvdLogAsn RecordAsn,
         /* [in] */ std::uint64_t Version) = 0;
-    
+
     //
     // This method truncates a log stream.
     // Log truncation is voluntary and can happen in the background.
@@ -315,19 +339,26 @@ public:
     virtual void
     TruncateBelowVersion(/* [in] */ RvdLogAsn TruncationPoint, /* [in] */ std::uint64_t Version) = 0;
 
-    class AsyncReservationContext abstract : public KAsyncContextBase
+    class AsyncReservationContext : public KAsyncContextBase
     {
-        K_FORCE_SHARED_WITH_INHERITANCE(AsyncReservationContext);
+        friend void ::_delete<AsyncReservationContext>(AsyncReservationContext*);
+
+    protected:
+        AsyncReservationContext() = default;
+        ~AsyncReservationContext() override = default;
 
     public:
+        using SPtr = KSharedPtr<AsyncReservationContext>;
+        using CSPtr = KSharedPtr<AsyncReservationContext const>;
+
         //
         // This method asynchronously adjusts a stream's log
-        // reservation space.             
+        // reservation space.
         //
         // Parameters:
         //
         //  Delta - difference to adjust reserve by
-        //  
+        //
         //  ParentAsyncContext - Supplies an optional parent async context.
         //
         //  CallbackPtr - Supplies an optional callback delegate to be notified
@@ -346,8 +377,32 @@ public:
     };
 
     virtual ktl::StatusCode
-    CreateUpdateReservationContext(/* [out] */ AsyncReservationContext::SPtr& Context) = 0;
+    CreateUpdateReservationContext(/* [out] */ typename AsyncReservationContext::SPtr& Context) = 0;
 
     virtual ktl::StatusCode
     SetTruncationCompletionEvent(/* [in][optional] */ KAsyncEvent* const EventToSignal) = 0;
-    
+};
+}
+
+//**
+// A log stream is a logical sequence of log records. A client can use an RvdLogStream
+// object to write and read log records. It can also use it to truncate a log stream.
+// Log streams are physically multiplexed into a single log container, but they are
+// logically separate.
+//
+export extern "C++" class RvdLogStream : public ktl::log::StreamContract<KObject<RvdLogStream>, KShared<RvdLogStream>>
+{
+    friend class KShared<RvdLogStream>;
+    friend void ::_delete<RvdLogStream>(RvdLogStream*);
+
+protected:
+    RvdLogStream();
+    RvdLogStream(RvdLogStream const&) = delete;
+    RvdLogStream& operator=(RvdLogStream const&) = delete;
+    ~RvdLogStream() override;
+
+public:
+    static constexpr bool KIsSharedClassImp = true;
+    using SPtr = KSharedPtr<RvdLogStream>;
+    using CSPtr = KSharedPtr<RvdLogStream const>;
+};

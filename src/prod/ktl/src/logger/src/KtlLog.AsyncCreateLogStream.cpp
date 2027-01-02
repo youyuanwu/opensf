@@ -19,22 +19,26 @@ import std;
 //** AsyncCreateLogStreamContext Implementation
 class AsyncCreateLogStreamContextImp : public RvdLog::AsyncCreateLogStreamContext
 {
-    K_FORCE_SHARED(AsyncCreateLogStreamContextImp);
+    friend void ::_delete<AsyncCreateLogStreamContextImp>(AsyncCreateLogStreamContextImp*);
+    ~AsyncCreateLogStreamContextImp() override;
 
 public:
+    using SPtr = KSharedPtr<AsyncCreateLogStreamContextImp>;
+    using CSPtr = KSharedPtr<AsyncCreateLogStreamContextImp const>;
+
     void
     StartCreateLogStream(
         /* [in] */ const RvdLogStreamId& LogStreamId,
         /* [in] */ const RvdLogStreamType& LogStreamType,
         /* [out] */ RvdLogStream::SPtr& LogStream,
         /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
-        /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr);
+        /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override;
 
     AsyncCreateLogStreamContextImp(RvdLogManagerImp::RvdOnDiskLog* const Log);
 
 private:
     void
-    OnStart();
+    OnStart() override;
 
     void
     DoComplete(ktl::StatusCode Status);
@@ -72,7 +76,7 @@ private:
 ktl::StatusCode
 RvdLogManagerImp::RvdOnDiskLog::CreateAsyncCreateLogStreamContext(/* [out] */ AsyncCreateLogStreamContext::SPtr& Result)
 {
-    Result = _new(KTL_TAG_LOGGER, GetThisAllocator()) AsyncCreateLogStreamContextImp(this);
+    Result = new (KTL_TAG_LOGGER, GetThisAllocator()) AsyncCreateLogStreamContextImp(this);
     if (Result == nullptr)
     {
         return ktl::status::insufficient_resources;
@@ -85,14 +89,6 @@ RvdLogManagerImp::RvdOnDiskLog::CreateAsyncCreateLogStreamContext(/* [out] */ As
     }
 
     return status;
-}
-
-RvdLog::AsyncCreateLogStreamContext::AsyncCreateLogStreamContext()
-{
-}
-
-RvdLog::AsyncCreateLogStreamContext::~AsyncCreateLogStreamContext()
-{
 }
 
 AsyncCreateLogStreamContextImp::AsyncCreateLogStreamContextImp(
@@ -196,7 +192,7 @@ AsyncCreateLogStreamContextImp::GateAcquireComplete(std::uint8_t IsAcquired, KAs
 
     if (_LogStreamId != RvdDiskLogConstants::CheckpointStreamId())
     {
-        _CheckpointWriteOp = _new(KTL_TAG_LOGGER, GetThisAllocator()) RvdLogStreamImp::AsyncWriteStream(_LogStream.RawPtr());
+        _CheckpointWriteOp = new (KTL_TAG_LOGGER, GetThisAllocator()) RvdLogStreamImp::AsyncWriteStream(_LogStream.RawPtr());
         if (!_CheckpointWriteOp)
         {
             RevertStreamCreate(ktl::status::insufficient_resources);
@@ -249,7 +245,7 @@ void
 AsyncCreateLogStreamContextImp::FinishStreamCreate()
 //  Continued from CheckpointWriteCompletion() or GateAcquireComplete()
 {
-    (*_ResultLogStream) = std::move(reinterpret_cast<RvdLogStream::SPtr&>(_LogStream));
+    _ResultLogStream->Attach(_LogStream.Detach());
     DoComplete(ktl::status::success);
 }
 

@@ -20,8 +20,7 @@ import opensf.ktl.instrumentation;
 #include <mutex>
 #include <unordered_map>
 
-#include "../inc/KtlPhysicalLog.h"
-#include "../inc/KtlLogPath.h"
+import opensf.ktl.physical_log;
 
 
 // Common global (static) utility functions
@@ -1436,9 +1435,15 @@ private:
 //** RvdAsnIndex
 class RvdAsnIndexEntry : public KShared<RvdAsnIndexEntry>
 {
-    K_FORCE_SHARED(RvdAsnIndexEntry);
+    friend class KShared<RvdAsnIndexEntry>;
+    friend void ::_delete<RvdAsnIndexEntry>(RvdAsnIndexEntry*);
+    ~RvdAsnIndexEntry();
 
 public:
+    static constexpr bool KIsSharedClassImp = true;
+    using SPtr = KSharedPtr<RvdAsnIndexEntry>;
+    using CSPtr = KSharedPtr<RvdAsnIndexEntry const>;
+
     static std::int32_t
     Comparator(/* [in] */ RvdAsnIndexEntry& Left, /* [in] */ RvdAsnIndexEntry& Right);
 
@@ -1845,42 +1850,46 @@ private:
 //** RvdLogManager implementation class
 class RvdLogManagerImp : public RvdLogManager
 {
-    K_FORCE_SHARED(RvdLogManagerImp);
+    friend void ::_delete<RvdLogManagerImp>(RvdLogManagerImp*);
+    ~RvdLogManagerImp() override;
 
 public:
+    using SPtr = KSharedPtr<RvdLogManagerImp>;
+    using CSPtr = KSharedPtr<RvdLogManagerImp const>;
+
     ktl::StatusCode
     Activate(
         /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
-        /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr);
+        /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override;
 
     void
-    Deactivate();
+    Deactivate() override;
 
     ktl::StatusCode
-    CreateAsyncEnumerateLogsContext(/* [out] */ AsyncEnumerateLogs::SPtr& Context);
+    CreateAsyncEnumerateLogsContext(/* [out] */ AsyncEnumerateLogs::SPtr& Context) override;
     
     ktl::StatusCode
-    CreateAsyncCreateLogContext(/* [out] */ AsyncCreateLog::SPtr& Context);
+    CreateAsyncCreateLogContext(/* [out] */ AsyncCreateLog::SPtr& Context) override;
 
     ktl::StatusCode
-    CreateAsyncOpenLogContext(/* [out] */ AsyncOpenLog::SPtr& Context);
+    CreateAsyncOpenLogContext(/* [out] */ AsyncOpenLog::SPtr& Context) override;
 
     ktl::StatusCode
-    CreateAsyncQueryLogIdContext(/* [out] */ AsyncQueryLogId::SPtr& Context);
+    CreateAsyncQueryLogIdContext(/* [out] */ AsyncQueryLogId::SPtr& Context) override;
 
     ktl::StatusCode
-    CreateAsyncDeleteLogContext(/* [out] */ AsyncDeleteLog::SPtr& Context);
+    CreateAsyncDeleteLogContext(/* [out] */ AsyncDeleteLog::SPtr& Context) override;
 
     ktl::StatusCode
     RegisterVerificationCallback(
         /* [in] */ const RvdLogStreamType& LogStreamType,
-        /* [in] */ VerificationCallback Callback);
+        /* [in] */ VerificationCallback Callback) override;
 
     VerificationCallback
-    UnRegisterVerificationCallback(/* [in] */ const RvdLogStreamType& LogStreamType);
+    UnRegisterVerificationCallback(/* [in] */ const RvdLogStreamType& LogStreamType) override;
 
     VerificationCallback
-    QueryVerificationCallback(/* [in] */ const RvdLogStreamType& LogStreamType);
+    QueryVerificationCallback(/* [in] */ const RvdLogStreamType& LogStreamType) override;
 
     // forward define strongly typed DiskLog derivation of RvdLog
     class RvdOnDiskLog;
@@ -1903,10 +1912,10 @@ private:
     RvdLogManagerImp(/* [in] */ std::uint32_t MaxNumberOfLogsHint);
 
     void
-    OnStart();
+    OnStart() override;
 
     void
-    OnCancel();
+    OnCancel() override;
 
     bool __inline
     TryAcquireActivity();
@@ -2012,9 +2021,16 @@ RvdLogManagerImp::ReleaseActivity()
 
 class LogState : public KObject<LogState>, public KShared<LogState>
 {
-    K_FORCE_SHARED(LogState);
+    friend class KShared<LogState>;
+    friend void ::_delete<LogState>(LogState*);
+    LogState();
+    ~LogState();
 
 public:
+    static constexpr bool KIsSharedClassImp = true;
+    using SPtr = KSharedPtr<LogState>;
+    using CSPtr = KSharedPtr<LogState const>;
+
     static ktl::StatusCode
     Create(/* [in] */ std::uint32_t AllocationTag, /* [in] */ KAllocator& Allocator, /* [out] */ LogState::SPtr& Result);
 
@@ -2067,9 +2083,13 @@ public:
 //** RvdLogStreamImp class
 class RvdLogStreamImp : public RvdLogStream, public KWeakRefType<RvdLogStreamImp>
 {
-    K_FORCE_SHARED(RvdLogStreamImp);
+    friend void ::_delete<RvdLogStreamImp>(RvdLogStreamImp*);
+    ~RvdLogStreamImp() override;
 
 public:
+    using SPtr = KSharedPtr<RvdLogStreamImp>;
+    using CSPtr = KSharedPtr<RvdLogStreamImp const>;
+
     std::int64_t
     QueryLogStreamUsage() override ;
 
@@ -2286,9 +2306,13 @@ private:
 //** Disk-based Log derivation of the RvdLog abstraction
 class RvdLogManagerImp::RvdOnDiskLog : public RvdLog, public KWeakRefType<RvdOnDiskLog>
 {
-    K_FORCE_SHARED(RvdOnDiskLog);
+    friend void ::_delete<RvdOnDiskLog>(RvdOnDiskLog*);
+    ~RvdOnDiskLog() override;
 
 public:
+    using SPtr = KSharedPtr<RvdOnDiskLog>;
+    using CSPtr = KSharedPtr<RvdOnDiskLog const>;
+
     const wchar_t* LogContainerText = L"LogContainer";
 
     ktl::StatusCode
@@ -2416,9 +2440,13 @@ public:
     //** API supporting RvdLogManagerImp
     class AsyncMountLog : public KAsyncContextBase
     {
-        K_FORCE_SHARED(AsyncMountLog);
+        friend void ::_delete<AsyncMountLog>(AsyncMountLog*);
+        ~AsyncMountLog() override;
 
     public:
+        using SPtr = KSharedPtr<AsyncMountLog>;
+        using CSPtr = KSharedPtr<AsyncMountLog const>;
+
         AsyncMountLog(/* [in] */ RvdLogManagerImp::RvdOnDiskLog::SPtr Owner);
 
         //
@@ -2446,7 +2474,7 @@ public:
 
     private:
         void
-        OnStart();
+        OnStart() override;
 
         void
         DoComplete(/* [in] */ ktl::StatusCode Status);
@@ -2488,9 +2516,13 @@ public:
 
     class AsyncCreateLog : public KAsyncContextBase
     {
-        K_FORCE_SHARED(AsyncCreateLog);
+        friend void ::_delete<AsyncCreateLog>(AsyncCreateLog*);
+        ~AsyncCreateLog() override;
 
     public:
+        using SPtr = KSharedPtr<AsyncCreateLog>;
+        using CSPtr = KSharedPtr<AsyncCreateLog const>;
+
         AsyncCreateLog(RvdLogManagerImp::RvdOnDiskLog::SPtr Owner);
 
         // This method asynchronously creates and mounts a log.
@@ -2521,7 +2553,7 @@ public:
 
     private:
         void
-        OnStart();
+        OnStart() override;
 
         void
         GateAcquireComplete(/* [in] */ std::uint8_t IsAcquired, /* [in] */ KAsyncLock& LockAttempted);
@@ -2576,9 +2608,13 @@ public:
 
     class AsyncDeleteLog : public KAsyncContextBase
     {
-        K_FORCE_SHARED(AsyncDeleteLog);
+        friend void ::_delete<AsyncDeleteLog>(AsyncDeleteLog*);
+        ~AsyncDeleteLog() override;
 
     public:
+        using SPtr = KSharedPtr<AsyncDeleteLog>;
+        using CSPtr = KSharedPtr<AsyncDeleteLog const>;
+
         AsyncDeleteLog(/* [in] */ RvdLogManagerImp::RvdOnDiskLog::SPtr Owner);
 
         //
@@ -2601,7 +2637,7 @@ public:
 
     private:
         void
-        OnStart();
+        OnStart() override;
 
         void
         DoComplete(/* [in] */ ktl::StatusCode Status);
@@ -2824,9 +2860,13 @@ public:
 //
 class RvdLogStreamImp::AsyncWriteStream : public RvdLogStream::AsyncWriteContext
 {
-    K_FORCE_SHARED(AsyncWriteStream);
+    friend void ::_delete<AsyncWriteStream>(AsyncWriteStream*);
+    ~AsyncWriteStream() override;
 
 public:
+    using SPtr = KSharedPtr<AsyncWriteStream>;
+    using CSPtr = KSharedPtr<AsyncWriteStream const>;
+
     //** UserWriteOp specific API
     void
     StartWrite(
@@ -3302,9 +3342,14 @@ public:
 //** RvdLogStreamImp::AsyncReserveStream imp
 class RvdLogStreamImp::AsyncReserveStream : public RvdLogStream::AsyncReservationContext
 {
-    K_FORCE_SHARED(AsyncReserveStream);
+    friend void ::_delete<AsyncReserveStream>(AsyncReserveStream*);
+    AsyncReserveStream();
+    ~AsyncReserveStream() override;
 
 public:
+    using SPtr = KSharedPtr<AsyncReserveStream>;
+    using CSPtr = KSharedPtr<AsyncReserveStream const>;
+
     void
     StartUpdateReservation(
         /* [in] */ std::int64_t Delta,
@@ -3327,9 +3372,14 @@ private:
 //** AsyncParseLogFilename
 class AsyncParseLogFilename : public KAsyncContextBase
 {
-    K_FORCE_SHARED(AsyncParseLogFilename);
+    friend void ::_delete<AsyncParseLogFilename>(AsyncParseLogFilename*);
+    AsyncParseLogFilename();
+    ~AsyncParseLogFilename() override;
 
 public:
+    using SPtr = KSharedPtr<AsyncParseLogFilename>;
+    using CSPtr = KSharedPtr<AsyncParseLogFilename const>;
+
     static ktl::StatusCode
     Create(
         /* [in] */ std::uint32_t AllocationTag,

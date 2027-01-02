@@ -389,14 +389,6 @@ OverlayLog::AsyncCreateLogStreamContextOverlay::StartCreateLogStream(
     KInvariant(false);
 }
 
-OverlayLogBase::AsyncCreateLogStreamContext::AsyncCreateLogStreamContext()
-{
-}
-
-OverlayLogBase::AsyncCreateLogStreamContext::~AsyncCreateLogStreamContext()
-{
-}
-
 OverlayLog::AsyncCreateLogStreamContextOverlay::~AsyncCreateLogStreamContextOverlay()
 {
 }
@@ -684,14 +676,6 @@ OverlayLog::AsyncDeleteLogStreamContextOverlay::StartDeleteLogStream(
     Start(ParentAsyncContext, CallbackPtr);
 }
 
-OverlayLogBase::AsyncDeleteLogStreamContext::~AsyncDeleteLogStreamContext()
-{
-}
-
-OverlayLogBase::AsyncDeleteLogStreamContext::AsyncDeleteLogStreamContext()
-{
-}
-
 OverlayLog::AsyncDeleteLogStreamContextOverlay::~AsyncDeleteLogStreamContextOverlay()
 {
 }
@@ -965,14 +949,6 @@ OverlayLog::AsyncOpenLogStreamContextOverlay::StartOpenLogStream(
     // OverlayStream should be opened not RvdLogStream
     //
     KInvariant(false);
-}
-
-OverlayLogBase::AsyncOpenLogStreamContext::AsyncOpenLogStreamContext()
-{
-}
-
-OverlayLogBase::AsyncOpenLogStreamContext::~AsyncOpenLogStreamContext()
-{
 }
 
 OverlayLog::AsyncOpenLogStreamContextOverlay::~AsyncOpenLogStreamContextOverlay()

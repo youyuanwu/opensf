@@ -31,7 +31,7 @@ RvdLogManager::Create(
     /* [in] */ KAllocator& Allocator,
     /* [out] */ RvdLogManager::SPtr& Result)
 {
-    Result = _new(AllocationTag, Allocator) RvdLogManagerImp(32);
+    Result = new (AllocationTag, Allocator) RvdLogManagerImp(32);
     if (Result == nullptr)
     {
         return ktl::status::insufficient_resources;
@@ -199,7 +199,7 @@ RvdLogManagerImp::FindOrCreateLog(
             // BUG, richhas, xxxxx, limit the number of total logs to be <= MaxNumberOfDisksPerNode*MaxNumberOfLogsPerDisk
 
             // Create new log object
-            logObject = _new(KTL_TAG_LOGGER, GetThisAllocator()) RvdOnDiskLog(this, DiskId, LogId, std::move(fullyQualifiedLogName));
+            logObject = new (KTL_TAG_LOGGER, GetThisAllocator()) RvdOnDiskLog(this, DiskId, LogId, std::move(fullyQualifiedLogName));
             if (!logObject)
             {
                 return ktl::status::insufficient_resources;

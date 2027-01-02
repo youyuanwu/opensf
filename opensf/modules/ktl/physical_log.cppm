@@ -1,12 +1,13 @@
-// Copyright (c) Microsoft Corporation
-#pragma once
+// ------------------------------------------------------------
+// Copyright (c) Microsoft Corporation.  All rights reserved.
+// Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
+// ------------------------------------------------------------
 
-#include <KtlPhysicalLog.h>
-#include <array>
-#include <string>
-#include <string_view>
+export module opensf.ktl.physical_log;
+import std;
+export import :manager;
 
-namespace ktl::log
+export namespace ktl::log
 {
     using LogType = std::array<wchar_t, RvdLogManager::AsyncCreateLog::MaxLogTypeLength>;
 
@@ -17,7 +18,7 @@ namespace ktl::log
         return result;
     }
 
-    std::wstring default_path(const opensf::guid& id);
+    extern "C++" std::wstring default_path(const opensf::guid& id);
 
     inline ktl::StatusCode copy_path(std::wstring_view source, std::wstring& path)
     {

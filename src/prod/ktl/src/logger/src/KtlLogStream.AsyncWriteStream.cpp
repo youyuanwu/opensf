@@ -22,16 +22,6 @@ import std;
 // BUG, richhas, 308, consider: creating a common base class and then four derivations: user, phy cp, log cp, truncate, log stream cp, force cp...
 // BUG, richhas, xxxxx, add detection for STATUS_DELETE_PENDING
 
-//*** RvdLogStream::AsyncWriteContext base class ctor and dtor.
-//
-RvdLogStream::AsyncWriteContext::AsyncWriteContext()
-{
-}
-
-RvdLogStream::AsyncWriteContext::~AsyncWriteContext()
-{
-}
-
 //*** RvdLogStreamImp::AsyncWriteStream imp
 
 //* UserWriteOp form of ctor
@@ -262,15 +252,7 @@ RvdLogStreamImp::AsyncWriteStream::CommonCheckpointCtorInit()
 //** Factories for creating the various forms of AsyncWriteContext instances
 
 //* UpdateReservationOp form of AsyncWriteContext Factory
-RvdLogStream::AsyncReservationContext::AsyncReservationContext()
-{
-}
-
 RvdLogStreamImp::AsyncReserveStream::AsyncReserveStream()
-{
-}
-
-RvdLogStream::AsyncReservationContext::~AsyncReservationContext()
 {
 }
 
@@ -295,7 +277,7 @@ RvdLogStreamImp::AsyncReserveStream::AsyncReserveStream(/* [in] */ RvdLogStreamI
 ktl::StatusCode
 RvdLogStreamImp::CreateUpdateReservationContext(/* [out] */ RvdLogStream::AsyncReservationContext::SPtr& Context)
 {
-    Context = _new(KTL_TAG_LOGGER, GetThisAllocator()) AsyncReserveStream(*this);
+    Context = new (KTL_TAG_LOGGER, GetThisAllocator()) AsyncReserveStream(*this);
     if (!Context)
     {
         return ktl::status::insufficient_resources;
@@ -316,7 +298,7 @@ RvdLogStreamImp::AsyncWriteStream::CreateUpdateReservationAsyncWriteContext(
     /* [in] */ RvdLogStreamImp& Owner,
     /* [out] */ AsyncWriteStream::SPtr& Context)
 {
-    Context = _new(KTL_TAG_LOGGER, Allocator) AsyncWriteStream(
+    Context = new (KTL_TAG_LOGGER, Allocator) AsyncWriteStream(
                                                     *Owner._Log,
                                                     Owner._LogStreamDescriptor,
                                                     AsyncWriteStream::Type::UpdateReservationOp);
@@ -343,7 +325,7 @@ RvdLogStreamImp::AsyncWriteStream::CreateUpdateReservationAsyncWriteContext(
     /* [in] */ LogStreamDescriptor& LogStreamDescriptor,
     /* [out] */ KSharedPtr<AsyncWriteStream>& Context)
 {
-    Context = _new(KTL_TAG_LOGGER, Allocator) AsyncWriteStream(
+    Context = new (KTL_TAG_LOGGER, Allocator) AsyncWriteStream(
                                                     Log,
                                                     LogStreamDescriptor,
                                                     AsyncWriteStream::Type::UpdateReservationOp);
@@ -366,7 +348,7 @@ RvdLogStreamImp::AsyncWriteStream::CreateUpdateReservationAsyncWriteContext(
 ktl::StatusCode
 RvdLogStreamImp::CreateAsyncWriteContext(/* [out] */ RvdLogStream::AsyncWriteContext::SPtr& Context)
 {
-    Context = _new(KTL_TAG_LOGGER, GetThisAllocator()) AsyncWriteStream(this);
+    Context = new (KTL_TAG_LOGGER, GetThisAllocator()) AsyncWriteStream(this);
     if (!Context)
     {
         return ktl::status::insufficient_resources;
@@ -387,7 +369,7 @@ RvdLogStreamImp::AsyncWriteStream::CreateCheckpointStreamAsyncWriteContext(
     /* [in] */ RvdLogManagerImp::RvdOnDiskLog& Log,
     /* [out] */ KSharedPtr<AsyncWriteStream>& Context)
 {
-    Context = _new(KTL_TAG_LOGGER, Allocator) AsyncWriteStream(Log);
+    Context = new (KTL_TAG_LOGGER, Allocator) AsyncWriteStream(Log);
     if (!Context)
     {
         return ktl::status::insufficient_resources;
@@ -409,7 +391,7 @@ RvdLogStreamImp::AsyncWriteStream::CreateCheckpointRecordAsyncWriteContext(
     /* [in] */ LogStreamDescriptor& ForStreamDesc,
     /* [out] */ KSharedPtr<AsyncWriteStream>& Context)
 {
-    Context = _new(KTL_TAG_LOGGER, Allocator) AsyncWriteStream(Log, ForStreamDesc, Type::LogicalCheckPointWriteOp);
+    Context = new (KTL_TAG_LOGGER, Allocator) AsyncWriteStream(Log, ForStreamDesc, Type::LogicalCheckPointWriteOp);
     if (!Context)
     {
         return ktl::status::insufficient_resources;
@@ -432,7 +414,7 @@ RvdLogStreamImp::AsyncWriteStream::CreateCheckpointAsyncSegmentWriteContext(
     /* [out] */ KSharedPtr<AsyncWriteStream>& Context)
 
 {
-    Context = _new(KTL_TAG_LOGGER, Allocator) AsyncWriteStream(Log, ForStreamDesc, Type::LogicalCheckPointSegmentWriteOp);
+    Context = new (KTL_TAG_LOGGER, Allocator) AsyncWriteStream(Log, ForStreamDesc, Type::LogicalCheckPointSegmentWriteOp);
     if (!Context)
     {
         return ktl::status::insufficient_resources;
@@ -460,7 +442,7 @@ RvdLogStreamImp::AsyncWriteStream::CreateTruncationAsyncWriteContext(
     /* [in] */ LogStreamDescriptor& ForStreamDesc,
     /* [out] */ KSharedPtr<AsyncWriteStream>& Context)
 {
-    Context = _new(KTL_TAG_LOGGER, Allocator) AsyncWriteStream(Log, ForStreamDesc, Type::TruncateWriteOp);
+    Context = new (KTL_TAG_LOGGER, Allocator) AsyncWriteStream(Log, ForStreamDesc, Type::TruncateWriteOp);
     if (!Context)
     {
         return ktl::status::insufficient_resources;
@@ -1317,7 +1299,7 @@ RvdLogStreamImp::AsyncWriteStream::OnStartUserRecordWrite()
             }
         }
 
-        RvdAsnIndexEntry::SPtr  recordIndex = _new(KTL_TAG_LOGGER, GetThisAllocator())
+        RvdAsnIndexEntry::SPtr  recordIndex = new (KTL_TAG_LOGGER, GetThisAllocator())
                                               RvdAsnIndexEntry(_RecordAsn, _Version, _CombinedUserRecordIoBuffer->QuerySize());
         if (!recordIndex)
         {

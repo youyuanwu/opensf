@@ -20,7 +20,7 @@ import std;
 ktl::StatusCode
 RvdLogManagerImp::RvdOnDiskLog::CreateAsyncDeleteLog(/* [out] */ AsyncDeleteLog::SPtr& Context)
 {
-    Context = _new(KTL_TAG_LOGGER, GetThisAllocator()) AsyncDeleteLog(this);
+    Context = new (KTL_TAG_LOGGER, GetThisAllocator()) AsyncDeleteLog(this);
     if (!Context)
     {
         return ktl::status::insufficient_resources;

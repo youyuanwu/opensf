@@ -19,9 +19,13 @@ import std;
 //** CreateLog
 class RvdLogManagerImp::AsyncCreateLogImp : public RvdLogManager::AsyncCreateLog
 {
-    K_FORCE_SHARED(AsyncCreateLogImp);
+    friend void ::_delete<AsyncCreateLogImp>(AsyncCreateLogImp*);
+    ~AsyncCreateLogImp() override;
 
 public:
+    using SPtr = KSharedPtr<AsyncCreateLogImp>;
+    using CSPtr = KSharedPtr<AsyncCreateLogImp const>;
+
     AsyncCreateLogImp(RvdLogManagerImp* Owner);
 
     void
@@ -120,7 +124,7 @@ RvdLogManagerImp::CreateAsyncCreateLogContext(/* [out] */ AsyncCreateLog::SPtr& 
 //
 // Public Factory
 {
-    Context = _new(KTL_TAG_LOGGER, GetThisAllocator()) AsyncCreateLogImp(this);
+    Context = new (KTL_TAG_LOGGER, GetThisAllocator()) AsyncCreateLogImp(this);
     if (!Context)
     {
         return ktl::status::insufficient_resources;
@@ -132,14 +136,6 @@ RvdLogManagerImp::CreateAsyncCreateLogContext(/* [out] */ AsyncCreateLog::SPtr& 
         Context.Reset();
     }
     return status;
-}
-
-RvdLogManager::AsyncCreateLog::AsyncCreateLog()
-{
-}
-
-RvdLogManager::AsyncCreateLog::~AsyncCreateLog()
-{
 }
 
 RvdLogManagerImp::AsyncCreateLogImp::AsyncCreateLogImp(RvdLogManagerImp* Owner)
@@ -433,7 +429,7 @@ RvdLogManagerImp::AsyncCreateLogImp::CreateCompletionCallback(
     ktl::StatusCode status = CompletingSubOp.Status();     // capture completion status locally
     if (ktl::status::succeeded(status))
     {
-        (*_ResultLogPtr) = std::move(reinterpret_cast<RvdLog::SPtr&>(_OnDiskLog));       // return resulting sptr to RvdLog
+        _ResultLogPtr->Attach(_OnDiskLog.Detach());
     }
 
     DoComplete(status);

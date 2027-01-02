@@ -33,8 +33,7 @@ if(BUILD_SF_NATIVE)
 
     function(opensf_replicator_includes target)
         target_include_directories(${target} PRIVATE
-            "${PROJECT_SOURCE_DIR}/shared" "${PROJECT_SOURCE_DIR}/shared/serialization/inc"
-            "${PROJECT_SOURCE_DIR}/ktl/src/logger/inc")
+            "${PROJECT_SOURCE_DIR}/shared" "${PROJECT_SOURCE_DIR}/shared/serialization/inc")
     endfunction()
 
     function(opensf_storage_policy_objects target)
@@ -55,7 +54,7 @@ if(BUILD_SF_NATIVE)
     add_subdirectory(interop/ReliableCollectionRuntimeImpl/lib)
     foreach(target IN ITEMS objects_data_utilities_native objects_LogicalLogNative
             objects_txnreplicator_common_native objects_statemanager_native objects_LoggingReplicatorNative)
-        target_link_libraries(${target} PRIVATE ktl_headers)
+        target_link_libraries(${target} PRIVATE KtlPhysicalLogModules)
     endforeach()
     foreach(target IN ITEMS data_utilities txnreplicator_common
                             LoggingReplicator TransactionalReplicator

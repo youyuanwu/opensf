@@ -81,7 +81,7 @@ private:
 ktl::StatusCode
 RvdLogManagerImp::CreateAsyncOpenLogContext(/* [out] */ AsyncOpenLog::SPtr& Context)
 {
-    Context = _new(KTL_TAG_LOGGER, GetThisAllocator()) AsyncOpenLogImp(this);
+    Context = new (KTL_TAG_LOGGER, GetThisAllocator()) AsyncOpenLogImp(this);
     if (!Context)
     {
         return ktl::status::insufficient_resources;
@@ -93,14 +93,6 @@ RvdLogManagerImp::CreateAsyncOpenLogContext(/* [out] */ AsyncOpenLog::SPtr& Cont
         Context.Reset();
     }
     return status;    
-}
-
-RvdLogManagerImp::AsyncOpenLog::AsyncOpenLog()
-{
-}
-
-RvdLogManagerImp::AsyncOpenLog::~AsyncOpenLog()
-{
 }
 
 RvdLogManagerImp::AsyncOpenLogImp::AsyncOpenLogImp(RvdLogManagerImp* Owner)
@@ -296,7 +288,7 @@ RvdLogManagerImp::AsyncOpenLogImp::MountCompletionCallback(
         return;
     }
 
-    (*_ResultLogPtr) = std::move(reinterpret_cast<RvdLog::SPtr&>(_OnDiskLog));       // return resulting sptr to RvdLog
+    _ResultLogPtr->Attach(_OnDiskLog.Detach());
     DoComplete(ktl::status::success);
 }
 

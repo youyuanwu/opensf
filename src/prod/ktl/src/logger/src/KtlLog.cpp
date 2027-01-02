@@ -540,7 +540,7 @@ RvdLogManagerImp::RvdOnDiskLog::FindOrCreateStream(
         {
             // Create new stream API object
             streamPtr->SerialNumber++;
-            streamObject = _new(KTL_TAG_LOGGER, GetThisAllocator()) RvdLogStreamImp(*this, *streamPtr, streamPtr->SerialNumber);
+            streamObject = new (KTL_TAG_LOGGER, GetThisAllocator()) RvdLogStreamImp(*this, *streamPtr, streamPtr->SerialNumber);
 
             if (!streamObject)
             {
@@ -587,7 +587,7 @@ RvdLogManagerImp::RvdOnDiskLog::UnsafeAllocateLogStreamDescriptor(
         return ktl::status::insufficient_resources;
     }
 
-    LogStreamDescriptor*     newStream = _new(KTL_TAG_LOGGER, GetThisAllocator()) 
+    LogStreamDescriptor*     newStream = new (KTL_TAG_LOGGER, GetThisAllocator())
                                             LogStreamDescriptor(
                                                 GetThisAllocator(), 
                                                 _LogStreamInfoArray[allocatedStreamInfo]);
@@ -1322,7 +1322,7 @@ RvdLogManagerImp::RvdOnDiskLog::UnsafeSnapLogState(
             }
 
             // Copy sDesc._AsnIndex contents -> dDesc._AsnIndex
-            dDesc._AsnIndex = _new(AllocationTag, Allocator) RvdAsnIndex(Allocator);
+            dDesc._AsnIndex = new (AllocationTag, Allocator) RvdAsnIndex(Allocator);
             if (dDesc._AsnIndex == nullptr)
             {
                 status = ktl::status::insufficient_resources;
@@ -1347,7 +1347,7 @@ RvdLogManagerImp::RvdOnDiskLog::UnsafeSnapLogState(
                     RvdAsnIndexEntry::SPtr          resultEntry;
                     RvdAsnIndexEntry::SavedState    entryState;
                     bool previousIndexEntryWasStored;
-                    RvdAsnIndexEntry::SPtr          newEntry = _new(AllocationTag, Allocator) RvdAsnIndexEntry(
+                    RvdAsnIndexEntry::SPtr          newEntry = new (AllocationTag, Allocator) RvdAsnIndexEntry(
                         asnEntry->GetAsn(),
                         asnEntry->GetVersion(),
                         asnEntry->GetIoBufferSizeHint(),
@@ -1377,7 +1377,7 @@ RvdLogManagerImp::RvdOnDiskLog::UnsafeSnapLogState(
             }
 
             // Copy sDesc._LsnIndex contents -> dDesc._LsnIndex
-            dDesc._LsnIndex = _new(AllocationTag, Allocator) RvdLogLsnEntryTracker(Allocator);
+            dDesc._LsnIndex = new (AllocationTag, Allocator) RvdLogLsnEntryTracker(Allocator);
             if (dDesc._LsnIndex == nullptr)
             {
                 status = ktl::status::insufficient_resources;

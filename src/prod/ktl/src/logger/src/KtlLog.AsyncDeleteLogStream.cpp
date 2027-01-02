@@ -19,20 +19,24 @@ import std;
 //** AsyncDeleteLogStreamContext Implementation
 class AsyncDeleteLogStreamContextImp : public RvdLog::AsyncDeleteLogStreamContext
 {
-    K_FORCE_SHARED(AsyncDeleteLogStreamContextImp);
+    friend void ::_delete<AsyncDeleteLogStreamContextImp>(AsyncDeleteLogStreamContextImp*);
+    ~AsyncDeleteLogStreamContextImp() override;
 
 public:
+    using SPtr = KSharedPtr<AsyncDeleteLogStreamContextImp>;
+    using CSPtr = KSharedPtr<AsyncDeleteLogStreamContextImp const>;
+
     void
     StartDeleteLogStream(
         /* [in] */ const RvdLogStreamId& LogStreamId,
         /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
-        /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr);
+        /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override;
 
     AsyncDeleteLogStreamContextImp(RvdLogManagerImp::RvdOnDiskLog* const Log);
 
 private:
     void
-    OnStart();
+    OnStart() override;
 
     void
     DoComplete(ktl::StatusCode Status);
@@ -64,7 +68,7 @@ private:
 ktl::StatusCode
 RvdLogManagerImp::RvdOnDiskLog::CreateAsyncDeleteLogStreamContext(/* [out] */ AsyncDeleteLogStreamContext::SPtr& Result)
 {
-    Result = _new(KTL_TAG_LOGGER, GetThisAllocator()) AsyncDeleteLogStreamContextImp(this);
+    Result = new (KTL_TAG_LOGGER, GetThisAllocator()) AsyncDeleteLogStreamContextImp(this);
     if (Result == nullptr)
     {
         return ktl::status::insufficient_resources;
@@ -77,14 +81,6 @@ RvdLogManagerImp::RvdOnDiskLog::CreateAsyncDeleteLogStreamContext(/* [out] */ As
     }
 
     return status;    
-}
-
-RvdLog::AsyncDeleteLogStreamContext::AsyncDeleteLogStreamContext()
-{
-}
-
-RvdLog::AsyncDeleteLogStreamContext::~AsyncDeleteLogStreamContext()
-{
 }
 
 AsyncDeleteLogStreamContextImp::AsyncDeleteLogStreamContextImp(RvdLogManagerImp::RvdOnDiskLog* const Log)

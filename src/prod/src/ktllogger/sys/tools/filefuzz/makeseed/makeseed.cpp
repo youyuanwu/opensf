@@ -12,7 +12,7 @@
 
 #include <windows.h>
 
-#include <KtlPhysicalLog.h>
+import opensf.ktl.physical_log;
 
 #include <ktllogger.h>
 #include <KLogicalLog.h>

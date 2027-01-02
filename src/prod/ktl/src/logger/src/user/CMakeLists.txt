@@ -21,13 +21,25 @@ set( SOURCES
 )
 
 add_library(objects_KtlLoggerUser OBJECT ${SOURCES})
-target_include_directories(objects_KtlLoggerUser PRIVATE ../../inc)
 if(BUILD_SF_NATIVE)
+    add_library(KtlPhysicalLogModules OBJECT)
+    target_sources(KtlPhysicalLogModules PUBLIC FILE_SET CXX_MODULES
+        BASE_DIRS "${ktl_modules}"
+        FILES "${ktl_modules}/ktl/physical_log.cppm"
+              "${ktl_modules}/ktl/physical_log/types.cppm"
+              "${ktl_modules}/ktl/physical_log/stream.cppm"
+              "${ktl_modules}/ktl/physical_log/container.cppm"
+              "${ktl_modules}/ktl/physical_log/manager.cppm")
+    set_target_properties(KtlPhysicalLogModules PROPERTIES
+        CXX_SCAN_FOR_MODULES ON CXX_COMPILER_LAUNCHER "")
+    target_link_libraries(KtlPhysicalLogModules PUBLIC ktl_headers)
     set_property(TARGET objects_KtlLoggerUser PROPERTY CXX_SCAN_FOR_MODULES ON)
-    target_link_libraries(objects_KtlLoggerUser PRIVATE ktl_headers opensf::os_module)
+    target_link_libraries(objects_KtlLoggerUser PRIVATE KtlPhysicalLogModules opensf::os_module)
 endif()
 add_library(${lib_KtlLoggerUser} STATIC $<TARGET_OBJECTS:objects_KtlLoggerUser>)
-target_include_directories(${lib_KtlLoggerUser} INTERFACE ../../inc)
+if(BUILD_SF_NATIVE)
+    target_link_libraries(${lib_KtlLoggerUser} PUBLIC KtlPhysicalLogModules)
+endif()
 
 set_target_properties(${lib_KtlLoggerUser} PROPERTIES
     ARCHIVE_OUTPUT_DIRECTORY ${LIBRARY_OUTPUT_DIR})
