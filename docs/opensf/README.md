@@ -2959,6 +2959,7 @@ import opensf.net;
 | `opensf::fabrictypes_internal_module` | `opensf.fabrictypes.internal` | `FabricTypes_.h` declarations and the public SDK module |
 | `opensf::stdexec_module` | `opensf.stdexec` | Sender concepts, algorithms, cancellation, `exec::task` and schedulers |
 | `opensf::asio_module` | `opensf.asio` | IPv4 parsing and formatting, TCP and UDP sockets and endpoints, buffers, async reads and writes, timers and experimental channels |
+| `opensf::cli11_module` | `opensf.cli11` | CLI11 command-line parsing for Linux tools and tests |
 | `opensf::async_module` | `opensf.async` | COM Begin/End adapters, re-exporting COM and stdexec |
 | `opensf::client_module` | `opensf.client` | Fabric client and node lists, re-exporting async |
 | `opensf::runtime_module` | `opensf.runtime` | Runtime, service adapters and key-value store, re-exporting async |
@@ -2970,6 +2971,12 @@ import opensf.net;
 standalone Asio and NVIDIA stdexec used by OpenSF, not the full libraries.
 Use these imports **instead of** including the corresponding OpenSF, Asio,
 `stdexec/` or `exec/` headers in the same translation unit.
+
+For Linux command-line tools, link `opensf::cli11_module` and use
+`import opensf.cli11;` instead of including `CLI/CLI.hpp`. The
+[module](../../opensf/modules/cli11.cppm) exposes the CLI11 names used by
+[sfctl](../../opensf/cli/main.cpp) and the [FabricClient tests](../../opensf/tests/common/FabricClient.Test.cpp).
+Use `app.parse` and catch `CLI::ParseError` directly; macros are not exported.
 
 [`opensf.fabrictypes`](../../opensf/modules/fabrictypes.cppm) re-exports the
 generated SDK declarations directly. Named modules do not export macros,

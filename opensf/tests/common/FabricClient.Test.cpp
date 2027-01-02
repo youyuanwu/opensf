@@ -1,7 +1,6 @@
-#include <CLI/CLI.hpp>
-
 import std;
 import boost.ut;
+import opensf.cli11;
 import opensf.win32.errors;
 import opensf.win32.scalars;
 import opensf.fabricclient;

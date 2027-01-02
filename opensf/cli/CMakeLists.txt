@@ -1,5 +1,5 @@
 add_executable(sfctl main.cpp)
 set_property(TARGET sfctl PROPERTY CXX_SCAN_FOR_MODULES ON)
 configure_sf_service_executable(sfctl sfctl FabricUUID)
-target_link_libraries(sfctl PRIVATE FabricClient CLI11::CLI11)
+target_link_libraries(sfctl PRIVATE FabricClient opensf::cli11_module)
 target_compile_definitions(sfctl PRIVATE ONEBOX_DIR="${CMAKE_SOURCE_DIR}/out/onebox")

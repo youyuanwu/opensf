@@ -1,4 +1,3 @@
-#include <CLI/CLI.hpp>
 #include <cstdio>
 #include <filesystem>
 #include <functional>
@@ -15,6 +14,7 @@
 #include "ServiceModel/DeploymentStatus.h"
 
 import std;
+import opensf.cli11;
 import opensf.fabricclient;
 import opensf.common.tracing;
 
