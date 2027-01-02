@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace HttpGateway
 {
     class ContainerApiCall: public Common::IFabricJsonSerializable
@@ -17,10 +19,7 @@ namespace HttpGateway
 
             void JsonProperties(Common::JsonFields & fields) override
             {
-                fields.Field(ServiceModel::Constants::HttpVerb, httpVerb_, !httpVerb_.empty());
-                fields.Field(ServiceModel::Constants::UriPath, uriPath_);
-                fields.Field(ServiceModel::Constants::HttpContentType, contentType_, (!contentType_.empty() && !requestBody_.empty()));
-                fields.Field(ServiceModel::Constants::HttpRequestBody, requestBody_, !requestBody_.empty());
+                fields.Reflect(*this, json_fields);
             }
 
         private:
@@ -28,5 +27,15 @@ namespace HttpGateway
             std::wstring uriPath_;
             std::wstring contentType_;
             std::wstring requestBody_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "HttpVerb", Common::JsonConditionalMember<&ContainerApiCall::httpVerb_,
+                    [](auto const & model) { return !model.httpVerb_.empty(); }>{},
+                "UriPath", &ContainerApiCall::uriPath_,
+                "Content-Type", Common::JsonConditionalMember<&ContainerApiCall::contentType_,
+                    [](auto const & model) { return !model.contentType_.empty() && !model.requestBody_.empty(); }>{},
+                "Body", Common::JsonConditionalMember<&ContainerApiCall::requestBody_,
+                    [](auto const & model) { return !model.requestBody_.empty(); }>{}};
     };
 }

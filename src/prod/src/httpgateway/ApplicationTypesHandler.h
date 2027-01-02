@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace HttpGateway
 {
     //
@@ -70,13 +72,17 @@ namespace HttpGateway
 
             void JsonProperties(Common::JsonFields & fields) override
             {
-                fields.Field(ServiceModel::Constants::ApplicationTypeVersion, appTypeVersion_);
-                fields.Field(ServiceModel::Constants::Async, isAsync_);
+                fields.Reflect(*this, json_fields);
             }
 
         private:
             std::wstring appTypeVersion_;
             bool isAsync_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "ApplicationTypeVersion", &ApplicationTypeVersionData::appTypeVersion_,
+                "Async", &ApplicationTypeVersionData::isAsync_};
         };
 
         class Manifest : public Common::IFabricJsonSerializable
@@ -88,11 +94,15 @@ namespace HttpGateway
 
             void JsonProperties(Common::JsonFields & fields) override
             {
-                fields.Field(ServiceModel::Constants::Manifest, manifest_);
+                fields.Reflect(*this, json_fields);
             }
 
         private:
             std::wstring manifest_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "Manifest", &Manifest::manifest_};
         };
 
     };

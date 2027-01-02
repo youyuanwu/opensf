@@ -41,15 +41,19 @@ namespace JsonObjectModels {
 
         void JsonProperties(Common::JsonFields & fields) override
         {
-            fields.Field(L"kind", kind_);
-            fields.Field(L"description", description_);
-            fields.Field(L"contentType", contentType_);
+            fields.Reflect(*this, json_fields);
         }
 
     private:
         wstring kind_;
         wstring description_;
         wstring contentType_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "kind", &SecretPropertiesDescription::kind_,
+            "description", &SecretPropertiesDescription::description_,
+            "contentType", &SecretPropertiesDescription::contentType_};
     };
 
     class SecretValuePropertiesDescription
@@ -76,11 +80,15 @@ namespace JsonObjectModels {
 
         void JsonProperties(Common::JsonFields & fields) override
         {
-            fields.Field(L"value", value_);
+            fields.Reflect(*this, json_fields);
         }
 
     private:
         wstring value_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "value", &SecretValuePropertiesDescription::value_};
     };
 
     class SecretDescription
@@ -122,13 +130,17 @@ namespace JsonObjectModels {
 
         void JsonProperties(Common::JsonFields & fields) override
         {
-            fields.Field(L"name", name_);
-            fields.Field(L"properties", properties_);
+            fields.Reflect(*this, json_fields);
         }
 
     private:
         wstring name_;
         SecretPropertiesDescription properties_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "name", &SecretDescription::name_,
+            "properties", &SecretDescription::properties_};
     };
 
     class SecretValueDescription
@@ -172,13 +184,17 @@ namespace JsonObjectModels {
 
         void JsonProperties(Common::JsonFields & fields) override
         {
-            fields.Field(L"properties", properties_);
-            fields.Field(L"name", version_);
+            fields.Reflect(*this, json_fields);
         }
 
     private:
         wstring version_;
         SecretValuePropertiesDescription properties_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "properties", &SecretValueDescription::properties_,
+            "name", &SecretValueDescription::version_};
     };
 
     ///
@@ -208,11 +224,15 @@ namespace JsonObjectModels {
 
         void JsonProperties(Common::JsonFields & fields) override
         {
-            fields.Field(L"value", value_);
+            fields.Reflect(*this, json_fields);
         }
 
     private:
         wstring value_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "value", &SecretValue::value_};
     };
 
     class PagedSecretDescriptionCollection
@@ -241,13 +261,17 @@ namespace JsonObjectModels {
 
         void JsonProperties(Common::JsonFields & fields) override
         {
-            fields.Field(L"ContinuationToken", continuationToken_);
-            fields.Field(L"Items", secrets_);
+            fields.Reflect(*this, json_fields);
         }
 
     private:
         wstring continuationToken_;
         vector<SecretDescription> secrets_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "ContinuationToken", &PagedSecretDescriptionCollection::continuationToken_,
+            "Items", &PagedSecretDescriptionCollection::secrets_};
     };
 
     class PagedSecretValueDescriptionCollection
@@ -291,13 +315,17 @@ namespace JsonObjectModels {
 
         void JsonProperties(Common::JsonFields & fields) override
         {
-            fields.Field(L"ContinuationToken", continuationToken_);
-            fields.Field(L"Items", secretValues_);
+            fields.Reflect(*this, json_fields);
         }
 
     private:
         wstring continuationToken_;
         vector<SecretValueDescription> secretValues_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "ContinuationToken", &PagedSecretValueDescriptionCollection::continuationToken_,
+            "Items", &PagedSecretValueDescriptionCollection::secretValues_};
     };
 }
 

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace HttpGateway
 {
     //
@@ -161,11 +163,15 @@ namespace HttpGateway
 
             void JsonProperties(Common::JsonFields & fields) override
             {
-                fields.Enum(ServiceModel::Constants::DeactivationIntent, deactivationIntent_);
+                fields.Reflect(*this, json_fields);
             }
 
         private:
             FABRIC_NODE_DEACTIVATION_INTENT deactivationIntent_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "DeactivationIntent", Common::JsonWireMember<&DeactivateNodeData::deactivationIntent_>{}};
         };
 
         class NodeControlData: public Common::IFabricJsonSerializable
@@ -178,11 +184,15 @@ namespace HttpGateway
 
             void JsonProperties(Common::JsonFields & fields) override
             {
-                fields.Field(ServiceModel::Constants::NodeInstanceId, nodeInstanceId_);
+                fields.Reflect(*this, json_fields);
             }
 
         private:
             std::wstring nodeInstanceId_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "NodeInstanceId", &NodeControlData::nodeInstanceId_};
         };
 
         class RestartNodeControlData : public Common::IFabricJsonSerializable
@@ -198,13 +208,17 @@ namespace HttpGateway
 
             void JsonProperties(Common::JsonFields & fields) override
             {
-                fields.Field(ServiceModel::Constants::NodeInstanceId, nodeInstanceId_);
-                fields.Field(ServiceModel::Constants::CreateFabricDump, createFabricDump_);
+                fields.Reflect(*this, json_fields);
             }
 
         private:
             std::wstring nodeInstanceId_;
             std::wstring createFabricDump_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "NodeInstanceId", &RestartNodeControlData::nodeInstanceId_,
+                "CreateFabricDump", &RestartNodeControlData::createFabricDump_};
         };
 
         class CodePackageControlData: public Common::IFabricJsonSerializable
@@ -226,10 +240,7 @@ namespace HttpGateway
 
             void JsonProperties(Common::JsonFields & fields) override
             {
-                fields.Field(ServiceModel::Constants::ServiceManifestName, serviceManifestName_);
-                fields.Field(ServiceModel::Constants::CodePackageName, codePackageName_);
-                fields.Field(ServiceModel::Constants::CodePackageInstanceId, codePackageInstanceId_);
-                fields.Field(ServiceModel::Constants::ServicePackageActivationId, servicePackageActivationId_);
+                fields.Reflect(*this, json_fields);
             }
 
         private:
@@ -237,6 +248,13 @@ namespace HttpGateway
             std::wstring servicePackageActivationId_;
             std::wstring codePackageInstanceId_;
             std::wstring codePackageName_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "ServiceManifestName", &CodePackageControlData::serviceManifestName_,
+                "CodePackageName", &CodePackageControlData::codePackageName_,
+                "CodePackageInstanceId", &CodePackageControlData::codePackageInstanceId_,
+                "ServicePackageActivationId", &CodePackageControlData::servicePackageActivationId_};
         };
 
         class StartNodeData : public Common::IFabricJsonSerializable
@@ -274,15 +292,19 @@ namespace HttpGateway
 
             void JsonProperties(Common::JsonFields & fields) override
             {
-                fields.Field(ServiceModel::Constants::IpAddressOrFQDN, ipAddressOrFQDN_);
-                fields.Field(ServiceModel::Constants::ClusterConnectionPort, clusterConnectionPort_);
-                fields.Field(ServiceModel::Constants::NodeInstanceId, nodeInstanceId_);
+                fields.Reflect(*this, json_fields);
             }
 
             private:
                 std::wstring ipAddressOrFQDN_;
                 ULONG clusterConnectionPort_;
                 uint64 nodeInstanceId_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "IpAddressOrFQDN", &StartNodeData::ipAddressOrFQDN_,
+                "ClusterConnectionPort", Common::JsonWireMember<&StartNodeData::clusterConnectionPort_>{},
+                "NodeInstanceId", Common::JsonWireMember<&StartNodeData::nodeInstanceId_>{}};
         };
 
         private:

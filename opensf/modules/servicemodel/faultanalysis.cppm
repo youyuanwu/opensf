@@ -103,6 +103,8 @@ export namespace Management::FaultAnalysisService
     {
         using ::Management::FaultAnalysisService::TestCommandProgressState::Enum;
         using enum ::Management::FaultAnalysisService::TestCommandProgressState::Enum;
+        using ::Management::FaultAnalysisService::TestCommandProgressState::EnumFromString;
+        using ::Management::FaultAnalysisService::TestCommandProgressState::EnumToString;
         using ::Management::FaultAnalysisService::TestCommandProgressState::WriteToTextWriter;
         using ::Management::FaultAnalysisService::TestCommandProgressState::FromPublicApi;
         using ::Management::FaultAnalysisService::TestCommandProgressState::ToPublicApi;

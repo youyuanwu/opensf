@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Management
 {
     namespace FaultAnalysisService
@@ -32,13 +34,18 @@ namespace Management
 
             void JsonProperties(Common::JsonFields & fields) override
             {
-                fields.Field(ServiceModel::Constants::ErrorCode, errorCode_);
-                fields.Field(ServiceModel::Constants::SelectedPartition, selectedPartition_);
+                fields.Reflect(*this, json_fields);
             }
 
         private:
             Common::SfResult errorCode_;
             std::shared_ptr<Management::FaultAnalysisService::SelectedPartition> selectedPartition_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "ErrorCode", Common::JsonWireMember<&InvokeQuorumLossResult::errorCode_>{},
+                "SelectedPartition", Common::JsonConditionalMember<&InvokeQuorumLossResult::selectedPartition_,
+                    [](auto const & model) { return model.selectedPartition_ != nullptr; }>{}};
         };
     }
 }

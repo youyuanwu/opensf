@@ -13,12 +13,6 @@ using namespace Naming;
 using namespace HttpGateway;
 using namespace Management::FaultAnalysisService;
 
-HttpGateway::NodeTransitionProgress::NodeTransitionProgress()
-    : state_(TestCommandProgressState::Invalid)
-    , result_()   
-{
-}
-
 ErrorCode HttpGateway::NodeTransitionProgress::FromInternalInterface(INodeTransitionProgressResultPtr &resultPtr)
 {
     std::shared_ptr<Management::FaultAnalysisService::NodeTransitionProgress> progress = resultPtr->GetProgress();

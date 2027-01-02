@@ -458,6 +458,15 @@ objects without changing the format of other requests.
   versions and optional health-check booleans. Scope, target and impact
   pointers still activate by `Kind`. See the
   [repair cases](../../opensf/tests/serialization/RepairJson.Test.cpp).
+- Gateway requests: Compose create and upgrade accept both `Registry*` and
+  deprecated `Repository*` names. The latter override only supplied fields,
+  independent of key order. Application, node and cluster controls, error
+  responses, secret resources and preview volumes bind their existing wire
+  names. Container calls emit `Content-Type` only with a nonempty body.
+- Fault analysis: test commands, partition and node results and the four
+  gateway progress responses retain signed error codes, optional results and
+  quoted node instance IDs. See the
+  [gateway cases](../../opensf/tests/serialization/GatewayJson.Test.cpp).
 - Upgrades: application and fabric descriptions and updates emit rolling policy
   fields only for `Rolling`. `RollingUpgradeMonitoringPolicy` honors enum and
   duration flags. `RollingUpgradeUpdateDescription` uses pointer presence to

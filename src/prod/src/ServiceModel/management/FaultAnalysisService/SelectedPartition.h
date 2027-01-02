@@ -35,13 +35,17 @@ namespace Management
 
             void JsonProperties(Common::JsonFields & fields) override
             {
-                fields.Field(ServiceModel::Constants::ServiceName, serviceName_);
-                fields.Field(ServiceModel::Constants::PartitionId, partitionId_);
+                fields.Reflect(*this, json_fields);
             }
 
         private:
             Common::NamingUri serviceName_;
             Common::Guid partitionId_;
+
+        public:
+            static constexpr auto json_fields = std::tuple{
+                "ServiceName", Common::JsonWireMember<&SelectedPartition::serviceName_>{},
+                "PartitionId", Common::JsonWireMember<&SelectedPartition::partitionId_>{}};
         };
     }
 }

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "httpgateway/ComposeDeploymentData.h"
+
 namespace HttpGateway
 {
     class ComposeDeploymentsHandler
@@ -18,131 +20,6 @@ namespace HttpGateway
         virtual ~ComposeDeploymentsHandler() {}
 
         Common::ErrorCode Initialize();
-
-    private:
-        class RegistryCredential : public Common::IFabricJsonSerializable
-        {
-        public:
-            RegistryCredential() : passwordEncrypted_(false) {}
-
-            __declspec(property(get = get_RegistryUserName)) std::wstring const& RegistryUserName;
-            std::wstring const& get_RegistryUserName() const { return registryUserName_; }
-
-            __declspec(property(get = get_RegistryPassword)) std::wstring const& RegistryPassword;
-            std::wstring const& get_RegistryPassword() const { return registryPassword_; }
-
-            __declspec(property(get = get_PasswordEncrypted)) bool PasswordEncrypted;
-            bool get_PasswordEncrypted() const { return passwordEncrypted_; }
-
-            std::wstring && TakeUserName() { return std::move(registryUserName_); }
-            std::wstring && TakePassword() { return std::move(registryPassword_); }
-
-            void JsonProperties(Common::JsonFields & fields) override
-            {
-                fields.Field(ServiceModel::Constants::RegistryUserName, registryUserName_);
-                fields.Field(ServiceModel::Constants::RegistryPassword, registryPassword_);
-                fields.Field(ServiceModel::Constants::PasswordEncrypted, passwordEncrypted_);
-                // Deprecated
-                fields.Field(ServiceModel::Constants::RepositoryUserName, registryUserName_);
-                fields.Field(ServiceModel::Constants::RepositoryPassword, registryPassword_);
-            }
-
-        private:
-            std::wstring registryUserName_;
-            std::wstring registryPassword_;
-            bool passwordEncrypted_;
-        };
-
-        class CreateComposeDeploymentData : public Common::IFabricJsonSerializable
-        {
-        public:
-            CreateComposeDeploymentData() {};
-
-            __declspec(property(get = get_DeploymentName)) std::wstring const & DeploymentName;
-            std::wstring const & get_DeploymentName() const { return deploymentName_; }
-
-            __declspec(property(get = get_ComposeFileContent)) std::wstring const& ComposeFileContent;
-            std::wstring const& get_ComposeFileContent() const { return composeFileContent_; }
-
-            __declspec(property(get = get_RegistryCredential)) RegistryCredential const& RegistryCredentialObj;
-            RegistryCredential const& get_RegistryCredential() const { return registryCredential_; }
-
-            void JsonProperties(Common::JsonFields & fields) override
-            {
-                fields.Field(ServiceModel::Constants::DeploymentName, deploymentName_);
-                fields.Field(ServiceModel::Constants::ComposeFileContent, composeFileContent_);
-                fields.Field(ServiceModel::Constants::RegistryCredential, registryCredential_);
-                // Deprecated
-                fields.Field(ServiceModel::Constants::RepositoryCredential, registryCredential_);
-            }
-
-        private:
-            std::wstring deploymentName_;
-            std::wstring composeFileContent_;
-            RegistryCredential registryCredential_;
-        };
-
-        class UpgradeComposeDeploymentData : public Common::IFabricJsonSerializable
-        {
-        public:
-            UpgradeComposeDeploymentData() {};
-
-            __declspec(property(get = get_DeploymentName)) std::wstring const & DeploymentName;
-            std::wstring const & get_DeploymentName() const { return deploymentName_; }
-
-            __declspec(property(get = get_ComposeFileContent)) std::wstring const& ComposeFileContent;
-            std::wstring const& get_ComposeFileContent() const { return composeFileContent_; }
-
-            __declspec(property(get = get_RegistryCredential)) RegistryCredential & RegistryCredentialObj;
-            RegistryCredential & get_RegistryCredential() { return registryCredential_; }
-    
-            __declspec(property(get=get_UpgradeKind)) ServiceModel::UpgradeType::Enum &UpgradeKind;
-            ServiceModel::UpgradeType::Enum const& get_UpgradeKind() const { return upgradeType_; }
-
-            __declspec(property(get=get_UpgradeMode)) ServiceModel::RollingUpgradeMode::Enum &UpgradeMode;
-            ServiceModel::RollingUpgradeMode::Enum const& get_UpgradeMode() const { return rollingUpgradeMode_; }
-
-            __declspec(property(get=get_ForceRestart)) bool ForceRestart;
-            bool get_ForceRestart() const { return forceRestart_; }
-
-            __declspec(property(get=get_ReplicaChkTimeout)) ULONG ReplicaSetTimeoutInSec;
-            ULONG get_ReplicaChkTimeout() const { return replicaSetCheckTimeoutInSeconds_; }
-            
-            __declspec(property(get=get_MonitoringPolicy)) ServiceModel::RollingUpgradeMonitoringPolicy const & MonitoringPolicy;
-            ServiceModel::RollingUpgradeMonitoringPolicy const& get_MonitoringPolicy() const { return monitoringPolicy_; }
-
-            __declspec(property(get=get_HealthPolicy)) std::shared_ptr<ServiceModel::ApplicationHealthPolicy> const & HealthPolicy;
-            std::shared_ptr<ServiceModel::ApplicationHealthPolicy> const& get_HealthPolicy() const { return healthPolicy_; }
-
-            ServiceModel::RollingUpgradeMonitoringPolicy && TakeMonitoringPolicy() { return std::move(monitoringPolicy_); }
-            std::wstring && TakeDeploymentName() { return std::move(deploymentName_); }
-
-            void JsonProperties(Common::JsonFields & fields) override
-            {
-                fields.Field(ServiceModel::Constants::DeploymentName, deploymentName_);
-                fields.Field(ServiceModel::Constants::ComposeFileContent, composeFileContent_);
-                fields.Field(ServiceModel::Constants::RegistryCredential, registryCredential_);
-                // Deprecated
-                fields.Field(ServiceModel::Constants::RepositoryCredential, registryCredential_);
-                fields.Enum(ServiceModel::Constants::UpgradeKind, upgradeType_);
-                fields.Enum(ServiceModel::Constants::RollingUpgradeMode, rollingUpgradeMode_, upgradeType_ == FABRIC_APPLICATION_UPGRADE_KIND_ROLLING);
-                fields.Field(ServiceModel::Constants::UpgradeReplicaSetCheckTimeoutInSeconds, replicaSetCheckTimeoutInSeconds_, upgradeType_ == FABRIC_APPLICATION_UPGRADE_KIND_ROLLING);
-                fields.Field(ServiceModel::Constants::ForceRestart, forceRestart_, upgradeType_ == FABRIC_APPLICATION_UPGRADE_KIND_ROLLING);
-                fields.Field(ServiceModel::Constants::MonitoringPolicy, monitoringPolicy_, upgradeType_ == FABRIC_APPLICATION_UPGRADE_KIND_ROLLING);
-                fields.Field(ServiceModel::Constants::ApplicationHealthPolicy, healthPolicy_, upgradeType_ == FABRIC_APPLICATION_UPGRADE_KIND_ROLLING);
-            }
-
-        private:
-            std::wstring deploymentName_;
-            std::wstring composeFileContent_;
-            RegistryCredential registryCredential_;
-            ServiceModel::UpgradeType::Enum upgradeType_;
-            ULONG replicaSetCheckTimeoutInSeconds_;
-            ServiceModel::RollingUpgradeMode::Enum rollingUpgradeMode_;
-            bool forceRestart_;
-            ServiceModel::RollingUpgradeMonitoringPolicy monitoringPolicy_;
-            std::shared_ptr<ServiceModel::ApplicationHealthPolicy> healthPolicy_;
-        };
 
     private:
         void GetComposeDeploymentApiHandlers(std::vector<HandlerUriTemplate> & handlerUris);

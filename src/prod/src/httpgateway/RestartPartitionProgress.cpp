@@ -13,12 +13,6 @@ using namespace Naming;
 using namespace HttpGateway;
 using namespace Management::FaultAnalysisService;
 
-HttpGateway::RestartPartitionProgress::RestartPartitionProgress()
-    : state_(TestCommandProgressState::Invalid)
-    , result_()   
-{
-}
-
 ErrorCode HttpGateway::RestartPartitionProgress::FromInternalInterface(IRestartPartitionProgressResultPtr &resultPtr)
 {
     std::shared_ptr<Management::FaultAnalysisService::RestartPartitionProgress> progress = resultPtr->GetProgress();

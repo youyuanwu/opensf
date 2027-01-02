@@ -46,9 +46,7 @@ namespace ServiceModel
 
         void JsonProperties(Common::JsonFields & fields) override
         {
-            fields.Field(Constants::OperationId, operationId_);
-            fields.Enum(Constants::State, testCommandState_);
-            fields.Enum(Constants::Type, testCommandType_);
+            fields.Reflect(*this, json_fields);
         }
 
     private:
@@ -56,6 +54,12 @@ namespace ServiceModel
 
         FABRIC_TEST_COMMAND_PROGRESS_STATE testCommandState_;
         FABRIC_TEST_COMMAND_TYPE testCommandType_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "OperationId", Common::JsonWireMember<&TestCommandListQueryResult::operationId_>{},
+            "State", Common::JsonWireMember<&TestCommandListQueryResult::testCommandState_>{},
+            "Type", Common::JsonWireMember<&TestCommandListQueryResult::testCommandType_>{}};
     };
 }
 

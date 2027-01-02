@@ -50,15 +50,19 @@ public:
 
     void JsonProperties(Common::JsonFields & fields) override
     {
-        fields.Field(ServiceModel::Constants::accountName, accountName_);
-        fields.Field(ServiceModel::Constants::accountKey, accountKey_);
-        fields.Field(ServiceModel::Constants::shareName, shareName_);
+        fields.Reflect(*this, json_fields);
     }
 
 private:
     std::wstring accountName_;
     std::wstring accountKey_;
     std::wstring shareName_;
+
+public:
+    static constexpr auto json_fields = std::tuple{
+        "accountName", &AzureFileParametersSeaBreezePrivatePreview2::accountName_,
+        "accountKey", &AzureFileParametersSeaBreezePrivatePreview2::accountKey_,
+        "shareName", &AzureFileParametersSeaBreezePrivatePreview2::shareName_};
 };
 
 // Temporary class - we will support this format for a couple more releases
@@ -98,10 +102,7 @@ public:
 
     void JsonProperties(Common::JsonFields & fields) override
     {
-        fields.Field(ServiceModel::Constants::volumeName, volumeName_);
-        fields.Field(ServiceModel::Constants::volumeDescription, description_, !description_.empty());
-        fields.Field(L"provider", providerName_);
-        fields.Field(L"azureFileParameters", azureFileParameters_);
+        fields.Reflect(*this, json_fields);
     }
 
 private:
@@ -109,6 +110,14 @@ private:
     std::wstring description_;
     std::wstring providerName_;
     AzureFileParametersSeaBreezePrivatePreview2 azureFileParameters_;
+
+public:
+    static constexpr auto json_fields = std::tuple{
+        "volumeName", &VolumeDescriptionSeaBreezePrivatePreview2::volumeName_,
+        "description", Common::JsonConditionalMember<&VolumeDescriptionSeaBreezePrivatePreview2::description_,
+            [](auto const & model) { return !model.description_.empty(); }>{},
+        "provider", &VolumeDescriptionSeaBreezePrivatePreview2::providerName_,
+        "azureFileParameters", &VolumeDescriptionSeaBreezePrivatePreview2::azureFileParameters_};
 };
 
 #define RESOURCE_WRAPPER(InnerClassName, OuterClassName)                                                        \
@@ -162,13 +171,17 @@ public:
 
     void JsonProperties(Common::JsonFields & fields) override
     {
-        fields.Field(ServiceModel::Constants::nameCamelCase, volumeName_);
-        fields.Field(ServiceModel::Constants::properties, volumeDescription_);
+        fields.Reflect(*this, json_fields);
     }
 
 private:
     std::wstring volumeName_;
     VolumeDescriptionSeaBreezePrivatePreview2 volumeDescription_;
+
+public:
+    static constexpr auto json_fields = std::tuple{
+        "name", &VolumeQueryResultSeaBreezePrivatePreview2::volumeName_,
+        "properties", &VolumeQueryResultSeaBreezePrivatePreview2::volumeDescription_};
 };
 
 QUERY_JSON_LIST(VolumeQueryResultSeaBreezePrivatePreview2List, VolumeQueryResultSeaBreezePrivatePreview2)

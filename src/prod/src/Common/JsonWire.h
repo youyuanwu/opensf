@@ -383,11 +383,13 @@ namespace Common
 
     // JsonFields binds aliases in declaration order. Glaze reads in document
     // order, so defer the preferred key until the rest of the object is read.
-    template<class Model, auto Member, opensf::json::wire::string_literal Preferred>
+    // An object alias can supply a patch to merge only the members present.
+    template<class Model, auto Member, opensf::json::wire::string_literal Preferred, class Patch = void>
     struct JsonAliasInput
     {
         Model & model;
-        std::optional<std::remove_cvref_t<decltype(model.*Member)>> preferred;
+        using Value = std::remove_cvref_t<decltype(model.*Member)>;
+        std::conditional_t<std::is_void_v<Patch>, std::optional<Value>, Patch> preferred;
 
         template<std::size_t I>
         static constexpr auto binding()
@@ -396,7 +398,8 @@ namespace Common
             else if constexpr (std::string_view(std::get<I - 1>(Model::json_fields)) == Preferred.sv())
             {
                 static_assert(std::get<I>(Model::json_fields).pointer == Member);
-                return JsonWireMember<&JsonAliasInput::preferred>{};
+                if constexpr (std::is_void_v<Patch>) { return JsonWireMember<&JsonAliasInput::preferred>{}; }
+                else { return &JsonAliasInput::preferred; }
             }
             else
             {
@@ -414,7 +417,11 @@ namespace Common
 
         void apply()
         {
-            if (preferred) { model.*Member = *preferred; }
+            if constexpr (std::is_void_v<Patch>)
+            {
+                if (preferred) { model.*Member = *preferred; }
+            }
+            else { preferred.apply(model.*Member); }
         }
     };
 }
