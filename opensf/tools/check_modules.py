@@ -379,6 +379,9 @@ def check_map(build, obj, tracked_imports, target, module_files):
         private_ktl = files.keys() & {"opensf.ktl.file_backend", "opensf.ktl.numbers", "opensf.ktl.win_error"}
         if private_ktl:
             yield f"{obj}: private KTL implementation modules exposed to consumer: {sorted(private_ktl)}"
+    if obj.endswith(("/common/json/wire.cppm.o", "/common/JsonWire.Test.cpp.o")) and (
+            "opensf.common.json.legacy" in files or "opensf.common.json" in files):
+        yield f"{obj}: direct JSON wire bindings depend on the legacy compatibility layer"
     if target in IDL_PROVIDERS:
         name = IDL_PROVIDERS[target]
         provided = [item["logical-name"] for rule in scan["rules"] for item in rule.get("provides", [])]
@@ -620,7 +623,8 @@ def main():
     errors = []
     seen = set()
     tracked_imports = {name: set() for name in (
-        *SDK_IMPORTS, "opensf.common.serialization", "opensf.common.json", "opensf.common.components")}
+        *SDK_IMPORTS, "opensf.common.serialization", "opensf.common.json", "opensf.common.json.wire",
+        "opensf.common.json.legacy", "opensf.common.components")}
     module_files = {}
     native_values = set()
     for entry in commands:
@@ -798,10 +802,12 @@ def main():
             forbidden += ("/compat/sdk/windows.h", "/compat/sdk/sal.h")
         if target == "Lease.Test":
             forbidden += ("/Common/Endpoint.h",)
-        if source.as_posix().endswith("/common/json.cppm"):
+        if source.as_posix().endswith(("/common/json.cppm", "/common/json/wire.cppm", "/common/json/legacy.cppm")):
             forbidden += ("/ktl.h", "/ktl/src/inc/kstatus.h", "/Common/ComPointer.h", "/Common/ComUnknownBase.h")
-        else:
-            forbidden += ("/Common/JsonFields.h", "/Common/JsonWire.h", "/Common/EnumJsonSerializer.h")
+        if not source.as_posix().endswith("/common/json/legacy.cppm"):
+            forbidden += ("/Common/JsonFields.h",)
+        if not source.as_posix().endswith("/common/json/wire.cppm"):
+            forbidden += ("/Common/JsonWire.h", "/Common/EnumJsonSerializer.h")
         forbidden += ("/Common/File.Linux.h",)
         if not source.as_posix().endswith(XML_IMPLEMENTATIONS):
             forbidden += ("/Common/XmlReader.h", "/Common/XmlWriter.h")

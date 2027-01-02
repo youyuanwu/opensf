@@ -372,6 +372,20 @@ Glaze through `opensf.json`, not a separate COM parser. The reader requires
 one complete document and rejects trailing non-whitespace. Docker's event
 stream uses `opensf::deserialize_json_stream` to read consecutive objects.
 
+[opensf.common.json](../../opensf/modules/common/json.cppm) re-exports two
+modules so existing SF callers can keep their imports:
+
+- [opensf.common.json.wire](../../opensf/modules/common/json/wire.cppm) provides
+  the SF member adapters, enum conversions and serializer flags. For fixed
+  schemas that do not need the virtual interface, import it alongside
+  `opensf.json` and use `opensf::json::read_wire` and `opensf::json::write_wire`.
+  See the [wire-only test](../../opensf/tests/common/JsonWire.Test.cpp).
+- [opensf.common.json.legacy](../../opensf/modules/common/json/legacy.cppm)
+  provides `Common::IFabricJsonSerializable`, `Common::JsonFields`, runtime
+  `Kind` activation and the consecutive-object reader. It uses the same
+  wire codecs and Glaze parser. See the
+  [legacy-only test](../../opensf/tests/common/JsonLegacy.Test.cpp).
+
 Native JSON contract inventory:
 
 | Area | Glaze binding |
@@ -587,8 +601,9 @@ instead of repeating its wire names.
 the application-type map on output when `EnableApplicationTypeHealthEvaluation`
 is off, without restricting input.
 
-For a model that needs runtime field names or polymorphism, include
-`Common/Serializable.h` and import `opensf.common.json` before its definition.
+For a model that needs runtime field names or polymorphism, import
+`opensf.common.json` before its definition. Include `Common/Serializable.h`
+only if the model also needs its enum helpers or activation macros.
 Implement `void JsonProperties(Common::JsonFields & fields) override` on
 `Common::IFabricJsonSerializable`. Call `__super::JsonProperties(fields)`
 where inherited properties belong in the output. `fields.Field(name, member,
@@ -600,8 +615,10 @@ of `Key`/`Value` pairs. Bytes and 32-bit integers are numbers. The default
 `FABRIC_FIELDS_*` remains independent of JSON. See the
 [endpoint round trip](../../opensf/tests/serialization/ModelV2RoundTrip.cpp)
 and [health adapters](../../opensf/tests/serialization/HealthAdapters.Test.cpp).
-`check_modules.py` keeps the field binding and SDK enum headers private to
-the JSON provider and rejects KTL and COM implementation headers there.
+`check_modules.py` keeps `JsonFields.h` private to the legacy module and
+`JsonWire.h` and `EnumJsonSerializer.h` private to the wire module. It rejects
+KTL and COM implementation headers in all three modules and prevents the
+wire module from depending on the legacy module or the re-exporting facade.
 
 Import [opensf.common.com](../../opensf/modules/common/com.cppm) for the native
 `Common::ComPointer`, `ComUnknownBase`, `ComUtility`, `make_com`, async bases,

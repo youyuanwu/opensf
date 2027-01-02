@@ -59,7 +59,7 @@ if(WIN32)
 endif()
 
 target_sources(Common.Test PRIVATE common/ErrorCodeModule.Test.cpp common/FormattingTypes.Test.cpp
-    common/NativeValues.Test.cpp)
+    common/NativeValues.Test.cpp common/JsonWire.Test.cpp common/JsonLegacy.Test.cpp)
 target_link_libraries(Common.Test PRIVATE opensf::fabrictypes_module)
 
 # Upstream tests still use the model round-trip helper and the API proxy module.

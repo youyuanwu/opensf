@@ -1,7 +1,9 @@
 #pragma once
 
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <map>
 #include <memory>
 #include <optional>
@@ -19,6 +21,7 @@
 #include "Common/StringUtility.h"
 #include "Common/TimeSpan.h"
 #include "Common/Uri.h"
+#include "Common/VariableArgument.h"
 #include "ServiceModel/federation/NodeId.h"
 
 import opensf.json;
@@ -210,6 +213,63 @@ namespace Common
             std::wstring text;
             if (!EnumToWString(value, text).IsSuccess()) { return std::nullopt; }
             return text;
+        }
+    };
+
+    // Numeric fields still accept enum names and quoted numbers. Preserve the
+    // original token type so large unquoted integers never pass through double.
+    struct JsonNumberCodec
+    {
+        using Input = opensf::json::wire::value;
+
+        template<class T> requires (std::is_enum_v<T> || std::same_as<T, double>)
+        static bool Read(Input const & input, T & field)
+        {
+            if (input.is_number()) { return JsonWireCodec<T>::Read(input.as_number(), field); }
+            if (!input.is_string()) { return false; }
+            auto const & bytes = input.get_string();
+            auto text = opensf::json::wire::from_utf8(std::string_view(bytes).substr(0, bytes.find('\0')));
+            return text && JsonWireCodec<T>::Read(std::move(*text), field);
+        }
+
+        template<std::integral T>
+        static bool Read(Input const & input, T & field)
+        {
+            if constexpr (sizeof(T) == 8)
+            {
+                auto assign = [&](auto number) {
+                    if (!std::in_range<T>(number)) { return false; }
+                    field = static_cast<T>(number);
+                    return true;
+                };
+                if (auto n = input.get_if<std::uint64_t>()) { return assign(*n); }
+                if (auto n = input.get_if<std::int64_t>()) { return assign(*n); }
+            }
+            double number{};
+            if (!Read(input, number) || number < std::numeric_limits<T>::lowest()) { return false; }
+            if constexpr (sizeof(T) == 8)
+            {
+                if (number >= std::ldexp(1.0, std::numeric_limits<T>::digits)) { return false; }
+            }
+            else if (number > (std::numeric_limits<T>::max)()) { return false; }
+            field = static_cast<T>(number);
+            return true;
+        }
+
+        static auto Write(auto field)
+        {
+            if constexpr (std::is_enum_v<decltype(field)>) { return static_cast<std::int32_t>(field); }
+            else { return field; }
+        }
+    };
+
+    template<auto Member>
+    struct JsonNumberMember
+    {
+        constexpr auto operator()(auto & model) const
+        {
+            using T = std::remove_reference_t<decltype((model.*Member))>;
+            return opensf::json::wire::converted<JsonNumberCodec, T>{model.*Member};
         }
     };
 

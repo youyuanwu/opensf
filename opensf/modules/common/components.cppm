@@ -245,7 +245,6 @@ export namespace Common
     using ::Common::Handle;
     using ::Common::HandleUPtr;
     using ::Common::IConfigUpdateSink;
-    using ::Common::IFabricJsonSerializable;
     using ::Common::IPPrefix;
     using ::Common::IPv4AnyAddress;
     using ::Common::IPv6AnyAddress;

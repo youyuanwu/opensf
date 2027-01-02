@@ -14,20 +14,12 @@
 namespace Common
 {
     template<typename T> struct EnumJsonSerializer;
-    class JsonFields;
 
     enum JsonSerializerFlags
     {
         Default = 0,
         DateTimeInIsoFormat = 1 << 1,
         EnumInStringFormat = 1 << 2
-    };
-
-    class IFabricJsonSerializable
-    {
-    public:
-        virtual ~IFabricJsonSerializable() = default;
-        virtual void JsonProperties(JsonFields & fields) = 0;
     };
 
     // A const array of these is created for each enum. A sentinel value is used for the end.

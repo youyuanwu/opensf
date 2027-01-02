@@ -254,6 +254,8 @@ if(BUILD_SF_NATIVE)
     set(eager_modules
         "${CMAKE_SOURCE_DIR}/opensf/modules/common/error.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/common/formatting.cppm"
+        "${CMAKE_SOURCE_DIR}/opensf/modules/common/json/wire.cppm"
+        "${CMAKE_SOURCE_DIR}/opensf/modules/common/json/legacy.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/common/json.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/common/serialization.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/common/strings.cppm"

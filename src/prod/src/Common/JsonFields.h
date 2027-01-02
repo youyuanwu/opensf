@@ -2,7 +2,6 @@
 
 #include <cmath>
 #include <concepts>
-#include <limits>
 #include <map>
 #include <memory>
 #include <string>
@@ -14,7 +13,6 @@
 #include "Common/DateTime.h"
 #include "Common/FabricConfigVersion.h"
 #include "Common/Guid.h"
-#include "Common/JsonWire.h"
 #include "Common/LargeInteger.h"
 #include "Common/NamingUri.h"
 #include "Common/Serializable.h"
@@ -25,10 +23,18 @@
 #include "ServiceModel/federation/NodeId.h"
 
 import opensf.json;
+import opensf.common.json.wire;
 
 namespace Common
 {
-    template<auto Member> struct JsonNumberMember;
+    class JsonFields;
+
+    class IFabricJsonSerializable
+    {
+    public:
+        virtual ~IFabricJsonSerializable() = default;
+        virtual void JsonProperties(JsonFields & fields) = 0;
+    };
 
     // Bind SF's runtime property names and polymorphic models to a Glaze document.
     // Conditions apply only on output; absent and null input fields retain defaults.
@@ -100,8 +106,6 @@ namespace Common
         }
 
     private:
-        template<auto Member> friend struct JsonNumberMember;
-
         JsonFields(Value & document, JsonSerializerFlags flags, bool reading)
             : document_(document), flags_(flags), reading_(reading) {}
 
@@ -242,22 +246,9 @@ namespace Common
             return true;
         }
 
-        bool ReadNumber(Value & value, double & number)
-        {
-            if (value.is_number()) { number = value.as_number(); }
-            else
-            {
-                std::wstring text;
-                if (!Transfer(value, text)) { return false; }
-                number = 0;
-                if (!text.empty() && !StringUtility::TryFromWString(text, number)) { return false; }
-            }
-            return std::isfinite(number);
-        }
-
         bool Transfer(Value & value, double & field, Format = {})
         {
-            if (reading_) { return ReadNumber(value, field); }
+            if (reading_) { return JsonNumberCodec::Read(value, field); }
             value = field;
             return std::isfinite(field);
         }
@@ -276,29 +267,9 @@ namespace Common
                     if (text.empty()) { field = 0; return true; }
                     return StringUtility::TryFromWString(text, field);
                 }
-                if (reading_)
-                {
-                    if (auto n = value.get_if<std::uint64_t>()) { return AssignInteger(*n, field); }
-                    if (auto n = value.get_if<std::int64_t>()) { return AssignInteger(*n, field); }
-                }
             }
-            if (!reading_) { value = field; return true; }
-            double number{};
-            if (!ReadNumber(value, number) || number < std::numeric_limits<T>::lowest()) { return false; }
-            if constexpr (sizeof(T) == 8)
-            {
-                if (number >= std::ldexp(1.0, std::numeric_limits<T>::digits)) { return false; }
-            }
-            else if (number > (std::numeric_limits<T>::max)()) { return false; }
-            field = static_cast<T>(number);
-            return true;
-        }
-
-        static bool AssignInteger(auto number, auto & field)
-        {
-            using T = std::remove_reference_t<decltype(field)>;
-            if (!std::in_range<T>(number)) { return false; }
-            field = static_cast<T>(number);
+            if (reading_) { return JsonNumberCodec::Read(value, field); }
+            value = field;
             return true;
         }
 
@@ -313,17 +284,8 @@ namespace Common
         template<class T> requires std::is_enum_v<T>
         bool Transfer(Value & value, T & field, Format = {})
         {
-            std::int32_t number{};
-            if (!reading_) { number = static_cast<std::int32_t>(field); }
-            if (reading_ && value.is_string())
-            {
-                std::wstring text;
-                if (!Transfer(value, text)) { return false; }
-                if (WStringToEnum(text, field).IsSuccess()) { return true; }
-                if (!StringUtility::TryFromWString(text, number)) { return false; }
-            }
-            else if (!Transfer(value, number)) { return false; }
-            if (reading_) { field = static_cast<T>(number); }
+            if (reading_) { return JsonNumberCodec::Read(value, field); }
+            value = static_cast<std::int32_t>(field);
             return true;
         }
 
@@ -347,7 +309,7 @@ namespace Common
             if (reading_ && !value.is_object()) { return false; }
             if (!reading_) { value.data.emplace<Object>(); }
             JsonFields fields(value, flags_, reading_);
-            LargeInteger id = reading_ ? LargeInteger() : field.IdValue;
+            LargeInteger id = reading_ ? LargeInteger() : field.getIdValue();
             fields.Field(L"Id", id);
             if (fields.valid_ && reading_) { field = Federation::NodeId(id); }
             return fields.valid_;
@@ -492,31 +454,6 @@ namespace Common
         JsonSerializerFlags flags_;
         bool reading_;
         bool valid_ = true;
-    };
-
-    // Numeric fields still accept enum names and quoted numbers. Use the
-    // original token type so large unquoted integers never pass through double.
-    template<auto Member>
-    struct JsonNumberMember
-    {
-        using Input = opensf::json::wire::value;
-
-        static bool Read(Input && input, auto & field)
-        {
-            return JsonFields(input, JsonSerializerFlags::Default, true).Transfer(input, field, JsonFields::Format::Number);
-        }
-
-        static auto Write(auto field)
-        {
-            if constexpr (std::is_enum_v<decltype(field)>) { return static_cast<std::int32_t>(field); }
-            else { return field; }
-        }
-
-        constexpr auto operator()(auto & model) const
-        {
-            using T = std::remove_reference_t<decltype((model.*Member))>;
-            return opensf::json::wire::converted<JsonNumberMember, T>{model.*Member};
-        }
     };
 
     // Only polymorphic entries in fixed models need the runtime Kind activator.

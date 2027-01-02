@@ -1,13 +1,15 @@
 module;
 
-#include "AsyncCallback.h"
-#include "Common/EnumJsonSerializer.h"
-#include "Common/JsonFields.h"
+#include "Common/ByteBufferTypes.h"
+#include "Common/ErrorCode.h"
 
+// Public SF JSON API: selects direct bindings or legacy dispatch by model type.
 export module opensf.common.json;
 import std;
 
 import opensf.json;
+export import opensf.common.json.wire;
+export import opensf.common.json.legacy;
 
 namespace opensf
 {
@@ -24,29 +26,9 @@ namespace opensf
         }
         else
         {
-            json::wire::value document;
-            if (!Common::JsonFields::Write(document, object, flags))
-            {
-                return std::unexpected(json::error{.ec = json::error_code::syntax_error});
-            }
-            return json::wire::stringify(document);
+            return json::legacy::write(object, flags);
         }
     }
-}
-
-export namespace Common
-{
-    using ::Common::EnumJsonSerializer;
-    using ::Common::IFabricJsonSerializable;
-    using ::Common::JsonFields;
-    using ::Common::JsonAliasInput;
-    using ::Common::JsonConditionalMember;
-    using ::Common::JsonFlagsMember;
-    using ::Common::JsonNumberMember;
-    using ::Common::JsonOutputMember;
-    using ::Common::JsonSimpleMapMember;
-    using ::Common::JsonWireMember;
-    using ::Common::JsonSerializerFlags;
 }
 
 export namespace opensf
@@ -78,13 +60,9 @@ export namespace opensf
         {
             if (json::read_wire(object, bytes)) { return Common::ErrorCodeValue::SerializationError; }
         }
-        else
+        else if (!json::legacy::read(object, bytes, flags))
         {
-            json::wire::value document;
-            if (!json::wire::parse(document, bytes) || !Common::JsonFields::Read(document, object, flags))
-            {
-                return Common::ErrorCodeValue::SerializationError;
-            }
+            return Common::ErrorCodeValue::SerializationError;
         }
         return Common::ErrorCode::Success();
     }
@@ -105,25 +83,5 @@ export namespace opensf
     {
         if (!bytes || bytes->empty()) { return Common::ErrorCodeValue::SerializationError; }
         return deserialize_json(object, std::string_view(reinterpret_cast<char const *>(bytes->data()), bytes->size()), flags);
-    }
-
-    template<class T>
-    Common::ErrorCode deserialize_json_stream(std::vector<T> & output, std::string_view input)
-    {
-        while (!input.empty())
-        {
-            auto start = input.find_first_not_of(" \t\r\n");
-            if (start == std::string_view::npos) { break; }
-            input.remove_prefix(start);
-            json::wire::value document;
-            T item{};
-            if (!json::wire::parse_next(document, input) ||
-                !Common::JsonFields::Read(document, item, Common::JsonSerializerFlags::Default))
-            {
-                return Common::ErrorCodeValue::SerializationError;
-            }
-            output.push_back(std::move(item));
-        }
-        return Common::ErrorCode::Success();
     }
 }

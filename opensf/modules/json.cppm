@@ -5,6 +5,7 @@ module;
 #include <glaze/json/generic.hpp>
 #include <opensf/utf16.h>
 
+// Glaze-based JSON reading and writing with UTF-16 support.
 export module opensf.json;
 import std;
 
