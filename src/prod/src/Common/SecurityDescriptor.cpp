@@ -299,30 +299,6 @@ ErrorCode BufferedSecurityDescriptor::CreateSPtrFromKernelObject(HANDLE object, 
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode BufferedSecurityDescriptor::ConvertSecurityDescriptorStringToSecurityDescriptor(
-    wstring const & stringSecurityDescriptor,
-    __out SecurityDescriptorSPtr & sd)
-{
-    ErrorCode errorCode(ErrorCodeValue::Success);
-    ULONG sdSize;
-    PSECURITY_DESCRIPTOR sdPtr;
-    BOOL retval = ::ConvertStringSecurityDescriptorToSecurityDescriptor(stringSecurityDescriptor.c_str(),
-            SDDL_REVISION_1,
-            &sdPtr,
-            &sdSize);
-    if(!retval)
-    {
-        errorCode = ErrorCode::FromWin32Error(::GetLastError());
-        return errorCode;
-    }
-    ByteBuffer sdBuffer(sdSize, 0);
-    KMemCpySafe(sdBuffer.data(), sdBuffer.size(), sdPtr, sdSize);
-    LocalFree(sdPtr);
-
-    sd = make_shared<BufferedSecurityDescriptor>(move(sdBuffer));
-    return errorCode;
-}
-
 _Use_decl_annotations_
 ErrorCode BufferedSecurityDescriptor::CreateAllowed(
     HANDLE ownerToken,

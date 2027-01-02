@@ -9,11 +9,7 @@
 #include <string>
 #include <utility>
 #include <vector>
-#if defined(PLATFORM_UNIX)
-#include <sys/types.h>
-struct group;
-struct passwd;
-#else
+#if !defined(PLATFORM_UNIX)
 #include <windows.h>
 #include <aclapi.h>
 #include "Common/Dacl.h"
@@ -83,10 +79,6 @@ namespace Common
             bool const disableInheritence,
             Common::TimeSpan const timeout);
 
-        static Common::ErrorCode RemoveInvalidFolderAcls(
-            std::wstring const & folderName,
-            Common::TimeSpan const timeout);
-
         static Common::ErrorCode RemoveInvalidFileAcls(
             std::wstring const & fileName,
             Common::TimeSpan const timeout);
@@ -127,22 +119,10 @@ namespace Common
             std::uint32_t const accessMask,
             TimeSpan const timeout);
 
-        static Common::ErrorCode UpdateRegistryKeyAcl(
-            Common::SidSPtr const & sid,
-            std::wstring const & registryKeyName,
-            std::uint32_t const accessMask,
-            Common::TimeSpan const timeout);
-
 		static Common::ErrorCode GetRegistryKeyAcl(
 			Common::SidSPtr const & sid,
 			std::wstring const & registryKeyName,
 			std::uint32_t & accessMask);
-
-        static Common::ErrorCode UpdateServiceAcl(
-            Common::SidSPtr const & sid,
-            std::wstring const & serviceName,
-            std::uint32_t const accessMask,
-            Common::TimeSpan const timeout);
 
         static Common::ErrorCode ContainsACE(
             std::wstring const & folderName,
@@ -158,8 +138,6 @@ namespace Common
         static Common::ErrorCode IsCurrentUserAdmin(bool & isAdminUser);
 
 #ifdef PLATFORM_UNIX
-        static int GetPwByUid(uid_t uid, passwd & pwd);
-        static int GetGrByGid(gid_t gid, group & grp);
         static Common::ErrorCode SetCertificateAcls(
             X509Context & certContextUPtr,
 			std::vector<std::string> const & userNames,

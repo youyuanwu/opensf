@@ -4,8 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/SecurityUtility.h"
-#include <cerrno>
-#include <cstdlib>
 #include <cstring>
 #include <limits.h>
 #include <stddef.h>
@@ -28,10 +26,7 @@
 #include "Common/X509StoreLocation.h"
 #if defined(PLATFORM_UNIX)
 #include "Common/CryptoUtility.Linux.h"
-#include <grp.h>
-#include <ktl.h>
 #include <libgen.h>
-#include <pwd.h>
 #include <unistd.h>
 import opensf.win32.security;
 #else
@@ -51,32 +46,6 @@ std::wstring const SecurityUtility::DaclLockFileName(L"daclupdate.lock");
 std::wstring const SecurityUtility::DaclStampFileName(L"daclupdate.aclstamp");
 
 #if defined(PLATFORM_UNIX)
-
-int SecurityUtility::GetPwByUid(uid_t uid, passwd & pwd)
-{
-    auto pwBufSize = sysconf(_SC_GETPW_R_SIZE_MAX);
-    if (pwBufSize == -1) pwBufSize = 16*1024;
-
-    auto pwBuf = (char*)malloc(pwBufSize);
-    if (!pwBuf) return ENOMEM;
-    KFinally([=] { free(pwBuf); });
-
-    passwd* match = nullptr;
-    return getpwuid_r(uid, &pwd, pwBuf, pwBufSize, &match); 
-}
-
-int SecurityUtility::GetGrByGid(gid_t gid, group & grp)
-{
-    auto grBufSize = sysconf(_SC_GETGR_R_SIZE_MAX);
-    if (grBufSize == -1) grBufSize = 16*1024;
-
-    auto grBuf = (char*)malloc(grBufSize);
-    if (!grBuf) return ENOMEM;
-    KFinally([=] { free(grBuf); });
-
-    group* match = nullptr;
-    return getgrgid_r(gid, &grp, grBuf, grBufSize, &match);
-}
 
 ErrorCode SecurityUtility::EnsurePrivilege(std::wstring const & privilege)
 {
@@ -687,18 +656,6 @@ ErrorCode SecurityUtility::UpdateFolderAclWithStampFile(
     return error;
 }
 
-ErrorCode SecurityUtility::UpdateRegistryKeyAcl(
-    Common::SidSPtr const & sid,
-    std::wstring const & registryKeyName,
-    std::uint32_t const accessMask,
-    Common::TimeSpan const timeout)
-{
-    PrincipalPermissions principalPermissions;
-    principalPermissions.push_back(std::make_pair(sid, accessMask));
-    std::wstring lockFileName = wformatString("{0}.lock", Path::GetFileName(registryKeyName));
-    TraceInfo(TraceTaskCodes::Common, TraceType_SecurityUtility, "lockFileName:{0}", lockFileName);
-    return SecurityUtility::UpdateAcl(SE_REGISTRY_KEY, registryKeyName, principalPermissions, timeout, false, lockFileName);
-}
 Common::ErrorCode SecurityUtility::GetRegistryKeyAcl( Common::SidSPtr const & sid, std::wstring const & registryKeyName,
 	std::uint32_t & accessMask)
 {
@@ -763,18 +720,6 @@ Common::ErrorCode SecurityUtility::GetRegistryKeyAcl( Common::SidSPtr const & si
 	::LocalFree(pSecurityDescriptor);
 
 	return error;
-}
-
-ErrorCode SecurityUtility::UpdateServiceAcl(
-    Common::SidSPtr const & sid,
-    std::wstring const & serviceName,
-    std::uint32_t const accessMask,
-    Common::TimeSpan const timeout)
-{
-    PrincipalPermissions principalPermissions;
-    principalPermissions.push_back(std::make_pair(sid, accessMask));
-
-    return SecurityUtility::UpdateAcl(SE_SERVICE, serviceName, principalPermissions, timeout);
 }
 
 ErrorCode SecurityUtility::UpdateAcl(
@@ -1165,50 +1110,6 @@ ErrorCode SecurityUtility::RemoveInvalidFileAcls(std::wstring const & fileName, 
     return error;
 }
 
-
-ErrorCode SecurityUtility::RemoveInvalidFolderAcls(std::wstring const & folderName, TimeSpan const timeout)
-{
-    if (!Directory::Exists(folderName))
-    {
-        TraceWarning(
-            TraceTaskCodes::Common,
-            TraceType_SecurityUtility,
-            "UpdateFolderAcl: Folder {0} does not exist.",
-            folderName);
-        return ErrorCode::FromHResult(Common::HResultValues::InvalidArgument);
-    }
-    
-    // create lock file so that we are the only one updating the ACL
-    std::wstring lockFile = Path::Combine(folderName, DaclLockFileName);
-    TraceNoise(
-        TraceTaskCodes::Common,
-        TraceType_SecurityUtility,
-        "Removing invalid folder ACls. Folder={0}, DaclLockFileName={1}, Timeout={2}",
-        folderName,
-        lockFile,
-        timeout);
-
-    ErrorCode error;
-    {
-        ExclusiveFile folderLock(lockFile);
-        if (!folderLock.Acquire(timeout).IsSuccess())
-        {
-            TraceWarning(
-                TraceTaskCodes::Common,
-                TraceType_SecurityUtility,
-                "Failed to acquire DaclLoclFile {0}. Folder={1}",
-                lockFile,
-                folderName);
-            return ErrorCode(ErrorCodeValue::Timeout);
-        }
-
-        error = RemoveInvalidAcl(folderName);
-
-        folderLock.Release();
-    } // release dacllock
-
-    return error;
-}
 
 ErrorCode SecurityUtility::RemoveInvalidAcl(std::wstring const & resourceName)
 {

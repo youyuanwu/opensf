@@ -6,7 +6,6 @@
 #pragma once
 
 #include <cstdint>
-#include <set>
 #include <string>
 #include <windows.h>
 #include "Common/ErrorCode.h"
@@ -38,8 +37,6 @@ namespace Common
         
         static ErrorCode DeleteShare(std::wstring const & shareName);
         
-        static std::set<std::wstring> DeleteOrphanShares();
-
         static ErrorCode EnableAnonymousAccess(
             std::wstring const & localPath,
             std::wstring const & shareName,
