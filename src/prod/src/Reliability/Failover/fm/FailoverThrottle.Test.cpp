@@ -33,43 +33,59 @@ namespace FailoverManagerUnitTest
         void TestThrottlingDynamicConfigLoading();
     };
 
+    static void WaitPastInterval(Stopwatch const & timer, TimeSpan interval)
+    {
+        using namespace std::chrono;
+        // sleep_for and the throttle's Stopwatch can run at slightly different rates.
+        std::this_thread::sleep_for(milliseconds((interval - timer.Elapsed).TotalMilliseconds()));
+        auto const deadline = steady_clock::now() + seconds(1);
+        while (timer.Elapsed <= interval && steady_clock::now() < deadline)
+        {
+            std::this_thread::sleep_for(milliseconds(1));
+        }
+        expect(timer.Elapsed > interval) << fatal;
+    }
+
     void Cases::TestThrottling()
     {
-        FailoverConfig::GetConfig().MinSecondsBetweenQueueFullRejectMessages = TimeSpan::FromSeconds(3);
+        auto const interval = TimeSpan::FromSeconds(3);
+        FailoverConfig::GetConfig().MinSecondsBetweenQueueFullRejectMessages = interval;
         FailoverThrottle throttle(FailoverConfig::GetConfig().MinSecondsBetweenQueueFullRejectMessagesEntry);
+        Stopwatch timer;
 
         //First call should return true as throttling hasn't yet started
         expect(throttle.IsThrottling()) << fatal;
+        timer.Start();
         //The very next call should throttle
         expect(!(throttle.IsThrottling())) << fatal;
-        //Wait for the time we passed on the constructor as the throttle time
-        std::this_thread::sleep_for(std::chrono::seconds(3));
-        //After the throttle time passed, should return true
+        WaitPastInterval(timer, interval);
         expect(throttle.IsThrottling()) << fatal;
+        timer.Restart();
 
         //Should only return true once, restart the timer and return false while the timer runs
         expect(!(throttle.IsThrottling())) << fatal;
         std::this_thread::sleep_for(std::chrono::seconds(1));
         expect(!(throttle.IsThrottling())) << fatal;
-        std::this_thread::sleep_for(std::chrono::seconds(2));
-
+        WaitPastInterval(timer, interval);
         expect(throttle.IsThrottling()) << fatal;
     }
 
     void Cases::TestThrottlingDynamicConfigLoading()
     {
-        FailoverConfig::GetConfig().MinSecondsBetweenQueueFullRejectMessages = TimeSpan::FromSeconds(3);
+        auto const interval = TimeSpan::FromSeconds(3);
+        FailoverConfig::GetConfig().MinSecondsBetweenQueueFullRejectMessages = interval;
         FailoverThrottle throttle(FailoverConfig::GetConfig().MinSecondsBetweenQueueFullRejectMessagesEntry);
+        Stopwatch timer;
 
         //First call should return true as throttling hasn't yet started
         expect(throttle.IsThrottling()) << fatal;
+        timer.Start();
         //The very next call should throttle
         expect(!(throttle.IsThrottling())) << fatal;
 
         //Change the wait time to check it changes dynamically
         FailoverConfig::GetConfig().MinSecondsBetweenQueueFullRejectMessages = TimeSpan::FromSeconds(50);
-        //Wait for the time we passed on the constructor as the throttle time
-        std::this_thread::sleep_for(std::chrono::seconds(3));
+        WaitPastInterval(timer, interval);
         //We did not wait enough time after the config change, this should return false
         expect(!(throttle.IsThrottling())) << fatal;
     }
