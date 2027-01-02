@@ -33,5 +33,5 @@ FABRIC_CHAOS_REPORT * STDMETHODCALLTYPE ComFabricChaosReportResult::get_ChaosRep
     auto chaosReportPtr = heap_.AddItem<FABRIC_CHAOS_REPORT>();
     report->ToPublicApi(heap_, *chaosReportPtr);
 
-    return chaosReportPtr.GetRawPointer();
+    return chaosReportPtr;
 }

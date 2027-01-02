@@ -65,7 +65,7 @@ Common::ErrorCode DeployedServicePackageAggregatedHealthState::ToPublicApi(
 
     queryResultEx1->ServicePackageActivationId = heap.AddString(servicePackageActivationId_);
     queryResultEx1->Reserved = nullptr;
-    publicDeployedServicePackageAggregatedHealthState.Reserved = queryResultEx1.GetRawPointer();
+    publicDeployedServicePackageAggregatedHealthState.Reserved = queryResultEx1;
 
     return ErrorCode::Success();
 }

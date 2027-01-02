@@ -159,7 +159,7 @@ void NodeUpgradeProgress::ToPublicApi(
     upgradeSafetyCheckList->Count = static_cast<std::uint32_t>(pendingSafetyCheckArray.size());
     upgradeSafetyCheckList->Items = pendingSafetyCheckArray.data();
 
-    nodeUpgradeProgress.PendingSafetyChecks = upgradeSafetyCheckList.GetRawPointer();
+    nodeUpgradeProgress.PendingSafetyChecks = upgradeSafetyCheckList;
 
     nodeUpgradeProgress.Reserved = nullptr;
 }
@@ -326,7 +326,7 @@ void UpgradeDomainProgress::ToPublicApi(
     nodeUpgradeProgressList->Count = static_cast<std::uint32_t>(nodeUpgradeProgressArray.size());
     nodeUpgradeProgressList->Items = nodeUpgradeProgressArray.data();
 
-    upgradeDomainProgress.NodeProgressList = nodeUpgradeProgressList.GetRawPointer();
+    upgradeDomainProgress.NodeProgressList = nodeUpgradeProgressList;
 
     upgradeDomainProgress.Reserved = nullptr;
 }

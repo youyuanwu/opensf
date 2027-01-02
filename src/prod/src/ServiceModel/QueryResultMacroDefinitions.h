@@ -60,7 +60,7 @@ namespace ServiceModel
             auto resultItem = heap.AddItem<TYPE_IDL>();                                                 \
             queryResultItem.Kind = IDL_ENUM;                                                            \
             serviceModelTypeItem_->ToPublicApi(heap, *resultItem);                                      \
-            queryResultItem.Item = resultItem.GetRawPointer();                                          \
+            queryResultItem.Item = resultItem;                                                          \
         }                                                                                               \
                                                                                                         \
         __declspec(property(get=get_ItemList)) std::vector<TYPE_SERVICEMODEL> & ItemList;               \

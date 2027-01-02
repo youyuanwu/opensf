@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/ComponentConfig.h"
-#include "Common/ReferencePointer.h"
 #include "client/ClientConfig.h"
 #include "Common/WaitHandle.h"
 #include "api/wrappers/FabricClientTypes.h"

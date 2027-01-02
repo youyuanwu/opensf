@@ -123,7 +123,7 @@ ErrorCode DeployedServiceReplicaDetailQueryResult::ToPublicApi(
         
         auto list = heap.AddItem<FABRIC_LOAD_METRIC_REPORT_LIST>();
         PublicApiHelper::ToPublicApiList<LoadMetricReport, FABRIC_LOAD_METRIC_REPORT, FABRIC_LOAD_METRIC_REPORT_LIST>(heap, reportedLoad_, *list);
-        result->ReportedLoad = list.GetRawPointer();
+        result->ReportedLoad = list;
 
         result->CurrentReplicatorOperation = currentReplicatorOperation_;
         result->ReadStatus = readStatus_;
@@ -133,7 +133,7 @@ ErrorCode DeployedServiceReplicaDetailQueryResult::ToPublicApi(
         {
             auto replicatorStatus = heap.AddItem<FABRIC_REPLICATOR_STATUS_QUERY_RESULT>();
             replicatorStatus_->ToPublicApi(heap, *replicatorStatus);
-            result->ReplicatorStatus = replicatorStatus.GetRawPointer();
+            result->ReplicatorStatus = replicatorStatus;
         }
 
         auto ex1 = heap.AddItem<FABRIC_DEPLOYED_STATEFUL_SERVICE_REPLICA_DETAIL_QUERY_RESULT_ITEM_EX1>();
@@ -143,7 +143,7 @@ ErrorCode DeployedServiceReplicaDetailQueryResult::ToPublicApi(
             auto replicaStatus = heap.AddItem<FABRIC_REPLICA_STATUS_QUERY_RESULT>();
             replicaStatus_->ToPublicApi(heap, *replicaStatus);
 
-            ex1->ReplicaStatus = replicaStatus.GetRawPointer();
+            ex1->ReplicaStatus = replicaStatus;
         }
 
         if(deployedServiceReplicaQueryResult_ != nullptr)
@@ -152,13 +152,13 @@ ErrorCode DeployedServiceReplicaDetailQueryResult::ToPublicApi(
             deployedServiceReplicaQueryResult_->ToPublicApi(heap, *deployedStatefulServiceReplica);
 
             auto extended2 = heap.AddItem<FABRIC_DEPLOYED_STATEFUL_SERVICE_REPLICA_DETAIL_QUERY_RESULT_ITEM_EX2>();
-            extended2->DeployedServiceReplica = deployedStatefulServiceReplica.GetRawPointer();
+            extended2->DeployedServiceReplica = deployedStatefulServiceReplica;
 
-            ex1->Reserved = extended2.GetRawPointer();
+            ex1->Reserved = extended2;
         }
 
-        result->Reserved = ex1.GetRawPointer();
-        publicResult.Value = result.GetRawPointer();
+        result->Reserved = ex1;
+        publicResult.Value = result;
     }
     else if (kind_ == FABRIC_SERVICE_KIND_STATELESS)
     {
@@ -171,7 +171,7 @@ ErrorCode DeployedServiceReplicaDetailQueryResult::ToPublicApi(
         
         auto list = heap.AddItem<FABRIC_LOAD_METRIC_REPORT_LIST>();
         PublicApiHelper::ToPublicApiList<LoadMetricReport, FABRIC_LOAD_METRIC_REPORT, FABRIC_LOAD_METRIC_REPORT_LIST>(heap, reportedLoad_, *list);
-        result->ReportedLoad = list.GetRawPointer();
+        result->ReportedLoad = list;
 
         if(deployedServiceReplicaQueryResult_ != nullptr)
         {
@@ -179,12 +179,12 @@ ErrorCode DeployedServiceReplicaDetailQueryResult::ToPublicApi(
 
             auto deployedServiceStatelessReplica = heap.AddItem<FABRIC_DEPLOYED_STATELESS_SERVICE_INSTANCE_QUERY_RESULT_ITEM>();
             deployedServiceReplicaQueryResult_->ToPublicApi(heap, *deployedServiceStatelessReplica);
-            extended1->DeployedServiceReplica = deployedServiceStatelessReplica.GetRawPointer();
+            extended1->DeployedServiceReplica = deployedServiceStatelessReplica;
 
-            result->Reserved = extended1.GetRawPointer();
+            result->Reserved = extended1;
         }
 
-        publicResult.Value = result.GetRawPointer();
+        publicResult.Value = result;
     }
     else
     {

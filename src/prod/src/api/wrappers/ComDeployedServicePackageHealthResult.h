@@ -34,6 +34,6 @@ namespace Api
 
     private:
         Common::ScopedHeap heap_;
-        Common::ReferencePointer<FABRIC_DEPLOYED_SERVICE_PACKAGE_HEALTH> deployedServicePackageHealth_;
+        FABRIC_DEPLOYED_SERVICE_PACKAGE_HEALTH * deployedServicePackageHealth_ = nullptr;
     };
 }

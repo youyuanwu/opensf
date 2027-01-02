@@ -214,13 +214,13 @@ void ComposeDeploymentUpgradeProgress::ToPublicApi(
                 auto policyDescriptionEx = heap.AddItem<FABRIC_ROLLING_UPGRADE_POLICY_DESCRIPTION_EX1>();
 
                 auto monitoringPolicy = heap.AddItem<FABRIC_ROLLING_UPGRADE_MONITORING_POLICY>();
-                policyDescriptionEx->MonitoringPolicy = monitoringPolicy.GetRawPointer();
+                policyDescriptionEx->MonitoringPolicy = monitoringPolicy;
                 monitoringPolicy_.ToPublicApi(heap, *monitoringPolicy);
 
                 if (healthPolicy_)
                 {
                     auto healthPolicy = heap.AddItem<FABRIC_APPLICATION_HEALTH_POLICY>();
-                    policyDescriptionEx->HealthPolicy = healthPolicy.GetRawPointer();
+                    policyDescriptionEx->HealthPolicy = healthPolicy;
                     healthPolicy_->ToPublicApi(heap, *healthPolicy);
                 }
                 else
@@ -228,7 +228,7 @@ void ComposeDeploymentUpgradeProgress::ToPublicApi(
                     policyDescriptionEx->HealthPolicy = nullptr;
                 }
 
-                policyDescription->Reserved = policyDescriptionEx.GetRawPointer();
+                policyDescription->Reserved = policyDescriptionEx;
 
                 break;
             }
@@ -238,7 +238,7 @@ void ComposeDeploymentUpgradeProgress::ToPublicApi(
         }
         policyDescription->ForceRestart = forceRestart_;
         policyDescription->UpgradeReplicaSetCheckTimeoutInSeconds = replicaSetCheckTimeoutInSeconds_;
-        publicResult.UpgradePolicyDescription = policyDescription.GetRawPointer();
+        publicResult.UpgradePolicyDescription = policyDescription;
     }
     else
     {
@@ -259,7 +259,7 @@ void ComposeDeploymentUpgradeProgress::ToPublicApi(
     auto domainListPtr = heap.AddItem<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION_LIST>();
     domainListPtr->Count = static_cast<std::uint32_t>(domains.size());
     domainListPtr->Items = domains.data();
-    publicResult.UpgradeDomains = domainListPtr.GetRawPointer();
+    publicResult.UpgradeDomains = domainListPtr;
 
     publicResult.UpgradeDurationInSeconds = static_cast<std::uint32_t>(upgradeDuration_.TotalSeconds());
     publicResult.CurrentUpgradeDomainDurationInSeconds = static_cast<std::uint32_t>(currentUpgradeDomainDuration_.TotalSeconds());
@@ -271,7 +271,7 @@ void ComposeDeploymentUpgradeProgress::ToPublicApi(
         *publicHealthEvaluationsPtr); 
     if (error.IsSuccess())
     {
-        publicResult.ApplicationUnhealthyEvaluations = publicHealthEvaluationsPtr.GetRawPointer();
+        publicResult.ApplicationUnhealthyEvaluations = publicHealthEvaluationsPtr;
     }
     else
     {
@@ -282,7 +282,7 @@ void ComposeDeploymentUpgradeProgress::ToPublicApi(
 
     auto upgradeDomainProgressPtr = heap.AddItem<FABRIC_UPGRADE_DOMAIN_PROGRESS>();
     currentUpgradeDomainProgress_.ToPublicApi(heap, *upgradeDomainProgressPtr);
-    publicResult.CurrentUpgradeDomainProgress = upgradeDomainProgressPtr.GetRawPointer();
+    publicResult.CurrentUpgradeDomainProgress = upgradeDomainProgressPtr;
     publicResult.UpgradeStatusDetails = heap.AddString(statusDetails_);
 
     publicResult.StartTimestampUtc = Common::DateTimeInterop::ToFileTime(commonUpgradeContextData_.StartTime);
@@ -292,7 +292,7 @@ void ComposeDeploymentUpgradeProgress::ToPublicApi(
     {
         auto upgradeProgressAtFailurePtr = heap.AddItem<FABRIC_UPGRADE_DOMAIN_PROGRESS>();
         commonUpgradeContextData_.UpgradeProgressAtFailure.ToPublicApi(heap, *upgradeProgressAtFailurePtr);
-        publicResult.UpgradeDomainProgressAtFailure = upgradeProgressAtFailurePtr.GetRawPointer();
+        publicResult.UpgradeDomainProgressAtFailure = upgradeProgressAtFailurePtr;
     }
 
     publicResult.ApplicationUpgradeStatusDetails = commonUpgradeContextData_.UpgradeStatusDetails.empty() ? nullptr : heap.AddString(commonUpgradeContextData_.UpgradeStatusDetails);

@@ -147,7 +147,7 @@ ErrorCode RepositoryCredentialsDescription::ToPublicApi(
     auto ex1 = heap.AddItem<FABRIC_REPOSITORY_CREDENTIAL_DESCRIPTION_EX1>();
     ex1->Type = heap.AddString(this->Type);
 
-    fabricCredential.Reserved = ex1.GetRawPointer();
+    fabricCredential.Reserved = ex1;
 
     return ErrorCode::Success();
 }

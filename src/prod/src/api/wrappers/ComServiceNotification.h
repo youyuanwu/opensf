@@ -35,7 +35,7 @@ namespace Api
 
         IServiceNotificationPtr impl_;
         Common::ScopedHeap heap_;
-        Common::ReferencePointer<FABRIC_SERVICE_NOTIFICATION> notification_;
+        FABRIC_SERVICE_NOTIFICATION * notification_ = nullptr;
         Common::RwLock lock_;
     };
 }

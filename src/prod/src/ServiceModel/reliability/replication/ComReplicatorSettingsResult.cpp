@@ -27,7 +27,7 @@ ComReplicatorSettingsResult::~ComReplicatorSettingsResult()
 
 const FABRIC_REPLICATOR_SETTINGS * ComReplicatorSettingsResult::get_ReplicatorSettings(void)
 {
-    return settings_.GetRawPointer();
+    return settings_;
 }
 
 

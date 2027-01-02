@@ -69,9 +69,9 @@ namespace Hosting2
 
     private:
         Common::ScopedHeap heap_;
-        Common::ReferencePointer<FABRIC_CODE_PACKAGE_DESCRIPTION> codePackageDescription_;
-        Common::ReferencePointer<FABRIC_RUNAS_POLICY_DESCRIPTION> setupRunAsPolicy_;
-        Common::ReferencePointer<FABRIC_RUNAS_POLICY_DESCRIPTION> runAsPolicy_;
+        FABRIC_CODE_PACKAGE_DESCRIPTION * codePackageDescription_ = nullptr;
+        FABRIC_RUNAS_POLICY_DESCRIPTION * setupRunAsPolicy_ = nullptr;
+        FABRIC_RUNAS_POLICY_DESCRIPTION * runAsPolicy_ = nullptr;
         std::wstring path_;
     };
 
@@ -136,9 +136,9 @@ namespace Hosting2
 
     private:
         Common::ScopedHeap heap_;
-        Common::ReferencePointer<FABRIC_CONFIGURATION_PACKAGE_DESCRIPTION> configPackageDescription_;
+        FABRIC_CONFIGURATION_PACKAGE_DESCRIPTION * configPackageDescription_ = nullptr;
         std::wstring path_;
-        Common::ReferencePointer<FABRIC_CONFIGURATION_SETTINGS> configSettings_;
+        FABRIC_CONFIGURATION_SETTINGS * configSettings_ = nullptr;
     };
 
     class ComDataPackage :
@@ -166,7 +166,7 @@ namespace Hosting2
 
     private:
         Common::ScopedHeap heap_;
-        Common::ReferencePointer<FABRIC_DATA_PACKAGE_DESCRIPTION> dataPackageDescription_;
+        FABRIC_DATA_PACKAGE_DESCRIPTION * dataPackageDescription_ = nullptr;
         std::wstring path_;
     };
 }

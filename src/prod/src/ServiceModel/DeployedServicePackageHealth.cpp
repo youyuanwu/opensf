@@ -72,7 +72,7 @@ Common::ErrorCode DeployedServicePackageHealth::ToPublicApi(
         events_, 
         *publicHealthEventList);
     if (!error.IsSuccess()) { return error; }
-    publicDeployedServicePackageHealth.HealthEvents = publicHealthEventList.GetRawPointer();
+    publicDeployedServicePackageHealth.HealthEvents = publicHealthEventList;
     
     // Evaluation reasons
     auto publicHealthEvaluationList = heap.AddItem<FABRIC_HEALTH_EVALUATION_LIST>();
@@ -83,14 +83,14 @@ Common::ErrorCode DeployedServicePackageHealth::ToPublicApi(
     if (!error.IsSuccess()) { return error; }
 
     auto publicDeployedServicePackageHealthEx1 = heap.AddItem<FABRIC_DEPLOYED_SERVICE_PACKAGE_HEALTH_EX1>();
-    publicDeployedServicePackageHealthEx1->UnhealthyEvaluations = publicHealthEvaluationList.GetRawPointer();
-    publicDeployedServicePackageHealth.Reserved = publicDeployedServicePackageHealthEx1.GetRawPointer();
+    publicDeployedServicePackageHealthEx1->UnhealthyEvaluations = publicHealthEvaluationList;
+    publicDeployedServicePackageHealth.Reserved = publicDeployedServicePackageHealthEx1;
 
     auto publicDeployedServicePackageHealthEx2 = heap.AddItem<FABRIC_DEPLOYED_SERVICE_PACKAGE_HEALTH_EX2>();
 
     publicDeployedServicePackageHealthEx2->ServicePackageActivationId = heap.AddString(servicePackageActivationId_);
     publicDeployedServicePackageHealthEx2->Reserved = nullptr;
-    publicDeployedServicePackageHealthEx1->Reserved = publicDeployedServicePackageHealthEx2.GetRawPointer();
+    publicDeployedServicePackageHealthEx1->Reserved = publicDeployedServicePackageHealthEx2;
 
     return ErrorCode::Success();
 }

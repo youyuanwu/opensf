@@ -159,13 +159,13 @@ void FabricUpgradeDescriptionWrapper::ToPublicApi(/* [in] */ ScopedHeap & heap, 
                 auto policyDescriptionEx = heap.AddItem<FABRIC_ROLLING_UPGRADE_POLICY_DESCRIPTION_EX1>();
 
                 auto monitoringPolicy = heap.AddItem<FABRIC_ROLLING_UPGRADE_MONITORING_POLICY>();
-                policyDescriptionEx->MonitoringPolicy = monitoringPolicy.GetRawPointer();
+                policyDescriptionEx->MonitoringPolicy = monitoringPolicy;
                 monitoringPolicy_.ToPublicApi(heap, *monitoringPolicy);
 
                 if (healthPolicy_)
                 {
                     auto healthPolicy = heap.AddItem<FABRIC_CLUSTER_HEALTH_POLICY>();
-                    policyDescriptionEx->HealthPolicy = healthPolicy.GetRawPointer();
+                    policyDescriptionEx->HealthPolicy = healthPolicy;
                     healthPolicy_->ToPublicApi(heap, *healthPolicy);
                 }
                 else
@@ -180,7 +180,7 @@ void FabricUpgradeDescriptionWrapper::ToPublicApi(/* [in] */ ScopedHeap & heap, 
                 if (upgradeHealthPolicy_)
                 {
                     auto upgradeHealthPolicy = heap.AddItem<FABRIC_CLUSTER_UPGRADE_HEALTH_POLICY>();
-                    policyDescriptionEx2->UpgradeHealthPolicy = upgradeHealthPolicy.GetRawPointer();
+                    policyDescriptionEx2->UpgradeHealthPolicy = upgradeHealthPolicy;
                     upgradeHealthPolicy_->ToPublicApi(heap, *upgradeHealthPolicy);
                 }
 
@@ -189,15 +189,15 @@ void FabricUpgradeDescriptionWrapper::ToPublicApi(/* [in] */ ScopedHeap & heap, 
                 if (applicationHealthPolicies_)
                 {
                     auto publicAppHealthPolicyMap = heap.AddItem<FABRIC_APPLICATION_HEALTH_POLICY_MAP>();
-                    policyDescriptionEx3->ApplicationHealthPolicyMap = publicAppHealthPolicyMap.GetRawPointer();
+                    policyDescriptionEx3->ApplicationHealthPolicyMap = publicAppHealthPolicyMap;
                     applicationHealthPolicies_->ToPublicApi(heap, *publicAppHealthPolicyMap);
                 }
 
-                policyDescriptionEx2->Reserved = policyDescriptionEx3.GetRawPointer();
+                policyDescriptionEx2->Reserved = policyDescriptionEx3;
 
-                policyDescriptionEx->Reserved = policyDescriptionEx2.GetRawPointer();
+                policyDescriptionEx->Reserved = policyDescriptionEx2;
 
-                policyDescription->Reserved = policyDescriptionEx.GetRawPointer();
+                policyDescription->Reserved = policyDescriptionEx;
 
                 break;
             }
@@ -210,7 +210,7 @@ void FabricUpgradeDescriptionWrapper::ToPublicApi(/* [in] */ ScopedHeap & heap, 
 
         policyDescription->UpgradeReplicaSetCheckTimeoutInSeconds = replicaSetCheckTimeoutInSeconds_;
 
-        publicDescription.UpgradePolicyDescription = policyDescription.GetRawPointer();
+        publicDescription.UpgradePolicyDescription = policyDescription;
     }
     else
     {

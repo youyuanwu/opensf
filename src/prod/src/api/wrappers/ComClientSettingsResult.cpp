@@ -30,5 +30,5 @@ ComClientSettingsResult::~ComClientSettingsResult()
 
 const FABRIC_CLIENT_SETTINGS * STDMETHODCALLTYPE ComClientSettingsResult::get_Settings()
 {
-    return settings_.GetRawPointer();
+    return settings_;
 }

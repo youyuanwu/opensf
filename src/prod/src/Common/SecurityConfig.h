@@ -30,7 +30,6 @@ import opensf.fabrictypes;
 #include "Common/Validator.h"
 #include "Common/ComponentConfig.h"
 #include "Common/SingletonConfig.h"
-#include "Common/ReferencePointer.h"
 #include "Common/ScopedHeap.h"
 #include "Common/X509Identity.h"
 

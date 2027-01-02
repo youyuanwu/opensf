@@ -41,11 +41,11 @@ namespace Api
 
     const FABRIC_COMPOSE_DEPLOYMENT_STATUS_QUERY_RESULT_LIST *STDMETHODCALLTYPE ComGetComposeDeploymentStatusListResult::get_ComposeDeploymentStatusQueryList(void)
     {
-        return dockerComposeDeploymentStatusList_.GetRawPointer();
+        return dockerComposeDeploymentStatusList_;
     }
 
     const FABRIC_PAGING_STATUS *STDMETHODCALLTYPE ComGetComposeDeploymentStatusListResult::get_PagingStatus()
     {
-        return pagingStatus_.GetRawPointer();
+        return pagingStatus_;
     }
 }

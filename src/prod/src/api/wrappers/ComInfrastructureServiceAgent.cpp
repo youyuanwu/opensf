@@ -362,7 +362,7 @@ public:
             FABRIC_INFRASTRUCTURE_TASK_QUERY_RESULT_ITEM * arrayItem = &array[ix];
             InfrastructureTaskQueryResult const & listItem = resultList[ix];
 
-            arrayItem->Description = heap_.AddItem<FABRIC_INFRASTRUCTURE_TASK_DESCRIPTION>().GetRawPointer();
+            arrayItem->Description = heap_.AddItem<FABRIC_INFRASTRUCTURE_TASK_DESCRIPTION>();
             listItem.Description.ToPublicApi(heap_, *arrayItem->Description);
 
             arrayItem->State = Management::ClusterManager::InfrastructureTaskState::ToPublicApi(listItem.State);
@@ -371,12 +371,12 @@ public:
 
     const FABRIC_INFRASTRUCTURE_TASK_QUERY_RESULT_LIST * STDMETHODCALLTYPE get_Result(void)
     {
-        return queryResult_.GetRawPointer();
+        return queryResult_;
     }
 
 private:
     Common::ScopedHeap heap_;
-    Common::ReferencePointer<FABRIC_INFRASTRUCTURE_TASK_QUERY_RESULT_LIST> queryResult_;
+    FABRIC_INFRASTRUCTURE_TASK_QUERY_RESULT_LIST * queryResult_ = nullptr;
 };
 
 // ********************************************************************************************************************

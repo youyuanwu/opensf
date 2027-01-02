@@ -33,7 +33,7 @@ namespace Api
         const FABRIC_CLUSTER_LOAD_INFORMATION *STDMETHODCALLTYPE get_ClusterLoadInformation( void);
 
     private:
-        Common::ReferencePointer<FABRIC_CLUSTER_LOAD_INFORMATION> clusterLoadInformation_;
+        FABRIC_CLUSTER_LOAD_INFORMATION * clusterLoadInformation_ = nullptr;
         Common::ScopedHeap heap_;
     };
 

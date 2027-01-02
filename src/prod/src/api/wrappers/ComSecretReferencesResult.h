@@ -40,11 +40,11 @@ namespace Api
         // 
         const FABRIC_SECRET_REFERENCE_LIST * STDMETHODCALLTYPE get_SecretReferences()
         {
-            return this->secretReferences_.GetRawPointer();
+            return this->secretReferences_;
         }
 
     private:
         Common::ScopedHeap heap_;
-        Common::ReferencePointer<FABRIC_SECRET_REFERENCE_LIST> secretReferences_;
+        FABRIC_SECRET_REFERENCE_LIST * secretReferences_ = nullptr;
     };
 }

@@ -33,6 +33,6 @@ namespace Api
 
     const FABRIC_REPAIR_TASK_LIST * STDMETHODCALLTYPE ComGetRepairTaskListResult::get_Tasks()
     {
-        return repairList_.GetRawPointer();
+        return repairList_;
     }
 }

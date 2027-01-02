@@ -33,7 +33,7 @@ namespace Api
         const FABRIC_SERVICE_TYPE_QUERY_RESULT_LIST *STDMETHODCALLTYPE get_ServiceTypeList( void);
 
     private:
-        Common::ReferencePointer<FABRIC_SERVICE_TYPE_QUERY_RESULT_LIST> serviceTypeList_;
+        FABRIC_SERVICE_TYPE_QUERY_RESULT_LIST * serviceTypeList_ = nullptr;
         Common::ScopedHeap heap_;
     };
 

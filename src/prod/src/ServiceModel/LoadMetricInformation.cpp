@@ -156,7 +156,7 @@ void LoadMetricInformation::ToPublicApi(/* [in] */ ScopedHeap & heap, /* [out] *
     publicValueEx1->ActivityThreshold = activityThreshold_;
     publicValueEx1->ClusterCapacity = clusterCapacity_;
     publicValueEx1->ClusterLoad = clusterLoad_;
-    publicValue.Reserved = publicValueEx1.GetRawPointer();
+    publicValue.Reserved = publicValueEx1;
 
     auto publicValueEx2 = heap.AddItem<FABRIC_LOAD_METRIC_INFORMATION_EX2>();
     publicValueEx2->RemainingUnbufferedCapacity = remainingUnbufferedCapacity_;
@@ -169,7 +169,7 @@ void LoadMetricInformation::ToPublicApi(/* [in] */ ScopedHeap & heap, /* [out] *
     publicValueEx2->MaxNodeLoadValue = maxNodeLoadValue_;
     maxNodeLoadNodeId_.ToPublicApi(publicValueEx2->MaxNodeLoadNodeId);
 
-    publicValueEx1->Reserved = publicValueEx2.GetRawPointer();
+    publicValueEx1->Reserved = publicValueEx2;
 
     auto publicValueEx3 = heap.AddItem<FABRIC_LOAD_METRIC_INFORMATION_EX3>();
     publicValueEx3->CurrentClusterLoad = currentClusterLoad_;
@@ -179,7 +179,7 @@ void LoadMetricInformation::ToPublicApi(/* [in] */ ScopedHeap & heap, /* [out] *
     publicValueEx3->MinimumNodeLoad = minimumNodeLoad_;
     publicValueEx3->Reserved = nullptr;
 
-    publicValueEx2->Reserved = publicValueEx3.GetRawPointer();
+    publicValueEx2->Reserved = publicValueEx3;
 }
 
 Common::ErrorCode LoadMetricInformation::FromPublicApi(/* [in] */ FABRIC_LOAD_METRIC_INFORMATION const & publicValue)

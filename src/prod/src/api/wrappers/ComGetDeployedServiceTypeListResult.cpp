@@ -33,6 +33,6 @@ namespace Api
 
     const FABRIC_DEPLOYED_SERVICE_TYPE_QUERY_RESULT_LIST *STDMETHODCALLTYPE ComGetDeployedServiceTypeListResult::get_DeployedServiceTypeList(void)
     {
-        return deployedServiceTypeList_.GetRawPointer();
+        return deployedServiceTypeList_;
     }
 }

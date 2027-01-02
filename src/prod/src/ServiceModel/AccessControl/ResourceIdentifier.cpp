@@ -147,7 +147,7 @@ void ResourceIdentifierPathInImageStore::ToPublic(ScopedHeap & heap, FABRIC_SECU
 {
     resource.Kind = FABRIC_SECURITY_RESOURCE_IDENTIFIER_KIND_PATH_IN_FABRIC_IMAGESTORE;
     auto refPtr = heap.AddItem<FABRIC_SECURITY_IMAGESTORE_PATH_RESOURCE_IDENTIFIER>();
-    resource.Value = refPtr.GetRawPointer();
+    resource.Value = refPtr;
     refPtr->Path = heap.AddString(StripAclNamespace(*PathInImageStoreAclNamespace));
 }
 
@@ -167,7 +167,7 @@ void ResourceIdentifierApplicationType::ToPublic(ScopedHeap & heap, FABRIC_SECUR
 {
     resource.Kind = FABRIC_SECURITY_RESOURCE_IDENTIFIER_KIND_APPLICATION_TYPE;
     auto refPtr = heap.AddItem<FABRIC_SECURITY_APPLICATION_TYPE_RESOURCE_IDENTIFIER>();
-    resource.Value = refPtr.GetRawPointer();
+    resource.Value = refPtr;
     refPtr->ApplicationTypeName = heap.AddString(StripAclNamespace(*ApplicationTypeAclNamespace));
 }
 
@@ -186,7 +186,7 @@ void ResourceIdentifierApplication::ToPublic(ScopedHeap & heap, FABRIC_SECURITY_
 {
     resource.Kind = FABRIC_SECURITY_RESOURCE_IDENTIFIER_KIND_APPLICATION;
     auto refPtr = heap.AddItem<FABRIC_SECURITY_APPLICATION_RESOURCE_IDENTIFIER>();
-    resource.Value = refPtr.GetRawPointer();
+    resource.Value = refPtr;
     refPtr->ApplicationName = heap.AddString(StripAclNamespace(*ApplicationAclNamespace));
 }
 
@@ -205,7 +205,7 @@ void ResourceIdentifierService::ToPublic(ScopedHeap & heap, FABRIC_SECURITY_RESO
 {
     resource.Kind = FABRIC_SECURITY_RESOURCE_IDENTIFIER_KIND_SERVICE;
     auto refPtr = heap.AddItem<FABRIC_SECURITY_SERVICE_RESOURCE_IDENTIFIER>();
-    resource.Value = refPtr.GetRawPointer();
+    resource.Value = refPtr;
     refPtr->ServiceName = heap.AddString(StripAclNamespace(*ServiceAclNamespace));
 }
 
@@ -225,6 +225,6 @@ void ResourceIdentifierName::ToPublic(ScopedHeap & heap, FABRIC_SECURITY_RESOURC
 {
     resource.Kind = FABRIC_SECURITY_RESOURCE_IDENTIFIER_KIND_NAME;
     auto refPtr = heap.AddItem<FABRIC_SECURITY_NAME_RESOURCE_IDENTIFIER>();
-    resource.Value = refPtr.GetRawPointer();
+    resource.Value = refPtr;
     refPtr->Name = heap.AddString(fabricUri_.Name);
 }

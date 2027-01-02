@@ -9,7 +9,6 @@
 #include "Common/Guid.h"
 #include "Common/TextTraceComponent.h"
 #include "Common/SecureString.h"
-#include "Common/ReferencePointer.h"
 #include "Common/ScopedHeap.h"
 #include "ServiceGroup.Public.h"
 #include "ServiceModel/transport/SecuritySettings.h"
@@ -148,11 +147,7 @@ namespace ServiceGroup
         Transport::SecuritySettings securitySettings_;
 
         Common::ScopedHeap heap_;
-        Common::ReferencePointer<FABRIC_REPLICATOR_SETTINGS> settings_;
-        Common::ReferencePointer<FABRIC_REPLICATOR_SETTINGS_EX1> ex1Settings_;
-        Common::ReferencePointer<FABRIC_REPLICATOR_SETTINGS_EX2> ex2Settings_;
-        Common::ReferencePointer<FABRIC_REPLICATOR_SETTINGS_EX3> ex3Settings_;
-        Common::ReferencePointer<FABRIC_REPLICATOR_SETTINGS_EX4> ex4Settings_;
+        FABRIC_REPLICATOR_SETTINGS * settings_ = nullptr;
 
         // used for tracing
         const Common::Guid partitionId_;

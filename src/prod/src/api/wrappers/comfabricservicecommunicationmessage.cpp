@@ -58,12 +58,12 @@ ComFabricServiceCommunicationMessage::~ComFabricServiceCommunicationMessage()
 
 FABRIC_MESSAGE_BUFFER *   ComFabricServiceCommunicationMessage::Get_Body()
 {
-    return body_.GetRawPointer();
+    return body_;
 }
 
 FABRIC_MESSAGE_BUFFER * ComFabricServiceCommunicationMessage::Get_Headers()
 {
-    return headers_.GetRawPointer();
+    return headers_;
 }
 
 HRESULT ComFabricServiceCommunicationMessage::ToNativeTransportMessage(

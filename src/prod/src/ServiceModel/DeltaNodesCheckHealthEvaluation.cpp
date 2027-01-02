@@ -107,11 +107,11 @@ ErrorCode DeltaNodesCheckHealthEvaluation::ToPublicApi(
             Trace.WriteInfo(TraceSource, "UnhealthyEvaluations::ToPublicApi error: {0}", error);
             return error;
         }
-        publicDeltaNodesCheckHealthEvaluation->UnhealthyEvaluations = publicHealthEvaluationList.GetRawPointer();
+        publicDeltaNodesCheckHealthEvaluation->UnhealthyEvaluations = publicHealthEvaluationList;
     }
 
     publicHealthEvaluation.Kind = FABRIC_HEALTH_EVALUATION_KIND_DELTA_NODES_CHECK;
-    publicHealthEvaluation.Value = publicDeltaNodesCheckHealthEvaluation.GetRawPointer();
+    publicHealthEvaluation.Value = publicDeltaNodesCheckHealthEvaluation;
 
     return ErrorCode::Success();
 }

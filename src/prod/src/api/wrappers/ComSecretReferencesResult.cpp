@@ -17,5 +17,5 @@ ComSecretReferencesResult::ComSecretReferencesResult(SecretReferencesDescription
 
 const FABRIC_SECRET_REFERENCE_LIST * STDMETHODCALLTYPE ComSecretReferencesResult::get_SecretReferences()
 {
-	return this->secretReferences_.GetRawPointer();
+	return this->secretReferences_;
 }

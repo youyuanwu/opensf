@@ -6,6 +6,7 @@
 #include "Common/FormatHandler.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringCollection.h"
+#include "ServiceModel/PublicApiList.h"
 
 import std;
 import opensf.common.error;
@@ -20,26 +21,20 @@ using namespace ServiceModel;
 void StringList::ToPublicAPI(
     /* [in] */ Common::ScopedHeap & heap,
     /* [in] */ Common::StringCollection const& stringCollection,
-    /* [out] */ Common::ReferencePointer<FABRIC_STRING_LIST> & referencePointer)
+    /* [out] */ FABRIC_STRING_LIST & publicDescription)
 {
-    auto count = stringCollection.size();
-    referencePointer->Count = static_cast<std::uint32_t>(count);
-
-    if (count > 0)
+    auto const count = CheckedPublicApiCount(stringCollection.size());
+    std::span<wchar_t const *> items;
+    if (count != 0)
     {
-        auto items = heap.AddArray<wchar_t const *>(count);
-
+        items = heap.AddArray<wchar_t const *>(count);
         for (std::size_t i = 0; i < items.size(); ++i)
         {
             items[i] = heap.AddString(stringCollection[i]);
         }
-
-        referencePointer->Items = items.data();
     }
-    else
-    {
-        referencePointer->Items = nullptr;
-    }
+    publicDescription.Count = count;
+    publicDescription.Items = items.data();
 }
 
 Common::ErrorCode StringList::FromPublicApi(/* [in] */ FABRIC_STRING_LIST const &publicStringList, /* [out] */ Common::StringCollection & stringCollection)

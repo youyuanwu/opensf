@@ -180,7 +180,7 @@ namespace Hosting2
         {
             return error;
         }
-        eventDesc.Properties = properties.GetRawPointer();
+        eventDesc.Properties = properties;
 
         return ErrorCode::Success();
     }

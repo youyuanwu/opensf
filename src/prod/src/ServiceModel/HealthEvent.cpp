@@ -65,7 +65,7 @@ ErrorCode HealthEvent::ToPublicApi(
         return error;
     }
 
-    healthEventInformation.HealthInformation = commonHealthInformation.GetRawPointer();
+    healthEventInformation.HealthInformation = commonHealthInformation;
     healthEventInformation.SourceUtcTimestamp = Common::DateTimeInterop::ToFileTime(sourceUtcTimestamp_);
     healthEventInformation.LastModifiedUtcTimestamp = Common::DateTimeInterop::ToFileTime(lastModifiedUtcTimestamp_);
     healthEventInformation.IsExpired = isExpired_;
@@ -75,7 +75,7 @@ ErrorCode HealthEvent::ToPublicApi(
     publicHealthEventEx1->LastWarningTransitionAt = Common::DateTimeInterop::ToFileTime(lastWarningTransitionAt_);
     publicHealthEventEx1->LastErrorTransitionAt = Common::DateTimeInterop::ToFileTime(lastErrorTransitionAt_);
 
-    healthEventInformation.Reserved = publicHealthEventEx1.GetRawPointer();
+    healthEventInformation.Reserved = publicHealthEventEx1;
 
     return ErrorCode::Success();
 }

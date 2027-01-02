@@ -40,7 +40,7 @@ ErrorCode PartitionEntityHealthInformation::ToPublicApi(
     partitionHealthReport->HealthInformation = commonHealthInformation;
             
     healthReport.Kind = FABRIC_HEALTH_REPORT_KIND_PARTITION;
-    healthReport.Value = partitionHealthReport.GetRawPointer();
+    healthReport.Value = partitionHealthReport;
     return ErrorCode::Success();
 }
 

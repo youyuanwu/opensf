@@ -63,7 +63,7 @@ void ServiceGroupMemberQueryResult::ToPublicApi(
     publicServiceGroupMembers->Count = length;
     publicServiceGroupMembers->Items = publicArray.data();
 
-    publicServiceGroupMemberQueryResult.Members = publicServiceGroupMembers.GetRawPointer();
+    publicServiceGroupMemberQueryResult.Members = publicServiceGroupMembers;
 }
 
 ServiceGroupMemberQueryResult::~ServiceGroupMemberQueryResult()

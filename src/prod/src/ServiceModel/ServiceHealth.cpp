@@ -68,7 +68,7 @@ Common::ErrorCode ServiceHealth::ToPublicApi(
         events_, 
         *publicHealthEventList);
     if (!error.IsSuccess()) { return error; }
-    publicServiceHealth.HealthEvents = publicHealthEventList.GetRawPointer();
+    publicServiceHealth.HealthEvents = publicHealthEventList;
 
     // Partitions
     auto publicPartitionsList = heap.AddItem<FABRIC_PARTITION_HEALTH_STATE_LIST>();
@@ -77,7 +77,7 @@ Common::ErrorCode ServiceHealth::ToPublicApi(
         partitionsAggregatedHealthStates_, 
         *publicPartitionsList);
     if (!error.IsSuccess()) { return error; }
-    publicServiceHealth.PartitionHealthStates = publicPartitionsList.GetRawPointer();
+    publicServiceHealth.PartitionHealthStates = publicPartitionsList;
 
     // Evaluation reasons
     auto publicHealthEvaluationList = heap.AddItem<FABRIC_HEALTH_EVALUATION_LIST>();
@@ -88,7 +88,7 @@ Common::ErrorCode ServiceHealth::ToPublicApi(
     if (!error.IsSuccess()) { return error; }
 
     auto ex1 = heap.AddItem<FABRIC_SERVICE_HEALTH_EX1>();
-    ex1->UnhealthyEvaluations = publicHealthEvaluationList.GetRawPointer();
+    ex1->UnhealthyEvaluations = publicHealthEvaluationList;
 
     // Health Statistics
     if (healthStats_)
@@ -97,12 +97,12 @@ Common::ErrorCode ServiceHealth::ToPublicApi(
         auto publicHealthStats = heap.AddItem<FABRIC_HEALTH_STATISTICS>();
         error = healthStats_->ToPublicApi(heap, *publicHealthStats);
         if (!error.IsSuccess()) { return error; }
-        ex2->HealthStatistics = publicHealthStats.GetRawPointer();
+        ex2->HealthStatistics = publicHealthStats;
 
-        ex1->Reserved = ex2.GetRawPointer();
+        ex1->Reserved = ex2;
     }
 
-    publicServiceHealth.Reserved = ex1.GetRawPointer();
+    publicServiceHealth.Reserved = ex1;
 
     return ErrorCode::Success();
 }

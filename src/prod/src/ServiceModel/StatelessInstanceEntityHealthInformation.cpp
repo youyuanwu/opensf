@@ -45,7 +45,7 @@ ErrorCode StatelessInstanceEntityHealthInformation::ToPublicApi(
     instanceHealthReport->HealthInformation = commonHealthInformation;
 
     healthReport.Kind = FABRIC_HEALTH_REPORT_KIND_STATELESS_SERVICE_INSTANCE;
-    healthReport.Value = instanceHealthReport.GetRawPointer();
+    healthReport.Value = instanceHealthReport;
     return ErrorCode::Success();
 }
 

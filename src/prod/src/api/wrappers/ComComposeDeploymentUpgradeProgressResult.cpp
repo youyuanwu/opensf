@@ -25,5 +25,5 @@ ComComposeDeploymentUpgradeProgressResult::ComComposeDeploymentUpgradeProgressRe
 
 const FABRIC_COMPOSE_DEPLOYMENT_UPGRADE_PROGRESS * STDMETHODCALLTYPE ComComposeDeploymentUpgradeProgressResult::get_UpgradeProgress()
 {
-    return upgradeProgress_.GetRawPointer();
+    return upgradeProgress_;
 }

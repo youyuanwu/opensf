@@ -47,12 +47,12 @@ ErrorCode SystemApplicationHealthEvaluation::ToPublicApi(
         heap, 
         unhealthyEvaluations_, 
         *publicUnhealthyEvaluations);
-    publicSystemApplicationHealthEvaluation->UnhealthyEvaluations = publicUnhealthyEvaluations.GetRawPointer();
+    publicSystemApplicationHealthEvaluation->UnhealthyEvaluations = publicUnhealthyEvaluations;
 
     publicSystemApplicationHealthEvaluation->AggregatedHealthState = aggregatedHealthState_;
     
     publicHealthEvaluation.Kind = FABRIC_HEALTH_EVALUATION_KIND_SYSTEM_APPLICATION;
-    publicHealthEvaluation.Value = publicSystemApplicationHealthEvaluation.GetRawPointer();
+    publicHealthEvaluation.Value = publicSystemApplicationHealthEvaluation;
     return ErrorCode::Success();
 }
 

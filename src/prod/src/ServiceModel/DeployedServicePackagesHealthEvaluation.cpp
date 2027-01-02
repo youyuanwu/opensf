@@ -58,10 +58,10 @@ ErrorCode DeployedServicePackagesHealthEvaluation::ToPublicApi(
         heap,
         unhealthyEvaluations_,
         *publicUnhealthyEvaluations);
-    publicDeployedServicePackagesHealthEvaluation->UnhealthyEvaluations = publicUnhealthyEvaluations.GetRawPointer();
+    publicDeployedServicePackagesHealthEvaluation->UnhealthyEvaluations = publicUnhealthyEvaluations;
 
     publicHealthEvaluation.Kind = FABRIC_HEALTH_EVALUATION_KIND_DEPLOYED_SERVICE_PACKAGES;
-    publicHealthEvaluation.Value = publicDeployedServicePackagesHealthEvaluation.GetRawPointer();
+    publicHealthEvaluation.Value = publicDeployedServicePackagesHealthEvaluation;
     return ErrorCode::Success();
 }
 

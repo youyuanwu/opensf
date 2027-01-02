@@ -91,7 +91,7 @@ ErrorCode ChaosReport::ToPublicApi(
 {
     auto publicChaosParametersPtr = heap.AddItem<FABRIC_CHAOS_PARAMETERS>();
     chaosParametersUPtr_->ToPublicApi(heap, *publicChaosParametersPtr);
-    result.ChaosParameters = publicChaosParametersPtr.GetRawPointer();
+    result.ChaosParameters = publicChaosParametersPtr;
 
     result.Status = ChaosStatus::ToPublicApi(status_);
 
@@ -109,7 +109,7 @@ ErrorCode ChaosReport::ToPublicApi(
         return error;
     }
 
-    result.History = publicChaosEventList.GetRawPointer();
+    result.History = publicChaosEventList;
 
     return ErrorCodeValue::Success;
 }

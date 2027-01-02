@@ -40,7 +40,7 @@ Common::ErrorCode BackupPolicy::ToPublicApi(
             auto policyDesc = heap.AddItem<FABRIC_FREQUENCY_BASED_BACKUP_POLICY>();
             error = backupFrequency_.ToPublicApi(heap, *policyDesc);
             if (!error.IsSuccess()) { return error; }
-            fabricBackupPolicy.PolicyDescription = policyDesc.GetRawPointer();
+            fabricBackupPolicy.PolicyDescription = policyDesc;
         }
         break;
 
@@ -49,7 +49,7 @@ Common::ErrorCode BackupPolicy::ToPublicApi(
             auto policyDesc1 = heap.AddItem<FABRIC_SCHEDULE_BASED_BACKUP_POLICY>();
             error = backupSchedule_.ToPublicApi(heap, *policyDesc1);
             if (!error.IsSuccess()) { return error; }
-            fabricBackupPolicy.PolicyDescription = policyDesc1.GetRawPointer();
+            fabricBackupPolicy.PolicyDescription = policyDesc1;
         }
         break;
 
@@ -62,7 +62,7 @@ Common::ErrorCode BackupPolicy::ToPublicApi(
     auto storeInfo = heap.AddItem<FABRIC_BACKUP_STORE_INFORMATION>();
     error = backupStoreInfo_.ToPublicApi(heap, *storeInfo);
     if (!error.IsSuccess()) { return error; }
-    fabricBackupPolicy.StoreInformation = storeInfo.GetRawPointer();
+    fabricBackupPolicy.StoreInformation = storeInfo;
 
     fabricBackupPolicy.Reserved = NULL;
     return error;

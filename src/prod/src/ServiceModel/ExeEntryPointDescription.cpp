@@ -443,9 +443,9 @@ void ExeEntryPointDescription::ToPublicApi(/* [in] */ ScopedHeap & heap, /* [out
     auto publicDescriptionEx2 = heap.AddItem<FABRIC_EXEHOST_ENTRY_POINT_DESCRIPTION_EX2>();
     publicDescriptionEx2->IsExternalExecutable = this->IsExternalExecutable;
 
-    publicDescriptionEx1->Reserved = publicDescriptionEx2.GetRawPointer();
+    publicDescriptionEx1->Reserved = publicDescriptionEx2;
 
-    publicDescription.Reserved = publicDescriptionEx1.GetRawPointer();
+    publicDescription.Reserved = publicDescriptionEx1;
 }
 
 void ExeEntryPointDescription::clear()

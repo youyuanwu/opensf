@@ -744,7 +744,7 @@ void SecuritySettings::ToPublicApi(Common::ScopedHeap & heap, FABRIC_SECURITY_CR
         if (securityCredentials.Kind ==  FABRIC_SECURITY_CREDENTIAL_KIND_X509_2)
         {
             auto x509SCredentials = heap.AddItem<FABRIC_X509_CREDENTIALS2>();
-            securityCredentials.Value = x509SCredentials.GetRawPointer();
+            securityCredentials.Value = x509SCredentials;
 
             x509SCredentials->ProtectionLevel = ProtectionLevel::ToPublic(protectionLevel_);
             x509SCredentials->CertLoadPath = heap.AddString(x509StoreName_);
@@ -768,8 +768,8 @@ void SecuritySettings::ToPublicApi(Common::ScopedHeap & heap, FABRIC_SECURITY_CR
             }
             x509SCredentials->RemoteX509Names = remoteX509NameArray.data();
 
-            ReferencePointer<FABRIC_X509_CREDENTIALS_EX3> x509Ex3RPtr = heap.AddItem<FABRIC_X509_CREDENTIALS_EX3>(); //allocate and zero memory
-            x509SCredentials->Reserved = x509Ex3RPtr.GetRawPointer();
+            auto x509Ex3RPtr = heap.AddItem<FABRIC_X509_CREDENTIALS_EX3>(); //allocate and zero memory
+            x509SCredentials->Reserved = x509Ex3RPtr;
  
             remoteCertIssuers_.ToPublicApi(heap, *x509Ex3RPtr);
 
@@ -777,7 +777,7 @@ void SecuritySettings::ToPublicApi(Common::ScopedHeap & heap, FABRIC_SECURITY_CR
         }
 
         auto x509SCredentials = heap.AddItem<FABRIC_X509_CREDENTIALS>();
-        securityCredentials.Value = x509SCredentials.GetRawPointer();
+        securityCredentials.Value = x509SCredentials;
 
         x509SCredentials->FindType = X509FindType::ToPublic(x509FindValue_->Type());
         x509SCredentials->FindValue = x509FindValue_->PrimaryValueToPublicPtr(heap);
@@ -792,16 +792,16 @@ void SecuritySettings::ToPublicApi(Common::ScopedHeap & heap, FABRIC_SECURITY_CR
             remoteX509Names_.IsEmpty())
             return;
 
-        ReferencePointer<FABRIC_X509_CREDENTIALS_EX1> x509Ex1RPtr = heap.AddItem<FABRIC_X509_CREDENTIALS_EX1>(); //allocate and zero memory
-        x509SCredentials->Reserved = x509Ex1RPtr.GetRawPointer();
+        auto x509Ex1RPtr = heap.AddItem<FABRIC_X509_CREDENTIALS_EX1>(); //allocate and zero memory
+        x509SCredentials->Reserved = x509Ex1RPtr;
         FABRIC_X509_CREDENTIALS_EX1 & x509Ex1 = *x509Ex1RPtr;
 
-        ReferencePointer<FABRIC_X509_CREDENTIALS_EX2> x509Ex2RPtr = heap.AddItem<FABRIC_X509_CREDENTIALS_EX2>(); //allocate and zero memory
-        x509Ex1.Reserved = x509Ex2RPtr.GetRawPointer();
+        auto x509Ex2RPtr = heap.AddItem<FABRIC_X509_CREDENTIALS_EX2>(); //allocate and zero memory
+        x509Ex1.Reserved = x509Ex2RPtr;
         FABRIC_X509_CREDENTIALS_EX2 & x509Ex2 = *x509Ex2RPtr;
 
-        ReferencePointer<FABRIC_X509_CREDENTIALS_EX3> x509Ex3RPtr = heap.AddItem<FABRIC_X509_CREDENTIALS_EX3>(); //allocate and zero memory
-        x509Ex2.Reserved = x509Ex3RPtr.GetRawPointer();
+        auto x509Ex3RPtr = heap.AddItem<FABRIC_X509_CREDENTIALS_EX3>(); //allocate and zero memory
+        x509Ex2.Reserved = x509Ex3RPtr;
 
         x509Ex2.RemoteCertThumbprintCount = (std::uint32_t)remoteCertThumbprints_.Value().size();
         auto remoteCertThumbprints = heap.AddArray<wchar_t const *>(remoteCertThumbprints_.Value().size());
@@ -837,7 +837,7 @@ void SecuritySettings::ToPublicApi(Common::ScopedHeap & heap, FABRIC_SECURITY_CR
         securityCredentials.Kind = FABRIC_SECURITY_CREDENTIAL_KIND_WINDOWS;
         auto windowsCredentials = heap.AddItem<FABRIC_WINDOWS_CREDENTIALS>();
         windowsCredentials->Reserved = nullptr;
-        securityCredentials.Value = windowsCredentials.GetRawPointer();
+        securityCredentials.Value = windowsCredentials;
 
         windowsCredentials->RemoteSpn = heap.AddString(remoteSpn_);
 

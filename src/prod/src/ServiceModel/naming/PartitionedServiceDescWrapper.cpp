@@ -551,7 +551,7 @@ void PartitionedServiceDescWrapper::ToPublicApi(/* [in] */ ScopedHeap &heap, /* 
         auto statefulDescription = heap.AddItem<FABRIC_STATEFUL_SERVICE_DESCRIPTION>();
 
         serviceDescription.Kind = FABRIC_SERVICE_DESCRIPTION_KIND_STATEFUL;
-        serviceDescription.Value = statefulDescription.GetRawPointer();
+        serviceDescription.Value = statefulDescription;
         statefulDescription->ApplicationName = heap.AddString(applicationName_);
         statefulDescription->ServiceName = heap.AddString(serviceName_);
         statefulDescription->ServiceTypeName = heap.AddString(serviceTypeName_);
@@ -588,7 +588,7 @@ void PartitionedServiceDescWrapper::ToPublicApi(/* [in] */ ScopedHeap &heap, /* 
             partitionDescription->LowKey = partitionDescription_.LowKey;
             partitionDescription->HighKey = partitionDescription_.HighKey;
             partitionDescription->Reserved = nullptr;
-            statefulDescription->PartitionSchemeDescription = partitionDescription.GetRawPointer();
+            statefulDescription->PartitionSchemeDescription = partitionDescription;
         }
         else if (partitionDescription_.Scheme == PartitionSchemeDescription::Named)
         {
@@ -603,7 +603,7 @@ void PartitionedServiceDescWrapper::ToPublicApi(/* [in] */ ScopedHeap &heap, /* 
 
             partitionDescription->Names = pNames.data();
             partitionDescription->Reserved = nullptr;
-            statefulDescription->PartitionSchemeDescription = partitionDescription.GetRawPointer();
+            statefulDescription->PartitionSchemeDescription = partitionDescription;
         }
         else
         {
@@ -630,13 +630,13 @@ void PartitionedServiceDescWrapper::ToPublicApi(/* [in] */ ScopedHeap &heap, /* 
         }
 
         auto statefulDescriptionEx1 = heap.AddItem<FABRIC_STATEFUL_SERVICE_DESCRIPTION_EX1>();
-        statefulDescription->Reserved = statefulDescriptionEx1.GetRawPointer();
+        statefulDescription->Reserved = statefulDescriptionEx1;
 
         // policy description
         if (policyCount > 0)
         {
             auto policyDescription = heap.AddItem<FABRIC_SERVICE_PLACEMENT_POLICY_LIST>();
-            statefulDescriptionEx1->PolicyList = policyDescription.GetRawPointer();
+            statefulDescriptionEx1->PolicyList = policyDescription;
             policyDescription->PolicyCount = policyCount;
 
             auto policies = heap.AddArray<FABRIC_SERVICE_PLACEMENT_POLICY_DESCRIPTION>(policyCount);
@@ -653,9 +653,9 @@ void PartitionedServiceDescWrapper::ToPublicApi(/* [in] */ ScopedHeap &heap, /* 
 
         auto failoverSettings = heap.AddItem<FABRIC_STATEFUL_SERVICE_FAILOVER_SETTINGS>();
         auto failoverSettingsEx1 = heap.AddItem<FABRIC_STATEFUL_SERVICE_FAILOVER_SETTINGS_EX1>();
-        failoverSettings->Reserved = failoverSettingsEx1.GetRawPointer();
+        failoverSettings->Reserved = failoverSettingsEx1;
 
-        statefulDescriptionEx1->FailoverSettings = failoverSettings.GetRawPointer();
+        statefulDescriptionEx1->FailoverSettings = failoverSettings;
 
         failoverSettings->Flags |= FABRIC_STATEFUL_SERVICE_SETTINGS_REPLICA_RESTART_WAIT_DURATION;
         failoverSettings->ReplicaRestartWaitDurationSeconds = replicaRestartWaitDurationSeconds_;
@@ -667,17 +667,17 @@ void PartitionedServiceDescWrapper::ToPublicApi(/* [in] */ ScopedHeap &heap, /* 
         failoverSettingsEx1->StandByReplicaKeepDurationSeconds = standByReplicaKeepDurationSeconds_;
 
         auto statefulDescriptionEx2 = heap.AddItem<FABRIC_STATEFUL_SERVICE_DESCRIPTION_EX2>();
-        statefulDescriptionEx1->Reserved = statefulDescriptionEx2.GetRawPointer();
+        statefulDescriptionEx1->Reserved = statefulDescriptionEx2;
         statefulDescriptionEx2->IsDefaultMoveCostSpecified = isDefaultMoveCostSpecified_;
         statefulDescriptionEx2->DefaultMoveCost = defaultMoveCost_;
 
         auto statefulDescriptionEx3 = heap.AddItem<FABRIC_STATEFUL_SERVICE_DESCRIPTION_EX3>();
-        statefulDescriptionEx2->Reserved = statefulDescriptionEx3.GetRawPointer();
+        statefulDescriptionEx2->Reserved = statefulDescriptionEx3;
         statefulDescriptionEx3->ServicePackageActivationMode = ServicePackageActivationMode::ToPublicApi(servicePackageActivationMode_);
         statefulDescriptionEx3->ServiceDnsName = heap.AddString(serviceDnsName_);
 
 	auto statefulDescriptionEx4 = heap.AddItem<FABRIC_STATEFUL_SERVICE_DESCRIPTION_EX4>();
-        statefulDescriptionEx3->Reserved = statefulDescriptionEx4.GetRawPointer();
+        statefulDescriptionEx3->Reserved = statefulDescriptionEx4;
         if (scalingPolicyCount > 0)
         {
             statefulDescriptionEx4->ScalingPolicyCount = scalingPolicyCount;
@@ -699,7 +699,7 @@ void PartitionedServiceDescWrapper::ToPublicApi(/* [in] */ ScopedHeap &heap, /* 
         auto statelessDescription = heap.AddItem<FABRIC_STATELESS_SERVICE_DESCRIPTION>();
 
         serviceDescription.Kind = FABRIC_SERVICE_DESCRIPTION_KIND_STATELESS;
-        serviceDescription.Value = statelessDescription.GetRawPointer();
+        serviceDescription.Value = statelessDescription;
         statelessDescription->ApplicationName = heap.AddString(applicationName_);
         statelessDescription->ServiceName = heap.AddString(serviceName_);
         statelessDescription->ServiceTypeName = heap.AddString(serviceTypeName_);
@@ -732,7 +732,7 @@ void PartitionedServiceDescWrapper::ToPublicApi(/* [in] */ ScopedHeap &heap, /* 
             partitionDescription->PartitionCount = partitionCount;
             partitionDescription->LowKey = partitionDescription_.LowKey;
             partitionDescription->HighKey = partitionDescription_.HighKey;
-            statelessDescription->PartitionSchemeDescription = partitionDescription.GetRawPointer();
+            statelessDescription->PartitionSchemeDescription = partitionDescription;
         }
         else if (partitionDescription_.Scheme == PartitionSchemeDescription::Named)
         {
@@ -746,7 +746,7 @@ void PartitionedServiceDescWrapper::ToPublicApi(/* [in] */ ScopedHeap &heap, /* 
             }
 
             partitionDescription->Names = pNames.data();
-            statelessDescription->PartitionSchemeDescription = partitionDescription.GetRawPointer();
+            statelessDescription->PartitionSchemeDescription = partitionDescription;
         }
         else
         {
@@ -773,13 +773,13 @@ void PartitionedServiceDescWrapper::ToPublicApi(/* [in] */ ScopedHeap &heap, /* 
         }
 
         auto statelessDescriptionEx1 = heap.AddItem<FABRIC_STATELESS_SERVICE_DESCRIPTION_EX1>();
-        statelessDescription->Reserved = statelessDescriptionEx1.GetRawPointer();
+        statelessDescription->Reserved = statelessDescriptionEx1;
 
         // policy description
         if (policyCount > 0)
         {
             auto policyDescription = heap.AddItem<FABRIC_SERVICE_PLACEMENT_POLICY_LIST>();
-            statelessDescriptionEx1->PolicyList = policyDescription.GetRawPointer();
+            statelessDescriptionEx1->PolicyList = policyDescription;
             policyDescription->PolicyCount = policyCount;
 
             auto policies = heap.AddArray<FABRIC_SERVICE_PLACEMENT_POLICY_DESCRIPTION>(policyCount);
@@ -795,17 +795,17 @@ void PartitionedServiceDescWrapper::ToPublicApi(/* [in] */ ScopedHeap &heap, /* 
         }
 
         auto statelessDescriptionEx2 = heap.AddItem<FABRIC_STATELESS_SERVICE_DESCRIPTION_EX2>();
-        statelessDescriptionEx1->Reserved = statelessDescriptionEx2.GetRawPointer();
+        statelessDescriptionEx1->Reserved = statelessDescriptionEx2;
         statelessDescriptionEx2->IsDefaultMoveCostSpecified = isDefaultMoveCostSpecified_;
         statelessDescriptionEx2->DefaultMoveCost = defaultMoveCost_;
 
         auto statelessDescriptionEx3 = heap.AddItem<FABRIC_STATELESS_SERVICE_DESCRIPTION_EX3>();
-        statelessDescriptionEx2->Reserved = statelessDescriptionEx3.GetRawPointer();
+        statelessDescriptionEx2->Reserved = statelessDescriptionEx3;
         statelessDescriptionEx3->ServicePackageActivationMode = ServicePackageActivationMode::ToPublicApi(servicePackageActivationMode_);
         statelessDescriptionEx3->ServiceDnsName = heap.AddString(serviceDnsName_);
 
 	auto statelessDescriptionEx4 = heap.AddItem<FABRIC_STATELESS_SERVICE_DESCRIPTION_EX4>();
-        statelessDescriptionEx3->Reserved = statelessDescriptionEx4.GetRawPointer();
+        statelessDescriptionEx3->Reserved = statelessDescriptionEx4;
 
         if (scalingPolicyCount > 0)
         {

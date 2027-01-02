@@ -61,10 +61,10 @@ ErrorCode ReplicaHealthEvaluation::ToPublicApi(
         unhealthyEvaluations_, 
         *publicHealthEvaluationList);
     if (!error.IsSuccess()) { return error; }
-    publicReplicaHealthEvaluation->UnhealthyEvaluations = publicHealthEvaluationList.GetRawPointer();
+    publicReplicaHealthEvaluation->UnhealthyEvaluations = publicHealthEvaluationList;
     
     publicHealthEvaluation.Kind = FABRIC_HEALTH_EVALUATION_KIND_REPLICA;
-    publicHealthEvaluation.Value = publicReplicaHealthEvaluation.GetRawPointer();
+    publicHealthEvaluation.Value = publicReplicaHealthEvaluation;
     return ErrorCode::Success();
 }
 

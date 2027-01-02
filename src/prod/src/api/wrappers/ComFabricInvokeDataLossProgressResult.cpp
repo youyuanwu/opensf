@@ -32,5 +32,5 @@ FABRIC_PARTITION_DATA_LOSS_PROGRESS * STDMETHODCALLTYPE ComFabricInvokeDataLossP
     auto invokeDataLossProgressPtr = heap_.AddItem<FABRIC_PARTITION_DATA_LOSS_PROGRESS>();
     result->ToPublicApi(heap_, *invokeDataLossProgressPtr);
 
-    return invokeDataLossProgressPtr.GetRawPointer();
+    return invokeDataLossProgressPtr;
 }

@@ -23,5 +23,5 @@ const FABRIC_ESE_LOCAL_STORE_SETTINGS * ComEseLocalStoreSettingsResult::get_Sett
     auto publicSettings = heap_.AddItem<FABRIC_ESE_LOCAL_STORE_SETTINGS>();
     impl_->ToPublicApi(heap_, *publicSettings);
 
-    return publicSettings.GetRawPointer();
+    return publicSettings;
 }

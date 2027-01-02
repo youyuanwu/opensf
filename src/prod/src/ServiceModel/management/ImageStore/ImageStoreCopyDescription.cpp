@@ -63,8 +63,8 @@ void ImageStoreCopyDescription::ToPublicApi(/* [in] */ Common::ScopedHeap & heap
     copyDes.RemoteDestination = heap.AddString(remoteDestination_);
 
     auto publicSkipFiles = heap.AddItem<FABRIC_STRING_LIST>();
-    StringList::ToPublicAPI(heap, skipFiles_, publicSkipFiles);
-    copyDes.SkipFiles = publicSkipFiles.GetRawPointer();
+    StringList::ToPublicAPI(heap, skipFiles_, *publicSkipFiles);
+    copyDes.SkipFiles = publicSkipFiles;
 
     copyDes.CheckMarkFile = checkMarkFile_;
     copyDes.CopyFlag = CopyFlag::ToPublicApi(copyFlag_);

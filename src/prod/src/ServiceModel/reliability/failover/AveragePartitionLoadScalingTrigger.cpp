@@ -89,7 +89,7 @@ void AveragePartitionLoadScalingTrigger::ToPublicApi(
     averagePartLoad->ScaleIntervalInSeconds = scaleIntervalInSeconds_;
 
     scalingPolicy.ScalingTriggerKind = FABRIC_SCALING_TRIGGER_KIND_AVERAGE_PARTITION_LOAD;
-    scalingPolicy.ScalingTriggerDescription = averagePartLoad.GetRawPointer();
+    scalingPolicy.ScalingTriggerDescription = averagePartLoad;
 }
 
 Common::ErrorCode AveragePartitionLoadScalingTrigger::FromPublicApi(

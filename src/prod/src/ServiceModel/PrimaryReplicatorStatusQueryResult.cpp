@@ -82,11 +82,11 @@ ErrorCode PrimaryReplicatorStatusQueryResult::ToPublicApi(
             if (ec.IsSuccess())
             {
                 auto primaryResult = heap.AddItem<FABRIC_PRIMARY_REPLICATOR_STATUS_QUERY_RESULT>();
-                primaryResult->RemoteReplicators = list.GetRawPointer();
-                primaryResult->ReplicationQueueStatus = queueStatus.GetRawPointer();
+                primaryResult->RemoteReplicators = list;
+                primaryResult->ReplicationQueueStatus = queueStatus;
 
                 publicResult.Role = this->role_;
-                publicResult.Value = primaryResult.GetRawPointer();
+                publicResult.Value = primaryResult;
             }
         }
     }

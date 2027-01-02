@@ -774,17 +774,17 @@ namespace Transport
         x509Credentials.AllowedCommonNames = remoteNames;
 
         ScopedHeap h;
-        ReferencePointer<FABRIC_X509_CREDENTIALS_EX1> x509Ex1RPtr = h.AddItem<FABRIC_X509_CREDENTIALS_EX1>();
-        ReferencePointer<FABRIC_X509_CREDENTIALS_EX2> x509Ex2RPtr = h.AddItem<FABRIC_X509_CREDENTIALS_EX2>();
-        ReferencePointer<FABRIC_X509_CREDENTIALS_EX3> x509Ex3RPtr = h.AddItem<FABRIC_X509_CREDENTIALS_EX3>();
+        auto x509Ex1RPtr = h.AddItem<FABRIC_X509_CREDENTIALS_EX1>();
+        auto x509Ex2RPtr = h.AddItem<FABRIC_X509_CREDENTIALS_EX2>();
+        auto x509Ex3RPtr = h.AddItem<FABRIC_X509_CREDENTIALS_EX3>();
 
-        x509Credentials.Reserved = x509Ex1RPtr.GetRawPointer();
+        x509Credentials.Reserved = x509Ex1RPtr;
         FABRIC_X509_CREDENTIALS_EX1 & ex1 = *x509Ex1RPtr;
 
-        ex1.Reserved = x509Ex2RPtr.GetRawPointer();
+        ex1.Reserved = x509Ex2RPtr;
         FABRIC_X509_CREDENTIALS_EX2 & ex2 = *((FABRIC_X509_CREDENTIALS_EX2*)(ex1.Reserved));
 
-        ex2.Reserved = x509Ex3RPtr.GetRawPointer();
+        ex2.Reserved = x509Ex3RPtr;
         FABRIC_X509_CREDENTIALS_EX3 & ex3 = *((FABRIC_X509_CREDENTIALS_EX3*)(ex2.Reserved));
         
         FABRIC_X509_ISSUER_NAME issuer1 = {};
@@ -887,10 +887,10 @@ namespace Transport
         LPCWSTR remoteNames[] = { remoteName0.c_str(), remoteName1.c_str() };
         x509Credentials.AllowedCommonNames = remoteNames;
         ScopedHeap h;
-        ReferencePointer<FABRIC_X509_CREDENTIALS_EX2> x509Ex2RPtr = h.AddItem<FABRIC_X509_CREDENTIALS_EX2>();
-        ReferencePointer<FABRIC_X509_CREDENTIALS_EX1> x509Ex1RPtr = h.AddItem<FABRIC_X509_CREDENTIALS_EX1>();
-        x509Ex1RPtr->Reserved = x509Ex2RPtr.GetRawPointer();
-        x509Credentials.Reserved = x509Ex1RPtr.GetRawPointer();
+        auto x509Ex2RPtr = h.AddItem<FABRIC_X509_CREDENTIALS_EX2>();
+        auto x509Ex1RPtr = h.AddItem<FABRIC_X509_CREDENTIALS_EX1>();
+        x509Ex1RPtr->Reserved = x509Ex2RPtr;
+        x509Credentials.Reserved = x509Ex1RPtr;
         FABRIC_X509_CREDENTIALS_EX1 & ex1 = *x509Ex1RPtr;
         FABRIC_X509_CREDENTIALS_EX2 & ex2 = *((FABRIC_X509_CREDENTIALS_EX2*)(ex1.Reserved));
         ex2.RemoteCertThumbprintCount = 1;
@@ -1027,8 +1027,8 @@ namespace Transport
         x509Credentials.ProtectionLevel = FABRIC_PROTECTION_LEVEL_ENCRYPTANDSIGN;
 
         ScopedHeap h;
-        ReferencePointer<FABRIC_X509_CREDENTIALS_EX3> x509Ex3RPtr = h.AddItem<FABRIC_X509_CREDENTIALS_EX3>();
-        x509Credentials.Reserved = x509Ex3RPtr.GetRawPointer();
+        auto x509Ex3RPtr = h.AddItem<FABRIC_X509_CREDENTIALS_EX3>();
+        x509Credentials.Reserved = x509Ex3RPtr;
         FABRIC_X509_CREDENTIALS_EX3 & ex3 = *((FABRIC_X509_CREDENTIALS_EX3*)(x509Credentials.Reserved));
         
         FABRIC_X509_ISSUER_NAME issuer1 = {};

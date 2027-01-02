@@ -165,10 +165,10 @@ void ClusterHealthPolicy::ToPublicApi(
     publicClusterHealthPolicy.MaxPercentUnhealthyApplications = this->maxPercentUnhealthyApplications_;
 
     auto ex1 = heap.AddItem<FABRIC_CLUSTER_HEALTH_POLICY_EX1>();
-    publicClusterHealthPolicy.Reserved = ex1.GetRawPointer();
+    publicClusterHealthPolicy.Reserved = ex1;
 
     auto publicAppTypePolicyMap = heap.AddItem<FABRIC_APPLICATION_TYPE_HEALTH_POLICY_MAP>();
-    ex1->ApplicationTypeHealthPolicyMap = publicAppTypePolicyMap.GetRawPointer();
+    ex1->ApplicationTypeHealthPolicyMap = publicAppTypePolicyMap;
     publicAppTypePolicyMap->Count = CheckedPublicApiCount(applicationTypeMap_.size());
 
     if (!applicationTypeMap_.empty())

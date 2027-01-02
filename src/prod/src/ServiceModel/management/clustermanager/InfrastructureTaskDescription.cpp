@@ -145,7 +145,7 @@ void InfrastructureTaskDescription::ToPublicApi(/* [in] */ Common::ScopedHeap & 
     result.TaskId = heap.AddString(taskInstance_.Id);
     result.InstanceId = taskInstance_.Instance;
 
-    result.NodeTasks = heap.AddItem<FABRIC_NODE_TASK_DESCRIPTION_LIST>().GetRawPointer();
+    result.NodeTasks = heap.AddItem<FABRIC_NODE_TASK_DESCRIPTION_LIST>();
     result.NodeTasks->Count = static_cast<std::uint32_t>(nodeTasks_.size());
     result.NodeTasks->Items = heap.AddArray<FABRIC_NODE_TASK_DESCRIPTION>(result.NodeTasks->Count).data();
 

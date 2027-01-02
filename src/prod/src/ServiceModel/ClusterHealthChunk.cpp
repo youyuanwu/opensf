@@ -66,7 +66,7 @@ ErrorCode ClusterHealthChunk::ToPublicApi(
             return error;
         }
 
-        publicClusterStateChunk.NodeHealthStateChunks = publicInner.GetRawPointer();
+        publicClusterStateChunk.NodeHealthStateChunks = publicInner;
     }
 
     // ApplicationHealthStateChunks
@@ -79,7 +79,7 @@ ErrorCode ClusterHealthChunk::ToPublicApi(
             return error;
         }
 
-        publicClusterStateChunk.ApplicationHealthStateChunks = publicInner.GetRawPointer();
+        publicClusterStateChunk.ApplicationHealthStateChunks = publicInner;
     }
 
     return ErrorCode::Success();

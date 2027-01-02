@@ -48,7 +48,7 @@ ErrorCode ChaosScheduleDescription::ToPublicApi(
 {
     auto publicChaosSchedulePtr = heap.AddItem<FABRIC_CHAOS_SCHEDULE>();
     scheduleUPtr_->ToPublicApi(heap, *publicChaosSchedulePtr);
-    result.Schedule = publicChaosSchedulePtr.GetRawPointer();
+    result.Schedule = publicChaosSchedulePtr;
 
     result.Version = version_;
 

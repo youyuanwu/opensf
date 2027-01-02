@@ -33,7 +33,7 @@ namespace Api
         const FABRIC_DEPLOYED_SERVICE_REPLICA_QUERY_RESULT_LIST *STDMETHODCALLTYPE get_DeployedReplicaList( void);
 
     private:
-        Common::ReferencePointer<FABRIC_DEPLOYED_SERVICE_REPLICA_QUERY_RESULT_LIST> deployedReplicaList_;
+        FABRIC_DEPLOYED_SERVICE_REPLICA_QUERY_RESULT_LIST * deployedReplicaList_ = nullptr;
         Common::ScopedHeap heap_;
     };
 

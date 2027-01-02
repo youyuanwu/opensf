@@ -52,7 +52,7 @@ ErrorCode NodeEntityHealthInformation::ToPublicApi(
     nodeHealthInformation->HealthInformation = healthInformation;
 
     healthReport.Kind = kind_;
-    healthReport.Value = nodeHealthInformation.GetRawPointer();
+    healthReport.Value = nodeHealthInformation;
     return ErrorCode::Success();
 }
 

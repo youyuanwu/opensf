@@ -39,7 +39,7 @@ void ServiceGroupMemberTypeQueryResult::ToPublicApi(
     auto memberList = heap.AddItem<FABRIC_SERVICE_GROUP_TYPE_MEMBER_DESCRIPTION_LIST>();
     ToPublicApiListWithNullableItems(heap, serviceGroupMembers_, *memberList);
 
-    publicServiceGroupMemberTypeQueryResult.ServiceGroupMemberTypeDescription = memberList.GetRawPointer();
+    publicServiceGroupMemberTypeQueryResult.ServiceGroupMemberTypeDescription = memberList;
 
     publicServiceGroupMemberTypeQueryResult.ServiceManifestName = heap.AddString(serviceManifestName_);
 }

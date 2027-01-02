@@ -33,7 +33,7 @@ namespace Api
         const FABRIC_DEPLOYED_CODE_PACKAGE_QUERY_RESULT_LIST *STDMETHODCALLTYPE get_DeployedCodePackageList( void);
 
     private:
-        Common::ReferencePointer<FABRIC_DEPLOYED_CODE_PACKAGE_QUERY_RESULT_LIST> deployedCodePackageList_;
+        FABRIC_DEPLOYED_CODE_PACKAGE_QUERY_RESULT_LIST * deployedCodePackageList_ = nullptr;
         Common::ScopedHeap heap_;
     };
 

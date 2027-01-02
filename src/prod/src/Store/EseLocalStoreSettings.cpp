@@ -374,37 +374,37 @@ namespace Store
         publicSettings.MaxVerPages = maxVerPages_;
         publicSettings.MaxAsyncCommitDelayInMilliseconds = static_cast<LONG>(maxAsyncCommitDelay_.TotalMilliseconds());
 
-        ReferencePointer<FABRIC_ESE_LOCAL_STORE_SETTINGS_EX1> ex1Settings = heap.AddItem<FABRIC_ESE_LOCAL_STORE_SETTINGS_EX1>();
+        auto ex1Settings = heap.AddItem<FABRIC_ESE_LOCAL_STORE_SETTINGS_EX1>();
         ex1Settings->EnableIncrementalBackup = enableIncrementalBackup_;
 
-        publicSettings.Reserved = ex1Settings.GetRawPointer();
+        publicSettings.Reserved = ex1Settings;
 
         auto ex2Settings = heap.AddItem<FABRIC_ESE_LOCAL_STORE_SETTINGS_EX2>();
         ex2Settings->MaxCacheSizeInMB = maxCacheSizeInMB_;
 
-        ex1Settings->Reserved = ex2Settings.GetRawPointer();
+        ex1Settings->Reserved = ex2Settings;
 
         auto ex3Settings = heap.AddItem<FABRIC_ESE_LOCAL_STORE_SETTINGS_EX3>();
         ex3Settings->MaxDefragFrequencyInMinutes = static_cast<LONG>(maxDefragFrequency_.TotalRoundedMinutes());
         ex3Settings->DefragThresholdInMB = defragThresholdInMB_;
         ex3Settings->DatabasePageSizeInKB = dbPageSizeInKB_;
 
-        ex2Settings->Reserved = ex3Settings.GetRawPointer();
+        ex2Settings->Reserved = ex3Settings;
 
         auto ex4Settings = heap.AddItem<FABRIC_ESE_LOCAL_STORE_SETTINGS_EX4>();
         ex4Settings->CompactionThresholdInMB = compactionThresholdInMB_;
 
-        ex3Settings->Reserved = ex4Settings.GetRawPointer();
+        ex3Settings->Reserved = ex4Settings;
 
         auto ex5Settings = heap.AddItem<FABRIC_ESE_LOCAL_STORE_SETTINGS_EX5>();
         ex5Settings->IntrinsicValueThresholdInBytes = intrinsicValueThresholdInBytes_;
 
-        ex4Settings->Reserved = ex5Settings.GetRawPointer();
+        ex4Settings->Reserved = ex5Settings;
 
         auto ex6Settings = heap.AddItem<FABRIC_ESE_LOCAL_STORE_SETTINGS_EX6>();
         ex6Settings->EnableOverwriteOnUpdate = enableOverwriteOnUpdate_;
 
-        ex5Settings->Reserved = ex6Settings.GetRawPointer();
+        ex5Settings->Reserved = ex6Settings;
     }
 
     void EseLocalStoreSettings::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const

@@ -57,17 +57,17 @@ ErrorCode ContainerImageDescription::ToPublicApi(
         return error;
     }
 
-    fabricContainerImageDesc.RepositoryCredential = repoCredential.GetRawPointer();
+    fabricContainerImageDesc.RepositoryCredential = repoCredential;
 
     auto fabricContainerImageDescEx1 = heap.AddItem<FABRIC_CONTAINER_IMAGE_DESCRIPTION_EX1>();
     fabricContainerImageDescEx1->UseDefaultRepositoryCredentials = this->UseDefaultRepositoryCredentials;
-    fabricContainerImageDesc.Reserved = fabricContainerImageDescEx1.GetRawPointer();
+    fabricContainerImageDesc.Reserved = fabricContainerImageDescEx1;
 
     auto fabricContainerImageDescEx2 = heap.AddItem<FABRIC_CONTAINER_IMAGE_DESCRIPTION_EX2>();
     fabricContainerImageDescEx2->UseTokenAuthenticationCredentials = this->UseTokenAuthenticationCredentials;
     fabricContainerImageDescEx2->Reserved = nullptr;
 
-    fabricContainerImageDescEx1->Reserved = fabricContainerImageDescEx2.GetRawPointer();
+    fabricContainerImageDescEx1->Reserved = fabricContainerImageDescEx2;
 
     return ErrorCode(ErrorCodeValue::Success);
 }

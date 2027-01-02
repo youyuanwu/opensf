@@ -37,7 +37,7 @@ ComGetTestCommandStatusResult::ComGetTestCommandStatusResult(
 
 const TEST_COMMAND_QUERY_RESULT_LIST *STDMETHODCALLTYPE ComGetTestCommandStatusResult::get_Result(void)
 {
-    return result_.GetRawPointer();
+    return result_;
 }
 
 

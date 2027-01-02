@@ -233,7 +233,7 @@ void SecurityPrincipalX509::ToPublic(Common::ScopedHeap & heap, FABRIC_SECURITY_
 {
     securityPrincipal.Kind = FABRIC_SECURITY_PRINCIPAL_IDENTIFIER_KIND_X509;
     auto refPtr = heap.AddItem<FABRIC_SECURITY_X509_PRINCIPAL_IDENTIFIER>();
-    securityPrincipal.Value = refPtr.GetRawPointer();
+    securityPrincipal.Value = refPtr;
     refPtr->CommonName = heap.AddString(commonName_);
 }
 
@@ -260,7 +260,7 @@ void SecurityPrincipalClaim::ToPublic(Common::ScopedHeap & heap, FABRIC_SECURITY
 {
     securityPrincipal.Kind = FABRIC_SECURITY_PRINCIPAL_IDENTIFIER_KIND_CLAIM;
     auto refPtr = heap.AddItem<FABRIC_SECURITY_CLAIM_PRINCIPAL_IDENTIFIER>();
-    securityPrincipal.Value = refPtr.GetRawPointer();
+    securityPrincipal.Value = refPtr;
     refPtr->Claim = heap.AddString(Claim());
 }
 
@@ -313,7 +313,7 @@ void SecurityPrincipalWindows::ToPublic(Common::ScopedHeap & heap, FABRIC_SECURI
 {
     securityPrincipal.Kind = FABRIC_SECURITY_PRINCIPAL_IDENTIFIER_KIND_WINDOWS;
     auto refPtr = heap.AddItem<FABRIC_SECURITY_WINDOWS_PRINCIPAL_IDENTIFIER>();
-    securityPrincipal.Value = refPtr.GetRawPointer();
+    securityPrincipal.Value = refPtr;
     std::wstring accountName;
     auto error = GetAccountName(accountName);
     TESTASSERT_IFNOT(error.IsSuccess());

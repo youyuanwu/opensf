@@ -33,7 +33,7 @@ namespace Api
         const FABRIC_REPLICATOR_STATUS_QUERY_RESULT *STDMETHODCALLTYPE get_ReplicatorStatus( void);
 
     private:
-        Common::ReferencePointer<FABRIC_REPLICATOR_STATUS_QUERY_RESULT> result_;
+        FABRIC_REPLICATOR_STATUS_QUERY_RESULT * result_ = nullptr;
         Common::ScopedHeap heap_;
     };
 

@@ -318,7 +318,7 @@ FABRIC_REPLICA_INFORMATION ReplicaConfiguration::CreateReplicaInformation(
     auto ex1 = heap.AddItem<FABRIC_REPLICA_INFORMATION_EX1>();
     ex1->MustCatchup = mustCatchup;
     ex1->Reserved = NULL;
-    replicaInfo.Reserved = ex1.GetRawPointer();
+    replicaInfo.Reserved = ex1;
 
     return replicaInfo;
 }

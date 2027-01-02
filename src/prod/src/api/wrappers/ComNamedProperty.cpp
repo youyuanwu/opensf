@@ -19,10 +19,10 @@ ComNamedProperty::ComNamedProperty(NamePropertyResult && property)
     , bytes_(property.TakeBytes())
     , property_()
 {
-    property_ = heap_.AddItem<FABRIC_NAMED_PROPERTY>().GetRawPointer();
+    property_ = heap_.AddItem<FABRIC_NAMED_PROPERTY>();
 
-    Common::ReferencePointer<FABRIC_NAMED_PROPERTY_METADATA> metadata = heap_.AddItem<FABRIC_NAMED_PROPERTY_METADATA>();
-    property_->Metadata = metadata.GetRawPointer();
+    auto metadata = heap_.AddItem<FABRIC_NAMED_PROPERTY_METADATA>();
+    property_->Metadata = metadata;
 
     property.Metadata.ToPublicApi(heap_, *metadata);
 
@@ -34,10 +34,10 @@ ComNamedProperty::ComNamedProperty(NamePropertyMetadataResult && propertyMetadat
     , bytes_()
     , property_()
 {
-    property_ = heap_.AddItem<FABRIC_NAMED_PROPERTY>().GetRawPointer();
+    property_ = heap_.AddItem<FABRIC_NAMED_PROPERTY>();
 
-    Common::ReferencePointer<FABRIC_NAMED_PROPERTY_METADATA> metadata = heap_.AddItem<FABRIC_NAMED_PROPERTY_METADATA>();
-    property_->Metadata = metadata.GetRawPointer();
+    auto metadata = heap_.AddItem<FABRIC_NAMED_PROPERTY_METADATA>();
+    property_->Metadata = metadata;
 
     propertyMetadata.ToPublicApi(heap_, *metadata);
 

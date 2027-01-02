@@ -71,7 +71,7 @@ Common::ErrorCode ApplicationHealth::ToPublicApi(
         servicesAggregatedHealthStates_,
         *publicServicesList);
     if (!error.IsSuccess()) { return error; }
-    publicApplicationHealth.ServiceHealthStates = publicServicesList.GetRawPointer();
+    publicApplicationHealth.ServiceHealthStates = publicServicesList;
 
     // DeployedApplications
     auto publicDeployedApplicationsList = heap.AddItem<FABRIC_DEPLOYED_APPLICATION_HEALTH_STATE_LIST>();
@@ -80,7 +80,7 @@ Common::ErrorCode ApplicationHealth::ToPublicApi(
         deployedApplicationsAggregatedHealthStates_, 
         *publicDeployedApplicationsList);
     if (!error.IsSuccess()) { return error; }
-    publicApplicationHealth.DeployedApplicationHealthStates = publicDeployedApplicationsList.GetRawPointer();
+    publicApplicationHealth.DeployedApplicationHealthStates = publicDeployedApplicationsList;
 
     // Events 
     auto publicHealthEventList = heap.AddItem<FABRIC_HEALTH_EVENT_LIST>();
@@ -89,7 +89,7 @@ Common::ErrorCode ApplicationHealth::ToPublicApi(
         events_, 
         *publicHealthEventList);
     if (!error.IsSuccess()) { return error; }
-    publicApplicationHealth.HealthEvents = publicHealthEventList.GetRawPointer();
+    publicApplicationHealth.HealthEvents = publicHealthEventList;
 
     // Evaluation reasons
     auto publicHealthEvaluationList = heap.AddItem<FABRIC_HEALTH_EVALUATION_LIST>();
@@ -99,7 +99,7 @@ Common::ErrorCode ApplicationHealth::ToPublicApi(
         *publicHealthEvaluationList);
     if (!error.IsSuccess()) { return error; }
     auto ex1 = heap.AddItem<FABRIC_APPLICATION_HEALTH_EX1>();
-    ex1->UnhealthyEvaluations = publicHealthEvaluationList.GetRawPointer();
+    ex1->UnhealthyEvaluations = publicHealthEvaluationList;
 
     // Health Statistics
     if (healthStats_)
@@ -109,12 +109,12 @@ Common::ErrorCode ApplicationHealth::ToPublicApi(
         error = healthStats_->ToPublicApi(heap, *publicHealthStats);
         if (!error.IsSuccess()) { return error; }
 
-        ex2->HealthStatistics = publicHealthStats.GetRawPointer();
+        ex2->HealthStatistics = publicHealthStats;
 
-        ex1->Reserved = ex2.GetRawPointer();
+        ex1->Reserved = ex2;
     }
 
-    publicApplicationHealth.Reserved = ex1.GetRawPointer();
+    publicApplicationHealth.Reserved = ex1;
     
     return ErrorCode::Success();
 }

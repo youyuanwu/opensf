@@ -256,7 +256,7 @@ ErrorCode ResourceGovernancePolicyDescription::ToPublicApi(
     fabricResourceGovernancePolicyDescEx1->ShmSizeInMB = ShmSizeInMB;
     fabricResourceGovernancePolicyDescEx1->Reserved = nullptr;
 
-    fabricResourceGovernancePolicyDesc.Reserved = fabricResourceGovernancePolicyDescEx1.GetRawPointer();
+    fabricResourceGovernancePolicyDesc.Reserved = fabricResourceGovernancePolicyDescEx1;
 
     return ErrorCode::Success();
 }

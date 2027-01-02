@@ -24,5 +24,5 @@ ComSecretsResult::ComSecretsResult(SecretsDescription const & secretDescription)
 
 const FABRIC_SECRET_LIST * STDMETHODCALLTYPE ComSecretsResult::get_Secrets()
 {
-	return this->secrets_.GetRawPointer();
+	return this->secrets_;
 }

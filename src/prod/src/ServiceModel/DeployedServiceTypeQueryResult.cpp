@@ -50,7 +50,7 @@ void DeployedServiceTypeQueryResult::ToPublicApi(
 
     queryResultEx1->ServicePackageActivationId = heap.AddString(servicePackageActivationId_);
     queryResultEx1->Reserved = nullptr;
-    publicDeployedServiceTypeQueryResult.Reserved = queryResultEx1.GetRawPointer();
+    publicDeployedServiceTypeQueryResult.Reserved = queryResultEx1;
 }
 
 void DeployedServiceTypeQueryResult::WriteTo(Common::TextWriter& w, Common::FormatOptions const &) const

@@ -33,7 +33,7 @@ namespace Api
         const FABRIC_PROVISIONED_CONFIG_VERSION_QUERY_RESULT_LIST *STDMETHODCALLTYPE get_ProvisionedConfigVersionList( void);
 
     private:
-        Common::ReferencePointer<FABRIC_PROVISIONED_CONFIG_VERSION_QUERY_RESULT_LIST> configVersionList_;
+        FABRIC_PROVISIONED_CONFIG_VERSION_QUERY_RESULT_LIST * configVersionList_ = nullptr;
         Common::ScopedHeap heap_;
     };
 

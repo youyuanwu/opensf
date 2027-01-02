@@ -105,13 +105,13 @@ void KeyValueStoreQueryResult::ToPublicApi(
     {
         auto publicMigration = heap.AddItem<FABRIC_KEY_VALUE_STORE_MIGRATION_QUERY_RESULT>();
         migrationDetails_->ToPublicApi(heap, *publicMigration);
-        ex1->MigrationStatus = publicMigration.GetRawPointer();
+        ex1->MigrationStatus = publicMigration;
     }
 
-    kvsPublicResult->Reserved = ex1.GetRawPointer();
+    kvsPublicResult->Reserved = ex1;
 
     publicResult.Kind = FABRIC_SERVICE_REPLICA_KIND_KEY_VALUE_STORE;
-    publicResult.Value = kvsPublicResult.GetRawPointer();
+    publicResult.Value = kvsPublicResult;
 }
 
 ErrorCode KeyValueStoreQueryResult::FromPublicApi(

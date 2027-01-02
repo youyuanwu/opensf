@@ -5,7 +5,6 @@
 #include "Common/ComponentRoot.h"
 #include "Common/FabricComponent.h"
 #include "Common/FabricSerializer.h"
-#include "Common/ReferencePointer.h"
 #include "Common/TextTraceComponent.h"
 #include "Common/Timer.h"
 #include "ServiceModel/HealthReportTypes.h"

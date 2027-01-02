@@ -67,5 +67,5 @@ void SetChaosScheduleDescription::ToPublicApi(
 {
     auto publicChaosScheduleDescriptionPtr = heap.AddItem<FABRIC_CHAOS_SCHEDULE_DESCRIPTION>();
     chaosScheduleDescriptionUPtr_->ToPublicApi(heap, *publicChaosScheduleDescriptionPtr);
-    result.ChaosScheduleDescription = publicChaosScheduleDescriptionPtr.GetRawPointer();
+    result.ChaosScheduleDescription = publicChaosScheduleDescriptionPtr;
 }

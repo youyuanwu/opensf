@@ -21,11 +21,11 @@ namespace Api
         heap_()
     {
         result_ = heap_.AddItem<FABRIC_REPLICATOR_STATUS_QUERY_RESULT>();
-        queryResult->ToPublicApi(heap_, *result_.GetRawPointer());
+        queryResult->ToPublicApi(heap_, *result_);
     }
 
     const FABRIC_REPLICATOR_STATUS_QUERY_RESULT *STDMETHODCALLTYPE ComGetReplicatorStatusResult::get_ReplicatorStatus(void)
     {
-        return result_.GetRawPointer();
+        return result_;
     }
 }

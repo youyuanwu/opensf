@@ -40,6 +40,19 @@ namespace
             }
         };
 
+        "PublicApiList/StringListWritesCallerStorage"_test = []
+        {
+            Common::ScopedHeap heap;
+            FABRIC_STRING_LIST output{};
+            StringList::ToPublicAPI(heap, {L"one", L"two"}, output);
+            expect(output.Count == 2u && output.Items != nullptr) << fatal;
+            expect(std::wstring_view(output.Items[0]) == L"one");
+            expect(std::wstring_view(output.Items[1]) == L"two");
+
+            StringList::ToPublicAPI(heap, {}, output);
+            expect(output.Count == 0u && output.Items == nullptr);
+        };
+
         "PublicApiList/SignedPartitionCountBounds"_test = []
         {
             constexpr std::size_t limit = std::numeric_limits<std::int32_t>::max();

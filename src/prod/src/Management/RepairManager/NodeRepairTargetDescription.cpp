@@ -68,9 +68,9 @@ ErrorCode NodeRepairTargetDescription::FromPublicApi(FABRIC_REPAIR_TARGET_DESCRI
 void NodeRepairTargetDescription::ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_REPAIR_TARGET_DESCRIPTION & result) const
 {
     auto publicNodeList = heap.AddItem<FABRIC_STRING_LIST>();
-    StringList::ToPublicAPI(heap, nodeList_, publicNodeList);
+    StringList::ToPublicAPI(heap, nodeList_, *publicNodeList);
     result.Kind = RepairTargetKind::ToPublicApi(kind_);
-    result.Value = publicNodeList.GetRawPointer();
+    result.Value = publicNodeList;
 }
 
 void NodeRepairTargetDescription::WriteTo(Common::TextWriter& w, Common::FormatOptions const &) const

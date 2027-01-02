@@ -56,12 +56,12 @@ void CodePackageEntryPoint::ToPublicApi(
 
     auto publicCodePackageStatistics = heap.AddItem<FABRIC_CODE_PACKAGE_ENTRY_POINT_STATISTICS>();
     statistics_.ToPublicApi(heap, *publicCodePackageStatistics);    
-    publicCodePackageEntryPoint.Statistics = publicCodePackageStatistics.GetRawPointer();
+    publicCodePackageEntryPoint.Statistics = publicCodePackageStatistics;
 
     auto publicCodePackageEntryEx1 = heap.AddItem<FABRIC_CODE_PACKAGE_ENTRY_POINT_EX1>();
     publicCodePackageEntryEx1->CodePackageInstanceId = instanceId_;
 
-    publicCodePackageEntryPoint.Reserved = publicCodePackageEntryEx1.GetRawPointer();
+    publicCodePackageEntryPoint.Reserved = publicCodePackageEntryEx1;
 }
 
 void CodePackageEntryPoint::WriteTo(Common::TextWriter& w, Common::FormatOptions const &) const

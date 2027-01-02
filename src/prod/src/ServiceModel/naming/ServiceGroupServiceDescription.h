@@ -36,7 +36,7 @@ namespace Naming
         
         std::vector<std::byte> serializedServiceGroupDescription_;
         
-        Common::ReferencePointer<FABRIC_SERVICE_DESCRIPTION> serviceDescription_;
+        FABRIC_SERVICE_DESCRIPTION * serviceDescription_ = nullptr;
         ServiceModel::CServiceGroupDescription serviceGroupDescription_;
 
         Common::ScopedHeap heap_;

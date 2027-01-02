@@ -118,7 +118,7 @@ FABRIC_APPLICATION_UPGRADE_PROGRESS * STDMETHODCALLTYPE ComApplicationUpgradePro
     auto progressPtr = heap_.AddItem<FABRIC_APPLICATION_UPGRADE_PROGRESS>();
     impl_->ToPublicApi(heap_, *progressPtr);
 
-    return progressPtr.GetRawPointer();
+    return progressPtr;
 }
 
 std::uint64_t ComApplicationUpgradeProgressResult::GetUpgradeInstance()

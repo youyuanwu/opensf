@@ -218,21 +218,21 @@ void EntryPointDescription::ToPublicApi(/* [in] */ ScopedHeap & heap, /* [out] *
         {
             auto exe = heap.AddItem<FABRIC_EXEHOST_ENTRY_POINT_DESCRIPTION>();
             this->ExeEntryPoint.ToPublicApi(heap, *exe);
-            publicDescription.Value = exe.GetRawPointer();
+            publicDescription.Value = exe;
         }
         break;
     case EntryPointType::DllHost:
         {
             auto host = heap.AddItem<FABRIC_DLLHOST_ENTRY_POINT_DESCRIPTION>();
             this->DllHostEntryPoint.ToPublicApi(heap, *host);
-            publicDescription.Value = host.GetRawPointer();
+            publicDescription.Value = host;
         }
         break;
     case EntryPointType::ContainerHost:
         {
             auto host = heap.AddItem<FABRIC_CONTAINERHOST_ENTRY_POINT_DESCRIPTION>();
             this->ContainerEntryPoint.ToPublicApi(heap, *host);
-            publicDescription.Value = host.GetRawPointer();
+            publicDescription.Value = host;
         }
         break;
     default:

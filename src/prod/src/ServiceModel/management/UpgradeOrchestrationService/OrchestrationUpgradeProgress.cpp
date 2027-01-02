@@ -106,7 +106,7 @@ void OrchestrationUpgradeProgress::ToPublicApi(/* [in] */ Common::ScopedHeap & h
 
     auto ex2 = heap.AddItem<FABRIC_ORCHESTRATION_UPGRADE_PROGRESS_EX2>();
     ex2->Details = heap.AddString(details_);
-    ex1->Reserved = ex2.GetRawPointer();
+    ex1->Reserved = ex2;
 
-    progress.Reserved = ex1.GetRawPointer();
+    progress.Reserved = ex1;
 }

@@ -35,6 +35,6 @@ namespace Api
 
     private:
         Common::ScopedHeap heap_;
-        Common::ReferencePointer<FABRIC_CLUSTER_HEALTH> clusterHealth_;
+        FABRIC_CLUSTER_HEALTH * clusterHealth_ = nullptr;
     };
 }

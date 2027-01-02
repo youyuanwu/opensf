@@ -304,7 +304,7 @@ void PrincipalsDescription::ToPublicApi(
             securityUserDescriptionList->Items = nullptr;
         }
 
-        publicDescription.Users = securityUserDescriptionList.GetRawPointer();
+        publicDescription.Users = securityUserDescriptionList;
     }
 
     {
@@ -328,7 +328,7 @@ void PrincipalsDescription::ToPublicApi(
             securityGroupDescriptionList->Items = nullptr;
         }
 
-        publicDescription.Groups = securityGroupDescriptionList.GetRawPointer();
+        publicDescription.Groups = securityGroupDescriptionList;
     }
 }
 

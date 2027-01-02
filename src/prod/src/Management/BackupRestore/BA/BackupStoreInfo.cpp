@@ -35,7 +35,7 @@ Common::ErrorCode BackupStoreInfo::ToPublicApi(
             auto azureStorage = heap.AddItem<FABRIC_BACKUP_STORE_AZURE_STORAGE_INFORMATION>();
             error = azureStorageInfo_.ToPublicApi(heap, *azureStorage);
             if (!error.IsSuccess()) { return error; }
-            backupStoreInfo.StoreAccessInformation = azureStorage.GetRawPointer();
+            backupStoreInfo.StoreAccessInformation = azureStorage;
         }
         break;
 
@@ -44,7 +44,7 @@ Common::ErrorCode BackupStoreInfo::ToPublicApi(
             auto fileStorage = heap.AddItem<FABRIC_BACKUP_STORE_FILE_SHARE_INFORMATION>();
             error = fileShareInfo_.ToPublicApi(heap, *fileStorage);
             if (!error.IsSuccess()) { return error; }
-            backupStoreInfo.StoreAccessInformation = fileStorage.GetRawPointer();
+            backupStoreInfo.StoreAccessInformation = fileStorage;
         }
         break;
 
@@ -53,7 +53,7 @@ Common::ErrorCode BackupStoreInfo::ToPublicApi(
             auto dsmsAzureStorage = heap.AddItem<FABRIC_BACKUP_STORE_DSMS_AZURE_STORAGE_INFORMATION>();
             error = azureStorageInfo_.ToPublicApi(heap, *dsmsAzureStorage);
             if (!error.IsSuccess()) { return error; }
-            backupStoreInfo.StoreAccessInformation = dsmsAzureStorage.GetRawPointer();
+            backupStoreInfo.StoreAccessInformation = dsmsAzureStorage;
         }
         break;
     }

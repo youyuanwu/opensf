@@ -32,5 +32,5 @@ FABRIC_PARTITION_RESTART_PROGRESS * STDMETHODCALLTYPE ComFabricRestartPartitionP
     auto restartPartitionProgressPtr = heap_.AddItem<FABRIC_PARTITION_RESTART_PROGRESS>();
     progress->ToPublicApi(heap_, *restartPartitionProgressPtr);
 
-    return restartPartitionProgressPtr.GetRawPointer();
+    return restartPartitionProgressPtr;
 }

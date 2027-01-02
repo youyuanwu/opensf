@@ -87,7 +87,7 @@ Common::ErrorCode EntityKindHealthStateCount::ToPublicApi(
     auto publicHealthStateCount = heap.AddItem<FABRIC_HEALTH_STATE_COUNT>();
     healthCount_.ToPublicApi(heap, *publicHealthStateCount);
 
-    publicHealthCount.HealthStateCount = publicHealthStateCount.GetRawPointer();
+    publicHealthCount.HealthStateCount = publicHealthStateCount;
     return ErrorCode::Success();
 }
 

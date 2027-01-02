@@ -28,6 +28,13 @@ namespace
             Common::ComPointer<IFabricTransportMessage> wrapper;
             expect(ComFabricTransportMessage::Create(
                 MakeMessage({{data, sizeof(data)}}), wrapper.InitializationAddress()) == S_OK) << fatal;
+            FABRIC_TRANSPORT_MESSAGE_BUFFER sentinel{};
+            FABRIC_TRANSPORT_MESSAGE_BUFFER const * header = &sentinel;
+            FABRIC_TRANSPORT_MESSAGE_BUFFER const * buffers = nullptr;
+            ULONG count = 0;
+            wrapper->GetHeaderAndBodyBuffer(&header, &count, &buffers);
+            expect(header == nullptr);
+            expect(count == 1u && buffers != nullptr);
             Transport::MessageUPtr result;
             expect(ComFabricTransportMessage::ToNativeTransportMessage(wrapper.GetRawPointer(), {}, result) == S_OK) << fatal;
             wrapper.Release();

@@ -32,6 +32,6 @@ namespace Api
 
     private:
         Common::ScopedHeap heap_;
-        Common::ReferencePointer<FABRIC_SERVICE_NAME_QUERY_RESULT> serviceName_;
+        FABRIC_SERVICE_NAME_QUERY_RESULT * serviceName_ = nullptr;
     };
 }

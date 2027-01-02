@@ -89,7 +89,7 @@ ErrorCode RemoteReplicatorStatus::ToPublicApi(
     publicResult.IsInBuild = this->isInBuild_;
 
     auto ackTimes = heap.AddItem<FABRIC_REMOTE_REPLICATOR_ACKNOWLEDGEMENT_STATUS>();
-    publicResult.Reserved = ackTimes.GetRawPointer();
+    publicResult.Reserved = ackTimes;
     
     this->remoteReplicatorAckStatus_.ToPublicApi(heap, *ackTimes);
 

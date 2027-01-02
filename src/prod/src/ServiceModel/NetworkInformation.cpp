@@ -109,11 +109,11 @@ void NetworkInformation::ToPublicApi(
 
         localNetworkConfiguration->Reserved = nullptr;
 
-        localNetworkInformation->NetworkConfiguration = localNetworkConfiguration.GetRawPointer();
+        localNetworkInformation->NetworkConfiguration = localNetworkConfiguration;
         localNetworkInformation->Reserved = nullptr;
 
         publicNetworkInformation.NetworkType = FABRIC_NETWORK_TYPE_LOCAL;
-        publicNetworkInformation.Value = localNetworkInformation.GetRawPointer();
+        publicNetworkInformation.Value = localNetworkInformation;
     }
     else
     {

@@ -69,7 +69,7 @@ ErrorCode ChaosEventsSegment::ToPublicApi(
         return error;
     }
 
-    result.History = publicChaosEventList.GetRawPointer();
+    result.History = publicChaosEventList;
 
     return ErrorCodeValue::Success;
 }

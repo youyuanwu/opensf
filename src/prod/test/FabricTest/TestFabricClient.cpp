@@ -1293,7 +1293,7 @@ bool TestFabricClient::UpdateService(StringCollection const & params)
         }
 
         auto ex5 = heap.AddItem<FABRIC_STATEFUL_SERVICE_UPDATE_DESCRIPTION_EX5>();
-        statefulUpdateDescriptionEx4.Reserved = ex5.GetRawPointer();
+        statefulUpdateDescriptionEx4.Reserved = ex5;
 
         if (!addedNames.empty() || !removedNames.empty())
         {
@@ -1316,7 +1316,7 @@ bool TestFabricClient::UpdateService(StringCollection const & params)
             repartitionDescription->NamesToRemove = removedNamesArray.data();
 
             ex5->RepartitionKind = FABRIC_SERVICE_PARTITION_KIND_NAMED;
-            ex5->RepartitionDescription = repartitionDescription.GetRawPointer();
+            ex5->RepartitionDescription = repartitionDescription;
         }
 
         wstring scalingPolicy;
@@ -1523,7 +1523,7 @@ bool TestFabricClient::UpdateService(StringCollection const & params)
             repartitionDescription->NamesToRemove = removedNamesArray.data();
 
             statelessUpdateDescriptionEx3.RepartitionKind = FABRIC_SERVICE_PARTITION_KIND_NAMED;
-            statelessUpdateDescriptionEx3.RepartitionDescription = repartitionDescription.GetRawPointer();
+            statelessUpdateDescriptionEx3.RepartitionDescription = repartitionDescription;
         }
 
         wstring scalingPolicy;
@@ -6616,7 +6616,7 @@ void SetRepairTaskFields(CommandLineParser & parser, ScopedHeap & heap, FABRIC_R
     auto scope = heap.AddItem<FABRIC_REPAIR_SCOPE_IDENTIFIER>();
     scope->Kind = FABRIC_REPAIR_SCOPE_IDENTIFIER_KIND_CLUSTER;
     scope->Value = NULL;
-    task.Scope = scope.GetRawPointer();
+    task.Scope = scope;
 
     wstring id;
     if (parser.TryGetString(L"id", id))
@@ -6663,13 +6663,13 @@ void SetRepairTaskFields(CommandLineParser & parser, ScopedHeap & heap, FABRIC_R
         StringUtility::Split(targets, targetList, wstring(L","));
 
         auto targetListPtr = heap.AddItem<FABRIC_STRING_LIST>();
-        ServiceModel::StringList::ToPublicAPI(heap, targetList, targetListPtr);
+        ServiceModel::StringList::ToPublicAPI(heap, targetList, *targetListPtr);
 
         auto targetDescription = heap.AddItem<FABRIC_REPAIR_TARGET_DESCRIPTION>();
         targetDescription->Kind = FABRIC_REPAIR_TARGET_KIND_NODE;
-        targetDescription->Value = targetListPtr.GetRawPointer();
+        targetDescription->Value = targetListPtr;
 
-        task.Target = targetDescription.GetRawPointer();
+        task.Target = targetDescription;
     }
 
     wstring executor;
@@ -6677,7 +6677,7 @@ void SetRepairTaskFields(CommandLineParser & parser, ScopedHeap & heap, FABRIC_R
     {
         if (task.ExecutorState == NULL)
         {
-            task.ExecutorState = heap.AddItem<FABRIC_REPAIR_EXECUTOR_STATE>().GetRawPointer();
+            task.ExecutorState = heap.AddItem<FABRIC_REPAIR_EXECUTOR_STATE>();
         }
         task.ExecutorState->Executor = heap.AddString(executor);
     }
@@ -6687,7 +6687,7 @@ void SetRepairTaskFields(CommandLineParser & parser, ScopedHeap & heap, FABRIC_R
     {
         if (task.ExecutorState == NULL)
         {
-            task.ExecutorState = heap.AddItem<FABRIC_REPAIR_EXECUTOR_STATE>().GetRawPointer();
+            task.ExecutorState = heap.AddItem<FABRIC_REPAIR_EXECUTOR_STATE>();
         }
         task.ExecutorState->ExecutorData = heap.AddString(executorData);
     }
@@ -6698,7 +6698,7 @@ void SetRepairTaskFields(CommandLineParser & parser, ScopedHeap & heap, FABRIC_R
         vector<wstring> impactTokens;
         StringUtility::Split(impactString, impactTokens, wstring(L"[]"));
 
-        task.Impact = heap.AddItem<FABRIC_REPAIR_IMPACT_DESCRIPTION>().GetRawPointer();
+        task.Impact = heap.AddItem<FABRIC_REPAIR_IMPACT_DESCRIPTION>();
         task.Impact->Kind = static_cast<FABRIC_REPAIR_IMPACT_KIND>(Common::Int32_Parse(impactTokens.at(0)));
 
         if (impactTokens.size() > 1)
@@ -6708,7 +6708,7 @@ void SetRepairTaskFields(CommandLineParser & parser, ScopedHeap & heap, FABRIC_R
             case FABRIC_REPAIR_IMPACT_KIND_NODE:
                 {
                     auto impactList = heap.AddItem<FABRIC_REPAIR_NODE_IMPACT_LIST>();
-                    task.Impact->Value = impactList.GetRawPointer();
+                    task.Impact->Value = impactList;
 
                     vector<wstring> nodeImpactListTokens;
                     StringUtility::Split(impactTokens.at(1), nodeImpactListTokens, wstring(L","));
@@ -6737,7 +6737,7 @@ void SetRepairTaskFields(CommandLineParser & parser, ScopedHeap & heap, FABRIC_R
     {
         if (task.Result == NULL)
         {
-            task.Result = heap.AddItem<FABRIC_REPAIR_RESULT_DESCRIPTION>().GetRawPointer();
+            task.Result = heap.AddItem<FABRIC_REPAIR_RESULT_DESCRIPTION>();
         }
         task.Result->ResultStatus = static_cast<FABRIC_REPAIR_TASK_RESULT>(resultStatus);
     }
@@ -6747,7 +6747,7 @@ void SetRepairTaskFields(CommandLineParser & parser, ScopedHeap & heap, FABRIC_R
     {
         if (task.Result == NULL)
         {
-            task.Result = heap.AddItem<FABRIC_REPAIR_RESULT_DESCRIPTION>().GetRawPointer();
+            task.Result = heap.AddItem<FABRIC_REPAIR_RESULT_DESCRIPTION>();
         }
         task.Result->ResultCode = static_cast<HRESULT>(resultCode);
     }
@@ -6757,7 +6757,7 @@ void SetRepairTaskFields(CommandLineParser & parser, ScopedHeap & heap, FABRIC_R
     {
         if (task.Result == NULL)
         {
-            task.Result = heap.AddItem<FABRIC_REPAIR_RESULT_DESCRIPTION>().GetRawPointer();
+            task.Result = heap.AddItem<FABRIC_REPAIR_RESULT_DESCRIPTION>();
         }
         task.Result->ResultDetails = heap.AddString(resultDetails);
     }
@@ -8002,7 +8002,7 @@ bool TestFabricClient::AddBehavior(Common::StringCollection const & params)
         ++index;
     }
 
-    behavior.Filters = filtersCollection.GetRawPointer();
+    behavior.Filters = filtersCollection;
 
     FabricTestFederation & testFederation = FABRICSESSION.FabricDispatcher.Federation;
     auto comFabricClient = TestFabricClient::FabricCreateClient(testFederation);

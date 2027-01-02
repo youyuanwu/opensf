@@ -106,7 +106,7 @@ void ChaosParameters::ToPublicApi(
     auto publicContext = heap.AddItem<FABRIC_EVENT_CONTEXT_MAP>();
     eventContextMap_.ToPublicApi(heap, *publicContext);
 
-    result.Context = publicContext.GetRawPointer();
+    result.Context = publicContext;
 
     // Extensions
     //
@@ -115,7 +115,7 @@ void ChaosParameters::ToPublicApi(
     if (healthPolicy_)
     {
         auto healthPolicy = heap.AddItem<FABRIC_CLUSTER_HEALTH_POLICY>();
-        parametersEx1->ClusterHealthPolicy = healthPolicy.GetRawPointer();
+        parametersEx1->ClusterHealthPolicy = healthPolicy;
         healthPolicy_->ToPublicApi(heap, *healthPolicy);
     }
     else
@@ -128,7 +128,7 @@ void ChaosParameters::ToPublicApi(
     if (chaosTargetFilter_)
     {
         auto chaosTargetFilter = heap.AddItem<FABRIC_CHAOS_TARGET_FILTER>();
-        parametersEx2->ChaosTargetFilter = chaosTargetFilter.GetRawPointer();
+        parametersEx2->ChaosTargetFilter = chaosTargetFilter;
         chaosTargetFilter_->ToPublicApi(heap, *chaosTargetFilter);
     }
     else
@@ -136,9 +136,9 @@ void ChaosParameters::ToPublicApi(
         parametersEx2->ChaosTargetFilter = nullptr;
     }
 
-    parametersEx1->Reserved = parametersEx2.GetRawPointer();
+    parametersEx1->Reserved = parametersEx2;
 
-    result.Reserved = parametersEx1.GetRawPointer();
+    result.Reserved = parametersEx1;
 }
 
 Common::ErrorCode ChaosParameters::Validate() const

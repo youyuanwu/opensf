@@ -124,6 +124,6 @@ Common::ErrorCode DeployedApplicationHealthStateFilter::ToPublicApi(
         return error;
     }
 
-    publicFilter.DeployedServicePackageFilters = publicDeployedServicePackageFilters.GetRawPointer();
+    publicFilter.DeployedServicePackageFilters = publicDeployedServicePackageFilters;
     return ErrorCode::Success();
 }

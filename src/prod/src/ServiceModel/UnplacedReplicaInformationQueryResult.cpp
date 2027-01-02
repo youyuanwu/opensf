@@ -80,8 +80,8 @@ void UnplacedReplicaInformationQueryResult::ToPublicApi(
     queryResult.PartitionId = partitionId_.AsGUID();
 
     auto reasonsList = heap.AddItem<FABRIC_STRING_LIST>();
-    StringList::ToPublicAPI(heap, unplacedReplicaDetails_, reasonsList);
-    queryResult.UnplacedReplicaReasons = reasonsList.GetRawPointer();
+    StringList::ToPublicAPI(heap, unplacedReplicaDetails_, *reasonsList);
+    queryResult.UnplacedReplicaReasons = reasonsList;
 
 
 }

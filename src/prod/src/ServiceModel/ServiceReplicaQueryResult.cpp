@@ -136,7 +136,7 @@ void ServiceReplicaQueryResult::ToPublicApi(
         statelessInstance->AggregatedHealthState = healthState_;
         statelessInstance->LastInBuildDurationInSeconds = lastInBuildDurationInSeconds_;
 
-        publicServiceReplicaQueryResult.Value = statelessInstance.GetRawPointer();
+        publicServiceReplicaQueryResult.Value = statelessInstance;
     }
     else if(serviceResultKind_ == FABRIC_SERVICE_KIND_STATEFUL)
     {
@@ -149,7 +149,7 @@ void ServiceReplicaQueryResult::ToPublicApi(
         statefulReplica->AggregatedHealthState = healthState_;
         statefulReplica->LastInBuildDurationInSeconds = lastInBuildDurationInSeconds_;
 
-        publicServiceReplicaQueryResult.Value = statefulReplica.GetRawPointer();
+        publicServiceReplicaQueryResult.Value = statefulReplica;
     }    
 }
 

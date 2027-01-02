@@ -58,7 +58,7 @@ ErrorCode UDDeployedApplicationsHealthEvaluation::ToPublicApi(
         heap, 
         unhealthyEvaluations_, 
         *publicUnhealthyEvaluations);
-    publicUDDeployedApplicationsHealthEvaluation->UnhealthyEvaluations = publicUnhealthyEvaluations.GetRawPointer();
+    publicUDDeployedApplicationsHealthEvaluation->UnhealthyEvaluations = publicUnhealthyEvaluations;
 
     publicUDDeployedApplicationsHealthEvaluation->MaxPercentUnhealthyDeployedApplications = maxPercentUnhealthyDeployedApplications_;
 
@@ -67,7 +67,7 @@ ErrorCode UDDeployedApplicationsHealthEvaluation::ToPublicApi(
     publicUDDeployedApplicationsHealthEvaluation->AggregatedHealthState = aggregatedHealthState_;
 
     publicHealthEvaluation.Kind = FABRIC_HEALTH_EVALUATION_KIND_UPGRADE_DOMAIN_DEPLOYED_APPLICATIONS;
-    publicHealthEvaluation.Value = publicUDDeployedApplicationsHealthEvaluation.GetRawPointer();
+    publicHealthEvaluation.Value = publicUDDeployedApplicationsHealthEvaluation;
     return ErrorCode::Success();
 }
 

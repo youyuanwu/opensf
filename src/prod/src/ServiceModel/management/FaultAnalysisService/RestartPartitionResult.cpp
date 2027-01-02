@@ -57,6 +57,6 @@ void RestartPartitionResult::ToPublicApi(/* [in] */ ScopedHeap & heap, /* [out] 
 
     auto publicSelectedPartitionPtr = heap.AddItem<FABRIC_SELECTED_PARTITION>();
     selectedPartition_->ToPublicApi(heap, *publicSelectedPartitionPtr);
-    publicResult.SelectedPartition = publicSelectedPartitionPtr.GetRawPointer();
+    publicResult.SelectedPartition = publicSelectedPartitionPtr;
 }
 

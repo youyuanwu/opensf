@@ -33,7 +33,7 @@ namespace Api
         const FABRIC_UNPLACED_REPLICA_INFORMATION *STDMETHODCALLTYPE get_UnplacedReplicaInformation( void);
 
     private:
-        Common::ReferencePointer<FABRIC_UNPLACED_REPLICA_INFORMATION> unplacedReplicaInformation_;
+        FABRIC_UNPLACED_REPLICA_INFORMATION * unplacedReplicaInformation_ = nullptr;
         Common::ScopedHeap heap_;
     };
 

@@ -61,7 +61,7 @@ ErrorCode ContainerActivationArgs::ToPublicApi(
         return error;
     }
 
-    fabricActivationArgs.ContainerDescription = containerDesc.GetRawPointer();
+    fabricActivationArgs.ContainerDescription = containerDesc;
 
     auto processDesc = heap.AddItem<FABRIC_PROCESS_DESCRIPTION>();
     error = this->ProcessDescriptionObj.ToPublicApi(heap, *processDesc);
@@ -70,17 +70,17 @@ ErrorCode ContainerActivationArgs::ToPublicApi(
         return error;
     }
 
-    fabricActivationArgs.ProcessDescription = processDesc.GetRawPointer();
+    fabricActivationArgs.ProcessDescription = processDesc;
     
     fabricActivationArgs.FabricBinPath = heap.AddString(this->FabricBinPath);
     fabricActivationArgs.GatewayIpAddress = heap.AddString(this->GatewayIpAddress);
 
     auto fabricActivationArgsEx1 = heap.AddItem<FABRIC_CONTAINER_ACTIVATION_ARGS_EX1>();
     auto gatewayIpAddresses = heap.AddItem<FABRIC_STRING_LIST>();
-    StringList::ToPublicAPI(heap, this->GatewayIpAddresses, gatewayIpAddresses);
-    fabricActivationArgsEx1->GatewayIpAddresses = gatewayIpAddresses.GetRawPointer();
+    StringList::ToPublicAPI(heap, this->GatewayIpAddresses, *gatewayIpAddresses);
+    fabricActivationArgsEx1->GatewayIpAddresses = gatewayIpAddresses;
 
-    fabricActivationArgs.Reserved = fabricActivationArgsEx1.GetRawPointer();
+    fabricActivationArgs.Reserved = fabricActivationArgsEx1;
     fabricActivationArgsEx1->Reserved = nullptr;
 
     return ErrorCode::Success();

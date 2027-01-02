@@ -179,7 +179,7 @@ ErrorCode ContainerDescription::ToPublicApi(
     {
         return error;
     }
-    fabricContainerDescription.PortBindings = portBindings.GetRawPointer();
+    fabricContainerDescription.PortBindings = portBindings;
 
     auto logConfig = heap.AddItem<FABRIC_CONTAINER_LOG_CONFIG_DESCRIPTION>();
     error = this->LogConfig.ToPublicApi(heap, *logConfig);
@@ -187,7 +187,7 @@ ErrorCode ContainerDescription::ToPublicApi(
     {
         return error;
     }
-    fabricContainerDescription.LogConfig = logConfig.GetRawPointer();
+    fabricContainerDescription.LogConfig = logConfig;
 
     auto volumes = heap.AddItem<FABRIC_CONTAINER_VOLUME_DESCRIPTION_LIST>();
     error = PublicApiHelper::ToPublicApiList<
@@ -198,15 +198,15 @@ ErrorCode ContainerDescription::ToPublicApi(
     {
         return error;
     }
-    fabricContainerDescription.Volumes = volumes.GetRawPointer();
+    fabricContainerDescription.Volumes = volumes;
 
     auto dnsServers = heap.AddItem<FABRIC_STRING_LIST>();
-    StringList::ToPublicAPI(heap, this->DnsServers, dnsServers);
-    fabricContainerDescription.DnsServers = dnsServers.GetRawPointer();
+    StringList::ToPublicAPI(heap, this->DnsServers, *dnsServers);
+    fabricContainerDescription.DnsServers = dnsServers;
 
     auto securityOptions = heap.AddItem<FABRIC_STRING_LIST>();
-    StringList::ToPublicAPI(heap, this->SecurityOptions, securityOptions);
-    fabricContainerDescription.SecurityOptions = securityOptions.GetRawPointer();
+    StringList::ToPublicAPI(heap, this->SecurityOptions, *securityOptions);
+    fabricContainerDescription.SecurityOptions = securityOptions;
 
     auto  repoCredential = heap.AddItem<FABRIC_REPOSITORY_CREDENTIAL_DESCRIPTION>();
     error = this->RepositoryCredentials.ToPublicApi(heap, *repoCredential);
@@ -214,7 +214,7 @@ ErrorCode ContainerDescription::ToPublicApi(
     {
         return error;
     }
-    fabricContainerDescription.RepositoryCredential = repoCredential.GetRawPointer();
+    fabricContainerDescription.RepositoryCredential = repoCredential;
 
     auto  healthConfig = heap.AddItem<FABRIC_CONTAINER_HEALTH_CONFIG_DESCRIPTION>();
     error = this->HealthConfig.ToPublicApi(heap, *healthConfig);
@@ -222,7 +222,7 @@ ErrorCode ContainerDescription::ToPublicApi(
     {
         return error;
     }
-    fabricContainerDescription.HealthConfig = healthConfig.GetRawPointer();
+    fabricContainerDescription.HealthConfig = healthConfig;
 
     fabricContainerDescription.AutoRemove = this->AutoRemove;
     fabricContainerDescription.RunInteractive = this->RunInteractive;
@@ -249,7 +249,7 @@ ErrorCode ContainerDescription::ToPublicApi(
     {
         return error;
     }
-    fabricContainerDescEx1->Labels = labels.GetRawPointer();
+    fabricContainerDescEx1->Labels = labels;
     fabricContainerDescEx1->RemoveServiceFabricRuntimeAccess = this->removeServiceFabricRuntimeAccess_;
 
     auto bindMounts = heap.AddItem<FABRIC_STRING_PAIR_LIST>();
@@ -258,7 +258,7 @@ ErrorCode ContainerDescription::ToPublicApi(
     {
         return error;
     }
-    fabricContainerDescEx1->BindMounts = bindMounts.GetRawPointer();
+    fabricContainerDescEx1->BindMounts = bindMounts;
 
     auto containerNetworkConfig = heap.AddItem<FABRIC_CONTAINER_NETWORK_CONFIG_DESCRIPTION>();
     error = this->NetworkConfig.ToPublicApi(heap, *containerNetworkConfig);
@@ -266,11 +266,11 @@ ErrorCode ContainerDescription::ToPublicApi(
     {
         return error;
     }
-    fabricContainerDescEx3->ContainerNetworkConfigDescription = containerNetworkConfig.GetRawPointer();
+    fabricContainerDescEx3->ContainerNetworkConfigDescription = containerNetworkConfig;
 
-    fabricContainerDescription.Reserved = fabricContainerDescEx1.GetRawPointer();
-    fabricContainerDescEx1->Reserved = fabricContainerDescEx2.GetRawPointer();
-    fabricContainerDescEx2->Reserved = fabricContainerDescEx3.GetRawPointer();
+    fabricContainerDescription.Reserved = fabricContainerDescEx1;
+    fabricContainerDescEx1->Reserved = fabricContainerDescEx2;
+    fabricContainerDescEx2->Reserved = fabricContainerDescEx3;
     fabricContainerDescEx3->Reserved = nullptr;
 
     return ErrorCode::Success();

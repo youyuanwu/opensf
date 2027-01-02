@@ -57,10 +57,10 @@ ErrorCode ServiceHealthEvaluation::ToPublicApi(
         unhealthyEvaluations_, 
         *publicHealthEvaluationList);
     if (!error.IsSuccess()) { return error; }
-    publicServiceHealthEvaluation->UnhealthyEvaluations = publicHealthEvaluationList.GetRawPointer();
+    publicServiceHealthEvaluation->UnhealthyEvaluations = publicHealthEvaluationList;
     
     publicHealthEvaluation.Kind = FABRIC_HEALTH_EVALUATION_KIND_SERVICE;
-    publicHealthEvaluation.Value = publicServiceHealthEvaluation.GetRawPointer();
+    publicHealthEvaluation.Value = publicServiceHealthEvaluation;
     return ErrorCode::Success();
 }
 

@@ -31,5 +31,5 @@ ComServiceHealthResult::~ComServiceHealthResult()
 
 const FABRIC_SERVICE_HEALTH * STDMETHODCALLTYPE ComServiceHealthResult::get_ServiceHealth()
 {
-    return serviceHealth_.GetRawPointer();
+    return serviceHealth_;
 }

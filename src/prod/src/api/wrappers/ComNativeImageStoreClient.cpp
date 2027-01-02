@@ -307,9 +307,9 @@ HRESULT ComNativeImageStoreClient::ListPagedContent(
         }
 
         auto filePaths = this->heap_.AddItem<FABRIC_STRING_LIST>();
-        StringList::ToPublicAPI(this->heap_, relativePaths, filePaths);
-        *result = this->heap_.AddItem<FABRIC_IMAGE_STORE_PAGED_RELATIVEPATH_QUERY_RESULT>().GetRawPointer();
-        (*result)->Files = filePaths.GetRawPointer();
+        StringList::ToPublicAPI(this->heap_, relativePaths, *filePaths);
+        *result = this->heap_.AddItem<FABRIC_IMAGE_STORE_PAGED_RELATIVEPATH_QUERY_RESULT>();
+        (*result)->Files = filePaths;
         (*result)->ContinuationToken = this->heap_.AddString(content.ContinuationToken);
         return ComUtility::OnPublicApiReturn(S_OK);
     }
@@ -339,9 +339,9 @@ HRESULT ComNativeImageStoreClient::ListContentWithDetails(
     }
     else
     {
-        *result = this->heap_.AddItem<FABRIC_IMAGE_STORE_CONTENT_QUERY_RESULT>().GetRawPointer();
-        Common::ReferencePointer<FABRIC_IMAGE_STORE_FILE_INFO_QUERY_RESULT_LIST> fileList = this->heap_.AddItem<FABRIC_IMAGE_STORE_FILE_INFO_QUERY_RESULT_LIST>();
-        Common::ReferencePointer<FABRIC_IMAGE_STORE_FOLDER_INFO_QUERY_RESULT_LIST> folderList = this->heap_.AddItem<FABRIC_IMAGE_STORE_FOLDER_INFO_QUERY_RESULT_LIST>();
+        *result = this->heap_.AddItem<FABRIC_IMAGE_STORE_CONTENT_QUERY_RESULT>();
+        auto fileList = this->heap_.AddItem<FABRIC_IMAGE_STORE_FILE_INFO_QUERY_RESULT_LIST>();
+        auto folderList = this->heap_.AddItem<FABRIC_IMAGE_STORE_FOLDER_INFO_QUERY_RESULT_LIST>();
 
         ComConversionUtility::ToPublicList<Management::FileStoreService::StoreFileInfo, FABRIC_IMAGE_STORE_FILE_INFO_QUERY_RESULT_ITEM, FABRIC_IMAGE_STORE_FILE_INFO_QUERY_RESULT_LIST>(
             heap_, std::move(content.get_StoreFiles()), *fileList);
@@ -349,8 +349,8 @@ HRESULT ComNativeImageStoreClient::ListContentWithDetails(
         ComConversionUtility::ToPublicList<Management::FileStoreService::StoreFolderInfo, FABRIC_IMAGE_STORE_FOLDER_INFO_QUERY_RESULT_ITEM, FABRIC_IMAGE_STORE_FOLDER_INFO_QUERY_RESULT_LIST>(
             heap_, std::move(content.get_StoreFolders()), *folderList);
 
-        (*result)->Files = fileList.GetRawPointer();
-        (*result)->Folders = folderList.GetRawPointer();
+        (*result)->Files = fileList;
+        (*result)->Folders = folderList;
         return ComUtility::OnPublicApiReturn(S_OK);
     }
 }
@@ -386,9 +386,9 @@ HRESULT ComNativeImageStoreClient::ListPagedContentWithDetails(
     }
     else
     {
-        *result = this->heap_.AddItem<FABRIC_IMAGE_STORE_PAGED_CONTENT_QUERY_RESULT>().GetRawPointer();
-        Common::ReferencePointer<FABRIC_IMAGE_STORE_FILE_INFO_QUERY_RESULT_LIST> fileList = this->heap_.AddItem<FABRIC_IMAGE_STORE_FILE_INFO_QUERY_RESULT_LIST>();
-        Common::ReferencePointer<FABRIC_IMAGE_STORE_FOLDER_INFO_QUERY_RESULT_LIST> folderList = this->heap_.AddItem<FABRIC_IMAGE_STORE_FOLDER_INFO_QUERY_RESULT_LIST>();
+        *result = this->heap_.AddItem<FABRIC_IMAGE_STORE_PAGED_CONTENT_QUERY_RESULT>();
+        auto fileList = this->heap_.AddItem<FABRIC_IMAGE_STORE_FILE_INFO_QUERY_RESULT_LIST>();
+        auto folderList = this->heap_.AddItem<FABRIC_IMAGE_STORE_FOLDER_INFO_QUERY_RESULT_LIST>();
 
         ComConversionUtility::ToPublicList<Management::FileStoreService::StoreFileInfo, FABRIC_IMAGE_STORE_FILE_INFO_QUERY_RESULT_ITEM, FABRIC_IMAGE_STORE_FILE_INFO_QUERY_RESULT_LIST>(
             heap_, std::move(content.get_StoreFiles()), *fileList);
@@ -396,8 +396,8 @@ HRESULT ComNativeImageStoreClient::ListPagedContentWithDetails(
         ComConversionUtility::ToPublicList<Management::FileStoreService::StoreFolderInfo, FABRIC_IMAGE_STORE_FOLDER_INFO_QUERY_RESULT_ITEM, FABRIC_IMAGE_STORE_FOLDER_INFO_QUERY_RESULT_LIST>(
             heap_, std::move(content.get_StoreFolders()), *folderList);
 
-        (*result)->Files = fileList.GetRawPointer();
-        (*result)->Folders = folderList.GetRawPointer();
+        (*result)->Files = fileList;
+        (*result)->Folders = folderList;
         (*result)->ContinuationToken = this->heap_.AddString(content.ContinuationToken);
         return ComUtility::OnPublicApiReturn(S_OK);
     }

@@ -151,7 +151,7 @@ bool TestFabricClientSettings::SetSettings(StringCollection const & params)
         }
     }
 
-    hr = client_->SetSettings(newSettings.GetRawPointer());
+    hr = client_->SetSettings(newSettings);
     if (hr != expectedError)
     {
         TestSession::WriteError(
@@ -172,7 +172,7 @@ bool TestFabricClientSettings::SetSettings(StringCollection const & params)
     FABRIC_CLIENT_SETTINGS const * expectedSettings;
     if (expectedError == S_OK)
     {
-        expectedSettings = newSettings.GetRawPointer();
+        expectedSettings = newSettings;
     }
     else
     {

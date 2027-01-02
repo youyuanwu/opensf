@@ -58,7 +58,7 @@ ErrorCode HostingConfig::ToPublicApi(
         return error;
     }
 
-    settings.SettingsMap = nativeSettingMap.GetRawPointer();
+    settings.SettingsMap = nativeSettingMap;
 
     return ErrorCode::Success();
 }

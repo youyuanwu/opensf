@@ -89,8 +89,8 @@ void ApplicationTypeQueryResult::ToPublicApi(
     auto ex2 = heap.AddItem<FABRIC_APPLICATION_TYPE_QUERY_RESULT_ITEM_EX2>();
     ex2->ApplicationTypeDefinitionKind = applicationTypeDefinitionKind_;
 
-    ex1->Reserved = ex2.GetRawPointer();
-    publicResult.Reserved = ex1.GetRawPointer();
+    ex1->Reserved = ex2;
+    publicResult.Reserved = ex1;
 }
 
 void ApplicationTypeQueryResult::WriteTo(TextWriter& w, FormatOptions const &) const

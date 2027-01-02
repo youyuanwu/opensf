@@ -36,7 +36,7 @@ ComDataPackage::~ComDataPackage()
 
 const FABRIC_DATA_PACKAGE_DESCRIPTION * ComDataPackage::get_Description(void)
 {
-    return dataPackageDescription_.GetRawPointer();
+    return dataPackageDescription_;
 }
 
 wchar_t const * ComDataPackage::get_Path(void)

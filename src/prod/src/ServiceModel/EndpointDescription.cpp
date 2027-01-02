@@ -130,14 +130,14 @@ void EndpointDescription::ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [
     publicDescription.CertificateName = heap.AddString(this->CertificateRef);
 
     auto endpointDescriptionEx1Ptr = heap.AddItem<FABRIC_ENDPOINT_RESOURCE_DESCRIPTION_EX1>();
-    publicDescription.Reserved = endpointDescriptionEx1Ptr.GetRawPointer();
+    publicDescription.Reserved = endpointDescriptionEx1Ptr;
     
     FABRIC_ENDPOINT_RESOURCE_DESCRIPTION_EX1 & endpointDescriptionEx1 = *endpointDescriptionEx1Ptr;
     endpointDescriptionEx1.UriScheme = heap.AddString(this->UriScheme);
     endpointDescriptionEx1.PathSuffix = heap.AddString(this->PathSuffix); 
 
     auto endpointDescriptionEx2Ptr = heap.AddItem<FABRIC_ENDPOINT_RESOURCE_DESCRIPTION_EX2>();
-    endpointDescriptionEx1.Reserved = endpointDescriptionEx2Ptr.GetRawPointer();
+    endpointDescriptionEx1.Reserved = endpointDescriptionEx2Ptr;
 
     auto & endpointDescriptionEx2 = *endpointDescriptionEx2Ptr;
     endpointDescriptionEx2.CodePackageName = heap.AddString(this->CodePackageRef);

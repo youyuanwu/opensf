@@ -68,7 +68,7 @@ ErrorCode PartitionHealthStateChunk::ToPublicApi(
             return error;
         }
 
-        publicPartitionHealthStateChunk.ReplicaHealthStateChunks = publicInner.GetRawPointer();
+        publicPartitionHealthStateChunk.ReplicaHealthStateChunks = publicInner;
     }
 
     return ErrorCode::Success();

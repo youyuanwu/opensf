@@ -171,13 +171,13 @@ void NodeQueryResult::ToPublicApi(
 
     auto publicNodeQueryResultEx2 = heap.AddItem<FABRIC_NODE_QUERY_RESULT_ITEM_EX2>();
     publicNodeQueryResultEx2->NodeInstanceId = instanceId_;
-    publicNodeQueryResultEx1->Reserved = publicNodeQueryResultEx2.GetRawPointer();
+    publicNodeQueryResultEx1->Reserved = publicNodeQueryResultEx2;
 
     auto publicNodeQueryResultEx3 = heap.AddItem<FABRIC_NODE_QUERY_RESULT_ITEM_EX3>();
     auto publicNodeDeactivationInfo = heap.AddItem<FABRIC_NODE_DEACTIVATION_QUERY_RESULT_ITEM>();
     nodeDeactivationInfo_.ToPublicApi(heap, *publicNodeDeactivationInfo);
-    publicNodeQueryResultEx3->NodeDeactivationInfo = publicNodeDeactivationInfo.GetRawPointer();
-    publicNodeQueryResultEx2->Reserved = publicNodeQueryResultEx3.GetRawPointer();
+    publicNodeQueryResultEx3->NodeDeactivationInfo = publicNodeDeactivationInfo;
+    publicNodeQueryResultEx2->Reserved = publicNodeQueryResultEx3;
 
     auto publicNodeQueryResultEx4 = heap.AddItem<FABRIC_NODE_QUERY_RESULT_ITEM_EX4>();
     publicNodeQueryResultEx4->IsStopped = isStopped_;
@@ -190,11 +190,11 @@ void NodeQueryResult::ToPublicApi(
     publicNodeQueryResultEx6->NodeDownAt = Common::DateTimeInterop::ToFileTime(nodeDownAt_);
     publicNodeQueryResultEx6->Reserved = nullptr;
 
-    publicNodeQueryResultEx5->Reserved = publicNodeQueryResultEx6.GetRawPointer();
-    publicNodeQueryResultEx4->Reserved = publicNodeQueryResultEx5.GetRawPointer();
-    publicNodeQueryResultEx3->Reserved = publicNodeQueryResultEx4.GetRawPointer();
+    publicNodeQueryResultEx5->Reserved = publicNodeQueryResultEx6;
+    publicNodeQueryResultEx4->Reserved = publicNodeQueryResultEx5;
+    publicNodeQueryResultEx3->Reserved = publicNodeQueryResultEx4;
 
-    publicNodeQueryResult.Reserved = publicNodeQueryResultEx1.GetRawPointer();
+    publicNodeQueryResult.Reserved = publicNodeQueryResultEx1;
 }
 
 ErrorCode NodeQueryResult::FromPublicApi(/* [in] */ FABRIC_NODE_QUERY_RESULT_ITEM const& publicNodeQueryResult)

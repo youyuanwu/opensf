@@ -68,5 +68,5 @@ void StartChaosDescription::ToPublicApi(
 {
     auto publicChaosParametersPtr = heap.AddItem<FABRIC_CHAOS_PARAMETERS>();
     chaosParametersUPtr_->ToPublicApi(heap, *publicChaosParametersPtr);
-    result.ChaosParameters = publicChaosParametersPtr.GetRawPointer();
+    result.ChaosParameters = publicChaosParametersPtr;
 }

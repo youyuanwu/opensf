@@ -78,8 +78,8 @@ void ApplicationQueryResult::ToPublicApi(
     auto queryResultEx2 = heap.AddItem<FABRIC_APPLICATION_QUERY_RESULT_ITEM_EX2>();
     queryResultEx2->ApplicationDefinitionKind = applicationDefinitionKind_;
 
-    queryResultEx1->Reserved = queryResultEx2.GetRawPointer();
-    publicApplicationQueryResult.Reserved = queryResultEx1.GetRawPointer();
+    queryResultEx1->Reserved = queryResultEx2;
+    publicApplicationQueryResult.Reserved = queryResultEx1;
 }
 
 ErrorCode ApplicationQueryResult::FromPublicApi(/* [in] */ FABRIC_APPLICATION_QUERY_RESULT_ITEM const& publicApplicationQueryResult)

@@ -32,6 +32,6 @@ FABRIC_PARTITION_QUORUM_LOSS_PROGRESS * STDMETHODCALLTYPE ComFabricInvokeQuorumL
     auto invokeQuorumLossProgressPtr = heap_.AddItem<FABRIC_PARTITION_QUORUM_LOSS_PROGRESS>();
     progress->ToPublicApi(heap_, *invokeQuorumLossProgressPtr);
 
-    return invokeQuorumLossProgressPtr.GetRawPointer();
+    return invokeQuorumLossProgressPtr;
 }
 

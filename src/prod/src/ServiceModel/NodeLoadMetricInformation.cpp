@@ -97,7 +97,7 @@ void NodeLoadMetricInformation::ToPublicApi(/* [in] */ ScopedHeap & heap, /* [ou
     auto publicValueEx1 = heap.AddItem<FABRIC_NODE_LOAD_METRIC_INFORMATION_EX1>();
     publicValueEx1->NodeBufferedCapacity = nodeBufferedCapacity_;
     publicValueEx1->NodeRemainingBufferedCapacity = nodeRemainingBufferedCapacity_;
-    publicValue.Reserved = publicValueEx1.GetRawPointer();
+    publicValue.Reserved = publicValueEx1;
 
     // write double values
     auto publicValueEx2 = heap.AddItem<FABRIC_NODE_LOAD_METRIC_INFORMATION_EX2>();
@@ -106,7 +106,7 @@ void NodeLoadMetricInformation::ToPublicApi(/* [in] */ ScopedHeap & heap, /* [ou
     publicValueEx2->BufferedNodeCapacityRemaining = bufferedNodeCapacityRemaining_;
     publicValueEx2->Reserved = nullptr;
 
-    publicValueEx1->Reserved = publicValueEx2.GetRawPointer();
+    publicValueEx1->Reserved = publicValueEx2;
 }
 
 Common::ErrorCode NodeLoadMetricInformation::FromPublicApi(/* [in] */ FABRIC_NODE_LOAD_METRIC_INFORMATION const & publicValue)

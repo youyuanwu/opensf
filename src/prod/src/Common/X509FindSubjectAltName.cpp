@@ -9,10 +9,10 @@ import opensf.win32.certificates;
 #include "Common/NtStatusInterop.h"
 #include <cstring>
 #include <KtlStatus.h>
+#include "Common/AssertWF.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/macro.h"
-#include "Common/ReferencePointer.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
 #include "Common/TraceTaskCodes.h"
@@ -141,10 +141,10 @@ void* X509FindSubjectAltName::PrimaryValueToPublicPtr(Common::ScopedHeap & heap)
     auto bufferRPtr = heap.AddArray<std::byte>(nameBuffer_.size());
     std::copy(nameBuffer_.begin(), nameBuffer_.end(), bufferRPtr.data());
 
-    ReferencePointer<CERT_ALT_NAME_ENTRY> certAltNameRPtr = heap.AddItem<CERT_ALT_NAME_ENTRY>();
+    auto certAltNameRPtr = heap.AddItem<CERT_ALT_NAME_ENTRY>();
     Invariant(certAltName_.dwAltNameChoice == opensf::win32::DnsName);
     certAltNameRPtr->dwAltNameChoice = certAltName_.dwAltNameChoice;
     certAltNameRPtr->pwszDNSName = (LPWSTR)bufferRPtr.data();
 
-    return certAltNameRPtr.GetRawPointer();
+    return certAltNameRPtr;
 }

@@ -33,5 +33,5 @@ FABRIC_ORCHESTRATION_UPGRADE_PROGRESS * STDMETHODCALLTYPE ComFabricOrchestration
     auto progressPtr = heap_.AddItem<FABRIC_ORCHESTRATION_UPGRADE_PROGRESS>();
 	result->ToPublicApi(heap_, *progressPtr);
 
-    return progressPtr.GetRawPointer();
+    return progressPtr;
 }

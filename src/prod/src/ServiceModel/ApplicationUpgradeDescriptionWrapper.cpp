@@ -155,13 +155,13 @@ void ApplicationUpgradeDescriptionWrapper::ToPublicApi(/* [in] */ Common::Scoped
                 auto policyDescriptionEx = heap.AddItem<FABRIC_ROLLING_UPGRADE_POLICY_DESCRIPTION_EX1>();
 
                 auto monitoringPolicy = heap.AddItem<FABRIC_ROLLING_UPGRADE_MONITORING_POLICY>();
-                policyDescriptionEx->MonitoringPolicy = monitoringPolicy.GetRawPointer();
+                policyDescriptionEx->MonitoringPolicy = monitoringPolicy;
                 monitoringPolicy_.ToPublicApi(heap, *monitoringPolicy);
 
                 if (healthPolicy_)
                 {
                     auto healthPolicy = heap.AddItem<FABRIC_APPLICATION_HEALTH_POLICY>();
-                    policyDescriptionEx->HealthPolicy = healthPolicy.GetRawPointer();
+                    policyDescriptionEx->HealthPolicy = healthPolicy;
                     healthPolicy_->ToPublicApi(heap, *healthPolicy);
                 }
                 else
@@ -169,7 +169,7 @@ void ApplicationUpgradeDescriptionWrapper::ToPublicApi(/* [in] */ Common::Scoped
                     policyDescriptionEx->HealthPolicy = nullptr;
                 }
 
-                policyDescription->Reserved = policyDescriptionEx.GetRawPointer();
+                policyDescription->Reserved = policyDescriptionEx;
 
                 break;
             }
@@ -182,7 +182,7 @@ void ApplicationUpgradeDescriptionWrapper::ToPublicApi(/* [in] */ Common::Scoped
 
         policyDescription->UpgradeReplicaSetCheckTimeoutInSeconds = replicaSetCheckTimeoutInSeconds_;
 
-        publicDescription.UpgradePolicyDescription = policyDescription.GetRawPointer();
+        publicDescription.UpgradePolicyDescription = policyDescription;
     }
     else
     {

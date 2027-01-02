@@ -31,7 +31,7 @@ namespace Reliability
 
         private:
             Common::ScopedHeap heap_;
-            Common::ReferencePointer<FABRIC_REPLICATOR_SETTINGS> settings_;
+            FABRIC_REPLICATOR_SETTINGS * settings_ = nullptr;
         };
     }
 }

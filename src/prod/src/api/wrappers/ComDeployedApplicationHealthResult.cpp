@@ -31,5 +31,5 @@ ComDeployedApplicationHealthResult::~ComDeployedApplicationHealthResult()
 
 const FABRIC_DEPLOYED_APPLICATION_HEALTH * STDMETHODCALLTYPE ComDeployedApplicationHealthResult::get_DeployedApplicationHealth()
 {
-    return deployedApplicationHealth_.GetRawPointer();
+    return deployedApplicationHealth_;
 }

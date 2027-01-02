@@ -40,12 +40,12 @@ void QueryMetadataQueryResult::ToPublicApi(
     publicQueryResultMetadata.QueryName = heap.AddString(queryName_);
     
     auto publicRequiredArguments = heap.AddItem<FABRIC_STRING_LIST>();
-    StringList::ToPublicAPI(heap, requiredArguments_, publicRequiredArguments);
-    publicQueryResultMetadata.RequiredArguments = publicRequiredArguments.GetRawPointer();
+    StringList::ToPublicAPI(heap, requiredArguments_, *publicRequiredArguments);
+    publicQueryResultMetadata.RequiredArguments = publicRequiredArguments;
 
     auto publicOptionalArguments = heap.AddItem<FABRIC_STRING_LIST>();
-    StringList::ToPublicAPI(heap, optionalArguments_, publicOptionalArguments);
-    publicQueryResultMetadata.OptionalArguments = publicOptionalArguments.GetRawPointer();
+    StringList::ToPublicAPI(heap, optionalArguments_, *publicOptionalArguments);
+    publicQueryResultMetadata.OptionalArguments = publicOptionalArguments;
 }
 
 ErrorCode QueryMetadataQueryResult::FromPublicApi(/* [in] */ FABRIC_QUERY_METADATA_QUERY_RESULT_ITEM const &publicApplicationQueryResult)

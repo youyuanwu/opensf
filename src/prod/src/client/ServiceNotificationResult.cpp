@@ -115,7 +115,7 @@ void ServiceNotificationResult::GetNotification(
 
     if (rsp_)
     {
-        notification.PartitionInfo = heap.AddItem<FABRIC_SERVICE_PARTITION_INFORMATION>().GetRawPointer();
+        notification.PartitionInfo = heap.AddItem<FABRIC_SERVICE_PARTITION_INFORMATION>();
 
         ServiceEndpointsUtility::SetPartitionInfo(
             this->Partition,

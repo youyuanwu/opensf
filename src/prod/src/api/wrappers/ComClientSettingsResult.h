@@ -33,6 +33,6 @@ namespace Api
 
     private:
         Common::ScopedHeap heap_;
-        Common::ReferencePointer<FABRIC_CLIENT_SETTINGS> settings_;
+        FABRIC_CLIENT_SETTINGS * settings_ = nullptr;
     };
 }

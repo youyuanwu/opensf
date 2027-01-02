@@ -31,15 +31,15 @@ FABRIC_STRING_PAIR_LIST * STDMETHODCALLTYPE ComStringMapResult::get_Result(void)
     {
         AcquireReadLock lock(lock_);
 
-        if (result_.GetRawPointer() != NULL)
+        if (result_ != NULL)
         {
-            return result_.GetRawPointer();
+            return result_;
         }
     }
 
     AcquireWriteLock lock(lock_);
 
-    if (result_.GetRawPointer() == NULL)
+    if (result_ == NULL)
     {
         auto index = 0;
         auto array = heap_.AddArray<FABRIC_STRING_PAIR>(map_.size());
@@ -56,5 +56,5 @@ FABRIC_STRING_PAIR_LIST * STDMETHODCALLTYPE ComStringMapResult::get_Result(void)
         result_->Items = array.data();
     }
 
-    return result_.GetRawPointer();
+    return result_;
 }

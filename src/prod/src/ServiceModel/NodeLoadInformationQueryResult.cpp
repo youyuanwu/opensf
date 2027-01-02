@@ -36,7 +36,7 @@ void NodeLoadInformationQueryResult::ToPublicApi(
     publicNodeLoadInformationQueryResult.NodeName = heap.AddString(nodeName_);
     auto nodeLoadMetricInformationList = heap.AddItem<::FABRIC_NODE_LOAD_METRIC_INFORMATION_LIST>();
     ToPublicApiArray(heap, nodeLoadMetricInformation_, nodeLoadMetricInformationList->Count, nodeLoadMetricInformationList->Items);
-    publicNodeLoadInformationQueryResult.NodeLoadMetricInformation = nodeLoadMetricInformationList.GetRawPointer();
+    publicNodeLoadInformationQueryResult.NodeLoadMetricInformation = nodeLoadMetricInformationList;
 
     publicNodeLoadInformationQueryResult.Reserved = nullptr;
 }

@@ -88,7 +88,7 @@ void ServiceEndpointsUtility::SetPartitionInfo(
             int64RangePartitionInfo->Id = ste.ConsistencyUnitId.Guid.AsGUID();
             int64RangePartitionInfo->LowKey = partition.LowKey;
             int64RangePartitionInfo->HighKey = partition.HighKey;
-            result.Value = int64RangePartitionInfo.GetRawPointer();
+            result.Value = int64RangePartitionInfo;
         }
         break;
 
@@ -98,7 +98,7 @@ void ServiceEndpointsUtility::SetPartitionInfo(
             auto namedPartitionInfo = heap.AddItem<FABRIC_NAMED_PARTITION_INFORMATION>();
             namedPartitionInfo->Id = ste.ConsistencyUnitId.Guid.AsGUID();
             namedPartitionInfo->Name = heap.AddString(partition.PartitionName);
-            result.Value = namedPartitionInfo.GetRawPointer();
+            result.Value = namedPartitionInfo;
         }
         break;
 
@@ -107,7 +107,7 @@ void ServiceEndpointsUtility::SetPartitionInfo(
             result.Kind = FABRIC_SERVICE_PARTITION_KIND_SINGLETON;
             auto singletonPartitionKeyInfo = heap.AddItem<FABRIC_SINGLETON_PARTITION_INFORMATION>();
             singletonPartitionKeyInfo->Id = ste.ConsistencyUnitId.Guid.AsGUID();
-            result.Value = singletonPartitionKeyInfo.GetRawPointer();
+            result.Value = singletonPartitionKeyInfo;
         }
         break;
 

@@ -28,7 +28,7 @@ namespace Api
     private:
         LONGLONG handle_;
         Common::ComPointer<IFabricServicePartitionResolutionChangeHandler> comCallback_;
-        Common::ReferencePointer<ITentativeFabricServiceClient> comSourceWPtr_;
+        ITentativeFabricServiceClient * const comSourceWPtr_;
         bool isCancelled_;
         Common::RwLock lock_;
         Common::NamingUri name_;

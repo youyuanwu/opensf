@@ -31,5 +31,5 @@ ComClusterHealthResult::~ComClusterHealthResult()
 
 const FABRIC_CLUSTER_HEALTH * STDMETHODCALLTYPE ComClusterHealthResult::get_ClusterHealth()
 {
-    return clusterHealth_.GetRawPointer();
+    return clusterHealth_;
 }

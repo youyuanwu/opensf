@@ -32,5 +32,5 @@ FABRIC_NODE_RESULT * STDMETHODCALLTYPE ComFabricRestartNodeResult::get_Result()
     auto restartNodeResultPtr = heap_.AddItem<FABRIC_NODE_RESULT>();
     result->ToPublicApi(heap_, *restartNodeResultPtr);
 
-    return restartNodeResultPtr.GetRawPointer();
+    return restartNodeResultPtr;
 }

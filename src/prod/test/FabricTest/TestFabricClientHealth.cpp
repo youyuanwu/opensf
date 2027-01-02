@@ -1303,14 +1303,14 @@ bool TestFabricClientHealth::ReportHealthIpc(StringCollection const & params)
     }
 
     ScopedHeap heap;
-    ReferencePointer<FABRIC_HEALTH_INFORMATION> healthInfo = heap.AddItem<FABRIC_HEALTH_INFORMATION>();
+    auto healthInfo = heap.AddItem<FABRIC_HEALTH_INFORMATION>();
     if (!CreateCommonHealthInformation(parser, heap, *healthInfo))
     {
         TestSession::WriteError(TraceSource, "Unable to build HealthInfo");
         return false;
     }
 
-    ReferencePointer<FABRIC_HEALTH_REPORT_SEND_OPTIONS> sendOptions;
+    FABRIC_HEALTH_REPORT_SEND_OPTIONS * sendOptions = nullptr;
     bool immediate = parser.GetBool(L"immediate");
     Random r;
     if (immediate || r.Next() == 0)
@@ -1342,24 +1342,24 @@ bool TestFabricClientHealth::ReportHealthIpc(StringCollection const & params)
     {
         if (calculatorService)
         {
-            error = calculatorService->ReportPartitionHealth(healthInfo.GetRawPointer(), sendOptions.GetRawPointer());
+            error = calculatorService->ReportPartitionHealth(healthInfo, sendOptions);
         }
         else
         {
             TestSession::FailTestIf(testStoreService == nullptr, "reporthealthipc on partition: service is null");
-            error = testStoreService->ReportPartitionHealth(healthInfo.GetRawPointer(), sendOptions.GetRawPointer());
+            error = testStoreService->ReportPartitionHealth(healthInfo, sendOptions);
         }
     }
     else if (StringUtility::AreEqualCaseInsensitive(reportType, L"replica"))
     {
         if (calculatorService)
         {
-            error = calculatorService->ReportInstanceHealth(healthInfo.GetRawPointer(), sendOptions.GetRawPointer());
+            error = calculatorService->ReportInstanceHealth(healthInfo, sendOptions);
         }
         else
         {
             TestSession::FailTestIf(testStoreService == nullptr, "reporthealthipc on replica: service is null");
-            error = testStoreService->ReportReplicaHealth(healthInfo.GetRawPointer(), sendOptions.GetRawPointer());
+            error = testStoreService->ReportReplicaHealth(healthInfo, sendOptions);
         }
     }
     else
@@ -1983,7 +1983,7 @@ bool TestFabricClientHealth::GetClusterHealthChunk(StringCollection const & para
 
         auto nodeFiltersPublic = heap.AddItem<FABRIC_NODE_HEALTH_STATE_FILTER_LIST>();
         error = nodeFilters.ToPublicApi(heap, *nodeFiltersPublic);
-        queryDescription->NodeFilters = nodeFiltersPublic.GetRawPointer();
+        queryDescription->NodeFilters = nodeFiltersPublic;
     }
 
     wstring applicationFiltersString;
@@ -1995,7 +1995,7 @@ bool TestFabricClientHealth::GetClusterHealthChunk(StringCollection const & para
 
         auto applicationFiltersPublic = heap.AddItem<FABRIC_APPLICATION_HEALTH_STATE_FILTER_LIST>();
         error = applicationFilters.ToPublicApi(heap, *applicationFiltersPublic);
-        queryDescription->ApplicationFilters = applicationFiltersPublic.GetRawPointer();
+        queryDescription->ApplicationFilters = applicationFiltersPublic;
     }
 
     std::unique_ptr<ClusterHealthPolicy> healthPolicy;
@@ -2010,7 +2010,7 @@ bool TestFabricClientHealth::GetClusterHealthChunk(StringCollection const & para
         wstring healthPolicyString = healthPolicy->ToString();
         TestSession::WriteNoise(TraceSource, "Use policy {0}", healthPolicyString);
         healthPolicy->ToPublicApi(heap, *clusterHealthPolicy);
-        queryDescription->ClusterHealthPolicy = clusterHealthPolicy.GetRawPointer();
+        queryDescription->ClusterHealthPolicy = clusterHealthPolicy;
     }
 
     // Parse application health policy map passed as a Json string
@@ -2024,7 +2024,7 @@ bool TestFabricClientHealth::GetClusterHealthChunk(StringCollection const & para
     {
         auto applicationHealthPolicyMap = heap.AddItem<FABRIC_APPLICATION_HEALTH_POLICY_MAP>();
         applicationHealthPolicies->ToPublicApi(heap, *applicationHealthPolicyMap);
-        queryDescription->ApplicationHealthPolicyMap = applicationHealthPolicyMap.GetRawPointer();
+        queryDescription->ApplicationHealthPolicyMap = applicationHealthPolicyMap;
     }
 
     wstring expectedErrorMessage;
@@ -2044,7 +2044,7 @@ bool TestFabricClientHealth::GetClusterHealthChunk(StringCollection const & para
             [&](DWORD const timeout, ComPointer<ComCallbackWaiter> const & callback, ComPointer<IFabricAsyncOperationContext> & context) -> HRESULT
         {
             return healthClient_->BeginGetClusterHealthChunk(
-                queryDescription.GetRawPointer(),
+                queryDescription,
                 timeout,
                 callback.GetRawPointer(),
                 context.InitializationAddress());
@@ -2200,7 +2200,7 @@ bool TestFabricClientHealth::GetClusterHealth(StringCollection const & params)
 
         auto eventsFilter = heap.AddItem<FABRIC_HEALTH_EVENTS_FILTER>();
         eventsFilter->HealthStateFilter = filter;
-        queryDescription->EventsFilter = eventsFilter.GetRawPointer();
+        queryDescription->EventsFilter = eventsFilter;
     }
 
     wstring nodesFilterString;
@@ -2214,7 +2214,7 @@ bool TestFabricClientHealth::GetClusterHealth(StringCollection const & params)
 
         auto nodesFilter = heap.AddItem<FABRIC_NODE_HEALTH_STATES_FILTER>();
         nodesFilter->HealthStateFilter = filter;
-        queryDescription->NodesFilter = nodesFilter.GetRawPointer();
+        queryDescription->NodesFilter = nodesFilter;
     }
 
     wstring applicationsFilterString;
@@ -2228,7 +2228,7 @@ bool TestFabricClientHealth::GetClusterHealth(StringCollection const & params)
 
         auto applicationsFilter = heap.AddItem<FABRIC_APPLICATION_HEALTH_STATES_FILTER>();
         applicationsFilter->HealthStateFilter = filter;
-        queryDescription->ApplicationsFilter = applicationsFilter.GetRawPointer();
+        queryDescription->ApplicationsFilter = applicationsFilter;
     }
 
     std::unique_ptr<ClusterHealthPolicy> healthPolicy;
@@ -2243,7 +2243,7 @@ bool TestFabricClientHealth::GetClusterHealth(StringCollection const & params)
         wstring healthPolicyString = healthPolicy->ToString();
         TestSession::WriteNoise(TraceSource, "Use policy {0}", healthPolicyString);
         healthPolicy->ToPublicApi(heap, *clusterHealthPolicy);
-        queryDescription->HealthPolicy = clusterHealthPolicy.GetRawPointer();
+        queryDescription->HealthPolicy = clusterHealthPolicy;
     }
 
     // Parse application health policy map passed as a Json string
@@ -2257,7 +2257,7 @@ bool TestFabricClientHealth::GetClusterHealth(StringCollection const & params)
     {
         auto applicationHealthPolicyMap = heap.AddItem<FABRIC_APPLICATION_HEALTH_POLICY_MAP>();
         applicationHealthPolicies->ToPublicApi(heap, *applicationHealthPolicyMap);
-        queryDescription->ApplicationHealthPolicyMap = applicationHealthPolicyMap.GetRawPointer();
+        queryDescription->ApplicationHealthPolicyMap = applicationHealthPolicyMap;
     }
 
     wstring excludeHealthStatsString;
@@ -2279,8 +2279,8 @@ bool TestFabricClientHealth::GetClusterHealth(StringCollection const & params)
         }
 
         auto ex1 = heap.AddItem<FABRIC_CLUSTER_HEALTH_QUERY_DESCRIPTION_EX1>();
-        ex1->HealthStatisticsFilter = statsFilter.GetRawPointer();
-        queryDescription->Reserved = ex1.GetRawPointer();
+        ex1->HealthStatisticsFilter = statsFilter;
+        queryDescription->Reserved = ex1;
     }
 
     ComPointer<IFabricClusterHealthResult> clusterHealthResult;
@@ -2290,7 +2290,7 @@ bool TestFabricClientHealth::GetClusterHealth(StringCollection const & params)
         [this, &queryDescription](DWORD const timeout, ComPointer<ComCallbackWaiter> const & callback, ComPointer<IFabricAsyncOperationContext> & context) -> HRESULT
         {
             return healthClient_->BeginGetClusterHealth2(
-                queryDescription.GetRawPointer(),
+                queryDescription,
                 timeout,
                 callback.GetRawPointer(),
                 context.InitializationAddress());
@@ -2325,7 +2325,7 @@ bool TestFabricClientHealth::GetNodeHealth(StringCollection const & params)
 
         auto eventsFilter = heap.AddItem<FABRIC_HEALTH_EVENTS_FILTER>();
         eventsFilter->HealthStateFilter = filter;
-        queryDescription->EventsFilter = eventsFilter.GetRawPointer();
+        queryDescription->EventsFilter = eventsFilter;
     }
 
     NodeId nodeId;
@@ -2350,7 +2350,7 @@ bool TestFabricClientHealth::GetNodeHealth(StringCollection const & params)
         wstring healthPolicyString = healthPolicy->ToString();
         TestSession::WriteNoise(TraceSource, "Use policy {0}", healthPolicyString);
         healthPolicy->ToPublicApi(heap, *nodeHealthPolicy);
-        queryDescription->HealthPolicy = nodeHealthPolicy.GetRawPointer();
+        queryDescription->HealthPolicy = nodeHealthPolicy;
     }
 
     ComPointer<IFabricNodeHealthResult> nodeHealthResult;
@@ -2360,7 +2360,7 @@ bool TestFabricClientHealth::GetNodeHealth(StringCollection const & params)
         [this, &queryDescription](DWORD const timeout, ComPointer<ComCallbackWaiter> const & callback, ComPointer<IFabricAsyncOperationContext> & context) -> HRESULT
         {
             return healthClient_->BeginGetNodeHealth2(
-                queryDescription.GetRawPointer(),
+                queryDescription,
                 timeout,
                 callback.GetRawPointer(),
                 context.InitializationAddress());
@@ -2395,7 +2395,7 @@ bool TestFabricClientHealth::GetReplicaHealth(StringCollection const & params)
 
         auto eventsFilter = heap.AddItem<FABRIC_HEALTH_EVENTS_FILTER>();
         eventsFilter->HealthStateFilter = filter;
-        queryDescription->EventsFilter = eventsFilter.GetRawPointer();
+        queryDescription->EventsFilter = eventsFilter;
     }
 
     FABRIC_REPLICA_ID replicaId;
@@ -2421,7 +2421,7 @@ bool TestFabricClientHealth::GetReplicaHealth(StringCollection const & params)
         wstring healthPolicyString = healthPolicy->ToString();
         TestSession::WriteNoise(TraceSource, "Use policy {0}", healthPolicyString);
         healthPolicy->ToPublicApi(heap, *replicaHealthPolicy);
-        queryDescription->HealthPolicy = replicaHealthPolicy.GetRawPointer();
+        queryDescription->HealthPolicy = replicaHealthPolicy;
     }
 
     ComPointer<IFabricReplicaHealthResult> replicaHealthResult;
@@ -2431,7 +2431,7 @@ bool TestFabricClientHealth::GetReplicaHealth(StringCollection const & params)
         [this, &queryDescription](DWORD const timeout, ComPointer<ComCallbackWaiter> const & callback, ComPointer<IFabricAsyncOperationContext> & context) -> HRESULT
         {
             return healthClient_->BeginGetReplicaHealth2(
-                queryDescription.GetRawPointer(),
+                queryDescription,
                 timeout,
                 callback.GetRawPointer(),
                 context.InitializationAddress());
@@ -2465,7 +2465,7 @@ bool TestFabricClientHealth::GetPartitionHealth(StringCollection const & params)
 
         auto eventsFilter = heap.AddItem<FABRIC_HEALTH_EVENTS_FILTER>();
         eventsFilter->HealthStateFilter = filter;
-        queryDescription->EventsFilter = eventsFilter.GetRawPointer();
+        queryDescription->EventsFilter = eventsFilter;
     }
 
     wstring replicasFilterString;
@@ -2479,7 +2479,7 @@ bool TestFabricClientHealth::GetPartitionHealth(StringCollection const & params)
 
         auto replicasFilter = heap.AddItem<FABRIC_REPLICA_HEALTH_STATES_FILTER>();
         replicasFilter->HealthStateFilter = filter;
-        queryDescription->ReplicasFilter = replicasFilter.GetRawPointer();
+        queryDescription->ReplicasFilter = replicasFilter;
     }
 
     wstring excludeHealthStatsString;
@@ -2490,8 +2490,8 @@ bool TestFabricClientHealth::GetPartitionHealth(StringCollection const & params)
         statsFilter->ExcludeHealthStatistics = excludeHealthStats ? TRUE : FALSE;
 
         auto ex1 = heap.AddItem<FABRIC_PARTITION_HEALTH_QUERY_DESCRIPTION_EX1>();
-        ex1->HealthStatisticsFilter = statsFilter.GetRawPointer();
-        queryDescription->Reserved = ex1.GetRawPointer();
+        ex1->HealthStatisticsFilter = statsFilter;
+        queryDescription->Reserved = ex1;
     }
 
     Common::Guid partitionGuid;
@@ -2514,7 +2514,7 @@ bool TestFabricClientHealth::GetPartitionHealth(StringCollection const & params)
         wstring healthPolicyString = healthPolicy->ToString();
         TestSession::WriteNoise(TraceSource, "Use policy {0}", healthPolicyString);
         healthPolicy->ToPublicApi(heap, *partitionHealthPolicy);
-        queryDescription->HealthPolicy = partitionHealthPolicy.GetRawPointer();
+        queryDescription->HealthPolicy = partitionHealthPolicy;
     }
 
     ComPointer<IFabricPartitionHealthResult> partitionHealthResult;
@@ -2524,7 +2524,7 @@ bool TestFabricClientHealth::GetPartitionHealth(StringCollection const & params)
         [this, &queryDescription](DWORD const timeout, ComPointer<ComCallbackWaiter> const & callback, ComPointer<IFabricAsyncOperationContext> & context) -> HRESULT
         {
             return healthClient_->BeginGetPartitionHealth2(
-                queryDescription.GetRawPointer(),
+                queryDescription,
                 timeout,
                 callback.GetRawPointer(),
                 context.InitializationAddress());
@@ -2558,7 +2558,7 @@ bool TestFabricClientHealth::GetServiceHealth(StringCollection const & params)
 
         auto eventsFilter = heap.AddItem<FABRIC_HEALTH_EVENTS_FILTER>();
         eventsFilter->HealthStateFilter = filter;
-        queryDescription->EventsFilter = eventsFilter.GetRawPointer();
+        queryDescription->EventsFilter = eventsFilter;
     }
 
     wstring partitionsFilterString;
@@ -2572,7 +2572,7 @@ bool TestFabricClientHealth::GetServiceHealth(StringCollection const & params)
 
         auto partitionsFilter = heap.AddItem<FABRIC_PARTITION_HEALTH_STATES_FILTER>();
         partitionsFilter->HealthStateFilter = filter;
-        queryDescription->PartitionsFilter = partitionsFilter.GetRawPointer();
+        queryDescription->PartitionsFilter = partitionsFilter;
     }
 
     wstring serviceNameString;
@@ -2595,7 +2595,7 @@ bool TestFabricClientHealth::GetServiceHealth(StringCollection const & params)
         wstring healthPolicyString = healthPolicy->ToString();
         TestSession::WriteNoise(TraceSource, "Use policy {0}", healthPolicyString);
         healthPolicy->ToPublicApi(heap, *serviceHealthPolicy);
-        queryDescription->HealthPolicy = serviceHealthPolicy.GetRawPointer();
+        queryDescription->HealthPolicy = serviceHealthPolicy;
     }
 
     wstring excludeHealthStatsString;
@@ -2606,8 +2606,8 @@ bool TestFabricClientHealth::GetServiceHealth(StringCollection const & params)
         statsFilter->ExcludeHealthStatistics = excludeHealthStats ? TRUE : FALSE;
 
         auto ex1 = heap.AddItem<FABRIC_SERVICE_HEALTH_QUERY_DESCRIPTION_EX1>();
-        ex1->HealthStatisticsFilter = statsFilter.GetRawPointer();
-        queryDescription->Reserved = ex1.GetRawPointer();
+        ex1->HealthStatisticsFilter = statsFilter;
+        queryDescription->Reserved = ex1;
     }
 
     ComPointer<IFabricServiceHealthResult> serviceHealthResult;
@@ -2617,7 +2617,7 @@ bool TestFabricClientHealth::GetServiceHealth(StringCollection const & params)
         [this, &queryDescription](DWORD const timeout, ComPointer<ComCallbackWaiter> const & callback, ComPointer<IFabricAsyncOperationContext> & context) -> HRESULT
         {
             return healthClient_->BeginGetServiceHealth2(
-                queryDescription.GetRawPointer(),
+                queryDescription,
                 timeout,
                 callback.GetRawPointer(),
                 context.InitializationAddress());
@@ -2651,7 +2651,7 @@ bool TestFabricClientHealth::GetDeployedApplicationHealth(StringCollection const
 
         auto eventsFilter = heap.AddItem<FABRIC_HEALTH_EVENTS_FILTER>();
         eventsFilter->HealthStateFilter = filter;
-        queryDescription->EventsFilter = eventsFilter.GetRawPointer();
+        queryDescription->EventsFilter = eventsFilter;
     }
 
     wstring deployedServicePackagesFilterString;
@@ -2665,7 +2665,7 @@ bool TestFabricClientHealth::GetDeployedApplicationHealth(StringCollection const
 
         auto deployedServicePackagesFilter = heap.AddItem<FABRIC_DEPLOYED_SERVICE_PACKAGE_HEALTH_STATES_FILTER>();
         deployedServicePackagesFilter->HealthStateFilter = filter;
-        queryDescription->DeployedServicePackagesFilter = deployedServicePackagesFilter.GetRawPointer();
+        queryDescription->DeployedServicePackagesFilter = deployedServicePackagesFilter;
     }
 
     wstring applicationNameString;
@@ -2698,7 +2698,7 @@ bool TestFabricClientHealth::GetDeployedApplicationHealth(StringCollection const
         wstring healthPolicyString = healthPolicy->ToString();
         TestSession::WriteNoise(TraceSource, "Use policy {0}", healthPolicyString);
         healthPolicy->ToPublicApi(heap, *deployedApplicationHealthPolicy);
-        queryDescription->HealthPolicy = deployedApplicationHealthPolicy.GetRawPointer();
+        queryDescription->HealthPolicy = deployedApplicationHealthPolicy;
     }
 
     wstring excludeHealthStatsString;
@@ -2709,8 +2709,8 @@ bool TestFabricClientHealth::GetDeployedApplicationHealth(StringCollection const
         statsFilter->ExcludeHealthStatistics = excludeHealthStats ? TRUE : FALSE;
 
         auto ex1 = heap.AddItem<FABRIC_DEPLOYED_APPLICATION_HEALTH_QUERY_DESCRIPTION_EX1>();
-        ex1->HealthStatisticsFilter = statsFilter.GetRawPointer();
-        queryDescription->Reserved = ex1.GetRawPointer();
+        ex1->HealthStatisticsFilter = statsFilter;
+        queryDescription->Reserved = ex1;
     }
 
     ComPointer<IFabricDeployedApplicationHealthResult> deployedApplicationHealthResult;
@@ -2720,7 +2720,7 @@ bool TestFabricClientHealth::GetDeployedApplicationHealth(StringCollection const
         [this, &queryDescription](DWORD const timeout, ComPointer<ComCallbackWaiter> const & callback, ComPointer<IFabricAsyncOperationContext> & context) -> HRESULT
         {
             return healthClient_->BeginGetDeployedApplicationHealth2(
-                queryDescription.GetRawPointer(),
+                queryDescription,
                 timeout,
                 callback.GetRawPointer(),
                 context.InitializationAddress());
@@ -2754,7 +2754,7 @@ bool TestFabricClientHealth::GetDeployedServicePackageHealth(StringCollection co
 
         auto eventsFilter = heap.AddItem<FABRIC_HEALTH_EVENTS_FILTER>();
         eventsFilter->HealthStateFilter = filter;
-        queryDescription->EventsFilter = eventsFilter.GetRawPointer();
+        queryDescription->EventsFilter = eventsFilter;
     }
 
     wstring applicationNameString;
@@ -2797,7 +2797,7 @@ bool TestFabricClientHealth::GetDeployedServicePackageHealth(StringCollection co
         wstring healthPolicyString = healthPolicy->ToString();
         TestSession::WriteNoise(TraceSource, "Use policy {0}", healthPolicyString);
         healthPolicy->ToPublicApi(heap, *deployedServicePackageHealthPolicy);
-        queryDescription->HealthPolicy = deployedServicePackageHealthPolicy.GetRawPointer();
+        queryDescription->HealthPolicy = deployedServicePackageHealthPolicy;
     }
 
     wstring servicePackageActivationId;
@@ -2815,7 +2815,7 @@ bool TestFabricClientHealth::GetDeployedServicePackageHealth(StringCollection co
 
     auto queryDescriptionEx1 = heap.AddItem<FABRIC_DEPLOYED_SERVICE_PACKAGE_HEALTH_QUERY_DESCRIPTION_EX1>();
     queryDescriptionEx1->ServicePackageActivationId = heap.AddString(servicePackageActivationId);
-    queryDescription->Reserved = queryDescriptionEx1.GetRawPointer();
+    queryDescription->Reserved = queryDescriptionEx1;
 
     ComPointer<IFabricDeployedServicePackageHealthResult> deployedServicePackageHealthResult;
     return PerformHealthQueryClientOperation(
@@ -2824,7 +2824,7 @@ bool TestFabricClientHealth::GetDeployedServicePackageHealth(StringCollection co
         [this, &queryDescription](DWORD const timeout, ComPointer<ComCallbackWaiter> const & callback, ComPointer<IFabricAsyncOperationContext> & context) -> HRESULT
         {
             return healthClient_->BeginGetDeployedServicePackageHealth2(
-                queryDescription.GetRawPointer(),
+                queryDescription,
                 timeout,
                 callback.GetRawPointer(),
                 context.InitializationAddress());
@@ -2867,7 +2867,7 @@ bool TestFabricClientHealth::GetApplicationHealth(StringCollection const & param
 
         auto eventsFilter = heap.AddItem<FABRIC_HEALTH_EVENTS_FILTER>();
         eventsFilter->HealthStateFilter = filter;
-        queryDescription->EventsFilter = eventsFilter.GetRawPointer();
+        queryDescription->EventsFilter = eventsFilter;
     }
 
     wstring servicesFilterString;
@@ -2881,7 +2881,7 @@ bool TestFabricClientHealth::GetApplicationHealth(StringCollection const & param
 
         auto servicesFilter = heap.AddItem<FABRIC_SERVICE_HEALTH_STATES_FILTER>();
         servicesFilter->HealthStateFilter = filter;
-        queryDescription->ServicesFilter = servicesFilter.GetRawPointer();
+        queryDescription->ServicesFilter = servicesFilter;
     }
 
     wstring deployedApplicationsFilterString;
@@ -2895,7 +2895,7 @@ bool TestFabricClientHealth::GetApplicationHealth(StringCollection const & param
 
         auto deployedApplicationsFilter = heap.AddItem<FABRIC_DEPLOYED_APPLICATION_HEALTH_STATES_FILTER>();
         deployedApplicationsFilter->HealthStateFilter = filter;
-        queryDescription->DeployedApplicationsFilter = deployedApplicationsFilter.GetRawPointer();
+        queryDescription->DeployedApplicationsFilter = deployedApplicationsFilter;
     }
 
     wstring applicationNameString;
@@ -2918,7 +2918,7 @@ bool TestFabricClientHealth::GetApplicationHealth(StringCollection const & param
         wstring healthPolicyString = healthPolicy->ToString();
         TestSession::WriteNoise(TraceSource, "Use policy {0}", healthPolicyString);
         healthPolicy->ToPublicApi(heap, *applicationHealthPolicy);
-        queryDescription->HealthPolicy = applicationHealthPolicy.GetRawPointer();
+        queryDescription->HealthPolicy = applicationHealthPolicy;
     }
 
     wstring excludeHealthStatsString;
@@ -2929,8 +2929,8 @@ bool TestFabricClientHealth::GetApplicationHealth(StringCollection const & param
         statsFilter->ExcludeHealthStatistics = excludeHealthStats ? TRUE : FALSE;
 
         auto ex1 = heap.AddItem<FABRIC_APPLICATION_HEALTH_QUERY_DESCRIPTION_EX1>();
-        ex1->HealthStatisticsFilter = statsFilter.GetRawPointer();
-        queryDescription->Reserved = ex1.GetRawPointer();
+        ex1->HealthStatisticsFilter = statsFilter;
+        queryDescription->Reserved = ex1;
     }
 
     ComPointer<IFabricApplicationHealthResult> applicationHealthResult;
@@ -2940,7 +2940,7 @@ bool TestFabricClientHealth::GetApplicationHealth(StringCollection const & param
         [this, &queryDescription](DWORD const timeout, ComPointer<ComCallbackWaiter> const & callback, ComPointer<IFabricAsyncOperationContext> & context) -> HRESULT
         {
             return healthClient_->BeginGetApplicationHealth2(
-                queryDescription.GetRawPointer(),
+                queryDescription,
                 timeout,
                 callback.GetRawPointer(),
                 context.InitializationAddress());
@@ -3813,16 +3813,16 @@ bool TestFabricClientHealth::CreateClusterHealthReport(CommandLineParser & parse
 {
     auto clusterHealthReport = heap.AddItem<FABRIC_CLUSTER_HEALTH_REPORT>();
 
-    ReferencePointer<FABRIC_HEALTH_INFORMATION> healthInformation = heap.AddItem<FABRIC_HEALTH_INFORMATION>();
+    auto healthInformation = heap.AddItem<FABRIC_HEALTH_INFORMATION>();
     bool success = CreateCommonHealthInformation(parser, heap, *healthInformation);
     if (!success)
     {
         return success;
     }
 
-    clusterHealthReport->HealthInformation = healthInformation.GetRawPointer();
+    clusterHealthReport->HealthInformation = healthInformation;
 
-    healthReport.Value = clusterHealthReport.GetRawPointer();
+    healthReport.Value = clusterHealthReport;
     healthReport.Kind = FABRIC_HEALTH_REPORT_KIND_CLUSTER;
 
     return success;
@@ -3842,16 +3842,16 @@ bool TestFabricClientHealth::CreateReplicaHealthReport(CommandLineParser & parse
     replicaHealthReport->PartitionId = partitionGuid.AsGUID();
     replicaHealthReport->ReplicaId = replicaId;
 
-    ReferencePointer<FABRIC_HEALTH_INFORMATION> healthInformation = heap.AddItem<FABRIC_HEALTH_INFORMATION>();
+    auto healthInformation = heap.AddItem<FABRIC_HEALTH_INFORMATION>();
     bool success = CreateCommonHealthInformation(parser, heap, *healthInformation);
     if (!success)
     {
         return success;
     }
 
-    replicaHealthReport->HealthInformation = healthInformation.GetRawPointer();
+    replicaHealthReport->HealthInformation = healthInformation;
 
-    healthReport.Value = replicaHealthReport.GetRawPointer();
+    healthReport.Value = replicaHealthReport;
     healthReport.Kind = FABRIC_HEALTH_REPORT_KIND_STATEFUL_SERVICE_REPLICA;
 
     return success;
@@ -3871,16 +3871,16 @@ bool TestFabricClientHealth::CreateInstanceHealthReport(CommandLineParser & pars
     replicaHealthReport->PartitionId = partitionGuid.AsGUID();
     replicaHealthReport->InstanceId = replicaId;
 
-    ReferencePointer<FABRIC_HEALTH_INFORMATION> healthInformation = heap.AddItem<FABRIC_HEALTH_INFORMATION>();
+    auto healthInformation = heap.AddItem<FABRIC_HEALTH_INFORMATION>();
     bool success = CreateCommonHealthInformation(parser, heap, *healthInformation);
     if (!success)
     {
         return success;
     }
 
-    replicaHealthReport->HealthInformation = healthInformation.GetRawPointer();
+    replicaHealthReport->HealthInformation = healthInformation;
 
-    healthReport.Value = replicaHealthReport.GetRawPointer();
+    healthReport.Value = replicaHealthReport;
     healthReport.Kind = FABRIC_HEALTH_REPORT_KIND_STATELESS_SERVICE_INSTANCE;
 
     return success;
@@ -3899,16 +3899,16 @@ bool TestFabricClientHealth::CreatePartitionHealthReport(CommandLineParser & par
     auto partitionHealthReport = heap.AddItem<FABRIC_PARTITION_HEALTH_REPORT>();
     partitionHealthReport->PartitionId = partitionGuid.AsGUID();
 
-    ReferencePointer<FABRIC_HEALTH_INFORMATION> healthInformation = heap.AddItem<FABRIC_HEALTH_INFORMATION>();
+    auto healthInformation = heap.AddItem<FABRIC_HEALTH_INFORMATION>();
     bool success = CreateCommonHealthInformation(parser, heap, *healthInformation);
     if (!success)
     {
         return success;
     }
 
-    partitionHealthReport->HealthInformation = healthInformation.GetRawPointer();
+    partitionHealthReport->HealthInformation = healthInformation;
 
-    healthReport.Value = partitionHealthReport.GetRawPointer();
+    healthReport.Value = partitionHealthReport;
     healthReport.Kind = FABRIC_HEALTH_REPORT_KIND_PARTITION;
 
     return success;
@@ -3927,16 +3927,16 @@ bool TestFabricClientHealth::CreateNodeHealthReport(CommandLineParser & parser, 
     auto nodeHealthInformation = heap.AddItem<FABRIC_NODE_HEALTH_REPORT>();
     nodeHealthInformation->NodeName = heap.AddString(nodeName);
 
-    ReferencePointer<FABRIC_HEALTH_INFORMATION> healthInformation = heap.AddItem<FABRIC_HEALTH_INFORMATION>();
+    auto healthInformation = heap.AddItem<FABRIC_HEALTH_INFORMATION>();
     bool success = CreateCommonHealthInformation(parser, heap, *healthInformation);
     if (!success)
     {
         return success;
     }
 
-    nodeHealthInformation->HealthInformation = healthInformation.GetRawPointer();
+    nodeHealthInformation->HealthInformation = healthInformation;
 
-    healthReport.Value = nodeHealthInformation.GetRawPointer();
+    healthReport.Value = nodeHealthInformation;
     healthReport.Kind = FABRIC_HEALTH_REPORT_KIND_NODE;
 
     return success;
@@ -3965,16 +3965,16 @@ bool TestFabricClientHealth::CreateDeployedApplicationHealthReport(CommandLinePa
     deployedApplicationHealthInformation->ApplicationName = heap.AddString(applicationName);
     deployedApplicationHealthInformation->NodeName = heap.AddString(nodeName);
 
-    ReferencePointer<FABRIC_HEALTH_INFORMATION> healthInformation = heap.AddItem<FABRIC_HEALTH_INFORMATION>();
+    auto healthInformation = heap.AddItem<FABRIC_HEALTH_INFORMATION>();
     bool success = CreateCommonHealthInformation(parser, heap, *healthInformation);
     if (!success)
     {
         return success;
     }
 
-    deployedApplicationHealthInformation->HealthInformation = healthInformation.GetRawPointer();
+    deployedApplicationHealthInformation->HealthInformation = healthInformation;
 
-    healthReport.Value = deployedApplicationHealthInformation.GetRawPointer();
+    healthReport.Value = deployedApplicationHealthInformation;
     healthReport.Kind = FABRIC_HEALTH_REPORT_KIND_DEPLOYED_APPLICATION;
 
     return success;
@@ -4009,16 +4009,16 @@ bool TestFabricClientHealth::CreateDeployedServicePackageHealthReport(CommandLin
     deployedServicePackageHealthInformation->ServiceManifestName = heap.AddString(serviceManifestNameString);
     deployedServicePackageHealthInformation->NodeName = heap.AddString(nodeName);
 
-    ReferencePointer<FABRIC_HEALTH_INFORMATION> healthInformation = heap.AddItem<FABRIC_HEALTH_INFORMATION>();
+    auto healthInformation = heap.AddItem<FABRIC_HEALTH_INFORMATION>();
     bool success = CreateCommonHealthInformation(parser, heap, *healthInformation);
     if (!success)
     {
         return success;
     }
 
-    deployedServicePackageHealthInformation->HealthInformation = healthInformation.GetRawPointer();
+    deployedServicePackageHealthInformation->HealthInformation = healthInformation;
 
-    healthReport.Value = deployedServicePackageHealthInformation.GetRawPointer();
+    healthReport.Value = deployedServicePackageHealthInformation;
     healthReport.Kind = FABRIC_HEALTH_REPORT_KIND_DEPLOYED_SERVICE_PACKAGE;
 
     return success;
@@ -4036,16 +4036,16 @@ bool TestFabricClientHealth::CreateApplicationHealthReport(CommandLineParser & p
     auto applicationHealthInformation = heap.AddItem<FABRIC_APPLICATION_HEALTH_REPORT>();
     applicationHealthInformation->ApplicationName = heap.AddString(applicationNameString);
 
-    ReferencePointer<FABRIC_HEALTH_INFORMATION> healthInformation = heap.AddItem<FABRIC_HEALTH_INFORMATION>();
+    auto healthInformation = heap.AddItem<FABRIC_HEALTH_INFORMATION>();
     bool success = CreateCommonHealthInformation(parser, heap, *healthInformation);
     if (!success)
     {
         return success;
     }
 
-    applicationHealthInformation->HealthInformation = healthInformation.GetRawPointer();
+    applicationHealthInformation->HealthInformation = healthInformation;
 
-    healthReport.Value = applicationHealthInformation.GetRawPointer();
+    healthReport.Value = applicationHealthInformation;
     healthReport.Kind = FABRIC_HEALTH_REPORT_KIND_APPLICATION;
 
     return success;
@@ -4063,16 +4063,16 @@ bool TestFabricClientHealth::CreateServiceHealthReport(CommandLineParser & parse
     auto serviceHealthInformation = heap.AddItem<FABRIC_SERVICE_HEALTH_REPORT>();
     serviceHealthInformation->ServiceName = heap.AddString(serviceNameString);
 
-    ReferencePointer<FABRIC_HEALTH_INFORMATION> healthInformation = heap.AddItem<FABRIC_HEALTH_INFORMATION>();
+    auto healthInformation = heap.AddItem<FABRIC_HEALTH_INFORMATION>();
     bool success = CreateCommonHealthInformation(parser, heap, *healthInformation);
     if (!success)
     {
         return success;
     }
 
-    serviceHealthInformation->HealthInformation = healthInformation.GetRawPointer();
+    serviceHealthInformation->HealthInformation = healthInformation;
 
-    healthReport.Value = serviceHealthInformation.GetRawPointer();
+    healthReport.Value = serviceHealthInformation;
     healthReport.Kind = FABRIC_HEALTH_REPORT_KIND_SERVICE;
 
     return success;

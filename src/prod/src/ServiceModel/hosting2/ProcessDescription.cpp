@@ -198,7 +198,7 @@ ErrorCode ProcessDescription::ToPublicApi(
     {
         return error;
     }
-    fabricProcessDesc.EnvVars = envVars.GetRawPointer();
+    fabricProcessDesc.EnvVars = envVars;
 
     fabricProcessDesc.AppDirectory = heap.AddString(this->AppDirectory);
     fabricProcessDesc.TempDirectory = heap.AddString(this->TempDirectory);
@@ -218,7 +218,7 @@ ErrorCode ProcessDescription::ToPublicApi(
     {
         return error;
     }
-    fabricProcessDesc.DebugParameters = debugParams.GetRawPointer();
+    fabricProcessDesc.DebugParameters = debugParams;
 
     auto resGovPolicy = heap.AddItem<FABRIC_RESOURCE_GOVERNANCE_POLICY_DESCRIPTION>();
     error = this->ResourceGovernancePolicy.ToPublicApi(heap, *resGovPolicy);
@@ -226,7 +226,7 @@ ErrorCode ProcessDescription::ToPublicApi(
     {
         return error;
     }
-    fabricProcessDesc.ResourceGovernancePolicy = resGovPolicy.GetRawPointer();
+    fabricProcessDesc.ResourceGovernancePolicy = resGovPolicy;
 
     auto spResGov = heap.AddItem<FABRIC_SERVICE_PACKAGE_RESOURCE_GOVERNANCE_DESCRIPTION>();
     error = this->ServicePackageResourceGovernance.ToPublicApi(heap, *spResGov);
@@ -234,7 +234,7 @@ ErrorCode ProcessDescription::ToPublicApi(
     {
         return error;
     }
-    fabricProcessDesc.ServicePackageResourceGovernance = spResGov.GetRawPointer();
+    fabricProcessDesc.ServicePackageResourceGovernance = spResGov;
 
     fabricProcessDesc.CgroupName = heap.AddString(this->CgroupName);
     fabricProcessDesc.IsHostedServiceProcess = this->IsHostedServiceProcess;
@@ -247,9 +247,9 @@ ErrorCode ProcessDescription::ToPublicApi(
 	}
 
 	auto ex1 = heap.AddItem<FABRIC_PROCESS_DESCRIPTION_EX1>();
-	ex1->EncryptedEnvironmentVariables = encryptedEnvironmentVairables.GetRawPointer();
+	ex1->EncryptedEnvironmentVariables = encryptedEnvironmentVairables;
 
-	fabricProcessDesc.Reserved = ex1.GetRawPointer();
+	fabricProcessDesc.Reserved = ex1;
 
     return ErrorCode(ErrorCodeValue::Success);
 }

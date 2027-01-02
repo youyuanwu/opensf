@@ -79,13 +79,13 @@ void QueryResult::ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ 
     {
         auto item = heap.AddItem<FABRIC_QUERY_RESULT_ITEM>();
         resultWrapper_->ToPublicApi(heap, *item);
-        queryResult.Value = item.GetRawPointer();
+        queryResult.Value = item;
     }
     else if(resultKind_ == FABRIC_QUERY_RESULT_KIND_LIST)
     {
         auto listItem = heap.AddItem<FABRIC_QUERY_RESULT_LIST>();
         resultWrapper_->ToPublicApi(heap, *listItem);
-        queryResult.Value = listItem.GetRawPointer();
+        queryResult.Value = listItem;
     }
     else
     {

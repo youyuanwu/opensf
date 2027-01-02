@@ -102,6 +102,6 @@ void DeployedCodePackageResult::ToPublicApi(/* [in] */ ScopedHeap & heap, /* [ou
     ex1->ServicePackageActivationId = heap.AddString(servicePackageActivationId_);
     ex1->Reserved = nullptr;
 
-    publicResult.Reserved = ex1.GetRawPointer();
+    publicResult.Reserved = ex1;
 }
 

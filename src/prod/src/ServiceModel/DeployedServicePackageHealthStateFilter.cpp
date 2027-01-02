@@ -128,7 +128,7 @@ Common::ErrorCode DeployedServicePackageHealthStateFilter::ToPublicApi(
 	{
 		auto ex1 = heap.AddItem<FABRIC_DEPLOYED_SERVICE_PACKAGE_HEALTH_STATE_FILTER_EX1>();
 		ex1->ServicePackageActivationIdFilter = heap.AddString(*servicePackageActivationIdFilterSPtr_);
-		publicFilter.Reserved = ex1.GetRawPointer();
+		publicFilter.Reserved = ex1;
 	}
     
     return ErrorCode::Success();

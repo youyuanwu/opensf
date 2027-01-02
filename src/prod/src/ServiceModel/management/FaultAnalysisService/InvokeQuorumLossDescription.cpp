@@ -129,7 +129,7 @@ void InvokeQuorumLossDescription::ToPublicApi(/* [in] */ Common::ScopedHeap & he
 
     auto publicPartitionSelectorPtr = heap.AddItem<FABRIC_PARTITION_SELECTOR>();
     partitionSelector_->ToPublicApi(heap, *publicPartitionSelectorPtr);
-    result.PartitionSelector = publicPartitionSelectorPtr.GetRawPointer();
+    result.PartitionSelector = publicPartitionSelectorPtr;
 
     result.QuorumLossMode = QuorumLossMode::ToPublicApi(quorumLossMode_);
     result.QuorumLossDurationInMilliSeconds =

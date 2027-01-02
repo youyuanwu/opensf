@@ -534,7 +534,7 @@ void ServiceTypeDescription::ToPublicApi(/* [in] */ ScopedHeap & heap, /* [out] 
     auto extensionsList = heap.AddItem<FABRIC_SERVICE_TYPE_DESCRIPTION_EXTENSION_LIST>();
     ToPublicApiArray(heap, Extensions, extensionsList->Count, extensionsList->Items);
 
-    Common::ReferencePointer<FABRIC_SERVICE_PLACEMENT_POLICY_LIST> policyDescription;
+    FABRIC_SERVICE_PLACEMENT_POLICY_LIST * policyDescription = nullptr;
     if (!ServicePlacementPolicies.empty())
     {
         policyDescription = heap.AddItem<FABRIC_SERVICE_PLACEMENT_POLICY_LIST>();
@@ -545,31 +545,31 @@ void ServiceTypeDescription::ToPublicApi(/* [in] */ ScopedHeap & heap, /* [out] 
     {
         auto statefulDescription = heap.AddItem<FABRIC_STATEFUL_SERVICE_TYPE_DESCRIPTION>();
         publicDescription.Kind = FABRIC_SERVICE_KIND_STATEFUL;
-        publicDescription.Value = statefulDescription.GetRawPointer();
+        publicDescription.Value = statefulDescription;
         statefulDescription->ServiceTypeName = heap.AddString(this->ServiceTypeName);
         statefulDescription->PlacementConstraints = heap.AddString(this->PlacementConstraints);
         statefulDescription->HasPersistedState = HasPersistedState;
-        statefulDescription->LoadMetrics = loadMetricsList.GetRawPointer();
-        statefulDescription->Extensions = extensionsList.GetRawPointer();
+        statefulDescription->LoadMetrics = loadMetricsList;
+        statefulDescription->Extensions = extensionsList;
 
 	    auto statefulDescriptionEx1 = heap.AddItem<FABRIC_STATEFUL_SERVICE_TYPE_DESCRIPTION_EX1>();
-  	    statefulDescription->Reserved = statefulDescriptionEx1.GetRawPointer();
-        statefulDescriptionEx1->PolicyList = policyDescription.GetRawPointer();
+        statefulDescription->Reserved = statefulDescriptionEx1;
+        statefulDescriptionEx1->PolicyList = policyDescription;
     }
     else
     {
         auto statelessDescription = heap.AddItem<FABRIC_STATELESS_SERVICE_TYPE_DESCRIPTION>();
         publicDescription.Kind = FABRIC_SERVICE_KIND_STATELESS;
-        publicDescription.Value = statelessDescription.GetRawPointer();
+        publicDescription.Value = statelessDescription;
         statelessDescription->ServiceTypeName = heap.AddString(this->ServiceTypeName);
         statelessDescription->PlacementConstraints = heap.AddString(this->PlacementConstraints);
-        statelessDescription->LoadMetrics = loadMetricsList.GetRawPointer();
-        statelessDescription->Extensions = extensionsList.GetRawPointer();
+        statelessDescription->LoadMetrics = loadMetricsList;
+        statelessDescription->Extensions = extensionsList;
         statelessDescription->UseImplicitHost = UseImplicitHost;
 
 	    auto statelessDescriptionEx1 = heap.AddItem<FABRIC_STATELESS_SERVICE_TYPE_DESCRIPTION_EX1>();
-  	    statelessDescription->Reserved = statelessDescriptionEx1.GetRawPointer();
-        statelessDescriptionEx1->PolicyList = policyDescription.GetRawPointer();
+        statelessDescription->Reserved = statelessDescriptionEx1;
+        statelessDescriptionEx1->PolicyList = policyDescription;
     }
 }
 

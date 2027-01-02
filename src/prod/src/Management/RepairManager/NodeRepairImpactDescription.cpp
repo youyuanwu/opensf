@@ -74,7 +74,7 @@ void NodeRepairImpactDescription::ToPublicApi(/* [in] */ Common::ScopedHeap & he
     impactList->Items = items.data();
 
     result.Kind = RepairImpactKind::ToPublicApi(kind_);
-    result.Value = impactList.GetRawPointer();
+    result.Value = impactList;
 }
 
 void NodeRepairImpactDescription::WriteTo(Common::TextWriter& w, Common::FormatOptions const &) const

@@ -56,8 +56,8 @@ ErrorCode ChaosScheduleTimeRangeUtc::ToPublicApi(
     startTime_.ToPublicApi(heap, *publicStartTimePtr);
     endTime_.ToPublicApi(heap, *publicEndTimePtr);
 
-    result.StartTime = publicStartTimePtr.GetRawPointer();
-    result.EndTime = publicEndTimePtr.GetRawPointer();
+    result.StartTime = publicStartTimePtr;
+    result.EndTime = publicEndTimePtr;
 
     return ErrorCodeValue::Success;
 }

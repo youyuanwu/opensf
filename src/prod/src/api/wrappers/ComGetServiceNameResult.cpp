@@ -29,5 +29,5 @@ ComGetServiceNameResult::~ComGetServiceNameResult()
 
 const FABRIC_SERVICE_NAME_QUERY_RESULT * STDMETHODCALLTYPE ComGetServiceNameResult::get_ServiceName()
 {
-    return serviceName_.GetRawPointer();
+    return serviceName_;
 }

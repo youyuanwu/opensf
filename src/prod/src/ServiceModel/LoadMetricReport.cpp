@@ -64,7 +64,7 @@ ErrorCode LoadMetricReport::ToPublicApi(
     auto publicResultEx1 = heap.AddItem<FABRIC_LOAD_METRIC_REPORT_EX1>();
     publicResultEx1->CurrentValue = currentValue_;
 
-    publicResult.Reserved = publicResultEx1.GetRawPointer();
+    publicResult.Reserved = publicResultEx1;
 
     return ErrorCode::Success();
 }

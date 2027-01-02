@@ -120,8 +120,8 @@ ErrorCode SecondaryReplicatorStatusQueryResult::ToPublicApi(
             if (ec.IsSuccess())
             {
                 auto secondaryResult = heap.AddItem<FABRIC_SECONDARY_REPLICATOR_STATUS_QUERY_RESULT>();
-                secondaryResult->ReplicationQueueStatus = result1.GetRawPointer();
-                secondaryResult->CopyQueueStatus = result2.GetRawPointer();
+                secondaryResult->ReplicationQueueStatus = result1;
+                secondaryResult->CopyQueueStatus = result2;
 
                 secondaryResult->LastReplicationOperationReceivedTimeUtc = Common::DateTimeInterop::ToFileTime(this->lastReplicationOperationReceivedTime_);
                 secondaryResult->LastCopyOperationReceivedTimeUtc = Common::DateTimeInterop::ToFileTime(this->lastCopyOperationReceivedTime_);
@@ -129,7 +129,7 @@ ErrorCode SecondaryReplicatorStatusQueryResult::ToPublicApi(
                 secondaryResult->IsInBuild = this->isInBuild_;
 
                 publicResult.Role = this->role_;
-                publicResult.Value = secondaryResult.GetRawPointer();
+                publicResult.Value = secondaryResult;
             }
         }
     }

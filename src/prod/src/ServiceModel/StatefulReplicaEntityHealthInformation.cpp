@@ -48,7 +48,7 @@ ErrorCode StatefulReplicaEntityHealthInformation::ToPublicApi(
     replicaHealthInformation->HealthInformation = commonHealthInformation;
 
     healthReport.Kind = FABRIC_HEALTH_REPORT_KIND_STATEFUL_SERVICE_REPLICA;
-    healthReport.Value = replicaHealthInformation.GetRawPointer();
+    healthReport.Value = replicaHealthInformation;
     return ErrorCode::Success();
 }
 

@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/AssertWF.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 
@@ -260,7 +261,7 @@ ErrorCode SeedNodeSafetyCheck::ToPublicApi(
     seedNodeSafetyCheck->Reserved = nullptr;
 
     safetyCheck.Kind = FABRIC_SEED_NODE_SAFETY_CHECK_KIND_ENSURE_QUORUM;
-    safetyCheck.Value = seedNodeSafetyCheck.GetRawPointer();
+    safetyCheck.Value = seedNodeSafetyCheck;
 
     return ErrorCode::Success();
 }
@@ -339,7 +340,7 @@ ErrorCode PartitionSafetyCheck::ToPublicApi(
         break;
     }
 
-    safetyCheck.Value = partitionSafetyCheck.GetRawPointer();
+    safetyCheck.Value = partitionSafetyCheck;
 
     return ErrorCode::Success();
 }

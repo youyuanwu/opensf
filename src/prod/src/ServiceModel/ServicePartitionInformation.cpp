@@ -106,14 +106,14 @@ void ServicePartitionInformation::ToPublicApi(
     {
         auto singletonPartition = heap.AddItem<FABRIC_SINGLETON_PARTITION_INFORMATION>();
         singletonPartition->Id = partitionId_.AsGUID();
-        servicePartitionInformation.Value = singletonPartition.GetRawPointer();
+        servicePartitionInformation.Value = singletonPartition;
     }
     else if(partitionKind_ == FABRIC_SERVICE_PARTITION_KIND_NAMED)
     {
         auto namedPartition = heap.AddItem<FABRIC_NAMED_PARTITION_INFORMATION>();
         namedPartition->Id = partitionId_.AsGUID();
         namedPartition->Name = heap.AddString(partitionName_);
-        servicePartitionInformation.Value = namedPartition.GetRawPointer();
+        servicePartitionInformation.Value = namedPartition;
     }
     else if(partitionKind_ == FABRIC_SERVICE_PARTITION_KIND_INT64_RANGE)
     {
@@ -121,7 +121,7 @@ void ServicePartitionInformation::ToPublicApi(
         int64RangePartition->Id = partitionId_.AsGUID();
         int64RangePartition->LowKey = lowKey_;
         int64RangePartition->HighKey = highKey_;
-        servicePartitionInformation.Value = int64RangePartition.GetRawPointer();
+        servicePartitionInformation.Value = int64RangePartition;
     }
 }
 

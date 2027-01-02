@@ -52,8 +52,8 @@ ErrorCode RemoteReplicatorAcknowledgementStatus::ToPublicApi(
     auto replicationAckDetails = heap.AddItem<FABRIC_REMOTE_REPLICATOR_ACKNOWLEDGEMENT_DETAIL>();
     auto copyAckDetails = heap.AddItem<FABRIC_REMOTE_REPLICATOR_ACKNOWLEDGEMENT_DETAIL>();
 
-    publicResult.ReplicationStreamAcknowledgementDetails = replicationAckDetails.GetRawPointer();
-    publicResult.CopyStreamAcknowledgementDetails = copyAckDetails.GetRawPointer();
+    publicResult.ReplicationStreamAcknowledgementDetails = replicationAckDetails;
+    publicResult.CopyStreamAcknowledgementDetails = copyAckDetails;
 
     this->replicationStreamAcknowledgementDetail_.ToPublicApi(heap, *publicResult.ReplicationStreamAcknowledgementDetails);
     this->copyStreamAcknowledgementDetail_.ToPublicApi(heap, *publicResult.CopyStreamAcknowledgementDetails);

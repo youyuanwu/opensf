@@ -247,7 +247,7 @@ void SeedNodeUpgradeSafetyCheck::ToPublicApi(
     seedNodeSafetyCheck->Reserved = nullptr;
 
     safetyCheck.Kind = FABRIC_UPGRADE_SEED_NODE_SAFETY_CHECK_KIND_ENSURE_QUORUM;
-    safetyCheck.Value = seedNodeSafetyCheck.GetRawPointer();
+    safetyCheck.Value = seedNodeSafetyCheck;
 }
 
 ErrorCode SeedNodeUpgradeSafetyCheck::FromPublicApi(
@@ -325,7 +325,7 @@ void PartitionUpgradeSafetyCheck::ToPublicApi(
         break;
     }
 
-    safetyCheck.Value = partitionSafetyCheck.GetRawPointer();
+    safetyCheck.Value = partitionSafetyCheck;
 }
 
 ErrorCode PartitionUpgradeSafetyCheck::FromPublicApi(

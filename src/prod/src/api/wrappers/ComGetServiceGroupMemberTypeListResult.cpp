@@ -33,6 +33,6 @@ namespace Api
 
     const FABRIC_SERVICE_GROUP_MEMBER_TYPE_QUERY_RESULT_LIST *STDMETHODCALLTYPE ComGetServiceGroupMemberTypeListResult::get_ServiceGroupMemberTypeList(void)
     {
-        return ServiceGroupMemberTypeList_.GetRawPointer();
+        return ServiceGroupMemberTypeList_;
     }
 }

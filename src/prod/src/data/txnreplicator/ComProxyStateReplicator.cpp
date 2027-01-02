@@ -105,16 +105,15 @@ std::int64_t ComProxyStateReplicator::GetMaxReplicationMessageSize()
         "ComProxyStateReplicator:: V1 replicator com object must implement IFabricStateReplicator2");
 
     ComPointer<IFabricReplicatorSettingsResult> settingsResult;
-    ReferencePointer<FABRIC_REPLICATOR_SETTINGS_EX1> ex1Settings;
 
     comStateReplicator2->GetReplicatorSettings(settingsResult.InitializationAddress());
     FABRIC_REPLICATOR_SETTINGS const * outputResult = settingsResult->get_ReplicatorSettings();
 
     bool ex1FlagsUsed = Reliability::ReplicationComponent::ReplicatorSettings::IsReplicatorEx1FlagsUsed(outputResult->Flags);
     ASSERT_IFNOT(
-        ex1FlagsUsed,
+        ex1FlagsUsed && outputResult->Reserved != nullptr,
         "ComProxyStateReplicator:: V1 replicator com object must include FABRIC_REPLICATOR_SETTINGS_EX1");
-    ex1Settings = static_cast<FABRIC_REPLICATOR_SETTINGS_EX1*>(outputResult->Reserved);
+    auto const * ex1Settings = static_cast<FABRIC_REPLICATOR_SETTINGS_EX1 const *>(outputResult->Reserved);
 
     return ex1Settings->MaxReplicationMessageSize;
 }

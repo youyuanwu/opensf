@@ -25,6 +25,6 @@ ComServiceDescriptionResult::ComServiceDescriptionResult(PartitionedServiceDescr
 
 const FABRIC_SERVICE_DESCRIPTION * STDMETHODCALLTYPE ComServiceDescriptionResult::get_Description(void)
 {
-    return description_.GetRawPointer();
+    return description_;
 }
 

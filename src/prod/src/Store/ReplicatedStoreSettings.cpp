@@ -173,9 +173,9 @@ namespace Store
         auto castedEx3 = heap.AddItem<FABRIC_KEY_VALUE_STORE_REPLICA_SETTINGS_EX3>();
         castedEx3->LogTruncationIntervalInMinutes = static_cast<std::int32_t>(logTruncationInterval_.TotalRoundedMinutes());
 
-        publicSettings.Reserved = castedEx1.GetRawPointer();
-        castedEx1->Reserved = castedEx2.GetRawPointer();
-        castedEx2->Reserved = castedEx3.GetRawPointer();
+        publicSettings.Reserved = castedEx1;
+        castedEx1->Reserved = castedEx2;
+        castedEx2->Reserved = castedEx3;
     }
 
     void ReplicatedStoreSettings::EnsureReplicatorSettings(

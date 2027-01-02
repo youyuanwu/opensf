@@ -77,7 +77,7 @@ void ClusterLoadInformationQueryResult::ToPublicApi(
     publicClusterLoadInformationQueryResult.LastBalancingEndTimeUtc = Common::DateTimeInterop::ToFileTime(lastBalancingEndTimeUtc_);
     auto loadMetricInformationList = heap.AddItem<::FABRIC_LOAD_METRIC_INFORMATION_LIST>();
     ToPublicApiArray(heap, loadMetricInformation_, loadMetricInformationList->Count, loadMetricInformationList->Items);
-    publicClusterLoadInformationQueryResult.LoadMetricInformation = loadMetricInformationList.GetRawPointer();
+    publicClusterLoadInformationQueryResult.LoadMetricInformation = loadMetricInformationList;
 
     publicClusterLoadInformationQueryResult.Reserved = nullptr;
 }

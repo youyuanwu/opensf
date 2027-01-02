@@ -31,5 +31,5 @@ ComGetRollingUpgradeMonitoringPolicyResult::~ComGetRollingUpgradeMonitoringPolic
 
 const FABRIC_ROLLING_UPGRADE_MONITORING_POLICY * STDMETHODCALLTYPE ComGetRollingUpgradeMonitoringPolicyResult::get_Policy()
 {
-    return policy_.GetRawPointer();
+    return policy_;
 }

@@ -79,7 +79,7 @@ void ReplicaLoadInformationQueryResult::ToPublicApi(
     auto loadMetricReportsList = heap.AddItem<::FABRIC_LOAD_METRIC_REPORT_LIST>();
     ToPublicApiArray(heap, loadMetricReports_, loadMetricReportsList->Count, loadMetricReportsList->Items);
 
-    queryResult.LoadMetricReports = loadMetricReportsList.GetRawPointer();
+    queryResult.LoadMetricReports = loadMetricReportsList;
 }
 
 ErrorCode ReplicaLoadInformationQueryResult::FromPublicApi(/* [in] */ FABRIC_REPLICA_LOAD_INFORMATION const& queryResult)

@@ -39,6 +39,6 @@ namespace Api
 
     private:
         Common::ScopedHeap heap_;
-        Common::ReferencePointer<FABRIC_ROLLING_UPGRADE_MONITORING_POLICY> policy_;
+        FABRIC_ROLLING_UPGRADE_MONITORING_POLICY * policy_ = nullptr;
     };
 }

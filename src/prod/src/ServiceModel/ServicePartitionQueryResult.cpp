@@ -136,7 +136,7 @@ void ServicePartitionQueryResult::ToPublicApi(
         auto statefulServicePartition = heap.AddItem<FABRIC_STATEFUL_SERVICE_PARTITION_QUERY_RESULT_ITEM>();
         auto partitionInformation = heap.AddItem<FABRIC_SERVICE_PARTITION_INFORMATION>();
         partitionInformation_.ToPublicApi(heap, *partitionInformation);
-        statefulServicePartition->PartitionInformation = partitionInformation.GetRawPointer();
+        statefulServicePartition->PartitionInformation = partitionInformation;
         statefulServicePartition->TargetReplicaSetSize = targetReplicaSetSize_;
         statefulServicePartition->MinReplicaSetSize = minReplicaSetSize_;
         statefulServicePartition->HealthState = healthState_;
@@ -145,21 +145,21 @@ void ServicePartitionQueryResult::ToPublicApi(
 
         auto statefulServicePartitionEx1 = heap.AddItem<FABRIC_STATEFUL_SERVICE_PARTITION_QUERY_RESULT_ITEM_EX1>();
         statefulServicePartitionEx1->PrimaryEpoch = currentConfigurationEpoch_.ToPrimaryEpoch().ToPublic();
-        statefulServicePartition->Reserved = statefulServicePartitionEx1.GetRawPointer();
+        statefulServicePartition->Reserved = statefulServicePartitionEx1;
 
-        publicServicePartitionQueryResult.Value = statefulServicePartition.GetRawPointer();
+        publicServicePartitionQueryResult.Value = statefulServicePartition;
     }
     else if(serviceResultKind_ == FABRIC_SERVICE_KIND_STATELESS)
     {
         auto statelessServicePartition = heap.AddItem<FABRIC_STATELESS_SERVICE_PARTITION_QUERY_RESULT_ITEM>();
         auto partitionInformation = heap.AddItem<FABRIC_SERVICE_PARTITION_INFORMATION>();
         partitionInformation_.ToPublicApi(heap, *partitionInformation);
-        statelessServicePartition->PartitionInformation = partitionInformation.GetRawPointer();
+        statelessServicePartition->PartitionInformation = partitionInformation;
         statelessServicePartition->InstanceCount = instanceCount_;
         statelessServicePartition->HealthState = healthState_;
         statelessServicePartition->PartitionStatus = partitionStatus_;
 
-        publicServicePartitionQueryResult.Value = statelessServicePartition.GetRawPointer();
+        publicServicePartitionQueryResult.Value = statelessServicePartition;
     }
 }
 

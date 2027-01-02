@@ -32,5 +32,5 @@ FABRIC_DEPLOYED_CODE_PACKAGE_RESULT * STDMETHODCALLTYPE ComFabricRestartDeployed
     auto restartDeployedCodePackageResultPtr = heap_.AddItem<FABRIC_DEPLOYED_CODE_PACKAGE_RESULT>();
     result->ToPublicApi(heap_, *restartDeployedCodePackageResultPtr);
 
-    return restartDeployedCodePackageResultPtr.GetRawPointer();
+    return restartDeployedCodePackageResultPtr;
 }

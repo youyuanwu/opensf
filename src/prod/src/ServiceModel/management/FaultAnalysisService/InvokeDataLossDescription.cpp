@@ -118,7 +118,7 @@ void InvokeDataLossDescription::ToPublicApi(/* [in] */ Common::ScopedHeap & heap
 
     auto publicPartitionSelectorPtr = heap.AddItem<FABRIC_PARTITION_SELECTOR>();
     partitionSelector_->ToPublicApi(heap, *publicPartitionSelectorPtr);
-    result.PartitionSelector = publicPartitionSelectorPtr.GetRawPointer();
+    result.PartitionSelector = publicPartitionSelectorPtr;
 
     result.DataLossMode = DataLossMode::ToPublicApi(dataLossMode_);
 }

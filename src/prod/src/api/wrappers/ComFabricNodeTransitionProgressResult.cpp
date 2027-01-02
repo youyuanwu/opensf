@@ -32,5 +32,5 @@ FABRIC_NODE_TRANSITION_PROGRESS * STDMETHODCALLTYPE ComFabricNodeTransitionProgr
     auto progressPtr = heap_.AddItem<FABRIC_NODE_TRANSITION_PROGRESS>();
     progress->ToPublicApi(heap_, *progressPtr);
 
-    return progressPtr.GetRawPointer();
+    return progressPtr;
 }

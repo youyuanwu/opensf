@@ -71,7 +71,7 @@ ErrorCode DeployedApplicationEntityHealthInformation::ToPublicApi(
     deployedApplicationHealthReport->HealthInformation = commonHealthInformation;
 
     healthReport.Kind = kind_;
-    healthReport.Value = deployedApplicationHealthReport.GetRawPointer();
+    healthReport.Value = deployedApplicationHealthReport;
     return ErrorCode::Success();
 }
 

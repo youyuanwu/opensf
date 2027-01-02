@@ -44,7 +44,7 @@ const FABRIC_RESOLVED_SERVICE_PARTITION * STDMETHODCALLTYPE ComResolvedServicePa
 
         if (partition_)
         {
-            return partition_.GetRawPointer();
+            return partition_;
         }
     }
 
@@ -57,7 +57,7 @@ const FABRIC_RESOLVED_SERVICE_PARTITION * STDMETHODCALLTYPE ComResolvedServicePa
             impl_->GetPartition(heap_, *partition_);
         }
 
-        return partition_.GetRawPointer();
+        return partition_;
     }
 }
 
@@ -74,7 +74,7 @@ HRESULT STDMETHODCALLTYPE ComResolvedServicePartitionResult::GetEndpoint(
 
         if (mainEndpoint_)
         {
-            *endpoint = mainEndpoint_.GetRawPointer();
+            *endpoint = mainEndpoint_;
 
             return ComUtility::OnPublicApiReturn(S_OK);
         }
@@ -122,7 +122,7 @@ HRESULT STDMETHODCALLTYPE ComResolvedServicePartitionResult::GetEndpoint(
             }
         }
 
-        *endpoint = mainEndpoint_.GetRawPointer();
+        *endpoint = mainEndpoint_;
 
         return ComUtility::OnPublicApiReturn(S_OK);
     }

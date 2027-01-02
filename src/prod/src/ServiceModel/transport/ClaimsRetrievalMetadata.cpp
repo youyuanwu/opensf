@@ -138,9 +138,9 @@ void ClaimsRetrievalMetadata::ToPublicApi(
         auto ex1 = heap.AddItem<FABRIC_AAD_CLAIMS_RETRIEVAL_METADATA_EX1>();
         ex1->LoginEndpoint = heap.AddString(this->AAD_Login);
 
-        typed->Reserved = ex1.GetRawPointer();
+        typed->Reserved = ex1;
 
-        metadata.Value = typed.GetRawPointer();
+        metadata.Value = typed;
     }
     else
     {

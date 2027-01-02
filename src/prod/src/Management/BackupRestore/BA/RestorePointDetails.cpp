@@ -43,12 +43,12 @@ Common::ErrorCode RestorePointDetails::ToPublicApi(__in Common::ScopedHeap & hea
     error = backupStoreInfo_.ToPublicApi(heap, *storeInfo);
     if (!error.IsSuccess()) { return error; }
 
-    restorePointDetails.StoreInformation = storeInfo.GetRawPointer();
+    restorePointDetails.StoreInformation = storeInfo;
 
     auto bkpLocationList = heap.AddItem<FABRIC_STRING_LIST>();
-    StringList::ToPublicAPI(heap, backupLocationList_, bkpLocationList);
+    StringList::ToPublicAPI(heap, backupLocationList_, *bkpLocationList);
 
-    restorePointDetails.BackupLocations = bkpLocationList.GetRawPointer();
+    restorePointDetails.BackupLocations = bkpLocationList;
     restorePointDetails.Reserved = NULL;
 
     return error;

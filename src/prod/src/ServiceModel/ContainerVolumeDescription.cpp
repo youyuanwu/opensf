@@ -171,7 +171,7 @@ ErrorCode ContainerVolumeDescription::ToPublicApi(
         return error;
     }
 
-    fabricDriverOptionDesc.DriverOpts = driverOptions.GetRawPointer();
+    fabricDriverOptionDesc.DriverOpts = driverOptions;
 
     return ErrorCode::Success();
 }

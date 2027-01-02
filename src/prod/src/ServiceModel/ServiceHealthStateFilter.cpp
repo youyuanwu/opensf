@@ -136,6 +136,6 @@ Common::ErrorCode ServiceHealthStateFilter::ToPublicApi(
         return error;
     }
 
-    publicFilter.PartitionFilters = publicPartitionFilters.GetRawPointer();
+    publicFilter.PartitionFilters = publicPartitionFilters;
     return ErrorCode::Success();
 }

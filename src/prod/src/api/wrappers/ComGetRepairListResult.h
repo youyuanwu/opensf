@@ -33,7 +33,7 @@ namespace Api
         const FABRIC_REPAIR_TASK_LIST * STDMETHODCALLTYPE get_Tasks();
 
     private:
-        Common::ReferencePointer<FABRIC_REPAIR_TASK_LIST> repairList_;
+        FABRIC_REPAIR_TASK_LIST * repairList_ = nullptr;
         Common::ScopedHeap heap_;
     };
 

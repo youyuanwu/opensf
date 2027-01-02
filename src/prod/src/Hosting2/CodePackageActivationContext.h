@@ -68,19 +68,19 @@ namespace Hosting2
         __declspec(property(get = get_ServiceListenAddress)) std::wstring const & ServiceListenAddress;
         std::wstring const & get_ServiceListenAddress() { return serviceListenAddress_; }
 
-        __declspec(property(get = get_EndpointResourceList)) Common::ReferencePointer<FABRIC_ENDPOINT_RESOURCE_DESCRIPTION_LIST> & EndpointResourceList;
-        Common::ReferencePointer<FABRIC_ENDPOINT_RESOURCE_DESCRIPTION_LIST> & get_EndpointResourceList() { return endpointResourceList_; }
+        __declspec(property(get = get_EndpointResourceList)) FABRIC_ENDPOINT_RESOURCE_DESCRIPTION_LIST const * EndpointResourceList;
+        FABRIC_ENDPOINT_RESOURCE_DESCRIPTION_LIST const * get_EndpointResourceList() const { return endpointResourceList_; }
 
-        __declspec(property(get = get_ServiceTypesList)) Common::ReferencePointer<FABRIC_SERVICE_TYPE_DESCRIPTION_LIST> & ServiceTypesList;
-        Common::ReferencePointer<FABRIC_SERVICE_TYPE_DESCRIPTION_LIST> & get_ServiceTypesList() { return serviceTypeList_; }
+        __declspec(property(get = get_ServiceTypesList)) FABRIC_SERVICE_TYPE_DESCRIPTION_LIST const * ServiceTypesList;
+        FABRIC_SERVICE_TYPE_DESCRIPTION_LIST const * get_ServiceTypesList() const { return serviceTypeList_; }
 
-        __declspec(property(get = get_ServiceGroupTypesList)) Common::ReferencePointer<FABRIC_SERVICE_GROUP_TYPE_DESCRIPTION_LIST> & ServiceGroupTypesList;
-        Common::ReferencePointer<FABRIC_SERVICE_GROUP_TYPE_DESCRIPTION_LIST> & get_ServiceGroupTypesList() { return serviceGroupTypeList_; }
+        __declspec(property(get = get_ServiceGroupTypesList)) FABRIC_SERVICE_GROUP_TYPE_DESCRIPTION_LIST const * ServiceGroupTypesList;
+        FABRIC_SERVICE_GROUP_TYPE_DESCRIPTION_LIST const * get_ServiceGroupTypesList() const { return serviceGroupTypeList_; }
 
-        __declspec(property(get = get_ApplicationPrincipals)) Common::ReferencePointer<FABRIC_APPLICATION_PRINCIPALS_DESCRIPTION> & ApplicationPrincipals;
-        Common::ReferencePointer<FABRIC_APPLICATION_PRINCIPALS_DESCRIPTION> & get_ApplicationPrincipals() { return applicationPrincipals_; }
+        __declspec(property(get = get_ApplicationPrincipals)) FABRIC_APPLICATION_PRINCIPALS_DESCRIPTION const * ApplicationPrincipals;
+        FABRIC_APPLICATION_PRINCIPALS_DESCRIPTION const * get_ApplicationPrincipals() const { return applicationPrincipals_; }
 
-        void RegisterITentativeCodePackageActivationContext(std::wstring const& sourceId, ITentativeCodePackageActivationContext const &);
+        void RegisterITentativeCodePackageActivationContext(std::wstring const& sourceId, ITentativeCodePackageActivationContext &);
         void UnregisterITentativeCodePackageActivationContext(std::wstring const& sourceId);
 
         void OnServicePackageChanged();
@@ -211,7 +211,7 @@ namespace Hosting2
         std::vector<std::shared_ptr<PackageChangeHandler<IFabricCodePackageChangeHandler>>> codeChangeHandlers_;
         std::vector<std::shared_ptr<PackageChangeHandler<IFabricConfigurationPackageChangeHandler>>> configChangeHandlers_;
         std::vector<std::shared_ptr<PackageChangeHandler<IFabricDataPackageChangeHandler>>> dataChangeHandlers_;
-        std::map<std::wstring, Common::ReferencePointer<ITentativeCodePackageActivationContext>> sourcePointers_;
+        std::map<std::wstring, ITentativeCodePackageActivationContext *> sourcePointers_;
         std::int64_t nextHandlerId_;
 
         // This data does not change for a notification only upgrade
@@ -229,10 +229,10 @@ namespace Hosting2
         std::wstring serviceListenAddress_;
         std::wstring servicePublishAddress_;
         Common::ScopedHeap heap_;
-        Common::ReferencePointer<FABRIC_ENDPOINT_RESOURCE_DESCRIPTION_LIST> endpointResourceList_;
-        Common::ReferencePointer<FABRIC_SERVICE_TYPE_DESCRIPTION_LIST> serviceTypeList_;
-        Common::ReferencePointer<FABRIC_SERVICE_GROUP_TYPE_DESCRIPTION_LIST> serviceGroupTypeList_;
-        Common::ReferencePointer<FABRIC_APPLICATION_PRINCIPALS_DESCRIPTION> applicationPrincipals_;
+        FABRIC_ENDPOINT_RESOURCE_DESCRIPTION_LIST * endpointResourceList_ = nullptr;
+        FABRIC_SERVICE_TYPE_DESCRIPTION_LIST * serviceTypeList_ = nullptr;
+        FABRIC_SERVICE_GROUP_TYPE_DESCRIPTION_LIST * serviceGroupTypeList_ = nullptr;
+        FABRIC_APPLICATION_PRINCIPALS_DESCRIPTION * applicationPrincipals_ = nullptr;
 
         // Mutable data can change on notification only upgrades
         std::shared_ptr<ServiceModel::ServicePackageDescription> servicePackage_;

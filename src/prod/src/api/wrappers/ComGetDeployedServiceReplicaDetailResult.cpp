@@ -21,11 +21,11 @@ namespace Api
         heap_()
     {
         result_ = heap_.AddItem<FABRIC_DEPLOYED_SERVICE_REPLICA_DETAIL_QUERY_RESULT_ITEM>();
-        queryResult.ToPublicApi(heap_, *result_.GetRawPointer());
+        queryResult.ToPublicApi(heap_, *result_);
     }
 
     const FABRIC_DEPLOYED_SERVICE_REPLICA_DETAIL_QUERY_RESULT_ITEM *STDMETHODCALLTYPE ComGetDeployedServiceReplicaDetailResult::get_ReplicaDetail(void)
     {
-        return result_.GetRawPointer();
+        return result_;
     }
 }
