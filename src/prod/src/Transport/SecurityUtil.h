@@ -8,13 +8,16 @@
 #include <cstdint>
 #include "Transport/SecurityStatus.h"
 
-namespace Common { class FabricNodeConfig; }
+namespace Common { class Config; class FabricNodeConfig; }
 
 namespace Transport
 {
     class SecurityUtil: public Common::TextTraceComponent<Common::TraceTaskCodes::Transport>
     {
     public:
+        static Common::ErrorCode ReadUseSscTls(
+            Common::Config const & config, std::wstring const & section, bool & enabled);
+
 #ifndef PLATFORM_UNIX
         static SecurityStatus VerifyCertificate(
             PCCERT_CONTEXT certContext,

@@ -3381,12 +3381,15 @@ python3 opensf/tests/onebox/test_onebox_ssc.py -v
 ```
 
 The [certificate generator](../../opensf/tests/onebox/Certificates.cpp) only
-generates disposable gateway, user and admin identities. The [Python test](../../opensf/tests/onebox/test_onebox_ssc.py)
+generates disposable gateway, user, admin and unlisted client identities. The [Python test](../../opensf/tests/onebox/test_onebox_ssc.py)
 starts FabricHost and one Fabric process. It invokes `sfctl` once per
-operation, checking that the user can read but gets `E_ACCESSDENIED` on
-create. The admin creates the name. After a full host restart the user
-reads the persisted name, the admin deletes it and the user verifies its
-absence. No log parsing is needed.
+operation. A wrong gateway pin returns `ServerAuthenticationFailed`. An
+unlisted client cannot read: the gateway closes TLS before sending a
+Fabric authorization reply, so the client reports `GatewayNotReachable`.
+Allowed reads bracket this failure. The user gets `E_ACCESSDENIED` on
+create and the admin creates the name. After a full host restart the user
+reads the persisted name but cannot delete it. The admin deletes it and
+the user verifies its absence. No log parsing is needed.
 
 To configure an existing set of development identities instead, use:
 
@@ -4830,8 +4833,10 @@ lifecycle with the dummy lease driver. `FederationLoopback.Test` uses the Linux
 user-space lease layer: two nodes join a ring on `127.0.0.1`, check both lease
 expiration times, exchange a routed request and reply, verify one-way,
 broadcast and multicast acknowledgments, and collect broadcast replies
-from both nodes before closing. No kernel driver or deployed cluster is
-needed. These tests, Transport,
+from both nodes before closing. The suite repeats this with
+[SSC Federation](ssc.md#linux-federation), rotating the joining node's
+certificate before routing. Lease uses the existing X.509 backend.
+No kernel driver or deployed cluster is needed. These tests, Transport,
 TcpServiceCommunication and Replication use the SF test port range
 (22000-22999 by default); set `WinFabTestPorts=23000,23999` to change it.
 

@@ -23,6 +23,19 @@ using namespace Common;
 
 static const StringLiteral TraceType("SecurityUtil");
 
+ErrorCode SecurityUtil::ReadUseSscTls(Config const & config, std::wstring const & section, bool & enabled)
+{
+    bool encrypted;
+    auto value = config.ReadString(section, L"UseSscTls", encrypted);
+    enabled = StringUtility::AreEqualCaseInsensitive(value, L"true");
+    if (encrypted || (!value.empty() && !enabled && !StringUtility::AreEqualCaseInsensitive(value, L"false")))
+    {
+        WriteWarning(TraceType, "{0}/UseSscTls must be an unencrypted boolean", section);
+        return ErrorCodeValue::InvalidConfiguration;
+    }
+    return ErrorCodeValue::Success;
+}
+
 ErrorCode SecurityUtil::GetX509SvrCredThumbprint(
     X509StoreLocation::Enum certStoreLocation,
     std::wstring const & certStoreName,

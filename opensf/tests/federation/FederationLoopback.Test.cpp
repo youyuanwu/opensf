@@ -1,9 +1,12 @@
 #include "Federation/SiteNodeImports.h"
 #include "Federation/FederationConfig.h"
 #include "Federation/SiteNodeHelper.h"
+#include "Common/ConfigSettingsConfigStore.h"
+#include "Transport/TransportSecurity.h"
 
 import std;
 import boost.ut;
+import opensf.tests.transport.certificates;
 
 namespace FederationUnitTests
 {
@@ -28,7 +31,8 @@ int main()
     using namespace boost::ut;
     using namespace FederationUnitTests;
 
-    "JoinLeaseAndRouteRequest"_test = []
+    auto runRing = [](SecuritySettings const & seedSettings, SecuritySettings const & peerSettings,
+                      std::function<void(SiteNode &, SiteNode &)> const & onJoined)
     {
         auto const host = SiteNodeHelper::GetLoopbackAddress();
         auto const port = SiteNodeHelper::GetFederationPort();
@@ -40,8 +44,13 @@ int main()
         votes.push_back(VoteEntryConfig(seedId, Federation::Constants::SeedNodeVoteType, SiteNodeHelper::BuildAddress(host, port)));
         FederationConfig::GetConfig().Votes = votes;
 
-        auto seed = SiteNodeHelper::CreateSiteNode(seedId, host, port);
-        auto peer = SiteNodeHelper::CreateSiteNode(NodeId(LargeInteger(0, 1)));
+        auto create = [&](NodeId id, std::wstring const & nodePort, SecuritySettings const & settings) {
+            NodeConfig config(id, SiteNodeHelper::BuildAddress(host, nodePort),
+                SiteNodeHelper::BuildAddress(host, SiteNodeHelper::GetLeaseAgentPort()), SiteNodeHelper::GetWorkingDir());
+            return SiteNode::Create(config, *FabricCodeVersion::Default, nullptr, Uri(), settings);
+        };
+        auto seed = create(seedId, port, seedSettings);
+        auto peer = create(NodeId(LargeInteger(0, 1)), SiteNodeHelper::GetFederationPort(), peerSettings);
         auto const timeout = TimeSpan::FromSeconds(15);
         auto abortNodes = OnScopeExit([&] { peer->Abort(); seed->Abort(); });
         for (auto const & node : {seed, peer})
@@ -63,6 +72,8 @@ int main()
         expect(peer->GetLeaseAgent().GetRemoteLeaseExpirationTime(seed->Instance.ToString(), monitor, subject)) << fatal;
         expect(monitor > Stopwatch::Now()) << fatal;
         expect(subject > Stopwatch::Now()) << fatal;
+
+        onJoined(*seed, *peer);
 
         for (auto const & node : {seed, peer})
         {
@@ -145,5 +156,69 @@ int main()
         auto const previousTime = kernelTime;
         expect(!LeaseWrapper::LeaseAgent::GetLeasingApplicationExpirationTime(leaseHandle, ttl, kernelTime));
         expect(ttl == previousTTL && kernelTime == previousTime);
+    };
+
+    "JoinLeaseAndRouteRequest"_test = [=]
+    {
+        runRing({}, {}, [](SiteNode & seed, SiteNode & peer) {
+            expect(!seed.Channel->Security()->UsesSscTls() && !peer.Channel->Security()->UsesSscTls());
+        });
+    };
+
+    "SscJoinRotateAndRouteRequest"_test = [=]
+    {
+        auto savedStore = Config::Test_DefaultConfigStore();
+        auto restore = OnScopeExit([&] { Config::SetConfigStore(savedStore); });
+        auto settings = std::make_shared<ConfigSettingsConfigStore>(ConfigSettings());
+        Config::SetConfigStore(settings);
+        auto configure = [&](std::wstring value, bool encrypted = false) {
+            ConfigParameter parameter;
+            parameter.Name = L"UseSscTls";
+            parameter.Value = std::move(value);
+            parameter.IsEncrypted = encrypted;
+            settings->Set(L"Federation", std::move(parameter));
+        };
+
+        auto unsecured = SiteNodeHelper::CreateSiteNode(NodeId(LargeInteger(0, 2)));
+        configure(L"invalid");
+        expect(unsecured->Initialize(unsecured).IsError(ErrorCodeValue::InvalidConfiguration)) << fatal;
+        configure(L"true", true);
+        expect(unsecured->Initialize(unsecured).IsError(ErrorCodeValue::InvalidConfiguration)) << fatal;
+        configure(L"true");
+        expect(unsecured->Initialize(unsecured).IsError(ErrorCodeValue::InvalidCredentials)) << fatal;
+
+        opensf::tests::tcp_identities certs;
+        auto seedPin = certs.add("seed.pem");
+        auto peerPin = certs.add("peer.pem");
+        auto next = certs.add("next.pem");
+        runRing(certs.settings(seedPin, peerPin + L"," + next), certs.settings(peerPin, seedPin),
+            [&](SiteNode & seed, SiteNode & peer)
+        {
+            for (auto const & security : {seed.Channel->Security(), peer.Channel->Security()})
+            {
+                expect(security->UsesSscTls() && security->Settings().IsRemotePeer()) << fatal;
+                expect(security->SscHandshakeCount() > 0u) << fatal;
+            }
+
+            configure(L"false");
+            auto initial = peer.Channel->Security();
+            expect(peer.SetSecurity(SecuritySettings()).IsError(ErrorCodeValue::InvalidCredentials)) << fatal;
+            expect(peer.Channel->Security() == initial) << fatal;
+
+            // Only the initiating side expires peer-to-peer sessions.
+            auto & config = SecurityConfig::GetConfig();
+            auto delay = config.MaxSessionRefreshDelay;
+            auto restoreDelay = OnScopeExit([&] { config.MaxSessionRefreshDelay = delay; });
+            config.MaxSessionRefreshDelay = TimeSpan::Zero;
+            auto replacement = certs.settings(next, seedPin);
+            expect(peer.SetSecurity(replacement).IsSuccess()) << fatal;
+            auto updated = peer.Channel->Security();
+            expect(updated != initial && updated->UsesSscTls() && updated->Settings().IsRemotePeer()) << fatal;
+            expect(*updated->Settings().X509FindValue() == *replacement.X509FindValue()) << fatal;
+            auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(10);
+            while (!updated->SscHandshakeCount() && std::chrono::steady_clock::now() < deadline)
+                std::this_thread::sleep_for(std::chrono::milliseconds(20));
+            expect(updated->SscHandshakeCount() > 0u) << fatal;
+        });
     };
 }

@@ -654,6 +654,32 @@ Naming store, verifies user and admin operations with per-client SSC TLS,
 then checks that the name survives a host restart. Cluster-internal
 transport security is unchanged.
 
+### Linux Federation
+
+To select SSC for the [SiteNode](../../src/prod/src/Federation/SiteNode.cpp)
+TCP channel on a node already configured for cluster X.509, set:
+
+```ini
+[Federation]
+UseSscTls = true
+```
+
+The setting is read at open, independently of `FabricGateway/UseSscTls`.
+Missing or `false` keeps the existing backend. Invalid or encrypted values
+fail setup. Enabling SSC requires [supported mutual TLS settings](#live-integration-checks)
+including `EncryptAndSign`, a cluster thumbprint locator and zero
+`Federation/X509CertChainFlags`. It does not enable X.509 on an unsecured
+node. Lease receives the same cluster settings but still uses legacy TLS.
+The switch does not select SSC for replication or other cluster endpoints.
+
+Security updates retain the channel's backend and [peer mode](#linux-implicit-peer-trust).
+Restart the node to change backends. Provision both remote pins during
+rollover: existing sessions keep their credentials, and only the initiating
+side schedules peer session expiration. The [two-node loopback test](../../opensf/tests/federation/FederationLoopback.Test.cpp)
+checks SSC handshakes on both sides of a real join, rejects an unsecured
+update, rotates the joining peer's identity and waits for a fresh handshake
+before routing requests, broadcasts and multicasts.
+
 ### Existing Transport adapter
 
 On Linux, [TCP](../../src/prod/src/Transport/TcpSendBuffer.cpp) assembles

@@ -37,6 +37,8 @@
 #include "Federation/PingManager.h"
 #include "Federation/UpdateManager.h"
 #include "Transport/MessageHeaderTrace.h"
+#include "Transport/SecurityUtil.h"
+#include "Transport/TransportSecurity.h"
 #include "Transport/UnreliableTransportSpecification.h"
 #include "Transport/UnreliableTransportConfig.h"
 #include "Transport/MulticastDatagramSender.h"
@@ -340,6 +342,12 @@ ErrorCode SiteNode::SetSecurity(Transport::SecuritySettings const & securitySett
 {
     auto newSettings = securitySettings;
     newSettings.EnablePeerToPeerMode();
+    auto const useSscTls = channelSPtr_->Security()->UsesSscTls();
+    if (useSscTls && !TransportSecurity::SupportsSscTls(newSettings))
+    {
+        WriteError(TraceState, IdString, "Unsupported SSC Federation security update");
+        return ErrorCodeValue::InvalidCredentials;
+    }
     {
         AcquireWriteLock lock(healthClientLock_);
         securitySettings_ = newSettings; 
@@ -351,7 +359,7 @@ ErrorCode SiteNode::SetSecurity(Transport::SecuritySettings const & securitySett
         return error;
     }
 
-    return this->channelSPtr_->SetSecurity(newSettings);
+    return useSscTls ? channelSPtr_->SetSscSecurity(newSettings) : channelSPtr_->SetSecurity(newSettings);
 }
 
 Client::HealthReportingComponentSPtr SiteNode::GetHealthClient()
@@ -368,12 +376,16 @@ void SiteNode::SetHealthClient(Client::HealthReportingComponentSPtr const & valu
 
 ErrorCode SiteNode::Initialize(SiteNodeSPtr & siteNodeSPtr)
 {
+    bool useSscTls;
+    auto error = SecurityUtil::ReadUseSscTls(Config(), L"Federation", useSscTls);
+    if (!error.IsSuccess()) return error;
+
     channelSPtr_ = DatagramTransportFactory::CreateTcp(PartnerNode::Address, siteNodeSPtr->IdString, L"SiteNode");
     channelSPtr_->SetConnectionIdleTimeout(FederationConfig::GetConfig().ConnectionIdleTimeout);
     channelSPtr_->SetInstance(Instance.InstanceId);
     channelSPtr_->SetPerTargetSendQueueLimit(FederationConfig::GetConfig().SendQueueSizeLimit);
 
-    auto error = channelSPtr_->SetSecurity(this->securitySettings_);
+    error = useSscTls ? channelSPtr_->SetSscSecurity(securitySettings_) : channelSPtr_->SetSecurity(securitySettings_);
     if (!error.IsSuccess())
     {
         WriteError(TraceState, IdString, "Failed to set security on transport: {0}", error);

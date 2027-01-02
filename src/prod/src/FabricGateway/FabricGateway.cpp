@@ -157,13 +157,10 @@ protected:
     {
 #ifdef SF_TCP_ONLY_GATEWAY
         Config config;
-        bool encrypted;
-        auto value = config.ReadString(L"FabricGateway", L"UseSscTls", encrypted);
-        useSscTls_ = StringUtility::AreEqualCaseInsensitive(value, L"true");
-        if (encrypted || (!value.empty() && !useSscTls_ && !StringUtility::AreEqualCaseInsensitive(value, L"false")))
+        auto backendError = SecurityUtil::ReadUseSscTls(config, L"FabricGateway", useSscTls_);
+        if (!backendError.IsSuccess())
         {
-            WriteWarning(Lifecycle, "FabricGateway/UseSscTls must be an unencrypted boolean");
-            TryComplete(thisSPtr, ErrorCodeValue::InvalidConfiguration);
+            TryComplete(thisSPtr, backendError);
             return;
         }
         for (auto section : { L"HttpGateway", L"ApplicationGateway/Http" })
