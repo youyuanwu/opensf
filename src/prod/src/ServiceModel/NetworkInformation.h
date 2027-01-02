@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace ServiceModel
 {
     class NetworkInformation
@@ -54,10 +56,7 @@ namespace ServiceModel
 
         void JsonProperties(Common::JsonFields & fields) override
         {
-            fields.Enum(Constants::NetworkType, networkType_);
-            fields.Field(Constants::NetworkName, networkName_);
-            fields.Field(Constants::NetworkAddressPrefix, networkAddressPrefix_);
-            fields.Enum(Constants::NetworkStatus, networkStatus_);
+            fields.Reflect(*this, json_fields);
         }
 
     private:
@@ -68,6 +67,13 @@ namespace ServiceModel
         std::wstring networkAddressPrefix_;
 
         FABRIC_NETWORK_STATUS networkStatus_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "NetworkType", Common::JsonWireMember<&NetworkInformation::networkType_>{},
+            "NetworkName", &NetworkInformation::networkName_,
+            "NetworkAddressPrefix", &NetworkInformation::networkAddressPrefix_,
+            "NetworkStatus", Common::JsonWireMember<&NetworkInformation::networkStatus_>{}};
     };
 
     // Used to serialize results in REST

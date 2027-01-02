@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include <tuple>
+
 namespace ServiceModel
 {
     class TokenValidationServiceMetadata
@@ -37,9 +39,7 @@ namespace ServiceModel
 
         void JsonProperties(Common::JsonFields & fields) override
         {
-            fields.Field(Constants::Metadata, metadata_);
-            fields.Field(Constants::ServiceName, name_);
-            fields.Field(Constants::ServiceDnsName, dnsName_);
+            fields.Reflect(*this, json_fields);
         }
 
     private:
@@ -47,5 +47,11 @@ namespace ServiceModel
         std::wstring metadata_;
         std::wstring name_;
         std::wstring dnsName_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "Metadata", &TokenValidationServiceMetadata::metadata_,
+            "ServiceName", &TokenValidationServiceMetadata::name_,
+            "ServiceDnsName", &TokenValidationServiceMetadata::dnsName_};
     };
 }

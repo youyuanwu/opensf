@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <tuple>
+
 namespace Transport
 {
     class ClaimsRetrievalMetadata : public Serialization::FabricSerializable, public Common::IFabricJsonSerializable
@@ -66,8 +68,7 @@ namespace Transport
 
         void JsonProperties(Common::JsonFields & fields) override
         {
-            fields.Field(L"type", type_);
-            fields.SimpleMap(L"metadata", metadata_);
+            fields.Reflect(*this, json_fields);
         }
 
     private:
@@ -77,6 +78,11 @@ namespace Transport
 
         std::wstring type_;
         std::map<std::wstring, std::wstring> metadata_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "type", &ClaimsRetrievalMetadata::type_,
+            "metadata", Common::JsonSimpleMapMember<&ClaimsRetrievalMetadata::metadata_, [](auto const &) { return true; }>{}};
     };
 
     typedef std::shared_ptr<ClaimsRetrievalMetadata> ClaimsRetrievalMetadataSPtr;

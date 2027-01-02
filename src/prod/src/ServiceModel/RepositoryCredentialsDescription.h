@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include <tuple>
+
 import opensf.fabrictypes.internal;
 
 namespace ServiceModel
@@ -38,10 +40,7 @@ namespace ServiceModel
 
         void JsonProperties(Common::JsonFields & fields) override
         {
-            fields.Field(RepositoryCredentialsDescription::AccountNameParameter, AccountName);
-            fields.Field(RepositoryCredentialsDescription::PasswordParameter, Password);
-            fields.Field(RepositoryCredentialsDescription::EmailParameter, Email, !Email.empty());
-            fields.Field(RepositoryCredentialsDescription::TypeParameter, Type);
+            fields.Reflect(*this, json_fields);
         }
 
     public:
@@ -55,6 +54,13 @@ namespace ServiceModel
         static Common::WStringLiteral const PasswordParameter;
         static Common::WStringLiteral const EmailParameter;
         static Common::WStringLiteral const TypeParameter;
+
+        static constexpr auto json_fields = std::tuple{
+            "username", &RepositoryCredentialsDescription::AccountName,
+            "password", &RepositoryCredentialsDescription::Password,
+            "email", Common::JsonConditionalMember<&RepositoryCredentialsDescription::Email,
+                [](auto const & model) { return !model.Email.empty(); }>{},
+            "Type", &RepositoryCredentialsDescription::Type};
 
     private:
         friend struct DigestedCodePackageDescription;

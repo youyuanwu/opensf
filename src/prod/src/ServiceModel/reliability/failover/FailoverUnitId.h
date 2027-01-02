@@ -6,6 +6,7 @@
 #pragma once
 
 #include <cstdint>
+#include <tuple>
 #include "Common/TraceEvent.h"
 
 namespace Reliability
@@ -104,13 +105,17 @@ namespace Reliability
 
         void JsonProperties(Common::JsonFields & fields) override
         {
-            fields.Field(ServiceModel::Constants::Id, guid_);
+            fields.Reflect(*this, json_fields);
         }
 
         FABRIC_FIELDS_01(guid_);
 
     private:
         Common::Guid guid_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "Id", Common::JsonWireMember<&FailoverUnitId::guid_>{}};
     };
 }
 

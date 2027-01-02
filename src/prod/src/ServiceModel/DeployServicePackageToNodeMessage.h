@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include <tuple>
+
 namespace ServiceModel
 {
     class DeployServicePackageToNodeMessage
@@ -18,11 +20,15 @@ namespace ServiceModel
             FABRIC_PACKAGE_SHARING_POLICY_SCOPE PackageSharingScope;
 
             FABRIC_FIELDS_02(SharedPackageName, PackageSharingScope)
+
             void JsonProperties(Common::JsonFields & fields) override
             {
-                fields.Field(ServiceModel::Constants::SharedPackageName, SharedPackageName);
-                fields.Enum(ServiceModel::Constants::PackageSharingScope, PackageSharingScope);
+                fields.Reflect(*this, json_fields);
             }
+
+            static constexpr auto json_fields = std::tuple{
+                "SharedPackageName", &PackageSharingPair::SharedPackageName,
+                "PackageSharingScope", Common::JsonWireMember<&PackageSharingPair::PackageSharingScope>{}};
         };
 
     public:
@@ -59,15 +65,10 @@ namespace ServiceModel
 
         FABRIC_FIELDS_05(serviceManifestName_, applicationTypeName_, applicationTypeVersion_, nodeName_, packageSharingPolicies_)
 
-            void JsonProperties(Common::JsonFields & fields) override
-            {
-                fields.Field(ServiceModel::Constants::ServiceManifestName, serviceManifestName_);
-                fields.Field(ServiceModel::Constants::ApplicationTypeName, applicationTypeName_);
-                fields.Field(ServiceModel::Constants::ApplicationTypeVersion, applicationTypeVersion_);
-                fields.Field(ServiceModel::Constants::NodeName, nodeName_);
-                fields.Field(ServiceModel::Constants::PackageSharingPolicy, packageSharingPolicies_);
-            }
-
+        void JsonProperties(Common::JsonFields & fields) override
+        {
+            fields.Reflect(*this, json_fields);
+        }
 
     private:
         std::wstring serviceManifestName_;
@@ -75,6 +76,14 @@ namespace ServiceModel
         std::wstring applicationTypeVersion_;
         std::wstring nodeName_;
         std::vector<PackageSharingPair> packageSharingPolicies_;
+
+    public:
+        static constexpr auto json_fields = std::tuple{
+            "ServiceManifestName", &DeployServicePackageToNodeMessage::serviceManifestName_,
+            "ApplicationTypeName", &DeployServicePackageToNodeMessage::applicationTypeName_,
+            "ApplicationTypeVersion", &DeployServicePackageToNodeMessage::applicationTypeVersion_,
+            "NodeName", &DeployServicePackageToNodeMessage::nodeName_,
+            "PackageSharingPolicy", &DeployServicePackageToNodeMessage::packageSharingPolicies_};
     };
 }
 

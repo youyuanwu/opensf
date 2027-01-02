@@ -448,7 +448,8 @@ objects without changing the format of other requests.
 - Application deployment: `ApplicationDescriptionWrapper` and
   `ApplicationUpdateDescriptionWrapper` bind the capacity and per-metric
   limits directly. `ParameterList` accepts an object or `Key`/`Value` array;
-  the update flags remain binary-only.
+  the update flags remain binary-only. `DeployServicePackageToNodeMessage`
+  accepts named sharing scopes and converts them to numeric query scopes.
 - Package transfers: image-store copy and list requests, file and folder
   listings, paged results and upload sessions preserve quoted 64-bit sizes,
   version numbers and chunk positions. See the
@@ -511,9 +512,15 @@ objects without changing the format of other requests.
   `CodePackageEntryPoint` and `CodePackageEntryPointStatistics` retain the
   historical JSON mapping of `LastActivationTime` to the exit timestamp and
   `LastExitTime` to the activation timestamp. The binary fields are not swapped.
-- Network: `DeployedNetworkCodePackageQueryResult`, `DeployedNetworkQueryResult`
-  and `NetworkApplicationQueryResult` use PascalCase keys. `ApplicationNetworkQueryResult`
+- Network: `NetworkDescription`, `DeleteNetworkDescription`, `NetworkInformation`,
+  `DeployedNetworkCodePackageQueryResult`, `DeployedNetworkQueryResult` and
+  `NetworkApplicationQueryResult` use PascalCase keys. `ApplicationNetworkQueryResult`
   and `NetworkNodeQueryResult` use `networkName` and `nodeName` respectively.
+- Metadata: `ClaimsRetrievalMetadata` writes `metadata` as an object, while
+  `TokenValidationServiceMetadata` writes `Metadata` as a string. Repository
+  credentials keep `Type` capitalized and omit an empty `email`. `FailoverUnitId`
+  retains the `Id` GUID envelope. See the
+  [request cases](../../opensf/tests/serialization/ServiceRequestJson.Test.cpp).
 - Endpoints: FabricTypeHost, Reliable Collection Service, DNS,
   `ExtractedEndpointList` and `ServiceEndpointsList` share
   [ServiceEndpoints](../../src/prod/src/ServiceModel/ServiceEndpoints.h).
